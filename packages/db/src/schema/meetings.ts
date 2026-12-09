@@ -1,22 +1,11 @@
-import {
-  bigint,
-  boolean,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
 /**
  * External meeting bot sessions, segments, and usage ledger (docs/adr/doug-0126-meeting-bot.md).
- * Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by numbered migrations.
+ * Created by the SQLite baseline (`packages/db/src/client.ts`), not by numbered migrations.
  * - `meeting_sessions` and `meeting_segments`: `RESET_ERASES` (workspace content).
  * - `meeting_usage`: `RESET_KEEPS` (quotas and STT cost ledger survive workspace resets).
  * - `meeting_calendar_rules` and `meeting_scheduled_events` (docs/adr/doug-0127-meetings-hub.md): `RESET_ERASES`.

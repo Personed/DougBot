@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { safeRedirect } from "@dougbot/client/lib/guards";
 import type { Config } from "@dougbot/config";
-import { aesGcmDecrypt, aesGcmEncrypt, deriveSecret, EARLY_ACCESS_TOKEN } from "@dougbot/engine";
+import { aesGcmDecrypt, aesGcmEncrypt, deriveSecret } from "@dougbot/engine/crypto";
+import { EARLY_ACCESS_TOKEN } from "@dougbot/engine/early-access";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, isAPIError } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";

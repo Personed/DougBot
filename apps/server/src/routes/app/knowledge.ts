@@ -1,25 +1,25 @@
 import { MESSAGE_HAS, type MessageHas } from "@dougbot/adapters";
 import { and, desc, eq, inArray, schema } from "@dougbot/db";
+import { getAgent } from "@dougbot/engine/agents";
+import { readableChannelIds } from "@dougbot/engine/channels";
+import {
+  addReaction,
+  correctAgentMessage,
+  listMessageReactions,
+  removeReaction,
+} from "@dougbot/engine/context/feedback";
 import {
   addContextItemByPerson,
-  addReaction,
   type ContextItem,
-  can,
-  correctAgentMessage,
   deleteContextItem,
-  describeHits,
   editContextItem,
-  enqueue,
-  ForbiddenError,
-  getAgent,
   listContextItems,
-  listMessageReactions,
-  memoryJudging,
-  readableChannelIds,
-  removeReaction,
-  requirePermission,
-  searchForUser,
-} from "@dougbot/engine";
+} from "@dougbot/engine/context/items";
+import { memoryJudging } from "@dougbot/engine/context/summaries";
+import { ForbiddenError } from "@dougbot/engine/errors";
+import { can, requirePermission } from "@dougbot/engine/organizations";
+import { enqueue } from "@dougbot/engine/outbox";
+import { describeHits, searchForUser } from "@dougbot/engine/search";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

@@ -1,4 +1,3 @@
-import nodemailer from "nodemailer";
 import type Mail from "nodemailer/lib/mailer";
 
 /**
@@ -189,24 +188,29 @@ export function createSmtpEmailSender(options: {
   /** Tests: replaces the SMTP connection (nodemailer's `jsonTransport`, or a stub). */
   transport?: Pick<Mail, "sendMail">;
 }): EmailSender {
-  const transport: Pick<Mail, "sendMail"> =
-    options.transport ??
-    // Timeouts well under the outbox lease (10 min): a hung server must not get the job claimed and sent twice.
-    nodemailer.createTransport({
-      url: options.url,
-      // Without it, smtp:// goes on in plaintext when the server doesn't offer STARTTLS, an offer an
-      // on-path attacker can strip. A `?requireTLS=false` in the URL overrides it (nodemailer's precedence).
-      requireTLS: true,
-      connectionTimeout: 30_000,
-      greetingTimeout: 30_000,
-      socketTimeout: 60_000,
-    });
+  let transportPromise: Promise<Pick<Mail, "sendMail">> | null = null;
+  const transport = () => {
+    if (options.transport) return Promise.resolve(options.transport);
+    transportPromise ??= import("nodemailer").then((nodemailer) =>
+      // Timeouts well under the outbox lease (10 min): a hung server must not get the job claimed and sent twice.
+      nodemailer.default.createTransport({
+        url: options.url,
+        // Without it, smtp:// goes on in plaintext when the server doesn't offer STARTTLS, an offer an
+        // on-path attacker can strip. A `?requireTLS=false` in the URL overrides it (nodemailer's precedence).
+        requireTLS: true,
+        connectionTimeout: 30_000,
+        greetingTimeout: 30_000,
+        socketTimeout: 60_000,
+      }),
+    );
+    return transportPromise;
+  };
   return {
     id: "smtp",
     delivers: true,
     async send(message) {
       try {
-        const info = await transport.sendMail({
+        const info = await (await transport()).sendMail({
           from: message.from ?? options.from,
           to: message.to,
           ...(message.cc?.length ? { cc: message.cc } : {}),

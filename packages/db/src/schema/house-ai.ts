@@ -1,11 +1,11 @@
 import { sql } from "drizzle-orm";
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { organizations } from "./tenancy";
 
 /**
  * Each call of the house AI (docs/adr/doug-0047-house-ai.md): the usage row it was recorded as, and what the Zim Mídia
  * wallet took for it (`credits`, set once the wallet answered; `chargedAt` null while it hasn't). The month's sum is
- * checked against the workspace's limit; a call the wallet didn't take is charged by `settleHouseAiCharges`. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered
+ * checked against the workspace's limit; a call the wallet didn't take is charged by `settleHouseAiCharges`. Created by the SQLite baseline (`packages/db/src/client.ts`), not by a numbered
  * migration.
  */
 export const houseAiUses = pgTable(
@@ -35,7 +35,7 @@ export const houseAiUses = pgTable(
  * §8.5), on the relay: each call's tokens, charged to the installation's workspace's wallet at the reserve AI's list
  * price by its own key (`id`), so a call the wallet service didn't take is charged later and never twice. Not a
  * tenant's (the wallet is a relayed key, `relayWalletKey`), so no `org_id`; nothing of the call but its tokens. Created
- * by `EXTRA_COLUMNS`.
+ * by the SQLite baseline.
  */
 export const walletRelayAiCharges = pgTable(
   "wallet_relay_ai_charges",

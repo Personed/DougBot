@@ -1,14 +1,16 @@
 import {
   applyMemoryCleanup,
-  dismissSkillSuggestion,
-  getMemoryReviewSettings,
   latestMemoryCleanupProposal,
-  MisconfiguredError,
   proposeMemoryCleanup,
   revertMemoryCleanup,
+} from "@dougbot/engine/context/memory-cleanup";
+import {
+  dismissSkillSuggestion,
+  getMemoryReviewSettings,
   saveSkillSuggestion,
   setMemoryReviewSettings,
-} from "@dougbot/engine";
+} from "@dougbot/engine/context/memory-review";
+import { MisconfiguredError } from "@dougbot/engine/errors";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

@@ -1,10 +1,10 @@
+import { MAX_ACTORS } from "@dougbot/engine/notifications";
 import {
-  MAX_ACTORS,
   OPERATOR_ACCESS_RULES,
   OPERATOR_ACCESS_TARGETS,
   operatorAccess,
   operatorNotifications,
-} from "@dougbot/engine";
+} from "@dougbot/engine/operator-people";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json, OrgParams } from "../routes/app/context";

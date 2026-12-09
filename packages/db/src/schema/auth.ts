@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, text, timestamp } from "../sqlite-core";
 
 /**
  * Tables owned by Better Auth (people signing in). Columns mirror Better

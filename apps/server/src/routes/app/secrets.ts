@@ -1,12 +1,12 @@
+import { NotFoundError } from "@dougbot/engine/errors";
 import {
   declineSecret,
   deliverSecret,
   getSecretRequest,
   listAgentSecrets,
-  NotFoundError,
   removeAgentSecret,
-  saveSecretRequestToVault,
-} from "@dougbot/engine";
+} from "@dougbot/engine/secrets";
+import { saveSecretRequestToVault } from "@dougbot/engine/vault/requests";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

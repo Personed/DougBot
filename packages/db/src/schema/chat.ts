@@ -13,7 +13,7 @@ import {
   timestamp,
   unique,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizationMembers, organizations, orgRoles } from "./tenancy";
@@ -91,19 +91,19 @@ export const channels = pgTable(
     replyInThreads: boolean().notNull().default(false),
     /**
      * Channel lead mode (docs/adr/doug-0097-channel-lead-and-context.md): `inherit` (follow workspace default),
-     * `agent` (use `leadAgentId`), or `none` (disable channel lead here). Created by `EXTRA_COLUMNS`.
+     * `agent` (use `leadAgentId`), or `none` (disable channel lead here). Created by the SQLite baseline.
      */
     leadMode: text().$type<"inherit" | "agent" | "none">().notNull().default("inherit"),
     /** Explicit lead agent when `leadMode === 'agent'` (docs/adr/doug-0097-channel-lead-and-context.md). */
     leadAgentId: uuid().references(() => agents.id, { onDelete: "set null" }),
     /**
      * Isolated channel memory (docs/adr/doug-0097-channel-lead-and-context.md): facts learned here stay scoped to this
-     * channel (`reach = 'here'`, `channel_ids = [channel.id]`) and never leak out. Created by `EXTRA_COLUMNS`.
+     * channel (`reach = 'here'`, `channel_ids = [channel.id]`) and never leak out. Created by the SQLite baseline.
      */
     isolated: boolean().notNull().default(false),
     /**
      * Per-channel browser access policy (docs/adr/doug-0097-channel-lead-and-context.md): `members` (default, any
-     * authorized member), `agent` (only `browserAgentId`), or `none` (disabled, fail-closed). Created by `EXTRA_COLUMNS`.
+     * authorized member), `agent` (only `browserAgentId`), or `none` (disabled, fail-closed). Created by the SQLite baseline.
      */
     browserMode: text().$type<"members" | "agent" | "none">().notNull().default("members"),
     /** Designated browser agent when `browserMode === 'agent'` (docs/adr/doug-0097-channel-lead-and-context.md). */

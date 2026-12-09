@@ -1,15 +1,5 @@
 import { sql } from "drizzle-orm";
-import {
-  foreignKey,
-  index,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-  unique,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { foreignKey, index, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { machines } from "./machines";

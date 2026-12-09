@@ -1,32 +1,27 @@
+import { channelIconFile, removeChannelIcon, setChannelIcon } from "@dougbot/engine/avatars";
 import {
-  archiveChannel,
-  CHANNEL_BROWSER_MODES,
-  CHANNEL_DISPLAY_NAME_MAX,
-  CHANNEL_KEYS,
-  CHANNEL_LEAD_MODES,
-  channelIconFile,
-  channelMembersDetail,
   createChannelCategory,
-  deleteChannel,
   deleteChannelCategory,
-  listArchivedChannels,
   listChannelCategories,
-  listChannelOverrides,
-  listPins,
-  pinMessage,
   placeChannel,
   placeChannelCategory,
-  removeChannelIcon,
-  removeChannelMember,
   renameChannelCategory,
+} from "@dougbot/engine/channel-categories";
+import { deleteChannel } from "@dougbot/engine/channel-deletion";
+import { listChannelOverrides, setChannelOverride } from "@dougbot/engine/channel-permissions";
+import { CHANNEL_BROWSER_MODES, CHANNEL_LEAD_MODES } from "@dougbot/engine/channel-policies";
+import {
+  archiveChannel,
+  CHANNEL_DISPLAY_NAME_MAX,
+  listArchivedChannels,
+  removeChannelMember,
   requireChannelAccess,
   setChannelAgentAutoReply,
-  setChannelIcon,
-  setChannelOverride,
   unarchiveChannel,
-  unpinMessage,
-  updateChannel,
-} from "@dougbot/engine";
+} from "@dougbot/engine/channels";
+import { channelMembersDetail, updateChannel } from "@dougbot/engine/management";
+import { CHANNEL_KEYS } from "@dougbot/engine/permissions";
+import { listPins, pinMessage, unpinMessage } from "@dougbot/engine/pins";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { imageFile } from "../../http/image-file";

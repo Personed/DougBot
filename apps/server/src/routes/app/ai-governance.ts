@@ -1,32 +1,34 @@
+import { requireGovernanceReader } from "@dougbot/engine/ai-governance/access";
 import {
   ACCESS_REVIEW_CADENCES,
   accessReviewCadence,
-  aiInventory,
-  aiSystemCard,
   closeAccessReview,
-  createAiIncident,
-  DATA_CLASSES,
   decideAccessReviewItem,
   getAccessReview,
-  humanOversight,
-  IMPACT_QUESTIONS,
-  INCIDENT_LIMITS,
-  INCIDENT_SEVERITIES,
-  INCIDENT_STATUSES,
   listAccessReviews,
-  listAiIncidents,
-  listImpactAssessments,
-  OVERSIGHT_MONTHS_MAX,
   openAccessReview,
-  providerDataFlows,
+  setAccessReviewCadence,
+} from "@dougbot/engine/ai-governance/access-reviews";
+import {
+  IMPACT_QUESTIONS,
+  listImpactAssessments,
   REVIEW_DAYS_MAX,
   REVIEW_DAYS_MIN,
   REVIEW_EVERY_DAYS,
-  requireGovernanceReader,
   saveImpactAssessment,
-  setAccessReviewCadence,
+} from "@dougbot/engine/ai-governance/assessments";
+import { DATA_CLASSES } from "@dougbot/engine/ai-governance/data-classes";
+import { providerDataFlows } from "@dougbot/engine/ai-governance/data-flows";
+import {
+  createAiIncident,
+  INCIDENT_LIMITS,
+  INCIDENT_SEVERITIES,
+  INCIDENT_STATUSES,
+  listAiIncidents,
   updateAiIncident,
-} from "@dougbot/engine";
+} from "@dougbot/engine/ai-governance/incidents";
+import { aiInventory, aiSystemCard } from "@dougbot/engine/ai-governance/inventory";
+import { humanOversight, OVERSIGHT_MONTHS_MAX } from "@dougbot/engine/ai-governance/oversight";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 import { ApprovalsLevel } from "./schemas";

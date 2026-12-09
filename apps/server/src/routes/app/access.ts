@@ -1,15 +1,13 @@
+import { accessMatrix, getAgentAccess, setAgentAccess } from "@dougbot/engine/access";
 import {
-  accessMatrix,
-  getAgentAccess,
   getAgentMergeRepositories,
   getAgentRepositories,
-  isRightHandId,
   MAX_AGENT_REPOSITORIES,
-  publishMachineAgentsChanged,
-  setAgentAccess,
   setAgentMergeRepositories,
   setAgentRepositories,
-} from "@dougbot/engine";
+} from "@dougbot/engine/git/repos";
+import { publishMachineAgentsChanged } from "@dougbot/engine/machines";
+import { isRightHandId } from "@dougbot/engine/right-hand";
 import { createRoute, z } from "@hono/zod-openapi";
 import { OthersQuery } from "./connectors-custom";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

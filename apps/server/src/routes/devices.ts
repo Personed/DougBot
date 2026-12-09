@@ -1,28 +1,26 @@
 import { OS_PERMISSIONS, pairAddress } from "@dougbot/adapters";
 import {
   approveDeviceJoin,
-  cancelWifiPairing,
   connectLinkInfo,
   connectLinkState,
   createConnectLink,
-  deleteMachine,
   denyDeviceJoin,
-  forgetPhone,
-  listDevices,
-  lookForPhones,
-  normalizeUserCode,
   openConnectLink,
+} from "@dougbot/engine/device-links";
+import {
+  cancelWifiPairing,
+  lookForPhones,
   openXcode,
   pickIphoneOverWifi,
   startWifiPairing,
-  stopPhone,
-  updateComputerDevice,
-  updatePhoneDevice,
-  ValidationError,
   wifiIphones,
   wifiPairingState,
   xcodeFix,
-} from "@dougbot/engine";
+} from "@dougbot/engine/device-wifi";
+import { forgetPhone, listDevices, stopPhone, updateComputerDevice, updatePhoneDevice } from "@dougbot/engine/devices";
+import { ValidationError } from "@dougbot/engine/errors";
+import { normalizeUserCode } from "@dougbot/engine/machine-device";
+import { deleteMachine } from "@dougbot/engine/machines";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import {

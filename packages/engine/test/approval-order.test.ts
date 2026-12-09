@@ -13,7 +13,7 @@ afterEach(async () => {
 const WHY = "A pessoa pediu para responder os e-mails de feedback.";
 const FIRST = "3f2a9c1e-5b7d-4e8f-a1c2-d3e4f5a6b7c8";
 const SECOND = "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f";
-const THIRD = "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b";
+const _THIRD = "9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b";
 
 const sent: string[] = [];
 const mail: ToolSource = {

@@ -5,10 +5,11 @@ yourself, the DougBot team implements it in your company: join the list at
 [dougbot.app](https://dougbot.app/#lista). Changing it without publishing your changes, or reselling it under your own brand,
 takes a [commercial license](COMMERCIAL.md).
 
-DougBot runs as two containers: Postgres 18 with the pgvector extension, and the app, one Bun
-process that serves the web app, the API and the WebSockets and runs the background workers. On
-Tailscale, a third puts it on your private network with HTTPS. Migrations run when the app starts.
-Everything it keeps is in Postgres, except uploaded files, which the compose file stores in a volume.
+DougBot runs as one app container: a Bun process that serves the web app, the API and the
+WebSockets, runs the background workers, and opens its embedded SQLite database. On Tailscale, a
+second container puts it on your private network with HTTPS. Migrations run when the app starts.
+Everything persistent — the database, uploaded files and messaging state — lives in the unified
+`/app/data` volume.
 
 `PUBLIC_URL` must be the exact address people open, scheme, host and port included
 (`https://dougbot.tail1234.ts.net`, `https://chat.example.com`, or `http://localhost:3000` on your
@@ -32,9 +33,9 @@ never sent to browsers.
   Docker).
 - Nothing else: the installer fetches the Bun it runs the setup on. The same setup also runs from the
   app's image.
-- Sizing has not been measured yet. As a starting point for a small team: 2 vCPUs, 4 GB of RAM and
-  20 GB of disk. The image is large (about 2 GB of dependencies), and the database and the files
-  volume grow with use.
+- A small team can start with 1 vCPU, 1 GB of RAM and 20 GB of disk. The app itself settles below
+  200 MB of RSS after startup without optional services; the image is large (about 2 GB of
+  dependencies), and the `/app/data` volume grows with use.
 - To reach it from your phone and your team, a Tailscale account (signing up is free): private HTTPS,
   no domain and no open port. Or, for a public instance, a domain whose DNS points at the server, and
   ports 80 and 443 open. With neither, the setup's default keeps DougBot on this machine only, opened
@@ -504,7 +505,7 @@ A failure names the check, what happened and the fix:
 | Address | `grep '^PUBLIC_URL=' .env` | `PUBLIC_URL=https://dougbot.<tailnet>.ts.net` |
 | App | `curl -fsS http://127.0.0.1:3000/api/health` | `{"status":"ok",…}` |
 | End to end, from a device in the tailnet | `curl -fsS https://dougbot.<tailnet>.ts.net/api/health` | the same |
-| Containers | `docker compose ps` | `postgres`, `dougbot` and `tailscale` up and `healthy` |
+| Containers | `docker compose ps` | `dougbot` and `tailscale` up and `healthy` |
 
 **Troubleshooting.** `check` names what failed:
 
@@ -659,19 +660,18 @@ laptop. By hand, in an empty directory:
 
 ```sh
 curl -fsSLO https://dougbot.app/install/docker-compose.yml
-(umask 077 && printf 'DOUGBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" "$(openssl rand -hex 24)" > .env)
+(umask 077 && printf 'DOUGBOT_SECRET=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" > .env)
 docker compose up -d
 ```
 
 The `umask` in parentheses makes `.env` readable by you alone without changing your shell's. Then
 open http://localhost:3000 and create the owner account.
 
-`.env` holds three values:
+`.env` holds two values:
 
 - `DOUGBOT_SECRET` signs sessions and encrypts every key organizations store (model providers,
   connectors, mailboxes, databases). Back it up apart from the database: a database restored without
   it has all of those keys unreadable.
-- `POSTGRES_PASSWORD` goes into the database URL the compose file builds, so it stays hex.
 - `PUBLIC_URL`, as above.
 
 Tailscale by hand: add `COMPOSE_PROFILES=tailscale` and `TS_AUTHKEY=<the key>` to `.env`, and run
@@ -696,183 +696,37 @@ port past the host's firewall.
 <summary><b>On this computer, without Docker</b></summary>
 
 DougBot also runs as one program with its database built in, with nothing else to install: no
-Docker, no Postgres to set up. The desktop app's **Run DougBot on this computer** does it with no
-terminal (below). `install.sh` can't do it without Docker yet. On a Mac or a PC, use the app. By hand,
-from a release package, further below.
+Docker and no database server. The desktop app's **Run DougBot on this computer** does it with no
+terminal. `install.sh` can't do it without Docker yet.
 
-- **The database is PGlite:** real Postgres compiled to WebAssembly, running inside that program,
-  with pgvector. It's the same engine the tests run on, so the migrations and the queries are the
-  same as with Docker.
-- **Everything lives in one folder,** `~/.agentes`: the database in `db/`, uploaded files in `files/`
-  (`FILES_DIR`), the settings in `.env`, the log in `logs/server.log`. Jobs already live in the
+- **The database is embedded SQLite:** one local file opened with Bun's native SQLite driver. The
+  same database format is used by the Docker image and by the native program.
+- **Everything lives in one folder,** `~/.agentes`: the database in `data/dougbot.db`, uploaded
+  files in `files/`, the settings in `.env`, the log in `logs/server.log`. Jobs already live in the
   database, and live updates run in memory.
-- **Its limits:** one process, which answers queries one at a time, for a person or a small team,
-  while that computer is on. It takes about 0.5 to 1 GB of memory. Each change reaches the disk before
-  it's confirmed, as with Postgres, but nothing makes backups for you: copy the folder now and then,
-  with it stopped (Backing up, below). Moving the database or upgrading it takes memory of about ten
-  times its size (`du -sh ~/.agentes/db`): with 8 GB, up to about 500 MB. For a bigger team or a
-  server that's always on, use the one-command install with Docker and full Postgres. Moving there
-  later is a dump and a restore (below).
+- **Its limits:** one process, for a person or a small team, while that computer is on. The process
+  settles below 200 MB of RSS after startup in the default configuration. Nothing makes backups for
+  you: copy the folder now and then, with it stopped. For a bigger team or a server that's always
+  on, use the one-command install with Docker.
 
-It listens on this computer only (`127.0.0.1`), and answers only at its own address (opened as
-`localhost`, it sends the browser there). To reach it from your phone or a teammate's computer, put it
-on your tailnet with `tailscale serve` (on this computer:
-`tailscale serve --bg --https=443 http://127.0.0.1:4310`) and set `PUBLIC_URL` in `~/.agentes/.env` to
-the `https://…ts.net` address it prints, then start it again. The desktop app does both with one
-switch.
-
-**From the desktop app** (macOS, Windows and Linux). On its first screen, click **Use your own server**,
-then **Run DougBot on this Mac** (this PC on Windows, this computer on Linux). On Windows the folder is
-`%USERPROFILE%\.agentes`. Your name comes from this computer; type
-your email (your team sees it). **Reach it from your phone and teammates** puts it on your tailnet
-(off; you can turn it on later), and **Send anonymous usage statistics** is on (it writes `TELEMETRY`
-in `~/.agentes/.env`). **Start DougBot** then prepares the folder and the database (the first time
-takes a little longer), starts it, creates your owner account, makes this computer your agents'
-computer and opens DougBot, signed in.
-
-- **It runs inside the app.** It starts with the app (Open at login turns on), starts again by itself
-  if it stops, and stops when you quit the app (which asks first: nobody can use it until you open the
-  app again). Its files come with the app and update with it; the previous version and a copy of the
-  database stay in `~/.agentes`, and an update that doesn't answer within 3 minutes goes back to them by
-  itself, and stays there until the next version.
-- **Only its own answer counts.** Other programs and accounts on this computer can listen on its port,
-  so the app trusts the server only once its own process answers there (it names itself in
-  `~/.agentes/server.json`, which only you can write). Until then nothing of yours goes to that port: not
-  your sign-in, not this computer's token, not your agents' connections (they pause while it is down).
-  If something else holds the port when it starts, it moves to a free one. With reach on, Tailscale
-  shares it only while it runs.
-- **Agents with Commands on can reach everything on this Mac**, the server's data in `~/.agentes`
-  included. Commands are on by default. Turn them off in the app's **Preferences › Tools**.
-- **No password:** the app signs you in, and on its sign-in screen **Continue on this Mac** does it again
-  whenever your session ends, for as long as your account exists. For a browser on another device, add one in
-  **Settings › Your account**, **Add a password**.
-- **When the owner deletes their account** (**Settings › Your account**), it goes for good 7 days later,
-  with the workspaces only they were in; before then, signing in and pressing **Restore account** brings it
-  back. After that, with no account left, the app opens its welcome window on the account step to make a new
-  owner. With other accounts left, **Continue on this Mac** signs no one in, and each person signs in with
-  their own email.
-- **Preferences › Servers › DougBot on this Mac:** reach (Tailscale needs HTTPS turned on for your
-  tailnet, which **Turn it on** opens; on Linux, connect Tailscale with `sudo tailscale up`, and run
-  `sudo tailscale set --operator=$USER` once), the phone's QR code, usage statistics, **Back up now**
-  (`~/.agentes/backups/agentes-<date>.tar.gz`, with the database, the files and `.env`), Restart, Stop,
-  and **Stop running it here…**, which keeps its data and stops its agents here; **Start it here** there
-  brings both back.
-- **Erase and start over…**, beside it: stops it, moves `~/.agentes` whole to
-  `~/DougBot erased <YYYY-MM-DD>` (a number after it when that name is taken), deletes its agents'
-  homes for this computer in `~/.agentes-runner/orgs`, forgets its addresses and their sign-ins in the
-  app, and opens the welcome window for a new setup with a new owner. Its workspaces go for everyone; the
-  agents' files in `~/dougbot` stay. Only for the folder the app made, never a terminal install's.
-  To bring it back: quit the app, move a newer `~/.agentes` out of the way, rename the erased folder to
-  `~/.agentes`, and set it up on this computer again. It starts with its workspaces and its owner (the
-  owner key is in the folder); its agents' homes are gone, so they sign in again.
-- **The Trash removes nothing.** All of the above lives outside the app, so trashing it leaves every folder
-  and doesn't stop a running app. To remove it entirely, in this order: turn off **Open at login**
-  (**Preferences › General**), quit the app (**Quit DougBot**: on a Mac in the DougBot menu or
-  ⌘Q, on Windows and Linux from its icon by the clock; **Quit** if it asks; closing the window only hides
-  it), delete the app, stop a server you installed in `~/.agentes` from the terminal with its own
-  `~/.agentes/app/<version>/bin/agentes-server service uninstall` (quitting the app doesn't stop it), then
-  delete your data, `~/.agentes`, every `~/DougBot erased …`, `~/.agentes-runner`
-  (the agents' homes: their browsers and sign-ins) and `~/dougbot` (the agents' files), and the app's own
-  settings, window sign-ins and logs: on a Mac every `app.dougbot.desktop*` in
-  `~/Library/Application Support`, `Caches`, `HTTPStorages`, `Logs`, `Preferences` and `WebKit`, and
-  `~/Library/LaunchAgents/DougBot.plist`; on Windows `%APPDATA%\app.dougbot.desktop` and
-  `%LOCALAPPDATA%\app.dougbot.desktop`; on Linux `~/.config/app.dougbot.desktop` and
-  `~/.local/share/app.dougbot.desktop`.
-- **Something went wrong?** **Copy details** copies what the app knows, the setup's steps and the end of
-  `~/.agentes/logs/server.log`.
-- A server you installed in `~/.agentes` from the terminal stays the terminal's: while it runs, the app
-  offers **Use it** instead, and opens its owner link while it waits for its owner; when it isn't
-  running, start it the way you installed it.
-- **Moving it to a server:** quit the app, dump the database with the app's own copy of the server,
-  then follow Moving to Docker (below) from step 2. On a Mac:
-  `BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql`
-  (on Linux, the deb's `/opt/DougBot/resources/bin/agentes-runner` in its place, `/usr/bin/agentes-runner`
-  in app 0.8.19 and earlier).
-
-**Usage statistics.** Like any self-hosted install, it sends DougBot an anonymous usage report
-once a day (Optional services and what they receive lists every field in it). To turn it off, put
-`TELEMETRY=off` in `~/.agentes/.env` and start it again (the desktop app's **Send anonymous usage
-statistics** switch does that), or use the switch in **Settings → General → Usage statistics**.
-Installed by hand, `agentes-server telemetry` prints the next report and sends nothing (with the server
-stopped); while it runs, and from the desktop app, **See what is sent** there shows the same.
-
-**By hand.** From the first `v<version>` release, each release has a package per computer, `agentes-native-<version>-<os>-<arch>.tar.gz`
-(`darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`), its Bun included, and `native.json`, which
-names each package's SHA-256. Check it, then:
-
-```sh
-mkdir -p ~/.agentes/app
-tar -xzf agentes-native-1.4.0-linux-x64.tar.gz -C ~/.agentes/app --strip-components 1
-~/.agentes/app/1.4.0/bin/agentes-server --data ~/.agentes
-```
-
-The first start makes the folder (readable by you only) and its `.env`, with a new `DOUGBOT_SECRET`
-and a free port from 4310, migrates the database and answers at `http://127.0.0.1:4310` (it prints the
-address; `PORT` in `.env` changes it). Open it and create the owner account: the first account owns the
-installation, unless `OWNER_CLAIM_SHA256` keeps it for an owner link (Configuration, Sign-up). `DOUGBOT_SECRET`
-encrypts the keys organizations store: it travels with the folder in a backup, and changing it makes
-them unreadable.
-
-| Command (each takes `--data <folder>`, default `~/.agentes`) | Does |
-| --- | --- |
-| `agentes-server` | Runs it until Ctrl-C. In-progress agent runs get 20 seconds to finish. |
-| `agentes-server service install` | Starts it with this computer: at login on macOS (launchd), from boot on Linux (a systemd user unit, kept after you log out). `uninstall` and `status` too. |
-| `agentes-server migrate` | Updates the database to this version, then exits (every start does it too). |
-| `agentes-server db dump --out agentes.sql` | The whole database as SQL. |
-| `agentes-server db restore --in agentes.sql` | A dump into a folder with no database yet (or the upgrade, below). If it fails, the folder stays as it was. |
-| `agentes-server db check` | Opens the database and prints what wrote it. |
-| `agentes-server telemetry` | Prints the next usage report, exactly, and sends nothing. |
-| `agentes-server version` | Its version, and its PGlite's and Postgres's. |
-
-On a Mac the service starts when you log in, so a Mac mini that must come back by itself after a
-power cut needs automatic login (System Settings › Users & Groups; FileVault turns it off) and **Start
-up automatically after a power failure** (System Settings › Energy).
-
-When it stops at once, its exit code says why: 3, another `agentes-server` (or another program) uses
-that folder (the message names its process); 4, the database needs an upgrade (below); 5, another
-program uses the port (set `PORT` in `.env`). Its log, `~/.agentes/logs/server.log`, says it too.
+It listens on this computer only (`127.0.0.1`), and answers only at its own address. To reach it
+from your phone or a teammate's computer, put it on your tailnet with `tailscale serve` and set
+`PUBLIC_URL` in `~/.agentes/.env` to the `https://…ts.net` address it prints, then start it again.
+The desktop app does both with one switch.
 
 **Backing up.** Stop it (Ctrl-C, or `agentes-server service uninstall`), copy the whole folder
 (`~/.agentes`, with the master secret in its `.env`, `DOUGBOT_SECRET` or, where the desktop app wrote
-it, `AGENTES_SECRET`, which the keys stored in the database need),
-then start it again (`service install`). To restore, put the folder back. A dump (`db dump`) is the
-other way, for moving the data elsewhere; it holds the database, without `files/` or `.env`.
+it, `AGENTES_SECRET`), then start it again (`service install`). To restore, put the folder back.
+`agentes-server db dump` makes a binary copy of the SQLite database alone; it does not include
+`files/` or `.env`.
 
 **Upgrading** is extracting the new version beside the old one, then running its `service install`
-once, so the service starts the new version (by hand, start the new one on the same folder):
+once, so the service starts the new version on the same folder. SQLite migrations run when it starts.
 
-```sh
-~/.agentes/app/1.5.0/bin/agentes-server service install --data ~/.agentes
-```
-
-When a version moves PGlite to a new Postgres major (its release notes say so), the new one refuses
-the old folder with exit 4 until it is upgraded, with the server stopped: `db dump` with the old
-version, then `db restore` with the new one, which keeps the old database in `backups/`, then the new
-version's `service install`:
-
-```sh
-~/.agentes/app/1.4.0/bin/agentes-server service uninstall
-~/.agentes/app/1.4.0/bin/agentes-server db dump --data ~/.agentes --out ~/agentes-upgrade.sql
-~/.agentes/app/1.5.0/bin/agentes-server db restore --data ~/.agentes --in ~/agentes-upgrade.sql
-~/.agentes/app/1.5.0/bin/agentes-server service install --data ~/.agentes
-```
-
-**Moving to Docker.** The dump restores into the Docker install's Postgres 18:
-
-1. Stop it (`agentes-server service uninstall`, or Ctrl-C), then dump:
-   `agentes-server db dump --data ~/.agentes --out agentes.sql`.
-2. Install with Docker, but don't start the app yet (`curl -fsSL https://dougbot.app/install | sh -s -- --no-start`,
-   or This machine only, by hand). In the new install's `.env`, set `DOUGBOT_SECRET` to the master
-   secret of `~/.agentes/.env` (`DOUGBOT_SECRET` there, or `AGENTES_SECRET` where the desktop app wrote
-   it), replacing the one the setup made: with both lines and two values, the server doesn't start. Then
-   start only the database, `docker compose up -d postgres`.
-3. Restore into it, still empty:
-   `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.
-4. Start the app, `docker compose up -d`, copy the uploaded files into its volume, and give them to
-   the app's user:
-   `docker compose cp ~/.agentes/files/. dougbot:/data/files/`, then
-   `docker compose run --rm --no-deps -u root --cap-add CHOWN --cap-add DAC_OVERRIDE --entrypoint chown dougbot -R bun:bun /data/files`.
-   Sign in as before.
+**Moving to Docker.** Because both modes use the same SQLite file, stop the native server, copy
+`~/.agentes/data/dougbot.db` into the Docker installation's `/app/data` volume as `dougbot.db`, copy
+`~/.agentes/files` into `/app/data/files`, and keep the same master secret in the Docker install's
+`.env`. Then start the container.
 
 </details>
 
@@ -970,7 +824,6 @@ ones a self-hosted instance usually touches:
 | `PUBLIC_URL` | `http://localhost:3000` | The exact address people open. |
 | `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://dougbot.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
 | `DOUGBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the DougBot name has it as `AGENTES_SECRET`, which is still read: keep that line as it is. |
-| `POSTGRES_PASSWORD` | required | Database password. Read by the compose file only. |
 | `DOUGBOT_IMAGE` | `ghcr.io/dougbotapp/dougbot:latest` | The image to run. A version tag or a digest holds a version. |
 | `AUTO_UPDATE`, `AUTO_UPDATE_EVERY` | `on`, `5` | The updater service brings each new version on its own, looking every so many minutes (Upgrades). `off` turns it off. |
 | `BIND_ADDRESS`, `HOST_PORT` | `127.0.0.1`, `3000` | Where the compose file publishes the app. |
@@ -1068,7 +921,7 @@ sign-in page then emails a link to the web app's reset page (`/reset-password`).
   doesn't say it, the app shows both: run the one whose name your compose file has. If you renamed the service, set
   `DOUG_COMPOSE_SERVICE` to your name under its `environment`.
 
-**WhatsApp numbers.** People who manage connectors connect WhatsApp numbers by QR code, and the people each number lists read and answer its conversations in the app. It runs on Evolution Go (Apache-2.0), a separate service that speaks WhatsApp Web: WhatsApp offers no API for an ordinary number, so a number can be banned for it. The compose file pulls DougBot's image of it, `ghcr.io/dougbotapp/whatsapp`, built from `deploy/whatsapp` and kept up to date with WhatsApp's changes (`WHATSAPP_GATEWAY_IMAGE` names another; a server that built `evolution-go:local` by hand from the older instructions should drop that line from `.env`, or the setup does it). Add `whatsapp` to `COMPOSE_PROFILES`, set `WHATSAPP_GATEWAY_URL=http://whatsapp:8080`, `WHATSAPP_HOOK_URL=http://dougbot:3000` and a long random `WHATSAPP_GATEWAY_KEY`, and `docker compose up -d`. Its two databases (`evogo_auth`, `evogo_users`) are made beside the app's on the same Postgres, which the backup's dump of the app's database doesn't include: they hold the sessions, so after a restore each number reads a new QR code. No port is published, so only the app reaches it. The gateway keeps the sessions; the conversations are stored in the app's database, from the moment a number connects with what the phone sends of its earlier conversations when it is linked (how far back is WhatsApp's choice, and a conversation's older messages can be asked of the phone from the app). A number may have one of the workspace's agents answer it, turned on in the number's settings: it answers only someone who wrote, with that agent's own AI account and no tools, stays quiet for an hour in a conversation a person answered, and hands over to a person what it can't answer. `WHATSAPP_DEVICE_NAME` is what a phone lists under "Linked devices", and `WHATSAPP_MEMORY` (1g) the most memory it may take.
+**WhatsApp numbers.** WhatsApp is moving to the embedded whatsmeow gateway. This storage architecture no longer runs the legacy Evolution/PostgreSQL gateway in the compose file; use the whatsmeow gateway deployment for new installations.
 
 **Changing an account's email** (Settings › Your account › Email). With email set up, the person types the new
 address, then a code sent to the current one, or signs in again when they can't open that inbox (or when the account
@@ -1094,13 +947,13 @@ Recordings are kept with your files, outside the Drive, for `VOICE_RETENTION_DAY
 | This machine, below | `http://embeddings:8080/v1` | `Qwen/Qwen3-Embedding-0.6B`, `BAAI/bge-m3` or `ibm-granite/granite-embedding-311m-multilingual-r2` |
 | Ollama, vLLM or llama.cpp of your own | its address, ending in `/v1` | the name it serves the model under |
 
-The model may give at most 1024 numbers per vector; fewer are padded with zeros. The Qwen3 models get the instruction their queries need only under their names above, so a server that names them otherwise (Ollama's `qwen3-embedding`) gets plain queries. `EMBEDDINGS_KINDS` says what gets vectors: memories (`context_item`) by default; `context_item,wiki,file,issue,action` adds wiki pages, files, tasks and the team's actions, and `message` messages, which are most of what is indexed and whose vectors would take most of the disk. The rest is found by its words. At each start, every workspace's documents of those kinds that this model hasn't embedded get their vectors in the background, so turning vectors on, changing the model or adding a kind needs nothing else. A query waits at most `EMBEDDINGS_QUERY_TIMEOUT_MS` (1.5 seconds) for its vector; when the server is late or down, that search goes on with words alone, and three failures in a row go to error reports, once. Each workspace's usage shows the vectors' cost (kind `embedding`) at the model's list price, also when the model runs on a server of your own (granite, which DeepInfra doesn't host, costs nothing there). Without `EMBEDDINGS_PROVIDER`, search is full-text, as on any install with only Postgres.
+The model may give at most 1024 numbers per vector; fewer are padded with zeros. The Qwen3 models get the instruction their queries need only under their names above, so a server that names them otherwise (Ollama's `qwen3-embedding`) gets plain queries. `EMBEDDINGS_KINDS` says what gets vectors: memories (`context_item`) by default; `context_item,wiki,file,issue,action` adds wiki pages, files, tasks and the team's actions, and `message` messages, which are most of what is indexed and whose vectors would take most of the disk. The rest is found by its words. At each start, every workspace's documents of those kinds that this model hasn't embedded get their vectors in the background, so turning vectors on, changing the model or adding a kind needs nothing else. A query waits at most `EMBEDDINGS_QUERY_TIMEOUT_MS` (1.5 seconds) for its vector; when the server is late or down, that search goes on with words alone, and three failures in a row go to error reports, once. Each workspace's usage shows the vectors' cost (kind `embedding`) at the model's list price, also when the model runs on a server of your own (granite, which DeepInfra doesn't host, costs nothing there). Without `EMBEDDINGS_PROVIDER`, search is full-text, as on any install without vectors.
 
 **Search across languages on this machine.** The `embeddings` profile runs Hugging Face's text-embeddings-inference on this server's CPU: add `embeddings` to `COMPOSE_PROFILES`, set `EMBEDDINGS_PROVIDER=openai` and `EMBEDDINGS_URL=http://embeddings:8080/v1`, then `docker compose up -d`. It serves `EMBEDDING_MODEL`, Qwen3-Embedding-0.6B by default; `BAAI/bge-m3` gives vectors of the same size, and `ibm-granite/granite-embedding-311m-multilingual-r2` is about twice as fast on a CPU. Its first start downloads the model from Hugging Face into its volume (about 1.2 GB for Qwen3-Embedding-0.6B), so its network reaches the internet; what it embeds never leaves this machine. By default it takes up to 2 CPUs and 3 GB of memory (`EMBEDDINGS_CPUS`, `EMBEDDINGS_MEMORY`, with `EMBEDDINGS_THREADS` threads; Docker refuses more CPUs than the machine has), in batches of at most 2,048 tokens (`EMBEDDINGS_BATCH_TOKENS`). If `docker compose logs embeddings` shows it restarting for memory, give it `EMBEDDINGS_MEMORY=4g`. On a CPU a query's vector can take a second or more, and longer while it embeds a batch, so set `EMBEDDINGS_QUERY_TIMEOUT_MS=3000`: an agent's run then starts up to 3 seconds later when the server is busy, and past that its memory search goes on words. The image is for x86-64 servers only. Nothing waits for the service: while it starts, or if it is down, search goes on words alone.
 
-**Files.** The compose file stores uploaded files (Drive files, attachments, photos) in the `files`
-volume. With all four `S3_*` variables set they go to that bucket instead, and with neither, into
-Postgres. Choose before the first upload: a file stays in the store it was written to. An
+**Files.** The compose file stores uploaded files (Drive files, attachments, photos) under
+`/app/data/files` in the unified data volume. With all four `S3_*` variables set they go to that
+bucket instead. Choose before the first upload: a file stays in the store it was written to. An
 organization can also keep its files in a bucket of its own (**Settings → Storage**).
 
 **Social and ads connectors of our own (optional).** Telegram needs nothing from you: each workspace makes a bot with
@@ -1902,7 +1755,7 @@ Within a minute it shows as "This server's computer" in each of those organizati
 without a computer start using it; admins stop it per organization there. `HOST_COMPUTER_TOKEN` can't
 be set with `ALLOW_SIGNUP=true`, and a new token retires the old one's connections when the server
 restarts. Its agents reach the app at the address the runner connects to and the ports Docker publishes
-on public addresses (Caddy's 80 and 443), never Postgres or the containers' network; a service you run
+on public addresses (Caddy's 80 and 443), never the containers' internal network; a service you run
 natively on this machine for them takes `sudo dougbot-runner services allow tcp/<port>` (`tcp/443` for
 DougBot behind a `tailscale serve`, an nginx or a Caddy outside Docker). The Kotlin compile daemon
 doesn't run there: the computer keeps the default uid range, and Kotlin compiles inside Gradle.
@@ -2053,20 +1906,13 @@ migration in a way the migration waits for too, so neither ends. Stop `migrate` 
 Migrations only go forward, and a version refuses to start on a database that a newer one migrated.
 Take a dump before a big jump (Backups below): rolling back is the previous pin plus that dump.
 
-The compose file pins the Postgres image too, by version and digest, so the database image changes
-only when a release's compose file moves that pin. The new file, `docker compose pull` and
-`docker compose up -d` then recreate the `postgres` container on the new image, keeping the `pgdata`
-volume. That covers Postgres 18 minor releases and pgvector updates; a new Postgres major version
-can't open the old data directory, so moving to one takes a dump and a restore into a new volume.
-
 </details>
 
 <details>
 <summary><b>Rebooting the server</b></summary>
 
-A reboot stops every container at once, so Postgres can go before the app saves the runs in
-progress. Stop the app first: runs get up to 20 s to finish, and the rest are saved and go on when it
-starts again.
+A reboot stops every container at once. Stop the app first: runs get up to 20 s to finish, and
+the rest are saved and go on when it starts again.
 
 ```sh
 docker compose stop dougbot
@@ -2088,61 +1934,15 @@ back. On Tailscale, run it from another device in your tailnet.
 <details>
 <summary><b>More at once: worker processes</b></summary>
 
-The app runs its jobs (agents' runs, routines, messages' routing, notifications, emails) in its own
-process: 48 at once to start with, 12 of them kept for the quick ones. While jobs wait for a slot, it
-gives itself more, every 30 seconds: agents' runs as far as half of its memory holds them, about 4 MB
-each while they wait on their model or their computer, and quick jobs up to 4 per database connection
-(`DATABASE_POOL_MAX`), never while its processor, its database or its memory is what jobs wait on. Its
-memory is its container's limit when it has one; beside Postgres and the speech server on one computer,
-it counts only what it holds and what was free there when it started.
-Workspaces take turns, so one workspace's burst of routines makes only that workspace wait. When jobs
-keep waiting anyway, the log says so, with `add a worker process`, and so do the error reports when
-they are on (`SENTRY_DSN`).
+This SQLite architecture is intentionally one process. The app runs its jobs (agents' runs,
+routines, messages' routing, notifications and emails) in-process: 48 at once to start with, 12 of
+them kept for quick jobs. Workspaces take turns, so one workspace's burst of routines makes only
+that workspace wait.
 
-A worker process runs jobs only: it answers its health check and nothing else over HTTP, and leaves
-pushes to the app, the process that knows who has the app open. Add one in a
-`docker-compose.override.yml` beside the compose file (upgrades replace `docker-compose.yml`), with the
-same image and settings. It leaves the migrations to the app and starts once the app is up:
-
-```yaml
-services:
-  dougbot-worker:
-    image: "${DOUGBOT_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}"
-    env_file: .env
-    environment:
-      DATABASE_URL: "postgres://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dougbot}"
-      FILES_DIR: /data/files
-      SERVER_ROLE: worker
-      RUN_MIGRATIONS_ON_BOOT: "false"
-    volumes:
-      - files:/data/files
-    depends_on:
-      postgres:
-        condition: service_healthy
-      dougbot:
-        condition: service_healthy
-    networks: [default, speech, embeddings]
-    restart: unless-stopped
-    stop_grace_period: 40s
-    init: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    read_only: true
-    tmpfs:
-      - /tmp
-```
-
-Then `docker compose up -d`. Every process takes jobs from the same queue in Postgres, each job on one
-process at a time (a job whose process stopped mid-way runs again once its lease ends, which jobs are
-written for), so each worker adds as many jobs at once as the app runs. Each process keeps up to
-`DATABASE_POOL_MAX` connections (20), plus one it listens on: keep their sum under Postgres's
-`max_connections` (100 in the compose file's Postgres). Before a reboot, stop the worker with the app
-(`docker compose stop dougbot dougbot-worker`). A worker on another computer needs the app's files
-where it can reach them (`S3_*`, or Postgres without `FILES_DIR`), and one on the app's computer
-outside Docker a `PORT` of its own. The built-in database (on this computer, without Docker) belongs
-to one process and takes no worker.
+Do not add external worker daemons or scale this service horizontally: the embedded database is
+meant to be opened by the app process, and the low-memory deployment target depends on that single
+serialized writer. If jobs keep waiting, reduce optional services or move the installation to a
+larger machine.
 
 </details>
 
@@ -2173,13 +1973,10 @@ for it. The compose file copied from the checkout matches the image you built; t
 compose file it finds and downloads one only when the folder has none. `AGENTES_INSTALL_SETUP` makes
 install.sh run your build of the setup with its pinned Bun instead of the published package. When
 Docker needs root on Linux, run that line as `sudo env AGENTES_INSTALL_SETUP=… sh install.sh …`:
-sudo drops the variable otherwise. For the backup profile, build its image too:
-`docker build -t ghcr.io/dougbotapp/backup:latest deploy/backup`.
-
+sudo drops the variable otherwise.
 To upgrade, `git pull`, build the image again, copy `docker-compose.yml` again, then
 `docker compose up -d` in `~/dougbot`. Skip `docker compose pull` with a local image: it replaces it
-with the registry's (or fails while nothing is published). `docker compose pull postgres` updates
-the database image alone. The build installs every workspace's dependencies and builds the web app,
+with the registry's (or fails while nothing is published). The build installs every workspace's dependencies and builds the web app,
 so it needs more memory than running the image. The image keeps the checkout's file permissions and
 runs as an unprivileged user, so on a host whose umask is stricter than 022, clone and pull under
 `umask 022` (for example `(umask 022 && git pull)`).
@@ -2189,116 +1986,42 @@ runs as an unprivileged user, so on a host whose umask is stricter than 022, clo
 <details>
 <summary><b>Backups and restore</b></summary>
 
-An instance is three things: the database, the `files` volume (uploaded files, with the compose
-file's `FILES_DIR`), and `DOUGBOT_SECRET`. Keep the secret apart from the dumps: a dump restored
-without it has every stored key (model providers, connectors, mailboxes, databases) unreadable, and
-anyone who holds both can read those keys.
+An instance is two things: the unified `/app/data` volume and `DOUGBOT_SECRET`. The volume holds
+`dougbot.db` (the embedded SQLite database), uploaded files under `files/`, and messaging state.
+Keep the secret apart from the data copy: a database restored without it has every stored key
+(model providers, connectors, mailboxes, databases) unreadable, and anyone who holds both can read
+those keys.
 
-**Every day, to a bucket.** The `backup` service dumps the database at 03:00 UTC to a bucket on
-Cloudflare R2 or another S3-compatible store, and deletes dumps older than `BACKUP_RETENTION_DAYS`
-(14 by default). To lose less than a day if the server is lost, dump more often:
-`BACKUP_INTERVAL_HOURS=6` dumps at 03:00, 09:00, 15:00 and 21:00 UTC, and `1` every hour. Each dump is
-the whole database, so with hourly dumps a shorter `BACKUP_RETENTION_DAYS` keeps the bucket small. While
-a dump runs, an upgrade's migration that changes a table waits for it to end, and the app's requests to
-that table wait behind the migration: once a dump takes minutes, upgrade between dumps.
-Create a private bucket for the dumps alone, since they hold every message, and a key that can read,
-write and delete in it. Then add to `.env`:
-
-```sh
-S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
-S3_ACCESS_KEY_ID=...
-S3_SECRET_ACCESS_KEY=...
-S3_BACKUP_BUCKET=dougbot-backups
-```
-
-**Encrypted dumps (optional).** A dump leaves the server as `pg_dump` wrote it unless
-`BACKUP_AGE_RECIPIENT` holds an [age](https://age-encryption.org) public key (`age1…`): then each dump
-is encrypted to that key before it is uploaded, as `agentes-<stamp>.dump.age`, and the bucket's key
-alone can't read it. Only the public key sits on the server, so create the pair somewhere else
-(`age-keygen -o key.txt`, which prints the public key and keeps the private one in `key.txt`) and keep
-the private key apart from the server and from the bucket: a dump whose key is lost can't be restored.
-Add the public key to `.env` and run `docker compose up -d`:
-
-```sh
-BACKUP_AGE_RECIPIENT=age1...
-```
-
-Restoring needs `age` on the machine that restores (`apk add age`, `apt install age` or
-`brew install age`) and that private key. Switching either way is safe: `list` and the retention cover
-both names, and the dumps already in the bucket stay as they are.
-
-Add `backup` to `COMPOSE_PROFILES` too, comma-separated: `COMPOSE_PROFILES=tailscale,backup` on
-Tailscale, `https,backup` with Caddy, or `backup` alone (this machine only). Running the setup
-again keeps it. Run `docker compose up -d`: the first dump runs right away, unless the bucket has one
-from the last 26 hours (the interval plus 2), and `docker compose logs backup` shows each one. These
-`S3_*` values also serve file storage when `S3_BUCKET` is set, so the key then needs both buckets.
-Outside R2, set `S3_PROVIDER` to rclone's name for the store (`AWS`, `Minio`, `Other` and so on) and
-`S3_REGION` if it needs one. The service runs `ghcr.io/dougbotapp/backup`, published with each
-version dougbot.app runs, under `doug-<commit>` and `latest`; `DOUGBOT_BACKUP_IMAGE` holds a version the way `DOUGBOT_IMAGE` does.
-
-```sh
-docker compose run --rm backup now     # a dump right away, before a big upgrade for example
-docker compose run --rm backup list    # the dumps in the bucket
-```
-
-The dumps cover the database, files kept in Postgres included. Files in an S3 bucket stay there;
-files in the `files` volume need the commands below.
-
-**By hand**, on the server:
-
-```sh
-(
-  umask 077
-  docker compose exec -T postgres pg_dump -U dougbot -Fc dougbot > dougbot-$(date +%F).dump
-  docker compose run --rm --no-deps -T --entrypoint tar dougbot czf - -C /data/files . > files-$(date +%F).tar.gz
-)
-```
-
-The `umask` makes both files readable by you alone: they hold every message and file. The dump is
-consistent while the app runs. Schedule both and copy the results off the server (in a crontab,
-start the line with `cd /path/to/compose/dir && umask 077;` and write `\%F`).
-
-**Restore** with the app stopped, so nothing writes in between, into an emptied database: tables that
-a newer version added aren't in an older dump and would keep it from replacing the rest. A dump in
-the bucket comes down to the server first, under a name from `list`. An encrypted one (`.dump.age`)
-is decrypted with the private key, which the server doesn't have:
-
-```sh
-(umask 077 && docker compose run --rm -T backup fetch agentes-20261020-030000.dump.age > dougbot-2026-10-20.dump.age)
-age -d -i key.txt dougbot-2026-10-20.dump.age > dougbot-2026-10-20.dump
-```
-
-A dump without `.age` is ready as it comes down:
-
-```sh
-(umask 077 && docker compose run --rm -T backup fetch agentes-20261020-030000.dump > dougbot-2026-10-20.dump)
-```
-
-Then:
+**By hand, consistent and simple.** Stop the app, archive the whole volume, then start it again:
 
 ```sh
 docker compose stop dougbot
-docker compose exec -T postgres dropdb -U dougbot --force dougbot
-docker compose exec -T postgres createdb -U dougbot dougbot
-docker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot-2026-10-20.dump
-docker compose run --rm --no-deps -T --entrypoint tar dougbot xzf - -C /data/files < files-2026-10-20.tar.gz
-```
-
-Only when both restores finish without an error, start the app:
-
-```sh
+(
+  umask 077
+  docker compose run --rm --no-deps -T --entrypoint tar dougbot czf - -C /app/data . > dougbot-data-$(date +%F).tar.gz
+)
 docker compose start dougbot
 ```
 
-On a new server: the compose file and the old `.env`, `docker compose up -d --wait postgres`, the
-restore commands above (with the old `.env`, `list` and `fetch` reach the bucket from there too), then
-`docker compose up -d`. Restore into the version that took the dump or a newer one.
+The `umask` makes the archive readable by you alone: it holds every message and file. Copy it off
+the server. Because the app is stopped, SQLite's main database and WAL files are copied in a
+consistent state.
+
+**Restore** into an empty or replaceable installation, with the app stopped:
+
+```sh
+docker compose stop dougbot
+docker compose run --rm --no-deps -T --entrypoint tar dougbot xzf - -C /app/data < dougbot-data-2026-10-20.tar.gz
+docker compose start dougbot
+```
+
+On a new server, copy the old `.env` beside the compose file first so `DOUGBOT_SECRET` is the same,
+then restore the archive and run `docker compose up -d`. Restore into the version that took the
+backup or a newer one; migrations run when the app starts.
 
 On Tailscale, the new server needs a key of its own: its login stays in the old server's
-`tailscale-state` volume. On https://console.tailscale.com/admin/machines, remove the old server
-(its **⋯** menu, **Remove**) so the new one gets the same name, then run the setup in the restored
-directory instead of the last `docker compose up -d`. It asks for an auth key (or takes
-`--tailscale-key`) and writes `PUBLIC_URL` again if the name changed.
+`tailscale-state` volume. On https://console.tailscale.com/admin/machines, remove the old server so
+the new one gets the same name, then run the setup in the restored directory.
 
 </details>
 
@@ -2340,10 +2063,6 @@ agents work without the box; their coding CLIs keep their own sandboxes.
 The next request works, no restart needed. "Google Chrome didn't start" names the system libraries it
 lacks when that is why, and the runner's log keeps what Chrome printed. Each of these is also sent to
 your error reports when `SENTRY_DSN` is set.
-
-**`extension "vector" is not available` at the first start.** The database is a Postgres without
-pgvector. Use the compose file's `pgvector/pgvector` image; on a database of your own, install
-pgvector for its Postgres version (15 or newer).
 
 **`refusing to migrate: the database's migrations don't match this build`, then the app exits.** The
 `reason` in that log line says which case. "It was migrated by a newer version": the image is older

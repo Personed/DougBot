@@ -1,4 +1,4 @@
-import { type Database, type Executor, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { type Database, type Executor, eq, schema } from "@dougbot/db";
 import {
   endpointModelId,
   isAutoModel,
@@ -9,7 +9,7 @@ import {
   parseCustomModel,
 } from "@dougbot/providers";
 import type { Agent } from "./agents";
-import { agentBrainSummaries, brainModelOptions, brainOf, CLAUDE_CODE_MODELS } from "./brain-settings";
+import { agentBrainSummaries, brainOf, CLAUDE_CODE_MODELS } from "./brain-settings";
 import type { BrainPlan } from "./brains/select";
 import type { BrainKind } from "./brains/types";
 import { caches } from "./cache";

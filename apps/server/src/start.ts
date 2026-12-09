@@ -15,9 +15,6 @@ import {
   createGiphyGifs,
   createGoogleMailAdapter,
   createHttpMeetingBridge,
-  createImapConnectionTester,
-  createImapMailConnector,
-  createImapPoller,
   createKeyedGifs,
   createLogEmailSender,
   createMemoryPresence,
@@ -26,9 +23,7 @@ import {
   createMillionSendSender,
   createOnePasswordSource,
   createPhonePushSender,
-  createPostgresBlobStore,
   createPostgresDatabaseDriver,
-  createPostgresPubSub,
   createPostgresSearchResolver,
   createProcessSandboxLauncher,
   createRelayPushSender,
@@ -45,7 +40,6 @@ import {
   type KeyWrapper,
   MAIL_PRESETS,
   type MailAdapters,
-  postgresJsNotifier,
   type WebPushSender,
 } from "@dougbot/adapters";
 import { type Config, ConfigError, composioAuthConfigs, loadConfig, redactConfig } from "@dougbot/config";
@@ -56,77 +50,52 @@ import {
   ensureMessagePartitions,
   MigrationMismatchError,
 } from "@dougbot/db";
-import {
-  APP_JOB_KINDS,
-  activeRunCount,
-  adoptRestoredOperatorEvents,
-  allowPrivateOutbound,
-  allowsPrivateEndpoints,
-  annotateTwinLoop,
-  archiveReviewsWithRemovedFiles,
-  autoJoinDueMeetings,
-  backfillMemoryTrust,
-  cappedPlatformCredentials,
-  chainEveryBackfill,
-  composioRelayCredentials,
-  composioUsageHook,
-  createAgentMailAdapter,
-  // The approval portal kept in this server's own database (docs/adr/doug-0031-embedded-approval-portal.md).
-  createEmbeddedApprovalPortal,
-  createGifKey,
-  createLocalKeyWrapper,
-  createWebhookCheckpointSink,
-  defaultEmailFrom,
-  dougTeamTextsSource,
-  drainLocalRuns,
-  EMAIL_PICTURES,
-  emailArtFor,
-  enableAccountContacts,
-  enableAccountStandIns,
-  enableCaches,
-  enableOperatorEvents,
-  enableSvgRasterizer,
-  ensureRightHands,
-  fileTwinLoopIncidents,
-  type GifKey,
-  holdRunsForRestart,
-  houseKeyStore,
-  isAgentesCloud,
-  isBlockedAddress,
-  laneLimits,
-  loadDougTeamTexts,
-  memoryBudget,
-  meterComposio,
-  moveIssueComments,
-  noticeLendingComputers,
-  pollDueMeetingSessions,
-  portalHere,
-  protectHouseMaterial,
-  publicHttpsFetch,
-  queueEmbeddingBackfill,
-  relayCredentials,
-  resolveHostDns,
-  retireHostTokens,
-  retireMillionSendMailboxes,
-  SealedTextsNeedKeyError,
-  serverLending,
-  setCliSessionDefault,
-  setDougTeamTexts,
-  setDougTeamTrouble,
-  setLabPathServerDefault,
-  setMessageLinkBase,
-  setPlatformCapDefault,
-  setPortalCardFiles,
-  setRestrictionNotices,
-  setServerLending,
-  setWorkspaceComputers,
-  shareCacheInvalidations,
-  surfaceRoomFiles,
-  vapidKeys,
-  vapidSubject,
-  walletRelayCredentials,
-  widenDmHowTos,
-} from "@dougbot/engine";
+import { enableAccountContacts } from "@dougbot/engine/account-contacts";
+import { fileTwinLoopIncidents } from "@dougbot/engine/ai-governance/twin-loop";
+import { createEmbeddedApprovalPortal } from "@dougbot/engine/approval-portal-embedded";
+import { portalHere } from "@dougbot/engine/approval-portal-tasks";
+import { setPortalCardFiles, surfaceRoomFiles } from "@dougbot/engine/artifacts";
+import { annotateTwinLoop, chainEveryBackfill, createWebhookCheckpointSink } from "@dougbot/engine/audit-chain";
+import { enableAccountStandIns } from "@dougbot/engine/brains/select";
+import { enableCaches, shareCacheInvalidations } from "@dougbot/engine/cache";
+import { activeRunCount, drainLocalRuns, holdRunsForRestart } from "@dougbot/engine/cancel";
+import { setCliSessionDefault } from "@dougbot/engine/cli-session/default";
+import { setLabPathServerDefault } from "@dougbot/engine/cli-session/lab-path";
+import { composioRelayCredentials } from "@dougbot/engine/composio-relay-client";
+import { composioUsageHook } from "@dougbot/engine/connector-usage";
+import { meterComposio } from "@dougbot/engine/connectors/composio";
+import { backfillMemoryTrust, widenDmHowTos } from "@dougbot/engine/context/backfill";
+import { createLocalKeyWrapper } from "@dougbot/engine/crypto";
+import { noticeLendingComputers } from "@dougbot/engine/devices";
+import { houseKeyStore } from "@dougbot/engine/doug-team/house-key";
+import { protectHouseMaterial } from "@dougbot/engine/doug-team/protected";
+import { setDougTeamTexts, setDougTeamTrouble } from "@dougbot/engine/doug-team/texts";
+import { dougTeamTextsSource, loadDougTeamTexts, SealedTextsNeedKeyError } from "@dougbot/engine/doug-team/texts-load";
+import { defaultEmailFrom, emailArtFor } from "@dougbot/engine/email";
+import { EMAIL_PICTURES } from "@dougbot/engine/email/layout";
+import { allowsPrivateEndpoints } from "@dougbot/engine/endpoints";
+import { createGifKey, type GifKey } from "@dougbot/engine/gif-key";
+import { retireHostTokens } from "@dougbot/engine/host-computer";
+import { cappedPlatformCredentials, setPlatformCapDefault } from "@dougbot/engine/limits";
+import { enableSvgRasterizer } from "@dougbot/engine/live/svg-raster";
+import { serverLending, setServerLending, setWorkspaceComputers } from "@dougbot/engine/machines";
+import { createAgentMailAdapter } from "@dougbot/engine/mail/agent-mailbox";
+import { retireMillionSendMailboxes } from "@dougbot/engine/mail/retire-millionsend";
+import { pollDueMeetingSessions } from "@dougbot/engine/meetings";
+import { autoJoinDueMeetings } from "@dougbot/engine/meetings-hub";
+import { setMessageLinkBase } from "@dougbot/engine/message-links";
+import { allowPrivateOutbound, isBlockedAddress, publicHttpsFetch, resolveHostDns } from "@dougbot/engine/net-guard";
+import { adoptRestoredOperatorEvents, enableOperatorEvents } from "@dougbot/engine/operator-events";
+import { APP_JOB_KINDS, memoryBudget } from "@dougbot/engine/outbox";
+import { relayCredentials } from "@dougbot/engine/push-relay-client";
+import { archiveReviewsWithRemovedFiles } from "@dougbot/engine/review-files";
+import { ensureRightHands } from "@dougbot/engine/right-hand";
+import { queueEmbeddingBackfill } from "@dougbot/engine/search";
+import { setRestrictionNotices } from "@dougbot/engine/standing";
+import { moveIssueComments } from "@dougbot/engine/task-conversation";
+import { isAgentesCloud } from "@dougbot/engine/telemetry";
+import { walletRelayCredentials } from "@dougbot/engine/wallet/relay-credentials";
+import { vapidKeys, vapidSubject } from "@dougbot/engine/web-push";
 import {
   ClientConfigError,
   type ClientOverrides,
@@ -156,7 +125,6 @@ import { checkHumanCheckAtBoot, createHumanCheck } from "./http/human-check";
 import { createRouteTimings } from "./http/route-timings";
 import { createLogger, type Logger } from "./logger";
 import { marketplaceFeedSourceOf } from "./marketplace-feed";
-import { OPERATOR_API_PREFIX, serveOperatorApi } from "./operator/app";
 import { apnsKeyGaps, directPushSenders, liveActivitySender, phonePushMode, relayServeSender } from "./push-senders";
 import { createLiveSockets } from "./realtime/live";
 import { createMachineSockets } from "./realtime/machines";
@@ -534,21 +502,8 @@ async function boot(
   }
   const defaults: Adapters = {
     search: createPostgresSearchResolver(database.db),
-    // PGlite (native mode) is one process: nothing to tell other replicas. A break in delivery stops every app's live
-    // updates, so it is reported as an error (ADR 0104), and its end says how long it lasted (ADR 0010).
-    pubsub: database.client
-      ? await createPostgresPubSub(postgresJsNotifier(database.client, database.listenClient), {
-          onTrouble: (kind, detail) => {
-            if (kind === "resumed") log.warn("realtime events reach their subscribers again", { kind, ...detail });
-            else
-              log.error("realtime events stopped reaching their subscribers", {
-                kind,
-                ...detail,
-                error: detail.error ?? kind,
-              });
-          },
-        })
-      : createMemoryPubSub(),
+    // Embedded SQLite is one process: live updates stay in memory.
+    pubsub: createMemoryPubSub(),
     presence: createMemoryPresence(),
     rateLimiter: createMemoryRateLimiter(),
     keyWrapper: localKeyWrapper,
@@ -875,17 +830,8 @@ async function boot(
     maxInFlight: config.OUTBOX_MAX_IN_FLIGHT,
     quickSlots: config.OUTBOX_QUICK_SLOTS,
     ...(worker && { skipKinds: APP_JOB_KINDS }),
-    // The built-in database is one process's, on one computer: its slots stay where they start.
-    ...(database.client && {
-      limits: laneLimits(
-        slots,
-        { memoryBytes, rssBytes: process.memoryUsage().rss, dbConnections: config.DATABASE_POOL_MAX },
-        config.OUTBOX_MAX_IN_FLIGHT_CEILING,
-      ),
-      memoryBytes,
-    }),
   };
-  log.info("job slots", { start: slots, upTo: outbox.limits ?? "fixed", memoryBytes, role: config.SERVER_ROLE });
+  log.info("job slots", { start: slots, upTo: "fixed", memoryBytes, role: config.SERVER_ROLE });
   // Files the portal's cards carry open for every agent of its workspace (docs/adr/doug-0071-doug-reads-everything.md).
   setPortalCardFiles(portalCardFilesOf(adapters.approvalPortal ?? null));
   // SVG pictures drawn as PNGs for exports and models (ADR 0196 §8); without it they are left out of those.
@@ -1139,9 +1085,9 @@ async function boot(
   });
   // Listening first: the audit trail's one-time chaining runs behind it (doug-0152).
   void prepareAuditTrail(database.db, log).catch((error) => log.error("audit trail preparation failed", { error }));
-  const operator = worker
-    ? null
-    : serveOperatorApi({
+  const operatorModule = worker || !config.OPERATOR_API_TOKEN ? null : await import("./operator/app");
+  const operator = operatorModule
+    ? operatorModule.serveOperatorApi({
         db: database.db,
         config,
         version: release,
@@ -1152,9 +1098,12 @@ async function boot(
         humanCheck: adapters.humanCheck,
         sessions: engine.sessions,
         composio: config.COMPOSIO_API_KEY ? (adapters.mail?.composio?.client ?? null) : null,
-      });
-  if (operator) {
-    log.info("operator API listening", { url: `http://${config.HOST}:${operator.port}${OPERATOR_API_PREFIX}` });
+      })
+    : null;
+  if (operator && operatorModule) {
+    log.info("operator API listening", {
+      url: `http://${config.HOST}:${operator.port}${operatorModule.OPERATOR_API_PREFIX}`,
+    });
   }
   if (engine.sessions) log.info("session screening on: screens are read while people are in control (ADR 0076)");
 
@@ -1337,11 +1286,11 @@ function emailSender(config: Config, log: Logger): EmailSender {
   return createLogEmailSender((line, data) => log.info(line, data));
 }
 
-/** Our bucket (S3_*) when configured, else a folder on this server (FILES_DIR), else Postgres. */
-export function platformBlobStore(config: Config, db: Database) {
+/** Our bucket (S3_*) when configured, else a folder on this server (`FILES_DIR`, or `.dougbot-files`). */
+export function platformBlobStore(config: Config, _db: Database) {
   const { S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = config;
   if (!S3_ENDPOINT || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
-    return config.FILES_DIR ? createDiskBlobStore(config.FILES_DIR) : createPostgresBlobStore(db);
+    return createDiskBlobStore(config.FILES_DIR ?? ".dougbot-files");
   }
   return createS3BlobStore({
     endpoint: S3_ENDPOINT,
@@ -1476,9 +1425,24 @@ function mailAdapters(
     google: createGoogleMailAdapter(),
     imap: config.MAIL_IMAP_ENABLED
       ? {
-          connector: createImapMailConnector(imapOptions),
-          poller: createImapPoller(imapOptions),
-          tester: createImapConnectionTester(imapOptions),
+          connector: {
+            open: async (account) => {
+              const imap = await import("@dougbot/adapters/imap");
+              return imap.createImapMailConnector(imapOptions).open(account);
+            },
+          },
+          poller: {
+            newMessages: async (account, folder, state, options) => {
+              const imap = await import("@dougbot/adapters/imap");
+              return imap.createImapPoller(imapOptions).newMessages(account, folder, state, options);
+            },
+          },
+          tester: {
+            test: async (account) => {
+              const imap = await import("@dougbot/adapters/imap");
+              return imap.createImapConnectionTester(imapOptions).test(account);
+            },
+          },
           presets: MAIL_PRESETS,
         }
       : null,

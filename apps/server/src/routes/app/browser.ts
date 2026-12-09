@@ -1,24 +1,23 @@
 import { SCREEN_KINDS } from "@dougbot/adapters";
 import {
-  ANNOTATION_FRAMEWORKS,
   cancelHandoff,
   claimHandoff,
   finishHandoff,
   getHandoff,
   type HandoffDeps,
   handoffViewFor,
-  MAX_MESSAGE_LENGTH,
   openHandoffOf,
   openPageInControl,
   PAGE_MOVES,
   requireBrowserAccess,
   requireBrowserControl,
-  SHARED_SEAT,
   startTakeover,
   stopAgentBrowser,
-  ValidationError,
-  viewerSeat,
-} from "@dougbot/engine";
+} from "@dougbot/engine/browser/handoff";
+import { ValidationError } from "@dougbot/engine/errors";
+import { MAX_MESSAGE_LENGTH } from "@dougbot/engine/messages";
+import { ANNOTATION_FRAMEWORKS } from "@dougbot/engine/page-ref";
+import { SHARED_SEAT, viewerSeat } from "@dougbot/engine/right-hand-seats";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

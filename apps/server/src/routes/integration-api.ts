@@ -1,17 +1,19 @@
 import { retryInSeconds } from "@dougbot/adapters";
+import { TooManyError } from "@dougbot/engine/errors";
+import {
+  authenticateIntegrationApp,
+  INTEGRATION_LIMITS,
+  type IntegrationPrincipal,
+  isIntegrationBearer,
+} from "@dougbot/engine/integrations/apps";
 import {
   appChannels,
   assertAppMayWork,
-  authenticateIntegrationApp,
   consumeIntegrationCall,
-  INTEGRATION_LIMITS,
   INTEGRATION_RATE,
-  type IntegrationPrincipal,
-  isIntegrationBearer,
   postAsApp,
   readAsApp,
-  TooManyError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/integrations/traffic";
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";

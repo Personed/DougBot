@@ -1260,29 +1260,31 @@ export async function insertMessageWithRuns(
           coalesce((select array_agg(user_id) from (select user_id from mentioned_people
             union select user_id from task_readers_named) mp), '{}'::text[]),
           -- Only this statement says a message mentions everyone.
-          (${JSON.stringify(input.meta ?? {})}::jsonb - 'mentionsEveryone' - 'everyoneAgentIds' - 'everyoneShape')
-            || coalesce((select jsonb_build_object('mentionsEveryone', true)
-                || jsonb_strip_nulls(jsonb_build_object('everyoneShape',
-                  ${JSON.stringify(input.meta ?? {})}::jsonb -> 'everyoneShape')) from everyone), '{}'::jsonb)
+          pg_json_merge_many(
+            pg_json_remove(pg_json_remove(pg_json_remove(${JSON.stringify(input.meta ?? {})}::jsonb,
+              'mentionsEveryone'), 'everyoneAgentIds'), 'everyoneShape'),
+            coalesce((select pg_json_merge_many(jsonb_build_object('mentionsEveryone', true),
+                jsonb_strip_nulls(jsonb_build_object('everyoneShape',
+                  ${JSON.stringify(input.meta ?? {})}::jsonb -> 'everyoneShape'))) from everyone), '{}'::jsonb),
             -- The agents only the mention of everyone woke: they may stay quiet (reply-policy.ts).
-            || coalesce((select jsonb_build_object('everyoneAgentIds', jsonb_agg(id)) from everyone_agents
-                having count(*) > 0), '{}'::jsonb)
-            || ${channelNames.length > 0 ? channelRefsSql(input.orgId, input.channelId, channelNames) : sql`'{}'::jsonb`}
-            || coalesce((select jsonb_build_object('answersQuestionId', id) from answered), '{}'::jsonb)
+            coalesce((select jsonb_build_object('everyoneAgentIds', jsonb_agg(id)) from everyone_agents
+                having count(*) > 0), '{}'::jsonb),
+            ${channelNames.length > 0 ? channelRefsSql(input.orgId, input.channelId, channelNames) : sql`'{}'::jsonb`},
+            coalesce((select jsonb_build_object('answersQuestionId', id) from answered), '{}'::jsonb),
             -- For an agent's background work, answered by its own reply turn: nobody routes it again.
-            || coalesce((select jsonb_build_object('forWork', true) from work_thread limit 1), '{}'::jsonb)
+            coalesce((select jsonb_build_object('forWork', true) from work_thread limit 1), '{}'::jsonb),
             -- For the task's agent, which answers it as in a DM: nobody routes it again.
-            || coalesce((select jsonb_build_object('forTask', true) from task_agent
-                where agent_id in (select agent_id from addressed)), '{}'::jsonb)
+            coalesce((select jsonb_build_object('forTask', true) from task_agent
+                where agent_id in (select agent_id from addressed)), '{}'::jsonb),
             -- Delivered to a task in progress: nobody routes it again (no second run).
-            || coalesce((select jsonb_build_object('steeredRunIds', jsonb_agg(st.id)) from steered st
-                having count(*) > 0), '{}'::jsonb)
+            coalesce((select jsonb_build_object('steeredRunIds', jsonb_agg(st.id)) from steered st
+                having count(*) > 0), '{}'::jsonb),
             -- Addressed the mission's agent without the right to: a suggestion the owner decides.
-            || coalesce((select jsonb_build_object('missionSuggestion',
+            coalesce((select jsonb_build_object('missionSuggestion',
                   jsonb_build_object('status', 'pending', 'missionId', mu.mission_id))
                 from muted mu where mu.agent_id in (select agent_id from addressed)
                   -- A plain reply there by someone who takes no part: a suggestion too, so the owner sees it.
-                  or (mu.outsider and not exists (select 1 from mentioned)) limit 1), '{}'::jsonb),
+                  or (mu.outsider and not exists (select 1 from mentioned)) limit 1), '{}'::jsonb)),
           ${origin}
         where ${threadOk}
           -- An archived thread is read only for people (ADR 0029); an agent's run already going still lands.

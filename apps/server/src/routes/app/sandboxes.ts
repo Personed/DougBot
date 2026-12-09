@@ -1,13 +1,6 @@
-import {
-  getAgentBrowser,
-  getAgentComputer,
-  getSandboxSettings,
-  MAX_BROWSER_DOMAINS,
-  requirePermission,
-  SANDBOX_LIMITS,
-  setAgentBrowserDomains,
-  updateSandboxSettings,
-} from "@dougbot/engine";
+import { getAgentBrowser, MAX_BROWSER_DOMAINS, setAgentBrowserDomains } from "@dougbot/engine/browser/settings";
+import { requirePermission } from "@dougbot/engine/organizations";
+import { getAgentComputer, getSandboxSettings, SANDBOX_LIMITS, updateSandboxSettings } from "@dougbot/engine/sandbox";
 import { createRoute, z } from "@hono/zod-openapi";
 import { ComputerTarget } from "../machines";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

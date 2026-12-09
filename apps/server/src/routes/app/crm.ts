@@ -17,7 +17,7 @@ import {
   mergeCrmContacts,
   updateCrmCompany,
   updateCrmContact,
-} from "@dougbot/engine";
+} from "@dougbot/engine/crm";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

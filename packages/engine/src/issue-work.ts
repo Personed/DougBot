@@ -1,6 +1,6 @@
 import { and, type Executor, eq, inArray, isNull, schema } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
 import type { AppLocale } from "@dougbot/i18n/locale";
+import { serverText } from "@dougbot/i18n/server";
 
 const { issues, artifacts } = schema;
 

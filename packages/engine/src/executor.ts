@@ -1278,15 +1278,16 @@ export const MAX_COMPUTER_DROPS = 3;
  * (`brainUnavailable`), so a computer that keeps falling over can't keep a run going forever.
  */
 export const MAX_EARLY_COMPUTER_DROPS = 10;
+
 /**
  * Maximum automatic recovery attempts for a background work interrupted by computer drops or empty turns after errors
  * (ADR 0121 addendum 2026-11-30).
  */
-export const WORK_RECOVERY_MAX_RETRIES = 5;
+import { WORK_RECOVERY_BACKOFF_MS, WORK_RECOVERY_MAX_RETRIES, WORK_RECOVERY_STALE_MS } from "./work-recovery-limits";
+
+export { WORK_RECOVERY_BACKOFF_MS, WORK_RECOVERY_MAX_RETRIES, WORK_RECOVERY_STALE_MS } from "./work-recovery-limits";
 /** Background works older than this are not automatically resumed on reconnect/boot (6 hours). */
-export const WORK_RECOVERY_STALE_MS = 6 * 60 * 60_000;
 /** Backoff ladder (ms) between automatic recovery retries for an interrupted background work. */
-export const WORK_RECOVERY_BACKOFF_MS = [30_000, 2 * 60_000, 5 * 60_000, 15 * 60_000, 30 * 60_000] as const;
 /**
  * How often a run whose computer had no room for its turn asks again (the runner admits turns by room). It asks
  * until it runs: long work (ADR 0121) wakes through agent turns, and a dropped turn could end it halfway.

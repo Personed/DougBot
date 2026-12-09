@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
@@ -17,7 +17,7 @@ export interface SessionSpan {
  * in a conversation, and an agent's run there reads only what came after it, plus what a reopened session carries
  * (`spans`); its memory, skills and the workspace's context stay. A session runs from its `started_at` to the next
  * one's. `held_run_ids`: the runs at work when it started, which keep going in the session before. Created by
- * `EXTRA_COLUMNS` (`packages/db/src/client.ts`).
+ * the SQLite baseline (`packages/db/src/client.ts`).
  */
 export const conversationSessions = pgTable(
   "conversation_sessions",
@@ -62,7 +62,7 @@ export interface SessionDistilled {
  * row per boundary that closed a session (`closed_by`, unique: the job that writes it is idempotent), written with the
  * boundary and filled by the `session.compact` job. `session_id` null: the conversation's first session. `status`:
  * `pending` (the job is on it or retries), `done`, `empty` (nothing to compact), `failed` (the job gave up; the session
- * stayed closed anyway). Created by `EXTRA_COLUMNS`.
+ * stayed closed anyway). Created by the SQLite baseline.
  */
 export const sessionSummaries = pgTable(
   "session_summaries",

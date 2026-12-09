@@ -1,11 +1,11 @@
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
 /**
  * Internal CRM companies and contacts (docs/adr/doug-0088-flexible-crm-boards.md): tenant-owned entities linked to
- * Kanban/CRM boards, cards and WhatsApp conversations. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`),
+ * Kanban/CRM boards, cards and WhatsApp conversations. Created by the SQLite baseline (`packages/db/src/client.ts`),
  * outside the numbered migrations, as every table of this instance's own features.
  */
 

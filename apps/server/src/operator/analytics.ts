@@ -2,19 +2,23 @@ import { ACCOUNT_KINDS, PROVIDER_FAILURE_CAUSES } from "@dougbot/adapters";
 import {
   AI_ACCOUNT_STATUSES,
   AI_ACCOUNTS_RECENT_FAILURES,
+  operatorAiAccounts,
+  operatorListAiAccounts,
+} from "@dougbot/engine/ai-accounts-analytics";
+import {
   ANALYTICS_LIST_MAX,
   ANALYTICS_MAX_DAYS,
   ANALYTICS_ROWS_MAX,
   CONNECTOR_KEY,
-  operatorAiAccounts,
   operatorAnalytics,
   operatorConnectorAnalytics,
-  operatorListAiAccounts,
+} from "@dougbot/engine/connector-usage";
+import {
   operatorOrgWorkAnalytics,
   operatorWorkAnalytics,
   WORK_ANALYTICS_HOURLY_DAYS,
   WORK_ANALYTICS_MAX_DAYS,
-} from "@dougbot/engine";
+} from "@dougbot/engine/work-analytics";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { errorResponse } from "../http/errors";
 import { iso, json, OrgParams } from "../routes/app/context";

@@ -354,7 +354,7 @@ async function closeAside(deps: ParkedDeps, run: AgentRun, r: Release): Promise<
     askers: [...new Set(asks.map((a) => a.name ?? "Someone"))],
     who: r.closed.who?.name ?? null,
   };
-  const { appendUserText } = await import("./executor");
+  const { appendUserText } = await import("./run-transcript");
   const carried = {
     system: t.system,
     messages: structuredClone(t.messages ?? []),

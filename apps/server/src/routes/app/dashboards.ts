@@ -1,19 +1,16 @@
+import { estimateWidgetCost } from "@dougbot/engine/dashboards/cost";
+import { listPinnableBlocks, pinMessageAsWidget } from "@dougbot/engine/dashboards/pin";
+import { decideDashboardProposal } from "@dougbot/engine/dashboards/proposals";
+import { askWidgetChange, refreshWidgetNow } from "@dougbot/engine/dashboards/refresh";
 import {
-  askWidgetChange,
   confirmWidget,
   createDashboard,
   createWidget,
-  type DashboardDeps,
-  decideDashboardProposal,
   deleteDashboard,
-  estimateWidgetCost,
   getDashboard,
   getOrCreateHome,
   getWidget,
   listDashboards,
-  listPinnableBlocks,
-  pinMessageAsWidget,
-  refreshWidgetNow,
   removeWidget,
   saveDashboardLayout,
   setHomeDashboard,
@@ -21,8 +18,9 @@ import {
   testWidget,
   updateDashboard,
   updateWidget,
-  widgetSuggestions,
-} from "@dougbot/engine";
+} from "@dougbot/engine/dashboards/service";
+import { widgetSuggestions } from "@dougbot/engine/dashboards/suggestions";
+import type { DashboardDeps } from "@dougbot/engine/dashboards/types";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

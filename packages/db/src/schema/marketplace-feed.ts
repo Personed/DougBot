@@ -1,11 +1,11 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import type { MarketplaceBotPayload, MarketplaceSkillPayload } from "./marketplace";
 
 /**
  * The Marketplace's catalog over the internet (docs/adr/doug-0151-marketplace-feed.md). None of these tables is a
  * tenant's: the first two live on the server that serves the feed (DougBot's own site, `MARKETPLACE_FEED_SERVE`), the
- * last two on every server that reads it. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`).
+ * last two on every server that reads it. Created by the SQLite baseline (`packages/db/src/client.ts`).
  */
 
 /** What a feed item holds, as submitted and as served. */

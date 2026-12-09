@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { crmContacts } from "./crm";
@@ -68,7 +68,7 @@ export interface WhatsAppChatDossier {
 /**
  * A WhatsApp number the workspace connected through the gateway (`WHATSAPP_GATEWAY_URL`). The gateway keeps the
  * session; this row keeps who may use the number and where its events arrive. These tables are this instance's
- * own, outside the numbered migrations (`EXTRA_COLUMNS` in `client.ts`).
+ * own, outside the numbered migrations (the SQLite baseline in `client.ts`).
  */
 export const whatsappAccounts = pgTable(
   "whatsapp_accounts",

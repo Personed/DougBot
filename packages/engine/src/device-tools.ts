@@ -7,8 +7,8 @@ import {
   workspacePath,
 } from "@dougbot/adapters";
 import { and, type Database, type Executor, eq, isNotNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
 import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { serverText } from "@dougbot/i18n/server";
 import { getAgentCached } from "./agents";
 import { type ArtifactDeps, cleanFileName, getArtifact, storedFileOfArtifact } from "./artifacts";
 import { MODEL_IMAGE_BYTES, sniffModelImage } from "./avatars";

@@ -7,48 +7,62 @@ import type {
   SandboxLauncher,
 } from "@dougbot/adapters";
 import { autovacuum, type Database, ensureMessagePartitions, schema } from "@dougbot/db";
+import { enqueueAccountContacts } from "@dougbot/engine/account-contacts";
+import { expireAgentProposalAsks } from "@dougbot/engine/agent-proposals";
+import { autoLinkTwins, syncAllTwins } from "@dougbot/engine/agent-twins";
+import { aiGovernanceTick } from "@dougbot/engine/ai-governance/index";
+import { backfillPortalTaskStatusesOnce, portalTasksTick } from "@dougbot/engine/approval-portal-tasks";
+import { expireApprovals } from "@dougbot/engine/approvals";
+import { purgeApps } from "@dougbot/engine/apps/grants";
+import { purgeMcpSessions } from "@dougbot/engine/apps/mcp-sessions";
+import { type ArtifactDeps, purgeDeletedArtifacts, trashExpiredDrafts } from "@dougbot/engine/artifacts";
 import {
-  type ArtifactDeps,
   type AuditCause,
   type AuditCheckpointSink,
-  aiGovernanceTick,
-  autoLinkTwins,
-  type BrowserLive,
-  backfillListWeeks,
-  backfillPortalTaskStatusesOnce,
-  type CarryDeps,
-  type ConnectorDeps,
-  type ContextDeps,
-  claimStuckPhoneSetups,
+  runAutomatically,
+  signCheckpoints,
+} from "@dougbot/engine/audit-chain";
+import { enqueueAutonomyReport } from "@dougbot/engine/autonomy-report";
+import { postAutonomyDigests } from "@dougbot/engine/brakes";
+import { expireBrowserHandoffs } from "@dougbot/engine/browser/handoff";
+import type { BrowserLive } from "@dougbot/engine/browser/live";
+import { listenForRunCancels } from "@dougbot/engine/cancel";
+import type { CarryDeps } from "@dougbot/engine/carry";
+import { unloadIdleSessions } from "@dougbot/engine/cli-session/bindings";
+import { sweepCompanyRequests } from "@dougbot/engine/company-requests";
+import { reconcileComposioConnectors } from "@dougbot/engine/connectors/composio";
+import { type ConnectorDeps, refreshNativeTokens } from "@dougbot/engine/connectors/connections";
+import { createMcpEventManager } from "@dougbot/engine/connectors/mcp-events";
+import { pollTelegramBots } from "@dougbot/engine/connectors/native/index";
+import { purgeTelegramUpdates } from "@dougbot/engine/connectors/native/telegram";
+import { expireConsultations } from "@dougbot/engine/consultations";
+import { consolidateRunAt, enqueueIdleReflections } from "@dougbot/engine/context/consolidate";
+import { enqueueIdleMemoryReviews } from "@dougbot/engine/context/memory-review";
+import type { ContextDeps } from "@dougbot/engine/context/summaries";
+import { sweepWidgetDrafts } from "@dougbot/engine/dashboards/service";
+import type { DesktopControl } from "@dougbot/engine/desktop";
+import { claimStuckPhoneSetups } from "@dougbot/engine/devices";
+import { queueApprovalDigests } from "@dougbot/engine/email";
+import { pruneEmailChanges } from "@dougbot/engine/email-change";
+import { type FeedbackFileDeps, sweepFeedbackFiles } from "@dougbot/engine/feedback";
+import { type HouseAi, settleHouseAiCharges } from "@dougbot/engine/house-ai";
+import { sweepInstinctCheckIns } from "@dougbot/engine/instinct-check-in";
+import { pruneJoinRequests } from "@dougbot/engine/invite-requests";
+import { labelRoutingOutcomes, purgeJudgments } from "@dougbot/engine/jev-outcomes";
+import { labelJudgmentTruths, refreshTunedBars, tuneThresholds } from "@dougbot/engine/jev-tuning";
+import { purgeLiveActivities, syncLiveActivities } from "@dougbot/engine/live-activities";
+import { recheckStuckPlans } from "@dougbot/engine/machine-accounts";
+import type { MachineCaller } from "@dougbot/engine/machine-hub";
+import type { MailDeps } from "@dougbot/engine/mail/accounts";
+import { pollMailWatches, reconcileComposioAccounts, renewGoogleMailWatches } from "@dougbot/engine/mail/inbound";
+import { type MarketplaceFeedSource, refreshMarketplaceFeed } from "@dougbot/engine/marketplace/feed-client";
+import { pruneMessageClientIds } from "@dougbot/engine/messages";
+import { wakeSnoozedNotifications } from "@dougbot/engine/notifications";
+import { pruneOperatorEvents } from "@dougbot/engine/operator-events";
+import {
   clearOldOutboxPayloads,
-  consolidateRunAt,
-  createMcpEventManager,
   createOutboxPump,
-  type DesktopControl,
   enqueue,
-  enqueueAccountContacts,
-  enqueueAutonomyReport,
-  enqueueIdleMemoryReviews,
-  enqueueIdleReflections,
-  enqueueOverdueAccountDeletions,
-  enqueueOverdueDeletions,
-  enqueueRightHandChecks,
-  enqueueSkillUpdates,
-  enqueueVaultSyncs,
-  enqueueWaitingResets,
-  enqueueWaitlistContacts,
-  ensureRightHandRondas,
-  ensureRightHandSkills,
-  expireAgentProposalAsks,
-  expireApprovals,
-  expireBrowserHandoffs,
-  expireConsultations,
-  expireQuestions,
-  expireSecretRequests,
-  type FeedbackFileDeps,
-  fireDueRoutines,
-  forgetUnusedWalletRelayRegistrations,
-  type HouseAi,
   isHandback,
   type JobHandlers,
   LANE_SLOW_FOR_MS,
@@ -56,67 +70,41 @@ import {
   type Lane,
   type LaneLimits,
   LOOP_LATE_MS,
-  labelJudgmentTruths,
-  labelRoutingOutcomes,
-  listenForRunCancels,
-  type MachineCaller,
-  type MailDeps,
-  type MarketplaceFeedSource,
   type OutboxJob,
-  pollMailWatches,
-  pollTelegramBots,
-  portalTasksTick,
-  postAutonomyDigests,
-  provisionServerSandboxes,
-  pruneDeletionCodes,
-  pruneEmailChanges,
-  pruneJoinRequests,
-  pruneMessageClientIds,
-  pruneOperatorEvents,
-  pruneRoutineHookCalls,
-  purgeApps,
-  purgeDeletedArtifacts,
-  purgeDeletedWikiPages,
-  purgeJudgments,
-  purgeLiveActivities,
-  purgeMcpSessions,
-  purgeTelegramUpdates,
-  queueApprovalDigests,
-  reapRoutineRuns,
-  recheckStuckPlans,
-  reconcileComposioAccounts,
-  reconcileComposioConnectors,
-  reconcileWorks,
-  recoverStaleRuns,
-  refreshMarketplaceFeed,
-  refreshNativeTokens,
-  refreshPlanModels,
-  refreshTunedBars,
   releaseJobs,
-  renewGoogleMailWatches,
-  revisitOpenWork,
-  runAutomatically,
-  sendForgottenMarks,
-  settleHouseAiCharges,
-  signCheckpoints,
-  startCooledRoutineRuns,
-  sweepCompanyRequests,
-  sweepEndedInboxes,
-  sweepExpiredVoice,
-  sweepFeedbackFiles,
-  sweepInstinctCheckIns,
-  sweepProactiveRoutineEvents,
-  sweepStalledRuns,
-  sweepWidgetDrafts,
-  syncAllTwins,
-  syncLiveActivities,
-  trashExpiredDrafts,
-  tuneThresholds,
-  unloadIdleSessions,
-  type VoiceDeps,
-  type WalletCharges,
-  wakeSnoozedNotifications,
-} from "@dougbot/engine";
+} from "@dougbot/engine/outbox";
+import { refreshPlanModels } from "@dougbot/engine/plan-models";
+import { sendForgottenMarks } from "@dougbot/engine/portal-client-page";
+import { backfillListWeeks } from "@dougbot/engine/portal-list-weeks";
+import { sweepProactiveRoutineEvents } from "@dougbot/engine/proactive-events";
+import { expireQuestions } from "@dougbot/engine/questions";
+import { recoverStaleRuns } from "@dougbot/engine/recovery";
+import { ensureRightHandSkills } from "@dougbot/engine/right-hand-defaults";
+import { enqueueRightHandChecks } from "@dougbot/engine/right-hand-lanes";
+import { ensureRightHandRondas } from "@dougbot/engine/ronda";
+import { startCooledRoutineRuns } from "@dougbot/engine/routine-events";
+import { pruneRoutineHookCalls } from "@dougbot/engine/routine-hooks";
+import { reapRoutineRuns } from "@dougbot/engine/routine-ledger";
+import { fireDueRoutines } from "@dougbot/engine/routines";
+import { sweepEndedInboxes } from "@dougbot/engine/run-inbox";
+import { expireSecretRequests } from "@dougbot/engine/secrets";
+import { provisionServerSandboxes } from "@dougbot/engine/server-sandbox";
+import { enqueueSkillUpdates } from "@dougbot/engine/skill-updates";
+import { sweepStalledRuns } from "@dougbot/engine/team-incidents";
+import { enqueueVaultSyncs } from "@dougbot/engine/vault/sync";
+import { sweepExpiredVoice, type VoiceDeps } from "@dougbot/engine/voice";
+import { enqueueWaitlistContacts } from "@dougbot/engine/waitlist";
+import type { WalletCharges } from "@dougbot/engine/wallet/charges";
+import { forgetUnusedWalletRelayRegistrations } from "@dougbot/engine/wallet/relay";
+import { purgeDeletedWikiPages } from "@dougbot/engine/wiki";
+import { revisitOpenWork } from "@dougbot/engine/work-recovery";
+import { reconcileWorks } from "@dougbot/engine/works";
+import {
+  enqueueOverdueAccountDeletions,
+  enqueueOverdueDeletions,
+  pruneDeletionCodes,
+} from "@dougbot/engine/workspace-deletion";
+import { enqueueWaitingResets } from "@dougbot/engine/workspace-reset";
 import { isExpectedError } from "./http/errors";
 import type { Logger } from "./logger";
 

@@ -1,47 +1,49 @@
 import { connectorOAuthApps } from "@dougbot/config";
 import {
   abandonComposioOAuth,
-  acceptCustomSuggestion,
-  agentScopesFor,
-  appOAuthRedirect,
-  BUILTIN_SCOPES,
-  type ConnectorDeps,
-  completeOAuth,
   composioConnectorsOf,
   composioUsageOf,
-  connectionFor,
+  withComposio,
+} from "@dougbot/engine/connectors/composio";
+import {
+  type ConnectorDeps,
+  completeOAuth,
   connectionViewFor,
-  connectOverHttp,
   connectorGrantValidator,
-  connectorListing,
   createApiKeyConnection,
-  desktopOAuthRedirect,
-  desktopReturnPath,
   GITHUB_APP_AUTH,
-  isAgentesCloud,
-  isAppReturn,
-  isCustom,
-  isDesktopReturn,
-  isPasteReturn,
   listConnections,
-  listGitHubAppInstallations,
   moveConnectionToTeam,
-  NotFoundError,
-  pasteReturnPath,
   peekOAuthState,
-  personalAgents,
-  presetForServer,
   renameConnection,
   revokeAtProvider,
   revokeConnection,
-  setAgentScopes,
   startOAuth,
-  syncCustomTools,
+} from "@dougbot/engine/connectors/connections";
+import { acceptCustomSuggestion, isCustom, syncCustomTools } from "@dougbot/engine/connectors/custom";
+import { connectorListing } from "@dougbot/engine/connectors/listing";
+import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
+import {
+  appOAuthRedirect,
+  desktopOAuthRedirect,
+  desktopReturnPath,
+  isAppReturn,
+  isDesktopReturn,
+  isPasteReturn,
+  pasteReturnPath,
+} from "@dougbot/engine/connectors/oauth-return";
+import {
+  agentScopesFor,
+  connectionFor,
+  personalAgents,
   takeConnectionOffAgent,
-  uninstallInstallation,
-  ValidationError,
-  withComposio,
-} from "@dougbot/engine";
+} from "@dougbot/engine/connectors/personal";
+import { presetForServer } from "@dougbot/engine/connectors/presets";
+import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
+import { uninstallInstallation } from "@dougbot/engine/git/github-app";
+import { listGitHubAppInstallations } from "@dougbot/engine/git/github-app-installs";
+import { isAgentesCloud } from "@dougbot/engine/telemetry";
+import { BUILTIN_SCOPES, setAgentScopes } from "@dougbot/engine/tools/scopes";
 import { createRoute, z } from "@hono/zod-openapi";
 import { sessionUser } from "../../auth";
 import { isExpectedError } from "../../http/errors";

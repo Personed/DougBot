@@ -18,7 +18,9 @@
     "./in-flight": "./src/in-flight.ts",
     "./browser-start": "./src/browser-start.ts",
     "./vault/site": "./src/vault/site.ts",
-    "./upstream-proxy": "./src/upstream-proxy.ts"
+    "./upstream-proxy": "./src/upstream-proxy.ts",
+    "./imap": "./src/imap.ts",
+    "./agent-mail": "./src/agent-mail.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
@@ -36,9 +38,9 @@
     "tldts": "7.4.18"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.8",
     "@types/mailparser": "^3.9.0",
     "@types/nodemailer": "^8.0.2"
   },
-  "license": "AGPL-3.0-only"
+  "license": "AGPL-3.0-only",
+  "sideEffects": false
 }

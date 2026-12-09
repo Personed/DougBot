@@ -1,40 +1,39 @@
 import { connectorOAuthApps } from "@dougbot/config";
+import { revertSkillChange } from "@dougbot/engine/context/learned-skills";
+import { ValidationError } from "@dougbot/engine/errors";
+import { COMPUTER_SKILLS_PICK_MAX, computerSkills, importComputerSkills } from "@dougbot/engine/machine-skills";
+import { draftRunSkill, saveRunSkill } from "@dougbot/engine/run-skill";
+import {
+  approveSkillUpdate,
+  dismissSkillUpdate,
+  reopenSkillUpdate,
+  setSkillAutoUpdate,
+  undoSkillUpdate,
+  updateSkillFromSource,
+} from "@dougbot/engine/skill-updates";
 import {
   agentMadeSkills,
   agentSkillList,
-  approveSkillUpdate,
-  COMPUTER_SKILLS_PICK_MAX,
-  computerSkills,
   deleteSkill,
-  dismissSkillUpdate,
-  draftRunSkill,
   getSkill,
   getSkillFile,
   getSkillSettings,
-  importComputerSkills,
   importPickedSkills,
   importSkillFile,
   importSkillFromUrl,
   importSkillZip,
   listSkills,
   parseSkillMarkdown,
-  reopenSkillUpdate,
   restoreSkill,
-  revertSkillChange,
   SKILL_LIMITS,
   type SkillDeps,
-  saveRunSkill,
   saveSkill,
   setAgentSkills,
   setSkillAgentsImprove,
-  setSkillAutoUpdate,
   setSkillLocked,
   setSkillSettings,
-  undoSkillUpdate,
   updateSkill,
-  updateSkillFromSource,
-  ValidationError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/skills";
 import { SKILL_ZIP_BASE64_CHARS } from "@dougbot/tokens/skills";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";

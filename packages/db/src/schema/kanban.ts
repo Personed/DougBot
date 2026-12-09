@@ -1,12 +1,12 @@
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { crmCompanies, crmContacts } from "./crm";
 import { organizations } from "./tenancy";
 
 /**
  * Boards and Flexible CRM (Quadros, docs/adr/doug-0050-boards.md, docs/adr/doug-0088-flexible-crm-boards.md):
  * a workspace's boards, sales pipelines, lists of cards with typed custom fields, stage metadata, privacy audiences,
- * CRM links and immutable card activity log. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), outside the
+ * CRM links and immutable card activity log. Created by the SQLite baseline (`packages/db/src/client.ts`), outside the
  * numbered migrations, as every table of this instance's own features.
  */
 

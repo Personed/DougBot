@@ -21,7 +21,7 @@ const server = () => {
 };
 
 const SUM = "a".repeat(64);
-const MANIFEST = '{"version":"1.4.0","pgMajor":18,"pglite":"0.5.8","files":{}}\n';
+const MANIFEST = '{"version":"1.4.0","storage":"sqlite","files":{}}\n';
 const ASSETS = "https://api.github.com/repos/agentes-chat/agentes-chat/releases/assets";
 const asset = (name: string) => ({ name, url: `${ASSETS}/${name}` });
 const release = (version: string, extra: Record<string, unknown> = {}) => ({

@@ -1,11 +1,6 @@
-import {
-  runBlockAct,
-  SECTORS,
-  type SectorCardDeps,
-  sectorPills,
-  showSectorCard,
-  withoutFinance,
-} from "@dougbot/engine";
+import { withoutFinance } from "@dougbot/engine/approval-portal-private";
+import { runBlockAct, type SectorCardDeps, sectorPills, showSectorCard } from "@dougbot/engine/sector-cards/cards";
+import { SECTORS } from "@dougbot/engine/sector-cards/sectors";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, createAppRouter, errors, json, requireSession, routineConnectorDeps, security } from "./context";

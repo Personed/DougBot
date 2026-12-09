@@ -1,39 +1,38 @@
 import { and, type Database, eq, inArray, schema, sql } from "@dougbot/db";
+import { twinReachOf } from "@dougbot/engine/agent-twins";
+import { getAgent } from "@dougbot/engine/agents";
+import { isPlaybook } from "@dougbot/engine/audience";
 import {
-  announceMessageMemories,
-  askProposal,
   type ContextItem,
-  can,
-  decideProposal,
   editContextItem,
-  editorDecides,
-  ForbiddenError,
-  getAgent,
   isHowTo,
-  isPlaybook,
   itemVisibleIn,
   itemWords,
-  LATER_REASONS,
   listAgentMemoryRows,
   listOrgMemoryRows,
-  listProposals,
   listTeamMemories,
   makeTeamMemory,
   mayEditItem,
-  memoryScorecard,
-  NotFoundError,
+  revertMemoryChange,
+} from "@dougbot/engine/context/items";
+import {
+  askProposal,
+  decideProposal,
+  editorDecides,
+  LATER_REASONS,
+  listProposals,
   ownerDecides,
   type Proposal as ProposalRow,
-  requirePermission,
-  resolveNotifications,
-  revertMemoryChange,
   SERVER_REASONS,
-  SETTING_GROUP,
-  settingsGroup,
-  twinReachOf,
-  userVisibleChannels,
   WAITING_GROUP,
-} from "@dougbot/engine";
+} from "@dougbot/engine/context/proposals";
+import { memoryScorecard } from "@dougbot/engine/context/scorecard";
+import { ForbiddenError, NotFoundError } from "@dougbot/engine/errors";
+import { announceMessageMemories } from "@dougbot/engine/message-memories";
+import { resolveNotifications } from "@dougbot/engine/notifications";
+import { can, requirePermission } from "@dougbot/engine/organizations";
+import { userVisibleChannels } from "@dougbot/engine/search";
+import { SETTING_GROUP, settingsGroup } from "@dougbot/engine/settings-proposals";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

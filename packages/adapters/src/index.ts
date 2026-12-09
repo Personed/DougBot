@@ -19,12 +19,23 @@ import type { WebPushSender } from "./web-push";
 import type { WhatsAppGateway } from "./whatsapp";
 import type { ZimMedia } from "./zim-media";
 
-export * from "./agent-mail";
+export {
+  AGENT_MAIL_HEADERS,
+  AGENT_MAIL_MAX_BYTES,
+  AGENT_MAIL_SIGNATURE_WINDOW_MS,
+  AgentMailSignatureError,
+  type InboundAttachment,
+  type InboundMail,
+  inboundAttachment,
+  parseInboundMail,
+  signAgentMail,
+  verifyAgentMail,
+} from "./agent-mail";
 export * from "./approval-portal";
 export * from "./audio-length";
 export * from "./blob";
 export * from "./blob-disk";
-export * from "./blob-postgres";
+export { createPostgresBlobStore } from "./blob-postgres";
 export * from "./command-policy";
 export * from "./composio";
 export { parseAddressList } from "./composio-mail";
@@ -51,7 +62,7 @@ export {
 } from "./html-text";
 export * from "./human-check";
 export * from "./image-preview";
-export * from "./imap";
+export { forwardBody, forwardSubject, replyHeaders, replySubject } from "./imap-parse";
 export * from "./keys";
 export * from "./machine-protocol";
 export * from "./mail";

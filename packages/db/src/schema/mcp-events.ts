@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { appGrants } from "./apps";
 import { users } from "./auth";
 import { connectorConnections } from "./connectors";
@@ -6,7 +6,7 @@ import { organizations } from "./tenancy";
 import { routines } from "./work";
 
 /**
- * MCP events (docs/adr/doug-0159-mcp-events.md). Both tables are made by `EXTRA_COLUMNS`
+ * MCP events (docs/adr/doug-0159-mcp-events.md). Both tables are made by the SQLite baseline
  * (`packages/db/src/client.ts`), not by a numbered migration.
  */
 

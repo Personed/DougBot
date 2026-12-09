@@ -12,7 +12,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { users } from "./auth";
 import { connectorConnections } from "./connectors";
 import { organizations } from "./tenancy";
@@ -86,7 +86,7 @@ export const mailAccounts = pgTable(
     createdByUserId: text().references(() => users.id, { onDelete: "set null" }),
     /**
      * `via = agentmail`: the agent whose own mailbox this is (docs/adr/doug-0134-agent-mailbox.md); null for a
-     * person's mailbox (`EXTRA_COLUMNS`).
+     * person's mailbox (the SQLite baseline).
      */
     agentId: uuid(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -188,9 +188,9 @@ export const mailWatches = pgTable(
     externalTriggerId: text(),
     lastUid: bigint({ mode: "number" }),
     uidValidity: bigint({ mode: "number" }),
-    /** Gmail API `historyId` cursor (`via = google`, `EXTRA_COLUMNS`). */
+    /** Gmail API `historyId` cursor (`via = google`, the SQLite baseline). */
     cursor: text(),
-    /** Gmail `users.watch` expiration (`EXTRA_COLUMNS`). */
+    /** Gmail `users.watch` expiration (the SQLite baseline). */
     pushExpiresAt: timestamp({ withTimezone: true }),
     lastCheckedAt: timestamp({ withTimezone: true }),
     /** `active`, `needs_reconnect` or `error`. */
@@ -220,7 +220,7 @@ export const mailSeen = pgTable(
 /**
  * A message of an agent's own mailbox (`mail_accounts.via = agentmail`, docs/adr/doug-0134-agent-mailbox.md): what the
  * Email Worker handed over, read once into these columns; the raw source is a blob (`raw_key`) for attachments.
- * `folder`: `inbox`, `sent`, `drafts`, `archive` or `trash`. Made at boot (`EXTRA_COLUMNS`).
+ * `folder`: `inbox`, `sent`, `drafts`, `archive` or `trash`. Made at boot (the SQLite baseline).
  */
 export const agentMailMessages = pgTable(
   "agent_mail_messages",

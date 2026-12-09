@@ -18,7 +18,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { agents, providerCredentials } from "./agents";
 import { connectorConnections } from "./connectors";
 import { machines } from "./machines";
@@ -261,7 +261,7 @@ export const agentWorks = pgTable(
     nextUpdateAt: timestamp({ withTimezone: true }),
     /**
      * When the agent expects to be done (`estimate_minutes`), for the line's "est. 5 min"; null: it didn't say. Made by
-     * `EXTRA_COLUMNS` (docs/adr/doug-0066-background-line.md).
+     * the SQLite baseline (docs/adr/doug-0066-background-line.md).
      */
     estimateAt: timestamp({ withTimezone: true }),
     resultMessageId: uuid(),
@@ -522,7 +522,7 @@ export const routingDecisions = pgTable(
     usageRecordId: uuid(),
     /**
      * Whether the pick held, read from what happened next (docs/adr/doug-0135-jev-outcomes.md, `labelRoutingOutcomes`):
-     * `kept`, `redirected`, `declined`, `quiet` or `missed`. Null until labeled. Added by `EXTRA_COLUMNS`.
+     * `kept`, `redirected`, `declined`, `quiet` or `missed`. Null until labeled. Added by the SQLite baseline.
      */
     outcome: text(),
     outcomeAt: timestamp({ withTimezone: true }),
@@ -784,7 +784,7 @@ export const approvalRules = pgTable(
  * A yes said in words (docs/adr/doug-0162-approvals-in-words.md): the person who decides an agent's approvals wrote,
  * in a conversation, that it may go on without asking one by one. Until `expires_at`, that agent's calls of this kind
  * in that conversation run like an approved one. `action`: one action of the tool, `''` the tool itself, `'*'` any
- * action of it. Made at boot (`EXTRA_COLUMNS`).
+ * action of it. Made at boot (the SQLite baseline).
  */
 export const approvalGrants = pgTable(
   "approval_grants",

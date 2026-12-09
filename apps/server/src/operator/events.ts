@@ -1,4 +1,5 @@
-import { listOperatorEvents, OPERATOR_EVENTS_PAGE_MAX, operatorReview, REVIEW_MAX_BYTES } from "@dougbot/engine";
+import { listOperatorEvents, OPERATOR_EVENTS_PAGE_MAX } from "@dougbot/engine/operator-events";
+import { operatorReview, REVIEW_MAX_BYTES } from "@dougbot/engine/operator-review";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { json } from "../routes/app/context";

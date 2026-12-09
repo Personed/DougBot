@@ -4,7 +4,7 @@ import { ConfigError, envVars, loadConfig, mcpCallerIdentity, redactConfig, test
 import { parseFirebaseServiceAccount, parsePemKey } from "./pem";
 
 const valid = {
-  DATABASE_URL: "postgres://u:p@localhost:5432/db",
+  DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db",
   AGENTES_SECRET: "x".repeat(48),
 };
 
@@ -141,7 +141,7 @@ describe("loadConfig", () => {
     );
   });
 
-  test("rejects a short secret and a non-postgres URL", () => {
+  test("rejects a short secret and a non-SQLite URL", () => {
     expect(() => loadConfig({ ...valid, AGENTES_SECRET: "short" })).toThrow(/AGENTES_SECRET/);
     expect(() => loadConfig({ ...valid, DATABASE_URL: "mysql://x" })).toThrow(/DATABASE_URL/);
   });
@@ -161,13 +161,10 @@ describe("loadConfig", () => {
     expect(loadConfig({ ...valid, OUTBOX_MAX_IN_FLIGHT_CEILING: "48" }).OUTBOX_MAX_IN_FLIGHT_CEILING).toBe(48);
   });
 
-  test("a worker process runs jobs only, on a PostgreSQL database", () => {
+  test("a worker process runs jobs only", () => {
     expect(loadConfig(valid).SERVER_ROLE).toBe("all");
     expect(loadConfig({ ...valid, SERVER_ROLE: "worker" }).SERVER_ROLE).toBe("worker");
     expect(() => loadConfig({ ...valid, SERVER_ROLE: "web" })).toThrow(/SERVER_ROLE/);
-    expect(() => loadConfig({ ...valid, SERVER_ROLE: "worker", DATABASE_URL: "pglite:///data/db" })).toThrow(
-      /SERVER_ROLE=worker needs a PostgreSQL/,
-    );
   });
 
   test("rejects malformed model ids", () => {

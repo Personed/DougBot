@@ -1,6 +1,6 @@
 import { schema } from "@dougbot/db";
+import { AUDIENCE_MODES } from "@dougbot/engine/audience";
 import {
-  AUDIENCE_MODES,
   OPERATOR_ASK_KINDS,
   OPERATOR_AUDIT_ACTORS,
   OPERATOR_AUDIT_DAYS,
@@ -11,8 +11,8 @@ import {
   operatorAudit,
   operatorConnections,
   operatorRoutines,
-  SYSTEM_STOP_REASONS,
-} from "@dougbot/engine";
+} from "@dougbot/engine/operator-workspace";
+import { SYSTEM_STOP_REASONS } from "@dougbot/engine/runs";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json, OrgParams } from "../routes/app/context";

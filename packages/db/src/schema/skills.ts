@@ -1,16 +1,5 @@
 import { sql } from "drizzle-orm";
-import {
-  boolean,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  unique,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import type { SkillMarketplaceStamp } from "./marketplace-stamp";
@@ -152,12 +141,12 @@ export const skills = pgTable(
     }>(),
     /**
      * When an agent told the conversation it learned this (ADR 0120, addendum 2026-11-20): the line comes once per
-     * skill, however often it changes later. Created by `EXTRA_COLUMNS`.
+     * skill, however often it changes later. Created by the SQLite baseline.
      */
     learnedSaidAt: timestamp({ withTimezone: true }),
     /**
      * Marketplace origin & 3-way part-hash stamp (`r`/`w`) for safe updates (docs/adr/doug-0114-marketplace-bots-skills.md).
-     * Never exposed directly on wire responses. Created by `EXTRA_COLUMNS`.
+     * Never exposed directly on wire responses. Created by the SQLite baseline.
      */
     marketplaceSource: jsonb().$type<SkillMarketplaceStamp | null>(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -209,7 +198,7 @@ export const agentSkills = pgTable(
     enabled: boolean().notNull().default(true),
     /**
      * Revision in `skill_revisions` currently installed for this agent (docs/adr/doug-0096-memory-reviewer.md).
-     * Null falls back to `skills.body`. Created by `EXTRA_COLUMNS`.
+     * Null falls back to `skills.body`. Created by the SQLite baseline.
      */
     installedRevision: integer(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -220,7 +209,7 @@ export const agentSkills = pgTable(
 /**
  * Append-only skill revisions (docs/adr/doug-0096-memory-reviewer.md): never deleted. Each agent points to its own
  * installed revision via `agent_skills.installed_revision`, isolating learned revisions to one agent at a time.
- * Created by `EXTRA_COLUMNS`.
+ * Created by the SQLite baseline.
  */
 export const skillRevisions = pgTable(
   "skill_revisions",

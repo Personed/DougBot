@@ -31,6 +31,6 @@ export {
 export * from "./autovacuum";
 export * from "./client";
 export * from "./migration-guard";
-export * from "./pglite";
 export * as schema from "./schema";
+export * from "./sqlite";
 export * from "./trace";

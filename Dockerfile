@@ -7,13 +7,15 @@
 # amd64 server builds the arm64 image without Bun under QEMU, which crashes (only apt runs emulated).
 FROM --platform=$BUILDPLATFORM oven/bun:1.4.4 AS build
 WORKDIR /app
+ARG TARGETARCH
 COPY . .
 # The commit's export for the source offer is read by its own stage below and never ships as it is.
 RUN rm -rf .source-offer \
  && bun install --frozen-lockfile \
  && bun run --filter '@dougbot/web' build \
  && bun build apps/server/runner/main.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/runner/agentes-runner.mjs \
- && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/dougbot-runner.mjs
+ && cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/dougbot-runner.mjs \
+ && bun build apps/server/src/main.ts apps/server/src/freeze-watch-worker.ts --target="bun-linux-$([ "$TARGETARCH" = arm64 ] && echo arm64 || echo x64)" --compile --compile-jit-policy=100 --minify --outfile /app/dougbot-server
 # The runner under both its names (apps/server/runner/names.ts): a computer's update fetches the one it runs as.
 # DougBot: the setup the installer runs, served at /install/setup.js so it matches this image
 # (docs/adr/doug-0044-dougbot-official-repo.md).
@@ -25,9 +27,8 @@ RUN bun build packages/setup/src/index.ts --target=node --banner '#!/usr/bin/env
 RUN bun packages/engine/scripts/doug-team-image.ts .doug-texts /doug-texts
 # The packages again, for the platform the image runs on (amd64 → x64, arm64 → arm64). No install scripts: they
 # would run this machine's binaries against the other platform's, and nothing the server runs needs one.
-ARG TARGETARCH
 RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
- && bun install --frozen-lockfile --ignore-scripts --os=linux --cpu="$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "${TARGETARCH:-x64}")"
+ && bun install --frozen-lockfile --production --ignore-scripts --os=linux --cpu="$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "${TARGETARCH:-x64}")"
 
 # Firecrawl Local (docs/adr/doug-0113-firecrawl-local.md): the pinned release, compiled from its source. Like Bun above,
 # the compiler runs on the machine that builds: for the other platform it cross-compiles, so an amd64 server doesn't
@@ -96,11 +97,11 @@ RUN printf '#!/bin/sh\nexec /usr/bin/chromium --no-sandbox "$@"\n' > /usr/local/
 ENV FIRECRAWL_CHROME_PATH=/usr/local/bin/firecrawl-chromium
 # The Doug team's texts, outside /app and the web app: the server reads them at boot, no route serves them.
 COPY --from=build /doug-texts/ /usr/local/share/dougbot/
-# A named volume mounted on an empty image directory takes its owner: FILES_DIR in docker-compose.yml.
-RUN install -d -o bun -g bun /data/files
 COPY --from=build /app /app
+# A named volume mounted on an empty image directory takes its owner: DATABASE_URL and FILES_DIR both live under it.
+RUN install -d -o bun -g bun /app/data/files
 COPY --from=source-offer /offer/out /app/source-offer
-# The root filesystem can be read-only: the server writes only to /tmp and FILES_DIR, and the
+# The root filesystem can be read-only: the server writes only to /tmp and the mounted /app/data, and the
 # base image already turns off Bun's transpiler cache (BUN_RUNTIME_TRANSPILER_CACHE_PATH=0).
 # The commit this image was built from (`--build-arg DOUG_COMMIT=$(git rev-parse HEAD)`): the owner's update button
 # compares it with the newest published image (docs/adr/doug-0063-update-from-the-app.md). Last, so it never costs the
@@ -120,4 +121,4 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=120s \
   CMD ["bun", "-e", "const b='http://127.0.0.1:'+(process.env.PORT||3000);Promise.all([fetch(b+'/api/health'),fetch(b+'/')]).then(async([h,p])=>{if(!h.ok||!p.ok)process.exit(1);const t=(await p.text()).replace(/<noscript\\b[^>]*>[\\s\\S]*?<\\/noscript>/gi,'');const sm=/<script\\b(?=[^>]*\\btype=[\"']?module[\"']?)[^>]*\\bsrc=[\"'](\\/assets\\/[^\"']+)[\"']/i.exec(t);const cm=/<link\\b(?=[^>]*\\brel=[\"']?stylesheet[\"']?)[^>]*\\bhref=[\"'](\\/assets\\/[^\"']+)[\"']/i.exec(t);if(!sm||!cm)process.exit(1);const [s,c]=await Promise.all([fetch(b+sm[1]),fetch(b+cm[1])]);process.exit(s.ok&&c.ok?0:1)},()=>process.exit(1))"]
 # ENTRYPOINT, not CMD, so `docker compose run --rm agentes migrate` reaches main.ts as argv. An
 # absolute path: `docker run -w /work … setup` runs it from the directory being set up.
-ENTRYPOINT ["bun", "/app/apps/server/src/main.ts"]
+ENTRYPOINT ["/app/dougbot-server"]

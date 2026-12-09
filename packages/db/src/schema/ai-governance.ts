@@ -1,9 +1,9 @@
-import { foreignKey, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { foreignKey, index, integer, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { organizations } from "./tenancy";
 
 /*
- * The AI system in view (docs/adr/doug-0152-auditable-ai-governance.md, part 2). Created by `EXTRA_COLUMNS`
+ * The AI system in view (docs/adr/doug-0152-auditable-ai-governance.md, part 2). Created by the SQLite baseline
  * (`packages/db/src/client.ts`), not by a numbered migration. Every row is evidence: a workspace reset keeps them.
  */
 

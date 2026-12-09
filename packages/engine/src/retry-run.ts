@@ -10,11 +10,12 @@ import { mayStopRun, runRequester } from "./cancel";
 import { deliverNotice, publishDelivery } from "./delivery";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent } from "./events";
-import { continuedTranscript, type Transcript } from "./executor";
+import type { Transcript } from "./executor";
 import { assertRunRetryAllowed, type ModelGateway } from "./gateway";
 import { requireActiveMembership } from "./organizations";
 import { enqueue } from "./outbox";
 import { ACTIVE_RUN_STATUSES } from "./run-inbox";
+import { continuedTranscript } from "./run-transcript";
 import { replyThreadOf } from "./runs";
 
 const { agentRuns, agents, messages, channels, users, machineAccounts } = schema;

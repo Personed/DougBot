@@ -13,8 +13,8 @@ import {
   type TaskExecutor,
 } from "@dougbot/adapters";
 import { and, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
 import type { AppLocale } from "@dougbot/i18n/locale";
+import { serverText } from "@dougbot/i18n/server";
 import { isAutoModel } from "@dougbot/providers";
 import { autoPlanModel, claudeCodeModel, planOf } from "@dougbot/providers/plans";
 import { getAgentCached } from "./agents";

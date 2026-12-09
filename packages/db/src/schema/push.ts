@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { sessions, users } from "./auth";
 import { organizations } from "./tenancy";
 
@@ -97,7 +97,7 @@ export const pushRelayInstances = pgTable("push_relay_instances", {
  * showing their own work there from `since` (every run their messages started, the one that matters most in front).
  * The app starts it when the person sends work to an agent and registers its push token; while the app is closed the
  * server updates it from the runs and ends it, straight through APNs (only with the server's own key). `state` is what
- * it was last sent, so only a change goes. Created by `EXTRA_COLUMNS`, outside the numbered migrations.
+ * it was last sent, so only a change goes. Created by the SQLite baseline, outside the numbered migrations.
  */
 export const liveActivities = pgTable(
   "live_activities",

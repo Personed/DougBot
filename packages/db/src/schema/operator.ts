@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { customType, index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { customType, index, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 
 /** Postgres's 64-bit transaction id, which never wraps around. Read back as its decimal text. */
 const xid8 = customType<{ data: string }>({ dataType: () => "xid8" });

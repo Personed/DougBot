@@ -1,9 +1,5 @@
-import {
-  ANALYTICS_MAX_DAYS,
-  analyticsRange,
-  listRelayInstallations,
-  setRelayInstallationBlocked,
-} from "@dougbot/engine";
+import { listRelayInstallations, setRelayInstallationBlocked } from "@dougbot/engine/composio-relay";
+import { ANALYTICS_MAX_DAYS, analyticsRange } from "@dougbot/engine/connector-usage";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { errorResponse } from "../http/errors";
 import { body, json } from "../routes/app/context";

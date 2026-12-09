@@ -73,7 +73,7 @@ export function outOfOrderEntries(entries: { tag: string; when: number }[]): str
 }
 
 if (import.meta.main) {
-  const journal = await Bun.file("packages/db/migrations/meta/_journal.json").json();
+  const journal = await Bun.file("packages/db/migrations-sqlite/meta/_journal.json").json();
   const late = outOfOrderEntries(journal.entries);
   if (late.length > 0) {
     console.error(
@@ -82,7 +82,7 @@ if (import.meta.main) {
     process.exit(1);
   }
   const problems: string[] = [];
-  for (const file of [...new Glob("packages/db/migrations/*.sql").scanSync()].sort()) {
+  for (const file of [...new Glob("packages/db/migrations-sqlite/*.sql").scanSync()].sort()) {
     if (Number.parseInt(basename(file), 10) <= CHECKED_AFTER || SHIPPED_UNMARKED.has(basename(file))) continue;
     for (const hit of unsafeStatements(await Bun.file(file).text())) problems.push(`${file}:${hit}`);
   }

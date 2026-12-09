@@ -1163,7 +1163,7 @@ export async function retryThread(
   );
   let nextTranscript: Record<string, unknown> | null = null;
   if (hasUsableTranscript && storedTranscript) {
-    const { continuedTranscript } = await import("./executor");
+    const { continuedTranscript } = await import("./run-transcript");
     const continued = continuedTranscript(storedTranscript, retryLine);
     continued.postedCount = 0;
     if (storedTranscript.request) continued.request = storedTranscript.request;

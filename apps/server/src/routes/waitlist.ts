@@ -1,12 +1,10 @@
 import {
-  confirmWaitlist,
-  isAgentesCloud,
   joinPartnerWaitlist,
-  joinWaitlist,
   PARTNER_ANSWER_MAX_CHARS,
   PARTNER_ANSWER_MAX_PICKS,
-  WAITLIST_LOCALES,
-} from "@dougbot/engine";
+} from "@dougbot/engine/partner-waitlist";
+import { isAgentesCloud } from "@dougbot/engine/telemetry";
+import { confirmWaitlist, joinWaitlist, WAITLIST_LOCALES } from "@dougbot/engine/waitlist";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { cors } from "hono/cors";
 import { requestLimitIp } from "../http/client-ip";

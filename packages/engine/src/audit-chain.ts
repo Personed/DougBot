@@ -516,12 +516,14 @@ export async function signCheckpoints(
   const now = deps.now?.() ?? new Date();
   const due = await db.execute<{ org_id: string; seq: string | number; hash: string }>(sql`
     select h.org_id, h.seq, h.hash from (
-      select distinct on (org_id) org_id, seq, hash from audit_log where seq is not null order by org_id, seq desc
+      select org_id, seq, hash,
+        row_number() over (partition by org_id order by seq desc) as rn
+      from audit_log where seq is not null
     ) h
-    left join lateral (
-      select seq, signed_at from audit_checkpoints c where c.org_id = h.org_id order by seq desc limit 1
-    ) c on true
-    where c.seq is null or (c.seq < h.seq and c.signed_at <= ${new Date(now.getTime() - CHECKPOINT_EVERY_MS)})`);
+    left join (
+      select org_id, max(seq) as seq, max(signed_at) as signed_at from audit_checkpoints group by org_id
+    ) c on c.org_id = h.org_id
+    where h.rn = 1 and (c.seq is null or (c.seq < h.seq and c.signed_at <= ${new Date(now.getTime() - CHECKPOINT_EVERY_MS)}))`);
   const rows = (Array.isArray(due) ? due : (due as { rows: typeof due }).rows) as unknown as {
     org_id: string;
     seq: string | number;

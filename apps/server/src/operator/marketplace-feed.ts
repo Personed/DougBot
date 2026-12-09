@@ -1,11 +1,11 @@
+import { feedReadSoon } from "@dougbot/engine/marketplace/feed-client";
 import {
   approveFeedSubmission,
-  feedReadSoon,
   listFeedItems,
   listFeedSubmissions,
   rejectFeedSubmission,
   setFeedItemState,
-} from "@dougbot/engine";
+} from "@dougbot/engine/marketplace/feed-serve";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { body, json } from "../routes/app/context";

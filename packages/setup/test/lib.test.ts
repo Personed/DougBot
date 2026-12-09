@@ -547,7 +547,7 @@ describe(".env", () => {
       "# Required.\nAGENTES_SECRET=\nPUBLIC_URL=http://localhost:3000\nX=1\nAGENTES_SECRET=real-secret\nPUBLIC_URL=https://chat.example.com\n";
     expect(envValue(env, "AGENTES_SECRET")).toBe("real-secret");
     expect(envValue(env, "PUBLIC_URL")).toBe("https://chat.example.com");
-    expect(secretEntries(env)).toEqual({ POSTGRES_PASSWORD: expect.any(String) });
+    expect(secretEntries(env)).toEqual({});
     expect(wayIn(env, networkOf(env) ?? "tailscale", null).entries).toEqual({});
   });
 
@@ -644,17 +644,16 @@ describe(".env", () => {
     const fresh = secretEntries(null);
     expect(fresh.DOUGBOT_SECRET?.length).toBe(64);
     expect(fresh).not.toHaveProperty("AGENTES_SECRET");
-    expect(fresh.POSTGRES_PASSWORD).toMatch(/^[0-9a-f]{48}$/);
     expect(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
-    expect(Object.keys(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=\n"))).toEqual(["POSTGRES_PASSWORD"]);
+    expect(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=\n")).toEqual({});
     // An install from before the DougBot name: its secret under the old name is the secret, never a second one beside it.
     expect(secretEntries("AGENTES_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
   });
 
-  test("the app's memory limit fits a machine with less than Compose's 8g, and is never replaced", () => {
+  test("the app's memory limit fits a machine with less than Compose's 1g, and is never replaced", () => {
     const GiB = 1024 ** 3;
-    // 8 GB of RAM, 7 GiB usable: under the machine's memory, so Docker restarts the app before the kernel kills at random.
-    expect(memoryEntries(null, 7 * GiB)).toEqual({ DOUGBOT_MEMORY: "5376m" });
+    // 8 GB of RAM: Compose's 1g default already fits.
+    expect(memoryEntries(null, 7 * GiB)).toEqual({});
     expect(memoryEntries(null, 1 * GiB)).toEqual({ DOUGBOT_MEMORY: "1024m" });
     expect(memoryEntries("DOUGBOT_MEMORY=3g\n", 4 * GiB)).toEqual({});
     expect(memoryEntries(null, 16 * GiB)).toEqual({});
@@ -784,8 +783,6 @@ describe("Tailscale", () => {
     const env =
       "AGENTES_SECRET=s\nPOSTGRES_PASSWORD=p\nAGENTES_IMAGE=ghcr.io/dougbotapp/dougbot:1.2.0\nAGENTES_MEMORY=3g\n";
     expect(legacyEntries(env, true)).toEqual({
-      POSTGRES_USER: "agentes",
-      POSTGRES_DB: "agentes",
       DOUGBOT_IMAGE: "ghcr.io/dougbotapp/dougbot:1.2.0",
       DOUGBOT_MEMORY: "3g",
     });
@@ -795,8 +792,6 @@ describe("Tailscale", () => {
     // The original project's image is never carried over, and one already in DOUGBOT_IMAGE becomes DougBot's.
     const upstream = "AGENTES_IMAGE=ghcr.io/agentes-chat/agentes:latest\nAGENTES_MEMORY=3g\n";
     expect(legacyEntries(upstream, true)).toEqual({
-      POSTGRES_USER: "agentes",
-      POSTGRES_DB: "agentes",
       DOUGBOT_MEMORY: "3g",
     });
     expect(ownImageEntries("DOUGBOT_IMAGE=ghcr.io/agentes-chat/agentes@sha256:abc\n")).toEqual({
@@ -815,14 +810,10 @@ describe("Tailscale", () => {
       WHATSAPP_GATEWAY_IMAGE,
     });
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=my-registry/evolution-go:0.7.3\n")).toEqual({});
-    expect(legacyEntries("AGENTES_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n", true)).toEqual({
-      POSTGRES_USER: "agentes",
-      POSTGRES_DB: "agentes",
-    });
+    expect(legacyEntries("AGENTES_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n", true)).toEqual({});
     // The compose file pulls DougBot's own, with the same defaults.
     const current = readFileSync(join(root, "docker-compose.yml"), "utf8");
     for (const [key, image] of Object.entries(SERVICE_IMAGES)) expect(current).toContain(`\${${key}:-${image}}`);
-    expect(current).toContain(`\${WHATSAPP_GATEWAY_IMAGE:-${WHATSAPP_GATEWAY_IMAGE}}`);
     expect(current).not.toMatch(/ghcr\.io\/agentes-chat\//);
     expect(appImageOf(upstream)).toBe(IMAGE);
     expect(appImageOf(env)).toBe("ghcr.io/dougbotapp/dougbot:1.2.0");
@@ -833,7 +824,6 @@ describe("Tailscale", () => {
     expect(legacyEntries(null, true)).toEqual({});
     // The current file reads those names, with DougBot's defaults.
     const compose = readFileSync(join(root, "docker-compose.yml"), "utf8");
-    expect(compose).toContain(`POSTGRES_USER: "$\{POSTGRES_USER:-dougbot}"`);
     expect(compose).toContain(`TS_HOSTNAME: "$\{TS_HOSTNAME:-dougbot}"`);
     expect(compose).toContain('image: "${DOUGBOT_IMAGE:-');
   });
@@ -1569,7 +1559,7 @@ describe("the plan", () => {
     docker: null,
     questions: [],
     envExists: false,
-    newSecrets: ["DOUGBOT_SECRET", "POSTGRES_PASSWORD"],
+    newSecrets: ["DOUGBOT_SECRET"],
     network: "tailscale",
     publicUrl: { now: null, next: null },
     stop: null,
@@ -1590,7 +1580,7 @@ describe("the plan", () => {
 
   test("an empty directory on a tailnet: every step, in order", () => {
     expect(planSteps(base)).toEqual([
-      ".env: create it, readable by you only, with DOUGBOT_SECRET and POSTGRES_PASSWORD generated",
+      ".env: create it, readable by you only, with DOUGBOT_SECRET generated",
       "network: Tailscale, COMPOSE_PROFILES=tailscale, device name dougbot",
       "Tailscale: sign in with a link (or paste an auth key)",
       "email: none for now (set SMTP_URL or MILLIONSEND_API_KEY later)",
@@ -1809,9 +1799,7 @@ describe("the compose file the setup drives", () => {
     // A web page answered at its address (an instance older than the route) is never saved as it.
     expect(isComposeFile(file)).toBe(true);
     expect(isComposeFile('<!doctype html>\n<html lang="en"><div id="root"></div></html>')).toBe(false);
-    expect(Object.keys(compose.services)).toEqual(
-      expect.arrayContaining(["postgres", "dougbot", "tailscale", "caddy"]),
-    );
+    expect(Object.keys(compose.services)).toEqual(expect.arrayContaining(["dougbot", "tailscale", "caddy"]));
     expect(compose.services.caddy?.profiles).toEqual(["https"]);
   });
 

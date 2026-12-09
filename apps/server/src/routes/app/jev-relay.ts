@@ -1,12 +1,6 @@
 import { eq, schema } from "@dougbot/db";
-import {
-  ConflictError,
-  grantJevTrial,
-  JEV_TRIAL_DAYS,
-  jevTrialOf,
-  NotFoundError,
-  ValidationError,
-} from "@dougbot/engine";
+import { ConflictError, NotFoundError, ValidationError } from "@dougbot/engine/errors";
+import { grantJevTrial, JEV_TRIAL_DAYS, jevTrialOf } from "@dougbot/engine/jev-relay";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, requireSession, security } from "./context";

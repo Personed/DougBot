@@ -1,0 +1,78 @@
+import { describe, expect, test } from "bun:test";
+import { sql } from "drizzle-orm";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { openSqliteDatabase } from "../src/sqlite";
+import { translatePostgresSql } from "../src/sqlite-sql";
+
+const scores = sqliteTable("compat_scores", {
+  key: text("key"),
+  value: integer("value"),
+  at: integer("at"),
+});
+
+describe("embedded SQLite PostgreSQL compatibility", () => {
+  test("selectDistinctOn keeps the first row of each key in the query's order", async () => {
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      handle.sqlite.exec(
+        "create table compat_scores (key text, value integer, at integer);" +
+          "insert into compat_scores values ('a', 1, 1), ('a', 2, 3), ('a', 3, 2), ('b', 4, 1), ('b', 5, 2)",
+      );
+      const rows = await handle.db
+        .selectDistinctOn([scores.key], { key: scores.key, value: scores.value, at: scores.at })
+        .from(scores)
+        .orderBy(scores.key, sql`${scores.at} desc`);
+      expect(rows).toEqual([
+        { key: "a", value: 2, at: 3 },
+        { key: "b", value: 5, at: 2 },
+      ]);
+    } finally {
+      await handle.close();
+    }
+  });
+
+  test("jsonb_array_elements becomes a correlated SQLite json_each table function", async () => {
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      handle.sqlite.exec(
+        'create table compat_json (files text); insert into compat_json values (\'[{"id":"f1"},{"id":"f2"}]\')',
+      );
+      const rows = (await handle.db.execute(sql`
+        select pg_json_text(f.item, 'id') as id from compat_json x
+        cross join lateral jsonb_array_elements(case when jsonb_typeof(x.files) = 'array' then x.files else '[]'::jsonb end) as f(item)
+      `)) as unknown as { id: string }[];
+      expect(rows.map((row) => row.id)).toEqual(["f1", "f2"]);
+    } finally {
+      await handle.close();
+    }
+  });
+
+  test("insert-select upsert in a side-effect CTE executes on SQLite", async () => {
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      handle.sqlite.exec(
+        "create table compat_reads (channel_id text, user_id text, at integer, unique(channel_id, user_id))",
+      );
+      const statement = sql`
+        with member as (select 'c1' as channel_id), mark as (
+          insert into compat_reads (channel_id, user_id, at)
+          select 'c1', 'u1', 1 from member
+          on conflict (channel_id, user_id) do update set at = excluded.at
+        ) select channel_id from member
+      `;
+      await handle.db.execute(statement);
+      expect(handle.sqlite.prepare("select channel_id, user_id, at from compat_reads").all()).toEqual([
+        { channel_id: "c1", user_id: "u1", at: 1 },
+      ]);
+    } finally {
+      await handle.close();
+    }
+  });
+
+  test("PostgreSQL locking clauses and bare unnest aliases are translated away", () => {
+    expect(translatePostgresSql("select * from runs for update of runs")).toBe("select * from runs ");
+    expect(translatePostgresSql("select a.id from x cross join lateral unnest(x.ids) as a(id)")).toBe(
+      "select a.value from x cross join json_each(pg_array_json(x.ids)) as a",
+    );
+  });
+});

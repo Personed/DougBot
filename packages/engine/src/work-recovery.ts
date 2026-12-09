@@ -1,18 +1,12 @@
 import type { PubSub } from "@dougbot/adapters";
 import { and, asc, type Database, desc, type Executor, eq, gte, inArray, isNull, lte, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
+import { serverText } from "@dougbot/i18n/server";
 import { recordAudit } from "./audit";
 import { RUNNER_RESTARTING } from "./brains/claude-code";
 import { hasUnrecoveredFailure, type RunStepSummary } from "./continuation";
 import { kickParkedWakes } from "./dispatch";
 import { publishChannelEvent, publishMessageCreated } from "./events";
-import {
-  continuedTranscript,
-  type Transcript,
-  WORK_RECOVERY_BACKOFF_MS,
-  WORK_RECOVERY_MAX_RETRIES,
-  WORK_RECOVERY_STALE_MS,
-} from "./executor";
+import type { Transcript } from "./executor";
 import { cutText, pgSafeJson } from "./format";
 import { setWorkIssueState } from "./issues";
 import { getMessage, insertMessage, messageView } from "./messages";
@@ -20,6 +14,7 @@ import { enqueue } from "./outbox";
 import { lineLocale } from "./requester";
 import { missStaleRoutineRun } from "./routine-firing";
 import { ACTIVE_RUN_STATUSES } from "./run-inbox";
+import { continuedTranscript } from "./run-transcript";
 import {
   type AgentRun,
   addRunStep,
@@ -32,6 +27,7 @@ import {
 import { standingRefusal } from "./standing";
 import { withoutSteerNote } from "./steer-framing";
 import { USAGE_WAIT_CODES } from "./usage-pause";
+import { WORK_RECOVERY_BACKOFF_MS, WORK_RECOVERY_MAX_RETRIES, WORK_RECOVERY_STALE_MS } from "./work-recovery-limits";
 import { announceWork, reopenWork, updatesThreadOf, type WorkRow } from "./works";
 
 const { agentRuns, agentRunSteps, agents, agentWorks, artifacts, machines, messages, outbox } = schema;

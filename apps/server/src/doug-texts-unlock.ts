@@ -7,17 +7,16 @@ import {
   WalletRelayUnreachableError,
 } from "@dougbot/adapters";
 import { asc, type Database, schema } from "@dougbot/db";
+import type { HouseKeyStore } from "@dougbot/engine/doug-team/house-key";
+import { protectHouseMaterial } from "@dougbot/engine/doug-team/protected";
+import { isSealedBundle } from "@dougbot/engine/doug-team/sealed-bundle";
 import {
   type DougTeamTexts,
   type DougTeamTrouble,
-  dougTeamTextsOfBytes,
-  type HouseKeyStore,
-  isSealedBundle,
-  loadDougTeamTexts,
-  protectHouseMaterial,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine";
+} from "@dougbot/engine/doug-team/texts";
+import { dougTeamTextsOfBytes, loadDougTeamTexts } from "@dougbot/engine/doug-team/texts-load";
 import type { Logger } from "./logger";
 
 export const dougTextsCounts = (texts: DougTeamTexts) => ({

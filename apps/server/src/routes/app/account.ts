@@ -1,90 +1,85 @@
 import { isLoopback } from "@dougbot/client/lib/server";
 import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@dougbot/client/lib/work-area";
+import { portalHere } from "@dougbot/engine/approval-portal-tasks";
+import {
+  avatarFile,
+  invitationLogoFile,
+  orgLogoFile,
+  removeAvatar,
+  removeOrgLogo,
+  setAvatar,
+  setOrgLogo,
+} from "@dougbot/engine/avatars";
+import { bugReportDesk, hidesBugDesk } from "@dougbot/engine/bug-reports";
+import { deriveSecret } from "@dougbot/engine/crypto";
+import { brandPendingIn } from "@dougbot/engine/doug-team/brand";
+import { queueInvitationEmail } from "@dougbot/engine/email";
+import { clearPassword, undoEmailChange, undoneSince } from "@dougbot/engine/email-change";
+import { CODE_LENGTH } from "@dougbot/engine/email-codes";
+import { NotFoundError } from "@dougbot/engine/errors";
+import { addHostComputer } from "@dougbot/engine/host-computer";
+import { INVITE_CHOICES_MAX } from "@dougbot/engine/invite-choices";
+import { joinStatus, noticeInvitationAccepted, settleJoinRequests } from "@dougbot/engine/invite-requests";
+import { isValidTimeZone, updateOrgSettings } from "@dougbot/engine/management";
+import { notificationCountsByOrg } from "@dougbot/engine/notifications";
 import {
   acceptInvitation,
-  accountDeletionPlan,
-  addHostComputer,
   announceMembers,
   announceProfile,
-  avatarFile,
-  brandPendingIn,
-  bugReportDesk,
-  CODE_LENGTH,
   can,
   canCreateWorkspace,
   changeMemberRole,
-  clearPassword,
-  closedRefusal,
-  cloudNotice,
   countUsers,
   createInvitation,
   createOrganization,
-  type DeletionDeps,
-  deriveSecret,
   getOrganization,
   hasPassword,
-  hidesBugDesk,
-  INVITE_CHOICES_MAX,
-  invitationLogoFile,
   invitationState,
-  isAgentesCloud,
   isEmailVerified,
-  isValidTimeZone,
-  joinStatus,
   LEGACY_ONBOARDING_STEPS,
   listInvitations,
   listMembers,
   listMemberships,
-  memberPasswordLink,
   myAccount,
-  NotFoundError,
   needsWorkspaceAllowance,
-  noticeInvitationAccepted,
-  notificationCountsByOrg,
   ONBOARDING_STEPS,
   onboardingStepOf,
-  orgLogoFile,
   pinnedOwner,
-  portalHere,
   previewInvitation,
-  queueInvitationEmail,
   removalPreview,
-  removeAvatar,
   removeMember,
-  removeOrgLogo,
-  requestReset,
-  requireOwnerToDelete,
   requirePermission,
-  resolvePermissions,
-  restoreAccount,
-  restoreWorkspace,
   revokeInvitation,
-  rightHandId,
   saveOnboarding,
-  scheduleAccountDeletion,
-  scheduleDeletion,
-  sendDeletionCode,
-  serverUpdateNotice,
-  setAvatar,
   setMyLocale,
   setMyWorkArea,
-  setOrgLogo,
-  settleJoinRequests,
   signInOptions,
-  soleOwnerRefusal,
-  toldReason,
   USER_LOCALES,
-  undoEmailChange,
-  undoneSince,
   unfinishedWorkspaces,
   updateMyProfile,
   updateOrganization,
-  updateOrgSettings,
-  WORKSPACE_MODES,
+} from "@dougbot/engine/organizations";
+import { memberPasswordLink } from "@dougbot/engine/password-link";
+import { resolvePermissions } from "@dougbot/engine/permissions";
+import { rightHandId } from "@dougbot/engine/right-hand";
+import { serverUpdateNotice } from "@dougbot/engine/server-latest";
+import { closedRefusal, cloudNotice, toldReason } from "@dougbot/engine/standing";
+import { isAgentesCloud } from "@dougbot/engine/telemetry";
+import {
+  accountDeletionPlan,
+  type DeletionDeps,
+  requireOwnerToDelete,
+  restoreAccount,
+  restoreWorkspace,
+  scheduleAccountDeletion,
+  scheduleDeletion,
+  sendDeletionCode,
+  soleOwnerRefusal,
   workspaceContents,
   workspaceDeletions,
-  workspaceMode,
-} from "@dougbot/engine";
+} from "@dougbot/engine/workspace-deletion";
+import { WORKSPACE_MODES, workspaceMode } from "@dougbot/engine/workspace-mode";
+import { requestReset } from "@dougbot/engine/workspace-reset";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   authUiConfig,

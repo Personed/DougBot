@@ -1,0 +1,238 @@
+/// <reference path="./sql-modules.d.ts" />
+/** Embedded SQLite database: one file, one serialized connection, async transactions. */
+
+import { Database as SQLiteDatabase } from "bun:sqlite";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { sql } from "drizzle-orm";
+import { readMigrationFiles } from "drizzle-orm/migrator";
+import { SQLiteSelectQueryBuilderBase } from "drizzle-orm/sqlite-core/query-builders/select";
+import { drizzle as drizzleSqliteProxy } from "drizzle-orm/sqlite-proxy";
+import sqliteBaselineFile from "../migrations-sqlite/0000_sqlite_baseline.sql" with { type: "file" };
+import * as schema from "./schema";
+import { executeModifyingCte } from "./sqlite-cte";
+import { registerSqliteFunctions } from "./sqlite-functions";
+import { translatePostgresSql } from "./sqlite-sql";
+import { tracingLogger } from "./trace";
+
+/** The file of a `sqlite:///…` database URL; null for any other URL. */
+export function sqliteFolder(url: string): string | null {
+  const match = /^sqlite:\/\/\/(.+)$/.exec(url);
+  return match ? `/${match[1]}` : null;
+}
+
+/** The database URL of an absolute file path. */
+export const sqliteUrl = (file: string) => `sqlite:///${file.startsWith("/") ? file.slice(1) : file}`;
+
+// PostgreSQL locking reads are no-ops on the serialized embedded connection.
+if (!(SQLiteSelectQueryBuilderBase.prototype as any).for) {
+  (SQLiteSelectQueryBuilderBase.prototype as any).for = function forUpdate() {
+    return this;
+  };
+}
+
+function installSelectDistinctOn(target: any) {
+  if (target.selectDistinctOn) return;
+  target.selectDistinctOn = function selectDistinctOn(on: unknown[], fields?: unknown) {
+    const builder = fields === undefined ? this.select() : this.select(fields);
+    const from = builder.from.bind(builder);
+    builder.from = (table: unknown) => {
+      const query = from(table);
+      query.config.distinct = { on };
+      return query;
+    };
+    return builder;
+  };
+}
+
+export const sqliteMigrationsFolder = resolve(import.meta.dir, "../migrations-sqlite");
+
+class Mutex {
+  private tail: Promise<void> = Promise.resolve();
+
+  runExclusive<T>(run: () => Promise<T> | T): Promise<T> {
+    const result = this.tail.then(run);
+    this.tail = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
+  }
+}
+
+function normalizeParam(value: unknown): unknown {
+  if (value === undefined) return null;
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "boolean") return value ? 1 : 0;
+  if (typeof value === "bigint") return Number(value);
+  if (Array.isArray(value)) return JSON.stringify(value);
+  if (value && typeof value === "object" && !(value instanceof Uint8Array) && !(value instanceof ArrayBuffer)) {
+    return JSON.stringify(value);
+  }
+  return value;
+}
+
+export interface SqliteDatabaseHandle {
+  db: any;
+  sqlite: SQLiteDatabase;
+  migrate: () => Promise<void>;
+  ping: () => Promise<void>;
+  close: () => Promise<void>;
+}
+
+/**
+ * Opens the embedded database. All statements share one SQLite connection. A transaction holds
+ * the connection's mutex from BEGIN to COMMIT; statements outside it wait, while statements in
+ * its async context bypass the mutex. This preserves async/await transaction composition over
+ * bun:sqlite's otherwise synchronous transaction primitive.
+ */
+export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
+  if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
+  const sqlite = new SQLiteDatabase(file, { create: true, readwrite: true });
+  sqlite.exec("pragma journal_mode = wal");
+  sqlite.exec("pragma foreign_keys = on");
+  sqlite.exec("pragma busy_timeout = 5000");
+  sqlite.exec("pragma synchronous = normal");
+  registerSqliteFunctions(sqlite);
+  sqlite.exec("create table if not exists pg_timezone_names (name text primary key)");
+  const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+  const zoneInsert = sqlite.prepare("insert or ignore into pg_timezone_names (name) values (?)");
+  for (const zone of zones) zoneInsert.run(zone);
+
+  const mutex = new Mutex();
+  const transactionContext = new AsyncLocalStorage<{ transaction: true }>();
+  const statements = new Map<string, ReturnType<SQLiteDatabase["prepare"]>>();
+
+  const prepareTranslated = (translated: string) => {
+    let statement = statements.get(translated);
+    if (!statement) {
+      if (statements.size > 500) statements.clear();
+      statement = sqlite.prepare(translated);
+      statements.set(translated, statement);
+    }
+    return statement;
+  };
+
+  const prepare = (text: string) => prepareTranslated(translatePostgresSql(text));
+
+  const executeDirect = async (text: string, params: unknown[], method: string, objectRows = false) => {
+    try {
+      return await executePrepared(text, params, method, objectRows);
+    } catch (error) {
+      if (error instanceof Error) {
+        const translated = translatePostgresSql(text);
+        if (!error.message.includes(translated)) error.message = `${error.message}\nSQLite SQL: ${translated}`;
+      }
+      throw error;
+    }
+  };
+
+  const executePrepared = async (text: string, params: unknown[], method: string, objectRows = false) => {
+    const translated = translatePostgresSql(text);
+    const cteRows = executeModifyingCte(sqlite, prepareTranslated, translated, params, objectRows);
+    if (cteRows) {
+      if (method === "run") return [];
+      if (method === "get") return objectRows ? (cteRows[0] ?? {}) : (cteRows[0] ?? []);
+      return cteRows;
+    }
+    const statement = prepareTranslated(translated);
+    const bound = params.map(normalizeParam) as never[];
+    if (method === "run") {
+      statement.run(...bound);
+      return [];
+    }
+    if (objectRows) return statement.all(...bound) as Record<string, unknown>[];
+    const rows = statement.values(...bound) as unknown[][];
+    if (method === "get") return rows[0] ?? [];
+    return rows;
+  };
+
+  const executeScheduled = (text: string, params: unknown[], method: string, objectRows = false) => {
+    if (transactionContext.getStore()) return executeDirect(text, params, method, objectRows);
+    return mutex.runExclusive(() => executeDirect(text, params, method, objectRows));
+  };
+
+  const db = (drizzleSqliteProxy as any)(
+    async (text: string, params: unknown[], method: "all" | "run" | "get" | "values") => {
+      const rows = await executeScheduled(text, params, method);
+      return { rows };
+    },
+    undefined,
+    { schema, casing: "snake_case", logger: tracingLogger },
+  );
+
+  // Emit pg-core's DISTINCT ON spelling for the compatibility method above. The SQLite
+  // translator turns that spelling into a row_number() rewrite before preparing the statement.
+  const dialect = db.dialect as any;
+  const buildSelectQuery = dialect.buildSelectQuery.bind(dialect);
+  dialect.buildSelectQuery = (config: any) => {
+    const built = buildSelectQuery(config);
+    const on = config.distinct && typeof config.distinct === "object" ? config.distinct.on : null;
+    if (Array.isArray(on) && on.length > 0) {
+      for (let i = 0; i < built.queryChunks.length; i++) {
+        const chunk = built.queryChunks[i] as any;
+        if (chunk?.constructor?.name === "SQL" && built.queryChunks[i - 1]?.value?.[0] === "select") {
+          built.queryChunks[i] = chunk.append(sql` on (${sql.join(on as never[], sql`, `)})`);
+          break;
+        }
+      }
+    }
+    return built;
+  };
+
+  installSelectDistinctOn(db);
+  (db as any).__dougbotSqlite = true;
+
+  // sqlite-proxy implements async transactions, but it has no connection-wide exclusion. Wrap it:
+  // the transaction itself holds the mutex and nested transactions use savepoints unchanged.
+  const session = db.session as any;
+  const transaction = session.transaction.bind(session);
+  session.transaction = async (run: (tx: unknown) => Promise<unknown>, config?: unknown) => {
+    const withExecute = async (tx: any) => {
+      // pg-core transactions expose `execute`; sqlite-proxy transactions expose only run/all/get/values.
+      // Raw statements share the root implementation, which the async context keeps on this same connection.
+      tx.execute ??= db.execute;
+      installSelectDistinctOn(tx);
+      return run(tx);
+    };
+    if (transactionContext.getStore()) return transaction(withExecute, config);
+    return mutex.runExclusive(() =>
+      transactionContext.run({ transaction: true }, () => transaction(withExecute, config)),
+    );
+  };
+
+  db.execute = (query: unknown) => {
+    const built = db.dialect.sqlToQuery(typeof query === "string" ? sql.raw(query) : (query as any).getSQL());
+    return executeScheduled(built.sql, built.params, "all", true);
+  };
+
+  return {
+    db,
+    sqlite,
+    migrate: async () => {
+      let migrations: ReturnType<typeof readMigrationFiles>;
+      try {
+        migrations = readMigrationFiles({ migrationsFolder: sqliteMigrationsFolder });
+      } catch {
+        const sqliteBaselineSql = readFileSync(sqliteBaselineFile, "utf8");
+        migrations = [
+          {
+            sql: sqliteBaselineSql.split("--> statement-breakpoint"),
+            bps: true,
+            folderMillis: 1796845126344,
+            hash: createHash("sha256").update(sqliteBaselineSql).digest("hex"),
+          },
+        ];
+      }
+      await db.dialect.migrate(migrations, db.session, { migrationsFolder: sqliteMigrationsFolder });
+    },
+    ping: async () => {
+      sqlite.query("select 1").get();
+    },
+    close: async () => {
+      sqlite.close();
+    },
+  };
+}

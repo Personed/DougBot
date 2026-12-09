@@ -1,15 +1,7 @@
-import {
-  APP_SCOPES,
-  appsUrls,
-  ConflictError,
-  consentView,
-  createPersonalToken,
-  decideConsent,
-  listApps,
-  reachableFromInternet,
-  revokeGrant,
-  TOKEN_EXPIRY_DAYS,
-} from "@dougbot/engine";
+import { createPersonalToken, listApps, revokeGrant, TOKEN_EXPIRY_DAYS } from "@dougbot/engine/apps/grants";
+import { consentView, decideConsent } from "@dougbot/engine/apps/oauth";
+import { APP_SCOPES, appsUrls, reachableFromInternet } from "@dougbot/engine/apps/urls";
+import { ConflictError } from "@dougbot/engine/errors";
 import { createRoute, z } from "@hono/zod-openapi";
 import { signedInLately } from "../../auth";
 import { apiError, errorResponse } from "../../http/errors";

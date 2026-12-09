@@ -9,7 +9,7 @@ import {
   operatorJobSummary,
   operatorJobs,
   operatorUsage,
-} from "@dougbot/engine";
+} from "@dougbot/engine/operator-jobs";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json } from "../routes/app/context";

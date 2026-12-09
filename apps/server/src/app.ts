@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { join } from "node:path";
-import { MisconfiguredError } from "@dougbot/engine";
-import { isHelpSlug } from "@dougbot/i18n/help";
+import { MisconfiguredError } from "@dougbot/engine/errors";
+import { isHelpSlug } from "@dougbot/i18n/help/slugs";
 import type { ClientOverrides, DougBotModule, Edition, ModuleContext } from "@dougbot/modules";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";

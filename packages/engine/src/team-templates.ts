@@ -1,7 +1,7 @@
 import type { PubSub } from "@dougbot/adapters";
 import { and, asc, type Database, eq, isNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
 import type { AppLocale } from "@dougbot/i18n/locale";
+import { serverText } from "@dougbot/i18n/server";
 import { takenHandles } from "./agents";
 import { type AiStatusDeps, orgHasAi } from "./ai-status";
 import type { AgentAppearance } from "./appearance";

@@ -1,0 +1,660 @@
+/** SQLite scalar and aggregate functions backing the PostgreSQL compatibility layer. */
+
+import type { Database as SQLiteDatabase } from "bun:sqlite";
+import { createHash } from "node:crypto";
+
+function parseJson(value: unknown): unknown {
+  if (value == null) return null;
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
+function jsonText(value: unknown) {
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+function jsonOutput(value: unknown) {
+  if (value == null) return null;
+  if (typeof value === "object") return JSON.stringify(value);
+  if (typeof value === "string") return JSON.stringify(value);
+  return value;
+}
+
+function jsonConcat(left: unknown, right: unknown) {
+  const a = parseJson(left);
+  const b = parseJson(right);
+  if (Array.isArray(a) && Array.isArray(b)) return JSON.stringify([...a, ...b]);
+  if (Array.isArray(a)) return JSON.stringify([...a, b]);
+  if (Array.isArray(b)) return JSON.stringify([a, ...b]);
+  if (typeof a === "object" && typeof b === "object" && a && b) return JSON.stringify({ ...a, ...b });
+  return String(left) + String(right);
+}
+
+function parsePgArrayText(value: string): unknown[] {
+  const inner = value.startsWith("{") && value.endsWith("}") ? value.slice(1, -1) : value;
+  if (!inner.trim()) return [];
+  const out: string[] = [];
+  let cur = "";
+  let quoted = false;
+  for (let i = 0; i < inner.length; i++) {
+    const c = inner[i]!;
+    if (quoted) {
+      if (c === "\\" && i + 1 < inner.length) cur += inner[++i];
+      else if (c === '"') quoted = false;
+      else cur += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") {
+      out.push(cur);
+      cur = "";
+    } else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+function arrayValue(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (value == null) return [];
+  if (typeof value === "string") {
+    const parsed = parseJson(value);
+    if (Array.isArray(parsed)) return parsed;
+    if (value.startsWith("{") && value.endsWith("}")) return parsePgArrayText(value);
+    return [value];
+  }
+  return [value];
+}
+
+function same(left: unknown, right: unknown): boolean {
+  if (left === right) return true;
+  if (left == null || right == null) return false;
+  if (typeof left === "object" || typeof right === "object") return JSON.stringify(left) === JSON.stringify(right);
+  return String(left) === String(right);
+}
+
+function contains(container: unknown, contained: unknown): boolean {
+  const left = parseJson(container);
+  const right = parseJson(contained);
+  if (Array.isArray(left) && Array.isArray(right)) return right.every((item) => left.some((have) => same(have, item)));
+  if (Array.isArray(left)) return left.some((item) => same(item, right));
+  if (
+    left &&
+    right &&
+    typeof left === "object" &&
+    typeof right === "object" &&
+    !Array.isArray(left) &&
+    !Array.isArray(right)
+  ) {
+    return Object.entries(right as Record<string, unknown>).every(
+      ([key, value]) =>
+        key in (left as Record<string, unknown>) && contains((left as Record<string, unknown>)[key], value),
+    );
+  }
+  return same(left, right);
+}
+
+function pathParts(path: unknown): string[] {
+  if (Array.isArray(path)) return path.map(String);
+  if (typeof path !== "string") return [String(path)];
+  const parsed = parseJson(path);
+  if (Array.isArray(parsed)) return parsed.map(String);
+  if (path.startsWith("{")) return parsePgArrayText(path).map(String);
+  return path.split(".").filter(Boolean);
+}
+
+function jsonAt(value: unknown, keys: unknown[]) {
+  let cur = parseJson(value);
+  for (const key of keys) {
+    if (cur == null) return null;
+    cur = parseJson(cur);
+    if (Array.isArray(cur)) cur = cur[Number(key)];
+    else if (cur && typeof cur === "object") cur = (cur as Record<string, unknown>)[String(key)];
+    else return null;
+  }
+  return cur;
+}
+
+function temporalMs(value: unknown): number {
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "number") return value;
+  if (typeof value === "bigint") return Number(value);
+  if (typeof value === "string") {
+    if (/^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
+    const parsed = Date.parse(value);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  return Number(value) || 0;
+}
+
+function pad(value: number, size = 2) {
+  return String(Math.trunc(Math.abs(value))).padStart(size, "0");
+}
+
+function formatTimestamp(ms: number, format: unknown) {
+  const date = new Date(ms);
+  const replacements: Record<string, string> = {
+    YYYY: pad(date.getUTCFullYear(), 4),
+    MM: pad(date.getUTCMonth() + 1),
+    DD: pad(date.getUTCDate()),
+    HH24: pad(date.getUTCHours()),
+    HH12: pad(date.getUTCHours() % 12 || 12),
+    HH: pad(date.getUTCHours()),
+    MI: pad(date.getUTCMinutes()),
+    SS: pad(date.getUTCSeconds()),
+    MS: pad(date.getUTCMilliseconds(), 3),
+    US: `${pad(date.getUTCMilliseconds(), 3)}000`,
+    TZH: "+00",
+    TZM: "00",
+    AM: date.getUTCHours() < 12 ? "AM" : "PM",
+    am: date.getUTCHours() < 12 ? "am" : "pm",
+  };
+  let out = String(format ?? "");
+  // Quoted text in PostgreSQL formats is literal.
+  const literals: string[] = [];
+  out = out.replace(/"([^"]*)"/g, (_m, text) => {
+    literals.push(text);
+    return `\uE000${literals.length - 1}\uE000`;
+  });
+  for (const token of Object.keys(replacements).sort((a, b) => b.length - a.length)) {
+    out = out.replace(new RegExp(token, "g"), replacements[token]!);
+  }
+  return out.replace(/\uE000(\d+)\uE000/g, (_m, i) => literals[Number(i)] ?? "");
+}
+
+function partsInZone(ms: number, zone: unknown) {
+  const timeZone = String(zone || "UTC");
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(new Date(ms));
+    const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return {
+      year: Number(map.year),
+      month: Number(map.month),
+      day: Number(map.day),
+      hour: Number(map.hour),
+      minute: Number(map.minute),
+      second: Number(map.second),
+    };
+  } catch {
+    const d = new Date(ms);
+    return {
+      year: d.getUTCFullYear(),
+      month: d.getUTCMonth() + 1,
+      day: d.getUTCDate(),
+      hour: d.getUTCHours(),
+      minute: d.getUTCMinutes(),
+      second: d.getUTCSeconds(),
+    };
+  }
+}
+
+function hashText(value: unknown) {
+  const text = String(value ?? "");
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash | 0;
+}
+
+function parseIntervalText(value: unknown) {
+  const text = String(value ?? "0")
+    .trim()
+    .toLowerCase();
+  const units: Record<string, number> = {
+    millisecond: 1,
+    milliseconds: 1,
+    second: 1000,
+    seconds: 1000,
+    sec: 1000,
+    secs: 1000,
+    minute: 60_000,
+    minutes: 60_000,
+    min: 60_000,
+    mins: 60_000,
+    hour: 3_600_000,
+    hours: 3_600_000,
+    day: 86_400_000,
+    days: 86_400_000,
+    week: 604_800_000,
+    weeks: 604_800_000,
+    month: 2_592_000_000,
+    months: 2_592_000_000,
+    year: 31_536_000_000,
+    years: 31_536_000_000,
+  };
+  if (/^-?\d+(?:\.\d+)?$/.test(text)) return Number(text) * 1000;
+  let total = 0;
+  for (const match of text.matchAll(/(-?\d+(?:\.\d+)?)\s*([a-z]+)/g)) {
+    total += Number(match[1]) * (units[match[2]!] ?? 0);
+  }
+  return total;
+}
+
+function setJsonPath(targetValue: unknown, pathValue: unknown, replacementValue: unknown, createMissing = true) {
+  const target = parseJson(targetValue);
+  const path = pathParts(pathValue);
+  const replacement = parseJson(replacementValue);
+  if (!path.length || target == null || typeof target !== "object") return jsonText(target);
+  const root = JSON.parse(JSON.stringify(target));
+  let cur: any = root;
+  for (let i = 0; i < path.length - 1; i++) {
+    const key = path[i]!;
+    const nextKey = path[i + 1]!;
+    if (cur[key] == null) {
+      if (!createMissing) return jsonText(target);
+      cur[key] = /^\d+$/.test(nextKey) ? [] : {};
+    }
+    cur = cur[key];
+    if (cur == null || typeof cur !== "object") return jsonText(root);
+  }
+  cur[path[path.length - 1]!] = replacement;
+  return JSON.stringify(root);
+}
+
+function stripNulls(value: unknown): unknown {
+  const parsed = parseJson(value);
+  if (Array.isArray(parsed)) return parsed.map(stripNulls);
+  if (parsed && typeof parsed === "object") {
+    return Object.fromEntries(
+      Object.entries(parsed as Record<string, unknown>)
+        .filter(([, value]) => value !== null)
+        .map(([key, value]) => [key, stripNulls(value)]),
+    );
+  }
+  return parsed;
+}
+
+/** Register every compatibility function on one opened SQLite database. */
+export function registerSqliteFunctions(db: SQLiteDatabase) {
+  const volatileFunctions = new Set([
+    "gen_random_uuid",
+    "pg_now",
+    "pg_current_date",
+    "pg_current_xact_id",
+    "txid_current",
+    "pg_current_snapshot",
+  ]);
+  const jsonValue = (value: unknown) => (typeof value === "string" ? parseJson(value) : value);
+
+  const fn = (name: string, implementation: (...args: any[]) => unknown, options?: Record<string, unknown>) =>
+    (db as any).function(
+      name,
+      { deterministic: !volatileFunctions.has(name), ...(options ?? {}) },
+      implementation as never,
+    );
+
+  fn("agenteschat_ensure_message_partitions", () => 0, { varargs: true });
+
+  fn("gen_random_uuid", () => crypto.randomUUID());
+  fn("pg_now", () => Date.now());
+  fn("pg_current_date", () => new Date().toISOString().slice(0, 10));
+  fn("pg_timestamp", (value) => temporalMs(value));
+  fn("pg_interval_ms", parseIntervalText);
+  fn(
+    "pg_make_interval_named",
+    (...args: any[]) => {
+      let total = 0;
+      for (let i = 0; i < args.length; i += 2) total += Number(args[i + 1] ?? 0) * parseIntervalText(`1 ${args[i]}`);
+      return total;
+    },
+    { varargs: true },
+  );
+  fn(
+    "make_interval",
+    (...args: any[]) => {
+      const [years = 0, months = 0, weeks = 0, days = 0, hours = 0, mins = 0, secs = 0] = args;
+      return (
+        Number(years) * 31_536_000_000 +
+        Number(months) * 2_592_000_000 +
+        Number(weeks) * 604_800_000 +
+        Number(days) * 86_400_000 +
+        Number(hours) * 3_600_000 +
+        Number(mins) * 60_000 +
+        Number(secs) * 1000
+      );
+    },
+    { varargs: true },
+  );
+  fn("pg_extract", (field, value) => {
+    const ms = temporalMs(value);
+    const d = new Date(ms);
+    switch (String(field).toLowerCase()) {
+      case "epoch":
+        return ms / 1000;
+      case "hour":
+        return d.getUTCHours();
+      case "minute":
+        return d.getUTCMinutes();
+      case "second":
+        return d.getUTCSeconds() + d.getUTCMilliseconds() / 1000;
+      case "day":
+        return d.getUTCDate();
+      case "month":
+        return d.getUTCMonth() + 1;
+      case "year":
+        return d.getUTCFullYear();
+      case "dow":
+        return d.getUTCDay();
+      case "isodow":
+        return d.getUTCDay() || 7;
+      case "milliseconds":
+        return d.getUTCMilliseconds();
+      default:
+        return null;
+    }
+  });
+  fn("pg_at_time_zone", (value, zone) => {
+    const ms = temporalMs(value);
+    const p = partsInZone(ms, zone);
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, ms % 1000);
+  });
+  fn("date_trunc", (unit, value) => {
+    const ms = temporalMs(value);
+    const d = new Date(ms);
+    const part = String(unit).toLowerCase();
+    const truncate = (multiplier: number) => Math.floor(ms / multiplier) * multiplier;
+    if (part === "milliseconds" || part === "millisecond") return ms;
+    if (part === "seconds" || part === "second") return truncate(1000);
+    if (part === "minutes" || part === "minute") return truncate(60_000);
+    if (part === "hours" || part === "hour") return truncate(3_600_000);
+    if (part === "days" || part === "day") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    if (part === "weeks" || part === "week") {
+      const day = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+      return day - ((new Date(day).getUTCDay() + 6) % 7) * 86_400_000;
+    }
+    if (part === "months" || part === "month") return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+    if (part === "years" || part === "year") return Date.UTC(d.getUTCFullYear(), 0, 1);
+    return ms;
+  });
+  fn("date_bin", (step, value, origin) => {
+    const width = Number(step) || parseIntervalText(step) || 1;
+    return Math.floor((temporalMs(value) - temporalMs(origin)) / width) * width + temporalMs(origin);
+  });
+  fn("to_char", (value, format) => formatTimestamp(temporalMs(value), format));
+
+  fn("pg_array_build", (...args) => JSON.stringify(args), { varargs: true });
+  fn("pg_array_json", (value) => JSON.stringify(arrayValue(value)));
+  fn("pg_in_array", (value, array) => (arrayValue(array).some((item) => same(item, value)) ? 1 : 0));
+  fn("cardinality", (value) => arrayValue(value).length);
+  fn("pg_array_overlap", (left, right) =>
+    arrayValue(left).some((item) => arrayValue(right).some((other) => same(item, other))) ? 1 : 0,
+  );
+  fn("array_append", (array, value) => JSON.stringify([...arrayValue(array), value]));
+  fn("array_prepend", (value, array) => JSON.stringify([value, ...arrayValue(array)]));
+  fn("array_remove", (array, value) => JSON.stringify(arrayValue(array).filter((item) => !same(item, value))));
+  fn("array_cat", (left, right) => JSON.stringify([...arrayValue(left), ...arrayValue(right)]));
+  fn("cardinality", (array) => arrayValue(array).length);
+  fn("array_length", (array) => arrayValue(array).length);
+  fn("string_to_array", (value, delimiter) =>
+    JSON.stringify(
+      String(value ?? "")
+        .split(String(delimiter ?? ""))
+        .filter((part) => part !== ""),
+    ),
+  );
+  fn("pg_vector_distance", (left, right) => {
+    const a = arrayValue(left).map(Number);
+    const b = arrayValue(right).map(Number);
+    return Math.sqrt(a.reduce((sum, value, index) => sum + (value - (b[index] ?? 0)) ** 2, 0));
+  });
+
+  fn("pg_json_get", (value, key) => jsonOutput(jsonAt(value, [key])));
+  fn("pg_json_text", (value, key) => {
+    const got = jsonAt(value, [key]);
+    return got == null ? null : typeof got === "object" ? JSON.stringify(got) : String(got);
+  });
+  fn("pg_json_path", (value, path) => jsonOutput(jsonAt(value, pathParts(path))));
+  fn("pg_json_path_text", (value, path) => {
+    const got = jsonAt(value, pathParts(path));
+    return got == null ? null : typeof got === "object" ? JSON.stringify(got) : String(got);
+  });
+  fn("pg_json_or_array_contains", (left, right) => (contains(left, right) ? 1 : 0));
+  fn("pg_json_key", (value, key) => {
+    const parsed = parseJson(value);
+    if (Array.isArray(parsed)) return parsed.some((item) => same(item, key)) ? 1 : 0;
+    return parsed && typeof parsed === "object" && String(key) in parsed ? 1 : 0;
+  });
+  fn("pg_json_any_key", (value, keys) =>
+    arrayValue(keys).some((key) => {
+      const parsed = parseJson(value);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) && String(key) in parsed;
+    })
+      ? 1
+      : 0,
+  );
+  fn("pg_json_all_keys", (value, keys) =>
+    arrayValue(keys).every((key) => {
+      const parsed = parseJson(value);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) && String(key) in parsed;
+    })
+      ? 1
+      : 0,
+  );
+  fn("pg_json_remove", (value, key) => {
+    const parsed = parseJson(value);
+    if (Array.isArray(parsed)) return JSON.stringify(parsed.filter((item) => !same(item, String(key ?? ""))));
+    if (parsed && typeof parsed === "object") {
+      const out = { ...(parsed as Record<string, unknown>) };
+      delete out[String(key ?? "")];
+      return JSON.stringify(out);
+    }
+    return value == null ? null : JSON.stringify(parsed);
+  });
+  fn("pg_concat_or_json", (left, right) => (left == null || right == null ? null : jsonConcat(left, right)));
+  fn(
+    "pg_json_merge_many",
+    (...args) => {
+      let out: unknown = "{}";
+      for (const value of args) {
+        const parsed = parseJson(value);
+        if (parsed && typeof parsed === "object") out = JSON.parse(jsonConcat(out, parsed) as string);
+      }
+      return JSON.stringify(parseJson(out) ?? {});
+    },
+    { varargs: true },
+  );
+  fn("jsonb_typeof", (value) => {
+    const parsed = parseJson(value);
+    if (parsed === null) return "null";
+    if (Array.isArray(parsed)) return "array";
+    if (typeof parsed === "object") return "object";
+    return typeof parsed === "number" ? "number" : typeof parsed === "boolean" ? "boolean" : "string";
+  });
+  fn("jsonb_array_length", (value) => arrayValue(value).length);
+  fn(
+    "jsonb_build_object",
+    (...args) => {
+      const out: Record<string, unknown> = {};
+      for (let i = 0; i + 1 < args.length; i += 2) {
+        const value = args[i + 1];
+        // JSON-producing functions arrive as text through SQLite. Decode any valid JSON they return; plain
+        // strings that are not valid JSON stay strings.
+        out[String(args[i])] = jsonValue(value);
+      }
+      return JSON.stringify(out);
+    },
+    { varargs: true },
+  );
+  fn(
+    "json_build_object",
+    (...args) => {
+      const out: Record<string, unknown> = {};
+      for (let i = 0; i + 1 < args.length; i += 2) out[String(args[i])] = jsonValue(args[i + 1]);
+      return JSON.stringify(out);
+    },
+    { varargs: true },
+  );
+  fn("to_jsonb", (value) => {
+    if (value == null) return null;
+    if (typeof value === "string") {
+      const parsed = parseJson(value);
+      return typeof parsed === "string" && parsed === value ? JSON.stringify(value) : JSON.stringify(parsed);
+    }
+    return JSON.stringify(value);
+  });
+  fn("to_json", (value) => {
+    if (value == null) return null;
+    if (typeof value === "string") {
+      const parsed = parseJson(value);
+      return typeof parsed === "string" && parsed === value ? JSON.stringify(value) : JSON.stringify(parsed);
+    }
+    return JSON.stringify(value);
+  });
+  fn("jsonb_set", (target, path, replacement, createMissing) =>
+    setJsonPath(target, path, replacement, createMissing !== 0 && createMissing !== false),
+  );
+  fn("jsonb_strip_nulls", (value) => JSON.stringify(stripNulls(value)));
+  fn("to_tsvector", (_config, text) => String(text ?? "").toLowerCase());
+  fn("plainto_tsquery", (_config, text) => String(text ?? "").toLowerCase());
+  fn("websearch_to_tsquery", (_config, text) => String(text ?? "").toLowerCase());
+  fn("to_tsquery", (_config, text) => String(text ?? "").toLowerCase());
+  fn("pg_ts_matches", (document, query) =>
+    String(document ?? "")
+      .toLowerCase()
+      .includes(String(query ?? "").toLowerCase())
+      ? 1
+      : 0,
+  );
+
+  fn("greatest", (...args) => Math.max(...args.map((v) => Number(temporalMs(v) || v))), { varargs: true });
+  fn("least", (...args) => Math.min(...args.map((v) => Number(temporalMs(v) || v))), { varargs: true });
+  fn("hashtext", hashText);
+  fn("hashtextextended", hashText);
+  fn("pg_advisory_xact_lock", () => null, { varargs: true });
+  fn("pg_try_advisory_xact_lock", () => 1, { varargs: true });
+  fn("pg_advisory_lock", () => null, { varargs: true });
+  fn("pg_try_advisory_lock", () => 1, { varargs: true });
+  fn("pg_advisory_unlock", () => 1, { varargs: true });
+  let xact = 1;
+  fn("pg_current_xact_id", () => String(xact++));
+  fn("txid_current", () => xact++);
+  fn("pg_current_snapshot", () => xact);
+  fn("pg_snapshot_xmax", (value) => Number(value) || xact);
+  fn("pg_snapshot_xmin", (value) => Number(value) || xact);
+  fn("pg_regex_match", (value, pattern, flags) => {
+    try {
+      return new RegExp(String(pattern ?? ""), String(flags ?? "")).test(String(value ?? "")) ? 1 : 0;
+    } catch {
+      return 0;
+    }
+  });
+  fn("to_timestamp", (seconds) => Number(seconds) * 1000);
+  fn("jsonb_build_array", (...args) => JSON.stringify(args.map(jsonValue)), { varargs: true });
+  fn("json_build_array", (...args) => JSON.stringify(args.map(jsonValue)), { varargs: true });
+  fn("set_config", (_name, value) => value);
+  fn("current_setting", () => null, { varargs: true });
+  fn("btrim", (value, chars) => {
+    const text = String(value ?? "");
+    if (chars == null) return text.trim();
+    const escaped = String(chars).replace(/[\\]]/g, "\\$&");
+    return text.replace(new RegExp(`^[${escaped}]+|[${escaped}]+$`, "g"), "");
+  });
+  fn("sha256", (value) =>
+    createHash("sha256")
+      .update(String(value ?? ""))
+      .digest(),
+  );
+  fn(
+    "digest",
+    (value, algorithm) =>
+      createHash(String(algorithm ?? "sha256"))
+        .update(String(value ?? ""))
+        .digest(),
+    { varargs: true },
+  );
+  fn("encode", (value, encoding) => {
+    if (encoding === "hex")
+      return Buffer.from(value instanceof Uint8Array ? value : String(value ?? "")).toString("hex");
+    if (encoding === "base64")
+      return Buffer.from(value instanceof Uint8Array ? value : String(value ?? "")).toString("base64");
+    return String(value ?? "");
+  });
+  fn("convert_to", (value) => String(value ?? ""));
+  fn("md5", (value) =>
+    createHash("md5")
+      .update(String(value ?? ""))
+      .digest("hex"),
+  );
+
+  fn("char_length", (value) => String(value ?? "").length);
+  fn("octet_length", (value) => new TextEncoder().encode(String(value ?? "")).length);
+  fn("to_hex", (value) => Math.trunc(Number(value ?? 0)).toString(16));
+  fn("translate", (value, from, to) => {
+    const text = String(value ?? "");
+    const source = [...String(from ?? "")];
+    const target = [...String(to ?? "")];
+    const map = new Map(source.map((char, index) => [char, target[index] ?? ""]));
+    return [...text].map((char) => map.get(char) ?? char).join("");
+  });
+  fn("split_part", (value, delimiter, index) => String(value ?? "").split(String(delimiter))[Number(index) - 1] ?? "");
+  fn("chr", (code) => String.fromCodePoint(Number(code)));
+  fn("lpad", (value, count, fill) => {
+    const text = String(value ?? "");
+    const width = Number(count);
+    const filler = String(fill ?? " ") || " ";
+    return text.length >= width
+      ? text.slice(0, width)
+      : filler.repeat(Math.ceil((width - text.length) / filler.length)).slice(0, width - text.length) + text;
+  });
+  fn("rpad", (value, count, fill) => {
+    const text = String(value ?? "");
+    const width = Number(count);
+    const filler = String(fill ?? " ") || " ";
+    return text.length >= width
+      ? text.slice(0, width)
+      : text + filler.repeat(Math.ceil((width - text.length) / filler.length)).slice(0, width - text.length);
+  });
+  fn("starts_with", (value, prefix) => (String(value ?? "").startsWith(String(prefix ?? "")) ? 1 : 0));
+  fn("left", (value, count) => String(value ?? "").slice(0, Number(count)));
+  fn("right", (value, count) => String(value ?? "").slice(-Number(count)));
+  fn("regexp_replace", (value, pattern, replacement, flags) => {
+    try {
+      return String(value ?? "").replace(
+        new RegExp(String(pattern), String(flags ?? "").includes("g") ? "g" : ""),
+        String(replacement ?? ""),
+      );
+    } catch {
+      return String(value ?? "");
+    }
+  });
+
+  (db as any).aggregate("jsonb_object_agg", {
+    start: () => ({}),
+    step: (state: Record<string, unknown>, key: unknown, value: unknown) => {
+      if (key != null) state[String(key)] = parseJson(value);
+      return state;
+    },
+    result: (state: Record<string, unknown>) => JSON.stringify(state),
+  } as never);
+
+  (db as any).aggregate("pg_json_agg", {
+    start: () => [],
+    step: (state: unknown[], value: unknown) => {
+      state.push(parseJson(value));
+      return state;
+    },
+    result: (state: unknown[]) => JSON.stringify(state),
+  } as never);
+
+  (db as any).aggregate("pg_array_agg", {
+    start: () => [],
+    step: (state: unknown[], value: unknown) => {
+      state.push(value);
+      return state;
+    },
+    result: (state: unknown[]) => JSON.stringify(state),
+  } as never);
+}

@@ -160,9 +160,20 @@ export function outranks(actor: Pick<Membership, "role" | "rank">, rank: number 
 }
 
 type MembershipRow = Omit<Membership, "permissions"> & { keys: string[] };
+export const arraySqlValue = (value: unknown): string[] => {
+  if (Array.isArray(value)) return value.map(String);
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (Array.isArray(parsed)) return parsed.map(String);
+    } catch {}
+  }
+  return [];
+};
 const withPermissions = ({ keys, ...row }: MembershipRow): Membership => ({
   ...row,
-  permissions: resolvePermissions(row.role === "owner", keys),
+  // PostgreSQL drivers decode array_agg; SQLite carries it as JSON text.
+  permissions: resolvePermissions(row.role === "owner", arraySqlValue(keys)),
 });
 
 /** A member's roles (`org_roles` ids), not `everyone`. */
@@ -807,8 +818,8 @@ export async function assignHandle(db: Executor, orgId: string, userId: string) 
       await db.execute(sql`select handle from ${organizationMembers}
           where org_id = ${orgId}::uuid and handle like ${like}
         union select handle from ${agents} where org_id = ${orgId}::uuid and handle like ${like}
-        union select h from ${agents} cross join unnest(previous_handles) as u(h)
-          where org_id = ${orgId}::uuid and h like ${like}`),
+        union select value as handle from "agents" cross join json_each("agents"."previous_handles")
+          where org_id = ${orgId}::uuid and value like ${like}`),
     ).map((r) => r.handle),
   );
   let handle = base;

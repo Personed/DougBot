@@ -1,7 +1,9 @@
 import type { ComposioClient, HumanCheck, PubSub } from "@dougbot/adapters";
 import type { Config } from "@dougbot/config";
 import type { Database } from "@dougbot/db";
-import { type MachineHub, type SessionScreening, safeEqual } from "@dougbot/engine";
+import { safeEqual } from "@dougbot/engine/crypto";
+import type { MachineHub } from "@dougbot/engine/machine-hub";
+import type { SessionScreening } from "@dougbot/engine/session-screening";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { apiError, domainErrorResponse, routeOf, validationHook } from "../http/errors";
 import type { Logger } from "../logger";

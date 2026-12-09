@@ -10,7 +10,7 @@ import { oneLine } from "./mail/text";
 import { appPageLink } from "./message-links";
 import { getMembership } from "./organizations";
 import { personBehindCall } from "./requester";
-import { isRightHand, isRightHandId, readsAlone, rightHandReader } from "./right-hand";
+import { isRightHandId, readsAlone, rightHandReader } from "./right-hand";
 import { loadTeam } from "./team";
 import { incidentReader } from "./team-incident-reader";
 import type { ToolDefinition, ToolSource } from "./tools/types";

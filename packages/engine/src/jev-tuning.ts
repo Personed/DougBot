@@ -127,7 +127,13 @@ export async function labelJudgmentTruths(db: Executor, now = new Date()) {
     ),
     facts AS (
       SELECT questions.*,
-        r.going, r.woke, r.spoke,
+        (SELECT max(a."status" IN ('queued', 'running', 'waiting_approval', 'waiting_input')) FROM "agent_runs" a
+          WHERE a."trigger_message_id" = questions.message_id AND a."agent_id" = questions.agent_id) AS going,
+        (SELECT max(true) FROM "agent_runs" a
+          WHERE a."trigger_message_id" = questions.message_id AND a."agent_id" = questions.agent_id) AS woke,
+        (SELECT max(EXISTS (SELECT 1 FROM "messages" y WHERE y."agent_run_id" = a."id" AND y."deleted_at" IS NULL))
+          FROM "agent_runs" a
+          WHERE a."trigger_message_id" = questions.message_id AND a."agent_id" = questions.agent_id) AS spoke,
         EXISTS (
           SELECT 1 FROM "messages" x
           WHERE x."channel_id" = questions."channel_id"
@@ -136,13 +142,6 @@ export async function labelJudgmentTruths(db: Executor, now = new Date()) {
             AND x."deleted_at" IS NULL AND questions.agent_id = ANY(x."mentioned_agent_ids")
         ) AS called_again
       FROM questions
-      LEFT JOIN LATERAL (
-        SELECT bool_or(true) AS woke,
-          bool_or(a."status" IN ('queued', 'running', 'waiting_approval', 'waiting_input')) AS going,
-          bool_or(EXISTS (SELECT 1 FROM "messages" y WHERE y."agent_run_id" = a."id" AND y."deleted_at" IS NULL)) AS spoke
-        FROM "agent_runs" a
-        WHERE a."trigger_message_id" = questions.message_id AND a."agent_id" = questions.agent_id
-      ) r ON true
     ),
     held AS (SELECT DISTINCT "id" FROM facts WHERE coalesce(going, false)),
     labeled AS (

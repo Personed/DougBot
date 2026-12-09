@@ -1,14 +1,10 @@
 import type { RateLimiter, ZimMedia, ZimMediaTransport } from "@dougbot/adapters";
 import type { Config } from "@dougbot/config";
 import type { Database } from "@dougbot/db";
-import {
-  type DougWallet,
-  isUuid,
-  relayWalletKey,
-  type WalletCharges,
-  type WalletRelayInstallation,
-  type WalletServiceId,
-} from "@dougbot/engine";
+import type { WalletCharges } from "@dougbot/engine/wallet/charges";
+import type { DougWallet } from "@dougbot/engine/wallet/doug-wallet";
+import { isUuid, relayWalletKey, type WalletRelayInstallation } from "@dougbot/engine/wallet/relay";
+import type { WalletServiceId } from "@dougbot/engine/wallet/services";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { apiError } from "../../http/errors";

@@ -1,11 +1,7 @@
-import {
-  actOnTeamWeek,
-  getLodiPrefs,
-  LODI_SWITCHES,
-  liveLodiSwitches,
-  type RoutineDeps,
-  setLodiPrefs,
-} from "@dougbot/engine";
+import { LODI_SWITCHES, liveLodiSwitches } from "@dougbot/engine/right-hand-lane";
+import { getLodiPrefs, setLodiPrefs } from "@dougbot/engine/right-hand-prefs";
+import type { RoutineDeps } from "@dougbot/engine/routines";
+import { actOnTeamWeek } from "@dougbot/engine/team-week";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

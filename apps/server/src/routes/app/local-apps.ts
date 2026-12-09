@@ -1,18 +1,17 @@
 import { connectorOAuthApps } from "@dougbot/config";
+import { composioConnectorsOf, withComposio } from "@dougbot/engine/connectors/composio";
+import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
+import { runLocalAppRpc } from "@dougbot/engine/local-apps/rpc";
 import {
-  composioConnectorsOf,
-  connectOverHttp,
   getLocalApp,
   getLocalAppDocument,
-  LOCAL_APP_NAME_MAX,
   listLocalApps,
   removeLocalApp,
   restoreStarterLocalApp,
-  runLocalAppRpc,
   saveLocalApp,
   updateLocalApp,
-  withComposio,
-} from "@dougbot/engine";
+} from "@dougbot/engine/local-apps/service";
+import { LOCAL_APP_NAME_MAX } from "@dougbot/engine/local-apps/types";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError } from "../../http/errors";

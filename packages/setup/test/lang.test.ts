@@ -143,7 +143,7 @@ describe("the words", () => {
       docker: null,
       questions: [],
       envExists: false,
-      newSecrets: ["DOUGBOT_SECRET", "POSTGRES_PASSWORD"],
+      newSecrets: ["DOUGBOT_SECRET"],
       network: "local",
       publicUrl: { now: null, next: "http://localhost:3000" },
       stop: null,
@@ -160,7 +160,7 @@ describe("the words", () => {
       image: false,
     };
     expect(planSteps(plan)).toEqual([
-      ".env: criar, legível só por você, com DOUGBOT_SECRET e POSTGRES_PASSWORD gerados",
+      ".env: criar, legível só por você, com DOUGBOT_SECRET gerado",
       "rede: só nesta máquina, http://localhost",
       "PUBLIC_URL: http://localhost:3000",
       "e-mail: nenhum por enquanto (configure SMTP_URL ou MILLIONSEND_API_KEY depois)",

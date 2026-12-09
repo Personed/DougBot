@@ -1,6 +1,5 @@
 import { and, type Database, type Executor, eq, gt, ne, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import { en } from "@dougbot/i18n/en";
+import { serverText } from "@dougbot/i18n/server";
 import { personAgentDmKey } from "./dms";
 import type { JobDeps } from "./jobs";
 import { enqueue } from "./outbox";
@@ -47,7 +46,7 @@ export const NEWCOMER_DAYS = 30;
  * this package cannot import). "Something else" is left out, since typing is that answer and the words alone tell the
  * right hand nothing.
  */
-const AREAS = Object.keys(en.onboarding.flow.area.options).filter((id) => id !== "other");
+const AREAS = ["dev", "marketing", "sales", "finance", "ops", "support"];
 
 /** Their area as the onboarding saved it, when it names one: not skipped, not "something else". */
 const areaOf = (workArea: string | null) => (workArea && AREAS.includes(workArea) ? workArea : null);

@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
@@ -7,7 +7,7 @@ import { organizations } from "./tenancy";
  * A person's phone line (docs/adr/doug-0035-phone-calls.md): the address of the calling service that dials a number and
  * carries the call to a voice, and its token, sealed like provider keys (ADR 0007), never returned, shown by its last 4
  * characters. A workspace owner's own, one per person, not per workspace: the Doug of every workspace they own calls
- * through it. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered migration.
+ * through it. Created by the SQLite baseline (`packages/db/src/client.ts`), not by a numbered migration.
  */
 export const phoneLines = pgTable("phone_lines", {
   userId: text()
@@ -86,7 +86,7 @@ export const phoneCalls = pgTable(
  * A person's own phone number (docs/adr/doug-0055-redesign-vidro.md, "Me ligue"): asked once, the first time they ask the
  * Doug to call them, and kept on their account for every workspace, so the next "Me ligue" just calls. E.164. Theirs
  * alone: only they read or change it, and a call to it still goes through the workspace's phone rules. Created by
- * `EXTRA_COLUMNS`.
+ * the SQLite baseline.
  */
 export const personPhones = pgTable("person_phones", {
   userId: text()

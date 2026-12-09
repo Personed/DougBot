@@ -17,7 +17,7 @@ import {
   unreadFileConversations,
   unreadTaskConversations,
   updateThread,
-} from "@dougbot/engine";
+} from "@dougbot/engine/threads";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

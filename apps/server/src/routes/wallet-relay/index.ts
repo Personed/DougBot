@@ -5,9 +5,9 @@ import {
   registerWalletRelay,
   relayPassthrough,
   WALLET_RELAY_LIMITS,
-  WALLET_SERVICES,
   walletRelayRequestAllowed,
-} from "@dougbot/engine";
+} from "@dougbot/engine/wallet/relay";
+import { WALLET_SERVICES } from "@dougbot/engine/wallet/services";
 import type { Context } from "hono";
 import { requestLimitIp } from "../../http/client-ip";
 import { walletRelayAiHints, walletRelayAiRoutes } from "./ai";

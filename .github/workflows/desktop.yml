@@ -536,9 +536,6 @@ jobs:
           test -s "$RES/LICENSE"
           test -s "$RES/NOTICE"
           test -s "$RES/server/native.js"
-          test -s "$RES/server/node_modules/@electric-sql/pglite/package.json"
-          test -s "$RES/server/node_modules/@electric-sql/pglite-pgvector/package.json"
-          test -s "$RES/server/node_modules/@electric-sql/pglite-tools/package.json"
           test -s "$RES/server/node_modules/libpg-query/package.json"
           test -s "$RES/server/node_modules/@resvg/resvg-wasm/package.json"
           test -s "$RES/web/index.html"
@@ -811,9 +808,6 @@ jobs:
             test -s "$R/bin/agentes-runner.exe"
             test -s "$R/bin/agent-browser.exe"
             test -s "$R/server/native.js"
-            test -s "$R/server/node_modules/@electric-sql/pglite/package.json"
-            test -s "$R/server/node_modules/@electric-sql/pglite-pgvector/package.json"
-            test -s "$R/server/node_modules/@electric-sql/pglite-tools/package.json"
             test -s "$R/server/node_modules/libpg-query/package.json"
             test -s "$R/server/node_modules/@resvg/resvg-wasm/package.json"
             test -s "$R/web/index.html"
@@ -1063,7 +1057,6 @@ jobs:
         shell: bash
         run: |
           dpkg-deb -c "out/DougBot_${VERSION}_${{ matrix.pkg }}.deb" > deb.txt
-          for f in /resources/bin/agentes-runner /resources/bin/agent-browser /resources/bin/agent-desktop /resources/server/native.js /resources/server/node_modules/@electric-sql/pglite/package.json /resources/web/index.html /resources/licenses/bun/LICENSE.md /resources/licenses/agent-browser/LICENSE /resources/licenses/agent-desktop/LICENSE /resources/icons/tray/color.png /resources/app.asar; do
             grep -q -- "$f\$" deb.txt || { echo "::error::$f is not in the deb"; exit 1; }
           done
 
@@ -1079,7 +1072,6 @@ jobs:
             cmp "$BIN_DIR/$name" "$dir/squashfs-root/resources/bin/$name" \
               || { echo "::error::The AppImage's $name isn't the one built"; exit 1; }
           done
-          test -s "$dir/squashfs-root/resources/server/node_modules/@electric-sql/pglite/package.json"
           "$dir/squashfs-root/resources/bin/agentes-runner" --version
           bun apps/desktop/scripts/server-smoke.ts "$dir/squashfs-root/resources/bin/agentes-runner" "$dir/squashfs-root/resources"
 

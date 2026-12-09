@@ -1,6 +1,6 @@
 import { UNDOABLE_TOOLS } from "./agent-actions";
 import { listedByName } from "./cli-session/tool-catalog";
-import { productHelpGuidance } from "./product-help";
+import { productHelpGuidance } from "./product-help-guidance";
 import {
   type DirectoryRole,
   deferrableGroups,

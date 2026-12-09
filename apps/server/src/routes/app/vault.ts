@@ -1,24 +1,23 @@
 import { MAX_SECRET_BYTES, SECRET_NAME, VaultSourceError } from "@dougbot/adapters";
+import { NotFoundError, TooManyError, ValidationError } from "@dougbot/engine/errors";
 import {
   connectVaultSource,
-  createVaultItem,
   deleteVaultConnection,
+  syncVaultConnection,
+  updateVaultConnection,
+} from "@dougbot/engine/vault/connections";
+import { importVaultCsv } from "@dougbot/engine/vault/csv";
+import {
+  createVaultItem,
   deleteVaultItem,
   getVaultItem,
-  importVaultCsv,
-  importVaultKeys,
   listVault,
   moveVaultItem,
-  NotFoundError,
-  syncVaultConnection,
-  TooManyError,
-  updateVaultConnection,
   updateVaultItem,
-  VAULT_LIMITS,
-  ValidationError,
-  type VaultDeps,
-  VaultRefusal,
-} from "@dougbot/engine";
+} from "@dougbot/engine/vault/items";
+import { importVaultKeys } from "@dougbot/engine/vault/keys";
+import { VaultRefusal } from "@dougbot/engine/vault/refusals";
+import { VAULT_LIMITS, type VaultDeps } from "@dougbot/engine/vault/service";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";

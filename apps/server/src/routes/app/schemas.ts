@@ -1,9 +1,8 @@
 import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@dougbot/adapters";
+import { AGENT_ACTION_KINDS } from "@dougbot/engine/agent-actions";
+import { AGENT_STYLES } from "@dougbot/engine/agent-style";
+import { CHANNEL_BROWSER_MODES, CHANNEL_LEAD_MODES } from "@dougbot/engine/channel-policies";
 import {
-  AGENT_ACTION_KINDS,
-  AGENT_STYLES,
-  CHANNEL_BROWSER_MODES,
-  CHANNEL_LEAD_MODES,
   CHAT_OPEN_AT,
   CHAT_STYLES,
   CHAT_TEXT_SIZES,
@@ -11,11 +10,10 @@ import {
   GROUPS_NAME_MAX,
   HOME_SECTIONS,
   HOME_WIDGETS,
-  ONBOARDING_STEPS,
-  STANDING_STATES,
-  START_PAGES,
-  WORKSPACE_MODES,
-} from "@dougbot/engine";
+} from "@dougbot/engine/chat-prefs";
+import { ONBOARDING_STEPS, START_PAGES } from "@dougbot/engine/organizations";
+import { STANDING_STATES } from "@dougbot/engine/standing";
+import { WORKSPACE_MODES } from "@dougbot/engine/workspace-mode";
 import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@dougbot/providers";
 import { z } from "@hono/zod-openapi";
 

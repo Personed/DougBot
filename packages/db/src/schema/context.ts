@@ -18,7 +18,7 @@ import {
   uniqueIndex,
   uuid,
   vector,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
@@ -154,22 +154,22 @@ export const contextItems = pgTable(
     proposedAt: timestamp({ withTimezone: true }),
     /**
      * The same memory in the copies of one agent across workspaces (ADR doug-0013): every copy of an item shares it.
-     * Null: never copied. Created by `EXTRA_COLUMNS`.
+     * Null: never copied. Created by the SQLite baseline.
      */
     twinKey: uuid(),
     /**
      * How far it goes among the agent's copies (ADR doug-0013 addendum 2026-11-19): `all` (the craft, every
-     * workspace), `here` (this workspace's business), null as its kind says (`memoryReach`). Created by `EXTRA_COLUMNS`.
+     * workspace), `here` (this workspace's business), null as its kind says (`memoryReach`). Created by the SQLite baseline.
      */
     reach: text().$type<"all" | "here">(),
     /**
      * Whether the memory is always injected in every conversation (`essential`) or fetched on demand (`searchable`)
-     * (docs/adr/doug-0096-memory-reviewer.md). Null for legacy rows. Created by `EXTRA_COLUMNS`.
+     * (docs/adr/doug-0096-memory-reviewer.md). Null for legacy rows. Created by the SQLite baseline.
      */
     inclusion: text().$type<"essential" | "searchable">(),
     /**
      * A person wrote, edited or manually chose this memory's inclusion/pin (docs/adr/doug-0096-memory-reviewer.md):
-     * the background reviewer never updates or forgets it. Created by `EXTRA_COLUMNS`.
+     * the background reviewer never updates or forgets it. Created by the SQLite baseline.
      */
     userControlled: boolean().notNull().default(false),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -291,7 +291,7 @@ export const contextProposals = pgTable(
     /**
      * An idea that is a routine to make (the team's ideas in Decisões, docs/adr/doug-0055-redesign-vidro.md): accepting
      * it makes this routine as the person who accepts, as the "Aprendi a fazer isso" offer does (ADR 0120 addendum of
-     * 2026-11-20, `acceptRoutineOffer`), instead of changing the agent's text. Made by `EXTRA_COLUMNS`.
+     * 2026-11-20, `acceptRoutineOffer`), instead of changing the agent's text. Made by the SQLite baseline.
      */
     routine: jsonb().$type<ProposedRoutine>(),
     itemIds: uuid().array().notNull().default(sql`'{}'::uuid[]`),
@@ -399,7 +399,7 @@ export interface MemoryReviewHeldNotice {
 /**
  * Per-conversation state for the background memory and skill reviewer (docs/adr/doug-0096-memory-reviewer.md).
  * Tracks turn counts, review cursor, single-flight lock per agent, and notices held while a run is active.
- * Created by `EXTRA_COLUMNS`.
+ * Created by the SQLite baseline.
  */
 export const memoryReviewState = pgTable(
   "memory_review_state",
@@ -431,7 +431,7 @@ export const memoryReviewState = pgTable(
 /**
  * Reversible one-time memory cleanup proposals for existing agents (docs/adr/doug-0096-memory-reviewer.md):
  * phase 1 writes only a `proposed` plan; phase 2 applies with an explicit owner/admin OK and stores a full
- * `snapshot` so `revertMemoryCleanup` can restore byte-for-byte. Created by `EXTRA_COLUMNS`.
+ * `snapshot` so `revertMemoryCleanup` can restore byte-for-byte. Created by the SQLite baseline.
  */
 export const memoryCleanupProposals = pgTable(
   "memory_cleanup_proposals",

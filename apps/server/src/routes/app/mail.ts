@@ -1,23 +1,22 @@
 import { connectorOAuthApps } from "@dougbot/config";
+import { desktopMailRedirect } from "@dougbot/engine/connectors/oauth-return";
+import { ValidationError } from "@dougbot/engine/errors";
 import {
   completeComposioConnect,
   createImapAccount,
-  desktopMailRedirect,
-  getAgentMail,
   listMailAccounts,
   listMailFolders,
   type MailDeps,
   mailProviders,
   migrateComposioGmailToGoogle,
-  requirePermission,
   revokeMailAccount,
-  setAgentMail,
   startComposioConnect,
   startGoogleMailConnect,
   suggestMailAddresses,
   updateMailAccount,
-  ValidationError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/mail/accounts";
+import { getAgentMail, setAgentMail } from "@dougbot/engine/mail/policies";
+import { requirePermission } from "@dougbot/engine/organizations";
 import { createRoute, z } from "@hono/zod-openapi";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";

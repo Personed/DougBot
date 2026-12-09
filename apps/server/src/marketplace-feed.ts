@@ -1,5 +1,6 @@
 import type { Config } from "@dougbot/config";
-import { DOUGBOT_FEED_PUBLIC_KEY, type MarketplaceFeedSource } from "@dougbot/engine";
+import { DOUGBOT_FEED_PUBLIC_KEY } from "@dougbot/engine/marketplace/feed";
+import type { MarketplaceFeedSource } from "@dougbot/engine/marketplace/feed-client";
 
 /**
  * Where this server's Marketplace feed comes from (docs/adr/doug-0151-marketplace-feed.md): its own database where it

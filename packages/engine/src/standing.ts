@@ -1,6 +1,5 @@
 import type { PubSub } from "@dougbot/adapters";
 import { and, type Database, type Executor, eq, isNotNull, ne, schema, sql } from "@dougbot/db";
-import { en } from "@dougbot/i18n/en";
 import { enqueueAccountContact } from "./account-contacts";
 import { recordAudit } from "./audit";
 import { profileIdOfKey } from "./browser/profiles";
@@ -130,7 +129,14 @@ const FLAGGED = "automated checks flagged activity that seems to involve ";
  * refused call. A run keeps the words in its error, and `standingErrorDetail` reads the reason back from them.
  */
 const REVIEW_FLAGGED = new Map<string, string>(
-  Object.entries(en.standing.cloud.reviewWhat).map(([category, what]) => [`review.${category}`, `${FLAGGED}${what}`]),
+  (
+    [
+      ["phishing_impersonation", "phishing or impersonating a brand"],
+      ["account_takeover", "getting into other people's accounts"],
+      ["fraud", "fraud"],
+      ["illegal_content", "illegal content"],
+    ] as const
+  ).map(([category, what]) => [`review.${category}`, `${FLAGGED}${what}`]),
 );
 
 /** The told reason in a standing's text: back from the words of `REVIEW_FLAGGED`, else as it was written. */
@@ -548,7 +554,8 @@ export const accountInUse = sql<boolean>`(${users.blockedAt} is null and ${users
 /** Whether this account can't join or make anything: blocked, or waiting for its deletion. */
 export async function accountClosed(db: Executor, userId: string) {
   const [row] = await db.select({ open: accountInUse }).from(users).where(eq(users.id, userId));
-  return row?.open !== true;
+  // SQLite answers a boolean SQL expression as 1/0 where PostgreSQL answers true/false.
+  return row?.open !== true && (row?.open as unknown) !== 1;
 }
 
 /** Whether this account waits for its deletion (ADR 0088 §10). */

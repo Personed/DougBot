@@ -575,20 +575,18 @@ export function withNetworkProfile(content: string, profile: Profile): string {
   return next.join(",") === current.join(",") ? content : upsertEnv(content, { COMPOSE_PROFILES: next.join(",") });
 }
 
-/** What the compose file needs and the .env lacks: the master secret and the database password. */
+/** What the compose file needs and the .env lacks: the master secret. */
 export function secretEntries(content: string | null): Record<string, string> {
   return {
     // AGENTES_SECRET is an older install's name for it (packages/config reads both): never a second one beside it.
     ...(envValue(content, "DOUGBOT_SECRET") || envValue(content, "AGENTES_SECRET")
       ? {}
       : { DOUGBOT_SECRET: randomBytes(48).toString("base64") }),
-    // Hex: the compose file puts it inside the database URL.
-    ...(envValue(content, "POSTGRES_PASSWORD") ? {} : { POSTGRES_PASSWORD: randomBytes(24).toString("hex") }),
   };
 }
 
 /** Compose's limit for the app's container when `DOUGBOT_MEMORY` is unset (docker-compose.yml), in bytes. */
-const APP_MEMORY_DEFAULT = 8 * 1024 ** 3;
+const APP_MEMORY_DEFAULT = 1024 ** 3;
 
 /**
  * `DOUGBOT_MEMORY` for a machine without room for Compose's default: a limit above the machine's memory never fires, so
@@ -726,7 +724,6 @@ const UPSTREAM_SERVICE_IMAGE = /agentes-chat\/(backup|speech)(?![\w/-])/;
 const namesUpstreamServiceImage = (text: string | null): boolean => text !== null && UPSTREAM_SERVICE_IMAGE.test(text);
 /** DougBot's image of each of those services, under the .env name that holds it. */
 export const SERVICE_IMAGES = {
-  DOUGBOT_BACKUP_IMAGE: "ghcr.io/dougbotapp/backup:latest",
   DOUGBOT_SPEECH_IMAGE: "ghcr.io/dougbotapp/speech:latest",
 } as const;
 
@@ -754,10 +751,7 @@ export const ownImageEntries = (content: string | null): Record<string, string> 
 };
 
 /** The .env names an older compose file read, each with the one the current file reads. */
-const RENAMED_KEYS = ["IMAGE", "MEMORY", "BACKUP_IMAGE", "SPEECH_IMAGE"].map((key) => [
-  `AGENTES_${key}`,
-  `DOUGBOT_${key}`,
-]);
+const RENAMED_KEYS = ["IMAGE", "MEMORY", "SPEECH_IMAGE"].map((key) => [`AGENTES_${key}`, `DOUGBOT_${key}`]);
 
 /**
  * What an install made by an older compose file (`legacy`, `appServiceOf`) needs in .env to keep running on the
@@ -767,8 +761,6 @@ const RENAMED_KEYS = ["IMAGE", "MEMORY", "BACKUP_IMAGE", "SPEECH_IMAGE"].map((ke
 export function legacyEntries(content: string | null, legacy: boolean): Record<string, string> {
   if (content === null || !legacy) return {};
   const entries: Record<string, string> = {};
-  if (!envValue(content, "POSTGRES_USER")) entries.POSTGRES_USER = LEGACY_APP_SERVICE;
-  if (!envValue(content, "POSTGRES_DB")) entries.POSTGRES_DB = LEGACY_APP_SERVICE;
   for (const [before, now] of RENAMED_KEYS) {
     const value = envValue(content, before as string);
     // The original project's images are never carried over: they would run that project's code instead of DougBot's.

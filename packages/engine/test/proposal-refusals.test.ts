@@ -2,7 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { userTopic } from "@dougbot/adapters";
-import { and, eq, migrationsFolder, schema, sql } from "@dougbot/db";
+import { and, eq, schema, sql } from "@dougbot/db";
+import { migrationsFolder } from "@dougbot/db/testing";
 import {
   archiveAgent,
   consolidateItem,

@@ -1,4 +1,4 @@
-import { houseAiView, setHouseAi } from "@dougbot/engine";
+import { houseAiView, setHouseAi } from "@dougbot/engine/house-ai";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

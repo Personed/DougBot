@@ -12,7 +12,6 @@ import type { Database } from "@dougbot/db";
 import {
   authenticateComposioRelay,
   type ComposioRelayDeps,
-  NotFoundError,
   type RelayInstallation,
   RelayLimitError,
   registerComposioRelay,
@@ -25,8 +24,8 @@ import {
   relayGetAccount,
   relayListTools,
   relayRequestAllowed,
-  ValidationError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/composio-relay";
+import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestLimitIp } from "../http/client-ip";

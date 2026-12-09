@@ -1,14 +1,16 @@
 import type { Config } from "@dougbot/config";
 import {
-  authenticateWalletRelay,
-  isUuid,
   RELAY_VOICE_LIMITS,
   type RelayPipe,
   type RelayVoice,
   type RelayVoiceRefusal,
+} from "@dougbot/engine/live-voice-wallet";
+import {
+  authenticateWalletRelay,
+  isUuid,
   relayWalletKey,
   walletRelayRequestAllowed,
-} from "@dougbot/engine";
+} from "@dougbot/engine/wallet/relay";
 import { HOUSE_VOICE_MODEL, LIVE_VOICE_MODEL, LIVE_VOICE_NANO_USD_PER_SECOND } from "@dougbot/providers/live-voice";
 import { relayError, requireOrg, type WalletRelayDeps, type WalletRelayHints, walletRelayRouter } from "./kit";
 

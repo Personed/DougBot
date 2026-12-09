@@ -1184,8 +1184,8 @@ interface NearTeamWeek {
 export async function nearTeamWeeks(db: Database, now: Date): Promise<NearTeamWeek[]> {
   const at = sql`${now.toISOString()}::timestamptz`;
   const window = POST_WINDOW_MS / HOUR_MS;
-  const tz = sql`z.tz`;
-  const dayTz = sql`z.day_tz`;
+  const tz = zoneSql(sql`s.timezone`, sql`'UTC'`);
+  const dayTz = zoneSql(sql`m.timezone`, zoneSql(sql`s.timezone`, sql`'UTC'`));
   const hoursSince = (hour: unknown, zone: unknown) =>
     sql`((extract(hour from ${at} at time zone ${zone})::int - ${hour} + 24) % 24)`;
   // The slot on that zone's clock: its date is the one in the day's key, its week's Monday the one in the week's.
@@ -1213,8 +1213,6 @@ export async function nearTeamWeeks(db: Database, now: Date): Promise<NearTeamWe
           from organization_members m
           join organizations on organizations.id = m.org_id and ${openOrg}
           left join organization_settings s on s.org_id = m.org_id
-          cross join lateral (select ${zoneSql(sql`s.timezone`, sql`'UTC'`)} as tz,
-            ${zoneSql(sql`m.timezone`, zoneSql(sql`s.timezone`, sql`'UTC'`))} as day_tz) z
           where exists (select 1 from agents a where a.org_id = m.org_id and a.builtin is null
               and a.archived_at is null and a.deleted_at is null)
             and exists (select 1 from agents a where a.org_id = m.org_id and a.builtin = 'right_hand')

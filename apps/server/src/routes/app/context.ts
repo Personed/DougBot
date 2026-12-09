@@ -1,27 +1,20 @@
 import { type Adapters, createElevenLabsVoiceOut, createMetaCloudGateway, type VoiceOut } from "@dougbot/adapters";
 import { type Config, connectorOAuthApps } from "@dougbot/config";
 import type { Database } from "@dougbot/db";
-import {
-  type AiStatusDeps,
-  type ArtifactDeps,
-  asPersonRequest,
-  type ConnectorTriggerDeps,
-  closedRefusal,
-  composioConnectorsOf,
-  connectOverHttp,
-  createWalletVoiceOut,
-  type DougWallet,
-  ForbiddenError,
-  getMembership,
-  MisconfiguredError,
-  OrgDeletingError,
-  orgStanding,
-  type RoutineHookConfig,
-  type RoutineHookDeps,
-  requireAgentDetails,
-  type WhatsAppHearDeps,
-  withComposio,
-} from "@dougbot/engine";
+import type { AiStatusDeps } from "@dougbot/engine/ai-status";
+import type { ArtifactDeps } from "@dougbot/engine/artifacts";
+import { requireAgentDetails } from "@dougbot/engine/audience";
+import { asPersonRequest } from "@dougbot/engine/audit-chain";
+import type { ConnectorTriggerDeps } from "@dougbot/engine/connector-triggers";
+import { composioConnectorsOf, withComposio } from "@dougbot/engine/connectors/composio";
+import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
+import { ForbiddenError, MisconfiguredError } from "@dougbot/engine/errors";
+import { getMembership } from "@dougbot/engine/organizations";
+import type { RoutineHookConfig, RoutineHookDeps } from "@dougbot/engine/routine-hooks";
+import { createWalletVoiceOut } from "@dougbot/engine/speech-settings";
+import { closedRefusal, OrgDeletingError, orgStanding } from "@dougbot/engine/standing";
+import type { DougWallet } from "@dougbot/engine/wallet/doug-wallet";
+import type { WhatsAppHearDeps } from "@dougbot/engine/whatsapp/transcribe";
 import type { ClientOverrides } from "@dougbot/modules";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import { createMiddleware } from "hono/factory";

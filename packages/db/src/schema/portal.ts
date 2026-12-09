@@ -1,11 +1,11 @@
-import { boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, real, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
 /**
  * The approval portal kept in this server (docs/adr/doug-0031-embedded-approval-portal.md): the clients a team makes
  * work for, the posts it sends them, the board's cards, the schedule's lists and labels. Only the installation's
- * portal workspace reads or writes them, and every row carries its `org_id`. Created by `EXTRA_COLUMNS`
+ * portal workspace reads or writes them, and every row carries its `org_id`. Created by the SQLite baseline
  * (`packages/db/src/client.ts`), outside the numbered migrations, as every table of this instance's own features.
  */
 
@@ -421,7 +421,7 @@ export const portalNotices = pgTable(
 /**
  * Snapshot of a deleted or archived non-finance approval-portal card (both bridge cards `c-…` and embedded UUIDs),
  * kept so agents and people can still inspect the card and read/download its attached Drive files afterwards.
- * Finance cards are never archived here. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`).
+ * Finance cards are never archived here. Created by the SQLite baseline (`packages/db/src/client.ts`).
  */
 export const portalCardArchives = pgTable(
   "portal_card_archives",

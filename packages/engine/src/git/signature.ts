@@ -1,5 +1,5 @@
 import { and, asc, type Database, type Executor, eq, schema } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
+import { serverText } from "@dougbot/i18n/server";
 import { getAgentCached } from "../agents";
 import { accountablePerson, runAuthorityById } from "../authority";
 import { emailLocale } from "../email";

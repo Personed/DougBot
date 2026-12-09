@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, foreignKey, index, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, foreignKey, index, pgTable, primaryKey, text, timestamp, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { channels } from "./chat";
 import { organizations } from "./tenancy";

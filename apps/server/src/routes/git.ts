@@ -1,4 +1,4 @@
-import { type GitProxyDeps, handleGitProxy } from "@dougbot/engine";
+import { type GitProxyDeps, handleGitProxy } from "@dougbot/engine/git/proxy";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 
 /**

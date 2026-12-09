@@ -1,5 +1,5 @@
 import { chatActivityTopic, listenResumedTopic, type PubSub, type RealtimeEvent } from "@dougbot/adapters";
-import { CACHE_TOPIC, cachesEnabled } from "@dougbot/engine";
+import { CACHE_TOPIC, cachesEnabled } from "@dougbot/engine/cache";
 import type { Context, MiddlewareHandler } from "hono";
 import { type Auth, invalidateAuthSessionCache, type SessionUser, sessionUser } from "../auth";
 import { COMPRESS_MIN_BYTES } from "./compress";

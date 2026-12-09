@@ -1,16 +1,15 @@
+import { COMPUTER_STEPS, PERMISSION_ROWS } from "@dougbot/engine/permissions";
 import {
-  COMPUTER_STEPS,
   createRole,
   deleteRole,
   listRoles,
-  PERMISSION_ROWS,
   ROLE_NAME_MAX,
   reorderRoles,
   roleMailLoss,
   setMemberRoles,
   setRowHolders,
   updateRole,
-} from "@dougbot/engine";
+} from "@dougbot/engine/roles";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

@@ -186,7 +186,7 @@ const qualified = (v: unknown) => sql`${v}`;
 export const memberKeysSql = ({ orgId, userId }: { orgId: unknown; userId: unknown }) => {
   const m = { orgId: qualified(orgId), userId: qualified(userId) };
   return sql<string[]>`coalesce((
-  select array_agg(distinct k) from org_roles r, unnest(r.permissions) as k
+  select array_agg(distinct k.value) from org_roles r, json_each(r.permissions) as k
   where r.org_id = ${m.orgId}
     and (r.kind = 'everyone' or r.id in (
       select mr.role_id from organization_member_roles mr where mr.org_id = ${m.orgId} and mr.user_id = ${m.userId}))

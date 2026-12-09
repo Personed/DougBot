@@ -7,47 +7,46 @@ import {
   WhatsAppGatewayError,
 } from "@dougbot/adapters";
 import { connectorOAuthApps } from "@dougbot/config";
+import { portalTasksNow } from "@dougbot/engine/approval-portal-tasks";
+import { forwardRelayEvent } from "@dougbot/engine/composio-relay";
+import { handleMetaCallback, handleTelegramWebhook } from "@dougbot/engine/connectors/native/index";
+import { openConnectorMedia } from "@dougbot/engine/connectors/native/media";
+import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "@dougbot/engine/errors";
+import { receiveAgentMail } from "@dougbot/engine/mail/agent-mailbox";
+import { handleComposioWebhook, pollGoogleMailboxByAddress } from "@dougbot/engine/mail/inbound";
 import {
-  addGitHubRepoHook,
-  ConflictError,
-  createWebhookEndpoint,
-  ensureWebhookEndpoint,
-  ForbiddenError,
-  ForbiddenSignatureError,
-  forwardRelayEvent,
-  HOOK_LIMIT_PER_IP,
-  handleComposioWebhook,
-  handleMetaCallback,
-  handleMetaWhatsAppWebhook,
   handlePhoneCallEvent,
   handlePhoneCallReport,
   handlePhoneVerifyReport,
-  handleTelegramWebhook,
-  handleWebhook,
-  handleWhatsAppEvent,
-  NotFoundError,
-  openConnectorMedia,
   type PhoneCallEventPayload,
   type PhoneCallReport,
-  PORTAL_NOTICE_KEY_MAX,
-  PORTAL_NOTICE_PHONE,
-  PORTAL_NOTICE_TEXT_MAX,
-  pollGoogleMailboxByAddress,
-  portalNoticeRecipients,
-  portalTasksNow,
-  receiveAgentMail,
-  receiveRoutineHook,
-  sendPortalWhatsApp,
+} from "@dougbot/engine/phone-calls";
+import { HOOK_LIMIT_PER_IP, receiveRoutineHook } from "@dougbot/engine/routine-hooks";
+import {
+  addGitHubRepoHook,
+  createWebhookEndpoint,
+  ensureWebhookEndpoint,
+  ForbiddenSignatureError,
+  handleWebhook,
   setWebhookSecret,
-  TooManyError,
-  ValidationError,
-  verifyMetaWhatsAppWebhook,
   WEBHOOK_PROVIDERS,
   type WebhookProvider,
   webhookSetup,
+} from "@dougbot/engine/webhooks";
+import { whatsappStickerFile } from "@dougbot/engine/whatsapp/conversations";
+import {
+  handleMetaWhatsAppWebhook,
+  handleWhatsAppEvent,
+  verifyMetaWhatsAppWebhook,
   whatsappHookKnown,
-  whatsappStickerFile,
-} from "@dougbot/engine";
+} from "@dougbot/engine/whatsapp/inbound";
+import {
+  PORTAL_NOTICE_KEY_MAX,
+  PORTAL_NOTICE_PHONE,
+  PORTAL_NOTICE_TEXT_MAX,
+  portalNoticeRecipients,
+  sendPortalWhatsApp,
+} from "@dougbot/engine/whatsapp/portal-notice";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { requestLimitIp } from "../http/client-ip";
 import { apiError } from "../http/errors";

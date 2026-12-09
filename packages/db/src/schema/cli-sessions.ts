@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { organizations } from "./tenancy";
 
@@ -18,7 +18,7 @@ export interface CliSessionDelivered {
  * of a flat conversation. `state`: `live` (a process may hold it on the computer), `unloaded` (idle past
  * `CLI_UNLOAD_IDLE_MS`: the next turn resumes it from disk), `closed` (never resumed again: the computer or account
  * changed, or a person started a new session). `turns` and `reviewed_turns` pace the background review (§6). Created
- * by `EXTRA_COLUMNS` (`packages/db/src/client.ts`).
+ * by the SQLite baseline (`packages/db/src/client.ts`).
  */
 export const agentCliSessions = pgTable(
   "agent_cli_sessions",
@@ -51,7 +51,7 @@ export const agentCliSessions = pgTable(
  * A CLI session's work, as it happened (docs/adr/doug-0068-agent-as-cli-session.md §9): one row per event of a run's
  * turns (turn started, tool called, steered message read, plan, done, failed, interrupted), numbered per run, never
  * changed. `projectRun` folds them into the run's state; the run's own row and steps are the views the apps read.
- * Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`).
+ * Created by the SQLite baseline (`packages/db/src/client.ts`).
  */
 export const agentWorkEvents = pgTable(
   "agent_work_events",
@@ -76,7 +76,7 @@ export const agentWorkEvents = pgTable(
  * Per-session context budget, compaction brake state, pinned model and standing key for computer brains
  * (docs/adr/doug-0093-stable-cli-session.md). Keyed by `brainSessionId` so it works across all computer-brain
  * sessions (both `cli_session`-bound and default), parallel runs (doug-0038) and stand-in accounts without colliding
- * with `agent_cli_sessions`'s per-conversation unique binding. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`).
+ * with `agent_cli_sessions`'s per-conversation unique binding. Created by the SQLite baseline (`packages/db/src/client.ts`).
  */
 export const brainSessions = pgTable(
   "brain_sessions",

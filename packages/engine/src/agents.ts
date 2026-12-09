@@ -1197,13 +1197,13 @@ type Named = { id: string; handle: string };
 function loadOldHandles(db: Executor, orgId: string): Promise<Map<string, Named>> {
   return caches.agents.getOrLoad(`${orgId}:old-handles`, async () => {
     const rows = rowsOf<Named & { old: string }>(
-      await db.execute(sql`select distinct on (u.old) u.old, ag.id, ag.handle
-        from ${agents} ag cross join unnest(ag.previous_handles) as u(old)
+      await db.execute(sql`select distinct u.value as old, ag.id, ag.handle
+        from ${agents} ag cross join json_each(ag.previous_handles) as u
         where ag.org_id = ${orgId}::uuid and ag.archived_at is null
-          and not exists (select 1 from ${agents} held where held.org_id = ${orgId}::uuid and held.handle = u.old)
+          and not exists (select 1 from ${agents} held where held.org_id = ${orgId}::uuid and held.handle = u.value)
           and not exists (select 1 from ${organizationMembers} om
-            where om.org_id = ${orgId}::uuid and om.handle = u.old)
-        order by u.old, ag.created_at`),
+            where om.org_id = ${orgId}::uuid and om.handle = u.value)
+        order by u.value, ag.created_at`),
     );
     return new Map(rows.map((r) => [r.old, { id: r.id, handle: r.handle }]));
   }) as Promise<Map<string, Named>>;

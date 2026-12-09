@@ -5,7 +5,7 @@ import {
   MAX_CAP_USD,
   setAgentUsageCaps,
   setUsageCaps,
-} from "@dougbot/engine";
+} from "@dougbot/engine/usage-caps";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
