@@ -19,6 +19,7 @@ import {
   unique as sqliteUnique,
   uniqueIndex as sqliteUniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { canonicalJson } from "./sqlite-functions";
 
 export type AnyPgColumn = pgcore.AnyPgColumn;
 
@@ -40,8 +41,8 @@ function parseJsonText(value: unknown) {
 
 const jsonType = sqliteCustomType<{ data: unknown; driverData: string }>({
   dataType: () => "text",
-  toDriver: (value) => JSON.stringify(value),
-  fromDriver: (value) => parseJsonText(value),
+  toDriver: (value) => JSON.stringify(canonicalJson(value)),
+  fromDriver: (value) => canonicalJson(parseJsonText(value)),
 });
 
 function arrayType() {

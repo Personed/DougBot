@@ -183,7 +183,7 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
         for (const [key, value] of Object.entries(row)) {
           if (typeof value !== "string" || !["{", "["].includes(value.trim()[0] ?? "")) continue;
           try {
-            row[key] = JSON.parse(value);
+            row[key] = canonicalJsonParam(JSON.parse(value));
           } catch {}
         }
       return rows;

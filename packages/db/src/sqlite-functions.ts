@@ -17,7 +17,7 @@ function jsonText(value: unknown) {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
 
-function canonicalJson(value: unknown): unknown {
+export function canonicalJson(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonicalJson);
   if (!value || typeof value !== "object") return value;
   // PostgreSQL jsonb object keys come back ordered by key length, then lexicographically.
@@ -106,10 +106,8 @@ function same(left: unknown, right: unknown): boolean {
 function contains(container: unknown, contained: unknown): boolean {
   const left = parseJson(container);
   const right = parseJson(contained);
-  const leftArray =
-    Array.isArray(left) || (typeof container === "string" && container.startsWith("{") && container.endsWith("}"));
-  const rightArray =
-    Array.isArray(right) || (typeof contained === "string" && contained.startsWith("{") && contained.endsWith("}"));
+  const leftArray = Array.isArray(left);
+  const rightArray = Array.isArray(right);
   if (leftArray && rightArray)
     return arrayValue(contained).every((item) => arrayValue(container).some((have) => contains(have, item)));
   if (leftArray) return arrayValue(container).some((item) => same(item, right));
@@ -668,14 +666,18 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("websearch_to_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
   fn("to_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
   fn("pg_ts_match", (document, query) => {
-    const doc = ` ${String(document ?? "").toLowerCase()} `;
+    const docWords = new Set(
+      String(document ?? "")
+        .toLowerCase()
+        .match(/[\p{L}\p{N}_]+/gu) ?? [],
+    );
     const text = String(query ?? "").toLowerCase();
     const alternatives = text
       .split("|")
       .map((part) => part.match(/[\p{L}\p{N}_]+/gu) ?? [])
       .filter((words) => words.length > 0);
     if (alternatives.length === 0) return 1;
-    const has = (word: string) => doc.includes(word);
+    const has = (word: string) => docWords.has(word);
     return (
       text.includes("|")
         ? alternatives.some((words) => words.every(has))
@@ -684,16 +686,20 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
       ? 1
       : 0;
   });
-  fn("ts_rank_cd", (document, query) => {
-    const doc = String(document ?? "").toLowerCase();
-    const words =
-      String(query ?? "")
-        .toLowerCase()
-        .match(/[\p{L}\p{N}_]+/gu) ?? [];
-    if (!doc || words.length === 0) return 0;
-    const hits = words.reduce((n, word) => n + doc.split(word).length - 1, 0);
-    return hits / Math.max(1, doc.length / 100);
-  });
+  fn(
+    "ts_rank_cd",
+    (document, query) => {
+      const doc = String(document ?? "").toLowerCase();
+      const words =
+        String(query ?? "")
+          .toLowerCase()
+          .match(/[\p{L}\p{N}_]+/gu) ?? [];
+      if (!doc || words.length === 0) return 0;
+      const hits = words.reduce((n, word) => n + doc.split(word).length - 1, 0);
+      return hits / Math.max(1, doc.length / 100);
+    },
+    { varargs: true },
+  );
   fn("to_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
   fn("pg_ts_matches", (document, query) =>
     String(document ?? "")

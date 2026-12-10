@@ -545,8 +545,11 @@ function replaceDateCasts(sql: string) {
 
 function stripCasts(sql: string) {
   let out = sql;
+  out = out.replace(/'(infinity)'::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "1e999");
+  out = out.replace(/'(-infinity)'::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "-1e999");
   out = out.replace(/\?::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "pg_timestamp(?)");
   out = out.replace(/\?::interval/gi, "pg_interval_ms(?)");
+  out = out.replace(/\?::(?:text|uuid|integer|bigint|smallint|float8|timestamptz)\[\]/gi, "pg_array_json(?)");
   out = out.replace(/(\([^()]*->>[^()]*\))::boolean/gi, "pg_boolean($1)");
   out = out.replace(/'((?:(?:''|[^']))*)'::jsonb/gi, (_m, literal) => jsonbLiteral(String(literal)));
   out = out.replace(
