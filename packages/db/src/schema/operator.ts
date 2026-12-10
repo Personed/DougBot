@@ -2,7 +2,11 @@ import { sql } from "drizzle-orm";
 import { customType, index, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 
 /** Postgres's 64-bit transaction id, which never wraps around. Read back as its decimal text. */
-const xid8 = customType<{ data: string }>({ dataType: () => "xid8" });
+const xid8 = customType<{ data: string; driverData: number }>({
+  dataType: () => "xid8",
+  toDriver: (value) => Number(value),
+  fromDriver: (value) => String(value),
+});
 
 /**
  * The operator API's events feed (ADR 0056): what happened on this instance (sign-ups, sessions,

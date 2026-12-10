@@ -472,8 +472,10 @@ function jsonbLiteral(literal: string) {
   try {
     const parsed = JSON.parse(text);
     if (typeof parsed === "string") return `'${parsed.replace(/'/g, "''")}'`;
-    if (typeof parsed === "number" || typeof parsed === "boolean") return String(parsed);
-    if (parsed === null) return "null";
+    // SQLite has no JSON type: scalar jsonb literals must stay text so the compatibility
+    // functions parse them back as JSON instead of reading TRUE as integer 1.
+    if (typeof parsed === "number" || typeof parsed === "boolean" || parsed === null)
+      return `'${text.replace(/'/g, "''")}'`;
   } catch {}
   return `'${literal}'`;
 }
@@ -553,6 +555,8 @@ function stripCasts(sql: string) {
   let out = sql;
   out = out.replace(/'(infinity)'::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "1e999");
   out = out.replace(/'(-infinity)'::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "-1e999");
+  out = out.replace(/\?::xid8/gi, "pg_xid(?)");
+  out = out.replace(/'(\d+)'::xid8/gi, "pg_xid('$1')");
   out = out.replace(/\?::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "pg_timestamp(?)");
   out = out.replace(/\?::interval/gi, "pg_interval_ms(?)");
   out = out.replace(/\?::(?:text|uuid|integer|bigint|smallint|float8|timestamptz)\[\]/gi, "pg_array_json(?)");
@@ -642,6 +646,32 @@ function unwrapWholeParenthesizedSelect(sql: string) {
   const end = scanBalanced(sql, start);
   if (end === start || sql.slice(end).trim() !== "") return sql;
   return sql.slice(0, start) + sql.slice(start + 1, end - 1);
+}
+
+/** PostgreSQL date subtraction is integer days. ISO strings cannot subtract in SQLite. */
+function replaceDateSubtraction(sql: string) {
+  const readDate = (text: string, at: number) => {
+    if (!/^pg_date\s*\(/i.test(text.slice(at))) return null;
+    const open = text.indexOf("(", at);
+    const close = scanBalanced(text, open);
+    if (close === open) return null;
+    return { arg: text.slice(open + 1, close - 1), end: close };
+  };
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const at = out.search(/pg_date\s*\(/i);
+    if (at < 0) return out;
+    const left = readDate(out, at);
+    if (!left) return out;
+    let pos = skipSpace(out, left.end);
+    if (out[pos] !== "-") return out;
+    pos = skipSpace(out, pos + 1);
+    const right = readDate(out, pos);
+    if (!right) return out;
+    const replacement = `(cast(julianday(pg_date(${left.arg})) as integer) - cast(julianday(pg_date(${right.arg})) as integer))`;
+    out = out.slice(0, at) + replacement + out.slice(right.end);
+  }
+  return out;
 }
 
 /** PostgreSQL POSITION(needle IN haystack) is SQLite INSTR(haystack, needle). */
@@ -1002,6 +1032,10 @@ function replaceValuesColumnAliases(sql: string) {
 /** PostgreSQL can project unnest as a row-producing SELECT item; SQLite needs json_each in FROM. */
 function replaceProjectedUnnest(sql: string) {
   let out = sql.replace(
+    /\bselect\s+unnest\s*\(\s*pg_array_json\((\?)\)\s*\)(?!\s+from\b)/gi,
+    "select value from json_each(pg_array_json($1))",
+  );
+  out = out.replace(
     /\bselect\s+unnest\s*\(([^()]+)\)\s+from\s+((?:"[^"]+"|[a-z_]\w*))/gi,
     "select u.value from $2, json_each(pg_array_json($1)) as u",
   );
@@ -1323,6 +1357,15 @@ function unwrapParenthesizedCteSelect(sql: string) {
 export function translatePostgresSql(input: string) {
   distinctOnMoved = 0;
   let sql = stripSqlComments(input);
+  // Drizzle's plain multi-row INSERTs are already SQLite SQL. Scanning a 10k-row
+  // statement through every PostgreSQL rewrite costs seconds without changing it.
+  if (
+    /^\s*insert\s+into\s+(?:"[^"]+"|[a-z_]\w*)\s*\(/i.test(sql) &&
+    !/::|\b(?:on\s+conflict|any|all|unnest|lateral|now|clock_timestamp|current_timestamp|array_agg|jsonb?_agg)\b|\b(?:->>|->|#>>|#>|@>|<@|&&|\?\||\?&|\boperator\()/i.test(
+      sql,
+    )
+  )
+    return sql;
   const grouped = rewriteGroupingSets(sql);
   sql = grouped.sql;
   sql = rewriteDistinctOn(sql);
@@ -1338,6 +1381,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceSubstring(sql);
   sql = replaceGenerateSeries(sql);
   sql = replaceAtTimeZone(sql);
+  sql = replaceDateSubtraction(sql);
   sql = replaceAnyAll(sql);
   sql = sql.replace(/\bjsonb_each\s*\(/gi, "json_each(");
   sql = replaceJsonArrayElements(sql);
@@ -1376,7 +1420,9 @@ export function translatePostgresSql(input: string) {
     // Drizzle parameters lose their PostgreSQL `::text` cast with the other casts. The JSON uses in the app all
     // subtract a string id from a JSON value produced by a JSON operator/function; arithmetic on numbers never does.
     const jsonLeft = /pg_json/.test(left);
-    return quotedString || (text === "?" && jsonLeft) ? `pg_json_remove(${left}, ${right})` : null;
+    return quotedString || /^0(?:\.0+)?$/.test(text) || (text === "?" && jsonLeft)
+      ? `pg_json_remove(${left}, ${right})`
+      : null;
   });
   sql = replaceInfix(sql, "?|", (left, right) => `pg_json_any_key(${left}, ${right})`, true);
   sql = replaceInfix(sql, "?&", (left, right) => `pg_json_all_keys(${left}, ${right})`, true);
@@ -1392,7 +1438,12 @@ export function translatePostgresSql(input: string) {
   // PostgreSQL spellings that SQLite does not know. Parameters stay in their original order.
   sql = sql.replace(/\bnow\s*\(\s*\)/gi, "pg_now()");
   sql = sql.replace(/\bdefault\s+pg_now\(\)/gi, "default (pg_now())");
-  sql = sql.replace(/\bclock_timestamp\s*\(\s*\)/gi, "pg_now()");
+  sql = sql.replace(/\bdefault\s+gen_random_uuid\(\)/gi, "default (gen_random_uuid())");
+  sql = sql.replace(
+    /(create\s+(?:unique\s+)?index\s+(?:if\s+not\s+exists\s+)?(?:"[^"]+"|\w+)\s+on\s+(?:"[^"]+"|\w+))\s+using\s+\w+\s*\(/gi,
+    "$1 (",
+  );
+  sql = sql.replace(/\bclock_timestamp\s*\(\s*\)/gi, "pg_now_monotonic()");
   sql = sql.replace(/\bstatement_timestamp\s*\(\s*\)/gi, "pg_now()");
   sql = sql.replace(/\bcurrent_timestamp\b/gi, "pg_now()");
   sql = sql.replace(/\bcurrent_date\b/gi, "pg_current_date()");

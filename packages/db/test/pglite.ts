@@ -1,3 +1,7 @@
+import { resolve } from "node:path";
+
+import { migrationsFolder } from "./legacy-postgres";
+
 export { DRIVE_FILES_SHARED, EGRESS_SHARE_NOTICE, EXTRA_COLUMNS, migrationsFolder } from "./legacy-postgres";
 
 import type { Database } from "../src/client";
@@ -47,7 +51,14 @@ function closed(id: symbol) {
   openDatabases.delete(id);
 }
 
-/** PostgreSQL data-migration replay is meaningless on the SQLite baseline. */
-export async function runMigration(_db: Database, name: string): Promise<void> {
-  throw new Error(`PostgreSQL migration ${name} cannot run on the SQLite storage build`);
+/** Replays one PostgreSQL data migration through the SQLite compatibility layer (migration tests). */
+export async function runMigration(db: Database, name: string): Promise<void> {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const file = readdirSync(migrationsFolder).find((entry) => entry.endsWith(`_${name}.sql`));
+  if (!file) throw new Error(`unknown migration ${name}`);
+  const text = readFileSync(resolve(migrationsFolder, file), "utf8");
+  const { sql } = await import("../src/index");
+  for (const statement of text.split("--> statement-breakpoint")) {
+    if (statement.trim()) await db.execute(sql.raw(statement));
+  }
 }

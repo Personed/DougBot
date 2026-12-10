@@ -88,6 +88,12 @@ function canonicalJsonParam(value: unknown): unknown {
 
 function normalizeParam(value: unknown): unknown {
   if (value === undefined) return null;
+  // PostgreSQL uuid input canonicalizes capitals; SQLite stores it as plain text.
+  if (
+    typeof value === "string" &&
+    /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(value)
+  )
+    return value.toLowerCase();
   if (value instanceof Date) return value.getTime();
   if (typeof value === "boolean") return value ? 1 : 0;
   if (typeof value === "bigint") return Number(value);
@@ -121,6 +127,12 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   sqlite.exec("pragma synchronous = normal");
   registerSqliteFunctions(sqlite);
   sqlite.exec("create table if not exists pg_timezone_names (name text primary key)");
+  sqlite.exec(
+    "create view if not exists pg_tables as select 'public' as schemaname, name as tablename from sqlite_master where type = 'table'",
+  );
+  sqlite.exec(
+    "create view if not exists pg_prepared_statements as select null as name, null as statement, null as prepare_time, null as parameter_types, null as result_types, 0 as from_sql, 0 as generic_plans, 0 as custom_plans where 0",
+  );
   const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
   const zoneInsert = sqlite.prepare("insert or ignore into pg_timezone_names (name) values (?)");
   for (const zone of zones) zoneInsert.run(zone);
@@ -128,6 +140,15 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   const mutex = new Mutex();
   const transactionContext = new AsyncLocalStorage<{ transaction: true }>();
   const statements = new Map<string, ReturnType<SQLiteDatabase["prepare"]>>();
+  const translations = new Map<string, string>();
+  const translateCached = (text: string) => {
+    const hit = translations.get(text);
+    if (hit !== undefined) return hit;
+    const translated = translatePostgresSql(text);
+    if (translations.size > 500) translations.delete(translations.keys().next().value as string);
+    translations.set(text, translated);
+    return translated;
+  };
 
   const prepareTranslated = (translated: string) => {
     let statement = statements.get(translated);
@@ -144,8 +165,19 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       return await executePrepared(text, params, method, objectRows);
     } catch (error) {
       if (error instanceof Error) {
-        const translated = translatePostgresSql(text);
-        if (!error.message.includes(translated)) error.message = `${error.message}\nSQLite SQL: ${translated}`;
+        // PostgreSQL-compatible triggers written for the SQLite build carry their SQLSTATE
+        // as a `22000: message` prefix because SQLite's RAISE cannot set one. bun:sqlite's
+        // code property is read-only, so the coded form is a wrapper around the driver error.
+        const sqlstate = /^([0-9A-Z]{5}):\s*/.exec(error.message);
+        if (sqlstate) {
+          const thrown = new Error(error.message.slice(sqlstate[0].length));
+          thrown.name = error.name;
+          (thrown as Error & { code?: string }).code = sqlstate[1]!;
+          (thrown as Error & { cause?: unknown }).cause = error;
+          (thrown as Error & { sqliteSql?: string }).sqliteSql = translateCached(text);
+          throw thrown;
+        }
+        (error as Error & { sqliteSql?: string }).sqliteSql = translateCached(text);
       }
       throw error;
     }
@@ -163,8 +195,31 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       const exists = sqlite.prepare("select 1 from pragma_table_info(?) where name = ?").get(table ?? "", column ?? "");
       if (exists) return method === "get" ? (objectRows ? {} : []) : [];
     }
+    const addNowColumn =
+      /^\s*alter\s+table\s+((?:"[^"]+")|\w+)\s+add\s+column\s+(?:if\s+not\s+exists\s+)?((?:"[^"]+")|\w+)\s+([\s\S]+?)\s+default\s+now\(\)\s*(?:not\s+null)?\s*;?\s*$/i.exec(
+        text,
+      );
+    if (addNowColumn) {
+      // SQLite refuses a non-constant default on ADD COLUMN. Replaying the migration adds the column
+      // nullable and gives the rows there the timestamp the PostgreSQL default gave them.
+      const [, table, column, type] = addNowColumn;
+      await executeDirect(`alter table ${table} add column ${column} ${type}`, [], "run");
+      await executeDirect(`update ${table} set ${column} = pg_now() where ${column} is null`, [], "run");
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
+    // SQLite cannot alter a column's default or nullability, nor run PostgreSQL's anonymous DO blocks.
+    // Those replayable legacy migrations only backfill objects the SQLite baseline already has.
+    if (
+      /^\s*alter\s+table\s+[^\s]+\s+alter\s+column\s+/i.test(text) ||
+      /^\s*do\s+\$\$/i.test(text) ||
+      /^\s*alter\s+type\s+/i.test(text) ||
+      /^\s*alter\s+table\s+[^\s]+\s+(?:add|drop)\s+constraint\s+/i.test(text) ||
+      /^\s*create\s+or\s+replace\s+(?:function|trigger)\s+/i.test(text)
+    ) {
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
     const explain = /^\s*explain\s+(?:\([^)]*\)\s*)?([\s\S]+)$/i.exec(text);
-    const translated = translatePostgresSql(explain?.[1] ?? text);
+    const translated = translateCached(explain?.[1] ?? text);
     const normalized = params.map(normalizeParam);
     const moved = sqliteParamRotation(translated);
     const rotated = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;
@@ -246,7 +301,7 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   (db as any).__dougbotSqlite = true;
   Object.defineProperty(db, "__dougbotSqliteExplain", {
     value: (text: string, params: unknown[]) => {
-      const translated = translatePostgresSql(text);
+      const translated = translateCached(text);
       const normalized = params.map(normalizeParam);
       const moved = sqliteParamRotation(translated);
       const rotated = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;

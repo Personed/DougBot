@@ -141,8 +141,10 @@ function jsonAt(value: unknown, keys: unknown[]) {
   for (const key of keys) {
     if (cur == null) return null;
     cur = parseJson(cur);
-    if (Array.isArray(cur)) cur = cur[Number(key)];
-    else if (cur && typeof cur === "object") cur = (cur as Record<string, unknown>)[String(key)];
+    if (Array.isArray(cur)) {
+      const index = Number(key);
+      cur = cur[index < 0 ? cur.length + index : index];
+    } else if (cur && typeof cur === "object") cur = (cur as Record<string, unknown>)[String(key)];
     else return null;
   }
   return cur;
@@ -330,6 +332,7 @@ export function clearSqliteLocalSettings(db: SQLiteDatabase) {
 
 /** Register every compatibility function on one opened SQLite database. */
 const statementClocks = new WeakMap<SQLiteDatabase, number>();
+const monotonicClocks = new WeakMap<SQLiteDatabase, number>();
 
 /** PostgreSQL's `now()` is stable for one statement/transaction; SQLite has no such clock, so execution scopes pin it. */
 export function pinSqliteNow(db: SQLiteDatabase, at = Date.now()) {
@@ -345,6 +348,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   const volatileFunctions = new Set([
     "gen_random_uuid",
     "pg_now",
+    "pg_now_monotonic",
     "pg_current_date",
     "pg_current_xact_id",
     "txid_current",
@@ -365,6 +369,13 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
 
   fn("gen_random_uuid", () => crypto.randomUUID());
   fn("pg_now", () => statementClocks.get(db) ?? Date.now());
+  fn("pg_now_monotonic", () => {
+    // SQLite's own clock is millisecond-shaped; rows inserted in one millisecond still need
+    // PostgreSQL timestamp ordering. Keep the sub-millisecond part monotonic on this connection.
+    const at = Math.max(Date.now(), (monotonicClocks.get(db) ?? 0) + 0.001);
+    monotonicClocks.set(db, at);
+    return at;
+  });
   fn("pg_current_date", () => new Date().toISOString().slice(0, 10));
   fn("pg_timestamp", (value) => temporalMs(value));
   fn("pg_interval_ms", parseIntervalText);
@@ -567,12 +578,21 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   );
   fn("pg_json_remove", (value, key) => {
     const parsed = parseJson(value);
-    if (Array.isArray(parsed)) return JSON.stringify(parsed.filter((item) => !same(item, String(key ?? ""))));
+    if (Array.isArray(parsed)) {
+      if (typeof key === "number" || /^-?\d+$/.test(String(key ?? ""))) {
+        const out = [...parsed];
+        const index = Number(key);
+        out.splice(index < 0 ? out.length + index : index, 1);
+        return JSON.stringify(out);
+      }
+      return JSON.stringify(parsed.filter((item) => !same(item, String(key ?? ""))));
+    }
     if (parsed && typeof parsed === "object") {
       const out = { ...(parsed as Record<string, unknown>) };
       delete out[String(key ?? "")];
       return JSON.stringify(out);
     }
+    if (value != null && key != null && typeof value === "number" && typeof key === "number") return value - key;
     return value == null ? null : JSON.stringify(parsed);
   });
   fn("pg_concat_or_json", (left, right) => (left == null || right == null ? null : jsonConcat(left, right)));
@@ -758,8 +778,12 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     const ms = temporalMs(v);
     return ms ?? Number(v);
   };
-  fn("greatest", (...args) => Math.max(...args.map(temporalNumber)), { varargs: true });
-  fn("least", (...args) => Math.min(...args.map(temporalNumber)), { varargs: true });
+  const extreme = (args: unknown[], pick: (...values: number[]) => number) => {
+    const values = args.filter((value) => value != null).map(temporalNumber);
+    return values.length ? pick(...values) : null;
+  };
+  fn("greatest", (...args) => extreme(args, Math.max), { varargs: true });
+  fn("least", (...args) => extreme(args, Math.min), { varargs: true });
   fn("hashtext", hashText);
   fn("hashtextextended", hashText, { varargs: true });
   fn("pg_advisory_xact_lock", () => null, { varargs: true });
@@ -771,6 +795,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("pg_current_xact_id", () => String(xact++));
   fn("txid_current", () => xact++);
   fn("pg_current_snapshot", () => xact);
+  fn("pg_xid", (value) => Number(value));
   fn("pg_snapshot_xmax", (value) => Number(value) || xact);
   fn("pg_snapshot_xmin", (value) => Number(value) || xact);
   fn("pg_regex_match", (value, pattern, flags) => {
