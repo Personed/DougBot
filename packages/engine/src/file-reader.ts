@@ -21,7 +21,9 @@ export const MODEL_PDF_PAGES = 100;
 const ANY_TEXT_BYTES = 5_000_000;
 /** A declared text type (`text/csv`, `application/json`, YAML, XML): decoded at any size, `read_artifact` pages it. */
 const TEXT_TYPE = /^text\/|json|xml|yaml/;
+
 export { OFFICE_PART_BYTES } from "./office/limits";
+
 const ZIP_LIST_MAX = 300;
 const SHEET_ROWS_MAX = 5000;
 /** Excel's last column (XFD): a cell past it is no real cell, and would make every row that wide. */
