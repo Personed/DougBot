@@ -804,28 +804,40 @@ function replaceJsonArrayElements(sql: string) {
         pos = colsEnd;
       }
     }
-    let before = out.slice(0, match.index);
-    let after = out.slice(pos);
-    const escapedAlias = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const stack: number[] = [];
+    for (let i = 0; i < match.index; i++) {
+      const c = out[i]!;
+      if (c === "'" || c === '"' || c === "`") {
+        i = scanQuoted(out, i) - 1;
+        continue;
+      }
+      if (c === "(") stack.push(i);
+      else if (c === ")") stack.pop();
+    }
+    const scopeStart = stack.length ? stack[stack.length - 1]! : 0;
+    const scopeEnd = stack.length ? scanBalanced(out, scopeStart) : out.length;
+    let before = out.slice(scopeStart, match.index);
+    let after = out.slice(pos, scopeEnd);
+    const escapeIdent = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const replaceBare = (text: string, name: string, replacement: string) =>
+      text.replace(new RegExp(`(^|[^\\w."])${escapeIdent(name)}(?![\\w"])`, "gi"), `$1${replacement}`);
+    const escapedAlias = escapeIdent(alias);
     if (alias && column !== "value") {
-      const escapedColumn = column.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const reference = new RegExp(`\\b${escapedAlias}\\s*\\.\\s*${escapedColumn}\\b`, "gi");
+      const reference = new RegExp(`\\b${escapedAlias}\\s*\\.\\s*${escapeIdent(column)}\\b`, "gi");
       before = before.replace(reference, `${alias}.value`);
       after = after.replace(reference, `${alias}.value`);
     } else if (alias) {
-      const reference = new RegExp(`\\b${escapedAlias}\\b(?!\\s*\\.)(?=\\s*-)`, "gi");
-      before = before.replace(reference, `${alias}.value`);
-      after = after.replace(reference, `${alias}.value`);
+      before = replaceBare(before, alias, `${alias}.value`);
+      after = replaceBare(after, alias, `${alias}.value`);
     }
     if (alias && ordinalColumn) {
-      const ordinalReference = new RegExp(
-        `\\b${escapedAlias}\\s*\\.\\s*${ordinalColumn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
-        "gi",
-      );
+      const ordinalReference = new RegExp(`\\b${escapedAlias}\\s*\\.\\s*${escapeIdent(ordinalColumn)}\\b`, "gi");
       before = before.replace(ordinalReference, `(${alias}.key + 1)`);
       after = after.replace(ordinalReference, `(${alias}.key + 1)`);
+      before = replaceBare(before, ordinalColumn, `(${alias}.key + 1)`);
+      after = replaceBare(after, ordinalColumn, `(${alias}.key + 1)`);
     }
-    out = `${before}json_each(pg_array_json(${expr}))${alias ? ` as ${alias}` : ""}${after}`;
+    out = `${out.slice(0, scopeStart)}${before}json_each(pg_array_json(${expr}))${alias ? ` as ${alias}` : ""}${after}${out.slice(scopeEnd)}`;
   }
   return out;
 }
@@ -897,9 +909,8 @@ function replaceUnnest(sql: string) {
           after = replaceBare(after, column, `${alias}.value`);
         }
       } else {
-        const reference = new RegExp(`\\b${escapedAlias}\\b(?!\\s*\\.)(?=\\s*-)`, "gi");
-        before = before.replace(reference, `${alias}.value`);
-        after = after.replace(reference, `${alias}.value`);
+        before = replaceBare(before, alias, `${alias}.value`);
+        after = replaceBare(after, alias, `${alias}.value`);
       }
     }
     out = `${out.slice(0, scopeStart)}${before}json_each(pg_array_json(${expr}))${alias ? ` as ${alias}` : ""}${after}${out.slice(scopeEnd)}`;
@@ -1240,6 +1251,39 @@ function rewriteConflictTargets(sql: string) {
     const bare = String(columns).replace(/"[^"]+"\s*\.\s*("[^"]+")/g, "$1");
     return `on conflict (${bare})`;
   });
+}
+
+/** SQLite takes no alias on a plain DELETE target; rewrite its references to the target table. */
+function rewriteDeleteAliases(sql: string) {
+  let out = sql;
+  const pattern = /\bdelete\s+from\s+((?:"[^"]+"|[a-z_]\w*))\s+(?:as\s+)?([a-z_]\w*)\s+where\b/gi;
+  for (let guard = 0; guard < 100; guard++) {
+    const match = pattern.exec(out);
+    if (!match) return out;
+    const [whole, target = "", alias = ""] = match;
+    const start = match.index;
+    const bodyAt = start + whole.length;
+    let end = out.length;
+    let depth = 0;
+    for (let i = bodyAt; i < out.length; i++) {
+      const c = out[i]!;
+      if (c === "'" || c === '"' || c === "`") {
+        i = scanQuoted(out, i) - 1;
+        continue;
+      }
+      if (c === "(") depth++;
+      else if (c === ")") depth--;
+      else if (c === ";" && depth === 0) {
+        end = i;
+        break;
+      }
+    }
+    const reference = new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\.`, "gi");
+    const body = out.slice(bodyAt, end).replace(reference, `${target}.`);
+    out = `${out.slice(0, start)}delete from ${target} where${body}${out.slice(end)}`;
+    pattern.lastIndex = 0;
+  }
+  return out;
 }
 
 /** PostgreSQL target aliases are rewritten to the target name inside the update statement only. */
@@ -1592,6 +1636,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceLocking(sql);
   sql = replaceExistsDoubleParens(sql);
   sql = rewriteUpdateAliases(sql);
+  sql = rewriteDeleteAliases(sql);
   sql = rewriteInsertSelectUpsert(sql);
   sql = rewriteConflictTargets(sql);
 
