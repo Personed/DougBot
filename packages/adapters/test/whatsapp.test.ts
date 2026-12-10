@@ -69,7 +69,7 @@ describe("calls to the gateway", () => {
       {
         method: "POST",
         path: `/instances/${TOK_REF}/connect`,
-        apikey: "tok",
+        apikey: "admin-key",
         body: { webhookUrl: "http://agentes:3000/api/webhooks/whatsapp" },
       },
     ]);

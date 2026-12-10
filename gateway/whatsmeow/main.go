@@ -202,7 +202,9 @@ func (s *server) withAuth(next http.HandlerFunc) http.HandlerFunc {
 		}
 		allowed := key == s.adminKey
 		if !allowed && key != "" {
-			adminOnly := (r.Method == http.MethodPost && r.URL.Path == "/instances") || (r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/instances/"))
+			adminOnly := (r.Method == http.MethodPost && r.URL.Path == "/instances") ||
+				(r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/connect")) ||
+				(r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/instances/"))
 			pathRef := r.PathValue("token")
 			switch {
 			case adminOnly:

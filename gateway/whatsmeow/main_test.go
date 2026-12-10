@@ -90,6 +90,7 @@ func TestAuthScopesInstanceTokens(t *testing.T) {
 	// Instance routes carry only the token's digest in their path; the token itself stays in the apikey header.
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /instances/{token}/status", s.withAuth(s.instanceStatus))
+	mux.HandleFunc("POST /instances/{token}/connect", s.withAuth(ok))
 	for _, pathToken := range []string{"tok", tokenRef("tok")} {
 		for _, tc := range []struct {
 			key  string
@@ -102,6 +103,19 @@ func TestAuthScopesInstanceTokens(t *testing.T) {
 			if rec.Code != tc.want {
 				t.Fatalf("status %s with %s: got %d want %d", pathToken, tc.key, rec.Code, tc.want)
 			}
+		}
+	}
+
+	for _, tc := range []struct {
+		key  string
+		want int
+	}{{"tok", 401}, {"admin", 200}} {
+		req := httptest.NewRequest(http.MethodPost, "/instances/"+tokenRef("tok")+"/connect", nil)
+		req.Header.Set("apikey", tc.key)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Fatalf("connect with %s: got %d want %d", tc.key, rec.Code, tc.want)
 		}
 	}
 }

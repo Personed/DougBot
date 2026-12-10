@@ -340,7 +340,8 @@ export function createWhatsmeowGateway(options: WhatsmeowGatewayOptions): WhatsA
       return { instanceId };
     },
     async connect(token, { webhookUrl }) {
-      await call("POST", instance(token, "/connect"), token, { webhookUrl });
+      // Choosing the webhook destination is administration: an instance token must not redirect events (and their bearer credential) elsewhere.
+      await call("POST", instance(token, "/connect"), options.apiKey, { webhookUrl });
     },
     async status(token) {
       const data = rec(await call("GET", instance(token, "/status"), token));
