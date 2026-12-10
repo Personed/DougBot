@@ -95,8 +95,8 @@ import { setRestrictionNotices } from "@dougbot/engine/standing";
 import { moveIssueComments } from "@dougbot/engine/task-conversation";
 import { isAgentesCloud } from "@dougbot/engine/telemetry";
 import { walletRelayCredentials } from "@dougbot/engine/wallet/relay-credentials";
-import { reconcileWhatsAppGatewaySessions } from "@dougbot/engine/whatsapp/accounts";
 import { vapidKeys, vapidSubject } from "@dougbot/engine/web-push";
+import { reconcileWhatsAppGatewaySessions } from "@dougbot/engine/whatsapp/accounts";
 import {
   ClientConfigError,
   type ClientOverrides,

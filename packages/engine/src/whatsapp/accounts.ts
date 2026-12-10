@@ -9,8 +9,8 @@ import {
   serializeMetaCloudToken,
   type VoiceOut,
   type WhatsAppGateway,
-  type WhatsAppMediaTools,
   WhatsAppGatewayError,
+  type WhatsAppMediaTools,
 } from "@dougbot/adapters";
 import { and, asc, type Database, eq, inArray, schema, sql } from "@dougbot/db";
 import { openSecret, sealSecret } from "../crypto";
