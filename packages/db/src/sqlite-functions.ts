@@ -464,7 +464,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     const d = new Date(ms);
     const part = String(unit).toLowerCase();
     const truncate = (multiplier: number) => Math.floor(ms / multiplier) * multiplier;
-    if (part === "milliseconds" || part === "millisecond") return ms;
+    if (part === "milliseconds" || part === "millisecond") return truncate(1);
     if (part === "seconds" || part === "second") return truncate(1000);
     if (part === "minutes" || part === "minute") return truncate(60_000);
     if (part === "hours" || part === "hour") return truncate(3_600_000);
@@ -822,8 +822,17 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     return ms ?? Number(v);
   };
   const extreme = (args: unknown[], pick: (...values: number[]) => number) => {
-    const values = args.filter((value) => value != null).map(temporalNumber);
-    return values.length ? pick(...values) : null;
+    const original = args.filter((value) => value != null);
+    const values = original.map(temporalNumber);
+    if (!values.length) return null;
+    if (values.every((value) => Number.isFinite(value) || value === Infinity || value === -Infinity)) {
+      const winner = pick(...values);
+      return original[values.findIndex((value) => value === winner)] ?? null;
+    }
+    const text = original.map((value) => String(value));
+    return (
+      original[pick === Math.max ? text.indexOf([...text].sort().at(-1)!) : text.indexOf([...text].sort()[0]!)] ?? null
+    );
   };
   fn("greatest", (...args) => extreme(args, Math.max), { varargs: true });
   fn("least", (...args) => extreme(args, Math.min), { varargs: true });
