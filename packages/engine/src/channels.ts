@@ -563,7 +563,7 @@ export async function peopleAllIn(db: Executor, orgId: string, hereId: string, t
         where not ${channelReaderSql(sql`${thereId}::uuid`, sql`h.user_id`)}
       ) as ok`),
   );
-  return row?.ok === true;
+  return sqlTrue(row?.ok);
 }
 
 /** Of `channelIds`, what a person reads (`readableChannelIds`), and public channels, which they may join at will. */
