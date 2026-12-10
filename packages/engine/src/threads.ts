@@ -1362,7 +1362,7 @@ function toView(
             firstMessageId: r.context_first_message_id,
             lastMessageId: r.context_last_message_id,
             excludedMessageIds: uuidArray(r.context_excluded_message_ids),
-            moved: r.context_moved === true,
+            moved: sqlTrue(r.context_moved),
             count: Number(r.context_count ?? 0),
           }
         : null,
@@ -1378,13 +1378,13 @@ function toView(
         }
       : null,
     participants: extras.authors.get(r.id) ?? [],
-    working: r.working === true,
-    needsYou: r.needs_you === true,
+    working: sqlTrue(r.working),
+    needsYou: sqlTrue(r.needs_you),
     ...threadWork(r),
     laterAt: extras.later.get(r.id) ?? null,
-    suggestedResolved: r.suggested_resolved === true,
+    suggestedResolved: sqlTrue(r.suggested_resolved),
     canManage: r.created_by === userId || (r.author_type === "person" && r.author_user_id === userId) || isAdmin,
-    following: r.following === true,
+    following: sqlTrue(r.following),
     unread: Number(r.unread ?? 0),
     mission:
       r.mission_id && r.mission_status
@@ -1538,6 +1538,7 @@ export async function setThreadFollow(
 
 /** The most unread replies counted per thread, and threads counted by `countUnreadThreads` (clients show "99+"). */
 export const MAX_THREAD_UNREAD = 100;
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 
 /**
  * Reply `ur` of thread `root` that this person hasn't read: not theirs, shown to people, not an agent's silent
@@ -1676,7 +1677,7 @@ export async function unreadTaskConversations(db: Database, userId: string, orgI
   );
   return rows.map((r) => ({
     issueId: r.id,
-    unread: Number(r.following === true ? r.n : r.m),
+    unread: Number(sqlTrue(r.following) ? r.n : r.m),
     mentions: Number(r.m),
   }));
 }
@@ -1711,7 +1712,7 @@ export async function unreadFileConversations(db: Database, userId: string, orgI
   );
   return rows.map((r) => ({
     artifactId: r.id,
-    unread: Number(r.following === true ? r.n : r.m),
+    unread: Number(sqlTrue(r.following) ? r.n : r.m),
     mentions: Number(r.m),
   }));
 }

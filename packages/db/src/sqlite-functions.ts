@@ -404,6 +404,13 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     if (at === null || base === null) return null;
     return Math.floor((at - base) / width) * width + base;
   });
+  fn("pg_uuid", (value) => {
+    if (value == null) return null;
+    const text = String(value).toLowerCase();
+    if (/^[0-9a-f]{32}$/.test(text))
+      return `${text.slice(0, 8)}-${text.slice(8, 12)}-${text.slice(12, 16)}-${text.slice(16, 20)}-${text.slice(20)}`;
+    return text;
+  });
   fn("pg_date", (value) => {
     const ms = temporalMs(value);
     return ms === null ? null : new Date(ms).toISOString().slice(0, 10);
@@ -636,8 +643,14 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
       : 0,
   );
 
-  fn("greatest", (...args) => Math.max(...args.map((v) => Number(temporalMs(v) || v))), { varargs: true });
-  fn("least", (...args) => Math.min(...args.map((v) => Number(temporalMs(v) || v))), { varargs: true });
+  const temporalNumber = (v: unknown) => {
+    if (typeof v === "string" && v.toLowerCase() === "-infinity") return -Infinity;
+    if (typeof v === "string" && v.toLowerCase() === "infinity") return Infinity;
+    const ms = temporalMs(v);
+    return ms ?? Number(v);
+  };
+  fn("greatest", (...args) => Math.max(...args.map(temporalNumber)), { varargs: true });
+  fn("least", (...args) => Math.min(...args.map(temporalNumber)), { varargs: true });
   fn("hashtext", hashText);
   fn("hashtextextended", hashText, { varargs: true });
   fn("pg_advisory_xact_lock", () => null, { varargs: true });

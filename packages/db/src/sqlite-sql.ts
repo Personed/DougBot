@@ -504,6 +504,19 @@ function preserveNumericCasts(sql: string) {
   return out;
 }
 
+/** PostgreSQL uuid casts canonicalize 32 hexadecimal digits with hyphens; SQLite compares uuid text. */
+function replaceUuidCasts(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const match = /::\s*uuid\b(?!\s*\[)/i.exec(out);
+    if (!match) return out.replace(/\bcast\s*\(([^()]+)\s+as\s+uuid\s*\)/gi, "pg_uuid($1)");
+    const left = leftOperand(out, match.index);
+    if (!left) return out;
+    out = `${out.slice(0, left[0])}pg_uuid(${out.slice(left[0], left[1])})${out.slice(match.index + match[0].length)}`;
+  }
+  return out.replace(/\bcast\s*\(([^()]+)\s+as\s+uuid\s*\)/gi, "pg_uuid($1)");
+}
+
 /** PostgreSQL date casts yield the ISO day text that the reports group and return. */
 function replaceDateCasts(sql: string) {
   let out = sql;
@@ -1274,7 +1287,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceArrayConstructors(sql);
   sql = replaceUuidBitClock(sql);
   sql = sql.replace(/\b(true|false)::jsonb/gi, "'$1'");
-  sql = stripCasts(replaceDateCasts(preserveNumericCasts(sql)));
+  sql = stripCasts(replaceUuidCasts(replaceDateCasts(preserveNumericCasts(sql))));
   sql = replaceIntervals(sql);
   sql = replaceNamedMakeInterval(sql);
   sql = replaceExtract(sql);
