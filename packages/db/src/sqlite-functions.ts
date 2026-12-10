@@ -493,10 +493,21 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
       ),
     { varargs: true },
   );
-  fn("pg_vector_distance", (left, right) => {
+  const vectorPair = (left: unknown, right: unknown) => {
     const a = arrayValue(left).map(Number);
     const b = arrayValue(right).map(Number);
-    if (!a.length || a.length !== b.length) return null;
+    return a.length && a.length === b.length ? ([a, b] as const) : null;
+  };
+  fn("pg_vector_distance", (left, right) => {
+    const pair = vectorPair(left, right);
+    if (!pair) return null;
+    const [a, b] = pair;
+    return Math.sqrt(a.reduce((sum, value, i) => sum + (value - b[i]!) ** 2, 0));
+  });
+  fn("pg_vector_cosine_distance", (left, right) => {
+    const pair = vectorPair(left, right);
+    if (!pair) return null;
+    const [a, b] = pair;
     let dot = 0;
     let aa = 0;
     let bb = 0;

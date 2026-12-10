@@ -1365,7 +1365,8 @@ export function translatePostgresSql(input: string) {
   sql = replaceInfix(sql, "@@", (left, right) => `pg_ts_match(${left}, ${right})`);
   sql = replaceInfix(sql, "@>", (left, right) => `pg_json_or_array_contains(${left}, ${right})`);
   sql = replaceInfix(sql, "<@", (left, right) => `pg_json_or_array_contains(${right}, ${left})`);
-  sql = replaceInfix(sql, "<=>", (left, right) => `pg_vector_distance(${left}, ${right})`);
+  sql = replaceInfix(sql, "<=>", (left, right) => `pg_vector_cosine_distance(${left}, ${right})`);
+  sql = replaceInfix(sql, "<->", (left, right) => `pg_vector_distance(${left}, ${right})`);
   sql = replaceInfix(sql, "&&", (left, right) => `pg_array_overlap(${left}, ${right})`);
   sql = replaceInfix(sql, "||", (left, right) => `pg_concat_or_json(${left}, ${right})`);
   sql = replaceInfix(sql, "#-", (left, right) => `pg_json_remove_path(${left}, ${right})`);
