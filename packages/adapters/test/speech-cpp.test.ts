@@ -49,6 +49,23 @@ printf ' texto real\n' >"$out.txt"
   }
 });
 
+test("whisper.cpp converts a WAV that is not mono 16 kHz PCM", async () => {
+  const commands: string[] = [];
+  const audio = silentWav();
+  new DataView(audio.buffer).setUint32(24, 44_100, true);
+  const engine = createWhisperCppEngine(
+    { binaryPath: "whisper-cli", modelPath: "ggml-base.bin" },
+    {
+      run: async ({ command }) => {
+        commands.push(command);
+        return { code: 0, stdout: "convertido", stderr: "" };
+      },
+    },
+  );
+  await engine?.file({ audio, contentType: "audio/wav", language: null, terms: [] });
+  expect(commands).toEqual(["ffmpeg", "whisper-cli"]);
+});
+
 test("whisper.cpp converts other audio through ffmpeg first, with only the declared local format", async () => {
   const commands: string[] = [];
   const ffmpegArgs: string[][] = [];

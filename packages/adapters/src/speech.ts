@@ -475,6 +475,20 @@ const defaultRun: WhisperCppRun = ({ command, args, input, timeoutMs }) =>
  * file stays wherever the installation keeps it; `/app/data` is a good place in the Docker image. Null unless both the
  * binary and the model are configured.
  */
+function whisperReadyWav(audio: Uint8Array) {
+  if (audio.length < 44) return false;
+  const view = new DataView(audio.buffer, audio.byteOffset, audio.byteLength);
+  const text = (at: number, length: number) => String.fromCharCode(...audio.slice(at, at + length));
+  return (
+    text(0, 4) === "RIFF" &&
+    text(8, 4) === "WAVE" &&
+    view.getUint16(20, true) === 1 &&
+    view.getUint16(22, true) === 1 &&
+    view.getUint32(24, true) === 16_000 &&
+    view.getUint16(34, true) === 16
+  );
+}
+
 export function createWhisperCppEngine(
   config: WhisperCppConfig,
   options: SpeechOptions & { run?: WhisperCppRun } = {},
@@ -495,10 +509,8 @@ export function createWhisperCppEngine(
         const wav = join(dir, "voice.wav");
         const outBase = join(dir, "transcript");
         await writeFile(source, input.audio);
-        if (
-          input.contentType.split(";")[0]?.trim() === "audio/wav" ||
-          input.contentType.split(";")[0]?.trim() === "audio/x-wav"
-        ) {
+        const wavType = ["audio/wav", "audio/x-wav"].includes(input.contentType.split(";")[0]?.trim() ?? "");
+        if (wavType && whisperReadyWav(input.audio)) {
           await writeFile(wav, input.audio);
         } else {
           const ffmpeg = await run({
