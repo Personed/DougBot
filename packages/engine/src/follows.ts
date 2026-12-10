@@ -86,5 +86,9 @@ export async function activityAudience(
       join ${schema.channels} c on c.org_id = cm.org_id and c.id = cm.channel_id
       where cm.channel_id = ${channelId}::uuid and cm.user_id is not null ${inThread}`),
   );
-  return { orgId: rows[0]?.org_id ?? null, dm: rows[0]?.dm === true, userIds: new Set(rows.map((r) => r.user_id)) };
+  return {
+    orgId: rows[0]?.org_id ?? null,
+    dm: rows[0]?.dm === true || (rows[0]?.dm as unknown) === 1 || (rows[0]?.dm as unknown) === "t",
+    userIds: new Set(rows.map((r) => r.user_id)),
+  };
 }

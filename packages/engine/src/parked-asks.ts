@@ -150,7 +150,7 @@ async function checkedElsewhere(db: Executor, runId: string, jobId: string | und
       or (${resumes}::boolean and exists (select 1 from ${outbox} o where o.status = 'pending'
         and o.next_attempt_at <= now() and o.kind = 'agent_run.execute' and o.payload->>'runId' = ${runId}))) as busy`),
   );
-  return row?.busy === true;
+  return row?.busy === true || (row?.busy as unknown) === 1 || (row?.busy as unknown) === "t";
 }
 
 const transcriptOf = (run: Pick<AgentRun, "transcript">) => (run.transcript ?? {}) as Partial<Transcript>;

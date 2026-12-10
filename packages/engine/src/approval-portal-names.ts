@@ -33,5 +33,5 @@ async function portalInUse(db: Database, orgId: string): Promise<boolean> {
     })
     .from(organizations)
     .where(eq(organizations.id, orgId));
-  return row?.here === true;
+  return row?.here === true || (row?.here as unknown) === 1 || (row?.here as unknown) === "t";
 }
