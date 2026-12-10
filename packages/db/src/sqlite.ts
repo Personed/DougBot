@@ -14,7 +14,7 @@ import sqliteBaselineFile from "../migrations-sqlite/0000_sqlite_baseline.sql" w
 import * as schema from "./schema";
 import { executeModifyingCte } from "./sqlite-cte";
 import { clearSqliteLocalSettings, registerSqliteFunctions } from "./sqlite-functions";
-import { translatePostgresSql } from "./sqlite-sql";
+import { sqliteParamRotation, translatePostgresSql } from "./sqlite-sql";
 import { tracingLogger } from "./trace";
 
 /** The file of a `sqlite:///…` database URL; null for any other URL. */
@@ -130,15 +130,28 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   };
 
   const executePrepared = async (text: string, params: unknown[], method: string, objectRows = false) => {
+    const addColumn =
+      /^\s*alter\s+table\s+(?:"([^"]+)"|([a-z_]\w*))\s+add\s+column\s+if\s+not\s+exists\s+(?:"([^"]+)"|([a-z_]\w*))/i.exec(
+        text,
+      );
+    if (addColumn) {
+      const table = addColumn[1] ?? addColumn[2];
+      const column = addColumn[3] ?? addColumn[4];
+      const exists = sqlite.prepare("select 1 from pragma_table_info(?) where name = ?").get(table ?? "", column ?? "");
+      if (exists) return method === "get" ? (objectRows ? {} : []) : [];
+    }
     const translated = translatePostgresSql(text);
-    const cteRows = executeModifyingCte(sqlite, prepareTranslated, translated, params, objectRows);
+    const normalized = params.map(normalizeParam);
+    const moved = sqliteParamRotation(translated);
+    const ordered = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;
+    const cteRows = executeModifyingCte(sqlite, prepareTranslated, translated, ordered, objectRows);
     if (cteRows) {
       if (method === "run") return [];
       if (method === "get") return objectRows ? (cteRows[0] ?? {}) : (cteRows[0] ?? []);
       return cteRows;
     }
     const statement = prepareTranslated(translated);
-    const bound = params.map(normalizeParam) as never[];
+    const bound = ordered as never[];
     if (method === "run") {
       statement.run(...bound);
       return [];

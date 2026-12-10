@@ -559,19 +559,20 @@ async function workOf(
         created_at: Date | string;
         seq: number;
       }>(
-        await db.execute(sql`select r.id as run_id, s.kind, s.data, s.created_at, s.seq
-          from unnest(${`{${runIds.join(",")}}`}::uuid[]) as r(id)
-          cross join lateral (
-            select st.kind, st.created_at, st.seq,
+        await db.execute(sql`with input(id) as (select value from json_each(pg_array_json(${`{${runIds.join(",")}}`}::uuid[])))
+          select r.id as run_id, s.kind, s.data, s.created_at, s.seq
+          from input as r
+          cross join (
+            select st.run_id, st.kind, st.created_at, st.seq,
               jsonb_build_object('name', st.data->'name', 'input', st.data->'input', 'personal', st.data->'personal',
                 'toolUseId', st.data->'toolUseId',
-                'content', case when st.kind = 'tool_result' then st.data->'content' end) as data
+                'content', case when st.kind = 'tool_result' then st.data->'content' end) as data,
+              row_number() over (partition by st.run_id order by st.seq desc) as rn
             from ${agentRunSteps} st
-            where st.run_id = r.id
+            where st.run_id in (select id from input)
               and (st.kind = 'tool_call' or (st.kind = 'tool_result' and st.data->>'name' = ${PERMISSION_TOOL}))
-            order by st.seq desc
-            limit ${STEPS_READ}
           ) s
+          where s.rn <= ${STEPS_READ}
           order by r.id, s.seq`),
       ).map((st) => {
         const raw = (typeof st.data === "string" ? JSON.parse(st.data) : st.data) as Record<string, unknown>;
@@ -593,7 +594,7 @@ async function workOf(
     const name = st.kind === "tool_call" && typeof st.data.name === "string" ? st.data.name : "";
     const input = st.data.input as Record<string, unknown> | undefined;
     // A call in a person's own connection is theirs alone, and one task view goes to every reader of the task.
-    if (!name || st.data.personal === true) continue;
+    if (!name || st.data.personal === true || st.data.personal === 1) continue;
     const answer = name === PERMISSION_TOOL ? answers.get(st.data.toolUseId) : undefined;
     if (promptPoll(name, input)) {
       for (const asked of answer?.behavior ? (waiting.get(String(input?.request_id)) ?? []) : []) {

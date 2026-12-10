@@ -433,7 +433,7 @@ async function kanbanChanges(
   },
 ): Promise<Part> {
   const boards = rowsOf<{ id: string; name: string; channel_id: string | null }>(
-    await db.execute(sql`select b.id, b.name, (to_jsonb(b)->>'channel_id')::uuid as channel_id
+    await db.execute(sql`select b.id, b.name, null::uuid as channel_id
       from kanban_boards b
       where b.org_id = ${q.orgId}::uuid`),
   );
@@ -464,11 +464,11 @@ async function kanbanChanges(
   }>(
     await db.execute(sql`select c.id, c.board_id, b.name as board_name, c.list_id, l.name as list_name,
         c.title, c.due, c.done, c.created_at, c.updated_at,
-        coalesce((to_jsonb(c)->>'stage_entered_at')::timestamptz, c.updated_at) as stage_entered_at,
+        coalesce(c.stage_entered_at::timestamptz, c.updated_at) as stage_entered_at,
         coalesce(
-          (to_jsonb(c)->>'stale_after_hours')::numeric,
-          (to_jsonb(l)->>'stale_after_hours')::numeric,
-          (to_jsonb(b)->>'stale_after_hours')::numeric
+          null::numeric,
+          l.stale_after_hours::numeric,
+          null::numeric
         ) as stale_after_hours
       from kanban_cards c
       join kanban_lists l on l.id = c.list_id

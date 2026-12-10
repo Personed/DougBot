@@ -95,8 +95,7 @@ export const workspaceReturnPath = (orgId: string, returnTo: string | undefined)
  * a row: no index of `messages` starts with `org_id` (ADR 0009).
  */
 export const orgMessageCount = (orgId: string) =>
-  sql<number>`(select coalesce(sum(per.n), 0) from ${channels} c,
-      lateral (select count(*) as n from ${messages} m where m.channel_id = c.id) per
+  sql<number>`(select coalesce(sum((select count(*) from ${messages} m where m.channel_id = c.id)), 0) from ${channels} c
     where c.org_id = ${orgId} and (c.kind <> 'dm' or c.dm_key like '%u:%'))`.mapWith(Number);
 
 /**

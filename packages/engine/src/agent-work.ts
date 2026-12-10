@@ -75,11 +75,15 @@ export const anchorsSql = (orgId: string, runIds?: readonly string[]): SQL => sq
     join agent_runs ur on ur.id = up.cur and not ur.background
     join channels uc on uc.id = ur.channel_id and uc.kind = 'dm' and uc.dm_key is not null
       and uc.dm_key not like '%u:%' and uc.dm_key not like 'routine|%'
-    cross join lateral (
-      select ac.asker_run_id, ac.asker_agent_id, ac.created_at from agent_consultations ac
-      where ac.org_id = ${orgId}::uuid and ac.target_run_id = up.cur
-      order by ac.created_at desc limit 1
-    ) k
+    join (
+      select asker_run_id, asker_agent_id, created_at, target_run_id from (
+        select ac.asker_run_id, ac.asker_agent_id, ac.created_at, ac.target_run_id,
+          row_number() over (partition by ac.target_run_id order by ac.created_at desc) as rn
+        from agent_consultations ac
+        where ac.org_id = ${orgId}::uuid
+      ) latest
+      where rn = 1
+    ) k on k.target_run_id = up.cur
     where up.depth < ${MAX_HANDOFF_LINKS}
   ), anchors as (
     select distinct on (run_id) run_id, cur as anchor_id, for_agent, handed_at from up order by run_id, depth desc

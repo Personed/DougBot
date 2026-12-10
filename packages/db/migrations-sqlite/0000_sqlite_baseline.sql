@@ -3815,7 +3815,7 @@ CREATE TABLE `agent_scopes` (
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `agent_scopes_agent_id_connection_id_scope_unique` ON `agent_scopes` (`agent_id`,`connection_id`,`scope`);--> statement-breakpoint
+CREATE UNIQUE INDEX `agent_scopes_agent_id_connection_id_scope_unique` ON `agent_scopes` (`agent_id`,coalesce(`connection_id`,''),`scope`);--> statement-breakpoint
 CREATE TABLE `agent_works` (
 	`id` text PRIMARY KEY NOT NULL,
 	`org_id` text NOT NULL,

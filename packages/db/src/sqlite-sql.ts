@@ -306,6 +306,27 @@ function findTopLevelKeyword(sql: string, keyword: string, start = 0) {
  * ordering is deliberately dropped: every current use consumes one row per key or maps by key, and
  * the partition ordering is what defines which row PostgreSQL would have chosen.
  */
+const distinctOnRotations = new Map<string, number>();
+let distinctOnMoved = 0;
+
+/** How many trailing input parameters the DISTINCT ON rewrite moves ahead of the rest. */
+export function sqliteParamRotation(translated: string) {
+  return distinctOnRotations.get(translated) ?? 0;
+}
+
+function countParameters(text: string) {
+  let count = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!;
+    if (c === "'" || c === '"' || c === "`") {
+      i = scanQuoted(text, i) - 1;
+      continue;
+    }
+    if (c === "?" && text[i + 1] !== "|" && text[i + 1] !== "&") count++;
+  }
+  return count;
+}
+
 function rewriteDistinctOn(input: string) {
   const match = /select\s+distinct\s+on\s*\(/i.exec(input);
   if (!match || input.slice(0, match.index).trim() !== "") return input;
@@ -322,7 +343,9 @@ function rewriteDistinctOn(input: string) {
   const fromWhere = input.slice(fromAt, orderAt).trim();
   const order = input.slice(orderAt + "order by".length, endOrder).trim();
   const trailing = limitAt >= 0 ? input.slice(limitAt) : "";
-  return `${input.slice(0, match.index)}select * from (select ${selection}, row_number() over (partition by ${keys} order by ${order}) as __dougbot_distinct_on_rn ${fromWhere}) __dougbot_distinct_on where __dougbot_distinct_on_rn = 1 ${trailing}`;
+  const rewritten = `${input.slice(0, match.index)}select * from (select ${selection}, row_number() over (partition by ${keys} order by ${order}) as __dougbot_distinct_on_rn ${fromWhere}) __dougbot_distinct_on where __dougbot_distinct_on_rn = 1 ${trailing}`;
+  distinctOnMoved = countParameters(order);
+  return rewritten;
 }
 
 function replaceArrayConstructors(sql: string) {
@@ -404,8 +427,18 @@ function preserveNumericCasts(sql: string) {
       i++;
     }
     if (found < 0) return out;
-    const left = leftOperand(out, found);
+    let left = leftOperand(out, found);
     if (!left) return out;
+    // An aggregate FILTER clause ends in a parenthesized WHERE. PostgreSQL's cast applies to the
+    // aggregate, not to that parenthesis: count(*) filter (where …)::int.
+    if (/^\(\s*where\b/i.test(out.slice(left[0], left[1]))) {
+      const filter = /\bfilter\s*$/i.exec(out.slice(0, left[0]));
+      if (filter) {
+        const aggregateEnd = filter.index;
+        const aggregate = leftOperand(out, aggregateEnd);
+        if (aggregate) left = [aggregate[0], left[1]];
+      }
+    }
     const affinity = ["bigint", "integer", "int", "smallint"].includes(type) ? "integer" : "numeric";
     out = `${out.slice(0, left[0])}cast(${out.slice(left[0], left[1])} as ${affinity})${out.slice(typeEnd)}`;
   }
@@ -474,13 +507,24 @@ function replaceSubstring(sql: string) {
 
 /** PostgreSQL's numbered row generator as a recursive SQLite subquery. */
 function replaceGenerateSeries(sql: string) {
-  const pattern = /\bgenerate_series\s*\(([^()]*)\)\s+(?:as\s+)?([a-z_]\w*)/gi;
-  return sql.replace(pattern, (_whole, argsText, alias) => {
-    const [start = "1", end = "0"] = splitTopLevel(String(argsText));
-    return `(with recursive __dougbot_generate_series(value) as (
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const match = /\bgenerate_series\s*\(/i.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const close = scanBalanced(out, open);
+    if (close === open) return out;
+    const rest = out.slice(close);
+    const aliasMatch = /^\s+(?:as\s+)?([a-z_]\w*)/i.exec(rest);
+    if (!aliasMatch) return out;
+    const [start = "1", end = "0"] = splitTopLevel(out.slice(open + 1, close - 1));
+    const alias = aliasMatch[1]!;
+    const replacement = `(with recursive __dougbot_generate_series(value) as (
       select ${start} union all select value + 1 from __dougbot_generate_series where value < ${end}
     ) select value as ${alias} from __dougbot_generate_series)`;
-  });
+    out = out.slice(0, match.index) + replacement + out.slice(close + aliasMatch[0].length);
+  }
+  return out;
 }
 
 /** A direct db.execute whose whole text is one SELECT in parentheses is valid input SQL but not SQLite. */
@@ -592,6 +636,9 @@ function replaceJsonArrayElements(sql: string) {
     let pos = skipSpace(out, close);
     let alias = "";
     let column = "value";
+    let ordinalColumn = "";
+    const withOrdinality = /^with\s+ordinality\s+/i.exec(out.slice(pos));
+    if (withOrdinality) pos += withOrdinality[0].length;
     const asMatch = /^(?:as\s+)?([A-Za-z_]\w*)/i.exec(out.slice(pos));
     if (asMatch && !/^(where|on|group|order|limit|union|returning)\b/i.test(out.slice(pos))) {
       alias = asMatch[1]!;
@@ -599,7 +646,9 @@ function replaceJsonArrayElements(sql: string) {
       const afterAlias = skipSpace(out, pos);
       if (out[afterAlias] === "(") {
         const colsEnd = scanBalanced(out, afterAlias);
-        column = splitTopLevel(out.slice(afterAlias + 1, colsEnd - 1))[0] ?? "value";
+        const columns = splitTopLevel(out.slice(afterAlias + 1, colsEnd - 1));
+        column = columns[0] ?? "value";
+        ordinalColumn = columns[1] ?? "";
         pos = colsEnd;
       }
     }
@@ -615,6 +664,14 @@ function replaceJsonArrayElements(sql: string) {
       const reference = new RegExp(`\\b${escapedAlias}\\b(?!\\s*\\.)(?=\\s*-)`, "gi");
       before = before.replace(reference, `${alias}.value`);
       after = after.replace(reference, `${alias}.value`);
+    }
+    if (alias && ordinalColumn) {
+      const ordinalReference = new RegExp(
+        `\\b${escapedAlias}\\s*\\.\\s*${ordinalColumn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+        "gi",
+      );
+      before = before.replace(ordinalReference, `(${alias}.key + 1)`);
+      after = after.replace(ordinalReference, `(${alias}.key + 1)`);
     }
     out = `${before}json_each(pg_array_json(${expr}))${alias ? ` as ${alias}` : ""}${after}`;
   }
@@ -633,6 +690,9 @@ function replaceUnnest(sql: string) {
     let pos = skipSpace(out, close);
     let alias = "";
     let column = "value";
+    let ordinalColumn = "";
+    const withOrdinality = /^with\s+ordinality\s+/i.exec(out.slice(pos));
+    if (withOrdinality) pos += withOrdinality[0].length;
     const asMatch = /^(?:as\s+)?([A-Za-z_]\w*)/i.exec(out.slice(pos));
     if (asMatch) {
       alias = asMatch[1]!;
@@ -640,25 +700,57 @@ function replaceUnnest(sql: string) {
       const afterAlias = skipSpace(out, pos);
       if (out[afterAlias] === "(") {
         const colsEnd = scanBalanced(out, afterAlias);
-        column = splitTopLevel(out.slice(afterAlias + 1, colsEnd - 1))[0] ?? "value";
+        const columns = splitTopLevel(out.slice(afterAlias + 1, colsEnd - 1));
+        column = columns[0] ?? "value";
+        ordinalColumn = columns[1] ?? "";
         pos = colsEnd;
       }
     }
     const expr = args[0];
-    let before = out.slice(0, match.index);
-    let after = out.slice(pos);
-    const escapedAlias = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (alias && column !== "value") {
-      const escapedColumn = column.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const reference = new RegExp(`\\b${escapedAlias}\\s*\\.\\s*${escapedColumn}\\b`, "gi");
-      before = before.replace(reference, `${alias}.value`);
-      after = after.replace(reference, `${alias}.value`);
-    } else if (alias) {
-      const reference = new RegExp(`\\b${escapedAlias}\\b(?!\\s*\\.)(?=\\s*-)`, "gi");
-      before = before.replace(reference, `${alias}.value`);
-      after = after.replace(reference, `${alias}.value`);
+
+    // References to the function's output columns can occur before the FROM clause as well as after it.
+    // Limit their renaming to the innermost parenthesized query that contains the unnest call.
+    const stack: number[] = [];
+    for (let i = 0; i < match.index; i++) {
+      const c = out[i]!;
+      if (c === "'" || c === '"' || c === "`") {
+        i = scanQuoted(out, i) - 1;
+        continue;
+      }
+      if (c === "(") stack.push(i);
+      else if (c === ")") stack.pop();
     }
-    out = `${before}json_each(pg_array_json(${expr}))${alias ? ` as ${alias}` : ""}${after}`;
+    const scopeStart = stack.length ? stack[stack.length - 1]! : 0;
+    const scopeEnd = stack.length ? scanBalanced(out, scopeStart) : out.length;
+    let before = out.slice(scopeStart, match.index);
+    let after = out.slice(pos, scopeEnd);
+    const escapeIdent = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const replaceBare = (text: string, name: string, replacement: string) =>
+      text.replace(new RegExp(`(^|[^\\w."])${escapeIdent(name)}(?![\\w"])`, "gi"), `$1${replacement}`);
+    if (alias) {
+      const escapedAlias = escapeIdent(alias);
+      if (ordinalColumn) {
+        const ordinalReference = new RegExp(`\\b${escapedAlias}\\s*\\.\\s*${escapeIdent(ordinalColumn)}\\b`, "gi");
+        before = before.replace(ordinalReference, `(${alias}.key + 1)`);
+        after = after.replace(ordinalReference, `(${alias}.key + 1)`);
+        before = replaceBare(before, ordinalColumn, `(${alias}.key + 1)`);
+        after = replaceBare(after, ordinalColumn, `(${alias}.key + 1)`);
+      }
+      if (column !== "value") {
+        const reference = new RegExp(`\\b${escapedAlias}\\s*\\.\\s*${escapeIdent(column)}\\b`, "gi");
+        before = before.replace(reference, `${alias}.value`);
+        after = after.replace(reference, `${alias}.value`);
+        if (ordinalColumn) {
+          before = replaceBare(before, column, `${alias}.value`);
+          after = replaceBare(after, column, `${alias}.value`);
+        }
+      } else {
+        const reference = new RegExp(`\\b${escapedAlias}\\b(?!\\s*\\.)(?=\\s*-)`, "gi");
+        before = before.replace(reference, `${alias}.value`);
+        after = after.replace(reference, `${alias}.value`);
+      }
+    }
+    out = `${out.slice(0, scopeStart)}${before}json_each(pg_array_json(${expr}))${alias ? ` as ${alias}` : ""}${after}${out.slice(scopeEnd)}`;
   }
   return out;
 }
@@ -674,6 +766,44 @@ function replaceLocking(sql: string) {
 
 function replaceAtTimeZone(sql: string) {
   return replaceInfix(sql, " at time zone ", (left, right) => `pg_at_time_zone(${left}, ${right})`);
+}
+
+/** PostgreSQL's ARRAY(SELECT …) row collection is SQLite's JSON aggregate over the same rows. */
+function replaceArrayConstructorQueries(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const match = /\barray\s*\(\s*select\b/i.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const close = scanBalanced(out, open);
+    if (close === open) return out;
+    const inner = out.slice(open + 1, close - 1);
+    const selectMatch = /^\s*select\b/i.exec(inner);
+    if (!selectMatch) return out;
+    const fromAt = findTopLevelKeyword(inner, "from", selectMatch[0].length);
+    if (fromAt < 0) return out;
+    const expression = inner.slice(selectMatch[0].length, fromAt).trim();
+    let rest = inner.slice(fromAt).trim();
+    const orderAt = findTopLevelKeyword(rest, "order by");
+    let ordering = "";
+    if (orderAt >= 0) {
+      ordering = rest.slice(orderAt + "order by".length).trim();
+      rest = rest.slice(0, orderAt).trim();
+    }
+    const aggregate = ordering
+      ? `json_group_array(${expression} order by ${ordering})`
+      : `json_group_array(${expression})`;
+    out = `${out.slice(0, match.index)}(select ${aggregate} ${rest})${out.slice(close)}`;
+  }
+  return out;
+}
+
+/** PostgreSQL object-key rows are SQLite json_each keys. */
+function replaceJsonObjectKeys(sql: string) {
+  return sql.replace(
+    /\bjsonb_object_keys\s*\(([^()]+)\)\s+(?:as\s+)?([a-z_]\w*)/gi,
+    "(select key as $2 from json_each($1))",
+  );
 }
 
 /** PostgreSQL's rowset JSON functions become SQLite's correlated json_each rows. */
@@ -794,6 +924,43 @@ function replaceAggregateOrder(sql: string) {
   return out + sql.slice(last);
 }
 
+/** Ordered-set percentile syntax becomes the compatibility aggregate's ordinary two-argument call. */
+function replacePercentileCont(sql: string) {
+  const pattern = /\bpercentile_cont\s*\(/gi;
+  let out = "";
+  let last = 0;
+  for (;;) {
+    const match = pattern.exec(sql);
+    if (!match) break;
+    const open = match.index + match[0].length - 1;
+    const close = scanBalanced(sql, open);
+    if (close === open) break;
+    let pos = skipSpace(sql, close);
+    const within = /^within\s+group\s*/i.exec(sql.slice(pos));
+    if (!within) continue;
+    pos = skipSpace(sql, pos + within[0].length);
+    if (sql[pos] !== "(") continue;
+    const groupEnd = scanBalanced(sql, pos);
+    if (groupEnd === pos) continue;
+    const group = sql.slice(pos + 1, groupEnd - 1).trim();
+    const order = /^order\s+by\s+([\s\S]+)$/i.exec(group)?.[1]?.trim();
+    if (!order) continue;
+    const expression = order.replace(/\s+(?:asc|desc)(?:\s+nulls\s+(?:first|last))?\s*$/i, "");
+    out += sql.slice(last, match.index);
+    out += `pg_percentile_cont(${sql.slice(open + 1, close - 1)}, ${expression})`;
+    last = groupEnd;
+  }
+  return out + sql.slice(last);
+}
+
+/** The first 48 bits of a UUIDv7, as PostgreSQL's bit-cast clock comparison reads them. */
+function replaceUuidBitClock(sql: string) {
+  return sql.replace(
+    /\(\s*'x'\s*\|\|\s*left\(\s*replace\(\s*((?:\?(?:::[a-z]+)?|"(?:[^"]+)"|[a-z_]\w*(?:\.[a-z_]\w*)?(?:::[a-z]+)?))\s*,\s*'-'\s*,\s*''\s*\)\s*,\s*12\s*\)\s*\)::bit\(48\)::bigint/gi,
+    "pg_uuid_bit_clock($1)",
+  );
+}
+
 /** PostgreSQL array subscripts read the compatibility aggregate's JSON array. */
 function replaceArraySubscripts(sql: string) {
   const closeToOpen = new Map<number, number>();
@@ -894,9 +1061,11 @@ function unwrapParenthesizedCteSelect(sql: string) {
 }
 
 export function translatePostgresSql(input: string) {
+  distinctOnMoved = 0;
   let sql = stripSqlComments(input);
   sql = rewriteDistinctOn(sql);
   sql = replaceArrayConstructors(sql);
+  sql = replaceUuidBitClock(sql);
   sql = stripCasts(preserveNumericCasts(sql));
   sql = replaceIntervals(sql);
   sql = replaceNamedMakeInterval(sql);
@@ -908,10 +1077,13 @@ export function translatePostgresSql(input: string) {
   sql = replaceAnyAll(sql);
   sql = sql.replace(/\bjsonb_each\s*\(/gi, "json_each(");
   sql = replaceJsonArrayElements(sql);
+  sql = replaceJsonObjectKeys(sql);
+  sql = replaceArrayConstructorQueries(sql);
   sql = replaceUnnest(sql);
   sql = replaceJsonToRecordset(sql);
   sql = replaceArraySubscripts(sql);
   sql = replaceAggregateOrder(sql);
+  sql = replacePercentileCont(sql);
   sql = replaceLocking(sql);
   sql = rewriteUpdateAliases(sql);
   sql = rewriteInsertSelectUpsert(sql);
@@ -933,6 +1105,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceInfix(sql, "<=>", (left, right) => `pg_vector_distance(${left}, ${right})`);
   sql = replaceInfix(sql, "&&", (left, right) => `pg_array_overlap(${left}, ${right})`);
   sql = replaceInfix(sql, "||", (left, right) => `pg_concat_or_json(${left}, ${right})`);
+  sql = replaceInfix(sql, "#-", (left, right) => `pg_json_remove_path(${left}, ${right})`);
   sql = replaceInfix(sql, "-", (left, right) =>
     /^'[^']*'$/.test(right.trim()) && !/^'\d+(?:\.\d+)?'$/.test(right.trim())
       ? `pg_json_remove(${left}, ${right})`
@@ -971,5 +1144,9 @@ export function translatePostgresSql(input: string) {
   sql = unwrapSelectBranches(sql);
   sql = unwrapWholeParenthesizedSelect(sql);
   if (/^\s*set\s+(?:local\s+)?[\w.]+\s*(?:=|to)/i.test(sql)) return "select 1";
+  const show = /^\s*show\s+([\w.]+)\s*$/i.exec(sql);
+  if (show) return `select null as "${show[1]}"`;
+  sql = sql.replace(/\badd\s+column\s+if\s+not\s+exists\b/gi, "add column");
+  if (distinctOnMoved > 0) distinctOnRotations.set(sql, distinctOnMoved);
   return sql;
 }

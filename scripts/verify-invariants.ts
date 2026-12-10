@@ -2872,7 +2872,9 @@ export function findChrome(): string | null {
     "/usr/bin/chromium",
     "/usr/bin/chromium-browser",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    ...filesIn([`${home}/.cache/ms-playwright`], "chromium-*/chrome-linux*/chrome").map((f) => f),
+    ...(existsSync(`${home}/.cache/ms-playwright`)
+      ? filesIn([`${home}/.cache/ms-playwright`], "chromium-*/chrome-linux*/chrome").map((f) => f)
+      : []),
   ];
   return candidates.find((c): c is string => Boolean(c) && existsSync(c as string)) ?? null;
 }

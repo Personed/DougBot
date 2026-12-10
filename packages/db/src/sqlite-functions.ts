@@ -19,8 +19,8 @@ function jsonText(value: unknown) {
 
 function jsonOutput(value: unknown) {
   if (value == null) return null;
-  if (typeof value === "object") return JSON.stringify(value);
-  if (typeof value === "string") return value;
+  // A JSON string keeps its JSON type through SQL: the text form is quoted, unlike ->>'s text result.
+  if (typeof value === "object" || typeof value === "string") return JSON.stringify(value);
   return value;
 }
 
@@ -653,7 +653,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
       return 0;
     }
   });
-  fn("to_timestamp", (seconds) => Number(seconds) * 1000);
+  fn("to_timestamp", (seconds) => (seconds == null ? null : Number(seconds) * 1000));
   fn("jsonb_build_array", (...args) => JSON.stringify(args.map(jsonValue)), { varargs: true });
   fn("json_build_array", (...args) => JSON.stringify(args.map(jsonValue)), { varargs: true });
   fn(
@@ -738,6 +738,61 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     },
     { varargs: true },
   );
+  fn("pg_uuid_bit_clock", (value) => {
+    const hex = String(value ?? "")
+      .replace(/-/g, "")
+      .slice(0, 12);
+    return /^[0-9a-f]+$/i.test(hex) ? Number.parseInt(hex, 16) : null;
+  });
+  fn("array_position", (array, value) => {
+    const at = arrayValue(array).findIndex((item) => same(item, value));
+    return at < 0 ? null : at + 1;
+  });
+  fn("strpos", (value, needle) => {
+    const at = String(value ?? "").indexOf(String(needle ?? ""));
+    return at < 0 ? 0 : at + 1;
+  });
+  fn("pg_json_remove_path", (value, path) => {
+    const root = parseJson(value);
+    const parts = arrayValue(path).map(String);
+    if (!root || typeof root !== "object" || parts.length === 0) return jsonText(root);
+    const remove = (node: unknown, depth: number): unknown => {
+      const current = parseJson(node);
+      if (Array.isArray(current)) {
+        const copy = [...current];
+        if (depth === parts.length - 1) copy.splice(Number(parts[depth]), 1);
+        else copy[Number(parts[depth])] = remove(copy[Number(parts[depth])], depth + 1);
+        return copy;
+      }
+      if (!current || typeof current !== "object") return current;
+      const copy = { ...(current as Record<string, unknown>) };
+      if (depth === parts.length - 1) delete copy[parts[depth]!];
+      else copy[parts[depth]!] = remove(copy[parts[depth]!], depth + 1);
+      return copy;
+    };
+    return JSON.stringify(remove(root, 0));
+  });
+  fn("string_to_array", (value, delimiter) => {
+    if (value == null) return null;
+    const text = String(value);
+    const sep = String(delimiter ?? "");
+    return JSON.stringify(sep ? text.split(sep) : [...text]);
+  });
+  fn("regexp_split_to_array", (value, pattern, flags) => {
+    if (value == null) return null;
+    try {
+      return JSON.stringify(String(value).split(new RegExp(String(pattern), String(flags ?? ""))));
+    } catch {
+      return JSON.stringify([String(value)]);
+    }
+  });
+  fn("btrim", (value, chars) => {
+    if (value == null) return null;
+    const text = String(value);
+    if (chars == null) return text.trim();
+    const escaped = String(chars).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return text.replace(new RegExp(`^[${escaped}]+|[${escaped}]+$`, "g"), "");
+  });
   fn("starts_with", (value, prefix) => (String(value ?? "").startsWith(String(prefix ?? "")) ? 1 : 0));
   fn("left", (value, count) => String(value ?? "").slice(0, Number(count)));
   fn("right", (value, count) => String(value ?? "").slice(-Number(count)));
@@ -831,4 +886,22 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   });
   (db as any).aggregate("pg_array_agg_ordered", orderedAggregate(false) as never);
   (db as any).aggregate("pg_json_agg_ordered", orderedAggregate(true) as never);
+
+  (db as any).aggregate("pg_percentile_cont", {
+    start: () => ({ p: 0, values: [] as number[] }),
+    step: (state: { p: number; values: number[] }, p: unknown, value: unknown) => {
+      state.p = Number(p);
+      const n = Number(value);
+      if (Number.isFinite(n)) state.values.push(n);
+      return state;
+    },
+    result: (state: { p: number; values: number[] }) => {
+      const values = [...state.values].sort((a, b) => a - b);
+      if (values.length === 0) return null;
+      const at = (values.length - 1) * state.p;
+      const low = Math.floor(at);
+      const high = Math.ceil(at);
+      return values[low]! + (values[high]! - values[low]!) * (at - low);
+    },
+  } as never);
 }
