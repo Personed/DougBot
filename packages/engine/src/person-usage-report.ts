@@ -3,7 +3,7 @@ import { nanoUsdToUsd } from "@dougbot/providers";
 import { accountablePerson, runAuthority } from "./authority";
 import { readableChannelIds } from "./channels";
 import { ForbiddenError, NotFoundError } from "./errors";
-import { can, requireActiveMembership } from "./organizations";
+import { arraySqlValue, can, requireActiveMembership } from "./organizations";
 import {
   anyPersonLimit,
   type LimitSource,
@@ -138,7 +138,9 @@ async function membersOf(db: Database, orgId: string, userId?: string) {
       image: users.image,
       owner: sql<boolean>`${organizationMembers.role} = 'owner'`,
       roleIds: sql<string[]>`coalesce((select array_agg(r.role_id::text) from ${organizationMemberRoles} r
-        where r.org_id = ${organizationMembers.orgId} and r.user_id = ${organizationMembers.userId}), '{}')`,
+        where r.org_id = ${organizationMembers.orgId} and r.user_id = ${organizationMembers.userId}), '{}')`.mapWith(
+        arraySqlValue,
+      ),
     })
     .from(organizationMembers)
     .innerJoin(users, eq(users.id, organizationMembers.userId))
