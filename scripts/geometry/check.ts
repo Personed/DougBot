@@ -88,12 +88,46 @@ export function edgesOf(html: string) {
  * screen if a wrap that needs a particular word count ever slips through.
  */
 export function coverage(names: string[], read: (name: string) => string) {
-  const known = new Set<string>();
-  return [...names].sort().filter((name) => {
-    const before = known.size;
-    for (const edge of edgesOf(read(name))) known.add(edge);
-    return known.size > before;
-  });
+  const edgeSets = new Map<string, Set<string>>();
+  const screensByEdge = new Map<string, string[]>();
+  for (const name of [...names].sort()) {
+    const edges = edgesOf(read(name));
+    edgeSets.set(name, edges);
+    for (const edge of edges) {
+      const screens = screensByEdge.get(edge);
+      if (screens) screens.push(name);
+      else screensByEdge.set(edge, [name]);
+    }
+  }
+
+  // Set cover, greedily: the sorted pass above measured whichever near copy came first, so thousands of states meant
+  // thousands of layouts. Taking the screen that covers the most still-unseen pairs keeps every pair covered with far
+  // fewer passes through Chromium. Ties take the smallest hash, so the choice stays stable.
+  const uncovered = new Set(screensByEdge.keys());
+  const remaining = new Map([...edgeSets].map(([name, edges]) => [name, edges.size]));
+  const chosen = new Set<string>();
+  const queue: string[] = [];
+  while (uncovered.size) {
+    let best: string | undefined;
+    let bestCount = 0;
+    for (const [name, count] of remaining) {
+      if (count <= 0 || chosen.has(name)) continue;
+      if (!best || count > bestCount || (count === bestCount && name < best)) {
+        best = name;
+        bestCount = count;
+      }
+    }
+    if (!best) break;
+    chosen.add(best);
+    queue.push(best);
+    for (const edge of edgeSets.get(best) ?? []) {
+      if (!uncovered.delete(edge)) continue;
+      for (const other of screensByEdge.get(edge) ?? []) {
+        if (!chosen.has(other)) remaining.set(other, (remaining.get(other) ?? 0) - 1);
+      }
+    }
+  }
+  return queue;
 }
 
 /** A Chromium Playwright installed, newest first: a Mac without Chrome may still have one. */
@@ -478,6 +512,8 @@ async function main() {
     const read = (name: string) => readFileSync(join(dir, name), "utf8");
     const queue = coverage(captured, read);
     const measured = queue.length;
+    console.log(`${captured.length} screens captured, ${measured} selected for layout`);
+    let done = 0;
     const hits: Hit[] = [];
     await Promise.all(
       pairs.map(async ([tab, reverse]) => {
@@ -503,6 +539,8 @@ async function main() {
               for (const finding of await findingsAt(tab, width)) hits.push({ width, screen, finding });
             }
           }
+          done += 1;
+          if (done % 100 === 0) console.log(`${done}/${measured} screens laid out`);
         }
       }),
     );

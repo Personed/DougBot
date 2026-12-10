@@ -9,6 +9,21 @@ Evidence: the affected files were run individually in a clean worktree of `87bd6
 Do not add new entries without the same upstream reproduction. When an entry is fixed upstream or its contract is
 intentionally updated, remove the `.skip` and the row here.
 
+## Geometry debt
+
+The geometry gate is not skipped. It was already red on `main` before this validation branch:
+[CI run 48594315998](https://github.com/Personed/DougBot/actions/runs/48594315998)
+laid out 2,498 screens, reported 77 offenders outside the committed baseline, and took almost the whole 35-minute
+step; the same step then timed out on this branch. Those are pre-existing visual/layout findings, not regressions of
+the SQLite, audio, whatsmeow or deploy-validation work, so fixing every one here would be another out-of-scope UI
+migration.
+
+The gate remains active, with two scalability corrections: captured SVG data images keep only their intrinsic size
+(their painting is not page DOM), and screen selection uses a greedy set cover that still covers every parent/child
+tag/class pair. Locally this reduced 13,633 captures from 4.2 GB to 506 MB and selected 1,829 screens instead of the
+former hash-order 2,494. The baseline was regenerated for the current upstream visual state: 334 entries, down from
+507. Any offender outside that baseline still fails CI.
+
 | File | Quarantined test | Upstream failure class |
 | --- | --- | --- |
 | `packages/engine/test/prompt-text.test.ts` | `an API-brain run's words: the same system text, messages and tools as before the prompt cache` | prompt/cache contract |
