@@ -10,6 +10,7 @@ import {
   type VoiceOut,
   type WhatsAppGateway,
   type WhatsAppMediaTools,
+  WhatsAppGatewayError,
 } from "@dougbot/adapters";
 import { and, asc, type Database, eq, inArray, schema, sql } from "@dougbot/db";
 import { openSecret, sealSecret } from "../crypto";
@@ -450,6 +451,37 @@ export async function createMetaWhatsAppAccount(
 }
 
 /**
+ * Marks connected numbers whose instance the gateway no longer knows as disconnected (an upgrade to a new gateway,
+ * or a gateway database reset). A network or configuration failure changes nothing: the phone may still hold the
+ * session. Answers how many rows were put right.
+ */
+export async function reconcileWhatsAppGatewaySessions(deps: WhatsAppDeps) {
+  if (!deps.gateway) return 0;
+  const rows = await deps.db
+    .select()
+    .from(schema.whatsappAccounts)
+    .where(eq(schema.whatsappAccounts.status, "connected"));
+  let missing = 0;
+  for (const row of rows) {
+    if (row.provider === "meta") continue;
+    try {
+      await deps.gateway.status(await accountToken(deps, row));
+    } catch (error) {
+      if (!(error instanceof WhatsAppGatewayError) || error.status !== 404) continue;
+      const [updated] = await deps.db
+        .update(schema.whatsappAccounts)
+        .set({ status: "disconnected", lastError: "The WhatsApp gateway has no session for this number" })
+        .where(eq(schema.whatsappAccounts.id, row.id))
+        .returning();
+      if (!updated) continue;
+      missing++;
+      await publishWhatsAppChanged(deps, updated);
+    }
+  }
+  return missing;
+}
+
+/**
  * A number the phone no longer holds gets a new place at the gateway. The whatsmeow gateway drops a logged-out
  * device's keys, and reconnecting that device then only updates settings and never makes a new QR code; a new instance
  * always does. A session the phone still holds (a drop that comes back by itself) keeps its instance. The old
@@ -494,7 +526,15 @@ export async function reconnectWhatsAppAccount(deps: WhatsAppDeps, userId: strin
     await publishWhatsAppChanged(deps, row, { also: [userId] });
     return view(row, userId, true, (await waitingOf(deps.db, [row.id])).get(row.id));
   }
-  if (current.status === "connected") throw new ValidationError("This number is connected");
+  if (current.status === "connected") {
+    // An upgrade can leave the app's row connected while the new gateway has never heard of its instance. That
+    // number must be paired again; one the gateway really still holds keeps the refusal.
+    const held = await whatsappGateway(deps)
+      .status(await accountToken(deps, current))
+      .then((status) => status.loggedIn)
+      .catch(() => false);
+    if (held) throw new ValidationError("This number is connected");
+  }
   const hookSecret = randomBytes(32).toString("hex");
   const fresh = await freshInstanceIfOut(deps, current);
   const [row] = await deps.db

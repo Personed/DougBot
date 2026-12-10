@@ -10,6 +10,7 @@ import {
   listWhatsAppStickers,
   logoutWhatsAppAccount,
   readWhatsAppChat,
+  reconcileWhatsAppGatewaySessions,
   reconnectWhatsAppAccount,
   removeWhatsAppAccount,
   requestWhatsAppHistory,
@@ -144,6 +145,18 @@ describe("connecting a number", () => {
     const token = gateway.last("connect")?.token;
     expect(token).not.toBe(oldToken);
     expect(gateway.last("create")?.token).toBe(token);
+  });
+
+  test("a connected row the gateway never heard of can be paired again", async () => {
+    f = await setup();
+    const { gateway, deps, account } = await connected();
+    gateway.statusError = "instance not found";
+    expect(await reconcileWhatsAppGatewaySessions(deps)).toBe(1);
+    expect((await listWhatsAppAccounts(deps, f.owner.id, f.org.id)).accounts[0]?.status).toBe("disconnected");
+    const again = await reconnectWhatsAppAccount(deps, f.owner.id, f.org.id, account.id);
+    expect(again.status).toBe("pending");
+    expect(gateway.calls.filter((call) => call.op === "create")).toHaveLength(2);
+    expect(gateway.last("delete")?.instanceId).toBe("instance-1");
   });
 
   test("a session the phone still holds keeps its instance when asked for a new code", async () => {

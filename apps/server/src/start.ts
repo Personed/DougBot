@@ -95,6 +95,7 @@ import { setRestrictionNotices } from "@dougbot/engine/standing";
 import { moveIssueComments } from "@dougbot/engine/task-conversation";
 import { isAgentesCloud } from "@dougbot/engine/telemetry";
 import { walletRelayCredentials } from "@dougbot/engine/wallet/relay-credentials";
+import { reconcileWhatsAppGatewaySessions } from "@dougbot/engine/whatsapp/accounts";
 import { vapidKeys, vapidSubject } from "@dougbot/engine/web-push";
 import {
   ClientConfigError,
@@ -754,6 +755,13 @@ async function boot(
   await engine.githubApp.ready();
   await engine.speech.ready();
   log.info("voice messages", { engines: engine.speech.chain().map((e) => e.id) });
+  // Off the boot path: an upgrade to a new WhatsApp gateway cannot carry the old gateway's cryptographic session.
+  // Mark rows it never knew as disconnected so their people can scan a new QR code instead of seeing a dead "connected".
+  void reconcileWhatsAppGatewaySessions(engine.whatsappAgent)
+    .then((missing) => {
+      if (missing > 0) log.info("WhatsApp numbers without a gateway session marked disconnected", { missing });
+    })
+    .catch((error: unknown) => log.warn("WhatsApp gateway reconciliation failed", { error: String(error) }));
   // Off the boot path: it calls MillionSend once per mailbox left from the withdrawn path (ADR 0102).
   void retireMillionSendMailboxes({ db: database.db, keyWrappers: engine.mail.keyWrappers })
     .then((r) => {

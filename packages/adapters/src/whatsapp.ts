@@ -884,6 +884,8 @@ export function createFakeWhatsAppGateway(): WhatsAppGateway & {
   download: { mimeType: string; bytes: Uint8Array } | null;
   /** What `status` answers: whether the phone still holds the session. */
   loggedIn: boolean;
+  /** When set, `status` throws this every time (a gateway that never had the instance). */
+  statusError: string | null;
   /** The groups the number is in, by address: what `listGroups` and `groupInfo` answer. */
   groups: Map<WhatsAppJid, WhatsAppGroupInfo>;
   /** The latest call of one kind. */
@@ -900,6 +902,7 @@ export function createFakeWhatsAppGateway(): WhatsAppGateway & {
     /** What `downloadMedia` answers with, when set: a test's own file. */
     download: null as { mimeType: string; bytes: Uint8Array } | null,
     loggedIn: true,
+    statusError: null as string | null,
     groups: new Map<WhatsAppJid, WhatsAppGroupInfo>(),
   };
   const guard = () => {
@@ -925,6 +928,7 @@ export function createFakeWhatsAppGateway(): WhatsAppGateway & {
     },
     async status() {
       guard();
+      if (fake.statusError) throw new WhatsAppGatewayError(404, fake.statusError);
       return { connected: fake.loggedIn, loggedIn: fake.loggedIn };
     },
     async logout(token: string) {
