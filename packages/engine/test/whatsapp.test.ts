@@ -328,18 +328,24 @@ describe("sending a file", () => {
     const { chats } = await listWhatsAppChats(deps, f.owner.id, f.org.id, account.id);
     const chatId = chats[0]?.id as string;
     const bytes = new TextEncoder().encode("bytes");
-    const sendIt = (input: { mimeType: string; fileName: string; caption?: string; voice?: boolean }) =>
-      sendWhatsAppFile(deps, f.owner.id, f.org.id, account.id, { chatId, bytes, ...input });
+    const sendIt = (input: {
+      mimeType: string;
+      fileName: string;
+      caption?: string;
+      voice?: boolean;
+      bytes?: Uint8Array;
+    }) => sendWhatsAppFile(deps, f.owner.id, f.org.id, account.id, { chatId, bytes, ...input });
     expect((await sendIt({ mimeType: "image/png", fileName: "foto.png", caption: " olha " })).kind).toBe("image");
-    expect((await sendIt({ mimeType: "audio/webm;codecs=opus", fileName: "voice.webm", voice: true })).kind).toBe(
-      "audio",
-    );
+    expect(
+      (await sendIt({ mimeType: "audio/webm;codecs=opus", fileName: "voice.webm", voice: true, bytes: silentWav() }))
+        .kind,
+    ).toBe("audio");
     expect((await sendIt({ mimeType: "application/pdf", fileName: "proposta.pdf" })).kind).toBe("document");
     // A GIF or a MOV isn't one WhatsApp draws from here: it goes as a file.
     expect((await sendIt({ mimeType: "image/gif", fileName: "anim.gif" })).kind).toBe("document");
     expect(gateway.calls.filter((c) => c.op === "file").map((c) => [c.kind, c.fileName, c.caption])).toEqual([
       ["image", "foto.png", "olha"],
-      ["audio", "voice.webm", ""],
+      ["audio", "voice.ogg", ""],
       ["document", "proposta.pdf", ""],
       ["document", "anim.gif", ""],
     ]);
