@@ -681,7 +681,10 @@ export async function promoteHowTos(deps: ContextDeps, orgId: string, skillAfter
   );
   const spread = rowsOf<{ item_id: string; n: number }>(
     await db.execute(sql`select u.item_id,
-        greatest(count(distinct (r.channel_id, r.thread_root_id)), count(distinct (r.created_at at time zone 'utc')::date))::int as n
+        greatest(
+          count(distinct coalesce(r.channel_id::text, '') || '|' || coalesce(r.thread_root_id::text, '')),
+          count(distinct (r.created_at at time zone 'utc')::date)
+        )::int as n
       from ${contextUsage} u join ${agentRuns} r on r.id = u.run_id and r.org_id = u.org_id
       where u.org_id = ${orgId}::uuid and r.status = 'done' and u.item_id in (${ids})
       group by u.item_id`),
