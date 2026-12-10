@@ -505,7 +505,7 @@ export function createWhisperCppEngine(
     async file(input) {
       const dir = await mkdtemp(join(tmpdir(), "whispercpp-"));
       try {
-        const source = join(dir, `voice.${extensionOf(input.contentType)}`);
+        const source = join(dir, `input.${extensionOf(input.contentType)}`);
         const wav = join(dir, "voice.wav");
         const outBase = join(dir, "transcript");
         await writeFile(source, input.audio);

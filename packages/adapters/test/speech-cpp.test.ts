@@ -67,28 +67,25 @@ test("whisper.cpp converts a WAV that is not mono 16 kHz PCM", async () => {
   expect(commands).toEqual(["ffmpeg", "whisper-cli"]);
 });
 
-test("whisper.cpp converts other audio through ffmpeg first, with only the declared local format", async () => {
-  const commands: string[] = [];
+test("whisper.cpp never uses one file as ffmpeg's input and output", async () => {
   const ffmpegArgs: string[][] = [];
+  const audio = silentWav();
+  new DataView(audio.buffer).setUint32(24, 44_100, true);
   const engine = createWhisperCppEngine(
     { binaryPath: "whisper-cli", modelPath: "ggml-base.bin" },
     {
       run: async ({ command, args }) => {
-        commands.push(command);
         if (command === "ffmpeg") ffmpegArgs.push(args);
-        return command === "ffmpeg"
-          ? { code: 1, stdout: "", stderr: "bad audio" }
-          : { code: 0, stdout: "", stderr: "" };
+        return { code: 0, stdout: "convertido", stderr: "" };
       },
     },
   );
-  await expect(
-    engine?.file({ audio: new Uint8Array([1, 2]), contentType: "audio/ogg", language: null, terms: [] }),
-  ).rejects.toThrow(/ffmpeg could not prepare/);
-  expect(commands).toEqual(["ffmpeg"]);
-  expect(ffmpegArgs[0]).toContain("-protocol_whitelist");
-  expect(ffmpegArgs[0]).toContain("file");
-  expect(ffmpegArgs[0]?.slice(ffmpegArgs[0].indexOf("-f") + 1, ffmpegArgs[0].indexOf("-f") + 2)).toEqual(["ogg"]);
+  await engine?.file({ audio, contentType: "audio/wav", language: null, terms: [] });
+  const input = ffmpegArgs[0]?.[ffmpegArgs[0].indexOf("-i") + 1];
+  const output = ffmpegArgs[0]?.at(-1);
+  expect(input).toEndWith("input.wav");
+  expect(output).toEndWith("voice.wav");
+  expect(input).not.toBe(output);
 });
 
 test("whisper.cpp is absent unless binary and model are configured", () => {
