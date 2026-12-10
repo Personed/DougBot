@@ -214,6 +214,14 @@ func (s *server) withAuth(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+func (s *server) adminRequest(r *http.Request) bool {
+	key := r.Header.Get("apikey")
+	if key == "" {
+		key = strings.TrimPrefix(r.Header.Get("authorization"), "Bearer ")
+	}
+	return s.adminKey != "" && key == s.adminKey
+}
+
 func (s *server) health(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, 200, map[string]any{"status": "ok"})
 }

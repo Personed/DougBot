@@ -145,6 +145,19 @@ func TestLocalMediaPathStaysInSharedFiles(t *testing.T) {
 	}
 }
 
+func TestMediaPathNeedsAdminKey(t *testing.T) {
+	s := testServer(t)
+	req := httptest.NewRequest(http.MethodPost, "/send", nil)
+	req.Header.Set("apikey", "tok")
+	if s.adminRequest(req) {
+		t.Fatal("instance token accepted as admin")
+	}
+	req.Header.Set("apikey", "admin")
+	if !s.adminRequest(req) {
+		t.Fatal("admin key refused")
+	}
+}
+
 func TestParseWhatsAppJID(t *testing.T) {
 	jid, err := parseWhatsAppJID("+55 11 99999-0000")
 	if err != nil || jid.String() != "5511999990000@s.whatsapp.net" {

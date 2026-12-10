@@ -248,7 +248,7 @@ func localMediaPath(root, input string) (string, error) {
 	return resolved, nil
 }
 
-func parseFileInput(r *http.Request, mediaRoot string) (*fileInput, error) {
+func parseFileInput(r *http.Request, mediaRoot string, allowMediaPath bool) (*fileInput, error) {
 	contentType := r.Header.Get("content-type")
 	if strings.HasPrefix(contentType, "multipart/form-data") {
 		if err := r.ParseMultipartForm(128 << 20); err != nil {
@@ -291,6 +291,9 @@ func parseFileInput(r *http.Request, mediaRoot string) (*fileInput, error) {
 	var data []byte
 	var err error
 	if body.MediaPath != "" {
+		if !allowMediaPath {
+			return nil, errors.New("mediaPath requires the gateway admin key")
+		}
 		path, pathErr := localMediaPath(mediaRoot, body.MediaPath)
 		if pathErr != nil {
 			return nil, pathErr
@@ -351,7 +354,7 @@ func (s *server) sendFileInput(ctx context.Context, token string, in *fileInput)
 }
 
 func (s *server) sendFile(w http.ResponseWriter, r *http.Request) {
-	in, err := parseFileInput(r, s.mediaRoot)
+	in, err := parseFileInput(r, s.mediaRoot, s.adminRequest(r))
 	if err != nil {
 		writeError(w, 400, err)
 		return
@@ -799,6 +802,10 @@ func (s *server) simpleSend(w http.ResponseWriter, r *http.Request) {
 	}
 	if path == "" {
 		writeJSON(w, 400, map[string]any{"error": "text or mediaPath is required"})
+		return
+	}
+	if !s.adminRequest(r) {
+		writeError(w, 403, errors.New("mediaPath requires the gateway admin key"))
 		return
 	}
 	localPath, err := localMediaPath(s.mediaRoot, path)
