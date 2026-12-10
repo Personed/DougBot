@@ -254,7 +254,7 @@ test("a WhatsApp member: relayed into their conversation with the agent, whose s
   // The job that answers a number's chat is the production one: `answerWhatsAppChat` → `relayToMember`.
   const { seen, handlers } = cli({ whatsapp });
   const account = await createWhatsAppAccount(whatsapp, f.owner.id, f.org.id, { label: "Comercial" });
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+  const secret = gateway.last("connect")?.token as string;
   const event = (payload: unknown) => handleWhatsAppEvent(whatsapp, secret, payload);
   await event({
     event: "Connected",

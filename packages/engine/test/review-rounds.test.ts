@@ -103,7 +103,7 @@ async function world() {
   };
   // Doug's number, connected, with the editor's group among its conversations.
   const account = await createWhatsAppAccount(whatsapp, f.owner.id, f.org.id, { label: "Doug" });
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+  const secret = gateway.last("connect")?.token as string;
   await handleWhatsAppEvent(whatsapp, secret, {
     event: "Connected",
     data: { status: "open", jid: "5511911112222:3@s.whatsapp.net", pushName: "Doug" },

@@ -36,7 +36,7 @@ import {
 import { whatsappStickerFile } from "@dougbot/engine/whatsapp/conversations";
 import {
   handleMetaWhatsAppWebhook,
-  handleWhatsAppEvent,
+  handleTrustedWhatsAppEvent,
   verifyMetaWhatsAppWebhook,
   whatsappHookKnown,
 } from "@dougbot/engine/whatsapp/inbound";
@@ -279,8 +279,6 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
       throw error;
     }
   });
-  // A WhatsApp number's events, from the gateway on this machine's network. The secret in the address is the
-  // credential (the gateway signs nothing) and says which number. Before the generic route.
   // A sticker's picture, fetched by the gateway when it is asked to send one: no session, only the signature
   // `sendWhatsAppSticker` put in the address, good for two minutes.
   api.get("/webhooks/whatsapp-sticker/:messageId", async (c) => {
@@ -304,15 +302,21 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
       return c.json({ error: "not found" }, 404);
     }
   });
-  api.post("/webhooks/whatsapp/:secret", async (c) => {
-    // Nobody who doesn't hold a number's secret makes the server read a body this large.
-    if (!(await whatsappHookKnown(whatsappDeps(deps), c.req.param("secret")))) {
-      return c.json({ error: "not found" }, 404);
+  // The whatsmeow gateway's events. The fixed path carries no credential: edge request analytics can show paths.
+  // The gateway's admin key in Authorization keeps large bodies out; the event envelope's instance token then scopes
+  // the event to its number.
+  api.post("/webhooks/whatsapp", async (c) => {
+    const token = deps.config.WHATSAPP_GATEWAY_KEY;
+    if (!token) return c.json({ error: "not found" }, 404);
+    const given = Buffer.from(c.req.header("authorization") ?? "");
+    const wanted = Buffer.from(`Bearer ${token}`);
+    if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) {
+      return c.json({ error: "unauthorized" }, 401);
     }
     const raw = await readWebhookText(c.req.raw, WHATSAPP_EVENT_MAX);
     if (raw === null) return c.json({ error: "too large" }, 413);
     try {
-      const result = await handleWhatsAppEvent(whatsappDeps(deps), c.req.param("secret"), JSON.parse(raw));
+      const result = await handleTrustedWhatsAppEvent(whatsappDeps(deps), JSON.parse(raw));
       return c.json({ ok: true, kind: result.kind }, 200);
     } catch (error) {
       if (error instanceof NotFoundError) return c.json({ error: "not found" }, 404);

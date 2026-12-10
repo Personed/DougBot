@@ -63,6 +63,7 @@ import { createRealtime, type SocketData } from "../src/realtime/ws";
 import type { GoogleSignIn } from "../src/routes/google-relay";
 
 export const ORIGIN = "http://localhost:3000";
+export const TEST_WHATSAPP_GATEWAY_KEY = "test-whatsapp-gateway-key";
 
 const WORKDAYS = ["MO", "TU", "WE", "TH", "FR"];
 /** What the fake schedule reader answers for the phrases these tests write (a lookup table, not a parser). */
@@ -191,6 +192,7 @@ export async function createTestServer(
     AGENT_MAX_OUTPUT_TOKENS: "1000",
     // Off unless a test asks: feedback would otherwise go to the DougBot team's inbox, over the network.
     FEEDBACK_RELAY: "false",
+    ...(options.whatsapp ? { WHATSAPP_GATEWAY_KEY: TEST_WHATSAPP_GATEWAY_KEY } : {}),
     ...options.env,
   });
   const log = createLogger("error", options.errors);

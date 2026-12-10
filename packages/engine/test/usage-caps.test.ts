@@ -285,7 +285,7 @@ describe("unattended vs everything enforcement & no mid-turn cutoff", () => {
       sleep: async () => undefined,
     };
     const account = await createWhatsAppAccount(waDeps, f.owner.id, f.org.id, { label: "Support" });
-    const waSecret = waGateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+    const waSecret = waGateway.last("connect")?.token as string;
     await handleWhatsAppEvent(waDeps, waSecret, {
       event: "Connected",
       data: { status: "open", jid: "5511911112222:1@s.whatsapp.net", pushName: "Bot" },

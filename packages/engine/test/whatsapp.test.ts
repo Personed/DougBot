@@ -46,11 +46,11 @@ function whatsapp() {
   return { gateway, deps };
 }
 
-/** The secret in the address the gateway was told to post a number's events to. */
+/** The instance token the gateway was given for the number's events. */
 const secretOf = (gateway: ReturnType<typeof createFakeWhatsAppGateway>) => {
   const connect = gateway.last("connect");
   if (!connect) throw new Error("never connected");
-  return connect.webhookUrl.split("/").at(-1) as string;
+  return connect.token;
 };
 
 const event = (name: string, data: unknown, extra: Record<string, unknown> = {}) => ({
@@ -88,7 +88,7 @@ describe("connecting a number", () => {
     const [create, connect] = gateway.calls;
     if (create?.op !== "create" || connect?.op !== "connect") throw new Error("gateway not asked");
     expect(connect.token).toBe(create.token);
-    expect(connect.webhookUrl).toStartWith("http://agentes:3000/api/webhooks/whatsapp/");
+    expect(connect.webhookUrl).toBe("http://agentes:3000/api/webhooks/whatsapp");
     const [row] = await f.db.select().from(schema.whatsappAccounts);
     expect(JSON.stringify(row)).not.toContain(create.token);
     expect(JSON.stringify(row)).not.toContain(secretOf(gateway));
@@ -127,7 +127,7 @@ describe("connecting a number", () => {
     await expect(createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "X" })).rejects.toThrow("off");
   });
 
-  test("a number the phone logged out takes a new code at a new address; a connected one refuses", async () => {
+  test("a number the phone logged out takes a new code with a new instance token; a connected one refuses", async () => {
     f = await setup();
     const { gateway, deps, account, post } = await connected();
     await expect(reconnectWhatsAppAccount(deps, f.owner.id, f.org.id, account.id)).rejects.toThrow("connected");

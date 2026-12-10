@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createFakeWhatsAppGateway, WhatsAppGatewayError } from "@dougbot/adapters";
 import { eq, schema } from "@dougbot/db";
-import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
+import {
+  type Browser,
+  browser,
+  createTestServer,
+  joinByInvitation,
+  seedOrg,
+  signUp,
+  TEST_WHATSAPP_GATEWAY_KEY,
+  type TestServer,
+} from "./harness";
 
 /** WhatsApp numbers over HTTP: the app's routes and the address the gateway posts events to. */
 
@@ -29,17 +38,20 @@ async function start(
   const { orgId, agentId } = await seedOrg(owner);
   const api = (path: string, init?: Parameters<Browser>[1]) =>
     owner(`/api/app/organizations/${orgId}/whatsapp${path}`, init);
-  /** The gateway posting an event: no session, no origin, only the secret in the address. */
-  const post = (secret: string, payload: unknown) =>
-    t.app.request(`/api/webhooks/whatsapp/${secret}`, {
+  /** The gateway posting an event: no session, no origin, only the instance token inside the envelope. */
+  const post = (token: string, payload: unknown) =>
+    t.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: typeof payload === "string" ? payload : JSON.stringify(payload),
+      headers: { "content-type": "application/json", authorization: `Bearer ${TEST_WHATSAPP_GATEWAY_KEY}` },
+      body:
+        typeof payload === "string"
+          ? payload
+          : JSON.stringify({ ...(payload as Record<string, unknown>), instanceToken: token }),
     });
   const secret = () => {
     const connect = gateway?.last("connect");
     if (!connect) throw new Error("never connected");
-    return connect.webhookUrl.split("/").at(-1) as string;
+    return connect.token;
   };
   return { owner, orgId, agentId, api, post, secret, gateway };
 }
@@ -101,9 +113,15 @@ describe("WhatsApp over HTTP", () => {
     ]);
   });
 
-  test("the events' address answers only its own secret, and only JSON", async () => {
+  test("the events' fixed address needs the gateway key, its own instance token, and JSON", async () => {
     const { api, post, secret } = await start();
     await api("/accounts", { json: { label: "Comercial" } });
+    const noKey = await t.app.request("/api/webhooks/whatsapp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(hello),
+    });
+    expect(noKey.status).toBe(401);
     expect((await post("0".repeat(64), hello)).status).toBe(404);
     expect((await post(secret(), "not json")).status).toBe(400);
     expect((await post(secret(), { ...hello, instanceId: "instance-9" })).status).toBe(404);

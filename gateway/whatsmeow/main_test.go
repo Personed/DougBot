@@ -131,6 +131,17 @@ func TestSimpleSessionRoutesBeforeFirstInstance(t *testing.T) {
 	}
 }
 
+func TestFixedWebhookURLRemovesLegacySecretPath(t *testing.T) {
+	got := fixedWebhookURL("https://example.test/api/webhooks/whatsapp/secret-token?x=1")
+	if got != "https://example.test/api/webhooks/whatsapp?x=1" {
+		t.Fatalf("fixed webhook url: %s", got)
+	}
+	other := fixedWebhookURL("https://example.test/api/webhooks/whatsapp-meta/secret-token")
+	if other != "https://example.test/api/webhooks/whatsapp-meta/secret-token" {
+		t.Fatalf("meta webhook changed: %s", other)
+	}
+}
+
 func TestWebhookOriginHidesSecretPathAndQuery(t *testing.T) {
 	got := webhookOrigin("https://example.test/api/webhooks/whatsapp/secret-token?x=1")
 	if got != "https://example.test" {

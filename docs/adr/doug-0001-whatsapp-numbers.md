@@ -23,13 +23,13 @@ WhatsApp offers no API for an ordinary number. The options are the Business Plat
 ### Conversations live in our database
 
 - The gateway keeps sessions. Every message, both ways, is written here from the events it posts: `whatsapp_accounts`, `whatsapp_chats`, `whatsapp_messages`, all with `org_id`.
-- Addendum 2026-11-14: the past is read too. When a number is linked, WhatsApp sends the phone's conversations in pieces (the gateway asks for the full sync) and each piece is stored as it arrives (`storeWhatsAppHistory`): as read, without moving a conversation above newer ones and without waking the number's agent. How far back it goes is WhatsApp's decision, not ours. Older messages of one conversation are asked of the phone 50 at a time (`requestWhatsAppHistory`), as WhatsApp's own apps do, and arrive only while the phone is on. A number linked before this reads its past the next time it is linked. A piece can be tens of megabytes, so the events' address takes up to 64 MB, only once the secret in it is known to be a number's.
+- Addendum 2026-11-14: the past is read too. When a number is linked, WhatsApp sends the phone's conversations in pieces (the gateway asks for the full sync) and each piece is stored as it arrives (`storeWhatsAppHistory`): as read, without moving a conversation above newer ones and without waking the number's agent. How far back it goes is WhatsApp's decision, not ours. Older messages of one conversation are asked of the phone 50 at a time (`requestWhatsAppHistory`), as WhatsApp's own apps do, and arrive only while the phone is on. A number linked before this reads its past the next time it is linked. A piece can be tens of megabytes, so the events' address takes up to 64 MB, only after the gateway's bearer key is accepted.
 - An event told twice is one message (`account_id`, WhatsApp's id). A message older than the one a chat shows doesn't move the list.
 - Files: the event's inline copy is dropped (`WEBHOOK_FILES=false`, and the parser removes it anyway). A file's message is kept as WhatsApp carries it, which is what the gateway needs to fetch the file later. Fetching and storing files is the next step, not built here.
 
 ### The events' address
 
-Evolution Go signs nothing. Each number's events go to `/api/webhooks/whatsapp/{secret}`: a 256-bit secret in the address, stored only as its SHA-256, and the event must name that number's own instance. With the compose file the address is `http://agentes:3000`, so events never leave the machine. Reconnecting a number gives it a new address.
+Evolution Go signed nothing, and the native whatsmeow gateway signs nothing either. With Evolution Go each number's events went to `/api/webhooks/whatsapp/{secret}`. The native gateway uses the fixed `/api/webhooks/whatsapp`: its shared admin key is the bearer credential, and the `instanceToken` already inside the event envelope is compared with the number's sealed token before the event is applied. No per-number secret is put in a request path. With the compose file the address is `http://agentes:3000`, so events never leave the machine.
 
 ### Who may do what
 

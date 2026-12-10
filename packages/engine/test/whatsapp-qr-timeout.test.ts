@@ -30,7 +30,7 @@ test("a code nobody read in time: disconnected, no code, and reconnecting asks t
     hookBase: "http://agentes:3000",
   };
   const account = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "Comercial" });
-  const secret = () => (gateway.last("connect")?.webhookUrl.split("/").at(-1) ?? "") as string;
+  const secret = () => (gateway.last("connect")?.token ?? "") as string;
   await handleWhatsAppEvent(deps, secret(), event("QRCode", { qrcode: "data:image/png;base64,AA", code: "2@x" }));
   await handleWhatsAppEvent(deps, secret(), event("QRTimeout", {}));
   let { accounts } = await listWhatsAppAccounts(deps, f.owner.id, f.org.id);

@@ -425,7 +425,7 @@ describe("the kill switch", () => {
       sleep: async () => undefined,
     };
     const account = await createWhatsAppAccount(waDeps, owner.id, org.id, { label: "Support" });
-    const waSecret = waGateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+    const waSecret = waGateway.last("connect")?.token as string;
     await handleWhatsAppEvent(waDeps, waSecret, {
       event: "Connected",
       data: { status: "open", jid: "5511911112222:1@s.whatsapp.net", pushName: "Bot" },

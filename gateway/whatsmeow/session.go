@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	qrcode "github.com/skip2/go-qrcode"
@@ -253,7 +254,22 @@ func (s *server) emitEventState(row *instanceRow, event string, data any, state 
 	if row.WebhookURL == "" {
 		return
 	}
-	go s.postWebhook(row.WebhookURL, event, body)
+	go s.postWebhook(fixedWebhookURL(row.WebhookURL), event, body)
+}
+
+func fixedWebhookURL(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		return raw
+	}
+	// Instances paired before the fixed webhook route carry the per-number secret in their stored path. Keep them
+	// working without putting that secret in a request path visible to edge analytics; the event body already carries
+	// the instance token the core checks.
+	if strings.HasPrefix(parsed.Path, "/api/webhooks/whatsapp/") {
+		parsed.Path = "/api/webhooks/whatsapp"
+		parsed.RawPath = ""
+	}
+	return parsed.String()
 }
 
 func webhookOrigin(raw string) string {
@@ -273,6 +289,7 @@ func (s *server) postWebhook(url string, event string, body []byte) {
 			return
 		}
 		req.Header.Set("content-type", "application/json")
+		req.Header.Set("authorization", "Bearer "+s.adminKey)
 		resp, err := s.httpClient.Do(req)
 		if err == nil {
 			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1024))
