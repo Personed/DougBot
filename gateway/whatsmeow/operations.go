@@ -9,6 +9,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -367,6 +368,33 @@ func (s *server) sendFile(w http.ResponseWriter, r *http.Request) {
 	writeSent(w, resp, msg)
 }
 
+func stickerURLAllowed(webhook, raw string) bool {
+	hook, hookErr := url.Parse(webhook)
+	sticker, err := url.Parse(raw)
+	if hookErr != nil || err != nil || hook.Scheme == "" || hook.Host == "" || sticker.User != nil {
+		return false
+	}
+	if (sticker.Scheme != "http" && sticker.Scheme != "https") || sticker.Scheme != hook.Scheme || !strings.EqualFold(sticker.Host, hook.Host) {
+		return false
+	}
+	return strings.HasPrefix(sticker.Path, "/api/webhooks/whatsapp-sticker/")
+}
+
+func stickerHTTPClient(webhook string, timeout time.Duration) *http.Client {
+	return &http.Client{
+		Timeout: timeout,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 5 {
+				return errors.New("too many redirects")
+			}
+			if !stickerURLAllowed(webhook, req.URL.String()) {
+				return errors.New("sticker redirect left the signed webhook origin")
+			}
+			return nil
+		},
+	}
+}
+
 func (s *server) sendSticker(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		To  string `json:"to"`
@@ -376,7 +404,16 @@ func (s *server) sendSticker(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]any{"error": "to and url are required"})
 		return
 	}
-	res, err := s.httpClient.Get(input.URL)
+	row, err := s.instanceByToken(r.Context(), r.PathValue("token"))
+	if err != nil {
+		writeError(w, 404, err)
+		return
+	}
+	if !stickerURLAllowed(row.WebhookURL, input.URL) {
+		writeJSON(w, 400, map[string]any{"error": "sticker url is not this instance's signed sticker webhook"})
+		return
+	}
+	res, err := stickerHTTPClient(row.WebhookURL, 15*time.Second).Get(input.URL)
 	if err != nil {
 		writeError(w, 502, err)
 		return
