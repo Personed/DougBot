@@ -1106,6 +1106,87 @@ function quoteJsonBooleanArguments(sql: string) {
   }
 }
 
+function stripOuterParens(text: string) {
+  let out = text.trim();
+  for (;;) {
+    if (!out.startsWith("(")) return out;
+    const close = scanBalanced(out, 0);
+    if (close !== out.length) return out;
+    out = out.slice(1, -1).trim();
+  }
+}
+
+function hasTopLevelBooleanOperator(text: string) {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!;
+    if (c === "'" || c === '"' || c === "`") {
+      i = scanQuoted(text, i) - 1;
+      continue;
+    }
+    if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (depth === 0) {
+      if (["=", "<", ">"].includes(c)) return true;
+      if (/[a-z]/i.test(c)) {
+        const word = /^[a-z_]+/i.exec(text.slice(i))?.[0]?.toLowerCase();
+        if (word && ["is", "in", "like", "ilike", "exists", "between"].includes(word)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Whether a SQL expression's PostgreSQL type is boolean, as far as the compatibility rewrites can tell. */
+function looksBooleanExpression(input: string): boolean {
+  const text = stripOuterParens(input);
+  if (/^(?:true|false)$/i.test(text) || /^not\b/i.test(text)) return true;
+  const call = /^([a-z_]\w*)\s*\(/i.exec(text)?.[1]?.toLowerCase();
+  if (
+    call &&
+    [
+      "pg_in_array",
+      "pg_json_key",
+      "pg_json_any_key",
+      "pg_json_all_keys",
+      "pg_json_or_array_contains",
+      "pg_array_overlap",
+      "pg_regex_match",
+      "pg_ilike",
+      "pg_ts_match",
+      "starts_with",
+    ].includes(call)
+  )
+    return true;
+  if (/^case\b/i.test(text)) {
+    const branches: string[] = [];
+    for (const match of text.matchAll(/\bthen\b([\s\S]*?)(?=\bwhen\b|\belse\b|\bend\b|$)/gi)) branches.push(match[1]!);
+    const otherwise = /\belse\b([\s\S]*?)\bend\s*$/i.exec(text)?.[1];
+    if (otherwise) branches.push(otherwise);
+    return branches.length > 0 && branches.every((branch) => looksBooleanExpression(branch));
+  }
+  return hasTopLevelBooleanOperator(text);
+}
+
+/** SQLite writes boolean SQL as 1/0; jsonb_object_agg must carry PostgreSQL's JSON true/false instead. */
+function quoteJsonObjectAggBooleans(sql: string) {
+  let out = sql;
+  const pattern = /\bjsonb_object_agg\s*\(/gi;
+  for (;;) {
+    const match = pattern.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const close = scanBalanced(out, open);
+    if (close === open) return out;
+    const args = splitTopLevel(out.slice(open + 1, close - 1));
+    if (args.length === 2 && looksBooleanExpression(args[1]!) && !/^\s*pg_boolean_json_text\s*\(/i.test(args[1]!)) {
+      const inner = `${args[0]},pg_boolean_json_text(${args[1]})`;
+      out = `${out.slice(0, open + 1)}${inner}${out.slice(close - 1)}`;
+      pattern.lastIndex = open + inner.length + 2;
+    }
+  }
+}
+
 /** PostgreSQL object-key rows are SQLite json_each keys. */
 function replaceJsonObjectKeys(sql: string) {
   return sql.replace(
@@ -1550,6 +1631,8 @@ export function translatePostgresSql(input: string) {
   sql = replaceInfix(sql, "~*", (left, right) => `pg_regex_match(${left}, ${right}, 'i')`);
   sql = replaceInfix(sql, "~", (left, right) => `pg_regex_match(${left}, ${right}, '')`);
 
+  sql = quoteJsonObjectAggBooleans(sql);
+
   // PostgreSQL spellings that SQLite does not know. Parameters stay in their original order.
   sql = sql.replace(/\bnow\s*\(\s*\)/gi, "pg_now()");
   sql = sql.replace(/\bdefault\s+pg_now\(\)/gi, "default (pg_now())");
@@ -1565,7 +1648,6 @@ export function translatePostgresSql(input: string) {
   sql = sql.replace(/\bjsonb_agg\s*\(/gi, "pg_json_agg(");
   sql = sql.replace(/\bjson_agg\s*\(/gi, "pg_json_agg(");
   sql = sql.replace(/\barray_agg\s*\(/gi, "pg_array_agg(");
-  sql = sql.replace(/\bjsonb_object_agg\s*\(/gi, "json_group_object(");
   sql = sql.replace(/\bbool_or\s*\(/gi, "max(");
   sql = sql.replace(/\bbool_and\s*\(/gi, "min(");
   sql = sql.replace(/\bis\s+distinct\s+from\b/gi, "is not");
