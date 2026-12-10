@@ -100,7 +100,7 @@ export async function sendVoiceNote(
   let isOgg = false;
   let seconds: number | null = null;
   let waveform: number[] | null = null;
-  const tools = account.provider === "meta" ? whatsappMedia(deps) : null;
+  const tools = whatsappMedia(deps);
   if (tools) {
     const dir = await mkdtemp(join(tmpdir(), "wa-tts-"));
     try {
@@ -146,7 +146,7 @@ export async function sendVoiceNote(
     text: words,
     replyTo: null,
     media: {
-      mimeType: account.provider !== "meta" || isOgg ? "audio/ogg; codecs=opus" : sendMime,
+      mimeType: isOgg ? "audio/ogg; codecs=opus" : sendMime,
       fileName: null,
       seconds: audioOut.seconds,
     },

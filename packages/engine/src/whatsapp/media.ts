@@ -166,7 +166,12 @@ export function planWhatsAppSend(input: {
   const videoMax = isMeta ? META_VIDEO_MAX_BYTES : WHATSAPP_VIDEO_MAX_BYTES;
 
   if (input.voice || type.startsWith("audio/")) {
-    if (!isMeta) return { kind: "audio", prep: "none", why: null };
+    if (!isMeta) {
+      // The native gateway sends exactly what it is given: a recording made in the app must become WhatsApp's
+      // voice-note format here. An ordinary music/audio file still goes as it is.
+      if (input.voice && input.canPrep && type !== "audio/ogg") return { kind: "audio", prep: "ogg", why: null };
+      return { kind: "audio", prep: "none", why: null };
+    }
     if (input.size > META_AUDIO_MAX_BYTES) return doc("too_large");
     const metaAudioOk = META_AUDIO_AS_IS.has(type);
     if (input.voice || !metaAudioOk) {

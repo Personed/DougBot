@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway, userTopic, WhatsAppGatewayError } from "@dougbot/adapters";
+import { createFakeWhatsAppGateway, silentWav, userTopic, WhatsAppGatewayError } from "@dougbot/adapters";
 import { eq, schema } from "@dougbot/db";
 import {
   createWhatsAppAccount,
@@ -339,16 +339,19 @@ describe("sending a file", () => {
 
   test("a voice message we sent plays back here as what the gateway made of it, Ogg Opus, with its length", async () => {
     f = await setup();
-    const { deps, account, post } = await connected();
+    const { gateway, deps, account, post } = await connected();
     await post(text("A1", "manda um áudio"));
     const chatId = (await listWhatsAppChats(deps, f.owner.id, f.org.id, account.id)).chats[0]?.id as string;
     await sendWhatsAppFile(deps, f.owner.id, f.org.id, account.id, {
       chatId,
-      bytes: new TextEncoder().encode("m4a"),
-      mimeType: "audio/x-m4a",
-      fileName: "voice.m4a",
+      bytes: silentWav(),
+      mimeType: "audio/wav",
+      fileName: "voice.wav",
       voice: true,
     });
+    if (Bun.which("ffmpeg")) {
+      expect(gateway.last("file")).toMatchObject({ kind: "audio", mimeType: "audio/ogg", fileName: "voice.ogg" });
+    }
     const page = await listWhatsAppMessages(deps, f.owner.id, f.org.id, account.id, chatId, { limit: 1 });
     const voice = page.messages[0];
     expect(voice?.media).toEqual({ mimeType: "audio/ogg; codecs=opus", fileName: null, seconds: 3 });
