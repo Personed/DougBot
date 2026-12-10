@@ -99,7 +99,7 @@ ENV FIRECRAWL_CHROME_PATH=/usr/local/bin/firecrawl-chromium
 COPY --from=build /doug-texts/ /usr/local/share/dougbot/
 COPY --from=build /app /app
 # A named volume mounted on an empty image directory takes its owner: DATABASE_URL and FILES_DIR both live under it.
-RUN install -d -o bun -g bun /app/data/files
+RUN install -d -o bun -g bun /app/data /app/data/files
 VOLUME ["/app/data"]
 COPY --from=source-offer /offer/out /app/source-offer
 # The root filesystem can be read-only: the server writes only to /tmp and the mounted /app/data, and the
