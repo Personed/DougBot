@@ -156,6 +156,8 @@ export function replyPolicyFor(
 const followUpSql = sql<boolean>`exists (select 1 from ${routingDecisions} d
   where d.message_id = ${agentRuns.triggerMessageId} and d.reason like 'follow-up%')`;
 
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
+
 /**
  * `replyPolicyFor` from the database (the run, its trigger, the router's decision): one read. `listsPass`:
  * `pass` is in its tools, also once it may no longer pass (`Transcript.passListed`). A moot request lets it pass but
@@ -190,19 +192,19 @@ export async function loadReplyPolicy(
     ? { authorType: row.authorType, authorAgentId: row.authorAgentId, meta: row.meta ?? {} }
     : null;
   const options = {
-    followUp: row.followUp === true,
-    answerOwed: row.answerOwed === true,
-    catchUp: row.catchUp === true,
+    followUp: sqlTrue(row.followUp),
+    answerOwed: sqlTrue(row.answerOwed),
+    catchUp: sqlTrue(row.catchUp),
   };
-  const policy = replyPolicyFor(row, trigger, { ...options, moot: row.moot === true });
-  return { ...policy, listsPass: replyPolicyFor(row, trigger, options).mayPass || row.passListed === true };
+  const policy = replyPolicyFor(row, trigger, { ...options, moot: sqlTrue(row.moot) });
+  return { ...policy, listsPass: replyPolicyFor(row, trigger, options).mayPass || sqlTrue(row.passListed) };
 }
 
 /** Whether the router sent this run's trigger to it as a follow-up of its own conversation. */
 export async function routedAsFollowUp(db: Executor, run: Pick<AgentRun, "id" | "trigger">): Promise<boolean> {
   if (run.trigger !== "router") return false;
   const [row] = await db.select({ followUp: followUpSql }).from(agentRuns).where(eq(agentRuns.id, run.id));
-  return row?.followUp === true;
+  return sqlTrue(row?.followUp);
 }
 
 // ── The sentinel ─────────────────────────────────────────────────────────────

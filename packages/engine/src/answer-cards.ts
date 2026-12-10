@@ -25,7 +25,11 @@ const COUNTER_TTL_MS = 6 * 60 * 60_000;
 /** The run's cards in its steps, oldest first: a later search's card wins an id given twice. */
 async function stepCards(db: Executor, orgId: string, runId: string): Promise<AnswerCard[]> {
   const rows = await db
-    .select({ cards: sql<unknown>`${agentRunSteps.data}->'data'->'cards'` })
+    .select({
+      cards: sql<unknown>`${agentRunSteps.data}->'data'->'cards'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
+    })
     .from(agentRunSteps)
     .where(
       and(
@@ -137,7 +141,11 @@ export async function answerCardOf(
   const fromSteps = (await runAnswerCards(db, where.orgId, where.runId)).get(id);
   if (fromSteps) return fromSteps;
   const rows = await db
-    .select({ cards: sql<unknown>`${messages.meta}->'cards'` })
+    .select({
+      cards: sql<unknown>`${messages.meta}->'cards'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
+    })
     .from(messages)
     .where(
       and(

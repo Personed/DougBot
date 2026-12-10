@@ -826,6 +826,8 @@ function recentViews(runs: RunRow[], details: RunDetails, detailed: boolean): Ro
 /** The conversation a routine reports to (a channel, a thread's, a DM); null for DM and Drive routines. */
 const conversationOf = (t: RoutineTarget) => (t.type === "channel" || t.type === "conversation" ? t.channelId : null);
 
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
+
 /** What a viewer may see of each routine (ADR 0053 §9). */
 interface ViewerRights {
   /** Reads its prompt, records and reports: who manages it, its conversation's members. */
@@ -891,7 +893,7 @@ async function viewerRights(
     ),
   ]);
   const [me] = member;
-  const managesRoutinesOfAgent = new Set(perAgent.filter((a) => a.routines === true).map((a) => a.id));
+  const managesRoutinesOfAgent = new Set(perAgent.filter((a) => sqlTrue(a.routines)).map((a) => a.id));
   const publicChannels = new Set(
     channelRows.filter((c) => c.kind === "channel" && c.visibility === "public").map((c) => c.id),
   );
@@ -905,8 +907,8 @@ async function viewerRights(
       manages,
       reads: !viewerId || manages || (!!channelId && inChannel.has(channelId)),
       publicPrompt: !!channelId && publicChannels.has(channelId),
-      cancelsAhead: manages || me?.approves === true,
-      readsServices: me?.connectors === true,
+      cancelsAhead: manages || sqlTrue(me?.approves),
+      readsServices: sqlTrue(me?.connectors),
     });
   }
   return out;

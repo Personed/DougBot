@@ -38,6 +38,7 @@ export interface UsagePeriod {
   until?: Date;
 }
 
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 const periodOf = (at: Date) => monthStartUtc(at).toISOString().slice(0, 10);
 const nextMonth = (at: Date) => new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 1));
 const usd = (nano: number) => Math.round(nanoUsdToUsd(nano) * 1e4) / 1e4;
@@ -96,7 +97,7 @@ async function usageGroups(db: Database, orgId: string, since: Date, until: Date
     (r): UsageGroup => ({
       personId: r.personId as string,
       agentId: r.agentId,
-      plan: r.plan === true,
+      plan: sqlTrue(r.plan),
       model: r.model,
       input: Number(r.input),
       output: Number(r.output),
@@ -458,7 +459,7 @@ export async function personUsageDetail(
     day: r.day,
     agentId: r.agent_id,
     nano: amountOf({
-      plan: r.plan === true,
+      plan: sqlTrue(r.plan),
       model: r.model,
       input: Number(r.i),
       output: Number(r.o),
@@ -512,7 +513,7 @@ export async function personUsageDetail(
   const runNano = new Map<string, { nano: number; first: Date; last: Date }>();
   for (const r of perRun) {
     const nano = amountOf({
-      plan: r.plan === true,
+      plan: sqlTrue(r.plan),
       model: r.model,
       input: Number(r.i),
       output: Number(r.o),
@@ -600,7 +601,7 @@ export async function personUsageDetail(
     roleIds: member.roleIds ?? [],
     owner: member.owner,
     money,
-    estimated: daily.some((r) => r.plan === true),
+    estimated: daily.some((r) => sqlTrue(r.plan)),
     renewsAt: nextMonth(at).toISOString(),
     since: since.toISOString(),
     until: until.toISOString(),

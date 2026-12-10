@@ -447,7 +447,9 @@ export async function computerQueue(
     authorType: messages.authorType,
     authorUserId: messages.authorUserId,
     authorAgentId: messages.authorAgentId,
-    viaRoutine: sql<unknown>`${messages.meta}->'routine'`,
+    viaRoutine: sql<unknown>`${messages.meta}->'routine'`.mapWith((value: unknown) =>
+      typeof value === "string" ? JSON.parse(value) : value,
+    ),
     ownerUserId: agents.ownerUserId,
     manages,
     sees: seesRunSql(

@@ -191,7 +191,7 @@ type Row = {
   right_hand: boolean | string | null;
 };
 
-const truthy = (v: boolean | string | null | undefined) => v === true || v === "t";
+const truthy = (v: boolean | number | string | null | undefined) => v === true || v === 1 || v === "t";
 const iso = (v: string | Date) => new Date(v).toISOString();
 
 /** Waits whose word is the agent's out of office, not its work's. */

@@ -10001,7 +10001,13 @@ async function lastPersonAmong(
     )
     .orderBy(desc(messages.createdAt))
     .limit(1);
-  return row?.userId ? { userId: row.userId, messageId: row.messageId, typed: row.typed === true } : null;
+  return row?.userId
+    ? {
+        userId: row.userId,
+        messageId: row.messageId,
+        typed: row.typed === true || (row.typed as unknown) === 1 || (row.typed as unknown) === "t",
+      }
+    : null;
 }
 
 /**

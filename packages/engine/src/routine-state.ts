@@ -100,11 +100,8 @@ export async function personCanPost(db: Executor, orgId: string, userId: string,
       ),
     )
     .where(and(eq(organizationMembers.orgId, orgId), eq(organizationMembers.userId, userId)));
-  const reader =
-    row?.taskReader === true ||
-    String(row?.taskReader) === "t" ||
-    row?.fileReader === true ||
-    String(row?.fileReader) === "t";
+  const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
+  const reader = sqlTrue(row?.taskReader) || sqlTrue(row?.fileReader);
   return Boolean(row && !row.archivedAt && (row.member || reader) && row.may);
 }
 

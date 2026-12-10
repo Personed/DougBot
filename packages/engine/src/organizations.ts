@@ -181,7 +181,9 @@ const withPermissions = ({ keys, ...row }: MembershipRow): Membership => ({
 export const MEMBER_ROLE_IDS = sql<
   string[]
 >`coalesce((select array_agg(mr.role_id::text) from organization_member_roles mr
-    where mr.org_id = ${organizationMembers.orgId} and mr.user_id = ${organizationMembers.userId}), '{}'::text[])`;
+    where mr.org_id = ${organizationMembers.orgId} and mr.user_id = ${organizationMembers.userId}), '{}'::text[])`.mapWith(
+  arraySqlValue,
+);
 
 const ROLE_COLUMNS = {
   keys: memberKeysSql({ orgId: organizationMembers.orgId, userId: organizationMembers.userId }),

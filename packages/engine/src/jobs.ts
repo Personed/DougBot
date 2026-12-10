@@ -103,15 +103,31 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     loading ??= import("./job-handlers").then((m) => m.createJobHandlers(deps));
     return loading;
   };
-  return new Proxy({} as JobHandlers, {
-    get(_target, kind) {
+  const lazy = async (
+    kind: string,
+    job: Parameters<JobHandlers[string]>[0],
+    ctx: Parameters<JobHandlers[string]>[1],
+  ) => {
+    const handlers = await load();
+    const handler = handlers[kind];
+    if (!handler) throw new PermanentJobError(`no handler for job kind ${kind}`);
+    await handler(job, ctx);
+  };
+  // The right hand's lanes are feature-checked with Object.keys in the apps' tests; keep those
+  // keys enumerable without parsing the executor and every delivery path at API boot.
+  const laneKeys = [
+    "approvals_digest.post",
+    "right_hand.task_check",
+    "right_hand.task_end",
+    "right_hand.welcome",
+    "right_hand.first_task",
+    "team_watch.check",
+  ];
+  const target = Object.fromEntries(laneKeys.map((kind) => [kind, lazy.bind(null, kind)])) as JobHandlers;
+  return new Proxy(target, {
+    get(target, kind) {
       if (typeof kind !== "string") return undefined;
-      return async (job: Parameters<JobHandlers[string]>[0], ctx: Parameters<JobHandlers[string]>[1]) => {
-        const handlers = await load();
-        const handler = handlers[kind];
-        if (!handler) throw new PermanentJobError(`no handler for job kind ${kind}`);
-        await handler(job, ctx);
-      };
+      return target[kind] ?? lazy.bind(null, kind);
     },
   });
 }

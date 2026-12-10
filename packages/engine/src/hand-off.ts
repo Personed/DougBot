@@ -425,7 +425,11 @@ async function postOfToday(
 /** The sites whose pages hid instructions for agents in a run, read from its results' steps. */
 async function hiddenHostsOfRun(db: Executor, orgId: string, runId: string): Promise<string[]> {
   const rows = await db
-    .select({ hidden: sql<unknown>`${schema.agentRunSteps.data}->'data'->'hiddenInstructions'` })
+    .select({
+      hidden: sql<unknown>`${schema.agentRunSteps.data}->'data'->'hiddenInstructions'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
+    })
     .from(schema.agentRunSteps)
     .where(
       and(

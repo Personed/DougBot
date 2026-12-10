@@ -1512,7 +1512,7 @@ async function followsRoot(db: Database, orgId: string, userId: string, rootId: 
   const [row] = rowsOf<{ following: boolean | null }>(
     await db.execute(sql`select ${followsThreadSql(orgId, userId, sql`${rootId}::uuid`)} as following`),
   );
-  return row?.following === true;
+  return sqlTrue(row?.following);
 }
 
 // ── Following ─────────────────────────────────────────────────────────────────
