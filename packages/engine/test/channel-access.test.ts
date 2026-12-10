@@ -10,7 +10,7 @@ import {
   openTaskConversation,
   requireChannelAccess,
 } from "../src";
-import { MEMBER_ROLE_IDS, type Membership } from "../src/organizations";
+import { arraySqlValue, MEMBER_ROLE_IDS, type Membership } from "../src/organizations";
 import {
   channelOverridesSql,
   channelPermissions,
@@ -73,12 +73,12 @@ async function oneStatement(db: Database, userId: string, orgId: string, channel
   if (closed) throw closed;
   const channel = row.channel;
   if (!channel || channel.archivedAt) throw new NotFoundError("Channel not found");
-  const permissions = resolvePermissions(row.role === "owner", row.keys);
+  const permissions = resolvePermissions(row.role === "owner", arraySqlValue(row.keys));
   const reads = row.memberId || (channel.kind === "channel" && permissions.has("administrator"));
   const conversationReader =
     channel.kind === "task"
-      ? row.taskReader === true || String(row.taskReader) === "t"
-      : row.fileReader === true || String(row.fileReader) === "t";
+      ? row.taskReader === true || (row.taskReader as unknown) === 1 || String(row.taskReader) === "t"
+      : row.fileReader === true || (row.fileReader as unknown) === 1 || String(row.fileReader) === "t";
   if (channel.kind === "task" || channel.kind === "file" ? !conversationReader : !reads)
     throw new ForbiddenError("Join this channel first");
   const workspace: Membership = {
@@ -87,7 +87,7 @@ async function oneStatement(db: Database, userId: string, orgId: string, channel
     role: row.role,
     permissions,
     rank: row.rank,
-    roleIds: row.roleIds,
+    roleIds: arraySqlValue(row.roleIds),
     standing: row.standing,
   };
   const membership = {
