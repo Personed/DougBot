@@ -80,7 +80,7 @@ export async function feedbackAutoOf(db: Executor, orgId: string, userId: string
     .select({ on: sql<boolean>`coalesce((${organizationMembers.chatPrefs}->>'feedbackAuto')::boolean, false)` })
     .from(organizationMembers)
     .where(and(eq(organizationMembers.orgId, orgId), eq(organizationMembers.userId, userId)));
-  return row?.on === true;
+  return row?.on === true || (row?.on as unknown) === 1 || (row?.on as unknown) === "t";
 }
 
 /**

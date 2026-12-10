@@ -1721,7 +1721,7 @@ async function executeRunInner(
       const head = await roomHead(db, row.machineId);
       // A person's turn behind others looks for another computer itself (spill-over) when one may take it.
       const spill =
-        row.people === true &&
+        (row.people === true || (row.people as unknown) === 1 || (row.people as unknown) === "t") &&
         !row.spilled &&
         !row.workId &&
         !row.background &&
