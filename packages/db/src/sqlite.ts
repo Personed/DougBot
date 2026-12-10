@@ -130,9 +130,13 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   sqlite.exec(
     "create view if not exists pg_tables as select 'public' as schemaname, name as tablename from sqlite_master where type = 'table'",
   );
-  sqlite.exec(
-    "create view if not exists pg_prepared_statements as select null as name, null as statement, null as prepare_time, null as parameter_types, null as result_types, 0 as from_sql, 0 as generic_plans, 0 as custom_plans where 0",
-  );
+  sqlite.exec("drop view if exists pg_prepared_statements");
+  sqlite.exec("drop table if exists pg_prepared_statements");
+  sqlite.exec(`create table pg_prepared_statements (
+    name text primary key, statement text not null, prepare_time integer not null,
+    parameter_types text not null, result_types text not null, from_sql integer not null,
+    generic_plans integer not null, custom_plans integer not null
+  )`);
   sqlite.exec(`create table if not exists information_schema_tables (
     table_schema text not null, table_name text not null, table_type text not null
   )`);
@@ -181,14 +185,25 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   const transactionContext = new AsyncLocalStorage<{ transaction: true }>();
   const statements = new Map<string, ReturnType<SQLiteDatabase["prepare"]>>();
   const translations = new Map<string, string>();
+  const originals = new Map<string, string>();
   const translateCached = (text: string) => {
     const hit = translations.get(text);
     if (hit !== undefined) return hit;
     const translated = translatePostgresSql(text);
-    if (translations.size > 500) translations.delete(translations.keys().next().value as string);
+    if (translations.size > 500) {
+      const oldest = translations.keys().next().value as string;
+      const oldestTranslated = translations.get(oldest);
+      translations.delete(oldest);
+      if (oldestTranslated) originals.delete(oldestTranslated);
+    }
     translations.set(text, translated);
+    originals.set(translated, text);
     return translated;
   };
+  const recordPrepared = sqlite.prepare(
+    "insert or ignore into pg_prepared_statements values (?, ?, ?, '', '', 1, 0, 1)",
+  );
+  let preparedCount = 0;
 
   const prepareTranslated = (translated: string) => {
     let statement = statements.get(translated);
@@ -196,6 +211,8 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       if (statements.size > 500) statements.clear();
       statement = sqlite.prepare(translated);
       statements.set(translated, statement);
+      preparedCount += 1;
+      recordPrepared.run(`sqlite:${preparedCount}`, originals.get(translated) ?? translated, Date.now());
     }
     return statement;
   };
