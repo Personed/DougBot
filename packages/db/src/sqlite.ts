@@ -4,7 +4,7 @@
 import { Database as SQLiteDatabase } from "bun:sqlite";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { sql } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
@@ -180,6 +180,38 @@ export interface SqliteDatabaseHandle {
   close: () => Promise<void>;
 }
 
+let systemZoneNames: string[] | null = null;
+function timeZoneNames() {
+  if (systemZoneNames) return systemZoneNames;
+  const names = new Set(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : []);
+  const walk = (root: string, prefix = "") => {
+    let entries: string[] = [];
+    try {
+      entries = readdirSync(root);
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (["posix", "right"].includes(entry)) continue;
+      const path = `${root}/${entry}`;
+      const name = prefix ? `${prefix}/${entry}` : entry;
+      try {
+        const stat = lstatSync(path);
+        if (stat.isDirectory()) walk(path, name);
+        else if ((stat.isFile() || stat.isSymbolicLink()) && /^[A-Z]/.test(name)) {
+          try {
+            new Intl.DateTimeFormat("en", { timeZone: name });
+            names.add(name);
+          } catch {}
+        }
+      } catch {}
+    }
+  };
+  walk("/usr/share/zoneinfo");
+  systemZoneNames = [...names];
+  return systemZoneNames;
+}
+
 type PgCatalogType = { typname: string; typcategory: string; typelem: number };
 
 const PG_TYPES: (PgCatalogType & { oid: number })[] = [
@@ -272,9 +304,8 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   sqlite.exec(
     "create table if not exists pg_constraint (oid integer primary key, contype text not null, conrelid integer not null, confrelid integer not null, conkey text not null, confkey text not null)",
   );
-  const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
   const zoneInsert = sqlite.prepare("insert or ignore into pg_timezone_names (name) values (?)");
-  for (const zone of zones) zoneInsert.run(zone);
+  for (const zone of timeZoneNames()) zoneInsert.run(zone);
 
   const internalCatalog = (name: string) =>
     name.startsWith("sqlite_") ||
