@@ -17,10 +17,38 @@ function jsonText(value: unknown) {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
 
+function canonicalJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalJson);
+  if (!value || typeof value !== "object") return value;
+  // PostgreSQL jsonb object keys come back ordered by key length, then lexicographically.
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .sort(([a], [b]) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, item]) => [key, canonicalJson(item)]),
+  );
+}
+
+function postgresJsonStringify(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(postgresJsonStringify).join(", ")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .map(([key, item]) => `${JSON.stringify(key)}: ${postgresJsonStringify(item)}`)
+      .join(", ")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function canonicalJsonText(value: unknown) {
+  if (value == null) return null;
+  const parsed = parseJson(value);
+  return parsed && typeof parsed === "object" ? postgresJsonStringify(canonicalJson(parsed)) : String(value);
+}
+
 function jsonOutput(value: unknown) {
   if (value == null) return null;
   // A JSON string keeps its JSON type through SQL: the text form is quoted, unlike ->>'s text result.
-  if (typeof value === "object" || typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "object") return postgresJsonStringify(canonicalJson(value));
+  if (typeof value === "string") return JSON.stringify(value);
   return value;
 }
 
@@ -206,7 +234,7 @@ function partsInZone(ms: number, zone: unknown) {
 }
 
 function postgresRegex(pattern: unknown, flags: unknown) {
-  let source = String(pattern ?? "");
+  let source = String(pattern ?? "").replace(/\\[mM]/g, "\\b");
   let wide = false;
   source = source.replace(/\\U([0-9a-fA-F]{8})/g, (_m, hex) => {
     wide = true;
@@ -303,6 +331,18 @@ export function clearSqliteLocalSettings(db: SQLiteDatabase) {
 }
 
 /** Register every compatibility function on one opened SQLite database. */
+const statementClocks = new WeakMap<SQLiteDatabase, number>();
+
+/** PostgreSQL's `now()` is stable for one statement/transaction; SQLite has no such clock, so execution scopes pin it. */
+export function pinSqliteNow(db: SQLiteDatabase, at = Date.now()) {
+  const previous = statementClocks.get(db);
+  statementClocks.set(db, at);
+  return () => {
+    if (previous === undefined) statementClocks.delete(db);
+    else statementClocks.set(db, previous);
+  };
+}
+
 export function registerSqliteFunctions(db: SQLiteDatabase) {
   const volatileFunctions = new Set([
     "gen_random_uuid",
@@ -326,7 +366,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("agenteschat_ensure_message_partitions", () => 0, { varargs: true });
 
   fn("gen_random_uuid", () => crypto.randomUUID());
-  fn("pg_now", () => Date.now());
+  fn("pg_now", () => statementClocks.get(db) ?? Date.now());
   fn("pg_current_date", () => new Date().toISOString().slice(0, 10));
   fn("pg_timestamp", (value) => temporalMs(value));
   fn("pg_interval_ms", parseIntervalText);
@@ -471,6 +511,12 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   });
 
   fn("pg_json_get", (value, key) => jsonOutput(jsonAt(value, [key])));
+  fn("pg_boolean_json_text", (value) => {
+    const parsed = parseJson(value);
+    if (parsed === true || parsed === 1 || parsed === "true" || parsed === "t") return "true";
+    if (parsed === false || parsed === 0 || parsed === "false" || parsed === "f") return "false";
+    return null;
+  });
   fn("pg_boolean", (value) => {
     const parsed = parseJson(value);
     if (parsed === true || parsed === 1 || parsed === "true" || parsed === "t") return 1;
@@ -479,12 +525,12 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   });
   fn("pg_json_text", (value, key) => {
     const got = jsonAt(value, [key]);
-    return got == null ? null : typeof got === "object" ? JSON.stringify(got) : String(got);
+    return got == null ? null : typeof got === "object" ? postgresJsonStringify(canonicalJson(got)) : String(got);
   });
   fn("pg_json_path", (value, path) => jsonOutput(jsonAt(value, pathParts(path))));
   fn("pg_json_path_text", (value, path) => {
     const got = jsonAt(value, pathParts(path));
-    return got == null ? null : typeof got === "object" ? JSON.stringify(got) : String(got);
+    return got == null ? null : typeof got === "object" ? postgresJsonStringify(canonicalJson(got)) : String(got);
   });
   fn("pg_json_or_array_contains", (left, right) => (contains(left, right) ? 1 : 0));
   fn("pg_json_key", (value, key) => {
@@ -707,32 +753,26 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     },
     { varargs: true },
   );
-  fn("sha256", (value) =>
-    createHash("sha256")
-      .update(String(value ?? ""))
-      .digest(),
-  );
+  fn("sha256", (value) => (value == null ? null : createHash("sha256").update(String(value)).digest()));
   fn(
     "digest",
     (value, algorithm) =>
-      createHash(String(algorithm ?? "sha256"))
-        .update(String(value ?? ""))
-        .digest(),
+      value == null
+        ? null
+        : createHash(String(algorithm ?? "sha256"))
+            .update(String(value))
+            .digest(),
     { varargs: true },
   );
   fn("encode", (value, encoding) => {
-    if (encoding === "hex")
-      return Buffer.from(value instanceof Uint8Array ? value : String(value ?? "")).toString("hex");
+    if (value == null) return null;
+    if (encoding === "hex") return Buffer.from(value instanceof Uint8Array ? value : String(value)).toString("hex");
     if (encoding === "base64")
-      return Buffer.from(value instanceof Uint8Array ? value : String(value ?? "")).toString("base64");
-    return String(value ?? "");
+      return Buffer.from(value instanceof Uint8Array ? value : String(value)).toString("base64");
+    return String(value);
   });
-  fn("convert_to", (value) => String(value ?? ""));
-  fn("md5", (value) =>
-    createHash("md5")
-      .update(String(value ?? ""))
-      .digest("hex"),
-  );
+  fn("convert_to", (value) => canonicalJsonText(value), { varargs: true });
+  fn("md5", (value) => (value == null ? null : createHash("md5").update(String(value)).digest("hex")));
 
   fn("char_length", (value) => String(value ?? "").length);
   fn("octet_length", (value) => new TextEncoder().encode(String(value ?? "")).length);

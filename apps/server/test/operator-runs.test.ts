@@ -817,7 +817,7 @@ test("a workspace's tool calls are found by its id and their dates, through the 
     "enable_bitmapscan",
   ]);
   expect(plan).toMatch(
-    /Index Scan using agent_run_steps_tool_calls_idx on agent_run_steps\s+Index Cond: \(\(org_id = .+ AND \(created_at >= .+ AND \(created_at < /,
+    /SEARCH agent_run_steps USING INDEX agent_run_steps_tool_calls_idx \(org_id=\? AND created_at>\? AND created_at<\?\)/,
   );
 });
 

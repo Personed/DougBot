@@ -1,6 +1,7 @@
 /** Emulates PostgreSQL data-modifying CTEs on SQLite by materializing each CTE in order. */
 
 import type { Database as SQLiteDatabase } from "bun:sqlite";
+import { pinSqliteNow } from "./sqlite-functions";
 
 interface CtePart {
   name: string;
@@ -175,6 +176,30 @@ function returningColumns(body: string) {
   });
 }
 
+function returningTargetTable(body: string) {
+  const text = body.trim();
+  const insert = /^insert\s+into\s+(?:"([^"]+)"|([a-z_]\w*))/i.exec(text);
+  if (insert) return insert[1] ?? insert[2] ?? null;
+  const update = /^update\s+(?:"([^"]+)"|([a-z_]\w*))/i.exec(text);
+  if (update) return update[1] ?? update[2] ?? null;
+  const remove = /^delete\s+from\s+(?:"([^"]+)"|([a-z_]\w*))/i.exec(text);
+  return remove?.[1] ?? remove?.[2] ?? null;
+}
+
+function expandedReturningColumns(sqlite: SQLiteDatabase, body: string) {
+  const columns = returningColumns(body);
+  if (!columns.includes("*")) return columns;
+  const table = returningTargetTable(body);
+  if (!table) return columns.filter((column) => column !== "*");
+  const rows = sqlite.prepare("select name from pragma_table_info(?)").all(table) as { name: string }[];
+  const expanded: string[] = [];
+  for (const column of columns) {
+    if (column === "*") expanded.push(...rows.map((row) => row.name));
+    else expanded.push(column);
+  }
+  return expanded;
+}
+
 function normalizeStored(value: unknown): unknown {
   if (value === undefined) return null;
   if (value instanceof Date) return value.getTime();
@@ -206,6 +231,7 @@ export function executeModifyingCte(
     for (const name of names) sqlite.exec(`drop table if exists temp."${name.replaceAll('"', '""')}"`);
   };
   drop();
+  const unpinNow = pinSqliteNow(sqlite);
   try {
     let used = 0;
     for (const part of parsed.parts) {
@@ -229,7 +255,7 @@ export function executeModifyingCte(
         if (error instanceof Error) error.message = `${error.message} (CTE ${part.name})`;
         throw error;
       }
-      let columns = rows[0] ? Object.keys(rows[0]) : returningColumns(part.body);
+      let columns = rows[0] ? Object.keys(rows[0]) : expandedReturningColumns(sqlite, part.body);
       // PostgreSQL allows a CTE only for its side effect; without RETURNING it exposes no row shape.
       // Materialize a dummy shape so the main statement can still run after the side effect.
       if (columns.length === 0) columns = ["__dougbot_side_effect"];
@@ -254,6 +280,7 @@ export function executeModifyingCte(
     const statement = prepareTranslated(parsed.main);
     return objectRows ? statement.all(...bound) : statement.values(...bound);
   } finally {
+    unpinNow();
     drop();
   }
 }

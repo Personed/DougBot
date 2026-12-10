@@ -535,8 +535,8 @@ export async function channelCard(
     topic: row.topic,
     visibility: row.visibility,
     audienceRoleIds: uuidArray(row.audience_role_ids),
-    isMember: row.is_member === true,
-    archived: row.archived === true,
+    isMember: sqlTrue(row.is_member),
+    archived: sqlTrue(row.archived),
     people: Number(row.people),
     agents: Number(row.agents),
   };

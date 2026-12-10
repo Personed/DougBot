@@ -283,7 +283,8 @@ export async function operatorRuns(db: Database, orgId: string, query: OperatorR
     // ponytail: past OPERATOR_RUN_ERROR_TEXTS different texts in the range the rarest are missed; a stored code
     // column on the run would make this one indexed filter.
     const found = await errorTexts(db, where);
-    const coded = found.texts.filter((e) => errorCodeOf(e.error, e.canceled) === query.errorCode);
+    const rows = found.texts.map((e) => ({ ...e, canceled: sqliteBoolean(e.canceled) === true }));
+    const coded = rows.filter((e) => errorCodeOf(e.error, e.canceled) === query.errorCode);
     if (coded.length === 0) return { runs: [], next: null };
     // The same text is another code on a canceled run: each side keeps its own texts.
     const texts = (canceled: boolean) => coded.filter((e) => e.canceled === canceled).map((e) => e.error);
@@ -321,7 +322,8 @@ export async function operatorRunErrors(db: Database, orgId: string, query: RunF
   const from = query.from ?? new Date(to.getTime() - OPERATOR_RUN_ERRORS_DAYS * 86_400_000);
   const { texts, more } = await errorTexts(db, runsIn(orgId, { ...query, from, to }));
   const byCode = new Map<string, { errorCode: string; runs: number; firstAt: Date; lastAt: Date }>();
-  for (const e of texts) {
+  for (const row of texts) {
+    const e = { ...row, canceled: sqliteBoolean(row.canceled) === true };
     const errorCode = errorCodeOf(e.error, e.canceled);
     if (!errorCode || (query.errorCode && errorCode !== query.errorCode)) continue;
     const seen = byCode.get(errorCode);
@@ -511,6 +513,8 @@ const USAGE_WAIT = sql`(${KIND} = 'error' and ${DATA}->>'reason' = 'usage_wait')
 /** An error step of a turn whose CLI the computer stopped for its silence (`brain_stalled`). */
 const STALLED = sql`(${KIND} = 'error' and ${DATA}->>'reason' = 'brain_stalled')`;
 
+const sqliteBoolean = (value: unknown) => (value == null ? null : value === true || value === 1 || value === "t");
+
 // Each fact is read only from the kind of step that writes it: on another kind the same name may hold text.
 const stepColumns = {
   seq: agentRunSteps.seq,
@@ -646,6 +650,8 @@ export async function operatorRunTrace(
     const paused = listedOf(PAUSE_SOURCES, pauseSource);
     return {
       ...s,
+      builtIn: sqliteBoolean(s.builtIn),
+      isError: sqliteBoolean(s.isError),
       tool: codeOf(s.tool),
       connector: s.connector ? cutText(s.connector, 100) : null,
       refusal: codeOf(s.refusal),
@@ -847,6 +853,7 @@ export async function operatorToolCalls(
     to: found.to,
     calls: page.items.map(({ id, resultAt, inputHash, ...call }) => ({
       ...call,
+      builtIn: sqliteBoolean(call.builtIn) === true,
       tool: codeOf(call.tool),
       connector: call.connector ? cutText(call.connector, 100) : null,
       connectorKind: codeOf(call.connectorKind),
@@ -896,7 +903,7 @@ export async function operatorToolCallCounts(
     groups: rows.slice(0, query.limit).map(({ builtIn, ...g }) => ({
       ...g,
       group: query.groupBy === "agent" ? uuidOf(g.group) : codeOf(g.group),
-      builtIn: query.groupBy === "tool" ? builtIn : null,
+      builtIn: query.groupBy === "tool" ? sqliteBoolean(builtIn) : null,
     })),
     more: rows.length > query.limit,
   };
@@ -1073,7 +1080,12 @@ export async function operatorTimeline(db: Database, orgId: string, query: Opera
     asksWhere(db, within("ask"), more),
   ]);
   const events = [
-    ...written.map((m) => ({ type: "message" as const, ...m })),
+    ...written.map((m) => ({
+      type: "message" as const,
+      ...m,
+      edited: sqliteBoolean(m.edited) === true,
+      deleted: sqliteBoolean(m.deleted) === true,
+    })),
     ...decisions.map((d) => ({ type: "routing" as const, ...routingOf(d) })),
     ...runs.map((r) => ({ type: "run" as const, at: r.createdAt, ...runOf(r) })),
     ...asks.map((a) => ({ type: "ask" as const, at: a.createdAt, ...a })),
@@ -1274,7 +1286,15 @@ export async function operatorExplainMessage(db: Database, messageId: string, op
             ? ("joined" as const)
             : ("answered_question" as const),
       run,
-      now,
+      now: {
+        ...now,
+        archived: sqliteBoolean(now.archived) === true,
+        held: sqliteBoolean(now.held) === true,
+        inChannel: sqliteBoolean(now.inChannel) === true,
+        autoReply: sqliteBoolean(now.autoReply),
+        mayTalk: sqliteBoolean(now.mayTalk),
+        overBudget: sqliteBoolean(now.overBudget) === true,
+      },
     };
   });
 

@@ -228,7 +228,12 @@ function replaceInfix(
     if (found < 0) return out.replaceAll("\uE100", "");
     const left = leftOperand(out, found);
     const right = rightOperand(out, found + operator.length);
-    if (!left || !right) return out.replaceAll("\uE100", "");
+    if (!left || !right) {
+      // A unary/sign '-' (and similar edge spellings) has no infix operands. Mark only the operator
+      // and keep scanning: one unparseable sign must not stop every later operator in the statement.
+      out = `${out.slice(0, found)}\uE100${operator}\uE100${out.slice(found + operator.length)}`;
+      continue;
+    }
     const replaced = replacement(out.slice(left[0], left[1]), out.slice(right[0], right[1]));
     const fallback = `${out.slice(left[0], left[1])}\uE100${operator}\uE100${out.slice(right[0], right[1])}`;
     out = out.slice(0, left[0]) + (replaced ?? fallback) + out.slice(right[1]);
@@ -1010,7 +1015,11 @@ function quoteJsonBooleanArguments(sql: string) {
     if (close === open) return out;
     const inner = out.slice(open + 1, close - 1);
     const quoted = splitTopLevel(inner)
-      .map((part) => (/^(true|false)$/i.test(part.trim()) ? `'${part.trim().toLowerCase()}'` : part))
+      .map((part) => {
+        const text = part.trim();
+        if (/^\?\s*::\s*boolean$/i.test(text)) return "pg_boolean_json_text(?)";
+        return /^(true|false)$/i.test(text) ? `'${text.toLowerCase()}'` : part;
+      })
       .join(",");
     out = `${out.slice(0, open + 1)}${quoted}${out.slice(close - 1)}`;
     pattern.lastIndex = close;
@@ -1311,6 +1320,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceArrayConstructors(sql);
   sql = replaceUuidBitClock(sql);
   sql = sql.replace(/\b(true|false)::jsonb/gi, "'$1'");
+  sql = quoteJsonBooleanArguments(sql);
   sql = stripCasts(replaceUuidCasts(replaceDateCasts(preserveNumericCasts(sql))));
   sql = replaceIntervals(sql);
   sql = replaceNamedMakeInterval(sql);
@@ -1338,12 +1348,6 @@ export function translatePostgresSql(input: string) {
   sql = rewriteInsertSelectUpsert(sql);
   sql = rewriteConflictTargets(sql);
 
-  // PostgreSQL regular-expression operators.
-  sql = replaceInfix(sql, "!~*", (left, right) => `not pg_regex_match(${left}, ${right}, 'i')`);
-  sql = replaceInfix(sql, "!~", (left, right) => `not pg_regex_match(${left}, ${right}, '')`);
-  sql = replaceInfix(sql, "~*", (left, right) => `pg_regex_match(${left}, ${right}, 'i')`);
-  sql = replaceInfix(sql, "~", (left, right) => `pg_regex_match(${left}, ${right}, '')`);
-
   // JSON and array infix operators. The order matters: longer operators first.
   sql = replaceInfix(sql, "#>", (left, right) => `pg_json_path(${left}, ${right})`);
   sql = replaceInfix(sql, "#>>", (left, right) => `pg_json_path_text(${left}, ${right})`);
@@ -1361,12 +1365,18 @@ export function translatePostgresSql(input: string) {
     const quotedString = /^'[^']*'$/.test(text) && !/^'\d+(?:\.\d+)?'$/.test(text);
     // Drizzle parameters lose their PostgreSQL `::text` cast with the other casts. The JSON uses in the app all
     // subtract a string id from a JSON value produced by a JSON operator/function; arithmetic on numbers never does.
-    const jsonLeft = /coalesce\s*\(\s*pg_json|pg_json_remove/.test(left);
+    const jsonLeft = /pg_json/.test(left);
     return quotedString || (text === "?" && jsonLeft) ? `pg_json_remove(${left}, ${right})` : null;
   });
   sql = replaceInfix(sql, "?|", (left, right) => `pg_json_any_key(${left}, ${right})`, true);
   sql = replaceInfix(sql, "?&", (left, right) => `pg_json_all_keys(${left}, ${right})`, true);
   sql = replaceInfix(sql, "?", (left, right) => `pg_json_key(${left}, ${right})`, true);
+
+  // PostgreSQL regular-expression operators.
+  sql = replaceInfix(sql, "!~*", (left, right) => `not pg_regex_match(${left}, ${right}, 'i')`);
+  sql = replaceInfix(sql, "!~", (left, right) => `not pg_regex_match(${left}, ${right}, '')`);
+  sql = replaceInfix(sql, "~*", (left, right) => `pg_regex_match(${left}, ${right}, 'i')`);
+  sql = replaceInfix(sql, "~", (left, right) => `pg_regex_match(${left}, ${right}, '')`);
 
   // PostgreSQL spellings that SQLite does not know. Parameters stay in their original order.
   sql = sql.replace(/\bnow\s*\(\s*\)/gi, "pg_now()");

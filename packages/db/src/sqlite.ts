@@ -13,7 +13,7 @@ import { drizzle as drizzleSqliteProxy } from "drizzle-orm/sqlite-proxy";
 import sqliteBaselineFile from "../migrations-sqlite/0000_sqlite_baseline.sql" with { type: "file" };
 import * as schema from "./schema";
 import { executeModifyingCte } from "./sqlite-cte";
-import { clearSqliteLocalSettings, registerSqliteFunctions } from "./sqlite-functions";
+import { clearSqliteLocalSettings, pinSqliteNow, registerSqliteFunctions } from "./sqlite-functions";
 import { sqliteParameterRepeat, sqliteParamRotation, translatePostgresSql } from "./sqlite-sql";
 import { tracingLogger } from "./trace";
 
@@ -62,14 +62,32 @@ class Mutex {
   }
 }
 
+function canonicalJsonParam(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalJsonParam);
+  if (
+    !value ||
+    typeof value !== "object" ||
+    value instanceof Date ||
+    value instanceof Uint8Array ||
+    value instanceof ArrayBuffer
+  )
+    return value;
+  // PostgreSQL jsonb stores object keys ordered by key length, then lexicographically.
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .sort(([a], [b]) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, item]) => [key, canonicalJsonParam(item)]),
+  );
+}
+
 function normalizeParam(value: unknown): unknown {
   if (value === undefined) return null;
   if (value instanceof Date) return value.getTime();
   if (typeof value === "boolean") return value ? 1 : 0;
   if (typeof value === "bigint") return Number(value);
-  if (Array.isArray(value)) return JSON.stringify(value);
+  if (Array.isArray(value)) return JSON.stringify(canonicalJsonParam(value));
   if (value && typeof value === "object" && !(value instanceof Uint8Array) && !(value instanceof ArrayBuffer)) {
-    return JSON.stringify(value);
+    return JSON.stringify(canonicalJsonParam(value));
   }
   return value;
 }
@@ -115,8 +133,6 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     return statement;
   };
 
-  const prepare = (text: string) => prepareTranslated(translatePostgresSql(text));
-
   const executeDirect = async (text: string, params: unknown[], method: string, objectRows = false) => {
     try {
       return await executePrepared(text, params, method, objectRows);
@@ -130,7 +146,7 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   };
 
   const executePrepared = async (text: string, params: unknown[], method: string, objectRows = false) => {
-    tracingLogger.logQuery();
+    tracingLogger.logQuery(text as never, params as never);
     const addColumn =
       /^\s*alter\s+table\s+(?:"([^"]+)"|([a-z_]\w*))\s+add\s+column\s+if\s+not\s+exists\s+(?:"([^"]+)"|([a-z_]\w*))/i.exec(
         text,
@@ -188,7 +204,7 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       return { rows };
     },
     undefined,
-    { schema, casing: "snake_case", logger: tracingLogger },
+    { schema, casing: "snake_case", logger: { logQuery() {} } },
   );
 
   // Emit pg-core's DISTINCT ON spelling for the compatibility method above. The SQLite
@@ -212,6 +228,19 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
 
   installSelectDistinctOn(db);
   (db as any).__dougbotSqlite = true;
+  Object.defineProperty(db, "__dougbotSqliteExplain", {
+    value: (text: string, params: unknown[]) => {
+      const translated = translatePostgresSql(text);
+      const normalized = params.map(normalizeParam);
+      const moved = sqliteParamRotation(translated);
+      const rotated = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;
+      const repeat = sqliteParameterRepeat(translated);
+      const ordered = repeat > 1 ? Array.from({ length: repeat }, () => rotated).flat() : rotated;
+      return sqlite.prepare(`explain query plan ${translated}`).all(...(ordered as never[])) as {
+        detail: string;
+      }[];
+    },
+  });
 
   // sqlite-proxy implements async transactions, but it has no connection-wide exclusion. Wrap it:
   // the transaction itself holds the mutex and nested transactions use savepoints unchanged.
@@ -234,9 +263,11 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     const withExecute = async (tx: any) => run(prepareTransaction(tx));
     if (transactionContext.getStore()) return transaction(withExecute, config);
     return mutex.runExclusive(async () => {
+      const unpinNow = pinSqliteNow(sqlite);
       try {
         return await transactionContext.run({ transaction: true }, () => transaction(withExecute, config));
       } finally {
+        unpinNow();
         clearSqliteLocalSettings(sqlite);
       }
     });

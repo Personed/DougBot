@@ -424,6 +424,13 @@ export async function planOfLast(t: TestServer, table: string, read: () => Promi
     tracingLogger.logQuery = counts;
   }
   const [statement = "", params = []] = seen.filter(([query]) => query.includes(`from "${table}"`)).at(-1) ?? [];
+  const sqliteExplain = (
+    t.db as unknown as { __dougbotSqliteExplain?: (q: string, p: unknown[]) => { detail: string }[] }
+  ).__dougbotSqliteExplain;
+  if (sqliteExplain)
+    return sqliteExplain(statement, params)
+      .map((row) => row.detail)
+      .join("\n");
   const written = statement.replace(/\$(\d+)/g, (_, n) => `'${params[Number(n) - 1]}'`);
   return t.db.transaction(async (tx) => {
     for (const setting of ["enable_seqscan", ...off]) await tx.execute(sql.raw(`set local ${setting} = off`));
