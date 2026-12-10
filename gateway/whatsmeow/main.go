@@ -209,7 +209,11 @@ func (s *server) withAuth(next http.HandlerFunc) http.HandlerFunc {
 			switch {
 			case adminOnly:
 			case pathRef != "":
+				// A digest proves its bearer knows the token even when the instance row is already gone; the handler
+				// then answers the 404 the core reconciles, instead of hiding it behind a 401.
 				if row, err := s.instanceByRef(r.Context(), pathRef); err == nil && key == row.Token {
+					allowed = true
+				} else if key == pathRef || tokenRef(key) == pathRef {
 					allowed = true
 				}
 			case pathRef == "":

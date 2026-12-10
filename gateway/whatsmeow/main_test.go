@@ -120,6 +120,24 @@ func TestAuthScopesInstanceTokens(t *testing.T) {
 	}
 }
 
+func TestMissingInstanceAnswersNotFoundToTokenPreimage(t *testing.T) {
+	s := testServer(t)
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /instances/{token}/status", s.withAuth(s.instanceStatus))
+	for _, tc := range []struct {
+		key  string
+		want int
+	}{{"tok", 404}, {"wrong", 401}} {
+		req := httptest.NewRequest(http.MethodGet, "/instances/"+tokenRef("tok")+"/status", nil)
+		req.Header.Set("apikey", tc.key)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Fatalf("missing instance with %s: got %d want %d (%s)", tc.key, rec.Code, tc.want, rec.Body.String())
+		}
+	}
+}
+
 func TestAuthFailsClosedWithoutAdminKey(t *testing.T) {
 	s := testServer(t)
 	s.adminKey = ""
