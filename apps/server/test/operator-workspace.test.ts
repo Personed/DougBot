@@ -877,7 +877,7 @@ test("a page of the audit log continues from the stored time itself, in an order
   );
   expect(read).toEqual([...close].reverse());
   expect(plan).toMatch(
-    /^Limit\s+->\s+Incremental Sort\s+Sort Key: created_at DESC, id DESC\s+Presorted Key: created_at\s+->\s+Index Scan Backward using audit_log_org_id_created_at_index on audit_log/,
+    /^SEARCH audit_log USING INDEX audit_log_org_id_created_at_idx \(org_id=\? AND created_at>\? AND created_at<\?\)\nUSE TEMP B-TREE FOR LAST TERM OF ORDER BY/,
   );
 });
 
@@ -1031,11 +1031,7 @@ test("questions and requests for a secret are found by their workspace and their
     const plan = await planOfLast(t, table, () => get(`/orgs/${ADA}/asks?from=2026-01-01T00:00:00Z`), [
       "enable_bitmapscan",
     ]);
-    expect(plan).toMatch(
-      new RegExp(
-        `Index Scan using ${table}_org_id_created_at_index on ${table}\\s+Index Cond: \\(\\(org_id = .+ AND \\(created_at >= `,
-      ),
-    );
+    expect(plan).toContain(`SEARCH ${table} USING INDEX ${table}_org_id_created_at_idx (org_id=? AND created_at>?)`);
   }
 });
 
