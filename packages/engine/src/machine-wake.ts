@@ -119,7 +119,7 @@ export async function machineActivity(
   const wanted = row.wantedAt !== null && now.getTime() - row.wantedAt.getTime() < WANTED_BUSY_MS;
   const times = [row.runAt, row.taskAt, row.wantedAt, row.seenAt].filter((d): d is Date => d !== null);
   return {
-    busy: row.working || wanted,
+    busy: row.working === true || (row.working as unknown) === 1 || (row.working as unknown) === "t" || wanted,
     lastUsedAt: times.length ? new Date(Math.max(...times.map((d) => d.getTime()))) : null,
   };
 }
