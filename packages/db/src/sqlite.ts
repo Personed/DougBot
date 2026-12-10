@@ -20,11 +20,17 @@ import { tracingLogger } from "./trace";
 /** The file of a `sqlite:///…` database URL; null for any other URL. */
 export function sqliteFolder(url: string): string | null {
   const match = /^sqlite:\/\/\/(.+)$/.exec(url);
-  return match ? `/${match[1]}` : null;
+  if (!match) return null;
+  const file = match[1]!;
+  // Windows absolute paths carry their drive letter; a leading slash would make `C:/...` invalid there.
+  return /^[A-Za-z]:\//.test(file) ? file : `/${file}`;
 }
 
 /** The database URL of an absolute file path. */
-export const sqliteUrl = (file: string) => `sqlite:///${file.startsWith("/") ? file.slice(1) : file}`;
+export const sqliteUrl = (file: string) => {
+  const normalized = file.replace(/\\/g, "/");
+  return `sqlite:///${normalized.startsWith("/") ? normalized.slice(1) : normalized}`;
+};
 
 // PostgreSQL locking reads are no-ops on the serialized embedded connection.
 if (!(SQLiteSelectQueryBuilderBase.prototype as any).for) {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { openSqliteDatabase } from "../src/sqlite";
+import { openSqliteDatabase, sqliteFolder, sqliteUrl } from "../src/sqlite";
 import { translatePostgresSql } from "../src/sqlite-sql";
 
 const scores = sqliteTable("compat_scores", {
@@ -11,6 +11,11 @@ const scores = sqliteTable("compat_scores", {
 });
 
 describe("embedded SQLite PostgreSQL compatibility", () => {
+  test("database URLs round-trip POSIX and Windows file paths", () => {
+    expect(sqliteFolder(sqliteUrl("/tmp/dougbot.db"))).toBe("/tmp/dougbot.db");
+    expect(sqliteFolder(sqliteUrl("C:\\Users\\ana\\data\\dougbot.db"))).toBe("C:/Users/ana/data/dougbot.db");
+  });
+
   test("selectDistinctOn keeps the first row of each key in the query's order", async () => {
     const handle = openSqliteDatabase(":memory:");
     try {
