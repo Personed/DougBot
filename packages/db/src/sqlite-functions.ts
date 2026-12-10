@@ -159,7 +159,12 @@ function temporalMs(value: unknown): number | null {
   if (typeof value === "string") {
     if (/^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
     const parsed = Date.parse(value);
-    if (!Number.isNaN(parsed)) return parsed;
+    if (!Number.isNaN(parsed)) {
+      // JavaScript's Date drops everything past milliseconds; the stored value keeps PostgreSQL's
+      // microsecond precision as a fractional millisecond (INTEGER affinity still stores it as REAL).
+      const fraction = /\.\d{3}(\d+)(?:Z|[+-]\d\d:?\d\d)?$/.exec(value)?.[1];
+      return fraction ? parsed + Number(fraction.padEnd(3, "0")) / 1000 : parsed;
+    }
   }
   return Number(value) || 0;
 }
@@ -169,7 +174,13 @@ function pad(value: number, size = 2) {
 }
 
 function formatTimestamp(ms: number, format: unknown) {
-  const date = new Date(ms);
+  const whole = Math.floor(ms);
+  const fraction = ms - whole;
+  const date = new Date(whole);
+  const millisecond = date.getUTCMilliseconds();
+  // A REAL at epoch-millisecond scale cannot carry single microseconds exactly. Quantize them so a
+  // timestamp formatted and parsed again lands on the same stored value; hundred-microsecond input still differs.
+  const microsecond = Math.min(999999, Math.round((millisecond * 1000 + fraction * 1_000) / 100) * 100);
   const replacements: Record<string, string> = {
     YYYY: pad(date.getUTCFullYear(), 4),
     MM: pad(date.getUTCMonth() + 1),
@@ -180,7 +191,7 @@ function formatTimestamp(ms: number, format: unknown) {
     MI: pad(date.getUTCMinutes()),
     SS: pad(date.getUTCSeconds()),
     MS: pad(date.getUTCMilliseconds(), 3),
-    US: `${pad(date.getUTCMilliseconds(), 3)}000`,
+    US: pad(microsecond, 6),
     TZH: "+00",
     TZM: "00",
     AM: date.getUTCHours() < 12 ? "AM" : "PM",
@@ -444,7 +455,8 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     const ms = temporalMs(value);
     if (ms === null) return null;
     const p = partsInZone(ms, zone);
-    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, ms % 1000);
+    const milliseconds = ((ms % 1000) + 1000) % 1000;
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, 0) + milliseconds;
   });
   fn("date_trunc", (unit, value) => {
     const ms = temporalMs(value);

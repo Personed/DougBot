@@ -1446,6 +1446,14 @@ function unwrapParenthesizedCteSelect(sql: string) {
   return sql.slice(0, pos) + sql.slice(pos + 1, endMain - 1);
 }
 
+/** ISO timestamp literals type themselves in PostgreSQL; SQLite would keep them as TEXT unless converted. */
+function replaceIsoTimestampLiterals(sql: string) {
+  return sql.replace(
+    /'((?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))'/g,
+    "pg_timestamp('$1')",
+  );
+}
+
 export function translatePostgresSql(input: string) {
   distinctOnMoved = 0;
   let sql = stripSqlComments(input);
@@ -1453,7 +1461,7 @@ export function translatePostgresSql(input: string) {
   // statement through every PostgreSQL rewrite costs seconds without changing it.
   if (
     /^\s*insert\s+into\s+(?:"[^"]+"|[a-z_]\w*)\s*\(/i.test(sql) &&
-    !/::|\b(?:on\s+conflict|any|all|unnest|lateral|now|clock_timestamp|current_timestamp|array_agg|jsonb?_agg|generate_series)\b|\b(?:->>|->|#>>|#>|@>|<@|&&|\?\||\?&|\boperator\()/i.test(
+    !/::|\dT\d\d:|\b(?:on\s+conflict|any|all|unnest|lateral|now|clock_timestamp|current_timestamp|array_agg|jsonb?_agg|generate_series)\b|\b(?:->>|->|#>>|#>|@>|<@|&&|\?\||\?&|\boperator\()/i.test(
       sql,
     )
   )
@@ -1561,6 +1569,7 @@ export function translatePostgresSql(input: string) {
   sql = sql.replace(/\blateral\s+/gi, "");
   sql = rewriteDeleteUsing(sql);
   sql = replaceEscapeStrings(sql);
+  sql = replaceIsoTimestampLiterals(sql);
   sql = unwrapParenthesizedCteSelect(sql);
   sql = unwrapSelectBranches(sql);
   sql = unwrapWholeParenthesizedSelect(sql);
