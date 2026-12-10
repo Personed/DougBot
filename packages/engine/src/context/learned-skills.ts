@@ -474,7 +474,9 @@ export async function createSkillAsAgent(
       slug: skills.slug,
       name: skills.name,
       description: sql<string>`coalesce(${skillRevisions.description}, ${skills.description})`,
-      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
     })
     .from(agentSkills)
     .innerJoin(skills, eq(skills.id, agentSkills.skillId))
@@ -679,7 +681,10 @@ export async function promoteHowTos(deps: ContextDeps, orgId: string, skillAfter
   );
   const spread = rowsOf<{ item_id: string; n: number }>(
     await db.execute(sql`select u.item_id,
-        greatest(count(distinct (r.channel_id, r.thread_root_id)), count(distinct (r.created_at at time zone 'utc')::date))::int as n
+        greatest(
+          count(distinct coalesce(r.channel_id::text, '') || '|' || coalesce(r.thread_root_id::text, '')),
+          count(distinct (r.created_at at time zone 'utc')::date)
+        )::int as n
       from ${contextUsage} u join ${agentRuns} r on r.id = u.run_id and r.org_id = u.org_id
       where u.org_id = ${orgId}::uuid and r.status = 'done' and u.item_id in (${ids})
       group by u.item_id`),
@@ -1038,7 +1043,9 @@ export async function saveReviewedSkill(
           slug: skills.slug,
           name: skills.name,
           description: sql<string>`coalesce(${skillRevisions.description}, ${skills.description})`,
-          metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+          metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+            (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+          ),
         })
         .from(agentSkills)
         .innerJoin(skills, eq(skills.id, agentSkills.skillId))

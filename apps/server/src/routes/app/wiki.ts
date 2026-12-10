@@ -1,4 +1,5 @@
 import { connectorOAuthApps } from "@dougbot/config";
+import { requirePermission } from "@dougbot/engine/organizations";
 import {
   appendSourceToWiki,
   createPageFromSource,
@@ -13,12 +14,8 @@ import {
   listWikiPages,
   listWikiVersions,
   moveWikiPage,
-  parseWikiLinks,
   purgeWikiPages,
-  readGithubNotes,
   renameWikiPage,
-  requirePermission,
-  resolveWikiTargets,
   restoreWikiPage,
   restoreWikiPages,
   setWikiFolderAudience,
@@ -38,7 +35,9 @@ import {
   type WikiDeps,
   wikiGraph,
   wikiTree,
-} from "@dougbot/engine";
+} from "@dougbot/engine/wiki";
+import { readGithubNotes } from "@dougbot/engine/wiki-github";
+import { parseWikiLinks, resolveWikiTargets } from "@dougbot/engine/wiki-links";
 import { createRoute, z } from "@hono/zod-openapi";
 import { errorResponse } from "../../http/errors";
 import { githubAppOf } from "../github-app";

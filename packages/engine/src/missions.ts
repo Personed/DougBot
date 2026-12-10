@@ -815,7 +815,7 @@ export async function missionViews(
         commands: mayAct(role) ? (commands.get(r.id) ?? 0) : 0,
         deliveries: mayAct(role) ? (deliveriesOf.get(r.id) ?? 0) : 0,
       },
-      joinRequested: role === "none" && join?.mine === true,
+      joinRequested: role === "none" && sqlTrue(join?.mine),
       runningTasks: runningOf.get(r.id) ?? 0,
       machine: m
         ? {
@@ -3371,7 +3371,7 @@ export async function eligibleMissionAgents(deps: Pick<MissionDeps, "db">, userI
       order by agents.name`),
   );
   const list = rows.map((r): EligibleAgent => {
-    const canManage = r.manages === true || (r.owner_user_id != null && r.owner_user_id === userId);
+    const canManage = sqlTrue(r.manages) || (r.owner_user_id != null && r.owner_user_id === userId);
     const machine = r.machine_id
       ? {
           id: r.machine_id,
@@ -3482,6 +3482,8 @@ export async function getTaskOutput(
     truncated: lines.length > tail || kept.length >= RECENT_LINES,
   };
 }
+
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 
 export {
   answerers as missionAnswerers,

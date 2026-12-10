@@ -19,28 +19,31 @@ export const TURN_THREAD_AFTER_MS = 30_000;
  */
 export async function openTurnThread(tx: Executor, runId: string, messageId: string): Promise<boolean> {
   const rows = rowsOf<{ asker: string }>(
-    await tx.execute(sql`with moved as (
-        update agent_runs r set thread_root_id = m.id, reply_in_thread = true, updated_at = now()
-        from messages m, messages q, channels c
+    await tx.execute(sql`with candidates as (
+        select r.id, q.author_user_id as asker
+        from agent_runs r, messages m, messages q, channels c
         where r.id = ${runId}::uuid and r.status in ('queued', 'running') and r.work_id is null and not r.background
           and ${inChannelRun(sql`r`)}
           and m.org_id = r.org_id and m.id = ${messageId}::uuid
           and m.channel_id = r.channel_id and m.thread_id is null
           and q.org_id = r.org_id and q.id = r.trigger_message_id and q.author_type = 'person'
           and c.id = r.channel_id and c.kind = 'channel'
-        returning r.org_id, r.channel_id, q.author_user_id as asker
+      ), moved as (
+        update agent_runs r set thread_root_id = ${messageId}::uuid, reply_in_thread = true, updated_at = now()
+        where exists (select 1 from candidates cand where cand.id = r.id)
+        returning r.id, r.org_id, r.channel_id
       ), marked as (
-        update messages mm set meta = mm.meta || jsonb_build_object('turnThread', jsonb_build_object('askedBy', mv.asker))
-        from moved mv
-        where mm.org_id = mv.org_id and mm.id = ${messageId}::uuid
+        update messages mm set meta = mm.meta || jsonb_build_object('turnThread', jsonb_build_object('askedBy', (select cand.asker from candidates cand)))
+        where mm.id = ${messageId}::uuid and exists (select 1 from moved mv where mv.org_id = mm.org_id)
         returning mm.id
       ), followed as (
         insert into thread_follows (org_id, channel_id, root_message_id, user_id, following)
-        select org_id, channel_id, ${messageId}::uuid, asker, true from moved
+        select mv.org_id, mv.channel_id, ${messageId}::uuid, cand.asker, true from moved mv
+        join candidates cand on cand.id = mv.id
         on conflict do nothing
         returning user_id
       )
-      select asker from moved
+      select cand.asker from moved mv join candidates cand on cand.id = mv.id
       union all
       select null from agent_runs r where r.id = ${runId}::uuid and r.thread_root_id = ${messageId}::uuid
         and r.reply_in_thread and not exists (select 1 from moved)`),

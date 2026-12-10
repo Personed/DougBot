@@ -6,7 +6,7 @@ import {
   REPORTS_PER_HOUR,
   reportMessage,
   unblockPerson,
-} from "@dougbot/engine";
+} from "@dougbot/engine/safety";
 import { createRoute, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { apiError } from "../../http/errors";

@@ -711,7 +711,7 @@ describe("what a workspace's files take", () => {
     const plan = rowsOf<{ "QUERY PLAN": string }>(await f.db.execute(sql`explain ${drive.getSQL()}`))
       .map((row) => row["QUERY PLAN"])
       .join("\n");
-    expect(plan).toContain("Index");
+    expect(plan).toMatch(/Index|INDEX/);
     expect(plan).not.toMatch(/Seq Scan on artifact/);
   }, 120_000);
 });

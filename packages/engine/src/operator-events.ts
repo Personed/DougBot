@@ -216,7 +216,7 @@ const NEXT_XACT = sql`pg_snapshot_xmax(pg_current_snapshot())`;
 
 async function pastNextXact(db: Executor, xactId: string) {
   const [row] = rowsOf<{ past: boolean }>(await db.execute(sql`select ${xactId}::xid8 >= ${NEXT_XACT} as past`));
-  return row?.past === true;
+  return row?.past === true || (row?.past as unknown) === 1 || (row?.past as unknown) === "t";
 }
 
 /**

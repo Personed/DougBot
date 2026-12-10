@@ -1,40 +1,34 @@
 /**
  * `agentes-server`: DougBot with nothing else to install (native mode, ADR 0060 §2). One program
- * whose database is built in (PGlite: `DATABASE_URL=pglite:///<folder>`), keeping everything in one
+ * whose database is embedded SQLite (`DATABASE_URL=sqlite:///<file>`), keeping everything in one
  * folder, `--data` (`~/.agentes` by default):
  *
  *   .env             the settings, mode 600; variables already in the environment win over it
- *   db/              the database
+ *   data/dougbot.db  the database
  *   files/           uploaded files (FILES_DIR)
  *   logs/server.log  the log, 5 MB × 3
  *   server.lock      the pid of the one process using the folder
  *   server.json      written once it listens, removed when it stops
- *   backups/         what an upgrade's restore moved aside
- *   db.lock          the database's own lock, held by the process that has it open
  *
  * It listens on 127.0.0.1 only and answers only its own addresses (`ownHostsOnly`).
  */
 import { randomBytes } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import { join, resolve } from "node:path";
 import { format, parseArgs } from "node:util";
 import { loadConfig } from "@dougbot/config";
-import {
-  createDatabase,
-  DatabaseInUseError,
-  dumpPglite,
-  folderLockFile,
-  folderVersion,
-  isEmptyFolder,
-  openPglite,
-  PG_MAJOR,
-  PGLITE_VERSION,
-  PgMajorMismatchError,
-  pgliteUrl,
-  restorePglite,
-} from "@dougbot/db";
-import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@dougbot/engine";
+import { createDatabase, openSqliteDatabase, sqliteUrl } from "@dougbot/db";
+import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@dougbot/engine/password-link";
 import { INSTALL_DOCS_URL } from "@dougbot/i18n/help";
 import { envEntries, upsertEnv } from "@dougbot/setup/src/lib";
 import { expandHome } from "../runner/config";
@@ -75,11 +69,9 @@ Usage:
   agentes-server migrate [--data <folder>]
       Updates the database to this version, then exits.
   agentes-server db dump [--data <folder>] [--out <file>]
-      The whole database as SQL (to the screen without --out). psql restores it into the
-      Postgres of the Docker install.
+      A binary copy of the SQLite database (to the screen without --out).
   agentes-server db restore [--data <folder>] --in <file>
-      Puts a dump into a folder with no database yet, or with one this version can't open (an
-      upgrade: that one moves to backups/).
+      Puts a copied SQLite database into a folder with no database yet.
   agentes-server db check [--data <folder>]
       Opens the database and prints what wrote it.
   agentes-server telemetry [--data <folder>]
@@ -93,23 +85,19 @@ Usage:
       Starts it with this computer: at login on macOS, and from boot on Linux.
 
 Exit codes: 0 stopped, 1 an error, 3 another agentes-server uses the folder, 4 the database needs
-an upgrade (db dump with the previous version, then db restore with this one), 5 the port is taken,
+4 reserved for upgrades of older builds, 5 the port is taken,
 6 another build (such as agentes.chat) migrated the database, so this one never opens it.`;
 
 /** What a data folder holds. */
 export function nativeFiles(dir: string) {
   return {
     env: join(dir, ".env"),
-    db: join(dir, "db"),
+    db: join(dir, "data", "dougbot.db"),
     files: join(dir, "files"),
     log: join(dir, "logs", "server.log"),
     ready: join(dir, "server.json"),
-    backups: join(dir, "backups"),
   };
 }
-
-/** Where a restore builds the new database, and where it waits once complete, before taking `db`'s place. */
-const restoreFolders = (db: string) => ({ building: `${db}.new`, complete: `${db}.restored` });
 
 const ENV_HEADER = `# DougBot on this computer, with its database built in (agentes-server). The guide:
 # ${INSTALL_DOCS_URL}. DOUGBOT_SECRET encrypts the keys stored in the database: it
@@ -153,7 +141,8 @@ async function nativeEnv(dir: string, env: NodeJS.ProcessEnv = process.env) {
   env.PUBLIC_URL ??= `http://127.0.0.1:${env.PORT}`;
   env.INSTALL_MODE ??= "native";
   env.WEB_DIR ??= join(PACKAGE, "web");
-  env.DATABASE_URL = pgliteUrl(files.db);
+  mkdirSync(join(dir, "data"), { recursive: true, mode: 0o700 });
+  env.DATABASE_URL = sqliteUrl(files.db);
   env.FILES_DIR = files.files;
   env.HOST = "127.0.0.1";
   env.NODE_ENV = "production";
@@ -195,9 +184,6 @@ function lockFolder(dir: string): LockResult {
   const lock = acquireLock(dir, "server", { file: LOCK_FILE });
   if (!lock.ok) return lock;
   process.once("exit", lock.release);
-  const { db } = nativeFiles(dir);
-  const { complete } = restoreFolders(db);
-  if (!existsSync(db) && existsSync(complete)) renameSync(complete, db);
   return lock;
 }
 
@@ -263,8 +249,6 @@ async function run(dir: string, untilStdinEnds = false): Promise<number> {
   try {
     await startServer({ edition: "selfhost", ownHostsOnly: true });
   } catch (error) {
-    if (error instanceof PgMajorMismatchError) return fail(EXIT.upgrade, error.message);
-    if (error instanceof DatabaseInUseError) return fail(EXIT.locked, error.message);
     if ((error as { code?: string }).code === "EADDRINUSE") return fail(EXIT.port, `Port ${port} is taken.`);
     return fail(EXIT.error, `DougBot didn't start: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -277,8 +261,7 @@ async function run(dir: string, untilStdinEnds = false): Promise<number> {
       url: `http://127.0.0.1:${port}`,
       publicUrl,
       startedAt: new Date().toISOString(),
-      pglite: PGLITE_VERSION,
-      pgMajor: PG_MAJOR,
+      storage: "sqlite",
     })}\n`,
   );
   stdin?.up();
@@ -303,49 +286,47 @@ async function dump(dir: string, out: string | undefined): Promise<number> {
   const lock = lockFolder(dir);
   if (!lock.ok) return fail(EXIT.locked, lockedMessage(dir, lock.holder.pid));
   const { db } = nativeFiles(dir);
-  if (isEmptyFolder(db)) return fail(EXIT.error, `There is no database in ${dir} yet.`);
-  const text = await dumpPglite(db);
-  if (out) writeFileSync(resolve(out), text, { mode: 0o600 });
-  else await Bun.write(Bun.stdout, text);
+  if (!existsSync(db)) return fail(EXIT.error, `There is no database in ${dir} yet.`);
+  const handle = openSqliteDatabase(db);
+  try {
+    handle.sqlite.exec("pragma wal_checkpoint(truncate)");
+  } finally {
+    await handle.close();
+  }
+  if (out) {
+    copyFileSync(db, resolve(out));
+    if (process.platform !== "win32") chmodSync(resolve(out), 0o600);
+  } else await Bun.write(Bun.stdout, readFileSync(db));
   return EXIT.ok;
 }
 
-/**
- * Into a folder with no database yet; or, when its database is another Postgres major's (an upgrade),
- * in its place, the old one moved to `backups/`. A database this version can open is never written over.
- * The new database is built aside and takes `db`'s place only once complete, so a restore that fails or
- * stops halfway leaves the folder as it was.
- */
+/** Into a folder with no database yet. A database this version can open is never written over. */
 async function restore(dir: string, input: string): Promise<number> {
   const lock = lockFolder(dir);
   if (!lock.ok) return fail(EXIT.locked, lockedMessage(dir, lock.holder.pid));
   const files = nativeFiles(dir);
-  if (folderVersion(files.db)?.pgMajor === PG_MAJOR) {
+  if (existsSync(files.db)) {
     return fail(EXIT.error, `${files.db} already holds a database. Restore into a new folder (--data) instead.`);
   }
-  const text = readFileSync(resolve(input), "utf8");
-  const { building, complete } = restoreFolders(files.db);
-  // What a restore that stopped halfway left: its own copies only.
-  for (const leftover of [building, complete]) rmSync(leftover, { recursive: true, force: true });
+  mkdirSync(join(dir, "data"), { recursive: true, mode: 0o700 });
+  copyFileSync(resolve(input), files.db);
+  if (process.platform !== "win32") chmodSync(files.db, 0o600);
   try {
-    await restorePglite(building, text);
-    renameSync(building, complete);
-  } finally {
-    rmSync(building, { recursive: true, force: true });
-    rmSync(folderLockFile(building), { force: true });
-  }
-  if (!isEmptyFolder(files.db)) {
-    mkdirSync(files.backups, { recursive: true, mode: 0o700 });
-    const old = folderVersion(files.db);
-    const aside = join(
-      files.backups,
-      `db-${old ? `pg${old.pgMajor}` : "unknown"}-${new Date().toISOString().replace(/[:.]/g, "-")}`,
+    const handle = openSqliteDatabase(files.db);
+    try {
+      await handle.ping();
+    } finally {
+      await handle.close();
+    }
+  } catch (error) {
+    rmSync(files.db, { force: true });
+    rmSync(`${files.db}-wal`, { force: true });
+    rmSync(`${files.db}-shm`, { force: true });
+    return fail(
+      EXIT.error,
+      `That file isn't a SQLite database DougBot can open: ${error instanceof Error ? error.message : String(error)}`,
     );
-    renameSync(files.db, aside);
-    console.error(`Restored. The previous database is in ${aside}.`);
   }
-  rmSync(files.db, { recursive: true, force: true });
-  renameSync(complete, files.db);
   return EXIT.ok;
 }
 
@@ -353,23 +334,17 @@ async function check(dir: string): Promise<number> {
   const lock = lockFolder(dir);
   if (!lock.ok) return fail(EXIT.locked, lockedMessage(dir, lock.holder.pid));
   const { db } = nativeFiles(dir);
-  const found = folderVersion(db);
-  if (isEmptyFolder(db) || !found) {
+  if (!existsSync(db)) {
     console.log(JSON.stringify({ ok: false, error: `There is no database in ${dir} yet.` }));
     return EXIT.error;
   }
-  if (found.pgMajor !== PG_MAJOR) {
-    console.log(JSON.stringify({ ok: false, pgMajor: found.pgMajor, pglite: found.pglite }));
-    return EXIT.upgrade;
-  }
-  const { pg, ready } = openPglite(db);
+  const handle = openSqliteDatabase(db);
   try {
-    await ready;
-    await pg.query("select 1");
+    await handle.ping();
   } finally {
-    await pg.close();
+    await handle.close();
   }
-  console.log(JSON.stringify({ ok: true, pgMajor: PG_MAJOR, pglite: PGLITE_VERSION }));
+  console.log(JSON.stringify({ ok: true, storage: "sqlite" }));
   return EXIT.ok;
 }
 
@@ -377,7 +352,7 @@ async function check(dir: string): Promise<number> {
 async function telemetry(dir: string): Promise<number> {
   const lock = lockFolder(dir);
   if (!lock.ok) return fail(EXIT.locked, lockedMessage(dir, lock.holder.pid));
-  if (!folderVersion(nativeFiles(dir).db)) return fail(EXIT.error, `There is no database in ${dir} yet.`);
+  if (!existsSync(nativeFiles(dir).db)) return fail(EXIT.error, `There is no database in ${dir} yet.`);
   await nativeEnv(dir);
   const config = loadConfig();
   const database = createDatabase({ url: config.DATABASE_URL, poolMax: 1 });
@@ -398,7 +373,7 @@ async function telemetry(dir: string): Promise<number> {
 async function passwordLink(dir: string, email: string): Promise<number> {
   const lock = lockFolder(dir);
   if (!lock.ok) return fail(EXIT.locked, lockedMessage(dir, lock.holder.pid));
-  if (!folderVersion(nativeFiles(dir).db)) return fail(EXIT.error, `There is no database in ${dir} yet.`);
+  if (!existsSync(nativeFiles(dir).db)) return fail(EXIT.error, `There is no database in ${dir} yet.`);
   await nativeEnv(dir);
   const config = loadConfig();
   const database = createDatabase({ url: config.DATABASE_URL, poolMax: 1 });
@@ -423,7 +398,7 @@ export function serviceDefinition(dir: string, manager: "systemd" | "launchd"): 
     program: [join(PACKAGE, "bin", "agentes-server")],
     args: ["--data", dir],
     env: [[SERVICE_ENV, manager]],
-    // Stopped on purpose, a database that needs its upgrade or one another build migrated: starting again
+    // Stopped on purpose or one another build migrated: starting again
     // can't help. A folder or a port in use can free up, so those start again.
     finalExits: [EXIT.ok, ...FINAL_EXITS],
   };
@@ -502,7 +477,7 @@ async function runCommand(argv: string[]): Promise<number> {
       case "telemetry":
         return await telemetry(dir);
       case "version":
-        console.log(JSON.stringify({ version, pgMajor: PG_MAJOR, pglite: PGLITE_VERSION }));
+        console.log(JSON.stringify({ version, storage: "sqlite" }));
         return EXIT.ok;
       case "help":
         console.log(USAGE);
@@ -513,8 +488,6 @@ async function runCommand(argv: string[]): Promise<number> {
         return fail(EXIT.error, USAGE);
     }
   } catch (error) {
-    if (error instanceof PgMajorMismatchError) return fail(EXIT.upgrade, error.message);
-    if (error instanceof DatabaseInUseError) return fail(EXIT.locked, error.message);
     return fail(EXIT.error, error instanceof Error ? error.message : String(error));
   }
 }

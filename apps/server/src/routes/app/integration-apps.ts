@@ -7,7 +7,7 @@ import {
   rotateIntegrationToken,
   rotateWebhookSecret,
   updateIntegrationApp,
-} from "@dougbot/engine";
+} from "@dougbot/engine/integrations/apps";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

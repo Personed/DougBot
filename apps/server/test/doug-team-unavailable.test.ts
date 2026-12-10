@@ -172,7 +172,7 @@ test("the key is asked for one of the server's workspaces; with none yet the tea
   // addendum 2026-12-05).
   const r = relay("up");
   const asked: (string | undefined)[] = [];
-  const request = async (path: string, init?: { org?: string }) => {
+  const request = async (_path: string, init?: { org?: string }) => {
     asked.push(init?.org);
     return r.request();
   };

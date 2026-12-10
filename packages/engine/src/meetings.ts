@@ -7,7 +7,6 @@ import {
   type MeetingBridge,
   MeetingBridgeError,
   type MeetingFailureReason,
-  type MeetingFeedEvent,
   type MeetingParticipant,
   type MeetingPlatform,
   type MeetingSessionState,
@@ -1638,7 +1637,7 @@ function meetingJoinTool(deps: MeetingDeps, pastedHashes: Set<string>): ToolDefi
   };
 }
 
-function meetingReadLiveTool(deps: MeetingDeps): ToolDefinition {
+function meetingReadLiveTool(): ToolDefinition {
   return {
     name: MEETING_READ_LIVE_TOOL,
     description:
@@ -1814,7 +1813,7 @@ export function createMeetingToolSource(deps: MeetingDeps | null): ToolSource {
       }
       return [
         meetingJoinTool(deps, pastedHashes),
-        meetingReadLiveTool(deps),
+        meetingReadLiveTool(),
         meetingLeaveTool(deps),
         meetingStatusTool(deps),
       ];

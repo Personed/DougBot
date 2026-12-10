@@ -14,7 +14,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { users } from "./auth";
 import { channels } from "./chat";
 import { organizations } from "./tenancy";
@@ -280,7 +280,7 @@ export const routines = pgTable(
     report: text().notNull().default("when_new"),
     /**
      * Proactive configuration for a routine/ronda (docs/adr/doug-0089-proactive-specialists-and-events.md): level and
-     * watched sources. Created by `EXTRA_COLUMNS`.
+     * watched sources. Created by the SQLite baseline.
      */
     proactivity: jsonb().$type<Record<string, unknown>>(),
     /** Why it paused itself (a coded reason the app translates); cleared when a person resumes it. */
@@ -289,13 +289,13 @@ export const routines = pgTable(
     failuresInRow: integer().notNull().default(0),
     /**
      * An event routine's least time between two runs, in minutes (docs/adr/doug-0128-finite-routines-and-cooldown.md):
-     * events in that window wait together and start one run when it ends. Null: none. Created by `EXTRA_COLUMNS`.
+     * events in that window wait together and start one run when it ends. Null: none. Created by the SQLite baseline.
      */
     cooldownMinutes: integer(),
     /**
      * A one-off's moment (`trigger_type` `once`), kept while it is paused, when `next_run_at` is cleared
      * (docs/adr/doug-0153-one-off-scheduled-tasks.md). Null for any other routine and for one-offs made before it.
-     * Created by `EXTRA_COLUMNS`.
+     * Created by the SQLite baseline.
      */
     onceAt: timestamp({ withTimezone: true }),
     nextRunAt: timestamp({ withTimezone: true }),

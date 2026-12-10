@@ -279,9 +279,9 @@ describe("at the date", () => {
     };
     await scheduleAccountDeletion(deps(), bia.id);
     await pastDue(bia.id);
-    await f.db.execute(sql`create function refuse() returns trigger language plpgsql as
-      $$ begin raise exception 'the disk is full'; end $$`);
-    await f.db.execute(sql`create trigger refuse before delete on users for each row execute function refuse()`);
+    await f.db.execute(
+      sql`create trigger refuse before delete on users begin select raise(abort, 'the disk is full'); end`,
+    );
 
     await expect(purgeAccount({ ...deps(), appleRevoke }, bia.id)).rejects.toThrow();
     expect(await userRow(bia.id)).not.toBeNull();
@@ -292,7 +292,7 @@ describe("at the date", () => {
     expect(revoked).toEqual([]);
     expect(await emailsTo(bia.email)).toEqual(["account_deleting"]);
 
-    await f.db.execute(sql`drop trigger refuse on users`);
+    await f.db.execute(sql`drop trigger refuse`);
     expect(await purgeAccount({ ...deps(), appleRevoke }, bia.id)).toBe(true);
     expect(revoked).toHaveLength(1);
   });

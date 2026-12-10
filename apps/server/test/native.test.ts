@@ -1,24 +1,14 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import { join } from "node:path";
-import { FOLDER_FILE, PG_MAJOR, PGLITE_VERSION } from "@dougbot/db";
 import { launchdPlistText, systemdUnitText } from "../runner/service";
 import { serviceDefinition } from "../src/native";
+import { version } from "../src/version";
 
 /**
  * `agentes-server` as people run it: a real process on a folder of its own, its database built in.
- * Each start migrates the folder on PGlite, so the steps share one folder and run in order.
+ * Each start migrates the folder on SQLite, so the steps share one folder and run in order.
  */
 
 const NATIVE = join(import.meta.dir, "../src/native.ts");
@@ -132,16 +122,12 @@ test("a new folder: it starts, migrates and answers only on its own loopback add
   const env = readFileSync(join(data, ".env"), "utf8");
   expect(env).toMatch(/^DOUGBOT_SECRET=\S{40,}$/m);
   expect(env).toContain(`PORT=${port}`);
-  expect(JSON.parse(readFileSync(join(data, "db", FOLDER_FILE), "utf8"))).toEqual({
-    pglite: PGLITE_VERSION,
-    pgMajor: PG_MAJOR,
-  });
+  expect(existsSync(join(data, "data", "dougbot.db"))).toBe(true);
   expect(JSON.parse(readFileSync(join(data, "server.json"), "utf8"))).toMatchObject({
     pid: server.child.pid,
     url,
     publicUrl: url,
-    pglite: PGLITE_VERSION,
-    pgMajor: PG_MAJOR,
+    storage: "sqlite",
   });
   expect(readFileSync(join(data, "logs", "server.log"), "utf8")).toContain('"msg":"listening"');
 
@@ -201,7 +187,7 @@ test("the data survives a restart, and a lock whose process is gone is taken ove
   expect(await stop(server.child)).toBe(0);
 }, 120_000);
 
-test("a taken port exits 5, and a database of another Postgres major exits 4", async () => {
+test("a taken port exits 5", async () => {
   const other = Bun.serve({ hostname: "127.0.0.1", port, fetch: () => new Response("not agentes.chat") });
   try {
     const taken = start();
@@ -210,58 +196,50 @@ test("a taken port exits 5, and a database of another Postgres major exits 4", a
   } finally {
     await other.stop(true);
   }
-  const old = join(root, "old");
-  mkdirSync(join(old, "db"), { recursive: true });
-  writeFileSync(join(old, "db", FOLDER_FILE), JSON.stringify({ pglite: "0.3.0", pgMajor: PG_MAJOR - 1 }));
-  const upgrade = start(old);
-  expect(await upgrade.child.exited).toBe(4);
-  expect(await upgrade.stderr()).toContain(`Postgres ${PG_MAJOR - 1}`);
-  // As a launchd agent, which starts it again after anything but 0: 0, its reason in the log.
-  const asAgent = start(old, { AGENTES_SERVER_SERVICE: "launchd" });
-  expect(await asAgent.child.exited).toBe(0);
-  expect(readFileSync(join(old, "logs", "server.log"), "utf8")).toContain(`Postgres ${PG_MAJOR - 1}`);
 }, 60_000);
 
-test("db check, dump, and an upgrade's restore, which keeps the previous database aside", async () => {
+test("db check, dump, and restore", async () => {
   const run = (...args: string[]) => command(args);
-  expect(JSON.parse((await run("db", "check")).out)).toEqual({ ok: true, pgMajor: PG_MAJOR, pglite: PGLITE_VERSION });
-  const dumpFile = join(root, "dump.sql");
+  expect(JSON.parse((await run("db", "check")).out)).toEqual({ ok: true, storage: "sqlite" });
+  const dumpFile = join(root, "dump.db");
   expect((await run("db", "dump", "--out", dumpFile)).code).toBe(0);
-  expect(readFileSync(dumpFile, "utf8")).toContain("ana@example.com");
+  expect(statSync(dumpFile).size).toBeGreaterThan(0);
+  if (process.platform !== "win32") expect(statSync(dumpFile).mode & 0o777).toBe(0o600);
   // This version can open it: a restore never writes over it.
   expect((await run("db", "restore", "--in", dumpFile)).code).toBe(1);
 
-  // The folder as an older version left it (its Postgres major stubbed): it needs the upgrade.
-  writeFileSync(join(data, "db", FOLDER_FILE), JSON.stringify({ pglite: "0.3.0", pgMajor: PG_MAJOR - 1 }));
-  expect((await run("db", "check")).code).toBe(4);
-  expect((await run("db", "restore", "--in", dumpFile)).code).toBe(0);
-  expect((await run("db", "check")).code).toBe(0);
-  expect(readdirSync(join(data, "backups")).filter((name) => name.startsWith(`db-pg${PG_MAJOR - 1}-`))).toHaveLength(1);
-  expect(readdirSync(data).filter((name) => name.startsWith("db."))).toEqual(["db.lock"]);
-  // Stopped between moving the old database aside and putting the new one in its place: the next command
-  // finishes it.
-  renameSync(join(data, "db"), join(data, "db.restored"));
-  expect((await run("db", "check")).code).toBe(0);
-  expect(existsSync(join(data, "db.restored"))).toBe(false);
+  const restored = join(root, "restored");
+  expect((await command(["db", "restore", "--in", dumpFile], restored)).code).toBe(0);
+  expect((await command(["db", "check"], restored)).code).toBe(0);
 
-  const server = start();
+  const server = start(restored, { PORT: String(port) });
   await healthy();
-  const me = (await (await call("/api/app/me")).json()) as { organizations: { name: string }[] };
+  // The installation secret is outside the database backup, so the restored folder signs in again.
+  cookie = "";
+  const signIn = await call("/api/auth/sign-in/email", {
+    json: { email: "ana@example.com", password: "correct horse battery" },
+  });
+  expect(signIn.status).toBe(200);
+  const meResponse = await call("/api/app/me");
+  const meText = await meResponse.text();
+  if (meResponse.status !== 200) throw new Error(`me failed ${meResponse.status}: ${meText}`);
+  const me = JSON.parse(meText) as { organizations: { name: string }[] };
   expect(me.organizations.map((o) => o.name)).toEqual(["Acme"]);
   expect(await stop(server.child)).toBe(0);
 }, 120_000);
 
 test("a restore that fails leaves no database behind", async () => {
   const fresh = join(root, "fresh");
-  const bad = join(root, "bad.sql");
-  writeFileSync(bad, "create table t (id int);\nthis is not sql;\n");
+  const bad = join(root, "bad.db");
+  writeFileSync(bad, "this is not a sqlite database\n");
   expect((await command(["db", "restore", "--in", bad], fresh)).code).toBe(1);
-  expect(readdirSync(fresh).filter((name) => name.startsWith("db"))).toEqual([]);
+  expect(existsSync(join(fresh, "data", "dougbot.db"))).toBe(false);
   expect((await command(["db", "check"], fresh)).code).toBe(1);
 }, 60_000);
 
 test("telemetry prints the next usage report, sends nothing, and waits while the server runs", async () => {
   const report = await command(["telemetry"]);
+  if (report.code !== 0) throw new Error(`telemetry failed ${report.code}: ${report.err}\n${report.out}`);
   expect(report.code).toBe(0);
   expect(JSON.parse(report.out)).toMatchObject({
     report: 1,
@@ -292,5 +270,5 @@ test("version names what it runs", async () => {
   const child = Bun.spawn([process.execPath, NATIVE, "version"], { stdout: "pipe" });
   const out = JSON.parse(await new Response(child.stdout).text());
   expect(await child.exited).toBe(0);
-  expect(out).toMatchObject({ pgMajor: PG_MAJOR, pglite: PGLITE_VERSION });
+  expect(out).toMatchObject({ version, storage: "sqlite" });
 });

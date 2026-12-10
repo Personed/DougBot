@@ -319,7 +319,7 @@ export const transcriptKeys = (...keys: string[]) =>
   sql<Record<string, unknown> | null>`jsonb_build_object(${sql.join(
     keys.map((k) => sql`${k}::text, ${agentRuns.transcript}->${k}::text`),
     sql`, `,
-  )})`;
+  )})`.mapWith((value: unknown) => (typeof value === "string" ? JSON.parse(value) : value));
 
 /** The person who wrote into an unattended run while it worked (`Transcript.steeredBy`), if any. */
 export const steeredByOf = (transcript: Record<string, unknown> | null | undefined) =>
@@ -336,13 +336,14 @@ async function steeredAuthority(
   personId: string,
   transcript: Record<string, unknown> | null | undefined,
 ): Promise<RunAuthority> {
-  let relayed = transcript?.steeredRelayed === true;
+  let relayed =
+    transcript?.steeredRelayed === true || transcript?.steeredRelayed === 1 || transcript?.steeredRelayed === "t";
   if (!relayed && !Array.isArray(transcript?.messages)) {
     const [row] = await db
       .select({ relayed: sql<boolean | null>`(${agentRuns.transcript}->>'steeredRelayed')::boolean` })
       .from(agentRuns)
       .where(and(eq(agentRuns.orgId, run.orgId), eq(agentRuns.id, run.id)));
-    relayed = row?.relayed === true;
+    relayed = row?.relayed === true || (row?.relayed as unknown) === 1 || (row?.relayed as unknown) === "t";
   }
   return relayed ? { kind: "person", personId, relayed: true } : { kind: "person", personId };
 }

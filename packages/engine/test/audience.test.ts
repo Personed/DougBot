@@ -631,7 +631,7 @@ describe("who can talk to the agent", () => {
                 sql`select ${audienceSql("a", sql`${person}::text`)} as ok from agents a where a.id = ${f.agent.id}::uuid`,
               ),
             );
-            expect({ ...set, person, ok: found?.ok }).toEqual({
+            expect({ ...set, person, ok: found?.ok === true || (found?.ok as unknown) === 1 }).toEqual({
               ...set,
               person,
               ok: canTalkTo(row, person, await speakerFor(f.db, f.org.id, person)),

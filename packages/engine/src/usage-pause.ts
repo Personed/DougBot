@@ -81,6 +81,7 @@ interface LineRow {
   workId: string | null;
   since: number;
   createdAt: Date;
+  triggerMessageId: string | null;
   /** The model its plan wait is on ("": the brain's default; null: stored without one, or a budget wait). */
   model?: string | null;
 }
@@ -96,9 +97,17 @@ const waitModelSql = sql<string | null>`case when ${schema.agentRuns.transcript}
 const sameReset = (a: LineRow, model: string | null | undefined) =>
   a.model == null || model == null || a.model === model;
 
+type LineOrderRow = Pick<LineRow, "background" | "workId" | "since" | "createdAt"> &
+  Partial<Pick<LineRow, "triggerMessageId">>;
+
 /** The order of a usage line: by group, then by when each first paused. Parking again never changes a place. */
-const inLineOrder = (a: LineRow, b: LineRow) =>
-  lineRank(a) - lineRank(b) || a.since - b.since || a.createdAt.getTime() - b.createdAt.getTime();
+const inLineOrder = (a: LineOrderRow, b: LineOrderRow) =>
+  lineRank(a) - lineRank(b) ||
+  a.since - b.since ||
+  a.createdAt.getTime() - b.createdAt.getTime() ||
+  // Message ids are UUIDv7: they keep the order of the turns that made the runs even when two
+  // runs are written inside the database timestamp's precision.
+  (a.triggerMessageId ?? "").localeCompare(b.triggerMessageId ?? "");
 
 /** The runs waiting on `key` (a plan's sign-in or a budget), in line order. */
 async function lineRows(db: Executor, orgId: string, key: string): Promise<LineRow[]> {
@@ -110,6 +119,7 @@ async function lineRows(db: Executor, orgId: string, key: string): Promise<LineR
       workId: agentRuns.workId,
       since: waitSinceSql,
       createdAt: agentRuns.createdAt,
+      triggerMessageId: agentRuns.triggerMessageId,
       model: waitModelSql,
     })
     .from(agentRuns)
@@ -131,13 +141,20 @@ async function lineRows(db: Executor, orgId: string, key: string): Promise<LineR
  */
 export async function usageWaitPlace(
   db: Executor,
-  run: { id: string; orgId: string; background: boolean; workId?: string | null; createdAt: Date },
+  run: {
+    id: string;
+    orgId: string;
+    background: boolean;
+    workId?: string | null;
+    createdAt: Date;
+    triggerMessageId?: string | null;
+  },
   key: string,
   since: number,
   model?: string | null,
 ): Promise<{ place: number; head: boolean; behind: string[] }> {
   const others = (await lineRows(db, run.orgId, key)).filter((r) => r.id !== run.id);
-  const me: LineRow = { ...run, workId: run.workId ?? null, since };
+  const me: LineRow = { ...run, workId: run.workId ?? null, triggerMessageId: run.triggerMessageId ?? null, since };
   const place = others.filter((r) => inLineOrder(r, me) < 0).length;
   const mine = (r: LineRow) => sameReset(r, model);
   return {
@@ -157,9 +174,9 @@ export async function usageWaitPlace(
 export async function retimeLine(db: Executor, runIds: string[], at: (i: number) => Date) {
   if (runIds.length === 0) return;
   const { outbox } = schema;
-  const times = runIds.map((_, i) => at(i).toISOString());
+  const rows = runIds.map((id, i) => sql`(${id}::text, ${at(i).toISOString()}::timestamptz)`);
   await db.execute(sql`update ${outbox} o set next_attempt_at = v.at
-    from unnest(${`{${runIds.join(",")}}`}::text[], ${`{${times.join(",")}}`}::timestamptz[]) as v(run_id, at)
+    from (values ${sql.join(rows, sql`, `)}) as v(run_id, at)
     where o.kind = 'agent_run.execute' and o.status = 'pending' and o.payload ? 'wait'
       and o.payload->>'runId' = v.run_id`);
 }
@@ -472,7 +489,9 @@ export async function pauseContinuesPastPlan(
   const { agentRuns, agents } = schema;
   const [row] = await db
     .select({
-      wait: sql<Record<string, unknown> | null>`${agentRuns.transcript}->'waitingForBrain'`,
+      wait: sql<Record<string, unknown> | null>`${agentRuns.transcript}->'waitingForBrain'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
       brainAccountLentBy: runLentBy,
       builtin: agents.builtin,
     })
@@ -558,7 +577,7 @@ export async function usageGranted(db: Executor, runId: string, t?: { usageGrant
     .select({ granted: sql<boolean>`${agentRuns.transcript} ? 'usageGrant'` })
     .from(agentRuns)
     .where(eq(agentRuns.id, runId));
-  return row?.granted === true;
+  return row?.granted === true || (row?.granted as unknown) === 1 || (row?.granted as unknown) === "t";
 }
 
 /** Whether a routine's run was started by Rodar agora (a person asked for it now), not by its schedule. */

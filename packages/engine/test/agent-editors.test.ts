@@ -149,6 +149,8 @@ describe("the rules in code and in SQL agree", () => {
                   coalesce(${seesAgentDetailsSql("a", id)}, false) as details
                 from agents a where a.id = ${f.agent.id}::uuid`),
             );
+            const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
+            const flags = Object.fromEntries(Object.entries(inSql ?? {}).map(([key, value]) => [key, sqlTrue(value)]));
             const inCode = {
               keys: keysReach(row, person.id, membership),
               manages: managesAgent(row, person.id, membership),
@@ -157,8 +159,8 @@ describe("the rules in code and in SQL agree", () => {
               details: seesAgentDetails(row, person.id, membership),
             };
             // `keysReachSql` reads no membership: it is only ever asked behind one of the workspace's keys.
-            if (!membership) inCode.keys = inSql?.keys ?? false;
-            expect({ ...set, person: person.name, ...inSql }).toEqual({ ...set, person: person.name, ...inCode });
+            if (!membership) inCode.keys = flags.keys ?? false;
+            expect({ ...set, person: person.name, ...flags }).toEqual({ ...set, person: person.name, ...inCode });
             checked++;
           }
         }

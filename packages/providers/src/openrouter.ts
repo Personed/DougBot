@@ -1,4 +1,3 @@
-import OpenAI from "openai";
 import type { ChatCompletionCreateParamsStreaming } from "openai/resources/chat/completions";
 import {
   isCustomModel,
@@ -440,12 +439,21 @@ function nearestEffort(wanted: string, supported: readonly string[]): string | u
   return best;
 }
 
+type ProviderApiError = Error & { status?: number; code?: string; error?: unknown };
+function isSdkError(error: unknown, name: string): error is ProviderApiError {
+  if (!(error instanceof Error)) return false;
+  for (let current: object | null = error; current; current = Object.getPrototypeOf(current)) {
+    if (current.constructor?.name === name) return true;
+  }
+  return false;
+}
+
 /**
  * What a compatible endpoint's 400 says about the effort it refused, when it says. Mistral, for one, has no `medium`:
  * `reasoning_effort 'medium' is not supported for this model; supported values: ['none', 'low', 'high', 'xhigh', 'max']`.
  */
 function effortRefusal(error: unknown): { wanted: string; supported: string[] } | undefined {
-  if (!(error instanceof OpenAI.APIError) || error.status !== 400) return undefined;
+  if (!isSdkError(error, "APIError") || error.status !== 400) return undefined;
   const wanted = /reasoning_effort\s+['"]?([a-z]+)['"]?\s+is not supported/i.exec(error.message)?.[1];
   const listed = /supported values?:\s*\[?([^\]\n]+?)\]?\s*$/im.exec(error.message)?.[1];
   if (!wanted || !listed) return undefined;
@@ -551,9 +559,8 @@ function statusError(status: number | undefined, said = ""): ProviderError {
 }
 
 function routerError(error: unknown, compatible: boolean): ProviderError {
-  if (error instanceof OpenAI.APIConnectionError || error instanceof OpenAI.APIUserAbortError)
-    return openAIError(error);
-  if (error instanceof OpenAI.APIError) {
+  if (isSdkError(error, "APIConnectionError") || isSdkError(error, "APIUserAbortError")) return openAIError(error);
+  if (isSdkError(error, "APIError")) {
     const status = error.status ?? (Number(error.code) || undefined);
     const said = saidIn(error);
     // A workspace's own endpoint: its admin reads the server's words to fix it (a model name, a missing feature).
@@ -625,7 +632,7 @@ export function createOpenRouterProvider(
       /** The server took the call and its reply is being read: what fails now broke the reply off. */
       let reading = false;
       try {
-        const client = new OpenAI({
+        const client = new (await import("openai")).default({
           apiKey,
           baseURL: compatible?.baseURL ?? relayed ?? OPENROUTER_API,
           ...(compatible ? {} : { defaultHeaders: ATTRIBUTION }),

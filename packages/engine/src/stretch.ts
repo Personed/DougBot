@@ -53,7 +53,7 @@ export async function personAskedLately(db: Executor, orgId: string, stretchId: 
     await db.execute(sql`select (not ${unattendedSql(orgId, stretchId)}
       and ('x' || left(replace(${stretchId}::text, '-', ''), 12))::bit(48)::bigint > ${Date.now() - PERSON_ASKED_MS}) as asked`),
   );
-  return row?.asked === true || row?.asked === "t";
+  return row?.asked === true || (row?.asked as unknown) === 1 || row?.asked === "t";
 }
 
 /**
@@ -113,8 +113,8 @@ export async function stretchStop(
             and u.billed_to in ('org', 'wallet') -- WORKSPACE_SPEND
             and u.created_at >= (select min(created_at) from mine) and u.run_id in (select id from mine)) as spent`),
   );
-  if (!row || row.started === true || (row.started as unknown) === "t") return null;
-  const yes = (v: unknown) => v === true || v === "t";
+  if (!row || row.started === true || (row.started as unknown) === 1 || (row.started as unknown) === "t") return null;
+  const yes = (v: unknown) => v === true || v === 1 || v === "t";
   const limit = yes(row.unattended) ? STRETCH.unattendedRuns : STRETCH.runs;
   if (Number(row.runs) >= limit) return { reason: "runs", limit };
   const spent = Number(row.spent ?? 0);

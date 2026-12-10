@@ -34,7 +34,7 @@ export const KEEP_BACKUPS = 2;
 /** The nightly backup's hour, local time. */
 export const NIGHTLY_HOUR = "030000";
 /** The folder's data, as a backup holds it: database, files, settings. */
-export const DATA_PARTS = ["db", "files", ".env"] as const;
+export const DATA_PARTS = ["data", "files", ".env"] as const;
 
 /** A data folder, laid out as `agentes-server` keeps it, plus the files only the app writes there. */
 export class Folder {
@@ -49,7 +49,7 @@ export class Folder {
   apps = () => join(this.path, "app");
   copy = (version: string) => join(this.apps(), version);
   current = () => join(this.apps(), "current");
-  db = () => join(this.path, "db");
+  db = () => join(this.path, "data");
   backups = () => join(this.path, "backups");
   log = () => join(this.path, "logs", "server.log");
   ready = () => join(this.path, "server.json");

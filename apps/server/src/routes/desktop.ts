@@ -776,7 +776,7 @@ const NativeLatest = z
     version: z.string().openapi({ example: "1.4.0" }),
     manifest: z.string().openapi({
       description:
-        '`native.json` as published: `{ version, pgMajor, pglite, files: { "<os>-<arch>": { name, sha256, size } } }`.',
+        '`native.json` as published: `{ version, storage, files: { "<os>-<arch>": { name, sha256, size } } }`.',
     }),
     signature: z.string().openapi({ description: "`native.json.sig`: its minisign signature (the updater's key)." }),
   })

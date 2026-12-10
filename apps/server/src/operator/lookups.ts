@@ -12,7 +12,7 @@ import {
   operatorFindUsers,
   operatorMembers,
   operatorResolve,
-} from "@dougbot/engine";
+} from "@dougbot/engine/operator-lookups";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json, OrgParams } from "../routes/app/context";

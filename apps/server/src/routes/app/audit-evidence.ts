@@ -1,22 +1,21 @@
+import { recordAudit } from "@dougbot/engine/audit";
+import { auditSigningKey } from "@dougbot/engine/audit-chain";
+import { CONTROLS, controlLocale, type EvidenceKey } from "@dougbot/engine/audit-evidence/controls";
+import { governanceEvidenceSources } from "@dougbot/engine/audit-evidence/governance";
 import {
-  auditSigningKey,
-  availableSources,
   buildEvidencePack,
-  CONTROLS,
-  controlLocale,
-  createEvidenceSources,
   EVIDENCE_FILES,
   EVIDENCE_MAX_DAYS,
-  type EvidenceKey,
-  type EvidenceSources,
   evidenceRangeProblem,
-  getOrganization,
-  governanceEvidenceSources,
+} from "@dougbot/engine/audit-evidence/pack";
+import {
+  availableSources,
+  createEvidenceSources,
+  type EvidenceSources,
   type PluggableSource,
-  recordAudit,
-  requirePermission,
-  ValidationError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/audit-evidence/sources";
+import { ValidationError } from "@dougbot/engine/errors";
+import { getOrganization, requirePermission } from "@dougbot/engine/organizations";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

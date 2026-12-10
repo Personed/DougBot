@@ -1,7 +1,7 @@
 import type { PubSub } from "@dougbot/adapters";
 import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
 import { type AppLocale, LOCALE_CODES } from "@dougbot/i18n/locale";
+import { serverText } from "@dougbot/i18n/server";
 import { runAuthorityById } from "./authority";
 import { type LostInvitation, lostInvitations, stillTrying } from "./email/delivery";
 import { publishMessageCreated } from "./events";
@@ -903,10 +903,12 @@ const addresses = (list: string | undefined) =>
         .filter(Boolean)
     : [];
 
+const jsonExpression = (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value);
+
 /** What the run's own cards and receipts say didn't happen (yet). */
 export async function unmadeOf(db: Executor, orgId: string, runId: string): Promise<Unmade> {
   const posted = await db
-    .select({ card: sql<Card>`${messages.meta}->'actionCard'` })
+    .select({ card: sql<Card>`${messages.meta}->'actionCard'`.mapWith(jsonExpression) })
     .from(messages)
     .where(and(eq(messages.orgId, orgId), eq(messages.agentRunId, runId), sql`${messages.meta} ? 'actionCard'`));
   // Only a workspace action's receipt says what an email did (`mailWords`).
@@ -1012,7 +1014,7 @@ export async function holdUnmadeClaims(db: Executor, orgId: string, runId: strin
 export async function releaseHeldLine(deps: { db: Database; pubsub?: PubSub }, orgId: string, cardMessageId: string) {
   try {
     const [card] = await deps.db
-      .select({ runId: messages.agentRunId, card: sql<Card>`${messages.meta}->'actionCard'` })
+      .select({ runId: messages.agentRunId, card: sql<Card>`${messages.meta}->'actionCard'`.mapWith(jsonExpression) })
       .from(messages)
       .where(and(eq(messages.orgId, orgId), eq(messages.id, cardMessageId)));
     if (!card?.runId) return;

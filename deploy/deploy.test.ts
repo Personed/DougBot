@@ -354,26 +354,23 @@ describe("deploy/backup/backup.sh", () => {
     }
   });
 
-  // One dump right away, with stand-ins for pg_dump, age and the bucket: what went up, and under which name.
+  // One dump right away, with stand-ins for sqlite3, age and the bucket: what went up, and under which name.
   function once(recipient?: string) {
     const state = mkdtempSync(join(dir, "once-"));
     const own = join(dir, "once-bin");
-    stub(
-      own,
-      "pg_dump",
-      `#!/bin/sh\nfor a in "$@"; do case "$a" in --file=*) echo plain >"\${a#--file=}" ;; esac; done\n`,
-    );
+    stub(own, "sqlite3", `#!/bin/sh\nout=\${2#.backup }\necho plain >"$out"\n`);
     stub(own, "age", `#!/bin/sh\nprintf '%s' "$*" >"$STUB_STATE/age"\n{ echo encrypted; cat; }\n`);
     stub(
       own,
       "rclone",
       `#!/bin/sh\nprintf '%s\\n' "$*" >>"$STUB_STATE/rclone"\ncase "$1" in copyto) cat "$2" >"$STUB_STATE/uploaded" ;; esac\n`,
     );
+    writeFileSync(join(state, "dougbot.db"), "sqlite");
     const run = Bun.spawnSync(["sh", join(dir, "backup.sh"), "now"], {
       env: {
         PATH: `${own}:${process.env.PATH}`,
         STUB_STATE: state,
-        DATABASE_URL: "postgres://test",
+        SQLITE_DB: join(state, "dougbot.db"),
         S3_BACKUP_BUCKET: "backups",
         ...(recipient === undefined ? {} : { BACKUP_AGE_RECIPIENT: recipient }),
       },
@@ -399,19 +396,21 @@ describe("deploy/backup/backup.sh", () => {
       age: "--encrypt --recipient age1test",
       uploaded: "encrypted\nplain\n",
     });
-    expect(run.copyto).toMatch(/^copyto \/tmp\/agentes\.dump\.age :s3:backups\/agentes-\d{8}-\d{6}\.dump\.age$/);
+    expect(run.copyto).toMatch(
+      /^copyto \S+\/\.agentes-backup\.\d+\.dump\.age :s3:backups\/agentes-\d{8}-\d{6}\.dump\.age$/,
+    );
     expect(run.out).toMatch(/agentes-\d{8}-\d{6}\.dump\.age uploaded/);
     expect(run.retention).toContain("--include agentes-*.dump.age");
   });
 
-  test("without BACKUP_AGE_RECIPIENT the dump goes up as pg_dump wrote it", () => {
+  test("without BACKUP_AGE_RECIPIENT the dump goes up as SQLite's backup wrote it", () => {
     const run = once();
     expect({ code: run.code, age: run.age, uploaded: run.uploaded }).toEqual({
       code: 0,
       age: "",
       uploaded: "plain\n",
     });
-    expect(run.copyto).toMatch(/^copyto \/tmp\/agentes\.dump :s3:backups\/agentes-\d{8}-\d{6}\.dump$/);
+    expect(run.copyto).toMatch(/^copyto \S+\/\.agentes-backup\.\d+\.dump :s3:backups\/agentes-\d{8}-\d{6}\.dump$/);
     expect(run.out).toMatch(/agentes-\d{8}-\d{6}\.dump uploaded/);
     expect(run.retention).toContain("--include agentes-*.dump ");
   });

@@ -21,5 +21,6 @@
     "openai": "^7.33.0"
   },
   "devDependencies": {},
-  "license": "AGPL-3.0-only"
+  "license": "AGPL-3.0-only",
+  "sideEffects": false
 }

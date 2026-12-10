@@ -268,11 +268,12 @@ export async function taskConversationSummaries(
     count: number | string;
     last_at: Date | string | null;
     participants: { type: "person" | "agent"; id: string }[] | string | null;
-    working: boolean | string;
+    working: boolean | string | number;
   }>(
     await db.execute(sql`select i.id, ${channel} as channel_id, ${root} as root_id,
-        s.count, s.last_at,
-        (select coalesce(json_agg(json_build_object('type', p.author_type, 'id', p.who) order by p.first), '[]')
+        (select count(*)::int + (case when i.conversation_channel_id is null then 1 else 0 end) from ${messages} m where ${shown}) as count,
+        (select max(m.created_at) from ${messages} m where ${shown}) as last_at,
+        (select coalesce(json_agg(json_build_object('type', p.author_type, 'id', p.who)), '[]')
           from (select m.author_type, coalesce(m.author_user_id, m.author_agent_id::text) as who,
               min(m.created_at) as first
             from ${messages} m where ${shown} and coalesce(m.author_user_id, m.author_agent_id::text) is not null
@@ -281,8 +282,6 @@ export async function taskConversationSummaries(
           and r.channel_id = ${channel} and r.thread_root_id = ${root} and r.status in ${LIVE}) as working
       from ${issues} i
       -- A held thread's root is a message people see, so it counts; a room's root stands for the task and doesn't.
-      cross join lateral (select count(*)::int + (case when i.conversation_channel_id is null then 1 else 0 end) as count,
-        max(m.created_at) as last_at from ${messages} m where ${shown}) s
       where i.org_id = ${orgId}::uuid and i.id = any(${ids}::uuid[])`),
   );
   for (const r of found) {
@@ -293,7 +292,7 @@ export async function taskConversationSummaries(
       count: Number(r.count),
       lastAt,
       participants: typeof r.participants === "string" ? JSON.parse(r.participants) : (r.participants ?? []),
-      working: r.working === true || r.working === "t",
+      working: r.working === true || r.working === 1 || r.working === "t",
     });
   }
   return out;

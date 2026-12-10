@@ -55,7 +55,9 @@ export async function installDougSkills(deps: SkillDeps, orgId: string, payload:
     .select({
       state: sql<string>`${messages.meta}->'actionCard'->>'state'`,
       // What a try before this one already put on the card: a repeat adds none of them again.
-      listed: sql<string[]>`coalesce(${messages.meta}->'actionCard'->'created'->'skillIds', '[]'::jsonb)`,
+      listed: sql<string[]>`coalesce(${messages.meta}->'actionCard'->'created'->'skillIds', '[]'::jsonb)`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
       // When the card was posted: a skill from this link made after it is this job's work (or a repeat's).
       since: messages.createdAt,
     })

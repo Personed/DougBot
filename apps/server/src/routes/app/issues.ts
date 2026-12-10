@@ -1,31 +1,34 @@
 import {
+  createIssueColumn,
+  deleteIssueColumn,
+  listIssueColumns,
+  updateIssueColumn,
+} from "@dougbot/engine/issue-columns";
+import { deleteIssue } from "@dougbot/engine/issue-deletion";
+import {
+  createIssueProject,
+  deleteIssueProject,
+  listIssueProjects,
+  PROJECT_NAME_MAX,
+  updateIssueProject,
+} from "@dougbot/engine/issue-projects";
+import {
   askAgentToImplement,
   commentIssue,
   createIssue,
-  createIssueColumn,
-  createIssueProject,
-  deleteIssue,
-  deleteIssueColumn,
-  deleteIssueProject,
   getIssueDetail,
   type IssueDeps,
   issueFromMessage,
   listIssueActivity,
-  listIssueColumns,
-  listIssueProjects,
   listIssues,
-  moveInQueue,
   openTaskConversation,
-  PROJECT_NAME_MAX,
-  ROLE_COLORS,
   setCriterion,
   setIssueAudience,
-  TEAM_AGENDA_DAYS_MAX,
-  teamAgenda,
   updateIssue,
-  updateIssueColumn,
-  updateIssueProject,
-} from "@dougbot/engine";
+} from "@dougbot/engine/issues";
+import { ROLE_COLORS } from "@dougbot/engine/permissions";
+import { moveInQueue } from "@dougbot/engine/task-queue";
+import { TEAM_AGENDA_DAYS_MAX, teamAgenda } from "@dougbot/engine/team-agenda";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

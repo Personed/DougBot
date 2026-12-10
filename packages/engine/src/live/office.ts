@@ -1,4 +1,4 @@
-import { serverText } from "@dougbot/i18n";
+import { serverText } from "@dougbot/i18n/server";
 import {
   canvasBackground,
   type DeckData,

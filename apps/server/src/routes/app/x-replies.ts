@@ -1,4 +1,4 @@
-import { getXReplies, setUpXReplies, turnOffXReplies } from "@dougbot/engine";
+import { getXReplies, setUpXReplies, turnOffXReplies } from "@dougbot/engine/x-replies";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

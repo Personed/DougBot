@@ -1,15 +1,15 @@
+import { attachmentDisposition } from "@dougbot/engine/artifacts";
+import type { MailDeps } from "@dougbot/engine/mail/accounts";
 import {
   agentMailAttachment,
   agentMailboxView,
-  attachmentDisposition,
   createAgentMailbox,
   listAgentMail,
-  type MailDeps,
-  type RoutineDeps,
   readAgentMail,
   removeAgentMailbox,
   restoreAgentMailRoutine,
-} from "@dougbot/engine";
+} from "@dougbot/engine/mail/agent-mailbox";
+import type { RoutineDeps } from "@dougbot/engine/routines";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

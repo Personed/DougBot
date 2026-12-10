@@ -1,7 +1,7 @@
 import type { PubSub } from "@dougbot/adapters";
 import { and, asc, type Database, desc, type Executor, eq, gte, inArray, isNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
 import type { AppLocale } from "@dougbot/i18n/locale";
+import { serverText } from "@dougbot/i18n/server";
 import { runAuthority } from "./authority";
 import { getChannelCached } from "./context";
 import type { ContextDeps } from "./context/summaries";
@@ -1411,9 +1411,9 @@ export async function reconcileWorks(deps: { db: Database; pubsub?: PubSub }): P
  */
 export async function dropWorkNotices(db: Executor, runId: string) {
   await db.execute(sql`update ${agentRuns} set pending_message_ids = coalesce(array(
-      select p from unnest(${agentRuns.pendingMessageIds}) p
-      where not exists (select 1 from ${messages} m where m.id = p and m.meta->'notice'->>'kind' = 'work_check_in')
-    ), '{}')
+      select p.id from unnest(${agentRuns.pendingMessageIds}) with ordinality as p(id, n)
+      where not exists (select 1 from ${messages} m where m.id = p.id and m.meta->'notice'->>'kind' = 'work_check_in')
+    ), '{}'::uuid[])
     where ${agentRuns.id} = ${runId} and cardinality(${agentRuns.pendingMessageIds}) > 0`);
 }
 

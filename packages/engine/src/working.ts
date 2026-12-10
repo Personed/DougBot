@@ -118,7 +118,7 @@ export async function listWorkingRuns(db: Database, userId: string, orgId: strin
       threadId: replyThreadOf({
         threadRootId: r.thread_root_id,
         triggerMessageId: r.trigger_message_id,
-        replyInThread: r.reply_in_thread === true || r.reply_in_thread === "t",
+        replyInThread: r.reply_in_thread === true || (r.reply_in_thread as unknown) === 1 || r.reply_in_thread === "t",
       }),
       status: r.status,
       startedAt: iso(r.started_at),
@@ -126,7 +126,7 @@ export async function listWorkingRuns(db: Database, userId: string, orgId: strin
       label: label || null,
       // Unread, a separate request left for after the task (`after_message_ids`) too.
       pendingMessageIds: pendingIds(r.pending),
-      background: r.background === true || r.background === "t",
+      background: r.background === true || (r.background as unknown) === 1 || r.background === "t",
       work: r.work_id
         ? workOf(r.work_id, r.work_title ?? "", r.work_plan, iso(r.work_started) ?? iso(r.created_at) ?? "")
         : null,

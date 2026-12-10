@@ -1,6 +1,7 @@
 import { MEDIA_MODES, ZimMediaError } from "@dougbot/adapters";
+import { workspaceReturnPath } from "@dougbot/engine/billing-link";
+import { ValidationError } from "@dougbot/engine/errors";
 import {
-  can,
   driveMediaRef,
   listMediaGenerations,
   MEDIA_REF_LIMITS,
@@ -10,12 +11,10 @@ import {
   mediaRowView,
   quoteCredits,
   refreshPersonGeneration,
-  requirePermission,
   startGeneration,
   uploadMediaRef,
-  ValidationError,
-  workspaceReturnPath,
-} from "@dougbot/engine";
+} from "@dougbot/engine/media-generation";
+import { can, requirePermission } from "@dougbot/engine/organizations";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";

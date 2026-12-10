@@ -35,7 +35,7 @@ const lastWork = sql`greatest(${agentRuns.updatedAt}, coalesce((select max(${age
 
 /** Whether nothing moved in a run since `now` minus `ROUTINE_STALL_MS` (a timestamp, read as the driver gives it). */
 const goneQuiet = (work: unknown, now: Date) => {
-  const at = work instanceof Date ? work : typeof work === "string" ? new Date(work) : null;
+  const at = work instanceof Date ? work : typeof work === "string" || typeof work === "number" ? new Date(work) : null;
   return at !== null && !Number.isNaN(at.getTime()) && now.getTime() - at.getTime() >= ROUTINE_STALL_MS;
 };
 

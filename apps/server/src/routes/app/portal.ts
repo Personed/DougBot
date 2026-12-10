@@ -10,70 +10,75 @@ import {
   type PortalCard,
 } from "@dougbot/adapters";
 import {
-  AFTER_APPROVE,
   approveForClient,
-  can,
-  cancelPortalTask,
-  cardReviews,
-  fileRefOf,
-  getMembership,
+  PORTAL_COLUMNS,
+  PORTAL_SEND_FILES,
+  PORTAL_WHEN,
+  personPortalReader,
+  portalAuthorOf,
+  portalBoard,
+  portalOverview,
+  portalToSchedule,
+  sendForApproval,
+  TEAM_APPROVAL_NOTE,
+} from "@dougbot/engine/approval-portal";
+import {
   getPortalClient,
   listPortalClients,
   makeClientLink,
   makePortalBoard,
   memberPortalPicture,
-  myPortalWork,
-  NotFoundError,
   PORTAL_BOARD_MODES,
-  PORTAL_COLUMNS,
   PORTAL_MADE_AS,
-  PORTAL_SEND_FILES,
-  PORTAL_WHEN,
-  personPortalReader,
-  portalAgentWork,
-  portalAuthorOf,
   portalBelongsTo,
-  portalBoard,
-  portalClientLogoFile,
   portalClientNaming,
-  portalClientSettingsOf,
-  portalHere,
-  portalItemThumbnail,
-  portalLogoPath,
-  portalNoticeActorOf,
-  portalNoticeSettingsOf,
-  portalOverview,
-  portalPipeline,
-  portalPlan,
   portalPostPictures,
-  portalQueueOf,
-  portalTaskRefs,
-  portalToSchedule,
-  realDay,
-  recordAudit,
   removePortalClient,
-  removePortalClientLogo,
-  requireChangePermission,
-  requirePermission,
   revokeClientLink,
-  safeDeleteCard,
-  sendForApproval,
-  setAfterApprove,
   setPortalClientHidden,
-  setPortalClientLogo,
   setPortalClientMode,
   setPortalClientName,
+  upsertPortalClient,
+} from "@dougbot/engine/approval-portal-clients";
+import {
+  portalNoticeActorOf,
+  portalNoticeSettingsOf,
   setPortalNoticeNumber,
+} from "@dougbot/engine/approval-portal-notice-settings";
+import { myPortalWork, portalPipeline, portalPlan } from "@dougbot/engine/approval-portal-plan";
+import { withoutFinance } from "@dougbot/engine/approval-portal-private";
+import { cardReviews } from "@dougbot/engine/approval-portal-reviews";
+import {
+  cancelPortalTask,
+  portalHere,
+  portalTaskRefs,
   startPortalAgent,
   syncPortalTaskForItem,
   syncPortalTasks,
-  TEAM_APPROVAL_NOTE,
-  teamNoteFile,
-  teamPostHistory,
+} from "@dougbot/engine/approval-portal-tasks";
+import { fileRefOf } from "@dougbot/engine/artifacts";
+import { recordAudit } from "@dougbot/engine/audit";
+import {
+  portalClientLogoFile,
+  portalLogoPath,
+  removePortalClientLogo,
+  setPortalClientLogo,
+} from "@dougbot/engine/avatars";
+import { AFTER_APPROVE, portalClientSettingsOf, setAfterApprove } from "@dougbot/engine/design-delivery";
+import { NotFoundError } from "@dougbot/engine/errors";
+import {
+  can,
+  getMembership,
+  requireChangePermission,
+  requirePermission,
   USER_LOCALES,
-  upsertPortalClient,
-  withoutFinance,
-} from "@dougbot/engine";
+} from "@dougbot/engine/organizations";
+import { portalAgentWork } from "@dougbot/engine/portal-agent-work";
+import { safeDeleteCard } from "@dougbot/engine/portal-card-backup";
+import { teamNoteFile, teamPostHistory } from "@dougbot/engine/portal-client-page";
+import { realDay } from "@dougbot/engine/portal-list-weeks";
+import { portalItemThumbnail } from "@dougbot/engine/portal-thumbnails";
+import { portalQueueOf } from "@dougbot/engine/task-queue";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";

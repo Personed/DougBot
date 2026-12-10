@@ -1,17 +1,15 @@
 import {
   issueManagedMachine,
   listMachineRequests,
-  OPERATOR_MACHINE_ACCOUNTS,
-  operatorMachine,
-  operatorMachines,
   PROVISIONING_REASONS,
   PROVISIONING_STATES,
   PROVISIONING_STEPS,
   revokeManagedMachine,
-  setMachineEgressWaiting,
-  setMachineStandby,
   setProvisioning,
-} from "@dougbot/engine";
+} from "@dougbot/engine/machine-provisioning";
+import { setMachineStandby } from "@dougbot/engine/machine-wake";
+import { setMachineEgressWaiting } from "@dougbot/engine/machines";
+import { OPERATOR_MACHINE_ACCOUNTS, operatorMachine, operatorMachines } from "@dougbot/engine/operator-machines";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { body, iso, json, noContent, OrgParams } from "../routes/app/context";

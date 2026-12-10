@@ -5,7 +5,7 @@ import {
   listBugInvites,
   listDeskPulls,
   revokeBugInvite,
-} from "@dougbot/engine";
+} from "@dougbot/engine/bug-reports";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { body, json } from "../routes/app/context";

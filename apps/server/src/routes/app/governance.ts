@@ -1,21 +1,18 @@
+import { listOrgApprovalRules, removeOrgApprovalRule } from "@dougbot/engine/approval-rules";
+import { DATA_CATALOG_LIMITS, listDataSources, setDataCatalogEntry } from "@dougbot/engine/data-catalog";
+import { getDataFoundation } from "@dougbot/engine/data-foundation";
+import { ForbiddenError } from "@dougbot/engine/errors";
 import {
   canAccessGovernance,
-  DATA_CATALOG_LIMITS,
-  ForbiddenError,
   GUARDRAIL_LIMITS,
-  getDataFoundation,
   getGovernanceOverview,
   getGuardrailsConfig,
-  listDataSources,
-  listOrgApprovalRules,
-  removeOrgApprovalRule,
-  requirePermission,
-  scanDlpText,
   setAgentPaused,
-  setDataCatalogEntry,
   setWorkspacePause,
   updateGuardrailPolicies,
-} from "@dougbot/engine";
+} from "@dougbot/engine/guardrails";
+import { scanDlpText } from "@dougbot/engine/guardrails-dlp";
+import { requirePermission } from "@dougbot/engine/organizations";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 import { ApprovalsLevel } from "./schemas";

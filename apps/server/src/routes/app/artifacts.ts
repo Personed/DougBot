@@ -5,7 +5,6 @@ import {
   type ArtifactDeps,
   type ArtifactView,
   addFileVersion,
-  answerChoices,
   artifactDownload,
   artifactFile,
   artifactFileRange,
@@ -13,47 +12,36 @@ import {
   artifactsMadeByDay,
   artifactThumbnail,
   attachmentDisposition,
-  BLOCK_REPLY_CHARS,
-  BLOCK_STATE_KEYS,
   countArtifacts,
   countByFolder,
   createArtifact,
   createFileArtifact,
-  createFolder,
-  DRAW_OPTIONS,
   deleteArtifact,
-  deleteFolder,
-  drawBlock,
   FILE_BATCH_MAX,
   fileArtifacts,
-  generationOfArtifact,
   getArtifact,
-  getBlockState,
-  getChoices,
-  getPoll,
   keepBlock,
   knownTimeZone,
   listArtifacts,
   listArtifactVersions,
   listDeletedArtifacts,
-  listFolders,
-  MAX_MESSAGE_LENGTH,
-  openFileConversation,
-  pressBlockButton,
   purgeArtifactNow,
-  replyToBlock,
   requireLiveFile,
-  requireVideoReview,
   restoreArtifact,
-  setBlockState,
   setDraft,
   setFileSharing,
   updateArtifact,
-  updateFolder,
-  ValidationError,
-  votePoll,
   withPersonFacts,
-} from "@dougbot/engine";
+} from "@dougbot/engine/artifacts";
+import { BLOCK_STATE_KEYS, DRAW_OPTIONS, drawBlock, getBlockState, setBlockState } from "@dougbot/engine/block-state";
+import { answerChoices, BLOCK_REPLY_CHARS, getChoices, getPoll, replyToBlock, votePoll } from "@dougbot/engine/blocks";
+import { createFolder, deleteFolder, listFolders, updateFolder } from "@dougbot/engine/drive-folders";
+import { ValidationError } from "@dougbot/engine/errors";
+import { openFileConversation } from "@dougbot/engine/live/conversation";
+import { generationOfArtifact } from "@dougbot/engine/media-generation";
+import { MAX_MESSAGE_LENGTH } from "@dougbot/engine/messages";
+import { pressBlockButton } from "@dougbot/engine/push-actions";
+import { requireVideoReview } from "@dougbot/engine/video-reviews";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { rangedResponse } from "../../http/byte-range";

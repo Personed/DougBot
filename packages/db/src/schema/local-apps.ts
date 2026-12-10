@@ -1,15 +1,4 @@
-import {
-  boolean,
-  foreignKey,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { boolean, foreignKey, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { artifacts } from "./storage";
@@ -18,7 +7,7 @@ import { organizations } from "./tenancy";
 /**
  * Installable Mini-Apps (docs/adr/doug-0133-mini-apps.md, adapted from OpenMausBot, Apache-2.0):
  * agent-made HTML blocks and pages kept per workspace with version snapshots, removable starters, and
- * isolated per-user app state. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), outside the
+ * isolated per-user app state. Created by the SQLite baseline (`packages/db/src/client.ts`), outside the
  * numbered migrations.
  */
 

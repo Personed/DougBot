@@ -1,24 +1,21 @@
 import { connectorOAuthApps } from "@dougbot/config";
+import { CONNECTOR_EVENTS } from "@dougbot/engine/connector-triggers";
+import { composioConnectorsOf, withComposio } from "@dougbot/engine/connectors/composio";
+import { revokeConnection } from "@dougbot/engine/connectors/connections";
 import {
   acceptCustomSuggestion,
-  CONNECTOR_EVENTS,
   type CustomDeps,
-  composioConnectorsOf,
   connectCustomServer,
-  connectOverHttp,
-  connectorIconFile,
-  connectorListing,
   listCustomServers,
-  MCP_PRESETS,
-  mcpPreset,
-  NotFoundError,
   refreshCustomServer,
-  requirePermission,
-  revokeConnection,
   saveCustomTools,
-  ValidationError,
-  withComposio,
-} from "@dougbot/engine";
+} from "@dougbot/engine/connectors/custom";
+import { connectorListing } from "@dougbot/engine/connectors/listing";
+import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
+import { MCP_PRESETS, mcpPreset } from "@dougbot/engine/connectors/presets";
+import { connectorIconFile } from "@dougbot/engine/connectors/server-icon";
+import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
+import { requirePermission } from "@dougbot/engine/organizations";
 import { createRoute, z } from "@hono/zod-openapi";
 import { imageFile } from "../../http/image-file";
 import {

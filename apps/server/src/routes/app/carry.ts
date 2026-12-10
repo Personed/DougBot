@@ -1,20 +1,10 @@
 import { connectorOAuthApps } from "@dougbot/config";
-import {
-  agentTwinView,
-  CARRY_LIMITS,
-  type CarryDeps,
-  carryOver,
-  carrySources,
-  composioConnectorsOf,
-  connectOverHttp,
-  type EndpointNet,
-  getSeparateOperation,
-  joinTwin,
-  KEPT_NAMES_MAX,
-  leaveTwin,
-  setSeparateOperation,
-  withComposio,
-} from "@dougbot/engine";
+import { agentTwinView, joinTwin, leaveTwin } from "@dougbot/engine/agent-twins";
+import { CARRY_LIMITS, type CarryDeps, carryOver, carrySources } from "@dougbot/engine/carry";
+import { composioConnectorsOf, withComposio } from "@dougbot/engine/connectors/composio";
+import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
+import type { EndpointNet } from "@dougbot/engine/endpoints";
+import { getSeparateOperation, KEPT_NAMES_MAX, setSeparateOperation } from "@dougbot/engine/separate-operation";
 import { createRoute, z } from "@hono/zod-openapi";
 import { endpointNet } from "./agents";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

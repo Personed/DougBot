@@ -1,14 +1,13 @@
 import {
   createDatabaseConnection,
   type DatabaseDeps,
-  getAgentDatabases,
   listDatabaseConnections,
   listDatabaseTables,
   listServerDatabases,
   revokeDatabaseConnection,
-  setAgentDatabase,
   updateDatabaseConnection,
-} from "@dougbot/engine";
+} from "@dougbot/engine/databases/connections";
+import { getAgentDatabases, setAgentDatabase } from "@dougbot/engine/databases/policies";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,

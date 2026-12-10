@@ -1488,7 +1488,7 @@ export async function getMeetingsInsights(
     eq(t.orgId, orgId),
     inArray(t.channelId, channels),
     sql`${t.status} <> 'failed'`,
-    sql`${when} >= ${since.toISOString()}`,
+    sql`${when} >= ${since}`,
   );
   const rows = await db
     .select({

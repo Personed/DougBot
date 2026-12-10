@@ -587,37 +587,46 @@ export const internetSharedGroup = (machineId: string) => `device-internet:${mac
  * tells who configures it (docs/adr/doug-0073-internet-emprestada.md).
  */
 export async function noticeLendingComputers(db: Database): Promise<number> {
-  const rows = await db.execute(sql`
-    WITH "due" AS (
-      UPDATE "machines" SET "egress_notice_due" = false WHERE "egress_notice_due"
-      RETURNING "id", "org_id", "name", "kind", "deleted_at", "egress_share", "belongs_to_workspace", "paired_by_user_id"
-    )
-    INSERT INTO "notifications" ("id", "org_id", "user_id", "kind", "group_key", "source", "latest")
-    SELECT gen_random_uuid(), d."org_id", m."user_id", 'device.internet_shared', 'device-internet:' || d."id",
-      jsonb_build_object('machineId', d."id", 'label', d."name"),
-      jsonb_build_object('title', d."name")
-    FROM "due" d
-    JOIN "organization_members" m ON m."org_id" = d."org_id"
-    WHERE d."kind" = 'connected' AND d."deleted_at" IS NULL AND d."egress_share"
-      AND NOT EXISTS (
-        SELECT 1 FROM "notifications" x WHERE x."org_id" = d."org_id" AND x."group_key" = 'device-internet:' || d."id"
-      )
-      AND CASE
-        WHEN NOT d."belongs_to_workspace" AND EXISTS (
-          SELECT 1 FROM "organization_members" o WHERE o."org_id" = d."org_id" AND o."user_id" = d."paired_by_user_id"
-        ) THEN m."user_id" = d."paired_by_user_id"
-        ELSE m."role" = 'owner' OR EXISTS (
-          SELECT 1 FROM "org_roles" r
-          WHERE r."org_id" = m."org_id"
-            AND (r."kind" = 'everyone' OR r."id" IN (
-              SELECT mr."role_id" FROM "organization_member_roles" mr
-              WHERE mr."org_id" = m."org_id" AND mr."user_id" = m."user_id"))
-            AND r."permissions" && array['configure', 'administrator']::text[]
+  // SQLite has UPDATE … RETURNING but not a data-modifying CTE. Its one serialized connection makes
+  // the same once-only claim a transaction over a temporary table.
+  return db.transaction(async () => {
+    await db.execute(sql`DROP TABLE IF EXISTS "notice_lending_due"`);
+    await db.execute(sql`
+      CREATE TEMP TABLE "notice_lending_due" AS
+      SELECT "id", "org_id", "name", "kind", "deleted_at", "egress_share", "belongs_to_workspace", "paired_by_user_id"
+      FROM "machines" WHERE "egress_notice_due"`);
+    await db.execute(sql`
+      UPDATE "machines" SET "egress_notice_due" = false
+      WHERE "id" IN (SELECT "id" FROM "notice_lending_due")`);
+    const rows = await db.execute(sql`
+      INSERT INTO "notifications" ("id", "org_id", "user_id", "kind", "group_key", "source", "latest")
+      SELECT gen_random_uuid(), d."org_id", m."user_id", 'device.internet_shared', 'device-internet:' || d."id",
+        jsonb_build_object('machineId', d."id", 'label', d."name"),
+        jsonb_build_object('title', d."name")
+      FROM "notice_lending_due" d
+      JOIN "organization_members" m ON m."org_id" = d."org_id"
+      WHERE d."kind" = 'connected' AND d."deleted_at" IS NULL AND d."egress_share"
+        AND NOT EXISTS (
+          SELECT 1 FROM "notifications" x WHERE x."org_id" = d."org_id" AND x."group_key" = 'device-internet:' || d."id"
         )
-      END
-    ON CONFLICT DO NOTHING
-    RETURNING "id"`);
-  return rowsOf(rows).length;
+        AND CASE
+          WHEN NOT d."belongs_to_workspace" AND EXISTS (
+            SELECT 1 FROM "organization_members" o WHERE o."org_id" = d."org_id" AND o."user_id" = d."paired_by_user_id"
+          ) THEN m."user_id" = d."paired_by_user_id"
+          ELSE m."role" = 'owner' OR EXISTS (
+            SELECT 1 FROM "org_roles" r
+            WHERE r."org_id" = m."org_id"
+              AND (r."kind" = 'everyone' OR r."id" IN (
+                SELECT mr."role_id" FROM "organization_member_roles" mr
+                WHERE mr."org_id" = m."org_id" AND mr."user_id" = m."user_id"))
+              AND r."permissions" && array['configure', 'administrator']::text[]
+          )
+        END
+      ON CONFLICT DO NOTHING
+      RETURNING "id"`);
+    await db.execute(sql`DROP TABLE IF EXISTS "notice_lending_due"`);
+    return rowsOf(rows).length;
+  });
 }
 
 export interface ComputerDeviceInput {

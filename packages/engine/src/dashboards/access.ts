@@ -212,7 +212,11 @@ export async function audienceMembers(db: Executor, orgId: string): Promise<Audi
       from organization_members om join users u on u.id = om.user_id
       where om.org_id = ${orgId}::uuid and u.blocked_at is null and u.deletion_due_at is null`),
   );
-  return rows.map((r) => ({ userId: r.user_id, roleIds: r.role_ids ?? [], admin: r.admin === true }));
+  return rows.map((r) => ({
+    userId: r.user_id,
+    roleIds: r.role_ids ?? [],
+    admin: r.admin === true || (r.admin as unknown) === 1,
+  }));
 }
 
 /** How many of `members` see `board` (the same rule as `dashboardViewerCount`, in memory). */

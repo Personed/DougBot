@@ -9,18 +9,11 @@
  */
 import { loadConfig } from "@dougbot/config";
 import { createDatabase, eq, or, schema } from "@dougbot/db";
-import {
-  adminMachineKey,
-  bugInviteUrl,
-  bugReportDesk,
-  createBugInvites,
-  passwordLinkByEmail,
-  passwordLinkNobody,
-  passwordLinkNote,
-  reattachWalletRelay,
-  revokeBugInvites,
-  walletRelayCredentials,
-} from "@dougbot/engine";
+import { adminMachineKey } from "@dougbot/engine/admin-commands";
+import { bugInviteUrl, bugReportDesk, createBugInvites, revokeBugInvites } from "@dougbot/engine/bug-reports";
+import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@dougbot/engine/password-link";
+import { reattachWalletRelay } from "@dougbot/engine/wallet/relay";
+import { walletRelayCredentials } from "@dougbot/engine/wallet/relay-credentials";
 import { createLogger } from "./logger";
 import { installationKeyWrappers, prepareDatabase, startServer } from "./start";
 import { printTelemetry } from "./telemetry";

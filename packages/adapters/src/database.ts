@@ -1,5 +1,7 @@
 import { isIP } from "node:net";
-import postgres from "postgres";
+import type * as postgres from "postgres";
+
+type PostgresConnect = typeof import("postgres");
 
 /**
  * People's Postgres databases for agents (ADR 0039): the engine opens one
@@ -114,11 +116,11 @@ const ONE_STATEMENT: postgres.UnsafeQueryOptions & { simple: boolean } = { simpl
  * `connect` stands in for postgres.js in tests.
  */
 export function createPostgresDatabaseDriver(
-  options: { connectTimeoutSeconds?: number; connect?: typeof postgres } = {},
+  options: { connectTimeoutSeconds?: number; connect?: PostgresConnect } = {},
 ): DatabaseDriver {
-  const connect = options.connect ?? postgres;
   return {
     async open(target) {
+      const connect = options.connect ?? (await import("postgres")).default;
       const sql = connect({
         host: target.address,
         port: target.port,

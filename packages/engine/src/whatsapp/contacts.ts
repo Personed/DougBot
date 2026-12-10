@@ -194,7 +194,7 @@ async function unanswered(deps: Pick<WhatsAppDeps, "db">, account: WhatsAppAccou
         eq(messages.fromMe, false),
         lastOut ? gt(messages.at, lastOut.at) : undefined,
         // The same second as the last one relayed may hold one that wasn't: its id tells.
-        since ? sql`${messages.at} >= ${since.upTo.toISOString()}` : undefined,
+        since ? sql`${messages.at} >= ${since.upTo}` : undefined,
       ),
     )
     .orderBy(desc(messages.at))

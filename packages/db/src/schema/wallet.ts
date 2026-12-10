@@ -1,12 +1,12 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, index, integer, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, check, index, integer, pgTable, text, timestamp, unique, uuid } from "../sqlite-core";
 
 /**
  * Doug Wallet (docs/adr/doug-0135-doug-wallet.md §5, §6). On the server that runs the wallet relay
  * (`WALLET_RELAY_SERVE`, dougbot.app): the installations that reach the wallet through it. On every other server: what
  * this installation got from the relay. On a server that reaches the wallet service itself: the metered calls not yet
  * sent to it. None of these is a tenant's (a charge names its wallet, which is a workspace's id or a relayed key), so
- * no `org_id`. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered migration.
+ * no `org_id`. Created by the SQLite baseline (`packages/db/src/client.ts`), not by a numbered migration.
  */
 
 /** An installation registered at the wallet relay: an id and a secret, of which only the SHA-256 is kept. */

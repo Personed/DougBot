@@ -166,15 +166,15 @@ function messageConditions(f: MessageFilter) {
     // and blocks ride in `meta.artifacts` too, and they are not files.
     if (has === "file") {
       const a = schema.artifacts;
-      parts.push(sql`exists (select 1 from jsonb_path_query(${m.meta}, '$.artifacts[*].id') as f(id)
-        where not exists (select 1 from ${a} where ${a.orgId} = ${m.orgId} and ${a.id}::text = f.id #>> '{}'
+      parts.push(sql`exists (select 1 from json_each(${m.meta}, '$.artifacts') f
+        where not exists (select 1 from ${a} where ${a.orgId} = ${m.orgId} and ${a.id}::text = json_extract(f.value, '$.id')
           and (${a.deletedAt} is not null or ${a.kind} in ('block', 'poll', 'choices'))))`);
     }
     if (has === "card") {
       const a = schema.artifacts;
       parts.push(sql`(jsonb_exists_any(${m.meta}, ${sql`${`{${CARD_META_KEYS.join(",")}}`}::text[]`}) or exists (
         select 1 from ${a} where ${a.orgId} = ${m.orgId} and ${a.deletedAt} is null and ${a.kind} in ('poll', 'choices')
-          and ${a.id}::text in (select jsonb_path_query(${m.meta}, '$.artifacts[*].id') #>> '{}')))`);
+          and ${a.id}::text in (select json_extract(value, '$.id') from json_each(${m.meta}, '$.artifacts'))))`);
     }
     if (has === "image") {
       const a = schema.artifacts;
@@ -182,7 +182,7 @@ function messageConditions(f: MessageFilter) {
       parts.push(sql`(jsonb_path_exists(${m.meta}, '$.media.kind') or exists (
         select 1 from ${a} join ${v} on ${v.artifactId} = ${a.id} and ${v.version} = ${a.currentVersion}
         where ${a.orgId} = ${m.orgId} and ${a.deletedAt} is null and ${v.contentType} like 'image/%'
-          and ${a.id}::text in (select jsonb_path_query(${m.meta}, '$.artifacts[*].id') #>> '{}')))`);
+          and ${a.id}::text in (select json_extract(value, '$.id') from json_each(${m.meta}, '$.artifacts'))))`);
     }
   }
   if (f.pinned) {

@@ -283,7 +283,8 @@ export async function operatorRuns(db: Database, orgId: string, query: OperatorR
     // ponytail: past OPERATOR_RUN_ERROR_TEXTS different texts in the range the rarest are missed; a stored code
     // column on the run would make this one indexed filter.
     const found = await errorTexts(db, where);
-    const coded = found.texts.filter((e) => errorCodeOf(e.error, e.canceled) === query.errorCode);
+    const rows = found.texts.map((e) => ({ ...e, canceled: sqliteBoolean(e.canceled) === true }));
+    const coded = rows.filter((e) => errorCodeOf(e.error, e.canceled) === query.errorCode);
     if (coded.length === 0) return { runs: [], next: null };
     // The same text is another code on a canceled run: each side keeps its own texts.
     const texts = (canceled: boolean) => coded.filter((e) => e.canceled === canceled).map((e) => e.error);
@@ -321,7 +322,8 @@ export async function operatorRunErrors(db: Database, orgId: string, query: RunF
   const from = query.from ?? new Date(to.getTime() - OPERATOR_RUN_ERRORS_DAYS * 86_400_000);
   const { texts, more } = await errorTexts(db, runsIn(orgId, { ...query, from, to }));
   const byCode = new Map<string, { errorCode: string; runs: number; firstAt: Date; lastAt: Date }>();
-  for (const e of texts) {
+  for (const row of texts) {
+    const e = { ...row, canceled: sqliteBoolean(row.canceled) === true };
     const errorCode = errorCodeOf(e.error, e.canceled);
     if (!errorCode || (query.errorCode && errorCode !== query.errorCode)) continue;
     const seen = byCode.get(errorCode);
@@ -511,6 +513,8 @@ const USAGE_WAIT = sql`(${KIND} = 'error' and ${DATA}->>'reason' = 'usage_wait')
 /** An error step of a turn whose CLI the computer stopped for its silence (`brain_stalled`). */
 const STALLED = sql`(${KIND} = 'error' and ${DATA}->>'reason' = 'brain_stalled')`;
 
+const sqliteBoolean = (value: unknown) => (value == null ? null : value === true || value === 1 || value === "t");
+
 // Each fact is read only from the kind of step that writes it: on another kind the same name may hold text.
 const stepColumns = {
   seq: agentRunSteps.seq,
@@ -646,6 +650,8 @@ export async function operatorRunTrace(
     const paused = listedOf(PAUSE_SOURCES, pauseSource);
     return {
       ...s,
+      builtIn: sqliteBoolean(s.builtIn),
+      isError: sqliteBoolean(s.isError),
       tool: codeOf(s.tool),
       connector: s.connector ? cutText(s.connector, 100) : null,
       refusal: codeOf(s.refusal),
@@ -715,13 +721,17 @@ export const OPERATOR_TOOL_CALL_MAX_DAYS = 31;
 // A call's result: the first step after it, in its run, that answers its id.
 // ponytail: every call in the range is paired with its result before a page or a count is kept. A call's outcome
 // stored on its own step (a write in the Tool Gateway when the result lands) lets a page read only its own rows.
-const RESULT = sql`(select r.created_at, r.data from ${agentRunSteps} r
+const RESULT_DATA = sql`(select r.data from ${agentRunSteps} r
   where r.run_id = ${STEP}.run_id and r.kind = 'tool_result' and r.seq > ${STEP}.seq
     and r.data->>'toolUseId' = ${STEP}.data->>'toolUseId'
-  order by r.seq limit 1) res`;
-const OUTCOME = sql<ToolOutcome>`(case when res.data is null then 'pending'
-  when res.data->'data'->>'refusal' is not null then 'refused'
-  when res.data->'isError' = 'true'::jsonb then 'error' else 'ok' end)`;
+  order by r.seq limit 1)`;
+const RESULT_AT = sql`(select r.created_at from ${agentRunSteps} r
+  where r.run_id = ${STEP}.run_id and r.kind = 'tool_result' and r.seq > ${STEP}.seq
+    and r.data->>'toolUseId' = ${STEP}.data->>'toolUseId'
+  order by r.seq limit 1)`;
+const OUTCOME = sql<ToolOutcome>`(case when ${RESULT_DATA} is null then 'pending'
+  when ${RESULT_DATA}->'data'->>'refusal' is not null then 'refused'
+  when ${RESULT_DATA}->'isError' = 'true'::jsonb then 'error' else 'ok' end)`;
 const BUILT_IN = builtInSql(sql`${DATA}`);
 const TOOL_NAME = sql<string | null>`${DATA}->>'name'`;
 
@@ -737,15 +747,15 @@ const toolCallColumns = {
   connector: sql<string | null>`${DATA}->>'connector'`,
   connectorKind: sql<string | null>`${DATA}->>'service'`,
   outcome: OUTCOME,
-  refusal: sql<string | null>`res.data->'data'->>'refusal'`,
-  code: sql<string | null>`res.data->'data'->>'code'`,
-  errorClass: errorClassSql(sql`res.data`),
-  errorStatus: errorStatusSql(sql`res.data`),
+  refusal: sql<string | null>`${RESULT_DATA}->'data'->>'refusal'`,
+  code: sql<string | null>`${RESULT_DATA}->'data'->>'code'`,
+  errorClass: errorClassSql(sql`${RESULT_DATA}`),
+  errorStatus: errorStatusSql(sql`${RESULT_DATA}`),
   // A null never reaches a decoder: the type says it may still come back.
-  resultAt: ms(sql`res.created_at`) as SQL<Date | null>,
+  resultAt: ms(sql`${RESULT_AT}`) as SQL<Date | null>,
   inputChars: sql<number>`coalesce(length(${DATA}->>'input'), 0)`.mapWith(Number),
   inputHash: inputHashSql(sql`${DATA}`),
-  resultChars: sql<number | null>`${resultCharsSql(sql`res.data`)}`.mapWith(Number),
+  resultChars: sql<number | null>`${resultCharsSql(sql`${RESULT_DATA}`)}`.mapWith(Number),
 };
 
 const TOOL_CALL_GROUPS: Record<(typeof OPERATOR_TOOL_CALL_GROUPS)[number], SQL<string | null>> = {
@@ -827,7 +837,6 @@ export async function operatorToolCalls(
     .select(toolCallColumns)
     .from(agentRunSteps)
     .innerJoin(agentRuns, eq(agentRuns.id, agentRunSteps.runId))
-    .leftJoinLateral(RESULT, sql`true`)
     .where(
       and(
         found.where,
@@ -844,6 +853,7 @@ export async function operatorToolCalls(
     to: found.to,
     calls: page.items.map(({ id, resultAt, inputHash, ...call }) => ({
       ...call,
+      builtIn: sqliteBoolean(call.builtIn) === true,
       tool: codeOf(call.tool),
       connector: call.connector ? cutText(call.connector, 100) : null,
       connectorKind: codeOf(call.connectorKind),
@@ -883,7 +893,6 @@ export async function operatorToolCallCounts(
     })
     .from(agentRunSteps)
     .innerJoin(agentRuns, eq(agentRuns.id, agentRunSteps.runId))
-    .leftJoinLateral(RESULT, sql`true`)
     .where(found.where)
     .groupBy(group)
     .orderBy(desc(count()), asc(group))
@@ -894,7 +903,7 @@ export async function operatorToolCallCounts(
     groups: rows.slice(0, query.limit).map(({ builtIn, ...g }) => ({
       ...g,
       group: query.groupBy === "agent" ? uuidOf(g.group) : codeOf(g.group),
-      builtIn: query.groupBy === "tool" ? builtIn : null,
+      builtIn: query.groupBy === "tool" ? sqliteBoolean(builtIn) : null,
     })),
     more: rows.length > query.limit,
   };
@@ -1071,7 +1080,12 @@ export async function operatorTimeline(db: Database, orgId: string, query: Opera
     asksWhere(db, within("ask"), more),
   ]);
   const events = [
-    ...written.map((m) => ({ type: "message" as const, ...m })),
+    ...written.map((m) => ({
+      type: "message" as const,
+      ...m,
+      edited: sqliteBoolean(m.edited) === true,
+      deleted: sqliteBoolean(m.deleted) === true,
+    })),
     ...decisions.map((d) => ({ type: "routing" as const, ...routingOf(d) })),
     ...runs.map((r) => ({ type: "run" as const, at: r.createdAt, ...runOf(r) })),
     ...asks.map((a) => ({ type: "ask" as const, at: a.createdAt, ...a })),
@@ -1272,7 +1286,15 @@ export async function operatorExplainMessage(db: Database, messageId: string, op
             ? ("joined" as const)
             : ("answered_question" as const),
       run,
-      now,
+      now: {
+        ...now,
+        archived: sqliteBoolean(now.archived) === true,
+        held: sqliteBoolean(now.held) === true,
+        inChannel: sqliteBoolean(now.inChannel) === true,
+        autoReply: sqliteBoolean(now.autoReply),
+        mayTalk: sqliteBoolean(now.mayTalk),
+        overBudget: sqliteBoolean(now.overBudget) === true,
+      },
     };
   });
 

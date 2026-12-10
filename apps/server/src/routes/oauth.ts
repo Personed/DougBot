@@ -1,31 +1,25 @@
 import { retryInSeconds } from "@dougbot/adapters";
+import { type FetchAppDocument, registerApp } from "@dougbot/engine/apps/clients";
+import { appPrincipal, authenticateAppBearer, touchGrant } from "@dougbot/engine/apps/grants";
 import {
-  APP_SCOPES,
-  appPrincipal,
-  appsUrls,
-  authenticateAppBearer,
-  authenticateIntegrationApp,
   closeMcpSession,
-  consumeIntegrationCall,
-  createAppsMcpHandler,
   createMcpEventStream,
-  exchangeCode,
-  type FetchAppDocument,
-  INTEGRATION_RATE,
-  isIntegrationBearer,
   mayOpenStream,
   mcpPostShape,
-  mcpRequestHeaders,
   mcpSessionFor,
-  type OauthDeps,
   openMcpSession,
+} from "@dougbot/engine/apps/mcp-sessions";
+import {
+  exchangeCode,
+  type OauthDeps,
   refreshTokens,
-  registerApp,
   revokeToken,
   startAuthorization,
-  TooManyError,
-  touchGrant,
-} from "@dougbot/engine";
+} from "@dougbot/engine/apps/oauth";
+import { APP_SCOPES, appsUrls } from "@dougbot/engine/apps/urls";
+import { TooManyError } from "@dougbot/engine/errors";
+import { authenticateIntegrationApp, isIntegrationBearer } from "@dougbot/engine/integrations/apps";
+import { consumeIntegrationCall, INTEGRATION_RATE } from "@dougbot/engine/integrations/traffic";
 import { BRAND_NAME } from "@dougbot/i18n/brand";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import type { Context } from "hono";
@@ -95,6 +89,22 @@ const noStore = { "cache-control": "no-store", pragma: "no-cache" };
 
 const oauthError = (c: Context, status: 400 | 401 | 413 | 415 | 429 | 500, error: string, description?: string) =>
   c.json({ error, ...(description ? { error_description: description } : {}) }, status, noStore);
+
+// The MCP server package's reserved `_meta` key; naming it here keeps that package out of an idle API process.
+const PROTOCOL_VERSION_META_KEY = "io.modelcontextprotocol/protocolVersion";
+
+/** Headers the MCP handler expects, normalized without loading the MCP server implementation. */
+function mcpRequestHeaders(headers: Headers, body: unknown): Headers {
+  const out = new Headers(headers);
+  const message = body && typeof body === "object" ? (body as { method?: unknown; params?: { _meta?: unknown } }) : {};
+  const meta = message.params?._meta;
+  if (message.method === "initialize" && !(meta && typeof meta === "object" && PROTOCOL_VERSION_META_KEY in meta))
+    for (const name of ["mcp-protocol-version", "mcp-method", "mcp-name"]) out.delete(name);
+  const accept = out.get("accept") ?? "";
+  if (!accept.includes("application/json") || !accept.includes("text/event-stream"))
+    out.set("accept", "application/json, text/event-stream");
+  return out;
+}
 
 /** The discovery documents and the MCP endpoint, on the root app (before the web app's fallback). */
 export function registerAppsRoot(app: OpenAPIHono, deps: AppDeps, options: AppsRouteOptions) {
@@ -348,22 +358,31 @@ export function registerAppsRoot(app: OpenAPIHono, deps: AppDeps, options: AppsR
 
 /** The MCP handler's dependencies, from the app's. */
 function mcpHandler(deps: AppDeps, version: string) {
-  return createAppsMcpHandler(
-    {
-      db: deps.db,
-      pubsub: deps.adapters.pubsub,
-      rateLimiter: deps.adapters.rateLimiter,
-      publicUrl: deps.config.PUBLIC_URL,
-      judge: deps.extras?.context?.judge,
-      gifs: deps.adapters.gifs,
-      context: deps.extras?.context,
-      blobs: deps.extras?.artifacts?.blobs,
-      wakeWorkers: deps.wakeWorkers,
-      report: (error, context) => deps.log?.error("mcp tool failed", { ...context, error }),
-      onRefused: (error) => deps.log?.warn("mcp request refused", { error }),
-    },
-    { version, maxBodyBytes: MCP_MAX_BODY },
-  );
+  type Handler = ReturnType<typeof import("@dougbot/engine/apps/tools").createAppsMcpHandler>;
+  let loading: Promise<Handler> | null = null;
+  const load = () => {
+    loading ??= import("@dougbot/engine/apps/tools").then((m) =>
+      m.createAppsMcpHandler(
+        {
+          db: deps.db,
+          pubsub: deps.adapters.pubsub,
+          rateLimiter: deps.adapters.rateLimiter,
+          publicUrl: deps.config.PUBLIC_URL,
+          judge: deps.extras?.context?.judge,
+          gifs: deps.adapters.gifs,
+          context: deps.extras?.context,
+          blobs: deps.extras?.artifacts?.blobs,
+          wakeWorkers: deps.wakeWorkers,
+          report: (error, context) => deps.log?.error("mcp tool failed", { ...context, error }),
+          onRefused: (error) => deps.log?.warn("mcp request refused", { error }),
+        },
+        { version, maxBodyBytes: MCP_MAX_BODY },
+      ),
+    );
+    return loading;
+  };
+  return async (request: Request, principal: Parameters<Handler>[1], extra?: Parameters<Handler>[2]) =>
+    (await load())(request, principal, extra);
 }
 
 /** `/api/oauth/*`: authorize, token, register, revoke. Errors are always OAuth JSON, never an HTML 500. */

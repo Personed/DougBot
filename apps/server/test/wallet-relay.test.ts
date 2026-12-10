@@ -39,7 +39,7 @@ describe("walletModeOf", () => {
 // (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-05).
 describe("the relay's default by mode", () => {
   const RELAY = "https://dougbot.app/api/wallet-relay/v1";
-  const env = { DATABASE_URL: "postgres://unused/dev", DOUGBOT_SECRET: "dev-secret-".padEnd(48, "x") };
+  const env = { DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db", DOUGBOT_SECRET: "dev-secret-".padEnd(48, "x") };
 
   test("a test, a harness or `bun run dev` that doesn't ask for it reaches no relay: nothing registers", () => {
     for (const config of [

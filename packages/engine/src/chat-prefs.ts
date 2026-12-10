@@ -106,7 +106,7 @@ export function chatPrefsOf(stored: unknown): ChatPrefs {
 export async function saveChatPrefs(db: Executor, orgId: string, userId: string, patch: ChatPrefs) {
   const rows = await db
     .update(organizationMembers)
-    .set({ chatPrefs: sql`${organizationMembers.chatPrefs} || ${JSON.stringify(patch)}::jsonb` })
+    .set({ chatPrefs: sql`pg_concat_or_json(${organizationMembers.chatPrefs}, ${JSON.stringify(patch)}::jsonb)` })
     .where(and(eq(organizationMembers.orgId, orgId), eq(organizationMembers.userId, userId)))
     .returning({ chatPrefs: organizationMembers.chatPrefs });
   return rows[0] ? chatPrefsOf(rows[0].chatPrefs) : null;

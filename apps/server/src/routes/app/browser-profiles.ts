@@ -10,8 +10,8 @@ import {
   setAgentBrowserProfile,
   setBrowserProfileAgents,
   startProfileControl,
-  ValidationError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/browser/profiles";
+import { ValidationError } from "@dougbot/engine/errors";
 import { createRoute, z } from "@hono/zod-openapi";
 import { PageTarget, pageTarget } from "./browser";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

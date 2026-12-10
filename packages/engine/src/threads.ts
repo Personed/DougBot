@@ -1019,7 +1019,8 @@ interface ThreadSqlRow {
   cursor_at: string;
 }
 
-const toDate = (v: Date | string) => (v instanceof Date ? v : new Date(v));
+const toDate = (v: Date | string | number) =>
+  v instanceof Date ? v : new Date(typeof v === "string" && /^-?\d+(?:\.\d+)?$/.test(v) ? Number(v) : v);
 const isoOrNull = (v: Date | string | null) => (v === null ? null : toDate(v).toISOString());
 const uuidArray = (v: string[] | string | null) =>
   Array.isArray(v) ? v : v ? v.replace(/^{|}$/g, "").split(",").filter(Boolean) : [];
@@ -1096,8 +1097,19 @@ function threadWork(r: Pick<ThreadSqlRow, "needs_you" | "needs_you_since" | "wor
 } {
   const raw = r.work_runs ?? [];
   const runs = (typeof raw === "string" ? JSON.parse(raw) : raw) as ThreadWorkRun[];
-  const oldest = (times: string[]) =>
-    times.length ? new Date(Math.min(...times.map((t) => Date.parse(t)))).toISOString() : null;
+  const atMs = (time: unknown) => {
+    const ms =
+      typeof time === "number"
+        ? time
+        : /^-?\d+(?:\.\d+)?$/.test(String(time))
+          ? Number(time)
+          : Date.parse(String(time));
+    return Number.isFinite(ms) ? ms : null;
+  };
+  const oldest = (times: string[]) => {
+    const values = times.map(atMs).filter((time): time is number => time !== null);
+    return values.length ? new Date(Math.min(...values)).toISOString() : null;
+  };
   const states = runs.map((run) => ({
     run,
     state: workStateOf({
@@ -1115,10 +1127,10 @@ function threadWork(r: Pick<ThreadSqlRow, "needs_you" | "needs_you_since" | "wor
   const wait = working.length > 0 || !neutral ? null : (WAIT_OF[neutral] ?? null);
   const shown = states
     .filter((s) => (working.length > 0 ? s.state === "working" : s.state === neutral))
-    .sort((a, b) => Date.parse(a.run.started) - Date.parse(b.run.started));
+    .sort((a, b) => (atMs(a.run.started) ?? 0) - (atMs(b.run.started) ?? 0));
   const since =
     r.needs_you && r.needs_you_since
-      ? new Date(r.needs_you_since).toISOString()
+      ? toDate(r.needs_you_since).toISOString()
       : working.length > 0
         ? oldest(working)
         : neutral
@@ -1362,7 +1374,7 @@ function toView(
             firstMessageId: r.context_first_message_id,
             lastMessageId: r.context_last_message_id,
             excludedMessageIds: uuidArray(r.context_excluded_message_ids),
-            moved: r.context_moved === true,
+            moved: sqlTrue(r.context_moved),
             count: Number(r.context_count ?? 0),
           }
         : null,
@@ -1378,13 +1390,13 @@ function toView(
         }
       : null,
     participants: extras.authors.get(r.id) ?? [],
-    working: r.working === true,
-    needsYou: r.needs_you === true,
+    working: sqlTrue(r.working),
+    needsYou: sqlTrue(r.needs_you),
     ...threadWork(r),
     laterAt: extras.later.get(r.id) ?? null,
-    suggestedResolved: r.suggested_resolved === true,
+    suggestedResolved: sqlTrue(r.suggested_resolved),
     canManage: r.created_by === userId || (r.author_type === "person" && r.author_user_id === userId) || isAdmin,
-    following: r.following === true,
+    following: sqlTrue(r.following),
     unread: Number(r.unread ?? 0),
     mission:
       r.mission_id && r.mission_status
@@ -1500,7 +1512,7 @@ async function followsRoot(db: Database, orgId: string, userId: string, rootId: 
   const [row] = rowsOf<{ following: boolean | null }>(
     await db.execute(sql`select ${followsThreadSql(orgId, userId, sql`${rootId}::uuid`)} as following`),
   );
-  return row?.following === true;
+  return sqlTrue(row?.following);
 }
 
 // ── Following ─────────────────────────────────────────────────────────────────
@@ -1538,6 +1550,7 @@ export async function setThreadFollow(
 
 /** The most unread replies counted per thread, and threads counted by `countUnreadThreads` (clients show "99+"). */
 export const MAX_THREAD_UNREAD = 100;
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 
 /**
  * Reply `ur` of thread `root` that this person hasn't read: not theirs, shown to people, not an agent's silent
@@ -1663,20 +1676,22 @@ export interface UnreadTask {
 export async function unreadTaskConversations(db: Database, userId: string, orgId: string): Promise<UnreadTask[]> {
   await requirePermission(db, userId, orgId, "read");
   const rows = rowsOf<{ id: string; following: boolean; n: number | string; m: number | string }>(
-    await db.execute(sql`select i.id, f.following, u.n, u.m from ${schema.issues} i
-        cross join lateral (select ${followsThreadSql(orgId, userId, sql`i.conversation_root_id`)} as following) f
-        cross join lateral (select count(*)::int as n,
-            count(*) filter (where ${userId} = any(ur.mentioned_user_ids))::int as m
-          from (select ur.mentioned_user_ids from ${messages} ur
+    await db.execute(sql`select * from (select i.id,
+          ${followsThreadSql(orgId, userId, sql`i.conversation_root_id`)} as following,
+          (select count(*)::int from (select 1 from ${messages} ur
             where ${unreadReplySql(orgId, userId, sql`i.conversation_root_id`, sql`'-infinity'::timestamptz`)}
-            limit ${MAX_THREAD_UNREAD}) ur) u
+            limit ${MAX_THREAD_UNREAD}) ur) as n,
+          (select count(*)::int from (select ur.mentioned_user_ids from ${messages} ur
+            where ${unreadReplySql(orgId, userId, sql`i.conversation_root_id`, sql`'-infinity'::timestamptz`)}
+            limit ${MAX_THREAD_UNREAD}) ur where ${userId} = any(ur.mentioned_user_ids)) as m
+        from ${schema.issues} i
         where i.org_id = ${orgId}::uuid and i.conversation_channel_id is not null and i.conversation_root_id is not null
-          and (u.m > 0 or (f.following and u.n > 0))
-          and ${taskReaderSql(sql`i.conversation_channel_id`, sql`${userId}`)}`),
+          and ${taskReaderSql(sql`i.conversation_channel_id`, sql`${userId}`)}) x
+        where x.m > 0 or (x.following and x.n > 0)`),
   );
   return rows.map((r) => ({
     issueId: r.id,
-    unread: Number(r.following === true ? r.n : r.m),
+    unread: Number(sqlTrue(r.following) ? r.n : r.m),
     mentions: Number(r.m),
   }));
 }
@@ -1697,21 +1712,23 @@ export interface UnreadFile {
 export async function unreadFileConversations(db: Database, userId: string, orgId: string): Promise<UnreadFile[]> {
   await requirePermission(db, userId, orgId, "read");
   const rows = rowsOf<{ id: string; following: boolean; n: number | string; m: number | string }>(
-    await db.execute(sql`select fa.id, f.following, u.n, u.m from ${schema.artifacts} fa
-        cross join lateral (select ${followsThreadSql(orgId, userId, sql`fa.conversation_root_id`)} as following) f
-        cross join lateral (select count(*)::int as n,
-            count(*) filter (where ${userId} = any(ur.mentioned_user_ids))::int as m
-          from (select ur.mentioned_user_ids from ${messages} ur
+    await db.execute(sql`select * from (select fa.id,
+          ${followsThreadSql(orgId, userId, sql`fa.conversation_root_id`)} as following,
+          (select count(*)::int from (select 1 from ${messages} ur
             where ${unreadReplySql(orgId, userId, sql`fa.conversation_root_id`, sql`'-infinity'::timestamptz`)}
-            limit ${MAX_THREAD_UNREAD}) ur) u
+            limit ${MAX_THREAD_UNREAD}) ur) as n,
+          (select count(*)::int from (select ur.mentioned_user_ids from ${messages} ur
+            where ${unreadReplySql(orgId, userId, sql`fa.conversation_root_id`, sql`'-infinity'::timestamptz`)}
+            limit ${MAX_THREAD_UNREAD}) ur where ${userId} = any(ur.mentioned_user_ids)) as m
+        from ${schema.artifacts} fa
         where fa.org_id = ${orgId}::uuid and fa.conversation_channel_id is not null
           and fa.conversation_root_id is not null and fa.deleted_at is null
-          and (u.m > 0 or (f.following and u.n > 0))
-          and ${fileConversationReaderSql(sql`fa.conversation_channel_id`, sql`${userId}`)}`),
+          and ${fileConversationReaderSql(sql`fa.conversation_channel_id`, sql`${userId}`)}) x
+        where x.m > 0 or (x.following and x.n > 0)`),
   );
   return rows.map((r) => ({
     artifactId: r.id,
-    unread: Number(r.following === true ? r.n : r.m),
+    unread: Number(sqlTrue(r.following) ? r.n : r.m),
     mentions: Number(r.m),
   }));
 }

@@ -1,4 +1,4 @@
-# DougBot: the app and Postgres with pgvector. To set it up, in an empty directory:
+# DougBot: the app with its embedded SQLite database. To set it up, in an empty directory:
 #   curl -fsSL https://dougbot.app/install | sh
 # By hand, and everything else: SELF_HOSTING.md.
 #
@@ -13,38 +13,16 @@
 # Upgrade: download this file again (settings live in .env, never here), then docker compose pull
 # && docker compose up -d --remove-orphans (migrations run on boot). To hold a version, set DOUGBOT_IMAGE in .env
 # to a version tag or an @sha256 digest. Running the installer again does all of this, and keeps the names an older
-# install chose (POSTGRES_USER, POSTGRES_DB and TS_HOSTNAME in .env).
+# install chose (TS_HOSTNAME in .env).
 services:
-  postgres:
-    # pgvector: the first migration creates the vector extension.
-    image: pgvector/pgvector:0.8.7-pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
-    # Docker gives a container 64 MB of /dev/shm, where Postgres keeps its statistics and parallel queries' memory;
-    # past that, any statement can fail with "could not resize shared memory segment". A ceiling, not an allocation.
-    shm_size: 1gb
-    environment:
-      POSTGRES_USER: "${POSTGRES_USER:-dougbot}"
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
-      POSTGRES_DB: "${POSTGRES_DB:-dougbot}"
-    volumes:
-      # Postgres 18 images keep their data in /var/lib/postgresql/18/docker, under this mount.
-      - pgdata:/var/lib/postgresql
-    restart: unless-stopped
-    healthcheck:
-      # Over TCP: on first start the init server listens only on the Unix socket, then restarts.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   backup:
-    # A pg_dump a day (or every BACKUP_INTERVAL_HOURS) to an S3-compatible bucket, and the restore:
-    # SELF_HOSTING.md, Backups. On with backup in COMPOSE_PROFILES and S3_BACKUP_BUCKET with the S3_*
-    # credentials in .env.
+    # A consistent copy of the SQLite database a day (or every BACKUP_INTERVAL_HOURS) to an S3-compatible
+    # bucket, and the restore: SELF_HOSTING.md, Backups. On with backup in COMPOSE_PROFILES and
+    # S3_BACKUP_BUCKET with the S3_* credentials in .env.
     image: "${DOUGBOT_BACKUP_IMAGE:-ghcr.io/dougbotapp/backup:latest}"
     profiles: ["backup"]
-    # Its own variables only, not the whole .env: it has no use for the app's secrets.
     environment:
-      DATABASE_URL: "postgres://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dougbot}"
+      SQLITE_DB: /data/dougbot.db
       S3_ENDPOINT: "${S3_ENDPOINT:-}"
       S3_REGION: "${S3_REGION:-}"
       S3_PROVIDER: "${S3_PROVIDER:-}"
@@ -54,38 +32,39 @@ services:
       BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-}"
       BACKUP_INTERVAL_HOURS: "${BACKUP_INTERVAL_HOURS:-}"
       BACKUP_AGE_RECIPIENT: "${BACKUP_AGE_RECIPIENT:-}"
-    depends_on:
-      postgres:
-        condition: service_healthy
+    volumes:
+      - dougbot-data:/data
     restart: unless-stopped
+    mem_limit: 128m
+    memswap_limit: 128m
     init: true
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
 
   dougbot:
     image: "${DOUGBOT_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}"
     env_file: .env
     environment:
-      DATABASE_URL: "postgres://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-dougbot}"
-      FILES_DIR: /data/files
+      DATABASE_URL: "sqlite:////app/data/dougbot.db"
+      FILES_DIR: /app/data/files
       # This service's name, for the commands the apps show to be run here (a new-password link, ADR 0158).
       DOUG_COMPOSE_SERVICE: dougbot
     volumes:
-      - files:/data/files
+      - dougbot-data:/app/data
     ports:
       # Loopback by default: Docker publishes ports through iptables, past any host firewall.
       - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3000}:3000"
-    depends_on:
-      postgres:
-        condition: service_healthy
     networks: [default, speech, embeddings, meeting-control]
     restart: unless-stopped
-    # What the app may take from the machine it shares with Postgres (and the speech server). Over it, the kernel
+    # What the app may take from the machine it shares with the speech server. Over it, the kernel
     # stops this container alone and it restarts, instead of the machine swapping until something else is killed.
-    mem_limit: "${DOUGBOT_MEMORY:-8g}"
-    memswap_limit: "${DOUGBOT_MEMORY:-8g}"
+    mem_limit: "${DOUGBOT_MEMORY:-1g}"
+    memswap_limit: "${DOUGBOT_MEMORY:-1g}"
     # Above the 20 s that runs in progress get to finish on SIGTERM (RUN_DRAIN_MS, apps/server/src/start.ts).
     stop_grace_period: 40s
     init: true
@@ -144,7 +123,7 @@ services:
       SPEECH_WAIT_SECONDS: "${SPEECH_WAIT_SECONDS:-3}"
       SPEECH_LANGUAGE_MIN: "${SPEECH_LANGUAGE_MIN:-0.7}"
     networks: [speech]
-    # What it may take from the machine the app and Postgres share. Over the memory, it restarts rather than swaps.
+    # What it may take from the machine the app shares. Over the memory, it restarts rather than swaps.
     cpus: "${SPEECH_CPUS:-4}"
     mem_limit: "${SPEECH_MEMORY:-4g}"
     memswap_limit: "${SPEECH_MEMORY:-4g}"
@@ -188,7 +167,7 @@ services:
     volumes:
       - embeddings-models:/data
     networks: [embeddings]
-    # What it may take from the machine the app and Postgres share. Over the memory, it restarts rather than swaps.
+    # What it may take from the machine the app shares. Over the memory, it restarts rather than swaps.
     cpus: "${EMBEDDINGS_CPUS:-2}"
     mem_limit: "${EMBEDDINGS_MEMORY:-3g}"
     memswap_limit: "${EMBEDDINGS_MEMORY:-3g}"
@@ -208,72 +187,6 @@ services:
     read_only: true
     tmpfs:
       - /tmp
-
-  whatsapp-db:
-    # The WhatsApp gateway's two databases, beside the app's on the same Postgres: made once, left alone after.
-    image: pgvector/pgvector:0.8.7-pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
-    profiles: ["whatsapp"]
-    environment:
-      PGHOST: postgres
-      PGUSER: "${POSTGRES_USER:-dougbot}"
-      PGPASSWORD: "${POSTGRES_PASSWORD:-}"
-      PGDATABASE: "${POSTGRES_DB:-dougbot}"
-    entrypoint:
-      - sh
-      - -c
-      - |
-        for name in evogo_auth evogo_users; do
-          psql -d "$${PGDATABASE}" -tAc "select 1 from pg_database where datname = '$$name'" | grep -q 1 || createdb "$$name"
-        done
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: "no"
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-
-  whatsapp:
-    # WhatsApp numbers in the app (SELF_HOSTING.md, WhatsApp): Evolution Go (Apache-2.0) keeps each number's
-    # WhatsApp Web session and posts its events to the app, which stores the conversations. On with whatsapp in
-    # COMPOSE_PROFILES, WHATSAPP_GATEWAY_URL=http://whatsapp:8080, WHATSAPP_HOOK_URL=http://dougbot:3000 and a
-    # WHATSAPP_GATEWAY_KEY of your own. No port is published: only the app reaches it, its own admin page included.
-    # DougBot's image, built from deploy/whatsapp (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-07);
-    # WHATSAPP_GATEWAY_IMAGE names another.
-    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}"
-    profiles: ["whatsapp"]
-    environment:
-      SERVER_PORT: "8080"
-      GLOBAL_API_KEY: "${WHATSAPP_GATEWAY_KEY:-}"
-      POSTGRES_AUTH_DB: "postgresql://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD:-}@postgres:5432/evogo_auth?sslmode=disable"
-      POSTGRES_USERS_DB: "postgresql://${POSTGRES_USER:-dougbot}:${POSTGRES_PASSWORD:-}@postgres:5432/evogo_users?sslmode=disable"
-      # The app keeps the conversations; the gateway keeps none.
-      DATABASE_SAVE_MESSAGES: "false"
-      # Files never ride on events: the app asks for one when it wants it.
-      WEBHOOK_FILES: "false"
-      # Status updates ("stories") aren't conversations.
-      EVENT_IGNORE_STATUS: "true"
-      # After a restart every number comes back by itself, without a new QR code.
-      CONNECT_ON_STARTUP: "true"
-      # What a phone lists under "Linked devices".
-      OS_NAME: "${WHATSAPP_DEVICE_NAME:-DougBot}"
-      CLIENT_NAME: evolution
-      LOGTYPE: console
-      WADEBUG: INFO
-    volumes:
-      - whatsapp-data:/app/dbdata
-    depends_on:
-      whatsapp-db:
-        condition: service_completed_successfully
-    restart: unless-stopped
-    mem_limit: "${WHATSAPP_MEMORY:-1g}"
-    memswap_limit: "${WHATSAPP_MEMORY:-1g}"
-    init: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
 
   meeting-egress:
     # Isolated egress proxy and control gateway for external meetings (docs/adr/doug-0126-meeting-bot.md).
@@ -302,7 +215,7 @@ services:
 
   meeting-bot:
     # Single-session listen-only browser worker for Google Meet & Microsoft Teams (docs/adr/doug-0126-meeting-bot.md).
-    # Lives on `meeting-media` (`internal: true`) alone: reaches neither `dougbot`, `postgres`, `speech`, nor raw UDP.
+    # Lives on `meeting-media` (`internal: true`) alone: reaches neither `dougbot`, `speech`, nor raw UDP.
     # Holds zero provider API keys; buffers WebM/Opus in tmpfs (<= 64 MiB) for unidirectional pull by `dougbot`.
     image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/dougbotapp/meeting-bot:latest}"
     profiles: ["meetings"]
@@ -725,8 +638,18 @@ configs:
       update() {
         container=$$1 running=$$2 new=$$3
         say "new version $$(short "$$new") (this server runs $$(short "$$running")): updating"
+        postgres_live=
+        if docker compose ps --quiet postgres 2>/dev/null | grep -q .; then postgres_live=1; fi
         cp "$$main_file" "$$STATE/compose.previous"
         fresh_compose
+        # A PostgreSQL install never opens as an empty SQLite one. Its data needs an explicit export/import
+        # first; until then the updater keeps the version that still reads it.
+        if [ -n "$$postgres_live" ] && grep -q 'sqlite:///' "$$main_file"; then
+          cp "$$STATE/compose.previous" "$$main_file"
+          printf '%s\n' "$$new" >"$$STATE/skip"
+          say "this server still runs PostgreSQL: migrate its data to SQLite before updating; staying on $$(short "$$running")"
+          return
+        fi
         # Before the swap, so a migration that fails leaves the running version serving.
         if ! docker compose run --rm --no-deps -T dougbot migrate; then
           cp "$$STATE/compose.previous" "$$main_file"
@@ -818,9 +741,7 @@ networks:
   meeting-egress-net:
 
 volumes:
-  pgdata:
-  files:
-  whatsapp-data:
+  dougbot-data:
   embeddings-models:
   caddy-data:
   tailscale-state:

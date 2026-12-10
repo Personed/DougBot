@@ -1,4 +1,4 @@
-import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
@@ -7,7 +7,7 @@ import { organizations } from "./tenancy";
  * An agent's request to connect a service its task needs (`request_connection`,
  * docs/adr/doug-0039-connect-and-continue.md): the card in the conversation, the run that waits on it, and what it does
  * once the service is connected. `state`: `waiting` until the agent holds a working connection of `service` (then
- * `connected`), or until `expires_at` (`expired`). Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a
+ * `connected`), or until `expires_at` (`expired`). Created by the SQLite baseline (`packages/db/src/client.ts`), not by a
  * numbered migration.
  */
 export const connectionRequests = pgTable(

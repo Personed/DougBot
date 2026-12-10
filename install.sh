@@ -890,8 +890,10 @@ dougbot_folder() {
   [ -f "$1/.env" ] || return 1
   for compose in compose.yaml compose.yml docker-compose.yml docker-compose.yaml; do
     [ -f "$1/$compose" ] || continue
-    ! grep -Eq 'agentes-chat/agentes([^-/[:alnum:]_]|$)' "$1/$compose"
-    return
+    if grep -Eq 'agentes-chat/agentes([^-/[:alnum:]_]|$)' "$1/$compose"; then
+      return 1
+    fi
+    return 0
   done
   return 1
 }

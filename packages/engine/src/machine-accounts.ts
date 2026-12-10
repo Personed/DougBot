@@ -579,7 +579,7 @@ async function deadLogins(
         eq(machineAccounts.status, "signed_out"),
         ne(machineAccounts.id, live.id),
         neverAnswered ? isNull(machineAccounts.lastSuccessAt) : undefined,
-        quietSince ? sql`${machineAccounts.updatedAt} < ${quietSince.toISOString()}` : undefined,
+        quietSince ? sql`${machineAccounts.updatedAt} < ${quietSince}` : undefined,
         sql`not exists (select 1 from ${agents} where ${agents.orgId} = ${machineAccounts.orgId}
           and ${agents.brainAccountId} = ${machineAccounts.id})`,
         sql`not exists (select 1 from ${rightHandBrains} where ${rightHandBrains.orgId} = ${machineAccounts.orgId}

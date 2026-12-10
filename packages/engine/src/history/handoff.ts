@@ -562,7 +562,12 @@ async function workInProgress(
   const { agentRuns } = schema;
   const conversation = replyThreadOf(run) ?? run.channelId;
   const rows = await db
-    .select({ status: agentRuns.status, goal: sql<unknown>`${agentRuns.transcript}->'goal'` })
+    .select({
+      status: agentRuns.status,
+      goal: sql<unknown>`${agentRuns.transcript}->'goal'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
+    })
     .from(agentRuns)
     .where(
       and(

@@ -7,7 +7,7 @@ import {
   parseAudioBankIndex,
   searchAudioBank,
   toAudioBankHit,
-} from "@dougbot/engine";
+} from "@dougbot/engine/video-audio-bank";
 import type { Context } from "hono";
 import { z } from "zod";
 import { relayError, requireOrg, type WalletRelayDeps, type WalletRelayEnv, walletRelayRouter } from "./kit";

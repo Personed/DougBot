@@ -2,40 +2,41 @@ import { randomBytes } from "node:crypto";
 import { escapeHtml } from "@dougbot/client/lib/text";
 import { connectorOAuthApps, githubAppConfig } from "@dougbot/config";
 import { eq, schema } from "@dougbot/db";
+import { peekOAuthState } from "@dougbot/engine/connectors/connections";
 import {
-  answerGitHubNotice,
   appOAuthRedirect,
-  completeGitHubAppInstall,
-  convertGitHubAppManifest,
   desktopReturnPath,
-  emailLocale,
-  type GitHubAppInstallDeps,
-  type GitHubAppSettings,
-  githubAppInstallable,
-  githubAppInstallationView,
-  githubAppManifest,
-  githubOrgAccess,
-  handleGitHubAppWebhook,
-  isAgentesCloud,
   isAppReturn,
   isDesktopReturn,
-  issueManifestState,
-  listGitHubAppInstallations,
-  listOrgRepositories,
-  missingGitHubAppEvents,
-  NotFoundError,
   oauthReturnTo,
-  peekOAuthState,
-  pinnedOwner,
-  queueGitHubAppEvent,
-  readManifestState,
+} from "@dougbot/engine/connectors/oauth-return";
+import { emailLocale } from "@dougbot/engine/email";
+import { NotFoundError } from "@dougbot/engine/errors";
+import {
+  completeGitHubAppInstall,
+  type GitHubAppInstallDeps,
+  githubAppInstallable,
+  githubAppInstallationView,
+  handleGitHubAppWebhook,
+  listGitHubAppInstallations,
   reconcileGitHubAppInstallations,
   removeGitHubAppInstallation,
-  requirePermission,
   startGitHubAppInstall,
   validGitHubAppSignature,
-} from "@dougbot/engine";
-import { serverText } from "@dougbot/i18n";
+} from "@dougbot/engine/git/github-app-installs";
+import {
+  convertGitHubAppManifest,
+  type GitHubAppSettings,
+  githubAppManifest,
+  issueManifestState,
+  missingGitHubAppEvents,
+  readManifestState,
+} from "@dougbot/engine/git/github-app-settings";
+import { answerGitHubNotice, queueGitHubAppEvent } from "@dougbot/engine/git/github-events";
+import { githubOrgAccess, listOrgRepositories } from "@dougbot/engine/git/repo-listing";
+import { pinnedOwner, requirePermission } from "@dougbot/engine/organizations";
+import { isAgentesCloud } from "@dougbot/engine/telemetry";
+import { serverText } from "@dougbot/i18n/server";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { sessionUser } from "../auth";
 import { apiError, errorResponse, isExpectedError } from "../http/errors";

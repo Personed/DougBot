@@ -34,6 +34,7 @@ case "$*" in
 "compose config --services") printf 'postgres\\nupdater\\ndougbot\\ncaddy\\n' ;;
 "compose config --quiet") exit "$(val config_fails || echo 0)" ;;
 "compose ps --quiet dougbot") echo app1 ;;
+"compose ps --quiet postgres") val postgres_container ;;
 "inspect --format {{.Image}} app1") val running ;;
 "pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
 "image inspect --format {{.Id}} "*) val latest ;;
@@ -63,7 +64,8 @@ esac
 const OLD = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
 const NEW = "sha256:2222222222222222222222222222222222222222222222222222222222222222";
 const OLD_COMPOSE = "services:\n  dougbot: {}\n";
-const NEW_COMPOSE = "services:\n  dougbot: {}\n  updater: {}\n";
+const NEW_COMPOSE =
+  "services:\n  dougbot:\n    environment:\n      DATABASE_URL: sqlite:////app/data/dougbot.db\n  updater: {}\n";
 
 let n = 0;
 let state = "";
@@ -123,6 +125,17 @@ describe("deploy/updater/update.sh", () => {
     expect(calls).not.toContain("migrate");
     expect(calls).not.toContain("USR2");
     expect(compose()).toBe(OLD_COMPOSE);
+  });
+
+  test("a running PostgreSQL install is never swapped onto an empty SQLite database", () => {
+    writeFileSync(join(state, "postgres_container"), "pg1\n");
+    const { calls, out } = run();
+    expect(calls).not.toContain("dougbot migrate");
+    expect(calls).not.toContain("compose up --detach --remove-orphans");
+    expect(compose()).toBe(OLD_COMPOSE);
+    expect(readFileSync(skip(), "utf8")).toBe(`${NEW}\n`);
+    expect(out).toContain("still runs PostgreSQL");
+    expect(out).toContain("migrate its data to SQLite");
   });
 
   test("a new image: the compose file, the migration, the announced restart, the swap", () => {

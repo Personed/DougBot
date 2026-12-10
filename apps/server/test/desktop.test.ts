@@ -21,7 +21,7 @@ const server = () => {
 };
 
 const SUM = "a".repeat(64);
-const MANIFEST = '{"version":"1.4.0","pgMajor":18,"pglite":"0.5.8","files":{}}\n';
+const MANIFEST = '{"version":"1.4.0","storage":"sqlite","files":{}}\n';
 const ASSETS = "https://api.github.com/repos/agentes-chat/agentes-chat/releases/assets";
 const asset = (name: string) => ({ name, url: `${ASSETS}/${name}` });
 const release = (version: string, extra: Record<string, unknown> = {}) => ({
@@ -649,7 +649,7 @@ test("a Tauri app's own 'new version' check names what its updater installs, not
 
 test("DESKTOP_BRIDGE_TEST_IPS: valid entries parse, and one that is not an address or a range stops the boot", async () => {
   const { loadConfig } = await import("@dougbot/config");
-  const base = { DATABASE_URL: "postgres://u:p@localhost:5432/db", AGENTES_SECRET: "x".repeat(48) };
+  const base = { DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db", AGENTES_SECRET: "x".repeat(48) };
   expect(loadConfig({ ...base }).DESKTOP_BRIDGE_TEST_IPS).toEqual([]);
   expect(
     loadConfig({ ...base, DESKTOP_BRIDGE_TEST_IPS: " 203.0.113.7 ,2001:db8::/32, 10.0.0.0/8," })

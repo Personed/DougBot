@@ -15,62 +15,63 @@ import {
   INSTALLABLE_CLIS,
   limitIp,
 } from "@dougbot/adapters";
+import { ARTIFACT_LIMITS } from "@dougbot/engine/artifacts";
+import { UUID } from "@dougbot/engine/authority";
+import { currentOrgLogo } from "@dougbot/engine/avatars";
+import { computerQueue } from "@dougbot/engine/computer-queue";
+import { safeEqual } from "@dougbot/engine/crypto";
+import { startLinkedDeviceCode } from "@dougbot/engine/device-links";
+import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
+import { openFilePull } from "@dougbot/engine/file-pulls";
+import { hostComputerState, hostKey, restoreHostComputer, syncHostComputer } from "@dougbot/engine/host-computer";
+import { allowMachineTool, askMachineTool, reduceMachineAccess } from "@dougbot/engine/machine-access";
 import {
-  ARTIFACT_LIMITS,
-  addMachineMcp,
-  allowMachineTool,
   applyCalibrationLevel,
-  askMachineCliInstall,
-  askMachineTool,
-  authenticateMachine,
   CALIBRATION_LEVELS,
   cancelMachineCalibration,
-  checkMachineClis,
-  computerQueue,
-  computerSetup,
-  confirmDeviceCode,
-  currentOrgLogo,
-  DeviceCodeLimitError,
-  deleteMachine,
-  denyDeviceCode,
-  getDeviceCode,
   getMachineCalibration,
-  getMachineMcps,
-  hostComputerState,
-  hostKey,
+  setCalibrationArea,
+  startMachineCalibration,
+  undoCalibrationLevel,
+} from "@dougbot/engine/machine-calibration";
+import {
   linkAccountMachine,
   listAccountPersonalMachines,
   listMachineLinks,
-  listMachineOutages,
-  listMachines,
-  machineCliInstall,
-  moveAgentsFromMachine,
-  NotFoundError,
-  openFilePull,
+  unlinkAccountMachine,
+} from "@dougbot/engine/machine-channels";
+import { askMachineCliInstall, checkMachineClis, machineCliInstall } from "@dougbot/engine/machine-clis";
+import {
+  confirmDeviceCode,
+  DeviceCodeLimitError,
+  denyDeviceCode,
+  getDeviceCode,
+  pollDeviceToken,
+  startDeviceCode,
+} from "@dougbot/engine/machine-device";
+import {
+  addMachineMcp,
+  getMachineMcps,
+  removeMachineMcp,
+  setMachineMcpEnabled,
+  syncMachineMcp,
+} from "@dougbot/engine/machine-mcps";
+import { listMachineOutages, moveAgentsFromMachine } from "@dougbot/engine/machine-outages";
+import { setMachinePause } from "@dougbot/engine/machine-pause";
+import {
+  computerSetup,
   PROVISIONING_REASONS,
   PROVISIONING_STATES,
   PROVISIONING_STEPS,
-  pollDeviceToken,
-  receiveMachineUpload,
-  reduceMachineAccess,
-  removeMachineMcp,
+} from "@dougbot/engine/machine-provisioning";
+import {
+  authenticateMachine,
+  deleteMachine,
+  listMachines,
   renameMachine,
-  restoreHostComputer,
-  safeEqual,
   setAgentComputerTarget,
-  setCalibrationArea,
-  setMachineMcpEnabled,
-  setMachinePause,
-  startDeviceCode,
-  startLinkedDeviceCode,
-  startMachineCalibration,
-  syncHostComputer,
-  syncMachineMcp,
-  UUID,
-  undoCalibrationLevel,
-  unlinkAccountMachine,
-  ValidationError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/machines";
+import { receiveMachineUpload } from "@dougbot/engine/uploads";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { installScript, withoutTrailingSlashes } from "../../runner/install-script";
 import { requestIp, requestLimitIp } from "../http/client-ip";

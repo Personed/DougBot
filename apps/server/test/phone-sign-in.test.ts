@@ -137,6 +137,8 @@ describe("GET /api/instance", () => {
       cloud: false,
       // Firecrawl Local runs only where the server started it (docs/adr/doug-0113-firecrawl-local.md).
       firecrawlLocal: false,
+      marketplaceFeed: false,
+      personalComputer: false,
       // The Doug team's texts, loaded here by the tests' stand-ins (`dougTextsState`, doug-0136 addenda 2026-12-05).
       houseTexts: { state: "ready" },
       // No client customizations on this server (ADR doug-0032): the answer is the build's own, with no `client` key.

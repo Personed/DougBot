@@ -6,14 +6,12 @@ import {
   bugReportPulls,
   claimBugInvite,
   enterBugDesk,
-  ForbiddenError,
-  getMembership,
-  NotFoundError,
   openBugReport,
-  TooManyError,
   touchBugReporter,
-  voiceOn,
-} from "@dougbot/engine";
+} from "@dougbot/engine/bug-reports";
+import { ForbiddenError, NotFoundError, TooManyError } from "@dougbot/engine/errors";
+import { getMembership } from "@dougbot/engine/organizations";
+import { voiceOn } from "@dougbot/engine/voice";
 import { createRoute, z } from "@hono/zod-openapi";
 import { errorResponse } from "../../http/errors";
 import { type AppDeps, createAppRouter, errors, json, requireSession, security } from "./context";

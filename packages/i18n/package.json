@@ -22,7 +22,9 @@
     "./testing": "./test/check-locale.ts",
     "./glossary": "./glossary.json",
     "./tree": "./src/tree.ts",
-    "./widen": "./src/widen.ts"
+    "./widen": "./src/widen.ts",
+    "./server": "./src/server.ts",
+    "./help/slugs": "./src/help/slugs.ts"
   },
   "sideEffects": false,
   "scripts": {

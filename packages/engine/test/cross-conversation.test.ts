@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { eq, migrationsFolder, rowsOf, schema, sql } from "@dougbot/db";
+import { eq, rowsOf, schema, sql } from "@dougbot/db";
+import { migrationsFolder } from "@dougbot/db/testing";
 import type { ModelRequest } from "@dougbot/providers";
 import { systemText } from "@dougbot/providers";
 import {

@@ -1,11 +1,9 @@
-import {
-  ARTIFACT_LIMITS,
-  DESIGN_SOURCE_BYTES,
-  FEEDBACK_INBOX_BYTES,
-  MEDIA_REF_LIMITS,
-  REVIEW_VOICE_BYTES,
-  VOICE_MAX_BYTES,
-} from "@dougbot/engine";
+import { ARTIFACT_LIMITS } from "@dougbot/engine/artifacts";
+import { DESIGN_SOURCE_BYTES } from "@dougbot/engine/design-reviews";
+import { FEEDBACK_INBOX_BYTES } from "@dougbot/engine/feedback";
+import { MEDIA_REF_LIMITS } from "@dougbot/engine/media-generation";
+import { REVIEW_VOICE_BYTES } from "@dougbot/engine/video-reviews";
+import { VOICE_MAX_BYTES } from "@dougbot/engine/voice";
 import { SKILL_ZIP_BASE64_CHARS } from "@dougbot/tokens/skills";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";

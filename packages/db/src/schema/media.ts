@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
@@ -6,7 +6,7 @@ import { organizations } from "./tenancy";
 /**
  * An image or video a person or an agent generated through the Zim Mídia service (ADR doug-0011). The id is the
  * service's own; the wallet and the provider live there, this row keeps who asked, where the result goes and the
- * Drive file it became. Created by `EXTRA_COLUMNS`, outside the numbered migrations.
+ * Drive file it became. Created by the SQLite baseline, outside the numbered migrations.
  */
 export const mediaGenerations = pgTable(
   "media_generations",

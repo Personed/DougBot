@@ -433,7 +433,7 @@ async function kanbanChanges(
   },
 ): Promise<Part> {
   const boards = rowsOf<{ id: string; name: string; channel_id: string | null }>(
-    await db.execute(sql`select b.id, b.name, (to_jsonb(b)->>'channel_id')::uuid as channel_id
+    await db.execute(sql`select b.id, b.name, null::uuid as channel_id
       from kanban_boards b
       where b.org_id = ${q.orgId}::uuid`),
   );
@@ -464,11 +464,11 @@ async function kanbanChanges(
   }>(
     await db.execute(sql`select c.id, c.board_id, b.name as board_name, c.list_id, l.name as list_name,
         c.title, c.due, c.done, c.created_at, c.updated_at,
-        coalesce((to_jsonb(c)->>'stage_entered_at')::timestamptz, c.updated_at) as stage_entered_at,
+        coalesce(c.stage_entered_at::timestamptz, c.updated_at) as stage_entered_at,
         coalesce(
-          (to_jsonb(c)->>'stale_after_hours')::numeric,
-          (to_jsonb(l)->>'stale_after_hours')::numeric,
-          (to_jsonb(b)->>'stale_after_hours')::numeric
+          null::numeric,
+          l.stale_after_hours::numeric,
+          null::numeric
         ) as stale_after_hours
       from kanban_cards c
       join kanban_lists l on l.id = c.list_id
@@ -776,17 +776,10 @@ async function portalChanges(
   }>(
     await db.execute(sql`select p.id, p.client, p.title, p.type, p.status, p.updated_at,
         c.name as client_name,
-        n.text as feedback,
-        n.by as decided_by
+        (select pn.text from portal_post_notes pn where pn.post_id = p.id order by pn.at desc limit 1) as feedback,
+        (select pn.by from portal_post_notes pn where pn.post_id = p.id order by pn.at desc limit 1) as decided_by
       from portal_posts p
       left join portal_clients c on c.org_id = p.org_id and c.client = p.client
-      left join lateral (
-        select pn.text, pn.by
-        from portal_post_notes pn
-        where pn.post_id = p.id
-        order by pn.at desc
-        limit 1
-      ) n on true
       where p.org_id = ${q.orgId}::uuid
         and p.status in ('adjust_requested', 'adjusting', 'approved')
       order by p.updated_at desc

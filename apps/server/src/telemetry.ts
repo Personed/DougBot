@@ -16,7 +16,7 @@ import {
   type TelemetryFacts,
   telemetrySends,
   telemetryState,
-} from "@dougbot/engine";
+} from "@dougbot/engine/telemetry";
 import type { Logger } from "./logger";
 import { version } from "./version";
 

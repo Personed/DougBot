@@ -1,134 +1,125 @@
+import { deleteAgent } from "@dougbot/engine/agent-deletion";
 import {
-  AGENT_PHOTO_LIMITS,
-  type AgentBrainSummary,
-  type Agent as AgentRow,
-  adjustTeamAgent,
-  agentBrainLines,
-  agentBudgetsThisMonth,
-  agentPhotoFile,
-  agentRights,
-  agentStatuses,
-  agentView,
-  allowsPrivateEndpoints,
-  applyAgentSetup,
-  applyLabPath,
-  archiveAgent,
-  askAgentProposal,
-  audienceMailLoss,
-  audienceOf,
-  BRAND_TONES,
-  BUSINESSES,
-  budgetPercent,
-  CLI_ACCESS_LEVELS,
-  cancelUsageQueue,
-  canTalkTo,
-  canViewCost,
-  checkCredential,
-  checkEndpoint,
-  closeSetup,
-  confirmSetupStep,
-  createAgent,
-  createAgentFromProposal,
   createAgentGroup,
-  createCredential,
+  deleteAgentGroup,
+  listAgentGroups,
+  moveAgentToGroup,
+  updateAgentGroup,
+} from "@dougbot/engine/agent-groups";
+import {
+  askAgentProposal,
+  createAgentFromProposal,
   createProposedAgent,
   createProposedRoutine,
-  createTeam,
-  DOUG_QGS,
-  DOUG_TEAM_TROUBLES,
-  DOUG_TEMPLATE,
-  decideCostlyProposal,
-  deleteAgent,
-  deleteAgentGroup,
-  deleteCredential,
   denyAgentProposal,
-  denyTeam,
-  dougTeamTextsLoaded,
-  dougTeamTrouble,
-  dougTemplateView,
-  dougTextsState,
-  type EndpointNet,
-  editAgent,
-  editorsOf,
-  endpointOrgsOf,
-  GROUP_INSTRUCTIONS_MAX,
-  getAgent,
-  getAgentBrain,
   getAgentProposal,
-  getBrand,
-  getCliSession,
-  getCliSessionDefault,
-  getLabPath,
-  getLabPathSetting,
-  getMembership,
-  getNewAgentSetup,
-  getRonda,
-  getTeam,
-  isPersonalWorkspace,
-  LAB_REFUSALS,
-  listAgentGroups,
+} from "@dougbot/engine/agent-proposals";
+import { applyAgentSetup, getNewAgentSetup, SETUP_AGENTS_MAX } from "@dougbot/engine/agent-setup";
+import { agentStatuses } from "@dougbot/engine/agent-status";
+import {
+  type Agent as AgentRow,
+  agentView,
+  archiveAgent,
+  createAgent,
+  editAgent,
+  getAgent,
   listAgents,
-  listCredentials,
-  listEndpoint,
   listFormerAgents,
-  listsAgentTo,
-  listTeamTemplates,
-  type MarketplaceOriginView,
-  type Membership,
-  marketplaceOriginForAgent,
-  marketplaceOriginForAgents,
-  moveAgentToGroup,
   NEW_AGENT_DEFAULTS,
-  NotFoundError,
-  newAgentBrainMachines,
   oldHandlesByAgent,
-  orgAiStatus,
-  orgRouting,
-  PROACTIVITY_LEVELS,
-  pauseDuplicateRoutines,
-  pickerEndpoint,
-  pickerModels,
-  proposeChannelMove,
-  publishAgentsChanged,
-  publishMachineAgentsChanged,
-  RONDA_SCHEDULES,
-  refreshModelLists,
-  removeAgentPhoto,
-  removeCredentialCopies,
   requireAgentManager,
-  requirePermission,
-  retryDougTeam,
-  reviewAgentMemory,
-  revokeCredential,
-  rightHandWidgetsReady,
-  routineTimezone,
-  SETUP_AGENTS_MAX,
-  saveBrand,
-  seesAgentDetails,
-  setAgentBrain,
+  unarchiveAgent,
+} from "@dougbot/engine/agents";
+import { orgAiStatus, orgRouting } from "@dougbot/engine/ai-status";
+import {
+  AGENT_PHOTO_LIMITS,
+  agentPhotoFile,
+  removeAgentPhoto,
   setAgentCallNotes,
   setAgentPhoto,
   setAgentVoice,
-  setCliSession,
-  setCliSessionDefaultFor,
+} from "@dougbot/engine/appearance";
+import {
+  agentRights,
+  audienceMailLoss,
+  audienceOf,
+  canTalkTo,
+  editorsOf,
+  listsAgentTo,
+  seesAgentDetails,
+  speakerOf,
+} from "@dougbot/engine/audience";
+import { agentBrainLines } from "@dougbot/engine/auto-model";
+import {
+  type AgentBrainSummary,
+  getAgentBrain,
+  newAgentBrainMachines,
+  setAgentBrain,
+} from "@dougbot/engine/brain-settings";
+import { decideCostlyProposal } from "@dougbot/engine/brakes";
+import { pauseDuplicateRoutines, reviewAgentMemory } from "@dougbot/engine/cli-session/cleanup";
+import { getCliSessionDefault, setCliSessionDefaultFor } from "@dougbot/engine/cli-session/default";
+import { undoInstructionsEdit } from "@dougbot/engine/cli-session/instructions";
+import {
+  applyLabPath,
+  getLabPath,
+  getLabPathSetting,
+  LAB_REFUSALS,
   setLabPath,
   setLabPathSetting,
-  setReportsTo,
-  setRonda,
-  speakerOf,
-  summaryModelReady,
-  TEAM_TEMPLATES,
-  unarchiveAgent,
-  undoInstructionsEdit,
-  undoTeam,
-  updateAgentGroup,
+} from "@dougbot/engine/cli-session/lab-path";
+import { getCliSession, setCliSession } from "@dougbot/engine/cli-session/switch";
+import { GROUP_INSTRUCTIONS_MAX } from "@dougbot/engine/common-instructions";
+import { summaryModelReady } from "@dougbot/engine/context/summaries";
+import {
+  checkCredential,
+  createCredential,
+  deleteCredential,
+  listCredentials,
+  pickerModels,
+  refreshModelLists,
+  removeCredentialCopies,
+  revokeCredential,
+} from "@dougbot/engine/credentials";
+import { rightHandWidgetsReady } from "@dougbot/engine/dashboards/refresh-fire";
+import { BRAND_TONES, getBrand, saveBrand } from "@dougbot/engine/doug-team/brand";
+import { dougTemplateView, useDougTeam } from "@dougbot/engine/doug-team/create";
+import { DOUG_QGS, DOUG_TEMPLATE } from "@dougbot/engine/doug-team/index";
+import { BUSINESSES } from "@dougbot/engine/doug-team/picks";
+import {
+  DOUG_TEAM_TROUBLES,
+  dougTeamTextsLoaded,
+  dougTeamTrouble,
+  dougTextsState,
+  retryDougTeam,
+} from "@dougbot/engine/doug-team/texts";
+import {
+  allowsPrivateEndpoints,
+  checkEndpoint,
+  type EndpointNet,
+  endpointOrgsOf,
+  listEndpoint,
+  pickerEndpoint,
   updateEndpointModels,
-  usageQueue,
-  usageSummary,
-  useDougTeam,
-  useTeamTemplate,
-  ValidationError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/endpoints";
+import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
+import { publishAgentsChanged } from "@dougbot/engine/events";
+import { publishMachineAgentsChanged } from "@dougbot/engine/machines";
+import { marketplaceOriginForAgent, marketplaceOriginForAgents } from "@dougbot/engine/marketplace/origin";
+import type { MarketplaceOriginView } from "@dougbot/engine/marketplace/types";
+import { getMembership, type Membership, requirePermission } from "@dougbot/engine/organizations";
+import { setReportsTo } from "@dougbot/engine/reporting";
+import { getRonda, PROACTIVITY_LEVELS, RONDA_SCHEDULES, setRonda } from "@dougbot/engine/ronda";
+import { routineTimezone } from "@dougbot/engine/routines";
+import { closeSetup, confirmSetupStep } from "@dougbot/engine/setup-checklist";
+import { getTeam } from "@dougbot/engine/team";
+import { proposeChannelMove } from "@dougbot/engine/team-map";
+import { adjustTeamAgent, createTeam, denyTeam, undoTeam } from "@dougbot/engine/team-proposals";
+import { listTeamTemplates, TEAM_TEMPLATES, useTeamTemplate } from "@dougbot/engine/team-templates";
+import { CLI_ACCESS_LEVELS } from "@dougbot/engine/tools/run-policy";
+import { agentBudgetsThisMonth, budgetPercent, canViewCost, usageSummary } from "@dougbot/engine/usage";
+import { cancelUsageQueue, usageQueue } from "@dougbot/engine/usage-queue";
+import { isPersonalWorkspace } from "@dougbot/engine/workspace-mode";
 import { contextWindowOf, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@dougbot/providers";
 import { learnedPlanModels } from "@dougbot/providers/plans";
 import { createRoute, z } from "@hono/zod-openapi";

@@ -444,9 +444,9 @@ export async function activeRunsIn(db: Database, orgId: string, channelId: strin
     // for after the task (`after_message_ids`) is unread too: a reload never says the agent read it.
     pendingMessageIds: pendingIds(r.pending),
     // A routine's work, or long work (ADR 0121): it holds no conversation's working row.
-    background: r.background === true || r.background === "t",
+    background: r.background === true || (r.background as unknown) === 1 || r.background === "t",
     // It answers in the thread under its trigger (ADR 0214 / 0261): its own copy, never the channel's setting now.
-    replyInThread: r.reply_in_thread === true || r.reply_in_thread === "t",
+    replyInThread: r.reply_in_thread === true || (r.reply_in_thread as unknown) === 1 || r.reply_in_thread === "t",
     // The calls it made so far, so the steps show again after a reload (docs/adr/doug-0055-redesign-vidro.md: the
     // conversation's "Agora" pane); a running run only.
     ...(work.has(r.id) ? { work: work.get(r.id) } : {}),

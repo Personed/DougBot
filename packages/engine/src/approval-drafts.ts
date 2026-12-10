@@ -491,7 +491,11 @@ export async function editedFields(
 ): Promise<DraftField[]> {
   if (!approval.decidedByUserId) return [];
   const [row] = await db
-    .select({ edited: sql<unknown>`${auditLog.details} -> 'edited'` })
+    .select({
+      edited: sql<unknown>`${auditLog.details} -> 'edited'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
+    })
     .from(auditLog)
     .where(
       and(

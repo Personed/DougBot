@@ -5,52 +5,47 @@ import type { HumanAction, HumanCheck, PubSub, RateLimiter } from "@dougbot/adap
 import { jwtClaims, nameIsPassword } from "@dougbot/client/lib/text";
 import type { Config } from "@dougbot/config";
 import { and, type Database, eq, ne, schema } from "@dougbot/db";
+import { enqueueAccountContact } from "@dougbot/engine/account-contacts";
+import { revokeUserApps } from "@dougbot/engine/apps/revoke";
+import { cachesEnabled } from "@dougbot/engine/cache";
+import { deriveSecret, sha256 } from "@dougbot/engine/crypto";
+import { EARLY_ACCESS_HEADER, EARLY_ACCESS_TOKEN, earlyAccessLink, useEarlyAccess } from "@dougbot/engine/early-access";
+import { emailLocale, queueEmail } from "@dougbot/engine/email";
 import {
-  accountBlock,
   addressHeld,
-  announceProfile,
   askEmailChange,
-  CODE_LIMITS,
-  ConflictError,
-  cachesEnabled,
   changeAsked,
   clearPassword,
-  countUsers,
-  deriveSecret,
-  EARLY_ACCESS_HEADER,
-  EARLY_ACCESS_TOKEN,
-  earlyAccessLink,
-  emailLocale,
-  enqueueAccountContact,
-  ForbiddenError,
-  feedbackDestination,
   finishEmailChange,
+  undoneSince,
+} from "@dougbot/engine/email-change";
+import { CODE_LIMITS, sendProofCode, spendProofCode } from "@dougbot/engine/email-codes";
+import {
+  ConflictError,
+  ForbiddenError,
+  TooManyError,
+  UnauthorizedError,
+  ValidationError,
+} from "@dougbot/engine/errors";
+import { feedbackDestination, isFeedbackRelay } from "@dougbot/engine/feedback";
+import { recordSession, recordSignUp } from "@dougbot/engine/operator-events";
+import {
+  announceProfile,
+  countUsers,
   holdsInvitation,
   INVITATION_MAIL_HEADER,
   INVITATION_TOKEN_HEADER,
-  isAgentesCloud,
-  isFeedbackRelay,
   onUserCreated,
   pinnedOwner,
-  queueEmail,
-  recordSession,
-  recordSignUp,
   requestLocale,
-  revokeUserApps,
   type SignupPolicy,
-  sendProofCode,
-  sha256,
   signupAdmission,
   signupOpenToAll,
-  spendDeletionCode,
-  spendProofCode,
-  TooManyError,
-  UnauthorizedError,
-  undoneSince,
-  useEarlyAccess,
-  ValidationError,
   type WorkspacePolicy,
-} from "@dougbot/engine";
+} from "@dougbot/engine/organizations";
+import { accountBlock } from "@dougbot/engine/standing";
+import { isAgentesCloud } from "@dougbot/engine/telemetry";
+import { spendDeletionCode } from "@dougbot/engine/workspace-deletion";
 import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { type BetterAuthPlugin, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";

@@ -169,12 +169,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       "OUTBOX_MAX_IN_FLIGHT_CEILING can't be below OUTBOX_MAX_IN_FLIGHT, where the job slots start",
     ]);
   }
-  // A worker shares the server's database; the built-in one belongs to one process.
-  if (config.SERVER_ROLE === "worker" && config.DATABASE_URL.startsWith("pglite:")) {
-    throw new ConfigError([
-      "SERVER_ROLE=worker needs a PostgreSQL DATABASE_URL: the built-in database serves one process",
-    ]);
-  }
   // Half a pair means the bot check was meant to be on: it never runs quietly off.
   if (Boolean(config.TURNSTILE_SITE_KEY) !== Boolean(config.TURNSTILE_SECRET_KEY)) {
     throw new ConfigError(["TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY go together: set both, or neither"]);
@@ -226,7 +220,7 @@ export function redactConfig(config: Config): Record<string, unknown> {
 export function testConfig(overrides: Record<string, string> = {}): Config {
   return loadConfig({
     NODE_ENV: "test",
-    DATABASE_URL: "postgres://unused/test",
+    DATABASE_URL: "sqlite:////tmp/dougbot-test-config.db",
     DOUGBOT_SECRET: "test-secret-".padEnd(48, "x"),
     PUBLIC_URL: "http://localhost:3000",
     ...overrides,

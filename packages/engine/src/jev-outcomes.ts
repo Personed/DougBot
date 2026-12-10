@@ -176,15 +176,17 @@ export async function labelRoutingOutcomes(db: Executor, now = new Date()) {
     next_call AS (
       SELECT due."id", true AS called, NOT (n."mentioned_agent_ids" <@ due.picked) AS elsewhere
       FROM due
-      JOIN LATERAL (
-        SELECT x."mentioned_agent_ids" FROM "messages" x
-        WHERE x."channel_id" = due."channel_id" AND x."author_type" = 'person'
-          AND x."author_user_id" = due."author_user_id"
-          AND x."thread_id" IS NOT DISTINCT FROM due."thread_id"
-          AND x."created_at" > due.said_at AND x."created_at" <= due.said_at + ${windowSql}
-          AND x."deleted_at" IS NULL
-        ORDER BY x."created_at" LIMIT 1
-      ) n ON cardinality(n."mentioned_agent_ids") > 0
+      JOIN (
+        SELECT due."id" AS due_id,
+          (SELECT x."mentioned_agent_ids" FROM "messages" x
+            WHERE x."channel_id" = due."channel_id" AND x."author_type" = 'person'
+              AND x."author_user_id" = due."author_user_id"
+              AND x."thread_id" IS NOT DISTINCT FROM due."thread_id"
+              AND x."created_at" > due.said_at AND x."created_at" <= due.said_at + ${windowSql}
+              AND x."deleted_at" IS NULL
+            ORDER BY x."created_at" LIMIT 1) AS mentioned_agent_ids
+        FROM due
+      ) n ON n.due_id = due."id" AND cardinality(n."mentioned_agent_ids") > 0
       WHERE due."author_type" = 'person'
     ),
     runs AS (

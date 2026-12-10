@@ -1,4 +1,4 @@
-import type { MachineConnection, MachineHub } from "@dougbot/engine";
+import type { MachineConnection, MachineHub } from "@dougbot/engine/machine-hub";
 
 /**
  * `GET /api/machines/connect`: the runner's WebSocket (ADR 0025). No cookie

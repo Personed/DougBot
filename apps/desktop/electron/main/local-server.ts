@@ -2040,7 +2040,7 @@ async function restore(file: string): Promise<void> {
   const at = unixStamp();
   const unpacked = join(f.backups(), `restore-${at}.tmp`);
   makePrivateDir(unpacked);
-  if (!(await tar(["-xzf", file, "-C", unpacked])) || !existsSync(join(unpacked, "db"))) {
+  if (!(await tar(["-xzf", file, "-C", unpacked])) || !existsSync(join(unpacked, "data", "dougbot.db"))) {
     rmSync(unpacked, { recursive: true, force: true });
     throw "unreadable";
   }

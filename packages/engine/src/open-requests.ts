@@ -96,7 +96,7 @@ export async function hasOpenRequest(db: Executor, orgId: string, agentId: strin
   const [row] = rowsOf<{ open: boolean }>(
     await db.execute(sql`select (exists(${q.handoffs}) or exists(${q.secrets}) or exists(${q.questions})) as open`),
   );
-  return row?.open === true;
+  return row?.open === true || (row?.open as unknown) === 1;
 }
 
 /** The agent's open requests in this conversation (`openRequestQueries`), oldest first. */

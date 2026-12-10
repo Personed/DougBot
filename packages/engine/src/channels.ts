@@ -34,6 +34,7 @@ import {
 import { quietNoticeSql } from "./notices";
 import { clearChannelNotifications, notificationSnippet } from "./notifications";
 import {
+  arraySqlValue,
   can,
   getMembership,
   lockOrgMembers,
@@ -345,12 +346,14 @@ interface ChannelListRow {
   can_post: boolean;
   can_call: boolean;
   can_manage: boolean;
+  last_row?: unknown;
 }
 
 const asDate = (v: Date | string) => (v instanceof Date ? v : new Date(v));
 /** A uuid[] from a raw query: an array, or its text form (`{a,b}`) on some drivers. */
 const uuidArray = (v: string[] | string | null) =>
   Array.isArray(v) ? v : v && v !== "{}" ? v.slice(1, -1).split(",") : [];
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 
 /**
  * Channels the user can see: every public channel, private ones they
@@ -378,11 +381,23 @@ export async function listChannels(db: Database, userId: string, orgId: string):
         c.category_id, c.position, c.reply_in_threads,
         (cm.id is not null) as is_member,
         (cm.id is null and c.visibility <> 'public' and not ${channelAudienceSql("c", sql`${userId}`)}) as seen_as_admin,
-        coalesce(un.n, 0) as unread_count, coalesce(un.m, 0) as mention_count,
+        (select count(*)::int from (select 1 from ${schema.messages} u where ${unread} limit ${MAX_CHANNEL_UNREAD}) x) as unread_count,
+        (select count(*)::int from (select 1 from ${schema.messages} u
+          where ${unread} and ${userId} = any(u.mentioned_user_ids) limit ${MAX_CHANNEL_UNREAD}) y) as mention_count,
         coalesce(cr.muted, false) as muted, coalesce(cr.last_read_at, cm.created_at) as last_read_at,
-        lm.id as last_id, lm.body as last_body, lm.meta as last_meta, lm.created_at as last_at, lm.author_type as last_author_type,
-        lm.author_user_id as last_user_id, lm.author_agent_id as last_agent_id,
-        coalesce(lu.name, la.name, lm.meta -> 'app' ->> 'name') as last_author_name,
+        (select jsonb_build_object('id', m.id, 'body', m.body, 'meta', m.meta, 'createdAt', m.created_at,
+            'authorType', m.author_type, 'userId', m.author_user_id, 'agentId', m.author_agent_id,
+            'authorName', coalesce(lu.name, la.name, m.meta -> 'app' ->> 'name'))
+        from ${schema.messages} m
+        left join ${schema.users} lu on lu.id = m.author_user_id
+        left join ${agents} la on la.id = m.author_agent_id
+        where cm.id is not null and m.org_id = ${orgId}::uuid and m.channel_id = c.id
+          and m.thread_id is null and m.deleted_at is null
+          and not (m.author_type = 'person' and m.meta->'routine' is not null)
+          and not ${quietNoticeSql(sql`m.meta`)}
+          and m.meta->>'mediaAfter' is null
+        order by m.created_at desc, m.id desc
+        limit 1) as last_row,
         ${channelCanSql(orgId, userId, "post")} as can_post,
         ${channelCanSql(orgId, userId, "talk_to_agents")} as can_call,
         (${maySql(sql`${orgId}::uuid`, sql`${userId}::text`, "manage_channels")} or (cm.id is not null
@@ -390,34 +405,26 @@ export async function listChannels(db: Database, userId: string, orgId: string):
       from ${channels} c
       left join ${channelMembers} cm on cm.org_id = c.org_id and cm.channel_id = c.id and cm.user_id = ${userId}
       left join ${schema.channelReads} cr on cr.channel_id = c.id and cr.user_id = ${userId}
-      left join lateral (
-        select m.id, m.body, m.meta, m.created_at, m.author_type, m.author_user_id, m.author_agent_id
-        from ${schema.messages} m
-        where cm.id is not null and m.org_id = ${orgId}::uuid and m.channel_id = c.id
-          and m.thread_id is null and m.deleted_at is null
-          and not (m.author_type = 'person' and m.meta->'routine' is not null)
-          and not ${quietNoticeSql(sql`m.meta`)}
-          -- An agent's sticker or GIF after its own reply (ADR 0091) is part of that reply: the reply is the preview.
-          and m.meta->>'mediaAfter' is null
-        order by m.created_at desc, m.id desc
-        limit 1
-      ) lm on true
-      left join ${schema.users} lu on lu.id = lm.author_user_id
-      left join ${agents} la on la.id = lm.author_agent_id
-      left join lateral (
-        select
-          (select count(*)::int from (select 1 from ${schema.messages} u where ${unread} limit ${MAX_CHANNEL_UNREAD}) x) as n,
-          -- Mentions apart, capped on their own: a busy channel's first 100 unread may not hold the one that names me.
-          (select count(*)::int from (select 1 from ${schema.messages} u
-            where ${unread} and ${userId} = any(u.mentioned_user_ids) limit ${MAX_CHANNEL_UNREAD}) y) as m
-      ) un on true
       where c.org_id = ${orgId}::uuid and c.archived_at is null and c.kind = 'channel'
         and (c.visibility = 'public' or cm.id is not null or ${channelAudienceSql("c", sql`${userId}`)}
           or ${maySql(sql`${orgId}::uuid`, sql`${userId}::text`, "administrator")})
       order by c.position asc, c.name asc`),
   );
   return rows.map((r) => {
-    const stored = r.last_meta;
+    const lastRow = (typeof r.last_row === "string" ? JSON.parse(r.last_row) : r.last_row) as
+      | {
+          id?: string;
+          body?: string;
+          meta?: Record<string, unknown> | string;
+          createdAt?: Date | string;
+          authorType?: "person" | "agent" | "app";
+          userId?: string;
+          agentId?: string;
+          authorName?: string;
+        }
+      | null
+      | undefined;
+    const stored = lastRow?.meta ?? null;
     const lastMeta: Record<string, unknown> | null = typeof stored === "string" ? JSON.parse(stored) : stored;
     return {
       id: r.id,
@@ -430,32 +437,32 @@ export async function listChannels(db: Database, userId: string, orgId: string):
       audienceRoleIds: uuidArray(r.audience_role_ids),
       leadMode: r.lead_mode === "agent" || r.lead_mode === "none" ? r.lead_mode : "inherit",
       leadAgentId: r.lead_agent_id ?? null,
-      isolated: r.isolated === true,
+      isolated: sqlTrue(r.isolated),
       browserMode: r.browser_mode === "agent" || r.browser_mode === "none" ? r.browser_mode : "members",
       browserAgentId: r.browser_agent_id ?? null,
       createdByUserId: r.created_by_user_id,
       createdAt: asDate(r.created_at),
       categoryId: r.category_id,
       position: Number(r.position),
-      replyInThreads: r.reply_in_threads === true || r.reply_in_threads === "t",
-      isMember: r.is_member === true,
-      seenAsAdmin: r.seen_as_admin === true,
+      replyInThreads: sqlTrue(r.reply_in_threads),
+      isMember: sqlTrue(r.is_member),
+      seenAsAdmin: sqlTrue(r.seen_as_admin),
       unreadCount: Number(r.unread_count ?? 0),
       mentionCount: Number(r.mention_count ?? 0),
       lastReadAt: r.last_read_at ? asDate(r.last_read_at) : null,
-      muted: r.muted === true,
-      can: { post: r.can_post === true, callAgents: r.can_call === true, manage: r.can_manage === true },
+      muted: sqlTrue(r.muted),
+      can: { post: sqlTrue(r.can_post), callAgents: sqlTrue(r.can_call), manage: sqlTrue(r.can_manage) },
       lastMessage:
-        r.last_id && r.last_at && r.last_author_type
+        lastRow?.id && lastRow.createdAt && lastRow.authorType
           ? {
-              id: r.last_id,
-              authorType: r.last_author_type,
-              authorId: r.last_author_type === "person" ? r.last_user_id : r.last_agent_id,
-              authorName: r.last_author_name,
-              preview: notificationSnippet(readableBody(r.last_body ?? "", lastMeta), CHANNEL_PREVIEW_LENGTH),
+              id: lastRow.id,
+              authorType: lastRow.authorType,
+              authorId: (lastRow.authorType === "person" ? lastRow.userId : lastRow.agentId) ?? null,
+              authorName: lastRow.authorName ?? null,
+              preview: notificationSnippet(readableBody(lastRow.body ?? "", lastMeta), CHANNEL_PREVIEW_LENGTH),
               meta: previewMeta(lastMeta),
-              mediaKind: previewMediaKind(r.last_body, lastMeta),
-              createdAt: asDate(r.last_at),
+              mediaKind: previewMediaKind(lastRow.body, lastMeta),
+              createdAt: asDate(lastRow.createdAt),
             }
           : null,
     };
@@ -518,7 +525,7 @@ export async function channelCard(
       from ${channels} c
       where c.id = ${channelId}::uuid and c.org_id = ${orgId}::uuid and c.kind = 'channel'`),
   );
-  if (!row || (row.visibility === "private" && row.is_member !== true && row.by_role !== true && row.admin !== true))
+  if (!row || (row.visibility === "private" && !sqlTrue(row.is_member) && !sqlTrue(row.by_role) && !sqlTrue(row.admin)))
     throw new NotFoundError("Channel not found");
   return {
     id: row.id,
@@ -528,8 +535,8 @@ export async function channelCard(
     topic: row.topic,
     visibility: row.visibility,
     audienceRoleIds: uuidArray(row.audience_role_ids),
-    isMember: row.is_member === true,
-    archived: row.archived === true,
+    isMember: sqlTrue(row.is_member),
+    archived: sqlTrue(row.archived),
     people: Number(row.people),
     agents: Number(row.agents),
   };
@@ -556,7 +563,7 @@ export async function peopleAllIn(db: Executor, orgId: string, hereId: string, t
         where not ${channelReaderSql(sql`${thereId}::uuid`, sql`h.user_id`)}
       ) as ok`),
   );
-  return row?.ok === true;
+  return sqlTrue(row?.ok);
 }
 
 /** Of `channelIds`, what a person reads (`readableChannelIds`), and public channels, which they may join at will. */
@@ -676,7 +683,7 @@ export async function requireChannelAccess(db: Database, userId: string, orgId: 
   if (closed) throw closed;
   const channel = row.channel;
   if (!channel || channel.archivedAt) throw new NotFoundError("Channel not found");
-  const permissions = resolvePermissions(row.role === "owner", row.keys);
+  const permissions = resolvePermissions(row.role === "owner", arraySqlValue(row.keys));
   // A task's conversation is read by whoever sees the task (ADR 0145), a live file's by whoever reads the file (ADR
   // 0199), always checked again: people are never their members.
   const reads =
@@ -690,13 +697,13 @@ export async function requireChannelAccess(db: Database, userId: string, orgId: 
     role: row.role,
     permissions,
     rank: row.rank,
-    roleIds: row.roleIds,
+    roleIds: arraySqlValue(row.roleIds),
     standing: row.standing,
   };
   // Their keys in this channel (ADR 0134): what every check after this one reads (`can`, `speakerOf`).
   const membership = {
     ...workspace,
-    permissions: channelPermissions(workspace.permissions, parseOverrides(row.overrides)),
+    permissions: channelPermissions(workspace.permissions, parseOverrides(row?.overrides)),
   };
   return { channel, membership, workspace };
 }
@@ -708,7 +715,7 @@ async function readsConversation(db: Executor, kind: "task" | "file", channelId:
       ? taskReaderSql(sql`${channelId}::uuid`, sql`${userId}::text`)
       : fileConversationReaderSql(sql`${channelId}::uuid`, sql`${userId}::text`);
   const [row] = rowsOf<{ reads: unknown }>(await db.execute(sql`select ${reader} as reads`));
-  return row?.reads === true || String(row?.reads) === "t";
+  return sqlTrue(row?.reads);
 }
 
 /** The refusal to post for someone `requireChannelAccess` found can't: `channel.post_denied` when only this channel's exceptions stop them. */
@@ -743,7 +750,7 @@ export async function joinChannel(
   if (
     channel.kind === "dm" ||
     channel.kind === "file" ||
-    (channel.visibility !== "public" && channel.byRole !== true && !admin)
+    (channel.visibility !== "public" && !sqlTrue(channel.byRole) && !admin)
   )
     throw new ForbiddenError("This channel is private");
   // The channel's members column shows them at once (a join from a channel's preview or the browser).
@@ -795,10 +802,10 @@ export async function managesChannel(
         and cm.channel_id = ${channel.id}::uuid and cm.user_id = ${actorId}) as member,
       ${channelOverridesSql(sql`${channel.orgId}::uuid`, sql`${channel.id}::uuid`, sql`${actorId}::text`)} as overrides`),
   );
-  if (row?.member !== true) return false;
+  if (row?.member !== true && (row?.member as unknown) !== 1) return false;
   return (
     channel.createdByUserId === actorId ||
-    channelPermissions(membership.permissions, parseOverrides(row.overrides)).has("manage_channels")
+    channelPermissions(membership.permissions, parseOverrides(row?.overrides)).has("manage_channels")
   );
 }
 

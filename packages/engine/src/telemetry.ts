@@ -150,7 +150,7 @@ export async function buildTelemetryReport(
   now = new Date(),
 ): Promise<TelemetryReport> {
   const state = await telemetryState(db);
-  const since = (days: number) => new Date(now.getTime() - days * DAY_MS).toISOString();
+  const since = (days: number) => new Date(now.getTime() - days * DAY_MS);
   const day = since(1);
 
   const [counts] = rowsOf<Record<string, unknown>>(

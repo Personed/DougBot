@@ -1,5 +1,5 @@
-import { serverText } from "@dougbot/i18n";
 import { formatList } from "@dougbot/i18n/format";
+import { serverText } from "@dougbot/i18n/server";
 import { withoutAnswerDirectives } from "@dougbot/ui/answer/cards";
 import { clipWhole } from "@dougbot/ui/clip";
 import { type MessageFile, messageFileOf } from "@dougbot/ui/message-file";

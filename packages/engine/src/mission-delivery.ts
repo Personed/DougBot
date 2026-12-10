@@ -271,7 +271,7 @@ export async function checkMissionDone(deps: MissionDeps, missionId: string, att
       exists (select 1 from ${missionDeliveries} dl where dl.mission_id = ${mission.id}::uuid
         and dl.status = 'pending') as delivered`);
   const r = rowsOf<Record<string, unknown>>(rows)[0];
-  const yes = (k: string) => r?.[k] === true || r?.[k] === "t";
+  const yes = (k: string) => r?.[k] === true || r?.[k] === 1 || r?.[k] === "t";
   if (yes("running") || yes("deciding") || yes("reviewing") || yes("commanding")) return null;
   if (yes("agent_running")) {
     // Agent mode: its run may still call complete_mission; look again a bit later.

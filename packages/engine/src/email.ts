@@ -16,10 +16,10 @@ import {
   schema,
   sql,
 } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
 import { BRAND_NAME, brandText } from "@dougbot/i18n/brand";
 import { formatMoneyUsd } from "@dougbot/i18n/format";
 import { appLocale, localeInfo } from "@dougbot/i18n/locale";
+import { serverText } from "@dougbot/i18n/server";
 import { deepMerge } from "@dougbot/i18n/tree";
 import { nanoUsdToUsd } from "@dougbot/providers";
 import { z } from "zod";

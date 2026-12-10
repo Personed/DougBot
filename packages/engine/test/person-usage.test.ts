@@ -109,12 +109,8 @@ test("a member removed while the call settles: the call's usage is still recorde
   const member = await addMember(f.db, f.org.id, "member", "Mateus");
   // The removal lands inside the settle statement, after its snapshot still showed the member.
   await f.db.execute(
-    sql.raw(`create function remove_member_mid_settle() returns trigger language plpgsql as $$
-    begin delete from organization_members where user_id = new.person_id; return new; end $$`),
-  );
-  await f.db.execute(
     sql.raw(`create trigger remove_member_mid_settle before insert on usage_records
-    for each row execute function remove_member_mid_settle()`),
+    begin delete from organization_members where user_id = new.person_id; end`),
   );
   await call(f, member.id);
   const [row] = await f.db.select().from(schema.usageRecords);

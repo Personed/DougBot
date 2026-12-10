@@ -641,7 +641,9 @@ async function loadAgentReviewSkills(
       name: skills.name,
       description: sql<string>`coalesce(${skillRevisions.description}, ${skills.description})`,
       body: sql<string>`coalesce(${skillRevisions.body}, ${skills.body})`,
-      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
       origin: skills.origin,
       ownerAgentId: skills.ownerAgentId,
       locked: skills.locked,

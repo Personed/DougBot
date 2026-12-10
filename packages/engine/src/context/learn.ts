@@ -506,7 +506,9 @@ export async function learnRun(
       slug: skills.slug,
       ownerAgentId: skills.ownerAgentId,
       body: sql<string>`coalesce(${skillRevisions.body}, ${skills.body})`,
-      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
     })
     .from(agentSkills)
     .innerJoin(skills, eq(skills.id, agentSkills.skillId))

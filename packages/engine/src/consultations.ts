@@ -1233,12 +1233,12 @@ export async function handOffsFrom(
     created_at: string | Date;
     answered_at: string | Date | null;
     reported_at: string | Date | null;
-    expects_reply: boolean | string | null;
+    expects_reply: boolean | string | number | null;
     target_status: RunStatus | null;
     waiting_machine_id: string | null;
-    handed_on: boolean | string | null;
-    outage: boolean | string | null;
-    parked: boolean | string | null;
+    handed_on: boolean | string | number | null;
+    outage: boolean | string | number | null;
+    parked: boolean | string | number | null;
   }>(
     await db.execute(sql`select c.id, c.kind, c.status, c.question, c.answer, a.handle, c.created_at, c.answered_at,
         c.reported_at, c.expects_reply, t.status as target_status, t.waiting_machine_id,
@@ -1269,16 +1269,16 @@ export async function handOffsFrom(
     createdAt: new Date(r.created_at),
     answeredAt: date(r.answered_at),
     reportedAt: date(r.reported_at),
-    expectsReply: r.expects_reply !== false && r.expects_reply !== "f",
+    expectsReply: r.expects_reply !== false && r.expects_reply !== "f" && r.expects_reply !== 0,
     target: r.target_status
       ? {
           status: r.target_status,
           waitingMachineId: r.waiting_machine_id,
-          handedOn: r.handed_on === true || r.handed_on === "t",
-          outage: r.outage === true || r.outage === "t",
+          handedOn: r.handed_on === true || r.handed_on === "t" || r.handed_on === 1,
+          outage: r.outage === true || r.outage === "t" || r.outage === 1,
         }
       : null,
-    ...(r.parked === true || r.parked === "t" ? { parked: true } : {}),
+    ...(r.parked === true || r.parked === "t" || r.parked === 1 ? { parked: true } : {}),
   }));
 }
 

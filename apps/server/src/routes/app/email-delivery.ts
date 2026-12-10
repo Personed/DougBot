@@ -6,7 +6,7 @@ import {
   type QueuedEmail,
   settledEmailDeliveries,
   settledInvitationDeliveries,
-} from "@dougbot/engine";
+} from "@dougbot/engine/email/delivery";
 import { z } from "@hono/zod-openapi";
 import type { AppDeps } from "./context";
 

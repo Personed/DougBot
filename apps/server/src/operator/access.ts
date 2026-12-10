@@ -13,10 +13,10 @@ import {
   setSignupMode,
   signupMode,
   WAITLIST_IMPORT_MAX,
-  WAITLIST_LOCALES,
   waitlistCounts,
   waitlistNext,
-} from "@dougbot/engine";
+} from "@dougbot/engine/early-access";
+import { WAITLIST_LOCALES } from "@dougbot/engine/waitlist";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../http/errors";
 import { body, iso, json } from "../routes/app/context";

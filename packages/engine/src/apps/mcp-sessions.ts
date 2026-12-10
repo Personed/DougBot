@@ -1,11 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { channelTopic, orgTopic, type PubSub, userTopic } from "@dougbot/adapters";
 import { and, type Database, desc, eq, gt, gte, lt, schema } from "@dougbot/db";
-import { PROTOCOL_VERSION_META_KEY } from "@modelcontextprotocol/server";
 import { requireChannelAccess } from "../channels";
 import { ForbiddenError, NotFoundError } from "../errors";
 import type { AppPrincipal } from "./grants";
 import { appsUrls } from "./urls";
+
+// The MCP server package's reserved `_meta` key; naming it here keeps that package out of an idle API process.
+const PROTOCOL_VERSION_META_KEY = "io.modelcontextprotocol/protocolVersion";
 
 /**
  * Stateful sessions of AI apps on `/mcp` and their event stream (docs/adr/doug-0159-mcp-events.md, on ADR 0119). An

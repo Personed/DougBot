@@ -16,221 +16,113 @@ import {
 } from "@dougbot/adapters";
 import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@dougbot/config";
 import type { Database } from "@dougbot/db";
+import { getAgentCached } from "@dougbot/engine/agents";
+import { withoutFinance } from "@dougbot/engine/approval-portal-private";
+import { type ArtifactDeps, blockSpecAt, setLiveExporter } from "@dougbot/engine/artifacts";
+import { agentScopeFromDb, createClaudeCodeBrain } from "@dougbot/engine/brains/claude-code";
 import {
   AntigravityBrain,
-  APP_FAULT_HINT,
-  type ArtifactDeps,
-  type AudioBankHit,
-  type AudioBankQuery,
-  agentScopeFromDb,
-  approvalsLevelOf,
-  asksOf,
+  CodexBrain,
+  CursorBrain,
+  GrokBrain,
+  hubBrainLink,
+  OpencodeBrain,
+} from "@dougbot/engine/brains/codex";
+import type { BrainTurn } from "@dougbot/engine/brains/types";
+import { createBrowserLive } from "@dougbot/engine/browser/live";
+import { createBrowserToolSource, warmAgentBrowser } from "@dougbot/engine/browser/tools";
+import { createCliPrewarm } from "@dougbot/engine/cli-prewarm";
+import { COMPOSIO_RELAY_FORWARD_JOB, composioRelayForwardHandler } from "@dougbot/engine/composio-relay";
+import { composioConnectorsOf, withComposio } from "@dougbot/engine/connectors/composio";
+import { connectOverHttp, connectOverHttpWith, type McpConnect } from "@dougbot/engine/connectors/mcp";
+import { connectorMediaLinks } from "@dougbot/engine/connectors/native/media";
+import type { ContextDeps } from "@dougbot/engine/context/summaries";
+import {
   authorizeStream,
-  BRAVE_SEARCH_NANO_USD,
-  type BrainTurn,
-  blockSpecAt,
+  createDesktopControl,
+  reauthorizeStream,
+  recheckStream,
+  streamClosed,
+} from "@dougbot/engine/desktop";
+import { createDesktopPointers } from "@dougbot/engine/desktop/pointer";
+import { releaseRunPhones } from "@dougbot/engine/device-tools";
+import { deviceWaitHooks } from "@dougbot/engine/device-waits";
+import { createEgressFetch } from "@dougbot/engine/egress-fetch";
+import { createEgressRelay } from "@dougbot/engine/egress-share";
+import { emailArtAt, queueBudgetEmail } from "@dougbot/engine/email";
+import type { EmailArt } from "@dougbot/engine/email/layout";
+import { publishUserEvent } from "@dougbot/engine/events";
+import type { RunExecutorDeps } from "@dougbot/engine/executor";
+import { feedbackDestination } from "@dougbot/engine/feedback";
+import { APP_FAULT_HINT } from "@dougbot/engine/feedback-offers";
+import { createFixedIp } from "@dougbot/engine/fixed-ip";
+import { createModelGateway, type GatewayEmbeddings, notifyOwnerOnBudget } from "@dougbot/engine/gateway";
+import { createGitHubAppSettings } from "@dougbot/engine/git/github-app-settings";
+import { prepareAgentCode } from "@dougbot/engine/git/machine";
+import type { GitProxyDeps } from "@dougbot/engine/git/proxy";
+import { type HouseAi, walletRelayModelAccess } from "@dougbot/engine/house-ai";
+import { INTEGRATION_DELIVERY_JOB } from "@dougbot/engine/integrations/author";
+import { deliverToApp } from "@dougbot/engine/integrations/webhook";
+import { createJevKey } from "@dougbot/engine/jev-key";
+import { withJudgmentLog } from "@dougbot/engine/jev-outcomes";
+import type { JobDeps } from "@dougbot/engine/job-handlers";
+import { createJobHandlers, messageRouter } from "@dougbot/engine/jobs";
+import { createJevJudge, createLlmJudge, type Judge, withJudgeFallback } from "@dougbot/engine/judge";
+import { platformCapJudge, platformCapReached } from "@dougbot/engine/limits";
+import type { LiveDeps } from "@dougbot/engine/live/docs";
+import { officeLiveExporter } from "@dougbot/engine/live/office";
+import {
   bunGeminiSocket,
   bunHouseSocket,
   bunSideband,
-  COMPOSIO_RELAY_FORWARD_JOB,
-  CodexBrain,
-  type ContextDeps,
-  CursorBrain,
-  cliMcpPolicyForTurn,
-  composioConnectorsOf,
-  composioRelayForwardHandler,
-  connectOverHttp,
-  connectOverHttpWith,
-  connectorMediaLinks,
-  createAgentGifPoster,
-  createAgentStyleToolSource,
-  createApprovalGrantToolSource,
-  createApprovalRequestToolSource,
-  createArtifactToolSource,
-  createAskAgentToolSource,
-  createAskUserToolSource,
-  createBlobStoreResolver,
-  createBlockToolSource,
-  createBrandToolSource,
-  createBrowserHandoffToolSource,
-  createBrowserLive,
-  createBrowserToolSource,
-  createCalendarToolSource,
-  createChatToolSource,
-  createClaudeCodeBrain,
-  createCliPrewarm,
-  createCoAuthorToolSource,
-  createConnectionRequestToolSource,
-  createConnectorToolSource,
-  createContextToolSource,
-  createCrmToolSource,
-  createDashboardToolSource,
-  createDatabaseToolSource,
-  createDesignReviewToolSource,
-  createDesktopControl,
-  createDesktopPointers,
-  createDesktopToolSource,
-  createDeviceToolSource,
-  createDougWallet,
-  createEgressFetch,
-  createEgressRelay,
-  createFeedbackToolSource,
-  createFilePickToolSource,
-  createFindAgentToolSource,
-  createFixedIp,
-  createFollowUpToolSource,
-  createGitHubAppSettings,
-  createGitToolSource,
-  createGoalToolSource,
-  createHandOffToolSource,
-  createHistoryToolSource,
-  createInterruptAgentToolSource,
-  createIssueToolSource,
-  createJevJudge,
-  createJevKey,
-  createJobHandlers,
-  createKanbanToolSource,
-  createLiveDocs,
-  createLiveFileToolSource,
-  createLlmJudge,
-  createMachineHub,
-  createMacToolSource,
-  createMailToolSource,
-  createMarketplaceToolSource,
-  createMediaGenerationToolSource,
-  createMediaToolSource,
-  createMeetingHubToolSource,
-  createMeetingToolSource,
-  createMissionHooks,
-  createMissionRunToolSource,
-  createMissionToolSource,
-  createModelGateway,
-  createNativeConnectorToolSource,
-  createPassToolSource,
-  createPermissionToolSource,
-  createPersonAppsToolSource,
-  createPersonBrowserToolSource,
-  createPhoneToolSource,
-  createPlaceToolSource,
-  createPortalToolSource,
-  createProductHelpToolSource,
-  createPurchaseToolSource,
-  createReactToolSource,
-  createRelayVoice,
-  createRelayVoiceClient,
-  createReleaseAsksToolSource,
-  createSandboxToolSource,
-  createSayNowToolSource,
-  createScheduleToolSource,
-  createSectorCardToolSource,
-  createSessionScreening,
-  createSetStatusToolSource,
-  createSetupToolSource,
-  createSkillToolSource,
-  createSpeechSettings,
-  createStreamBroker,
-  createSupportToolSource,
-  createT3CodeToolSource,
-  createTeamIncidentsToolSource,
-  createTeamStatusToolSource,
-  createToolGateway,
-  createUsageToolSource,
-  createVaultToolSource,
-  createVideoAudioBankToolSource,
-  createVideoReviewToolSource,
-  createVideoTemplateToolSource,
-  createWalletAlerts,
-  createWalletCharges,
-  createWalletSpeechEngine,
-  createWebTaskToolSource,
-  createWebToolSource,
-  createWebWallet,
-  createWhatsAppToolSource,
-  createWikiToolSource,
-  createWithdrawRequestToolSource,
-  createWorkspaceToolSource,
-  createWorkToolSource,
-  creditsAt,
-  deliverToApp,
-  deviceWaitHooks,
-  type EmailArt,
-  emailArtAt,
-  envSpeechEngines,
-  FIRECRAWL_SCRAPE_NANO_USD,
-  feedbackDestination,
-  type GatewayEmbeddings,
-  type GitProxyDeps,
-  GOOGLE_TEXT_SEARCH_NANO_USD,
-  GrokBrain,
-  getAgentCached,
   gptLiveOwnKey,
-  type HouseAi,
   type HouseVoiceDeps,
-  hubBrainLink,
-  INTEGRATION_DELIVERY_JOB,
-  isAgentesCloud,
-  type JobDeps,
-  type Judge,
-  type LiveDeps,
   type LiveVoiceDeps,
-  locksTurn,
-  MACHINE_CALIBRATION_JOB,
-  type MailDeps,
-  type McpConnect,
-  MEDIA_POLL_JOB,
-  MERCURY_NAVIGATOR,
-  type MediaDeps,
-  type MeetingDeps,
-  type MeetingHubDeps,
-  machineCalibrationHandler,
-  mediaPollHandler,
-  messageRouter,
-  missionTurnPermissions,
-  notifyOwnerOnBudget,
-  OpencodeBrain,
-  officeLiveExporter,
-  outboundFetch,
-  type PhoneDeps,
-  platformCapJudge,
-  platformCapReached,
-  postPersonMessage,
-  prepareAgentCode,
-  publicHttpsFetch,
-  publishUserEvent,
-  queueBudgetEmail,
-  type ResolveHost,
-  RIGHT_HAND_TURN,
-  ROUTER_QUIET_MS,
-  type RunExecutorDeps,
-  reauthorizeStream,
-  recheckStream,
-  releaseRunPhones,
-  reportLodiLaneErrors,
-  type SandboxDeps,
-  type ScheduleReader,
-  type ServerBrowser,
-  type SkillDeps,
-  type StorageDeps,
-  setLiveExporter,
-  setWorkOrgCap,
-  shareSavedFile,
-  smallModelFor,
-  standingJudge,
-  streamClosed,
-  type ToolSource,
-  type VaultDeps,
-  type VideoReviewDeps,
-  type VoiceDeps,
-  type WalletCharges,
-  type WalletViewDeps,
-  type WhatsAppAgentDeps,
-  walletRelayModelAccess,
-  warmAgentBrowser,
-  withComposio,
-  withJudgeFallback,
-  withJudgmentLog,
-  withoutFinance,
-} from "@dougbot/engine";
+} from "@dougbot/engine/live-voice";
+import { createRelayVoice, createRelayVoiceClient } from "@dougbot/engine/live-voice-wallet";
+import { MACHINE_CALIBRATION_JOB, machineCalibrationHandler } from "@dougbot/engine/machine-calibration";
+import { createMachineHub } from "@dougbot/engine/machine-hub";
+import { cliMcpPolicyForTurn } from "@dougbot/engine/machine-mcps";
+import type { MailDeps } from "@dougbot/engine/mail/accounts";
+import { MEDIA_POLL_JOB, type MediaDeps, mediaPollHandler } from "@dougbot/engine/media-generation";
+import { createAgentGifPoster } from "@dougbot/engine/media-tools";
+import type { MeetingDeps } from "@dougbot/engine/meetings";
+import type { MeetingHubDeps } from "@dougbot/engine/meetings-hub";
+import { postPersonMessage } from "@dougbot/engine/messages";
+import { createMissionHooks } from "@dougbot/engine/mission-mcp";
+import { missionTurnPermissions } from "@dougbot/engine/mission-worktree";
+import { outboundFetch, publicHttpsFetch, type ResolveHost } from "@dougbot/engine/net-guard";
+import type { PhoneDeps } from "@dougbot/engine/phone-calls";
+import { GOOGLE_TEXT_SEARCH_NANO_USD } from "@dougbot/engine/places";
+import { locksTurn, RIGHT_HAND_TURN } from "@dougbot/engine/right-hand";
+import { reportLodiLaneErrors } from "@dougbot/engine/right-hand-lane";
+import { ROUTER_QUIET_MS, smallModelFor } from "@dougbot/engine/router";
+import type { SandboxDeps } from "@dougbot/engine/sandbox";
+import type { ScheduleReader } from "@dougbot/engine/schedule-reader";
+import { createSessionScreening } from "@dougbot/engine/session-screening";
+import type { SkillDeps } from "@dougbot/engine/skills";
+import { createSpeechSettings, createWalletSpeechEngine, envSpeechEngines } from "@dougbot/engine/speech-settings";
+import { standingJudge } from "@dougbot/engine/standing";
+import { createBlobStoreResolver, type StorageDeps } from "@dougbot/engine/storage";
+import { createStreamBroker } from "@dougbot/engine/streams";
+import { isAgentesCloud } from "@dougbot/engine/telemetry";
+import { createToolGateway } from "@dougbot/engine/tools/gateway";
+import { approvalsLevelOf, asksOf } from "@dougbot/engine/tools/run-policy";
+import type { ToolSource } from "@dougbot/engine/tools/types";
+import { shareSavedFile } from "@dougbot/engine/uploads";
+import type { VaultDeps } from "@dougbot/engine/vault/service";
+import type { AudioBankHit, AudioBankQuery } from "@dougbot/engine/video-audio-bank";
+import type { VideoReviewDeps } from "@dougbot/engine/video-reviews";
+import type { VoiceDeps } from "@dougbot/engine/voice";
+import { createWalletAlerts } from "@dougbot/engine/wallet/alerts";
+import { createWalletCharges, creditsAt, type WalletCharges } from "@dougbot/engine/wallet/charges";
+import { createDougWallet } from "@dougbot/engine/wallet/doug-wallet";
+import type { WalletViewDeps } from "@dougbot/engine/wallet/view";
+import { createWebTaskToolSource, MERCURY_NAVIGATOR, type ServerBrowser } from "@dougbot/engine/web-task";
+import { BRAVE_SEARCH_NANO_USD, FIRECRAWL_SCRAPE_NANO_USD } from "@dougbot/engine/web-tools";
+import { createWebWallet } from "@dougbot/engine/web-wallet";
+import type { WhatsAppAgentDeps } from "@dougbot/engine/whatsapp/agent";
+import { setWorkOrgCap } from "@dougbot/engine/works";
 import { createOpenAIEmbeddings, createVoyageEmbeddings, type ModelProvider, modelInfo } from "@dougbot/providers";
 import { LIVE_VOICE_NANO_USD_PER_SECOND } from "@dougbot/providers/live-voice";
 import { type AppleTokenRevoker, appleTokenRevoker } from "./auth";
@@ -312,6 +204,58 @@ export interface EngineOptions {
  * (budgets, embeddings), Tool Gateway (connectors + context tools + extra
  * sources), context deps (summaries, reflection), and the job handlers.
  */
+
+type LiveDocs = import("@dougbot/engine/live/docs").LiveDocs;
+
+/** A tool source whose implementation is read with the first run that lists tools, not at API boot. */
+function lazyEngineToolSource(loadModule: () => Promise<unknown>, factory: string, input: unknown): ToolSource {
+  let loading: Promise<ToolSource> | null = null;
+  const load = () => {
+    loading ??= loadModule().then((engine) => {
+      const make = (engine as Record<string, (input: unknown) => ToolSource>)[factory];
+      if (!make) throw new Error(`tool source ${factory} is missing`);
+      return make(input);
+    });
+    return loading;
+  };
+  return {
+    name: factory
+      .replace(/^create/, "")
+      .replace(/ToolSource$/, "")
+      .toLowerCase(),
+    tools: async (ctx) => (await load()).tools(ctx),
+    reload: async (ctx, names) => (await load()).reload?.(ctx, names) ?? { reloaded: false, problems: [] },
+  };
+}
+
+/** Live documents load with their first socket or edit: an idle server keeps neither Yjs nor the sync machinery resident. */
+function lazyLiveDocs(deps: LiveDeps): LiveDocs {
+  let loading: Promise<LiveDocs> | null = null;
+  let loaded: LiveDocs | null = null;
+  const load = () => {
+    loading ??= import("@dougbot/engine/live/docs").then((m) => {
+      loaded = m.createLiveDocs(deps);
+      return loaded;
+    });
+    return loading;
+  };
+  return {
+    join: (orgId, fileId, conn) => load().then((live) => live.join(orgId, fileId, conn)),
+    edit: (orgId, fileId, origin, fn, opts) => load().then((live) => live.edit(orgId, fileId, origin, fn, opts)),
+    read: (orgId, fileId) => load().then((live) => live.read(orgId, fileId)),
+    state: (orgId, fileId) => load().then((live) => live.state(orgId, fileId)),
+    setAgentPresence: (orgId, fileId, who, state) =>
+      load().then((live) => live.setAgentPresence(orgId, fileId, who, state)),
+    presenceOf: (fileIds) => loaded?.presenceOf(fileIds) ?? new Map(),
+    checkpoint: (orgId, fileId, opts) => load().then((live) => live.checkpoint(orgId, fileId, opts)),
+    restore: (orgId, fileId, version, actor) => load().then((live) => live.restore(orgId, fileId, version, actor)),
+    compact: (orgId, fileId) => load().then((live) => live.compact(orgId, fileId)),
+    stop: async () => {
+      if (loading) await (await loading).stop();
+    },
+  };
+}
+
 export function buildEngine(o: EngineOptions) {
   const { db, config, adapters } = o;
   const keyWrappers = [adapters.keyWrapper, ...adapters.legacyKeyWrappers];
@@ -699,7 +643,7 @@ export function buildEngine(o: EngineOptions) {
       error: (message: string, data?: Record<string, unknown>) => (o.log?.error ?? o.log?.warn)?.(message, data),
     },
   };
-  const live = createLiveDocs(liveDeps);
+  const live = lazyLiveDocs(liveDeps);
   // Live files' downloads as Excel, PowerPoint, CSV and PDF, versions included (ADR 0198).
   setLiveExporter(officeLiveExporter);
   const workspaceComputer =
@@ -841,87 +785,117 @@ export function buildEngine(o: EngineOptions) {
   const tools = createToolGateway({
     sources: [
       // A question for what the agent could find, or a secret asked in the chat, is held first (ADR 0109).
-      createAskUserToolSource({ judge: context.judge, tools: () => tools, conductJudges, vault }),
+      lazyEngineToolSource(() => import("@dougbot/engine/questions"), "createAskUserToolSource", {
+        judge: context.judge,
+        tools: () => tools,
+        conductJudges,
+        vault,
+      }),
       // Missing something a request needs: ask for it (an approval card) instead of failing.
-      createPermissionToolSource(),
+      lazyEngineToolSource(() => import("@dougbot/engine/tools/permission"), "createPermissionToolSource", undefined),
       // Missing an app the workspace hasn't connected: a Connect card, and the run goes on once it is
       // (docs/adr/doug-0039-connect-and-continue.md).
-      createConnectionRequestToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/connection-requests"), "createConnectionRequestToolSource", {
         pubsub: adapters.pubsub,
         catalog: { oauthApps: connectorDeps.oauthApps, mail: adapters.mail, composio },
       }),
       // The agent browser asks a person for help (ADR 0040 §6).
-      createBrowserHandoffToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/browser/handoff"), "createBrowserHandoffToolSource", {
         pubsub: adapters.pubsub,
         machines: { hub: machineHub },
         vault,
         whatsappPage: Boolean(adapters.whatsapp),
       }),
       // The agent takes back a request for a person it no longer needs (listed while it has one open).
-      createWithdrawRequestToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/withdraw-request-tool"), "createWithdrawRequestToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // An agent that handled what another waits to answer (its plan, budget or computer) lets it go.
-      createReleaseAsksToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/parked-asks"), "createReleaseAsksToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // An agent with no AI connected is refused at once: its answer would never come.
-      createAskAgentToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/consultations"), "createAskAgentToolSource", {
         pubsub: adapters.pubsub,
         ai: { gateway, machines: machineHub },
         judge: context.judge,
       }),
-      createInterruptAgentToolSource({ pubsub: adapters.pubsub }),
-      createFindAgentToolSource({ machines: machineHub }),
-      createUsageToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/agent-interrupt"), "createInterruptAgentToolSource", {
+        pubsub: adapters.pubsub,
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/team"), "createFindAgentToolSource", { machines: machineHub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/usage-tools"), "createUsageToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // What people saved for the agent in the Vault, found before it asks them (ADR 0144).
-      createVaultToolSource(vault),
+      lazyEngineToolSource(() => import("@dougbot/engine/vault/tools"), "createVaultToolSource", vault),
       // What the agent says it is doing, next to its name (ADR 0084).
-      createSetStatusToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/agent-status"), "createSetStatusToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // How the person asked agents to talk to them (ADR 0147).
-      createAgentStyleToolSource(),
+      lazyEngineToolSource(() => import("@dougbot/engine/agent-style"), "createAgentStyleToolSource", undefined),
       // The agents' own line on their commits, off or on again when a person asks any agent (ADR 0156).
-      createCoAuthorToolSource(),
+      lazyEngineToolSource(() => import("@dougbot/engine/git/co-author-tool"), "createCoAuthorToolSource", undefined),
       // Declaring a purchase before paying (docs/adr/doug-0080-instinct-mode.md).
-      createPurchaseToolSource(),
+      lazyEngineToolSource(() => import("@dougbot/engine/purchases"), "createPurchaseToolSource", undefined),
       // A person's feedback, sent by the agent they asked or offered by it when the app fails, where the server takes
       // feedback (ADR 0160 §11, §12).
-      createFeedbackToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/feedback-tools"), "createFeedbackToolSource", {
         to: feedbackDestination(config),
         version,
         rateLimiter: adapters.rateLimiter,
       }),
       // A summary to whoever runs this installation, in a person's name: only where it has a support address.
-      createSupportToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/support-tools"), "createSupportToolSource", {
         to: config.SUPPORT_EMAIL ?? null,
         clientCode: config.DOUG_CLIENT_CODE ?? null,
         publicUrl: config.PUBLIC_URL,
         version,
         rateLimiter: adapters.rateLimiter,
       }),
-      createReactToolSource({ pubsub: adapters.pubsub }),
-      createSayNowToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/chat-tools"), "createReactToolSource", {
+        pubsub: adapters.pubsub,
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/say-now"), "createSayNowToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // The person's yes or no said in words decides the cards waiting here (docs/adr/doug-0162-approvals-in-words.md).
-      createApprovalGrantToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/approval-grants"), "createApprovalGrantToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // The goal of the work and how to know it's done, read by the turn-end judge (docs/adr/doug-0042).
-      createGoalToolSource(),
+      lazyEngineToolSource(() => import("@dougbot/engine/run-goal"), "createGoalToolSource", undefined),
       // The option it would use among the files its reply offers (`meta.pick`): checked in the apps, with "Usar".
-      createFilePickToolSource(),
+      lazyEngineToolSource(() => import("@dougbot/engine/file-pick"), "createFilePickToolSource", undefined),
       // A GIF or the agent's sticker when asked (ADR 0091): listed by the workspace's switches and the agent's.
-      createMediaToolSource({ pubsub: adapters.pubsub, gifs: adapters.gifs ?? null }),
+      lazyEngineToolSource(() => import("@dougbot/engine/media-tools"), "createMediaToolSource", {
+        pubsub: adapters.pubsub,
+        gifs: adapters.gifs ?? null,
+      }),
       // Long work goes to the background and reports back by itself, on every brain (ADR 0121).
-      createWorkToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/work-tools"), "createWorkToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // An agent comes back to a conversation by itself (a CI run, a deploy), instead of promising to.
-      createFollowUpToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/follow-through"), "createFollowUpToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // The right hand sees what the team is doing, with no model call (ADR 0137 §13).
-      createTeamStatusToolSource(),
+      lazyEngineToolSource(() => import("@dougbot/engine/team-status"), "createTeamStatusToolSource", undefined),
       // The right hand's incident recovery tool (`retry_thread`).
-      createTeamIncidentsToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/team-incidents"), "createTeamIncidentsToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // Its sector cards when asked (docs/adr/doug-0020-doug-sector-cards.md): read in code, live buttons.
-      createSectorCardToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/sector-cards/cards"), "createSectorCardToolSource", {
         ...artifacts,
         pubsub: adapters.pubsub,
         connectors: connectorDeps,
         portal: agentsPortal,
       }),
       // Background runs (routines) speak only through it, with a GIF where the agent may send one (ADR 0091).
-      createHandOffToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/hand-off"), "createHandOffToolSource", {
         pubsub: adapters.pubsub,
         judge: context.judge,
         tools: () => tools,
@@ -930,10 +904,10 @@ export function buildEngine(o: EngineOptions) {
         conductJudges,
       }),
       // Runs nobody called by name may stay quiet (reply-policy.ts): listed only for them.
-      createPassToolSource(),
-      createArtifactToolSource(artifacts),
+      lazyEngineToolSource(() => import("@dougbot/engine/reply-policy"), "createPassToolSource", undefined),
+      lazyEngineToolSource(() => import("@dougbot/engine/artifact-tools"), "createArtifactToolSource", artifacts),
       // The approval portal's board and `send_for_approval` (ADR 9001): listed only with a portal.
-      createPortalToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/approval-portal"), "createPortalToolSource", {
         portal: agentsPortal,
         artifacts,
         // A large video goes up as its post copy, the one the review's send makes (docs/adr/doug-0012).
@@ -946,11 +920,11 @@ export function buildEngine(o: EngineOptions) {
           : {}),
       }),
       // Images and videos paid from the workspace's wallet (ADR doug-0011): listed only with the Zim Mídia service.
-      createMediaGenerationToolSource(media),
+      lazyEngineToolSource(() => import("@dougbot/engine/media-generation"), "createMediaGenerationToolSource", media),
       // A video an agent edited, sent for the team's review (docs/adr/doug-0007-video-review.md).
-      createVideoReviewToolSource(videoReviews),
+      lazyEngineToolSource(() => import("@dougbot/engine/video-reviews"), "createVideoReviewToolSource", videoReviews),
       // Recorded effects and tracks from the house's audio bank, with the mix levels (docs/adr/doug-0136).
-      createVideoAudioBankToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/video-audio-bank"), "createVideoAudioBankToolSource", {
         url: audioBankOff ? undefined : config.SONY_AUDIO_BANK_URL,
         token: config.SONY_AUDIO_BANK_TOKEN,
         dir: audioBankOff ? undefined : config.SONY_AUDIO_BANK_DIR,
@@ -981,20 +955,26 @@ export function buildEngine(o: EngineOptions) {
               }
             : {}),
       }),
-      createDesignReviewToolSource(videoReviews),
+      lazyEngineToolSource(
+        () => import("@dougbot/engine/design-reviews"),
+        "createDesignReviewToolSource",
+        videoReviews,
+      ),
       // The workspace's WhatsApp numbers, read and written by their agent and the people on them, as the same person
       // who answers there (docs/adr/doug-0004-whatsapp-bridge.md): listed only for an agent that may see one.
       // The workspace's Doug calls a phone, with approval, through an owner's line (docs/adr/doug-0035-phone-calls.md).
-      createPhoneToolSource(phone),
+      lazyEngineToolSource(() => import("@dougbot/engine/phone-calls"), "createPhoneToolSource", phone),
       // External meeting bot controls (docs/adr/doug-0126-meeting-bot.md): listed only when `MEETING_BRIDGE_URL` is set.
-      createMeetingToolSource(meetings),
+      lazyEngineToolSource(() => import("@dougbot/engine/meetings"), "createMeetingToolSource", meetings),
       // The Meetings hub for agents (docs/adr/doug-0127-meetings-hub.md): list, schedule, move and cancel meetings,
       // and search past ones (phase 3).
-      createMeetingHubToolSource(meetingsHub),
+      lazyEngineToolSource(() => import("@dougbot/engine/meetings-hub"), "createMeetingHubToolSource", meetingsHub),
       // The brand asked for in the Doug's conversation, no longer a screen of the onboarding (docs/adr/doug-0042).
-      createBrandToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/doug-team/brand-tool"), "createBrandToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // With no gateway too: a number of Meta's own Cloud API needs none.
-      createWhatsAppToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/whatsapp/tools"), "createWhatsAppToolSource", {
         db,
         gateway: adapters.whatsapp ?? null,
         metaGateway,
@@ -1004,7 +984,7 @@ export function buildEngine(o: EngineOptions) {
         // Files both ways: opened from a conversation, sent from the Drive (docs/adr/doug-0034-whatsapp-files.md).
         artifacts,
         // The same count the app's own "new conversation" spends for this number (`whatsapp.new_chats_limit`).
-        mayStartChat: async (account) =>
+        mayStartChat: async (account: { id: string }) =>
           (await adapters.rateLimiter.consume(`whatsapp-new:${account.id}`, WHATSAPP_NEW_CHATS_PER_NUMBER)).allowed,
         // Only from the numbers the server allows (doug-0004 addendum 2026-11-24): none when unset.
         newChatsFrom: (config.WHATSAPP_AGENT_NEW_CHATS_FROM ?? "")
@@ -1016,15 +996,25 @@ export function buildEngine(o: EngineOptions) {
       }),
       // Spreadsheets, presentations, canvases and documents agents edit with people (ADR 0196, 0200);
       // pictures from the web are downloaded through the public-address guard (ADR 0196 §8).
-      createLiveFileToolSource({ artifacts, live, web: { resolveHost: o.resolveHost } }),
+      lazyEngineToolSource(() => import("@dougbot/engine/live/tools"), "createLiveFileToolSource", {
+        artifacts,
+        live,
+        web: { resolveHost: o.resolveHost },
+      }),
       // Live blocks and votes in the agent's own conversation (ADR 0113).
-      createBlockToolSource(artifacts),
+      lazyEngineToolSource(() => import("@dougbot/engine/blocks"), "createBlockToolSource", artifacts),
       // The editing styles offered before a video is edited, as a live block (docs/adr/doug-0136).
-      createVideoTemplateToolSource(artifacts),
-      createChatToolSource({ pubsub: adapters.pubsub, artifacts, gif: createAgentGifPoster(adapters.gifs) }),
-      createWorkspaceToolSource({ pubsub: adapters.pubsub }),
+      lazyEngineToolSource(() => import("@dougbot/engine/video-templates"), "createVideoTemplateToolSource", artifacts),
+      lazyEngineToolSource(() => import("@dougbot/engine/chat-tools"), "createChatToolSource", {
+        pubsub: adapters.pubsub,
+        artifacts,
+        gif: createAgentGifPoster(adapters.gifs),
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/workspace-tools"), "createWorkspaceToolSource", {
+        pubsub: adapters.pubsub,
+      }),
       // Setting up the workspace from the chat: Connect cards a person clicks, channels with Undo, new agents proposed.
-      createSetupToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/setup-tools"), "createSetupToolSource", {
         pubsub: adapters.pubsub,
         ai: { gateway },
         context,
@@ -1036,30 +1026,52 @@ export function buildEngine(o: EngineOptions) {
           email: { delivers: adapters.email.delivers === true },
         },
       }),
-      createIssueToolSource(artifacts),
+      lazyEngineToolSource(() => import("@dougbot/engine/issue-tools"), "createIssueToolSource", artifacts),
       // Dashboards and widgets (ADR 0135 §10): boards for the person, and a widget run's only voice (`update_widget`).
-      createDashboardToolSource({ db, pubsub: adapters.pubsub, context, ai: { gateway, machines: machineHub } }),
-      createKanbanToolSource({ pubsub: adapters.pubsub }),
-      createCrmToolSource({ pubsub: adapters.pubsub }),
-      createSkillToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/dashboards/tools"), "createDashboardToolSource", {
+        db,
+        pubsub: adapters.pubsub,
+        context,
+        ai: { gateway, machines: machineHub },
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/kanban-tools"), "createKanbanToolSource", {
+        pubsub: adapters.pubsub,
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/crm-tools"), "createCrmToolSource", {
+        pubsub: adapters.pubsub,
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/skill-tools"), "createSkillToolSource", {
         ...skillDeps,
         judge: context.judge,
         computer: sandbox,
       }),
-      createMarketplaceToolSource(),
-      createCalendarToolSource({ db, pubsub: adapters.pubsub, publicUrl: config.PUBLIC_URL }),
-      createScheduleToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/marketplace/tools"), "createMarketplaceToolSource", undefined),
+      lazyEngineToolSource(() => import("@dougbot/engine/calendar-tools"), "createCalendarToolSource", {
+        db,
+        pubsub: adapters.pubsub,
+        publicUrl: config.PUBLIC_URL,
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/schedule-tools"), "createScheduleToolSource", {
         pubsub: adapters.pubsub,
         context,
         mail: adapters.mail,
         hooks: hookConfig(config),
         connectors: connectorDeps,
       }),
-      createWikiToolSource({ pubsub: adapters.pubsub, search: context }),
-      createContextToolSource(context),
-      createProductHelpToolSource(isAgentesCloud(config.PUBLIC_URL) ? "cloud" : "selfhost"),
-      createHistoryToolSource({ blobs: artifacts.blobs }),
-      createConnectorToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/wiki-tools"), "createWikiToolSource", {
+        pubsub: adapters.pubsub,
+        search: context,
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/context/tools"), "createContextToolSource", context),
+      lazyEngineToolSource(
+        () => import("@dougbot/engine/product-help"),
+        "createProductHelpToolSource",
+        isAgentesCloud(config.PUBLIC_URL) ? "cloud" : "selfhost",
+      ),
+      lazyEngineToolSource(() => import("@dougbot/engine/history/tools"), "createHistoryToolSource", {
+        blobs: artifacts.blobs,
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/connectors/mcp"), "createConnectorToolSource", {
         ...connectorDeps,
         // MCP Apps (docs/adr/doug-0133-mcp-apps-inline-cards.md): only with `MCP_APPS=on` do these sessions advertise
         // views, and are they read and kept.
@@ -1077,7 +1089,7 @@ export function buildEngine(o: EngineOptions) {
         callerIdentity: mcpCallerIdentity(config),
       }),
       // Connectors of our own (ADR 0170): no MCP server, every tool served here.
-      createNativeConnectorToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/connectors/native/index"), "createNativeConnectorToolSource", {
         ...connectorDeps,
         artifacts,
         monthlyCaps: { x: config.CONNECTOR_X_CALLS_PER_MONTH },
@@ -1088,7 +1100,7 @@ export function buildEngine(o: EngineOptions) {
         }),
       }),
       // People's mailboxes (ADR 0038): only when the server has a mail path (Composio, IMAP).
-      createMailToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/mail/tools"), "createMailToolSource", {
         keyWrappers,
         mail: adapters.mail,
         oauthApps: connectorDeps.oauthApps,
@@ -1098,15 +1110,23 @@ export function buildEngine(o: EngineOptions) {
         artifacts,
       }),
       // People's Postgres databases (ADR 0039): read-only queries, when the server has a driver.
-      createDatabaseToolSource({ keyWrappers, databases: adapters.databases, resolveHost: o.resolveHost }),
-      createMissionToolSource(missionDeps),
+      lazyEngineToolSource(() => import("@dougbot/engine/databases/tools"), "createDatabaseToolSource", {
+        keyWrappers,
+        databases: adapters.databases,
+        resolveHost: o.resolveHost,
+      }),
+      lazyEngineToolSource(() => import("@dougbot/engine/mission-tools"), "createMissionToolSource", missionDeps),
       // Approval from the people who decide (ADR 0126): after the missions source, whose own request_approval wins
       // in a mission's thread.
-      createApprovalRequestToolSource(),
+      lazyEngineToolSource(
+        () => import("@dougbot/engine/approval-requests"),
+        "createApprovalRequestToolSource",
+        undefined,
+      ),
       // Computer-brain runs only (calls through the runner bridge): before the sandbox tools, so these
       // win a name clash (`start_task`) there.
-      createMissionRunToolSource(missionDeps),
-      createSandboxToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/mission-mcp"), "createMissionRunToolSource", missionDeps),
+      lazyEngineToolSource(() => import("@dougbot/engine/sandbox-tools"), "createSandboxToolSource", {
         ...sandbox,
         artifacts,
         skills: { blobs: artifacts.blobs },
@@ -1117,7 +1137,7 @@ export function buildEngine(o: EngineOptions) {
         ...(config.ADMIN_COMMAND_KEY ? { adminCommandKey: config.ADMIN_COMMAND_KEY } : {}),
       }),
       // Phones through connected computers and waiting for a device (bring your own devices).
-      createDeviceToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/device-tools"), "createDeviceToolSource", {
         db,
         machines: { hub: machineHub },
         pubsub: adapters.pubsub,
@@ -1125,13 +1145,13 @@ export function buildEngine(o: EngineOptions) {
         publicUrl: config.PUBLIC_URL,
       }),
       // Native macOS automation on connected Macs (docs/adr/doug-0100-vps-to-mac-direct-bridge.md).
-      createMacToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/mac-tools"), "createMacToolSource", {
         db,
         machines: { hub: machineHub },
         pubsub: adapters.pubsub,
       }),
       // Headless T3 Code orchestration for coding agents (docs/adr/doug-0137-junin-t3-code-orchestrator.md).
-      createT3CodeToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/t3-code/tools"), "createT3CodeToolSource", {
         machines: machineHub,
         pubsub: adapters.pubsub,
       }),
@@ -1140,7 +1160,7 @@ export function buildEngine(o: EngineOptions) {
       // Reading the web, for every agent and run (ADR 0109): a search service when configured, else Brave paid by the
       // workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.7), else the agent's own browser, else
       // DuckDuckGo's HTML page.
-      createWebToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/web-tools"), "createWebToolSource", {
         braveKey: config.BRAVE_SEARCH_API_KEY,
         searxngUrl: config.SEARXNG_URL,
         // Firecrawl Local first, at no credits (docs/adr/doug-0113-firecrawl-local.md); pages it or a plain GET can't
@@ -1154,15 +1174,19 @@ export function buildEngine(o: EngineOptions) {
         resolveHost: o.resolveHost,
         // The way out (docs/adr/doug-0075-ip-fixo.md): a computer that lends the workspace its internet (ADR 0237),
         // then the workspace's fixed IP, then this server's own address.
-        lent: (orgId) => egressFetch.wayOut(orgId),
+        lent: (orgId: string) => egressFetch.wayOut(orgId),
         wallet: webWallet,
         usage: gateway,
       }),
       // Places for a reply's cards and map (docs/adr/doug-0054-rich-answers.md): Google Places with its key, else
       // OpenStreetMap's Nominatim.
-      createPlaceToolSource({ googlePlacesKey: config.GOOGLE_PLACES_API_KEY, wallet: webWallet, usage: gateway }),
+      lazyEngineToolSource(() => import("@dougbot/engine/places"), "createPlaceToolSource", {
+        googlePlacesKey: config.GOOGLE_PLACES_API_KEY,
+        wallet: webWallet,
+        usage: gateway,
+      }),
       // The agent's own desktop (ADR 0062): `desktop:use` with Run code, when its computer serves desktop use.
-      createDesktopToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/desktop/tools"), "createDesktopToolSource", {
         machines: { hub: machineHub },
         pubsub: adapters.pubsub,
         judge: context.judge,
@@ -1171,11 +1195,16 @@ export function buildEngine(o: EngineOptions) {
       }),
       // The person's own apps on their connected computer (ADR 0258): off by default (`PERSON_APPS_ENABLED=true` to enable).
       ...(config.PERSON_APPS_ENABLED
-        ? [createPersonAppsToolSource({ machines: { hub: machineHub }, enabled: true })]
+        ? [
+            lazyEngineToolSource(() => import("@dougbot/engine/desktop/person-apps"), "createPersonAppsToolSource", {
+              machines: { hub: machineHub },
+              enabled: true,
+            }),
+          ]
         : []),
       // The person's own Chrome beside their DougBot panel (docs/adr/doug-0079-person-browser.md): only while it is
       // open, and only in a run that person is behind.
-      createPersonBrowserToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/person-browser/tools"), "createPersonBrowserToolSource", {
         pubsub: adapters.pubsub,
         judge: context.judge,
         vision,
@@ -1184,7 +1213,7 @@ export function buildEngine(o: EngineOptions) {
       }),
       // Git through our proxy (ADR 0024): connected machines clone and push through the runner's `git.sync`
       // (only our credential reaches the machine; nothing global changes there).
-      createGitToolSource({
+      lazyEngineToolSource(() => import("@dougbot/engine/git/tools"), "createGitToolSource", {
         sandbox,
         connectors: connectorDeps,
         get app() {

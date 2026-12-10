@@ -4,7 +4,7 @@ import {
   type ContentPipelineDeps,
   executeBlockPipeline,
   orchestrateBlockNextStep,
-} from "@dougbot/engine";
+} from "@dougbot/engine/content-pipeline";
 import { CONTENT_KINDS, PIPELINE_ACTIONS, PIPELINE_STAGES } from "@dougbot/ui/blocks/pipeline";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";

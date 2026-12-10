@@ -774,18 +774,13 @@ describe("external provisioning", () => {
     // The email can't be queued: the computer doesn't turn ready without it, and the next hello does both.
     await f.db.execute(
       sql.raw(
-        "create function no_email() returns trigger language plpgsql as $$ begin raise exception 'outbox down'; end $$",
-      ),
-    );
-    await f.db.execute(
-      sql.raw(
-        "create trigger no_email before insert on outbox for each row when (new.kind = 'email.send') execute function no_email()",
+        "create trigger no_email before insert on outbox when new.kind = 'email.send' begin select raise(abort, 'outbox down'); end",
       ),
     );
     const first = await hello(token, readyEmail);
     expect(await state()).toBe("problem");
     expect(await queued()).toEqual([]);
-    await f.db.execute(sql.raw("drop trigger no_email on outbox"));
+    await f.db.execute(sql.raw("drop trigger no_email"));
     await first.disconnect();
     await hello(token);
     expect(await state()).toBe("ready");
@@ -895,11 +890,8 @@ describe("external provisioning", () => {
     await setProvisioning(deps(), f.org.id, { state: "waiting", reason: "capacity" });
     // The drop fails as a full disk would make it.
     await f.db.execute(
-      sql.raw("create function refuse_delete() returns trigger language plpgsql as $$ begin raise 'disk full'; end $$"),
-    );
-    await f.db.execute(
       sql.raw(
-        "create trigger refuse before delete on machine_provisioning for each row execute function refuse_delete()",
+        "create trigger refuse before delete on machine_provisioning begin select raise(abort, 'disk full'); end",
       ),
     );
     const suspend = { state: "suspended", reason: "Abuse", notice: "silent" } as const;
@@ -910,7 +902,7 @@ describe("external provisioning", () => {
       .where(eq(schema.organizations.id, f.org.id));
     expect(org?.standing).toBe("active");
     expect(await waitState()).toBe("waiting");
-    await f.db.execute(sql.raw("drop trigger refuse on machine_provisioning"));
+    await f.db.execute(sql.raw("drop trigger refuse"));
     expect(await setOrgStanding(deps(), f.org.id, suspend)).toMatchObject({ state: "suspended" });
     expect(await waitState()).toBeNull();
   });

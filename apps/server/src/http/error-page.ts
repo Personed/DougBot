@@ -1,6 +1,6 @@
-import { requestLocale } from "@dougbot/engine";
-import { serverText } from "@dougbot/i18n";
+import { requestLocale } from "@dougbot/engine/organizations";
 import { type AppLocale, appLocale } from "@dougbot/i18n/locale";
+import { serverText } from "@dougbot/i18n/server";
 import { filePath } from "@dougbot/tokens/message-links";
 import { dougMark } from "@dougbot/ui/brand/dougbot-files";
 import type { Context, MiddlewareHandler } from "hono";

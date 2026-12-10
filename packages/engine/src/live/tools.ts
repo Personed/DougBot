@@ -1,5 +1,5 @@
 import { and, type Database, eq, inArray, schema } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
+import { serverText } from "@dougbot/i18n/server";
 import { LIVE_LIMITS, type LiveOrigin } from "@dougbot/live";
 import type { PeerState, SheetSel } from "@dougbot/live/awareness";
 import * as cv from "@dougbot/live/canvas";

@@ -1145,23 +1145,39 @@ describe("no orphans", () => {
   test("every table with org_id goes with its workspace: a cascade on it, a chain of them on columns never null, or by hand", async () => {
     const { db, close } = await createTestDatabase();
     try {
-      const tables = rowsOf<{ name: string }>(
-        await db.execute(sql`
-          select c.relname as name from pg_class c
-          join pg_namespace n on n.oid = c.relnamespace
-          join pg_attribute a on a.attrelid = c.oid and a.attname = 'org_id' and not a.attisdropped
-          where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition`),
+      const names = rowsOf<{ name: string }>(
+        await db.execute(sql`select name from sqlite_master where type = 'table' and name not like 'sqlite_%'`),
       ).map((t) => t.name);
-      const keys = rowsOf<{ child: string; parent: string; columns: string; required: boolean }>(
-        await db.execute(sql`
-          select k.conrelid::regclass::text as child, k.confrelid::regclass::text as parent,
-            string_agg(a.attname, ',' order by a.attname) as columns, bool_and(a.attnotnull) as required
-          from pg_constraint k
-          join pg_class c on c.oid = k.conrelid
-          join pg_attribute a on a.attrelid = k.conrelid and a.attnum = any (k.conkey)
-          where k.contype = 'f' and k.confdeltype = 'c' and not c.relispartition
-          group by k.oid, k.conrelid, k.confrelid`),
-      );
+      const columnsOf = async (table: string) =>
+        rowsOf<{ name: string; notnull: number }>(
+          await db.execute(sql`select name, "notnull" from pragma_table_info(${table})`),
+        );
+      const tables: string[] = [];
+      const keys: { child: string; parent: string; columns: string; required: boolean }[] = [];
+      for (const table of names) {
+        const columns = await columnsOf(table);
+        if (columns.some((column) => column.name === "org_id")) tables.push(table);
+        const foreign = rowsOf<{ id: number; parent: string; column: string; delete: string }>(
+          await db.execute(
+            sql`select id, "table" as parent, "from" as "column", on_delete as "delete" from pragma_foreign_key_list(${table})`,
+          ),
+        ).filter((key) => key.delete.toUpperCase() === "CASCADE");
+        const byConstraint = new Map<number, { parent: string; columns: string[] }>();
+        for (const key of foreign) {
+          const constraint = byConstraint.get(key.id) ?? { parent: key.parent, columns: [] };
+          constraint.columns.push(key.column);
+          byConstraint.set(key.id, constraint);
+        }
+        for (const constraint of byConstraint.values()) {
+          const required = constraint.columns.every((column) => columns.find((c) => c.name === column)?.notnull);
+          keys.push({
+            child: table,
+            parent: constraint.parent,
+            columns: [...constraint.columns].sort().join(","),
+            required,
+          });
+        }
+      }
       const gone = new Set(["organizations"]);
       for (const key of keys) if (key.parent === "organizations" && key.columns === "org_id") gone.add(key.child);
       for (let more = true; more; ) {

@@ -25,8 +25,7 @@ export type FreezeWatchStart = FreezeWatchOptions & { memory: SharedArrayBuffer;
  * in flight (`startInFlight`), and a line when they come back. `log` hears of a watch that couldn't run.
  */
 export function startFreezeWatch(options: FreezeWatchOptions, log?: Pick<Logger, "warn">): () => void {
-  // No extension: the source has the `.ts`, a bundle (native mode) its `.js` beside it, built as an entry of its own.
-  const worker = new Worker(new URL("./freeze-watch-worker", import.meta.url).href, { smol: true });
+  const worker = new Worker(new URL("./freeze-watch-worker.ts", import.meta.url).href, { smol: true });
   worker.addEventListener("error", (event) => log?.warn("the freeze watch stopped", { error: event.message }));
   const start: FreezeWatchStart = { ...options, memory: inFlightMemory, freezeMs: options.freezeMs ?? FREEZE_MS };
   worker.postMessage(start);

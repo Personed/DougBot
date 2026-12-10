@@ -1,10 +1,10 @@
-import { index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
 /**
  * A report of a message, person's or agent's (docs/adr/doug-0120-report-and-block.md): who reported which message and
- * why. One report per person and message. No foreign key to the partitioned `messages`. Created by `EXTRA_COLUMNS`
+ * why. One report per person and message. No foreign key to the partitioned `messages`. Created by the SQLite baseline
  * (`packages/db/src/client.ts`), not by a numbered migration.
  */
 export const contentReports = pgTable(
@@ -34,7 +34,7 @@ export const contentReports = pgTable(
 
 /**
  * A person blocked by another in one workspace (docs/adr/doug-0120-report-and-block.md): no DM either way, and no
- * notification from them to the blocker. Created by `EXTRA_COLUMNS`.
+ * notification from them to the blocker. Created by the SQLite baseline.
  */
 export const userBlocks = pgTable(
   "user_blocks",

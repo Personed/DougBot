@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createFakeApprovalPortal, type PortalItem } from "@dougbot/adapters";
-import { and, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { and, eq, rowsOf, schema, sql, tracingLogger } from "@dougbot/db";
 import {
   announcePortalStages,
   assigneesOfIssue,
@@ -534,35 +534,29 @@ describe("a pass with nothing changed writes nothing", () => {
       });
     }
     await syncPortalTasks(deps, portal, f.org.id);
-    // A row's xmin changes with every write to it, even one that writes the same value.
-    const versions = async () =>
-      rowsOf<{ id: string; v: string }>(
-        await f.db.execute(sql`select id, xmin::text as v from issues where source->>'type' = 'portal' order by id`),
-      );
-    const before = await versions();
-    expect(before.length).toBe(cards);
 
-    const assigneeReads = async (fn: () => Promise<unknown>) => {
+    const queriesDuring = async (fn: () => Promise<unknown>) => {
       const seen: string[] = [];
-      const client = (f.db as unknown as { $client: { query: (q: string, ...rest: unknown[]) => unknown } }).$client;
-      const query = client.query.bind(client);
-      client.query = (q: string, ...rest: unknown[]) => {
-        if (/from "issue_assignees"/.test(q)) seen.push(q);
-        return query(q, ...rest);
+      const logQuery = tracingLogger.logQuery;
+      tracingLogger.logQuery = function (query?: string, params?: unknown[]) {
+        if (query) seen.push(query);
+        return logQuery.call(this, query, params);
       };
       try {
         await fn();
       } finally {
-        client.query = query;
+        tracingLogger.logQuery = logQuery;
       }
-      return seen.length;
+      return seen;
     };
-    const reads = await assigneeReads(async () => {
+    const seen = await queriesDuring(async () => {
       expect(await syncPortalTasks(deps, portal, f.org.id)).toMatchObject({ created: 0, toTasks: 0, toCards: 0 });
     });
 
-    expect(await versions()).toEqual(before);
-    expect(reads).toBe(1);
+    expect(
+      seen.filter((q) => /^(?:insert\s+into|update|delete\s+from)\s+"(?:issues|issue_assignees)"/i.test(q)),
+    ).toEqual([]);
+    expect(seen.filter((q) => /from\s+"issue_assignees"/i.test(q))).toHaveLength(1);
   });
 });
 

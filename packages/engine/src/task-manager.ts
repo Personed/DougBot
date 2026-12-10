@@ -329,7 +329,7 @@ interface StoredWait {
 }
 
 const iso = (v: string | Date | null) => (v === null ? null : new Date(v).toISOString());
-const truthy = (v: boolean | string) => v === true || v === "t";
+const truthy = (v: boolean | string | number) => v === true || v === 1 || v === "t";
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 const parsed = <T>(v: T | string | null): T | null => (typeof v === "string" ? (JSON.parse(v) as T) : v);
 
@@ -395,9 +395,28 @@ async function visibleRuns(
         array_to_json(r.pending_message_ids || r.after_message_ids) as pending, r.background, r.brain,
         a.owner_user_id, a.machine_id, mc.name as machine_name,
         trig.author_user_id as requester_id, ru.name as requester_name, trig.author_agent_id as asker_agent_id,
-        ${which.active ? sql`consult.question` : sql`null`} as question,
+        ${
+          which.active
+            ? sql`(select left(ac.question, ${CONSULT_SUBJECT_CHARS * 8}::int) from ${agentConsultations} ac
+          where ac.org_id = ${orgId}::uuid and ac.target_run_id = r.id
+          order by ac.created_at desc limit 1)`
+            : sql`null`
+        } as question,
         rt.id as routine_id, rt.name as routine_name, w.title as work_title, w.plan as work_plan,
-        last.data as last_data, last.created_at as last_at,
+        ${
+          which.active
+            ? sql`(select s.data from ${agentRunSteps} s
+          where s.run_id = r.id and s.kind = 'tool_call'
+          order by s.seq desc limit 1)`
+            : sql`null`
+        } as last_data,
+        ${
+          which.active
+            ? sql`(select s.created_at from ${agentRunSteps} s
+          where s.run_id = r.id and s.kind = 'tool_call'
+          order by s.seq desc limit 1)`
+            : sql`null`
+        } as last_at,
         ${which.active ? sql`(select count(*) from ${agentRunSteps} s where s.run_id = r.id and s.kind = 'tool_call')` : sql`0`} as steps,
         su.name as stopper_name,
         ${
@@ -407,7 +426,15 @@ async function visibleRuns(
             ? sql`coalesce(r.transcript->'waitingForBrain', case when r.status = 'running' and r.waiting_machine_id is not null
           then '{"code":"busy"}'::jsonb end)`
             : sql`null`
-        } as wait, pause.data as wait_pause, r.waiting_machine_id,
+        } as wait,
+        ${
+          which.active
+            ? sql`case when r.transcript->'waitingForBrain'->>'code' = 'usage_pause' then (
+          select s.data->'pause' from ${agentRunSteps} s
+          where s.run_id = r.id and s.kind = 'error' and s.data->>'reason' = 'usage_wait'
+          order by s.seq desc limit 1) end`
+            : sql`null`
+        } as wait_pause, r.waiting_machine_id,
         rt.created_by_user_id as routine_creator, ${managesSql(userId)} as manages,
         ${which.active ? waitsOnViewerIn("r", userId) : sql`false`} as you,
         ${which.active ? outageIn("r") : sql`false`} as outage,
@@ -422,34 +449,11 @@ async function visibleRuns(
       left join ${machines} mc on mc.org_id = ${orgId}::uuid and mc.id = a.machine_id
       left join ${schema.agentWorks} w on w.id = r.work_id
       left join ${threads} t on t.org_id = ${orgId}::uuid and t.root_message_id = r.thread_root_id
-      left join lateral (
-        select m.author_user_id, m.author_agent_id from ${messages} m
-        where m.org_id = ${orgId}::uuid and m.id = r.trigger_message_id
-        limit 1
-      ) trig on true
-      ${
-        which.active
-          ? sql`left join lateral (
-        select left(ac.question, ${CONSULT_SUBJECT_CHARS * 8}::int) as question from ${agentConsultations} ac
-        where ac.org_id = ${orgId}::uuid and ac.target_run_id = r.id
-        order by ac.created_at desc limit 1
-      ) consult on true`
-          : sql``
-      }
+      left join ${messages} trig on trig.org_id = ${orgId}::uuid and trig.id = r.trigger_message_id
       left join ${users} ru on ru.id = trig.author_user_id
       left join ${users} su on su.id = ${canceledBySql(sql`r.error`)}
       left join ${routineRuns} rr on rr.org_id = ${orgId}::uuid and rr.agent_run_id = r.id
       left join ${routines} rt on rt.id = rr.routine_id
-      left join lateral (
-        select s.data, s.created_at from ${agentRunSteps} s
-        where s.run_id = r.id and s.kind = 'tool_call'
-        order by s.seq desc limit 1
-      ) last on ${which.active ? sql`true` : sql`false`}
-      left join lateral (
-        select s.data->'pause' as data from ${agentRunSteps} s
-        where s.run_id = r.id and s.kind = 'error' and s.data->>'reason' = 'usage_wait'
-        order by s.seq desc limit 1
-      ) pause on ${which.active ? sql`r.transcript->'waitingForBrain'->>'code' = 'usage_pause'` : sql`false`}
       where r.org_id = ${orgId}::uuid and ${status} and ${seesSql(userId, orgId)}
       order by ${which.active ? sql`r.created_at desc` : sql`r.finished_at desc`}, r.id desc
       limit ${limit}`),

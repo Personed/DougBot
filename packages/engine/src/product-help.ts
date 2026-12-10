@@ -129,9 +129,7 @@ export function productHelp(query: string, locale: AppLocale, edition: Edition, 
  * The line "What you can do" gives every agent with `product_help`, the right hand included. The help pages are where
  * product facts live: a prompt points at them instead of copying them.
  */
-export const productHelpGuidance = (openPage: boolean) =>
-  `- Asked about ${brandName()} itself (where a setting is, what a feature does, whether something is possible): answer from \`product_help\` and link its page${openPage ? ", or open the screen with `offer_open_page`" : ""}. If it isn't there, say you're not sure rather than guess. A computer, a server or a VPS is connected under Settings › Devices.`;
-
+export { productHelpGuidance } from "./product-help-guidance";
 /** `product_help` (context:read): how the product itself works, from the help pages the server ships with. */
 export function createProductHelpToolSource(edition: Edition): ToolSource {
   const name = brandName();

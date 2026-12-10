@@ -3,18 +3,17 @@ import {
   BudgetExceededError,
   ConflictError,
   ForbiddenError,
-  MachineOfflineError,
-  MachinePausedError,
-  MachineRequestError,
   MissingCredentialError,
   NotFoundError,
   PersonLimitError,
-  runErrorDetail,
   TooManyError,
   UnauthorizedError,
   UsageCapExceededError,
   ValidationError,
-} from "@dougbot/engine";
+} from "@dougbot/engine/errors";
+import { MachineRequestError } from "@dougbot/engine/machine-hub";
+import { MachineOfflineError, MachinePausedError } from "@dougbot/engine/machines";
+import { runErrorDetail } from "@dougbot/engine/runs";
 import { ProviderError, providerCause } from "@dougbot/providers";
 import type { Hook } from "@hono/zod-openapi";
 import { z } from "@hono/zod-openapi";

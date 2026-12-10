@@ -15,7 +15,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { channels } from "./chat";
@@ -159,7 +159,7 @@ export const auditLog = pgTable(
     /**
      * The workspace's hash chain (docs/adr/doug-0152-auditable-ai-governance.md): its place from 1, the hash of the row
      * before it and its own (`audit-chain.ts`). Null only on rows written before the chain, until `chainBackfill`.
-     * Made by `EXTRA_COLUMNS`.
+     * Made by the SQLite baseline.
      */
     seq: bigint({ mode: "number" }),
     prevHash: text(),
@@ -188,7 +188,7 @@ export interface AuditCause {
 
 /**
  * A workspace's chain head signed with the server's own Ed25519 key, daily (docs/adr/doug-0152-auditable-ai-governance.md):
- * what the rows can't say about themselves, kept outside them. Made by `EXTRA_COLUMNS`.
+ * what the rows can't say about themselves, kept outside them. Made by the SQLite baseline.
  */
 export const auditCheckpoints = pgTable(
   "audit_checkpoints",
@@ -272,12 +272,12 @@ export const artifacts = pgTable(
     deletedAt: timestamp({ withTimezone: true }),
     /**
      * The Drive folder it is filed in (docs/adr/doug-0036-drive-folders.md); null: the top of the Drive. Filing never
-     * changes who sees it. Created by `EXTRA_COLUMNS`.
+     * changes who sees it. Created by the SQLite baseline.
      */
     folderId: uuid().references((): AnyPgColumn => driveFolders.id, { onDelete: "set null" }),
     /**
      * A draft: past this time with no new version it goes to the trash on its own (`trashExpiredDrafts`); null: kept.
-     * Created by `EXTRA_COLUMNS`.
+     * Created by the SQLite baseline.
      */
     expiresAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -289,7 +289,7 @@ export const artifacts = pgTable(
 /**
  * A folder of the Drive (docs/adr/doug-0036-drive-folders.md): a name under a parent (null: the top), made by a person
  * or an agent. Every member and agent of the workspace sees the folders; the files in one keep their own audience.
- * Created by `EXTRA_COLUMNS`, outside the numbered migrations.
+ * Created by the SQLite baseline, outside the numbered migrations.
  */
 export const driveFolders = pgTable(
   "drive_folders",

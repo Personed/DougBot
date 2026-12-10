@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { users } from "./auth";
 
 /** What a form sent again after a confirmation carries, kept until its own link is opened. */
@@ -18,7 +18,7 @@ export interface CompanyResend {
  * Companies that asked for DougBot on the installation's own page ("Quero o DougBot na minha empresa"): the team
  * reads each one, talks to it, and sends the invitation when it is time. Its own list, apart from the product's
  * email waiting list (`waitlist_entries`): nobody here is invited by a launch wave, and what the form asks is about
- * the company, not the person. Not tenant-owned: it exists before any organization. Created by `EXTRA_COLUMNS`,
+ * the company, not the person. Not tenant-owned: it exists before any organization. Created by the SQLite baseline,
  * outside the numbered migrations.
  */
 export const companyRequests = pgTable(

@@ -375,11 +375,12 @@ export async function fileConversationSummaries(
     count: number | string;
     last_at: Date | string | null;
     participants: { type: "person" | "agent"; id: string }[] | string | null;
-    working: boolean | string;
+    working: boolean | string | number;
   }>(
     await db.execute(sql`select f.id, f.conversation_channel_id as channel_id, f.conversation_root_id as root_id,
-        s.count, s.last_at,
-        (select coalesce(json_agg(json_build_object('type', p.author_type, 'id', p.who) order by p.first), '[]')
+        (select count(*)::int from ${messages} m where ${shown}) as count,
+        (select max(m.created_at) from ${messages} m where ${shown}) as last_at,
+        (select coalesce(json_agg(json_build_object('type', p.author_type, 'id', p.who)), '[]')
           from (select m.author_type, coalesce(m.author_user_id, m.author_agent_id::text) as who,
               min(m.created_at) as first
             from ${messages} m where ${shown} and coalesce(m.author_user_id, m.author_agent_id::text) is not null
@@ -387,8 +388,6 @@ export async function fileConversationSummaries(
         exists (select 1 from ${schema.agentRuns} r where r.org_id = f.org_id
           and r.channel_id = f.conversation_channel_id and r.status in ${LIVE_RUN}) as working
       from ${artifacts} f
-      cross join lateral (select count(*)::int as count, max(m.created_at) as last_at from ${messages} m
-        where ${shown}) s
       where f.org_id = ${orgId}::uuid and f.id = any(${`{${ids.join(",")}}`}::uuid[])
         and f.conversation_channel_id is not null and f.conversation_root_id is not null`),
   );
@@ -399,7 +398,7 @@ export async function fileConversationSummaries(
       count: Number(r.count),
       lastAt: r.last_at === null ? null : new Date(r.last_at).toISOString(),
       participants: typeof r.participants === "string" ? JSON.parse(r.participants) : (r.participants ?? []),
-      working: r.working === true || r.working === "t",
+      working: r.working === true || r.working === 1 || r.working === "t",
     });
   }
   return out;

@@ -1,11 +1,11 @@
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { organizations } from "./tenancy";
 
 /**
  * Purchases agents declared before paying (docs/adr/doug-0080-instinct-mode.md, the owner's purchase rule): each one
  * approved by a person on its card or by the owner's rule (the same item a person already approved, at a price no
  * higher, under the workspace's limit). An approved row not yet used lets one payment through the browser of the run
- * that asked for it (`usedAt`). Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered migration.
+ * that asked for it (`usedAt`). Created by the SQLite baseline (`packages/db/src/client.ts`), not by a numbered migration.
  */
 export const instinctPurchases = pgTable(
   "instinct_purchases",

@@ -1,24 +1,19 @@
 import { and, eq, inArray, isNull, schema, sql } from "@dougbot/db";
 import {
   type ArtifactDeps,
-  copyAssetFrom,
-  createLiveFile,
   duplicateLiveFile,
   fileArtifacts,
-  fileSeenSql,
-  getAsset,
-  LIVE_ASSET_BYTES,
-  LIVE_ASSET_MB,
-  type LiveDeps,
-  type LiveDocs,
   liveSnapshotOf,
-  MAX_MESSAGE_LENGTH,
-  putAsset,
   renameLiveFile,
-  requireActiveMembership,
   requireLiveFile,
   withPersonFacts,
-} from "@dougbot/engine";
+} from "@dougbot/engine/artifacts";
+import { copyAssetFrom, getAsset, LIVE_ASSET_BYTES, LIVE_ASSET_MB, putAsset } from "@dougbot/engine/live/assets";
+import { createLiveFile } from "@dougbot/engine/live/create";
+import type { LiveDeps, LiveDocs } from "@dougbot/engine/live/docs";
+import { MAX_MESSAGE_LENGTH } from "@dougbot/engine/messages";
+import { requireActiveMembership } from "@dougbot/engine/organizations";
+import { fileSeenSql } from "@dougbot/engine/task-access";
 import { createRoute, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";

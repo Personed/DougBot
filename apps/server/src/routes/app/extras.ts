@@ -1,33 +1,30 @@
 import type { PushSender, ZimMediaTransport } from "@dougbot/adapters";
-import type {
-  ArtifactDeps,
-  BrowserLive,
-  ContextDeps,
-  FixedIp,
-  GifKey,
-  GitHubAppSettings,
-  GitProxyDeps,
-  HouseAi,
-  JevKey,
-  LiveDeps,
-  LiveDocs,
-  LiveVoiceDeps,
-  McpConnect,
-  MeetingDeps,
-  MeetingHubDeps,
-  ModelGateway,
-  PhoneDeps,
-  ResolveHost,
-  RouterDeps,
-  SandboxDeps,
-  SpeechSettings,
-  StorageDeps,
-  StreamBroker,
-  VideoReviewDeps,
-  VoiceDeps,
-  WalletViewDeps,
-  WhatsAppAgentDeps,
-} from "@dougbot/engine";
+import type { ArtifactDeps } from "@dougbot/engine/artifacts";
+import type { BrowserLive } from "@dougbot/engine/browser/live";
+import type { McpConnect } from "@dougbot/engine/connectors/mcp";
+import type { ContextDeps } from "@dougbot/engine/context/summaries";
+import type { FixedIp } from "@dougbot/engine/fixed-ip";
+import type { ModelGateway } from "@dougbot/engine/gateway";
+import type { GifKey } from "@dougbot/engine/gif-key";
+import type { GitHubAppSettings } from "@dougbot/engine/git/github-app-settings";
+import type { GitProxyDeps } from "@dougbot/engine/git/proxy";
+import type { HouseAi } from "@dougbot/engine/house-ai";
+import type { JevKey } from "@dougbot/engine/jev-key";
+import type { LiveDeps, LiveDocs } from "@dougbot/engine/live/docs";
+import type { LiveVoiceDeps } from "@dougbot/engine/live-voice";
+import type { MeetingDeps } from "@dougbot/engine/meetings";
+import type { MeetingHubDeps } from "@dougbot/engine/meetings-hub";
+import type { ResolveHost } from "@dougbot/engine/net-guard";
+import type { PhoneDeps } from "@dougbot/engine/phone-calls";
+import type { RouterDeps } from "@dougbot/engine/router";
+import type { SandboxDeps } from "@dougbot/engine/sandbox";
+import type { SpeechSettings } from "@dougbot/engine/speech-settings";
+import type { StorageDeps } from "@dougbot/engine/storage";
+import type { StreamBroker } from "@dougbot/engine/streams";
+import type { VideoReviewDeps } from "@dougbot/engine/video-reviews";
+import type { VoiceDeps } from "@dougbot/engine/voice";
+import type { WalletViewDeps } from "@dougbot/engine/wallet/view";
+import type { WhatsAppAgentDeps } from "@dougbot/engine/whatsapp/agent";
 import type { GoogleSignIn } from "../google-relay";
 import type { WalletRelayServiceDeps } from "../wallet-relay/kit";
 

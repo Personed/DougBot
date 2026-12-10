@@ -72,10 +72,10 @@ const inChannel = async (userId: string, channelId = f.general.id) =>
   (await requireChannelAccess(f.db, userId, f.org.id, channelId)).membership;
 
 const sqlMay = async (userId: string, key: (typeof CHANNEL_KEYS)[number], channelId = f.general.id) => {
-  const [row] = rowsOf<{ ok: boolean }>(
+  const [row] = rowsOf<{ ok: unknown }>(
     await f.db.execute(sql`select ${channelMaySql(f.org.id, channelId, userId, key)} as ok`),
   );
-  return row?.ok === true;
+  return row?.ok === true || row?.ok === 1;
 };
 
 describe("the rule (Discord's order)", () => {
@@ -120,8 +120,8 @@ describe("channel exceptions", () => {
       const workspace = await getMembership(f.db, id, f.org.id);
       expect([...(await inChannel(id)).permissions].sort()).toEqual([...(workspace?.permissions ?? [])].sort());
       for (const key of CHANNEL_KEYS) {
-        const [row] = rowsOf<{ ok: boolean }>(await f.db.execute(sql`select ${maySql(f.org.id, id, key)} as ok`));
-        expect({ id, key, ok: await sqlMay(id, key) }).toEqual({ id, key, ok: row?.ok === true });
+        const [row] = rowsOf<{ ok: unknown }>(await f.db.execute(sql`select ${maySql(f.org.id, id, key)} as ok`));
+        expect({ id, key, ok: await sqlMay(id, key) }).toEqual({ id, key, ok: row?.ok === true || row?.ok === 1 });
       }
     }
     const general = (await listChannels(f.db, bia.id, f.org.id)).find((c) => c.id === f.general.id);

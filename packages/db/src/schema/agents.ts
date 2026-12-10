@@ -14,7 +14,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { users } from "./auth";
 import { machineAccounts, machines } from "./machines";
 import type { AgentMarketplaceStamp } from "./marketplace-stamp";
@@ -188,7 +188,7 @@ export const agents = pgTable(
     houseTemplate: text(),
     /** Model id from the catalog in `@dougbot/providers`. */
     model: text().notNull(),
-    /** Optional cap on concurrent non-main-DM tasks for this agent (default 4, ADR doug-0090). Created by `EXTRA_COLUMNS`. */
+    /** Optional cap on concurrent non-main-DM tasks for this agent (default 4, ADR doug-0090). Created by the SQLite baseline. */
     taskLimit: integer(),
     /**
      * Provider credential this agent bills to. Null = the platform key, which
@@ -198,7 +198,7 @@ export const agents = pgTable(
     /**
      * Ordered backup API models (up to 8 `{ model, credentialId? }`) used for turn-level failover and zero-step
      * `empty_reply` recovery (docs/adr/doug-0090-agent-handoff-contract.md, docs/adr/doug-0094-turn-failover-and-recovery.md).
-     * Created by `EXTRA_COLUMNS`.
+     * Created by the SQLite baseline.
      */
     backupModels: jsonb().$type<Array<{ model: string; credentialId?: string | null }> | null>(),
     /** Person accountable for this agent (receives approvals, budget alerts). */
@@ -233,7 +233,7 @@ export const agents = pgTable(
     /**
      * Proactive specialist settings (docs/adr/doug-0089-proactive-specialists-and-events.md): proactivity level
      * (`off` | `conservative` | `active` | `autonomous`) and watched sources (boards, channels, WhatsApp numbers,
-     * mailboxes, sectors). Created by `EXTRA_COLUMNS`.
+     * mailboxes, sectors). Created by the SQLite baseline.
      */
     proactivity: jsonb().$type<Record<string, unknown>>().notNull().default({}),
     /**
@@ -252,7 +252,7 @@ export const agents = pgTable(
     }>(),
     /**
      * Its real photo (`/api/app/organizations/{orgId}/agents/{agentId}/photo/{hash}.{ext}`), like a person's; null: the drawn
-     * look. A column of this instance's own (`EXTRA_COLUMNS`), outside the numbered migrations.
+     * look. A column of this instance's own (the SQLite baseline), outside the numbered migrations.
      */
     photo: text(),
     /**
@@ -294,13 +294,13 @@ export const agents = pgTable(
     approvalsLevelOwn: boolean().notNull().default(false),
     /**
      * Why it may act without asking ("Nunca perguntar"): required to set that level, and kept when it changes so
-     * Desfazer can put it back (docs/adr/doug-0152-auditable-ai-governance.md, part 2). Created by `EXTRA_COLUMNS`.
+     * Desfazer can put it back (docs/adr/doug-0152-auditable-ai-governance.md, part 2). Created by the SQLite baseline.
      */
     neverAskReason: text(),
     /**
      * How messages sent while this agent is busy are delivered (docs/adr/doug-0091-steer-like-lab.md): `steer`
      * delivers into the running turn; `queue` holds them until the turn ends. Null follows the workspace default
-     * (`organization_settings.busy_message_mode`). Created by `EXTRA_COLUMNS`.
+     * (`organization_settings.busy_message_mode`). Created by the SQLite baseline.
      */
     busyMessageMode: text().$type<"steer" | "queue">(),
     /**
@@ -344,31 +344,31 @@ export const agents = pgTable(
     /**
      * Its computer brain runs as one long-lived CLI session per conversation that owns the loop (docs/adr/doug-0068-agent-as-cli-session.md):
      * a bound session, a stable system prompt with changes sent in the turn, few direct tools and `tool_call`, cancel as
-     * an interrupt. Off: as before. Created by `EXTRA_COLUMNS`.
+     * an interrupt. Off: as before. Created by the SQLite baseline.
      */
     cliSession: boolean().notNull().default(false),
     /**
      * A CLI session's access (docs/adr/doug-0068-agent-as-cli-session.md §10): `workspace` (its own folder and tools,
      * a sensitive action always asks, even set to "Nunca perguntar"), `ask` (every change asks) or `full` (its own
-     * approvals level). Read only while `cliSession` is on (`approvalsLevelOf`). Created by `EXTRA_COLUMNS`.
+     * approvals level). Read only while `cliSession` is on (`approvalsLevelOf`). Created by the SQLite baseline.
      */
     cliAccess: text().$type<"workspace" | "ask" | "full">().notNull().default("full"),
     /**
      * Set while the agent runs on the lab path (docs/adr/doug-0109-cheap-models-lab-path.md): its API model moved onto
      * OpenCode's CLI on its computer, as a CLI session. What its brain was before, to put it back. Null: it thinks as
      * its brain says. Its API model and key stay in `model` and `credential_id`: they answer when the computer can't.
-     * Created by `EXTRA_COLUMNS`.
+     * Created by the SQLite baseline.
      */
     labFrom: jsonb().$type<LabFrom>(),
     /**
      * A person put the agent back on the API (or on another brain) on purpose: the workspace's lab path leaves it
-     * there. Cleared when someone turns the lab path on for it. Created by `EXTRA_COLUMNS`.
+     * there. Cleared when someone turns the lab path on for it. Created by the SQLite baseline.
      */
     labOptout: boolean().notNull().default(false),
     /**
      * What the agent is for and how anyone would know its work is done (docs/adr/doug-0162-agent-goal.md): inferred
      * by whoever proposed it from what the person said, never asked of them. Read in every run (`agentGoalBlock`).
-     * Null: an agent made before, or by hand. Created by `EXTRA_COLUMNS`.
+     * Null: an agent made before, or by hand. Created by the SQLite baseline.
      */
     goal: jsonb().$type<AgentGoal>(),
     /** How hard its computer brain thinks (`low`…`max`, ADR 0041); null = the CLI's default. */
@@ -386,19 +386,19 @@ export const agents = pgTable(
     /**
      * Media generation paid from the workspace's wallet (ADR doug-0011): the most credits its own `generate_image` and
      * `generate_video` may spend in a UTC calendar month (0: it can't generate), and the price of one generation from
-     * which a person approves it first (null: never asks). Created by `EXTRA_COLUMNS`.
+     * which a person approves it first (null: never asks). Created by the SQLite baseline.
      */
     mediaMonthlyCredits: integer().notNull().default(5000),
     mediaAskAbove: integer().default(500),
     /**
      * Where its `generate_image` draws (docs/adr/doug-0159-images-from-a-plan.md): `wallet` (credits, ADR doug-0011),
      * `codex` (a ChatGPT plan's own image tool) or `antigravity` (a Gemini plan's), on a computer where its account or
-     * its owner's is signed in. Created by `EXTRA_COLUMNS`.
+     * its owner's is signed in. Created by the SQLite baseline.
      */
     mediaImageVia: text().notNull().default("wallet"),
     /**
      * Its voice on calls and when it tells a message (ADR doug-0006): one of `LIVE_VOICES`. Null: one picked from its id
-     * (`liveVoiceFor`). Created by `EXTRA_COLUMNS`.
+     * (`liveVoiceFor`). Created by the SQLite baseline.
      */
     voice: text(),
     /** How it behaves on voice calls, on top of the base and the workspace's notes (doug-0006 §11). */
@@ -407,12 +407,12 @@ export const agents = pgTable(
     callVoice: text(),
     /**
      * Its house voice (docs/adr/doug-0036-house-voice.md): one of `HOUSE_VOICES`. Null: one that sounds like its GPT-Live
-     * voice (`houseVoiceFor`). Created by `EXTRA_COLUMNS`.
+     * voice (`houseVoiceFor`). Created by the SQLite baseline.
      */
     houseVoice: text(),
     /**
      * Its Gemini Live voice (docs/adr/doug-0157-gemini-live-voice.md): one of `GEMINI_VOICES`. Null: one that sounds like
-     * its GPT-Live voice (`geminiVoiceFor`). Created by `EXTRA_COLUMNS`.
+     * its GPT-Live voice (`geminiVoiceFor`). Created by the SQLite baseline.
      */
     geminiVoice: text(),
     /**
@@ -447,7 +447,7 @@ export const agents = pgTable(
     reportsToAgentId: uuid().references((): AnyPgColumn => agents.id, { onDelete: "set null" }),
     /**
      * The same agent in the person's other workspaces (ADR doug-0013): its training (profile, memory, skills, access)
-     * is kept the same in every copy of the group. Null: this workspace's alone. Created by `EXTRA_COLUMNS`.
+     * is kept the same in every copy of the group. Null: this workspace's alone. Created by the SQLite baseline.
      */
     twinId: uuid().references(() => agentTwins.id, { onDelete: "set null" }),
     /** Someone took it out of its group: it is never joined again on its own (`autoLinkTwins`). */
@@ -487,12 +487,12 @@ export const agents = pgTable(
     statusAt: timestamp({ withTimezone: true }),
     /**
      * Incremented when an agent's memories are cleared or reverted (docs/adr/doug-0096-memory-reviewer.md): an
-     * in-flight background review whose snapshot came from an older epoch discards its writes. Created by `EXTRA_COLUMNS`.
+     * in-flight background review whose snapshot came from an older epoch discards its writes. Created by the SQLite baseline.
      */
     memoryReviewEpoch: integer().notNull().default(0),
     /**
      * Marketplace origin & 3-way part-hash stamp (`r`/`w`) for safe updates (docs/adr/doug-0114-marketplace-bots-skills.md).
-     * Never exposed directly on wire responses. Created by `EXTRA_COLUMNS`.
+     * Never exposed directly on wire responses. Created by the SQLite baseline.
      */
     marketplaceSource: jsonb().$type<AgentMarketplaceStamp | null>(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -580,7 +580,7 @@ export const organizationSettings = pgTable("organization_settings", {
    */
   phoneEngine: text().notNull().default("gpt-live"),
   /**
-   * External meeting bot settings (docs/adr/doug-0126-meeting-bot.md). Created by `EXTRA_COLUMNS`.
+   * External meeting bot settings (docs/adr/doug-0126-meeting-bot.md). Created by the SQLite baseline.
    * - `meetingSpeech`: `local_only` (default when local STT is first) or `chain`.
    * - `meetingEgressMode`: `direct` or `fixed_ip` (strict, requires `doug-0075` fixed IP).
    * - `meetingPlatforms`: per-platform kill-switch (`google_meet`, `microsoft_teams`).
@@ -674,22 +674,22 @@ export const organizationSettings = pgTable("organization_settings", {
   /**
    * The Doug team made here (docs/adr/doug-0030-time-doug.md), null for none: its card, the agents it made by their
    * template's handle, and whether the right hand took the DOUG's role (its instructions in `rightHandPrompt`). A
-   * column of this instance's own (`EXTRA_COLUMNS`), outside the numbered migrations.
+   * column of this instance's own (the SQLite baseline), outside the numbered migrations.
    */
   dougTeam: jsonb().$type<{ cardId: string; agents: Record<string, string>; rightHand: boolean }>(),
   /**
    * A separate operation (docs/adr/doug-0035-separate-operation.md): copies of its agents in other workspaces carry
-   * only their craft, both ways. A column of this instance's own (`EXTRA_COLUMNS`).
+   * only their craft, both ways. A column of this instance's own (the SQLite baseline).
    */
   separateOperation: boolean().notNull().default(false),
   /**
    * New agents here run as CLI sessions when the server's `CLI_SESSION_DEFAULT` is on (docs/adr/doug-0068-agent-as-cli-session.md,
-   * addendum 2026-11-27): null follows the server, false keeps them off. Created by `EXTRA_COLUMNS`.
+   * addendum 2026-11-27): null follows the server, false keeps them off. Created by the SQLite baseline.
    */
   cliSessionDefault: boolean(),
   /**
    * Where its cheap API models run as OpenCode on the agent's computer (docs/adr/doug-0109-cheap-models-lab-path.md):
-   * `off` or `free`; null follows the server's `LAB_PATH_DEFAULT`. Created by `EXTRA_COLUMNS`.
+   * `off` or `free`; null follows the server's `LAB_PATH_DEFAULT`. Created by the SQLite baseline.
    */
   labPath: text(),
   /** Names that belong to this workspace (clients, projects, people): they never reach a separate copy elsewhere. */
@@ -697,7 +697,7 @@ export const organizationSettings = pgTable("organization_settings", {
   /**
    * The workspace's part of its agents' own addresses, `rosa.<this>@<AGENT_MAIL_DOMAIN>` (docs/adr/doug-0134-agent-mailbox.md
    * addendum 2026-12-06): unique on the server, chosen from the workspace's name at its first mailbox and kept. Created
-   * by `EXTRA_COLUMNS`.
+   * by the SQLite baseline.
    */
   agentMailName: text(),
   /**
@@ -709,13 +709,13 @@ export const organizationSettings = pgTable("organization_settings", {
    * Instinct mode (docs/adr/doug-0080-instinct-mode.md): the workspace's agents settle what can be undone themselves,
    * a reply that only asks leave goes back to work, and a question left unanswered gets one check-in in the day. On by
    * default; read on every run, so turning it off or on needs no restart. A column of this instance's own
-   * (`EXTRA_COLUMNS`).
+   * (the SQLite baseline).
    */
   instinctMode: boolean().notNull().default(true),
   /**
    * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the agent that answers a reply mentioning
    * DougBot's account on X, sent by the Chrome extension. Null: not set up. A column of this instance's own
-   * (`EXTRA_COLUMNS`).
+   * (the SQLite baseline).
    */
   xRepliesAgentId: uuid(),
   /**
@@ -728,46 +728,46 @@ export const organizationSettings = pgTable("organization_settings", {
   /**
    * Default busy-message mode for agents in this workspace (docs/adr/doug-0091-steer-like-lab.md): `steer` (default)
    * delivers messages into the active turn, `queue` starts a new turn after the current one ends. Created by
-   * `EXTRA_COLUMNS`.
+   * the SQLite baseline.
    */
   busyMessageMode: text().$type<"steer" | "queue">().notNull().default("steer"),
   /**
    * Turns between background memory reviews (docs/adr/doug-0096-memory-reviewer.md): 0 or null keeps the reviewer off
-   * (legacy writers stay active); 10, 20 or 40 enables the single reviewer. Created by `EXTRA_COLUMNS`.
+   * (legacy writers stay active); 10, 20 or 40 enables the single reviewer. Created by the SQLite baseline.
    */
   memoryReviewInterval: integer(),
   /**
    * How the background reviewer handles skill lessons (docs/adr/doug-0096-memory-reviewer.md): `automatic`, `ask` or
-   * `off`. Null resolves to `automatic`. Created by `EXTRA_COLUMNS`.
+   * `off`. Null resolves to `automatic`. Created by the SQLite baseline.
    */
   skillLearningMode: text().$type<"automatic" | "ask" | "off">(),
   /**
    * Workspace-level channel lead mode (docs/adr/doug-0097-channel-lead-and-context.md): `off` (default, plain router),
    * `explicit` (only channels with an explicit lead agent), or `doug_default` (the right hand defaults as lead of
-   * eligible public multi-agent channels). Created by `EXTRA_COLUMNS`.
+   * eligible public multi-agent channels). Created by the SQLite baseline.
    */
   channelLeadMode: text().$type<"off" | "explicit" | "doug_default">().notNull().default("off"),
   /**
    * Daily and monthly usage caps in USD or tokens per workspace and per agent (docs/adr/doug-0134-usage-caps.md):
    * `{ stops?: "unattended" | "everything", workspace?: UsageCapLimits, agents?: Record<string, UsageCapLimits> }`.
-   * Created by `EXTRA_COLUMNS`.
+   * Created by the SQLite baseline.
    */
   usageCaps: jsonb().$type<Record<string, unknown>>().notNull().default({}),
   /**
    * Workspace guardrails and governance (docs/adr/doug-0136-guardrails-and-governance.md): the kill switch (`pause`),
    * the domain and outbound recipient policies, mandatory approvals and DLP. Read through `normalizeGuardrails`
-   * (`packages/engine/src/guardrails.ts`); `{}` = the defaults. Created by `EXTRA_COLUMNS`.
+   * (`packages/engine/src/guardrails.ts`); `{}` = the defaults. Created by the SQLite baseline.
    */
   guardrails: jsonb().$type<Record<string, unknown>>().notNull().default({}),
   /**
    * How many months apart its access reviews open (docs/adr/doug-0152-auditable-ai-governance.md, part 2): null is
-   * quarterly, 0 never on their own. Created by `EXTRA_COLUMNS`.
+   * quarterly, 0 never on their own. Created by the SQLite baseline.
    */
   accessReviewEveryMonths: integer(),
   /**
    * The workspace's data catalog (docs/adr/doug-0152-data-foundation.md): each data source's domain, responsible
    * person, classification, dictionary and retention, by source. Read through `normalizeDataCatalog`
-   * (`packages/engine/src/data-catalog.ts`); `{}` = nothing cataloged. Created by `EXTRA_COLUMNS`.
+   * (`packages/engine/src/data-catalog.ts`); `{}` = nothing cataloged. Created by the SQLite baseline.
    */
   dataCatalog: jsonb().$type<Record<string, unknown>>().notNull().default({}),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

@@ -1,20 +1,18 @@
 import { SPEECH_KEY_PROVIDERS } from "@dougbot/adapters";
+import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
+import { MAX_MESSAGE_LENGTH } from "@dougbot/engine/messages";
+import { pinnedOwner, requirePermission } from "@dougbot/engine/organizations";
+import type { SpeechSettings } from "@dougbot/engine/speech-settings";
+import { isAgentesCloud } from "@dougbot/engine/telemetry";
 import {
   acceptVoiceClip,
   dictateVoice,
-  isAgentesCloud,
-  MAX_MESSAGE_LENGTH,
-  NotFoundError,
-  pinnedOwner,
-  requirePermission,
-  type SpeechSettings,
-  ValidationError,
   VOICE_MAX_BYTES,
   type VoiceDeps,
   voiceAllowed,
   voiceClipAudio,
   voiceOn,
-} from "@dougbot/engine";
+} from "@dougbot/engine/voice";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";

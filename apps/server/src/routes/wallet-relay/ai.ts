@@ -1,4 +1,5 @@
-import { chargeRelayHouseAi, HOUSE_AI_MODEL, isUuid, relayWalletKey } from "@dougbot/engine";
+import { chargeRelayHouseAi, HOUSE_AI_MODEL } from "@dougbot/engine/house-ai";
+import { isUuid, relayWalletKey } from "@dougbot/engine/wallet/relay";
 import {
   contextWindowOf,
   costNanoUsd,
