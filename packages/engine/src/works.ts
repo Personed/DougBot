@@ -1411,9 +1411,9 @@ export async function reconcileWorks(deps: { db: Database; pubsub?: PubSub }): P
  */
 export async function dropWorkNotices(db: Executor, runId: string) {
   await db.execute(sql`update ${agentRuns} set pending_message_ids = coalesce(array(
-      select p from unnest(${agentRuns.pendingMessageIds}) p
-      where not exists (select 1 from ${messages} m where m.id = p and m.meta->'notice'->>'kind' = 'work_check_in')
-    ), '{}')
+      select p.id from unnest(${agentRuns.pendingMessageIds}) with ordinality as p(id, n)
+      where not exists (select 1 from ${messages} m where m.id = p.id and m.meta->'notice'->>'kind' = 'work_check_in')
+    ), '{}'::uuid[])
     where ${agentRuns.id} = ${runId} and cardinality(${agentRuns.pendingMessageIds}) > 0`);
 }
 

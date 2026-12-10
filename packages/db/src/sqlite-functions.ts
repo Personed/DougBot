@@ -404,6 +404,10 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     if (at === null || base === null) return null;
     return Math.floor((at - base) / width) * width + base;
   });
+  fn("pg_date", (value) => {
+    const ms = temporalMs(value);
+    return ms === null ? null : new Date(ms).toISOString().slice(0, 10);
+  });
   fn("to_char", (value, format) => {
     const ms = temporalMs(value);
     return ms === null ? null : formatTimestamp(ms, format);

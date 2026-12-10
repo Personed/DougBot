@@ -504,6 +504,19 @@ function preserveNumericCasts(sql: string) {
   return out;
 }
 
+/** PostgreSQL date casts yield the ISO day text that the reports group and return. */
+function replaceDateCasts(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const match = /::\s*date\b/i.exec(out);
+    if (!match) return out.replace(/\bcast\s*\(([^()]+)\s+as\s+date\s*\)/gi, "pg_date($1)");
+    const left = leftOperand(out, match.index);
+    if (!left) return out;
+    out = `${out.slice(0, left[0])}pg_date(${out.slice(left[0], left[1])})${out.slice(match.index + match[0].length)}`;
+  }
+  return out.replace(/\bcast\s*\(([^()]+)\s+as\s+date\s*\)/gi, "pg_date($1)");
+}
+
 function stripCasts(sql: string) {
   let out = sql;
   out = out.replace(/\?::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "pg_timestamp(?)");
@@ -963,6 +976,25 @@ function replaceProjectedUnnest(sql: string) {
   return out;
 }
 
+/** SQLite writes TRUE as the number 1; inside JSON builders it must remain a JSON boolean. */
+function quoteJsonBooleanArguments(sql: string) {
+  let out = sql;
+  const pattern = /\bjsonb?_(?:build_object|build_array)\s*\(/gi;
+  for (;;) {
+    const match = pattern.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const close = scanBalanced(out, open);
+    if (close === open) return out;
+    const inner = out.slice(open + 1, close - 1);
+    const quoted = splitTopLevel(inner)
+      .map((part) => (/^(true|false)$/i.test(part.trim()) ? `'${part.trim().toLowerCase()}'` : part))
+      .join(",");
+    out = `${out.slice(0, open + 1)}${quoted}${out.slice(close - 1)}`;
+    pattern.lastIndex = close;
+  }
+}
+
 /** PostgreSQL object-key rows are SQLite json_each keys. */
 function replaceJsonObjectKeys(sql: string) {
   return sql.replace(
@@ -1241,7 +1273,8 @@ export function translatePostgresSql(input: string) {
   sql = rewriteDistinctOn(sql);
   sql = replaceArrayConstructors(sql);
   sql = replaceUuidBitClock(sql);
-  sql = stripCasts(preserveNumericCasts(sql));
+  sql = sql.replace(/\b(true|false)::jsonb/gi, "'$1'");
+  sql = stripCasts(replaceDateCasts(preserveNumericCasts(sql)));
   sql = replaceIntervals(sql);
   sql = replaceNamedMakeInterval(sql);
   sql = replaceExtract(sql);
@@ -1252,6 +1285,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceAnyAll(sql);
   sql = sql.replace(/\bjsonb_each\s*\(/gi, "json_each(");
   sql = replaceJsonArrayElements(sql);
+  sql = quoteJsonBooleanArguments(sql);
   sql = replaceJsonObjectKeys(sql);
   sql = replaceValuesColumnAliases(sql);
   sql = replaceArrayConstructorQueries(sql);
