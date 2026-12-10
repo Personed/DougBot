@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { openSqliteDatabase, sqliteFolder, sqliteUrl } from "../src/sqlite";
@@ -14,6 +17,18 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
   test("database URLs round-trip POSIX and Windows file paths", () => {
     expect(sqliteFolder(sqliteUrl("/tmp/dougbot.db"))).toBe("/tmp/dougbot.db");
     expect(sqliteFolder(sqliteUrl("C:\\Users\\ana\\data\\dougbot.db"))).toBe("C:/Users/ana/data/dougbot.db");
+  });
+
+  test("a file database opens again after its compatibility catalog exists", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dougbot-sqlite-reopen-"));
+    try {
+      for (let open = 0; open < 2; open++) {
+        const handle = openSqliteDatabase(join(dir, "dougbot.db"));
+        await handle.close();
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   test("selectDistinctOn keeps the first row of each key in the query's order", async () => {

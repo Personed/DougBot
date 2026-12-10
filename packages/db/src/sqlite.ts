@@ -130,8 +130,11 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   sqlite.exec(
     "create view if not exists pg_tables as select 'public' as schemaname, name as tablename from sqlite_master where type = 'table'",
   );
-  sqlite.exec("drop view if exists pg_prepared_statements");
-  sqlite.exec("drop table if exists pg_prepared_statements");
+  const preparedCatalog = sqlite
+    .query("select type from sqlite_master where name = 'pg_prepared_statements'")
+    .get() as { type?: string } | null;
+  if (preparedCatalog?.type === "view") sqlite.exec("drop view pg_prepared_statements");
+  if (preparedCatalog?.type === "table") sqlite.exec("drop table pg_prepared_statements");
   sqlite.exec(`create table pg_prepared_statements (
     name text primary key, statement text not null, prepare_time integer not null,
     parameter_types text not null, result_types text not null, from_sql integer not null,
