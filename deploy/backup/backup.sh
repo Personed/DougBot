@@ -43,7 +43,12 @@ case "${1:-}" in
       name="${name}.age"
     fi
     echo "backup: dumping the database to ${name}"
-    sqlite3 "${SQLITE_DB:-/data/dougbot.db}" ".backup $dump"
+    db=${SQLITE_DB:-/data/dougbot.db}
+    if [ ! -s "$db" ]; then
+      echo "backup: ${db} does not exist yet" >&2
+      exit 1
+    fi
+    sqlite3 "$db" ".backup $dump"
     if [ -n "${BACKUP_AGE_RECIPIENT:-}" ]; then
       # Only the public key sits on this server: the dump is readable where the private key is, not here.
       age --encrypt --recipient "$BACKUP_AGE_RECIPIENT" <"$dump" >"${dump}.age"
