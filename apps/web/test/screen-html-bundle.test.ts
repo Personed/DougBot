@@ -9,8 +9,14 @@ type CodeSplittingGroup = {
   test: (id: string) => boolean;
 };
 
+type WebConfig = { build?: unknown; plugins?: unknown[] };
+const resolved = (config as unknown as (env: { command: "build"; mode: string }) => WebConfig)({
+  command: "build",
+  mode: "production",
+});
+
 function codeSplittingGroups(): CodeSplittingGroup[] {
-  const rolldown = config.build?.rolldownOptions as
+  const rolldown = (resolved.build as { rolldownOptions?: unknown } | undefined)?.rolldownOptions as
     | { output?: { codeSplitting?: { groups?: CodeSplittingGroup[] } } }
     | undefined;
   return rolldown?.output?.codeSplitting?.groups ?? [];
@@ -64,7 +70,7 @@ test("the pages and main.tsx stay in their entry chunks, out of app-initial", ()
 });
 
 test("the build checks its pages last, after the stylesheet split", () => {
-  const names = ((config.plugins ?? []) as unknown[])
+  const names = (resolved.plugins ?? [])
     .flat(Number.POSITIVE_INFINITY)
     .map((p) => (p && typeof p === "object" && "name" in p ? (p as { name: string }).name : null));
   const integrity = names.indexOf("doug:html-integrity");
