@@ -8593,19 +8593,6 @@ html:not([data-pointer]) .sky-welcome__close:focus-visible {
   z-index: 50;
   background: #0a3f9c;
 }
-.sky-boot__in {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: #fff;
-  font-weight: 650;
-  text-shadow: 0 1px 6px rgba(4, 32, 63, 0.6);
-}
-
 /* Sidebar: the workspace's header, working agents, the horizon */
 .sidebar__org {
   position: relative;
