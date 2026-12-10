@@ -24,9 +24,9 @@ services:
     language: bun
     runtime_version: recommended
     main: apps/server/src/main.ts
-    build: (cd apps/web && bunx vite build --mode vertra && bun scripts/check-dist.ts dist) && bun build apps/server/src/main.ts apps/server/src/freeze-watch-worker.ts --compile --compile-jit-policy=100 --minify --outfile /app/dougbot-server
+    build: sh scripts/vertra-build.sh
     start: PORT=80 ./dougbot-server
-    ram: { min: 512, recommended: 512, max: 3584 }
+    ram: { min: 512, recommended: 3584, max: 3584 }
     web: required
     env:
       DATABASE_URL: sqlite:////app/data/dougbot.db
