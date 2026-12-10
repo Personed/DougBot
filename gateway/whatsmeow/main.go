@@ -49,6 +49,7 @@ type server struct {
 	runtime    map[string]*runtimeInstance
 	adminKey   string
 	httpClient *http.Client
+	mediaRoot  string
 }
 
 func main() {
@@ -80,6 +81,7 @@ func main() {
 		runtime:    make(map[string]*runtimeInstance),
 		adminKey:   os.Getenv("WHATSAPP_GATEWAY_KEY"),
 		httpClient: &http.Client{Timeout: 15 * time.Second},
+		mediaRoot:  getenv("WHATSAPP_MEDIA_ROOT", filepath.Join(dataDir, "files")),
 	}
 	if err := s.restoreSessions(); err != nil {
 		logger.Warnf("restore sessions: %v", err)

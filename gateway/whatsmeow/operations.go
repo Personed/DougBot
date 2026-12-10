@@ -219,7 +219,36 @@ type fileInput struct {
 	Mentions []string
 }
 
-func parseFileInput(r *http.Request) (*fileInput, error) {
+func localMediaPath(root, input string) (string, error) {
+	if input == "" {
+		return "", errors.New("media path is empty")
+	}
+	base, err := filepath.Abs(root)
+	if err != nil {
+		return "", err
+	}
+	if resolved, err := filepath.EvalSymlinks(base); err == nil {
+		base = resolved
+	}
+	candidate := input
+	if !filepath.IsAbs(candidate) {
+		candidate = filepath.Join(base, candidate)
+	}
+	candidate, err = filepath.Abs(candidate)
+	if err != nil {
+		return "", err
+	}
+	resolved, err := filepath.EvalSymlinks(candidate)
+	if err != nil {
+		return "", err
+	}
+	if resolved != base && !strings.HasPrefix(resolved, base+string(filepath.Separator)) {
+		return "", errors.New("media path is outside the shared files directory")
+	}
+	return resolved, nil
+}
+
+func parseFileInput(r *http.Request, mediaRoot string) (*fileInput, error) {
 	contentType := r.Header.Get("content-type")
 	if strings.HasPrefix(contentType, "multipart/form-data") {
 		if err := r.ParseMultipartForm(128 << 20); err != nil {
@@ -262,15 +291,19 @@ func parseFileInput(r *http.Request) (*fileInput, error) {
 	var data []byte
 	var err error
 	if body.MediaPath != "" {
-		data, err = os.ReadFile(body.MediaPath)
+		path, pathErr := localMediaPath(mediaRoot, body.MediaPath)
+		if pathErr != nil {
+			return nil, pathErr
+		}
+		data, err = os.ReadFile(path)
 		if err != nil {
 			return nil, err
 		}
 		if body.FileName == "" {
-			body.FileName = filepath.Base(body.MediaPath)
+			body.FileName = filepath.Base(path)
 		}
 		if body.MimeType == "" {
-			body.MimeType = mime.TypeByExtension(filepath.Ext(body.MediaPath))
+			body.MimeType = mime.TypeByExtension(filepath.Ext(path))
 		}
 	} else if body.Bytes != "" {
 		data, err = base64.StdEncoding.DecodeString(body.Bytes)
@@ -318,7 +351,7 @@ func (s *server) sendFileInput(ctx context.Context, token string, in *fileInput)
 }
 
 func (s *server) sendFile(w http.ResponseWriter, r *http.Request) {
-	in, err := parseFileInput(r)
+	in, err := parseFileInput(r, s.mediaRoot)
 	if err != nil {
 		writeError(w, 400, err)
 		return
@@ -768,12 +801,17 @@ func (s *server) simpleSend(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]any{"error": "text or mediaPath is required"})
 		return
 	}
-	data, err := os.ReadFile(path)
+	localPath, err := localMediaPath(s.mediaRoot, path)
 	if err != nil {
 		writeError(w, 400, err)
 		return
 	}
-	mimeType := mime.TypeByExtension(filepath.Ext(path))
+	data, err := os.ReadFile(localPath)
+	if err != nil {
+		writeError(w, 400, err)
+		return
+	}
+	mimeType := mime.TypeByExtension(filepath.Ext(localPath))
 	if mimeType == "" {
 		mimeType = "application/octet-stream"
 	}
@@ -786,7 +824,7 @@ func (s *server) simpleSend(w http.ResponseWriter, r *http.Request) {
 		kind = "audio"
 	}
 	resp, msg, err := s.sendFileInput(r.Context(), row.Token, &fileInput{
-		To: to, Kind: kind, Bytes: data, MimeType: mimeType, FileName: filepath.Base(path), Voice: body.AudioPath != "",
+		To: to, Kind: kind, Bytes: data, MimeType: mimeType, FileName: filepath.Base(localPath), Voice: body.AudioPath != "",
 	})
 	if err != nil {
 		writeError(w, 502, err)

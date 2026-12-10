@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -19,7 +20,7 @@ func testServer(t *testing.T) *server {
 	if err := migrate(db); err != nil {
 		t.Fatal(err)
 	}
-	return &server{db: db, adminKey: "admin", runtime: make(map[string]*runtimeInstance)}
+	return &server{db: db, adminKey: "admin", runtime: make(map[string]*runtimeInstance), mediaRoot: t.TempDir()}
 }
 
 func TestInstanceStore(t *testing.T) {
@@ -113,6 +114,34 @@ func TestWebhookOriginHidesSecretPathAndQuery(t *testing.T) {
 	got := webhookOrigin("https://example.test/api/webhooks/whatsapp/secret-token?x=1")
 	if got != "https://example.test" {
 		t.Fatalf("origin %q", got)
+	}
+}
+
+func TestLocalMediaPathStaysInSharedFiles(t *testing.T) {
+	root := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "secret.db")
+	if err := os.WriteFile(outside, []byte("secret"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := localMediaPath(root, outside); err == nil {
+		t.Fatal("absolute path outside media root accepted")
+	}
+	if _, err := localMediaPath(root, "../secret.db"); err == nil {
+		t.Fatal("relative escape accepted")
+	}
+	link := filepath.Join(root, "link")
+	if err := os.Symlink(outside, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := localMediaPath(root, link); err == nil {
+		t.Fatal("symlink outside media root accepted")
+	}
+	inside := filepath.Join(root, "audio.ogg")
+	if err := os.WriteFile(inside, []byte("ogg"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := localMediaPath(root, "audio.ogg"); err != nil || got != inside {
+		t.Fatalf("inside path %q %v", got, err)
 	}
 }
 
