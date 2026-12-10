@@ -1109,6 +1109,7 @@ function rewriteDeleteUsing(sql: string) {
     returning = rest.slice(returningMatch.index);
     rest = rest.slice(0, returningMatch.index);
   }
+  rest = rest.replace(/;\s*$/, "");
   const alias = new RegExp(`\\b${targetAlias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\.`, "gi");
   rest = rest.replace(alias, `${target}.`);
   returning = returning.replace(alias, `${target}.`);
@@ -1368,6 +1369,8 @@ export function translatePostgresSql(input: string) {
     return sql;
   const grouped = rewriteGroupingSets(sql);
   sql = grouped.sql;
+  sql = sql.replace(/\binformation_schema\.columns\b/gi, '"information_schema_columns"');
+  sql = sql.replace(/\binformation_schema\.tables\b/gi, '"information_schema_tables"');
   sql = rewriteDistinctOn(sql);
   sql = replaceArrayConstructors(sql);
   sql = replaceUuidBitClock(sql);

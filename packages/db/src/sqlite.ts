@@ -133,9 +133,49 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   sqlite.exec(
     "create view if not exists pg_prepared_statements as select null as name, null as statement, null as prepare_time, null as parameter_types, null as result_types, 0 as from_sql, 0 as generic_plans, 0 as custom_plans where 0",
   );
+  sqlite.exec(`create table if not exists information_schema_tables (
+    table_schema text not null, table_name text not null, table_type text not null
+  )`);
+  sqlite.exec(`create table if not exists information_schema_columns (
+    table_schema text not null, table_name text not null, column_name text not null,
+    ordinal_position integer not null, data_type text not null, is_nullable text not null
+  )`);
   const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
   const zoneInsert = sqlite.prepare("insert or ignore into pg_timezone_names (name) values (?)");
   for (const zone of zones) zoneInsert.run(zone);
+
+  const internalCatalog = (name: string) =>
+    name.startsWith("sqlite_") ||
+    name.startsWith("pg_") ||
+    name.startsWith("information_schema_") ||
+    name === "__drizzle_migrations";
+  const refreshInformationSchema = () => {
+    sqlite.exec("delete from information_schema_tables");
+    sqlite.exec("delete from information_schema_columns");
+    const tables = sqlite
+      .query("select name, type from sqlite_master where type in ('table', 'view') order by name")
+      .all() as { name: string; type: string }[];
+    const insertTable = sqlite.prepare("insert into information_schema_tables values ('public', ?, ?)");
+    const insertColumn = sqlite.prepare("insert into information_schema_columns values ('public', ?, ?, ?, ?, ?)");
+    for (const table of tables) {
+      if (internalCatalog(table.name)) continue;
+      insertTable.run(table.name, table.type === "view" ? "VIEW" : "BASE TABLE");
+      const columns = sqlite.query("select * from pragma_table_info(?)").all(table.name) as {
+        cid: number;
+        name: string;
+        type: string;
+        notnull: number;
+      }[];
+      for (const column of columns)
+        insertColumn.run(
+          table.name,
+          column.name,
+          column.cid + 1,
+          column.type.toLowerCase(),
+          column.notnull ? "NO" : "YES",
+        );
+    }
+  };
 
   const mutex = new Mutex();
   const transactionContext = new AsyncLocalStorage<{ transaction: true }>();
@@ -220,6 +260,7 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     }
     const explain = /^\s*explain\s+(?:\([^)]*\)\s*)?([\s\S]+)$/i.exec(text);
     const translated = translateCached(explain?.[1] ?? text);
+    if (/\binformation_schema_(?:columns|tables)\b/.test(translated)) refreshInformationSchema();
     const normalized = params.map(normalizeParam);
     const moved = sqliteParamRotation(translated);
     const rotated = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;
