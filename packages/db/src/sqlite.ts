@@ -236,7 +236,24 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
         }
         (error as Error & { sqliteSql?: string }).sqliteSql = translateCached(text);
       }
-      throw error;
+      // Drizzle's PostgreSQL driver reports the statement and every value beside the driver's
+      // cause; error reporting depends on that shape to scrub the values. SQLite's driver throws
+      // the cause alone, so wrap it the same way here.
+      let placeholder = 0;
+      const queryText = text.replace(/\?/g, () => `$${++placeholder}`);
+      const values = params
+        .map((value) => {
+          if (value == null) return "null";
+          if (value instanceof Date) return value.toISOString();
+          if (typeof value === "object") return JSON.stringify(value);
+          return String(value);
+        })
+        .join(",");
+      const failed = new Error(`Failed query: ${queryText}\nparams: ${values}`);
+      failed.name = "Error";
+      (failed as Error & { cause?: unknown }).cause = error;
+      (failed as Error & { sqliteSql?: string }).sqliteSql = translateCached(text);
+      throw failed;
     }
   };
 
