@@ -37,7 +37,8 @@ dumps() {
 case "${1:-}" in
   now)
     stamp=$(date -u +%Y%m%d-%H%M%S)
-    work="/data/.agentes-backup.$$"
+    db=${SQLITE_DB:-/data/dougbot.db}
+    work="$(dirname "$db")/.agentes-backup.$$"
     dump="${work}.dump"
     trap 'rm -f "$work.dump" "$work.dump.age"' EXIT
     name="agentes-${stamp}.dump"
@@ -45,7 +46,6 @@ case "${1:-}" in
       name="${name}.age"
     fi
     echo "backup: dumping the database to ${name}"
-    db=${SQLITE_DB:-/data/dougbot.db}
     if [ ! -s "$db" ]; then
       echo "backup: ${db} does not exist yet" >&2
       exit 1
