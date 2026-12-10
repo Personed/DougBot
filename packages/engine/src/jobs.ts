@@ -126,7 +126,7 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
   const target = Object.fromEntries(laneKeys.map((kind) => [kind, lazy.bind(null, kind)])) as JobHandlers;
   return new Proxy(target, {
     get(target, kind) {
-      if (typeof kind !== "string") return undefined;
+      if (kind === "then" || typeof kind !== "string") return undefined;
       return target[kind] ?? lazy.bind(null, kind);
     },
   });
