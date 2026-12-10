@@ -551,6 +551,8 @@ export function createWhisperCppEngine(
           "-of",
           outBase,
           "-nt",
+          "-l",
+          "auto",
           ...(config.threads ? ["-t", String(config.threads)] : []),
           ...(terms.length > 0 ? ["--prompt", terms.join(", ")] : []),
         ];

@@ -21,6 +21,7 @@ test("whisper.cpp runs one subprocess on a WAV recording and reads its text file
   expect(calls).toHaveLength(1);
   expect(calls[0]?.command).toBe("/bin/whisper-cli");
   expect(calls[0]?.args).toContain("/app/data/ggml-tiny.bin");
+  expect(calls[0]?.args.slice(calls[0].args.indexOf("-l") + 1, calls[0].args.indexOf("-l") + 2)).toEqual(["auto"]);
   expect(calls[0]?.args).toContain("--prompt");
   expect(calls[0]?.args).toContain("DougBot");
 });
