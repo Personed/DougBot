@@ -806,11 +806,22 @@ function RunHere({
   const [settleProblem, setSettleProblem] = useState<"held" | "failed" | null>(null);
   // Reach ended with a warning: the window stays until the person read it (the main window is already open).
   const warned = useRef(false);
+  const live = useRef(false);
+  const readSeq = useRef(0);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
 
   const read = useCallback(() => {
+    const seq = ++readSeq.current;
+    const still = () => live.current && seq === readSeq.current;
     void host
       .localServer()
       .then((s) => {
+        if (!still()) return;
         setStatus(s);
         if (s.systemName) setName((n) => n || (s.systemName ?? ""));
         // One that ran here before starts again as it was.
@@ -820,8 +831,12 @@ function RunHere({
       .catch(() => {});
     void host
       .checkServer("http://127.0.0.1:3000")
-      .then((c) => setAnswering(c.ok ? c.server : null))
-      .catch(() => setAnswering(null));
+      .then((c) => {
+        if (still()) setAnswering(c.ok ? c.server : null);
+      })
+      .catch(() => {
+        if (still()) setAnswering(null);
+      });
   }, [host]);
   useEffect(read, [read]);
   const backLink = first ? null : <BackLink label={t("desktop.common.back")} onClick={onBack} />;

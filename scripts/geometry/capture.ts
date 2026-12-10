@@ -9,6 +9,32 @@ import { createRequire } from "node:module";
 
 const shapeOf = (html: string) => html.replace(/>[^<]+</g, "><").replace(/\s(?!class=)[\w:-]+="[^"]*"/g, "");
 
+// Generated avatars and media placeholders are whole SVG paintings in data URLs, often several megabytes in one
+// screen. Their inner painting never reaches the page's DOM; for layout the image is only its intrinsic size. Keep
+// that size in an empty SVG so the states stay small and Chromium doesn't parse the same painting thousands of times.
+export const compactSvgDataImages = (html: string) =>
+  html.replace(/data:image\/svg\+xml(?:;charset=utf-8|;utf8)?,([^"'\s>]+)/g, (uri, encoded: string) => {
+    try {
+      // The root tag with its intrinsic size is always first; decoding a whole painted megabyte would cost what this
+      // compaction saves. 1200 encoded bytes is far past the root tag, trimmed back if it ends inside `%xx`.
+      let end = Math.min(encoded.length, 1200);
+      const percent = encoded.lastIndexOf("%", end - 1);
+      if (percent >= end - 2) end = percent;
+      const svg = decodeURIComponent(encoded.slice(0, end));
+      const attr = (name: string) => svg.match(new RegExp(`\\b${name}=["']?([\\d.]+)`))?.[1];
+      const viewBox = svg.match(/\bviewBox=["']?\s*([\d.-]+[\s,]+[\d.-]+[\s,]+[\d.-]+[\s,]+[\d.-]+)/)?.[1];
+      const width = attr("width");
+      const height = attr("height");
+      const size = width && height ? ` width="${width}" height="${height}"` : "";
+      const box = viewBox ? ` viewBox="${viewBox}"` : "";
+      if (!size && !box) return uri;
+      const empty = `<svg xmlns="http://www.w3.org/2000/svg"${size}${box}></svg>`;
+      return `data:image/svg+xml,${encodeURIComponent(empty)}`;
+    } catch {
+      return uri;
+    }
+  });
+
 const OUT = process.env.GEOMETRY_OUT;
 
 if (OUT) {
@@ -34,7 +60,7 @@ if (OUT) {
       seen.add(id);
       const file = `${OUT}/${id}.html`;
       if (existsSync(file)) return;
-      const body = html.replace(/<script[\s\S]*?<\/script>/g, "");
+      const body = compactSvgDataImages(html.replace(/<script[\s\S]*?<\/script>/g, ""));
       writeFileSync(file, `<!--${JSON.stringify({ screen: screenName() })}-->\n${body}`);
     } catch {
       // A screen that can't be read is one state fewer, never a failed test.

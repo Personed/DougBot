@@ -348,12 +348,12 @@ function cleanLabel(label: string) {
 }
 
 /** Asks the gateway to start (or restart) the number's session; its QR code arrives as an event. */
-async function startSession(deps: WhatsAppDeps, row: WhatsAppAccountRow, hookSecret: string) {
+async function startSession(deps: WhatsAppDeps, row: WhatsAppAccountRow) {
   // Meta's numbers have no session to start: they answer to their token alone.
   if (row.provider === "meta") return;
   const gateway = whatsappGateway(deps);
   await gateway.connect(await accountToken(deps, row), {
-    webhookUrl: `${deps.hookBase}/api/webhooks/whatsapp/${hookSecret}`,
+    webhookUrl: `${deps.hookBase}/api/webhooks/whatsapp`,
   });
 }
 
@@ -390,7 +390,7 @@ export async function createWhatsAppAccount(
     .returning();
   if (!row) throw new Error("whatsapp account not inserted");
   try {
-    await startSession(deps, row, hookSecret);
+    await startSession(deps, row);
   } catch (error) {
     // Nothing to keep of a number that never started: the gateway's side goes too, as far as it answers.
     await deps.db.delete(schema.whatsappAccounts).where(eq(schema.whatsappAccounts.id, id));
@@ -536,13 +536,11 @@ export async function reconnectWhatsAppAccount(deps: WhatsAppDeps, userId: strin
       .catch(() => false);
     if (held) throw new ValidationError("This number is connected");
   }
-  const hookSecret = randomBytes(32).toString("hex");
   const fresh = await freshInstanceIfOut(deps, current);
   const [row] = await deps.db
     .update(schema.whatsappAccounts)
     .set({
       ...fresh,
-      hookHash: hookHash(hookSecret),
       status: "pending",
       qrImage: null,
       qrAt: null,
@@ -551,7 +549,7 @@ export async function reconnectWhatsAppAccount(deps: WhatsAppDeps, userId: strin
     .where(eq(schema.whatsappAccounts.id, accountId))
     .returning();
   if (!row) throw new NotFoundError("WhatsApp number not found");
-  await startSession(deps, row, hookSecret);
+  await startSession(deps, row);
   await publishWhatsAppChanged(deps, row, { also: [userId] });
   return view(row, userId, true);
 }

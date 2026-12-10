@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /**
  * WhatsApp numbers people connect to the workspace, through a gateway that speaks WhatsApp Web for them. Optional:
  * the server has it only with `WHATSAPP_GATEWAY_URL` and `WHATSAPP_GATEWAY_KEY`; without them the app shows no
@@ -286,6 +288,11 @@ const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
  * The local whatsmeow gateway's HTTP API (`gateway/whatsmeow`): `apikey` is the gateway key for instance lifecycle
  * calls and the instance token for session/message calls. Answers are `{ data }` or `{ error }`.
  */
+/** Authorization the whatsmeow gateway presents when it posts events, derived so a webhook endpoint never learns the admin key. */
+export function whatsmeowWebhookAuthorization(gatewayKey: string) {
+  return `Bearer ${createHash("sha256").update(`whatsmeow-webhook:${gatewayKey}`).digest("hex")}`;
+}
+
 export function createWhatsmeowGateway(options: WhatsmeowGatewayOptions): WhatsAppGateway {
   const http = options.fetch ?? fetch;
   const base = options.url.replace(/\/+$/, "");
@@ -319,7 +326,10 @@ export function createWhatsmeowGateway(options: WhatsmeowGatewayOptions): WhatsA
     const data = rec(parsed).data;
     return data === undefined || data === null ? parsed : data;
   };
-  const instance = (token: string, path: string) => `/instances/${encodeURIComponent(token)}${path}`;
+  // The path names a high-entropy token's digest, never the token itself: edge request analytics can show paths.
+  // The token still travels only in the `apikey` header, where the gateway checks it.
+  const instanceRef = (token: string) => createHash("sha256").update(token).digest("hex");
+  const instance = (token: string, path: string) => `/instances/${instanceRef(token)}${path}`;
 
   return {
     name: "whatsmeow",
@@ -330,7 +340,8 @@ export function createWhatsmeowGateway(options: WhatsmeowGatewayOptions): WhatsA
       return { instanceId };
     },
     async connect(token, { webhookUrl }) {
-      await call("POST", instance(token, "/connect"), token, { webhookUrl });
+      // Choosing the webhook destination is administration: an instance token must not redirect events (and their bearer credential) elsewhere.
+      await call("POST", instance(token, "/connect"), options.apiKey, { webhookUrl });
     },
     async status(token) {
       const data = rec(await call("GET", instance(token, "/status"), token));

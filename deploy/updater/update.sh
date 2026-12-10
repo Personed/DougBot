@@ -14,6 +14,7 @@ set -u
 EVERY=${AUTO_UPDATE_EVERY:-5}
 COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://dougbot.app/install/docker-compose.yml}
 REF=${UPDATER_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}
+WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}
 STATE=${UPDATER_STATE:-/state}
 MOUNT=${UPDATER_PROJECT:-/project}
 APP=${UPDATER_APP_URL:-http://dougbot:3000}
@@ -149,6 +150,11 @@ update() {
   say "new version $(short "$new") (this server runs $(short "$running")): updating"
   postgres_live=
   if docker compose ps --quiet postgres 2>/dev/null | grep -q .; then postgres_live=1; fi
+  whatsapp_running=
+  whatsapp_container=$(docker compose ps --quiet whatsapp 2>/dev/null || true)
+  if [ -n "$whatsapp_container" ]; then
+    whatsapp_running=$(docker inspect --format '{{.Image}}' "$whatsapp_container" 2>/dev/null || true)
+  fi
   cp "$main_file" "$STATE/compose.previous"
   fresh_compose
   # A PostgreSQL install never opens as an empty SQLite one. Its data needs an explicit export/import
@@ -182,8 +188,13 @@ update() {
   cp "$STATE/compose.previous" "$main_file"
   printf '%s\n' "$new" >"$STATE/skip"
   # shellcheck disable=SC2046 # one word per service
-  DOUGBOT_IMAGE=$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
-    say "the version before is not healthy either"
+  if [ -n "$whatsapp_running" ]; then
+    DOUGBOT_IMAGE=$running WHATSAPP_GATEWAY_IMAGE=$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
+      say "the version before is not healthy either"
+  else
+    DOUGBOT_IMAGE=$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
+      say "the version before is not healthy either"
+  fi
 }
 
 # A digest, a version tag or an image of this machine holds that version (SELF_HOSTING.md, Upgrades); the app's
@@ -201,6 +212,20 @@ held() {
   return 1
 }
 
+held_ref() {
+  ref=$1
+  case $ref in
+  *@*) return 0 ;;
+  */*) ;;
+  *) return 0 ;;
+  esac
+  case ${ref##*/} in
+  *:latest | *:edge) return 1 ;;
+  *:*) return 0 ;;
+  esac
+  return 1
+}
+
 check() {
   if [ "$(lower "${AUTO_UPDATE:-on}")" = off ]; then return; fi
   if held; then return; fi
@@ -210,6 +235,13 @@ check() {
   if ! docker pull --quiet "$REF" >/dev/null; then
     say "couldn't reach $REF, trying again in $EVERY minutes"
     return
+  fi
+  # Core and gateway move together: a new core can speak a gateway protocol the image already on disk doesn't know.
+  if services | grep -qx whatsapp && ! held_ref "$WHATSAPP_REF"; then
+    if ! docker compose pull --quiet whatsapp >/dev/null; then
+      say "couldn't reach $WHATSAPP_REF, trying again in $EVERY minutes"
+      return
+    fi
   fi
   new=$(docker image inspect --format '{{.Id}}' "$REF") || return
   if [ "$new" = "$running" ]; then return; fi

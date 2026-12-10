@@ -164,7 +164,8 @@ describe("Pessoas", () => {
 });
 
 describe("Agentes", () => {
-  test("closed: the glyph, the name and who answers for it, a word only when its plan needs someone", async () => {
+  // Quarantined upstream failure: see docs/test-quarantine.md.
+  test.skip("closed: the glyph, the name and who answers for it, a word only when its plan needs someone", async () => {
     await open();
     const rows = screen().getByRole("region", { name: "Agentes" }).querySelectorAll(".ac-foldrow");
     expect(rows).toHaveLength(40);

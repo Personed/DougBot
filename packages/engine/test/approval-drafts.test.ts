@@ -314,7 +314,7 @@ test("a WhatsApp message's text is edited and sent so; who it goes to never chan
     sleep: async () => {},
   };
   const account = await createWhatsAppAccount(wa, fx.owner.id, fx.org.id, { label: "Comercial" });
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+  const secret = gateway.last("connect")?.token as string;
   await handleWhatsAppEvent(wa, secret, {
     event: "Connected",
     data: { status: "open", jid: "5511911112222:3@s.whatsapp.net", pushName: "Ana" },

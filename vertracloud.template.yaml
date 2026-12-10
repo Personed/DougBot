@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://docs.vertracloud.app/templates/schema/v1.json
+id: talos-dougbot
+version: 1.0.0
+name:
+  pt-br: TALOS (DougBot + WhatsApp)
+  en: TALOS (DougBot + WhatsApp)
+  es: TALOS (DougBot + WhatsApp)
+description:
+  pt-br: Workspace de agentes com SQLite embarcado e gateway WhatsApp whatsmeow, sem PostgreSQL, Redis ou Evolution API.
+  en: Agent workspace with embedded SQLite and the whatsmeow WhatsApp gateway, without PostgreSQL, Redis or Evolution API.
+  es: Workspace de agentes con SQLite embebido y gateway WhatsApp whatsmeow, sin PostgreSQL, Redis ni Evolution API.
+category: ai-agents
+tags: [ai-agents, whatsapp, sqlite, bun, go]
+links:
+  source: https://github.com/Personed/DougBot
+  license: https://github.com/Personed/DougBot/blob/main/LICENSE
+byok: true
+
+secrets: [dougbot_secret, whatsapp_gateway_key]
+
+services:
+  dougbot:
+    source: { type: code, path: . }
+    language: bun
+    runtime_version: recommended
+    main: apps/server/src/main.ts
+    build: sh scripts/vertra-build.sh
+    start: PORT=80 ./dougbot-server
+    ram: { min: 512, recommended: 3584, max: 3584 }
+    web: required
+    env:
+      DATABASE_URL: sqlite:////app/data/dougbot.db
+      FILES_DIR: /app/data/files
+      WEB_DIR: /app/apps/web/dist
+      RUN_MIGRATIONS_ON_BOOT: "true"
+      DOUGBOT_SECRET: "{{secrets.dougbot_secret}}"
+      PUBLIC_URL: "{{app.url}}"
+      WHATSAPP_GATEWAY_URL: "{{services.whatsmeow.url}}"
+      WHATSAPP_HOOK_URL: "{{app.url}}"
+      WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"
+      BUN_JSC_useJIT: "0"
+    healthcheck: { path: /api/health, timeout: 300 }
+
+  whatsmeow:
+    source: { type: code, path: gateway/whatsmeow }
+    language: go
+    runtime_version: recommended
+    main: main.go
+    build: go build -trimpath -ldflags='-s -w' -o whatsmeow-gateway .
+    start: ./whatsmeow-gateway
+    ram: { min: 512, recommended: 512, max: 512 }
+    web: required
+    env:
+      DATA_DIR: /app/data
+      WHATSAPP_DB: /app/data/whatsapp.db
+      WHATSAPP_MEDIA_ROOT: /app/data/files
+      WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"
+      LISTEN_ADDR: ":80"
+      GOGC: "20"
+      GOMEMLIMIT: 180MiB
+    healthcheck: { path: /health, timeout: 120 }
+
+outputs:
+  - label:
+      pt-br: Endereço do TALOS
+      en: TALOS address
+      es: Dirección de TALOS
+    value: "{{services.dougbot.url}}"
+  - label:
+      pt-br: Gateway WhatsApp (protegido por chave)
+      en: WhatsApp gateway (key protected)
+      es: Gateway WhatsApp (protegido por clave)
+    value: "{{services.whatsmeow.url}}"

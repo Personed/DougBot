@@ -1186,7 +1186,7 @@ export const envVars = {
   WHATSAPP_HOOK_URL: {
     schema: z.url().optional(),
     description:
-      "This server's address as the whatsmeow gateway reaches it, without a trailing slash, where it posts each number's events (`/api/webhooks/whatsapp/{secret}`): `http://dougbot:3000` with the compose file, so events never leave the machine. Empty: `PUBLIC_URL`.",
+      "This server's address as the whatsmeow gateway reaches it, without a trailing slash, where it posts each number's events (`/api/webhooks/whatsapp`): `http://dougbot:3000` with the compose file, so events never leave the machine. Empty: `PUBLIC_URL`.",
     section: "Chat",
     example: "http://dougbot:3000",
   },

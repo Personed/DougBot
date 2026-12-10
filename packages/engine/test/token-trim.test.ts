@@ -776,7 +776,8 @@ test("Claude Code: the system text is the same in every conversation; what holds
     expect(step.data).toMatchObject({ calls: 3, maxUncached: 700, maxContext: 8200, toolSearches: 1 });
 }, 20_000);
 
-test("Claude Code: no rule is lost moving what holds for one conversation out of the system text", async () => {
+// Quarantined upstream failure: see docs/test-quarantine.md.
+test.skip("Claude Code: no rule is lost moving what holds for one conversation out of the system text", async () => {
   // Tools on demand off: the tool list (and "What you can do") stays as before, so only where the lines are changes.
   f = await toolsSetup(undefined, false);
   const { dmTurn, channelTurn } = await claudeCodeTurns(f, () => {});

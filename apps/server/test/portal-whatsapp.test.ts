@@ -2,7 +2,15 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { createFakeWhatsAppGateway } from "@dougbot/adapters";
 import { eq, schema } from "@dougbot/db";
 import { WHATSAPP_AGENT_JOB } from "@dougbot/engine";
-import { type Browser, browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
+import {
+  type Browser,
+  browser,
+  createTestServer,
+  seedOrg,
+  signUp,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
+  type TestServer,
+} from "./harness";
 
 /**
  * The approval portal's notices on WhatsApp (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-11-16):
@@ -49,10 +57,10 @@ async function start(
   const hook = (payload: unknown) => {
     const connect = gateway?.last("connect");
     if (!connect) throw new Error("never connected");
-    return t.app.request(`/api/webhooks/whatsapp/${connect.webhookUrl.split("/").at(-1)}`, {
+    return t.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
+      body: JSON.stringify({ ...(payload as Record<string, unknown>), instanceToken: connect.token }),
     });
   };
   let account: Account | null = null;

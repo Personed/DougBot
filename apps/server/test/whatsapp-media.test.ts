@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createFakeWhatsAppGateway } from "@dougbot/adapters";
 import { apiBodyMax } from "../src/http/body-limit";
-import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
+import { browser, createTestServer, seedOrg, signUp, TEST_WHATSAPP_WEBHOOK_AUTH, type TestServer } from "./harness";
 
 /**
  * Files on a WhatsApp number over HTTP (docs/adr/doug-0034-whatsapp-files.md, addendum 2026-11-21): a large video
@@ -51,12 +51,12 @@ async function start() {
   const api = (path: string, init?: Parameters<typeof owner>[1]) =>
     owner(`/api/app/organizations/${orgId}/whatsapp${path}`, init);
   const account = (await (await api("/accounts", { json: { label: "Comercial" } })).json()) as { id: string };
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+  const token = gateway.last("connect")?.token as string;
   const post = (payload: unknown) =>
-    t.app.request(`/api/webhooks/whatsapp/${secret}`, {
+    t.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
+      body: JSON.stringify({ ...(payload as Record<string, unknown>), instanceToken: token }),
     });
   await post(event("Connected", { status: "open", jid: "5511911112222@s.whatsapp.net", pushName: "Ana" }));
   await post(incoming("A1", { conversation: "bom dia" }));

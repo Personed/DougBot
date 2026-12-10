@@ -87,19 +87,53 @@ func TestAuthScopesInstanceTokens(t *testing.T) {
 		t.Fatalf("admin key refused: %d", got)
 	}
 
-	// Instance routes carry the token in their path, so exercise them through the real mux pattern.
+	// Instance routes carry only the token's digest in their path; the token itself stays in the apikey header.
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /instances/{token}/status", s.withAuth(s.instanceStatus))
+	mux.HandleFunc("POST /instances/{token}/connect", s.withAuth(ok))
+	for _, pathToken := range []string{"tok", tokenRef("tok")} {
+		for _, tc := range []struct {
+			key  string
+			want int
+		}{{"tok", 200}, {"wrong", 401}, {"admin", 200}, {tokenRef("tok"), 401}} {
+			req := httptest.NewRequest(http.MethodGet, "/instances/"+pathToken+"/status", nil)
+			req.Header.Set("apikey", tc.key)
+			rec := httptest.NewRecorder()
+			mux.ServeHTTP(rec, req)
+			if rec.Code != tc.want {
+				t.Fatalf("status %s with %s: got %d want %d", pathToken, tc.key, rec.Code, tc.want)
+			}
+		}
+	}
+
+	for _, tc := range []struct {
+		key  string
+		want int
+	}{{"tok", 401}, {"admin", 200}} {
+		req := httptest.NewRequest(http.MethodPost, "/instances/"+tokenRef("tok")+"/connect", nil)
+		req.Header.Set("apikey", tc.key)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Fatalf("connect with %s: got %d want %d", tc.key, rec.Code, tc.want)
+		}
+	}
+}
+
+func TestMissingInstanceAnswersNotFoundToTokenPreimage(t *testing.T) {
+	s := testServer(t)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /instances/{token}/status", s.withAuth(s.instanceStatus))
 	for _, tc := range []struct {
 		key  string
 		want int
-	}{{"tok", 200}, {"wrong", 401}, {"admin", 200}} {
-		req := httptest.NewRequest(http.MethodGet, "/instances/tok/status", nil)
+	}{{"tok", 404}, {"wrong", 401}, {tokenRef("tok"), 401}} {
+		req := httptest.NewRequest(http.MethodGet, "/instances/"+tokenRef("tok")+"/status", nil)
 		req.Header.Set("apikey", tc.key)
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, req)
 		if rec.Code != tc.want {
-			t.Fatalf("status with %s: got %d want %d", tc.key, rec.Code, tc.want)
+			t.Fatalf("missing instance with %s: got %d want %d (%s)", tc.key, rec.Code, tc.want, rec.Body.String())
 		}
 	}
 }
@@ -113,6 +147,30 @@ func TestAuthFailsClosedWithoutAdminKey(t *testing.T) {
 	s.withAuth(ok)(rec, req)
 	if rec.Code != 401 {
 		t.Fatalf("keyless gateway answered %d", rec.Code)
+	}
+}
+
+func TestSimpleSessionRoutesBeforeFirstInstance(t *testing.T) {
+	s := testServer(t)
+	for path, handler := range map[string]http.HandlerFunc{"/status": s.simpleStatus, "/qr": s.simpleQR} {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("apikey", "admin")
+		rec := httptest.NewRecorder()
+		s.withAuth(handler)(rec, req)
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "disconnected") {
+			t.Fatalf("%s before first instance: %d %s", path, rec.Code, rec.Body.String())
+		}
+	}
+}
+
+func TestFixedWebhookURLRemovesLegacySecretPath(t *testing.T) {
+	got := fixedWebhookURL("https://example.test/api/webhooks/whatsapp/secret-token?x=1")
+	if got != "https://example.test/api/webhooks/whatsapp?x=1" {
+		t.Fatalf("fixed webhook url: %s", got)
+	}
+	other := fixedWebhookURL("https://example.test/api/webhooks/whatsapp-meta/secret-token")
+	if other != "https://example.test/api/webhooks/whatsapp-meta/secret-token" {
+		t.Fatalf("meta webhook changed: %s", other)
 	}
 }
 

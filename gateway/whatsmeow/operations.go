@@ -53,8 +53,8 @@ func parseWhatsAppJID(value string) (types.JID, error) {
 	return types.ParseJID(value)
 }
 
-func (s *server) clientForToken(ctx context.Context, token string) (*runtimeInstance, *instanceRow, error) {
-	row, err := s.instanceByToken(ctx, token)
+func (s *server) clientForToken(ctx context.Context, ref string) (*runtimeInstance, *instanceRow, error) {
+	row, err := s.instanceByRef(ctx, ref)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -429,7 +429,7 @@ func (s *server) sendSticker(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]any{"error": "to and url are required"})
 		return
 	}
-	row, err := s.instanceByToken(r.Context(), r.PathValue("token"))
+	row, err := s.instanceByRef(r.Context(), r.PathValue("token"))
 	if err != nil {
 		writeError(w, 404, err)
 		return

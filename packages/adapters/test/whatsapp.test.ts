@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 import {
   bareJid,
   createWhatsmeowGateway,
@@ -12,6 +13,8 @@ import {
 } from "../src";
 
 /** The WhatsApp gateway: what we ask the whatsmeow gateway, and what we read of the events it posts. */
+
+const TOK_REF = createHash("sha256").update("tok").digest("hex");
 
 /** A fake whatsmeow gateway: answers each path with what the test says, and keeps what it was asked. */
 function fakeGateway(answers: Record<string, { status?: number; body: unknown }>) {
@@ -57,24 +60,26 @@ describe("calls to the gateway", () => {
   test("an instance is made with the admin key and connected with its own token, asking for our events", async () => {
     const { gateway, asked } = fakeGateway({
       "/instances": { body: { data: { instanceId: "inst-1" } } },
-      "/instances/tok/connect": { body: { data: { ok: true } } },
+      [`/instances/${TOK_REF}/connect`]: { body: { data: { ok: true } } },
     });
     expect(await gateway.createInstance({ name: "agentes-1", token: "tok" })).toEqual({ instanceId: "inst-1" });
-    await gateway.connect("tok", { webhookUrl: "http://agentes:3000/api/webhooks/whatsapp/s3cret" });
+    await gateway.connect("tok", { webhookUrl: "http://agentes:3000/api/webhooks/whatsapp" });
     expect(asked).toEqual([
       { method: "POST", path: "/instances", apikey: "admin-key", body: { name: "agentes-1", token: "tok" } },
       {
         method: "POST",
-        path: "/instances/tok/connect",
-        apikey: "tok",
-        body: { webhookUrl: "http://agentes:3000/api/webhooks/whatsapp/s3cret" },
+        path: `/instances/${TOK_REF}/connect`,
+        apikey: "admin-key",
+        body: { webhookUrl: "http://agentes:3000/api/webhooks/whatsapp" },
       },
     ]);
   });
 
   test("a text goes to the chat's address, answering a message when asked, and comes back with WhatsApp's id", async () => {
     const { gateway, asked } = fakeGateway({
-      "/instances/tok/send-text": { body: { message: "success", data: { Info: { ID: "3EB0SENT", Timestamp: AT } } } },
+      [`/instances/${TOK_REF}/send-text`]: {
+        body: { message: "success", data: { Info: { ID: "3EB0SENT", Timestamp: AT } } },
+      },
     });
     const sent = await gateway.sendText("tok", { to: "5511999990000@s.whatsapp.net", text: "oi", replyTo: "3EB0AAA" });
     expect(sent).toEqual({ id: "3EB0SENT", at: new Date(AT) });
@@ -87,7 +92,7 @@ describe("calls to the gateway", () => {
 
   test("the gateway's refusal carries its status and words; no answer is status 0", async () => {
     const { gateway } = fakeGateway({
-      "/instances/tok/send-text": { status: 500, body: { error: "no active session found" } },
+      [`/instances/${TOK_REF}/send-text`]: { status: 500, body: { error: "no active session found" } },
     });
     const refused = await gateway.sendText("tok", { to: "x@s.whatsapp.net", text: "oi" }).catch((e) => e);
     expect(refused).toBeInstanceOf(WhatsAppGatewayError);
@@ -105,14 +110,14 @@ describe("calls to the gateway", () => {
 
   test("a profile photo is its small one's address; none, or hidden, is null; a silent gateway still fails", async () => {
     const url = "https://pps.whatsapp.net/v/t61/ana.jpg?stp=dst-jpg_s96x96";
-    const { gateway, asked } = fakeGateway({ "/instances/tok/profile-photo": { body: { data: { url } } } });
+    const { gateway, asked } = fakeGateway({ [`/instances/${TOK_REF}/profile-photo`]: { body: { data: { url } } } });
     expect(await gateway.profilePhoto("tok", { jid: "x@s.whatsapp.net" })).toBe(url);
     expect(asked[0]).toMatchObject({
-      path: "/instances/tok/profile-photo",
+      path: `/instances/${TOK_REF}/profile-photo`,
       apikey: "tok",
       body: { jid: "x@s.whatsapp.net" },
     });
-    const none = fakeGateway({ "/instances/tok/profile-photo": { body: { data: { url: null } } } });
+    const none = fakeGateway({ [`/instances/${TOK_REF}/profile-photo`]: { body: { data: { url: null } } } });
     expect(await none.gateway.profilePhoto("tok", { jid: "x@s.whatsapp.net" })).toBeNull();
     const down = createWhatsmeowGateway({
       url: "http://whatsapp:8080",
@@ -125,7 +130,7 @@ describe("calls to the gateway", () => {
   });
 
   test("typing is told as WhatsApp's own states, and its end too", async () => {
-    const { gateway, asked } = fakeGateway({ "/instances/tok/typing": { body: { message: "success" } } });
+    const { gateway, asked } = fakeGateway({ [`/instances/${TOK_REF}/typing`]: { body: { message: "success" } } });
     await gateway.setTyping("tok", { chat: "x@s.whatsapp.net", typing: true });
     await gateway.setTyping("tok", { chat: "x@s.whatsapp.net", typing: false });
     expect(asked.map((call) => call.body)).toEqual([
@@ -314,7 +319,7 @@ describe("a message's file", () => {
 
   test("the gateway is handed that message and answers with the bytes and their type", async () => {
     const { gateway, asked } = fakeGateway({
-      "/instances/tok/download-media": {
+      [`/instances/${TOK_REF}/download-media`]: {
         body: { message: "success", data: { mimeType: "image/jpeg", bytes: btoa("JPEG") } },
       },
     });
@@ -324,7 +329,9 @@ describe("a message's file", () => {
   });
 
   test("an answer without a file is the gateway's failure", async () => {
-    const { gateway } = fakeGateway({ "/instances/tok/download-media": { body: { message: "success", data: {} } } });
+    const { gateway } = fakeGateway({
+      [`/instances/${TOK_REF}/download-media`]: { body: { message: "success", data: {} } },
+    });
     const refused = await gateway.downloadMedia("tok", { message: {} }).catch((e) => e);
     expect(refused).toBeInstanceOf(WhatsAppGatewayError);
   });
@@ -403,14 +410,16 @@ describe("history", () => {
   });
 
   test("older messages are asked of the phone by the oldest one we have", async () => {
-    const { gateway, asked } = fakeGateway({ "/instances/tok/history": { body: { message: "success", data: {} } } });
+    const { gateway, asked } = fakeGateway({
+      [`/instances/${TOK_REF}/history`]: { body: { message: "success", data: {} } },
+    });
     await gateway.requestHistory("tok", {
       chat: "5511999990000@s.whatsapp.net",
       before: { id: "H1", fromMe: false, at: new Date(1_700_000_000_000) },
       count: 50,
     });
     expect(asked[0]).toMatchObject({
-      path: "/instances/tok/history",
+      path: `/instances/${TOK_REF}/history`,
       apikey: "tok",
       body: {
         chat: "5511999990000@s.whatsapp.net",

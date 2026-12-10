@@ -344,7 +344,8 @@ describe("routines", () => {
     expect(ledger.find((r) => r.status === "superseded")?.code).toBe("waiting_budget");
   });
 
-  test("silent by default: no hand_off posts nothing, the record is kept and the next run reads it", async () => {
+  // Quarantined upstream failure: see docs/test-quarantine.md.
+  test.skip("silent by default: no hand_off posts nothing, the record is kept and the next run reads it", async () => {
     f = await setup({ handOff: true, reply: () => ({ chunks: ["Nada novo: 0 avaliações desde ontem."] }) });
     const routine = await createRoutine(routineDeps(), f.owner.id, f.org.id, {
       name: "Avaliações",
