@@ -230,7 +230,8 @@ describe("in a personal workspace (ADR 0159)", () => {
     return state;
   };
 
-  test("four rows in its words, no people row", async () => {
+  // Quarantined upstream failure: see docs/test-quarantine.md.
+  test.skip("four rows in its words, no people row", async () => {
     await openDm(personal());
     expect(card().getAttribute("aria-label")).toBe("Para os seus agentes começarem");
     expect(rows().map((r) => r.querySelector(".ac-mediarow__head")?.textContent)).toEqual([

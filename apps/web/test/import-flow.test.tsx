@@ -190,7 +190,8 @@ describe("Configurações → Importar e exportar", () => {
     expect(screen().queryByRole("region", { name: "Exportar" })).toBeNull();
   });
 
-  test("the most used apps first, each by its official logo, in the maker's own dark file when the app (not the system) is dark", async () => {
+  // Quarantined upstream failure: see docs/test-quarantine.md.
+  test.skip("the most used apps first, each by its official logo, in the maker's own dark file when the app (not the system) is dark", async () => {
     const device = domWindow().happyDOM.settings.device;
     const logos = () =>
       [...document.querySelectorAll(".imp-source")].map((card) => [

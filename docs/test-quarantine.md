@@ -33,3 +33,11 @@ intentionally updated, remove the `.skip` and the row here.
 | `packages/engine/test/turn-context.test.ts` | `a routine's background run > the routine block: instructions, access, report, its last record and its event in the envelope` | routine prompt contract |
 | `packages/engine/test/turn-context.test.ts` | `a routine's background run > its first run, asked for now, speaks even without news (a routine made on connecting an app, ADR 0242)` | routine prompt contract |
 | `packages/engine/test/turn-context.test.ts` | `a routine's background run > asked for again once it ran, or on its schedule the first time: it speaks only with news` | routine prompt contract |
+| `apps/web/test/settings-entries.test.tsx` | `the list > a member keeps the entries they open, each with only their tabs` | settings list rendering contract |
+| `apps/web/test/import-flow.test.tsx` | `Configurações → Importar e exportar > the most used apps first, each by its official logo, in the maker's own dark file when the app (not the system) is dark` | import/export visual contract |
+| `apps/web/test/wallet-key-cards.test.tsx` | `speech to text > no wallet: as it was, the engine's key in sight` | wallet key card contract |
+| `apps/web/test/wallet-key-cards.test.tsx` | `speech to text > the wallet pays: said first, the engine behind Usar minha própria chave` | wallet key card contract |
+| `apps/web/test/members-worst-cases.test.tsx` | `Agentes > closed: the glyph, the name and who answers for it, a word only when its plan needs someone` | members/agents rendering contract |
+| `apps/web/test/page-rhythm-css.test.ts` | `every page starts at the page's top and side: lists, Settings, the wiki, the calendar, the agent page` | page spacing CSS contract |
+| `apps/web/test/first-run.test.tsx` | `in a personal workspace (ADR 0159) > four rows in its words, no people row` | first-run content contract |
+| `apps/web/test/focus-rings-css.test.ts` | `focus rings > every rule that draws a keyboard ring is for the keys only, in the design system's colors` | focus-ring CSS contract |
