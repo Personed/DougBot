@@ -59,9 +59,9 @@ services:
     ports:
       # Loopback by default: Docker publishes ports through iptables, past any host firewall.
       - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3000}:3000"
-    networks: [default, speech, embeddings, meeting-control]
+    networks: [default, embeddings, meeting-control]
     restart: unless-stopped
-    # What the app may take from the machine it shares with the speech server. Over it, the kernel
+    # What the app may take from the machine it shares with its optional services. Over it, the kernel
     # stops this container alone and it restarts, instead of the machine swapping until something else is killed.
     mem_limit: "${DOUGBOT_MEMORY:-1g}"
     memswap_limit: "${DOUGBOT_MEMORY:-1g}"
@@ -106,43 +106,6 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
-
-  speech:
-    # Voice messages' words on this machine (ADR 0100, deploy/speech): Parakeet for the 25 European languages it
-    # knows, the language heard in the audio. Another language, or every worker taken, goes to the next engine in
-    # SPEECH_ENGINES at once. On with speech in COMPOSE_PROFILES and LOCAL_SPEECH_URL=http://speech:8000/v1:
-    # SELF_HOSTING.md, Voice messages. The models are in the image and its network reaches only the app, so the audio
-    # never leaves this machine. Nothing waits for it: while it starts, or if it is down, the next engine answers.
-    image: "${DOUGBOT_SPEECH_IMAGE:-ghcr.io/dougbotapp/speech:latest}"
-    profiles: ["speech"]
-    environment:
-      SPEECH_API_KEY: "${LOCAL_SPEECH_API_KEY:-}"
-      SPEECH_WORKERS: "${SPEECH_WORKERS:-2}"
-      SPEECH_THREADS: "${SPEECH_THREADS:-2}"
-      SPEECH_QUEUE: "${SPEECH_QUEUE:-4}"
-      SPEECH_WAIT_SECONDS: "${SPEECH_WAIT_SECONDS:-3}"
-      SPEECH_LANGUAGE_MIN: "${SPEECH_LANGUAGE_MIN:-0.7}"
-    networks: [speech]
-    # What it may take from the machine the app shares. Over the memory, it restarts rather than swaps.
-    cpus: "${SPEECH_CPUS:-4}"
-    mem_limit: "${SPEECH_MEMORY:-4g}"
-    memswap_limit: "${SPEECH_MEMORY:-4g}"
-    restart: unless-stopped
-    healthcheck:
-      # 200 once the models are loaded.
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-      start_period: 120s
-    init: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    read_only: true
-    tmpfs:
-      - /tmp
 
   embeddings:
     # Search's vectors on this machine (ADR 0167), so a request finds a memory written in another language or other
@@ -215,7 +178,7 @@ services:
 
   meeting-bot:
     # Single-session listen-only browser worker for Google Meet & Microsoft Teams (docs/adr/doug-0126-meeting-bot.md).
-    # Lives on `meeting-media` (`internal: true`) alone: reaches neither `dougbot`, `speech`, nor raw UDP.
+    # Lives on `meeting-media` (`internal: true`) alone: reaches neither `dougbot` nor raw UDP.
     # Holds zero provider API keys; buffers WebM/Opus in tmpfs (<= 64 MiB) for unidirectional pull by `dougbot`.
     image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/dougbotapp/meeting-bot:latest}"
     profiles: ["meetings"]
@@ -726,9 +689,6 @@ configs:
       done
 
 networks:
-  # The speech service's: the app reaches it there, and it reaches nothing else, the internet included.
-  speech:
-    internal: true
   # The embeddings service's: the app reaches it there, and it reaches the internet for its model.
   embeddings:
   # Meeting bot three-network isolation (docs/adr/doug-0126-meeting-bot.md):

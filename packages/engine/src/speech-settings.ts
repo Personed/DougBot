@@ -149,7 +149,9 @@ export function createSpeechSettings(deps: {
     provider: saved?.provider ?? null,
     hint: saved?.hint ?? null,
     state: !saved ? "off" : saved.engine ? "ok" : "invalid",
-    envProviders: deps.envEngines.flatMap((e) => (e.id === "wallet" ? [] : [e.id])),
+    envProviders: deps.envEngines.flatMap((e) =>
+      (SPEECH_KEY_PROVIDERS as readonly string[]).includes(e.id) ? [e.id as SpeechKeyProviderId] : [],
+    ),
   });
 
   return {

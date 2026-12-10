@@ -39,7 +39,6 @@ permissions:
 env:
   APP_IMAGE: ghcr.io/agentes-chat/agentes
   BACKUP_IMAGE: ghcr.io/agentes-chat/backup
-  SPEECH_IMAGE: ghcr.io/agentes-chat/speech
 
 # A newer push supersedes a running check of the same branch or pull request (on main only the newest
 # commit's image matters); a release tag's run is never cancelled. A pull request's runs and a manual run
@@ -244,10 +243,6 @@ jobs:
       - name: Deploy and backup scripts
         if: success() || failure()
         run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts
-      # Its logic with fake models: routing by the language heard, the queue and busy answers, OpenAI's shape.
-      - name: Speech server
-        if: success() || failure()
-        run: python3 -m unittest discover -s deploy/speech
       # GitHub's log storage sometimes loses logs; keep the errors as an artifact and in the summary.
       - name: Keep errors
         if: always()
@@ -615,11 +610,8 @@ jobs:
   # request, so a tag a deployment tracks can never point at a build the tests rejected. main → :edge
   # (moving head); version tags → :1.2.3, :1.2 and :latest (metadata-action adds :latest to semver
   # tags by itself). A private copy of the repository publishes tags only (an edge image costs about
-  # 10 runner minutes there; public repositories run them free). The backup and speech services' images
-  # ship on the same tags, so the standalone compose file needs no build context. The speech image has no
-  # layer cache: its models (about 700 MB) would crowd the app's layers out of the repository's cache
-  # quota. It is optional like its service: a build that fails (its models come from Hugging Face)
-  # publishes the app without it.
+  # 10 runner minutes there; public repositories run them free). The backup service's image
+  # ships on the same tags, so the standalone compose file needs no build context.
   #
   # Each platform builds on its own native runner (Bun under QEMU emulation is slow and fragile) and
   # pushes by digest only; publish then stitches the digests into one tag per image.
@@ -700,27 +692,13 @@ jobs:
           outputs: type=image,name=${{ env.BACKUP_IMAGE }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=backup-${{ matrix.slug }}
           cache-to: type=gha,scope=backup-${{ matrix.slug }},mode=max
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        id: speech
-        continue-on-error: true
-        # Within the job's 30 minutes, so a stalled download fails this step and not the app's release.
-        timeout-minutes: 12
-        with:
-          context: deploy/speech
-          platforms: ${{ matrix.platform }}
-          labels: ${{ steps.meta.outputs.labels }}
-          provenance: mode=max
-          sbom: true
-          outputs: type=image,name=${{ env.SPEECH_IMAGE }},push-by-digest=true,name-canonical=true,push=true
       - name: Export the digests
         env:
           DIGEST: ${{ steps.app.outputs.digest }}
           BACKUP_DIGEST: ${{ steps.backup.outputs.digest }}
-          SPEECH_DIGEST: ${{ steps.speech.outputs.digest }}
         run: |
-          mkdir -p /tmp/digests/app /tmp/digests/backup /tmp/digests/speech
+          mkdir -p /tmp/digests/app /tmp/digests/backup
           touch "/tmp/digests/app/${DIGEST#sha256:}" "/tmp/digests/backup/${BACKUP_DIGEST#sha256:}"
-          if [[ -n $SPEECH_DIGEST ]]; then touch "/tmp/digests/speech/${SPEECH_DIGEST#sha256:}"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: digests-${{ matrix.slug }}
@@ -764,25 +742,17 @@ jobs:
         env:
           META: ${{ steps.meta.outputs.json }}
         run: |
-          app=() backup=() speech=()
+          app=() backup=()
           for tag in $(jq -r '.tags[]' <<<"$META"); do
             app+=(-t "$tag")
             backup+=(-t "$BACKUP_IMAGE:${tag##*:}")
-            speech+=(-t "$SPEECH_IMAGE:${tag##*:}")
           done
           shopt -s nullglob
-          apps=(app/*) speeches=(speech/*)
+          apps=(app/*)
           for digest in "${apps[@]}"; do app+=("$APP_IMAGE@sha256:${digest#app/}"); done
           for digest in backup/*; do backup+=("$BACKUP_IMAGE@sha256:${digest#backup/}"); done
-          for digest in "${speeches[@]}"; do speech+=("$SPEECH_IMAGE@sha256:${digest#speech/}"); done
           docker buildx imagetools create "${app[@]}"
           docker buildx imagetools create "${backup[@]}"
-          # Every platform's speech image or none: the tags stay on the last release that built them all.
-          if ((${#speeches[@]} == ${#apps[@]})); then
-            docker buildx imagetools create "${speech[@]}"
-          else
-            echo "::warning::The speech image didn't build on every platform; its tags stay where they were."
-          fi
           docker buildx imagetools inspect "$(jq -r '.tags[0]' <<<"$META")"
 
   # A version tag's GitHub release carries that version's install.sh, from a green run only, so

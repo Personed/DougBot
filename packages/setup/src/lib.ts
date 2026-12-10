@@ -717,17 +717,6 @@ export const appImageOf = (content: string | null): string =>
   ) ?? IMAGE;
 
 /**
- * The original project's images of the compose file's backup and speech services, which DougBot publishes as its own
- * since its update does (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-12-07).
- */
-const UPSTREAM_SERVICE_IMAGE = /agentes-chat\/(backup|speech)(?![\w/-])/;
-const namesUpstreamServiceImage = (text: string | null): boolean => text !== null && UPSTREAM_SERVICE_IMAGE.test(text);
-/** DougBot's image of each of those services, under the .env name that holds it. */
-export const SERVICE_IMAGES = {
-  DOUGBOT_SPEECH_IMAGE: "ghcr.io/dougbotapp/speech:latest",
-} as const;
-
-/**
  * The WhatsApp gateway's image, which DougBot publishes since its old instructions' hand-built one stopped receiving
  * (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-07), and the name those instructions gave the hand-built one.
  */
@@ -741,9 +730,6 @@ const HAND_BUILT_WHATSAPP_IMAGE = "evolution-go:local";
 export const ownImageEntries = (content: string | null): Record<string, string> => {
   const entries: Record<string, string> = {};
   if (namesUpstreamImage(envValue(content, "DOUGBOT_IMAGE"))) entries.DOUGBOT_IMAGE = IMAGE;
-  for (const [key, image] of Object.entries(SERVICE_IMAGES)) {
-    if (namesUpstreamServiceImage(envValue(content, key))) entries[key] = image;
-  }
   if (envValue(content, "WHATSAPP_GATEWAY_IMAGE") === HAND_BUILT_WHATSAPP_IMAGE) {
     entries.WHATSAPP_GATEWAY_IMAGE = WHATSAPP_GATEWAY_IMAGE;
   }
@@ -751,7 +737,7 @@ export const ownImageEntries = (content: string | null): Record<string, string> 
 };
 
 /** The .env names an older compose file read, each with the one the current file reads. */
-const RENAMED_KEYS = ["IMAGE", "MEMORY", "SPEECH_IMAGE"].map((key) => [`AGENTES_${key}`, `DOUGBOT_${key}`]);
+const RENAMED_KEYS = ["IMAGE", "MEMORY"].map((key) => [`AGENTES_${key}`, `DOUGBOT_${key}`]);
 
 /**
  * What an install made by an older compose file (`legacy`, `appServiceOf`) needs in .env to keep running on the
@@ -764,7 +750,7 @@ export function legacyEntries(content: string | null, legacy: boolean): Record<s
   for (const [before, now] of RENAMED_KEYS) {
     const value = envValue(content, before as string);
     // The original project's images are never carried over: they would run that project's code instead of DougBot's.
-    if (value && !envValue(content, now as string) && !namesUpstreamImage(value) && !namesUpstreamServiceImage(value)) {
+    if (value && !envValue(content, now as string) && !namesUpstreamImage(value)) {
       entries[now as string] = value;
     }
   }

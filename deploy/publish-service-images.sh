@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Publishes the images of the compose file's other services, the ones built from this repository's deploy/ folders:
-# backup and speech (the `backup` and `speech` profiles), the meeting bot's two (the `meetings` profile,
+# backup (the `backup` profile), the meeting bot's two (the `meetings` profile,
 # docs/adr/doug-0126-meeting-bot.md) and the WhatsApp gateway (the `whatsapp` profile,
 # docs/adr/doug-0001-whatsapp-numbers.md). Each goes to ghcr.io/dougbotapp/<name> for amd64 and arm64 at once, from
 # the checkout this script is in, tagged doug-<commit> and latest. dougbot.app's update runs it beside
 # deploy/publish-image.sh, so a self-hosted server that turns a profile on runs the same code dougbot.app runs, never
 # an image of the project this one comes from (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-12-07).
 #   deploy/publish-service-images.sh [--dry-run] [name ...]
-#     name       backup, speech, meeting-egress, meeting-bot or whatsapp; none means all five
+#     name       backup, meeting-egress, meeting-bot or whatsapp; none means all four
 #     --dry-run  builds every platform and pushes nothing
 #
 # Same builder and emulation as deploy/publish-image.sh (a docker-container buildx builder, qemu-user-static for the
-# other platform). Its cache keeps speech's models, so they are downloaded again only when models.txt changes. Docker
+# other platform). Docker
 # must already be signed in to ghcr.io with a token that writes the packages.
 #
 # PREFIX (ghcr.io/dougbotapp) and PLATFORMS (linux/amd64,linux/arm64) change where and what.
@@ -19,14 +19,14 @@ set -euo pipefail
 PREFIX=${PREFIX:-ghcr.io/dougbotapp}
 PLATFORMS=${PLATFORMS:-linux/amd64,linux/arm64}
 BUILDER=${BUILDER:-dougbot-multiarch}
-ALL=(backup speech meeting-egress meeting-bot whatsapp)
-usage() { echo "usage: deploy/publish-service-images.sh [--dry-run] [backup|speech|meeting-egress|meeting-bot|whatsapp]..." >&2 && exit 2; }
+ALL=(backup meeting-egress meeting-bot whatsapp)
+usage() { echo "usage: deploy/publish-service-images.sh [--dry-run] [backup|meeting-egress|meeting-bot|whatsapp]..." >&2 && exit 2; }
 push=true
 names=()
 for arg in "$@"; do
   case $arg in
   --dry-run) push=false ;;
-  backup | speech | meeting-egress | meeting-bot | whatsapp) names+=("$arg") ;;
+  backup | meeting-egress | meeting-bot | whatsapp) names+=("$arg") ;;
   *) usage ;;
   esac
 done

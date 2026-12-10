@@ -1,0 +1,76 @@
+import { expect, test } from "bun:test";
+import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createSpeechEngine, createWhisperCppEngine, silentWav } from "../src/speech";
+
+test("whisper.cpp runs one subprocess on a WAV recording and reads its text file", async () => {
+  const calls: { command: string; args: string[] }[] = [];
+  const engine = createWhisperCppEngine(
+    { binaryPath: "/bin/whisper-cli", modelPath: "/app/data/ggml-tiny.bin", threads: 1 },
+    {
+      run: async ({ command, args }) => {
+        calls.push({ command, args });
+        return { code: 0, stdout: " olá do stdout ", stderr: "" };
+      },
+    },
+  );
+  expect(engine).not.toBeNull();
+  const out = await engine?.file({ audio: silentWav(), contentType: "audio/wav", language: "pt", terms: ["DougBot"] });
+  expect(out?.text).toBe("olá do stdout");
+  expect(calls).toHaveLength(1);
+  expect(calls[0]?.command).toBe("/bin/whisper-cli");
+  expect(calls[0]?.args).toContain("/app/data/ggml-tiny.bin");
+  expect(calls[0]?.args).toContain("--prompt");
+  expect(calls[0]?.args).toContain("DougBot");
+});
+
+test("whisper.cpp's real subprocess wiring reads the transcript file", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "whispercpp-test-"));
+  try {
+    const binary = join(dir, "whisper-cli");
+    await writeFile(
+      binary,
+      `#!/bin/sh
+out=
+while [ $# -gt 0 ]; do
+  if [ "$1" = -of ]; then shift; out=$1; fi
+  shift
+done
+printf ' texto real\n' >"$out.txt"
+`,
+    );
+    await chmod(binary, 0o755);
+    const engine = createWhisperCppEngine({ binaryPath: binary, modelPath: join(dir, "ggml-tiny.bin") });
+    const out = await engine?.file({ audio: silentWav(), contentType: "audio/wav", language: null, terms: [] });
+    expect(out?.text).toBe("texto real");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("whisper.cpp converts other audio through ffmpeg first, and fails cleanly", async () => {
+  const commands: string[] = [];
+  const engine = createWhisperCppEngine(
+    { binaryPath: "whisper-cli", modelPath: "ggml-base.bin" },
+    {
+      run: async ({ command }) => {
+        commands.push(command);
+        return command === "ffmpeg"
+          ? { code: 1, stdout: "", stderr: "bad audio" }
+          : { code: 0, stdout: "", stderr: "" };
+      },
+    },
+  );
+  await expect(
+    engine?.file({ audio: new Uint8Array([1, 2]), contentType: "audio/ogg", language: null, terms: [] }),
+  ).rejects.toThrow(/ffmpeg could not prepare/);
+  expect(commands).toEqual(["ffmpeg"]);
+});
+
+test("whisper.cpp is absent unless binary and model are configured", () => {
+  expect(createWhisperCppEngine({})).toBeNull();
+  expect(createWhisperCppEngine({ binaryPath: "whisper-cli" })).toBeNull();
+  expect(createWhisperCppEngine({ modelPath: "ggml-tiny.bin" })).toBeNull();
+  expect(createSpeechEngine("whispercpp", { apiKey: "not-a-provider-key" })).toBeNull();
+});
