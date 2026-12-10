@@ -696,7 +696,9 @@ async function runDetails(db: Database, orgId: string, runs: RunRow[]): Promise<
           wait: sql<{ wait: Record<string, unknown> | null; continued: boolean } | null>`case
             when ${agentRuns.status} = 'waiting_input' then jsonb_build_object(
               'wait', ${agentRuns.transcript}->'waitingForBrain',
-              'continued', (${agentRuns.transcript}->'usagePause'->'override') is not null) end`,
+              'continued', (${agentRuns.transcript}->'usagePause'->'override') is not null) end`.mapWith(
+            (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+          ),
           updatedAt: agentRuns.updatedAt,
         })
         .from(agentRuns)
@@ -711,7 +713,7 @@ async function runDetails(db: Database, orgId: string, runs: RunRow[]): Promise<
               waitSource: text("source"),
               resetsAt: text("resetsAt"),
               plan: text("plan"),
-              continued: wait?.continued === true,
+              continued: wait?.continued === true || (wait?.continued as unknown) === 1,
             };
           }),
         ),

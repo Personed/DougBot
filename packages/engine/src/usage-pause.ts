@@ -472,7 +472,9 @@ export async function pauseContinuesPastPlan(
   const { agentRuns, agents } = schema;
   const [row] = await db
     .select({
-      wait: sql<Record<string, unknown> | null>`${agentRuns.transcript}->'waitingForBrain'`,
+      wait: sql<Record<string, unknown> | null>`${agentRuns.transcript}->'waitingForBrain'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
       brainAccountLentBy: runLentBy,
       builtin: agents.builtin,
     })
@@ -558,7 +560,7 @@ export async function usageGranted(db: Executor, runId: string, t?: { usageGrant
     .select({ granted: sql<boolean>`${agentRuns.transcript} ? 'usageGrant'` })
     .from(agentRuns)
     .where(eq(agentRuns.id, runId));
-  return row?.granted === true;
+  return row?.granted === true || (row?.granted as unknown) === 1 || (row?.granted as unknown) === "t";
 }
 
 /** Whether a routine's run was started by Rodar agora (a person asked for it now), not by its schedule. */

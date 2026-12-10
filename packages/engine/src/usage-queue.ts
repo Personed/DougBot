@@ -311,7 +311,9 @@ async function closedRows(
       .select({
         id: messages.id,
         threadId: messages.threadId,
-        wait: sql<Record<string, unknown>>`${messages.meta}->'usageWait'`,
+        wait: sql<Record<string, unknown>>`${messages.meta}->'usageWait'`.mapWith((value: unknown) =>
+          typeof value === "string" ? JSON.parse(value) : value,
+        ),
       })
       .from(messages)
       .where(
