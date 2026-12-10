@@ -61,6 +61,11 @@ function arrayType() {
   });
 }
 
+function markType(builder: any, type: unknown): any {
+  builder.__sqlitePgType = type;
+  return builder;
+}
+
 function patchBuilder(builder: any): any {
   const setName = builder.setName?.bind(builder);
   if (setName && !builder.__sqliteSnakeName) {
@@ -71,7 +76,11 @@ function patchBuilder(builder: any): any {
     };
   }
   if (!builder.array) {
-    builder.array = (_size?: number) => patchBuilder(arrayType()() as unknown as Builder);
+    builder.array = (_size?: number) => {
+      const array = patchBuilder(arrayType()() as unknown as Builder);
+      array.__sqlitePgType = { array: builder.__sqlitePgType ?? "text" };
+      return array;
+    };
   }
   if (!builder.defaultRandom) {
     builder.defaultRandom = () => builder.default(sql`(gen_random_uuid())`);
@@ -86,6 +95,10 @@ function patchBuilder(builder: any): any {
     Object.defineProperty(builder, "__sqliteBuildPatched", { value: true });
     builder.build = (table: unknown) => {
       const column = build(table);
+      if (builder.__sqlitePgType) {
+        column.__sqlitePgType = builder.__sqlitePgType;
+        if (column?.config) column.config.__sqlitePgType = builder.__sqlitePgType;
+      }
       if (column?.config?.mode === "timestamp_ms") {
         column.mapToDriverValue = (value: unknown) => {
           if (value instanceof Date) return value.getTime();
@@ -113,29 +126,32 @@ function call<T>(fn: unknown, ...args: any[]): T {
 }
 
 function textImpl(...args: any[]): any {
-  return patchBuilder(call(sqliteText, ...args));
+  return markType(patchBuilder(call(sqliteText, ...args)), "text");
 }
 
 function uuidImpl(...args: any[]): any {
-  return patchBuilder(
-    sqliteCustomType<{ data: string; driverData: string }>({
-      dataType: () => "text",
-      // PostgreSQL's uuid type canonicalizes upper-case input; SQLite otherwise stores the text as given.
-      toDriver: (value) => value.toLowerCase(),
-    })(firstConfig(args)) as unknown as Builder,
+  return markType(
+    patchBuilder(
+      sqliteCustomType<{ data: string; driverData: string }>({
+        dataType: () => "text",
+        // PostgreSQL's uuid type canonicalizes upper-case input; SQLite otherwise stores the text as given.
+        toDriver: (value) => value.toLowerCase(),
+      })(firstConfig(args)) as unknown as Builder,
+    ),
+    "uuid",
   );
 }
 
 function booleanImpl(...args: any[]): any {
-  return patchBuilder(call(sqliteInteger, firstConfig(args), { mode: "boolean" }));
+  return markType(patchBuilder(call(sqliteInteger, firstConfig(args), { mode: "boolean" })), "boolean");
 }
 
 function integerImpl(...args: any[]): any {
-  return patchBuilder(call(sqliteInteger, firstConfig(args)));
+  return markType(patchBuilder(call(sqliteInteger, firstConfig(args))), "integer");
 }
 
 function smallintImpl(...args: any[]): any {
-  return patchBuilder(call(sqliteInteger, firstConfig(args)));
+  return markType(patchBuilder(call(sqliteInteger, firstConfig(args))), "integer");
 }
 
 function bigintImpl(...args: any[]): any {
@@ -143,36 +159,39 @@ function bigintImpl(...args: any[]): any {
   if (config?.mode === "bigint") {
     return patchBuilder(call(sqliteNumeric, firstConfig(args), { mode: "bigint" }));
   }
-  return patchBuilder(call(sqliteInteger, firstConfig(args)));
+  return markType(patchBuilder(call(sqliteInteger, firstConfig(args))), "integer");
 }
 
 function realImpl(...args: any[]): any {
-  return patchBuilder(call(sqliteReal, firstConfig(args)));
+  return markType(patchBuilder(call(sqliteReal, firstConfig(args))), "float8");
 }
 
 function doublePrecisionImpl(...args: any[]): any {
-  return patchBuilder(call(sqliteReal, firstConfig(args)));
+  return markType(patchBuilder(call(sqliteReal, firstConfig(args))), "float8");
 }
 
 function timestampImpl(...args: any[]): any {
-  return patchBuilder(call(sqliteInteger, firstConfig(args), { mode: "timestamp_ms" }));
+  return markType(patchBuilder(call(sqliteInteger, firstConfig(args), { mode: "timestamp_ms" })), "timestamptz");
 }
 
 function dateImpl(...args: any[]): any {
   const config = typeof args[1] === "object" ? args[1] : typeof args[0] === "object" ? args[0] : {};
-  if (config?.mode === "string") return patchBuilder(call(sqliteText, firstConfig(args)));
-  return patchBuilder(
-    sqliteCustomType<{ data: Date; driverData: string }>({
-      dataType: () => "text",
-      toDriver: (value) =>
-        (value instanceof Date ? value : new Date(value as unknown as string)).toISOString().slice(0, 10),
-      fromDriver: (value) => new Date(`${value}T00:00:00.000Z`),
-    })(firstConfig(args)) as unknown as Builder,
+  if (config?.mode === "string") return markType(patchBuilder(call(sqliteText, firstConfig(args))), "date");
+  return markType(
+    patchBuilder(
+      sqliteCustomType<{ data: Date; driverData: string }>({
+        dataType: () => "text",
+        toDriver: (value) =>
+          (value instanceof Date ? value : new Date(value as unknown as string)).toISOString().slice(0, 10),
+        fromDriver: (value) => new Date(`${value}T00:00:00.000Z`),
+      })(firstConfig(args)) as unknown as Builder,
+    ),
+    "date",
   );
 }
 
 function jsonbImpl(...args: any[]): any {
-  return patchBuilder(jsonType(firstConfig(args)) as unknown as Builder);
+  return markType(patchBuilder(jsonType(firstConfig(args)) as unknown as Builder), "jsonb");
 }
 
 function vectorImpl(...args: any[]): any {
@@ -190,9 +209,12 @@ function vectorImpl(...args: any[]): any {
 export const customType = sqliteCustomType as unknown as typeof pgcore.customType;
 
 function pgEnumImpl(_name: string, values: [string, ...string[]]) {
-  return Object.assign((columnName?: string) => patchBuilder(call(sqliteText, columnName, { enum: values })), {
-    enumValues: values,
-  });
+  return Object.assign(
+    (columnName?: string) => markType(patchBuilder(call(sqliteText, columnName, { enum: values })), "enum"),
+    {
+      enumValues: values,
+    },
+  );
 }
 
 function patchIndexBuilder(builder: any): any {

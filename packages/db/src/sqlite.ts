@@ -180,6 +180,49 @@ export interface SqliteDatabaseHandle {
   close: () => Promise<void>;
 }
 
+type PgCatalogType = { typname: string; typcategory: string; typelem: number };
+
+const PG_TYPES: (PgCatalogType & { oid: number })[] = [
+  { oid: 10, typname: "text", typcategory: "S", typelem: 0 },
+  { oid: 11, typname: "jsonb", typcategory: "U", typelem: 0 },
+  { oid: 12, typname: "_text", typcategory: "A", typelem: 10 },
+  { oid: 13, typname: "uuid", typcategory: "U", typelem: 0 },
+  { oid: 14, typname: "_uuid", typcategory: "A", typelem: 13 },
+  { oid: 15, typname: "integer", typcategory: "N", typelem: 0 },
+  { oid: 16, typname: "boolean", typcategory: "B", typelem: 0 },
+  { oid: 17, typname: "float8", typcategory: "N", typelem: 0 },
+  { oid: 18, typname: "enum", typcategory: "U", typelem: 0 },
+  { oid: 19, typname: "date", typcategory: "D", typelem: 0 },
+  { oid: 20, typname: "timestamptz", typcategory: "T", typelem: 0 },
+];
+
+const schemaColumnTypes = new Map<string, PgCatalogType>();
+for (const table of Object.values(schema)) {
+  if (!table || typeof table !== "object" || !(table as never)[Symbol.for("drizzle:IsDrizzleTable")]) continue;
+  const tableName = (table as never)[Symbol.for("drizzle:Name")] as string;
+  const columns = (table as never)[Symbol.for("drizzle:Columns")] as Record<string, any>;
+  for (const column of Object.values(columns ?? {})) {
+    const marked = column?.config?.__sqlitePgType;
+    let type: PgCatalogType | undefined;
+    if (marked && typeof marked === "object" && "array" in marked) {
+      type =
+        marked.array === "uuid"
+          ? { typname: "_uuid", typcategory: "A", typelem: 13 }
+          : { typname: "_text", typcategory: "A", typelem: 10 };
+    } else if (marked === "jsonb") type = { typname: "jsonb", typcategory: "U", typelem: 0 };
+    else if (marked === "uuid") type = { typname: "uuid", typcategory: "U", typelem: 0 };
+    else if (marked === "boolean") type = { typname: "boolean", typcategory: "B", typelem: 0 };
+    else if (marked === "integer") type = { typname: "integer", typcategory: "N", typelem: 0 };
+    else if (marked === "float8") type = { typname: "float8", typcategory: "N", typelem: 0 };
+    else if (marked === "enum") type = { typname: "enum", typcategory: "U", typelem: 0 };
+    else if (marked === "date") type = { typname: "date", typcategory: "D", typelem: 0 };
+    else if (marked === "timestamptz") type = { typname: "timestamptz", typcategory: "T", typelem: 0 };
+    else if (marked === "text" || column?.columnType === "SQLiteText")
+      type = { typname: "text", typcategory: "S", typelem: 0 };
+    if (type) schemaColumnTypes.set(`${tableName}.${column.name}`, type);
+  }
+}
+
 /**
  * Opens the embedded database. All statements share one SQLite connection. A transaction holds
  * the connection's mutex from BEGIN to COMMIT; statements outside it wait, while statements in
@@ -215,6 +258,20 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     table_schema text not null, table_name text not null, column_name text not null,
     ordinal_position integer not null, data_type text not null, is_nullable text not null
   )`);
+  sqlite.exec("create table if not exists pg_namespace (oid integer primary key, nspname text not null)");
+  sqlite.exec("insert or ignore into pg_namespace (oid, nspname) values (1, 'public')");
+  sqlite.exec(
+    "create table if not exists pg_type (oid integer primary key, typname text not null, typcategory text not null, typelem integer not null)",
+  );
+  sqlite.exec(
+    "create table if not exists pg_class (oid integer primary key, relname text not null, relnamespace integer not null, relkind text not null, relispartition integer not null)",
+  );
+  sqlite.exec(
+    "create table if not exists pg_attribute (attrelid integer not null, attname text not null, attnum integer not null, atttypid integer not null, attisdropped integer not null, attgenerated text not null)",
+  );
+  sqlite.exec(
+    "create table if not exists pg_constraint (oid integer primary key, contype text not null, conrelid integer not null, confrelid integer not null, conkey text not null, confkey text not null)",
+  );
   const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
   const zoneInsert = sqlite.prepare("insert or ignore into pg_timezone_names (name) values (?)");
   for (const zone of zones) zoneInsert.run(zone);
@@ -249,6 +306,63 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
           column.type.toLowerCase(),
           column.notnull ? "NO" : "YES",
         );
+    }
+    sqlite.exec("delete from pg_type");
+    const insertType = sqlite.prepare("insert into pg_type values (?, ?, ?, ?)");
+    for (const type of PG_TYPES) insertType.run(type.oid, type.typname, type.typcategory, type.typelem);
+    sqlite.exec("delete from pg_class");
+    sqlite.exec("delete from pg_attribute");
+    sqlite.exec("delete from pg_constraint");
+    const insertClass = sqlite.prepare("insert into pg_class values (?, ?, 1, 'r', 0)");
+    const insertAttribute = sqlite.prepare("insert into pg_attribute values (?, ?, ?, ?, 0, '')");
+    const insertConstraint = sqlite.prepare("insert into pg_constraint values (?, 'f', ?, ?, ?, ?)");
+    const tableOids = new Map<string, number>();
+    let oid = 1000;
+    for (const table of tables.filter((row) => row.type === "table" && !internalCatalog(row.name))) {
+      tableOids.set(table.name, oid);
+      insertClass.run(oid, table.name);
+      oid += 1;
+    }
+    let constraintOid = 5000;
+    for (const [tableName, tableOid] of tableOids) {
+      const columns = sqlite.query("select * from pragma_table_info(?)").all(tableName) as {
+        cid: number;
+        name: string;
+      }[];
+      for (const column of columns) {
+        const type = schemaColumnTypes.get(`${tableName}.${column.name}`) ?? {
+          typname: "integer",
+          typcategory: "N",
+          typelem: 0,
+        };
+        const typeOid = PG_TYPES.find((row) => row.typname === type.typname)?.oid ?? 15;
+        insertAttribute.run(tableOid, column.name, column.cid + 1, typeOid);
+      }
+      const keys = sqlite.query("select * from pragma_foreign_key_list(?)").all(tableName) as {
+        id: number;
+        seq: number;
+        table: string;
+        from: string;
+        to: string;
+      }[];
+      const grouped = new Map<number, typeof keys>();
+      for (const key of keys) {
+        const rows = grouped.get(key.id) ?? [];
+        rows.push(key);
+        grouped.set(key.id, rows);
+      }
+      for (const rows of grouped.values()) {
+        const targetOid = tableOids.get(rows[0]?.table ?? "");
+        if (!targetOid) continue;
+        const ordered = rows.sort((a, b) => a.seq - b.seq);
+        insertConstraint.run(
+          constraintOid++,
+          tableOid,
+          targetOid,
+          JSON.stringify(ordered.map((row) => (columns.find((column) => column.name === row.from)?.cid ?? 0) + 1)),
+          JSON.stringify(ordered.map((row) => row.seq + 1)),
+        );
+      }
     }
   };
 
@@ -529,6 +643,12 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       }
       return method === "get" ? (objectRows ? {} : []) : [];
     }
+    if (/^\s*create\s+sequence\s/i.test(text)) {
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
+    if (/^\s*create\s+function\s+"?canary_json"?/i.test(text)) {
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
     if (/^\s*drop\s+function\s+"?connector_connections_fill_tool_prefix"?/i.test(text)) {
       sqlite.exec('drop trigger if exists "connector_connections_fill_tool_prefix"');
       return method === "get" ? (objectRows ? {} : []) : [];
@@ -573,7 +693,10 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     }
     const explain = /^\s*explain\s+(?:\([^)]*\)\s*)?([\s\S]+)$/i.exec(text);
     const translated = translateCached(explain?.[1] ?? text);
-    if (/\binformation_schema_(?:columns|tables)\b/.test(translated)) refreshInformationSchema();
+    if (
+      /\binformation_schema_(?:columns|tables)\b|\bpg_(?:class|namespace|attribute|type|constraint)\b/.test(translated)
+    )
+      refreshInformationSchema();
     const normalized = params.map(normalizeParam);
     const moved = sqliteParamRotation(translated);
     const rotated = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;

@@ -120,6 +120,7 @@ function leftOperand(sql: string, operatorAt: number): [number, number] | null {
   } else {
     while (start > 0 && isIdent(sql[start - 1])) start--;
     if (start === end) return null;
+    if (sql[start - 1] === "$" && /^\d+$/.test(sql.slice(start, end))) start--;
   }
   start = extendLeftQualifier(sql, start);
   return [start, end];
@@ -820,7 +821,7 @@ function replaceJsonArrayElements(sql: string) {
     let after = out.slice(pos, scopeEnd);
     const escapeIdent = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const replaceBare = (text: string, name: string, replacement: string) =>
-      text.replace(new RegExp(`(^|[^\\w."])${escapeIdent(name)}(?![\\w"])`, "gi"), `$1${replacement}`);
+      text.replace(new RegExp(`(^|[^\\w."])${escapeIdent(name)}(?![\\w".])`, "gi"), `$1${replacement}`);
     const escapedAlias = escapeIdent(alias);
     if (alias && column !== "value") {
       const reference = new RegExp(`\\b${escapedAlias}\\s*\\.\\s*${escapeIdent(column)}\\b`, "gi");
@@ -890,7 +891,7 @@ function replaceUnnest(sql: string) {
     let after = out.slice(pos, scopeEnd);
     const escapeIdent = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const replaceBare = (text: string, name: string, replacement: string) =>
-      text.replace(new RegExp(`(^|[^\\w."])${escapeIdent(name)}(?![\\w"])`, "gi"), `$1${replacement}`);
+      text.replace(new RegExp(`(^|[^\\w."])${escapeIdent(name)}(?![\\w".])`, "gi"), `$1${replacement}`);
     if (alias) {
       const escapedAlias = escapeIdent(alias);
       if (ordinalColumn) {

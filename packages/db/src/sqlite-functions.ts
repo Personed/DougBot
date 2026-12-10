@@ -369,6 +369,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     "pg_now_monotonic",
     "pg_current_date",
     "pg_current_xact_id",
+    "nextval",
     "txid_current",
     "pg_current_snapshot",
   ]);
@@ -503,6 +504,38 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("pg_array_build", (...args) => JSON.stringify(args), { varargs: true });
   fn("pg_array_json", (value) => JSON.stringify(arrayValue(value)));
   fn("pg_in_array", (value, array) => (arrayValue(array).some((item) => same(item, value)) ? 1 : 0));
+  const sequences = new Map<string, number>();
+  fn("nextval", (name) => {
+    const key = String(name);
+    const value = (sequences.get(key) ?? 0) + 1;
+    sequences.set(key, value);
+    return value;
+  });
+  const canaryValue = (value: unknown, path: string, keep: string[]): unknown => {
+    if (keep.includes(path)) return value;
+    if (typeof value === "string") {
+      if (
+        /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z)$/.test(
+          value,
+        )
+      )
+        return value;
+      return path;
+    }
+    if (Array.isArray(value)) return value.map((item) => canaryValue(item, path, keep));
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value as Record<string, unknown>).map(([key, item]) => [
+          key,
+          canaryValue(item, `${path}.${key}`, keep),
+        ]),
+      );
+    }
+    return value;
+  };
+  fn("canary_json", (value, path, keep) =>
+    JSON.stringify(canaryValue(parseJson(value), String(path), arrayValue(keep).map(String))),
+  );
   fn("cardinality", (value) => arrayValue(value).length);
   fn("pg_array_overlap", (left, right) =>
     arrayValue(left).some((item) => arrayValue(right).some((other) => same(item, other))) ? 1 : 0,
