@@ -2,6 +2,8 @@ package main
 
 import (
 	"database/sql"
+
+	"go.mau.fi/whatsmeow"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -172,6 +174,12 @@ func TestStickerURLAllowedOnlySignedWebhookOrigin(t *testing.T) {
 		if got := stickerURLAllowed(hook, raw); got != want {
 			t.Fatalf("%s: got %v want %v", raw, got, want)
 		}
+	}
+}
+
+func TestStickerUploadsUseImageKeys(t *testing.T) {
+	if got := mediaType("sticker"); got != whatsmeow.MediaImage {
+		t.Fatalf("sticker media keys %q", got)
 	}
 }
 

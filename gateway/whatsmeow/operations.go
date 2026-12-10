@@ -160,6 +160,8 @@ func mediaType(kind string) whatsmeow.MediaType {
 		return whatsmeow.MediaVideo
 	case "audio":
 		return whatsmeow.MediaAudio
+	case "sticker":
+		return whatsmeow.MediaImage
 	default:
 		return whatsmeow.MediaDocument
 	}
