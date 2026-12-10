@@ -242,8 +242,8 @@ describe("sending", () => {
     expect((await messageOf(clipId))?.body).toBe("oi");
   });
 
-  test("the removed compose speech service's old address is ignored on upgrade", async () => {
-    expect(envSpeechEngines("local", { local: { baseUrl: "http://speech:8000/v1" } })).toEqual([]);
+  test("a local speech server at the compose address stays available", async () => {
+    expect(envSpeechEngines("local", { local: { baseUrl: "http://speech:8000/v1" } })).toHaveLength(1);
     expect(envSpeechEngines("local", { local: { baseUrl: "http://local-speech.test/v1" } })).toHaveLength(1);
   });
 
