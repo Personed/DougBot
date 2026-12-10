@@ -293,8 +293,10 @@ async function dump(dir: string, out: string | undefined): Promise<number> {
   } finally {
     await handle.close();
   }
-  if (out) copyFileSync(db, resolve(out));
-  else await Bun.write(Bun.stdout, readFileSync(db));
+  if (out) {
+    copyFileSync(db, resolve(out));
+    if (process.platform !== "win32") chmodSync(resolve(out), 0o600);
+  } else await Bun.write(Bun.stdout, readFileSync(db));
   return EXIT.ok;
 }
 
@@ -308,6 +310,7 @@ async function restore(dir: string, input: string): Promise<number> {
   }
   mkdirSync(join(dir, "data"), { recursive: true, mode: 0o700 });
   copyFileSync(resolve(input), files.db);
+  if (process.platform !== "win32") chmodSync(files.db, 0o600);
   try {
     const handle = openSqliteDatabase(files.db);
     try {

@@ -204,6 +204,7 @@ test("db check, dump, and restore", async () => {
   const dumpFile = join(root, "dump.db");
   expect((await run("db", "dump", "--out", dumpFile)).code).toBe(0);
   expect(statSync(dumpFile).size).toBeGreaterThan(0);
+  if (process.platform !== "win32") expect(statSync(dumpFile).mode & 0o777).toBe(0o600);
   // This version can open it: a restore never writes over it.
   expect((await run("db", "restore", "--in", dumpFile)).code).toBe(1);
 
