@@ -205,6 +205,18 @@ function partsInZone(ms: number, zone: unknown) {
   }
 }
 
+function postgresRegex(pattern: unknown, flags: unknown) {
+  let source = String(pattern ?? "");
+  let wide = false;
+  source = source.replace(/\\U([0-9a-fA-F]{8})/g, (_m, hex) => {
+    wide = true;
+    return `\\u{${Number.parseInt(hex, 16).toString(16)}}`;
+  });
+  const seen = new Set(String(flags ?? "").split(""));
+  if (wide) seen.add("u");
+  return new RegExp(source, [...seen].join(""));
+}
+
 function hashText(value: unknown) {
   const text = String(value ?? "");
   let hash = 2166136261;
@@ -483,7 +495,8 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("pg_json_any_key", (value, keys) =>
     arrayValue(keys).some((key) => {
       const parsed = parseJson(value);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) && String(key) in parsed;
+      if (Array.isArray(parsed)) return parsed.some((item) => same(item, key));
+      return parsed && typeof parsed === "object" && String(key) in parsed;
     })
       ? 1
       : 0,
@@ -491,7 +504,8 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("pg_json_all_keys", (value, keys) =>
     arrayValue(keys).every((key) => {
       const parsed = parseJson(value);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) && String(key) in parsed;
+      if (Array.isArray(parsed)) return parsed.some((item) => same(item, key));
+      return parsed && typeof parsed === "object" && String(key) in parsed;
     })
       ? 1
       : 0,
@@ -666,7 +680,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("pg_snapshot_xmin", (value) => Number(value) || xact);
   fn("pg_regex_match", (value, pattern, flags) => {
     try {
-      return new RegExp(String(pattern ?? ""), String(flags ?? "")).test(String(value ?? "")) ? 1 : 0;
+      return postgresRegex(pattern, flags).test(String(value ?? "")) ? 1 : 0;
     } catch {
       return 0;
     }
@@ -801,7 +815,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     (value, pattern, flags) => {
       if (value == null) return null;
       try {
-        return JSON.stringify(String(value).split(new RegExp(String(pattern), String(flags ?? ""))));
+        return JSON.stringify(String(value).split(postgresRegex(pattern, flags)));
       } catch {
         return JSON.stringify([String(value)]);
       }
@@ -823,7 +837,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     (value, pattern, replacement, flags) => {
       try {
         return String(value ?? "").replace(
-          new RegExp(String(pattern), String(flags ?? "").includes("g") ? "g" : ""),
+          postgresRegex(pattern, String(flags ?? "").includes("g") ? "g" : ""),
           String(replacement ?? ""),
         );
       } catch {

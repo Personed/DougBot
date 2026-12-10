@@ -69,6 +69,23 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
     }
   });
 
+  test("a string id parameter is removed from a JSON array, never used in numeric subtraction", async () => {
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      handle.sqlite.exec(
+        'create table compat_meta (meta text); insert into compat_meta values (\'{"steeredRunIds":["run-old"]}\')',
+      );
+      const id = "run-old";
+      const row = (await handle.db.execute(sql`
+        select (coalesce(meta->'steeredRunIds', '[]'::jsonb) - ${id}::text) || jsonb_build_array(${id}::text) as ids
+        from compat_meta
+      `)) as unknown as { ids: string[] }[];
+      expect(row).toEqual([{ ids: ["run-old"] }]);
+    } finally {
+      await handle.close();
+    }
+  });
+
   test("PostgreSQL locking clauses and bare unnest aliases are translated away", () => {
     expect(translatePostgresSql("select * from runs for update of runs")).toBe("select * from runs ");
     expect(translatePostgresSql("select a.id from x cross join lateral unnest(x.ids) as a(id)")).toBe(

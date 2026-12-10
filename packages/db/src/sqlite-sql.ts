@@ -533,6 +533,7 @@ function replaceDateCasts(sql: string) {
 function stripCasts(sql: string) {
   let out = sql;
   out = out.replace(/\?::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "pg_timestamp(?)");
+  out = out.replace(/\?::interval/gi, "pg_interval_ms(?)");
   out = out.replace(/(\([^()]*->>[^()]*\))::boolean/gi, "pg_boolean($1)");
   out = out.replace(/'((?:(?:''|[^']))*)'::jsonb/gi, (_m, literal) => jsonbLiteral(String(literal)));
   out = out.replace(
@@ -1331,11 +1332,14 @@ export function translatePostgresSql(input: string) {
   sql = replaceInfix(sql, "&&", (left, right) => `pg_array_overlap(${left}, ${right})`);
   sql = replaceInfix(sql, "||", (left, right) => `pg_concat_or_json(${left}, ${right})`);
   sql = replaceInfix(sql, "#-", (left, right) => `pg_json_remove_path(${left}, ${right})`);
-  sql = replaceInfix(sql, "-", (left, right) =>
-    /^'[^']*'$/.test(right.trim()) && !/^'\d+(?:\.\d+)?'$/.test(right.trim())
-      ? `pg_json_remove(${left}, ${right})`
-      : null,
-  );
+  sql = replaceInfix(sql, "-", (left, right) => {
+    const text = right.trim();
+    const quotedString = /^'[^']*'$/.test(text) && !/^'\d+(?:\.\d+)?'$/.test(text);
+    // Drizzle parameters lose their PostgreSQL `::text` cast with the other casts. The JSON uses in the app all
+    // subtract a string id from a JSON value produced by a JSON operator/function; arithmetic on numbers never does.
+    const jsonLeft = /coalesce\s*\(\s*pg_json|pg_json_remove/.test(left);
+    return quotedString || (text === "?" && jsonLeft) ? `pg_json_remove(${left}, ${right})` : null;
+  });
   sql = replaceInfix(sql, "?|", (left, right) => `pg_json_any_key(${left}, ${right})`, true);
   sql = replaceInfix(sql, "?&", (left, right) => `pg_json_all_keys(${left}, ${right})`, true);
   sql = replaceInfix(sql, "?", (left, right) => `pg_json_key(${left}, ${right})`, true);

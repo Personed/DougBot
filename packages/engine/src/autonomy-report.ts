@@ -218,9 +218,15 @@ export function autonomySql(range: AutonomyRange) {
       select r.id, r.org_id, r.agent_id, r.trigger_message_id, r.trigger, r.status, r.error, r.background,
         (r.created_at at time zone 'UTC')::date as day, rm.body as reply_body, rd.needs_agent_score as reply_need,
         coalesce(rm.meta ? 'stepLimit', false) as reply_limit,
-        r.status = 'done' and not f.posted and not r.background as quiet,
+        r.status = 'done' and not coalesce(f.posted, false) and not r.background as quiet,
         r.status = 'done' and coalesce(e.ending->>'outcome' = 'done', false) as ended, e.ending->>'rule' as end_rule,
-        coalesce(e.ending->>'stalled' = 'true', false) as end_stalled, f.*
+        coalesce(e.ending->>'stalled' = 'true', false) as end_stalled,
+        coalesce(f.posted, false) as posted,
+        coalesce(f.acted, false) as acted,
+        f.nudged_at,
+        f.untried_at,
+        coalesce(f.held_back, false) as held_back,
+        coalesce(f.wrapped_up, false) as wrapped_up
       from agent_runs r
       join orgs o on o.id = r.org_id
       left join messages rm on rm.org_id = r.org_id and rm.id = r.reply_message_id
