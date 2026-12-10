@@ -474,7 +474,9 @@ export async function createSkillAsAgent(
       slug: skills.slug,
       name: skills.name,
       description: sql<string>`coalesce(${skillRevisions.description}, ${skills.description})`,
-      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
     })
     .from(agentSkills)
     .innerJoin(skills, eq(skills.id, agentSkills.skillId))
@@ -1038,7 +1040,9 @@ export async function saveReviewedSkill(
           slug: skills.slug,
           name: skills.name,
           description: sql<string>`coalesce(${skillRevisions.description}, ${skills.description})`,
-          metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+          metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+            (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+          ),
         })
         .from(agentSkills)
         .innerJoin(skills, eq(skills.id, agentSkills.skillId))

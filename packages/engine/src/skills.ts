@@ -2281,7 +2281,9 @@ export async function enabledSkills(db: Database, orgId: string, agentId: string
       houseSkill: skills.houseSkill,
       origin: skills.origin,
       ownerAgentId: skills.ownerAgentId,
-      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
       hasOwnText: sql<boolean>`btrim(${skills.body}) <> ''`,
     })
     .from(agentSkills)
