@@ -797,6 +797,12 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("txid_current", () => xact++);
   fn("pg_current_snapshot", () => xact);
   fn("pg_xid", (value) => Number(value));
+  fn("pg_div", (left, right) => {
+    if (left == null || right == null) return null;
+    if (Number(right) === 0) throw new Error("division by zero");
+    const out = Number(left) / Number(right);
+    return Number.isInteger(Number(left)) && Number.isInteger(Number(right)) ? Math.trunc(out) : out;
+  });
   fn("pg_snapshot_xmax", (value) => Number(value) || xact);
   fn("pg_snapshot_xmin", (value) => Number(value) || xact);
   fn("pg_regex_match", (value, pattern, flags) => {

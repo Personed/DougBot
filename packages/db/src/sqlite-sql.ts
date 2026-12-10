@@ -1417,6 +1417,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceInfix(sql, "&&", (left, right) => `pg_array_overlap(${left}, ${right})`);
   sql = replaceInfix(sql, "||", (left, right) => `pg_concat_or_json(${left}, ${right})`);
   sql = replaceInfix(sql, "#-", (left, right) => `pg_json_remove_path(${left}, ${right})`);
+  sql = replaceInfix(sql, "/", (left, right) => `pg_div(${left}, ${right})`);
   sql = replaceInfix(sql, "-", (left, right) => {
     const text = right.trim();
     const quotedString = /^'[^']*'$/.test(text) && !/^'\d+(?:\.\d+)?'$/.test(text);
