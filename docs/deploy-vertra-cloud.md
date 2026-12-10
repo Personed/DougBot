@@ -28,9 +28,9 @@ Resultado em 2026-12-10, após boot completo em volume novo:
 | Log do app | `applying database migrations`, depois `listening`, sem erro de migração |
 | Banco SQLite | `/app/data/dougbot.db` criado; 290 tabelas |
 | Banco do WhatsApp | `/app/data/whatsapp.db` criado |
-| Persistência | após `down` + `up` sem `-v`, `dougbot.db` e `whatsapp.db` continuaram presentes e `/status` respondeu 200 |
-| Memória total (`memory.current` dos dois cgroups) | 162.635.776 bytes (155,1 MiB) |
-| Memória exibida por `docker stats` | 133,8 MiB app + 7,7 MiB gateway = 141,5 MiB |
+| Persistência | após `down` + `up` sem `-v`, `dougbot.db` e `whatsapp.db` continuaram presentes; `/api/health` e `/status` responderam 200 |
+| Memória total (`memory.current` dos dois cgroups) | 157.499.392 bytes (150,2 MiB) no primeiro boot; 143.577.088 bytes (136,9 MiB) após recriação |
+| Memória exibida por `docker stats` após recriação | 128,5 MiB app + 5,6 MiB gateway = 134,1 MiB |
 
 A medida estrita de cgroup ficou abaixo da meta de 200 MiB. O boot foi testado com os dois containers rodando como UID/GID `1000:1000`, root filesystem read-only, `no-new-privileges` e capabilities removidas.
 
