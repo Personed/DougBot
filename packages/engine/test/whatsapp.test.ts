@@ -343,9 +343,10 @@ describe("sending a file", () => {
     expect((await sendIt({ mimeType: "application/pdf", fileName: "proposta.pdf" })).kind).toBe("document");
     // A GIF or a MOV isn't one WhatsApp draws from here: it goes as a file.
     expect((await sendIt({ mimeType: "image/gif", fileName: "anim.gif" })).kind).toBe("document");
+    const voiceName = Bun.which("ffmpeg") ? "voice.ogg" : "voice.webm";
     expect(gateway.calls.filter((c) => c.op === "file").map((c) => [c.kind, c.fileName, c.caption])).toEqual([
       ["image", "foto.png", "olha"],
-      ["audio", "voice.ogg", ""],
+      ["audio", voiceName, ""],
       ["document", "proposta.pdf", ""],
       ["document", "anim.gif", ""],
     ]);
