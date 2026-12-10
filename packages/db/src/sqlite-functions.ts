@@ -509,6 +509,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     { varargs: true },
   );
   fn("jsonb_typeof", (value) => {
+    if (value == null) return null;
     const parsed = parseJson(value);
     if (parsed === null) return "null";
     if (Array.isArray(parsed)) return "array";
@@ -534,7 +535,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     }
     return current === undefined ? 0 : 1;
   });
-  fn("jsonb_array_length", (value) => arrayValue(value).length);
+  fn("jsonb_array_length", (value) => (value == null ? null : arrayValue(value).length));
   fn(
     "jsonb_build_object",
     (...args) => {
@@ -778,14 +779,18 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     const sep = String(delimiter ?? "");
     return JSON.stringify(sep ? text.split(sep) : [...text]);
   });
-  fn("regexp_split_to_array", (value, pattern, flags) => {
-    if (value == null) return null;
-    try {
-      return JSON.stringify(String(value).split(new RegExp(String(pattern), String(flags ?? ""))));
-    } catch {
-      return JSON.stringify([String(value)]);
-    }
-  });
+  fn(
+    "regexp_split_to_array",
+    (value, pattern, flags) => {
+      if (value == null) return null;
+      try {
+        return JSON.stringify(String(value).split(new RegExp(String(pattern), String(flags ?? ""))));
+      } catch {
+        return JSON.stringify([String(value)]);
+      }
+    },
+    { varargs: true },
+  );
   fn("btrim", (value, chars) => {
     if (value == null) return null;
     const text = String(value);

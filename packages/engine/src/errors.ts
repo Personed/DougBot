@@ -146,11 +146,12 @@ export class MissingCredentialError extends Error {
   }
 }
 
-/** Unique-violation detection that works with postgres.js and PGlite. */
+/** Unique-violation detection that works with postgres.js, PGlite and SQLite. */
 export function isUniqueViolation(error: unknown): boolean {
   let e: unknown = error;
   for (let i = 0; i < 4 && e; i++) {
-    if ((e as { code?: string }).code === "23505") return true;
+    if ((e as { code?: string }).code === "23505" || (e as { code?: string }).code === "SQLITE_CONSTRAINT_UNIQUE")
+      return true;
     e = (e as { cause?: unknown }).cause;
   }
   return false;

@@ -191,6 +191,7 @@ function replaceInfix(
               "union",
               "except",
               "intersect",
+              "as",
               "is",
               "in",
               "like",
@@ -307,11 +308,16 @@ function findTopLevelKeyword(sql: string, keyword: string, start = 0) {
  * the partition ordering is what defines which row PostgreSQL would have chosen.
  */
 const distinctOnRotations = new Map<string, number>();
+const parameterRepeats = new Map<string, number>();
 let distinctOnMoved = 0;
 
 /** How many trailing input parameters the DISTINCT ON rewrite moves ahead of the rest. */
 export function sqliteParamRotation(translated: string) {
   return distinctOnRotations.get(translated) ?? 0;
+}
+
+export function sqliteParameterRepeat(translated: string) {
+  return parameterRepeats.get(translated) ?? 1;
 }
 
 function countParameters(text: string) {
@@ -328,24 +334,77 @@ function countParameters(text: string) {
 }
 
 function rewriteDistinctOn(input: string) {
-  const match = /select\s+distinct\s+on\s*\(/i.exec(input);
-  if (!match || input.slice(0, match.index).trim() !== "") return input;
-  const open = input.indexOf("(", match.index + match[0].length - 1);
-  const close = scanBalanced(input, open);
-  if (close <= open) return input;
-  const keys = input.slice(open + 1, close - 1).trim();
-  const fromAt = findTopLevelKeyword(input, "from", close);
-  const orderAt = fromAt >= 0 ? findTopLevelKeyword(input, "order by", fromAt) : -1;
-  if (fromAt < 0 || orderAt < 0) return input;
-  const limitAt = findTopLevelKeyword(input, "limit", orderAt);
-  const endOrder = limitAt >= 0 ? limitAt : input.length;
-  const selection = input.slice(close, fromAt).trim();
-  const fromWhere = input.slice(fromAt, orderAt).trim();
-  const order = input.slice(orderAt + "order by".length, endOrder).trim();
-  const trailing = limitAt >= 0 ? input.slice(limitAt) : "";
-  const rewritten = `${input.slice(0, match.index)}select * from (select ${selection}, row_number() over (partition by ${keys} order by ${order}) as __dougbot_distinct_on_rn ${fromWhere}) __dougbot_distinct_on where __dougbot_distinct_on_rn = 1 ${trailing}`;
-  distinctOnMoved = countParameters(order);
-  return rewritten;
+  const rewriteAt = (sql: string, at: number, direct: boolean) => {
+    const match = /select\s+distinct\s+on\s*\(/i.exec(sql.slice(at));
+    if (!match || match.index !== 0) return null;
+    const open = sql.indexOf("(", at + match[0].length - 1);
+    const close = scanBalanced(sql, open);
+    if (close <= open) return null;
+    let end = sql.length;
+    if (!direct) {
+      let depth = 0;
+      for (let i = 0; i < at; i++) {
+        const c = sql[i]!;
+        if (c === "'" || c === '"' || c === "`") {
+          i = scanQuoted(sql, i) - 1;
+          continue;
+        }
+        if (c === "(") depth++;
+        else if (c === ")") depth--;
+      }
+      let current = depth;
+      for (let i = close; i < sql.length; i++) {
+        const c = sql[i]!;
+        if (c === "'" || c === '"' || c === "`") {
+          i = scanQuoted(sql, i) - 1;
+          continue;
+        }
+        if (c === "(") current++;
+        else if (c === ")") {
+          current--;
+          if (current < depth) {
+            end = i;
+            break;
+          }
+        }
+      }
+    }
+    const body = sql.slice(at, end);
+    const keys = sql.slice(open + 1, close - 1).trim();
+    const fromAt = findTopLevelKeyword(body, "from", close - at);
+    const orderAt = fromAt >= 0 ? findTopLevelKeyword(body, "order by", fromAt) : -1;
+    if (fromAt < 0 || orderAt < 0) return null;
+    const limitAt = findTopLevelKeyword(body, "limit", orderAt);
+    const endOrder = limitAt >= 0 ? limitAt : body.length;
+    const selection = body.slice(close - at, fromAt).trim();
+    const fromWhere = body.slice(fromAt, orderAt).trim();
+    const order = body.slice(orderAt + "order by".length, endOrder).trim();
+    const trailing = limitAt >= 0 ? body.slice(limitAt) : "";
+    const moved = countParameters(order);
+    // Nested rewrites move ORDER BY parameters ahead of the statement's other placeholders. Only a
+    // parameterless ordering is safe there; the direct statement carries a rotation for its driver.
+    if (!direct && moved > 0) return null;
+    const rewritten = `${sql.slice(0, at)}select * from (select ${selection}, row_number() over (partition by ${keys} order by ${order}) as __dougbot_distinct_on_rn ${fromWhere}) __dougbot_distinct_on where __dougbot_distinct_on_rn = 1 ${trailing}${sql.slice(end)}`;
+    return { rewritten, moved };
+  };
+
+  const direct = /select\s+distinct\s+on\s*\(/i.exec(input);
+  if (direct && input.slice(0, direct.index).trim() === "") {
+    const rewritten = rewriteAt(input, direct.index, true);
+    if (!rewritten) return input;
+    distinctOnMoved = rewritten.moved;
+    return rewritten.rewritten;
+  }
+
+  let out = input;
+  for (let guard = 0; guard < 100; guard++) {
+    const match = /select\s+distinct\s+on\s*\(/i.exec(out);
+    if (!match) return out;
+    const rewritten = rewriteAt(out, match.index, false);
+    if (!rewritten) return out;
+    out = rewritten.rewritten;
+  }
+  return out;
 }
 
 function replaceArrayConstructors(sql: string) {
@@ -798,6 +857,112 @@ function replaceArrayConstructorQueries(sql: string) {
   return out;
 }
 
+function keywordAt(sql: string, keyword: string, at: number) {
+  if (sql.slice(at, at + keyword.length).toLowerCase() !== keyword) return false;
+  const before = at === 0 ? " " : sql[at - 1]!;
+  const after = sql[at + keyword.length] ?? " ";
+  return !/[\w"]/.test(before) && !/[\w"]/.test(after);
+}
+
+function lastTopLevelKeyword(sql: string, keyword: string, before: number) {
+  let depth = 0;
+  let found = -1;
+  for (let i = 0; i < before; i++) {
+    const c = sql[i]!;
+    if (c === "'" || c === '"' || c === "`") {
+      i = scanQuoted(sql, i) - 1;
+      continue;
+    }
+    if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (depth === 0 && /\s/.test(c) && keywordAt(sql, keyword, i + 1)) found = i + 1;
+    else if (depth === 0 && i === 0 && keywordAt(sql, keyword, i)) found = i;
+  }
+  return found;
+}
+
+/**
+ * PostgreSQL grouping sets become one UNION ALL branch per set. Repeating the query repeats its placeholders in
+ * the same order, which the driver mirrors through sqliteParameterRepeat.
+ */
+function rewriteGroupingSets(sql: string) {
+  const groupMatch = /\bgroup\s+by\s+grouping\s+sets\s*/i.exec(sql);
+  if (!groupMatch) return { sql, repeat: 1 };
+  const pos = skipSpace(sql, groupMatch.index + groupMatch[0].length);
+  if (sql[pos] !== "(") return { sql, repeat: 1 };
+  const setsEnd = scanBalanced(sql, pos);
+  if (setsEnd === pos) return { sql, repeat: 1 };
+  const setsText = sql.slice(pos + 1, setsEnd - 1);
+  const sets = splitTopLevel(setsText).map((part) => {
+    const inner = part.trim().replace(/^\(/, "").replace(/\)$/, "");
+    return inner.trim() ? splitTopLevel(inner).map((column) => column.trim().replace(/^"|"$/g, "")) : [];
+  });
+  if (!sets.length) return { sql, repeat: 1 };
+  const fromAt = lastTopLevelKeyword(sql, "from", groupMatch.index);
+  const selectAt = fromAt >= 0 ? lastTopLevelKeyword(sql, "select", fromAt) : -1;
+  if (fromAt < 0 || selectAt < 0) return { sql, repeat: 1 };
+  const prefix = sql.slice(0, selectAt);
+  const selectList = sql.slice(selectAt + "select".length, fromAt).trim();
+  const fromWhere = sql.slice(fromAt, groupMatch.index).trim();
+  const suffix = sql.slice(setsEnd).trim();
+  const columns = [...new Set(sets.flat())];
+  const escapeRe = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const branches = sets.map((set) => {
+    const items = splitTopLevel(selectList).map((item) => {
+      let out = item.trim();
+      for (const column of columns) {
+        const grouped = set.includes(column) ? 0 : 1;
+        out = out.replace(new RegExp(`\\bgrouping\\s*\\(\\s*"?${escapeRe(column)}"?\\s*\\)`, "gi"), String(grouped));
+        const bare = new RegExp(`^"?${escapeRe(column)}"?(\\s+as\\s+(?:"[^"]+"|[a-z_]\\w*))?$`, "i");
+        if (!set.includes(column) && bare.test(out)) out = out.replace(bare, `null as "${column}"`);
+      }
+      return out;
+    });
+    const groupBy = set.length ? ` group by ${set.map((column) => `"${column}"`).join(", ")}` : "";
+    return `select * from (${prefix}select ${items.join(", ")} ${fromWhere}${groupBy})`;
+  });
+  return { sql: `${branches.join(" union all ")}${suffix ? ` ${suffix}` : ""}`, repeat: sets.length };
+}
+
+/** SQLite takes VALUES in FROM but not PostgreSQL's column aliases after its table alias. */
+function replaceValuesColumnAliases(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const match = /\(\s*values\s*\(/i.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const close = scanBalanced(out, open);
+    if (close === open) return out;
+    const pos = skipSpace(out, close);
+    const aliasMatch = /^(?:as\s+)?([a-z_]\w*)\s*\(/i.exec(out.slice(pos));
+    if (!aliasMatch) return out;
+    const alias = aliasMatch[1]!;
+    const colsOpen = pos + aliasMatch[0].length - 1;
+    const colsEnd = scanBalanced(out, colsOpen);
+    if (colsEnd === colsOpen) return out;
+    const columns = splitTopLevel(out.slice(colsOpen + 1, colsEnd - 1)).map((column) => column.trim());
+    const values = out.slice(open, close);
+    const selections = columns
+      .map((column, index) => `column${index + 1} as "${column.replace(/^"|"$/g, "")}"`)
+      .join(", ");
+    out = `${out.slice(0, match.index)}(select ${selections} from ${values}) as ${alias}${out.slice(colsEnd)}`;
+  }
+  return out;
+}
+
+/** PostgreSQL can project unnest as a row-producing SELECT item; SQLite needs json_each in FROM. */
+function replaceProjectedUnnest(sql: string) {
+  let out = sql.replace(
+    /\bselect\s+unnest\s*\(([^()]+)\)\s+from\s+((?:"[^"]+"|[a-z_]\w*))/gi,
+    "select u.value from $2, json_each(pg_array_json($1)) as u",
+  );
+  out = out.replace(
+    /\bselect\s+unnest\s*\(([^()]+)\)(?!\s+from\b)/gi,
+    "select value from json_each(pg_array_json($1))",
+  );
+  return out;
+}
+
 /** PostgreSQL object-key rows are SQLite json_each keys. */
 function replaceJsonObjectKeys(sql: string) {
   return sql.replace(
@@ -842,6 +1007,14 @@ function rewriteDeleteUsing(sql: string) {
   rest = rest.replace(alias, `${target}.`);
   returning = returning.replace(alias, `${target}.`);
   return `${sql.slice(0, match.index)}delete from ${target} where exists (select 1 from ${source} ${sourceAlias} where ${rest}) ${returning}`;
+}
+
+/** SQLite conflict targets name bare indexed columns, not PostgreSQL's table-qualified references. */
+function rewriteConflictTargets(sql: string) {
+  return sql.replace(/\bon\s+conflict\s*\(([^)]*)\)/gi, (_whole, columns) => {
+    const bare = String(columns).replace(/"[^"]+"\s*\.\s*("[^"]+")/g, "$1");
+    return `on conflict (${bare})`;
+  });
 }
 
 /** PostgreSQL target aliases are rewritten to the target name inside the update statement only. */
@@ -1063,6 +1236,8 @@ function unwrapParenthesizedCteSelect(sql: string) {
 export function translatePostgresSql(input: string) {
   distinctOnMoved = 0;
   let sql = stripSqlComments(input);
+  const grouped = rewriteGroupingSets(sql);
+  sql = grouped.sql;
   sql = rewriteDistinctOn(sql);
   sql = replaceArrayConstructors(sql);
   sql = replaceUuidBitClock(sql);
@@ -1078,7 +1253,9 @@ export function translatePostgresSql(input: string) {
   sql = sql.replace(/\bjsonb_each\s*\(/gi, "json_each(");
   sql = replaceJsonArrayElements(sql);
   sql = replaceJsonObjectKeys(sql);
+  sql = replaceValuesColumnAliases(sql);
   sql = replaceArrayConstructorQueries(sql);
+  sql = replaceProjectedUnnest(sql);
   sql = replaceUnnest(sql);
   sql = replaceJsonToRecordset(sql);
   sql = replaceArraySubscripts(sql);
@@ -1087,6 +1264,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceLocking(sql);
   sql = rewriteUpdateAliases(sql);
   sql = rewriteInsertSelectUpsert(sql);
+  sql = rewriteConflictTargets(sql);
 
   // PostgreSQL regular-expression operators.
   sql = replaceInfix(sql, "!~*", (left, right) => `not pg_regex_match(${left}, ${right}, 'i')`);
@@ -1117,6 +1295,7 @@ export function translatePostgresSql(input: string) {
 
   // PostgreSQL spellings that SQLite does not know. Parameters stay in their original order.
   sql = sql.replace(/\bnow\s*\(\s*\)/gi, "pg_now()");
+  sql = sql.replace(/\bdefault\s+pg_now\(\)/gi, "default (pg_now())");
   sql = sql.replace(/\bclock_timestamp\s*\(\s*\)/gi, "pg_now()");
   sql = sql.replace(/\bstatement_timestamp\s*\(\s*\)/gi, "pg_now()");
   sql = sql.replace(/\bcurrent_timestamp\b/gi, "pg_now()");
@@ -1144,9 +1323,20 @@ export function translatePostgresSql(input: string) {
   sql = unwrapSelectBranches(sql);
   sql = unwrapWholeParenthesizedSelect(sql);
   if (/^\s*set\s+(?:local\s+)?[\w.]+\s*(?:=|to)/i.test(sql)) return "select 1";
+  if (/^\s*create\s+(?:or\s+replace\s+)?function\b/i.test(sql)) return "select 1";
+  if (/^\s*create\s+trigger\b[\s\S]*\bexecute\s+function\b/i.test(sql)) return "select 1";
+  if (/^\s*alter\s+table\b[\s\S]*\bdrop\s+constraint\s+if\s+exists\b/i.test(sql)) return "select 1";
   const show = /^\s*show\s+([\w.]+)\s*$/i.exec(sql);
   if (show) return `select null as "${show[1]}"`;
+  sql = sql.replace(/\bcreate\s+(unique\s+)?index\s+concurrently\b/gi, (match) =>
+    match.replace(/\s+concurrently\b/i, ""),
+  );
   sql = sql.replace(/\badd\s+column\s+if\s+not\s+exists\b/gi, "add column");
+  sql = sql.replace(
+    /\bdrop\s+trigger\s+(?:if\s+exists\s+)?("?[a-z_]\w*"?)\s+on\s+(?:"?[a-z_]\w*"?)/gi,
+    "drop trigger if exists $1",
+  );
   if (distinctOnMoved > 0) distinctOnRotations.set(sql, distinctOnMoved);
+  if (grouped.repeat > 1) parameterRepeats.set(sql, grouped.repeat);
   return sql;
 }

@@ -5050,6 +5050,7 @@ CREATE TABLE `video_review_notes` (
 );
 --> statement-breakpoint
 CREATE INDEX `video_review_notes_review_id_version_idx` ON `video_review_notes` (`review_id`,`version`);--> statement-breakpoint
+CREATE UNIQUE INDEX `video_review_notes_review_id_external_id_unique` ON `video_review_notes` (`review_id`,`external_id`);--> statement-breakpoint
 CREATE TABLE `video_review_rounds` (
 	`id` text PRIMARY KEY NOT NULL,
 	`org_id` text NOT NULL,

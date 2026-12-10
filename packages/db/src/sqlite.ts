@@ -14,7 +14,7 @@ import sqliteBaselineFile from "../migrations-sqlite/0000_sqlite_baseline.sql" w
 import * as schema from "./schema";
 import { executeModifyingCte } from "./sqlite-cte";
 import { clearSqliteLocalSettings, registerSqliteFunctions } from "./sqlite-functions";
-import { sqliteParamRotation, translatePostgresSql } from "./sqlite-sql";
+import { sqliteParameterRepeat, sqliteParamRotation, translatePostgresSql } from "./sqlite-sql";
 import { tracingLogger } from "./trace";
 
 /** The file of a `sqlite:///…` database URL; null for any other URL. */
@@ -130,6 +130,7 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   };
 
   const executePrepared = async (text: string, params: unknown[], method: string, objectRows = false) => {
+    tracingLogger.logQuery();
     const addColumn =
       /^\s*alter\s+table\s+(?:"([^"]+)"|([a-z_]\w*))\s+add\s+column\s+if\s+not\s+exists\s+(?:"([^"]+)"|([a-z_]\w*))/i.exec(
         text,
@@ -143,7 +144,9 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     const translated = translatePostgresSql(text);
     const normalized = params.map(normalizeParam);
     const moved = sqliteParamRotation(translated);
-    const ordered = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;
+    const rotated = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;
+    const repeat = sqliteParameterRepeat(translated);
+    const ordered = repeat > 1 ? Array.from({ length: repeat }, () => rotated).flat() : rotated;
     const cteRows = executeModifyingCte(sqlite, prepareTranslated, translated, ordered, objectRows);
     if (cteRows) {
       if (method === "run") return [];

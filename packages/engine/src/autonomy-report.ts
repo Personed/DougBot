@@ -161,15 +161,23 @@ const listOf = (words: readonly string[]) =>
 const CAPPED = listOf(CAP_RULES);
 const UNRESOLVED = listOf([...CAP_RULES, ...BOUND_RULES]);
 
+/** SQL: the mentioned agents whose message was not a reference back to them, as one array. */
+const UNREFERENCED_MENTIONED = sql.raw(`(select array(select x.agent_id
+  from unnest(m.mentioned_agent_ids) with ordinality as x(agent_id, n)
+  where not coalesce(m.meta->'referencedAgentIds', '[]'::jsonb) ? x.agent_id::text))`);
+
 /**
  * SQL: run `r`'s last `continuation` step (`e.ending`, null when it has none): how its last turn ended. A run that
  * waited and came back has several; the last is how it ended.
  */
-const LAST_ENDING = sql.raw(`left join lateral (
-    select s.data->'continuation' as ending from agent_run_steps s
-    where s.run_id = r.id and s.kind = 'context' and s.data ? 'continuation'
-    order by s.seq desc limit 1
-  ) e on true`);
+const LAST_ENDING = sql.raw(`left join (
+    select run_id, ending from (
+      select s.run_id, s.data->'continuation' as ending,
+        row_number() over (partition by s.run_id order by s.seq desc) as rn
+      from agent_run_steps s
+      where s.kind = 'context' and s.data ? 'continuation'
+    ) latest where rn = 1
+  ) e on e.run_id = r.id`);
 
 /**
  * Every count for `days` UTC days from `from` (`YYYY-MM-DD`), one row per day and workspace that has any. Without
@@ -217,15 +225,16 @@ export function autonomySql(range: AutonomyRange) {
       join orgs o on o.id = r.org_id
       left join messages rm on rm.org_id = r.org_id and rm.id = r.reply_message_id
       left join routing_decisions rd on rd.message_id = r.reply_message_id
-      cross join lateral (
-        select coalesce(bool_or(s.kind = 'message'), false) as posted,
+      left join (
+        select s.run_id,
+          coalesce(bool_or(s.kind = 'message'), false) as posted,
           coalesce(bool_or(${ACTED}), false) as acted,
           min(s.seq) filter (where s.kind = 'context' and s.data->>'nudged' = 'promise') as nudged_at,
           min(s.seq) filter (where s.kind = 'context' and s.data->>'nudged' = 'untried') as untried_at,
           coalesce(bool_or(s.kind = 'context' and s.data ? 'heldBack'), false) as held_back,
           coalesce(bool_or(s.kind = 'context' and s.data ? 'wrapUp'), false) as wrapped_up
-        from agent_run_steps s where s.run_id = r.id
-      ) f
+        from agent_run_steps s group by s.run_id
+      ) f on f.run_id = r.id
       ${LAST_ENDING}
       where r.created_at >= ${start}::timestamptz and r.created_at < ${end}::timestamptz
     ),
@@ -249,7 +258,7 @@ export function autonomySql(range: AutonomyRange) {
     noise_runs as (select id, org_id, day from noise where quiet or ack or idle),
     mentions as (
       select m.org_id, m.id, m.channel_id, m.thread_id, m.created_at, (m.created_at at time zone 'UTC')::date as day,
-        a.agent_id,
+        a.agent_id as agent_id,
         exists (select 1 from agent_runs r where r.trigger_message_id = m.id and r.agent_id = a.agent_id)
           or exists (select 1 from agent_runs r join agent_run_steps s on s.run_id = r.id
             where r.org_id = m.org_id and r.agent_id = a.agent_id and r.channel_id = m.channel_id
@@ -275,9 +284,9 @@ export function autonomySql(range: AutonomyRange) {
     ),
     people as (
       select m.org_id, m.id, m.channel_id, m.thread_id, m.created_at, (m.created_at at time zone 'UTC')::date as day,
-        case when cardinality(t.addressed) > 0 then t.addressed
+        case when cardinality(${UNREFERENCED_MENTIONED}) > 0 then ${UNREFERENCED_MENTIONED}
           when c.kind = 'channel' and cardinality(d.selected_agent_ids) > 0 then d.selected_agent_ids end as targets,
-        cardinality(t.addressed) > 0
+        cardinality(${UNREFERENCED_MENTIONED}) > 0
           or (c.kind = 'dm' and c.dm_key like '%a:%')
           or cardinality(d.selected_agent_ids) > 0
           or (${range.router ?? true}::boolean and c.kind = 'channel' and d.id is null and not (m.meta ? 'background')
@@ -291,10 +300,6 @@ export function autonomySql(range: AutonomyRange) {
       join orgs o on o.id = m.org_id
       join channels c on c.org_id = m.org_id and c.id = m.channel_id
       left join routing_decisions d on d.message_id = m.id
-      cross join lateral (
-        select array(select x from unnest(m.mentioned_agent_ids) x
-          where not coalesce(m.meta->'referencedAgentIds', '[]'::jsonb) ? x::text) as addressed
-      ) t
       where m.created_at >= ${start}::timestamptz and m.created_at < ${end}::timestamptz
         and m.author_type = 'person' and m.deleted_at is null and c.kind in ('channel', 'dm')
     ),

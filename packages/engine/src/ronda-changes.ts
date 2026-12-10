@@ -776,17 +776,10 @@ async function portalChanges(
   }>(
     await db.execute(sql`select p.id, p.client, p.title, p.type, p.status, p.updated_at,
         c.name as client_name,
-        n.text as feedback,
-        n.by as decided_by
+        (select pn.text from portal_post_notes pn where pn.post_id = p.id order by pn.at desc limit 1) as feedback,
+        (select pn.by from portal_post_notes pn where pn.post_id = p.id order by pn.at desc limit 1) as decided_by
       from portal_posts p
       left join portal_clients c on c.org_id = p.org_id and c.client = p.client
-      left join lateral (
-        select pn.text, pn.by
-        from portal_post_notes pn
-        where pn.post_id = p.id
-        order by pn.at desc
-        limit 1
-      ) n on true
       where p.org_id = ${q.orgId}::uuid
         and p.status in ('adjust_requested', 'adjusting', 'approved')
       order by p.updated_at desc

@@ -388,7 +388,10 @@ export async function typicalTurns(db: Database, orgId: string): Promise<Typical
         )
         select agent_id, percentile_cont(0.5) within group (order by ms) as ms
         from turns where n <= ${TYPICAL_TURNS} and ms > 0
-        group by rollup(agent_id)`),
+        group by agent_id
+        union all
+        select null as agent_id, percentile_cont(0.5) within group (order by ms) as ms
+        from turns where n <= ${TYPICAL_TURNS} and ms > 0`),
     );
     const out: TypicalTurns = { byAgent: {}, org: null };
     for (const r of rows) {
