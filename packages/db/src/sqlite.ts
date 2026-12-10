@@ -26,6 +26,80 @@ export function sqliteFolder(url: string): string | null {
   return /^[A-Za-z]:\//.test(file) ? file : `/${file}`;
 }
 
+/** PostgreSQL 0155's procedural connector-account backfill, as set operations for SQLite. */
+function runConnectorAccountsBackfill(sqlite: SQLiteDatabase) {
+  type Row = {
+    id: string;
+    org_id: string;
+    connector: string;
+    label: string;
+    tool_prefix: string | null;
+    created_at: unknown;
+  };
+  const rows = sqlite
+    .prepare(
+      `select id, org_id, connector, label, tool_prefix, created_at from "connector_connections"
+       where revoked_at is null order by created_at, id`,
+    )
+    .all() as Row[];
+  const rank = (row: Row) =>
+    [row.connector.startsWith("custom:") ? 1 : 0, String(row.created_at ?? ""), row.id] as const;
+  const before = (a: Row, b: Row) => {
+    const ar = rank(a);
+    const br = rank(b);
+    return ar[0] < br[0] || (ar[0] === br[0] && (ar[1] < br[1] || (ar[1] === br[1] && ar[2] < br[2])));
+  };
+  const existsPrefix = sqlite.prepare(
+    `select 1 from "connector_connections" where org_id = ? and revoked_at is null and tool_prefix = ? limit 1`,
+  );
+  const setPrefix = sqlite.prepare(`update "connector_connections" set tool_prefix = ? where id = ?`);
+  const scopes = sqlite.prepare(
+    `select scope from "agent_scopes" where connection_id = ? and substr(scope, 1, 5) in ('tool:', 'deny:')`,
+  );
+  const setScope = sqlite.prepare(`update "agent_scopes" set scope = ? where connection_id = ? and scope = ?`);
+  for (const row of rows) {
+    if (!row.tool_prefix) continue;
+    const duplicate = rows.some(
+      (other) => other.org_id === row.org_id && other.tool_prefix === row.tool_prefix && before(other, row),
+    );
+    if (!duplicate) continue;
+    let n = 2;
+    while (existsPrefix.get(row.org_id, `${row.tool_prefix}_${n}`)) n += 1;
+    const old = row.tool_prefix;
+    const fresh = `${old}_${n}`;
+    setPrefix.run(fresh, row.id);
+    row.tool_prefix = fresh;
+    for (const grant of scopes.all(row.id) as { scope: string }[]) {
+      if (grant.scope.slice(5, 5 + old.length + 1) !== `${old}_`) continue;
+      setScope.run(
+        `${grant.scope.slice(0, 5)}${`${fresh}${grant.scope.slice(5 + old.length)}`.slice(0, 64)}`,
+        row.id,
+        grant.scope,
+      );
+    }
+  }
+  const existsLabel = sqlite.prepare(
+    `select 1 from "connector_connections" where org_id = ? and revoked_at is null and lower(label) = lower(?) limit 1`,
+  );
+  const setLabel = sqlite.prepare(`update "connector_connections" set label = ? where id = ?`);
+  const labelled = sqlite
+    .prepare(
+      `select id, org_id, connector, label, tool_prefix, created_at from "connector_connections" where revoked_at is null order by created_at, id`,
+    )
+    .all() as Row[];
+  for (const row of labelled) {
+    const duplicate = labelled.some(
+      (other) =>
+        other.org_id === row.org_id && other.label.toLowerCase() === row.label.toLowerCase() && before(other, row),
+    );
+    if (!duplicate) continue;
+    let n = 2;
+    while (existsLabel.get(row.org_id, `${row.label} ${n}`)) n += 1;
+    row.label = `${row.label} ${n}`;
+    setLabel.run(row.label, row.id);
+  }
+}
+
 /** The database URL of an absolute file path. */
 export const sqliteUrl = (file: string) => {
   const normalized = file.replace(/\\/g, "/");
@@ -455,8 +529,41 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       }
       return method === "get" ? (objectRows ? {} : []) : [];
     }
+    if (/^\s*drop\s+function\s+"?connector_connections_fill_tool_prefix"?/i.test(text)) {
+      sqlite.exec('drop trigger if exists "connector_connections_fill_tool_prefix"');
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
+    if (/^\s*create\s+trigger\s+"?connector_connections_fill_tool_prefix"?/i.test(text)) {
+      sqlite.exec(`create trigger if not exists "connector_connections_fill_tool_prefix" after insert on "connector_connections"
+        when new."tool_prefix" is null
+        begin
+          update "connector_connections"
+          set "tool_prefix" = (
+            with recursive base(b) as (
+              select case when new."connector" like 'custom:%'
+                then coalesce(nullif(substr(trim(regexp_replace(lower(new."label"), '[^a-z0-9]+', '_', 'g'), '_'), 1, 24), ''), 'mcp')
+                else new."connector" end
+            ), candidates(n, b, p) as (
+              select 1, b, b from base
+              union all select n + 1, b, b || '_' || (n + 1) from candidates where n < 100
+            )
+            select p from candidates
+            where not exists (
+              select 1 from "connector_connections" o
+              where o."org_id" = new."org_id" and o."revoked_at" is null and o."tool_prefix" = p and o."id" <> new."id"
+            )
+            limit 1
+          )
+          where "id" = new."id";
+        end`);
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
+    if (/\bdo\s+\$\$/i.test(text) && /connector_connections[\s\S]*tool_prefix/i.test(text)) {
+      runConnectorAccountsBackfill(sqlite);
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
     if (
-      /^\s*alter\s+table\s+[^\s]+\s+alter\s+column\s+/i.test(text) ||
+      /^(?:\s|--[^\n]*\n)*alter\s+table\s+[^\s]+\s+alter\s+column\s+/i.test(text) ||
       /\bdo\s+\$\$/i.test(text) ||
       /^\s*alter\s+type\s+/i.test(text) ||
       /^\s*alter\s+table\s+[^\s]+\s+(?:add|drop)\s+constraint\s+/i.test(text) ||

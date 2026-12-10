@@ -918,6 +918,34 @@ function replaceUnnest(sql: string) {
   return out;
 }
 
+function replacePostgresStringFunctions(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 20000; guard++) {
+    const match = /\btrim\s*\(/i.exec(out);
+    if (!match) break;
+    const open = out.indexOf("(", match.index);
+    const close = scanBalanced(out, open);
+    if (close <= open) break;
+    const inner = out.slice(open + 1, close - 1);
+    const form = /^(both|leading|trailing)\s+('(?:[^']|'')*')\s+from\s+([\s\S]+)$/i.exec(inner.trim());
+    if (!form) break;
+    const fn =
+      form[1]!.toLowerCase() === "leading" ? "ltrim" : form[1]!.toLowerCase() === "trailing" ? "rtrim" : "trim";
+    out = `${out.slice(0, match.index)}${fn}(${form[3]}, ${form[2]})${out.slice(close)}`;
+  }
+  for (let guard = 0; guard < 20000; guard++) {
+    const match = /\bleft\s*\(/i.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const close = scanBalanced(out, open);
+    if (close <= open) return out;
+    const args = splitTopLevel(out.slice(open + 1, close - 1));
+    if (args.length !== 2) return out;
+    out = `${out.slice(0, match.index)}substr(${args[0]}, 1, ${args[1]})${out.slice(close)}`;
+  }
+  return out;
+}
+
 function replaceLocking(sql: string) {
   return sql
     .replace(
@@ -1633,6 +1661,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceArraySubscripts(sql);
   sql = replaceAggregateOrder(sql);
   sql = replacePercentileCont(sql);
+  sql = replacePostgresStringFunctions(sql);
   sql = replaceLocking(sql);
   sql = replaceExistsDoubleParens(sql);
   sql = rewriteUpdateAliases(sql);

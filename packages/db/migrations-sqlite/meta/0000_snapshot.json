@@ -6986,7 +6986,7 @@
           "name": "tool_prefix",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "reviewed_at": {

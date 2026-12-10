@@ -1028,7 +1028,7 @@ CREATE TABLE `connector_connections` (
 	`token_expires_at` integer,
 	`account_label` text,
 	`account_id` text,
-	`tool_prefix` text NOT NULL,
+	`tool_prefix` text,
 	`reviewed_at` integer,
 	`oauth_client_id` text,
 	`resource` text,
@@ -5808,4 +5808,27 @@ CREATE TABLE `webhook_endpoints` (
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
-CREATE INDEX `webhook_endpoints_org_id_idx` ON `webhook_endpoints` (`org_id`);
+CREATE INDEX `webhook_endpoints_org_id_idx` ON `webhook_endpoints` (`org_id`);--> statement-breakpoint
+CREATE TRIGGER `connector_connections_fill_tool_prefix` AFTER INSERT ON `connector_connections`
+WHEN NEW.`tool_prefix` IS NULL
+BEGIN
+  UPDATE `connector_connections`
+  SET `tool_prefix` = (
+    WITH RECURSIVE base(b) AS (
+      SELECT CASE WHEN NEW.`connector` LIKE 'custom:%'
+        THEN coalesce(nullif(substr(trim(regexp_replace(lower(NEW.`label`), '[^a-z0-9]+', '_', 'g'), '_'), 1, 24), ''), 'mcp')
+        ELSE NEW.`connector` END
+    ), candidates(n, b, p) AS (
+      SELECT 1, b, b FROM base
+      UNION ALL SELECT n + 1, b, b || '_' || (n + 1) FROM candidates WHERE n < 100
+    )
+    SELECT p FROM candidates
+    WHERE NOT EXISTS (
+      SELECT 1 FROM `connector_connections` o
+      WHERE o.`org_id` = NEW.`org_id` AND o.`revoked_at` IS NULL AND o.`tool_prefix` = p AND o.`id` <> NEW.`id`
+    )
+    LIMIT 1
+  )
+  WHERE `id` = NEW.`id`;
+END;
+
