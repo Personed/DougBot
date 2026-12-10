@@ -230,7 +230,9 @@ export async function labeledPairs(db: Executor, kind: string): Promise<LabeledP
         AND a.value->>'t' = 'noul' AND a.value ? 'p'
     `),
   );
-  return rows.map((r) => ({ p: Number(r.p), truth: r.truth === true })).filter((r) => Number.isFinite(r.p));
+  return rows
+    .map((r) => ({ p: Number(r.p), truth: r.truth === true || (r.truth as unknown) === 1 }))
+    .filter((r) => Number.isFinite(r.p));
 }
 
 export interface TuningResult {
