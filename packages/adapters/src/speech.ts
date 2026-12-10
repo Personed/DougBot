@@ -206,6 +206,7 @@ const extensionOf = (contentType: string) => {
   if (type === "audio/ogg" || type === "application/ogg") return "ogg";
   if (type === "audio/wav" || type === "audio/x-wav") return "wav";
   if (type === "audio/mpeg") return "mp3";
+  if (type === "audio/flac" || type === "audio/x-flac") return "flac";
   return "m4a";
 };
 
@@ -216,6 +217,7 @@ const ffmpegFormatOf = (contentType: string) => {
   if (type === "audio/wav" || type === "audio/x-wav") return "wav";
   if (type === "audio/mpeg") return "mp3";
   if (type === "audio/aac") return "aac";
+  if (type === "audio/flac" || type === "audio/x-flac") return "flac";
   return "mp4";
 };
 

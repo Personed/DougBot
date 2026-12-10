@@ -88,6 +88,45 @@ test("whisper.cpp never uses one file as ffmpeg's input and output", async () =>
   expect(input).not.toBe(output);
 });
 
+test("whisper.cpp reads FLAC as FLAC instead of MP4", async () => {
+  const ffmpegArgs: string[][] = [];
+  const engine = createWhisperCppEngine(
+    { binaryPath: "whisper-cli", modelPath: "ggml-base.bin" },
+    {
+      run: async ({ command, args }) => {
+        if (command === "ffmpeg") ffmpegArgs.push(args);
+        return { code: 0, stdout: "convertido", stderr: "" };
+      },
+    },
+  );
+  await engine?.file({ audio: new Uint8Array([1, 2]), contentType: "audio/flac", language: null, terms: [] });
+  expect(ffmpegArgs[0]?.slice(ffmpegArgs[0].indexOf("-f") + 1, ffmpegArgs[0].indexOf("-f") + 2)).toEqual(["flac"]);
+});
+
+test("whisper.cpp converts other audio through ffmpeg first, with only the declared local format", async () => {
+  const commands: string[] = [];
+  const ffmpegArgs: string[][] = [];
+  const engine = createWhisperCppEngine(
+    { binaryPath: "whisper-cli", modelPath: "ggml-base.bin" },
+    {
+      run: async ({ command, args }) => {
+        commands.push(command);
+        if (command === "ffmpeg") ffmpegArgs.push(args);
+        return command === "ffmpeg"
+          ? { code: 1, stdout: "", stderr: "bad audio" }
+          : { code: 0, stdout: "", stderr: "" };
+      },
+    },
+  );
+  await expect(
+    engine?.file({ audio: new Uint8Array([1, 2]), contentType: "audio/ogg", language: null, terms: [] }),
+  ).rejects.toThrow(/ffmpeg could not prepare/);
+  expect(commands).toEqual(["ffmpeg"]);
+  expect(ffmpegArgs[0]).toContain("-protocol_whitelist");
+  expect(ffmpegArgs[0]).toContain("file");
+  expect(ffmpegArgs[0]?.slice(ffmpegArgs[0].indexOf("-f") + 1, ffmpegArgs[0].indexOf("-f") + 2)).toEqual(["ogg"]);
+});
+
 test("whisper.cpp is absent unless binary and model are configured", () => {
   expect(createWhisperCppEngine({})).toBeNull();
   expect(createWhisperCppEngine({ binaryPath: "whisper-cli" })).toBeNull();
