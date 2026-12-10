@@ -460,7 +460,11 @@ function fromContentBlock(block: BetaContentBlock, provider: string): ContentBlo
 
 type ProviderApiError = Error & { status?: number; type?: string; error?: unknown };
 function isSdkError(error: unknown, name: string): error is ProviderApiError {
-  return error instanceof Error && error.constructor.name === name;
+  if (!(error instanceof Error)) return false;
+  for (let current: object | null = error; current; current = Object.getPrototypeOf(current)) {
+    if (current.constructor?.name === name) return true;
+  }
+  return false;
 }
 
 /** A 400 about the thinking sent back (a signature it can't verify, a block out of place): worth a call without it. */

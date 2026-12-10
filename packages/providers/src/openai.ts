@@ -240,7 +240,11 @@ function fromResponse(response: Response): ModelResult {
 
 type ProviderApiError = Error & { status?: number; code?: string; error?: unknown };
 function isSdkError(error: unknown, name: string): error is ProviderApiError {
-  return error instanceof Error && error.constructor.name === name;
+  if (!(error instanceof Error)) return false;
+  for (let current: object | null = error; current; current = Object.getPrototypeOf(current)) {
+    if (current.constructor?.name === name) return true;
+  }
+  return false;
 }
 
 function upstreamWords(raw: unknown) {
