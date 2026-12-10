@@ -1605,6 +1605,10 @@ export function translatePostgresSql(input: string) {
   sql = replaceInfix(sql, "<@", (left, right) => `pg_json_or_array_contains(${right}, ${left})`);
   sql = replaceInfix(sql, "<=>", (left, right) => `pg_vector_cosine_distance(${left}, ${right})`);
   sql = replaceInfix(sql, "<->", (left, right) => `pg_vector_distance(${left}, ${right})`);
+  // PostgreSQL's empty array literal is '{}' while SQLite arrays here are JSON ('[]'). Keep a genuine empty-object
+  // or text comparison intact and add the array form as another possible match.
+  sql = sql.replace(/((?:"[\w]+"|[\w]+)(?:\.(?:"[\w]+"|[\w]+))?)\s*=\s*'\{\}'/g, "($1 = '{}' or $1 = '[]')");
+  sql = sql.replace(/'\{\}'\s*=\s*((?:"[\w]+"|[\w]+)(?:\.(?:"[\w]+"|[\w]+))?)/g, "('{}' = $1 or '[]' = $1)");
   sql = replaceInfix(sql, "&&", (left, right) => `pg_array_overlap(${left}, ${right})`);
   sql = replaceInfix(sql, "||", (left, right) => `pg_concat_or_json(${left}, ${right})`);
   sql = replaceInfix(sql, "#-", (left, right) => `pg_json_remove_path(${left}, ${right})`);
