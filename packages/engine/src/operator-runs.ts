@@ -715,13 +715,17 @@ export const OPERATOR_TOOL_CALL_MAX_DAYS = 31;
 // A call's result: the first step after it, in its run, that answers its id.
 // ponytail: every call in the range is paired with its result before a page or a count is kept. A call's outcome
 // stored on its own step (a write in the Tool Gateway when the result lands) lets a page read only its own rows.
-const RESULT = sql`(select r.created_at, r.data from ${agentRunSteps} r
+const RESULT_DATA = sql`(select r.data from ${agentRunSteps} r
   where r.run_id = ${STEP}.run_id and r.kind = 'tool_result' and r.seq > ${STEP}.seq
     and r.data->>'toolUseId' = ${STEP}.data->>'toolUseId'
-  order by r.seq limit 1) res`;
-const OUTCOME = sql<ToolOutcome>`(case when res.data is null then 'pending'
-  when res.data->'data'->>'refusal' is not null then 'refused'
-  when res.data->'isError' = 'true'::jsonb then 'error' else 'ok' end)`;
+  order by r.seq limit 1)`;
+const RESULT_AT = sql`(select r.created_at from ${agentRunSteps} r
+  where r.run_id = ${STEP}.run_id and r.kind = 'tool_result' and r.seq > ${STEP}.seq
+    and r.data->>'toolUseId' = ${STEP}.data->>'toolUseId'
+  order by r.seq limit 1)`;
+const OUTCOME = sql<ToolOutcome>`(case when ${RESULT_DATA} is null then 'pending'
+  when ${RESULT_DATA}->'data'->>'refusal' is not null then 'refused'
+  when ${RESULT_DATA}->'isError' = 'true'::jsonb then 'error' else 'ok' end)`;
 const BUILT_IN = builtInSql(sql`${DATA}`);
 const TOOL_NAME = sql<string | null>`${DATA}->>'name'`;
 
@@ -737,15 +741,15 @@ const toolCallColumns = {
   connector: sql<string | null>`${DATA}->>'connector'`,
   connectorKind: sql<string | null>`${DATA}->>'service'`,
   outcome: OUTCOME,
-  refusal: sql<string | null>`res.data->'data'->>'refusal'`,
-  code: sql<string | null>`res.data->'data'->>'code'`,
-  errorClass: errorClassSql(sql`res.data`),
-  errorStatus: errorStatusSql(sql`res.data`),
+  refusal: sql<string | null>`${RESULT_DATA}->'data'->>'refusal'`,
+  code: sql<string | null>`${RESULT_DATA}->'data'->>'code'`,
+  errorClass: errorClassSql(sql`${RESULT_DATA}`),
+  errorStatus: errorStatusSql(sql`${RESULT_DATA}`),
   // A null never reaches a decoder: the type says it may still come back.
-  resultAt: ms(sql`res.created_at`) as SQL<Date | null>,
+  resultAt: ms(sql`${RESULT_AT}`) as SQL<Date | null>,
   inputChars: sql<number>`coalesce(length(${DATA}->>'input'), 0)`.mapWith(Number),
   inputHash: inputHashSql(sql`${DATA}`),
-  resultChars: sql<number | null>`${resultCharsSql(sql`res.data`)}`.mapWith(Number),
+  resultChars: sql<number | null>`${resultCharsSql(sql`${RESULT_DATA}`)}`.mapWith(Number),
 };
 
 const TOOL_CALL_GROUPS: Record<(typeof OPERATOR_TOOL_CALL_GROUPS)[number], SQL<string | null>> = {
@@ -827,7 +831,6 @@ export async function operatorToolCalls(
     .select(toolCallColumns)
     .from(agentRunSteps)
     .innerJoin(agentRuns, eq(agentRuns.id, agentRunSteps.runId))
-    .leftJoinLateral(RESULT, sql`true`)
     .where(
       and(
         found.where,
@@ -883,7 +886,6 @@ export async function operatorToolCallCounts(
     })
     .from(agentRunSteps)
     .innerJoin(agentRuns, eq(agentRuns.id, agentRunSteps.runId))
-    .leftJoinLateral(RESULT, sql`true`)
     .where(found.where)
     .groupBy(group)
     .orderBy(desc(count()), asc(group))

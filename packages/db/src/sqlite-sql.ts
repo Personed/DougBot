@@ -167,6 +167,14 @@ function replaceInfix(
       }
       if (out.slice(i, i + operator.length).toLowerCase() === operator) {
         if (operator === "?") {
+          let before = i - 1;
+          while (before >= 0 && /\s/.test(out[before]!)) before--;
+          // A bind placeholder normally follows a comparison, arithmetic operator, comma or opening
+          // parenthesis. A JSON key operator follows the JSON value itself.
+          if (before >= 0 && ["=", "<", ">", "+", "-", "*", "/", "(", ","].includes(out[before]!)) {
+            i++;
+            continue;
+          }
           const next = skipSpace(out, i + operator.length);
           // SQL clause keywords after a question mark mean it is a SQLite bind
           // placeholder in context (for example `like ?`), never a JSON key operator.
@@ -1180,6 +1188,21 @@ function replaceUuidBitClock(sql: string) {
   );
 }
 
+/** PostgreSQL accepts an extra pair around the SELECT of EXISTS; SQLite does not. */
+function replaceExistsDoubleParens(sql: string) {
+  let out = sql;
+  for (;;) {
+    const match = /\bexists\s*\(\s*\(\s*select\b/i.exec(out);
+    if (!match) return out;
+    const first = out.indexOf("(", match.index);
+    const second = out.indexOf("(", first + 1);
+    const close = scanBalanced(out, second);
+    if (close === second) return out;
+    out = out.slice(0, close) + out.slice(close + 1);
+    out = out.slice(0, second) + out.slice(second + 1);
+  }
+}
+
 /** PostgreSQL array subscripts read the compatibility aggregate's JSON array. */
 function replaceArraySubscripts(sql: string) {
   const closeToOpen = new Map<number, number>();
@@ -1310,6 +1333,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceAggregateOrder(sql);
   sql = replacePercentileCont(sql);
   sql = replaceLocking(sql);
+  sql = replaceExistsDoubleParens(sql);
   sql = rewriteUpdateAliases(sql);
   sql = rewriteInsertSelectUpsert(sql);
   sql = rewriteConflictTargets(sql);

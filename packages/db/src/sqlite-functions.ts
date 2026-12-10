@@ -927,6 +927,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     start: () => ({ p: 0, values: [] as number[] }),
     step: (state: { p: number; values: number[] }, p: unknown, value: unknown) => {
       state.p = Number(p);
+      if (value == null) return state;
       const n = Number(value);
       if (Number.isFinite(n)) state.values.push(n);
       return state;

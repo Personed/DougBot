@@ -636,31 +636,37 @@ export async function operatorRoutines(db: Database, orgId: string, query: PageQ
     .orderBy(desc(at), desc(routines.id))
     .limit(query.limit + 1);
   const page = pageOf(rows, query.limit, (r) => [r.createdAt, r.id]);
-  const fired =
+  const firedAll =
     page.items.length === 0
       ? []
       : await db
           .select({
-            routineId: routines.id,
-            id: sql<string>`fired.id`,
-            at: ms(sql`fired.at`),
-            trigger: sql<string>`fired.trigger`,
-            status: sql<string>`fired.status`,
-            code: sql<string | null>`fired.code`,
-            runId: sql<string | null>`fired.agent_run_id`,
-            messageId: sql<string | null>`fired.message_id`,
-            // A null never reaches a decoder: the type says it may still come back.
-            finishedAt: ms(sql`fired.finished_at`) as SQL<Date | null>,
+            routineId: routineRuns.routineId,
+            id: routineRuns.id,
+            at: routineRuns.at,
+            trigger: routineRuns.trigger,
+            status: routineRuns.status,
+            code: routineRuns.code,
+            runId: routineRuns.agentRunId,
+            messageId: routineRuns.messageId,
+            finishedAt: routineRuns.finishedAt,
           })
-          .from(routines)
-          .innerJoinLateral(LAST_RUNS, sql`true`)
+          .from(routineRuns)
           .where(
             inArray(
-              routines.id,
+              routineRuns.routineId,
               page.items.map((r) => r.id),
             ),
           )
-          .orderBy(desc(sql`fired.at`));
+          .orderBy(desc(routineRuns.at));
+  const fired: typeof firedAll = [];
+  const kept = new Map<string, number>();
+  for (const row of firedAll) {
+    const count = kept.get(row.routineId) ?? 0;
+    if (count >= OPERATOR_ROUTINE_RUNS) continue;
+    kept.set(row.routineId, count + 1);
+    fired.push(row);
+  }
   const runs = new Map<string, Omit<(typeof fired)[number], "routineId">[]>();
   for (const { routineId, ...run } of fired)
     getOrMake(runs, routineId, () => []).push({ ...run, code: codeOf(run.code) });
