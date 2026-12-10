@@ -242,19 +242,24 @@ describe("sending", () => {
     expect((await messageOf(clipId))?.body).toBe("oi");
   });
 
+  test("the removed compose speech service's old address is ignored on upgrade", async () => {
+    expect(envSpeechEngines("local", { local: { baseUrl: "http://speech:8000/v1" } })).toEqual([]);
+    expect(envSpeechEngines("local", { local: { baseUrl: "http://local-speech.test/v1" } })).toHaveLength(1);
+  });
+
   test("SPEECH_ENGINES=local,deepinfra: DeepInfra takes what our server is too busy for or doesn't know", async () => {
     f = await setup();
     for (const status of [503, 422]) {
       const urls: string[] = [];
       const fetch = (async (url: string | URL | Request) => {
         urls.push(String(url));
-        return String(url).startsWith("http://speech:8000/")
+        return String(url).startsWith("http://local-speech.test/")
           ? Response.json({ error: { message: "not now" } }, { status })
           : Response.json({ text: "Oi, tudo bem?" });
       }) as unknown as typeof globalThis.fetch;
       const engines = envSpeechEngines(
         "local,deepinfra",
-        { local: { baseUrl: "http://speech:8000/v1" }, deepinfra: { apiKey: "fake-deepinfra-key" } },
+        { local: { baseUrl: "http://local-speech.test/v1" }, deepinfra: { apiKey: "fake-deepinfra-key" } },
         { fetch },
       );
       const deps = voiceDeps(engines);
@@ -262,7 +267,7 @@ describe("sending", () => {
       await transcribeVoiceClip(deps, clipId, { finalAttempt: false });
       expect((await messageOf(clipId))?.body).toBe("Oi, tudo bem?");
       expect(urls).toEqual([
-        "http://speech:8000/v1/audio/transcriptions",
+        "http://local-speech.test/v1/audio/transcriptions",
         "https://api.deepinfra.com/v1/openai/audio/transcriptions",
       ]);
       // 3 s at $0.012 an hour, with no minimum.

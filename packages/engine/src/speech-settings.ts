@@ -80,7 +80,15 @@ export function envSpeechEngines(
   return asked.flatMap((id) => {
     if (!(SPEECH_KEY_PROVIDERS as readonly string[]).includes(id)) return [];
     const provider = id as SpeechKeyProviderId;
-    const engine = createSpeechEngine(provider, credentials[provider] ?? {}, options);
+    const credentialsFor = credentials[provider] ?? {};
+    // The removed compose profile's exact address survives in old .env files. It is not a user's own
+    // speech server: leaving it in the chain only makes recordings retry a service that no longer exists.
+    if (
+      provider === "local" &&
+      credentialsFor.baseUrl?.trim().replace(/\/+$/, "").toLowerCase() === "http://speech:8000/v1"
+    )
+      return [];
+    const engine = createSpeechEngine(provider, credentialsFor, options);
     return engine ? [engine] : [];
   });
 }
