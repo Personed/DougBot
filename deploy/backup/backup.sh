@@ -37,7 +37,9 @@ dumps() {
 case "${1:-}" in
   now)
     stamp=$(date -u +%Y%m%d-%H%M%S)
-    dump=/tmp/agentes.dump
+    work="/data/.agentes-backup.$$"
+    dump="${work}.dump"
+    trap 'rm -f "$work.dump" "$work.dump.age"' EXIT
     name="agentes-${stamp}.dump"
     if [ -n "${BACKUP_AGE_RECIPIENT:-}" ]; then
       name="${name}.age"
