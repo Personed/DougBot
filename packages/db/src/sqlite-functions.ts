@@ -48,7 +48,8 @@ function jsonOutput(value: unknown) {
   if (value == null) return null;
   // A JSON string keeps its JSON type through SQL: the text form is quoted, unlike ->>'s text result.
   if (typeof value === "object") return postgresJsonStringify(canonicalJson(value));
-  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean")
+    return JSON.stringify(value);
   return value;
 }
 
