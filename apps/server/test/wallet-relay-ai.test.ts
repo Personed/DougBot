@@ -628,7 +628,9 @@ test("a reserve AI charge whose row can't be written leaves no hold behind it", 
   // Was: a 30-day hold was set for a row that didn't exist, which nothing would ever settle.
   const { pair: p, key, wallet } = await relayPair(() => sse(DEEPSEEK_EVENTS));
   // Every new row refused (the rows there stay readable): the call's charge can't be written.
-  await p.relay.db.execute(sql`alter table wallet_relay_ai_charges add constraint refuse_all check (false) not valid`);
+  await p.relay.db.execute(
+    sql`create trigger refuse_all before insert on wallet_relay_ai_charges begin select raise(abort, 'refused'); end`,
+  );
   const res = await house(p, key, ask);
   expect(res.status).toBe(200);
   await res.text();

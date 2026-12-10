@@ -106,7 +106,8 @@ describe("permissions", () => {
 describe("onboarding", () => {
   test("workspaces from before it was kept count as set up, as do ones made outside the app", async () => {
     // The table as it was before the migration, with a workspace in it.
-    await f.db.execute(sql`alter table organizations drop column onboarding_step, drop column onboarded_at`);
+    await f.db.execute(sql`alter table organizations drop column onboarding_step`);
+    await f.db.execute(sql`alter table organizations drop column onboarded_at`);
     await f.db.execute(sql`insert into organizations (name) values ('Old')`);
     await runMigration(f.db, "onboarding");
     const [old] = await f.db.select().from(schema.organizations).where(eq(schema.organizations.name, "Old"));

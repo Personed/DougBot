@@ -261,11 +261,10 @@ describe("asking through a link with a password (ADR 0090)", () => {
     // Someone signs up with the address just as the approval makes the account: theirs lands first.
     await fx().db.execute(
       sql.raw(
-        "create function race() returns trigger language plpgsql as $$ begin if new.id <> 'u_iris' then " +
-          "insert into users (id, name, email) values ('u_iris', 'Iris', new.email); end if; return new; end $$",
+        "create trigger race before insert on users when new.id <> 'u_iris' begin " +
+          "insert into users (id, name, email) values ('u_iris', 'Iris', new.email); end",
       ),
     );
-    await fx().db.execute(sql.raw("create trigger race before insert on users for each row execute function race()"));
     const approval = await approveJoinRequest(deps(), PUBLIC, fx().owner.id, fx().org.id, id, [], NOW);
     // Not confirmed: it gets an invitation, as any account already there, and nothing of it changes.
     expect(approval.outcome).toBe("invited");

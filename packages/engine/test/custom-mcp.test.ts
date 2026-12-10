@@ -957,7 +957,8 @@ describe("custom MCP servers", () => {
     f = await setup();
     await f.db.execute(sql`drop index connector_connections_tool_prefix`);
     await f.db.execute(sql`drop function connector_connections_fill_tool_prefix cascade`);
-    await f.db.execute(sql`alter table connector_connections drop column tool_prefix, drop column account_id`);
+    await f.db.execute(sql`alter table connector_connections drop column tool_prefix`);
+    await f.db.execute(sql`alter table connector_connections drop column account_id`);
     await f.db.execute(sql`alter table oauth_states drop column connection_id`);
     const id = (n: number) => `0193eeee-0000-4000-8000-00000000000${n}`;
     const [tickets, tickets2, named, github, gone, drive, drives] = [id(1), id(2), id(3), id(4), id(5), id(6), id(7)];

@@ -96,10 +96,7 @@ describe("error reports (ADR 0104)", () => {
     expect(errors.reports).toEqual([]);
 
     await t.db.execute(
-      sql`create function refuse_sessions() returns trigger language plpgsql as $$ begin raise exception 'sessions are down'; end $$`,
-    );
-    await t.db.execute(
-      sql`create trigger refuse_sessions before insert on sessions for each row execute function refuse_sessions()`,
+      sql`create trigger refuse_sessions before insert on sessions begin select raise(abort, 'sessions are down'); end`,
     );
     expect((await signIn("correct horse battery")).status).toBe(500);
     expect(errors.reports).toHaveLength(1);
