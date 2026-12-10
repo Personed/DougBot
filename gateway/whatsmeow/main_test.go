@@ -1,0 +1,112 @@
+package main
+
+import (
+	"database/sql"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"testing"
+)
+
+func testServer(t *testing.T) *server {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "whatsapp.db")
+	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if err := migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	return &server{db: db, adminKey: "admin", runtime: make(map[string]*runtimeInstance)}
+}
+
+func TestInstanceStore(t *testing.T) {
+	s := testServer(t)
+	row := &instanceRow{ID: "one", Token: "tok", Name: "Comercial"}
+	if err := s.insertInstance(t.Context(), row); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.instanceByToken(t.Context(), "tok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != "one" || got.Status != "disconnected" {
+		t.Fatalf("unexpected row: %+v", got)
+	}
+	got.Status = "connected"
+	got.DeviceJID = "5511999990000:3@s.whatsapp.net"
+	if err := s.updateInstance(t.Context(), got); err != nil {
+		t.Fatal(err)
+	}
+	again, err := s.instanceByID(t.Context(), "one")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.Status != "connected" || again.DeviceJID != got.DeviceJID {
+		t.Fatalf("update did not persist: %+v", again)
+	}
+	if err := s.deleteInstanceRow(t.Context(), "one"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.instanceByID(t.Context(), "one"); err != errNotFound {
+		t.Fatalf("deleted row err=%v", err)
+	}
+}
+
+func TestAuthScopesInstanceTokens(t *testing.T) {
+	s := testServer(t)
+	if err := s.insertInstance(t.Context(), &instanceRow{ID: "one", Token: "tok", Name: "Comercial"}); err != nil {
+		t.Fatal(err)
+	}
+	ok := func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]any{"ok": true}) }
+	handler := s.withAuth(ok)
+
+	code := func(method, path, key string) int {
+		req := httptest.NewRequest(method, path, nil)
+		if key != "" {
+			req.Header.Set("apikey", key)
+		}
+		rec := httptest.NewRecorder()
+		handler(rec, req)
+		return rec.Code
+	}
+
+	if got := code(http.MethodPost, "/instances", "tok"); got != 401 {
+		t.Fatalf("instance token could use admin route: %d", got)
+	}
+	if got := code(http.MethodPost, "/instances", "admin"); got != 200 {
+		t.Fatalf("admin key refused: %d", got)
+	}
+
+	// Instance routes carry the token in their path, so exercise them through the real mux pattern.
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /instances/{token}/status", s.withAuth(s.instanceStatus))
+	for _, tc := range []struct {
+		key  string
+		want int
+	}{{"tok", 200}, {"wrong", 401}, {"admin", 200}} {
+		req := httptest.NewRequest(http.MethodGet, "/instances/tok/status", nil)
+		req.Header.Set("apikey", tc.key)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Fatalf("status with %s: got %d want %d", tc.key, rec.Code, tc.want)
+		}
+	}
+}
+
+func TestParseWhatsAppJID(t *testing.T) {
+	jid, err := parseWhatsAppJID("+55 11 99999-0000")
+	if err != nil || jid.String() != "5511999990000@s.whatsapp.net" {
+		t.Fatalf("formatted phone jid: %v %v", jid, err)
+	}
+	jid, err = parseWhatsAppJID("+5511999990000")
+	if err != nil || jid.String() != "5511999990000@s.whatsapp.net" {
+		t.Fatalf("phone jid: %v %v", jid, err)
+	}
+	if _, err := parseWhatsAppJID(""); err == nil {
+		t.Fatal("empty recipient accepted")
+	}
+}

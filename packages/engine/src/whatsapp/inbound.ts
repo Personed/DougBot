@@ -2,9 +2,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import {
   bareJid,
   jidPhone,
-  parseEvolutionEvent,
   parseMetaCloudToken,
   parseMetaWebhookEvents,
+  parseWhatsmeowEvent,
   verifyMetaWebhookSignature,
   type WhatsAppEvent,
   type WhatsAppHistoryChat,
@@ -888,7 +888,7 @@ export async function handleWhatsAppEvent(deps: InboundDeps, secret: string, pay
     .from(schema.whatsappAccounts)
     .where(eq(schema.whatsappAccounts.hookHash, hookHash(secret)));
   if (!account || account.provider === "meta") throw new NotFoundError("No WhatsApp number listens at this address");
-  const event = parseEvolutionEvent(payload);
+  const event = parseWhatsmeowEvent(payload);
   if (!event) return { kind: "ignored" as const };
   if (event.instanceId !== account.instanceId) throw new NotFoundError("No WhatsApp number listens at this address");
   const changed = await apply(deps, account, event);

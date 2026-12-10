@@ -88,7 +88,7 @@ Besides model providers, the installation may use external services. Each is tur
 {{/if}}
 - **WhatsApp, through Meta's official API**, when the customer company connects one of its numbers that way. Messages, files and the number of whoever is talking go through Meta's servers, under Meta's terms. The number's access token is kept encrypted in the installation's database, and the conversations are kept in that same database.
 {{#if svc.whatsapp}}
-- **WhatsApp, through an Evolution Go gateway** turned on by the customer company. The gateway keeps only the WhatsApp sessions, in databases of its own, outside the backup in section 8. The conversations stay in the installation's database. The gateway talks to WhatsApp's servers, and using WhatsApp follows its terms. An account can be banned for that use.
+- **WhatsApp, through a local whatsmeow gateway** turned on by the customer company. The gateway keeps only the WhatsApp sessions, in databases of its own, outside the backup in section 8. The conversations stay in the installation's database. The gateway talks to WhatsApp's servers, and using WhatsApp follows its terms. An account can be banned for that use.
 {{/if}}
 {{#if svc.email}}
 - **Sending e-mail** through a transactional e-mail provider or an SMTP server chosen by the installation, for invitations, password resets, codes, budget alerts and approvals. The provider receives the recipient's address and name and the e-mail's text.

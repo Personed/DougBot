@@ -11,7 +11,6 @@ import {
   createComposioRelayClient,
   createDiskBlobStore,
   createErrorReporter,
-  createEvolutionGoGateway,
   createGiphyGifs,
   createGoogleMailAdapter,
   createHttpMeetingBridge,
@@ -31,6 +30,7 @@ import {
   createSmtpEmailSender,
   createWalletRelayClient,
   createWebPushSender,
+  createWhatsmeowGateway,
   createZimMedia,
   createZimMediaOver,
   type EmailSender,
@@ -540,7 +540,7 @@ async function boot(
     // WhatsApp numbers, only with a gateway and its key: without them nothing in the app says WhatsApp.
     whatsapp:
       config.WHATSAPP_GATEWAY_URL && config.WHATSAPP_GATEWAY_KEY
-        ? createEvolutionGoGateway({ url: config.WHATSAPP_GATEWAY_URL, apiKey: config.WHATSAPP_GATEWAY_KEY })
+        ? createWhatsmeowGateway({ url: config.WHATSAPP_GATEWAY_URL, apiKey: config.WHATSAPP_GATEWAY_KEY })
         : null,
     // External meeting bot (docs/adr/doug-0126-meeting-bot.md), optional behind `MEETING_BRIDGE_URL` + `MEETING_BRIDGE_KEY`.
     meeting:

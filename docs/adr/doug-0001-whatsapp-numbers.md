@@ -16,7 +16,7 @@ WhatsApp offers no API for an ordinary number. The options are the Business Plat
 ### A gateway behind an adapter, a separate service
 
 - Evolution Go runs as its own container (the compose file's `whatsapp` profile), reached over the network. Nothing of it is in the server process, so its license and ours don't mix (ADR 0002).
-- `WhatsAppGateway` (`packages/adapters/src/whatsapp.ts`) is the contract: create an instance, connect, status, log out, delete, send a text, mark read. `createEvolutionGoGateway` is the only implementation; another gateway replaces it without touching the engine.
+- `WhatsAppGateway` (`packages/adapters/src/whatsapp.ts`) is the contract: create an instance, connect, status, log out, delete, send a text, mark read. `createWhatsmeowGateway` is the only implementation; another gateway replaces it without touching the engine.
 - On with `WHATSAPP_GATEWAY_URL` and `WHATSAPP_GATEWAY_KEY`. Without them nothing in the app says WhatsApp.
 - No port is published: only the app reaches the gateway. Its admin key and each number's token never leave the server; browsers and the phone app talk only to the app.
 
@@ -66,7 +66,7 @@ The three tables are made at boot by the list of this instance's own statements 
 
 ## As built
 
-- Adapter: `packages/adapters/src/whatsapp.ts` (`createEvolutionGoGateway`, `parseEvolutionEvent`, `createFakeWhatsAppGateway`).
+- Adapter: `packages/adapters/src/whatsapp.ts` (`createWhatsmeowGateway`, `parseWhatsmeowEvent`, `createFakeWhatsAppGateway`).
 - Engine: `packages/engine/src/whatsapp/accounts.ts` (numbers, their people, the sealed token), `inbound.ts` (events into conversations), `conversations.ts` (lists, sending, reading).
 - Routes: `apps/server/src/routes/app/whatsapp.ts` (`/api/app/organizations/{orgId}/whatsapp…`), the receiver in `routes/webhooks.ts`.
 - Schema: `packages/db/src/schema/whatsapp.ts`; statements in `packages/db/src/client.ts`.
@@ -96,3 +96,7 @@ The three tables are made at boot by the list of this instance's own statements 
   - What happened. An agent whose number had dropped opened WhatsApp Web in its own browser and asked a person, with `browser_ask_person`, to scan its QR code there with their phone. That would tie a person's WhatsApp to a browser nobody watches, beside the number the workspace already has on its WhatsApp page; agents other than the Doug were never told the page exists, and the browser's own guidance sends a QR code to a person's hands.
   - Wherever the server has a gateway or the workspace a number, `packages/engine/src/whatsapp/web-first.ts` refuses it every time, never as a once-only suggestion like `browserFirst`: the Tool Gateway opens no WhatsApp Web address (`isWhatsAppWeb`: `web.whatsapp.com`, `wa.me`, `api.whatsapp.com`) in the agent's browser or `web_task`, and `browser_ask_person`/`desktop_ask_person` ask nobody to sign in to WhatsApp (`asksForWhatsAppWeb`; a site's code that arrives over WhatsApp is not that) nor on a browser showing WhatsApp Web. The answer (`whatsappPageWay`, code `browser.whatsapp_page`) is the way for that run: its numbers and their state, a number down linked by its own page (`/whatsapp?account=`) where Reconectar shows the QR code, the `whatsapp_*` tools for a connected one, a number to be put on when it sees none, the page to connect the first.
   - The person's own browser through the extension (`person_browser_do`) stays theirs, and a server with no gateway and no number keeps the browser as the way.
+
+## Addendum 2026-12-10: native gateway
+
+This decision is superseded in implementation by ADR 9007. Evolution Go is no longer the runtime dependency or image. DougBot now carries the narrow gateway it needs in `gateway/whatsmeow`, keeping whatsmeow session state in `/app/data/whatsapp.db` and exposing instance/session routes directly. The security model in this ADR still holds: the gateway stays a separate network service, browser clients never see its keys, webhook addresses carry a per-number secret, and conversations live only in DougBot's database.

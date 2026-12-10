@@ -2,7 +2,7 @@
  * WhatsApp numbers people connect to the workspace, through a gateway that speaks WhatsApp Web for them. Optional:
  * the server has it only with `WHATSAPP_GATEWAY_URL` and `WHATSAPP_GATEWAY_KEY`; without them the app shows no
  * WhatsApp anywhere. The gateway keeps the sessions and nothing else: every conversation lives in our database,
- * written from the events it posts to us (`parseEvolutionEvent`). Its admin key and each number's token stay on the
+ * written from the events it posts to us (`parseWhatsmeowEvent`). Its admin key and each number's token stay on the
  * server, so a browser never talks to it.
  */
 
@@ -262,17 +262,15 @@ export class WhatsAppGatewayError extends Error {
   }
 }
 
-export interface EvolutionGoOptions {
+export interface WhatsmeowGatewayOptions {
   /** The gateway's address as this server reaches it (`http://whatsapp:8080`). */
   url: string;
-  /** Its `GLOBAL_API_KEY`: makes and deletes instances. */
+  /** Its admin key: makes and deletes instances. */
   apiKey: string;
   /** Tests pass a fake. */
   fetch?: typeof fetch;
 }
 
-/** What every event of a number's is asked for: messages both ways, receipts, the connection and its QR code. */
-const SUBSCRIBE = ["MESSAGE", "SEND_MESSAGE", "READ_RECEIPT", "CONNECTION", "QRCODE", "HISTORY_SYNC"];
 const TIMEOUT_MS = 30_000;
 /** A file is uploaded to WhatsApp before its message goes, and a recording is converted first. */
 const FILE_TIMEOUT_MS = 120_000;
@@ -285,11 +283,10 @@ export const fileTimeoutMs = (size: number) => FILE_TIMEOUT_MS + Math.ceil(size 
 const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
 
 /**
- * Evolution Go's REST API (Apache-2.0, a separate service on the network): `apikey` is the global key for
- * `/instance/create` and `/instance/delete`, the instance's own token for everything else. Answers are
- * `{ message, data }` or `{ error }`.
+ * The local whatsmeow gateway's HTTP API (`gateway/whatsmeow`): `apikey` is the gateway key for instance lifecycle
+ * calls and the instance token for session/message calls. Answers are `{ data }` or `{ error }`.
  */
-export function createEvolutionGoGateway(options: EvolutionGoOptions): WhatsAppGateway {
+export function createWhatsmeowGateway(options: WhatsmeowGatewayOptions): WhatsAppGateway {
   const http = options.fetch ?? fetch;
   const base = options.url.replace(/\/+$/, "");
 
@@ -319,37 +316,39 @@ export function createEvolutionGoGateway(options: EvolutionGoOptions): WhatsAppG
       // An HTML error page from a proxy in between: the status says enough.
     }
     if (!res.ok) throw new WhatsAppGatewayError(res.status, str(rec(parsed).error) || `HTTP ${res.status}`);
-    return rec(parsed).data;
+    const data = rec(parsed).data;
+    return data === undefined || data === null ? parsed : data;
   };
+  const instance = (token: string, path: string) => `/instances/${encodeURIComponent(token)}${path}`;
 
   return {
-    name: "evolution-go",
+    name: "whatsmeow",
     async createInstance({ name, token }) {
-      const data = rec(await call("POST", "/instance/create", options.apiKey, { name, token }));
-      const instanceId = str(data.id);
+      const data = rec(await call("POST", "/instances", options.apiKey, { name, token }));
+      const instanceId = str(data.instanceId ?? data.id);
       if (!instanceId) throw new WhatsAppGatewayError(502, "The WhatsApp gateway made an instance without an id");
       return { instanceId };
     },
     async connect(token, { webhookUrl }) {
-      await call("POST", "/instance/connect", token, { webhookUrl, subscribe: SUBSCRIBE });
+      await call("POST", instance(token, "/connect"), token, { webhookUrl });
     },
     async status(token) {
-      const data = rec(await call("GET", "/instance/status", token));
-      return { connected: data.Connected === true, loggedIn: data.LoggedIn === true };
+      const data = rec(await call("GET", instance(token, "/status"), token));
+      return { connected: data.connected === true, loggedIn: data.loggedIn === true };
     },
     async logout(token) {
-      await call("DELETE", "/instance/logout", token);
+      await call("POST", instance(token, "/logout"), token);
     },
     async deleteInstance(instanceId) {
-      await call("DELETE", `/instance/delete/${encodeURIComponent(instanceId)}`, options.apiKey);
+      await call("DELETE", `/instances/${encodeURIComponent(instanceId)}`, options.apiKey);
     },
     async sendText(token, { to, text, replyTo, mentions }) {
       const data = rec(
-        await call("POST", "/send/text", token, {
-          number: to,
+        await call("POST", instance(token, "/send-text"), token, {
+          to,
           text,
-          ...(replyTo ? { quoted: { messageId: replyTo } } : {}),
-          ...(mentions?.length ? { mentionedJid: mentions.map(bareJid) } : {}),
+          ...(replyTo ? { replyTo } : {}),
+          ...(mentions?.length ? { mentions: mentions.map(bareJid) } : {}),
         }),
       );
       const info = rec(data.Info);
@@ -357,22 +356,22 @@ export function createEvolutionGoGateway(options: EvolutionGoOptions): WhatsAppG
       if (!id) throw new WhatsAppGatewayError(502, "The WhatsApp gateway sent a message without an id");
       return { id, at: date(info.Timestamp) };
     },
-    async sendFile(token, { to, kind, bytes, mimeType, fileName, caption, replyTo, gif, mentions }) {
+    async sendFile(token, { to, kind, bytes, mimeType, fileName, caption, replyTo, gif, voice, mentions }) {
       // The file goes as a form (`multipart/form-data`): as JSON it would be a third larger.
       const form = new FormData();
-      form.set("number", to);
-      form.set("type", kind);
-      form.set("filename", fileName);
+      form.set("to", to);
+      form.set("kind", kind);
       if (caption) form.set("caption", caption);
-      if (replyTo) form.set("quoted.messageId", replyTo);
-      if (gif && kind === "video") form.set("gifPlayback", "true");
-      for (const jid of mentions ?? []) form.append("mentionedJid", bareJid(jid));
+      if (replyTo) form.set("replyTo", replyTo);
+      if (gif && kind === "video") form.set("gif", "true");
+      if (voice && kind === "audio") form.set("voice", "true");
+      for (const jid of mentions ?? []) form.append("mentions", bareJid(jid));
       // A file on disk goes as it is read (Bun streams a file-backed `Blob` into the form), never whole in memory here.
       const blob = bytes instanceof Blob ? bytes : new Blob([bytes as Uint8Array<ArrayBuffer>]);
       form.set("file", new File([blob], fileName, { type: mimeType }), fileName);
       let res: Response;
       try {
-        res = await http(`${base}/send/media`, {
+        res = await http(`${base}${instance(token, "/send-file")}`, {
           method: "POST",
           headers: { apikey: token },
           body: form,
@@ -391,7 +390,7 @@ export function createEvolutionGoGateway(options: EvolutionGoOptions): WhatsAppG
       return { id, at: date(info.Timestamp), message: Object.keys(message).length > 0 ? message : null };
     },
     async sendSticker(token, { to, url }) {
-      const data = rec(await call("POST", "/send/sticker", token, { number: to, sticker: url }));
+      const data = rec(await call("POST", instance(token, "/send-sticker"), token, { to, url }));
       const info = rec(data.Info);
       const id = str(info.ID);
       if (!id) throw new WhatsAppGatewayError(502, "The WhatsApp gateway sent a sticker without an id");
@@ -399,72 +398,49 @@ export function createEvolutionGoGateway(options: EvolutionGoOptions): WhatsAppG
       return { id, at: date(info.Timestamp), message: Object.keys(message).length > 0 ? message : null };
     },
     async markRead(token, { chat, ids }) {
-      if (ids.length > 0) await call("POST", "/message/markread", token, { id: ids, number: chat });
+      if (ids.length > 0) await call("POST", instance(token, "/mark-read"), token, { chat, ids });
     },
     async setTyping(token, { chat, typing, recording }) {
-      await call("POST", "/message/presence", token, {
-        number: chat,
-        state: typing ? "composing" : "paused",
-        ...(typing && recording ? { isAudio: true } : {}),
-      });
+      await call("POST", instance(token, "/typing"), token, { chat, typing, recording: recording === true });
     },
     async react(token, { chat, id, fromMe, emoji, participant }) {
-      await call("POST", "/message/react", token, {
-        number: chat,
+      await call("POST", instance(token, "/react"), token, {
+        chat,
         id,
         fromMe,
-        reaction: emoji,
+        emoji,
         ...(participant ? { participant } : {}),
       });
     },
     async revoke(token, { chat, id }) {
-      // The route checks `number`; the revoke itself reads `chat`.
-      await call("POST", "/message/delete", token, { number: chat, chat, messageId: id });
+      await call("POST", instance(token, "/revoke"), token, { chat, id });
     },
     async requestHistory(token, { chat, before, count }) {
-      await call("POST", "/chat/history-sync", token, {
-        messageInfo: {
-          Chat: chat,
-          IsFromMe: before.fromMe,
-          IsGroup: isGroupJid(chat),
-          ID: before.id,
-          Timestamp: before.at.toISOString(),
-        },
+      await call("POST", instance(token, "/history"), token, {
+        chat,
+        before: { id: before.id, fromMe: before.fromMe, at: before.at.toISOString() },
         count,
       });
     },
     async profilePhoto(token, { jid }) {
-      try {
-        const url = str(rec(await call("POST", "/user/avatar", token, { number: jid, preview: true })).url);
-        return url || null;
-      } catch (error) {
-        // The gateway answers an error for "no photo" and "hidden from you" alike; only its silence and a refused
-        // token are failures.
-        if (error instanceof WhatsAppGatewayError && error.status !== 0 && error.status !== 401) return null;
-        throw error;
-      }
+      const data = rec(await call("POST", instance(token, "/profile-photo"), token, { jid }));
+      return str(data.url) || null;
     },
     async listGroups(token) {
-      const data = await call("GET", "/group/list", token);
+      const data = await call("GET", instance(token, "/groups"), token);
       const list = Array.isArray(data) ? data : Array.isArray(rec(data).groups) ? (rec(data).groups as unknown[]) : [];
       return list.map(groupOf).filter((g): g is WhatsAppGroupInfo => g !== null);
     },
     async groupInfo(token, groupJid) {
-      try {
-        return groupOf(await call("POST", "/group/info", token, { groupJid }));
-      } catch (error) {
-        // Not in the group (or it is gone): the gateway answers an error, not an empty group.
-        if (error instanceof WhatsAppGatewayError && (error.status === 400 || error.status === 404)) return null;
-        throw error;
-      }
+      return groupOf(await call("GET", instance(token, `/groups/${encodeURIComponent(groupJid)}`), token));
     },
     async sendPoll(token, { to, name, options, selectableCount }) {
       const data = rec(
-        await call("POST", "/send/poll", token, {
-          number: to,
-          question: name,
+        await call("POST", instance(token, "/send-poll"), token, {
+          to,
+          name,
           options,
-          maxAnswer: selectableCount ?? 1,
+          selectableCount: selectableCount ?? 1,
         }),
       );
       const info = rec(data.Info);
@@ -473,16 +449,13 @@ export function createEvolutionGoGateway(options: EvolutionGoOptions): WhatsAppG
       return { id, at: date(info.Timestamp) };
     },
     async downloadMedia(token, { message }) {
-      // The answer is a `data:` address: `data:<type>;base64,<bytes>`.
-      const address = str(
-        rec(await call("POST", "/message/downloadmedia", token, { message }, DOWNLOAD_TIMEOUT_MS)).base64,
-      );
-      const comma = address.indexOf(",");
-      if (!address.startsWith("data:") || comma < 0) {
-        throw new WhatsAppGatewayError(502, "The WhatsApp gateway answered without a file");
-      }
-      const mimeType = address.slice(5, comma).split(";")[0] || "application/octet-stream";
-      return { mimeType, bytes: new Uint8Array(Buffer.from(address.slice(comma + 1), "base64")) };
+      const data = rec(await call("POST", instance(token, "/download-media"), token, { message }, DOWNLOAD_TIMEOUT_MS));
+      const encoded = str(data.bytes);
+      if (!encoded) throw new WhatsAppGatewayError(502, "The WhatsApp gateway answered without a file");
+      return {
+        mimeType: str(data.mimeType) || "application/octet-stream",
+        bytes: new Uint8Array(Buffer.from(encoded, "base64")),
+      };
     },
   };
 }
@@ -801,10 +774,10 @@ function history(data: Record<string, unknown>): Pick<Extract<WhatsAppEvent, { k
 }
 
 /**
- * One event as Evolution Go posts it: `{ event, data, instanceId, instanceToken, instanceName }`. Null for the
+ * One event as the whatsmeow gateway posts it: `{ event, data, instanceId, instanceToken, instanceName }`. Null for the
  * ones we keep nothing of (presence, calls, labels, history). The caller checks the instance is one of ours.
  */
-export function parseEvolutionEvent(payload: unknown): WhatsAppEvent | null {
+export function parseWhatsmeowEvent(payload: unknown): WhatsAppEvent | null {
   const root = rec(payload);
   const instanceId = str(root.instanceId);
   const data = rec(root.data);
@@ -1015,7 +988,7 @@ export function createFakeWhatsAppGateway(): WhatsAppGateway & {
       return {
         id: `SENT${++sent}`,
         at: new Date(),
-        // As Evolution Go does: a recording goes out as a voice message in Ogg Opus, whatever it was handed.
+        // A recording goes out as a voice message in Ogg Opus, whatever it was handed.
         message:
           input.kind === "audio"
             ? {

@@ -83,7 +83,7 @@ export async function probeAudioFacts(tools: WhatsAppMediaTools, path: string): 
 
 /**
  * Merges measured `seconds` and 64-bar `waveform` into `raw.audioMessage` only where missing (never overwrites
- * Evolution Go's own waveform or positive duration). Returns `raw` unchanged when nothing was added.
+ * The gateway's own waveform or positive duration). Returns `raw` unchanged when nothing was added.
  */
 export function withAudioMetadata(
   raw: Record<string, unknown> | null,

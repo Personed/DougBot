@@ -72,10 +72,13 @@ describe("deploy/publish-service-images.sh", () => {
       "deploy/backup",
       "deploy/meeting-egress",
       "deploy/meeting-bot",
-      "deploy/whatsapp",
+      ".",
     ]);
-    for (const name of ["backup", "whatsapp"]) {
-      const call = builds.find((b) => b.endsWith(`deploy/${name}`)) as string;
+    expect(builds[3]).toContain("-f gateway/whatsmeow/Dockerfile");
+    for (const [name, call] of [
+      ["backup", builds[0]],
+      ["whatsapp", builds[3]],
+    ] as const) {
       expect(call).toContain("--platform linux/amd64,linux/arm64");
       expect(call).toContain(`-t ghcr.io/dougbotapp/${name}:doug-${m.commit} -t ghcr.io/dougbotapp/${name}:latest`);
       expect(call).toContain(`--label org.opencontainers.image.revision=${m.commit}`);

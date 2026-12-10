@@ -2,7 +2,7 @@
 # Publishes the images of the compose file's other services, the ones built from this repository's deploy/ folders:
 # backup (the `backup` profile), the meeting bot's two (the `meetings` profile,
 # docs/adr/doug-0126-meeting-bot.md) and the WhatsApp gateway (the `whatsapp` profile,
-# docs/adr/doug-0001-whatsapp-numbers.md). Each goes to ghcr.io/dougbotapp/<name> for amd64 and arm64 at once, from
+# docs/adr/9007-native-whatsmeow-gateway.md). Each goes to ghcr.io/dougbotapp/<name> for amd64 and arm64 at once, from
 # the checkout this script is in, tagged doug-<commit> and latest. dougbot.app's update runs it beside
 # deploy/publish-image.sh, so a self-hosted server that turns a profile on runs the same code dougbot.app runs, never
 # an image of the project this one comes from (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-12-07).
@@ -39,11 +39,19 @@ fi
 failed=()
 for name in "${names[@]}"; do
   # One that fails doesn't keep the others from going out; the run fails at the end and names it.
+  context="deploy/$name"
+  dockerfile=()
+  if [[ $name == whatsapp ]]; then
+    # The gateway's source is gateway/whatsmeow, so its build needs the repository root as context.
+    context=.
+    dockerfile=(-f gateway/whatsmeow/Dockerfile)
+  fi
   if docker buildx build --builder "$BUILDER" --platform "$PLATFORMS" \
     --label "org.opencontainers.image.source=https://github.com/DougBotAPP/dougbot" \
     --label "org.opencontainers.image.revision=$commit" \
+    "${dockerfile[@]}" \
     -t "$PREFIX/$name:doug-$commit" -t "$PREFIX/$name:latest" \
-    --output "type=image,push=$push" "deploy/$name"; then
+    --output "type=image,push=$push" "$context"; then
     if $push; then echo "published $PREFIX/$name:doug-$commit and :latest"; else echo "built $PREFIX/$name (not pushed)"; fi
   else
     failed+=("$name")

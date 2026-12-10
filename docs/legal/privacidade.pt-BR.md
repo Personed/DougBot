@@ -88,7 +88,7 @@ Além dos provedores de modelo, a instalação pode usar serviços externos. Cad
 {{/if}}
 - **WhatsApp, pela API oficial da Meta**, quando a empresa cliente conecta um número dela por esse caminho. As mensagens, os arquivos e o número de quem conversa passam pelos servidores da Meta, sob os termos da Meta. O código de acesso do número fica cifrado no banco de dados da instalação, e as conversas ficam nesse mesmo banco.
 {{#if svc.whatsapp}}
-- **WhatsApp, por um gateway Evolution Go**, ligado pela empresa cliente. O gateway guarda apenas as sessões do WhatsApp, em bancos de dados próprios, fora da cópia de segurança do item 8. As conversas ficam no banco de dados da instalação. O gateway fala com os servidores do WhatsApp, e o uso do WhatsApp segue os termos dele. Uma conta pode ser banida por esse uso.
+- **WhatsApp, por um gateway whatsmeow local**, ligado pela empresa cliente. O gateway guarda apenas as sessões do WhatsApp, em bancos de dados próprios, fora da cópia de segurança do item 8. As conversas ficam no banco de dados da instalação. O gateway fala com os servidores do WhatsApp, e o uso do WhatsApp segue os termos dele. Uma conta pode ser banida por esse uso.
 {{/if}}
 {{#if svc.email}}
 - **Envio de e-mails**, por um provedor de e-mail transacional ou por um servidor SMTP escolhido pela instalação, para convites, redefinição de senha, códigos, avisos de orçamento e aprovações. O provedor recebe o endereço e o nome de quem recebe e o texto do e-mail.

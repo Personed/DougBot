@@ -202,6 +202,36 @@ services:
       - /tmp:size=256m
       - /run/pulse:size=32m
 
+
+  whatsapp:
+    # The WhatsApp Web gateway built from gateway/whatsmeow (docs/adr/9007-native-whatsmeow-gateway.md): one static Go
+    # process, no database service. Its whatsmeow session store is SQLite in the same /app/data volume as the app,
+    # so restarts and updates keep paired numbers. On with `whatsapp` in COMPOSE_PROFILES, plus WHATSAPP_GATEWAY_URL
+    # and WHATSAPP_GATEWAY_KEY in .env.
+    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}"
+    profiles: ["whatsapp"]
+    environment:
+      DATA_DIR: /app/data
+      WHATSAPP_DB: /app/data/whatsapp.db
+      WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-}"
+      LISTEN_ADDR: ":8080"
+      GOGC: "${WHATSAPP_GOGC:-20}"
+      GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"
+    volumes:
+      - dougbot-data:/app/data
+    networks: [default]
+    restart: unless-stopped
+    mem_limit: "${WHATSAPP_MEMORY:-256m}"
+    memswap_limit: "${WHATSAPP_MEMORY:-256m}"
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
   tailscale:
     image: tailscale/tailscale:v1.102.5@sha256:c507f3a2a6ab1cabd8d809b98edeb41edbd5c3fb6ad9632ffd098b4c7d0b4065
     profiles: ["tailscale"]

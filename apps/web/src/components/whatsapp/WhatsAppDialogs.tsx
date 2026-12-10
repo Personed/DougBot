@@ -7,6 +7,7 @@ import {
   useCreateAgent,
   useDraftWhatsAppInstructions,
   useKanbanBoards,
+  useLogoutWhatsApp,
   useModels,
   useReconnectWhatsApp,
   useRemoveWhatsApp,
@@ -387,6 +388,7 @@ export function NumberDialog({ account, onClose }: { account: WhatsAppAccount; o
   const agents = useAllAgents(org.id);
   const update = useUpdateWhatsApp(org.id);
   const remove = useRemoveWhatsApp(org.id);
+  const logout = useLogoutWhatsApp(org.id);
   const toast = useToast();
   const say = useWhatsAppError();
   const [label, setLabel] = useState(account.label);
@@ -793,6 +795,27 @@ export function NumberDialog({ account, onClose }: { account: WhatsAppAccount; o
               onDraft={(next) => setInstructions(next.slice(0, INSTRUCTIONS_MAX))}
               onBusy={setDrafting}
             />
+          )}
+          {account.manage && account.provider !== "meta" && (
+            <SettingRow
+              title={w.settings.disconnect}
+              hint={{ name: w.settings.disconnect, text: w.settings.disconnectHint }}
+            >
+              <Button
+                size="sm"
+                variant="default"
+                loading={logout.isPending}
+                disabled={account.status === "logged_out"}
+                onClick={() =>
+                  logout.mutate(account.id, {
+                    onSuccess: () => toast.show(w.settings.disconnected),
+                    onError: (e) => toast.show(say(e), "error"),
+                  })
+                }
+              >
+                {w.settings.disconnectButton}
+              </Button>
+            </SettingRow>
           )}
           {account.manage && account.autoReply !== undefined && (
             <SettingRow

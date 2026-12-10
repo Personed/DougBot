@@ -3481,6 +3481,7 @@ export interface ApiClient {
     overview(orgId: string): Promise<WhatsAppOverview>;
     connect(orgId: string, label: string): Promise<WhatsAppAccount>;
     reconnect(orgId: string, accountId: string): Promise<WhatsAppAccount>;
+    logout(orgId: string, accountId: string): Promise<WhatsAppAccount>;
     update(orgId: string, accountId: string, patch: WhatsAppAccountPatch): Promise<WhatsAppAccount>;
     remove(orgId: string, accountId: string): Promise<{ removed: boolean; leftover: string | null }>;
     /** `before`: the `next` of the page before; `options`: server-side search (`q`) and filter. */
