@@ -349,7 +349,9 @@ export async function dougTeamOf(db: Database, orgId: string) {
 async function cardRoutineIds(db: Database, orgId: string, cardId: string) {
   const [row] = await db
     .select({
-      routineIds: sql<string[]>`coalesce(${messages.meta}->'actionCard'->'created'->'routineIds', '[]'::jsonb)`,
+      routineIds: sql<string[]>`coalesce(${messages.meta}->'actionCard'->'created'->'routineIds', '[]'::jsonb)`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
     })
     .from(messages)
     .where(and(eq(messages.orgId, orgId), eq(messages.id, cardId)));
