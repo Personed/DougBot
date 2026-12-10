@@ -64,7 +64,8 @@ esac
 const OLD = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
 const NEW = "sha256:2222222222222222222222222222222222222222222222222222222222222222";
 const OLD_COMPOSE = "services:\n  dougbot: {}\n";
-const NEW_COMPOSE = "services:\n  dougbot:\n    environment:\n      DATABASE_URL: sqlite:////app/data/dougbot.db\n  updater: {}\n";
+const NEW_COMPOSE =
+  "services:\n  dougbot:\n    environment:\n      DATABASE_URL: sqlite:////app/data/dougbot.db\n  updater: {}\n";
 
 let n = 0;
 let state = "";
