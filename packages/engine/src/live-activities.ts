@@ -194,6 +194,15 @@ interface LiveRun {
   statusSource: string | null;
 }
 
+const jsonExpression = (value: unknown) => {
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+};
+
 interface PendingCall {
   waitId?: string;
   approvalId?: string;
@@ -272,8 +281,8 @@ async function personRuns(db: Executor, userId: string, orgId: string, since: Da
       startedAt: agentRuns.startedAt,
       finishedAt: agentRuns.finishedAt,
       // Only what the activity reads of the transcript, never the whole of it.
-      pending: sql<LiveRun["pending"]>`${agentRuns.transcript} -> 'pending'`,
-      brainWait: sql<LiveRun["brainWait"]>`${agentRuns.transcript} -> 'waitingForBrain'`,
+      pending: sql<LiveRun["pending"]>`${agentRuns.transcript} -> 'pending'`.mapWith(jsonExpression),
+      brainWait: sql<LiveRun["brainWait"]>`${agentRuns.transcript} -> 'waitingForBrain'`.mapWith(jsonExpression),
       outage: sql<boolean>`coalesce(${agentRuns.transcript} -> 'outage' is not null, false)`,
       body: messages.body,
       issueTitle: issues.title,
