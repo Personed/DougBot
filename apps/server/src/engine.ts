@@ -8,6 +8,7 @@ import {
   createFfmpegVideoGlance,
   createGarageStorageHost,
   createGoogleDriveBackup,
+  createWhisperCppEngine,
   type ErrorReporter,
   type S3Fetch,
   type SpeechFetch,
@@ -1413,24 +1414,36 @@ export function buildEngine(o: EngineOptions) {
       }),
   };
   // Voice messages (ADR 0100): engines from the environment, and on any other server the one its owner sets.
-  const speechEnvEngines = envSpeechEngines(
-    config.SPEECH_ENGINES,
+  const whisperCpp = createWhisperCppEngine(
     {
-      assemblyai: { apiKey: config.ASSEMBLYAI_API_KEY },
-      elevenlabs: { apiKey: config.ELEVENLABS_API_KEY },
-      soniox: { apiKey: config.SONIOX_API_KEY },
-      groq: { apiKey: config.GROQ_API_KEY },
-      openai: { apiKey: config.OPENAI_SPEECH_API_KEY },
-      deepinfra: { apiKey: config.DEEPINFRA_API_KEY },
-      local: {
-        baseUrl: config.LOCAL_SPEECH_URL,
-        model: config.LOCAL_SPEECH_MODEL,
-        apiKey: config.LOCAL_SPEECH_API_KEY,
-        warm: config.LOCAL_SPEECH_WARM === "on",
-      },
+      binaryPath: config.WHISPER_CPP_BIN,
+      modelPath: config.WHISPER_CPP_MODEL,
+      threads: config.WHISPER_CPP_THREADS,
     },
     { fetch: o.speechFetch },
   );
+  const speechEnvEngines = [
+    ...envSpeechEngines(
+      config.SPEECH_ENGINES,
+      {
+        assemblyai: { apiKey: config.ASSEMBLYAI_API_KEY },
+        elevenlabs: { apiKey: config.ELEVENLABS_API_KEY },
+        soniox: { apiKey: config.SONIOX_API_KEY },
+        groq: { apiKey: config.GROQ_API_KEY },
+        openai: { apiKey: config.OPENAI_SPEECH_API_KEY },
+        deepinfra: { apiKey: config.DEEPINFRA_API_KEY },
+        local: {
+          baseUrl: config.LOCAL_SPEECH_URL,
+          model: config.LOCAL_SPEECH_MODEL,
+          apiKey: config.LOCAL_SPEECH_API_KEY,
+          warm: config.LOCAL_SPEECH_WARM === "on",
+        },
+      },
+      { fetch: o.speechFetch },
+    ),
+    // The local binary is always the fallback after the Whisper-compatible HTTP APIs.
+    ...(whisperCpp ? [whisperCpp] : []),
+  ];
   const speech = createSpeechSettings({
     db,
     keyWrapper: adapters.keyWrapper,

@@ -64,18 +64,17 @@ function machine(fails = "") {
 }
 
 describe("deploy/publish-service-images.sh", () => {
-  test("with no names it publishes backup, speech, the meeting bot's two and the WhatsApp gateway as DougBot's, for both platforms", () => {
+  test("with no names it publishes backup, the meeting bot's two and the WhatsApp gateway as DougBot's, for both platforms", () => {
     const m = machine();
     const { code, builds, out } = m.run("publish-service-images.sh");
     expect(code).toBe(0);
     expect(builds.map((call) => call.split(" ").at(-1))).toEqual([
       "deploy/backup",
-      "deploy/speech",
       "deploy/meeting-egress",
       "deploy/meeting-bot",
       "deploy/whatsapp",
     ]);
-    for (const name of ["backup", "speech", "whatsapp"]) {
+    for (const name of ["backup", "whatsapp"]) {
       const call = builds.find((b) => b.endsWith(`deploy/${name}`)) as string;
       expect(call).toContain("--platform linux/amd64,linux/arm64");
       expect(call).toContain(`-t ghcr.io/dougbotapp/${name}:doug-${m.commit} -t ghcr.io/dougbotapp/${name}:latest`);
@@ -87,18 +86,18 @@ describe("deploy/publish-service-images.sh", () => {
   });
 
   test("names pick the images, and --dry-run pushes none", () => {
-    const { code, builds } = machine().run("publish-service-images.sh", ["--dry-run", "speech"]);
+    const { code, builds } = machine().run("publish-service-images.sh", ["--dry-run", "backup"]);
     expect(code).toBe(0);
     expect(builds).toHaveLength(1);
-    expect(builds[0]).toEndWith("deploy/speech");
+    expect(builds[0]).toEndWith("deploy/backup");
     expect(builds[0]).toContain("push=false");
   });
 
   test("one that fails keeps the others going, and the run fails naming it", () => {
-    const { code, builds, out } = machine("speech").run("publish-service-images.sh");
-    expect(builds).toHaveLength(5);
+    const { code, builds, out } = machine("backup").run("publish-service-images.sh");
+    expect(builds).toHaveLength(4);
     expect(code).toBe(1);
-    expect(out).toContain("not published: speech");
+    expect(out).toContain("not published: backup");
   });
 
   test("anything else is refused before building", () => {

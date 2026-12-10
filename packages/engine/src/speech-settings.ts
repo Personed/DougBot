@@ -80,7 +80,8 @@ export function envSpeechEngines(
   return asked.flatMap((id) => {
     if (!(SPEECH_KEY_PROVIDERS as readonly string[]).includes(id)) return [];
     const provider = id as SpeechKeyProviderId;
-    const engine = createSpeechEngine(provider, credentials[provider] ?? {}, options);
+    const credentialsFor = credentials[provider] ?? {};
+    const engine = createSpeechEngine(provider, credentialsFor, options);
     return engine ? [engine] : [];
   });
 }
@@ -136,32 +137,83 @@ export function createSpeechSettings(deps: {
     });
     return reading;
   };
-  const initial = refresh();
-  initial.catch(() => {});
-
-  const ownChain = () => {
-    refresh().catch(() => {});
+  const rawOwnChain = () => {
     const own = saved?.engine ?? null;
     return own ? [own, ...deps.envEngines.filter((e) => e.id !== own.id)] : deps.envEngines;
   };
+  let ownUsable: boolean | null = null;
+  let measuredAt = Number.NEGATIVE_INFINITY;
+  let measuring: Promise<boolean> | null = null;
+  let measureGeneration = 0;
+  const measureOwn = () => {
+    if (ownUsable !== null && now() - measuredAt < REREAD_MS) return Promise.resolve(ownUsable);
+    if (measuring) return measuring;
+    const generation = measureGeneration;
+    const promise = (async () => {
+      for (const engine of rawOwnChain()) {
+        if (!engine.availableFor || (await engine.availableFor("").catch(() => false))) return true;
+      }
+      return false;
+    })()
+      .then((ok) => {
+        if (generation === measureGeneration) {
+          ownUsable = ok;
+          measuredAt = now();
+        }
+        return ok;
+      })
+      .catch(() => {
+        const ok = rawOwnChain().length > 0;
+        if (generation === measureGeneration) {
+          ownUsable = ok;
+          measuredAt = now();
+        }
+        return ok;
+      })
+      .finally(() => {
+        if (measuring === promise) measuring = null;
+      });
+    measuring = promise;
+    return promise;
+  };
+  const unmeasureOwn = () => {
+    measureGeneration++;
+    ownUsable = null;
+    measuredAt = Number.NEGATIVE_INFINITY;
+    measuring = null;
+  };
+  const ownChain = () => {
+    refresh().catch(() => {});
+    return rawOwnChain();
+  };
   const chain = () => (deps.walletEngine ? [...ownChain(), deps.walletEngine] : ownChain());
+  const initial = refresh()
+    .then(measureOwn)
+    .then(() => {});
+  initial.catch(() => {});
+
   const snapshot = (): SpeechKeyView => ({
     provider: saved?.provider ?? null,
     hint: saved?.hint ?? null,
     state: !saved ? "off" : saved.engine ? "ok" : "invalid",
-    envProviders: deps.envEngines.flatMap((e) => (e.id === "wallet" ? [] : [e.id])),
+    envProviders: deps.envEngines.flatMap((e) =>
+      (SPEECH_KEY_PROVIDERS as readonly string[]).includes(e.id) ? [e.id as SpeechKeyProviderId] : [],
+    ),
   });
 
   return {
     ready: () => initial,
     chain,
-    available: () => ownChain().length > 0,
+    available: () => {
+      measureOwn().catch(() => {});
+      return ownUsable ?? ownChain().length > 0;
+    },
     async availableFor(orgId) {
-      if (ownChain().length > 0) return true;
+      if (await measureOwn()) return true;
       return deps.walletEngine?.availableFor ? deps.walletEngine.availableFor(orgId).catch(() => false) : false;
     },
     async needsCredits(orgId) {
-      if (ownChain().length > 0) return false;
+      if (await measureOwn()) return false;
       return deps.walletEngine?.needsCredits ? deps.walletEngine.needsCredits(orgId).catch(() => false) : false;
     },
     async view() {
@@ -194,12 +246,16 @@ export function createSpeechSettings(deps: {
         .onConflictDoUpdate({ target: instanceSecrets.name, set: values });
       saved = { provider, engine, hint, at: values.updatedAt.getTime(), apiKey: credentials.apiKey };
       readAt = now();
+      unmeasureOwn();
+      await measureOwn();
       return snapshot();
     },
     async remove() {
       await deps.db.delete(instanceSecrets).where(eq(instanceSecrets.name, NAME));
       saved = null;
       readAt = now();
+      unmeasureOwn();
+      await measureOwn();
       return snapshot();
     },
     async openaiKey() {

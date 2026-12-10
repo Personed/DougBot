@@ -16,13 +16,13 @@ Drizzle remains the data-access layer. PostgreSQL-shaped schema and raw SQL are 
 
 The outbox remains in the database, but pub/sub, presence and rate limiting are in-process memory adapters. Embedded SQLite is therefore a one-process architecture: `SERVER_ROLE=worker` is not a way to scale this build, and multi-machine active-active serving is explicitly out of scope.
 
-The image runs the server as a compiled Bun executable. Its initial JIT tier-up threshold is high (`--compile-jit-policy=100`) so startup and cold background code are not compiled into native code merely because boot executed them once; very hot code still tiers up eventually. The freeze-watch worker is a second compiled entrypoint so it remains available in the standalone executable.
+The image runs the server as a compiled Bun executable. JavaScriptCore's JIT is off in the container (`BUN_JSC_useJIT=0`): the small installation is mostly asynchronous I/O, and the JIT worker threads and generated-code cache cost tens of megabytes even before traffic. This trades slower CPU-heavy JavaScript for a large resident-memory saving on the target 1 vCPU instance; an operator who needs the CPU back can override the variable. The freeze-watch worker is a second compiled entrypoint so it remains available in the standalone executable.
 
 ## Consequences
 
 - No PostgreSQL server, PostgreSQL container, embedded PostgreSQL runtime, Redis or queue daemon is required for the core application.
 - Persistent state survives container replacement through the single `/app/data` volume.
-- Boot memory is small enough for the target instance class; the validation target is under 200 MB RSS after boot settles with only the API up.
+- Boot memory is small enough for the target instance class; the validation target is under 200,000,000 bytes RSS after boot settles with only the API up.
 - SQLite write throughput and one-writer semantics are sufficient for one small installation, but not for a horizontally scaled deployment.
 - PostgreSQL databases owned by users may still be connected to as external data sources; that optional connector is unrelated to the application's own storage.
 - Changes to the storage compatibility layer must be covered by tests, because raw PostgreSQL SQL otherwise fails only at runtime.

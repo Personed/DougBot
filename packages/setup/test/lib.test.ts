@@ -83,7 +83,6 @@ import {
   requirementsOutcome,
   resolveChoice,
   runnerNamesIn,
-  SERVICE_IMAGES,
   SIMPLE_HOME,
   SIMPLE_USER,
   secretEntries,
@@ -798,13 +797,8 @@ describe("Tailscale", () => {
       DOUGBOT_IMAGE: IMAGE,
     });
     expect(ownImageEntries("DOUGBOT_IMAGE=ghcr.io/dougbotapp/dougbot:1.2.0\n")).toEqual({});
-    // The backup's and speech's images of the original project become DougBot's too, and are never carried over.
-    expect(
-      ownImageEntries(
-        "DOUGBOT_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\nDOUGBOT_SPEECH_IMAGE=ghcr.io/agentes-chat/speech:1.0\n",
-      ),
-    ).toEqual(SERVICE_IMAGES);
-    expect(ownImageEntries("DOUGBOT_SPEECH_IMAGE=dougbot-speech:local\n")).toEqual({});
+    // Optional-service images of the original project are never carried over.
+    expect(ownImageEntries("DOUGBOT_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n")).toEqual({});
     // The WhatsApp gateway built by hand from the old instructions becomes DougBot's image; any other one stays.
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=evolution-go:local\n")).toEqual({
       WHATSAPP_GATEWAY_IMAGE,
@@ -813,7 +807,6 @@ describe("Tailscale", () => {
     expect(legacyEntries("AGENTES_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n", true)).toEqual({});
     // The compose file pulls DougBot's own, with the same defaults.
     const current = readFileSync(join(root, "docker-compose.yml"), "utf8");
-    for (const [key, image] of Object.entries(SERVICE_IMAGES)) expect(current).toContain(`\${${key}:-${image}}`);
     expect(current).not.toMatch(/ghcr\.io\/agentes-chat\//);
     expect(appImageOf(upstream)).toBe(IMAGE);
     expect(appImageOf(env)).toBe("ghcr.io/dougbotapp/dougbot:1.2.0");

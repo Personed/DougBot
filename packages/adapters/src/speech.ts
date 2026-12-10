@@ -3,6 +3,11 @@
  * words, so swapping one or chaining several touches nothing else. `file` works on the finished recording; an engine
  * for live audio would add its own method next to it.
  */
+import { spawn } from "node:child_process";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 export interface SpeechFileInput {
   audio: Uint8Array;
   contentType: string;
@@ -128,7 +133,7 @@ export type SpeechKeyProviderId = (typeof SPEECH_KEY_PROVIDERS)[number];
  * Every engine id, with `wallet`: DougBot's wallet relay transcribing on its own engines, paid by the workspace's Doug
  * Wallet (docs/adr/doug-0135-doug-wallet.md §8.6). It has no key: nobody picks it.
  */
-export const SPEECH_PROVIDERS = [...SPEECH_KEY_PROVIDERS, "wallet"] as const;
+export const SPEECH_PROVIDERS = [...SPEECH_KEY_PROVIDERS, "whispercpp", "wallet"] as const;
 export type SpeechProviderId = (typeof SPEECH_PROVIDERS)[number];
 
 /** The engines of `engines` that answer for `orgId` now (`availableFor`), in their order. */
@@ -142,7 +147,7 @@ export async function speechEnginesFor(engines: SpeechEngine[], orgId: string): 
 export interface SpeechCredentials {
   /** Optional only for `local`, whose server may take none. */
   apiKey?: string;
-  /** `local`: the address of a server speaking the OpenAI format, like the speech profile's `http://speech:8000/v1`. */
+  /** `local`: the address of a server speaking the OpenAI format. */
   baseUrl?: string;
   /** `local`: the model that server loads. */
   model?: string;
@@ -201,7 +206,19 @@ const extensionOf = (contentType: string) => {
   if (type === "audio/ogg" || type === "application/ogg") return "ogg";
   if (type === "audio/wav" || type === "audio/x-wav") return "wav";
   if (type === "audio/mpeg") return "mp3";
+  if (type === "audio/flac" || type === "audio/x-flac") return "flac";
   return "m4a";
+};
+
+const ffmpegFormatOf = (contentType: string) => {
+  const type = contentType.split(";")[0]?.trim() ?? "";
+  if (type === "audio/webm") return "webm";
+  if (type === "audio/ogg" || type === "application/ogg") return "ogg";
+  if (type === "audio/wav" || type === "audio/x-wav") return "wav";
+  if (type === "audio/mpeg") return "mp3";
+  if (type === "audio/aac") return "aac";
+  if (type === "audio/flac" || type === "audio/x-flac") return "flac";
+  return "mp4";
 };
 
 const fileOf = (input: SpeechFileInput) =>
@@ -366,11 +383,26 @@ function openAiFormat(
     ...(config.apiKey ? { authorization: `Bearer ${config.apiKey}` } : {}),
     ...(config.ownServer && orgId ? { "x-agentes-org": orgId } : {}),
   });
+  let reachable: { at: number; ok: boolean } | null = null;
+  let probing: Promise<boolean> | null = null;
+  const probe = () => {
+    if (reachable && Date.now() - reachable.at < 30_000) return Promise.resolve(reachable.ok);
+    probing ??= http(base, { method: "GET", signal: AbortSignal.timeout(1500) })
+      .then(() => true)
+      .catch(() => false)
+      .then((ok) => {
+        reachable = { at: Date.now(), ok };
+        probing = null;
+        return ok;
+      });
+    return probing;
+  };
   return {
     id: config.id,
     model: config.model,
     nanoUsdPerHour: config.nanoUsdPerHour,
     minBilledSeconds: config.minBilledSeconds,
+    ...(config.ownServer ? { availableFor: (_orgId: string) => probe() } : {}),
     async file(input) {
       const form = new FormData();
       form.set("model", config.model);
@@ -412,6 +444,156 @@ function openAiFormat(
   };
 }
 
+export interface WhisperCppConfig {
+  /** The compiled `whisper-cli`/`main` binary. */
+  binaryPath?: string;
+  /** A quantized ggml model (`ggml-tiny.bin` or `ggml-base.bin`, for example). */
+  modelPath?: string;
+  threads?: number;
+  /** The ffmpeg binary used when the recording isn't WAV. */
+  ffmpegPath?: string;
+}
+
+type WhisperCppRun = (args: {
+  command: string;
+  args: string[];
+  input?: Uint8Array;
+  timeoutMs: number;
+}) => Promise<{ code: number; stdout: string; stderr: string }>;
+
+const defaultRun: WhisperCppRun = ({ command, args, input, timeoutMs }) =>
+  new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: [input ? "pipe" : "ignore", "pipe", "pipe"] });
+    let stdout = "";
+    let stderr = "";
+    const timeout = setTimeout(() => {
+      child.kill("SIGKILL");
+      reject(new SpeechError("busy", `${command} gave no answer within ${Math.round(timeoutMs / 1000)} s`));
+    }, timeoutMs);
+    child.stdout?.on("data", (chunk: Buffer) => {
+      stdout += chunk;
+    });
+    child.stderr?.on("data", (chunk: Buffer) => {
+      stderr += chunk;
+    });
+    (child as any).on("error", (error: Error) => {
+      clearTimeout(timeout);
+      reject(error);
+    });
+    (child as any).on("close", (code: number | null) => {
+      clearTimeout(timeout);
+      resolve({ code: code ?? 1, stdout, stderr });
+    });
+    if (input) child.stdin?.end(input);
+  });
+
+/**
+ * Local speech through one whisper.cpp subprocess per recording: no Python service, worker pool or queue. The model
+ * file stays wherever the installation keeps it; `/app/data` is a good place in the Docker image. Null unless both the
+ * binary and the model are configured.
+ */
+function whisperReadyWav(audio: Uint8Array) {
+  if (audio.length < 44) return false;
+  const view = new DataView(audio.buffer, audio.byteOffset, audio.byteLength);
+  const text = (at: number, length: number) => String.fromCharCode(...audio.slice(at, at + length));
+  return (
+    text(0, 4) === "RIFF" &&
+    text(8, 4) === "WAVE" &&
+    view.getUint16(20, true) === 1 &&
+    view.getUint16(22, true) === 1 &&
+    view.getUint32(24, true) === 16_000 &&
+    view.getUint16(34, true) === 16
+  );
+}
+
+export function createWhisperCppEngine(
+  config: WhisperCppConfig,
+  options: SpeechOptions & { run?: WhisperCppRun } = {},
+): SpeechEngine | null {
+  const binaryPath = config.binaryPath?.trim();
+  const modelPath = config.modelPath?.trim();
+  if (!binaryPath || !modelPath) return null;
+  const run = options.run ?? defaultRun;
+  return {
+    id: "whispercpp" as SpeechProviderId,
+    model: modelPath.split("/").at(-1) || "whisper.cpp",
+    nanoUsdPerHour: 0,
+    minBilledSeconds: 0,
+    async file(input) {
+      const dir = await mkdtemp(join(tmpdir(), "whispercpp-"));
+      try {
+        const source = join(dir, `input.${extensionOf(input.contentType)}`);
+        const wav = join(dir, "voice.wav");
+        const outBase = join(dir, "transcript");
+        await writeFile(source, input.audio);
+        const wavType = ["audio/wav", "audio/x-wav"].includes(input.contentType.split(";")[0]?.trim() ?? "");
+        if (wavType && whisperReadyWav(input.audio)) {
+          await writeFile(wav, input.audio);
+        } else {
+          const ffmpeg = await run({
+            command: config.ffmpegPath ?? "ffmpeg",
+            args: [
+              "-y",
+              "-v",
+              "error",
+              "-nostdin",
+              "-sn",
+              "-dn",
+              "-protocol_whitelist",
+              "file",
+              "-f",
+              ffmpegFormatOf(input.contentType),
+              "-i",
+              source,
+              "-ac",
+              "1",
+              "-ar",
+              "16000",
+              "-f",
+              "wav",
+              wav,
+            ],
+            timeoutMs: 30_000,
+          });
+          if (ffmpeg.code !== 0)
+            throw new SpeechError("refused", `ffmpeg could not prepare the audio: ${ffmpeg.stderr.slice(0, 160)}`);
+        }
+        const terms = cleanTerms(input.terms, MAX_PROMPT_TERMS, 6);
+        const args = [
+          "-m",
+          modelPath,
+          "-f",
+          wav,
+          "-otxt",
+          "-of",
+          outBase,
+          "-nt",
+          "-l",
+          "auto",
+          ...(config.threads ? ["-t", String(config.threads)] : []),
+          ...(terms.length > 0 ? ["--prompt", terms.join(", ")] : []),
+        ];
+        const limitMs = options.timeoutMs ?? 30_000 + 2 * (input.durationMs ?? TIMEOUT_MS);
+        let done: Awaited<ReturnType<WhisperCppRun>>;
+        try {
+          done = await run({ command: binaryPath, args, timeoutMs: limitMs });
+        } catch (error) {
+          if (error instanceof SpeechError) throw error;
+          throw new SpeechError(
+            "busy",
+            `whisper.cpp could not start: ${error instanceof Error ? error.message : "failed"}`,
+          );
+        }
+        if (done.code !== 0) throw new SpeechError("refused", `whisper.cpp failed: ${done.stderr.slice(0, 160)}`);
+        const text = await readFile(`${outBase}.txt`, "utf8").catch(() => done.stdout);
+        return { text: text.replace(/\[[^\]]*\]/g, "").trim() };
+      } finally {
+        await rm(dir, { recursive: true, force: true }).catch(() => {});
+      }
+    },
+  };
+}
+
 /** The adapter of one provider; null when what it needs is missing. */
 export function createSpeechEngine(
   provider: SpeechProviderId,
@@ -421,6 +603,8 @@ export function createSpeechEngine(
   const { apiKey, baseUrl, model } = credentials;
   // The wallet's engine is built with the wallet (`createWalletSpeechEngine`), never from a key.
   if (provider === "wallet") return null;
+  // whisper.cpp is built from the installation's binary and model paths (`createWhisperCppEngine`), never from a key.
+  if (provider === "whispercpp") return null;
   if (provider === "local") {
     if (!baseUrl) return null;
     return openAiFormat(

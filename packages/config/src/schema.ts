@@ -1265,7 +1265,7 @@ export const envVars = {
   SPEECH_ENGINES: {
     schema: z.string().optional(),
     description:
-      "Speech engines for voice messages, in the order they are tried (ADR 0100): comma-separated, from groq, assemblyai, elevenlabs, soniox, openai, local and deepinfra. Empty: every one with a key, in that order (Groq first, the default). With none, the microphone stays hidden, unless the installation's owner sets one in Settings.",
+      "Speech engines for voice messages, in the order they are tried (ADR 0100): comma-separated, from groq, assemblyai, elevenlabs, soniox, openai, local and deepinfra. Empty: every one with a key, in that order (Groq first, the default). WHISPER_CPP_BIN and WHISPER_CPP_MODEL add a local whisper.cpp fallback after these. With none, the microphone stays hidden, unless the installation's owner sets one in Settings.",
     section: "Chat",
     example: "assemblyai,groq",
   },
@@ -1309,9 +1309,9 @@ export const envVars = {
   LOCAL_SPEECH_URL: {
     schema: z.url().optional(),
     description:
-      "A speech server of your own that speaks the OpenAI format, for voice messages (ADR 0100): the compose file's `speech` profile (Parakeet, at `http://speech:8000/v1`), Speaches or a local Whisper. The audio stays with you.",
+      "A speech server of your own that speaks the OpenAI format, for voice messages (ADR 0100): Speaches, a local Whisper server or another compatible service. The audio stays with you.",
     section: "Chat",
-    example: "http://speech:8000/v1",
+    example: "http://localhost:8000/v1",
   },
   LOCAL_SPEECH_MODEL: {
     schema: z.string().optional(),
@@ -1332,6 +1332,26 @@ export const envVars = {
     description:
       "`on`: tell that speech server when someone starts recording (`POST <LOCAL_SPEECH_URL>/warm`, with the workspace in `X-Agentes-Org`, as every request to it has), so a model it loads on demand is ready when the recording arrives.",
     section: "Chat",
+  },
+  WHISPER_CPP_BIN: {
+    schema: z.string().optional(),
+    description:
+      "Optional local fallback for voice messages (ADR 0100): the compiled whisper.cpp binary (`whisper-cli` or `main`). With WHISPER_CPP_MODEL it runs one subprocess per recording, with no Python service, worker daemon or queue.",
+    section: "Chat",
+    example: "/usr/local/bin/whisper-cli",
+  },
+  WHISPER_CPP_MODEL: {
+    schema: z.string().optional(),
+    description:
+      "The quantized whisper.cpp model WHISPER_CPP_BIN reads (`ggml-tiny.bin` or `ggml-base.bin`, for example). Required for the local fallback; the audio stays on this machine.",
+    section: "Chat",
+    example: "/app/data/ggml-tiny.bin",
+  },
+  WHISPER_CPP_THREADS: {
+    schema: z.coerce.number().int().min(1).max(16).default(1),
+    description: "Threads one whisper.cpp transcription may use.",
+    section: "Chat",
+    example: "1",
   },
   VOICE_RETENTION_DAYS: {
     schema: z.coerce.number().int().min(0).default(90),

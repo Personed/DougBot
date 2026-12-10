@@ -114,6 +114,7 @@ ENV NODE_ENV=production \
     WEB_DIR=/app/apps/web/dist \
     SOURCE_ARCHIVE_DIR=/app/source-offer \
     PORT=3000 \
+    BUN_JSC_useJIT=0 \
     DOUG_COMMIT=$DOUG_COMMIT \
     DOUG_BUILT_AT=$DOUG_BUILT_AT
 USER bun
