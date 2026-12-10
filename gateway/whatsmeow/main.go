@@ -181,8 +181,8 @@ func decode(r *http.Request, out any) error {
 func (s *server) withAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if s.adminKey == "" {
-			// A keyless gateway is a local-only development service. Compose and production configure the key.
-			next(w, r)
+			// Fail closed: compose may start before the shared key is configured, and the API can pair and send as a phone.
+			writeJSON(w, 401, map[string]any{"error": "unauthorized"})
 			return
 		}
 		key := r.Header.Get("apikey")

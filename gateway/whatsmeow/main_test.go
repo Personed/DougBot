@@ -97,6 +97,18 @@ func TestAuthScopesInstanceTokens(t *testing.T) {
 	}
 }
 
+func TestAuthFailsClosedWithoutAdminKey(t *testing.T) {
+	s := testServer(t)
+	s.adminKey = ""
+	ok := func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]any{"ok": true}) }
+	req := httptest.NewRequest(http.MethodGet, "/status", nil)
+	rec := httptest.NewRecorder()
+	s.withAuth(ok)(rec, req)
+	if rec.Code != 401 {
+		t.Fatalf("keyless gateway answered %d", rec.Code)
+	}
+}
+
 func TestParseWhatsAppJID(t *testing.T) {
 	jid, err := parseWhatsAppJID("+55 11 99999-0000")
 	if err != nil || jid.String() != "5511999990000@s.whatsapp.net" {
