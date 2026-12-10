@@ -713,8 +713,19 @@ async function isThreadArchived(db: Executor, orgId: string, rootId: string) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const asDate = (v: Date | string | null) => (v === null ? null : v instanceof Date ? v : new Date(v));
-const parseUuidArray = (v: string[] | string | null) =>
-  Array.isArray(v) ? v : v ? v.replace(/^{|}$/g, "").split(",").filter(Boolean) : [];
+const parseUuidArray = (v: string[] | string | null) => {
+  if (Array.isArray(v)) return v;
+  if (!v) return [];
+  if (v.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(v);
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch {
+      return [];
+    }
+  }
+  return v.replace(/^{|}$/g, "").split(",").filter(Boolean);
+};
 const parseJson = <T>(v: T | string | null, fallback: T): T =>
   typeof v === "string" ? (JSON.parse(v) as T) : (v ?? fallback);
 
