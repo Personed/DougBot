@@ -8,7 +8,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 )
 
 func testServer(t *testing.T) *server {
@@ -180,6 +182,35 @@ func TestStickerURLAllowedOnlySignedWebhookOrigin(t *testing.T) {
 func TestStickerUploadsUseImageKeys(t *testing.T) {
 	if got := mediaType("sticker"); got != whatsmeow.MediaImage {
 		t.Fatalf("sticker media keys %q", got)
+	}
+}
+
+func TestQRRotationPublishesLaterCodes(t *testing.T) {
+	s := testServer(t)
+	row := &instanceRow{ID: "one", Token: "tok", Name: "Comercial", Status: "qr_ready", QRCode: "first"}
+	if err := s.insertInstance(t.Context(), row); err != nil {
+		t.Fatal(err)
+	}
+	ri := &runtimeInstance{row: row, qrSeq: 1}
+	go s.rotateQRCodes(ri, 1, []string{"second"}, time.Millisecond)
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		got, err := s.instanceByID(t.Context(), "one")
+		if err == nil && strings.Contains(got.QRCode, "base64,") {
+			return
+		}
+		time.Sleep(time.Millisecond)
+	}
+	t.Fatal("later QR code was not published")
+}
+
+func TestQRRotationStopsAfterPairing(t *testing.T) {
+	s := testServer(t)
+	row := &instanceRow{ID: "one", Token: "tok", Name: "Comercial", Status: "connected", QRCode: ""}
+	ri := &runtimeInstance{row: row, qrSeq: 1}
+	s.rotateQRCodes(ri, 1, []string{"second"}, time.Millisecond)
+	if row.QRCode != "" {
+		t.Fatal("paired session received a stale QR code")
 	}
 }
 

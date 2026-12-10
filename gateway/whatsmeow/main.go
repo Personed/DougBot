@@ -38,6 +38,7 @@ type instanceRow struct {
 type runtimeInstance struct {
 	row    *instanceRow
 	client *whatsmeow.Client
+	qrSeq  int
 	mu     sync.Mutex
 }
 

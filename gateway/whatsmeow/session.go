@@ -112,6 +112,32 @@ func qrPNG(code string) string {
 	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(png)
 }
 
+func qrCodeTimeout(count int) time.Duration {
+	if count == 6 {
+		return 60 * time.Second
+	}
+	return 20 * time.Second
+}
+
+func (s *server) rotateQRCodes(ri *runtimeInstance, seq int, codes []string, delay time.Duration) {
+	for _, code := range codes {
+		timer := time.NewTimer(delay)
+		<-timer.C
+		ri.mu.Lock()
+		row := ri.row
+		if ri.qrSeq != seq || row == nil || row.Status != "qr_ready" {
+			ri.mu.Unlock()
+			return
+		}
+		image := qrPNG(code)
+		row.QRCode = image
+		row.QRAt = time.Now().Unix()
+		_ = s.updateInstance(context.Background(), row)
+		ri.mu.Unlock()
+		s.emitEvent(row, "QRCode", map[string]any{"qrcode": image, "code": code})
+	}
+}
+
 func (s *server) handleWhatsAppEvent(ri *runtimeInstance, evt any) {
 	ri.mu.Lock()
 	row := ri.row
@@ -128,12 +154,17 @@ func (s *server) handleWhatsAppEvent(ri *runtimeInstance, evt any) {
 		code := e.Codes[0]
 		image := qrPNG(code)
 		ri.mu.Lock()
+		ri.qrSeq++
+		seq := ri.qrSeq
 		row.Status = "qr_ready"
 		row.QRCode = image
 		row.QRAt = time.Now().Unix()
 		_ = s.updateInstance(ctx, row)
 		ri.mu.Unlock()
 		s.emitEvent(row, "QRCode", map[string]any{"qrcode": image, "code": code})
+		if len(e.Codes) > 1 {
+			go s.rotateQRCodes(ri, seq, append([]string(nil), e.Codes[1:]...), qrCodeTimeout(len(e.Codes)))
+		}
 	case *events.PairSuccess:
 		ri.mu.Lock()
 		row.DeviceJID = e.ID.String()
