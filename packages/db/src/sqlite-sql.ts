@@ -428,7 +428,7 @@ function rewriteDistinctOn(input: string) {
 
 function replaceArrayConstructors(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const at = out.toLowerCase().search(/\barray\s*\[/);
     if (at < 0) return out;
     const open = out.indexOf("[", at);
@@ -528,7 +528,7 @@ function preserveNumericCasts(sql: string) {
 /** PostgreSQL uuid casts canonicalize 32 hexadecimal digits with hyphens; SQLite compares uuid text. */
 function replaceUuidCasts(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /::\s*uuid\b(?!\s*\[)/i.exec(out);
     if (!match) return out.replace(/\bcast\s*\(([^()]+)\s+as\s+uuid\s*\)/gi, "pg_uuid($1)");
     const left = leftOperand(out, match.index);
@@ -541,7 +541,7 @@ function replaceUuidCasts(sql: string) {
 /** PostgreSQL date casts yield the ISO day text that the reports group and return. */
 function replaceDateCasts(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /::\s*date\b/i.exec(out);
     if (!match) return out.replace(/\bcast\s*\(([^()]+)\s+as\s+date\s*\)/gi, "pg_date($1)");
     const left = leftOperand(out, match.index);
@@ -554,7 +554,7 @@ function replaceDateCasts(sql: string) {
 /** PostgreSQL timestamptz input is epoch milliseconds here, whether the value is a column, expression or parameter. */
 function replaceTimestampCasts(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /::\s*(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)\b(?!\s*\[)/i.exec(out);
     if (!match) return out;
     const left = leftOperand(out, match.index);
@@ -610,7 +610,7 @@ function stripCasts(sql: string) {
 /** PostgreSQL SUBSTRING(x FROM a [FOR b]) is SQLite SUBSTR(x, a[, b]). */
 function replaceSubstring(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\bsubstring\s*\(/i.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
@@ -634,7 +634,7 @@ function replaceSubstring(sql: string) {
 /** PostgreSQL's numbered row generator as a recursive SQLite subquery. */
 function replaceGenerateSeries(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\bgenerate_series\s*\(/i.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
@@ -672,7 +672,7 @@ function replaceDateSubtraction(sql: string) {
     return { arg: text.slice(open + 1, close - 1), end: close };
   };
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const at = out.search(/pg_date\s*\(/i);
     if (at < 0) return out;
     const left = readDate(out, at);
@@ -691,7 +691,7 @@ function replaceDateSubtraction(sql: string) {
 /** PostgreSQL POSITION(needle IN haystack) is SQLite INSTR(haystack, needle). */
 function replacePosition(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\bposition\s*\(/i.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
@@ -707,7 +707,7 @@ function replacePosition(sql: string) {
 
 function replaceExtract(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\bextract\s*\(/i.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
@@ -726,7 +726,7 @@ function replaceIntervals(sql: string) {
 
 function replaceNamedMakeInterval(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\bmake_interval\s*\(/i.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
@@ -779,7 +779,7 @@ function replaceAnyAll(sql: string) {
 function replaceJsonArrayElements(sql: string) {
   let out = sql;
   const pattern = /\b(?:jsonb_array_elements(?:_text)?|json_array_elements(?:_text)?)\s*\(/i;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = pattern.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
@@ -832,7 +832,7 @@ function replaceJsonArrayElements(sql: string) {
 
 function replaceUnnest(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\bunnest\s*\(/i.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
@@ -923,7 +923,7 @@ function replaceAtTimeZone(sql: string) {
 /** PostgreSQL's ARRAY(SELECT …) row collection is SQLite's JSON aggregate over the same rows. */
 function replaceArrayConstructorQueries(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\barray\s*\(\s*select\b/i.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
@@ -1020,7 +1020,7 @@ function rewriteGroupingSets(sql: string) {
 /** SQLite takes VALUES in FROM but not PostgreSQL's column aliases after its table alias. */
 function replaceValuesColumnAliases(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 500; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\(\s*values\s*\(/i.exec(out);
     if (!match) return out;
     const open = out.indexOf("(", match.index);
