@@ -80,7 +80,7 @@ case "$*" in
 "image inspect --format "*) id_of "$5" ;;
 "run --rm --network none --entrypoint cat agentes:current "*) cat "$state/team" 2>/dev/null ;;
 "build "*" -") cat >"$state/dockerfile" && tag agentes:next sha256:versioned ;;
-"compose up --detach --wait "*) [[ ! -f $state/unhealthy ]] ;;
+"compose up --detach --remove-orphans --wait "*) [[ ! -f $state/unhealthy ]] ;;
 "build "*) { [[ ! -f .source-offer/commit.tar ]] || git get-tar-commit-id <.source-offer/commit.tar >"$state/exported"; } && tag agentes:next sha256:new ;;
 "tag "*) tag "$3" "$(id_of "$2" || echo "$2")" ;;
 "compose exec -T postgres psql "*)
@@ -145,7 +145,7 @@ esac
       "docker build --tag agentes:next --build-arg DOUG_COMMIT=",
       "DOUGBOT_IMAGE=agentes:next docker compose run --rm dougbot migrate",
       "docker tag agentes:next agentes:current",
-      "docker compose up --detach --wait --wait-timeout ",
+      "docker compose up --detach --remove-orphans --wait --wait-timeout ",
     ].map((step) => calls.findIndex((call) => call.startsWith(step)));
     expect(steps.filter((index) => index < 0)).toEqual([]);
     expect(steps).toEqual([...steps].sort((a, b) => a - b));
@@ -220,9 +220,9 @@ esac
     const run = at.deploy([commits.third]);
     expect(run.code).toBe(1);
     expect(at.head()).toBe(commits.second);
-    expect(run.calls.filter((call) => call.startsWith("docker compose up --detach --wait"))).toEqual([
-      "docker compose up --detach --wait --wait-timeout 150 postgres agentes newcomer",
-      "docker compose up --detach --wait --wait-timeout 150 postgres agentes",
+    expect(run.calls.filter((call) => call.startsWith("docker compose up --detach --remove-orphans --wait"))).toEqual([
+      "docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres agentes newcomer",
+      "docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres agentes",
     ]);
   });
 

@@ -130,7 +130,7 @@ main() {
   # The updater is a self-hosted server's own (docs/adr/doug-0077-self-host-updates.md): here this script updates.
   mapfile -t services < <(docker compose config --services | grep -vx 'updater')
   # Past the image's health check start period (120 s, Dockerfile): a slow boot isn't a broken version.
-  if ! docker compose up --detach --wait --wait-timeout 150 "${services[@]}"; then
+  if ! docker compose up --detach --remove-orphans --wait --wait-timeout 150 "${services[@]}"; then
     docker compose logs --no-color --tail 50 dougbot >&2 || true
     echo "deploy: ${target:0:7} is not healthy, going back to ${previous:0:7}" >&2
     git checkout --quiet --detach "$previous"
@@ -139,7 +139,7 @@ main() {
     fi
     # The previous commit's services: the new compose file may name one the previous file doesn't have.
     mapfile -t services < <(docker compose config --services | grep -vx 'updater')
-    docker compose up --detach --wait --wait-timeout 150 "${services[@]}" || echo "deploy: the rollback is not healthy either" >&2
+    docker compose up --detach --remove-orphans --wait --wait-timeout 150 "${services[@]}" || echo "deploy: the rollback is not healthy either" >&2
     return 1
   fi
   trap - ERR
