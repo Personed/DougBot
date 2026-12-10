@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"time"
 )
@@ -23,8 +25,28 @@ func scanInstance(row interface{ Scan(...any) error }) (*instanceRow, error) {
 
 const instanceColumns = `id, token, name, webhook_url, status, qr_code, qr_at, device_jid, phone, push_name`
 
+func tokenRef(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
+
 func (s *server) instanceByToken(ctx context.Context, token string) (*instanceRow, error) {
 	return scanInstance(s.db.QueryRowContext(ctx, `SELECT `+instanceColumns+` FROM gateway_instances WHERE token=?`, token))
+}
+
+// instanceByRef accepts the legacy token path value and the digest the current core puts there. The digest may be
+// public in edge request analytics; it is useful only as a lookup key because the apikey header still needs the token.
+func (s *server) instanceByRef(ctx context.Context, ref string) (*instanceRow, error) {
+	rows, err := s.listInstances(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		if row.Token == ref || tokenRef(row.Token) == ref {
+			return row, nil
+		}
+	}
+	return nil, errNotFound
 }
 
 func (s *server) instanceByID(ctx context.Context, id string) (*instanceRow, error) {

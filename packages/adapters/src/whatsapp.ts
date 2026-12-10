@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 /**
  * WhatsApp numbers people connect to the workspace, through a gateway that speaks WhatsApp Web for them. Optional:
  * the server has it only with `WHATSAPP_GATEWAY_URL` and `WHATSAPP_GATEWAY_KEY`; without them the app shows no
@@ -319,7 +321,10 @@ export function createWhatsmeowGateway(options: WhatsmeowGatewayOptions): WhatsA
     const data = rec(parsed).data;
     return data === undefined || data === null ? parsed : data;
   };
-  const instance = (token: string, path: string) => `/instances/${encodeURIComponent(token)}${path}`;
+  // The path names a high-entropy token's digest, never the token itself: edge request analytics can show paths.
+  // The token still travels only in the `apikey` header, where the gateway checks it.
+  const instanceRef = (token: string) => createHash("sha256").update(token).digest("hex");
+  const instance = (token: string, path: string) => `/instances/${instanceRef(token)}${path}`;
 
   return {
     name: "whatsmeow",

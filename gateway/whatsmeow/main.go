@@ -203,12 +203,14 @@ func (s *server) withAuth(next http.HandlerFunc) http.HandlerFunc {
 		allowed := key == s.adminKey
 		if !allowed && key != "" {
 			adminOnly := (r.Method == http.MethodPost && r.URL.Path == "/instances") || (r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/instances/"))
-			pathToken := r.PathValue("token")
+			pathRef := r.PathValue("token")
 			switch {
 			case adminOnly:
-			case pathToken != "" && key == pathToken:
-				allowed = true
-			case pathToken == "":
+			case pathRef != "":
+				if row, err := s.instanceByRef(r.Context(), pathRef); err == nil && key == row.Token {
+					allowed = true
+				}
+			case pathRef == "":
 				// The single-instance convenience routes accept any instance token.
 				if _, err := s.instanceByToken(r.Context(), key); err == nil {
 					allowed = true
