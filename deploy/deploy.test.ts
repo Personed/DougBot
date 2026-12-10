@@ -410,9 +410,7 @@ describe("deploy/backup/backup.sh", () => {
       age: "",
       uploaded: "plain\n",
     });
-    expect(run.copyto).toMatch(
-      /^copyto \S+\/\.agentes-backup\.\d+\.dump :s3:backups\/agentes-\d{8}-\d{6}\.dump$/,
-    );
+    expect(run.copyto).toMatch(/^copyto \S+\/\.agentes-backup\.\d+\.dump :s3:backups\/agentes-\d{8}-\d{6}\.dump$/);
     expect(run.out).toMatch(/agentes-\d{8}-\d{6}\.dump uploaded/);
     expect(run.retention).toContain("--include agentes-*.dump ");
   });
