@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"time"
 
 	qrcode "github.com/skip2/go-qrcode"
@@ -224,6 +225,14 @@ func (s *server) emitEventState(row *instanceRow, event string, data any, state 
 	go s.postWebhook(row.WebhookURL, event, body)
 }
 
+func webhookOrigin(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		return "webhook"
+	}
+	return parsed.Scheme + "://" + parsed.Host
+}
+
 func (s *server) postWebhook(url string, event string, body []byte) {
 	delay := 250 * time.Millisecond
 	var lastErr error
@@ -249,5 +258,5 @@ func (s *server) postWebhook(url string, event string, body []byte) {
 			delay = 4 * time.Second
 		}
 	}
-	s.log.Errorf("webhook %s delivery failed: %s: %v", event, url, lastErr)
+	s.log.Errorf("webhook %s delivery failed: %s: %v", event, webhookOrigin(url), lastErr)
 }

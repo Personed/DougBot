@@ -109,6 +109,13 @@ func TestAuthFailsClosedWithoutAdminKey(t *testing.T) {
 	}
 }
 
+func TestWebhookOriginHidesSecretPathAndQuery(t *testing.T) {
+	got := webhookOrigin("https://example.test/api/webhooks/whatsapp/secret-token?x=1")
+	if got != "https://example.test" {
+		t.Fatalf("origin %q", got)
+	}
+}
+
 func TestParseWhatsAppJID(t *testing.T) {
 	jid, err := parseWhatsAppJID("+55 11 99999-0000")
 	if err != nil || jid.String() != "5511999990000@s.whatsapp.net" {
