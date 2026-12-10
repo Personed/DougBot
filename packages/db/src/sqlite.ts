@@ -180,10 +180,72 @@ export interface SqliteDatabaseHandle {
   close: () => Promise<void>;
 }
 
+// PostgreSQL's pg_timezone_names includes the IANA database's compatibility aliases. ICU accepts them but
+// supportedValuesOf omits most, and a slim container may not ship the zoneinfo files they are read from.
+const POSTGRES_TIME_ZONE_ALIASES = [
+  "CET",
+  "CST6CDT",
+  "Cuba",
+  "EET",
+  "Egypt",
+  "Eire",
+  "EST",
+  "EST5EDT",
+  "GB",
+  "GB-Eire",
+  "GMT",
+  "GMT+0",
+  "GMT-0",
+  "GMT0",
+  "Greenwich",
+  "Hongkong",
+  "HST",
+  "Iceland",
+  "Iran",
+  "Israel",
+  "Jamaica",
+  "Japan",
+  "Kwajalein",
+  "Libya",
+  "MET",
+  "Mexico/BajaNorte",
+  "Mexico/BajaSur",
+  "MST",
+  "MST7MDT",
+  "Navajo",
+  "NZ",
+  "NZ-CHAT",
+  "Poland",
+  "Portugal",
+  "PRC",
+  "PST8PDT",
+  "ROC",
+  "ROK",
+  "Singapore",
+  "Turkey",
+  "UCT",
+  "Universal",
+  "US/Alaska",
+  "US/Aleutian",
+  "US/Arizona",
+  "US/Central",
+  "US/East-Indiana",
+  "US/Eastern",
+  "US/Hawaii",
+  "US/Indiana-Starke",
+  "US/Michigan",
+  "US/Mountain",
+  "US/Pacific",
+  "US/Samoa",
+  "W-SU",
+  "Zulu",
+];
+
 let systemZoneNames: string[] | null = null;
 function timeZoneNames() {
   if (systemZoneNames) return systemZoneNames;
   const names = new Set(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : []);
+  for (const zone of POSTGRES_TIME_ZONE_ALIASES) names.add(zone);
   const walk = (root: string, prefix = "") => {
     let entries: string[] = [];
     try {
