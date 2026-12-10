@@ -209,6 +209,16 @@ const extensionOf = (contentType: string) => {
   return "m4a";
 };
 
+const ffmpegFormatOf = (contentType: string) => {
+  const type = contentType.split(";")[0]?.trim() ?? "";
+  if (type === "audio/webm") return "webm";
+  if (type === "audio/ogg" || type === "application/ogg") return "ogg";
+  if (type === "audio/wav" || type === "audio/x-wav") return "wav";
+  if (type === "audio/mpeg") return "mp3";
+  if (type === "audio/aac") return "aac";
+  return "mp4";
+};
+
 const fileOf = (input: SpeechFileInput) =>
   new File([input.audio as Uint8Array<ArrayBuffer>], `voice.${extensionOf(input.contentType)}`, {
     type: input.contentType,
@@ -493,7 +503,27 @@ export function createWhisperCppEngine(
         } else {
           const ffmpeg = await run({
             command: config.ffmpegPath ?? "ffmpeg",
-            args: ["-y", "-v", "error", "-i", source, "-ac", "1", "-ar", "16000", "-f", "wav", wav],
+            args: [
+              "-y",
+              "-v",
+              "error",
+              "-nostdin",
+              "-sn",
+              "-dn",
+              "-protocol_whitelist",
+              "file",
+              "-f",
+              ffmpegFormatOf(input.contentType),
+              "-i",
+              source,
+              "-ac",
+              "1",
+              "-ar",
+              "16000",
+              "-f",
+              "wav",
+              wav,
+            ],
             timeoutMs: 30_000,
           });
           if (ffmpeg.code !== 0)
