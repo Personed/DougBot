@@ -193,6 +193,10 @@ func (s *server) simpleRow(r *http.Request) (*instanceRow, error) {
 
 func (s *server) simpleStatus(w http.ResponseWriter, r *http.Request) {
 	row, err := s.simpleRow(r)
+	if errors.Is(err, errNotFound) {
+		writeJSON(w, 200, map[string]any{"connected": false, "loggedIn": false, "state": "disconnected", "phone": "", "name": ""})
+		return
+	}
 	if err != nil {
 		writeError(w, 404, err)
 		return
@@ -202,6 +206,10 @@ func (s *server) simpleStatus(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) simpleQR(w http.ResponseWriter, r *http.Request) {
 	row, err := s.simpleRow(r)
+	if errors.Is(err, errNotFound) {
+		writeJSON(w, 200, map[string]any{"qr": "", "state": "disconnected"})
+		return
+	}
 	if err != nil {
 		writeError(w, 404, err)
 		return

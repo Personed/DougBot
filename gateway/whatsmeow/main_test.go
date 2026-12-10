@@ -116,6 +116,19 @@ func TestAuthFailsClosedWithoutAdminKey(t *testing.T) {
 	}
 }
 
+func TestSimpleSessionRoutesBeforeFirstInstance(t *testing.T) {
+	s := testServer(t)
+	for path, handler := range map[string]http.HandlerFunc{"/status": s.simpleStatus, "/qr": s.simpleQR} {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("apikey", "admin")
+		rec := httptest.NewRecorder()
+		s.withAuth(handler)(rec, req)
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "disconnected") {
+			t.Fatalf("%s before first instance: %d %s", path, rec.Code, rec.Body.String())
+		}
+	}
+}
+
 func TestWebhookOriginHidesSecretPathAndQuery(t *testing.T) {
 	got := webhookOrigin("https://example.test/api/webhooks/whatsapp/secret-token?x=1")
 	if got != "https://example.test" {
