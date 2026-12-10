@@ -11,7 +11,6 @@ import {
   createComposioRelayClient,
   createDiskBlobStore,
   createErrorReporter,
-  createEvolutionGoGateway,
   createGiphyGifs,
   createGoogleMailAdapter,
   createHttpMeetingBridge,
@@ -31,6 +30,7 @@ import {
   createSmtpEmailSender,
   createWalletRelayClient,
   createWebPushSender,
+  createWhatsmeowGateway,
   createZimMedia,
   createZimMediaOver,
   type EmailSender,
@@ -96,6 +96,7 @@ import { moveIssueComments } from "@dougbot/engine/task-conversation";
 import { isAgentesCloud } from "@dougbot/engine/telemetry";
 import { walletRelayCredentials } from "@dougbot/engine/wallet/relay-credentials";
 import { vapidKeys, vapidSubject } from "@dougbot/engine/web-push";
+import { reconcileWhatsAppGatewaySessions } from "@dougbot/engine/whatsapp/accounts";
 import {
   ClientConfigError,
   type ClientOverrides,
@@ -540,7 +541,7 @@ async function boot(
     // WhatsApp numbers, only with a gateway and its key: without them nothing in the app says WhatsApp.
     whatsapp:
       config.WHATSAPP_GATEWAY_URL && config.WHATSAPP_GATEWAY_KEY
-        ? createEvolutionGoGateway({ url: config.WHATSAPP_GATEWAY_URL, apiKey: config.WHATSAPP_GATEWAY_KEY })
+        ? createWhatsmeowGateway({ url: config.WHATSAPP_GATEWAY_URL, apiKey: config.WHATSAPP_GATEWAY_KEY })
         : null,
     // External meeting bot (docs/adr/doug-0126-meeting-bot.md), optional behind `MEETING_BRIDGE_URL` + `MEETING_BRIDGE_KEY`.
     meeting:
@@ -754,6 +755,13 @@ async function boot(
   await engine.githubApp.ready();
   await engine.speech.ready();
   log.info("voice messages", { engines: engine.speech.chain().map((e) => e.id) });
+  // Off the boot path: an upgrade to a new WhatsApp gateway cannot carry the old gateway's cryptographic session.
+  // Mark rows it never knew as disconnected so their people can scan a new QR code instead of seeing a dead "connected".
+  void reconcileWhatsAppGatewaySessions(engine.whatsappAgent)
+    .then((missing) => {
+      if (missing > 0) log.info("WhatsApp numbers without a gateway session marked disconnected", { missing });
+    })
+    .catch((error: unknown) => log.warn("WhatsApp gateway reconciliation failed", { error: String(error) }));
   // Off the boot path: it calls MillionSend once per mailbox left from the withdrawn path (ADR 0102).
   void retireMillionSendMailboxes({ db: database.db, keyWrappers: engine.mail.keyWrappers })
     .then((r) => {

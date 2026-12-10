@@ -1429,6 +1429,8 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       connect: (orgId, label) => request<WhatsAppAccount>(`${org(orgId)}/whatsapp/accounts`, { json: { label } }),
       reconnect: (orgId, accountId) =>
         request<WhatsAppAccount>(`${org(orgId)}/whatsapp/accounts/${enc(accountId)}/reconnect`, { json: {} }),
+      logout: (orgId, accountId) =>
+        request<WhatsAppAccount>(`${org(orgId)}/whatsapp/accounts/${enc(accountId)}/logout`, { json: {} }),
       update: (orgId, accountId, patch) =>
         request<WhatsAppAccount>(`${org(orgId)}/whatsapp/accounts/${enc(accountId)}`, { method: "PATCH", json: patch }),
       remove: (orgId, accountId) =>

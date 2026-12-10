@@ -4,6 +4,7 @@ import {
   createMetaWhatsAppAccount,
   createWhatsAppAccount,
   listWhatsAppAccounts,
+  logoutWhatsAppAccount,
   reconnectWhatsAppAccount,
   removeWhatsAppAccount,
   updateWhatsAppAccount,
@@ -555,6 +556,26 @@ export function whatsappRoutes(deps: AppDeps) {
       }
       const again = await reaching(c, () => reconnectWhatsAppAccount(wa, user.id, orgId, accountId));
       return again.refused ?? c.json(again.value, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/whatsapp/accounts/{accountId}/logout",
+      tags,
+      security,
+      summary: "Disconnect a number's WhatsApp Web session (manage_connectors)",
+      description:
+        "Ends the session on the phone and clears the gateway's keys. The number and conversations stay here; reconnecting shows a new QR code. " +
+        "`offline` while the gateway doesn't answer.",
+      request: { params: AccountParams },
+      responses: { 200: json(Account), ...gatewayDown, ...errors },
+    }),
+    async (c) => {
+      const { orgId, accountId } = c.req.valid("param");
+      const out = await reaching(c, () => logoutWhatsAppAccount(wa, c.get("user").id, orgId, accountId));
+      return out.refused ?? c.json(out.value, 200);
     },
   );
 

@@ -110,6 +110,16 @@ export function useReconnectWhatsApp(orgId: string) {
   });
 }
 
+export function useLogoutWhatsApp(orgId: string) {
+  const api = useApi();
+  const refresh = useWhatsAppRefresh(orgId);
+  return useMutation({
+    mutationFn: (accountId: string) => whatsappOf(api).logout(orgId, accountId),
+    meta: { silent: true },
+    onSuccess: () => void refresh(),
+  });
+}
+
 export function useUpdateWhatsApp(orgId: string) {
   const api = useApi();
   const refresh = useWhatsAppRefresh(orgId);

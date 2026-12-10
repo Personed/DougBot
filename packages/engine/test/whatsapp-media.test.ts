@@ -121,7 +121,8 @@ describe("what a file goes as", () => {
     expect(plan("video/mp4; codecs=avc1")).toEqual({ kind: "video", prep: "video", why: null });
     expect(plan("image/gif")).toEqual({ kind: "video", prep: "gif", why: null });
     expect(plan("audio/x-m4a")).toEqual({ kind: "audio", prep: "none", why: null });
-    expect(plan("application/octet-stream", 10, { voice: true })).toEqual({ kind: "audio", prep: "none", why: null });
+    expect(plan("application/octet-stream", 10, { voice: true })).toEqual({ kind: "audio", prep: "ogg", why: null });
+    expect(plan("audio/ogg", 10, { voice: true })).toEqual({ kind: "audio", prep: "none", why: null });
     expect(plan("application/pdf")).toEqual({ kind: "document", prep: "none", why: null });
     // Past what WhatsApp sends as a video or a photo: a document, and why.
     expect(plan("video/quicktime", WHATSAPP_VIDEO_MAX_BYTES + 1)).toEqual({

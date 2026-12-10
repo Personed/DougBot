@@ -9,6 +9,7 @@ import {
   serializeMetaCloudToken,
   type VoiceOut,
   type WhatsAppGateway,
+  WhatsAppGatewayError,
   type WhatsAppMediaTools,
 } from "@dougbot/adapters";
 import { and, asc, type Database, eq, inArray, schema, sql } from "@dougbot/db";
@@ -450,8 +451,40 @@ export async function createMetaWhatsAppAccount(
 }
 
 /**
- * A number the phone no longer holds gets a new place at the gateway. Evolution Go keeps a logged-out session's
- * client in memory, and its `connect` then only updates settings and never makes a new QR code; a new instance
+ * Marks connected numbers whose instance the gateway no longer knows as disconnected (an upgrade to a new gateway,
+ * or a gateway database reset). A network or configuration failure changes nothing: the phone may still hold the
+ * session. Answers how many rows were put right.
+ */
+export async function reconcileWhatsAppGatewaySessions(deps: WhatsAppDeps) {
+  if (!deps.gateway) return 0;
+  const rows = await deps.db
+    .select()
+    .from(schema.whatsappAccounts)
+    .where(eq(schema.whatsappAccounts.status, "connected"));
+  let missing = 0;
+  for (const row of rows) {
+    if (row.provider === "meta") continue;
+    try {
+      await deps.gateway.status(await accountToken(deps, row));
+    } catch (error) {
+      if (!(error instanceof WhatsAppGatewayError) || error.status !== 404 || error.message !== "instance not found")
+        continue;
+      const [updated] = await deps.db
+        .update(schema.whatsappAccounts)
+        .set({ status: "disconnected", lastError: "The WhatsApp gateway has no session for this number" })
+        .where(eq(schema.whatsappAccounts.id, row.id))
+        .returning();
+      if (!updated) continue;
+      missing++;
+      await publishWhatsAppChanged(deps, updated);
+    }
+  }
+  return missing;
+}
+
+/**
+ * A number the phone no longer holds gets a new place at the gateway. The whatsmeow gateway drops a logged-out
+ * device's keys, and reconnecting that device then only updates settings and never makes a new QR code; a new instance
  * always does. A session the phone still holds (a drop that comes back by itself) keeps its instance. The old
  * one goes as far as the gateway answers: its device left WhatsApp already.
  */
@@ -494,7 +527,15 @@ export async function reconnectWhatsAppAccount(deps: WhatsAppDeps, userId: strin
     await publishWhatsAppChanged(deps, row, { also: [userId] });
     return view(row, userId, true, (await waitingOf(deps.db, [row.id])).get(row.id));
   }
-  if (current.status === "connected") throw new ValidationError("This number is connected");
+  if (current.status === "connected") {
+    // An upgrade can leave the app's row connected while the new gateway has never heard of its instance. That
+    // number must be paired again; one the gateway really still holds keeps the refusal.
+    const held = await whatsappGateway(deps)
+      .status(await accountToken(deps, current))
+      .then((status) => status.loggedIn)
+      .catch(() => false);
+    if (held) throw new ValidationError("This number is connected");
+  }
   const hookSecret = randomBytes(32).toString("hex");
   const fresh = await freshInstanceIfOut(deps, current);
   const [row] = await deps.db
@@ -511,6 +552,25 @@ export async function reconnectWhatsAppAccount(deps: WhatsAppDeps, userId: strin
     .returning();
   if (!row) throw new NotFoundError("WhatsApp number not found");
   await startSession(deps, row, hookSecret);
+  await publishWhatsAppChanged(deps, row, { also: [userId] });
+  return view(row, userId, true);
+}
+
+/**
+ * Ends the number's WhatsApp Web session and clears its keys at the gateway. The row and conversations stay here;
+ * reconnecting starts a new instance and shows a new QR code.
+ */
+export async function logoutWhatsAppAccount(deps: WhatsAppDeps, userId: string, orgId: string, accountId: string) {
+  await requirePermission(deps.db, userId, orgId, "manage_connectors");
+  const current = await accountRow(deps.db, orgId, accountId);
+  if (current.provider === "meta") throw new ValidationError("A Meta number has no WhatsApp Web session to disconnect");
+  await whatsappGateway(deps).logout(await accountToken(deps, current));
+  const [row] = await deps.db
+    .update(schema.whatsappAccounts)
+    .set({ status: "logged_out", qrImage: null, qrAt: null, lastError: null })
+    .where(eq(schema.whatsappAccounts.id, accountId))
+    .returning();
+  if (!row) throw new NotFoundError("WhatsApp number not found");
   await publishWhatsAppChanged(deps, row, { also: [userId] });
   return view(row, userId, true);
 }

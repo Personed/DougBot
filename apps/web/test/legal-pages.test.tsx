@@ -449,7 +449,7 @@ describe("the paragraphs that depend on the installation", () => {
       "Roteador Jev",
       "o texto das mensagens recentes da conversa, o canal e o tópico",
       "GIPHY",
-      "Evolution Go",
+      "whatsmeow",
       "Suporte por e-mail",
       "Geração de imagens e vídeos",
       "Transcrição de voz",
@@ -468,7 +468,7 @@ describe("the paragraphs that depend on the installation", () => {
     const none = privacy();
     for (const piece of [
       "Roteador Jev",
-      "Evolution Go",
+      "whatsmeow",
       "Busca por significado",
       "Composio)",
       "Suporte por e-mail**",

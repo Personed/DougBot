@@ -334,6 +334,11 @@ const en = {
     fileRefused: "Use a text file (.md or .txt) of up to 200 KB",
     save: "Save",
     saved: "Saved",
+    disconnect: "WhatsApp session",
+    disconnectHint:
+      "Ends the link on the phone and clears the gateway's keys. The conversations stay here; reconnecting shows a new QR code.",
+    disconnectButton: "Disconnect WhatsApp",
+    disconnected: "WhatsApp disconnected",
     remove: "Remove number",
     removeTitle: "Remove this number?",
     removeText: "Its session ends on the phone and its conversations here are deleted.",
@@ -715,6 +720,11 @@ const ptBR: typeof en = {
     fileRefused: "Use um arquivo de texto (.md ou .txt) de até 200 KB",
     save: "Salvar",
     saved: "Salvo",
+    disconnect: "Sessão do WhatsApp",
+    disconnectHint:
+      "Termina o vínculo no celular e limpa as chaves do gateway. As conversas ficam aqui; reconectar mostra um novo QR code.",
+    disconnectButton: "Desconectar WhatsApp",
+    disconnected: "WhatsApp desconectado",
     remove: "Remover número",
     removeTitle: "Remover este número?",
     removeText: "A sessão termina no celular e as conversas daqui são apagadas.",
