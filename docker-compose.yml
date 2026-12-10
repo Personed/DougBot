@@ -607,8 +607,18 @@ configs:
       update() {
         container=$$1 running=$$2 new=$$3
         say "new version $$(short "$$new") (this server runs $$(short "$$running")): updating"
+        postgres_live=
+        if docker compose ps --quiet postgres 2>/dev/null | grep -q .; then postgres_live=1; fi
         cp "$$main_file" "$$STATE/compose.previous"
         fresh_compose
+        # A PostgreSQL install never opens as an empty SQLite one. Its data needs an explicit export/import
+        # first; until then the updater keeps the version that still reads it.
+        if [ -n "$$postgres_live" ] && grep -q 'sqlite:///' "$$main_file"; then
+          cp "$$STATE/compose.previous" "$$main_file"
+          printf '%s\n' "$$new" >"$$STATE/skip"
+          say "this server still runs PostgreSQL: migrate its data to SQLite before updating; staying on $$(short "$$running")"
+          return
+        fi
         # Before the swap, so a migration that fails leaves the running version serving.
         if ! docker compose run --rm --no-deps -T dougbot migrate; then
           cp "$$STATE/compose.previous" "$$main_file"
