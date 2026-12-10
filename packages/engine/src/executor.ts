@@ -2881,7 +2881,7 @@ async function executeRunInner(
     // asking again about a command waiting on a person is that command's line (`promptPoll`): none is counted, as the
     // apps leave them out of the opened block (`UNLISTED`).
     const name = sql<string>`${agentRunSteps.data}->>'name'`;
-    const screen = sql`substring(${name} from '^(?:mcp__agentes__)?(browser|desktop)_')`;
+    const screen = sql`case when ${name} ~ '^(?:mcp__agentes__)?browser_' then 'browser' when ${name} ~ '^(?:mcp__agentes__)?desktop_' then 'desktop' end`;
     const app = sql`coalesce(${agentRunSteps.data}->>'service', ${agentRunSteps.data}->>'connector', ${screen}, ${name})`;
     const tools = await tx
       .select({
