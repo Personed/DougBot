@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"database/sql"
+	"mime/multipart"
 
 	"go.mau.fi/whatsmeow"
 	"net/http"
@@ -211,6 +213,34 @@ func TestQRRotationStopsAfterPairing(t *testing.T) {
 	s.rotateQRCodes(ri, 1, []string{"second"}, time.Millisecond)
 	if row.QRCode != "" {
 		t.Fatal("paired session received a stale QR code")
+	}
+}
+
+func TestParseMultipartFileStaysAStream(t *testing.T) {
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	part, err := writer.CreateFormFile("file", "voice.ogg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := part.Write([]byte("ogg bytes")); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.WriteField("to", "5511999990000"); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/send-file", &body)
+	req.Header.Set("content-type", writer.FormDataContentType())
+	in, err := parseFileInput(req, t.TempDir(), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer in.close()
+	if in.Reader == nil || in.Size != int64(len("ogg bytes")) || len(in.Bytes) != 0 {
+		t.Fatalf("file was not kept as a stream: %+v", in)
 	}
 }
 

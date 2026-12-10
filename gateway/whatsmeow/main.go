@@ -58,6 +58,14 @@ func main() {
 	if err := os.MkdirAll(dataDir, 0o755); err != nil {
 		log.Fatalf("data dir: %v", err)
 	}
+	if os.Getenv("TMPDIR") == "" {
+		tmpDir := filepath.Join(dataDir, "tmp")
+		if err := os.MkdirAll(tmpDir, 0o700); err != nil {
+			log.Fatalf("tmp dir: %v", err)
+		}
+		// Large uploads are encrypted through temporary files. Keep them on the data volume, not in container memory.
+		_ = os.Setenv("TMPDIR", tmpDir)
+	}
 	dbPath := getenv("WHATSAPP_DB", filepath.Join(dataDir, "whatsapp.db"))
 	db, err := sql.Open("sqlite", "file:"+dbPath+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)")
 	if err != nil {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -213,6 +214,9 @@ type fileInput struct {
 	To       string
 	Kind     string
 	Bytes    []byte
+	Reader   io.Reader
+	Size     int64
+	close    func() error
 	MimeType string
 	FileName string
 	Caption  string
@@ -261,16 +265,15 @@ func parseFileInput(r *http.Request, mediaRoot string, allowMediaPath bool) (*fi
 		if err != nil {
 			return nil, fmt.Errorf("file: %w", err)
 		}
-		defer file.Close()
-		data, err := io.ReadAll(file)
-		if err != nil {
-			return nil, err
-		}
 		in := &fileInput{
-			To: r.FormValue("to"), Kind: r.FormValue("kind"), Bytes: data,
+			To: r.FormValue("to"), Kind: r.FormValue("kind"), Reader: file, Size: header.Size,
 			MimeType: header.Header.Get("content-type"), FileName: header.Filename,
 			Caption: r.FormValue("caption"), ReplyTo: r.FormValue("replyTo"),
 			Gif: r.FormValue("gif") == "true", Voice: r.FormValue("voice") == "true",
+		}
+		in.close = func() error {
+			_ = file.Close()
+			return r.MultipartForm.RemoveAll()
 		}
 		in.Mentions = r.MultipartForm.Value["mentions"]
 		return in, nil
@@ -292,6 +295,9 @@ func parseFileInput(r *http.Request, mediaRoot string, allowMediaPath bool) (*fi
 		return nil, err
 	}
 	var data []byte
+	var reader io.Reader
+	var size int64
+	var closeInput func() error
 	var err error
 	if body.MediaPath != "" {
 		if !allowMediaPath {
@@ -301,10 +307,18 @@ func parseFileInput(r *http.Request, mediaRoot string, allowMediaPath bool) (*fi
 		if pathErr != nil {
 			return nil, pathErr
 		}
-		data, err = os.ReadFile(path)
+		media, err := os.Open(path)
 		if err != nil {
 			return nil, err
 		}
+		stat, err := media.Stat()
+		if err != nil {
+			_ = media.Close()
+			return nil, err
+		}
+		reader = media
+		size = stat.Size()
+		closeInput = media.Close
 		if body.FileName == "" {
 			body.FileName = filepath.Base(path)
 		}
@@ -316,6 +330,7 @@ func parseFileInput(r *http.Request, mediaRoot string, allowMediaPath bool) (*fi
 		if err != nil {
 			return nil, err
 		}
+		size = int64(len(data))
 	}
 	if body.MimeType == "" {
 		body.MimeType = "application/octet-stream"
@@ -324,7 +339,8 @@ func parseFileInput(r *http.Request, mediaRoot string, allowMediaPath bool) (*fi
 		body.FileName = "file"
 	}
 	return &fileInput{
-		To: body.To, Kind: body.Kind, Bytes: data, MimeType: body.MimeType, FileName: body.FileName,
+		To: body.To, Kind: body.Kind, Bytes: data, Reader: reader, Size: size, close: closeInput,
+		MimeType: body.MimeType, FileName: body.FileName,
 		Caption: body.Caption, ReplyTo: body.ReplyTo, Gif: body.Gif, Voice: body.Voice, Mentions: body.Mentions,
 	}, nil
 }
@@ -338,7 +354,10 @@ func (s *server) sendFileInput(ctx context.Context, token string, in *fileInput)
 	if err != nil {
 		return whatsmeow.SendResponse{}, nil, err
 	}
-	if len(in.Bytes) == 0 {
+	if in.close != nil {
+		defer in.close()
+	}
+	if in.Size == 0 && len(in.Bytes) == 0 {
 		return whatsmeow.SendResponse{}, nil, errors.New("file is empty")
 	}
 	if in.Kind == "" {
@@ -347,7 +366,11 @@ func (s *server) sendFileInput(ctx context.Context, token string, in *fileInput)
 	ri.mu.Lock()
 	client := ri.client
 	ri.mu.Unlock()
-	upload, err := client.Upload(ctx, in.Bytes, mediaType(in.Kind))
+	reader := in.Reader
+	if reader == nil {
+		reader = bytes.NewReader(in.Bytes)
+	}
+	upload, err := client.UploadReader(ctx, reader, nil, mediaType(in.Kind))
 	if err != nil {
 		return whatsmeow.SendResponse{}, nil, err
 	}
@@ -852,8 +875,14 @@ func (s *server) simpleSend(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, err)
 		return
 	}
-	data, err := os.ReadFile(localPath)
+	media, err := os.Open(localPath)
 	if err != nil {
+		writeError(w, 400, err)
+		return
+	}
+	stat, err := media.Stat()
+	if err != nil {
+		_ = media.Close()
 		writeError(w, 400, err)
 		return
 	}
@@ -870,7 +899,7 @@ func (s *server) simpleSend(w http.ResponseWriter, r *http.Request) {
 		kind = "audio"
 	}
 	resp, msg, err := s.sendFileInput(r.Context(), row.Token, &fileInput{
-		To: to, Kind: kind, Bytes: data, MimeType: mimeType, FileName: filepath.Base(localPath), Voice: body.AudioPath != "",
+		To: to, Kind: kind, Reader: media, Size: stat.Size(), close: media.Close, MimeType: mimeType, FileName: filepath.Base(localPath), Voice: body.AudioPath != "",
 	})
 	if err != nil {
 		writeError(w, 502, err)
