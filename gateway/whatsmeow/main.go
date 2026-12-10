@@ -213,7 +213,7 @@ func (s *server) withAuth(next http.HandlerFunc) http.HandlerFunc {
 				// then answers the 404 the core reconciles, instead of hiding it behind a 401.
 				if row, err := s.instanceByRef(r.Context(), pathRef); err == nil && key == row.Token {
 					allowed = true
-				} else if key == pathRef || tokenRef(key) == pathRef {
+				} else if tokenRef(key) == pathRef {
 					allowed = true
 				}
 			case pathRef == "":

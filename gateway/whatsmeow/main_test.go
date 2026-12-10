@@ -95,7 +95,7 @@ func TestAuthScopesInstanceTokens(t *testing.T) {
 		for _, tc := range []struct {
 			key  string
 			want int
-		}{{"tok", 200}, {"wrong", 401}, {"admin", 200}} {
+		}{{"tok", 200}, {"wrong", 401}, {"admin", 200}, {tokenRef("tok"), 401}} {
 			req := httptest.NewRequest(http.MethodGet, "/instances/"+pathToken+"/status", nil)
 			req.Header.Set("apikey", tc.key)
 			rec := httptest.NewRecorder()
@@ -127,7 +127,7 @@ func TestMissingInstanceAnswersNotFoundToTokenPreimage(t *testing.T) {
 	for _, tc := range []struct {
 		key  string
 		want int
-	}{{"tok", 404}, {"wrong", 401}} {
+	}{{"tok", 404}, {"wrong", 401}, {tokenRef("tok"), 401}} {
 		req := httptest.NewRequest(http.MethodGet, "/instances/"+tokenRef("tok")+"/status", nil)
 		req.Header.Set("apikey", tc.key)
 		rec := httptest.NewRecorder()
