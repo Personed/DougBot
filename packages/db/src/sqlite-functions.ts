@@ -605,6 +605,16 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     return got == null ? null : typeof got === "object" ? postgresJsonStringify(canonicalJson(got)) : String(got);
   });
   fn("pg_json_or_array_contains", (left, right) => (contains(left, right) ? 1 : 0));
+  // PostgreSQL's jsonb_each/jsonb_array_elements values are jsonb. SQLite's json_each unwraps scalars
+  // and reports booleans as numbers; this rebuilds the jsonb text for comparisons and aggregation.
+  fn("pg_jsonb_each_value", (type, value) => {
+    if (type === "null") return "null";
+    if (type === "true") return "true";
+    if (type === "false") return "false";
+    if (type === "integer" || type === "real") return String(value);
+    if (type === "object" || type === "array") return postgresJsonStringify(canonicalJson(parseJson(value)));
+    return JSON.stringify(value == null ? null : String(value));
+  });
   fn("pg_json_key", (value, key) => {
     const parsed = parseJson(value);
     if (Array.isArray(parsed)) return parsed.some((item) => same(item, key)) ? 1 : 0;

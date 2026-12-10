@@ -84,6 +84,31 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
     }
   });
 
+  test("jsonb_each values keep PostgreSQL jsonb semantics", async () => {
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      handle.sqlite.exec(
+        'create table compat_each (meta text); insert into compat_each values (\'{"keep":"abc","n":1,"yes":true,"nothing":null}\')',
+      );
+      const rows = (await handle.db.execute(sql`
+        select key, value from compat_each, jsonb_each(meta) order by key
+      `)) as unknown as { key: string; value: string }[];
+      expect(rows).toEqual([
+        { key: "keep", value: '"abc"' },
+        { key: "n", value: "1" },
+        { key: "nothing", value: "null" },
+        { key: "yes", value: "true" },
+      ]);
+      const filtered = (await handle.db.execute(sql`
+        select jsonb_object_agg(key, value) as meta from jsonb_each((select meta from compat_each))
+        where value <> to_jsonb('abc'::text)
+      `)) as unknown as { meta: Record<string, unknown> }[];
+      expect(filtered).toEqual([{ meta: { n: 1, nothing: null, yes: true } }]);
+    } finally {
+      await handle.close();
+    }
+  });
+
   test("insert-select upsert in a side-effect CTE executes on SQLite", async () => {
     const handle = openSqliteDatabase(":memory:");
     try {

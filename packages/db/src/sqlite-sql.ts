@@ -483,7 +483,7 @@ function jsonbLiteral(literal: string) {
 
 /** Numeric PostgreSQL casts change SQLite's type ordering in comparisons, so they survive as SQLite casts. */
 function preserveNumericCasts(sql: string) {
-  const typePattern = /^\s*(numeric|decimal|bigint|integer|int|smallint|real|float8|double\s+precision)\b/i;
+  const typePattern = /^\s*(numeric|decimal|bigint|integer|int|smallint|real|float8?|double\s+precision)\b/i;
   let out = sql;
   for (let guard = 0; guard < 1000; guard++) {
     let found = -1;
@@ -1227,6 +1227,80 @@ function quoteJsonObjectAggBooleans(sql: string) {
   }
 }
 
+/** PostgreSQL jsonb_each rows expose jsonb values; SQLite json_each rows expose unwrapped scalars. */
+function replaceJsonbEach(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 20000; guard++) {
+    const match = /\bjsonb_each\s*\(/i.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const close = scanBalanced(out, open);
+    if (close === open) return out;
+    const expr = out.slice(open + 1, close - 1);
+    let pos = skipSpace(out, close);
+    const asMatch = /^(?:as\s+)?([A-Za-z_]\w*)/i.exec(out.slice(pos));
+    const reserved = new Set([
+      "on",
+      "where",
+      "join",
+      "left",
+      "right",
+      "inner",
+      "full",
+      "cross",
+      "group",
+      "order",
+      "limit",
+      "offset",
+      "returning",
+      "union",
+      "except",
+      "intersect",
+    ]);
+    let alias = asMatch && !reserved.has(asMatch[1]!.toLowerCase()) ? asMatch[1]! : "";
+    if (alias) pos += asMatch![0].length;
+    else alias = `pg_each_${guard}`;
+
+    const stack: number[] = [];
+    for (let i = 0; i < match.index; i++) {
+      const c = out[i]!;
+      if (c === "'" || c === '"' || c === "`") {
+        i = scanQuoted(out, i) - 1;
+        continue;
+      }
+      if (c === "(") stack.push(i);
+      else if (c === ")") stack.pop();
+    }
+    const scopeStart = stack.length ? stack[stack.length - 1]! : 0;
+    const scopeEnd = stack.length ? scanBalanced(out, scopeStart) : out.length;
+    let before = out.slice(scopeStart, match.index);
+    let after = out.slice(pos, scopeEnd);
+    const escapedAlias = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const jsonValue = `pg_jsonb_each_value(${alias}.type, ${alias}.value)`;
+    const directItem = (source: string, start: number, end: number) =>
+      /(?:\bselect(?:\s+distinct)?|,)\s*$/i.test(source.slice(0, start)) &&
+      /^\s*(?=,|\bfrom\b|$)/i.test(source.slice(end));
+    const replaceReferences = (source: string) => {
+      const qualified = new RegExp(`\\b${escapedAlias}\\s*\\.\\s*value\\b`, "gi");
+      let replaced = source.replace(qualified, (whole, offset: number, full: string) =>
+        directItem(full, offset, offset + whole.length) ? `${jsonValue} as value` : jsonValue,
+      );
+      const bare = /(^|[^\w."])value(?![\w".])/gi;
+      replaced = replaced.replace(bare, (whole, prefix: string, offset: number, full: string) => {
+        const start = offset + prefix.length;
+        const end = start + "value".length;
+        const expression = directItem(full, start, end) ? `${jsonValue} as value` : jsonValue;
+        return `${prefix}${expression}`;
+      });
+      return replaced;
+    };
+    before = replaceReferences(before);
+    after = replaceReferences(after);
+    out = `${out.slice(0, scopeStart)}${before}json_each(${expr}) as ${alias} ${after}${out.slice(scopeEnd)}`;
+  }
+  return out;
+}
+
 /** PostgreSQL object-key rows are SQLite json_each keys. */
 function replaceJsonObjectKeys(sql: string) {
   return sql.replace(
@@ -1650,7 +1724,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceAtTimeZone(sql);
   sql = replaceDateSubtraction(sql);
   sql = replaceAnyAll(sql);
-  sql = sql.replace(/\bjsonb_each\s*\(/gi, "json_each(");
+  sql = replaceJsonbEach(sql);
   sql = replaceJsonArrayElements(sql);
   sql = quoteJsonBooleanArguments(sql);
   sql = replaceJsonObjectKeys(sql);
