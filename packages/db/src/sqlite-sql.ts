@@ -551,6 +551,19 @@ function replaceDateCasts(sql: string) {
   return out.replace(/\bcast\s*\(([^()]+)\s+as\s+date\s*\)/gi, "pg_date($1)");
 }
 
+/** PostgreSQL timestamptz input is epoch milliseconds here, whether the value is a column, expression or parameter. */
+function replaceTimestampCasts(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const match = /::\s*(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)\b(?!\s*\[)/i.exec(out);
+    if (!match) return out;
+    const left = leftOperand(out, match.index);
+    if (!left) return out;
+    out = `${out.slice(0, left[0])}pg_timestamp(${out.slice(left[0], left[1])})${out.slice(match.index + match[0].length)}`;
+  }
+  return out;
+}
+
 function stripCasts(sql: string) {
   let out = sql;
   out = out.replace(/'(infinity)'::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "1e999");
@@ -558,6 +571,7 @@ function stripCasts(sql: string) {
   out = out.replace(/\?::xid8/gi, "pg_xid(?)");
   out = out.replace(/'(\d+)'::xid8/gi, "pg_xid('$1')");
   out = out.replace(/\?::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "pg_timestamp(?)");
+  out = replaceTimestampCasts(out);
   out = out.replace(/\?::interval/gi, "pg_interval_ms(?)");
   out = out.replace(/\?::(?:text|uuid|integer|bigint|smallint|float8|timestamptz)\[\]/gi, "pg_array_json(?)");
   out = out.replace(/(\([^()]*->>[^()]*\))::boolean/gi, "pg_boolean($1)");
@@ -1448,10 +1462,7 @@ function unwrapParenthesizedCteSelect(sql: string) {
 
 /** ISO timestamp literals type themselves in PostgreSQL; SQLite would keep them as TEXT unless converted. */
 function replaceIsoTimestampLiterals(sql: string) {
-  return sql.replace(
-    /'((?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))'/g,
-    "pg_timestamp('$1')",
-  );
+  return sql.replace(/'((?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))'/g, "pg_timestamp('$1')");
 }
 
 export function translatePostgresSql(input: string) {
