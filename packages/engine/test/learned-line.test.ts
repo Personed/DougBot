@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, asc, eq, schema } from "@dougbot/db";
 import {
   addRunStep,
   afterTurnDone,
@@ -244,7 +244,11 @@ describe("the offer to make it a routine", () => {
       "Aprendi a fazer isso. Da próxima vez, leva segundos. Quer que eu faça isso toda segunda às 9h?",
     );
     const block = blockOf(line);
-    const acts = await f.db.select().from(schema.blockActions).where(eq(schema.blockActions.artifactId, block));
+    const acts = await f.db
+      .select()
+      .from(schema.blockActions)
+      .where(eq(schema.blockActions.artifactId, block))
+      .orderBy(asc(schema.blockActions.id));
     expect(acts.map((a) => [a.act, a.kind, a.forUserId])).toEqual([
       ["yes", "make_routine", f.owner.id],
       ["skip", "skip_routine", f.owner.id],
