@@ -98,9 +98,15 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
         ) select channel_id from member
       `;
       await handle.db.execute(statement);
+      await handle.db.execute(statement);
       expect(handle.sqlite.prepare("select channel_id, user_id, at from compat_reads").all()).toEqual([
         { channel_id: "c1", user_id: "u1", at: 1 },
       ]);
+      expect(
+        handle.sqlite
+          .prepare("select statement from pg_prepared_statements where statement like '%with member as%'")
+          .all(),
+      ).toHaveLength(1);
     } finally {
       await handle.close();
     }

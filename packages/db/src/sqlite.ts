@@ -745,8 +745,9 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     const cteRows = executeModifyingCte(sqlite, prepareTranslated, translated, ordered, objectRows);
     if (cteRows) {
       // SQLite executes a data-modifying CTE in pieces, but PostgreSQL catalogs the statement as a whole.
-      preparedCount += 1;
-      recordPrepared.run(`sqlite:${preparedCount}`, text, Date.now());
+      // Its catalog row is per distinct statement: keyed by content, not by execution.
+      const key = createHash("sha256").update(text).digest("hex");
+      recordPrepared.run(`sqlite:cte:${key}`, text, Date.now());
       if (method === "run") return [];
       if (method === "get") return objectRows ? (cteRows[0] ?? {}) : (cteRows[0] ?? []);
       return cteRows;
