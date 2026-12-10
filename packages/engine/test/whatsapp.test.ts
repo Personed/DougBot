@@ -153,6 +153,17 @@ describe("connecting a number", () => {
     gateway.statusError = "instance not found";
     expect(await reconcileWhatsAppGatewaySessions(deps)).toBe(1);
     expect((await listWhatsAppAccounts(deps, f.owner.id, f.org.id)).accounts[0]?.status).toBe("disconnected");
+
+    // A proxy's own missing-route answer is not proof that the gateway lost the instance.
+    gateway.statusError = "not found";
+    await f.db
+      .update(schema.whatsappAccounts)
+      .set({ status: "connected" })
+      .where(eq(schema.whatsappAccounts.id, account.id));
+    expect(await reconcileWhatsAppGatewaySessions(deps)).toBe(0);
+    expect((await listWhatsAppAccounts(deps, f.owner.id, f.org.id)).accounts[0]?.status).toBe("connected");
+
+    gateway.statusError = "instance not found";
     const again = await reconnectWhatsAppAccount(deps, f.owner.id, f.org.id, account.id);
     expect(again.status).toBe("pending");
     expect(gateway.calls.filter((call) => call.op === "create")).toHaveLength(2);

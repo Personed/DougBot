@@ -467,7 +467,8 @@ export async function reconcileWhatsAppGatewaySessions(deps: WhatsAppDeps) {
     try {
       await deps.gateway.status(await accountToken(deps, row));
     } catch (error) {
-      if (!(error instanceof WhatsAppGatewayError) || error.status !== 404) continue;
+      if (!(error instanceof WhatsAppGatewayError) || error.status !== 404 || error.message !== "instance not found")
+        continue;
       const [updated] = await deps.db
         .update(schema.whatsappAccounts)
         .set({ status: "disconnected", lastError: "The WhatsApp gateway has no session for this number" })
