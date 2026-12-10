@@ -692,9 +692,9 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     }
     return current === undefined ? 0 : 1;
   });
-  const likeMatch = (pattern: unknown, value: unknown, escape: unknown, insensitive: boolean) => {
+  const likeMatch = (pattern: unknown, value: unknown, escapeChar: unknown, insensitive: boolean) => {
     if (pattern == null || value == null) return null;
-    const esc = String(escape || "\\");
+    const esc = String(escapeChar || "\\");
     const raw = Array.from(String(pattern));
     type LikePart = { lit: string } | { percent: true } | { one: true };
     const parts: LikePart[] = [];
@@ -735,8 +735,8 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn(
     "like",
     (...args) => {
-      const [pattern, value, escape = "\\"] = args;
-      return likeMatch(pattern, value, escape, false);
+      const [pattern, value, escapeChar = "\\"] = args;
+      return likeMatch(pattern, value, escapeChar, false);
     },
     { varargs: true },
   );
