@@ -144,7 +144,7 @@ async function buildVisibilityContext(
     const [res] = rowsOf<{ ok: boolean | string }>(
       await deps.db.execute(sql`select ${channelReaderSql(sql`${chId}::uuid`, sql`${userId}::text`)} as ok`),
     );
-    specialChannelReadable.set(chId, res?.ok === true || String(res?.ok) === "t");
+    specialChannelReadable.set(chId, res?.ok === true || (res?.ok as unknown) === 1 || String(res?.ok) === "t");
   }
 
   return {

@@ -329,7 +329,7 @@ interface StoredWait {
 }
 
 const iso = (v: string | Date | null) => (v === null ? null : new Date(v).toISOString());
-const truthy = (v: boolean | string) => v === true || v === "t";
+const truthy = (v: boolean | string | number) => v === true || v === 1 || v === "t";
 const str = (v: unknown) => (typeof v === "string" && v ? v : null);
 const parsed = <T>(v: T | string | null): T | null => (typeof v === "string" ? (JSON.parse(v) as T) : v);
 

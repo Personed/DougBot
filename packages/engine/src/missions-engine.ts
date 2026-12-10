@@ -160,7 +160,7 @@ export async function sessionStarted(db: Executor, missionId: string, sessionId:
         and coalesce(e.data->>'runId', '') <> ${exceptRunId ?? ""}) as yes`),
   );
   const yes = rows[0]?.yes;
-  return yes === true || yes === "t";
+  return yes === true || (yes as unknown) === 1 || yes === "t";
 }
 
 /**
@@ -453,7 +453,7 @@ export async function missionAsksPerson(db: Executor, missionId: string): Promis
         or exists (select 1 from ${missionDeliveries} l where l.mission_id = ${missionId}::uuid and l.status = 'pending')
         as asks`),
   );
-  return row?.asks === true || row?.asks === "t";
+  return row?.asks === true || (row?.asks as unknown) === 1 || row?.asks === "t";
 }
 
 /**
@@ -496,7 +496,7 @@ export async function keepGoingBlocker(db: Executor, mission: MissionRow): Promi
         where c.org_id = ${mission.orgId}::uuid and c.status = 'open' and r.agent_id = ${mission.agentId}::uuid
           and r.channel_id = ${mission.channelId}::uuid and r.thread_root_id = ${mission.threadRootId}::uuid) as wakes`),
   );
-  if (row?.wakes === true || row?.wakes === "t") return "wakes_later";
+  if (row?.wakes === true || (row?.wakes as unknown) === 1 || row?.wakes === "t") return "wakes_later";
   if (last && (await wakesLater(db, last, transcript.detachedWaits))) return "wakes_later";
   if (await hasLiveTasks(db, mission.id)) return "task_running";
   return null;

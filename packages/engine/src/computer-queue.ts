@@ -512,7 +512,8 @@ export async function computerQueue(
     authorUserId: string | null;
   }) => ({
     canOpen: r.sees,
-    canStop: r.manages === true || r.ownerUserId === actorId || r.authorUserId === actorId,
+    canStop:
+      r.manages === true || (r.manages as unknown) === 1 || r.ownerUserId === actorId || r.authorUserId === actorId,
   });
   return {
     machineId,

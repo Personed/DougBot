@@ -313,7 +313,7 @@ describe("the setup reads the agents' computer the way the runner writes it", ()
   });
 
   test("each setting the setup won't add the token beside is one the server refuses to start with", () => {
-    const valid = { DATABASE_URL: "postgres://u:p@localhost:5432/db", AGENTES_SECRET: "x".repeat(48) };
+    const valid = { DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db", AGENTES_SECRET: "x".repeat(48) };
     const token = { HOST_COMPUTER_TOKEN: "t".repeat(64), OPERATOR_API_TOKEN: "o".repeat(64) };
     const env = (setting: string) => Object.fromEntries([setting.split("=") as [string, string]]);
     for (const content of ["ALLOW_SIGNUP=true\n", "MACHINE_PROVISIONING=external\n"]) {

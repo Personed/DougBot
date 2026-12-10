@@ -649,7 +649,7 @@ test("a Tauri app's own 'new version' check names what its updater installs, not
 
 test("DESKTOP_BRIDGE_TEST_IPS: valid entries parse, and one that is not an address or a range stops the boot", async () => {
   const { loadConfig } = await import("@dougbot/config");
-  const base = { DATABASE_URL: "postgres://u:p@localhost:5432/db", AGENTES_SECRET: "x".repeat(48) };
+  const base = { DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db", AGENTES_SECRET: "x".repeat(48) };
   expect(loadConfig({ ...base }).DESKTOP_BRIDGE_TEST_IPS).toEqual([]);
   expect(
     loadConfig({ ...base, DESKTOP_BRIDGE_TEST_IPS: " 203.0.113.7 ,2001:db8::/32, 10.0.0.0/8," })

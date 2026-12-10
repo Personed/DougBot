@@ -152,7 +152,8 @@ function dateImpl(...args: any[]): any {
   return patchBuilder(
     sqliteCustomType<{ data: Date; driverData: string }>({
       dataType: () => "text",
-      toDriver: (value) => value.toISOString().slice(0, 10),
+      toDriver: (value) =>
+        (value instanceof Date ? value : new Date(value as unknown as string)).toISOString().slice(0, 10),
       fromDriver: (value) => new Date(`${value}T00:00:00.000Z`),
     })(firstConfig(args)) as unknown as Builder,
   );

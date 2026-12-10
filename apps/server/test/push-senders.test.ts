@@ -10,7 +10,7 @@ import {
   relayServeSender,
 } from "../src/push-senders";
 
-const base = { DATABASE_URL: "postgres://localhost/test", AGENTES_SECRET: "s".repeat(48) };
+const base = { DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db", AGENTES_SECRET: "s".repeat(48) };
 const config = (env: Record<string, string> = {}) => loadConfig({ ...base, ...env });
 
 describe("phone push without the Apple key (ADR 0178)", () => {

@@ -164,7 +164,7 @@ export const zoneSql = (zone: SQL, fallback: SQL) =>
 /** A person's choice with what reading it takes: whether they administer, and the two time zones its hours are in. */
 export interface LodiPrefsOfMember {
   prefs: LodiPrefs;
-  admin: boolean | number;
+  admin: boolean;
   /** The workspace's time zone: `day` and `weekHour` are in it. */
   timezone: string;
   /** The person's own, else the workspace's: `dayHour` is in it. */

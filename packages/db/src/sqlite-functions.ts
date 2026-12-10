@@ -78,8 +78,13 @@ function same(left: unknown, right: unknown): boolean {
 function contains(container: unknown, contained: unknown): boolean {
   const left = parseJson(container);
   const right = parseJson(contained);
-  if (Array.isArray(left) && Array.isArray(right)) return right.every((item) => left.some((have) => same(have, item)));
-  if (Array.isArray(left)) return left.some((item) => same(item, right));
+  const leftArray =
+    Array.isArray(left) || (typeof container === "string" && container.startsWith("{") && container.endsWith("}"));
+  const rightArray =
+    Array.isArray(right) || (typeof contained === "string" && contained.startsWith("{") && contained.endsWith("}"));
+  if (leftArray && rightArray)
+    return arrayValue(contained).every((item) => arrayValue(container).some((have) => contains(have, item)));
+  if (leftArray) return arrayValue(container).some((item) => same(item, right));
   if (
     left &&
     right &&
@@ -117,7 +122,8 @@ function jsonAt(value: unknown, keys: unknown[]) {
   return cur;
 }
 
-function temporalMs(value: unknown): number {
+function temporalMs(value: unknown): number | null {
+  if (value == null) return null;
   if (value instanceof Date) return value.getTime();
   if (typeof value === "number") return value;
   if (typeof value === "bigint") return Number(value);
@@ -339,6 +345,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   );
   fn("pg_extract", (field, value) => {
     const ms = temporalMs(value);
+    if (ms === null) return null;
     const d = new Date(ms);
     switch (String(field).toLowerCase()) {
       case "epoch":
@@ -367,11 +374,13 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   });
   fn("pg_at_time_zone", (value, zone) => {
     const ms = temporalMs(value);
+    if (ms === null) return null;
     const p = partsInZone(ms, zone);
     return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second, ms % 1000);
   });
   fn("date_trunc", (unit, value) => {
     const ms = temporalMs(value);
+    if (ms === null) return null;
     const d = new Date(ms);
     const part = String(unit).toLowerCase();
     const truncate = (multiplier: number) => Math.floor(ms / multiplier) * multiplier;
@@ -390,9 +399,15 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   });
   fn("date_bin", (step, value, origin) => {
     const width = Number(step) || parseIntervalText(step) || 1;
-    return Math.floor((temporalMs(value) - temporalMs(origin)) / width) * width + temporalMs(origin);
+    const at = temporalMs(value);
+    const base = temporalMs(origin);
+    if (at === null || base === null) return null;
+    return Math.floor((at - base) / width) * width + base;
   });
-  fn("to_char", (value, format) => formatTimestamp(temporalMs(value), format));
+  fn("to_char", (value, format) => {
+    const ms = temporalMs(value);
+    return ms === null ? null : formatTimestamp(ms, format);
+  });
 
   fn("pg_array_build", (...args) => JSON.stringify(args), { varargs: true });
   fn("pg_array_json", (value) => JSON.stringify(arrayValue(value)));
@@ -420,7 +435,16 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("pg_vector_distance", (left, right) => {
     const a = arrayValue(left).map(Number);
     const b = arrayValue(right).map(Number);
-    return Math.sqrt(a.reduce((sum, value, index) => sum + (value - (b[index] ?? 0)) ** 2, 0));
+    if (!a.length || a.length !== b.length) return null;
+    let dot = 0;
+    let aa = 0;
+    let bb = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i]! * b[i]!;
+      aa += a[i]! * a[i]!;
+      bb += b[i]! * b[i]!;
+    }
+    return aa && bb ? 1 - dot / Math.sqrt(aa * bb) : 1;
   });
 
   fn("pg_json_get", (value, key) => jsonOutput(jsonAt(value, [key])));
@@ -491,6 +515,25 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     if (typeof parsed === "object") return "object";
     return typeof parsed === "number" ? "number" : typeof parsed === "boolean" ? "boolean" : "string";
   });
+  fn("jsonb_exists_any", (value, keys) => {
+    const object = parseJson(value);
+    if (!object || typeof object !== "object" || Array.isArray(object)) return 0;
+    return arrayValue(keys).some((key) => String(key) in object) ? 1 : 0;
+  });
+  fn("jsonb_path_exists", (value, path) => {
+    let current = parseJson(value);
+    for (const part of String(path ?? "")
+      .replace(/^\$\.?/, "")
+      .split(".")
+      .filter(Boolean)) {
+      if (current == null) return 0;
+      current = parseJson(current);
+      if (Array.isArray(current)) current = current[Number(part)];
+      else if (typeof current === "object") current = (current as Record<string, unknown>)[part];
+      else return 0;
+    }
+    return current === undefined ? 0 : 1;
+  });
   fn("jsonb_array_length", (value) => arrayValue(value).length);
   fn(
     "jsonb_build_object",
@@ -537,10 +580,48 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
       setJsonPath(target, path, replacement, createMissing !== 0 && createMissing !== false),
     { varargs: true },
   );
+  fn("array_to_json", (value) => jsonText(parseJson(value)));
+  fn("jsonb_path_query_array", (value, path) => {
+    const rows = arrayValue(value);
+    const text = String(path ?? "").replace(/\s+/g, "");
+    let match = /^\$\[(\d+)to(\d+)\]$/.exec(text);
+    if (match) return JSON.stringify(rows.slice(Number(match[1]), Number(match[2]) + 1));
+    match = /^\$\[last(?:-(\d+))?tolast\]$/.exec(text);
+    if (match) return JSON.stringify(rows.slice(Math.max(0, rows.length - Number(match[1] ?? 0) - 1)));
+    return JSON.stringify(rows);
+  });
   fn("jsonb_strip_nulls", (value) => JSON.stringify(stripNulls(value)));
   fn("to_tsvector", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
   fn("plainto_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
   fn("websearch_to_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
+  fn("to_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
+  fn("pg_ts_match", (document, query) => {
+    const doc = ` ${String(document ?? "").toLowerCase()} `;
+    const text = String(query ?? "").toLowerCase();
+    const alternatives = text
+      .split("|")
+      .map((part) => part.match(/[\p{L}\p{N}_]+/gu) ?? [])
+      .filter((words) => words.length > 0);
+    if (alternatives.length === 0) return 1;
+    const has = (word: string) => doc.includes(word);
+    return (
+      text.includes("|")
+        ? alternatives.some((words) => words.every(has))
+        : alternatives.every((words) => words.every(has))
+    )
+      ? 1
+      : 0;
+  });
+  fn("ts_rank_cd", (document, query) => {
+    const doc = String(document ?? "").toLowerCase();
+    const words =
+      String(query ?? "")
+        .toLowerCase()
+        .match(/[\p{L}\p{N}_]+/gu) ?? [];
+    if (!doc || words.length === 0) return 0;
+    const hits = words.reduce((n, word) => n + doc.split(word).length - 1, 0);
+    return hits / Math.max(1, doc.length / 100);
+  });
   fn("to_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
   fn("pg_ts_matches", (document, query) =>
     String(document ?? "")

@@ -525,7 +525,7 @@ export async function channelCard(
       from ${channels} c
       where c.id = ${channelId}::uuid and c.org_id = ${orgId}::uuid and c.kind = 'channel'`),
   );
-  if (!row || (row.visibility === "private" && row.is_member !== true && row.by_role !== true && row.admin !== true))
+  if (!row || (row.visibility === "private" && !sqlTrue(row.is_member) && !sqlTrue(row.by_role) && !sqlTrue(row.admin)))
     throw new NotFoundError("Channel not found");
   return {
     id: row.id,
@@ -715,7 +715,7 @@ async function readsConversation(db: Executor, kind: "task" | "file", channelId:
       ? taskReaderSql(sql`${channelId}::uuid`, sql`${userId}::text`)
       : fileConversationReaderSql(sql`${channelId}::uuid`, sql`${userId}::text`);
   const [row] = rowsOf<{ reads: unknown }>(await db.execute(sql`select ${reader} as reads`));
-  return row?.reads === true || String(row?.reads) === "t";
+  return sqlTrue(row?.reads);
 }
 
 /** The refusal to post for someone `requireChannelAccess` found can't: `channel.post_denied` when only this channel's exceptions stop them. */
@@ -750,7 +750,7 @@ export async function joinChannel(
   if (
     channel.kind === "dm" ||
     channel.kind === "file" ||
-    (channel.visibility !== "public" && channel.byRole !== true && !admin)
+    (channel.visibility !== "public" && !sqlTrue(channel.byRole) && !admin)
   )
     throw new ForbiddenError("This channel is private");
   // The channel's members column shows them at once (a join from a channel's preview or the browser).

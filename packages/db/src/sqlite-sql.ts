@@ -377,6 +377,41 @@ function jsonbLiteral(literal: string) {
   return `'${literal}'`;
 }
 
+/** Numeric PostgreSQL casts change SQLite's type ordering in comparisons, so they survive as SQLite casts. */
+function preserveNumericCasts(sql: string) {
+  const typePattern = /^\s*(numeric|decimal|bigint|integer|int|smallint|real|float8|double\s+precision)\b/i;
+  let out = sql;
+  for (let guard = 0; guard < 1000; guard++) {
+    let found = -1;
+    let typeEnd = -1;
+    let type = "";
+    let i = 0;
+    while (i < out.length) {
+      const c = out[i]!;
+      if (c === "'" || c === '"' || c === "`") {
+        i = scanQuoted(out, i);
+        continue;
+      }
+      if (c === ":" && out[i + 1] === ":") {
+        const match = typePattern.exec(out.slice(i + 2));
+        if (match) {
+          found = i;
+          type = match[1]!.replace(/\s+/g, " ").toLowerCase();
+          typeEnd = i + 2 + match[0].length;
+          break;
+        }
+      }
+      i++;
+    }
+    if (found < 0) return out;
+    const left = leftOperand(out, found);
+    if (!left) return out;
+    const affinity = ["bigint", "integer", "int", "smallint"].includes(type) ? "integer" : "numeric";
+    out = `${out.slice(0, left[0])}cast(${out.slice(left[0], left[1])} as ${affinity})${out.slice(typeEnd)}`;
+  }
+  return out;
+}
+
 function stripCasts(sql: string) {
   let out = sql;
   out = out.replace(/\?::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "pg_timestamp(?)");
@@ -411,6 +446,50 @@ function stripCasts(sql: string) {
     i++;
   }
   return result;
+}
+
+/** PostgreSQL SUBSTRING(x FROM a [FOR b]) is SQLite SUBSTR(x, a[, b]). */
+function replaceSubstring(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const match = /\bsubstring\s*\(/i.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const end = scanBalanced(out, open);
+    if (end === open) return out;
+    const inner = out.slice(open + 1, end - 1);
+    const fromAt = findTopLevelKeyword(inner, "from");
+    if (fromAt < 0) return out;
+    const value = inner.slice(0, fromAt).trim();
+    const rest = inner.slice(fromAt + "from".length).trim();
+    const forAt = findTopLevelKeyword(rest, "for");
+    const args =
+      forAt >= 0
+        ? `${value}, ${rest.slice(0, forAt).trim()}, ${rest.slice(forAt + "for".length).trim()}`
+        : `${value}, ${rest}`;
+    out = `${out.slice(0, match.index)}substr(${args})${out.slice(end)}`;
+  }
+  return out;
+}
+
+/** PostgreSQL's numbered row generator as a recursive SQLite subquery. */
+function replaceGenerateSeries(sql: string) {
+  const pattern = /\bgenerate_series\s*\(([^()]*)\)\s+(?:as\s+)?([a-z_]\w*)/gi;
+  return sql.replace(pattern, (_whole, argsText, alias) => {
+    const [start = "1", end = "0"] = splitTopLevel(String(argsText));
+    return `(with recursive __dougbot_generate_series(value) as (
+      select ${start} union all select value + 1 from __dougbot_generate_series where value < ${end}
+    ) select value as ${alias} from __dougbot_generate_series)`;
+  });
+}
+
+/** A direct db.execute whose whole text is one SELECT in parentheses is valid input SQL but not SQLite. */
+function unwrapWholeParenthesizedSelect(sql: string) {
+  const start = skipSpace(sql, 0);
+  if (!/^\(\s*select\b/i.test(sql.slice(start))) return sql;
+  const end = scanBalanced(sql, start);
+  if (end === start || sql.slice(end).trim() !== "") return sql;
+  return sql.slice(0, start) + sql.slice(start + 1, end - 1);
 }
 
 /** PostgreSQL POSITION(needle IN haystack) is SQLite INSTR(haystack, needle). */
@@ -818,11 +897,13 @@ export function translatePostgresSql(input: string) {
   let sql = stripSqlComments(input);
   sql = rewriteDistinctOn(sql);
   sql = replaceArrayConstructors(sql);
-  sql = stripCasts(sql);
+  sql = stripCasts(preserveNumericCasts(sql));
   sql = replaceIntervals(sql);
   sql = replaceNamedMakeInterval(sql);
   sql = replaceExtract(sql);
   sql = replacePosition(sql);
+  sql = replaceSubstring(sql);
+  sql = replaceGenerateSeries(sql);
   sql = replaceAtTimeZone(sql);
   sql = replaceAnyAll(sql);
   sql = sql.replace(/\bjsonb_each\s*\(/gi, "json_each(");
@@ -846,8 +927,10 @@ export function translatePostgresSql(input: string) {
   sql = replaceInfix(sql, "#>>", (left, right) => `pg_json_path_text(${left}, ${right})`);
   sql = replaceInfix(sql, "->", (left, right) => `pg_json_get(${left}, ${right})`);
   sql = replaceInfix(sql, "->>", (left, right) => `pg_json_text(${left}, ${right})`);
+  sql = replaceInfix(sql, "@@", (left, right) => `pg_ts_match(${left}, ${right})`);
   sql = replaceInfix(sql, "@>", (left, right) => `pg_json_or_array_contains(${left}, ${right})`);
   sql = replaceInfix(sql, "<@", (left, right) => `pg_json_or_array_contains(${right}, ${left})`);
+  sql = replaceInfix(sql, "<=>", (left, right) => `pg_vector_distance(${left}, ${right})`);
   sql = replaceInfix(sql, "&&", (left, right) => `pg_array_overlap(${left}, ${right})`);
   sql = replaceInfix(sql, "||", (left, right) => `pg_concat_or_json(${left}, ${right})`);
   sql = replaceInfix(sql, "-", (left, right) =>
@@ -886,5 +969,7 @@ export function translatePostgresSql(input: string) {
   sql = sql.replace(/\bE'/g, "'");
   sql = unwrapParenthesizedCteSelect(sql);
   sql = unwrapSelectBranches(sql);
+  sql = unwrapWholeParenthesizedSelect(sql);
+  if (/^\s*set\s+(?:local\s+)?[\w.]+\s*(?:=|to)/i.test(sql)) return "select 1";
   return sql;
 }

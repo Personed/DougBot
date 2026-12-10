@@ -1446,7 +1446,7 @@ export async function insertMessageWithRuns(
     blocked: parseJson(row.blocked ?? null, [] as string[]),
     steered: parseJson(row.steered ?? null, [] as { id: string; agentId: string }[]),
     answered: parseJson<{ id: string | null; agentId: string } | null>(row.answered ?? null, null),
-    reopened: row.reopened === true || (row.reopened as unknown) === "t",
+    reopened: row.reopened === true || (row.reopened as unknown) === 1 || (row.reopened as unknown) === "t",
     duplicate: false,
   };
 }

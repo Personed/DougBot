@@ -224,7 +224,7 @@ export async function resolveConversationScope(db: Executor, ctx: ConversationSc
           sql`select ${channelReaderSql(sql`${ctx.channelId}::uuid`, sql`${authority.personId}::text`)} as ok`,
         ),
       );
-      if (reads?.ok !== true && String(reads?.ok) !== "t") {
+      if (reads?.ok !== true && (reads?.ok as unknown) !== 1 && String(reads?.ok) !== "t") {
         throw new Error(HISTORY_UNAVAILABLE_MESSAGE);
       }
     }

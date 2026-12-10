@@ -432,7 +432,7 @@ async function agentReaches(db: Database, actor: AgentActor, orgId: string, t: T
         where dm_m.channel_id = ${actor.channelId}::uuid and dm_m.org_id = ${orgId}::uuid
           and dm_m.user_id = any(${`{${t.audienceUserIds.join(",")}}`}::text[])) as yes`),
     );
-    return row?.yes === true || row?.yes === "t";
+    return row?.yes === true || (row?.yes as unknown) === 1 || row?.yes === "t";
   }
   const channelId = t.channelId as string;
   if ((await agentSearchChannels(db, orgId, actor.agentId, actor.channelId)).includes(channelId)) return true;
@@ -448,7 +448,7 @@ async function agentReaches(db: Database, actor: AgentActor, orgId: string, t: T
   const [row] = rowsOf<{ yes: boolean | string }>(
     await db.execute(sql`select ${seenFromDmSql(orgId, actor.channelId, sql`${channelId}::uuid`)} as yes`),
   );
-  return row?.yes === true || row?.yes === "t";
+  return row?.yes === true || (row?.yes as unknown) === 1 || row?.yes === "t";
 }
 
 /** By id, an agent working for a person also reaches what that person reaches (ADR 0151). */

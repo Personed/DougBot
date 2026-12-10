@@ -97,6 +97,10 @@ import {
   taskReaderSql,
 } from "./task-access";
 
+function sqlRawTrue(value: unknown) {
+  return value === true || value === 1 || value === "t";
+}
+
 const { artifacts, artifactVersions, channels, channelMembers, driveFolders } = schema;
 
 export type ArtifactKind =
@@ -890,7 +894,7 @@ async function memberReadsTeamAttachment(
     await db.execute(sql`select exists (select 1 from organization_members rm
       where rm.org_id = ${orgId}::uuid and rm.user_id = ${userId}) as yes`),
   );
-  if (member?.yes !== true && member?.yes !== "t") return false;
+  if (!sqlRawTrue(member?.yes)) return false;
   return onTeamWork(db, orgId, artifactId, channelId);
 }
 
@@ -923,7 +927,7 @@ async function sharedByRole(db: Database, userId: string, orgId: string, roleIds
       or exists (select 1 from organization_member_roles sr where sr.org_id = ${orgId}::uuid and sr.user_id = ${userId}
         and sr.role_id = any(${`{${roleIds.join(",")}}`}::uuid[]))) as yes`),
   );
-  return row?.yes === true || row?.yes === "t";
+  return sqlRawTrue(row?.yes);
 }
 
 /** Of these files, the ones whose sharing shows them to this person (`fileSharedSql`), deleted ones included. */
@@ -956,14 +960,9 @@ async function readsWhereItLives(db: Database, userId: string, orgId: string, ch
     .leftJoin(channelMembers, and(eq(channelMembers.channelId, channels.id), eq(channelMembers.userId, userId)))
     .where(and(eq(channels.id, channelId), eq(channels.orgId, orgId)));
   if (!row) return false;
-  if (row.kind === "task") return row.taskReader === true || String(row.taskReader) === "t";
-  if (row.kind === "file") return row.fileReader === true || String(row.fileReader) === "t";
-  return (
-    row.memberId !== null ||
-    (row.visibility === "public" && row.kind === "channel") ||
-    row.admin === true ||
-    String(row.admin) === "t"
-  );
+  if (row.kind === "task") return sqlRawTrue(row.taskReader);
+  if (row.kind === "file") return sqlRawTrue(row.fileReader);
+  return row.memberId !== null || (row.visibility === "public" && row.kind === "channel") || sqlRawTrue(row.admin);
 }
 
 /**
