@@ -1034,7 +1034,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
       try {
         return String(value ?? "").replace(
           postgresRegex(pattern, String(flags ?? "").includes("g") ? "g" : ""),
-          String(replacement ?? ""),
+          String(replacement ?? "").replace(/\\([1-9])/g, "$$$1"),
         );
       } catch {
         return String(value ?? "");
