@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import {
   channelTopic,
   createMemoryBlobStore,
+  createSpeechEngine,
   type RealtimeEvent,
   type SpeechEngine,
   SpeechError,
@@ -267,6 +268,7 @@ describe("sending", () => {
       await transcribeVoiceClip(deps, clipId, { finalAttempt: false });
       expect((await messageOf(clipId))?.body).toBe("Oi, tudo bem?");
       expect(urls).toEqual([
+        "http://local-speech.test/v1",
         "http://local-speech.test/v1/audio/transcriptions",
         "https://api.deepinfra.com/v1/openai/audio/transcriptions",
       ]);
@@ -645,6 +647,25 @@ describe("the owner's provider", () => {
     expect(speech.chain().map((e) => e.id)).toEqual(["elevenlabs", "groq"]);
     expect((await speech.remove()).state).toBe("off");
     expect(speech.chain().map((e) => e.id)).toEqual(["groq"]);
+  });
+
+  test("a stale compose speech address does not enable voice, while a live server there does", async () => {
+    f = await setup();
+    const down = (async () => {
+      throw new Error("no such host");
+    }) as unknown as typeof globalThis.fetch;
+    const stale = createSpeechEngine("local", { baseUrl: "http://speech:8000/v1" }, { fetch: down });
+    const off = settings(down, stale ? [stale] : []);
+    await off.ready();
+    expect(off.available()).toBe(false);
+    expect(await off.availableFor(f.org.id)).toBe(false);
+
+    const up = (async () => new Response("not found", { status: 404 })) as unknown as typeof globalThis.fetch;
+    const live = createSpeechEngine("local", { baseUrl: "http://speech:8000/v1" }, { fetch: up });
+    const on = settings(up, live ? [live] : []);
+    await on.ready();
+    expect(on.available()).toBe(true);
+    expect(await on.availableFor(f.org.id)).toBe(true);
   });
 
   test("a saved OpenAI key is also GPT-Live's (one key for both); another provider's is not", async () => {

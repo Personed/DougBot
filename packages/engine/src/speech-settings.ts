@@ -137,15 +137,43 @@ export function createSpeechSettings(deps: {
     });
     return reading;
   };
-  const initial = refresh();
-  initial.catch(() => {});
-
-  const ownChain = () => {
-    refresh().catch(() => {});
+  const rawOwnChain = () => {
     const own = saved?.engine ?? null;
     return own ? [own, ...deps.envEngines.filter((e) => e.id !== own.id)] : deps.envEngines;
   };
+  let ownUsable: boolean | null = null;
+  let measuredAt = Number.NEGATIVE_INFINITY;
+  let measuring: Promise<boolean> | null = null;
+  const measureOwn = () => {
+    if (ownUsable !== null && now() - measuredAt < REREAD_MS) return Promise.resolve(ownUsable);
+    measuring ??= (async () => {
+      for (const engine of rawOwnChain()) {
+        if (!engine.availableFor || (await engine.availableFor("").catch(() => false))) return true;
+      }
+      return false;
+    })()
+      .then((ok) => {
+        ownUsable = ok;
+        measuredAt = now();
+        measuring = null;
+        return ok;
+      })
+      .catch(() => {
+        ownUsable = rawOwnChain().length > 0;
+        measuredAt = now();
+        measuring = null;
+        return ownUsable;
+      });
+    return measuring;
+  };
+  const ownChain = () => {
+    refresh().catch(() => {});
+    return rawOwnChain();
+  };
   const chain = () => (deps.walletEngine ? [...ownChain(), deps.walletEngine] : ownChain());
+  const initial = Promise.all([refresh(), measureOwn()]).then(() => {});
+  initial.catch(() => {});
+
   const snapshot = (): SpeechKeyView => ({
     provider: saved?.provider ?? null,
     hint: saved?.hint ?? null,
@@ -158,13 +186,16 @@ export function createSpeechSettings(deps: {
   return {
     ready: () => initial,
     chain,
-    available: () => ownChain().length > 0,
+    available: () => {
+      measureOwn().catch(() => {});
+      return ownUsable ?? ownChain().length > 0;
+    },
     async availableFor(orgId) {
-      if (ownChain().length > 0) return true;
+      if (await measureOwn()) return true;
       return deps.walletEngine?.availableFor ? deps.walletEngine.availableFor(orgId).catch(() => false) : false;
     },
     async needsCredits(orgId) {
-      if (ownChain().length > 0) return false;
+      if (await measureOwn()) return false;
       return deps.walletEngine?.needsCredits ? deps.walletEngine.needsCredits(orgId).catch(() => false) : false;
     },
     async view() {

@@ -383,11 +383,26 @@ function openAiFormat(
     ...(config.apiKey ? { authorization: `Bearer ${config.apiKey}` } : {}),
     ...(config.ownServer && orgId ? { "x-agentes-org": orgId } : {}),
   });
+  let reachable: { at: number; ok: boolean } | null = null;
+  let probing: Promise<boolean> | null = null;
+  const probe = () => {
+    if (reachable && Date.now() - reachable.at < 30_000) return Promise.resolve(reachable.ok);
+    probing ??= http(base, { method: "GET", signal: AbortSignal.timeout(1500) })
+      .then(() => true)
+      .catch(() => false)
+      .then((ok) => {
+        reachable = { at: Date.now(), ok };
+        probing = null;
+        return ok;
+      });
+    return probing;
+  };
   return {
     id: config.id,
     model: config.model,
     nanoUsdPerHour: config.nanoUsdPerHour,
     minBilledSeconds: config.minBilledSeconds,
+    ...(config.ownServer ? { availableFor: (_orgId: string) => probe() } : {}),
     async file(input) {
       const form = new FormData();
       form.set("model", config.model);
