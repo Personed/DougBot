@@ -22,7 +22,7 @@ stub(
   "docker",
   `#!/usr/bin/env bash
 state=$STUB_STATE
-printf '%s\\n' "\${DOUGBOT_IMAGE:+DOUGBOT_IMAGE=$DOUGBOT_IMAGE }docker $*" >>"$state/calls"
+printf '%s\\n' "\${DOUGBOT_IMAGE:+DOUGBOT_IMAGE=$DOUGBOT_IMAGE }\${WHATSAPP_GATEWAY_IMAGE:+WHATSAPP_GATEWAY_IMAGE=$WHATSAPP_GATEWAY_IMAGE }docker $*" >>"$state/calls"
 printf '%s %s\\n' "$PWD" "\${COMPOSE_FILE:-}" >"$state/where"
 val() { cat "$state/$1" 2>/dev/null; }
 case "$*" in
@@ -31,13 +31,16 @@ case "$*" in
 *'"com.docker.compose.project.config_files"'*) echo "\${STUB_LABEL_FILES:-$STUB_WORK/docker-compose.yml}" ;;
 *'.Config.Image'*) echo docker:cli ;;
 *'.Mounts'*) echo /var/run/docker.sock ;;
-"compose config --services") printf 'postgres\\nupdater\\ndougbot\\ncaddy\\n' ;;
+"compose config --services") val services || printf 'postgres\\nupdater\\ndougbot\\ncaddy\\n' ;;
 "compose config --quiet") exit "$(val config_fails || echo 0)" ;;
 "compose ps --quiet dougbot") echo app1 ;;
 "compose ps --quiet postgres") val postgres_container ;;
+"compose ps --quiet whatsapp") val whatsapp_container ;;
 "inspect --format {{.Image}} app1") val running ;;
+"inspect --format {{.Image}} wa1") val whatsapp_running ;;
 "pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
 "image inspect --format {{.Id}} "*) val latest ;;
+"compose pull --quiet whatsapp") exit "$(val whatsapp_pull_fails || echo 0)" ;;
 "compose run --rm --no-deps -T dougbot migrate") exit "$(val migrate_fails || echo 0)" ;;
 "compose up --detach --remove-orphans --wait"*) [[ -n \${DOUGBOT_IMAGE:-} ]] && exit 0; exit "$(val up_fails || echo 0)" ;;
 esac
@@ -63,6 +66,7 @@ esac
 
 const OLD = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
 const NEW = "sha256:2222222222222222222222222222222222222222222222222222222222222222";
+const OLD_WHATSAPP = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const OLD_COMPOSE = "services:\n  dougbot: {}\n";
 const NEW_COMPOSE =
   "services:\n  dougbot:\n    environment:\n      DATABASE_URL: sqlite:////app/data/dougbot.db\n  updater: {}\n";
@@ -154,6 +158,30 @@ describe("deploy/updater/update.sh", () => {
     expect(calls).not.toContain("docker kill");
     expect(out).toContain("updated to 222222222222");
     expect(existsSync(skip())).toBe(false);
+  });
+
+  test("the WhatsApp gateway is pulled with the app and rolled back with it", () => {
+    writeFileSync(join(state, "services"), "postgres\nupdater\ndougbot\nwhatsapp\ncaddy\n");
+    writeFileSync(join(state, "whatsapp_container"), "wa1\n");
+    writeFileSync(join(state, "whatsapp_running"), `${OLD_WHATSAPP}\n`);
+    writeFileSync(join(state, "up_fails"), "1");
+    const { calls, out } = run();
+    const pull = calls.indexOf("docker compose pull --quiet whatsapp");
+    expect(pull).toBeGreaterThanOrEqual(0);
+    expect(pull).toBeLessThan(calls.indexOf("dougbot migrate"));
+    expect(calls).toContain(
+      `DOUGBOT_IMAGE=${OLD} WHATSAPP_GATEWAY_IMAGE=${OLD_WHATSAPP} docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres dougbot whatsapp caddy`,
+    );
+    expect(out).toContain("going back");
+  });
+
+  test("the WhatsApp gateway image unreachable: the app waits for both instead of updating alone", () => {
+    writeFileSync(join(state, "services"), "updater\ndougbot\nwhatsapp\n");
+    writeFileSync(join(state, "whatsapp_pull_fails"), "1");
+    const { calls, out } = run();
+    expect(calls).not.toContain("dougbot migrate");
+    expect(calls).not.toContain("compose up --detach");
+    expect(out).toContain("couldn't reach ghcr.io/dougbotapp/whatsapp:latest");
   });
 
   test("the compose file unchanged: no recreating the updater", () => {

@@ -23,7 +23,7 @@ and `deploy/updater.test.ts` fails while the two differ.
 
 **What it does, every `AUTO_UPDATE_EVERY` minutes (5):**
 
-1. Pulls the app's image. The same image id as the running app: nothing more.
+1. Pulls the app's image. With the WhatsApp gateway's profile on, pulls its image too: core and gateway move together because their HTTP protocol moves together. The same app image id as the running app: nothing more.
 2. Downloads the compose file again from `AUTO_UPDATE_COMPOSE_URL` (dougbot.app's, the file of the build it runs) and
    keeps it only when Compose reads it with this `.env`; unreachable, the image is updated with the file there.
 3. Migrates from a throwaway container while the running version still serves, as `deploy/deploy.sh` does.
@@ -35,7 +35,7 @@ and `deploy/updater.test.ts` fails while the two differ.
 5. `docker compose up --remove-orphans --wait` of every service but itself (a service the new file renamed, as
    `agentes` became `dougbot`, leaves no old container holding its port); a new compose file then has a container of the same image
    recreate the updater a moment later, since it can't recreate itself.
-6. Not healthy within 150 s: back to the compose file and the image before (by id), and that image is written to
+6. Not healthy within 150 s: back to the compose file and the images before (by id), and that app image is written to
    `/state/skip` and never tried again; the next new one is.
 
 **Running Compose as the person does, on every machine.** The project, its files and directory come from the
