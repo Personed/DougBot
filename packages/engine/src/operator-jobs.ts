@@ -202,7 +202,10 @@ export async function operatorJobSummary(db: Database, query: JobFilters, now = 
     .from(outbox)
     .where(jobsIn(query, now))
     .groupBy(outbox.kind, outbox.status)
-    .orderBy(asc(outbox.kind), asc(outbox.status))
+    .orderBy(
+      asc(outbox.kind),
+      sql`case ${outbox.status} when 'pending' then 0 when 'processing' then 1 when 'done' then 2 when 'failed' then 3 end`,
+    )
     .limit(OPERATOR_JOB_COUNTS + 1);
   const counts = rows.slice(0, OPERATOR_JOB_COUNTS);
   const oldest = counts.reduce<Date | null>(
