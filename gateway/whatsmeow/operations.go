@@ -346,6 +346,9 @@ func parseFileInput(r *http.Request, mediaRoot string, allowMediaPath bool) (*fi
 }
 
 func (s *server) sendFileInput(ctx context.Context, token string, in *fileInput) (whatsmeow.SendResponse, *waE2E.Message, error) {
+	if in.close != nil {
+		defer in.close()
+	}
 	ri, row, err := s.clientForToken(ctx, token)
 	if err != nil {
 		return whatsmeow.SendResponse{}, nil, err
@@ -353,9 +356,6 @@ func (s *server) sendFileInput(ctx context.Context, token string, in *fileInput)
 	to, err := parseWhatsAppJID(in.To)
 	if err != nil {
 		return whatsmeow.SendResponse{}, nil, err
-	}
-	if in.close != nil {
-		defer in.close()
 	}
 	if in.Size == 0 && len(in.Bytes) == 0 {
 		return whatsmeow.SendResponse{}, nil, errors.New("file is empty")
