@@ -97,8 +97,11 @@ const waitModelSql = sql<string | null>`case when ${schema.agentRuns.transcript}
 const sameReset = (a: LineRow, model: string | null | undefined) =>
   a.model == null || model == null || a.model === model;
 
+type LineOrderRow = Pick<LineRow, "background" | "workId" | "since" | "createdAt"> &
+  Partial<Pick<LineRow, "triggerMessageId">>;
+
 /** The order of a usage line: by group, then by when each first paused. Parking again never changes a place. */
-const inLineOrder = (a: LineRow, b: LineRow) =>
+const inLineOrder = (a: LineOrderRow, b: LineOrderRow) =>
   lineRank(a) - lineRank(b) ||
   a.since - b.since ||
   a.createdAt.getTime() - b.createdAt.getTime() ||

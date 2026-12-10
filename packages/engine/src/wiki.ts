@@ -312,7 +312,7 @@ async function edits(
   const [row] = rowsOf<{ yes: boolean | string }>(
     await db.execute(sql`select ${maySql(sql`${page.orgId}::uuid`, sql`${userId}::text`, "administrator")} as yes`),
   );
-  return row?.yes === true || row?.yes === 1 || row?.yes === "t";
+  return row?.yes === true || (row?.yes as unknown) === 1 || row?.yes === "t";
 }
 
 /** Whether the agent is on the page's editors, if it has a list. */

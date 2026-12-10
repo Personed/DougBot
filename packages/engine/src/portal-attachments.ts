@@ -202,7 +202,7 @@ export async function isTeamWorkAttachment(
         and exists (select 1 from ${teamWorkConversationsSql(orgId)} t where t.id = ${artifactChannelId ?? null}::text))
     ) as yes`),
   );
-  return row?.yes === true || row?.yes === 1 || row?.yes === "t";
+  return row?.yes === true || (row?.yes as unknown) === 1 || row?.yes === "t";
 }
 
 /** Saves a snapshot of a non-finance portal card before deletion so its metadata and attachments remain readable. */
