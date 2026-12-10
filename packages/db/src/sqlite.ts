@@ -252,9 +252,56 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     }
     // SQLite cannot alter a column's default or nullability, nor run PostgreSQL's anonymous DO blocks.
     // Those replayable legacy migrations only backfill objects the SQLite baseline already has.
+    if (/\bdo\s+\$\$/i.test(text) && /foreach\s+candidate\s+in\s+array/i.test(text)) {
+      // Legacy migration 0132 names imported agents by hand in PL/pgSQL. SQLite has no anonymous
+      // blocks, so replay its deterministic string rules here; a fresh SQLite baseline has no rows
+      // this migration ever wrote, while an upgraded database does.
+      const accentFrom = "ÀÁÂÃÄÅàáâãäåÇçÈÉÊËèéêëÌÍÎÏìíîïÑñÒÓÔÕÖòóôõöÙÚÛÜùúûüÝýÿ";
+      const accentTo = "AAAAAAaaaaaaCcEEEEeeeeIIIIiiiiNnOOOOOoooooUUUUuuuuYyy";
+      const unaccent = (value: string) => [...value].map((ch) => accentTo[accentFrom.indexOf(ch)] ?? ch).join("");
+      const handleShape = /^agent-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f-]*$/;
+      const imported = sqlite
+        .query(
+          `select g.id, g.org_id as orgId, g.name, g.role, g.instructions from agents g
+           where exists (select 1 from import_items i where i.org_id = g.org_id and i.kind = 'agent' and i.target_id = g.id)
+           order by g.org_id, g.created_at, g.id`,
+        )
+        .all() as { id: string; orgId: string; name: string; role: string | null; instructions: string | null }[];
+      const update = sqlite.prepare("update agents set handle = ? where id = ?");
+      const conflict = sqlite.prepare(
+        `select (exists (select 1 from agents where org_id = ? and handle = ? and id <> ?)
+          or exists (select 1 from organization_members where org_id = ? and handle = ?)) as taken`,
+      );
+      for (const agent of imported) {
+        const [current] = sqlite.query("select handle from agents where id = ?").all(agent.id) as { handle: string }[];
+        if (!current || !handleShape.test(current.handle)) continue;
+        const first =
+          agent.name.trim().toLowerCase() === "new agent" || /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/i.test(agent.name)
+            ? ""
+            : agent.name;
+        const instructions = /^[^.!?\n]*/.exec(agent.instructions ?? "")?.[0] ?? "";
+        let base = "";
+        for (const candidate of [first, agent.role ?? "", instructions, "New agent"]) {
+          base = unaccent(candidate)
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, "")
+            .slice(0, 32);
+          if (base !== "") break;
+        }
+        if (base.length < 2) base = base.padEnd(2, "0");
+        let wanted = base;
+        for (let n = 2; ; n += 1) {
+          const taken = conflict.get(agent.orgId, wanted, agent.id, agent.orgId, wanted) as { taken: number };
+          if (!taken?.taken) break;
+          wanted = `${base.slice(0, 31 - String(n).length).replace(/[-_]+$/, "")}-${n}`;
+        }
+        update.run(wanted, agent.id);
+      }
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
     if (
       /^\s*alter\s+table\s+[^\s]+\s+alter\s+column\s+/i.test(text) ||
-      /^\s*do\s+\$\$/i.test(text) ||
+      /\bdo\s+\$\$/i.test(text) ||
       /^\s*alter\s+type\s+/i.test(text) ||
       /^\s*alter\s+table\s+[^\s]+\s+(?:add|drop)\s+constraint\s+/i.test(text) ||
       /^\s*create\s+or\s+replace\s+(?:function|trigger)\s+/i.test(text)
