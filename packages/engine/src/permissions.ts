@@ -216,7 +216,7 @@ export function maySql(orgId: unknown, userId: unknown, permission: RolePermissi
         where pr.org_id = pm.org_id
           and (pr.kind = 'everyone' or pr.id in (
             select pmr.role_id from organization_member_roles pmr where pmr.org_id = pm.org_id and pmr.user_id = pm.user_id))
-          and pr.permissions && array[${keys}]::text[])))`;
+          and pr.permissions && array[${keys}]::text[])))`.mapWith((value) => value === true || value === 1);
 }
 
 /** The ids of the members of `orgId` who may `permission` (owners included), as a SQL subquery. */
