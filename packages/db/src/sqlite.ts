@@ -88,12 +88,6 @@ function canonicalJsonParam(value: unknown): unknown {
 
 function normalizeParam(value: unknown): unknown {
   if (value === undefined) return null;
-  // PostgreSQL uuid input canonicalizes capitals; SQLite stores it as plain text.
-  if (
-    typeof value === "string" &&
-    /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(value)
-  )
-    return value.toLowerCase();
   if (value instanceof Date) return value.getTime();
   if (typeof value === "boolean") return value ? 1 : 0;
   if (typeof value === "bigint") return Number(value);

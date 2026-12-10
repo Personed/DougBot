@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { openSqliteDatabase, sqliteFolder, sqliteUrl } from "../src/sqlite";
+import { pgTable, uuid as pgUuid } from "../src/sqlite-core";
 import { translatePostgresSql } from "../src/sqlite-sql";
 
 const scores = sqliteTable("compat_scores", {
@@ -101,6 +102,24 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
         from compat_meta
       `)) as unknown as { ids: string[] }[];
       expect(row).toEqual([{ ids: ["run-old"] }]);
+    } finally {
+      await handle.close();
+    }
+  });
+
+  test("uuid columns canonicalize capitals without rewriting plain text parameters", async () => {
+    const ids = pgTable("compat_uuid_ids", { id: pgUuid("id") });
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      handle.sqlite.exec("create table compat_uuid_ids (id text)");
+      const upper = "01A25EEB-FC52-7332-8F1C-01DF3C629B82";
+      await handle.db.insert(ids).values({ id: upper });
+      expect(handle.sqlite.query("select id from compat_uuid_ids").get()).toEqual({ id: upper.toLowerCase() });
+      const rows = (await handle.db.execute(sql`select ${upper} as body, ${upper}::uuid as id`)) as unknown as {
+        body: string;
+        id: string;
+      }[];
+      expect(rows[0]).toEqual({ body: upper, id: upper.toLowerCase() });
     } finally {
       await handle.close();
     }

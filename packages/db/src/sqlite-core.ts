@@ -117,7 +117,13 @@ function textImpl(...args: any[]): any {
 }
 
 function uuidImpl(...args: any[]): any {
-  return patchBuilder(call(sqliteText, firstConfig(args)));
+  return patchBuilder(
+    sqliteCustomType<{ data: string; driverData: string }>({
+      dataType: () => "text",
+      // PostgreSQL's uuid type canonicalizes upper-case input; SQLite otherwise stores the text as given.
+      toDriver: (value) => value.toLowerCase(),
+    })(firstConfig(args)) as unknown as Builder,
+  );
 }
 
 function booleanImpl(...args: any[]): any {
