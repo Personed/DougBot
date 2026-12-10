@@ -277,8 +277,9 @@ export interface ComputerQueue {
  * Two agents' private conversation (or a routine's room): `isAgentOnlyDm` for a select. No person is a member, so
  * membership can't say who sees the work there.
  */
+const sqliteBoolean = (value: unknown) => value === true || value === 1;
 const agentsOnlySql = (kind: SQL, dmKey: SQL) =>
-  sql<boolean>`(${kind} = 'dm' and ${dmKey} is not null and ${dmKey} not like '%u:%')`;
+  sql<boolean>`(${kind} = 'dm' and ${dmKey} is not null and ${dmKey} not like '%u:%')`.mapWith(sqliteBoolean);
 
 /**
  * Who sees a run's work, for a select naming its columns: the members of its conversation and, for work no person is
@@ -292,9 +293,12 @@ export const seesRunSql = (
   userId: string,
   orgId: string,
   manages: boolean | SQL<boolean>,
-) => sql<boolean>`coalesce(exists (select 1 from ${channelMembers} cm
+) =>
+  sql<boolean>`coalesce(exists (select 1 from ${channelMembers} cm
     where cm.org_id = ${orgId}::uuid and cm.channel_id = ${run.channelId} and cm.user_id = ${userId})
-  or ((${run.background} or ${agentsOnlySql(run.kind, run.dmKey)}) and (${manages} or ${run.ownerUserId} = ${userId})), false)`;
+  or ((${run.background} or ${agentsOnlySql(run.kind, run.dmKey)}) and (${manages} or ${run.ownerUserId} = ${userId})), false)`.mapWith(
+    sqliteBoolean,
+  );
 
 /** A running turn's estimated end is never sooner than this from now: an estimate never reads as "any second". */
 export const QUEUE_END_FLOOR_MS = 30_000;
@@ -487,8 +491,8 @@ export async function computerQueue(
       )
       .orderBy(askAt),
     lineRows({
-      people: sql<boolean>`${peopleSql}`,
-      refused: sql<boolean>`coalesce((${agentRuns.transcript}->>'roomRefused')::boolean, false)`,
+      people: sql<boolean>`${peopleSql}`.mapWith(sqliteBoolean),
+      refused: sql<boolean>`coalesce((${agentRuns.transcript}->>'roomRefused')::boolean, false)`.mapWith(sqliteBoolean),
     })
       .where(and(eq(agentRuns.orgId, orgId), shownInLine(machineId)))
       .orderBy(rankSql(now), sinceSql, agentRuns.id),
