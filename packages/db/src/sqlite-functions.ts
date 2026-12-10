@@ -810,9 +810,20 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("pg_advisory_lock", () => null, { varargs: true });
   fn("pg_try_advisory_lock", () => 1, { varargs: true });
   fn("pg_advisory_unlock", () => 1, { varargs: true });
+  // xid8 is only the operator event commit order. Start past the ids already stored so a process
+  // restart never reads committed rows as if they had come from a newer restored database.
   let xact = 1;
-  fn("pg_current_xact_id", () => String(xact++));
-  fn("txid_current", () => xact++);
+  try {
+    const row = db.query("select max(cast(xact_id as integer)) as max_xact from operator_events").get() as {
+      max_xact?: number;
+    } | null;
+    xact = Math.max(1, Number(row?.max_xact ?? 0) + 1);
+  } catch {
+    // Before migrations create operator_events.
+  }
+  const advanceXact = () => xact++;
+  fn("pg_current_xact_id", () => String(advanceXact()));
+  fn("txid_current", () => advanceXact());
   fn("pg_current_snapshot", () => xact);
   fn("pg_xid", (value) => Number(value));
   fn("pg_div", (left, right) => {

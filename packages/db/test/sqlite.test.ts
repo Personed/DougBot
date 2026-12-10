@@ -32,6 +32,22 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
     }
   });
 
+  test("transaction ids reopen past stored operator events", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dougbot-sqlite-xact-"));
+    try {
+      const file = join(dir, "dougbot.db");
+      let handle = openSqliteDatabase(file);
+      handle.sqlite.exec("create table operator_events (xact_id integer)");
+      handle.sqlite.exec("insert into operator_events values (10)");
+      await handle.close();
+      handle = openSqliteDatabase(file);
+      expect(handle.sqlite.query("select txid_current() as xact").get()).toEqual({ xact: 11 });
+      await handle.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   test("selectDistinctOn keeps the first row of each key in the query's order", async () => {
     const handle = openSqliteDatabase(":memory:");
     try {
