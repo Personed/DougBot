@@ -157,12 +157,22 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       const exists = sqlite.prepare("select 1 from pragma_table_info(?) where name = ?").get(table ?? "", column ?? "");
       if (exists) return method === "get" ? (objectRows ? {} : []) : [];
     }
-    const translated = translatePostgresSql(text);
+    const explain = /^\s*explain\s+(?:\([^)]*\)\s*)?([\s\S]+)$/i.exec(text);
+    const translated = translatePostgresSql(explain?.[1] ?? text);
     const normalized = params.map(normalizeParam);
     const moved = sqliteParamRotation(translated);
     const rotated = moved > 0 ? [...normalized.slice(-moved), ...normalized.slice(0, -moved)] : normalized;
     const repeat = sqliteParameterRepeat(translated);
     const ordered = repeat > 1 ? Array.from({ length: repeat }, () => rotated).flat() : rotated;
+    if (explain) {
+      const rows = sqlite.prepare(`explain query plan ${translated}`).all(...(ordered as never[])) as {
+        detail: string;
+      }[];
+      if (method === "run") return [];
+      if (method === "get") return objectRows ? { "QUERY PLAN": rows[0]?.detail ?? "" } : [rows[0]?.detail ?? ""];
+      if (objectRows) return rows.map((row) => ({ "QUERY PLAN": row.detail }));
+      return rows.map((row) => [row.detail]);
+    }
     const cteRows = executeModifyingCte(sqlite, prepareTranslated, translated, ordered, objectRows);
     if (cteRows) {
       if (method === "run") return [];
