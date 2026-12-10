@@ -282,6 +282,10 @@ describe("what to do after the server exits", () => {
 });
 
 describe("backups and the night", () => {
+  test("a backup holds the SQLite database with the files and settings", () => {
+    expect(f.DATA_PARTS).toEqual(["data", "files", ".env"]);
+  });
+
   test("the nightly backup once a night, after three", () => {
     const due = f.nightlyDue;
     expect(due("2026-11-11-025900", null, null)).toBe(false);
@@ -327,23 +331,23 @@ describe("backups and the night", () => {
     const aside = join(root, "aside");
     const failed = join(root, "failed");
     for (const d of [dir, aside, failed]) mkdirSync(d, { recursive: true });
-    mkdirSync(join(dir, "db"));
-    writeFileSync(join(dir, "db/mark"), "old");
+    mkdirSync(join(dir, "data"));
+    writeFileSync(join(dir, "data/mark"), "old");
     writeFileSync(join(dir, ".env"), "old");
     f.moveParts(dir, aside);
-    expect(existsSync(join(dir, "db"))).toBe(false);
+    expect(existsSync(join(dir, "data"))).toBe(false);
     // The backup brought its own, with a part the folder never had.
-    mkdirSync(join(dir, "db"));
-    writeFileSync(join(dir, "db/mark"), "new");
+    mkdirSync(join(dir, "data"));
+    writeFileSync(join(dir, "data/mark"), "new");
     mkdirSync(join(dir, "files"));
     writeFileSync(join(dir, ".env"), "new");
     // Never over a part that is there.
     expect(() => f.moveParts(aside, dir)).toThrow();
-    f.putBack(dir, aside, failed, ["db", ".env"]);
-    expect(readFileSync(join(dir, "db/mark"), "utf8")).toBe("old");
+    f.putBack(dir, aside, failed, ["data", ".env"]);
+    expect(readFileSync(join(dir, "data/mark"), "utf8")).toBe("old");
     expect(readFileSync(join(dir, ".env"), "utf8")).toBe("old");
     expect(existsSync(join(dir, "files"))).toBe(false);
-    expect(existsSync(join(failed, "files")) && existsSync(join(failed, "db"))).toBe(true);
+    expect(existsSync(join(failed, "files")) && existsSync(join(failed, "data"))).toBe(true);
   });
 });
 
