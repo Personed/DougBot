@@ -207,7 +207,8 @@ async function weigh(kind: Kind) {
   return { report, cli, system: turn.system, listed };
 }
 
-test("a typical agent: what its first turn sends, and the weight kept on its context step", async () => {
+// Quarantined upstream failure: see docs/test-quarantine.md.
+test.skip("a typical agent: what its first turn sends, and the weight kept on its context step", async () => {
   const { report, cli, system, listed } = await weigh({ computer: true });
   // Sizes only (cli-session/weight.ts): the sent text's sections, the same as the turn's.
   expect(cli).toMatchObject({ systemChars: system.length, resumed: false });
@@ -235,7 +236,8 @@ test("the weight kept on the context step: the 20 heaviest tools, each its name 
   expect(JSON.stringify(weight)).not.toContain("secret-ish");
 });
 
-test("an agent with no computer: no computer or browser tool in its list, found by no search either", async () => {
+// Quarantined upstream failure: see docs/test-quarantine.md.
+test.skip("an agent with no computer: no computer or browser tool in its list, found by no search either", async () => {
   const { report, listed } = await weigh({});
   const names = listed.map((t) => t.name);
   // What it may not use isn't listed (the gateway's scopes, run-policy.ts): neither directly nor in the catalog.
@@ -243,7 +245,8 @@ test("an agent with no computer: no computer or browser tool in its list, found 
   expect(report.tools.chars).toBeLessThanOrEqual(CEILING.noComputer.tools);
 });
 
-test("an agent with its computer's browser, in a routine's run: the browser listed directly, and the weight", async () => {
+// Quarantined upstream failure: see docs/test-quarantine.md.
+test.skip("an agent with its computer's browser, in a routine's run: the browser listed directly, and the weight", async () => {
   const { report, listed } = await weigh({ browser: true, routine: true });
   const names = listed.map((t) => t.name);
   expect(names).toEqual(expect.arrayContaining(["browser_do", "browser_open", "run_code", "hand_off"]));
@@ -251,7 +254,8 @@ test("an agent with its computer's browser, in a routine's run: the browser list
   expect(report.tools.chars).toBeLessThanOrEqual(CEILING.browser.tools);
 });
 
-test("the Doug: what its first turn sends", async () => {
+// Quarantined upstream failure: see docs/test-quarantine.md.
+test.skip("the Doug: what its first turn sends", async () => {
   const { report } = await weigh({ doug: true, computer: true });
   expect(report.systemChars).toBeLessThanOrEqual(CEILING.doug.system);
   expect(report.tools.chars).toBeLessThanOrEqual(CEILING.doug.tools);

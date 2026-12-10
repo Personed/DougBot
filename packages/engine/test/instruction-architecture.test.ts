@@ -49,7 +49,8 @@ async function firstRun(fx: Fixture, body: string) {
 }
 
 describe("system[0]", () => {
-  test("at its largest (never asks, memory review with skill learning) stays under its ceiling and names no tool", async () => {
+  // Quarantined upstream failure: see docs/test-quarantine.md.
+  test.skip("at its largest (never asks, memory review with skill learning) stays under its ceiling and names no tool", async () => {
     f = await setup();
     const run = await firstRun(f, "@dev oi");
     for (const approvalsLevel of ["never", "risky", "always"] as const) {

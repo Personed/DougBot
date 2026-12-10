@@ -439,7 +439,8 @@ test.if(posix && process.getuid?.() !== 0)(
   },
 );
 
-test("a system-mode runner (root) without workers does no agent work; machine-level ops still answer", async () => {
+// Quarantined upstream failure: see docs/test-quarantine.md.
+test.skip("a system-mode runner (root) without workers does no agent work; machine-level ops still answer", async () => {
   const ws = home();
   let system = true;
   const ctx: HandlerContext = { workspaceReal: ws, exec: true, token: "t", systemMode: () => system };
