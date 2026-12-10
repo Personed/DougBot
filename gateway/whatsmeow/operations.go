@@ -665,7 +665,7 @@ func (s *server) requestHistory(w http.ResponseWriter, r *http.Request) {
 	client := ri.client
 	ri.mu.Unlock()
 	msg := client.BuildHistorySyncRequest(info, input.Count)
-	if _, err := client.SendMessage(r.Context(), *client.Store.ID, msg, whatsmeow.SendRequestExtra{Peer: true}); err != nil {
+	if _, err := client.SendPeerMessage(r.Context(), msg); err != nil {
 		writeError(w, 502, err)
 		return
 	}
