@@ -76,6 +76,11 @@ function patchBuilder(builder: any): any {
   if (!builder.defaultRandom) {
     builder.defaultRandom = () => builder.default(sql`(gen_random_uuid())`);
   }
+  if (!builder.__sqliteDefaultNowPatched) {
+    Object.defineProperty(builder, "__sqliteDefaultNowPatched", { value: true });
+    // PGlite's clock follows JavaScript's Date in tests; SQLite's julianday('now') does not.
+    builder.defaultNow = () => builder.default(sql`(pg_now())`);
+  }
   const build = builder.build?.bind(builder);
   if (build && !builder.__sqliteBuildPatched) {
     Object.defineProperty(builder, "__sqliteBuildPatched", { value: true });

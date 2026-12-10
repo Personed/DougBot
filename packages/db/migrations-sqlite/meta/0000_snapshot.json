@@ -81,7 +81,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -177,7 +177,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -806,7 +806,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -814,7 +814,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "archived_at": {
           "name": "archived_at",
@@ -1397,7 +1397,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -1531,7 +1531,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "revoked_at": {
           "name": "revoked_at",
@@ -1637,7 +1637,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -1725,7 +1725,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "removed_at": {
           "name": "removed_at",
@@ -1910,7 +1910,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "opened_by": {
           "name": "opened_by",
@@ -2022,7 +2022,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -2211,7 +2211,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "closed_by": {
           "name": "closed_by",
@@ -2233,7 +2233,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -2311,7 +2311,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "seen_at": {
           "name": "seen_at",
@@ -2319,7 +2319,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "until": {
           "name": "until",
@@ -2444,7 +2444,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "consented_at": {
           "name": "consented_at",
@@ -2452,7 +2452,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_used_at": {
           "name": "last_used_at",
@@ -2586,7 +2586,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -2725,7 +2725,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -2823,7 +2823,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_used_at": {
           "name": "last_used_at",
@@ -2957,7 +2957,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -3091,7 +3091,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -3099,7 +3099,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -3182,7 +3182,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -3190,7 +3190,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -3315,7 +3315,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -3323,7 +3323,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -3375,7 +3375,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -3383,7 +3383,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -3515,7 +3515,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "resolved_at": {
           "name": "resolved_at",
@@ -3649,7 +3649,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -3750,7 +3750,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -3890,7 +3890,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "used_at": {
           "name": "used_at",
@@ -4073,7 +4073,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "finished_at": {
           "name": "finished_at",
@@ -4169,7 +4169,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -4261,7 +4261,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -4385,7 +4385,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -4472,7 +4472,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "muted": {
           "name": "muted",
@@ -4604,7 +4604,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "archived_at": {
           "name": "archived_at",
@@ -4787,7 +4787,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -4870,7 +4870,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -4925,7 +4925,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "org_id": {
           "name": "org_id",
@@ -5168,7 +5168,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -5238,7 +5238,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -5439,7 +5439,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -5447,7 +5447,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -5616,7 +5616,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_turn_at": {
           "name": "last_turn_at",
@@ -5624,7 +5624,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "unloaded_at": {
           "name": "unloaded_at",
@@ -5729,7 +5729,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -5899,7 +5899,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -6138,7 +6138,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -6146,7 +6146,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -6240,7 +6240,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -6340,7 +6340,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_seen_at": {
           "name": "last_seen_at",
@@ -6348,7 +6348,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "blocked_at": {
           "name": "blocked_at",
@@ -6400,7 +6400,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -6548,7 +6548,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -6678,7 +6678,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "expires_at": {
           "name": "expires_at",
@@ -7101,7 +7101,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -7109,7 +7109,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "revoked_at": {
           "name": "revoked_at",
@@ -7221,7 +7221,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -7300,7 +7300,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "pending_fingerprint": {
           "name": "pending_fingerprint",
@@ -7553,7 +7553,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "removed_at": {
           "name": "removed_at",
@@ -7686,7 +7686,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -7694,7 +7694,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -7807,7 +7807,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -7815,7 +7815,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -7959,7 +7959,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -8129,7 +8129,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -8269,7 +8269,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -8631,7 +8631,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -8639,7 +8639,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -8832,7 +8832,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -8923,7 +8923,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -9002,7 +9002,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "applied_at": {
           "name": "applied_at",
@@ -9156,7 +9156,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -9239,7 +9239,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -9393,7 +9393,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -9516,7 +9516,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -9657,7 +9657,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "continues_id": {
           "name": "continues_id",
@@ -9830,7 +9830,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -9838,7 +9838,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -9942,7 +9942,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -9950,7 +9950,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -10091,7 +10091,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -10099,7 +10099,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -10260,7 +10260,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -10511,7 +10511,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -10519,7 +10519,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -10733,7 +10733,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -10741,7 +10741,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -10880,7 +10880,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -11067,7 +11067,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -11075,7 +11075,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "revoked_at": {
           "name": "revoked_at",
@@ -11202,7 +11202,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -11271,7 +11271,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "sent_at": {
           "name": "sent_at",
@@ -11491,7 +11491,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -11590,7 +11590,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -11900,7 +11900,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "created_at": {
           "name": "created_at",
@@ -11908,7 +11908,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -11916,7 +11916,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "concluded_at": {
           "name": "concluded_at",
@@ -12074,7 +12074,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -12189,7 +12189,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -12289,7 +12289,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -12334,7 +12334,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -12429,7 +12429,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -12437,7 +12437,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -12617,7 +12617,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -12625,7 +12625,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -12729,7 +12729,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -12939,7 +12939,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -12947,7 +12947,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_used_at": {
           "name": "last_used_at",
@@ -13101,7 +13101,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -13175,7 +13175,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -13236,7 +13236,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -13304,7 +13304,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "ends_at": {
           "name": "ends_at",
@@ -13334,7 +13334,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "blocked_at": {
           "name": "blocked_at",
@@ -13484,7 +13484,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -13492,7 +13492,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -13583,7 +13583,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -13746,7 +13746,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "archived_at": {
           "name": "archived_at",
@@ -13797,7 +13797,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -13805,7 +13805,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -13952,7 +13952,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -14100,7 +14100,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -14204,7 +14204,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -14354,7 +14354,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -14362,7 +14362,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -14447,7 +14447,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -14566,7 +14566,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "ended_at": {
           "name": "ended_at",
@@ -14677,7 +14677,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "ended_at": {
           "name": "ended_at",
@@ -14793,7 +14793,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -14861,7 +14861,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -14955,7 +14955,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -15083,7 +15083,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -15091,7 +15091,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -15204,7 +15204,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -15427,7 +15427,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -15649,7 +15649,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -15657,7 +15657,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_used_at": {
           "name": "last_used_at",
@@ -15783,7 +15783,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -15992,7 +15992,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -16096,7 +16096,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -16172,7 +16172,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -16362,7 +16362,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "stuck_reported_at": {
           "name": "stuck_reported_at",
@@ -16377,7 +16377,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -16385,7 +16385,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -16513,7 +16513,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -16521,7 +16521,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -16592,7 +16592,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "replied_at": {
           "name": "replied_at",
@@ -16978,7 +16978,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -16986,7 +16986,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -17226,7 +17226,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -17467,7 +17467,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -17475,7 +17475,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "revoked_at": {
           "name": "revoked_at",
@@ -17622,7 +17622,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -17682,7 +17682,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -17790,7 +17790,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -17930,7 +17930,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -17938,7 +17938,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -18085,7 +18085,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -18309,7 +18309,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -18317,7 +18317,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -18417,7 +18417,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_error": {
           "name": "last_error",
@@ -18559,7 +18559,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -18567,7 +18567,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -18699,7 +18699,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -18842,7 +18842,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "reviewed_at": {
           "name": "reviewed_at",
@@ -19011,7 +19011,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -19019,7 +19019,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -19134,7 +19134,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -19298,7 +19298,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "finished_at": {
           "name": "finished_at",
@@ -19427,7 +19427,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -19435,7 +19435,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -19623,7 +19623,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "created_at": {
           "name": "created_at",
@@ -19631,7 +19631,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -19639,7 +19639,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -19774,7 +19774,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -20113,7 +20113,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -20121,7 +20121,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -20235,7 +20235,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "created_at": {
           "name": "created_at",
@@ -20243,7 +20243,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -20399,7 +20399,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -20562,7 +20562,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -20641,7 +20641,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -20741,7 +20741,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -20832,7 +20832,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -20932,7 +20932,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -21039,7 +21039,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -21174,7 +21174,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -21468,7 +21468,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -21476,7 +21476,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "started_at": {
           "name": "started_at",
@@ -21729,7 +21729,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -21737,7 +21737,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -21848,7 +21848,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -21941,7 +21941,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -22112,7 +22112,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "answered_at": {
           "name": "answered_at",
@@ -22288,7 +22288,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -22396,7 +22396,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -22523,7 +22523,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "restored_at": {
           "name": "restored_at",
@@ -22743,7 +22743,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -22751,7 +22751,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -22820,7 +22820,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_used_at": {
           "name": "last_used_at",
@@ -22962,7 +22962,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -22970,7 +22970,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -23078,7 +23078,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -23141,7 +23141,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -23241,7 +23241,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -23324,7 +23324,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -23398,7 +23398,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -23498,7 +23498,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "client_read_at": {
           "name": "client_read_at",
@@ -23634,7 +23634,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -23763,7 +23763,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "draft": {
           "name": "draft",
@@ -23956,7 +23956,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -23964,7 +23964,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -24048,7 +24048,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -24183,7 +24183,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -24265,7 +24265,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -24387,7 +24387,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -24505,7 +24505,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_seen_at": {
           "name": "last_seen_at",
@@ -24513,7 +24513,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -24588,7 +24588,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_seen_at": {
           "name": "last_seen_at",
@@ -24596,7 +24596,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "blocked_at": {
           "name": "blocked_at",
@@ -24763,7 +24763,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -24844,7 +24844,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -25035,7 +25035,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -25226,7 +25226,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -25320,7 +25320,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -25396,7 +25396,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -25644,7 +25644,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "started_at": {
           "name": "started_at",
@@ -25666,7 +25666,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -25800,7 +25800,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -25969,7 +25969,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "finished_at": {
           "name": "finished_at",
@@ -25984,7 +25984,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -25992,7 +25992,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -26105,7 +26105,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -26224,7 +26224,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -26317,7 +26317,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -26627,7 +26627,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -26772,7 +26772,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -26859,7 +26859,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -27000,7 +27000,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -27149,7 +27149,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -27157,7 +27157,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -27493,7 +27493,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -27501,7 +27501,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -27635,7 +27635,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "locked_until": {
           "name": "locked_until",
@@ -27678,7 +27678,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "completed_at": {
           "name": "completed_at",
@@ -27799,7 +27799,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -27901,7 +27901,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -27909,7 +27909,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -28045,7 +28045,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -28176,7 +28176,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -28268,7 +28268,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -28530,7 +28530,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -28727,7 +28727,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -28857,7 +28857,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -28926,7 +28926,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -29014,7 +29014,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -29106,7 +29106,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -29216,7 +29216,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -29326,7 +29326,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -29430,7 +29430,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -29718,7 +29718,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -29726,7 +29726,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -29942,7 +29942,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "completed_at": {
           "name": "completed_at",
@@ -30104,7 +30104,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -30304,7 +30304,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -30312,7 +30312,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -30402,7 +30402,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "signature": {
           "name": "signature",
@@ -30535,7 +30535,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "seq": {
           "name": "seq",
@@ -30659,7 +30659,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -30738,7 +30738,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -30821,7 +30821,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -30906,7 +30906,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -30914,7 +30914,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -30992,7 +30992,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -31075,7 +31075,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -31218,7 +31218,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -31226,7 +31226,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -31341,7 +31341,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -31349,7 +31349,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "finished_at": {
           "name": "finished_at",
@@ -31472,7 +31472,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -31590,7 +31590,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -31737,7 +31737,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "host_load": {
           "name": "host_load",
@@ -31866,7 +31866,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -31999,7 +31999,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -32150,7 +32150,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -32480,7 +32480,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -32586,7 +32586,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -32782,7 +32782,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -32910,7 +32910,7 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "limit_members": {
           "name": "limit_members",
@@ -33037,7 +33037,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -33207,7 +33207,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -33215,7 +33215,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -33474,7 +33474,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -33482,7 +33482,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -33627,7 +33627,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -33777,7 +33777,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -33854,7 +33854,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -34016,7 +34016,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -34134,7 +34134,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "notified": {
           "name": "notified",
@@ -34298,7 +34298,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -34517,7 +34517,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -34525,7 +34525,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -34726,7 +34726,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -34846,7 +34846,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -34854,7 +34854,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -34909,7 +34909,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "invited_at": {
           "name": "invited_at",
@@ -35003,7 +35003,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -35069,7 +35069,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "batch_id": {
           "name": "batch_id",
@@ -35153,7 +35153,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "expires_at": {
           "name": "expires_at",
@@ -35219,7 +35219,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "last_seen_at": {
           "name": "last_seen_at",
@@ -35227,7 +35227,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "blocked_at": {
           "name": "blocked_at",
@@ -35329,7 +35329,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "ended_at": {
           "name": "ended_at",
@@ -35390,7 +35390,7 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "failed_at": {
           "name": "failed_at",
@@ -35448,7 +35448,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {},
@@ -35727,7 +35727,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -35999,7 +35999,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -36163,7 +36163,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -36171,7 +36171,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -36401,7 +36401,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -36526,7 +36526,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -36686,7 +36686,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -36777,7 +36777,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -36886,7 +36886,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -37022,7 +37022,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -37284,7 +37284,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -37292,7 +37292,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -37559,7 +37559,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -37567,7 +37567,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -37723,7 +37723,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -37821,7 +37821,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -37906,7 +37906,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -37989,7 +37989,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -38094,7 +38094,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -38356,7 +38356,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -38364,7 +38364,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -38543,7 +38543,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -38646,7 +38646,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -38654,7 +38654,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -38788,7 +38788,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         }
       },
       "indexes": {
@@ -39024,7 +39024,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "updated_at": {
           "name": "updated_at",
@@ -39032,7 +39032,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -39137,7 +39137,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "(cast((julianday('now') - 2440587.5)*86400000 as integer))"
+          "default": "(pg_now())"
         },
         "revoked_at": {
           "name": "revoked_at",

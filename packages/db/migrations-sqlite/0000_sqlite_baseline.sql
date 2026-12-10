@@ -8,7 +8,7 @@ CREATE TABLE `agent_groups` (
 	`lead_user_id` text,
 	`backup_user_id` text,
 	`instructions` text DEFAULT '' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`lead_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`backup_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -22,7 +22,7 @@ CREATE TABLE `agent_twins` (
 	`fingerprint` text,
 	`syncing_until` integer,
 	`synced_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
@@ -108,8 +108,8 @@ CREATE TABLE `agents` (
 	`status_at` integer,
 	`memory_review_epoch` integer DEFAULT 0 NOT NULL,
 	`marketplace_source` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`archived_at` integer,
 	`deleted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -187,7 +187,7 @@ CREATE TABLE `organization_settings` (
 	`guardrails` text DEFAULT '{}' NOT NULL,
 	`access_review_every_months` integer,
 	`data_catalog` text DEFAULT '{}' NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`default_credential_id`) REFERENCES `provider_credentials`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`portal_notice_number`) REFERENCES `whatsapp_accounts`(`id`) ON UPDATE no action ON DELETE set null,
@@ -206,7 +206,7 @@ CREATE TABLE `provider_credentials` (
 	`options` text DEFAULT '{}' NOT NULL,
 	`key_hint` text NOT NULL,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`revoked_at` integer,
 	`refused_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -222,7 +222,7 @@ CREATE TABLE `right_hand_brains` (
 	`brain_account_id` text NOT NULL,
 	`brain_account_lent_by` text,
 	`brain_effort` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `user_id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`brain_account_lent_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -235,7 +235,7 @@ CREATE TABLE `right_hand_seats` (
 	`id` text PRIMARY KEY DEFAULT (gen_random_uuid()) NOT NULL,
 	`org_id` text NOT NULL,
 	`user_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`removed_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -263,7 +263,7 @@ CREATE TABLE `access_reviews` (
 	`org_id` text NOT NULL,
 	`period` text NOT NULL,
 	`status` text DEFAULT 'open' NOT NULL,
-	`opened_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`opened_at` integer DEFAULT (pg_now()) NOT NULL,
 	`opened_by` text,
 	`closed_at` integer,
 	`closed_by` text,
@@ -280,7 +280,7 @@ CREATE TABLE `ai_impact_assessments` (
 	`review_every_days` integer NOT NULL,
 	`reach` text NOT NULL,
 	`assessed_by` text NOT NULL,
-	`assessed_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`assessed_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -308,10 +308,10 @@ CREATE TABLE `ai_incidents` (
 	`prevention` text DEFAULT '' NOT NULL,
 	`system_key` text,
 	`opened_by` text,
-	`opened_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`opened_at` integer DEFAULT (pg_now()) NOT NULL,
 	`closed_by` text,
 	`closed_at` integer,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -324,8 +324,8 @@ CREATE TABLE `ai_limit_alerts` (
 	`machine_id` text NOT NULL,
 	`kind` text NOT NULL,
 	`agent_ids` text DEFAULT '[]' NOT NULL,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`seen_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
+	`seen_at` integer DEFAULT (pg_now()) NOT NULL,
 	`until` integer,
 	`notified_at` integer,
 	`ended_at` integer,
@@ -344,8 +344,8 @@ CREATE TABLE `app_grants` (
 	`display_host` text,
 	`brand` text,
 	`scopes` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`consented_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`consented_at` integer DEFAULT (pg_now()) NOT NULL,
 	`last_used_at` integer,
 	`revoked_at` integer,
 	`revoked_by` text,
@@ -365,7 +365,7 @@ CREATE TABLE `app_sends` (
 	`agent_id` text NOT NULL,
 	`channel_id` text NOT NULL,
 	`message_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`grant_id`) REFERENCES `app_grants`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -386,7 +386,7 @@ CREATE TABLE `app_tokens` (
 	`expires_at` integer,
 	`used_at` integer,
 	`revoked_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`grant_id`) REFERENCES `app_grants`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "app_tokens_kind" CHECK("app_tokens"."kind" in ('access', 'refresh', 'personal'))
@@ -402,7 +402,7 @@ CREATE TABLE `oauth_app_clients` (
 	`name` text,
 	`redirect_uris` text NOT NULL,
 	`fetched_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`last_used_at` integer,
 	CONSTRAINT "oauth_app_clients_kind" CHECK("oauth_app_clients"."kind" in ('dcr', 'cimd'))
 );
@@ -423,7 +423,7 @@ CREATE TABLE `oauth_app_requests` (
 	`code_expires_at` integer,
 	`code_used_at` integer,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`client_id`) REFERENCES `oauth_app_clients`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
@@ -443,8 +443,8 @@ CREATE TABLE `accounts` (
 	`refresh_token_expires_at` integer,
 	`scope` text,
 	`password` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -457,8 +457,8 @@ CREATE TABLE `sessions` (
 	`user_agent` text,
 	`user_id` text NOT NULL,
 	`active_organization_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -477,8 +477,8 @@ CREATE TABLE `users` (
 	`deletion_due_at` integer,
 	`deletion_requested_at` integer,
 	`work_area` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);--> statement-breakpoint
@@ -487,8 +487,8 @@ CREATE TABLE `verifications` (
 	`identifier` text NOT NULL,
 	`value` text NOT NULL,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE INDEX `verifications_identifier_idx` ON `verifications` (`identifier`);--> statement-breakpoint
@@ -508,7 +508,7 @@ CREATE TABLE `browser_handoffs` (
 	`note` text,
 	`expires_at` integer NOT NULL,
 	`page_read_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`resolved_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE set null,
@@ -527,7 +527,7 @@ CREATE TABLE `browser_profile_grants` (
 	`profile_id` text NOT NULL,
 	`agent_id` text NOT NULL,
 	`granted_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`profile_id`, `agent_id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`granted_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -542,7 +542,7 @@ CREATE TABLE `browser_profiles` (
 	`machine_id` text NOT NULL,
 	`name` text NOT NULL,
 	`created_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`deleted_at` integer,
 	`held_by_run_id` text,
 	`held_by_agent_id` text,
@@ -563,7 +563,7 @@ CREATE TABLE `bug_report_invites` (
 	`org_id` text NOT NULL,
 	`token_hash` text NOT NULL,
 	`label` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`used_at` integer,
 	`used_by_user_id` text,
 	`revoked_at` integer,
@@ -590,7 +590,7 @@ CREATE TABLE `machine_calibrations` (
 	`previous_limits` text,
 	`applied_at` integer,
 	`requested_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`finished_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`machine_id`) REFERENCES `machines`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -604,7 +604,7 @@ CREATE TABLE `channel_categories` (
 	`name` text NOT NULL,
 	`position` integer DEFAULT 0 NOT NULL,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -618,7 +618,7 @@ CREATE TABLE `channel_members` (
 	`user_id` text,
 	`agent_id` text,
 	`auto_reply` integer DEFAULT true NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`channel_id`) REFERENCES `channels`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade,
@@ -637,7 +637,7 @@ CREATE TABLE `channel_permission_overrides` (
 	`user_id` text,
 	`allow` text DEFAULT '{}'::text[] NOT NULL,
 	`deny` text DEFAULT '{}'::text[] NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`,`channel_id`) REFERENCES `channels`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`role_id`) REFERENCES `org_roles`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`user_id`) REFERENCES `organization_members`(`org_id`,`user_id`) ON UPDATE no action ON DELETE cascade,
@@ -652,7 +652,7 @@ CREATE TABLE `channel_reads` (
 	`org_id` text NOT NULL,
 	`channel_id` text NOT NULL,
 	`user_id` text NOT NULL,
-	`last_read_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`last_read_at` integer DEFAULT (pg_now()) NOT NULL,
 	`muted` integer DEFAULT false NOT NULL,
 	PRIMARY KEY(`channel_id`, `user_id`),
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -671,7 +671,7 @@ CREATE TABLE `channels` (
 	`kind` text DEFAULT 'channel' NOT NULL,
 	`dm_key` text,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`archived_at` integer,
 	`deleted_at` integer,
 	`category_id` text,
@@ -697,7 +697,7 @@ CREATE TABLE `message_client_ids` (
 	`user_id` text NOT NULL,
 	`client_id` text NOT NULL,
 	`message_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `user_id`, `client_id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
@@ -710,7 +710,7 @@ CREATE TABLE `message_pins` (
 	`message_id` text NOT NULL,
 	`message_created_at` integer NOT NULL,
 	`pinned_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`channel_id`, `message_id`),
 	FOREIGN KEY (`pinned_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`org_id`,`channel_id`) REFERENCES `channels`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -719,7 +719,7 @@ CREATE TABLE `message_pins` (
 CREATE INDEX `message_pins_channel_id_created_at_idx` ON `message_pins` (`channel_id`,`created_at`);--> statement-breakpoint
 CREATE TABLE `messages` (
 	`id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`org_id` text NOT NULL,
 	`channel_id` text NOT NULL,
 	`thread_id` text,
@@ -755,7 +755,7 @@ CREATE TABLE `thread_follows` (
 	`root_message_id` text NOT NULL,
 	`user_id` text NOT NULL,
 	`following` integer NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`root_message_id`, `user_id`),
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`channel_id`) REFERENCES `channels`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -766,7 +766,7 @@ CREATE TABLE `thread_reads` (
 	`channel_id` text NOT NULL,
 	`root_message_id` text NOT NULL,
 	`user_id` text NOT NULL,
-	`last_read_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`last_read_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`root_message_id`, `user_id`),
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`channel_id`) REFERENCES `channels`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -795,8 +795,8 @@ CREATE TABLE `threads` (
 	`context_excluded_message_ids` text DEFAULT '{}'::uuid[] NOT NULL,
 	`context_moved` integer DEFAULT false NOT NULL,
 	`context_moved_message_ids` text DEFAULT '{}'::uuid[] NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`closed_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`archived_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -820,8 +820,8 @@ CREATE TABLE `agent_cli_sessions` (
 	`delivered` text,
 	`turns` integer DEFAULT 0 NOT NULL,
 	`reviewed_turns` integer DEFAULT 0 NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`last_turn_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`last_turn_at` integer DEFAULT (pg_now()) NOT NULL,
 	`unloaded_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade
@@ -837,7 +837,7 @@ CREATE TABLE `agent_work_events` (
 	`seq` integer NOT NULL,
 	`type` text NOT NULL,
 	`payload` text DEFAULT '{}' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -862,7 +862,7 @@ CREATE TABLE `brain_sessions` (
 	`ineffective_compactions` integer DEFAULT 0 NOT NULL,
 	`failed_compactions` integer DEFAULT 0 NOT NULL,
 	`last_compacted_tokens` integer,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -896,8 +896,8 @@ CREATE TABLE `company_requests` (
 	`notes` text DEFAULT '' NOT NULL,
 	`invited_at` integer,
 	`invited_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`invited_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
@@ -913,7 +913,7 @@ CREATE TABLE `composio_relay_accounts` (
 	`installation_id` text NOT NULL,
 	`toolkit` text NOT NULL,
 	`user_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`installation_id`) REFERENCES `composio_relay_installations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -928,8 +928,8 @@ CREATE TABLE `composio_relay_installations` (
 	`month_calls` integer DEFAULT 0 NOT NULL,
 	`calls` integer DEFAULT 0 NOT NULL,
 	`connections` integer DEFAULT 0 NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`last_seen_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`last_seen_at` integer DEFAULT (pg_now()) NOT NULL,
 	`blocked_at` integer
 );
 --> statement-breakpoint
@@ -938,7 +938,7 @@ CREATE TABLE `composio_relay_triggers` (
 	`trigger_id` text PRIMARY KEY NOT NULL,
 	`installation_id` text NOT NULL,
 	`connected_account_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`installation_id`) REFERENCES `composio_relay_installations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -961,7 +961,7 @@ CREATE TABLE `instance_composio_relay` (
 	`instance_id` text NOT NULL,
 	`secret` text NOT NULL,
 	`webhook_secret` text NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	CONSTRAINT "instance_composio_relay_one_row" CHECK("instance_composio_relay"."id" = 1)
 );
 --> statement-breakpoint
@@ -981,7 +981,7 @@ CREATE TABLE `connection_requests` (
 	`asked_user_ids` text DEFAULT '[]' NOT NULL,
 	`state` text DEFAULT 'waiting' NOT NULL,
 	`connection_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`expires_at` integer NOT NULL,
 	`ended_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -1044,8 +1044,8 @@ CREATE TABLE `connector_connections` (
 	`composio_user_org_id` text,
 	`created_by_user_id` text,
 	`owner_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`revoked_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`sign_in_id`) REFERENCES `connector_sign_ins`(`id`) ON UPDATE no action ON DELETE set null,
@@ -1062,7 +1062,7 @@ CREATE TABLE `connector_sign_ins` (
 	`id` text PRIMARY KEY DEFAULT (gen_random_uuid()) NOT NULL,
 	`user_id` text,
 	`refreshing_until` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
 --> statement-breakpoint
@@ -1074,7 +1074,7 @@ CREATE TABLE `connector_tool_pins` (
 	`fingerprint` text NOT NULL,
 	`description` text DEFAULT '' NOT NULL,
 	`input_schema` text NOT NULL,
-	`pinned_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`pinned_at` integer DEFAULT (pg_now()) NOT NULL,
 	`pending_fingerprint` text,
 	`pending_description` text,
 	`pending_schema` text,
@@ -1112,7 +1112,7 @@ CREATE TABLE `custom_tools` (
 	`suggested_access` text,
 	`access` text,
 	`label` text DEFAULT '' NOT NULL,
-	`first_seen_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`first_seen_at` integer DEFAULT (pg_now()) NOT NULL,
 	`removed_at` integer,
 	`suggestion_source` text,
 	`suggestion_reason` text,
@@ -1132,8 +1132,8 @@ CREATE TABLE `github_app_installations` (
 	`repository_selection` text DEFAULT 'selected' NOT NULL,
 	`suspended_at` integer,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -1150,8 +1150,8 @@ CREATE TABLE `github_items` (
 	`channel_id` text NOT NULL,
 	`thread_id` text,
 	`run_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`channel_id`) REFERENCES `channels`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -1172,7 +1172,7 @@ CREATE TABLE `oauth_clients` (
 	`token_auth_method` text,
 	`redirect_uri` text,
 	`client_name` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -1197,7 +1197,7 @@ CREATE TABLE `oauth_states` (
 	`oauth_scopes` text,
 	`expires_at` integer NOT NULL,
 	`used_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -1218,7 +1218,7 @@ CREATE TABLE `telegram_updates` (
 	`text` text,
 	`kind` text NOT NULL,
 	`status` text,
-	`received_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`received_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`connection_id`) REFERENCES `connector_connections`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -1270,8 +1270,8 @@ CREATE TABLE `context_items` (
 	`reach` text,
 	`inclusion` text,
 	`user_controlled` integer DEFAULT false NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -1300,7 +1300,7 @@ CREATE TABLE `context_proposals` (
 	`status` text DEFAULT 'pending' NOT NULL,
 	`decided_by_user_id` text,
 	`decided_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`proposed_by_agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`requested_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -1313,7 +1313,7 @@ CREATE TABLE `context_usage` (
 	`org_id` text NOT NULL,
 	`run_id` text NOT NULL,
 	`item_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`run_id`, `item_id`)
 );
 --> statement-breakpoint
@@ -1326,7 +1326,7 @@ CREATE TABLE `memory_cleanup_proposals` (
 	`plan` text NOT NULL,
 	`snapshot` text,
 	`decided_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`applied_at` integer,
 	`reverted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -1348,7 +1348,7 @@ CREATE TABLE `memory_review_state` (
 	`pending` integer DEFAULT false NOT NULL,
 	`pending_reason` text,
 	`held_notices` text DEFAULT '[]' NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -1361,7 +1361,7 @@ CREATE TABLE `message_reactions` (
 	`user_id` text,
 	`agent_id` text,
 	`reaction` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade,
 	CONSTRAINT "message_reactions_one_reactor" CHECK(("message_reactions"."user_id" is null) <> ("message_reactions"."agent_id" is null))
@@ -1384,7 +1384,7 @@ CREATE TABLE `outcomes` (
 	`source` text NOT NULL,
 	`channel_id` text,
 	`thread_root_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -1402,7 +1402,7 @@ CREATE TABLE `search_documents` (
 	`embedding` text,
 	`embedding_model` text,
 	`source_created_at` integer NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -1426,7 +1426,7 @@ CREATE TABLE `conversation_sessions` (
 	`org_id` text NOT NULL,
 	`channel_id` text NOT NULL,
 	`started_by` text,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
 	`continues_id` text,
 	`spans` text DEFAULT '[]' NOT NULL,
 	`held_run_ids` text DEFAULT '[]' NOT NULL,
@@ -1451,8 +1451,8 @@ CREATE TABLE `session_summaries` (
 	`item_id` text,
 	`items` integer DEFAULT 0 NOT NULL,
 	`last_error` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -1468,8 +1468,8 @@ CREATE TABLE `crm_companies` (
 	`values` text DEFAULT '{}' NOT NULL,
 	`owner_user_id` text,
 	`archived_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`owner_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -1490,8 +1490,8 @@ CREATE TABLE `crm_contacts` (
 	`values` text DEFAULT '{}' NOT NULL,
 	`owner_user_id` text,
 	`archived_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`company_id`) REFERENCES `crm_companies`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`owner_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -1515,7 +1515,7 @@ CREATE TABLE `dashboard_widget_updates` (
 	`change` text,
 	`cost_nano_usd` integer DEFAULT 0 NOT NULL,
 	`tokens` integer DEFAULT 0 NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`widget_id`) REFERENCES `dashboard_widgets`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -1550,8 +1550,8 @@ CREATE TABLE `dashboard_widgets` (
 	`last_alert_at` integer,
 	`title_set_by_user` integer DEFAULT false NOT NULL,
 	`draft` integer DEFAULT false NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`dashboard_id`) REFERENCES `dashboards`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`alert_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`routine_id`) REFERENCES `routines`(`id`) ON UPDATE no action ON DELETE set null,
@@ -1581,8 +1581,8 @@ CREATE TABLE `dashboards` (
 	`position` real DEFAULT 0 NOT NULL,
 	`home_tiles` text DEFAULT '[]' NOT NULL,
 	`proposal` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`deleted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`owner_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -1602,7 +1602,7 @@ CREATE TABLE `db_agent_policies` (
 	`daily_query_cap` integer,
 	`timeout_seconds` integer DEFAULT 15 NOT NULL,
 	`updated_by_user_id` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`agent_id`, `connection_id`),
 	FOREIGN KEY (`connection_id`) REFERENCES `db_connections`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -1629,8 +1629,8 @@ CREATE TABLE `db_connections` (
 	`off_actions` text DEFAULT '{}'::text[] NOT NULL,
 	`suggested_hidden` text DEFAULT '{}'::text[] NOT NULL,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`revoked_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -1649,7 +1649,7 @@ CREATE TABLE `db_queries` (
 	`row_count` integer,
 	`duration_ms` integer,
 	`error` text,
-	`ran_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`ran_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`connection_id`) REFERENCES `db_connections`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -1660,7 +1660,7 @@ CREATE TABLE `early_access_invitations` (
 	`email` text NOT NULL,
 	`locale` text DEFAULT 'en' NOT NULL,
 	`token_hash` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`sent_at` integer NOT NULL,
 	`sends` integer DEFAULT 1 NOT NULL,
 	`expires_at` integer NOT NULL,
@@ -1695,7 +1695,7 @@ CREATE TABLE `feedback_files` (
 	`token_hash` text,
 	`sent_at` integer,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -1710,7 +1710,7 @@ CREATE TABLE `forum_participants` (
 	`user_id` text,
 	`position` integer DEFAULT 0 NOT NULL,
 	`seat` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`topic_id`) REFERENCES `forum_topics`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -1754,9 +1754,9 @@ CREATE TABLE `forum_topics` (
 	`suggested_issues` text DEFAULT '[]'::jsonb NOT NULL,
 	`syntheses` text DEFAULT '[]'::jsonb NOT NULL,
 	`created_issues` text DEFAULT '[]'::jsonb NOT NULL,
-	`last_activity_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`last_activity_at` integer DEFAULT (pg_now()) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`concluded_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`channel_id`) REFERENCES `channels`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -1779,7 +1779,7 @@ CREATE TABLE `forum_turns` (
 	`run_id` text,
 	`message_id` text,
 	`length` integer DEFAULT 0 NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`topic_id`) REFERENCES `forum_topics`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -1796,7 +1796,7 @@ CREATE TABLE `house_ai_uses` (
 	`output_tokens` integer DEFAULT 0 NOT NULL,
 	`credits` integer DEFAULT 0 NOT NULL,
 	`charged_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -1811,7 +1811,7 @@ CREATE TABLE `wallet_relay_ai_charges` (
 	`credits` integer,
 	`charged_at` integer,
 	`failed_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`created_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE INDEX `wallet_relay_ai_charges_owed_index` ON `wallet_relay_ai_charges` (`created_at`) WHERE "wallet_relay_ai_charges"."charged_at" IS NULL;--> statement-breakpoint
@@ -1819,7 +1819,7 @@ CREATE INDEX `wallet_relay_ai_charges_charged_index` ON `wallet_relay_ai_charges
 CREATE TABLE `instance_house_key` (
 	`id` integer PRIMARY KEY DEFAULT 1 NOT NULL,
 	`secret` text NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	CONSTRAINT "instance_house_key_one_row" CHECK("instance_house_key"."id" = 1)
 );
 --> statement-breakpoint
@@ -1834,8 +1834,8 @@ CREATE TABLE `import_items` (
 	`hash` text NOT NULL,
 	`adopted` integer DEFAULT false NOT NULL,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -1861,8 +1861,8 @@ CREATE TABLE `team_incidents` (
 	`incident_channel_id` text,
 	`incident_thread_id` text,
 	`accountable_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`target_agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`channel_id`) REFERENCES `channels`(`id`) ON UPDATE no action ON DELETE cascade
@@ -1878,7 +1878,7 @@ CREATE TABLE `instance_secrets` (
 	`kek_id` text NOT NULL,
 	`key_hint` text NOT NULL,
 	`updated_by` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`updated_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
 	CONSTRAINT "instance_secrets_name" CHECK("instance_secrets"."name" in ('typesafe', 'giphy', 'speech', 'github_app', 'audit_signing'))
 );
@@ -1910,8 +1910,8 @@ CREATE TABLE `integration_apps` (
 	`webhook_last_at` integer,
 	`webhook_last_error` text,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`last_used_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -1934,7 +1934,7 @@ CREATE TABLE `jev_judgments` (
 	`truth` text,
 	`truth_at` integer,
 	`evidence` text DEFAULT '{}'::text[] NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -1946,7 +1946,7 @@ CREATE TABLE `jev_thresholds` (
 	`code_bar` real NOT NULL,
 	`suggested` real NOT NULL,
 	`labeled` integer NOT NULL,
-	`tuned_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`tuned_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `instance_jev_trial` (
@@ -1956,7 +1956,7 @@ CREATE TABLE `instance_jev_trial` (
 	`email` text NOT NULL,
 	`ends_at` integer NOT NULL,
 	`updated_by` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`updated_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
 	CONSTRAINT "instance_jev_trial_one_row" CHECK("instance_jev_trial"."id" = 1)
 );
@@ -1967,11 +1967,11 @@ CREATE TABLE `jev_relay_trials` (
 	`email` text NOT NULL,
 	`secret_hash` text,
 	`origin` text,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
 	`ends_at` integer NOT NULL,
 	`calls` integer DEFAULT 0 NOT NULL,
 	`last_seen_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`blocked_at` integer,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -1993,8 +1993,8 @@ CREATE TABLE `kanban_boards` (
 	`audience_role_ids` text DEFAULT '{}'::uuid[] NOT NULL,
 	`created_by_type` text NOT NULL,
 	`created_by_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -2008,7 +2008,7 @@ CREATE TABLE `kanban_card_activity` (
 	`actor_id` text NOT NULL,
 	`kind` text NOT NULL,
 	`diff` text DEFAULT '{}' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`board_id`) REFERENCES `kanban_boards`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`card_id`) REFERENCES `kanban_cards`(`id`) ON UPDATE no action ON DELETE cascade
@@ -2031,15 +2031,15 @@ CREATE TABLE `kanban_cards` (
 	`comments` text DEFAULT '[]' NOT NULL,
 	`done` integer DEFAULT false NOT NULL,
 	`values` text DEFAULT '{}' NOT NULL,
-	`stage_entered_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`stage_entered_at` integer DEFAULT (pg_now()) NOT NULL,
 	`archived_at` integer,
 	`contact_id` text,
 	`company_id` text,
 	`links` text DEFAULT '[]' NOT NULL,
 	`created_by_type` text NOT NULL,
 	`created_by_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`board_id`) REFERENCES `kanban_boards`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`list_id`) REFERENCES `kanban_lists`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -2061,7 +2061,7 @@ CREATE TABLE `kanban_lists` (
 	`stage_kind` text,
 	`wip_limit` integer,
 	`stale_after_hours` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`board_id`) REFERENCES `kanban_boards`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2083,7 +2083,7 @@ CREATE TABLE `live_assets` (
 	`created_by_type` text,
 	`created_by_id` text,
 	`run_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`artifact_id`, `id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE cascade
@@ -2099,7 +2099,7 @@ CREATE TABLE `live_doc_updates` (
 	`actor_type` text NOT NULL,
 	`actor_id` text,
 	`run_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`artifact_id`, `seq`),
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
@@ -2121,8 +2121,8 @@ CREATE TABLE `live_docs` (
 	`edited_run_id` text,
 	`checkpoint_at` integer,
 	`checkpoint_seq` integer DEFAULT 0 NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2135,7 +2135,7 @@ CREATE TABLE `live_voice_keys` (
 	`kek_id` text NOT NULL,
 	`key_hint` text NOT NULL,
 	`updated_by` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`updated_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -2152,7 +2152,7 @@ CREATE TABLE `live_voice_rooms` (
 	`mode` text DEFAULT 'live' NOT NULL,
 	`topic` text,
 	`report_message_id` text,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
 	`ended_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2169,7 +2169,7 @@ CREATE TABLE `live_voice_sessions` (
 	`call_id` text,
 	`provider_session_id` text,
 	`voice` text NOT NULL,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
 	`ended_at` integer,
 	`end_reason` text,
 	`seconds` integer DEFAULT 0 NOT NULL,
@@ -2186,7 +2186,7 @@ CREATE INDEX `live_voice_sessions_user_id_started_at_idx` ON `live_voice_session
 CREATE TABLE `local_app_removed_starters` (
 	`org_id` text NOT NULL,
 	`starter_id` text NOT NULL,
-	`removed_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`removed_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `starter_id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2197,7 +2197,7 @@ CREATE TABLE `local_app_states` (
 	`user_id` text NOT NULL,
 	`key` text NOT NULL,
 	`value` text NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `app_id`, `user_id`, `key`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -2211,7 +2211,7 @@ CREATE TABLE `local_app_versions` (
 	`html` text NOT NULL,
 	`source_version` integer,
 	`uses` text DEFAULT '[]' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `app_id`, `rev`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`app_id`) REFERENCES `local_apps`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -2230,8 +2230,8 @@ CREATE TABLE `local_apps` (
 	`sample` integer DEFAULT false NOT NULL,
 	`pinned_rev` integer,
 	`manifest` text DEFAULT '{}' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE set null,
@@ -2248,7 +2248,7 @@ CREATE TABLE `account_machine_links` (
 	`source_machine_id` text NOT NULL,
 	`owner_user_id` text NOT NULL,
 	`label` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`source_org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`source_machine_id`) REFERENCES `machines`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -2283,7 +2283,7 @@ CREATE TABLE `device_access_requests` (
 	`decided_by_user_id` text,
 	`decided_at` integer,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`requester_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`decided_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -2315,8 +2315,8 @@ CREATE TABLE `machine_accounts` (
 	`last_failure_cause` text,
 	`last_failure_at` integer,
 	`last_success_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`last_used_at` integer,
 	PRIMARY KEY(`org_id`, `id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -2335,7 +2335,7 @@ CREATE TABLE `machine_connect_links` (
 	`device_code_id` text,
 	`used_at` integer,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2365,7 +2365,7 @@ CREATE TABLE `machine_device_codes` (
 	`last_polled_at` integer,
 	`decided_at` integer,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`confirmed_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -2381,7 +2381,7 @@ CREATE TABLE `machine_file_pulls` (
 	`blob_key` text NOT NULL,
 	`size` integer NOT NULL,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`machine_id`) REFERENCES `machines`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2393,7 +2393,7 @@ CREATE TABLE `machine_mcp_calls` (
 	`call_id` text NOT NULL,
 	`org_id` text NOT NULL,
 	`result` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`machine_id`, `call_id`),
 	FOREIGN KEY (`machine_id`) REFERENCES `machines`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
@@ -2420,10 +2420,10 @@ CREATE TABLE `machine_phones` (
 	`audience_user_ids` text DEFAULT '{}'::text[] NOT NULL,
 	`audience_role_ids` text DEFAULT '{}'::uuid[] NOT NULL,
 	`last_seen_at` integer,
-	`state_since` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`state_since` integer DEFAULT (pg_now()) NOT NULL,
 	`stuck_reported_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`deleted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`owner_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -2443,8 +2443,8 @@ CREATE TABLE `machine_provisioning` (
 	`requested_at` integer,
 	`email_when_ready` integer DEFAULT false NOT NULL,
 	`specs` text,
-	`since` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`since` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -2455,7 +2455,7 @@ CREATE TABLE `machine_rpc` (
 	`request` text NOT NULL,
 	`reply` text,
 	`status` text DEFAULT 'pending' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`replied_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2508,8 +2508,8 @@ CREATE TABLE `machines` (
 	`wanted_at` integer,
 	`cli_mcp_disabled` text DEFAULT '{}' NOT NULL,
 	`cli_mcp_snapshot` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`deleted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`paired_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -2543,7 +2543,7 @@ CREATE TABLE `agent_mail_messages` (
 	`size` integer DEFAULT 0 NOT NULL,
 	`unread` integer DEFAULT true NOT NULL,
 	`flagged` integer DEFAULT false NOT NULL,
-	`received_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`received_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`account_id`) REFERENCES `mail_accounts`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2578,8 +2578,8 @@ CREATE TABLE `mail_accounts` (
 	`default_from` text,
 	`created_by_user_id` text,
 	`agent_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`revoked_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`connector_connection_id`) REFERENCES `connector_connections`(`id`) ON UPDATE no action ON DELETE set null,
@@ -2600,7 +2600,7 @@ CREATE TABLE `mail_agent_policies` (
 	`send_without_asking` integer DEFAULT false NOT NULL,
 	`from_address` text,
 	`updated_by_user_id` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`agent_id`, `account_id`),
 	FOREIGN KEY (`account_id`) REFERENCES `mail_accounts`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2610,7 +2610,7 @@ CREATE TABLE `mail_seen` (
 	`org_id` text NOT NULL,
 	`watch_id` text NOT NULL,
 	`message_key` text NOT NULL,
-	`seen_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`seen_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`watch_id`, `message_key`),
 	FOREIGN KEY (`watch_id`) REFERENCES `mail_watches`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2627,7 +2627,7 @@ CREATE TABLE `mail_sends` (
 	`recipients` text NOT NULL,
 	`subject` text DEFAULT '' NOT NULL,
 	`provider_message_id` text,
-	`sent_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`sent_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`account_id`) REFERENCES `mail_accounts`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -2648,8 +2648,8 @@ CREATE TABLE `mail_watches` (
 	`last_checked_at` integer,
 	`status` text DEFAULT 'active' NOT NULL,
 	`last_error` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`routine_id`) REFERENCES `routines`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`account_id`) REFERENCES `mail_accounts`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2671,7 +2671,7 @@ CREATE TABLE `marketplace_installs` (
 	`release_hash` text DEFAULT '' NOT NULL,
 	`part_hashes` text,
 	`synced_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`listing_id`) REFERENCES `marketplace_listings`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE set null,
@@ -2702,8 +2702,8 @@ CREATE TABLE `marketplace_listings` (
 	`release_hash` text DEFAULT '' NOT NULL,
 	`feed_key` text,
 	`feed_submission` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`source_agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`source_skill_id`) REFERENCES `skills`(`id`) ON UPDATE no action ON DELETE set null,
@@ -2718,7 +2718,7 @@ CREATE TABLE `instance_marketplace_feed` (
 	`revision` text,
 	`issued_at` integer,
 	`fetched_at` integer,
-	`due_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`due_at` integer DEFAULT (pg_now()) NOT NULL,
 	`last_error` text,
 	CONSTRAINT "instance_marketplace_feed_one_row" CHECK("instance_marketplace_feed"."id" = 1)
 );
@@ -2739,8 +2739,8 @@ CREATE TABLE `marketplace_feed_items` (
 	`version` integer DEFAULT 1 NOT NULL,
 	`release_hash` text NOT NULL,
 	`state` text DEFAULT 'live' NOT NULL,
-	`published_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`published_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `marketplace_feed_items_key` ON `marketplace_feed_items` (`key_hash`);--> statement-breakpoint
@@ -2760,7 +2760,7 @@ CREATE TABLE `marketplace_feed_remote` (
 	`version` integer NOT NULL,
 	`release_hash` text NOT NULL,
 	`published_at` integer NOT NULL,
-	`fetched_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`fetched_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE `marketplace_feed_submissions` (
@@ -2781,7 +2781,7 @@ CREATE TABLE `marketplace_feed_submissions` (
 	`from_url` text,
 	`state` text DEFAULT 'pending' NOT NULL,
 	`note` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`reviewed_at` integer,
 	CONSTRAINT "marketplace_feed_submissions_kind" CHECK("marketplace_feed_submissions"."kind" in ('bot', 'skill'))
 );
@@ -2807,8 +2807,8 @@ CREATE TABLE `mcp_event_subscriptions` (
 	`last_connected_at` integer,
 	`last_event_at` integer,
 	`last_error` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`connection_id`) REFERENCES `connector_connections`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`routine_id`) REFERENCES `routines`(`id`) ON UPDATE no action ON DELETE cascade
@@ -2825,7 +2825,7 @@ CREATE TABLE `mcp_sessions` (
 	`subscribed_uris` text DEFAULT '[]' NOT NULL,
 	`last_event_id` text,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`grant_id`) REFERENCES `app_grants`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
@@ -2849,7 +2849,7 @@ CREATE TABLE `media_generations` (
 	`channel_id` text,
 	`thread_id` text,
 	`artifact_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`finished_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -2868,8 +2868,8 @@ CREATE TABLE `meeting_calendar_rules` (
 	`skip_one_on_one` integer DEFAULT false NOT NULL,
 	`lead_minutes` integer DEFAULT 2 NOT NULL,
 	`default_channel_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2896,9 +2896,9 @@ CREATE TABLE `meeting_scheduled_events` (
 	`auto_join_override` text DEFAULT 'inherit' NOT NULL,
 	`linked_session_id` text,
 	`briefing_json` text,
-	`synced_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`synced_at` integer DEFAULT (pg_now()) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`owner_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2918,7 +2918,7 @@ CREATE TABLE `meeting_segments` (
 	`start_ms` integer DEFAULT 0 NOT NULL,
 	`end_ms` integer DEFAULT 0 NOT NULL,
 	`stt_provider` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`session_id`) REFERENCES `meeting_sessions`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -2966,8 +2966,8 @@ CREATE TABLE `meeting_sessions` (
 	`started_at` integer,
 	`ended_at` integer,
 	`finalized_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`requested_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -2984,8 +2984,8 @@ CREATE TABLE `meeting_usage` (
 	`duration_seconds` integer DEFAULT 0 NOT NULL,
 	`audio_seconds` integer DEFAULT 0 NOT NULL,
 	`speech_cost_nano_usd` integer DEFAULT 0 NOT NULL,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3008,7 +3008,7 @@ CREATE TABLE `mission_decisions` (
 	`chosen_by` text,
 	`chosen_at` integer,
 	`opinions` text DEFAULT '[]' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`chosen_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -3031,7 +3031,7 @@ CREATE TABLE `mission_deliveries` (
 	`save_to_wiki` integer DEFAULT false NOT NULL,
 	`decided_by` text,
 	`decided_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`decided_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -3043,7 +3043,7 @@ CREATE TABLE `mission_events` (
 	`mission_id` text NOT NULL,
 	`kind` text NOT NULL,
 	`data` text DEFAULT '{}' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3058,7 +3058,7 @@ CREATE TABLE `mission_files` (
 	`source` text DEFAULT 'server' NOT NULL,
 	`last_written_sha` text,
 	`written_at` integer,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3072,7 +3072,7 @@ CREATE TABLE `mission_join_requests` (
 	`role` text,
 	`decided_by` text,
 	`decided_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`decided_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -3087,7 +3087,7 @@ CREATE TABLE `mission_participants` (
 	`user_id` text NOT NULL,
 	`role` text NOT NULL,
 	`added_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`added_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -3103,7 +3103,7 @@ CREATE TABLE `mission_plan_versions` (
 	`items` text NOT NULL,
 	`source` text DEFAULT 'executor' NOT NULL,
 	`task_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3123,7 +3123,7 @@ CREATE TABLE `mission_reviews` (
 	`note` text,
 	`decided_by` text,
 	`decided_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`decided_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -3164,8 +3164,8 @@ CREATE TABLE `missions` (
 	`inbox` text DEFAULT '[]' NOT NULL,
 	`files_dirty_at` integer,
 	`created_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`started_at` integer,
 	`paused_at` integer,
 	`closed_at` integer,
@@ -3200,8 +3200,8 @@ CREATE TABLE `notifications` (
 	`done_at` integer,
 	`done_by_user` integer DEFAULT false NOT NULL,
 	`snoozed_until` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3218,7 +3218,7 @@ CREATE TABLE `operator_events` (
 	`user_id` text,
 	`data` text DEFAULT '{}' NOT NULL,
 	`xact_id` xid8 DEFAULT (pg_current_xact_id()) NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`created_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE INDEX `operator_events_xactId_id_idx` ON `operator_events` (`xact_id`,`id`);--> statement-breakpoint
@@ -3233,7 +3233,7 @@ CREATE TABLE `person_phones` (
 	`verify_code` text,
 	`verify_hook_hash` text,
 	`verify_expires_at` integer,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3258,7 +3258,7 @@ CREATE TABLE `phone_calls` (
 	`seconds` integer,
 	`credits` integer,
 	`lines` text DEFAULT '[]' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`answered_at` integer,
 	`taken_over_by` text,
 	`taken_over_at` integer,
@@ -3283,7 +3283,7 @@ CREATE TABLE `phone_lines` (
 	`token_hint` text NOT NULL,
 	`engines` text DEFAULT '["gpt-live"]' NOT NULL,
 	`capabilities` text DEFAULT '[]' NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3299,7 +3299,7 @@ CREATE TABLE `portal_card_archives` (
 	`files` text DEFAULT '[]' NOT NULL,
 	`snapshot` text NOT NULL,
 	`archived_by` text,
-	`archived_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`archived_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3318,7 +3318,7 @@ CREATE TABLE `portal_card_file_backups` (
 	`blob_key` text,
 	`reason` text NOT NULL,
 	`by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`restored_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3349,8 +3349,8 @@ CREATE TABLE `portal_cards` (
 	`item` text,
 	`task` text,
 	`done` integer DEFAULT false NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3361,7 +3361,7 @@ CREATE TABLE `portal_client_links` (
 	`client_id` text NOT NULL,
 	`token_hash` text NOT NULL,
 	`created_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`last_used_at` integer,
 	`revoked_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -3382,8 +3382,8 @@ CREATE TABLE `portal_clients` (
 	`handle` text,
 	`locale` text,
 	`created_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -3399,7 +3399,7 @@ CREATE TABLE `portal_jobs` (
 	`missing` text DEFAULT '[]' NOT NULL,
 	`error` text,
 	`key` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3409,7 +3409,7 @@ CREATE TABLE `portal_labels` (
 	`org_id` text NOT NULL,
 	`name` text NOT NULL,
 	`color` text DEFAULT 'gray' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3424,7 +3424,7 @@ CREATE TABLE `portal_lists` (
 	`ends_on` text,
 	`week_backfilled` integer DEFAULT true,
 	`position` integer DEFAULT 0 NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3437,7 +3437,7 @@ CREATE TABLE `portal_notices` (
 	`contact_id` text,
 	`post_id` text,
 	`version` integer,
-	`at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3449,7 +3449,7 @@ CREATE TABLE `portal_post_archive` (
 	`client` text NOT NULL,
 	`archived_by` text,
 	`reason` text,
-	`archived_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`archived_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`post_id`) REFERENCES `portal_posts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3464,7 +3464,7 @@ CREATE TABLE `portal_post_events` (
 	`version` integer DEFAULT 1 NOT NULL,
 	`by` text,
 	`text` text,
-	`at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`at` integer DEFAULT (pg_now()) NOT NULL,
 	`client_read_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`post_id`) REFERENCES `portal_posts`(`id`) ON UPDATE no action ON DELETE cascade
@@ -3484,7 +3484,7 @@ CREATE TABLE `portal_post_files` (
 	`size` integer DEFAULT 0 NOT NULL,
 	`blob_key` text NOT NULL,
 	`storage_config_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`post_id`) REFERENCES `portal_posts`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3503,7 +3503,7 @@ CREATE TABLE `portal_post_notes` (
 	`files` text DEFAULT '[]' NOT NULL,
 	`by` text,
 	`kind` text,
-	`at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`at` integer DEFAULT (pg_now()) NOT NULL,
 	`draft` integer DEFAULT false NOT NULL,
 	`voice` text,
 	`attachments` text DEFAULT '[]' NOT NULL,
@@ -3530,8 +3530,8 @@ CREATE TABLE `portal_posts` (
 	`post_url` text,
 	`card` text,
 	`seen_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3544,7 +3544,7 @@ CREATE TABLE `portal_uploads` (
 	`size` integer DEFAULT 0 NOT NULL,
 	`blob_key` text NOT NULL,
 	`storage_config_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3564,7 +3564,7 @@ CREATE TABLE `instinct_purchases` (
 	`decided` text NOT NULL,
 	`decided_by_user_id` text,
 	`used_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3577,7 +3577,7 @@ CREATE TABLE `instance_push` (
 	`relay_url` text,
 	`relay_instance_id` text,
 	`relay_secret` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	CONSTRAINT "instance_push_one_row" CHECK("instance_push"."id" = 1)
 );
 --> statement-breakpoint
@@ -3596,7 +3596,7 @@ CREATE TABLE `live_activities` (
 	`state` text,
 	`sent_at` integer,
 	`ended_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3614,8 +3614,8 @@ CREATE TABLE `push_devices` (
 	`app_id` text,
 	`apns_sandbox` integer DEFAULT false NOT NULL,
 	`locale` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`last_seen_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`last_seen_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`session_id`) REFERENCES `sessions`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3627,8 +3627,8 @@ CREATE TABLE `push_relay_instances` (
 	`id` text PRIMARY KEY NOT NULL,
 	`secret_hash` text NOT NULL,
 	`sent` integer DEFAULT 0 NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`last_seen_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`last_seen_at` integer DEFAULT (pg_now()) NOT NULL,
 	`blocked_at` integer
 );
 --> statement-breakpoint
@@ -3653,7 +3653,7 @@ CREATE TABLE `agent_actions` (
 	`undone_at` integer,
 	`undone_by_user_id` text,
 	`redone_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3666,7 +3666,7 @@ CREATE TABLE `agent_budget_periods` (
 	`period_start` text NOT NULL,
 	`spent_nano_usd` integer DEFAULT 0 NOT NULL,
 	`reserved_nano_usd` integer DEFAULT 0 NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`agent_id`, `period_start`),
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3694,7 +3694,7 @@ CREATE TABLE `agent_consultations` (
 	`handled_by_run_id` text,
 	`handled_at` integer,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`asker_run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`asker_agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`target_agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -3723,7 +3723,7 @@ CREATE TABLE `agent_questions` (
 	`answered_by_user_id` text,
 	`answered_at` integer,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3738,7 +3738,7 @@ CREATE TABLE `agent_repositories` (
 	`agent_id` text NOT NULL,
 	`repo` text NOT NULL,
 	`position` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3750,7 +3750,7 @@ CREATE TABLE `agent_run_steps` (
 	`seq` integer NOT NULL,
 	`kind` text NOT NULL,
 	`data` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3786,10 +3786,10 @@ CREATE TABLE `agent_runs` (
 	`background` integer DEFAULT false NOT NULL,
 	`brain` text,
 	`work_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`started_at` integer,
 	`finished_at` integer,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`work_id`) REFERENCES `agent_works`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3811,7 +3811,7 @@ CREATE TABLE `agent_scopes` (
 	`connection_id` text,
 	`scope` text NOT NULL,
 	`granted_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3836,10 +3836,10 @@ CREATE TABLE `agent_works` (
 	`next_update_at` integer,
 	`estimate_at` integer,
 	`result_message_id` text,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
 	`finished_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`issue_id`) REFERENCES `issues`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3856,7 +3856,7 @@ CREATE TABLE `approval_covers` (
 	`mode` text DEFAULT 'while_out' NOT NULL,
 	`risky` integer DEFAULT false NOT NULL,
 	`ends_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`,`from_user_id`) REFERENCES `organization_members`(`org_id`,`user_id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`to_user_id`) REFERENCES `organization_members`(`org_id`,`user_id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3874,7 +3874,7 @@ CREATE TABLE `approval_grants` (
 	`granted_by_user_id` text NOT NULL,
 	`message_id` text,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`connection_id`) REFERENCES `connector_connections`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3888,7 +3888,7 @@ CREATE TABLE `approval_rules` (
 	`tool` text NOT NULL,
 	`action` text DEFAULT '' NOT NULL,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`connection_id`) REFERENCES `connector_connections`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3933,7 +3933,7 @@ CREATE TABLE `approvals` (
 	`high_risk` integer DEFAULT true NOT NULL,
 	`decided_for_user_id` text,
 	`superseded_by_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -3955,7 +3955,7 @@ CREATE TABLE `autonomy_signals` (
 	`state` text,
 	`decided_by_user_id` text,
 	`done_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3969,7 +3969,7 @@ CREATE TABLE `budget_reservations` (
 	`period_start` text NOT NULL,
 	`amount_nano_usd` integer NOT NULL,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -3990,7 +3990,7 @@ CREATE TABLE `machine_access_requests` (
 	`decided_at` integer,
 	`woke_at` integer,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`machine_id`) REFERENCES `machines`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -4012,8 +4012,8 @@ CREATE TABLE `machine_holds` (
 	`ended_at` integer,
 	`end_reason` text,
 	`ended_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`machine_id`) REFERENCES `machines`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -4061,8 +4061,8 @@ CREATE TABLE `machine_tasks` (
 	`started_at` integer,
 	`ended_at` integer,
 	`last_event_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`machine_id`) REFERENCES `machines`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`mission_id`) REFERENCES `missions`(`id`) ON UPDATE no action ON DELETE set null,
@@ -4082,13 +4082,13 @@ CREATE TABLE `outbox` (
 	`status` text DEFAULT 'pending' NOT NULL,
 	`attempts` integer DEFAULT 0 NOT NULL,
 	`max_attempts` integer DEFAULT 8 NOT NULL,
-	`next_attempt_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`next_attempt_at` integer DEFAULT (pg_now()) NOT NULL,
 	`locked_until` integer,
 	`locked_by` text,
 	`last_error` text,
 	`last_error_status` integer,
 	`dedupe_key` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`completed_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -4107,7 +4107,7 @@ CREATE TABLE `person_usage_months` (
 	`raised_by_user_id` text,
 	`requested_at` integer,
 	`reached_at` integer,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `person_id`, `period_start`),
 	FOREIGN KEY (`org_id`,`person_id`) REFERENCES `organization_members`(`org_id`,`user_id`) ON UPDATE no action ON DELETE cascade
 );
@@ -4122,8 +4122,8 @@ CREATE TABLE `right_hand_approvals` (
 	`budget_cap_nano_usd` integer DEFAULT 20000000000 NOT NULL,
 	`guidance` text DEFAULT '' NOT NULL,
 	`paused_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`,`user_id`) REFERENCES `organization_members`(`org_id`,`user_id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4143,7 +4143,7 @@ CREATE TABLE `right_hand_decisions` (
 	`target_agent_id` text,
 	`undone_at` integer,
 	`undone_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4163,7 +4163,7 @@ CREATE TABLE `routing_decisions` (
 	`usage_record_id` text,
 	`outcome` text,
 	`outcome_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`created_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE INDEX `routing_decisions_org_id_created_at_idx` ON `routing_decisions` (`org_id`,`created_at`);--> statement-breakpoint
@@ -4178,7 +4178,7 @@ CREATE TABLE `run_tool_tokens` (
 	`token_hash` text NOT NULL,
 	`expires_at` integer NOT NULL,
 	`revoked_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`machine_id`) REFERENCES `machines`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -4216,7 +4216,7 @@ CREATE TABLE `secret_requests` (
 	`end_reason` text,
 	`superseded_by` text,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -4245,7 +4245,7 @@ CREATE TABLE `usage_records` (
 	`machine_id` text,
 	`brain_account_id` text,
 	`person_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`run_id`) REFERENCES `agent_runs`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`credential_id`) REFERENCES `provider_credentials`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -4265,7 +4265,7 @@ CREATE TABLE `content_reports` (
 	`reporter_user_id` text NOT NULL,
 	`reason` text NOT NULL,
 	`note` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`reporter_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -4276,7 +4276,7 @@ CREATE TABLE `user_blocks` (
 	`org_id` text NOT NULL,
 	`blocker_user_id` text NOT NULL,
 	`blocked_user_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `blocker_user_id`, `blocked_user_id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`blocker_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -4289,7 +4289,7 @@ CREATE TABLE `org_sandbox_settings` (
 	`enabled` integer DEFAULT true NOT NULL,
 	`exec_timeout_seconds` integer DEFAULT 60 NOT NULL,
 	`require_approval` integer DEFAULT false NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4303,7 +4303,7 @@ CREATE TABLE `block_actions` (
 	`for_user_id` text,
 	`done_at` integer,
 	`done_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`for_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -4319,7 +4319,7 @@ CREATE TABLE `agent_skills` (
 	`skill_id` text NOT NULL,
 	`enabled` integer DEFAULT true NOT NULL,
 	`installed_revision` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`skill_id`) REFERENCES `skills`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4336,7 +4336,7 @@ CREATE TABLE `skill_files` (
 	`status` text NOT NULL,
 	`storage_config_id` text,
 	`blob_key` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`skill_id`) REFERENCES `skills`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4352,7 +4352,7 @@ CREATE TABLE `skill_revisions` (
 	`metadata` text DEFAULT '{}' NOT NULL,
 	`created_by_kind` text NOT NULL,
 	`created_by_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`skill_id`) REFERENCES `skills`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -4393,8 +4393,8 @@ CREATE TABLE `skills` (
 	`last_update` text,
 	`learned_said_at` integer,
 	`marketplace_source` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`deleted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
@@ -4425,7 +4425,7 @@ CREATE TABLE `artifact_uploads` (
 	`version` integer,
 	`error` text,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`completed_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`agent_id`) REFERENCES `agents`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -4449,7 +4449,7 @@ CREATE TABLE `artifact_versions` (
 	`author_type` text NOT NULL,
 	`author_id` text NOT NULL,
 	`run_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4478,8 +4478,8 @@ CREATE TABLE `artifacts` (
 	`deleted_at` integer,
 	`folder_id` text,
 	`expires_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`conversation_channel_id`) REFERENCES `channels`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`folder_id`) REFERENCES `drive_folders`(`id`) ON UPDATE no action ON DELETE set null
@@ -4493,7 +4493,7 @@ CREATE TABLE `audit_checkpoints` (
 	`org_id` text NOT NULL,
 	`seq` integer NOT NULL,
 	`hash` text NOT NULL,
-	`signed_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`signed_at` integer DEFAULT (pg_now()) NOT NULL,
 	`signature` text NOT NULL,
 	`key_id` text NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
@@ -4513,7 +4513,7 @@ CREATE TABLE `audit_log` (
 	`channel_id` text,
 	`on_behalf_of_user_id` text,
 	`outcome` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`seq` integer,
 	`prev_hash` text,
 	`hash` text,
@@ -4547,7 +4547,7 @@ CREATE TABLE `blobs` (
 	`content_type` text NOT NULL,
 	`size` integer NOT NULL,
 	`content` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4559,7 +4559,7 @@ CREATE TABLE `block_states` (
 	`state` text DEFAULT '{}' NOT NULL,
 	`changes` text DEFAULT '{}' NOT NULL,
 	`rev` integer DEFAULT 0 NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`artifact_id`, `version`),
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
@@ -4572,7 +4572,7 @@ CREATE TABLE `choice_answers` (
 	`user_id` text NOT NULL,
 	`picks` text NOT NULL,
 	`message_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -4585,8 +4585,8 @@ CREATE TABLE `drive_folders` (
 	`name` text NOT NULL,
 	`created_by_type` text NOT NULL,
 	`created_by_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`parent_id`) REFERENCES `drive_folders`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -4598,7 +4598,7 @@ CREATE TABLE `poll_votes` (
 	`artifact_id` text NOT NULL,
 	`user_id` text NOT NULL,
 	`option` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`artifact_id`) REFERENCES `polls`(`artifact_id`) ON UPDATE no action ON DELETE cascade
 );
@@ -4611,7 +4611,7 @@ CREATE TABLE `polls` (
 	`run_id` text NOT NULL,
 	`closes_at` integer NOT NULL,
 	`closed_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`artifact_id`) REFERENCES `artifacts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -4632,8 +4632,8 @@ CREATE TABLE `storage_configs` (
 	`last_error` text,
 	`verified_at` integer,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -4650,8 +4650,8 @@ CREATE TABLE `storage_migrations` (
 	`cursor` text,
 	`error` text,
 	`started_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`finished_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`started_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -4669,7 +4669,7 @@ CREATE TABLE `team_action_checks` (
 	`matches` text DEFAULT '[]' NOT NULL,
 	`outcome` text DEFAULT 'held' NOT NULL,
 	`reason` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4687,7 +4687,7 @@ CREATE TABLE `team_actions` (
 	`targets` text DEFAULT '{}'::text[] NOT NULL,
 	`reason` text,
 	`ref` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4711,7 +4711,7 @@ CREATE TABLE `instance_telemetry` (
 	`id` integer PRIMARY KEY DEFAULT 1 NOT NULL,
 	`instance_id` text DEFAULT (gen_random_uuid()) NOT NULL,
 	`enabled` integer DEFAULT true NOT NULL,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
 	`host_load` text,
 	`host_samples` text,
 	`next_report_at` integer,
@@ -4730,7 +4730,7 @@ CREATE TABLE `org_roles` (
 	`permissions` text DEFAULT '{}'::text[] NOT NULL,
 	`mentionable` integer DEFAULT true NOT NULL,
 	`hoist` integer DEFAULT false NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -4750,7 +4750,7 @@ CREATE TABLE `organization_invitations` (
 	`agent_ids` text DEFAULT '{}'::uuid[] NOT NULL,
 	`expires_at` integer NOT NULL,
 	`accepted_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`invited_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -4772,7 +4772,7 @@ CREATE TABLE `organization_invite_links` (
 	`agent_ids` text DEFAULT '{}'::uuid[] NOT NULL,
 	`max_uses` integer,
 	`plain` integer DEFAULT true NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -4823,7 +4823,7 @@ CREATE TABLE `organization_join_requests` (
 	`password_hash` text,
 	`claim_hash` text,
 	`expires_at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`link_id`) REFERENCES `organization_invite_links`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -4838,7 +4838,7 @@ CREATE TABLE `organization_member_roles` (
 	`org_id` text NOT NULL,
 	`user_id` text NOT NULL,
 	`role_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `user_id`, `role_id`),
 	FOREIGN KEY (`org_id`,`user_id`) REFERENCES `organization_members`(`org_id`,`user_id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`org_id`,`role_id`) REFERENCES `org_roles`(`org_id`,`id`) ON UPDATE no action ON DELETE cascade
@@ -4866,7 +4866,7 @@ CREATE TABLE `organization_members` (
 	`chat_prefs` text DEFAULT '{}' NOT NULL,
 	`home_dashboard_id` text,
 	`team_week` text DEFAULT '{}' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `user_id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
@@ -4885,7 +4885,7 @@ CREATE TABLE `organizations` (
 	`standing_notice` text DEFAULT 'shown' NOT NULL,
 	`standing_changed_at` integer,
 	`onboarding_step` text DEFAULT 'done' NOT NULL,
-	`onboarded_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)),
+	`onboarded_at` integer DEFAULT (pg_now()),
 	`limit_members` integer,
 	`limit_members_max` integer,
 	`payer_user_id` text,
@@ -4903,7 +4903,7 @@ CREATE TABLE `organizations` (
 	`deletion_hold_reason` text,
 	`reset_requested_at` integer,
 	`reset_requested_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`deletion_requested_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`reset_requested_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -4927,8 +4927,8 @@ CREATE TABLE `vault_connections` (
 	`error_code` text,
 	`synced_at` integer,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`owner_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -4964,8 +4964,8 @@ CREATE TABLE `vault_items` (
 	`created_by_user_id` text,
 	`created_by_agent_id` text,
 	`last_used_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`connection_id`) REFERENCES `vault_connections`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`owner_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -4986,7 +4986,7 @@ CREATE TABLE `vault_uses` (
 	`run_id` text,
 	`routine_id` text,
 	`origin` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`item_id`) REFERENCES `vault_items`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE set null,
@@ -5007,7 +5007,7 @@ CREATE TABLE `portal_client_settings` (
 	`board_mode` text,
 	`made_as` text,
 	`updated_by` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `client`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`updated_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -5019,7 +5019,7 @@ CREATE TABLE `review_whatsapp` (
 	`account_id` text NOT NULL,
 	`chat_id` text NOT NULL,
 	`updated_by` text,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	PRIMARY KEY(`org_id`, `user_id`),
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -5043,7 +5043,7 @@ CREATE TABLE `video_review_notes` (
 	`external_id` text,
 	`from_client` integer DEFAULT false NOT NULL,
 	`sent_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`review_id`) REFERENCES `video_reviews`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -5061,7 +5061,7 @@ CREATE TABLE `video_review_rounds` (
 	`asked_by_name` text DEFAULT '' NOT NULL,
 	`from_client` integer DEFAULT false NOT NULL,
 	`notes` integer DEFAULT 0 NOT NULL,
-	`asked_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`asked_at` integer DEFAULT (pg_now()) NOT NULL,
 	`notified` text,
 	`seen_at` integer,
 	`answered_at` integer,
@@ -5085,7 +5085,7 @@ CREATE TABLE `video_review_versions` (
 	`edited_by` text,
 	`post_state` text DEFAULT '' NOT NULL,
 	`timeline` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`review_id`) REFERENCES `video_reviews`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -5116,8 +5116,8 @@ CREATE TABLE `video_reviews` (
 	`version` integer DEFAULT 1 NOT NULL,
 	`decided_by` text,
 	`decided_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`decided_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -5146,7 +5146,7 @@ CREATE TABLE `voice_clips` (
 	`engine` text,
 	`cost_nano_usd` integer DEFAULT 0 NOT NULL,
 	`audio_deleted_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`channel_id`) REFERENCES `channels`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -5164,8 +5164,8 @@ CREATE TABLE `partner_waitlist_entries` (
 	`locale` text DEFAULT 'en' NOT NULL,
 	`source` text DEFAULT 'partners' NOT NULL,
 	`answers` text DEFAULT '{}' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `partner_waitlist_entries_email` ON `partner_waitlist_entries` (`email`);--> statement-breakpoint
@@ -5174,7 +5174,7 @@ CREATE TABLE `waitlist_entries` (
 	`email` text NOT NULL,
 	`locale` text DEFAULT 'en' NOT NULL,
 	`source` text DEFAULT 'landing' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`invited_at` integer,
 	`confirmed_at` integer,
 	`confirm_token_hash` text,
@@ -5189,7 +5189,7 @@ CREATE TABLE `instance_wallet_relay` (
 	`relay_url` text NOT NULL,
 	`instance_id` text NOT NULL,
 	`secret` text NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	CONSTRAINT "instance_wallet_relay_one_row" CHECK("instance_wallet_relay"."id" = 1)
 );
 --> statement-breakpoint
@@ -5200,7 +5200,7 @@ CREATE TABLE `wallet_charges` (
 	`cost_nano_usd` integer NOT NULL,
 	`calls` integer DEFAULT 1 NOT NULL,
 	`key` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`batch_id` text,
 	`sent_at` integer,
 	`credits` integer,
@@ -5214,7 +5214,7 @@ CREATE TABLE `wallet_relay_holds` (
 	`id` text PRIMARY KEY NOT NULL,
 	`wallet` text NOT NULL,
 	`credits` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`expires_at` integer NOT NULL,
 	`taken_at` integer
 );
@@ -5225,8 +5225,8 @@ CREATE TABLE `wallet_relay_installations` (
 	`secret_hash` text NOT NULL,
 	`public_url` text,
 	`version` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`last_seen_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`last_seen_at` integer DEFAULT (pg_now()) NOT NULL,
 	`blocked_at` integer,
 	`used_at` integer,
 	`craft_unlocks` integer DEFAULT 0 NOT NULL,
@@ -5242,7 +5242,7 @@ CREATE TABLE `wallet_relay_sessions` (
 	`service` text NOT NULL,
 	`provider_session_id` text,
 	`max_seconds` integer NOT NULL,
-	`started_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`started_at` integer DEFAULT (pg_now()) NOT NULL,
 	`ended_at` integer,
 	`seconds` integer DEFAULT 0 NOT NULL,
 	`cost_nano_usd` integer DEFAULT 0 NOT NULL,
@@ -5250,7 +5250,7 @@ CREATE TABLE `wallet_relay_sessions` (
 	`unpaid` integer DEFAULT 0 NOT NULL,
 	`charged_at` integer,
 	`held_credits` integer DEFAULT 0 NOT NULL,
-	`watched_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)),
+	`watched_at` integer DEFAULT (pg_now()),
 	`failed_at` integer
 );
 --> statement-breakpoint
@@ -5260,7 +5260,7 @@ CREATE TABLE `wallet_alerts` (
 	`org_id` text PRIMARY KEY NOT NULL,
 	`low_at` integer,
 	`empty_at` integer,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5299,7 +5299,7 @@ CREATE TABLE `whatsapp_accounts` (
 	`kanban_board_id` text,
 	`last_error` text,
 	`created_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -5337,7 +5337,7 @@ CREATE TABLE `whatsapp_chats` (
 	`kanban_card_id` text,
 	`paused_until` integer,
 	`suggestion` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`account_id`) REFERENCES `whatsapp_accounts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`crm_contact_id`) REFERENCES `crm_contacts`(`id`) ON UPDATE no action ON DELETE set null
@@ -5361,8 +5361,8 @@ CREATE TABLE `whatsapp_group_configs` (
 	`quiet_minutes` integer,
 	`relayed_until` integer,
 	`updated_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`account_id`) REFERENCES `whatsapp_accounts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`chat_id`) REFERENCES `whatsapp_chats`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -5395,7 +5395,7 @@ CREATE TABLE `whatsapp_messages` (
 	`artifact_id` text,
 	`reactions` text,
 	`at` integer NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`account_id`) REFERENCES `whatsapp_accounts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`chat_id`) REFERENCES `whatsapp_chats`(`id`) ON UPDATE no action ON DELETE cascade,
@@ -5413,7 +5413,7 @@ CREATE TABLE `whatsapp_quick_replies` (
 	`title` text DEFAULT '' NOT NULL,
 	`body` text NOT NULL,
 	`created_by` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`account_id`) REFERENCES `whatsapp_accounts`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -5435,7 +5435,7 @@ CREATE TABLE `wiki_folder_audiences` (
 	`agent_editors_limited` integer DEFAULT false NOT NULL,
 	`agent_editor_ids` text DEFAULT '{}'::uuid[] NOT NULL,
 	`updated_by_id` text NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5449,7 +5449,7 @@ CREATE TABLE `wiki_links` (
 	`channel_id` text,
 	`to_slug` text NOT NULL,
 	`to_page_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`from_page_id`) REFERENCES `wiki_pages`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`to_page_id`) REFERENCES `wiki_pages`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -5466,7 +5466,7 @@ CREATE TABLE `wiki_page_reads` (
 	`run_id` text,
 	`kind` text DEFAULT 'context' NOT NULL,
 	`channel_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`page_id`) REFERENCES `wiki_pages`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`agent_id`) REFERENCES `agents`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -5486,7 +5486,7 @@ CREATE TABLE `wiki_page_versions` (
 	`author_id` text NOT NULL,
 	`requested_by_user_id` text,
 	`note` text DEFAULT '' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`page_id`) REFERENCES `wiki_pages`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`requested_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
 );
@@ -5522,8 +5522,8 @@ CREATE TABLE `wiki_pages` (
 	`created_by_id` text NOT NULL,
 	`updated_by_type` text NOT NULL,
 	`updated_by_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`deleted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -5563,8 +5563,8 @@ CREATE TABLE `calendar_events` (
 	`issue_id` text,
 	`created_by_type` text NOT NULL,
 	`created_by_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`deleted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -5587,7 +5587,7 @@ CREATE TABLE `calendar_proposals` (
 	`note` text,
 	`status` text DEFAULT 'pending' NOT NULL,
 	`event_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5602,7 +5602,7 @@ CREATE TABLE `issue_activity` (
 	`text` text NOT NULL,
 	`event` text,
 	`data` text DEFAULT '{}' NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`issue_id`) REFERENCES `issues`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5615,7 +5615,7 @@ CREATE TABLE `issue_assignees` (
 	`assignee_id` text NOT NULL,
 	`position` integer DEFAULT 0 NOT NULL,
 	`queue_position` real,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`issue_id`) REFERENCES `issues`(`id`) ON UPDATE no action ON DELETE cascade
 );
@@ -5628,7 +5628,7 @@ CREATE TABLE `issue_columns` (
 	`stage` text NOT NULL,
 	`name` text,
 	`position` real NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5645,7 +5645,7 @@ CREATE TABLE `issue_projects` (
 	`name` text NOT NULL,
 	`color` text DEFAULT 'graphite' NOT NULL,
 	`archived_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5682,8 +5682,8 @@ CREATE TABLE `issues` (
 	`queue_position` real,
 	`created_by_type` text NOT NULL,
 	`created_by_id` text NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`column_id`) REFERENCES `issue_columns`(`id`) ON UPDATE no action ON DELETE set null,
 	FOREIGN KEY (`project_id`) REFERENCES `issue_projects`(`id`) ON UPDATE no action ON DELETE set null,
@@ -5710,7 +5710,7 @@ CREATE TABLE `routine_hook_calls` (
 	`routine_run_id` text,
 	`idempotency_key` text,
 	`test` integer DEFAULT false NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`routine_id`) REFERENCES `routines`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5726,8 +5726,8 @@ CREATE TABLE `routine_hooks` (
 	`secret_kek_id` text,
 	`source` text,
 	`methods` text DEFAULT '{POST}'::text[] NOT NULL,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`routine_id`) REFERENCES `routines`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5747,7 +5747,7 @@ CREATE TABLE `routine_runs` (
 	`dedupe_key` text,
 	`message_id` text,
 	`finished_at` integer,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	FOREIGN KEY (`routine_id`) REFERENCES `routines`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
@@ -5782,8 +5782,8 @@ CREATE TABLE `routines` (
 	`next_run_at` integer,
 	`last_run_at` integer,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
-	`updated_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
+	`updated_at` integer DEFAULT (pg_now()) NOT NULL,
 	`deleted_at` integer,
 	FOREIGN KEY (`org_id`) REFERENCES `organizations`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE set null
@@ -5799,7 +5799,7 @@ CREATE TABLE `webhook_endpoints` (
 	`wrapped_data_key` text NOT NULL,
 	`kek_id` text NOT NULL,
 	`created_by_user_id` text,
-	`created_at` integer DEFAULT (cast((julianday('now') - 2440587.5)*86400000 as integer)) NOT NULL,
+	`created_at` integer DEFAULT (pg_now()) NOT NULL,
 	`revoked_at` integer,
 	`last_delivery_at` integer,
 	`last_refused_at` integer,
