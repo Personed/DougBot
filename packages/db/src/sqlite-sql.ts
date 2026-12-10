@@ -1362,7 +1362,7 @@ export function translatePostgresSql(input: string) {
   // statement through every PostgreSQL rewrite costs seconds without changing it.
   if (
     /^\s*insert\s+into\s+(?:"[^"]+"|[a-z_]\w*)\s*\(/i.test(sql) &&
-    !/::|\b(?:on\s+conflict|any|all|unnest|lateral|now|clock_timestamp|current_timestamp|array_agg|jsonb?_agg)\b|\b(?:->>|->|#>>|#>|@>|<@|&&|\?\||\?&|\boperator\()/i.test(
+    !/::|\b(?:on\s+conflict|any|all|unnest|lateral|now|clock_timestamp|current_timestamp|array_agg|jsonb?_agg|generate_series)\b|\b(?:->>|->|#>>|#>|@>|<@|&&|\?\||\?&|\boperator\()/i.test(
       sql,
     )
   )
