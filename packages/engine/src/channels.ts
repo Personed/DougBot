@@ -697,7 +697,7 @@ export async function requireChannelAccess(db: Database, userId: string, orgId: 
     role: row.role,
     permissions,
     rank: row.rank,
-    roleIds: row.roleIds,
+    roleIds: arraySqlValue(row.roleIds),
     standing: row.standing,
   };
   // Their keys in this channel (ADR 0134): what every check after this one reads (`can`, `speakerOf`).

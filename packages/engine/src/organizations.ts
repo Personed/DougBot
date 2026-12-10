@@ -174,6 +174,7 @@ const withPermissions = ({ keys, ...row }: MembershipRow): Membership => ({
   ...row,
   // PostgreSQL drivers decode array_agg; SQLite carries it as JSON text.
   permissions: resolvePermissions(row.role === "owner", arraySqlValue(keys)),
+  roleIds: arraySqlValue(row.roleIds),
 });
 
 /** A member's roles (`org_roles` ids), not `everyone`. */
