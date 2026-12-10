@@ -1671,7 +1671,7 @@ export function translatePostgresSql(input: string) {
   if (/^\s*create\s+trigger\b[\s\S]*\bexecute\s+function\b/i.test(sql)) return "select 1";
   if (/^\s*alter\s+table\b[\s\S]*\bdrop\s+constraint\s+if\s+exists\b/i.test(sql)) return "select 1";
   const show = /^\s*show\s+([\w.]+)\s*$/i.exec(sql);
-  if (show) return `select null as "${show[1]}"`;
+  if (show) return `select current_setting('${show[1].replace(/'/g, "''")}') as "${show[1]}"`;
   sql = sql.replace(/\bcreate\s+(unique\s+)?index\s+concurrently\b/gi, (match) =>
     match.replace(/\s+concurrently\b/i, ""),
   );

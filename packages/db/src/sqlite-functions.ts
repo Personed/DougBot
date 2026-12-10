@@ -890,7 +890,15 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     },
     { varargs: true },
   );
-  fn("current_setting", (name) => settings.get(String(name ?? "")) ?? null, { varargs: true });
+  fn(
+    "current_setting",
+    (name) => {
+      const key = String(name ?? "");
+      if (settings.has(key)) return settings.get(key) ?? null;
+      return key === "statement_timeout" ? "0" : null;
+    },
+    { varargs: true },
+  );
   fn(
     "btrim",
     (value, chars) => {
