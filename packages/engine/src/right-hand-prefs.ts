@@ -164,7 +164,7 @@ export const zoneSql = (zone: SQL, fallback: SQL) =>
 /** A person's choice with what reading it takes: whether they administer, and the two time zones its hours are in. */
 export interface LodiPrefsOfMember {
   prefs: LodiPrefs;
-  admin: boolean;
+  admin: boolean | number;
   /** The workspace's time zone: `day` and `weekHour` are in it. */
   timezone: string;
   /** The person's own, else the workspace's: `dayHour` is in it. */
@@ -178,7 +178,7 @@ export async function readLodiPrefs(
   userId: string,
   lock = false,
 ): Promise<LodiPrefsOfMember> {
-  const [row] = rowsOf<{ team_week: unknown; admin: boolean; tz: string | null; own_tz: string | null }>(
+  const [row] = rowsOf<{ team_week: unknown; admin: boolean | number; tz: string | null; own_tz: string | null }>(
     await db.execute(sql`select m.team_week, s.timezone as tz, m.timezone as own_tz,
         ${maySql(sql`m.org_id`, sql`m.user_id`, "administrator")} as admin
       from organization_members m left join organization_settings s on s.org_id = m.org_id
@@ -188,7 +188,7 @@ export async function readLodiPrefs(
   const timezone = row.tz || "UTC";
   return {
     prefs: lodiPrefsOf(row.team_week),
-    admin: row.admin === true,
+    admin: row.admin === true || row.admin === 1,
     timezone,
     dayTimezone: row.own_tz || timezone,
   };

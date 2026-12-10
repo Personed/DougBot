@@ -380,7 +380,7 @@ describe("the door the pages knock on", () => {
     registerPage("main-cover", page(4));
     try {
       expect(labelOf({ id: 2 })).toBe("welcome");
-      expect(labelOf({ id: 99 })).toBeNull();
+      expect(labelOf({ id: 2_000_000_099 })).toBeNull();
       emit("runner://state", { homeId: "a" });
       expect(sent.map(([id]) => id)).toEqual([1, 2]);
       sent = [];

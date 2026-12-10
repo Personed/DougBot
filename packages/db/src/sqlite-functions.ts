@@ -20,7 +20,7 @@ function jsonText(value: unknown) {
 function jsonOutput(value: unknown) {
   if (value == null) return null;
   if (typeof value === "object") return JSON.stringify(value);
-  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "string") return value;
   return value;
 }
 
@@ -277,6 +277,13 @@ function stripNulls(value: unknown): unknown {
   return parsed;
 }
 
+const sessionSettings = new WeakMap<SQLiteDatabase, Map<string, unknown>>();
+
+/** Clears transaction-local PostgreSQL settings when an outer transaction ends. */
+export function clearSqliteLocalSettings(db: SQLiteDatabase) {
+  sessionSettings.get(db)?.clear();
+}
+
 /** Register every compatibility function on one opened SQLite database. */
 export function registerSqliteFunctions(db: SQLiteDatabase) {
   const volatileFunctions = new Set([
@@ -288,6 +295,8 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     "pg_current_snapshot",
   ]);
   const jsonValue = (value: unknown) => (typeof value === "string" ? parseJson(value) : value);
+  const settings = new Map<string, unknown>();
+  sessionSettings.set(db, settings);
 
   const fn = (name: string, implementation: (...args: any[]) => unknown, options?: Record<string, unknown>) =>
     (db as any).function(
@@ -397,13 +406,16 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("array_remove", (array, value) => JSON.stringify(arrayValue(array).filter((item) => !same(item, value))));
   fn("array_cat", (left, right) => JSON.stringify([...arrayValue(left), ...arrayValue(right)]));
   fn("cardinality", (array) => arrayValue(array).length);
-  fn("array_length", (array) => arrayValue(array).length);
-  fn("string_to_array", (value, delimiter) =>
-    JSON.stringify(
-      String(value ?? "")
-        .split(String(delimiter ?? ""))
-        .filter((part) => part !== ""),
-    ),
+  fn("array_length", (array) => arrayValue(array).length, { varargs: true });
+  fn(
+    "string_to_array",
+    (value, delimiter) =>
+      JSON.stringify(
+        String(value ?? "")
+          .split(String(delimiter ?? ""))
+          .filter((part) => part !== ""),
+      ),
+    { varargs: true },
   );
   fn("pg_vector_distance", (left, right) => {
     const a = arrayValue(left).map(Number);
@@ -412,6 +424,12 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   });
 
   fn("pg_json_get", (value, key) => jsonOutput(jsonAt(value, [key])));
+  fn("pg_boolean", (value) => {
+    const parsed = parseJson(value);
+    if (parsed === true || parsed === 1 || parsed === "true" || parsed === "t") return 1;
+    if (parsed === false || parsed === 0 || parsed === "false" || parsed === "f") return 0;
+    return value == null ? null : 0;
+  });
   fn("pg_json_text", (value, key) => {
     const got = jsonAt(value, [key]);
     return got == null ? null : typeof got === "object" ? JSON.stringify(got) : String(got);
@@ -513,14 +531,17 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     }
     return JSON.stringify(value);
   });
-  fn("jsonb_set", (target, path, replacement, createMissing) =>
-    setJsonPath(target, path, replacement, createMissing !== 0 && createMissing !== false),
+  fn(
+    "jsonb_set",
+    (target, path, replacement, createMissing = true) =>
+      setJsonPath(target, path, replacement, createMissing !== 0 && createMissing !== false),
+    { varargs: true },
   );
   fn("jsonb_strip_nulls", (value) => JSON.stringify(stripNulls(value)));
-  fn("to_tsvector", (_config, text) => String(text ?? "").toLowerCase());
-  fn("plainto_tsquery", (_config, text) => String(text ?? "").toLowerCase());
-  fn("websearch_to_tsquery", (_config, text) => String(text ?? "").toLowerCase());
-  fn("to_tsquery", (_config, text) => String(text ?? "").toLowerCase());
+  fn("to_tsvector", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
+  fn("plainto_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
+  fn("websearch_to_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
+  fn("to_tsquery", (...args) => String(args.at(-1) ?? "").toLowerCase(), { varargs: true });
   fn("pg_ts_matches", (document, query) =>
     String(document ?? "")
       .toLowerCase()
@@ -532,7 +553,7 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("greatest", (...args) => Math.max(...args.map((v) => Number(temporalMs(v) || v))), { varargs: true });
   fn("least", (...args) => Math.min(...args.map((v) => Number(temporalMs(v) || v))), { varargs: true });
   fn("hashtext", hashText);
-  fn("hashtextextended", hashText);
+  fn("hashtextextended", hashText, { varargs: true });
   fn("pg_advisory_xact_lock", () => null, { varargs: true });
   fn("pg_try_advisory_xact_lock", () => 1, { varargs: true });
   fn("pg_advisory_lock", () => null, { varargs: true });
@@ -554,14 +575,25 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   fn("to_timestamp", (seconds) => Number(seconds) * 1000);
   fn("jsonb_build_array", (...args) => JSON.stringify(args.map(jsonValue)), { varargs: true });
   fn("json_build_array", (...args) => JSON.stringify(args.map(jsonValue)), { varargs: true });
-  fn("set_config", (_name, value) => value);
-  fn("current_setting", () => null, { varargs: true });
-  fn("btrim", (value, chars) => {
-    const text = String(value ?? "");
-    if (chars == null) return text.trim();
-    const escaped = String(chars).replace(/[\\]]/g, "\\$&");
-    return text.replace(new RegExp(`^[${escaped}]+|[${escaped}]+$`, "g"), "");
-  });
+  fn(
+    "set_config",
+    (name, value) => {
+      settings.set(String(name ?? ""), value);
+      return value;
+    },
+    { varargs: true },
+  );
+  fn("current_setting", (name) => settings.get(String(name ?? "")) ?? null, { varargs: true });
+  fn(
+    "btrim",
+    (value, chars) => {
+      const text = String(value ?? "");
+      if (chars == null) return text.trim();
+      const escaped = String(chars).replace(/[\\\]]/g, "\\$&");
+      return text.replace(new RegExp(`^[${escaped}]+|[${escaped}]+$`, "g"), "");
+    },
+    { varargs: true },
+  );
   fn("sha256", (value) =>
     createHash("sha256")
       .update(String(value ?? ""))
@@ -601,35 +633,47 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   });
   fn("split_part", (value, delimiter, index) => String(value ?? "").split(String(delimiter))[Number(index) - 1] ?? "");
   fn("chr", (code) => String.fromCodePoint(Number(code)));
-  fn("lpad", (value, count, fill) => {
-    const text = String(value ?? "");
-    const width = Number(count);
-    const filler = String(fill ?? " ") || " ";
-    return text.length >= width
-      ? text.slice(0, width)
-      : filler.repeat(Math.ceil((width - text.length) / filler.length)).slice(0, width - text.length) + text;
-  });
-  fn("rpad", (value, count, fill) => {
-    const text = String(value ?? "");
-    const width = Number(count);
-    const filler = String(fill ?? " ") || " ";
-    return text.length >= width
-      ? text.slice(0, width)
-      : text + filler.repeat(Math.ceil((width - text.length) / filler.length)).slice(0, width - text.length);
-  });
+  fn(
+    "lpad",
+    (value, count, fill) => {
+      const text = String(value ?? "");
+      const width = Number(count);
+      const filler = String(fill ?? " ") || " ";
+      return text.length >= width
+        ? text.slice(0, width)
+        : filler.repeat(Math.ceil((width - text.length) / filler.length)).slice(0, width - text.length) + text;
+    },
+    { varargs: true },
+  );
+  fn(
+    "rpad",
+    (value, count, fill) => {
+      const text = String(value ?? "");
+      const width = Number(count);
+      const filler = String(fill ?? " ") || " ";
+      return text.length >= width
+        ? text.slice(0, width)
+        : text + filler.repeat(Math.ceil((width - text.length) / filler.length)).slice(0, width - text.length);
+    },
+    { varargs: true },
+  );
   fn("starts_with", (value, prefix) => (String(value ?? "").startsWith(String(prefix ?? "")) ? 1 : 0));
   fn("left", (value, count) => String(value ?? "").slice(0, Number(count)));
   fn("right", (value, count) => String(value ?? "").slice(-Number(count)));
-  fn("regexp_replace", (value, pattern, replacement, flags) => {
-    try {
-      return String(value ?? "").replace(
-        new RegExp(String(pattern), String(flags ?? "").includes("g") ? "g" : ""),
-        String(replacement ?? ""),
-      );
-    } catch {
-      return String(value ?? "");
-    }
-  });
+  fn(
+    "regexp_replace",
+    (value, pattern, replacement, flags) => {
+      try {
+        return String(value ?? "").replace(
+          new RegExp(String(pattern), String(flags ?? "").includes("g") ? "g" : ""),
+          String(replacement ?? ""),
+        );
+      } catch {
+        return String(value ?? "");
+      }
+    },
+    { varargs: true },
+  );
 
   (db as any).aggregate("jsonb_object_agg", {
     start: () => ({}),
@@ -657,4 +701,53 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     },
     result: (state: unknown[]) => JSON.stringify(state),
   } as never);
+
+  const orderedAggregate = (json: boolean) => ({
+    start: () => [] as { value: unknown; order: unknown; index: number }[],
+    step: (
+      state: { value: unknown; order: unknown; index: number }[],
+      value: unknown,
+      order: unknown,
+      descending: unknown,
+      distinct: unknown,
+    ) => {
+      state.push({ value, order, index: state.length });
+      (state as any).descending = descending;
+      (state as any).distinct = distinct;
+      return state;
+    },
+    result: (state: { value: unknown; order: unknown; index: number }[]) => {
+      const descending = (state as any).descending;
+      const distinct = (state as any).distinct;
+      const rows = [...state].sort((a, b) => {
+        const av = a.order;
+        const bv = b.order;
+        const cmp =
+          av == null && bv == null
+            ? a.index - b.index
+            : av == null
+              ? 1
+              : bv == null
+                ? -1
+                : av === bv
+                  ? a.index - b.index
+                  : typeof av === "number" && typeof bv === "number"
+                    ? av - bv
+                    : String(av).localeCompare(String(bv));
+        return descending ? -cmp : cmp;
+      });
+      const seen = new Set<string>();
+      const values = [];
+      for (const row of rows) {
+        const value = json ? parseJson(row.value) : row.value;
+        const key = JSON.stringify(value);
+        if (distinct && seen.has(key)) continue;
+        seen.add(key);
+        values.push(value);
+      }
+      return JSON.stringify(values);
+    },
+  });
+  (db as any).aggregate("pg_array_agg_ordered", orderedAggregate(false) as never);
+  (db as any).aggregate("pg_json_agg_ordered", orderedAggregate(true) as never);
 }

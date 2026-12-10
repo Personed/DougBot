@@ -720,6 +720,19 @@ it, `AGENTES_SECRET`), then start it again (`service install`). To restore, put 
 `agentes-server db dump` makes a binary copy of the SQLite database alone; it does not include
 `files/` or `.env`.
 
+- **Erase and start over…** in the desktop app stops the server, moves `~/.agentes` whole to
+  `~/DougBot erased <YYYY-MM-DD>`, deletes its agents' homes in `~/.agentes-runner/orgs`, forgets its
+  addresses and their sign-ins, and opens the welcome window for a new setup. To bring it back, quit
+  the app, move a newer `~/.agentes` out of the way, rename the erased folder to `~/.agentes`, and set
+  it up on this computer again.
+- **The Trash removes nothing.** The server, runners and desktop settings live outside the app, so
+  trashing the app leaves every folder and doesn't stop a running server. To remove it entirely, turn
+  off **Open at login** (**Preferences › General**), quit the app (**Quit DougBot**), delete the app,
+  stop a terminal-installed server with its own `agentes-server service uninstall`, then delete
+  `~/.agentes`, every `~/DougBot erased …`, `~/.agentes-runner` and the desktop app's own data:
+  `app.dougbot.desktop` under the system's application-data folders and, on a Mac,
+  `~/Library/LaunchAgents/DougBot.plist`.
+
 **Upgrading** is extracting the new version beside the old one, then running its `service install`
 once, so the service starts the new version on the same folder. SQLite migrations run when it starts.
 

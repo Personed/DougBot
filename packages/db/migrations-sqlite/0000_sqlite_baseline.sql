@@ -316,6 +316,7 @@ CREATE TABLE `ai_incidents` (
 );
 --> statement-breakpoint
 CREATE INDEX `ai_incidents_org_id_opened_at_idx` ON `ai_incidents` (`org_id`,`opened_at`);--> statement-breakpoint
+CREATE UNIQUE INDEX `ai_incidents_system_key` ON `ai_incidents` (`org_id`,`system_key`) WHERE `system_key` is not null;--> statement-breakpoint
 CREATE TABLE `ai_limit_alerts` (
 	`id` text PRIMARY KEY DEFAULT (gen_random_uuid()) NOT NULL,
 	`org_id` text NOT NULL,
@@ -4526,6 +4527,20 @@ CREATE INDEX `audit_log_org_id_id_idx` ON `audit_log` (`org_id`,`id`);--> statem
 CREATE INDEX `audit_log_org_id_actor_type_actor_id_id_idx` ON `audit_log` (`org_id`,`actor_type`,`actor_id`,`id`);--> statement-breakpoint
 CREATE UNIQUE INDEX `audit_log_org_seq` ON `audit_log` (`org_id`,`seq`);--> statement-breakpoint
 CREATE INDEX `audit_log_operation` ON `audit_log` (`org_id`,`operation_id`);--> statement-breakpoint
+CREATE TRIGGER `audit_log_append_only_update` BEFORE UPDATE ON `audit_log`
+WHEN coalesce(current_setting('dougbot.audit_purge', true), '') = '' AND NOT (
+  old.seq IS NULL AND new.seq IS NOT NULL
+  AND new.id IS old.id AND new.org_id IS old.org_id AND new.actor_type IS old.actor_type
+  AND new.actor_id IS old.actor_id AND new.action IS old.action AND new.target_type IS old.target_type
+  AND new.target_id IS old.target_id AND new.details IS old.details AND new.run_id IS old.run_id
+  AND new.channel_id IS old.channel_id AND new.on_behalf_of_user_id IS old.on_behalf_of_user_id
+  AND new.outcome IS old.outcome AND new.created_at IS old.created_at
+  AND new.operation_id IS old.operation_id AND new.cause IS old.cause)
+BEGIN SELECT RAISE(ABORT, 'audit_log is append-only (docs/adr/doug-0152-auditable-ai-governance.md)'); END;--> statement-breakpoint
+CREATE TRIGGER `audit_log_append_only_delete` BEFORE DELETE ON `audit_log`
+WHEN coalesce(current_setting('dougbot.audit_purge', true), '') = ''
+BEGIN SELECT RAISE(ABORT, 'audit_log is append-only (docs/adr/doug-0152-auditable-ai-governance.md)'); END;
+--> statement-breakpoint
 CREATE TABLE `blobs` (
 	`key` text PRIMARY KEY NOT NULL,
 	`org_id` text,

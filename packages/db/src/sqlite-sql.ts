@@ -152,7 +152,7 @@ function replaceInfix(
   requireSpace = false,
 ) {
   let out = sql;
-  for (let guard = 0; guard < 1000; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     let found = -1;
     let i = 0;
     while (i < out.length) {
@@ -366,9 +366,22 @@ function postgresArrayLiteral(value: string) {
   return JSON.stringify(parts.map((part) => (wasQuoted || part === "" ? part : part)));
 }
 
+function jsonbLiteral(literal: string) {
+  const text = literal.replace(/''/g, "'");
+  try {
+    const parsed = JSON.parse(text);
+    if (typeof parsed === "string") return `'${parsed.replace(/'/g, "''")}'`;
+    if (typeof parsed === "number" || typeof parsed === "boolean") return String(parsed);
+    if (parsed === null) return "null";
+  } catch {}
+  return `'${literal}'`;
+}
+
 function stripCasts(sql: string) {
   let out = sql;
   out = out.replace(/\?::(?:timestamptz|timestamp(?:\s+with\s+time\s+zone)?)/gi, "pg_timestamp(?)");
+  out = out.replace(/(\([^()]*->>[^()]*\))::boolean/gi, "pg_boolean($1)");
+  out = out.replace(/'((?:(?:''|[^']))*)'::jsonb/gi, (_m, literal) => jsonbLiteral(String(literal)));
   out = out.replace(
     /'(\{(?:[^{}"]|"(?:[^"\\]|\\.)*")*\})'::(?:text|uuid|integer|bigint|smallint|float8|timestamptz)\[\]/gi,
     (_m, lit) => `'${postgresArrayLiteral(lit).replace(/'/g, "''")}'`,
@@ -398,6 +411,23 @@ function stripCasts(sql: string) {
     i++;
   }
   return result;
+}
+
+/** PostgreSQL POSITION(needle IN haystack) is SQLite INSTR(haystack, needle). */
+function replacePosition(sql: string) {
+  let out = sql;
+  for (let guard = 0; guard < 500; guard++) {
+    const match = /\bposition\s*\(/i.exec(out);
+    if (!match) return out;
+    const open = out.indexOf("(", match.index);
+    const end = scanBalanced(out, open);
+    if (end === open) return out;
+    const inner = out.slice(open + 1, end - 1);
+    const at = findTopLevelKeyword(inner, "in");
+    if (at < 0) return out;
+    out = `${out.slice(0, match.index)}instr(${inner.slice(at + 2).trim()}, ${inner.slice(0, at).trim()})${out.slice(end)}`;
+  }
+  return out;
 }
 
 function replaceExtract(sql: string) {
@@ -439,7 +469,7 @@ function replaceNamedMakeInterval(sql: string) {
 
 function replaceAnyAll(sql: string) {
   let out = sql;
-  for (let guard = 0; guard < 1000; guard++) {
+  for (let guard = 0; guard < 20000; guard++) {
     const match = /\b(any|all)\s*\(/i.exec(out);
     if (!match) return out;
     const before = skipSpaceBack(out, match.index);
@@ -567,6 +597,21 @@ function replaceAtTimeZone(sql: string) {
   return replaceInfix(sql, " at time zone ", (left, right) => `pg_at_time_zone(${left}, ${right})`);
 }
 
+/** PostgreSQL's rowset JSON functions become SQLite's correlated json_each rows. */
+function replaceJsonToRecordset(sql: string) {
+  return sql.replace(
+    /\bjsonb?_to_recordset\s*\(([^()]+)\)\s+as\s+([a-z_]\w*)\s*\(([^)]*)\)/gi,
+    (_whole, expr, alias, columnsText) => {
+      const columns = String(columnsText)
+        .split(",")
+        .map((part) => part.trim().split(/\s+/)[0])
+        .filter(Boolean);
+      const selections = columns.map((column) => `json_extract(j.value, '$.${column}') as "${column}"`).join(", ");
+      return `(select ${selections || "j.value"} from json_each(${expr}) as j) as ${alias}`;
+    },
+  );
+}
+
 /** PostgreSQL DELETE ... USING becomes an EXISTS join, which SQLite supports. */
 function rewriteDeleteUsing(sql: string) {
   const pattern =
@@ -641,6 +686,134 @@ function rewriteInsertSelectUpsert(sql: string) {
   );
 }
 
+/** Aggregate input ORDER BY is PostgreSQL syntax; ordered compatibility aggregates carry it as arguments. */
+function replaceAggregateOrder(sql: string) {
+  const pattern = /\b(jsonb?_agg|array_agg)\s*\(/gi;
+  let out = "";
+  let last = 0;
+  for (;;) {
+    const match = pattern.exec(sql);
+    if (!match) break;
+    const open = match.index + match[0].length - 1;
+    const end = scanBalanced(sql, open);
+    if (end === open) break;
+    const inner = sql.slice(open + 1, end - 1);
+    const orderAt = findTopLevelKeyword(inner, "order by");
+    if (orderAt < 0) continue;
+    const expression = inner.slice(0, orderAt).trim();
+    const ordering = inner.slice(orderAt + "order by".length).trim();
+    const firstOrder = ordering.split(",")[0]?.trim() ?? ordering;
+    const descending = /\bdesc(?:\s+nulls\s+(?:first|last))?\s*$/i.test(firstOrder);
+    const orderExpression = firstOrder.replace(/\s+(?:asc|desc)(?:\s+nulls\s+(?:first|last))?\s*$/i, "").trim();
+    const distinct = /^distinct\b/i.test(expression);
+    const valueExpression = expression.replace(/^distinct\b/i, "").trim();
+    const fn = match[1]!.toLowerCase().startsWith("array") ? "pg_array_agg_ordered" : "pg_json_agg_ordered";
+    out += sql.slice(last, match.index);
+    out += `${fn}(${valueExpression}, ${orderExpression || "null"}, ${descending ? 1 : 0}, ${distinct ? 1 : 0})`;
+    last = end;
+  }
+  return out + sql.slice(last);
+}
+
+/** PostgreSQL array subscripts read the compatibility aggregate's JSON array. */
+function replaceArraySubscripts(sql: string) {
+  const closeToOpen = new Map<number, number>();
+  const stack: number[] = [];
+  for (let i = 0; i < sql.length; i++) {
+    const c = sql[i]!;
+    if (c === "'" || c === '"' || c === "`") {
+      i = scanQuoted(sql, i) - 1;
+      continue;
+    }
+    if (c === "(") stack.push(i);
+    else if (c === ")") {
+      const open = stack.pop();
+      if (open !== undefined) closeToOpen.set(i, open);
+    }
+  }
+  let out = "";
+  let last = 0;
+  const pattern = /\[\s*(\d+)\s*\]/g;
+  for (;;) {
+    const match = pattern.exec(sql);
+    if (!match) break;
+    let close = match.index - 1;
+    while (close >= 0 && /\s/.test(sql[close]!)) close--;
+    const open = closeToOpen.get(close);
+    if (open === undefined) continue;
+    const inner = sql.slice(open, close + 1);
+    if (!/^\(\s*(?:pg_)?array_agg\b/i.test(inner) && !/^\(\s*pg_array_agg_ordered\b/i.test(inner)) continue;
+    out += sql.slice(last, open);
+    out += `json_extract(${inner}, '$[${Number(match[1]) - 1}]')`;
+    last = match.index + match[0].length;
+  }
+  return out + sql.slice(last);
+}
+
+/** SQLite compound SELECTs take bare branches; PostgreSQL also accepts each branch in parentheses. */
+function unwrapSelectBranches(sql: string) {
+  const withCte = /^\s*with\b/i.test(sql);
+  let out = "";
+  let i = 0;
+  while (i < sql.length) {
+    const c = sql[i]!;
+    if (c === "'" || c === '"' || c === "`") {
+      const end = scanQuoted(sql, i);
+      out += sql.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (c === "(" && /^\(\s*select\b/i.test(sql.slice(i))) {
+      const before = out.replace(/\s+$/, "");
+      const setBranch = /\b(?:union(?:\s+all)?|except|intersect)$/i.test(before);
+      const cteMain = withCte && before.endsWith(")") && !out.slice(0, before.length).toLowerCase().includes(" union ");
+      if (setBranch || cteMain) {
+        const end = scanBalanced(sql, i);
+        if (end !== i) {
+          out += `select * from (${sql.slice(i + 1, end - 1)})`;
+          i = end;
+          continue;
+        }
+      }
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
+/** PostgreSQL accepts a WITH query whose main SELECT is wrapped in parentheses; SQLite does not. */
+function unwrapParenthesizedCteSelect(sql: string) {
+  if (!/^\s*with\b/i.test(sql)) return sql;
+  let pos = skipSpace(sql, sql.match(/^\s*with\b/i)![0].length);
+  if (/^recursive\b/i.test(sql.slice(pos)))
+    pos = skipSpace(sql, pos + sql.slice(pos).match(/^recursive\b/i)![0].length);
+  for (;;) {
+    const name = /^(?:"[^"]+"|[a-z_]\w*)/i.exec(sql.slice(pos));
+    if (!name) return sql;
+    pos = skipSpace(sql, pos + name[0].length);
+    if (sql[pos] === "(") {
+      const endColumns = scanBalanced(sql, pos);
+      if (endColumns === pos) return sql;
+      pos = skipSpace(sql, endColumns);
+    }
+    if (!/^as\b/i.test(sql.slice(pos))) return sql;
+    pos = skipSpace(sql, pos + 2);
+    const materialized = /^(?:not\s+)?materialized\b/i.exec(sql.slice(pos));
+    if (materialized) pos = skipSpace(sql, pos + materialized[0].length);
+    if (sql[pos] !== "(") return sql;
+    const endCte = scanBalanced(sql, pos);
+    if (endCte === pos) return sql;
+    pos = skipSpace(sql, endCte);
+    if (sql[pos] !== ",") break;
+    pos = skipSpace(sql, pos + 1);
+  }
+  if (sql[pos] !== "(" || !/^\(\s*select\b/i.test(sql.slice(pos))) return sql;
+  const endMain = scanBalanced(sql, pos);
+  if (endMain === pos || sql.slice(endMain).trim() !== "") return sql;
+  return sql.slice(0, pos) + sql.slice(pos + 1, endMain - 1);
+}
+
 export function translatePostgresSql(input: string) {
   let sql = stripSqlComments(input);
   sql = rewriteDistinctOn(sql);
@@ -649,11 +822,15 @@ export function translatePostgresSql(input: string) {
   sql = replaceIntervals(sql);
   sql = replaceNamedMakeInterval(sql);
   sql = replaceExtract(sql);
+  sql = replacePosition(sql);
   sql = replaceAtTimeZone(sql);
   sql = replaceAnyAll(sql);
   sql = sql.replace(/\bjsonb_each\s*\(/gi, "json_each(");
   sql = replaceJsonArrayElements(sql);
   sql = replaceUnnest(sql);
+  sql = replaceJsonToRecordset(sql);
+  sql = replaceArraySubscripts(sql);
+  sql = replaceAggregateOrder(sql);
   sql = replaceLocking(sql);
   sql = rewriteUpdateAliases(sql);
   sql = rewriteInsertSelectUpsert(sql);
@@ -672,6 +849,7 @@ export function translatePostgresSql(input: string) {
   sql = replaceInfix(sql, "@>", (left, right) => `pg_json_or_array_contains(${left}, ${right})`);
   sql = replaceInfix(sql, "<@", (left, right) => `pg_json_or_array_contains(${right}, ${left})`);
   sql = replaceInfix(sql, "&&", (left, right) => `pg_array_overlap(${left}, ${right})`);
+  sql = replaceInfix(sql, "||", (left, right) => `pg_concat_or_json(${left}, ${right})`);
   sql = replaceInfix(sql, "-", (left, right) =>
     /^'[^']*'$/.test(right.trim()) && !/^'\d+(?:\.\d+)?'$/.test(right.trim())
       ? `pg_json_remove(${left}, ${right})`
@@ -697,6 +875,8 @@ export function translatePostgresSql(input: string) {
   sql = sql.replace(/\bis\s+not\s+distinct\s+from\b/gi, "is");
   sql = sql.replace(/\bdistinct\s+on\s*\(([^)]*)\)/gi, "distinct");
   sql = sql.replace(/\bilike\b/gi, "like");
+  sql = sql.replace(/\s+collate\s+(?:"C"|\bC\b)/gi, "");
+  sql = sql.replace(/\bin\s+\?/gi, "in (select value from json_each(?))");
   sql = sql.replace(/\bstring_agg\s*\(/gi, "group_concat(");
   sql = sql.replace(/\bbool_or\s*\(/gi, "max(");
   sql = sql.replace(/\bis\s+not\s+distinct\s+from\b/gi, "is");
@@ -704,5 +884,7 @@ export function translatePostgresSql(input: string) {
   sql = sql.replace(/\blateral\s+/gi, "");
   sql = rewriteDeleteUsing(sql);
   sql = sql.replace(/\bE'/g, "'");
+  sql = unwrapParenthesizedCteSelect(sql);
+  sql = unwrapSelectBranches(sql);
   return sql;
 }

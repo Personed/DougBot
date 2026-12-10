@@ -887,8 +887,8 @@ export async function insertMessageWithRuns(
     everyoneShapeOf(input.meta)?.answer === "one" ? (everyoneShapeOf(input.meta)?.by ?? null) : null;
   const threadOk = threadId
     ? sql`exists (
-          select 1 from ${messages} r where r.id = ${threadId}::uuid and r.org_id = ${input.orgId}::uuid
-            and r.channel_id = ${input.channelId}::uuid and r.thread_id is null)`
+          select 1 from ${messages} tm where tm.id = ${threadId}::uuid and tm.org_id = ${input.orgId}::uuid
+            and tm.channel_id = ${input.channelId}::uuid and tm.thread_id is null)`
     : sql`true`;
   /**
    * A part that can find no row for this message (what decides it is known here: who writes it, where, whom it names,

@@ -13,7 +13,7 @@ import { drizzle as drizzleSqliteProxy } from "drizzle-orm/sqlite-proxy";
 import sqliteBaselineFile from "../migrations-sqlite/0000_sqlite_baseline.sql" with { type: "file" };
 import * as schema from "./schema";
 import { executeModifyingCte } from "./sqlite-cte";
-import { registerSqliteFunctions } from "./sqlite-functions";
+import { clearSqliteLocalSettings, registerSqliteFunctions } from "./sqlite-functions";
 import { translatePostgresSql } from "./sqlite-sql";
 import { tracingLogger } from "./trace";
 
@@ -143,7 +143,19 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       statement.run(...bound);
       return [];
     }
-    if (objectRows) return statement.all(...bound) as Record<string, unknown>[];
+    if (objectRows) {
+      const rows = statement.all(...bound) as Record<string, unknown>[];
+      // PostgreSQL decodes jsonb/array values by column type. SQLite gives the stored text; raw
+      // statements carry no type metadata, so object rows decode values that already look like JSON.
+      for (const row of rows)
+        for (const [key, value] of Object.entries(row)) {
+          if (typeof value !== "string" || !["{", "["].includes(value.trim()[0] ?? "")) continue;
+          try {
+            row[key] = JSON.parse(value);
+          } catch {}
+        }
+      return rows;
+    }
     const rows = statement.values(...bound) as unknown[][];
     if (method === "get") return rows[0] ?? [];
     return rows;
@@ -189,18 +201,29 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   // the transaction itself holds the mutex and nested transactions use savepoints unchanged.
   const session = db.session as any;
   const transaction = session.transaction.bind(session);
+  const prepareTransaction = (tx: any) => {
+    // pg-core transactions expose `execute`; sqlite-proxy transactions expose only run/all/get/values.
+    // Raw statements share the root implementation, which the async context keeps on this same connection.
+    tx.execute ??= db.execute;
+    installSelectDistinctOn(tx);
+    if (!tx.__dougbotNestedExecute && typeof tx.transaction === "function") {
+      const nested = tx.transaction.bind(tx);
+      tx.transaction = async (runNested: (nestedTx: unknown) => Promise<unknown>, nestedConfig?: unknown) =>
+        nested((nestedTx: any) => runNested(prepareTransaction(nestedTx)), nestedConfig);
+      Object.defineProperty(tx, "__dougbotNestedExecute", { value: true });
+    }
+    return tx;
+  };
   session.transaction = async (run: (tx: unknown) => Promise<unknown>, config?: unknown) => {
-    const withExecute = async (tx: any) => {
-      // pg-core transactions expose `execute`; sqlite-proxy transactions expose only run/all/get/values.
-      // Raw statements share the root implementation, which the async context keeps on this same connection.
-      tx.execute ??= db.execute;
-      installSelectDistinctOn(tx);
-      return run(tx);
-    };
+    const withExecute = async (tx: any) => run(prepareTransaction(tx));
     if (transactionContext.getStore()) return transaction(withExecute, config);
-    return mutex.runExclusive(() =>
-      transactionContext.run({ transaction: true }, () => transaction(withExecute, config)),
-    );
+    return mutex.runExclusive(async () => {
+      try {
+        return await transactionContext.run({ transaction: true }, () => transaction(withExecute, config));
+      } finally {
+        clearSqliteLocalSettings(sqlite);
+      }
+    });
   };
 
   db.execute = (query: unknown) => {
