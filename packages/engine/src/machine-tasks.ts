@@ -596,6 +596,10 @@ export async function claimQueuedTask(
           left join ${schema.missions} m on m.id = q.mission_id
           where q.machine_id = ${machineId}::uuid and q.status = 'queued' and q.ended_at is null
             and q.start_request is not null
+            and q.start_request->>'orgId' is not null
+            and q.start_request->>'machineId' is not null
+            and q.start_request->>'executor' is not null
+            and q.start_request->'agent'->>'id' is not null
             and (q.mission_id is null or q.mode = 'setup' or (m.status in ('active', 'awaiting_close') and m.worktree_state = 'ready'))
             and (q.mode is distinct from 'write' or (
               not exists (select 1 from ${machineTasks} w
