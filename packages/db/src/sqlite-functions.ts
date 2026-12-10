@@ -577,6 +577,11 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     if (Array.isArray(parsed)) return parsed.some((item) => same(item, key)) ? 1 : 0;
     return parsed && typeof parsed === "object" && String(key) in parsed ? 1 : 0;
   });
+  fn("jsonb_exists", (value, key) => {
+    const parsed = parseJson(value);
+    if (Array.isArray(parsed)) return parsed.some((item) => same(item, key)) ? 1 : 0;
+    return parsed && typeof parsed === "object" && String(key) in parsed ? 1 : 0;
+  });
   fn("pg_json_any_key", (value, keys) =>
     arrayValue(keys).some((key) => {
       const parsed = parseJson(value);
