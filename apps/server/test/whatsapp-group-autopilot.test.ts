@@ -6,7 +6,7 @@ import {
   joinByInvitation,
   seedOrg,
   signUp,
-  TEST_WHATSAPP_GATEWAY_KEY,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
   type TestServer,
 } from "./harness";
 
@@ -38,7 +38,7 @@ async function start() {
   const post = async (event: string, data: unknown) => {
     const res = await server.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${TEST_WHATSAPP_GATEWAY_KEY}` },
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
       body: JSON.stringify({ event, data, instanceId: "instance-1", instanceToken: token }),
     });
     expect(res.status).toBe(200);

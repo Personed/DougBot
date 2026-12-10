@@ -30,6 +30,11 @@ func tokenRef(token string) string {
 	return hex.EncodeToString(sum[:])
 }
 
+func webhookAuthorization(adminKey string) string {
+	sum := sha256.Sum256([]byte("whatsmeow-webhook:" + adminKey))
+	return "Bearer " + hex.EncodeToString(sum[:])
+}
+
 func (s *server) instanceByToken(ctx context.Context, token string) (*instanceRow, error) {
 	return scanInstance(s.db.QueryRowContext(ctx, `SELECT `+instanceColumns+` FROM gateway_instances WHERE token=?`, token))
 }

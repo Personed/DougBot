@@ -27,6 +27,7 @@ import {
   type WalletRelayClient,
   type WebPushSender,
   type WhatsAppGateway,
+  whatsmeowWebhookAuthorization,
   type ZimMedia,
   type ZimMediaTransport,
 } from "@dougbot/adapters";
@@ -64,6 +65,7 @@ import type { GoogleSignIn } from "../src/routes/google-relay";
 
 export const ORIGIN = "http://localhost:3000";
 export const TEST_WHATSAPP_GATEWAY_KEY = "test-whatsapp-gateway-key";
+export const TEST_WHATSAPP_WEBHOOK_AUTH = whatsmeowWebhookAuthorization(TEST_WHATSAPP_GATEWAY_KEY);
 
 const WORKDAYS = ["MO", "TU", "WE", "TH", "FR"];
 /** What the fake schedule reader answers for the phrases these tests write (a lookup table, not a parser). */

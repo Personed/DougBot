@@ -9,6 +9,7 @@ import {
   seedOrg,
   signUp,
   TEST_WHATSAPP_GATEWAY_KEY,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
   type TestServer,
 } from "./harness";
 
@@ -42,7 +43,7 @@ async function start(
   const post = (token: string, payload: unknown) =>
     t.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${TEST_WHATSAPP_GATEWAY_KEY}` },
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
       body:
         typeof payload === "string"
           ? payload
@@ -122,6 +123,12 @@ describe("WhatsApp over HTTP", () => {
       body: JSON.stringify(hello),
     });
     expect(noKey.status).toBe(401);
+    const adminKeyItself = await t.app.request("/api/webhooks/whatsapp", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${TEST_WHATSAPP_GATEWAY_KEY}` },
+      body: JSON.stringify(hello),
+    });
+    expect(adminKeyItself.status).toBe(401);
     expect((await post("0".repeat(64), hello)).status).toBe(404);
     expect((await post(secret(), "not json")).status).toBe(400);
     expect((await post(secret(), { ...hello, instanceId: "instance-9" })).status).toBe(404);

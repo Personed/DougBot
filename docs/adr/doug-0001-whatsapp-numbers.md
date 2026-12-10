@@ -29,7 +29,7 @@ WhatsApp offers no API for an ordinary number. The options are the Business Plat
 
 ### The events' address
 
-Evolution Go signed nothing, and the native whatsmeow gateway signs nothing either. With Evolution Go each number's events went to `/api/webhooks/whatsapp/{secret}`. The native gateway uses the fixed `/api/webhooks/whatsapp`: its shared admin key is the bearer credential, and the `instanceToken` already inside the event envelope is compared with the number's sealed token before the event is applied. No per-number secret is put in a request path. With the compose file the address is `http://agentes:3000`, so events never leave the machine.
+Evolution Go signed nothing, and the native whatsmeow gateway signs nothing either. With Evolution Go each number's events went to `/api/webhooks/whatsapp/{secret}`. The native gateway uses the fixed `/api/webhooks/whatsapp`: a credential derived from the shared admin key is the bearer credential, and the `instanceToken` already inside the event envelope is compared with the number's sealed token before the event is applied. No per-number secret is put in a request path. With the compose file the address is `http://agentes:3000`, so events never leave the machine.
 
 ### Who may do what
 

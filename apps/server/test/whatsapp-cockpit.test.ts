@@ -10,7 +10,7 @@ import {
   joinByInvitation,
   seedOrg,
   signUp,
-  TEST_WHATSAPP_GATEWAY_KEY,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
   type TestServer,
 } from "./harness";
 
@@ -90,7 +90,7 @@ async function number(f: Awaited<ReturnType<typeof start>>) {
   const post = async (name: string, data: unknown) => {
     const res = await server.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${TEST_WHATSAPP_GATEWAY_KEY}` },
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
       body: JSON.stringify({ event: name, data, instanceId: "instance-1", instanceToken: token }),
     });
     expect(res.status).toBe(200);
@@ -819,7 +819,7 @@ describe("what the provider or a person gets wrong", () => {
     const around = n.webhookPath.replace("whatsapp-meta", "whatsapp");
     const res = await f.server.app.request(around, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${TEST_WHATSAPP_GATEWAY_KEY}` },
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
       body: JSON.stringify({ event: "Disconnected", data: {}, instanceId: "12345678" }),
     });
     expect(res.status).toBe(404);

@@ -5,6 +5,7 @@ import {
   ComposioSignatureError,
   type ComposioWebhookEvent,
   WhatsAppGatewayError,
+  whatsmeowWebhookAuthorization,
 } from "@dougbot/adapters";
 import { connectorOAuthApps } from "@dougbot/config";
 import { portalTasksNow } from "@dougbot/engine/approval-portal-tasks";
@@ -303,13 +304,13 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
     }
   });
   // The whatsmeow gateway's events. The fixed path carries no credential: edge request analytics can show paths.
-  // The gateway's admin key in Authorization keeps large bodies out; the event envelope's instance token then scopes
+  // A webhook credential derived from the admin key in Authorization keeps large bodies out; the envelope's instance token then scopes
   // the event to its number.
   api.post("/webhooks/whatsapp", async (c) => {
     const token = deps.config.WHATSAPP_GATEWAY_KEY;
     if (!token) return c.json({ error: "not found" }, 404);
     const given = Buffer.from(c.req.header("authorization") ?? "");
-    const wanted = Buffer.from(`Bearer ${token}`);
+    const wanted = Buffer.from(whatsmeowWebhookAuthorization(token));
     if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) {
       return c.json({ error: "unauthorized" }, 401);
     }

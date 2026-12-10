@@ -288,6 +288,11 @@ const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
  * The local whatsmeow gateway's HTTP API (`gateway/whatsmeow`): `apikey` is the gateway key for instance lifecycle
  * calls and the instance token for session/message calls. Answers are `{ data }` or `{ error }`.
  */
+/** Authorization the whatsmeow gateway presents when it posts events, derived so a webhook endpoint never learns the admin key. */
+export function whatsmeowWebhookAuthorization(gatewayKey: string) {
+  return `Bearer ${createHash("sha256").update(`whatsmeow-webhook:${gatewayKey}`).digest("hex")}`;
+}
+
 export function createWhatsmeowGateway(options: WhatsmeowGatewayOptions): WhatsAppGateway {
   const http = options.fetch ?? fetch;
   const base = options.url.replace(/\/+$/, "");

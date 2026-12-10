@@ -289,7 +289,7 @@ func (s *server) postWebhook(url string, event string, body []byte) {
 			return
 		}
 		req.Header.Set("content-type", "application/json")
-		req.Header.Set("authorization", "Bearer "+s.adminKey)
+		req.Header.Set("authorization", webhookAuthorization(s.adminKey))
 		resp, err := s.httpClient.Do(req)
 		if err == nil {
 			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1024))

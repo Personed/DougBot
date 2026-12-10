@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createFakeWhatsAppGateway } from "@dougbot/adapters";
 import { apiBodyMax } from "../src/http/body-limit";
-import { browser, createTestServer, seedOrg, signUp, TEST_WHATSAPP_GATEWAY_KEY, type TestServer } from "./harness";
+import { browser, createTestServer, seedOrg, signUp, TEST_WHATSAPP_WEBHOOK_AUTH, type TestServer } from "./harness";
 
 /**
  * Files on a WhatsApp number over HTTP (docs/adr/doug-0034-whatsapp-files.md, addendum 2026-11-21): a large video
@@ -55,7 +55,7 @@ async function start() {
   const post = (payload: unknown) =>
     t.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${TEST_WHATSAPP_GATEWAY_KEY}` },
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
       body: JSON.stringify({ ...(payload as Record<string, unknown>), instanceToken: token }),
     });
   await post(event("Connected", { status: "open", jid: "5511911112222@s.whatsapp.net", pushName: "Ana" }));

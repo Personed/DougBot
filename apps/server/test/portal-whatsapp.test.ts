@@ -8,7 +8,7 @@ import {
   createTestServer,
   seedOrg,
   signUp,
-  TEST_WHATSAPP_GATEWAY_KEY,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
   type TestServer,
 } from "./harness";
 
@@ -59,7 +59,7 @@ async function start(
     if (!connect) throw new Error("never connected");
     return t.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${TEST_WHATSAPP_GATEWAY_KEY}` },
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
       body: JSON.stringify({ ...(payload as Record<string, unknown>), instanceToken: connect.token }),
     });
   };
