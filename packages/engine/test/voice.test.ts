@@ -668,6 +668,24 @@ describe("the owner's provider", () => {
     expect(await on.availableFor(f.org.id)).toBe(true);
   });
 
+  test("a saved provider is available from the first ready read, and save/remove update availability", async () => {
+    f = await setup();
+    const fetch = (async () => Response.json({ text: "" })) as unknown as typeof globalThis.fetch;
+    const first = settings(fetch);
+    await first.ready();
+    expect(first.available()).toBe(false);
+    await first.save({ provider: "elevenlabs", apiKey: "good-key-1234" }, f.owner.id);
+    expect(first.available()).toBe(true);
+
+    const keyWrapper = createLocalKeyWrapper(SECRET);
+    const second = createSpeechSettings({ db: f.db, keyWrapper, keyWrappers: [keyWrapper], envEngines: [], fetch });
+    await second.ready();
+    expect(second.available()).toBe(true);
+    expect(await second.availableFor(f.org.id)).toBe(true);
+    await second.remove();
+    expect(second.available()).toBe(false);
+  });
+
   test("a saved OpenAI key is also GPT-Live's (one key for both); another provider's is not", async () => {
     f = await setup();
     const fetch = (async () => Response.json({ text: "" })) as unknown as typeof globalThis.fetch;

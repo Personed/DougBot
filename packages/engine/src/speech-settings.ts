@@ -144,34 +144,52 @@ export function createSpeechSettings(deps: {
   let ownUsable: boolean | null = null;
   let measuredAt = Number.NEGATIVE_INFINITY;
   let measuring: Promise<boolean> | null = null;
+  let measureGeneration = 0;
   const measureOwn = () => {
     if (ownUsable !== null && now() - measuredAt < REREAD_MS) return Promise.resolve(ownUsable);
-    measuring ??= (async () => {
+    if (measuring) return measuring;
+    const generation = measureGeneration;
+    const promise = (async () => {
       for (const engine of rawOwnChain()) {
         if (!engine.availableFor || (await engine.availableFor("").catch(() => false))) return true;
       }
       return false;
     })()
       .then((ok) => {
-        ownUsable = ok;
-        measuredAt = now();
-        measuring = null;
+        if (generation === measureGeneration) {
+          ownUsable = ok;
+          measuredAt = now();
+        }
         return ok;
       })
       .catch(() => {
-        ownUsable = rawOwnChain().length > 0;
-        measuredAt = now();
-        measuring = null;
-        return ownUsable;
+        const ok = rawOwnChain().length > 0;
+        if (generation === measureGeneration) {
+          ownUsable = ok;
+          measuredAt = now();
+        }
+        return ok;
+      })
+      .finally(() => {
+        if (measuring === promise) measuring = null;
       });
-    return measuring;
+    measuring = promise;
+    return promise;
+  };
+  const unmeasureOwn = () => {
+    measureGeneration++;
+    ownUsable = null;
+    measuredAt = Number.NEGATIVE_INFINITY;
+    measuring = null;
   };
   const ownChain = () => {
     refresh().catch(() => {});
     return rawOwnChain();
   };
   const chain = () => (deps.walletEngine ? [...ownChain(), deps.walletEngine] : ownChain());
-  const initial = Promise.all([refresh(), measureOwn()]).then(() => {});
+  const initial = refresh()
+    .then(measureOwn)
+    .then(() => {});
   initial.catch(() => {});
 
   const snapshot = (): SpeechKeyView => ({
@@ -228,12 +246,16 @@ export function createSpeechSettings(deps: {
         .onConflictDoUpdate({ target: instanceSecrets.name, set: values });
       saved = { provider, engine, hint, at: values.updatedAt.getTime(), apiKey: credentials.apiKey };
       readAt = now();
+      unmeasureOwn();
+      await measureOwn();
       return snapshot();
     },
     async remove() {
       await deps.db.delete(instanceSecrets).where(eq(instanceSecrets.name, NAME));
       saved = null;
       readAt = now();
+      unmeasureOwn();
+      await measureOwn();
       return snapshot();
     },
     async openaiKey() {
