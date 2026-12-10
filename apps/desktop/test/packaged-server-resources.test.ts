@@ -115,11 +115,12 @@ describe("packaged server node_modules resources", () => {
       /login-check\.ts[\s\\]+"\$dir\/squashfs-root\/resources\/bin\/agentes-runner"\s+"\$dir\/squashfs-root\/resources"\s+"\$APPIMAGE"/,
     );
 
-    // Every packaged artifact check must require the bundled native packages inside server/node_modules.
-    expect(yml).toContain('"$RES/server/node_modules/libpg-query/package.json"');
-    expect(yml).toContain('"$R/server/node_modules/libpg-query/package.json"');
-    expect(yml).toContain("/resources/server/node_modules/libpg-query/package.json");
-    expect(yml).toContain('"$dir/squashfs-root/resources/server/node_modules/libpg-query/package.json"');
+    // Every packaged artifact check must require the SQLite migrations and the bundled native packages.
+    expect(yml).toContain('"$RES/server/migrations-sqlite/0000_sqlite_baseline.sql"');
+    expect(yml).toContain('"$R/server/migrations-sqlite/0000_sqlite_baseline.sql"');
+    expect(yml).toContain("/resources/server/migrations-sqlite/0000_sqlite_baseline.sql");
+    expect(yml).toContain('"$dir/squashfs-root/resources/server/migrations-sqlite/0000_sqlite_baseline.sql"');
+    expect(yml).not.toContain("libpg-query/package.json");
 
     // Linux must also smoke-test the server directly from the extracted AppImage resources.
     expect(yml).toContain(
@@ -151,7 +152,7 @@ describe("packaged server node_modules resources", () => {
       mkdirSync(dataDir, { recursive: true });
       mkdirSync(serverLib, { recursive: true });
       const entry = join(serverLib, "probe.js");
-      writeFileSync(entry, 'import { parse } from "libpg-query"; console.log(typeof parse);\n');
+      writeFileSync(entry, 'import "@resvg/resvg-wasm";\n');
 
       const res = Bun.spawnSync([process.execPath, "--install=disable", entry], {
         cwd: dataDir,

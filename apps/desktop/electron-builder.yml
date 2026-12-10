@@ -45,7 +45,7 @@ extraResources:
   - from: ../../NOTICE
     to: NOTICE
   # `electron-builder` skips a top-level `node_modules` folder in `extraResources` (`util/filter.js`), even with
-  # `filter: ["**/*"]`, so `server/node_modules` (PGlite, pgvector, libpg-query, resvg-wasm) has its own entry
+  # `filter: ["**/*"]`, so `server/node_modules` (the WASM packages left out of the server bundle) has its own entry
   # to ship across macOS, Windows and Linux.
   - from: resources/native/server
     to: server
