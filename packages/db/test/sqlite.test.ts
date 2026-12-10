@@ -150,9 +150,18 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
           case when 'abc' like 'a%' then 1 else 0 end as sensitive_match,
           case when 'abc' like 'A%' then 1 else 0 end as sensitive_miss,
           case when 'abc' ilike 'A%' then 1 else 0 end as insensitive_match,
-          case when 'a_c' like 'a\_c' then 1 else 0 end as escaped_literal
+          case when 'a_c' like 'a\\_c' then 1 else 0 end as escaped_literal,
+          case when '%' ilike '\\%' then 1 else 0 end as escaped_percent,
+          case when 'a' ilike '\\%' then 1 else 0 end as escaped_percent_miss
       `)) as unknown as Record<string, number>[];
-      expect(rows[0]).toEqual({ sensitive_match: 1, sensitive_miss: 0, insensitive_match: 1, escaped_literal: 1 });
+      expect(rows[0]).toEqual({
+        sensitive_match: 1,
+        sensitive_miss: 0,
+        insensitive_match: 1,
+        escaped_literal: 1,
+        escaped_percent: 1,
+        escaped_percent_miss: 0,
+      });
     } finally {
       await handle.close();
     }

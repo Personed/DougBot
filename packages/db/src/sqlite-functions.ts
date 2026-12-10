@@ -657,18 +657,42 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
   const likeMatch = (pattern: unknown, value: unknown, escape: unknown, insensitive: boolean) => {
     if (pattern == null || value == null) return null;
     const esc = String(escape || "\\");
-    let source = "";
-    const text = String(pattern);
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i]!;
-      if (c === esc && i + 1 < text.length) {
-        source += text[i + 1]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        i++;
-      } else if (c === "%") source += "[\\s\\S]*";
-      else if (c === "_") source += "[\\s\\S]";
-      else source += c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const raw = Array.from(String(pattern));
+    type LikePart = { lit: string } | { percent: true } | { one: true };
+    const parts: LikePart[] = [];
+    for (let i = 0; i < raw.length; i++) {
+      const c = raw[i]!;
+      if (c === esc && i + 1 < raw.length) parts.push({ lit: raw[++i]! });
+      else if (c === "%") {
+        const previous = parts.at(-1);
+        if (!previous || !("percent" in previous)) parts.push({ percent: true });
+      } else if (c === "_") parts.push({ one: true });
+      else parts.push({ lit: c });
     }
-    return new RegExp(`^${source}$`, insensitive ? "iu" : "u").test(String(value)) ? 1 : 0;
+    const fold = (text: string) => (insensitive ? text.toLowerCase() : text);
+    const chars = Array.from(fold(String(value)));
+    for (const part of parts) if ("lit" in part) part.lit = fold(part.lit);
+    // Greedy single-backtrack matching: user-controlled `%` can never become a nested regular
+    // expression with exponential backtracking on SQLite's one connection.
+    let at = 0;
+    let part = 0;
+    let star = -1;
+    let starAt = 0;
+    while (at < chars.length) {
+      const token = parts[part];
+      if (token && ("one" in token || ("lit" in token && token.lit === chars[at]))) {
+        at++;
+        part++;
+      } else if (token && "percent" in token) {
+        star = part++;
+        starAt = at;
+      } else if (star >= 0) {
+        part = star + 1;
+        at = ++starAt;
+      } else return 0;
+    }
+    while (parts[part] && "percent" in parts[part]!) part++;
+    return part === parts.length ? 1 : 0;
   };
   fn(
     "like",
