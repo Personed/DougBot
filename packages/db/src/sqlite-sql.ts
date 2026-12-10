@@ -1031,6 +1031,29 @@ function replaceValuesColumnAliases(sql: string) {
 
 /** PostgreSQL can project unnest as a row-producing SELECT item; SQLite needs json_each in FROM. */
 function replaceProjectedUnnest(sql: string) {
+  for (;;) {
+    const match = /\bselect\s+(distinct\s+)?unnest\s*\(/i.exec(sql);
+    if (!match) break;
+    const open = sql.indexOf("(", match.index);
+    const close = scanBalanced(sql, open);
+    if (close === open) break;
+    const args = splitTopLevel(sql.slice(open + 1, close - 1));
+    if (args.length !== 1) break;
+    let pos = skipSpace(sql, close);
+    let alias = "";
+    const asMatch = /^(?:as\s+)?([A-Za-z_]\w*)/i.exec(sql.slice(pos));
+    if (asMatch && !/^(from|where|group|order|limit|union|returning)\b/i.test(asMatch[1]!)) {
+      alias = asMatch[1]!;
+      pos += asMatch[0].length;
+    }
+    // A set-returning function cannot be a SQLite projection. The one-statement form has no
+    // source of its own, so json_each itself becomes the source and its value keeps the alias.
+    if (!/^\s*from\b/i.test(sql.slice(pos))) {
+      sql = `${sql.slice(0, match.index)}select ${match[1] ?? ""}value${alias ? ` as ${alias}` : ""} from json_each(pg_array_json(${args[0]}))${sql.slice(pos)}`;
+      continue;
+    }
+    break;
+  }
   let out = sql.replace(
     /\bselect\s+unnest\s*\(\s*pg_array_json\((\?)\)\s*\)(?!\s+from\b)/gi,
     "select value from json_each(pg_array_json($1))",
@@ -1323,6 +1346,74 @@ function unwrapSelectBranches(sql: string) {
   return out;
 }
 
+/** PostgreSQL's E'...' strings decode backslash escapes; SQLite strings do not. */
+function replaceEscapeStrings(sql: string) {
+  let out = "";
+  let i = 0;
+  while (i < sql.length) {
+    const c = sql[i]!;
+    if (c === "'" || c === '"' || c === "`") {
+      const end = scanQuoted(sql, i);
+      out += sql.slice(i, end);
+      i = end;
+      continue;
+    }
+    if ((c === "E" || c === "e") && sql[i + 1] === "'" && !/[\w]/.test(sql[i - 1] ?? " ")) {
+      let pos = i + 2;
+      let decoded = "";
+      let closed = false;
+      while (pos < sql.length) {
+        const ch = sql[pos]!;
+        if (ch === "'") {
+          if (sql[pos + 1] === "'") {
+            decoded += "'";
+            pos += 2;
+            continue;
+          }
+          pos += 1;
+          closed = true;
+          break;
+        }
+        if (ch !== "\\") {
+          decoded += ch;
+          pos += 1;
+          continue;
+        }
+        const escaped = sql[pos + 1];
+        if (escaped === undefined) {
+          decoded += "\\";
+          pos += 1;
+          continue;
+        }
+        const simple: Record<string, string> = {
+          n: "\n",
+          r: "\r",
+          t: "\t",
+          b: "\b",
+          f: "\f",
+          "\\": "\\",
+          "'": "'",
+          '"': '"',
+        };
+        if (simple[escaped] !== undefined) {
+          decoded += simple[escaped];
+          pos += 2;
+          continue;
+        }
+        decoded += escaped;
+        pos += 2;
+      }
+      if (!closed) return sql;
+      out += `'${decoded.replaceAll("'", "''")}'`;
+      i = pos;
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
 /** PostgreSQL accepts a WITH query whose main SELECT is wrapped in parentheses; SQLite does not. */
 function unwrapParenthesizedCteSelect(sql: string) {
   if (!/^\s*with\b/i.test(sql)) return sql;
@@ -1424,7 +1515,8 @@ export function translatePostgresSql(input: string) {
     // Drizzle parameters lose their PostgreSQL `::text` cast with the other casts. The JSON uses in the app all
     // subtract a string id from a JSON value produced by a JSON operator/function; arithmetic on numbers never does.
     const jsonLeft = /pg_json/.test(left);
-    return quotedString || /^0(?:\.0+)?$/.test(text) || (text === "?" && jsonLeft)
+    const jsonColumn = /sidebar_items/i.test(left);
+    return quotedString || /^0(?:\.0+)?$/.test(text) || (text === "?" && (jsonLeft || jsonColumn))
       ? `pg_json_remove(${left}, ${right})`
       : null;
   });
@@ -1448,7 +1540,7 @@ export function translatePostgresSql(input: string) {
     "$1 (",
   );
   sql = sql.replace(/\bclock_timestamp\s*\(\s*\)/gi, "pg_now_monotonic()");
-  sql = sql.replace(/\bstatement_timestamp\s*\(\s*\)/gi, "pg_now()");
+  sql = sql.replace(/\bstatement_timestamp\s*\(\s*\)/gi, "pg_now_monotonic()");
   sql = sql.replace(/\bcurrent_timestamp\b/gi, "pg_now()");
   sql = sql.replace(/\bcurrent_date\b/gi, "pg_current_date()");
   sql = sql.replace(/\bjsonb_agg\s*\(/gi, "pg_json_agg(");
@@ -1468,7 +1560,7 @@ export function translatePostgresSql(input: string) {
   sql = sql.replace(/\bis\s+distinct\s+from\b/gi, "is not");
   sql = sql.replace(/\blateral\s+/gi, "");
   sql = rewriteDeleteUsing(sql);
-  sql = sql.replace(/\bE'/g, "'");
+  sql = replaceEscapeStrings(sql);
   sql = unwrapParenthesizedCteSelect(sql);
   sql = unwrapSelectBranches(sql);
   sql = unwrapWholeParenthesizedSelect(sql);

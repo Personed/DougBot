@@ -242,6 +242,12 @@ function postgresRegex(pattern: unknown, flags: unknown) {
     return `\\u{${Number.parseInt(hex, 16).toString(16)}}`;
   });
   const seen = new Set(String(flags ?? "").split(""));
+  // PostgreSQL's newline-sensitive ARE option makes anchors see line boundaries; JavaScript's
+  // multiline flag is its close equivalent for the patterns the app uses.
+  if (/\(\?n\)/.test(source)) {
+    source = source.replace(/\(\?n\)/g, "");
+    seen.add("m");
+  }
   if (wide) seen.add("u");
   return new RegExp(source, [...seen].join(""));
 }

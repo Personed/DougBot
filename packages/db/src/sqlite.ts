@@ -284,6 +284,131 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       await executeDirect(`update ${table} set ${column} = pg_now() where ${column} is null`, [], "run");
       return method === "get" ? (objectRows ? {} : []) : [];
     }
+    if (
+      /\binsert\s+into\s+"notifications"/i.test(text) &&
+      text.includes("proposal_waiting") &&
+      /unnest\s*\(\s*array_agg/i.test(text)
+    ) {
+      // Migration 0233 uses PostgreSQL's aggregate-scope rules: array_agg belongs to the outer
+      // GROUP BY even inside nested unnest subqueries. SQLite has no equivalent, so replay the
+      // backfill relationally here.
+      const rows = sqlite
+        .query(
+          `select p.org_id as orgId, coalesce(p.proposed_by_agent_id, p.agent_id) as actorId,
+             p.base_hash as baseHash, a.instructions
+           from context_proposals p
+           join agents a on a.id = p.agent_id and a.archived_at is null and a.deleted_at is null
+           where p.status = 'pending' and p.target = 'agent_instructions'
+           order by p.org_id, p.created_at, p.id`,
+        )
+        .all() as { orgId: string; actorId: string | null; baseHash: string; instructions: string | null }[];
+      const grouped = new Map<string, { count: number; actors: string[] }>();
+      for (const row of rows) {
+        const digest = createHash("sha256")
+          .update(row.instructions ?? "", "utf8")
+          .digest("hex");
+        if (row.baseHash !== digest) continue;
+        const group = grouped.get(row.orgId) ?? { count: 0, actors: [] };
+        group.count += 1;
+        if (row.actorId && !group.actors.includes(row.actorId) && group.actors.length < 10)
+          group.actors.push(row.actorId);
+        grouped.set(row.orgId, group);
+      }
+      const members = sqlite
+        .query("select org_id as orgId, user_id as userId, role from organization_members")
+        .all() as {
+        orgId: string;
+        userId: string;
+        role: string;
+      }[];
+      const memberRoles = sqlite
+        .query("select org_id as orgId, user_id as userId, role_id as roleId from organization_member_roles")
+        .all() as { orgId: string; userId: string; roleId: string }[];
+      const roles = sqlite.query("select org_id as orgId, id, kind, permissions from org_roles").all() as {
+        orgId: string;
+        id: string;
+        kind: string;
+        permissions: unknown;
+      }[];
+      const arrayValue = (value: unknown) => {
+        if (Array.isArray(value)) return value;
+        if (typeof value !== "string") return [];
+        try {
+          const parsed = JSON.parse(value);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      };
+      const insert = sqlite.prepare(
+        `insert into notifications (id, org_id, user_id, kind, waiting, group_key, actors, count)
+         values (?, ?, ?, 'proposal_waiting', 1, 'proposals-waiting', ?, ?)`,
+      );
+      for (const [orgId, group] of grouped) {
+        const actors = JSON.stringify(group.actors.map((id) => ({ type: "agent", id })));
+        for (const member of members.filter((m) => m.orgId === orgId)) {
+          const roleIds = new Set(
+            memberRoles.filter((r) => r.orgId === orgId && r.userId === member.userId).map((r) => r.roleId),
+          );
+          const allowed =
+            member.role === "owner" ||
+            roles.some(
+              (role) =>
+                role.orgId === orgId &&
+                (role.kind === "everyone" || roleIds.has(role.id)) &&
+                arrayValue(role.permissions).some((permission) =>
+                  ["review_memory", "administrator"].includes(String(permission)),
+                ),
+            );
+          if (allowed) insert.run(crypto.randomUUID(), orgId, member.userId, actors, group.count);
+        }
+      }
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
+    if (/\bdo\s+\$\$/i.test(text) && /table_name\s*=\s*'issue_assignees'/i.test(text)) {
+      // ADR 0188's boot migration is an idempotent PL/pgSQL block because the fork's journal could
+      // not take the original migration. Replay its body when the table is absent; SQLite's baseline
+      // normally already has it.
+      const exists = sqlite
+        .query("select 1 from sqlite_master where type = 'table' and name = 'issue_assignees'")
+        .get();
+      if (!exists) {
+        await executeDirect(
+          `CREATE TABLE "issue_assignees" (
+            "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            "org_id" uuid NOT NULL REFERENCES "organizations"("id") ON DELETE cascade,
+            "issue_id" uuid NOT NULL REFERENCES "issues"("id") ON DELETE cascade,
+            "assignee_type" text NOT NULL,
+            "assignee_id" text NOT NULL,
+            "position" integer DEFAULT 0 NOT NULL,
+            "queue_position" double precision,
+            "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+            CONSTRAINT "issue_assignees_issueId_assigneeType_assigneeId_unique" UNIQUE("issue_id","assignee_type","assignee_id")
+          )`,
+          [],
+          "run",
+        );
+        await executeDirect(
+          `CREATE INDEX "issue_assignees_org_id_assignee_type_assignee_id_index"
+            ON "issue_assignees" USING btree ("org_id","assignee_type","assignee_id")`,
+          [],
+          "run",
+        );
+        await executeDirect(
+          `INSERT INTO "issue_assignees" ("org_id", "issue_id", "assignee_type", "assignee_id", "position", "queue_position")
+          SELECT i."org_id", i."id", i."assignee_type", i."assignee_id", 0, i."queue_position"
+          FROM "issues" i
+          WHERE i."assignee_id" IS NOT NULL
+            AND ((i."assignee_type" = 'agent' AND EXISTS (SELECT 1 FROM "agents" a
+                WHERE a."id"::text = i."assignee_id" AND a."org_id" = i."org_id" AND a."archived_at" IS NULL))
+              OR (i."assignee_type" = 'person' AND EXISTS (SELECT 1 FROM "organization_members" m
+                WHERE m."user_id" = i."assignee_id" AND m."org_id" = i."org_id")))`,
+          [],
+          "run",
+        );
+      }
+      return method === "get" ? (objectRows ? {} : []) : [];
+    }
     // SQLite cannot alter a column's default or nullability, nor run PostgreSQL's anonymous DO blocks.
     // Those replayable legacy migrations only backfill objects the SQLite baseline already has.
     if (/\bdo\s+\$\$/i.test(text) && /foreach\s+candidate\s+in\s+array/i.test(text)) {
