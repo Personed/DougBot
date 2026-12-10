@@ -81,6 +81,7 @@ interface LineRow {
   workId: string | null;
   since: number;
   createdAt: Date;
+  triggerMessageId: string | null;
   /** The model its plan wait is on ("": the brain's default; null: stored without one, or a budget wait). */
   model?: string | null;
 }
@@ -98,7 +99,12 @@ const sameReset = (a: LineRow, model: string | null | undefined) =>
 
 /** The order of a usage line: by group, then by when each first paused. Parking again never changes a place. */
 const inLineOrder = (a: LineRow, b: LineRow) =>
-  lineRank(a) - lineRank(b) || a.since - b.since || a.createdAt.getTime() - b.createdAt.getTime();
+  lineRank(a) - lineRank(b) ||
+  a.since - b.since ||
+  a.createdAt.getTime() - b.createdAt.getTime() ||
+  // Message ids are UUIDv7: they keep the order of the turns that made the runs even when two
+  // runs are written inside the database timestamp's precision.
+  (a.triggerMessageId ?? "").localeCompare(b.triggerMessageId ?? "");
 
 /** The runs waiting on `key` (a plan's sign-in or a budget), in line order. */
 async function lineRows(db: Executor, orgId: string, key: string): Promise<LineRow[]> {
@@ -110,6 +116,7 @@ async function lineRows(db: Executor, orgId: string, key: string): Promise<LineR
       workId: agentRuns.workId,
       since: waitSinceSql,
       createdAt: agentRuns.createdAt,
+      triggerMessageId: agentRuns.triggerMessageId,
       model: waitModelSql,
     })
     .from(agentRuns)
@@ -131,13 +138,20 @@ async function lineRows(db: Executor, orgId: string, key: string): Promise<LineR
  */
 export async function usageWaitPlace(
   db: Executor,
-  run: { id: string; orgId: string; background: boolean; workId?: string | null; createdAt: Date },
+  run: {
+    id: string;
+    orgId: string;
+    background: boolean;
+    workId?: string | null;
+    createdAt: Date;
+    triggerMessageId?: string | null;
+  },
   key: string,
   since: number,
   model?: string | null,
 ): Promise<{ place: number; head: boolean; behind: string[] }> {
   const others = (await lineRows(db, run.orgId, key)).filter((r) => r.id !== run.id);
-  const me: LineRow = { ...run, workId: run.workId ?? null, since };
+  const me: LineRow = { ...run, workId: run.workId ?? null, triggerMessageId: run.triggerMessageId ?? null, since };
   const place = others.filter((r) => inLineOrder(r, me) < 0).length;
   const mine = (r: LineRow) => sameReset(r, model);
   return {
@@ -157,9 +171,9 @@ export async function usageWaitPlace(
 export async function retimeLine(db: Executor, runIds: string[], at: (i: number) => Date) {
   if (runIds.length === 0) return;
   const { outbox } = schema;
-  const times = runIds.map((_, i) => at(i).toISOString());
+  const rows = runIds.map((id, i) => sql`(${id}::text, ${at(i).toISOString()}::timestamptz)`);
   await db.execute(sql`update ${outbox} o set next_attempt_at = v.at
-    from unnest(${`{${runIds.join(",")}}`}::text[], ${`{${times.join(",")}}`}::timestamptz[]) as v(run_id, at)
+    from (values ${sql.join(rows, sql`, `)}) as v(run_id, at)
     where o.kind = 'agent_run.execute' and o.status = 'pending' and o.payload ? 'wait'
       and o.payload->>'runId' = v.run_id`);
 }
