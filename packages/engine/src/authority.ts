@@ -319,7 +319,7 @@ export const transcriptKeys = (...keys: string[]) =>
   sql<Record<string, unknown> | null>`jsonb_build_object(${sql.join(
     keys.map((k) => sql`${k}::text, ${agentRuns.transcript}->${k}::text`),
     sql`, `,
-  )})`;
+  )})`.mapWith((value: unknown) => (typeof value === "string" ? JSON.parse(value) : value));
 
 /** The person who wrote into an unattended run while it worked (`Transcript.steeredBy`), if any. */
 export const steeredByOf = (transcript: Record<string, unknown> | null | undefined) =>
