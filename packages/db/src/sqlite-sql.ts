@@ -171,7 +171,13 @@ function replaceInfix(
           while (before >= 0 && /\s/.test(out[before]!)) before--;
           // A bind placeholder normally follows a comparison, arithmetic operator, comma or opening
           // parenthesis. A JSON key operator follows the JSON value itself.
-          if (before >= 0 && ["=", "<", ">", "+", "-", "*", "/", "(", ","].includes(out[before]!)) {
+          const beforeWordMatch = /[A-Za-z_]\w*$/.exec(out.slice(0, before + 1));
+          const beforeWord = beforeWordMatch?.[0]?.toLowerCase();
+          if (
+            (before >= 0 && ["=", "<", ">", "+", "-", "*", "/", "(", ","].includes(out[before]!)) ||
+            beforeWord === "like" ||
+            beforeWord === "ilike"
+          ) {
             i++;
             continue;
           }
@@ -1377,6 +1383,7 @@ export function translatePostgresSql(input: string) {
 
   // PostgreSQL regular-expression operators.
   sql = replaceInfix(sql, "!~*", (left, right) => `not pg_regex_match(${left}, ${right}, 'i')`);
+  sql = replaceInfix(sql, "ilike", (left, right) => `pg_ilike(${left}, ${right})`, true);
   sql = replaceInfix(sql, "!~", (left, right) => `not pg_regex_match(${left}, ${right}, '')`);
   sql = replaceInfix(sql, "~*", (left, right) => `pg_regex_match(${left}, ${right}, 'i')`);
   sql = replaceInfix(sql, "~", (left, right) => `pg_regex_match(${left}, ${right}, '')`);
@@ -1397,7 +1404,6 @@ export function translatePostgresSql(input: string) {
   sql = sql.replace(/\bis\s+distinct\s+from\b/gi, "is not");
   sql = sql.replace(/\bis\s+not\s+distinct\s+from\b/gi, "is");
   sql = sql.replace(/\bdistinct\s+on\s*\(([^)]*)\)/gi, "distinct");
-  sql = sql.replace(/\bilike\b/gi, "like");
   sql = sql.replace(/\s+collate\s+(?:"C"|\bC\b)/gi, "");
   sql = sql.replace(/\bin\s+\?/gi, "in (select value from json_each(?))");
   sql = sql.replace(/\bstring_agg\s*\(/gi, "group_concat(");

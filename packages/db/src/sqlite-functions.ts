@@ -604,6 +604,38 @@ export function registerSqliteFunctions(db: SQLiteDatabase) {
     }
     return current === undefined ? 0 : 1;
   });
+  const likeMatch = (pattern: unknown, value: unknown, escape: unknown, insensitive: boolean) => {
+    if (pattern == null || value == null) return null;
+    const esc = String(escape || "\\");
+    let source = "";
+    const text = String(pattern);
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i]!;
+      if (c === esc && i + 1 < text.length) {
+        source += text[i + 1]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        i++;
+      } else if (c === "%") source += "[\\s\\S]*";
+      else if (c === "_") source += "[\\s\\S]";
+      else source += c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    return new RegExp(`^${source}$`, insensitive ? "iu" : "u").test(String(value)) ? 1 : 0;
+  };
+  fn(
+    "like",
+    (...args) => {
+      const [pattern, value, escape = "\\"] = args;
+      return likeMatch(pattern, value, escape, false);
+    },
+    { varargs: true },
+  );
+  fn("pg_ilike", (value, pattern) => likeMatch(pattern, value, "\\", true));
+  fn("array_to_string", (value, delimiter) => {
+    if (value == null) return null;
+    return arrayValue(value)
+      .filter((item) => item != null)
+      .map(String)
+      .join(String(delimiter ?? ""));
+  });
   fn("jsonb_array_length", (value) => (value == null ? null : arrayValue(value).length));
   fn(
     "jsonb_build_object",

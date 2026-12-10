@@ -91,6 +91,23 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
     }
   });
 
+  test("PostgreSQL LIKE and ILIKE keep their case and escape semantics", async () => {
+    expect(translatePostgresSql("select body ilike ? from messages")).toBe("select pg_ilike(body, ?) from messages");
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      const rows = (await handle.db.execute(sql`
+        select
+          case when 'abc' like 'a%' then 1 else 0 end as sensitive_match,
+          case when 'abc' like 'A%' then 1 else 0 end as sensitive_miss,
+          case when 'abc' ilike 'A%' then 1 else 0 end as insensitive_match,
+          case when 'a_c' like 'a\_c' then 1 else 0 end as escaped_literal
+      `)) as unknown as Record<string, number>[];
+      expect(rows[0]).toEqual({ sensitive_match: 1, sensitive_miss: 0, insensitive_match: 1, escaped_literal: 1 });
+    } finally {
+      await handle.close();
+    }
+  });
+
   test("PostgreSQL locking clauses and bare unnest aliases are translated away", () => {
     expect(translatePostgresSql("select * from runs for update of runs")).toBe("select * from runs ");
     expect(translatePostgresSql("select a.id from x cross join lateral unnest(x.ids) as a(id)")).toBe(
