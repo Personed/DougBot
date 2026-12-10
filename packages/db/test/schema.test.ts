@@ -32,6 +32,7 @@ describe("migrations", () => {
           and t.name not like 'sqlite_%'
           and t.name not like '%drizzle%'
           and t.name not like 'pg\_timezone\_names'
+          and t.name not like 'information\_schema\_%'
           and t.name not in ('users', 'sessions', 'accounts', 'verifications', 'organizations', 'waitlist_entries', 'partner_waitlist_entries', 'company_requests', 'push_devices', 'instance_telemetry', 'instance_server_update', 'instance_secrets', 'instance_push', 'push_relay_instances', 'composio_relay_installations', 'composio_relay_accounts', 'composio_relay_triggers', 'composio_relay_usage_days', 'instance_composio_relay', 'jev_relay_trials', 'instance_jev_trial', 'jev_thresholds', 'signup_settings', 'claude_auth_settings', 'early_access_invitations', 'oauth_app_clients', 'connector_sign_ins', 'agent_twins', 'phone_lines', 'person_phones', 'wallet_relay_installations', 'instance_wallet_relay', 'instance_house_key', 'wallet_charges', 'wallet_relay_ai_charges', 'wallet_relay_sessions', 'wallet_relay_holds', 'marketplace_feed_submissions', 'marketplace_feed_items', 'marketplace_feed_remote', 'instance_marketplace_feed')
           and not exists (
             select 1 from pragma_table_info(t.name) c
