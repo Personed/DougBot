@@ -3,8 +3,6 @@
 # Copy `.env.example` to `.env`, set the required secrets documented there, then run:
 #   docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 
-name: talos
-
 services:
   dougbot:
     build:
@@ -85,4 +83,3 @@ networks:
 
 volumes:
   talos-data:
-    name: talos-data

@@ -66,10 +66,10 @@ curl -i http://127.0.0.1:3000/api/health
 curl -i -H "apikey: $KEY" http://127.0.0.1:18080/status
 curl -i -H "apikey: $KEY" http://127.0.0.1:18080/qr
 docker compose -f docker-compose.prod.yml --env-file .env logs dougbot | grep -E 'applying database migrations|listening'
-docker stats --no-stream talos-dougbot-1 talos-whatsmeow-1
+docker stats --no-stream $(docker compose -f docker-compose.prod.yml --env-file .env ps -q)
 ```
 
-Os dados sobrevivem a recriações no volume nomeado `talos-data`. Para apagar intencionalmente sessão, histórico e arquivos:
+Os dados sobrevivem a recriações no volume nomeado do projeto Compose. Como o projeto não fixa `name` nem um nome externo de volume, duas instalações em diretórios diferentes não compartilham bancos nem sessões por acidente. Para apagar intencionalmente sessão, histórico e arquivos:
 
 ```sh
 docker compose -f docker-compose.prod.yml --env-file .env down -v
@@ -85,9 +85,9 @@ Decisões do manifesto:
 - O gateway é um serviço Go compilado de `gateway/whatsmeow`.
 - Os dois serviços escutam na porta 80 porque a Vertra exige essa porta para apps web; `PORT`, `HOST` e `NODE_ENV` não são declarados em `env` porque a plataforma reserva esses nomes.
 - `DOUGBOT_SECRET` e `WHATSAPP_GATEWAY_KEY` são gerados uma vez pela plataforma e compartilhados apenas entre os dois serviços.
-- O gateway fica publicado na web porque a comunicação app-para-app da Vertra usa URL pública. As rotas de sessão/envio exigem `apikey`; `/health` é o único endpoint público sem segredo.
-- Cada serviço publicado precisa de no mínimo 512 MB reservados na Vertra. Em execução o template volta a reservar 1024 MB no total, embora o consumo real medido no boot seja ~155 MiB.
-- A primeira compilação do front-end é mais alta que o runtime: `vite build --mode vertra` teve pico de 3.150.088 KiB e passou em um cgroup de 3584 MB com 3 vCPUs. Por isso o deploy inicial abaixo usa 3584 MB para `dougbot` e 512 MB para `whatsmeow`; depois do boot o app é reduzido para 512 MB.
+- O gateway fica publicado na web porque a comunicação app-para-app da Vertra usa URL pública. As rotas de sessão/envio exigem `apikey`; `/health` é o único endpoint público sem segredo. Tokens de instância e segredos de webhook não aparecem em paths porque o Analytics da Vertra mostra rotas: as rotas de instância usam o hash SHA-256 do token e o webhook usa path fixo com autenticação em header.
+- Cada serviço publicado precisa de no mínimo 512 MB reservados na Vertra. O valor recomendado do app no template é 3584 MB para que até um deploy aceito com os padrões do painel termine a primeira compilação; depois do boot ele é reduzido para 512 MB, e a stack reserva 1024 MB no total embora o consumo real medido seja ~155 MiB.
+- A primeira compilação do front-end é mais alta que o runtime: `vite build --mode vertra` teve pico de 3.150.088 KiB e passou em um cgroup de 3584 MB com 3 vCPUs. Por isso o deploy inicial abaixo usa 3584 MB para `dougbot` e 512 MB para `whatsmeow`; depois do boot o app é reduzido para 512 MB. O build também gera o runner e o instalador de computadores servidos pelo app.
 - O app e o gateway têm discos `/app` separados. Isso é suficiente: mídia enviada ao WhatsApp trafega por multipart HTTP; o compartilhamento de filesystem do compose é apenas uma otimização local.
 
 ### Primeira criação do template
