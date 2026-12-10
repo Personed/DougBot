@@ -224,7 +224,10 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   };
 
   const executePrepared = async (text: string, params: unknown[], method: string, objectRows = false) => {
-    tracingLogger.logQuery(text as never, params as never);
+    // PostgreSQL drivers open and close transactions outside Drizzle's query logger; SQLite's
+    // transaction control is SQL here, but it is not a round trip the query budgets count.
+    if (!/^\s*(?:begin|commit|rollback|savepoint|release)\b/i.test(text))
+      tracingLogger.logQuery(text as never, params as never);
     const addColumn =
       /^\s*alter\s+table\s+(?:"([^"]+)"|([a-z_]\w*))\s+add\s+column\s+if\s+not\s+exists\s+(?:"([^"]+)"|([a-z_]\w*))/i.exec(
         text,
