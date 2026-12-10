@@ -327,8 +327,20 @@ export function setupDom() {
     resetWindow(s());
     // Let React's scheduler finish work queued by the file's last test (it runs on a MessageChannel
     // task and reads `window.event`); detaching first made it throw "window is not defined" between
-    // files, now and then.
-    for (let i = 0; i < 3; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+    // files, now and then. Flush that same queue, not only the timer queue behind it: a channel we
+    // post after React's own is answered after it, and the loop catches work a task schedules again.
+    for (let i = 0; i < 10; i++) {
+      await new Promise<void>((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+          channel.port1.close();
+          channel.port2.close();
+          resolve();
+        };
+        channel.port2.postMessage(null);
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     detachDom();
   });
 }
