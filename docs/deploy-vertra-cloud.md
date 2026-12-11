@@ -104,9 +104,9 @@ Medidas desta branch em 2026-12-11:
 | Histórico git local | `size-pack` 271,40 MiB; não entra no tarball de uma branch |
 | `git archive` completo da `main`, tar sem compressão | 320.870.400 bytes (306,0 MiB) |
 | `git archive` completo da `main`, zip comprimido | 67.295.650 bytes (64,2 MiB), ainda assim sujeito ao erro porque o limite é do conteúdo descompactado |
-| Árvore `deploy/vertra` gerada | 83.923.124 bytes (80,0 MiB) de conteúdo, 4.147 arquivos |
-| `git archive` da `deploy/vertra`, tar sem compressão | 87.265.280 bytes (83,2 MiB) |
-| `git archive` da `deploy/vertra`, tar.gz estilo codeload | 27.173.403 bytes (25,9 MiB) |
+| Árvore `deploy/vertra` gerada | 83.926.881 bytes (80,0 MiB) de conteúdo, 4.148 arquivos |
+| `git archive` da `deploy/vertra`, tar sem compressão | 87.275.520 bytes (83,2 MiB) |
+| `git archive` da `deploy/vertra`, tar.gz estilo codeload | 27.174.288 bytes (25,9 MiB) |
 
 O fluxo definitivo é:
 
