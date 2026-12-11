@@ -79,7 +79,9 @@ export function AuthShell({ children, languages = true }: { children: ReactNode;
         </header>
         {children}
       </main>
-      <footer className="auth__footer">{t("brand.login.poweredBy", { defaultValue: "Powered by Vertra" })}</footer>
+      <footer className="auth__footer">
+        {t("brand.login.footer", { defaultValue: "TALOS // Autonomous Intelligence Engine" })}
+      </footer>
     </div>
   );
 }

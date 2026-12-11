@@ -46,12 +46,12 @@ const ACCOUNT: SignInOptions = { account: true, password: true, providers: [], c
 const NEW: SignInOptions = { account: false, password: false, providers: [], canSignUp: true };
 
 describe("the TALOS sign-in identity", () => {
-  test("carries the wordmark, system line and Vertra footer", async () => {
+  test("carries the wordmark, system line and engine footer", async () => {
     const { api } = authApi(ACCOUNT);
     await renderApp("/login", { api });
     expect(document.querySelector(".auth__wordmark")?.textContent).toBe("T A L O S");
     expect(document.querySelector(".auth__tagline")?.textContent).toBe("AUTONOMOUS INTELLIGENCE SYSTEM");
-    expect(document.querySelector(".auth__footer")?.textContent).toBe("Powered by Vertra");
+    expect(document.querySelector(".auth__footer")?.textContent).toBe("TALOS // Autonomous Intelligence Engine");
   });
 });
 
