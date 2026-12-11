@@ -1,13 +1,14 @@
 name: Desktop
 
 # The desktop app for macOS, Windows and Linux (Electron, docs/adr/doug-0104-desktop-electron.md). Started by hand on
-# main with `release` = fix/feature/major: one job bumps the version (patch/minor/major) in apps/desktop/package.json,
+# main with `release` = fix/feature/major, or automatically in `auto` mode after main's CI succeeds and shipped files
+# changed: one job bumps the version (patch/minor/major) in apps/desktop/package.json,
 # commits and tags `desktop-v<version>` on main; jobs build it with electron-vite and electron-builder (macOS
 # universal, signed with our Developer ID and notarized when the Apple secrets are set, ad-hoc signed without them;
 # Windows NSIS for x64 and ARM64 from one run, so one update manifest; Linux AppImage and deb, each for x64 and ARM64
 # on a runner of that architecture); one job publishes every file in the GitHub Release (the server reads those
 # names, apps/server routes/desktop.ts: the downloads, and the update feed `electron-updater` reads, which hands out
-# the manifests electron-builder wrote beside the builds; TALOS: `auto` is started by deploy/desktop/auto-release.sh):
+# the manifests electron-builder wrote beside the builds; TALOS: `auto` is the release mode automatic runs use):
 #   macOS    TALOS_<v>_universal.dmg (+ .sha256, .blockmap), TALOS_<v>_universal.zip (+ .blockmap), latest-mac.yml
 #   Windows  TALOS_<v>_x64-setup.exe, TALOS_<v>_arm64-setup.exe (+ .sha256, .blockmap), latest.yml
 #   Linux    TALOS_<v>_{amd64,arm64}.deb (+ .sha256), TALOS_<v>_{amd64,arm64}.AppImage (+ .sha256, .blockmap),
@@ -17,17 +18,22 @@ name: Desktop
 # on this computer" (ADR 0066; electron-builder.yml puts them among the resources). `none` only builds the
 # current version as artifacts. `platforms` can leave systems out, also from a release: the server gives each
 # system the newest release that has its download. macOS runners cost about 10x
-# Linux minutes: this runs only by hand, never per PR; pushing a tag starts nothing.
+# Linux minutes: this never runs per PR; pushing a tag starts nothing. Automatic releases follow only a successful
+# main CI run, never a direct push, and the repository variable DESKTOP_AUTO_RELEASE=off turns them off.
 # Release notes ("What's new" in the app): the `notes` input, else the version's section of
 # apps/desktop/RELEASE_NOTES.md, else the commit subjects since the last release (`release_notes` below).
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       release:
         description: "fix = 0.0.x, feature = 0.x.0, major = x.0.0; none = build only, no release"
         type: choice
         # TALOS: `current` releases the version main already has, without a version commit; `auto` the next patch
-        # on top of main, started by deploy/desktop/auto-release.sh (see the version job).
+        # on top of main, used by the automatic workflow_run gate (see the version job).
         options: [fix, feature, major, none, current, auto]
         default: fix
       notes:
@@ -45,14 +51,90 @@ on:
         default: false
 
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: desktop-${{ github.event.workflow_run.head_branch || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  # The automatic path releases the exact commit whose CI succeeded, only for shipped-code changes. Bot and
+  # release commits are ignored so a release can't start the next one; a human workflow_dispatch keeps its inputs.
+  decide:
+    name: Automatic release gate
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+      release: ${{ steps.gate.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Decide whether this run releases
+        id: gate
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          WORKFLOW_EVENT: ${{ github.event.workflow_run.event }}
+          INPUT_RELEASE: ${{ inputs.release }}
+          AUTO_RELEASE: ${{ vars.DESKTOP_AUTO_RELEASE }}
+        run: |
+          proceed=false
+          release=${INPUT_RELEASE:-fix}
+          reason=""
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            proceed=true
+          elif [ "$EVENT_NAME" = workflow_run ]; then
+            release=auto
+            if [ "$WORKFLOW_CONCLUSION" != success ]; then
+              reason="CI did not succeed"
+            elif [ "$WORKFLOW_EVENT" != push ]; then
+              reason="CI was not started by a push to main"
+            elif [ "$(printf '%s' "$AUTO_RELEASE" | tr '[:upper:]' '[:lower:]')" = off ]; then
+              reason="DESKTOP_AUTO_RELEASE=off"
+            else
+              subject=$(git log -1 --format=%s HEAD)
+              author=$(git log -1 --format='%an <%ae>' HEAD)
+              # Only Actions' own release commits are bot-skipped: Devin-authored product changes still ship.
+              if printf '%s' "$author" | grep -q '^github-actions\[bot\] '; then
+                reason="GitHub Actions release commit: $author"
+              else
+                case "$subject" in
+                  "chore(desktop)"*|"chore(release)"*) reason="release commit: $subject" ;;
+                esac
+              fi
+              if [ -z "$reason" ]; then
+                if git rev-parse -q --verify HEAD^2 > /dev/null; then
+                  files=$(git diff --name-only HEAD^1 HEAD)
+                else
+                  files=$(git diff-tree --no-commit-id --name-only -r HEAD)
+                fi
+                shipped=$(printf '%s\n' "$files" | grep -E '^(apps/(desktop|web|server)|packages)/' || true)
+                if [ -n "$shipped" ]; then
+                  proceed=true
+                else
+                  reason="no shipped files changed"
+                fi
+              fi
+            fi
+          else
+            reason="unsupported event $EVENT_NAME"
+          fi
+          if [ "$proceed" = true ]; then
+            echo "Proceeding with release=$release"
+          else
+            echo "::notice::Desktop release skipped: $reason"
+          fi
+          echo "proceed=$proceed" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
   version:
+    needs: decide
+    if: needs.decide.outputs.proceed == 'true'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
@@ -67,21 +149,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       # An inspector build is for measuring on one Mac: never a version anyone updates to.
       - name: Refuse an inspector build as a release
-        if: ${{ inputs.inspector && inputs.release != 'none' }}
+        if: ${{ inputs.inspector && needs.decide.outputs.release != 'none' }}
         run: |
           echo "::error::The inspector build is a test build: run it with release = none"
           exit 1
 
       # Before any build, so a failed bump costs no build minutes.
       - name: Bump the version, commit and tag
-        if: ${{ inputs.release && inputs.release != 'none' }}
+        if: ${{ needs.decide.outputs.release != 'none' }}
         shell: bash
         env:
-          RELEASE: ${{ inputs.release }}
+          RELEASE: ${{ needs.decide.outputs.release }}
           NOTES: ${{ inputs.notes }}
           HAS_KEY: ${{ secrets.RELEASE_DEPLOY_KEY != '' }}
           GH_TOKEN: ${{ github.token }}
@@ -105,7 +188,7 @@ jobs:
           # sync), so this fork never edits the version lines the upstream changes: only a tag goes up, with this
           # job's own token, and no deploy key is needed. The tag is `talos-desktop-v<version>`: the upstream's
           # `desktop-v*` tags come with the sync and name other commits (apps/server/src/routes/desktop.ts reads ours).
-          # TALOS: `auto` is what deploy/desktop/auto-release.sh starts once production runs new code, so the app's
+          # TALOS: `auto` is what the automatic workflow_run gate starts after main's CI succeeds, so the app's
           # built-in server never lags behind the site. It needs no version commit on main: when main's version is
           # already released, the next patch goes in a commit of its own on top of main, reachable only from its tag
           # (the builds check the tag's commit out). A version a person wrote on main (with its notes in
