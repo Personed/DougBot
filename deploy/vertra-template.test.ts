@@ -56,7 +56,7 @@ describe("Vertra unified-service template", () => {
     expect(build).toContain("CGO_ENABLED=0");
   });
 
-  test("keeps the uncompressed code-service archive below Vertra's 100 MB ceiling", () => {
+  test("keeps the uncompressed code-service archive inside the conservative deploy budget", () => {
     expect(existsSync(resolve(root, ".vertraignore"))).toBe(true);
     const tracked = gitFiles([]);
     const ignored = new Set(gitFiles(["-c", "-i", "--exclude-from=.vertraignore"]));
