@@ -1,0 +1,4 @@
+---
+name: tecnicas-de-movimento-e-camera
+description: Movimento e câmera de produtora humana em todo vídeo editado. Speed ramp por remapeamento de tempo com curvas suaves e rampas em chicote (whip), Smooth e Easy Ease em toda animação (nunca linear), câmera virtual com intenção (corte seco na troca, jump cut com delta de escala de pelo menos 1,40x ou coberto, rosto sempre inteiro, drift sutil), kinetic lettering sincronizado por alinhamento forçado na voz final, fora da boca e do rosto e dentro da safe zone, sem palavra curta sozinha e com a última palavra parada pelo menos 0,45 s, e motion blur por ângulo de obturador (180°) que nunca atravessa um corte. Use em todo reenquadre, punch-in, transição, rampa de velocidade, letreiro ou movimento de câmera, e na revisão de qualquer vídeo com motion.
+---

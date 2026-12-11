@@ -1,0 +1,593 @@
+/*
+ * agentes for Mac (ADR 0036): the site in the app's window. `html[data-desktop]` is set
+ * by main.tsx when the app loaded it. The window has no title bar of its own: its three buttons float over
+ * the top-left corner (the window's own `trafficLightPosition` puts them in the middle of these 48px).
+ */
+:root {
+  /*
+   * The app sets --app-zoom with ⌘+/⌘− (electron/main/main-window.ts `fitPage`): the bar stays 48pt and the room for the
+   * window's buttons stays theirs, which don't zoom. 48: the ⌘K field (32) with 8 over it and 8 under it.
+   */
+  --titlebar-h: calc(48px / var(--app-zoom, 1));
+  /* The window's close, minimize and zoom buttons. */
+  --titlebar-lights: calc(78px / var(--app-zoom, 1));
+  /* Shared top clearance for pages outside `/org/` where `.titlebar-strip` (Mac traffic lights / Windows captions) sits
+     over the page: 0 in browsers, on Linux (native frame) and in full screen. */
+  --desktop-strip-h: 0px;
+}
+html:is([data-desktop="mac"], [data-desktop="windows"]):not([data-fullscreen]) {
+  --desktop-strip-h: var(--titlebar-h);
+}
+/* Inside the workspace (below `.titlebar`) or a modal dialog, the fixed top strip does not overlap the content. */
+.shell,
+.ac-dialog {
+  --desktop-strip-h: 0px;
+}
+/* Dragging the window by its bar (ADR doug-0104): `data-tauri-drag-region` is the attribute the bar has always carried, so
+   the engine's own `app-region` goes on it and every control inside it stays clickable. The app also adds these two rules
+   to the page it loads (main-window.ts `DRAG_CSS`), so a server older than this stylesheet drags the same way. */
+html[data-desktop] [data-tauri-drag-region] {
+  -webkit-app-region: drag;
+}
+html[data-desktop]
+  [data-tauri-drag-region]
+  :is(
+    button,
+    a,
+    input,
+    textarea,
+    select,
+    [role="button"],
+    [tabindex],
+    .titlebar__nav,
+    .titlebar__workspace,
+    .titlebar__search
+  ) {
+  -webkit-app-region: no-drag;
+}
+/* Floating overlays portaled to <body> can cover the 48px titlebar band: subtract them from Electron's drag region
+   without matching every button/link across the document. Use `.ni` (not full-width `.ni-wrap`) so the rest of the
+   titlebar beside the pill keeps dragging. */
+html[data-desktop]
+:is(
+  .ni,
+  .thread-panel,
+  .thread-panel__scrim,
+  .members-sheet__scrim,
+  .brw-ac.is-full,
+  .wiki-nav,
+  .wiki__scrim,
+  .shell__scrim,
+  .sidebar[data-open="true"],
+  .t3-side,
+  .t3-scrim,
+  [role="dialog"],
+  [role="alertdialog"],
+  [role="menu"],
+  [role="listbox"],
+  dialog[open],
+  [data-radix-popper-content-wrapper]
+) {
+  -webkit-app-region: no-drag;
+}
+/* Painted in software (main.tsx `data-desktop-renderer`): every blur and endless loop is a repaint on the CPU, many
+   times a second. Glass turns solid, and a loop runs once. */
+html[data-desktop-renderer="cpu"],
+html[data-desktop-renderer="cpu"] [data-theme] {
+  --glass: var(--glass-solid);
+}
+html[data-desktop-renderer="cpu"] *,
+html[data-desktop-renderer="cpu"] *::before,
+html[data-desktop-renderer="cpu"] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: painting on the CPU must beat every component's own blur */
+  -webkit-backdrop-filter: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: painting on the CPU must beat every component's own blur */
+  backdrop-filter: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: painting on the CPU must beat every component's own loop */
+  animation-iteration-count: 1 !important;
+}
+/* Pause infinite CSS animation loops when nobody is looking (`data-sight="away" | "hidden"`, ADR 0228) without
+   blocking transitions or one-shot entrance animations; leave `idle` running so active work stays visible. */
+html[data-sight="away"] *,
+html[data-sight="away"] *::before,
+html[data-sight="away"] *::after,
+html[data-sight="hidden"] *,
+html[data-sight="hidden"] *::before,
+html[data-sight="hidden"] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: pause every component animation loop when hidden or away */
+  animation-iteration-count: 1 !important;
+}
+/* Full screen: the Mac's buttons hide, so does their room. Linux keeps the system's own title bar: nothing floats over
+   the left end. Windows has no frame (the bar draws its buttons at the right end, DesktopWindow.tsx) but starts at the
+   Mac's inset, so the nav and workspace pills sit at the same place on both (that room is the window's drag handle). */
+html[data-fullscreen],
+html[data-desktop="linux"] {
+  --titlebar-lights: 12px;
+}
+
+/*
+ * The bar (docs/adr/doug-0055-redesign-vidro.md): the page's own ground, no hairline, glass pills on it. Three columns:
+ * the sidebar toggle, back and forward in one pill and the workspace pill on the left; "Search or ask" centred on the
+ * window (the sides take the same room, so the middle is the window's middle while they fit); on Windows the window's
+ * buttons at the end, full height at the edge. Agora is the nav pill's last button: no lone round button at the end.
+ */
+.titlebar {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 420px) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 12px;
+  height: var(--titlebar-h);
+  --titlebar-end-pad: 12px;
+  padding: 0 var(--titlebar-end-pad) 0 var(--titlebar-lights);
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html[data-desktop="windows"] .titlebar {
+  --titlebar-end-pad: 0px;
+  padding-right: 0;
+}
+.titlebar__start,
+.titlebar__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+}
+/* Each part in its own column: the lab's shape hides the search while the conversations are open (lab.css), and a
+   grid that placed them by order would then move the end, with Windows' buttons, into the middle column. */
+.titlebar__start {
+  grid-column: 1;
+  justify-self: start;
+}
+.titlebar__end {
+  grid-column: 3;
+  justify-content: flex-end;
+  justify-self: end;
+}
+/* The sidebar toggle, back and forward: one glass pill, three round buttons in it. */
+.titlebar__nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+}
+.titlebar__nav > .ac-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 999px;
+  color: var(--vd-ink-2);
+}
+.titlebar__nav > .ac-btn:hover {
+  background: var(--vd-chosen);
+  color: var(--vd-ink);
+}
+.titlebar__nav > .ac-btn[aria-expanded="true"] {
+  color: var(--vd-ink);
+}
+/* Title-bar navigation tooltip with shortcut pills (NavShortcutTip): high-contrast keys on the ink plate. */
+.titlebar__tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.titlebar__tip-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.titlebar__tip .ac-kbd {
+  background: color-mix(in srgb, var(--on-ink, var(--bg)) 18%, transparent);
+  color: var(--on-ink, var(--bg));
+  opacity: 0.9;
+  box-shadow: none;
+}
+.titlebar__workspace {
+  display: flex;
+  min-width: 0;
+  max-width: 240px;
+}
+/* The workspace switcher in the bar (WorkspaceSwitcher.tsx `bar`): one line, 32 high, the logo at 22. */
+.vd-wspill.vd-wspill--bar {
+  flex: 0 1 auto;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+}
+.vd-wspill--bar .sidebar__brand-logo {
+  flex: none;
+  border-radius: 7px;
+}
+.vd-wspill--bar .vd-wspill__text b {
+  font-size: 13.5px;
+}
+/* "Search or ask": a glass pill as the sidebar's own, with ⌘K at its end. */
+.titlebar__search {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  /* Centred on the window, not on the room between the paddings (the Mac's buttons take more on the left). */
+  transform: translateX(calc((var(--titlebar-end-pad) - var(--titlebar-lights)) / 2));
+  border: 0;
+  border-radius: 999px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  font: inherit;
+  font-size: 13px;
+  line-height: normal;
+  color: var(--vd-ink-3);
+  cursor: pointer;
+}
+.titlebar__search > .ac-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.titlebar__search-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.titlebar__search-keys {
+  flex: none;
+  font-size: 11px;
+  color: var(--vd-ink-3);
+}
+.titlebar__search:hover {
+  background: var(--vd-chosen);
+  color: var(--vd-ink-2);
+}
+html:not([data-pointer]) .titlebar__search:focus-visible {
+  outline: 2px solid var(--vd-accent);
+  outline-offset: 2px;
+}
+/* Agora, the nav pill's last button: as round and quiet as back and forward beside it. */
+.titlebar__nav .titlebar__agora.ac-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  color: var(--vd-ink-2);
+}
+.titlebar__nav .titlebar__agora.ac-btn:hover {
+  background: var(--vd-chosen);
+  color: var(--vd-ink);
+}
+
+/* Windows' caption buttons (DesktopWindow.tsx): Windows' own widths (46) and thin glyphs, full height at the edge, in
+   the ink's colors; close turns red under the pointer, as the system's does. */
+.winbtns {
+  display: flex;
+  align-self: stretch;
+  height: var(--titlebar-h);
+  margin-left: 4px;
+}
+.winbtns__btn {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--titlebar-h);
+  height: 100%;
+  color: var(--vd-ink-2);
+  cursor: default;
+}
+.winbtns__btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  shape-rendering: geometricPrecision;
+}
+.winbtns__btn:hover {
+  background: var(--vd-pill);
+  color: var(--vd-ink);
+}
+.winbtns__btn:active {
+  background: var(--vd-chosen);
+}
+.winbtns__btn--close:hover,
+.winbtns__btn--close:active {
+  background: #c42b1c;
+  color: #fff;
+}
+html:not([data-pointer]) .winbtns__btn:focus-visible {
+  outline: 2px solid var(--vd-accent);
+  outline-offset: -2px;
+}
+@media (max-width: 760px) {
+  .titlebar {
+    --titlebar-lights: 8px;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  html[data-desktop="windows"] .titlebar {
+    padding-right: 0;
+  }
+  .titlebar__start {
+    gap: 4px;
+  }
+  .titlebar__search {
+    transform: none;
+    padding-inline: 8px;
+  }
+  .titlebar__search-keys {
+    display: none;
+  }
+  .titlebar__workspace {
+    max-width: 112px;
+  }
+}
+@media (max-width: 520px) {
+  .vd-wspill.vd-wspill--bar {
+    padding: 0 5px;
+    gap: 0;
+  }
+  .vd-wspill--bar .vd-wspill__text,
+  .vd-wspill--bar .vd-wspill__chev {
+    display: none;
+  }
+  .winbtns {
+    align-items: center;
+    margin-left: 0;
+  }
+  .winbtns__btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Fixed overlay holding Windows' caption buttons above scrolled content: pass pointer events through across the strip
+   so controls underneath stay clickable; only the caption buttons themselves capture clicks, while each non-workspace
+   page's own top band carries `data-tauri-drag-region` for dragging empty space. */
+.titlebar-strip {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  height: var(--titlebar-h);
+  z-index: 50;
+  pointer-events: none;
+}
+.titlebar-strip .winbtns {
+  pointer-events: auto;
+}
+/* No strip where the page doesn't drag the window: a full-screen window doesn't move, and Linux moves it by the
+   system's own title bar. There it would only take the clicks meant for what is under it (the onboarding's Back, its
+   step bar). On Windows the strip carries the window's buttons. */
+html:is([data-fullscreen], [data-desktop="linux"]) .titlebar-strip {
+  display: none;
+}
+
+/* The workspace sits under the bar; ⌘K, Agora and the sidebar toggle live in the bar, so the sidebar's row goes, and
+   in a personal workspace (ADR 0159) its Go to… row, Agora and the collapse beside the person. */
+html[data-desktop] .shell {
+  height: calc(100vh - var(--titlebar-h));
+  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh with a vh fallback for older browsers */
+  height: calc(100dvh - var(--titlebar-h));
+}
+html[data-desktop]
+  :is(.sidebar__jump-row, .sidebar__search, .sidebar__head-collapse, .sidebar__org--person .sidebar__agora) {
+  display: none;
+}
+/* The workspace switcher and the collapse are the bar's: the sidebar starts with its places (a narrow window's
+   drawer keeps them, the bar's pills then too wide for it). */
+@media (min-width: 761px) {
+  html[data-desktop] .sidebar .sidebar__brand {
+    display: none;
+  }
+  html[data-desktop] .shell .sidebar {
+    margin-top: 0;
+  }
+}
+/* Non-workspace pages (sign-in, onboarding, first run, report-a-bug, standalone error/not-found pages) all clear the
+   fixed drag strip and caption buttons through the single `--desktop-strip-h` token declared above, so Mac traffic
+   lights and Windows caption buttons never overlap top controls, while browsers, Linux and full screen add 0px. */
+
+/* The sidebar's drawer (a window zoomed in with ⌘+ narrows to it) hangs from the window's top-left corner, over the
+   title bar, and the window's buttons stay drawn on top of it: it starts under them, as the onboarding's rail does,
+   instead of the workspace card sitting behind them. */
+@media (max-width: 760px) {
+  html:is([data-desktop="mac"], [data-desktop="windows"]):not([data-fullscreen]) .shell .sidebar {
+    padding-top: calc(var(--titlebar-h) + 8px);
+  }
+}
+
+/* The agent's computer at full size fills the window, title bar included, with the window's buttons drawn over its
+   head. Unless the page really went full screen (the engine's, or the system's), it fills the room under the bar,
+   as the computer's window already centres in it. */
+html:is([data-desktop="mac"], [data-desktop="windows"]):not([data-fullscreen], :fullscreen)
+.ac-dialog.cmp-dialog.is-full {
+  top: var(--titlebar-h);
+  height: auto;
+}
+
+/*
+ * An app, not a page: the interface's own words don't select (messages, pages and
+ * fields still do), buttons keep the Mac's arrow (links keep the hand), nothing of the interface drags out
+ * as a picture of the page, and scrolling past the end doesn't bounce the whole window.
+ */
+html[data-desktop],
+html[data-desktop] body {
+  overscroll-behavior: none;
+}
+html[data-desktop] :is(.sidebar, .titlebar, nav, button, [role="button"], [role="tab"], [role="menuitem"], label) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html[data-desktop] :is(button, [role="button"], [role="tab"], [role="menuitem"], summary) {
+  cursor: default;
+}
+/* The rows that drag to reorder stay out: `draggable` is only a style hint (-webkit-user-drag: element) that this
+   rule would beat, and the web view would never start their drag. */
+html[data-desktop]
+:is(.sidebar img, .sidebar a:not([draggable="true"]), .titlebar, svg, button:not([draggable="true"])) {
+  -webkit-user-drag: none;
+}
+/* Agora in the bar: quiet silver as at the sidebar's foot (vidro.css), not the agents' colors. */
+.titlebar__agora.ac-btn :is(svg, .ac-icon) {
+  color: var(--vd-ink-2);
+  filter: grayscale(1);
+}
+/*
+ * The right-click menu's quick reactions (`MenuAt`): quiet faces at rest, so the menu stays in the brand's black, silver
+ * and lime as the app's own menus do; the one under the pointer or the keys shows its own colors. Mostly grey with a
+ * trace of each one's own color: the flat heart then reads as the same kind of glyph as the shaded others, never as a
+ * grey icon among emoji.
+ */
+html[data-desktop] .ac-menu__reaction:not(.ac-menu__reaction--more) {
+  filter: grayscale(0.72) contrast(1.06);
+  opacity: 0.9;
+  transition:
+    filter 0.12s var(--out),
+    opacity 0.12s var(--out);
+}
+html[data-desktop] .ac-menu__reaction[data-highlighted] {
+  filter: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-desktop] .ac-menu__reaction {
+    transition: none;
+  }
+}
+
+/* The title bar's workspace list (WorkspaceSwitcher.tsx `bar`): wide enough that its last row says what it does on one
+   line ("Adicionar workspace ou entrar em outra conta"), the open workspace's logo rounded as the pill's. */
+html[data-desktop] .vd-wsmenu {
+  width: 404px;
+}
+html[data-desktop] .vd-wsmenu__add .vd-wsmenu__text b {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vd-wsmenu__logo {
+  flex: none;
+  border-radius: 9px;
+}
+
+/* The last cell, every emoji: one face the size of the emoji beside it, its "+" small at its corner, in the menu's ink. */
+html[data-desktop] .ac-menu__reaction.ac-menu__reaction--more {
+  position: relative;
+  width: 32px;
+  padding-inline: 0;
+  color: var(--vd-ink-2);
+}
+html[data-desktop] .ac-menu__reaction--more > .ac-icon:first-child {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 3px;
+}
+html[data-desktop] .ac-menu__reaction--more > .ac-icon:last-child {
+  position: absolute;
+  top: 4px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  stroke-width: 3.2;
+}
+
+/* ── The workspace loading in the app (ShellGhost, docs/adr/doug-0055-redesign-vidro.md, "Abrir leve") ──
+   Laid out by the shell's own rules (lab.css), so its panels stand where the workspace's will: only the shapes inside
+   are new here. Then the workspace takes its places, what fills each panel fading up over the shapes, the conversations
+   first, the page 40 ms after, the rail 80 ms after, on the kit's tokens. Opacity only, once, never with reduced
+   motion. */
+.shell-ghost__nav-button {
+  width: 28px;
+  height: 28px;
+}
+.shell-ghost__mark {
+  border-radius: 8px;
+}
+/* The tabs' words where the real ones will stand: the first on the faces' edge, the next a tab's 6, the strip's 8 and
+   its own 6 after it. */
+.shell-ghost .lab-side__tabs {
+  gap: 20px;
+  padding-left: var(--side-in);
+}
+.shell-ghost__page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px max(24px, calc((100% - 680px) / 2));
+}
+.shell-ghost .lab-rail__button {
+  cursor: default;
+}
+.shell-ghost--plain {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 16px;
+  height: 100dvh;
+  padding: calc(var(--titlebar-h) + 12px) 16px 16px;
+  box-sizing: border-box;
+}
+.shell-ghost__side,
+.shell-ghost__main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell[data-arrives] > :is(.sidebar, .lab-side) > *,
+  html:has(.shell[data-arrives]) .titlebar__nav > *,
+  .shell[data-arrives] .shell__pages > *,
+  .shell[data-arrives] .lab-rail__group > * {
+    animation: ac-after-skeleton var(--dur-base) var(--out) both;
+  }
+  .shell[data-arrives] .shell__pages > * {
+    animation-delay: 40ms;
+  }
+  .shell[data-arrives] .lab-rail__group > * {
+    animation-delay: 80ms;
+  }
+}
+
+/* Native macOS vibrancy and Windows/Linux desktop parity drop costly continuous CSS blurs on fixed/chrome surfaces
+   while preserving `content-visibility: auto` on messages and pausing idle breathing. */
+html[data-desktop][data-shape] .shell .sidebar.lab-side,
+html[data-desktop][data-shape] .shell .sidebar.lab-side::before,
+html[data-desktop][data-shape] .shell .channel__header.lab-head,
+html[data-desktop][data-theme] .ac-composer,
+html[data-desktop="mac"][data-theme] .ac-composer,
+html[data-desktop][data-theme] .ac-composer__plus,
+html[data-desktop][data-theme] .channel__head-text,
+html[data-desktop][data-theme] .channel__acts,
+html[data-desktop][data-theme] .dm-who,
+html[data-desktop] .shell__main .ac-composer {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-desktop] .channel__messages .ac-msg {
+  contain: style;
+}
+html[data-desktop] .channel__composer,
+html[data-desktop] .channel__messages {
+  contain: style;
+}
+html[data-desktop] .ac-avatar--bot:not(.ac-avatar--xs)[data-estado="ok"] > .ac-bot:not(.ac-bot--vivo),
+html[data-desktop] .ac-avatar--bot:not(.ac-avatar--xs)[data-estado="repouso"] > .ac-bot:not(.ac-bot--vivo) {
+  animation: none;
+}

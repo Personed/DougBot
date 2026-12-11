@@ -1,0 +1,144 @@
+/*
+ * The phone's account sheet (phone.html's `conta`, docs/adr/doug-0055-redesign-vidro.md): glass from the foot of the
+ * screen, the person on top, two groups of rows and Sair. Every row is at least 44 px high (a finger's reach).
+ */
+.ac-dialog.vd-acct {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 10px 16px 20px;
+  border-radius: 28px;
+  background: var(--vd-card, var(--vd-glass));
+  box-shadow: var(--vd-shadow);
+}
+.vd-acct__grip {
+  align-self: center;
+  width: 40px;
+  height: 5px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--vd-ink) 25%, transparent);
+}
+.vd-acct__me {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 56px;
+}
+.vd-acct__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.vd-acct__who b {
+  display: block;
+  overflow: hidden;
+  color: var(--vd-ink);
+  font-size: 18px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-block-start: calc(var(--cap-top) - 11px);
+}
+@supports (top: 1lh) {
+  .vd-acct__who b {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.vd-acct__who small {
+  overflow: hidden;
+  color: var(--vd-ink-3);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vd-acct__switch.ac-btn {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+}
+.vd-acct__group {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  list-style: none;
+}
+.vd-acct__group li + li {
+  border-top: 1px solid var(--vd-rim);
+}
+.vd-acct__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--vd-ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.vd-acct__row:hover {
+  background: color-mix(in srgb, var(--vd-ink) 5%, transparent);
+}
+html:not([data-pointer]) .vd-acct__row:focus-visible,
+html:not([data-pointer]) .vd-acct__out:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: -2px;
+}
+.vd-acct__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink-2);
+}
+.vd-acct__label {
+  flex: 1;
+  min-width: 0;
+}
+.vd-acct__count {
+  color: var(--vd-ink-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.vd-acct__chev {
+  color: var(--vd-ink-3);
+}
+.vd-acct__out {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--danger);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* A phone: a sheet rising from the foot, the width of the screen. */
+@media (max-width: 760px) {
+  .ac-dialog.vd-acct {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    max-width: none;
+    max-height: calc(100dvh - 48px);
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0;
+    --ac-dialog-place: translate(0, 0);
+  }
+}

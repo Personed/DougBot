@@ -1,0 +1,270 @@
+/* A generated picture or video in its frame (`GenCard`, docs/adr/doug-0011-media-generation.md, addendum 2026-12-08):
+   the picture on a dark ground in both themes (the wait and the arrival are drawn on it), its foot in the theme's
+   card. As wide as a lone picture's tile, never taller than 440 for a tall one. */
+.gen-card {
+  --gen-ground: rgb(22 25 28);
+  width: max(288px, min(416px, calc(440px * var(--gen-ratio))));
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--raised);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--line2);
+}
+.gen-card__view {
+  position: relative;
+  aspect-ratio: var(--gen-ratio);
+  background: var(--gen-ground);
+}
+.gen-card__track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.gen-card__track::-webkit-scrollbar {
+  display: none;
+}
+.gen-card__slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: center;
+}
+/* The picture: the whole of it on the ground, a click opening the viewer. */
+.gen-card__open {
+  all: unset;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+html:not([data-pointer]) .gen-card__open:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: -2px;
+}
+.gen-card__open img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* A video is its file's player, filling the slide. */
+.gen-card__slide > .artifact-tile {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* The wait and the arrival: canvases over the slide, their cells square. */
+.gen-card__wait,
+.gen-card__wait canvas,
+.gen-card__arrival {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gen-card__wait canvas,
+.gen-card__arrival {
+  image-rendering: pixelated;
+}
+.gen-card__arrival {
+  pointer-events: none;
+}
+/* Words the pixel font can't write (another script): the kit's own type where the pixel words would be. */
+.gen-card__words {
+  position: absolute;
+  inset-inline: var(--space-4);
+  top: calc(42% + 46px);
+  color: rgb(223 229 234 / 0.92);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.gen-card__failed {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  color: rgb(223 229 234 / 0.75);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* The gallery: arrows on its sides (on a pointer that hovers, only while over it), "1 / 4" and the dots. */
+.gen-card__arrow {
+  all: unset;
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(14 16 18 / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  translate: 0 -50%;
+  cursor: pointer;
+  transition:
+    opacity 0.2s var(--out),
+    background 0.2s var(--out);
+}
+.gen-card__arrow:hover {
+  background: rgb(14 16 18 / 0.75);
+}
+html:not([data-pointer]) .gen-card__arrow:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.gen-card__arrow--prev {
+  left: var(--space-3);
+}
+.gen-card__arrow--next {
+  right: var(--space-3);
+}
+.gen-card__arrow[disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .gen-card__view .gen-card__arrow:not([disabled]) {
+    opacity: 0;
+  }
+  .gen-card__view:is(:hover, :focus-within) .gen-card__arrow:not([disabled]) {
+    opacity: 1;
+  }
+}
+.gen-card__count {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding-inline: var(--space-2);
+  border-radius: 999px;
+  color: #fff;
+  background: rgb(14 16 18 / 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.gen-card__dots {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: 999px;
+  background: rgb(14 16 18 / 0.45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  translate: -50% 0;
+}
+.gen-card__dots button {
+  all: unset;
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.45);
+  cursor: pointer;
+  transition:
+    width 0.2s var(--out),
+    background 0.2s var(--out);
+}
+.gen-card__dots button[aria-current="true"] {
+  width: 16px;
+  background: #fff;
+}
+html:not([data-pointer]) .gen-card__dots button:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+/* The foot: the model's mark in a lens, its name and how it was made, the price large, "Usar na Mídia". */
+.gen-card__foot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.gen-card__face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.gen-card__lines {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.gen-card__model {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.gen-card__facts {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.gen-card__cost {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+.gen-card__cost strong {
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.gen-card__cost span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.gen-card__sep {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  background: var(--line);
+}
+/* The thin bar while it is made, on the picture's bottom edge, over the foot's line. */
+.gen-card__bar {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 2px;
+  pointer-events: none;
+}
+.gen-card__edge {
+  position: relative;
+  height: 0;
+}

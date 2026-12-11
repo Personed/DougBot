@@ -1,0 +1,73 @@
+/* An agent's own mailbox (docs/adr/doug-0134-agent-mailbox.md): its address, routine and what arrived. */
+.agent-inbox__new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+
+/* An address is read and copied whole: it wraps at its dots and @, never cut. */
+.agent-inbox__addr {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* Beside its copy button the address's first line sits on the button's middle, as a dialog title beside its actions. */
+.agent-inbox__address > .agent-inbox__addr {
+  padding-block: calc((var(--control-h-sm) - 22px) / 2);
+}
+/* "Ver rotina" beside the routine's chip is the chip's size, so the pair reads as one line, not a heading. */
+.agent-inbox__routine .ac-link {
+  font-size: var(--control-fs-sm);
+  line-height: 22px;
+}
+
+.agent-inbox__row--unread .ac-row__title {
+  font-weight: 600;
+}
+
+.agent-inbox__message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.agent-inbox__people {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.agent-inbox__people dt {
+  color: var(--muted);
+}
+
+.agent-inbox__people dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.agent-inbox__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.agent-inbox__files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The dialog's body spaces the mailbox's parts (`--form-gap`); inline in the conversation's right pane, as its "E-mail"
+   tab, the pane's own column does the same: what the mailbox is for, then the mailbox. */
+.agent-inbox--pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+.agent-inbox--pane > .vd-muted {
+  margin: 0;
+}

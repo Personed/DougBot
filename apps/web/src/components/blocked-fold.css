@@ -1,0 +1,14 @@
+/* A message from someone the signed-in person blocked, folded in the conversation (docs/adr/doug-0120-report-and-block.md). */
+.blocked-fold {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--row-py, var(--space-2)) var(--page-x, var(--space-4));
+  min-width: 0;
+}
+
+.blocked-fold__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

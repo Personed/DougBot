@@ -1,0 +1,745 @@
+/*
+ * Lab Home ("Meu Mural Clean", docs/adr/doug-0045-simple-mode.md, ADR 0108, ADR 0135):
+ * Calm Bento grid with the team's daily priority lanes on top ("Dia da equipe"), personal portal tasks when active,
+ * and a balanced bottom Bento row (Esperando você + Aprovados p/ agendar, compact Em revisão, Trabalhando agora + Rotinas).
+ */
+
+.lab-home {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 24px 40px;
+}
+
+.lab-home__wrap {
+  max-width: 1120px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.lab-home__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  min-width: 0;
+}
+
+.lab-home__greet {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.lab-home__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.lab-home__subtitle,
+.lab-home__status {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.lab-home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.lab-mural__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lab-mural__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--lab-raised, var(--surface-raised));
+  box-shadow: inset 0 0 0 1px var(--lab-hair, var(--line));
+}
+html[data-shape="lab"] .lab-mural__tile {
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  background:
+    var(--lab-card-bg) padding-box,
+    var(--lab-card-rim) border-box;
+  box-shadow: var(--lab-card-shadow);
+  transition:
+    opacity var(--dur-base) var(--out),
+    transform var(--dur-base) var(--out),
+    box-shadow var(--dur-base) var(--out);
+}
+html[data-shape="lab"] .lab-mural__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--spec-x, 50%) var(--spec-y, 50%),
+    var(--lab-pointer-spec, rgba(255, 255, 255, 0.08)),
+    transparent 68%
+  );
+  transition: opacity var(--dur-base) var(--out);
+}
+html[data-shape="lab"] .lab-mural__tile[data-spec-hot="1"]::after {
+  opacity: 1;
+}
+
+.lab-mural__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.lab-mural__head-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.lab-mural__controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.lab-mural__seg {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lab-mural__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.lab-mural__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--lab-control, var(--raised));
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lab-mural__more {
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease;
+}
+
+.lab-mural__more:hover {
+  color: var(--ink);
+  background: var(--lab-hover, var(--side-hover));
+}
+
+html:not([data-pointer]) .lab-mural__more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.lab-mural__empty {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ── Side-by-side clean person lanes (Hero Team Agenda & Portal Tasks) ── */
+.lab-mural__lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: start;
+  gap: 16px 20px;
+  min-width: 0;
+}
+
+.lab-mural__lane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lab-mural__lane-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--lab-hair, var(--line));
+  min-width: 0;
+}
+
+.lab-mural__lane-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lab-mural__lane-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lab-mural__queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lab-mural__task {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  min-width: 0;
+  transition: background var(--dur-fast) ease;
+}
+
+.lab-mural__task:hover {
+  background: var(--lab-hover, var(--side-hover));
+}
+
+.lab-mural__grip {
+  flex: none;
+  cursor: grab;
+  touch-action: none;
+  opacity: 0.35;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.lab-mural__task:hover .lab-mural__grip,
+.lab-mural__task:focus-within .lab-mural__grip,
+.lab-mural__task[data-lifted] .lab-mural__grip {
+  opacity: 1;
+}
+
+@media (pointer: coarse) {
+  .lab-mural__grip {
+    opacity: 0.7;
+  }
+}
+
+.lab-mural__task[data-lifted] {
+  z-index: 2;
+  background: var(--surface, var(--lab-control));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.lab-mural__task[data-drop]::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.lab-mural__task[data-drop="before"]::before {
+  top: -1px;
+}
+
+.lab-mural__task[data-drop="after"]::before {
+  bottom: -1px;
+}
+
+body.queue-dragging,
+body.queue-dragging * {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.lab-mural__num {
+  flex: none;
+  min-width: 1.5ch;
+  padding-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.lab-mural__task-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+html:not([data-pointer]) .lab-mural__task-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.lab-mural__task-title {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lab-mural__task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.lab-mural__task-meta > span:not(:first-child)::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.lab-mural__tone-late {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.lab-mural__tone-now {
+  color: var(--info);
+  font-weight: 600;
+}
+
+/* ── Bottom Bento row (Waiting, Compact Review, Agents + Routines) ── */
+.lab-mural__bento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.lab-mural__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lab-mural__list--compact {
+  gap: 4px;
+}
+
+.lab-mural__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  min-width: 0;
+  transition: background var(--dur-fast) ease;
+}
+.lab-mural__row > :nth-child(n + 3) {
+  align-self: center;
+}
+
+.lab-mural__row:hover {
+  background: var(--lab-hover, var(--side-hover));
+}
+
+html:not([data-pointer]) .lab-mural__row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+
+.lab-mural__row--static {
+  cursor: default;
+}
+
+.lab-mural__row--static:hover {
+  background: transparent;
+}
+
+.lab-mural__row--static > button {
+  flex: none;
+}
+
+/* What a routine found (doug-0165): its row, then Feito and Amanhã under its text, from the text's start (the lead,
+   24 or 28, plus the row's 12 and its 10 gap). */
+.lab-mural__alert-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 12px 10px 46px;
+}
+.lab-mural__alert:has(.lab-mural__lead--icon) .lab-mural__alert-acts {
+  padding-left: 50px;
+}
+.lab-mural__alert > .lab-mural__row {
+  padding-bottom: 6px;
+}
+/* What a routine found says why it matters (doug-0165): two lines of it, never cut at the first. */
+.lab-mural__alert .lab-mural__row-detail {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+.lab-mural__row--tight {
+  min-height: 40px;
+  padding: 6px 8px;
+}
+
+.lab-mural__row--media {
+  align-items: flex-start;
+}
+
+.lab-mural__lead {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lab-mural__row > .lab-mural__lead:not(.lab-mural__lead--icon) {
+  line-height: 18.9px;
+  translate: 0 calc(9.45px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .lab-mural__row > .lab-mural__lead:not(.lab-mural__lead--icon) {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+
+.lab-mural__lead--icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--lab-control, var(--raised));
+  color: var(--muted);
+}
+
+.lab-mural__row-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lab-mural__row-title {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-mural__row:has(> .lab-mural__lead--icon) .lab-mural__row-title {
+  margin-block-start: calc(var(--cap-top) - 9.45px);
+}
+@supports (top: 1lh) {
+  .lab-mural__row:has(> .lab-mural__lead--icon) .lab-mural__row-title {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+
+.lab-mural__row-detail {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lab-mural__pill-count {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lab-control, var(--raised));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lab-mural__dot--unread {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--info);
+}
+
+.lab-mural__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lab-mural__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--control-r-sm);
+  background: var(--lab-control, var(--raised));
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  max-width: 100%;
+  transition:
+    color var(--dur-fast) ease,
+    background var(--dur-fast) ease,
+    transform var(--dur-fast) var(--spring);
+}
+
+.lab-mural__pill:hover {
+  color: var(--ink);
+}
+
+.lab-mural__pill:active {
+  transform: scale(0.97);
+}
+
+.lab-mural__pill[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--on-ink, var(--bg));
+}
+
+html:not([data-pointer]) .lab-mural__pill:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.lab-mural__thumb {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lab-control, var(--raised));
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--lab-hair, var(--line));
+}
+
+.lab-mural__thumb > img,
+.lab-mural__thumb > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lab-mural__live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.lab-mural__dot--live {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--ok, var(--agent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok, var(--agent)) 22%, transparent);
+}
+
+.lab-mural__subsec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lab-hair, var(--line));
+  min-width: 0;
+}
+
+.lab-mural__subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.lab-mural__time {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.lab-mural__widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lab-mural__ghost-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-shape="lab"] :is(.lab-mural__stack, .lab-mural__bento) > .lab-mural__tile:nth-child(2) {
+    --tile-delay: 35ms;
+  }
+  html[data-shape="lab"] :is(.lab-mural__stack, .lab-mural__bento) > .lab-mural__tile:nth-child(3) {
+    --tile-delay: 70ms;
+  }
+  html[data-shape="lab"] :is(.lab-mural__stack, .lab-mural__bento) > .lab-mural__tile:nth-child(n + 4) {
+    --tile-delay: 105ms;
+  }
+  html[data-shape="lab"] .lab-mural__tile {
+    transition-delay: var(--tile-delay, 0ms), var(--tile-delay, 0ms), 0ms;
+  }
+  @starting-style {
+    html[data-shape="lab"] .lab-mural__tile {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-shape="lab"] .lab-mural__tile,
+  html[data-shape="lab"] .lab-mural__tile::after,
+  .lab-mural__more,
+  .lab-mural__task,
+  .lab-mural__grip,
+  .lab-mural__row,
+  .lab-mural__pill {
+    transition: none;
+    transition-delay: 0ms;
+  }
+  html[data-shape="lab"] .lab-mural__tile[data-spec-hot="1"]::after {
+    opacity: 0;
+  }
+  .lab-mural__pill:active {
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .lab-home {
+    padding: 20px 16px 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lab-mural__tile {
+    padding: 14px;
+  }
+}

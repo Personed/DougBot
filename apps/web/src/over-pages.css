@@ -1,0 +1,235 @@
+/*
+ * App rules that set a page's own parts on purpose, outranking the page's rule by specificity. Unlayered, as the pages'
+ * sheets are: in the app's layer (styles.css) any page rule would beat them. Keep a rule here only when it must win
+ * over a page sheet; everything else belongs in layout.css.
+ */
+
+/*
+ * A list or a nav beside what it opens (Aprovações, Propostas, Settings), or the task board: `.page-split` holds the
+ * columns, and ends its page. Where they sit side by side, the page fills the work area: the split takes the height
+ * under what sits above it and each of its columns scrolls on its own, so the header, a column's head and a footer
+ * floating at its bottom stay put. Every element between the work area and the split hands the height down. When what
+ * sits above leaves the split under half the work area (Tarefas' agents at work), its columns keep the work area's
+ * height, 8px short, and run past the split: the page scrolls down to them, and there they fill the window again, the
+ * board's scrollbar along its bottom and what sat above them, shadows included, out of sight. Narrower (these pages
+ * stack their columns at 940px), the page scrolls as any other. So it does in a window under 560px tall (a small or
+ * zoomed-in one). `.shell__main` in each selector: it outranks the pages' own rules for these boxes.
+ */
+@media (min-width: 941px) and (min-height: 560px) {
+  .shell__main:has(.page-split) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden auto;
+    /* The work area's height as `cqh`. An unnamed @container query in these pages with no container of its own now
+       measures the work area. */
+    container-type: size;
+  }
+  .shell__main:not(.shell__main--chat) > :is(:has(.page-split), .page-split) {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .shell__main:not(.shell__main--chat) :has(.page-split) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .shell__main:not(.shell__main--chat) :has(.page-split) > * {
+    flex-shrink: 0;
+  }
+  .shell__main:not(.shell__main--chat) :has(.page-split) > :is(:has(.page-split), .page-split) {
+    flex: 1 1 auto;
+  }
+  /* The columns reach the work area's foot; a list under the split (Aprovações' missions) keeps the page's room
+     there, or its edge is cut by the sheet's. */
+  .shell__main .page-split ~ :last-child:not(:empty) {
+    margin-bottom: var(--space-8);
+  }
+  .shell__main .page-split {
+    min-height: 0;
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  /* A step: 0 (the split's height) while the split keeps half the work area; under that, the area's height less 8px.
+     Up and down a column's scroll hands over to the page's, which scrolls only then. */
+  .shell__main .page-split > * {
+    min-height: min(100cqh - var(--space-2), (50cqh - 100%) * 10000);
+    overflow-y: auto;
+    overscroll-behavior-x: contain;
+  }
+  /* A column is as tall as the split, not as its content: what it holds scrolls in it instead of squeezing to fit. */
+  .shell__main .page-split > * > * {
+    flex-shrink: 0;
+  }
+}
+
+/* What hangs under a bubble, in one width. */
+.ac-msg.ac-msg[data-look="bubbles"] .ac-msg__body > :is(.ac-tools, .brw-ac, .rq-done, .rq-open) {
+  width: 100%;
+  max-width: 520px;
+}
+
+/*
+ * In bubbles, the cards under someone else's words are bubbles of the same message (as on the phone): the bubble's fill
+ * instead of the raised face and its hairline, no sky, the bubbles' 18px with the run's joined corner at the top left
+ * and the cut one at the bottom left, 3px under the bubble, as wide as what hangs under a bubble. A request that stands
+ * as a line (`.rq-open`, `.rq-done`) keeps its line, and the agents' line (`.ag-rc--talk`) its own. Here, unlayered:
+ * the cards' own sheets are, so in the app's layer their face and corners won.
+ */
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__body :is(.ag-rc:not(.ag-rc--talk), .ag-rcg, .rq) {
+  background: var(--msg-bubble);
+  box-shadow: none;
+  border-radius: 6px 18px 18px 6px;
+}
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__body .rq {
+  width: 100%;
+  max-width: 520px;
+}
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own) .rq > .ac-approval__sky {
+  display: none;
+}
+.ac-msg.ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__body > .ac-msg__text ~ :is(.ag-rcs, .rq) {
+  margin-top: 3px;
+}
+/* A request that is its message's only part (`rq--alone`) is the message's bubble: a bubble's corners in its run. */
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__body .rq.rq--alone {
+  border-radius: 18px;
+}
+.ac-msg[data-look="bubbles"][data-run="start"]:not(.ac-msg--own) .ac-msg__body .rq.rq--alone {
+  border-bottom-left-radius: 6px;
+}
+.ac-msg[data-look="bubbles"][data-run="mid"]:not(.ac-msg--own) .ac-msg__body .rq.rq--alone {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+.ac-msg[data-look="bubbles"][data-run="end"]:not(.ac-msg--own) .ac-msg__body .rq.rq--alone {
+  border-top-left-radius: 6px;
+}
+/* Over a background, the bubbles' light shadow (chat-wallpaper.css). */
+.channel__messages[data-wallpaper]
+  .ac-msg[data-look="bubbles"]:not(.ac-msg--own)
+  .ac-msg__body
+  :is(.ag-rc:not(.ag-rc--talk), .ag-rcg, .rq) {
+  box-shadow: var(--e1);
+}
+
+/*
+ * Turns are told apart by space. What stands in the list takes the turn gap above it; the next row of a turn, and a
+ * quiet line under another, the part gap. A row gives back the room of its plate, so it counts as what shows. Two
+ * classes' weight: a notice or a card keeps its margin for where it stands alone, and never here.
+ */
+.channel__messages > :not(.channel__empty) {
+  --row-gap: var(--msg-turn-gap);
+  margin-block: var(--row-gap) 0;
+}
+.channel__messages > :first-child,
+.channel__messages > .channel__spacer + * {
+  --row-gap: 0px;
+}
+.channel__messages > .ac-msg + .ac-msg--grouped,
+.channel__messages
+  > :not(.ac-msg, .ac-divider, .channel__unread, .channel__spacer)
+  + :not(.ac-msg, .ac-divider, .channel__unread) {
+  --row-gap: var(--msg-part-gap);
+}
+/* A card in a row of its own under the same author's words: as far off them as in the same row. */
+.channel__messages > .ac-msg + .ac-msg--grouped:not(:has(.ac-msg__text)):has(.rq, .mi-card, .iw-card, .brw-ac) {
+  --row-gap: var(--msg-card-gap);
+}
+/* A message that ends on the agents' line (`.ag-rc--talk`) already holds part of the turn's gap under it. */
+.channel__messages
+  > .ac-msg:has(
+    > .ac-msg__body > .ag-rcs:nth-last-child(1 of :not(.ac-msg__actions, .ac-visually-hidden)) > .ag-rc--talk:last-child
+  )
+  + * {
+  --row-gap: var(--msg-part-gap);
+}
+.channel__messages > .ac-msg {
+  margin-block: calc(var(--row-gap) - var(--msg-block)) calc(-1 * var(--msg-block));
+}
+.channel__messages > :is(.ac-divider, .channel__notice) {
+  padding-block: 0;
+}
+
+/* Compacta: a choice's reply on the name's line, as the words are (over blocks.css's `.choice-reply`). */
+.ac-msg[data-look="compact"] .choice-reply {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+/* A thread's line under my own message (over threads.css's `.thread-line`): never capped by a short bubble's width (a
+   narrow panel), it grows to the left, into the row's room, instead of its words running out of its plate. */
+.ac-msg--own .thread-line {
+  align-self: flex-end;
+  max-width: none;
+  margin-right: -6px;
+  border-radius: 10px 10px 3px 10px;
+}
+
+/* A wiki link's focus ring, over its chip in the prose (wiki.css's `.wiki-prose .wiki-link`). */
+html:not([data-pointer]) .wiki-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* The first settings row under a card's head starts on a hairline, a DM side panel's too (its `.dm-side__sec
+   .settings-row` drops the rows' own). */
+.ac-card__head + .settings-rows > .settings-row:first-child {
+  border-top: 1px solid var(--line);
+}
+
+/* Configurações › Sobre (AboutSettings.tsx): AGPL-3.0's notices as a footnote, not a card. Small, muted, the links
+   underlined only on hover; every part and link stays (the owner, 2026-11-27). */
+.about-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 18px;
+  text-wrap: pretty;
+}
+.about-foot p {
+  margin: 0;
+}
+.about-foot .ac-link {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+.about-foot .ac-link:hover {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+.about-foot .loading-line {
+  display: inline-block;
+  vertical-align: middle;
+}
+.about-foot .ac-num {
+  font-weight: inherit;
+}
+
+/*
+ * The glass buttons on an agent's sky (its cover: Back to the agent, Conversar, "…", full screen): the sky's glass and
+ * its deep ink, whatever the theme, as the sky is the same blue in both. Here and not in layout.css: the redesign's
+ * clear pill for a button with no variant (vidro.css, unlayered, its hover too) beat the app's layer, and Back and
+ * Conversar came out as a dark pill with the sky's navy words on it, unreadable in dark.
+ */
+.agp-glass.ac-btn,
+.agp-glass.ac-btn:hover:not(:disabled) {
+  background: var(--sky-glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px var(--sky-line);
+  color: var(--sky-ink);
+}
+/* No sky behind them in the lab's shape: the same pill as every quiet button, never the sky's blue in the light theme. */
+html[data-shape="lab"] .agp-glass.ac-btn,
+html[data-shape="lab"] .agp-glass.ac-btn:hover:not(:disabled) {
+  background: var(--dg-pill);
+  box-shadow: 0 0 0 1px var(--lab-hair);
+  color: var(--ink);
+}

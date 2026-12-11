@@ -1,0 +1,1052 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { withPersonFacts } from "@talos/engine/artifacts";
+import { messageCards } from "@talos/engine/blocks";
+import {
+  addChannelMember,
+  channelCard,
+  createChannel,
+  joinChannel,
+  listChannelMembers,
+  listChannels,
+  requireChannelAccess,
+} from "@talos/engine/channels";
+import { consultationConversation, consultationsIn, openConsultationsIn } from "@talos/engine/consultations";
+import { ValidationError } from "@talos/engine/errors";
+import { cancelFollowUp, pendingReturns } from "@talos/engine/follow-through";
+import { idRef } from "@talos/engine/id-refs";
+import { setFileComment } from "@talos/engine/live/comments";
+import { STICKER_MOODS } from "@talos/engine/media";
+import { messageCard } from "@talos/engine/message-links";
+import {
+  listMessages,
+  MAX_MESSAGE_LENGTH,
+  MEDIA_REFUSALS,
+  type MessageView,
+  postPersonMessage,
+} from "@talos/engine/messages";
+import { answerNow } from "@talos/engine/no-ai";
+import { ANNOTATION_FRAMEWORKS, PAGE_LIMITS } from "@talos/engine/page-ref";
+import { activeRunsIn } from "@talos/engine/recovery";
+import { listWorkingRuns } from "@talos/engine/working";
+import { apiError, errorResponse } from "../../http/errors";
+import { Approval } from "./approvals";
+import { ArtifactDetail, BlockState, Choices, Poll } from "./artifacts";
+import {
+  type AppDeps,
+  aiStatusDeps,
+  body,
+  createAppRouter,
+  errors,
+  iso,
+  json,
+  noContent,
+  OrgParams,
+  requireSession,
+  security,
+} from "./context";
+import { Channel, LiveSelection, Message, PendingReturn } from "./schemas";
+
+const tags = ["Chat"];
+const ChannelParams = OrgParams.extend({ channelId: z.uuid() });
+
+/** A question an agent asked another from a conversation, or work it handed one (`consultationsIn`). */
+const Consultation = z.object({
+  id: z.uuid(),
+  kind: z
+    .enum(["question", "note"])
+    .openapi({ description: "`question`: `ask_agent`. `note`: work or news handed off with `tell_agent`." }),
+  runId: z.uuid().openapi({ description: "The asking run: its reply (`agentRunId`) shows the list." }),
+  agentId: z.uuid(),
+  consultedAgentId: z.uuid(),
+  consultedRunId: z
+    .uuid()
+    .nullable()
+    .openapi({ description: "The consulted agent's run: the cards it posts here carry it (`agentRunId`)." }),
+  status: z.enum(["open", "answered", "expired", "failed"]),
+  waiting: z.enum(["approval", "input", "computer", "agents", "outage", "queued"]).nullable().openapi({
+    description:
+      "Open, and the consulted agent waits: on a person (`approval`; `input`: an answer or a secret), for its computer to come back online (`computer`), for its AI provider to come back (`outage`: it retries by itself), for a worker to take its run (`queued`), or, its part done, on agents it handed some to (`agents`).",
+  }),
+  waitingSince: z
+    .string()
+    .nullable()
+    .openapi({ description: "Since when it waits (`waiting`), for the row's clock; null while it works." }),
+  question: z.string(),
+  answer: z.string().nullable().openapi({ description: "The answer once answered; why it couldn't once failed." }),
+  progress: z.object({ posts: z.number().int(), latest: z.string(), at: z.string() }).nullable().openapi({
+    description:
+      "Open: what the consulted agent posted in the agents' DM so far (how many messages, the start of the latest, when). Null when nothing yet.",
+  }),
+  createdAt: z.string(),
+  answeredAt: z.string().nullable(),
+  expiresAt: z.string(),
+});
+
+/** Channels and messages. Real-time updates arrive over the WebSocket (`/api/ws`). */
+export function chatRoutes(deps: AppDeps) {
+  const { db, adapters } = deps;
+  const app = createAppRouter(deps);
+  app.use("/organizations/*", requireSession(deps.auth));
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels",
+      tags,
+      security,
+      summary:
+        "Public channels, the private ones you belong to and those limited to a role you hold, with your unread count and the last message",
+      request: { params: OrgParams },
+      responses: { 200: json(z.object({ channels: z.array(Channel) })), ...errors },
+    }),
+    async (c) => {
+      const rows = await listChannels(db, c.get("user").id, c.req.valid("param").orgId);
+      return c.json(
+        {
+          channels: rows.map((r) => ({
+            id: r.id,
+            name: r.name,
+            displayName: r.displayName,
+            icon: r.icon,
+            topic: r.topic,
+            visibility: r.visibility,
+            audienceRoleIds: r.audienceRoleIds,
+            leadMode: r.leadMode,
+            leadAgentId: r.leadAgentId,
+            isolated: r.isolated,
+            browserMode: r.browserMode,
+            browserAgentId: r.browserAgentId,
+            isMember: r.isMember,
+            seenAsAdmin: r.seenAsAdmin,
+            createdByUserId: r.createdByUserId,
+            createdAt: r.createdAt.toISOString(),
+            categoryId: r.categoryId,
+            position: r.position,
+            unreadCount: r.unreadCount,
+            mentionCount: r.mentionCount,
+            lastReadAt: iso(r.lastReadAt),
+            muted: r.muted,
+            can: r.can,
+            lastMessage: r.lastMessage ? { ...r.lastMessage, createdAt: r.lastMessage.createdAt.toISOString() } : null,
+          })),
+        },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/active-runs",
+      tags,
+      security,
+      summary: "Agents working now in the conversations you are in (any member)",
+      description:
+        "Agent runs queued, running or waiting (approval or an answer) in the channels and DMs you are a member of, newest first (at most 100), and work agents handed each other from there (listed where it was handed off, with `forAgentId`). Never another person's DM or a private channel you're not in. No cost.",
+      request: { params: OrgParams },
+      responses: {
+        200: json(
+          z.object({
+            runs: z.array(
+              z
+                .object({
+                  runId: z.uuid(),
+                  agentId: z.uuid(),
+                  channelId: z.uuid(),
+                  channelKind: z.enum(["channel", "dm"]),
+                  channelName: z.string().nullable().openapi({ description: "Null for a DM." }),
+                  threadId: z.uuid().nullable().openapi({ description: "Null: the main timeline (DMs are flat)." }),
+                  status: z.enum(["queued", "running", "waiting_approval", "waiting_input"]),
+                  startedAt: z.string().nullable(),
+                  createdAt: z.string(),
+                  label: z
+                    .string()
+                    .nullable()
+                    .openapi({ description: "What it works on: the thread's title, else its first message (≤ 80)." }),
+                  pendingMessageIds: z.array(z.uuid()).openapi({
+                    description: "Messages sent to it while it works that it hasn't read yet.",
+                  }),
+                  background: z.boolean().openapi({
+                    description: "A routine's work in the background: people's messages never go to it.",
+                  }),
+                  work: z
+                    .object({
+                      id: z.uuid(),
+                      title: z.string(),
+                      plan: z.object({ done: z.number().int(), total: z.number().int() }).nullable(),
+                      steps: z
+                        .array(
+                          z.object({
+                            text: z.string(),
+                            state: z.enum(["todo", "doing", "done"]),
+                            detail: z.string().nullable(),
+                          }),
+                        )
+                        .openapi({
+                          description:
+                            "Its plan's steps in the agent's own words, each with what it found or uses (`detail`).",
+                        }),
+                      since: z.string(),
+                    })
+                    .nullable()
+                    .openapi({
+                      description: "Long work in the background (ADR 0121): its title, plan, steps and start.",
+                    }),
+                  forAgentId: z.uuid().nullable().openapi({
+                    description:
+                      "Work another agent handed it: that agent. It is listed where it was handed off (`channelId`, `threadId`), never in the two agents' DM.",
+                  }),
+                  anchorMessageId: z
+                    .uuid()
+                    .nullable()
+                    .openapi({ description: "The reply that handed it off, once posted." }),
+                })
+                .openapi("WorkingRun"),
+            ),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const runs = await listWorkingRuns(db, c.get("user").id, c.req.valid("param").orgId);
+      return c.json({ runs }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/channels",
+      tags,
+      security,
+      summary: "Create a channel (you join it)",
+      request: {
+        params: OrgParams,
+        body: body(
+          z.object({
+            name: z.string().min(1).max(80),
+            topic: z.string().max(500).optional(),
+            visibility: z.enum(["public", "private"]).optional(),
+            audienceRoleIds: z.array(z.uuid()).max(100).optional().openapi({
+              description:
+                "Private only: people holding one of these roles (departments) also see it and may join (ADR 0125); empty: invite only.",
+            }),
+            categoryId: z.uuid().nullable().optional().openapi({ description: "Put it in this sidebar category." }),
+          }),
+        ),
+      },
+      responses: { 201: json(Channel, "Created"), ...errors },
+    }),
+    async (c) => {
+      const r = await createChannel(db, c.get("user").id, c.req.valid("param").orgId, c.req.valid("json"), {
+        pubsub: adapters.pubsub,
+      });
+      return c.json(
+        {
+          id: r.id,
+          name: r.name,
+          displayName: r.displayName,
+          icon: r.icon,
+          topic: r.topic,
+          visibility: r.visibility,
+          audienceRoleIds: r.audienceRoleIds,
+          isMember: true,
+          createdByUserId: r.createdByUserId,
+          createdAt: r.createdAt.toISOString(),
+          categoryId: r.categoryId,
+          position: r.position,
+        },
+        201,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/channels/{channelId}/join",
+      tags,
+      security,
+      summary: "Join a public channel",
+      request: { params: ChannelParams },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      await joinChannel(db, c.get("user").id, orgId, channelId, { pubsub: adapters.pubsub });
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/card",
+      tags,
+      security,
+      summary: "A #channel link's card: name, topic, counts, whether I'm in it (404 for a channel I can't see)",
+      request: { params: ChannelParams },
+      responses: {
+        200: json(
+          z.object({
+            id: z.uuid(),
+            name: z.string(),
+            displayName: z.string().nullable().openapi({ description: "Shown instead of `name`; null: the name." }),
+            icon: z.string().nullable().openapi({ description: "The channel's photo; null: the `#`." }),
+            topic: z.string(),
+            visibility: z.enum(["public", "private"]),
+            audienceRoleIds: z.array(z.uuid()),
+            isMember: z.boolean(),
+            archived: z.boolean(),
+            people: z.number().int(),
+            agents: z.number().int(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      return c.json(await channelCard(db, c.get("user").id, orgId, channelId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/messages/{messageId}/card",
+      tags,
+      security,
+      summary: "A message link's pill: where the message is and who wrote it, never its text",
+      description:
+        "404 for a message the viewer can't see: a private channel they can't see, a DM they aren't in, a deleted message. `name` is the channel's, or for a DM who else is in it. `threadId`: the thread a reply is in, else null.",
+      request: { params: OrgParams.extend({ messageId: z.uuid() }) },
+      responses: {
+        200: json(
+          z.object({
+            id: z.uuid(),
+            channelId: z.uuid(),
+            threadId: z.uuid().nullable(),
+            kind: z.enum(["channel", "dm"]),
+            name: z.string(),
+            author: z.string(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, messageId } = c.req.valid("param");
+      return c.json(await messageCard(db, c.get("user").id, orgId, messageId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/refs/{id}",
+      tags,
+      security,
+      summary: "What an internal id written in a text names, as its pill shows it",
+      description:
+        "A file, a task, or a message (a run's id: its reply; a background work's: its card, else where it started), only when the viewer may see it. 404 for anything else: the text shows the id as written.",
+      request: { params: OrgParams.extend({ id: z.string().max(64) }) },
+      responses: {
+        200: json(
+          z.discriminatedUnion("kind", [
+            z.object({
+              kind: z.literal("file"),
+              id: z.uuid(),
+              title: z.string(),
+              artifactKind: z.string(),
+              fileName: z.string().nullable(),
+              contentType: z.string().nullable(),
+            }),
+            z.object({ kind: z.literal("task"), id: z.uuid(), number: z.number().int(), title: z.string() }),
+            z.object({
+              kind: z.literal("message"),
+              message: z.object({
+                id: z.uuid(),
+                channelId: z.uuid(),
+                threadId: z.uuid().nullable(),
+                kind: z.enum(["channel", "dm"]),
+                name: z.string(),
+                author: z.string(),
+              }),
+            }),
+          ]),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, id } = c.req.valid("param");
+      return c.json(await idRef(db, c.get("user").id, orgId, id), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/members",
+      tags,
+      security,
+      summary: "People and agents in a channel",
+      request: { params: ChannelParams },
+      responses: {
+        200: json(
+          z.object({
+            members: z.array(
+              z.object({
+                type: z.enum(["person", "agent"]),
+                id: z.string(),
+                machine: z
+                  .object({ id: z.uuid(), name: z.string(), os: z.string(), online: z.boolean(), linked: z.boolean() })
+                  .nullable()
+                  .optional()
+                  .openapi({ description: "Agents: the computer it works on; null: none." }),
+              }),
+            ),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      return c.json({ members: await listChannelMembers(db, c.get("user").id, orgId, channelId) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/channels/{channelId}/members",
+      tags,
+      security,
+      summary: "Add a person or an agent to a channel (creator or admin; an agent also needs an admin or its owner)",
+      request: {
+        params: ChannelParams,
+        body: body(
+          z.union([
+            z.object({ userId: z.string() }),
+            z.object({
+              agentId: z.uuid(),
+              autoReply: z
+                .boolean()
+                .optional()
+                .openapi({ description: "Answers here without a mention (router). Default true." }),
+            }),
+          ]),
+        ),
+      },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      await addChannelMember(db, c.get("user").id, orgId, channelId, c.req.valid("json"), { pubsub: adapters.pubsub });
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/active-runs",
+      tags,
+      security,
+      summary: "Agent runs still in progress here (call on load and reconnect to drop stale live rows)",
+      request: { params: ChannelParams },
+      responses: {
+        200: json(
+          z.object({
+            runs: z.array(
+              z.object({
+                runId: z.uuid(),
+                agentId: z.uuid(),
+                channelId: z.uuid(),
+                status: z.enum(["queued", "running", "waiting_approval", "waiting_input"]),
+                threadId: z.uuid().nullable(),
+                triggerMessageId: z.uuid(),
+                startedAt: z.string().nullable(),
+                heartbeatAt: z.string().nullable().openapi({ description: "Last sign of life of its worker." }),
+                createdAt: z.string(),
+                workingMs: z.number().int().openapi({
+                  description:
+                    "How long the work it is doing now has taken, in milliseconds, as this server counts it: since it last went back to work (after waiting for a person, an approval or its computer) or last posted, else since it was created. For the conversation's \"thinking for …\": count on from it with the app's own clock, never from `startedAt`, which stays at the run's first start.",
+                }),
+                pendingMessageIds: z.array(z.uuid()).openapi({
+                  description:
+                    "Messages sent while it works that it hasn't read yet. A message whose `meta.steeredRunIds` names a run that is not here, or is here without it in this list, was read (or handed on: `agent.run.redispatched`).",
+                }),
+                background: z.boolean().openapi({
+                  description:
+                    "Work in the background (a routine's, or long work, ADR 0121): not the conversation's working row.",
+                }),
+                replyInThread: z.boolean().optional().openapi({
+                  description:
+                    "It answers in the thread under the message that asked it (ADR 0214 / 0261): its own copy, never the channel's setting now.",
+                }),
+                work: z
+                  .array(
+                    z.object({
+                      id: z.string(),
+                      tool: z.string(),
+                      connector: z.string().nullable(),
+                      service: z.string().nullable().optional(),
+                      serviceIcon: z.string().nullable().optional(),
+                      detail: z.string().nullable(),
+                      running: z.boolean(),
+                      since: z.number(),
+                      failed: z.boolean().optional(),
+                      result: z.string().optional().openapi({
+                        description:
+                          "Once it ended: what it delivered in a few words (a file's title, a task's number), never its output.",
+                      }),
+                      outcome: z
+                        .object({
+                          code: z.string(),
+                          count: z.number().int(),
+                          of: z.number().int().optional(),
+                          n: z.number().int().optional(),
+                        })
+                        .optional()
+                        .openapi({
+                          description:
+                            'Once a call that did work ended: its counts, which the apps put in words (`places.run.outcome.<code>`: "3 cartões movidos").',
+                        }),
+                    }),
+                  )
+                  .optional()
+                  .openapi({
+                    description:
+                      "A running run's latest calls (the fields the task manager's steps show, never a tool's input or output), so its steps show again after a reload.",
+                  }),
+                plan: z
+                  .array(z.object({ text: z.string(), state: z.enum(["done", "now", "next"]) }))
+                  .optional()
+                  .openapi({
+                    description:
+                      "A running run's plan as its computer brain last said it (Claude Code's TodoWrite, Codex's plan), the same as `agent.plan`: each step's words (the model's, plain, one line) and whether it is done, under way now or still to come. Absent on the API, whose runs keep none.",
+                  }),
+              }),
+            ),
+            consults: z
+              .array(
+                z.object({
+                  runId: z
+                    .uuid()
+                    .openapi({ description: "The asking run (it may have ended: the answer wakes the agent)." }),
+                  agentId: z.uuid(),
+                  consultedAgentId: z.uuid(),
+                  channelId: z.uuid(),
+                  threadId: z.uuid().nullable(),
+                  since: z.string(),
+                  kind: z
+                    .enum(["question", "note"])
+                    .openapi({ description: "A question (`ask_agent`) or work handed off (`tell_agent`)." }),
+                }),
+              )
+              .openapi({
+                description:
+                  "Questions agents asked from here (`ask_agent`) and work they handed off (`tell_agent`) still open: the working line says it until `agent.consulted`.",
+              }),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      await requireChannelAccess(db, c.get("user").id, orgId, channelId);
+      const [runs, consults] = await Promise.all([
+        activeRunsIn(db, orgId, channelId),
+        openConsultationsIn(db, orgId, channelId),
+      ]);
+      return c.json(
+        {
+          runs: runs.map((r) => ({
+            ...r,
+            status: r.status as "queued" | "running" | "waiting_approval" | "waiting_input",
+          })),
+          consults: consults.map((q) => ({ ...q, since: q.since.toISOString() })),
+        },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/consultations",
+      tags,
+      security,
+      summary:
+        "Questions agents asked other agents from here, and work they handed them, latest first (drawn inside the reply that asked)",
+      request: { params: ChannelParams },
+      responses: {
+        200: json(
+          z.object({
+            consultations: z.array(Consultation),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      await requireChannelAccess(db, c.get("user").id, orgId, channelId);
+      const list = await consultationsIn(db, orgId, channelId);
+      return c.json(
+        {
+          consultations: list.map((q) => ({
+            ...q,
+            progress: q.progress ? { ...q.progress, at: q.progress.at.toISOString() } : null,
+            waitingSince: q.waitingSince?.toISOString() ?? null,
+            createdAt: q.createdAt.toISOString(),
+            answeredAt: q.answeredAt?.toISOString() ?? null,
+            expiresAt: q.expiresAt.toISOString(),
+          })),
+        },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/consultations/{consultationId}",
+      tags,
+      security,
+      summary: "One question asked from here, opened: what the two agents said for it (read only)",
+      description:
+        "The question as it went into the agents' DM, the consulted agent's messages there and the cards it posted here (approvals, questions, secret requests), oldest first. Only this question's part of their DM. 404 when it wasn't asked from this conversation.",
+      request: { params: ChannelParams.extend({ consultationId: z.uuid() }) },
+      responses: { 200: json(z.object({ consultation: Consultation, messages: z.array(Message) })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId, consultationId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      await requireChannelAccess(db, userId, orgId, channelId);
+      const found = await consultationConversation(db, orgId, channelId, consultationId, userId);
+      if (!found) return apiError(c, 404, "not_found", "Question not found");
+      const q = found.consultation;
+      return c.json(
+        {
+          consultation: {
+            ...q,
+            progress: q.progress ? { ...q.progress, at: q.progress.at.toISOString() } : null,
+            waitingSince: q.waitingSince?.toISOString() ?? null,
+            createdAt: q.createdAt.toISOString(),
+            answeredAt: q.answeredAt?.toISOString() ?? null,
+            expiresAt: q.expiresAt.toISOString(),
+          },
+          messages: found.messages,
+        },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/messages",
+      tags,
+      security,
+      summary: "Messages of a channel or of one thread",
+      request: {
+        params: ChannelParams,
+        query: z.object({
+          threadId: z.uuid().optional(),
+          before: z.iso.datetime().optional().openapi({ description: "Page backwards from this time." }),
+          after: z.iso
+            .datetime()
+            .optional()
+            .openapi({ description: "Page forwards from this time: the oldest `limit` after it." }),
+          limit: z.coerce.number().int().min(1).max(200).optional(),
+          include: z.string().optional().openapi({
+            description:
+              "`replies`: add reply count, last activity and the latest replies per thread. `cards`: add `cards`, what the messages' live blocks, votes, question cards, attached files and approval cards show, so they draw whole at once.",
+          }),
+        }),
+      },
+      responses: {
+        200: json(
+          z.object({
+            messages: z.array(Message),
+            cards: z
+              .object({
+                artifacts: z.array(ArtifactDetail),
+                polls: z.array(Poll),
+                choices: z.array(Choices),
+                blocks: z.array(BlockState),
+                approvals: z.array(Approval).optional().openapi({
+                  description:
+                    "The approvals these messages' cards ask for (`meta.approvalId`), each as `GET …/approvals/{approvalId}` answers it. Absent from an older server.",
+                }),
+              })
+              .optional()
+              .openapi({
+                description:
+                  "With `include=cards`: each card on these messages at the version it shows, with its state, the details of the files they attach (in `artifacts`, as `GET …/artifacts/{artifactId}` answers them, the newest 40) and the approvals their cards ask for (cards the reader can't see are left out).",
+              }),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      const q = c.req.valid("query");
+      const userId = c.get("user").id;
+      const include = q.include?.split(",") ?? [];
+      const messages = await listMessages(db, userId, orgId, channelId, {
+        threadId: q.threadId,
+        before: q.before ? new Date(q.before) : undefined,
+        after: q.after ? new Date(q.after) : undefined,
+        limit: q.limit,
+        includeReplies: include.includes("replies"),
+      });
+      const artifacts = deps.extras?.artifacts;
+      if (!include.includes("cards") || !artifacts) return c.json({ messages }, 200);
+      const cards = await messageCards(artifacts, userId, orgId, messages);
+      return c.json(
+        { messages, cards: { ...cards, artifacts: await withPersonFacts(db, userId, orgId, cards.artifacts) } },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/channels/{channelId}/messages",
+      tags,
+      security,
+      summary: "Post a message",
+      description:
+        "@mentioning an agent that is a member of the channel starts an agent run; its reply streams over the WebSocket.",
+      request: {
+        params: ChannelParams,
+        body: body(
+          z.object({
+            // Only a bound on what is parsed: the limit people are told is the engine's (`message.too_long`).
+            body: z
+              .string()
+              .max(MAX_MESSAGE_LENGTH * 10)
+              .openapi({
+                description: `Markdown, up to ${MAX_MESSAGE_LENGTH} characters (400 \`message.too_long\` with \`params.length\` and \`params.max\`). May be empty only when \`attachments\` has files or \`media\` is set.`,
+              }),
+            threadId: z.uuid().nullable().optional(),
+            replyTo: z.uuid().nullable().optional().openapi({
+              description:
+                "Quote reply: a message of this channel and, from a thread, of that thread. Stored as `meta.replyTo` ({ messageId, threadId, author, authorName, excerpt, mediaKind?, deleted? }), `deleted` once the original is gone; `mediaKind` (`gif` or `sticker`) when the quoted message has one (ADR 0091), so a quote of a GIF or sticker with no text still says what it was.",
+            }),
+            media: z
+              .discriminatedUnion("kind", [
+                z.object({ kind: z.literal("gif"), id: z.string().max(64) }),
+                z.object({ kind: z.literal("sticker"), agentId: z.uuid(), mood: z.enum(STICKER_MOODS) }),
+              ])
+              .optional()
+              .openapi({
+                description:
+                  "A GIF (its `id` from `GET …/gifs`) or an agent's sticker (ADR 0091); `body` may be empty then. Looked up on the server and stored as `meta.media`: a GIF as { kind, provider, id, title, width, height } at the workspace's rating, a sticker as { kind, agentId, mood } of an agent of this workspace. 422 `message.media_off` (GIFs or stickers off here, or no GIF provider), 422 `message.media_not_found`.",
+              }),
+            attachments: z.array(z.uuid()).max(10).optional().openapi({
+              description:
+                "Files (artifact ids) you uploaded or files of this channel. Stored as `meta.artifacts` ({ id, version, title }).",
+            }),
+            openThread: z.boolean().optional().openapi({
+              description:
+                'Sent from the thread panel ("Responder"), with `threadId`: the thread gets `openedByReplyAt`, so from this reply on the channel shows one line instead of its replies.',
+            }),
+            steer: z.literal("now").optional().openapi({
+              description:
+                "Sent while an agent works here (it goes into its task): stop its current model call and read this message now. Without it, the agent reads it at its next step.",
+            }),
+            liveRef: z
+              .object({ artifactId: z.uuid(), selection: LiveSelection.optional() })
+              .nullable()
+              .optional()
+              .openapi({
+                description:
+                  "In a live file's conversation (ADR 0199): what you had selected in the file. Stored as `meta.liveRef` ({ artifactId, kind, title, selection? }) and shown as the message's `liveRef`. Only that conversation's own file (400 `message.live_ref`).",
+              }),
+            comment: z.boolean().optional().openapi({
+              description:
+                "With `liveRef`: a comment on that part of the file, which the agent it names carries out in the file (docs/adr/doug-0152-comments-the-agent-carries-out.md). Stored as `meta.comment` ({ state: `open` }); it becomes `done` when the agent's run changes the file, or by `PUT …/messages/{messageId}/comment`. 400 `message.comment` without `liveRef`.",
+            }),
+            page: z
+              .object({
+                url: z.string().max(PAGE_LIMITS.url),
+                title: z
+                  .string()
+                  .max(PAGE_LIMITS.title * 4)
+                  .optional(),
+                selection: z
+                  .string()
+                  .max(PAGE_LIMITS.selection * 4)
+                  .optional(),
+                text: z
+                  .string()
+                  .max(PAGE_LIMITS.text * 4)
+                  .optional(),
+                viewport: z
+                  .object({
+                    width: z.number().finite().positive().max(100_000),
+                    height: z.number().finite().positive().max(100_000),
+                    dpr: z.number().finite().min(0.1).max(10).optional(),
+                  })
+                  .optional(),
+                annotations: z
+                  .array(
+                    z.object({
+                      index: z.number().int().min(1).max(PAGE_LIMITS.maxAnnotations),
+                      note: z.string().max(PAGE_LIMITS.note * 2),
+                      tag: z.string().min(1).max(PAGE_LIMITS.tag),
+                      id: z.string().max(PAGE_LIMITS.id).optional(),
+                      classes: z.array(z.string().max(PAGE_LIMITS.className)).max(PAGE_LIMITS.maxClasses).optional(),
+                      role: z.string().max(PAGE_LIMITS.role).optional(),
+                      accessibleName: z
+                        .string()
+                        .max(PAGE_LIMITS.accessibleName * 2)
+                        .optional(),
+                      dataTestId: z.string().max(PAGE_LIMITS.dataTestId).optional(),
+                      selector: z
+                        .string()
+                        .min(1)
+                        .max(PAGE_LIMITS.selector * 2),
+                      ancestorChain: z
+                        .array(z.string().max(PAGE_LIMITS.ancestor))
+                        .max(PAGE_LIMITS.maxAncestors)
+                        .optional(),
+                      text: z
+                        .string()
+                        .max(PAGE_LIMITS.elementText * 2)
+                        .optional(),
+                      outerHtmlSnippet: z
+                        .string()
+                        .max(PAGE_LIMITS.outerHtmlSnippet * 2)
+                        .optional(),
+                      rect: z.object({
+                        x: z.number().finite().min(-100_000).max(100_000),
+                        y: z.number().finite().min(-100_000).max(100_000),
+                        width: z.number().finite().min(0).max(100_000),
+                        height: z.number().finite().min(0).max(100_000),
+                      }),
+                      styles: z
+                        .object({
+                          color: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                          backgroundColor: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                          fontSize: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                          fontFamily: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                          display: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                          position: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                          padding: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                          margin: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                          borderRadius: z.string().max(PAGE_LIMITS.styleValue).optional(),
+                        })
+                        .optional(),
+                      framework: z
+                        .object({
+                          kind: z.enum(ANNOTATION_FRAMEWORKS).optional(),
+                          component: z.string().max(PAGE_LIMITS.frameworkComponent).optional(),
+                          ancestors: z
+                            .array(z.string().max(PAGE_LIMITS.frameworkComponent))
+                            .max(PAGE_LIMITS.maxFrameworkAncestors)
+                            .optional(),
+                          source: z
+                            .object({
+                              file: z.string().min(1).max(PAGE_LIMITS.frameworkFile),
+                              line: z.number().int().min(0).max(1_000_000).optional(),
+                              col: z.number().int().min(0).max(1_000_000).optional(),
+                            })
+                            .optional(),
+                        })
+                        .optional(),
+                    }),
+                  )
+                  .max(PAGE_LIMITS.maxAnnotations)
+                  .optional(),
+              })
+              .nullable()
+              .optional()
+              .openapi({
+                description:
+                  "The web page open beside the conversation (docs/adr/doug-0078-browser-extension.md) or annotated visually (docs/adr/doug-0087-browser-annotation-mode.md). Stored as `meta.page` ({ url, title, selection?, text?, viewport?, annotations? }); every DOM-originated field is read by the agent as outside data, while each annotation's `note` is trusted author text. 400 `message.page` when `url` isn't http or https.",
+              }),
+            clientId: z
+              .string()
+              .max(64)
+              .optional()
+              .openapi({ description: "Your id for the optimistic copy; echoed back on the message and its event." }),
+            fromBrowser: z.literal(true).optional().openapi({
+              description:
+                "Sent from the TALOS panel in the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07): stored as `meta.fromBrowser`, it tells the agents to do this turn's web work in that browser.",
+            }),
+            qa: z.literal(true).optional().openapi({
+              description:
+                "The panel's QA mode (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09), only with `fromBrowser`: stored as `meta.qa`, the agent tests what the message names in that browser and ends with a report.",
+            }),
+          }),
+        ),
+      },
+      responses: {
+        201: json(Message, "Created"),
+        422: errorResponse("A GIF or sticker that can't be sent (`message.media_off`, `message.media_not_found`)"),
+        429: errorResponse("Too many messages"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      const user = c.get("user");
+      const limit = await adapters.rateLimiter.consume(`post:${user.id}`, { limit: 30, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      const started = performance.now();
+      let message: MessageView;
+      try {
+        message = await postPersonMessage(
+          {
+            db,
+            pubsub: adapters.pubsub,
+            judge: deps.extras?.context?.judge,
+            gifs: adapters.gifs,
+          },
+          user.id,
+          orgId,
+          channelId,
+          { ...c.req.valid("json"), origin: "app" },
+        );
+      } catch (error) {
+        // A GIF or sticker that can't go (ADR 0091): the request was fine, what it names can't be sent.
+        if (error instanceof ValidationError && MEDIA_REFUSALS.includes(error.code)) {
+          return apiError(c, 422, error.code, error.message);
+        }
+        throw error;
+      }
+      // Wake the workers now (router, runs, indexing) instead of waiting for the poll.
+      deps.wakeWorkers?.();
+      // post → `message.created` published (the commit and the event happen inside postPersonMessage).
+      c.header("server-timing", `created;dur=${(performance.now() - started).toFixed(1)}`);
+      return c.json(message, 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/messages/{messageId}/answer-now",
+      tags,
+      security,
+      summary: "Once an AI is connected, the agent answers what it couldn't (Responder agora)",
+      description:
+        "The id is a no-AI card (`meta.noAi`: its agent's failed run in that conversation starts again on the person's message) or the person's message (its failed runs start again on that same message, \"Tentar de novo\" with no second copy, else a `no_ai` decision is routed again; long work goes on with its own Continuar). Who asked, the agent's owner or an admin. 409 `ai.still_missing` while there's still no AI; 409 `run.not_restartable` when that run had already done something (a tool, a reply, an approval), so starting over would repeat it; 403 `audience.only` or `audience.nobody` when the agent no longer answers who asked (an agent moved onto a plan answers only its owner until they turn on \"Atende outras pessoas\"). Pressed again, it returns the runs that answer it. On a stretch's pause card (`meta.actionCard.kind` `stretch_paused`, ADR 0089) it is Continuar: the wake-ups it holds start at hop 1 in a fresh stretch, once (pressed again, no runs); who asked, the agents' owners or an admin. On a long-work pause card (`usage_paused`, ADR 0118) it is Continuar agora: where the agent's long work never uses paid extra usage (someone else's plan lent to it, or the team's right hand) the run goes on up to the plan's own allowance, and 409 `run.continue_extra_off` once that window is used up (`run.continue_extra_used_up` when the plan has no extra usage left).",
+      request: { params: OrgParams.extend({ messageId: z.uuid() }) },
+      responses: {
+        200: json(z.object({ runs: z.array(z.object({ agentId: z.uuid(), runId: z.uuid() })) })),
+        429: errorResponse("Too many requests"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, messageId } = c.req.valid("param");
+      const user = c.get("user");
+      // It sends the message again, in effect: the same limit as posting.
+      const limit = await adapters.rateLimiter.consume(`post:${user.id}`, { limit: 30, windowMs: 10_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      const result = await answerNow(
+        { ...aiStatusDeps(deps), db, pubsub: adapters.pubsub, router: deps.extras?.router ?? null },
+        user.id,
+        orgId,
+        messageId,
+      );
+      deps.wakeWorkers?.();
+      return c.json(result, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/messages/{messageId}/comment",
+      tags,
+      security,
+      summary: "Resolves a comment on a live file, or opens it again",
+      description:
+        "A comment (`meta.comment`, docs/adr/doug-0152-comments-the-agent-carries-out.md) in a live file's conversation: `done` closes it, `open` opens it again. Whoever may write in that conversation. Everyone there hears `message.comment`. 404 `comment.not_found` for a message that isn't a comment or one you don't read.",
+      request: {
+        params: OrgParams.extend({ messageId: z.uuid() }),
+        body: body(z.object({ state: z.enum(["open", "done"]) })),
+      },
+      responses: {
+        200: json(
+          z.object({
+            state: z.enum(["open", "done"]),
+            doneAt: z.string().optional(),
+            doneBy: z.object({ type: z.enum(["agent", "person"]), id: z.string() }).optional(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, messageId } = c.req.valid("param");
+      const comment = await setFileComment(
+        { db, pubsub: adapters.pubsub },
+        c.get("user").id,
+        orgId,
+        messageId,
+        c.req.valid("json").state,
+      );
+      return c.json(comment, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/channels/{channelId}/follow-ups",
+      tags,
+      security,
+      summary: "Returns agents set here, still to come: the bar above the composer holds them",
+      description:
+        "An agent's `follow_up` brings it back to this conversation at a time (ADR 0037): a line nobody sees in the timeline, listed here while its wake is queued, the soonest first, with who may cancel it. A thread's are those with its `threadId`; the main timeline's have none. Live: a `message.created` of a `follow_up` notice here changes the list (set, canceled, come).",
+      request: { params: ChannelParams },
+      responses: { 200: json(z.object({ followUps: z.array(PendingReturn) })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, channelId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      await requireChannelAccess(db, userId, orgId, channelId);
+      const followUps = await pendingReturns(db, userId, orgId, { channelId });
+      return c.json({ followUps }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/messages/{messageId}/cancel-follow-up",
+      tags,
+      security,
+      summary: "Cancel a return an agent set (its follow-up)",
+      description:
+        "The id is the return's line (`meta.notice.kind` `follow_up`, `GET …/channels/{channelId}/follow-ups`). The person it is for, the agent's owner or an admin, reading the conversation; anyone else gets 403 `follow_up.not_yours`. The line changes in place (`message.created` with the same id) and the agent's status moves (`agent.status`); at its time the agent isn't woken. 409 `follow_up.not_pending` once it came or was canceled.",
+      request: { params: OrgParams.extend({ messageId: z.uuid() }) },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { orgId, messageId } = c.req.valid("param");
+      await cancelFollowUp({ db, pubsub: adapters.pubsub }, c.get("user").id, orgId, messageId);
+      return c.body(null, 204);
+    },
+  );
+
+  return app;
+}

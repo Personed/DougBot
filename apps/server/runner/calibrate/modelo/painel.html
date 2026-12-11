@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="pt-BR" data-modo="__MODO__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibrar Mac</title>
+<style>
+/* Cores próprias do painel: claro por padrão, escuro pelo sistema ou por data-theme.
+   Dentro de um aplicativo que define as variáveis de tema (--background, --card,
+   --foreground, --chart-1...), valem as do aplicativo. */
+:root {
+  color-scheme: light dark;
+  --p-plano: #f9f9f7; --p-sup: #fcfcfb; --p-tinta: #0b0b0b; --p-tinta2: #52514e; --p-tinta3: #6f6d68;
+  --p-linha: rgba(11,11,11,0.10); --p-grade: #e1e0d9; --p-eixo: #c3c2b7; --p-neutro: #d9d8d1;
+  --p-s1: #2a78d6; --p-s2: #eb6834; --p-s3: #1baf7a; --p-s4: #eda100;
+  --p-bom: #0ca30c; --p-aviso: #fab219; --p-critico: #d03b3b; --p-bom-texto: #006300; --p-critico-texto: #b02a2a;
+  --p-tinta-s4: #0b0b0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --p-plano: #0d0d0d; --p-sup: #1a1a19; --p-tinta: #f0efec; --p-tinta2: #c3c2b7; --p-tinta3: #9a9892;
+    --p-linha: rgba(255,255,255,0.10); --p-grade: #2c2c2a; --p-eixo: #383835; --p-neutro: #383835;
+    --p-s1: #3987e5; --p-s2: #d95926; --p-s3: #199e70; --p-s4: #c98500;
+    --p-bom: #0ca30c; --p-aviso: #fab219; --p-critico: #d03b3b; --p-bom-texto: #0ca30c; --p-critico-texto: #e66767;
+    --p-tinta-s4: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --p-plano: #0d0d0d; --p-sup: #1a1a19; --p-tinta: #f0efec; --p-tinta2: #c3c2b7; --p-tinta3: #9a9892;
+  --p-linha: rgba(255,255,255,0.10); --p-grade: #2c2c2a; --p-eixo: #383835; --p-neutro: #383835;
+  --p-s1: #3987e5; --p-s2: #d95926; --p-s3: #199e70; --p-s4: #c98500;
+  --p-bom: #0ca30c; --p-aviso: #fab219; --p-critico: #d03b3b; --p-bom-texto: #0ca30c; --p-critico-texto: #e66767;
+  --p-tinta-s4: #ffffff;
+}
+.painel {
+  --plano: var(--background, var(--p-plano));
+  --sup: var(--card, var(--p-sup));
+  --tinta: var(--foreground, var(--p-tinta));
+  --tinta2: var(--muted-foreground, var(--p-tinta2));
+  --tinta3: var(--muted-foreground, var(--p-tinta3));
+  --linha: var(--border, var(--p-linha));
+  --grade: var(--border, var(--p-grade));
+  --eixo: var(--border, var(--p-eixo));
+  --neutro: var(--muted, var(--p-neutro));
+  --s1: var(--chart-1, var(--p-s1)); --s2: var(--chart-2, var(--p-s2));
+  --s3: var(--chart-3, var(--p-s3)); --s4: var(--chart-4, var(--p-s4));
+  --bom: var(--success, var(--p-bom)); --aviso: var(--warning, var(--p-aviso)); --critico: var(--destructive, var(--p-critico));
+  --bom-texto: var(--success, var(--p-bom-texto)); --critico-texto: var(--destructive, var(--p-critico-texto));
+  --raio: var(--radius, 12px);
+  --lavado: color-mix(in srgb, var(--tinta) 5%, transparent);
+  --s1-lavado: color-mix(in srgb, var(--s1) 12%, transparent);
+  --trilho: color-mix(in srgb, var(--s1) 16%, transparent);
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  color: var(--tinta);
+  font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html[data-modo="pagina"] body { background: var(--background, var(--p-plano)); padding: 28px 20px 56px; }
+html[data-modo="pagina"] .painel { max-width: 1000px; margin: 0 auto; }
+
+h1 { font-size: 22px; line-height: 1.25; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 0 0 4px; font-weight: 650; }
+h3 { font-size: 14px; margin: 0; font-weight: 600; }
+p { margin: 0; }
+.sub { color: var(--tinta2); }
+.fraco { color: var(--tinta3); font-size: 12.5px; }
+.secao { margin-top: 28px; }
+.secao > .sub { margin-bottom: 12px; max-width: 76ch; }
+.cartao { background: var(--sup); border: 1px solid var(--linha); border-radius: var(--raio); padding: 16px; }
+.grade2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+code, .mono { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12.5px; }
+
+/* Cabeçalho */
+.topo { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; justify-content: space-between; }
+.topo .quando { color: var(--tinta3); font-size: 12.5px; }
+.maquina { margin-top: 4px; color: var(--tinta2); }
+.fichas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ficha { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+         border: 1px solid var(--linha); background: var(--sup); font-size: 12.5px; color: var(--tinta2); }
+.ficha b { color: var(--tinta); font-weight: 600; }
+.avisos { margin-top: 12px; display: grid; gap: 8px; }
+.aviso { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--raio); border: 1px solid var(--linha);
+         background: color-mix(in srgb, var(--aviso) 12%, transparent); color: var(--tinta); font-size: 13px; }
+.aviso .ico { flex: none; font-weight: 700; }
+
+/* Áreas */
+.areas { display: flex; flex-wrap: wrap; gap: 8px; }
+.area { border: 1px solid var(--linha); background: var(--sup); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.area:hover { background: var(--lavado); }
+.area[aria-checked="true"] { border-color: var(--s1); background: var(--s1-lavado); font-weight: 600; }
+.area-desc { margin-top: 8px; color: var(--tinta2); }
+
+/* Níveis */
+.niveis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 860px) { .niveis { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 460px) { .niveis { grid-template-columns: 1fr; } }
+.nivel { text-align: left; background: var(--sup); border: 1px solid var(--linha); border-radius: var(--raio);
+         padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.nivel:hover { background: color-mix(in srgb, var(--sup) 94%, var(--tinta)); }
+.nivel[aria-checked="true"] { border-color: var(--s1); box-shadow: 0 0 0 1px var(--s1); background: var(--s1-lavado); }
+.nivel .cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.nivel .nome { font-size: 16px; font-weight: 650; }
+.selo { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+        background: var(--s1); color: #fff; }
+.selo.neutro { background: transparent; color: var(--tinta2); border: 1px solid var(--linha); }
+.nivel .resumo { color: var(--tinta2); font-size: 12.5px; }
+.nivel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 12.5px; }
+.nivel li { padding-left: 12px; position: relative; overflow-wrap: anywhere; }
+.nivel li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 4px; height: 4px; border-radius: 50%; background: var(--tinta3); }
+.motivos { margin-top: 12px; padding: 12px 14px; border-radius: var(--raio); background: var(--lavado); }
+.motivos b { font-weight: 600; }
+.motivos ul { margin: 4px 0 0; padding-left: 18px; color: var(--tinta2); }
+
+/* Tabelas */
+.rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; font-size: 12px; color: var(--tinta3); padding: 0 12px 8px 0; white-space: nowrap; }
+td { padding: 10px 12px 10px 0; border-top: 1px solid var(--linha); vertical-align: top; }
+td:last-child, th:last-child { padding-right: 0; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tempo { font-weight: 650; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.col-sel { background: var(--s1-lavado); }
+td.col-sel, th.col-sel { padding-left: 8px; padding-right: 8px; }
+.origem { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tinta2); white-space: nowrap; }
+.origem i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--tinta2); flex: none; }
+.origem.medido i { background: var(--tinta2); }
+.origem.estimado i { background: linear-gradient(90deg, var(--tinta2) 50%, transparent 50%); }
+table.comparar td:first-child { min-width: 170px; }
+/* Em tela estreita cada tarefa vira um bloco: nome em cima, tempo, faixa e origem embaixo. */
+@media (max-width: 600px) {
+  table.tarefas thead { display: none; }
+  table.tarefas, table.tarefas tbody, table.tarefas tr { display: block; }
+  table.tarefas tr { border-top: 1px solid var(--linha); padding: 12px 0; }
+  table.tarefas tr:first-child { border-top: 0; padding-top: 0; }
+  table.tarefas tr:last-child { padding-bottom: 0; }
+  table.tarefas td { display: block; border-top: 0; padding: 0; }
+  table.tarefas td:nth-child(n+2) { display: inline-block; margin: 6px 14px 0 0; vertical-align: baseline; }
+  table.tarefas td:empty { display: none; }
+}
+.barra-acoes { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.alternar { border: 1px solid var(--linha); background: var(--sup); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 12.5px; }
+.alternar[aria-pressed="true"] { border-color: var(--s1); background: var(--s1-lavado); }
+
+/* Configuração do nível */
+.config { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 0; }
+.config dt, .config dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--linha); }
+.config dt { color: var(--tinta2); padding-right: 16px; }
+.config dt:first-of-type, .config dd:first-of-type { border-top: 0; padding-top: 0; }
+.config dd b { font-weight: 600; }
+@media (max-width: 560px) { .config { grid-template-columns: 1fr; } .config dd { border-top: 0; padding-top: 0; } }
+.estado { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.estado.bom { color: var(--bom-texto); }
+.estado.ruim { color: var(--critico-texto); }
+
+/* Ajustes */
+.pedido { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--raio);
+          background: var(--s1-lavado); border: 1px solid color-mix(in srgb, var(--s1) 40%, transparent); margin-bottom: 12px; }
+.pedido code { flex: 1 1 240px; font-size: 13.5px; overflow-wrap: anywhere; }
+.botao { border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; background: var(--s1); color: #fff; font-weight: 600; }
+.botao.leve { background: transparent; color: var(--tinta); border: 1px solid var(--linha); font-weight: 500; padding: 4px 10px; font-size: 12.5px; }
+.grupo-titulo { font-size: 12px; font-weight: 600; color: var(--tinta3); margin: 18px 0 6px; text-transform: none; }
+.ajuste { border-top: 1px solid var(--linha); padding: 12px 0; display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
+.ajuste:first-of-type { border-top: 0; }
+.ajuste .marca { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--tinta3); margin-top: 2px;
+                 display: grid; place-items: center; font-size: 11px; line-height: 1; color: transparent; }
+.ajuste.feito .marca { background: var(--bom); border-color: var(--bom); color: #fff; }
+.ajuste .linha1 { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.ajuste .porque { color: var(--tinta2); margin-top: 4px; max-width: 80ch; }
+.ajuste .caminho { margin-top: 6px; color: var(--tinta2); font-size: 13px; }
+.comando { margin-top: 8px; display: flex; gap: 8px; align-items: flex-start; background: var(--code-background, var(--lavado));
+           border-radius: 8px; padding: 8px 10px; }
+.comando code { flex: 1; overflow-wrap: anywhere; white-space: pre-wrap; }
+.comando .rot { color: var(--tinta3); font-size: 11.5px; flex: none; padding-top: 1px; min-width: 56px; }
+
+/* Medidores */
+.medidores { display: grid; gap: 0; }
+.medidor { display: grid; grid-template-columns: minmax(170px, 1.1fr) minmax(120px, 1.4fr) minmax(150px, 1fr); gap: 4px 16px;
+           align-items: center; padding: 10px 0; border-top: 1px solid var(--linha); }
+.medidor:first-child { border-top: 0; }
+.medidor .quem b { font-weight: 600; }
+.medidor .trilho { position: relative; height: 8px; background: var(--trilho); border-radius: 0 4px 4px 0; }
+.medidor .cheio { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s1); border-radius: 0 4px 4px 0; }
+.medidor .marco { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--tinta2); }
+.medidor .valor { text-align: right; font-variant-numeric: tabular-nums; }
+.medidor .valor b { font-weight: 650; }
+.medidor:hover, .medidor:focus-visible { background: var(--lavado); }
+@media (max-width: 700px) { .medidor { grid-template-columns: 1fr 1fr; } .medidor .quem { grid-column: 1 / -1; } }
+
+/* Barra de memória */
+.segbar { display: flex; gap: 2px; height: 28px; width: 100%; }
+.seg { height: 28px; border-radius: 4px; min-width: 0; display: flex; align-items: center; padding-left: 7px; font-size: 12px;
+       font-weight: 600; color: #fff; white-space: nowrap; overflow: visible; cursor: default; }
+.seg.s4 { color: var(--p-tinta-s4); }
+.seg.livre { background: var(--neutro); color: var(--tinta); }
+.seg:hover, .seg:focus-visible { filter: brightness(1.08); }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 12.5px; color: var(--tinta2); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.legenda i.linha { height: 2px; width: 16px; border-radius: 1px; }
+.cabe { margin-top: 14px; }
+.cabe .trilho { position: relative; height: 8px; border-radius: 4px; margin-top: 6px; }
+.cabe .cheio { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+
+/* Gráfico */
+.grafico { position: relative; height: 240px; }
+.grafico svg { display: block; width: 100%; height: 240px; overflow: visible; }
+.grafico text { fill: var(--tinta3); font-size: 11.5px; font-family: inherit; }
+.grafico text.forte { fill: var(--tinta); font-weight: 600; font-size: 12.5px; }
+.dica { position: fixed; z-index: 10; pointer-events: none; background: var(--popover, var(--sup)); color: var(--popover-foreground, var(--tinta));
+        border: 1px solid var(--linha); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; max-width: 280px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.16); display: none; }
+.dica b { font-weight: 650; font-size: 13.5px; display: block; }
+details > summary { cursor: pointer; color: var(--tinta2); font-size: 12.5px; margin-top: 10px; }
+details[open] > summary { margin-bottom: 8px; }
+
+/* Achados */
+.achado h3 { margin-bottom: 6px; }
+.achado p { color: var(--tinta2); }
+.achado .origem { margin-top: 10px; }
+.lista-fontes { margin: 0; padding-left: 18px; color: var(--tinta2); font-size: 12.5px; }
+.lista-fontes a { color: inherit; }
+.rodape { margin-top: 28px; color: var(--tinta3); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="painel" id="painel">
+  <noscript>Este painel precisa de JavaScript para mostrar os resultados.</noscript>
+</div>
+<div class="dica" id="dica" role="status"></div>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('dados').textContent);
+  var R = D.rec, raiz = document.getElementById('painel'), dica = document.getElementById('dica');
+  var NIVEIS = ['leve', 'equilibrado', 'desempenho', 'maximo'];
+  var NOME_MODO = { automatico: 'Automático', pouca_energia: 'Pouca Energia', alto_desempenho: 'Alto Desempenho' };
+  var TIPO = { sudo: 'Pede senha de administrador', auto: 'A skill aplica', claude: 'A skill aplica no Claude Code',
+               manual: 'Você faz', instalar: 'Instalação' };
+  var est = { area: null, nivel: null, comparar: false };
+
+  // ---------- utilidades ----------
+  function el(tag, props, filhos) {
+    var e = document.createElement(tag), k;
+    if (props) for (k in props) {
+      if (props[k] == null) continue;
+      if (k === 'class') e.className = props[k];
+      else if (k === 'text') e.textContent = props[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), props[k]);
+      else e.setAttribute(k, props[k]);
+    }
+    (filhos || []).forEach(function (f) { if (f != null) e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); });
+    return e;
+  }
+  function svg(tag, props) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag), k;
+    for (k in props) if (props[k] != null) e.setAttribute(k, props[k]);
+    return e;
+  }
+  function num(v, casas) {
+    if (v == null || isNaN(v)) return '–';
+    var c = casas == null ? 1 : casas;
+    if (Math.abs(v) >= 100) c = 0;
+    return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+  }
+  function mil(tokens) { return Math.round(tokens / 1024); }
+  function maiuscula(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function origem(o) {
+    if (!o) return null;
+    var classe = o.indexOf('medido') === 0 ? 'medido' : (o.indexOf('estimado') === 0 ? 'estimado' : 'publicado');
+    var s = el('span', { class: 'origem ' + classe, title: (R.legenda && R.legenda[o]) || null }, [el('i'), maiuscula(o)]);
+    return s;
+  }
+  function dataCurta(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function mostrarDica(alvo, titulo, linhas, ev) {
+    dica.textContent = '';
+    dica.appendChild(el('b', { text: titulo }));
+    (linhas || []).forEach(function (l) { dica.appendChild(el('div', { text: l })); });
+    dica.style.display = 'block';
+    var r = alvo.getBoundingClientRect();
+    var x = ev && ev.clientX != null ? ev.clientX + 14 : r.left + r.width / 2;
+    var y = ev && ev.clientY != null ? ev.clientY + 14 : r.bottom + 8;
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = Math.max(8, window.innerWidth - w - 8);
+    if (y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 8);
+    dica.style.left = x + 'px'; dica.style.top = y + 'px';
+  }
+  function esconderDica() { dica.style.display = 'none'; }
+  function comDica(alvo, titulo, linhas) {
+    alvo.setAttribute('tabindex', '0');
+    alvo.addEventListener('pointermove', function (ev) { mostrarDica(alvo, titulo, linhas, ev); });
+    alvo.addEventListener('pointerleave', esconderDica);
+    alvo.addEventListener('focus', function () { mostrarDica(alvo, titulo, linhas); });
+    alvo.addEventListener('blur', esconderDica);
+  }
+  function copiar(texto, botao) {
+    var original = botao.textContent;
+    function ok() { botao.textContent = 'Copiado'; setTimeout(function () { botao.textContent = original; }, 1600); }
+    function reserva() {
+      var ta = el('textarea', { readonly: '' });
+      ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var feito = false;
+      try { feito = document.execCommand('copy'); } catch (e) { feito = false; }
+      document.body.removeChild(ta);
+      if (feito) ok(); else { botao.textContent = 'Selecione o texto e copie'; setTimeout(function () { botao.textContent = original; }, 2400); }
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, reserva); else reserva();
+  }
+  function secao(titulo, sub) {
+    var s = el('section', { class: 'secao' }, [el('h2', { text: titulo })]);
+    if (sub) s.appendChild(el('p', { class: 'sub', text: sub }));
+    return s;
+  }
+  function area() { return R.areas[est.area]; }
+  function nivel() { return area().niveis[est.nivel]; }
+
+  // ---------- cabeçalho ----------
+  function cabecalho() {
+    var m = R.maquina, e = R.estado, caixa = el('header');
+    var nome = [m.tela_polegadas ? 'MacBook de ' + num(m.tela_polegadas, 0) + ' polegadas' : 'Mac', m.chip,
+                m.memoria_gib + ' GB', 'macOS ' + m.macos].join(' · ');
+    var quando = 'Medido em ' + dataCurta(R.medicao.quando) + (R.medicao.duracao_s ? ', em ' + num(R.medicao.duracao_s, 0) + ' segundos' : '');
+    caixa.appendChild(el('div', { class: 'topo' }, [el('h1', { text: 'Calibrar Mac' }), el('span', { class: 'quando', text: quando })]));
+    caixa.appendChild(el('p', { class: 'maquina', text: nome + ' · ' + m.cpu + (m.gpu_nucleos ? ' · GPU de ' + m.gpu_nucleos + ' núcleos' : '') }));
+    var fichas = el('div', { class: 'fichas' });
+    function ficha(rotulo, valor) { fichas.appendChild(el('span', { class: 'ficha' }, [rotulo + ' ', el('b', { text: valor })])); }
+    ficha('Energia', e.energia.texto + (e.energia.tem_bateria && e.energia.bateria_pct != null ? ' · bateria em ' + e.energia.bateria_pct + '%' : ''));
+    ficha('Memória livre', num(e.memoria.disponivel_gib) + ' de ' + num(e.memoria.total_gib, 0) + ' GiB');
+    ficha('Pressão de memória', e.memoria.pressao);
+    if (e.disco && e.disco.livre_gb != null) ficha('Disco livre', num(e.disco.livre_gb, 0) + ' de ' + num(e.disco.total_gb, 0) + ' GB');
+    caixa.appendChild(fichas);
+    if (R.avisos && R.avisos.length) {
+      var av = el('div', { class: 'avisos' });
+      R.avisos.forEach(function (a) { av.appendChild(el('div', { class: 'aviso' }, [el('span', { class: 'ico', text: '!' }), el('span', { text: a })])); });
+      caixa.appendChild(av);
+    }
+    return caixa;
+  }
+
+  // ---------- áreas ----------
+  function areas() {
+    var s = secao('Área de trabalho'), lista = el('div', { class: 'areas', role: 'radiogroup', 'aria-label': 'Área de trabalho' });
+    R.ordem_das_areas.forEach(function (id) {
+      lista.appendChild(el('button', { class: 'area', role: 'radio', type: 'button', 'aria-checked': String(id === est.area), text: R.areas[id].nome,
+        onclick: function () { est.area = id; est.nivel = nivelInicial(id); desenhar(); } }));
+    });
+    s.appendChild(lista);
+    s.appendChild(el('p', { class: 'area-desc', text: area().descricao }));
+    return s;
+  }
+  function nivelInicial(id) {
+    if (D.inicial && D.inicial.area === id && D.inicial.nivel && R.areas[id].niveis[D.inicial.nivel]) return D.inicial.nivel;
+    return R.areas[id].nivel_recomendado;
+  }
+
+  // ---------- níveis ----------
+  function niveis() {
+    var a = area(), s = secao('Nível', 'Cada nível é um conjunto de ajustes, como a tela de gráficos de um jogo. Escolha um para ver os tempos e o que precisa ser aplicado.');
+    var grade = el('div', { class: 'niveis', role: 'radiogroup', 'aria-label': 'Nível' });
+    NIVEIS.forEach(function (id) {
+      var n = a.niveis[id];
+      var selos = [];
+      if (id === a.nivel_recomendado) selos.push(el('span', { class: 'selo', text: 'Recomendado' }));
+      if (D.perfil && D.perfil.area === est.area && D.perfil.nivel === id) selos.push(el('span', { class: 'selo neutro', text: 'Em uso' }));
+      var cartao = el('button', { class: 'nivel', role: 'radio', type: 'button', 'aria-checked': String(id === est.nivel),
+        onclick: function () { est.nivel = id; desenhar(); } }, [
+        el('div', { class: 'cab' }, [el('span', { class: 'nome', text: n.nome })].concat(selos)),
+        el('div', { class: 'resumo', text: n.resumo }),
+        el('ul', null, n.linhas.map(function (l) { return el('li', { text: l }); }))
+      ]);
+      grade.appendChild(cartao);
+    });
+    s.appendChild(grade);
+    var motivos = el('div', { class: 'motivos' }, [el('b', { text: 'Por que ' + a.niveis[a.nivel_recomendado].nome + ' é o recomendado agora' })]);
+    motivos.appendChild(el('ul', null, a.motivos.map(function (m) { return el('li', { text: m }); })));
+    s.appendChild(motivos);
+    return s;
+  }
+
+  // ---------- tempos ----------
+  function tempos() {
+    var a = area(), n = nivel();
+    var s = secao('Tempo estimado no nível ' + n.nome, 'Cada tempo vem com a faixa em que o valor real deve cair e com a origem do número.');
+    var cartao = el('div', { class: 'cartao' });
+    var mudam = a.tarefas_que_mudam_com_o_nivel || [];
+    var barra = el('div', { class: 'barra-acoes' }, [
+      el('span', { class: 'fraco', text: mudam.length === 0
+        ? 'Nesta área, do jeito que o Mac está agora, o nível não muda estes tempos.'
+        : (mudam.length === n.tarefas.length ? 'Nesta área todos os tempos mudam com o nível.'
+           : mudam.length + ' de ' + n.tarefas.length + ' tempos mudam com o nível. Os outros dependem do chip de vídeo, do disco ou da rede.') }),
+      el('button', { class: 'alternar', type: 'button', 'aria-pressed': String(est.comparar), text: 'Comparar os quatro níveis',
+        onclick: function () { est.comparar = !est.comparar; desenhar(); } })
+    ]);
+    cartao.appendChild(barra);
+    var rol = el('div', { class: 'rolagem' }), tab = el('table', { class: est.comparar ? 'comparar' : 'tarefas' }), corpo = el('tbody');
+    if (est.comparar) {
+      tab.appendChild(el('thead', null, [el('tr', null, [el('th', { text: 'Tarefa' })].concat(NIVEIS.map(function (id) {
+        return el('th', { class: id === est.nivel ? 'col-sel' : null, text: a.niveis[id].nome + (id === a.nivel_recomendado ? ' (recomendado)' : '') });
+      })))]));
+      n.tarefas.forEach(function (t, i) {
+        var linha = el('tr', null, [el('td', { text: t.rotulo })]);
+        NIVEIS.forEach(function (id) {
+          var x = a.niveis[id].tarefas[i];
+          linha.appendChild(el('td', { class: 'num' + (id === est.nivel ? ' col-sel' : '') }, [
+            el('span', { class: x.segundos == null ? 'fraco' : 'tempo', text: x.segundos == null ? 'não se aplica' : x.tempo })]));
+        });
+        corpo.appendChild(linha);
+      });
+    } else {
+      tab.appendChild(el('thead', null, [el('tr', null, [el('th', { text: 'Tarefa' }), el('th', { text: 'Tempo' }), el('th', { text: 'Faixa' }), el('th', { text: 'Origem' })])]));
+      n.tarefas.forEach(function (t) {
+        var c1 = el('td', null, [el('div', { text: t.rotulo })]);
+        if (t.segundos == null) {
+          c1.appendChild(el('div', { class: 'fraco', text: maiuscula(t.motivo || 'não se aplica') }));
+          corpo.appendChild(el('tr', null, [c1, el('td', { class: 'fraco', text: '–' }), el('td'), el('td')]));
+          return;
+        }
+        var extras = [t.detalhe, t.nota].filter(Boolean).map(maiuscula).join('. ');
+        if (extras) c1.appendChild(el('div', { class: 'fraco', text: extras }));
+        if (t.outro_regime) c1.appendChild(el('div', { class: 'fraco', text: maiuscula(t.outro_regime.nome) + ': ' + t.outro_regime.tempo + ' (' + num(t.outro_regime.vezes, 1) + ' vezes)' }));
+        corpo.appendChild(el('tr', null, [c1, el('td', null, [el('span', { class: 'tempo', text: t.tempo })]),
+          el('td', { class: 'num sub', text: t.faixa === t.tempo ? '' : t.faixa }), el('td', null, [origem(t.origem)])]));
+      });
+    }
+    tab.appendChild(corpo); rol.appendChild(tab); cartao.appendChild(rol); s.appendChild(cartao);
+    return s;
+  }
+
+  // ---------- configuração ----------
+  function config() {
+    var a = area(), n = nivel(), c = n.config, m = c.modelo;
+    var s = secao('O que o nível ' + n.nome + ' configura');
+    var dl = el('dl', { class: 'config cartao' });
+    function linha(rotulo, filhos) { dl.appendChild(el('dt', { text: rotulo })); dl.appendChild(el('dd', null, filhos)); }
+    if (m) {
+      var cabe = m.cabe_agora
+        ? el('span', { class: 'estado bom' }, ['✓ Cabe na memória livre agora'])
+        : el('span', { class: 'estado ruim' }, ['✕ Faltam ' + num(m.falta_gib) + ' GiB de memória livre']);
+      var faixa = m.tok_s.min !== m.tok_s.max ? ' (de ' + num(m.tok_s.min, 0) + ' a ' + num(m.tok_s.max, 0) + ')' : '';
+      linha(a.ia_local === 'opcional' ? 'Modelo local (opcional)' : 'Modelo local', [
+        el('div', null, [el('b', { text: m.nome }), ' · ' + num(m.memoria_gib) + ' GiB de memória · ' + num(m.tok_s.valor, 0) + ' tokens por segundo' + faixa + ' ', origem(m.tok_s.origem)]),
+        el('div', { class: 'sub', text: m.uso || '' }),
+        el('div', null, [cabe, m.instalado ? el('span', { class: 'fraco', text: '  · já instalado' }) : null]),
+        m.tok_s_contexto_cheio ? el('div', { class: 'fraco', text: 'Com o contexto cheio: ' + num(m.tok_s_contexto_cheio.valor, 0) + ' tokens por segundo. Primeira palavra de um prompt de 2 mil tokens: ' + num(m.primeira_palavra_s, 1) + ' s.' }) : null
+      ]);
+      linha('Contexto', [el('span', null, [el('b', { text: mil(c.contexto_tokens) + ' mil tokens' }), ' · cache de atenção em ' + c.kv_bits + ' bits'])]);
+    } else {
+      linha('Modelo local', [el('span', { class: 'sub', text: 'Nenhum modelo do catálogo cabe neste nível.' })]);
+    }
+    linha('Trabalhos pesados juntos', [el('span', null, [el('b', { text: String(c.trabalhos_paralelos) }), ' · rendem ' + num(c.ganho_paralelo, 1) + ' vezes um só'])]);
+    linha('Agentes do Claude juntos', [el('b', { text: String(c.agentes_claude) })]);
+    var en = c.energia;
+    linha('Modo de energia', [el('span', { text: 'Na tomada: ' + NOME_MODO[en.tomada] + (en.bateria ? ' · Na bateria: ' + NOME_MODO[en.bateria] : '') })]);
+    linha('Memória para IA local', [el('span', null, [el('b', { text: num(c.memoria_ia_gib) + ' GiB' }),
+      c.limite_gpu_novo_mb ? ' · pede subir o limite da GPU para ' + num(c.limite_gpu_novo_mb / 1024) + ' GiB' : ' · dentro do limite atual da GPU'])]);
+    s.appendChild(dl);
+    return s;
+  }
+
+  // ---------- ajustes ----------
+  function ajustes() {
+    var n = nivel(), s = secao('Para aplicar o nível ' + n.nome,
+      'A skill aplica sozinha o que não pede senha e guarda como desfazer. O que pede senha de administrador ou depende de outro programa aparece como instrução.');
+    var cartao = el('div', { class: 'cartao' });
+    var pedido = '/calibrar-mac aplicar ' + est.nivel + ' ' + est.area;
+    var botao = el('button', { class: 'botao', type: 'button', text: 'Copiar pedido' });
+    botao.addEventListener('click', function () { copiar(pedido, botao); });
+    cartao.appendChild(el('div', { class: 'pedido' }, [el('code', { text: pedido }), botao,
+      el('span', { class: 'fraco', text: 'Cole no Claude Code para aplicar este nível.' })]));
+    var grupos = [], porGrupo = {};
+    n.ajustes.forEach(function (a) { if (!porGrupo[a.grupo]) { porGrupo[a.grupo] = []; grupos.push(a.grupo); } porGrupo[a.grupo].push(a); });
+    if (!n.ajustes.length) cartao.appendChild(el('p', { class: 'sub', text: 'Nada para aplicar neste nível.' }));
+    grupos.forEach(function (g) {
+      cartao.appendChild(el('div', { class: 'grupo-titulo', text: g }));
+      porGrupo[g].forEach(function (a) {
+        var corpo = el('div');
+        var l1 = el('div', { class: 'linha1' }, [el('h3', { text: a.titulo }), el('span', { class: 'selo neutro', text: a.feito ? 'Já está assim' : (TIPO[a.tipo] || a.tipo) })]);
+        if (a.origem) l1.appendChild(origem(a.origem));
+        corpo.appendChild(l1);
+        if (a.porque) corpo.appendChild(el('p', { class: 'porque', text: a.porque }));
+        if (a.caminho) corpo.appendChild(el('p', { class: 'caminho', text: a.caminho }));
+        function bloco(rotulo, texto) {
+          var b = el('button', { class: 'botao leve', type: 'button', text: 'Copiar' });
+          b.addEventListener('click', function () { copiar(texto, b); });
+          corpo.appendChild(el('div', { class: 'comando' }, [el('span', { class: 'rot', text: rotulo }), el('code', { text: texto }), b]));
+        }
+        if (a.comando) bloco(a.tipo === 'manual' ? 'Exemplo' : 'Comando', a.comando);
+        if (a.variaveis && !a.comando) bloco('Variáveis', Object.keys(a.variaveis).map(function (k) { return k + '=' + a.variaveis[k]; }).join('\n'));
+        if (a.desfazer) bloco('Desfazer', a.desfazer);
+        cartao.appendChild(el('div', { class: 'ajuste' + (a.feito ? ' feito' : '') }, [el('span', { class: 'marca', text: '✓', 'aria-label': a.feito ? 'feito' : 'a fazer' }), corpo]));
+      });
+    });
+    s.appendChild(cartao);
+    return s;
+  }
+
+  // ---------- o que foi medido ----------
+  function medidores() {
+    var c = el('div', { class: 'cartao' });
+    c.appendChild(el('h3', { text: 'Componentes' }));
+    c.appendChild(el('p', { class: 'fraco', text: R.maquina.igual_a_referencia
+      ? 'A barra compara esta medição com a calibração feita num Mac do mesmo modelo. O traço marca 100%.'
+      : 'A barra compara este Mac com a máquina de referência (' + R.maquina.referencia + '). O traço marca 100%.' }));
+    var rels = R.componentes.map(function (x) { return x.relativo || 0; });
+    var escala = Math.max(1.25, Math.max.apply(null, rels) * 1.08);
+    var lista = el('div', { class: 'medidores', style: 'margin-top:8px' });
+    R.componentes.forEach(function (x) {
+      var linha = el('div', { class: 'medidor' });
+      linha.appendChild(el('div', { class: 'quem' }, [el('b', { text: x.grupo + ' · ' + x.nome }), el('div', { class: 'fraco', text: x.frase || '' })]));
+      if (x.relativo != null) {
+        var trilho = el('div', { class: 'trilho' });
+        trilho.appendChild(el('div', { class: 'cheio', style: 'width:' + Math.min(100, x.relativo / escala * 100).toFixed(1) + '%' }));
+        trilho.appendChild(el('div', { class: 'marco', style: 'left:' + (100 / escala).toFixed(1) + '%' }));
+        linha.appendChild(trilho);
+      } else linha.appendChild(el('div', { class: 'fraco', text: 'sem comparação' }));
+      linha.appendChild(el('div', { class: 'valor' }, [el('b', { text: x.texto }), ' ' + x.unidade,
+        x.relativo != null ? el('div', { class: 'fraco', text: num(x.relativo * 100, 0) + '% da referência' }) : null]));
+      if (x.relativo != null) comDica(linha, x.texto + ' ' + x.unidade, [num(x.relativo * 100, 0) + '% da referência', x.frase || '']);
+      lista.appendChild(linha);
+    });
+    c.appendChild(lista);
+    return c;
+  }
+
+  function graficoCpu() {
+    var pontos = (R.estado.escala_cpu || []).filter(function (p) { return p.ganho; });
+    var c = el('div', { class: 'cartao' });
+    c.appendChild(el('h3', { text: 'Quanto rendem os núcleos trabalhando juntos' }));
+    if (pontos.length < 2) { c.appendChild(el('p', { class: 'sub', text: 'O processador não foi medido em paralelo.' })); return c; }
+    var nMax = pontos[pontos.length - 1].threads, cfg = nivel().config;
+    c.appendChild(el('p', { class: 'fraco', text: 'No nível ' + nivel().nome + ' rodam ' + cfg.trabalhos_paralelos + ' trabalhos pesados juntos: rendem ' + num(cfg.ganho_paralelo, 1) + ' vezes um só.' }));
+    if (R.estado.nucleos && nMax < R.estado.nucleos) {
+      // A análise rápida não mede todos os núcleos juntos.
+      c.appendChild(el('p', { class: 'fraco', text: 'Esta análise mediu até ' + nMax + ' núcleos juntos. Acima disso o rendimento prolonga a curva; a análise padrão mede os ' + R.estado.nucleos + '.' }));
+    }
+    var caixa = el('div', { class: 'grafico', style: 'margin-top:8px' });
+    c.appendChild(caixa);
+    c.appendChild(el('div', { class: 'legenda' }, [
+      el('span', null, [el('i', { class: 'linha', style: 'background:var(--s1)' }), 'Medido neste Mac']),
+      el('span', null, [el('i', { class: 'linha', style: 'background:var(--eixo)' }), 'Ideal: cada núcleo rendendo como o primeiro'])]));
+    var det = el('details', null, [el('summary', { text: 'Ver os números' })]);
+    var tab = el('table', null, [el('thead', null, [el('tr', null, [el('th', { text: 'Núcleos em uso' }), el('th', { text: 'Rendimento' }), el('th', { text: 'Ideal' })])])]);
+    var tb = el('tbody');
+    pontos.forEach(function (p) { tb.appendChild(el('tr', null, [el('td', { class: 'num', text: String(p.threads) }), el('td', { class: 'num', text: num(p.ganho, 1) + ' vezes um núcleo' }), el('td', { class: 'num', text: p.threads + ' vezes' })])); });
+    tab.appendChild(tb); det.appendChild(tab); c.appendChild(det);
+
+    function desenha() {
+      caixa.textContent = '';
+      var W = Math.max(280, caixa.clientWidth), H = 240, mE = 34, mD = 64, mT = 14, mB = 34;
+      var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+        'aria-label': 'Rendimento do processador de 1 a ' + nMax + ' núcleos. Com ' + nMax + ' núcleos rende ' + num(pontos[pontos.length - 1].ganho, 1) + ' vezes um núcleo.' });
+      function X(t) { return mE + (W - mE - mD) * t / nMax; }
+      function Y(g) { return H - mB - (H - mT - mB) * g / nMax; }
+      var passo = nMax <= 8 ? 2 : (nMax <= 16 ? 5 : 10), g;
+      for (g = 0; g <= nMax; g += passo) {
+        s.appendChild(svg('line', { x1: mE, x2: W - mD, y1: Y(g), y2: Y(g), stroke: g === 0 ? 'var(--eixo)' : 'var(--grade)', 'stroke-width': 1 }));
+        var ty = svg('text', { x: mE - 8, y: Y(g) + 4, 'text-anchor': 'end' }); ty.textContent = g + '×'; s.appendChild(ty);
+      }
+      pontos.forEach(function (p) { var tx = svg('text', { x: X(p.threads), y: H - mB + 18, 'text-anchor': 'middle' }); tx.textContent = String(p.threads); s.appendChild(tx); });
+      var eixoX = svg('text', { x: (mE + W - mD) / 2, y: H - 2, 'text-anchor': 'middle' }); eixoX.textContent = 'núcleos em uso'; s.appendChild(eixoX);
+      s.appendChild(svg('line', { x1: X(1), y1: Y(1), x2: X(nMax), y2: Y(nMax), stroke: 'var(--eixo)', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+      var rIdeal = svg('text', { x: X(nMax) + 10, y: Y(nMax) + 4 }); rIdeal.textContent = 'ideal ' + nMax + '×'; s.appendChild(rIdeal);
+      s.appendChild(svg('polyline', { points: pontos.map(function (p) { return X(p.threads) + ',' + Y(p.ganho); }).join(' '), fill: 'none', stroke: 'var(--s1)',
+        'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      // ponto do nível escolhido, sobre a curva medida
+      var k = cfg.trabalhos_paralelos;
+      if (k >= 1 && k <= nMax) {
+        s.appendChild(svg('line', { x1: X(k), x2: X(k), y1: Y(0), y2: Y(cfg.ganho_paralelo), stroke: 'var(--s1)', 'stroke-width': 1 }));
+        s.appendChild(svg('circle', { cx: X(k), cy: Y(cfg.ganho_paralelo), r: 7, fill: 'var(--sup)', stroke: 'var(--s1)', 'stroke-width': 2 }));
+      }
+      pontos.forEach(function (p) { s.appendChild(svg('circle', { cx: X(p.threads), cy: Y(p.ganho), r: 4, fill: 'var(--s1)', stroke: 'var(--sup)', 'stroke-width': 2 })); });
+      var ult = pontos[pontos.length - 1];
+      var rUlt = svg('text', { x: X(ult.threads) + 10, y: Y(ult.ganho) + 4, class: 'forte' }); rUlt.textContent = num(ult.ganho, 1) + '×'; s.appendChild(rUlt);
+      var mira = svg('line', { y1: mT, y2: H - mB, stroke: 'var(--tinta3)', 'stroke-width': 1, visibility: 'hidden' }); s.appendChild(mira);
+      var alvo = svg('rect', { x: mE, y: mT, width: W - mE - mD, height: H - mT - mB, fill: 'transparent', tabindex: 0 });
+      function perto(clientX) {
+        var r = caixa.getBoundingClientRect(), x = (clientX - r.left) * (W / r.width), melhor = pontos[0];
+        pontos.forEach(function (p) { if (Math.abs(X(p.threads) - x) < Math.abs(X(melhor.threads) - x)) melhor = p; });
+        return melhor;
+      }
+      function mostra(p, ev) {
+        mira.setAttribute('x1', X(p.threads)); mira.setAttribute('x2', X(p.threads)); mira.setAttribute('visibility', 'visible');
+        mostrarDica(caixa, num(p.ganho, 1) + ' vezes um núcleo', [p.threads + (p.threads === 1 ? ' núcleo em uso' : ' núcleos em uso'), 'Ideal: ' + p.threads + ' vezes'], ev);
+      }
+      alvo.addEventListener('pointermove', function (ev) { mostra(perto(ev.clientX), ev); });
+      alvo.addEventListener('pointerleave', function () { mira.setAttribute('visibility', 'hidden'); esconderDica(); });
+      var foco = pontos.length - 1;
+      alvo.addEventListener('focus', function () { mostra(pontos[foco]); });
+      alvo.addEventListener('blur', function () { mira.setAttribute('visibility', 'hidden'); esconderDica(); });
+      alvo.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowLeft') foco = Math.max(0, foco - 1); else if (ev.key === 'ArrowRight') foco = Math.min(pontos.length - 1, foco + 1); else return;
+        ev.preventDefault(); mostra(pontos[foco]);
+      });
+      s.appendChild(alvo);
+      caixa.appendChild(s);
+    }
+    c._desenha = desenha;
+    return c;
+  }
+
+  function memoria() {
+    var m = R.estado.memoria, c = el('div', { class: 'cartao' });
+    c.appendChild(el('h3', { text: 'Memória agora' }));
+    var total = m.total_gib || 0;
+    var usado = (m.apps_gib || 0) + (m.fixa_gib || 0) + (m.comprimida_gib || 0) + (m.cache_arquivos_gib || 0);
+    var partes = [
+      { nome: 'Programas', v: m.apps_gib || 0, cor: 'var(--s1)', classe: '' },
+      { nome: 'Sistema', v: m.fixa_gib || 0, cor: 'var(--s2)', classe: '' },
+      { nome: 'Comprimida', v: m.comprimida_gib || 0, cor: 'var(--s3)', classe: '' },
+      { nome: 'Cache de arquivos', v: m.cache_arquivos_gib || 0, cor: 'var(--s4)', classe: 's4' },
+      { nome: 'Livre', v: Math.max(0, total - usado), cor: null, classe: 'livre' }
+    ].filter(function (p) { return p.v > 0.005; });
+    c.appendChild(el('p', { class: 'fraco', text: num(m.disponivel_gib) + ' GiB disponíveis de ' + num(total, 0) + ' (o cache de arquivos é devolvido quando um programa pede). A GPU pode usar até ' + num(m.limite_gpu_gib) + ' GiB.' }));
+    var barra = el('div', { class: 'segbar', style: 'margin-top:10px', role: 'img',
+      'aria-label': partes.map(function (p) { return p.nome + ' ' + num(p.v) + ' GiB'; }).join(', ') });
+    var leg = el('div', { class: 'legenda' });
+    partes.forEach(function (p) {
+      var seg = el('div', { class: 'seg ' + p.classe, style: 'flex:' + p.v + ' 1 0;' + (p.cor ? 'background:' + p.cor : '') });
+      seg._parte = p;
+      comDica(seg, num(p.v) + ' GiB', [p.nome, num(p.v / total * 100, 0) + '% da memória']);
+      barra.appendChild(seg);
+      p.rotulo = el('span', null, [el('i', { style: 'background:' + (p.cor || 'var(--neutro)') }), p.nome]);
+      leg.appendChild(p.rotulo);
+    });
+    c.appendChild(barra); c.appendChild(leg);
+    // O valor aparece no bloco quando cabe; senão, vai para a legenda.
+    function rotular() {
+      Array.prototype.forEach.call(barra.children, function (seg) {
+        var p = seg._parte, texto = num(p.v);
+        seg.textContent = texto;
+        var cabe = seg.scrollWidth <= seg.clientWidth + 0.5 && seg.clientWidth > 30;
+        if (!cabe) seg.textContent = '';
+        p.rotulo.lastChild.textContent = p.nome + (cabe ? '' : ' ' + texto + ' GiB');
+      });
+    }
+    c._desenha = rotular;
+    var mod = nivel().config.modelo;
+    if (mod) {
+      var precisa = mod.memoria_gib, disp = m.disponivel_gib || 0, cor = mod.cabe_agora ? 'var(--bom)' : 'var(--critico)';
+      var bloco = el('div', { class: 'cabe' });
+      bloco.appendChild(el('div', null, [el('span', { text: 'Modelo do nível ' + nivel().nome + ': ' + mod.nome + ' precisa de ' + num(precisa) + ' GiB. ' }),
+        mod.cabe_agora ? el('span', { class: 'estado bom', text: '✓ Cabe agora' }) : el('span', { class: 'estado ruim', text: '✕ Faltam ' + num(mod.falta_gib) + ' GiB' })]));
+      var trilho = el('div', { class: 'trilho', style: 'background:color-mix(in srgb, ' + cor + ' 18%, transparent)' });
+      trilho.appendChild(el('div', { class: 'cheio', style: 'background:' + cor + ';width:' + Math.min(100, precisa / Math.max(disp, 0.1) * 100).toFixed(1) + '%' }));
+      bloco.appendChild(trilho);
+      bloco.appendChild(el('div', { class: 'fraco', text: 'A barra mostra quanto da memória disponível o modelo ocuparia. A conta de caber deixa 1,5 GiB de folga.' }));
+      c.appendChild(bloco);
+    }
+    var apps = (m.maiores_apps || []).slice(0, 6);
+    if (apps.length) {
+      var det = el('details', null, [el('summary', { text: 'Programas que mais ocupam memória' })]);
+      var tab = el('table'), tb = el('tbody');
+      apps.forEach(function (a) { tb.appendChild(el('tr', null, [el('td', { text: a.app }), el('td', { class: 'num', text: num(a.gib) + ' GiB' })])); });
+      tab.appendChild(tb); det.appendChild(tab); c.appendChild(det);
+    }
+    return c;
+  }
+
+  function medido() {
+    var s = secao('O que foi medido neste Mac');
+    var partes = [medidores(), el('div', { class: 'grade2', style: 'margin-top:12px' })];
+    var g = graficoCpu(), mem = memoria();
+    partes[1].appendChild(g); partes[1].appendChild(mem);
+    partes.forEach(function (p) { s.appendChild(p); });
+    s._desenhos = [g._desenha, mem._desenha].filter(Boolean);
+    return s;
+  }
+
+  // ---------- comparação antes e depois ----------
+  function comparacao() {
+    var c = D.comparacao;
+    if (!c || !c.testes || !c.testes.length) return null;
+    var s = secao('Antes e depois', c.resumo || null), cartao = el('div', { class: 'cartao rolagem' });
+    var tab = el('table', null, [el('thead', null, [el('tr', null, ['Teste', 'Antes', 'Depois', 'Diferença', 'Leitura'].map(function (t) { return el('th', { text: t }); }))])]);
+    var tb = el('tbody');
+    c.testes.forEach(function (t) {
+      tb.appendChild(el('tr', null, [el('td', { text: t.nome }), el('td', { class: 'num', text: num(t.antes) + ' ' + (t.unidade || '') }),
+        el('td', { class: 'num', text: num(t.depois) + ' ' + (t.unidade || '') }),
+        el('td', { class: 'num', text: (t.diferenca_pct > 0 ? '+' : '') + num(t.diferenca_pct, 1) + '%' }),
+        el('td', null, [el('span', { class: t.veredito === 'melhorou' ? 'estado bom' : (t.veredito === 'piorou' ? 'estado ruim' : 'sub'),
+          text: t.veredito === 'melhorou' ? '▲ Melhorou' : (t.veredito === 'piorou' ? '▼ Piorou' : 'Dentro da variação normal (' + num(t.limiar_pct, 0) + '%)') })])]));
+    });
+    tab.appendChild(tb); cartao.appendChild(tab); s.appendChild(cartao);
+    var q = c.carga_longa;
+    if (q && q.queda_cpu && q.queda_gpu) {
+      var p100 = function (v) { return num((v || 0) * 100, 0) + '%'; };
+      s.appendChild(el('p', { class: 'sub', style: 'margin-top:12px', text: 'Queda depois de ' + (q.segundos || 90) +
+        ' segundos de carga total, contra o teste curto: processador de ' + p100(q.queda_cpu[0]) + ' para ' + p100(q.queda_cpu[1]) +
+        '; GPU de ' + p100(q.queda_gpu[0]) + ' para ' + p100(q.queda_gpu[1]) + '. É uma medição de cada lado, sem limiar.' }));
+    }
+    return s;
+  }
+
+  // ---------- achados e leitura ----------
+  function achados() {
+    if (!R.achados || !R.achados.length) return null;
+    var s = secao('O que as medições mostraram'), g = el('div', { class: 'grade2' });
+    R.achados.forEach(function (a) { g.appendChild(el('div', { class: 'cartao achado' }, [el('h3', { text: a.titulo }), el('p', { text: a.texto }), origem(a.origem)])); });
+    s.appendChild(g);
+    return s;
+  }
+  function leitura() {
+    var s = secao('Como ler este painel'), c = el('div', { class: 'cartao' });
+    var dl = el('dl', { class: 'config' });
+    ['medido', 'estimado', 'publicado'].forEach(function (k) { dl.appendChild(el('dt', null, [origem(k)])); dl.appendChild(el('dd', { text: R.legenda[k] })); });
+    c.appendChild(dl);
+    var conf = R.conferencia_local;
+    if (conf && conf.modelos && conf.modelos.length) {
+      var partes = [];
+      if (conf.geracao.razao != null) partes.push('a geração ficou em ' + num(conf.geracao.razao * 100, 0) + '% do previsto');
+      if (conf.leitura_prompt.razao != null) partes.push('a leitura do prompt em ' + num(conf.leitura_prompt.razao * 100, 0) + '%');
+      var aplicou = conf.geracao.aplicada || conf.leitura_prompt.aplicada;
+      c.appendChild(el('p', { class: 'sub', style: 'margin-top:12px', text: 'A previsão dos modelos de linguagem foi conferida neste Mac com ' + conf.modelos.join(', ') + ': ' + partes.join(' e ') + '. ' +
+        (aplicou ? 'Como a diferença passou de ' + num(conf.tolerancia * 100, 0) + '%, a previsão dos outros modelos foi corrigida por essa razão.' : 'A diferença está dentro da margem, então a previsão dos outros modelos ficou como está.') }));
+    }
+    if (R.outra_medicao) c.appendChild(el('p', { class: 'sub', style: 'margin-top:8px', text: 'Os tempos no outro modo de energia vêm de uma medição deste mesmo Mac feita em ' + dataCurta(R.outra_medicao.quando) + ' (' + NOME_MODO[R.outra_medicao.modo] + '), quando ela mediu a mesma coisa.' }));
+    c.appendChild(el('p', { class: 'sub', style: 'margin-top:8px', text: 'As velocidades vêm de testes de poucos segundos. Em lotes longos de processador a previsão desconta o Mac quente quando a queda é conhecida; a análise completa mede essa queda. O modo de energia Automático não foi medido na máquina de referência e é tratado como igual ao Alto Desempenho. O método completo está em docs/METODO.md, dentro da skill.' }));
+    var fontes = R.fontes || {}, chaves = Object.keys(fontes);
+    if (chaves.length) {
+      var det = el('details', null, [el('summary', { text: 'Fontes dos números publicados (' + chaves.length + ')' })]);
+      var ul = el('ul', { class: 'lista-fontes' });
+      chaves.forEach(function (k) {
+        var f = fontes[k];
+        ul.appendChild(el('li', null, [f.url && /^https:\/\//.test(f.url) ? el('a', { href: f.url, target: '_blank', rel: 'noopener noreferrer', text: f.nome }) : el('span', { text: f.nome })]));
+      });
+      det.appendChild(ul); c.appendChild(det);
+    }
+    s.appendChild(c);
+    return s;
+  }
+
+  // ---------- montagem ----------
+  var pendentes = [];
+  function desenhar() {
+    esconderDica();
+    var y = window.scrollY;
+    raiz.textContent = '';
+    var todas = { cabecalho: cabecalho, areas: areas, niveis: niveis, tempos: tempos, config: config, ajustes: ajustes,
+                  comparacao: comparacao, medido: medido, achados: achados, leitura: leitura };
+    var ordem = (D.secoes && D.secoes.length) ? D.secoes : Object.keys(todas);
+    var blocos = ordem.filter(function (k) { return todas[k]; }).map(function (k) { return todas[k](); });
+    var resto = Object.keys(todas).length - blocos.length;
+    blocos.push(el('p', { class: 'rodape', text: 'Painel gerado pela skill calibrar-mac' + (D.gerado ? ' em ' + dataCurta(D.gerado) : '') +
+      '. Nada sai deste computador: o arquivo não carrega nada da internet.' + (resto > 0 && D.completo ? ' O painel completo, com as medições e o método, está em ' + D.completo + '.' : '') }));
+    pendentes = [];
+    blocos.forEach(function (b) { if (b) { raiz.appendChild(b); if (b._desenhos) pendentes = pendentes.concat(b._desenhos); } });
+    pendentes.forEach(function (f) { f(); });
+    window.scrollTo(0, y);
+  }
+  est.area = (D.inicial && R.areas[D.inicial.area]) ? D.inicial.area : (R.area && R.areas[R.area] ? R.area : R.ordem_das_areas[0]);
+  est.nivel = nivelInicial(est.area);
+  desenhar();
+  var espera = null;
+  window.addEventListener('resize', function () { clearTimeout(espera); espera = setTimeout(function () { pendentes.forEach(function (f) { f(); }); }, 120); });
+})();
+</script>
+</body>
+</html>

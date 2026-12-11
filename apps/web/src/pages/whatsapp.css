@@ -1,0 +1,1910 @@
+/*
+ * WhatsApp: a number's conversations beside the open one. The list and the conversation are the two panes people
+ * know from a messenger; under 761 one shows at a time (`data-open`).
+ */
+.wa {
+  /* A third of a narrow window, never under what a name and a time need nor over a messenger's usual list. */
+  --wa-side: clamp(264px, 32%, 340px);
+  --wa-dossier: clamp(280px, 28%, 348px);
+  /* Our own messages: the app's accent, soft, so the two sides read apart in both themes. */
+  --wa-mine: var(--agent-soft);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--wa-side) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.wa[data-dossier="open"] {
+  --wa-side: clamp(248px, 24%, 296px);
+  --wa-dossier: clamp(268px, 25%, 312px);
+  grid-template-columns: var(--wa-side) minmax(0, 1fr) var(--wa-dossier);
+}
+.wa--blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wa-mark {
+  flex: none;
+}
+
+/* The list's side. */
+.wa-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 1px solid var(--line);
+}
+.wa-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--page-top) var(--space-4) 0;
+}
+.wa-side__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-h2);
+  font-weight: 700;
+}
+/*
+ * The number is the column's title, and the button of its menu (the other numbers, what is done with this one): the
+ * WhatsApp mark, its name, a chevron, set as one line of words. One line stands in a small control's height. A long
+ * name wraps, never cut, across the column's whole width: the mark is a glyph of its first line and the chevron
+ * follows its last word. A mark holding a column of its own would squeeze a long name into a sliver beside it.
+ */
+.wa-side__number {
+  --number-lh: calc(var(--text-h2) * 1.3);
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--control-h-sm);
+  margin: 0;
+  padding: calc((var(--control-h-sm) - var(--number-lh)) / 2) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: var(--number-lh);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+button.wa-side__number {
+  cursor: pointer;
+}
+.wa-side__number > .wa-mark {
+  margin-inline-end: var(--space-2);
+}
+/*
+ * The chevron's room is the end of the name itself, 8 after its last word: the two can't part, and the glyph takes no
+ * room of its own in the line, so it never starts a line alone. Its size is the page's (`Icon size={16}`).
+ */
+button.wa-side__number > .wa-side__number-name {
+  padding-inline-end: calc(var(--space-2) + var(--control-icon-sm));
+}
+.wa-side__number > .ac-icon:last-child {
+  margin-inline-start: calc(-1 * var(--control-icon-sm));
+  color: var(--muted);
+}
+button.wa-side__number:hover > .ac-icon:last-child {
+  color: var(--ink);
+}
+html:not([data-pointer]) .wa-side__number:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* Touch: its target is a finger's height, past its line up and down. */
+@media (pointer: coarse) {
+  button.wa-side__number::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--control-h-sm) - var(--touch-target)) / 2) 0;
+  }
+}
+.wa-side__tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.wa-side__notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 var(--space-4) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  font-size: var(--text-sm);
+}
+.wa-side__notice > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.wa-side__list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 2px;
+  padding: 0 var(--space-2) var(--space-2);
+  /* The kit's scrollbar (components.css): no browser's of its own. */
+  overflow-y: auto;
+}
+/*
+ * Under headings ("Esperando você", then "Conversas"; a filter's name over what it left): the groups 24 apart, each
+ * heading on its rows' outer edge, 8 over them and 16 under the search.
+ */
+.wa-side__list[data-groups] {
+  gap: var(--space-6);
+  padding-top: var(--space-2);
+}
+/* A column that scrolls never squeezes its blocks. */
+.wa-group,
+.wa-group__rows {
+  flex: none;
+}
+.wa-group,
+.wa-group__rows {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wa-group__rows {
+  gap: 2px;
+}
+.wa-side__wait,
+.wa-conv__wait {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6);
+}
+.wa-side__more {
+  align-self: center;
+  margin-top: var(--space-2);
+}
+
+.wa-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--faint);
+}
+.wa-dot[data-status="connected"] {
+  background: var(--ok);
+}
+/* Not connected yet: a ring, where a connected number's dot is full. The glass draws attention and "all good" in
+   one colour, so the shape tells them apart beside each other in the number's menu. */
+.wa-dot[data-status="qr"],
+.wa-dot[data-status="pending"],
+.wa-dot[data-status="disconnected"] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--warn);
+}
+.wa-dot[data-status="logged_out"] {
+  background: var(--danger);
+}
+/*
+ * In the number's menu a number's dot stands in the icons' 16px column, on its name's capitals as an icon does: every
+ * row's words start on one edge (the kit's rule for a bare mark and for a lead beside a name and its description).
+ */
+.wa-number-menu .ac-menu__leading:has(> .wa-dot) {
+  align-self: flex-start;
+  justify-content: center;
+  width: 16px;
+  /* Browsers without the lh unit: the option's 20px line. */
+  translate: 0 calc(10px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .wa-number-menu .ac-menu__leading:has(> .wa-dot) {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+/* A long name wraps in its row there: the menu stays a menu's width, over its own column. */
+.wa-number-menu {
+  max-width: min(320px, calc(100vw - 24px));
+}
+
+/* One conversation in the list: a face, then its name and time over its latest words and its count, with tags under the face. */
+.wa-chat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-item);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wa-chat > .ac-avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.wa-chat:hover {
+  background: var(--plate-soft);
+}
+.wa-chat[data-active="true"] {
+  background: var(--chosen-bg);
+}
+html:not([data-pointer]) .wa-chat:focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: -2px;
+}
+.wa-chat__text {
+  display: contents;
+}
+.wa-chat__top {
+  grid-column: 2;
+  grid-row: 1;
+  margin-block-start: calc(var(--cap-top) - 11px);
+}
+@supports (top: 1lh) {
+  .wa-chat__top {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.wa-chat__bottom {
+  grid-column: 2;
+  grid-row: 2;
+}
+.wa-chat__text > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.wa-chat__top,
+.wa-chat__bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.wa-chat__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wa-chat[data-unread="true"] .wa-chat__name {
+  font-weight: 700;
+}
+.wa-chat__time {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.wa-chat__last {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-1);
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+/* The words alone give way: the "You:" before them and a file's icon stay whole. */
+.wa-chat__words {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wa-chat__last .ac-icon {
+  flex: none;
+}
+.wa-chat__you {
+  flex: none;
+}
+.wa-chat__turn {
+  flex: none;
+}
+.wa-chat__count {
+  flex: none;
+  background: var(--agent);
+  color: var(--on-agent);
+}
+
+/* The open conversation. */
+.wa-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: center;
+}
+.wa-conv {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.wa-conv__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--control-h-md) + var(--space-4) * 2);
+  padding: var(--space-4) var(--page-x);
+  border-block-end: 1px solid var(--line);
+  /* The face's size (the kit's `md`): the name's first line and the way back sit on its middle. */
+  --conv-face: 36px;
+}
+.wa-conv__back {
+  display: none;
+}
+/* The face and the name with its line, and the header's controls after them: an action line. The controls sit beside
+   the name only while it fits on one line there, else on a row of their own under it, from its edge (a long name, a
+   narrow conversation beside the CRM panel): the name is never squeezed beside them. */
+.wa-conv__face {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* A name alone (a group, a contact told by its number): the kit's MediaRow at this header's face and type. Its first
+   line stays on the face's middle however many lines a long name takes. */
+.wa-conv__face.ac-mediarow {
+  --mediarow-face: var(--conv-face);
+  /* No column for something ending the name's line: its gap would be taken from the name. */
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.wa-conv__face.ac-mediarow > .wa-conv__name {
+  display: block;
+  font-size: var(--text-lg);
+  line-height: 20px;
+}
+.wa-conv__face.ac-faceline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: 2px;
+  align-items: start;
+}
+.wa-conv__face.ac-faceline > .wa-conv__who {
+  display: contents;
+}
+.wa-conv__face.ac-faceline .wa-conv__name {
+  grid-column: 2;
+  align-self: start;
+}
+.wa-conv__face.ac-faceline .wa-conv__phone {
+  grid-column: 1 / -1;
+}
+.wa-conv__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+/* A long name wraps, on a phone too, never cut: a conversation always says whole who it is with. */
+.wa-conv__name {
+  overflow-wrap: anywhere;
+  font-size: var(--text-lg);
+}
+/* The number on one line, cut at its end when the header is narrow (a phone). */
+.wa-conv__phone {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wa-conv__agent {
+  flex: none;
+  margin-inline-start: auto;
+}
+/* The name's block grows, so the controls need no auto margin to end the row: under the name they start at its edge. */
+.wa-conv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  max-width: 100%;
+  min-width: 0;
+}
+.wa-conv__handoff {
+  max-width: 220px;
+}
+.wa-conv__handoff-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* How the agent stands here is said once, on this button: quiet while it answers (the usual), marked when it
+   doesn't (a person's turn, a pause, off). */
+.wa-conv__handoff[data-state="on"] {
+  color: var(--ink2);
+}
+.wa-conv__handoff[data-state="person"] {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.wa-conv__handoff[data-state="quiet"] {
+  color: var(--ink2);
+  background: var(--plate);
+}
+.wa-conv__handoff[data-state="off"] {
+  color: var(--muted);
+}
+.wa-conv__dossier-btn {
+  flex: none;
+}
+/* The agent left the conversation: said above the composer, with the way to give it back. */
+.wa-conv__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--page-x);
+  border-block-start: 1px solid var(--line);
+  background: color-mix(in srgb, var(--warn-soft) 65%, transparent);
+  color: var(--ink2);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+/* The button sits beside the words while they fit on one line, else under them. */
+.wa-conv__notice > span {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.wa-conv__notice-btn {
+  flex: none;
+}
+.wa-conv__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--sunken);
+}
+.wa-conv__list {
+  /* One sender's messages in a row stand 2 apart, the next sender's 12 after them. */
+  --run-gap: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--run-gap);
+  /* The latest message sits on the composer: a short conversation starts from the bottom, as in a messenger. */
+  min-height: 100%;
+  justify-content: flex-end;
+  padding: var(--space-4) var(--page-x);
+}
+.wa-conv__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.wa-conv__item[data-run="first"]:not(:first-child) {
+  margin-top: calc(var(--space-3) - var(--run-gap));
+}
+.wa-conv__older {
+  align-self: center;
+}
+.wa-conv__foot {
+  padding: var(--space-3) var(--page-x) var(--space-4);
+  border-block-start: 1px solid var(--line);
+}
+/* The message being answered, above the words. */
+.wa-quote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.wa-quote__words {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A file held over the conversation: where it lands. */
+.wa-conv {
+  position: relative;
+}
+.wa-conv__drop {
+  position: absolute;
+  inset: var(--space-2);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 2px dashed var(--agent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  font-weight: 600;
+  pointer-events: none;
+}
+/* A picture opened: as large as the dialog and the window let it be, whole. */
+.wa-picture {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+.wa-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+.wa-view:has(.wa-view__step) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.wa-view__stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 240px;
+}
+.wa-view:has(.wa-view__step) .wa-view__stage {
+  grid-area: 1 / 2;
+}
+.wa-view__step[data-side="previous"] {
+  grid-area: 1 / 1;
+}
+.wa-view__step[data-side="next"] {
+  grid-area: 1 / 3;
+}
+.wa-view__caption {
+  text-align: center;
+}
+
+/* A message: ours on the right, theirs on the left, each as wide as its words up to most of the column. */
+.wa-msg {
+  display: flex;
+}
+/* "Reply" beside the bubble: there on hover or focus, always on touch. */
+.wa-msg {
+  align-items: center;
+  gap: var(--space-1);
+}
+.wa-msg__reply {
+  flex: none;
+  order: 2;
+  opacity: 0;
+}
+.wa-msg[data-mine="true"] .wa-msg__reply {
+  order: 0;
+}
+.wa-msg:hover .wa-msg__reply,
+.wa-msg__reply:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .wa-msg__reply {
+    opacity: 1;
+  }
+}
+.wa-msg[data-mine="true"] {
+  justify-content: flex-end;
+}
+.wa-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: min(72%, 560px);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  border-start-start-radius: var(--radius-xs);
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.wa-msg[data-mine="true"] .wa-bubble {
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-xs);
+  background: var(--wa-mine);
+}
+/* Who speaks, once at the head of their run: the quiet ink, 2 over the words (the bubble's own gap is 4). */
+.wa-bubble__who {
+  margin-bottom: -2px;
+  color: var(--ink2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+/*
+ * A text bubble's time on its words' last line (`placeTimes` in bubble-times.ts marks where it fits): the words flow
+ * as a block, a room as wide as the time ends them, and the time stands over that room at the bubble's end.
+ */
+.wa-bubble[data-time="line"] {
+  display: block;
+  position: relative;
+}
+.wa-bubble[data-time="line"] > .wa-bubble__who {
+  display: block;
+  margin-bottom: 2px;
+}
+.wa-bubble[data-time="line"] > .wa-bubble__reply {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+.wa-bubble__room {
+  display: none;
+}
+.wa-bubble[data-time="line"] .wa-bubble__room {
+  display: inline-block;
+  height: 1px;
+}
+.wa-bubble[data-time="line"] > .wa-bubble__meta {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  bottom: calc(var(--space-2) - 1px);
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.wa-bubble__reply {
+  padding: var(--space-1) var(--space-2);
+  border-inline-start: 3px solid var(--agent);
+  border-radius: var(--radius-xs);
+  background: var(--plate);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.wa-bubble__file {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--plate);
+}
+.wa-bubble__file > .ac-icon:first-child {
+  flex: none;
+  line-height: 19.5px;
+  translate: 0 calc(9.75px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .wa-bubble__file > .ac-icon:first-child {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.wa-bubble__file > .ac-icon:last-child:not(:first-child) {
+  flex: none;
+  align-self: center;
+}
+.wa-bubble__file > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.wa-bubble__file strong {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.wa-bubble__file small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+a.wa-bubble__file {
+  color: inherit;
+  text-decoration: none;
+}
+/*
+ * A photo or a video as WhatsApp Web draws them: whole, in its own shape (a phone's 9:16 stands tall, a landscape lies
+ * wide), within a box of at most 330 by 420 px. The sizes are lengths, never percentages, so the bubble (which shrinks
+ * to fit what it holds) takes the picture's width instead of squeezing it to nothing.
+ */
+.wa-bubble__pic {
+  display: block;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+  min-width: 96px;
+  min-height: 96px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--plate);
+}
+.wa-bubble__pic[data-kind="sticker"] {
+  width: 128px;
+  min-height: 0;
+  background: none;
+}
+.wa-bubble__pic > img,
+.wa-bubble__video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(330px, 66vw);
+  max-height: 420px;
+  object-fit: contain;
+}
+.wa-bubble__pic[data-kind="sticker"] > img {
+  width: 100%;
+  height: auto;
+}
+.wa-bubble__video {
+  border-radius: var(--radius-md);
+  background: var(--plate);
+}
+/*
+ * A voice message: the kit's player at one comfortable width, which the shrinking bubble keeps (WhatsApp Web's), with
+ * no card of its own inside the bubble: the bubble is its card.
+ */
+.wa-bubble__voice.ac-voice {
+  flex: none;
+  width: 296px;
+  max-width: 70vw;
+  margin-top: 0;
+}
+.wa-bubble__voice .ac-voice__card {
+  padding: 2px 0;
+  background: none;
+  box-shadow: none;
+}
+/* A message taken back: said, in a quieter voice. */
+.wa-bubble__gone {
+  color: var(--muted);
+  font-style: italic;
+}
+/* The number's stickers in the picker: a grid of squares, each whole. */
+.wa-stickers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  /* Rows as tall as their squares, from the top: a few stickers don't stretch to fill the picker. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: var(--space-2);
+  max-height: 320px;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+.wa-stickers__one {
+  aspect-ratio: 1;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+.wa-stickers__one:hover,
+.wa-stickers__one:focus-visible {
+  background: var(--plate);
+}
+.wa-stickers__one > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.wa-stickers__none,
+.wa-stickers__wait {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  color: var(--muted);
+  text-align: center;
+}
+.wa-bubble__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wa-bubble__meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* Who or what sent ours: the agent's mark and its name, or the person's name, then a dot as far from the name as
+   from the time (the meta's own gap on both sides). */
+.wa-bubble__by {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.wa-bubble__by::after {
+  content: "·";
+}
+.wa-tick {
+  display: inline-flex;
+}
+.wa-tick[data-status="read"] {
+  color: var(--agent);
+}
+
+/* The QR code's dialog. */
+.wa-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.wa-qr__code {
+  display: grid;
+  place-items: center;
+  width: 256px;
+  height: 256px;
+  /* White whatever the theme: a phone's camera reads dark on white best. */
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line2);
+}
+.wa-qr__code img {
+  display: block;
+}
+.wa-qr__wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: #5c5c58;
+  font-size: var(--text-sm);
+}
+.wa-qr__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-6);
+  color: var(--ink2);
+}
+.wa-qr--done {
+  gap: var(--space-1);
+  padding: var(--space-6) 0;
+  text-align: center;
+}
+.wa-qr--done strong {
+  color: var(--ok);
+  font-size: var(--text-h3);
+}
+/* A number's instructions for its agent: room to write, and a ring while a file hovers over it. */
+.wa-instructions {
+  min-height: 160px;
+  resize: vertical;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.wa-instructions[data-dropping="true"] {
+  outline: 2px dashed var(--agent);
+  outline-offset: 2px;
+}
+/* What thinks on the number: the agent's AI or one of its own, then the picker's button, on one row while it fits. */
+.wa-ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: var(--control-h-md);
+  gap: var(--space-2);
+}
+.wa-ai__which {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+/* How the agent talks: four short choices, two by two while there is room. */
+.wa-style {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+.wa-people {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A phone, or a narrow window: the list or the conversation, one at a time. */
+@media (max-width: 760px) {
+  .wa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wa[data-open="chat"] .wa-side,
+  .wa[data-open="list"] .wa-main {
+    display: none;
+  }
+  .wa-side {
+    border-inline-end: 0;
+  }
+  /* On the face's middle, as the name's first line is, however many lines the name takes. */
+  .wa-conv__back {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-block-start: calc((var(--conv-face) - var(--control-h-sm)) / 2);
+  }
+  .wa-bubble {
+    max-width: 86%;
+  }
+}
+/* The agent's voice: its list and the sample beside it, the list giving way first. */
+.wa-voice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.wa-voice__pick {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.wa-conv-split {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.wa-conv-split > .wa-conv {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.wa-crm {
+  width: 300px;
+  flex: 0 0 300px;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.wa-crm__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+.wa-crm__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.wa-crm__contact-head,
+.wa-crm__suggest,
+.wa-crm__pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.wa-crm__tags,
+.wa-crm__section,
+.wa-crm__unlinked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.wa-crm__tags {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.wa-crm__cards {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Recordings: quiet transcript toggle and manual transcribe trigger beneath WhatsAppVoice. */
+.wa-audio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+.wa-audio__words {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--space-2);
+  border-inline-start: 2px solid var(--line2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.wa-audio__words small {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.wa-audio__words p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A row marks what isn't the usual: a paused agent, a reply ready to send, a contact still waiting for an answer. */
+.wa-chat__ai {
+  display: inline-flex;
+  flex: none;
+  color: var(--muted);
+}
+.wa-chat__tick {
+  flex: none;
+  color: var(--muted);
+}
+.wa-chat__turn,
+.wa-chat__suggestion {
+  flex: none;
+  font-size: 11px;
+}
+/* A reply is ready: a quiet plate, since the count beside it is the row's one colour. */
+.wa-chat__suggestion.ac-chip {
+  background: var(--plate);
+  color: var(--ink2);
+}
+.wa-chat__awaiting {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.wa-chat__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: 2px;
+}
+.wa-chat__tag {
+  max-width: 112px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--plate) 60%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Message bubble upgrades: origin badge, failed status + retry, Pix card, and audio transcript controls. */
+.wa-bubble__tag {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--plate);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.wa-bubble__tag[data-kind="ai"] {
+  background: var(--agent-soft);
+  color: var(--agent);
+}
+.wa-bubble__tag[data-kind="auto"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.wa-tick[data-status="failed"] {
+  color: var(--danger);
+}
+.wa-msg[data-failed="true"] .wa-bubble {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+.wa-msg__failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+  font-size: var(--text-xs);
+}
+.wa-msg__failed-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wa-msg__failed-text .ac-icon {
+  flex: none;
+}
+.wa-audio__words-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.wa-audio__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+.wa-audio__toggle:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.wa-audio__tr-btn {
+  align-self: flex-start;
+}
+
+/* Pix charge card inside a message bubble. */
+.wa-pix-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 236px;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--plate);
+}
+.wa-pix-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.wa-pix-card__amount {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.wa-pix-card__desc {
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.wa-pix-card__qr {
+  width: 140px;
+  height: 140px;
+  margin-inline: auto;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.wa-pix-card__qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wa-pix-card__code {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--raised);
+  color: var(--muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Agent reply suggestion card above the composer (docs/adr/doug-0141-whatsapp-suggest-mode.md). */
+.wa-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--agent) 35%, var(--line));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--agent-soft) 45%, var(--plate-soft));
+}
+.wa-suggestion__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.wa-suggestion__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.wa-suggestion__title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink);
+}
+.wa-suggestion__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 180px;
+  overflow-y: auto;
+}
+.wa-suggestion__msg {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wa-suggestion__note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wa-suggestion__actions {
+  flex-wrap: wrap;
+}
+
+/* What the box's menus open over it: the quick replies' list and the Pix drawer. */
+.wa-conv__extras {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+.wa-quick-pop {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  box-shadow: var(--shadow-md, 0 8px 24px rgb(0 0 0 / 0.14));
+  overflow: hidden;
+}
+.wa-quick-pop__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: var(--space-1);
+}
+.wa-quick-pop__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wa-quick-pop__item:hover {
+  background: var(--plate-soft);
+}
+.wa-quick-pop__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.wa-quick-pop__body {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wa-quick-pop__wait,
+.wa-quick-pop__empty {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.wa-quick-pop__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2);
+  border-block-start: 1px solid var(--line);
+  background: var(--plate-soft);
+  font-size: var(--text-xs);
+}
+
+.wa-pix-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--plate-soft);
+}
+.wa-pix-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.wa-pix-drawer__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.wa-pix-drawer__warn {
+  margin: 0;
+  color: var(--warn);
+  font-size: var(--text-xs);
+}
+.wa-pix-drawer__fields {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* The amount is as wide as its own example ("0,00 (vazio = livre)", 20 characters), which was cut at 112px. */
+.wa-pix-drawer__amount {
+  flex: none;
+  width: calc(20ch + var(--space-6));
+}
+.wa-pix-drawer__desc {
+  flex: 1 1 auto;
+  min-width: 110px;
+}
+
+.wa-drive {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.wa-drive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: min(360px, 50vh);
+  overflow-y: auto;
+}
+.wa-drive-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-item);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wa-drive-list__item > .ac-icon:first-child {
+  flex: none;
+  line-height: 22px;
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .wa-drive-list__item > .ac-icon:first-child {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.wa-drive-list__item > :nth-child(n + 3) {
+  align-self: center;
+}
+.wa-drive-list__item:hover {
+  background: var(--plate-soft);
+}
+.wa-drive-list__info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.wa-drive-list__info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+.wa-drive-list__info small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.wa-drive__empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--muted);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+/* Quick replies manager dialog. */
+.wa-qr-mgr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.wa-qr-mgr__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-3);
+}
+.wa-qr-mgr__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.wa-qr-mgr__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 260px;
+  overflow-y: auto;
+  padding-top: var(--space-2);
+  border-block-start: 1px solid var(--line);
+}
+.wa-qr-mgr__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--plate-soft);
+}
+.wa-qr-mgr__item-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.wa-qr-mgr__item-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.wa-qr-mgr__item-text p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wa-qr-mgr__item-btns {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+.wa-qr-mgr__empty {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--muted);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+/* 3rd column: Contact Dossier Panel. */
+.wa-dossier {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-inline-start: 1px solid var(--line);
+  background: var(--surface);
+}
+.wa-dossier__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--line);
+}
+.wa-dossier__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.wa-dossier__identity > :nth-child(n + 3) {
+  align-self: center;
+}
+.wa-dossier__who {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.wa-dossier__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-md, var(--text-base));
+  margin-block-start: calc(var(--cap-top) - 11px);
+}
+@supports (top: 1lh) {
+  .wa-dossier__name {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.wa-dossier__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* A number is never cut into lines: the panel has the room, the copy button gives way first. */
+.wa-dossier__phone > span:first-child {
+  white-space: nowrap;
+}
+.wa-dossier__who-select {
+  width: 100%;
+}
+.wa-dossier__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-6);
+  gap: var(--space-3);
+}
+.wa-dossier__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.wa-dossier__section + .wa-dossier__section {
+  padding-top: var(--space-3);
+  border-block-start: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+}
+.wa-dossier__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.wa-dossier__section-head h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.wa-dossier__sub {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.wa-dossier__muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.wa-dossier__wait {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2);
+}
+.wa-dossier__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.wa-dossier__portal-list,
+.wa-dossier__checks,
+.wa-dossier__file-list,
+.wa-dossier__link-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wa-dossier__portal-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: var(--space-2) 10px;
+  border-radius: var(--radius-sm);
+  background: var(--plate-soft);
+}
+.wa-dossier__portal-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wa-dossier__portal-main strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wa-dossier__portal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.wa-dossier__portal-meta small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.wa-dossier__kanban-card,
+.wa-dossier__kanban-create {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.wa-dossier__kanban-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.wa-dossier__ai {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.wa-dossier__summary {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.wa-dossier__ai-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.wa-dossier__kv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0 2px var(--space-3);
+  border-radius: 0;
+  border-inline-start: 2px solid var(--line2);
+  background: transparent;
+  font-size: var(--text-sm);
+}
+.wa-dossier__kv small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.wa-dossier__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.wa-dossier__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--plate);
+  color: var(--ink2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.wa-dossier__tag-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.wa-dossier__tag-x:hover {
+  color: var(--ink);
+}
+.wa-dossier__inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.wa-dossier__inline > .ac-input {
+  flex: 1;
+  min-width: 0;
+}
+.wa-dossier__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px 0;
+}
+.wa-dossier__check-text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.wa-dossier__check[data-done="true"] .wa-dossier__check-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.wa-dossier__media-wrap {
+  margin-top: var(--space-1);
+}
+.wa-dossier__media-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.wa-dossier__media-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--plate);
+  cursor: pointer;
+}
+html:not([data-pointer]) .wa-dossier__media-tile:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.wa-dossier__media-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wa-dossier__media-play {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  bottom: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  color: var(--on-ink, var(--bg));
+}
+.wa-dossier__file-row,
+.wa-dossier__link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--plate-soft);
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+.wa-dossier__file-row {
+  align-items: flex-start;
+}
+.wa-dossier__file-row > .ac-icon:first-child {
+  flex: none;
+  line-height: 22px;
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .wa-dossier__file-row > .ac-icon:first-child {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.wa-dossier__file-row > :nth-child(n + 3) {
+  align-self: center;
+}
+.wa-dossier__file-row:hover,
+.wa-dossier__link-row:hover {
+  background: var(--plate);
+}
+.wa-dossier__file-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.wa-dossier__file-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+.wa-dossier__file-info small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.wa-dossier__link-url {
+  flex: 1;
+  min-width: 0;
+  color: var(--agent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+}
+
+.wa-dossier-backdrop {
+  display: none;
+}
+
+/* Medium screens: keep 2 columns and slide the dossier panel over the trailing edge when open. */
+@media (max-width: 1120px) {
+  .wa[data-dossier="open"] {
+    grid-template-columns: var(--wa-side) minmax(0, 1fr);
+  }
+  .wa-dossier-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: 0;
+    padding: 0;
+    background: rgb(0 0 0 / 0.36);
+    cursor: pointer;
+  }
+  .wa-dossier {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 4;
+    width: min(340px, 100%);
+    box-shadow: var(--shadow-lg, -8px 0 24px rgb(0 0 0 / 0.16));
+  }
+}
+
+/* Narrow screens: dossier takes full width when open. */
+@media (max-width: 760px) {
+  .wa[data-dossier="open"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wa-dossier-backdrop {
+    display: none;
+  }
+  .wa-dossier {
+    width: 100%;
+    border-inline-start: 0;
+  }
+  /* The way back and the name share the top row whatever the name's length, the controls take the row under them. */
+  .wa-conv__actions {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .wa-conv__face {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .wa-pix-drawer__fields {
+    flex-wrap: wrap;
+  }
+}

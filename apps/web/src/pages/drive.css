@@ -1,0 +1,1033 @@
+/* ---------- Drive ----------
+ * A grid of real previews (or a list), quick filters, groups, a details panel
+ * beside it (a sheet on phones), multi-select with a glass bar, drop to upload.
+ * In layout.css: `.drive` itself (`.page` overrides it on phones), the previews
+ * (`.drive-pv`, also on the agent's page), the kind tag and the selection bar (Threads). */
+.drive__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Icon-only items are square inside the track. */
+.drive-view .ac-seg__item {
+  width: calc(var(--seg-h) - 2 * var(--seg-in));
+  padding: 0;
+  justify-content: center;
+}
+
+.drive-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: -6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Groups. */
+/* "Carregar mais": the next page of files, centred under them. */
+.drive-more {
+  display: flex;
+  justify-content: center;
+}
+.drive-group__stack {
+  display: inline-flex;
+}
+.drive-group__stack > * + * {
+  margin-left: -5px;
+}
+.drive-group__stack > * {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* A button whose hit area covers its card or row (the checkbox and menu sit above it). */
+.drive-hit {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+}
+.drive-hit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+html:not([data-pointer]) .drive-hit:focus-visible {
+  outline: none;
+}
+html:not([data-pointer]) .drive-card:has(.drive-hit:focus-visible),
+html:not([data-pointer]) .drive-row:has(.drive-hit:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+/* Grid cards. */
+.drive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 14px;
+}
+.drive-card {
+  position: relative;
+  min-width: 0;
+  padding: 7px;
+  border-radius: var(--radius-xl);
+  background: var(--raised);
+  box-shadow: var(--e1), var(--top);
+  transition:
+    transform 0.22s var(--spring),
+    box-shadow 0.2s var(--out);
+}
+.drive-card:hover {
+  box-shadow: var(--e2), var(--top);
+}
+.drive-card--selected {
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  transform: var(--chosen-lift);
+}
+.drive-card__body {
+  padding: 10px 6px 4px;
+  min-width: 0;
+}
+.drive-card__head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.drive-card__title {
+  display: block;
+  flex: 1;
+  width: 100%;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drive-card__more {
+  position: relative;
+  z-index: var(--z-lifted);
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.drive-card:is(:hover, :focus-within) .drive-card__more,
+.drive-card__more:has([aria-expanded="true"]) {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .drive-card__more {
+    opacity: 1;
+  }
+}
+.drive-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.drive-card__name,
+.drive-card__where {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drive-card__name {
+  flex: none;
+  max-width: 45%;
+}
+.drive-card__where::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--faint);
+}
+.drive-card__when {
+  margin-left: auto;
+  flex: none;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.drive-check {
+  position: relative;
+  z-index: var(--z-lifted);
+  /* On its own, not beside a label: no nudge onto a text line, so it centres in its row or on the kind tag. */
+  margin: 0;
+}
+/* Its middle on the kind tag's (top 15px, 24px tall): the 18px box 3px lower. */
+.drive-card .drive-check {
+  position: absolute;
+  top: 18px;
+  left: 15px;
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 0.15s,
+    transform 0.2s var(--spring);
+}
+.drive-card:hover .drive-check,
+.drive-card:focus-within .drive-check,
+.drive--selecting .drive-card .drive-check,
+.drive-card .drive-check[data-state="checked"] {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .drive-card .drive-check {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* List: the groups' heads inside its card, where its rows' words start. */
+.drive-table {
+  overflow: hidden;
+  border-radius: var(--radius-section);
+  background: var(--raised);
+  box-shadow: var(--e1), var(--top);
+}
+.drive-table .drive-group__head {
+  margin: 0;
+  padding: 14px 16px 6px;
+}
+.drive-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.drive-table__head,
+.drive-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 2.4fr) minmax(0, 1.2fr) minmax(0, 1fr) 108px 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.drive-table__head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--faint);
+}
+.drive-row {
+  position: relative;
+  border-top: 1px solid var(--line);
+  transition: background 0.12s;
+}
+.drive-row > .drive-check,
+.drive-table__head > .drive-check {
+  justify-self: center;
+}
+.drive-row:hover {
+  background: color-mix(in srgb, var(--sunken) 55%, transparent);
+}
+.drive-row--selected {
+  background: color-mix(in srgb, var(--sunken) 85%, transparent);
+}
+.drive-row--selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ink);
+}
+.drive-row__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.drive-row__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.drive-row__title {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drive-row__sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.drive-row__sub > .ac-icon {
+  flex: none;
+}
+/* The kind (and, on a phone, who and when) in one box: a flex line clips its loose text without the "…". */
+.drive-row__subtext {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drive-row__mobile {
+  display: none;
+}
+.drive-row__who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+.drive-row__who > span:not(.ac-avatar),
+.drive-row__where,
+.drive-row__when {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drive-row__where,
+.drive-row__when {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.drive-row__more {
+  position: relative;
+  z-index: var(--z-lifted);
+}
+
+/* The Private group's note beside its title. */
+.drive-group__hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Drop anywhere on the page. */
+.drive-drop {
+  position: relative;
+}
+.drive-dropzone {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  pointer-events: none;
+}
+.drive-dropzone__in {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  border: 2px dashed var(--line2);
+  border-radius: 28px;
+  text-align: center;
+}
+/* The Doug over a ledge, his eyes on the file being dragged (DougPeek alert). */
+.drive-dropzone__doug {
+  display: block;
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line2);
+  line-height: 0;
+}
+.drive-dropzone__in b {
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight, 300);
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -0.03em;
+}
+.drive-dropzone__in span {
+  max-width: 44ch;
+  color: var(--muted);
+}
+
+/* Upload progress (glass, bottom right). */
+.drive-uploads {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: var(--z-floating);
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: var(--e3);
+}
+.drive-uploads__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.drive-uploads__head > :first-child {
+  flex: none;
+  line-height: 22px;
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .drive-uploads__head > :first-child {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.drive-uploads__head b {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+/* The × reaches out by its plate, so its icon stands on the card's padding line as the spinner does on the left. */
+.drive-uploads__head > .ac-btn--ghost {
+  align-self: center;
+  margin-inline-end: calc(-1 * var(--ghost-plate));
+}
+.drive-uploads ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.drive-uploads__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.drive-uploads__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drive-uploads__status {
+  font-size: 12px;
+  color: var(--faint);
+}
+.drive-uploads__track {
+  grid-column: 2 / 4;
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.drive-uploads__track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 4px;
+  background: var(--ink);
+}
+.drive-uploads__row[data-status="sending"] .drive-uploads__track i {
+  width: 40%;
+}
+.drive-uploads__row[data-status="done"] .drive-uploads__track i {
+  width: 100%;
+  background: var(--ok);
+}
+.drive-uploads__row[data-status="done"] > .ac-icon {
+  color: var(--ok);
+}
+.drive-uploads__row[data-status="failed"] .drive-uploads__status {
+  color: var(--danger);
+}
+
+/* Trash. */
+.drive-note {
+  margin: 0;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--raised);
+  box-shadow: var(--e1), var(--top);
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.drive-trash {
+  overflow: hidden;
+  border-radius: var(--radius-section);
+  background: var(--raised);
+  box-shadow: var(--e1), var(--top);
+}
+/* A MediaRow: the kind's tile, the title and what to do with it on one line (under them in a list under 480px), who
+   deleted it and when under them, whole. */
+.drive-trash {
+  container-type: inline-size;
+}
+.drive-trash__row {
+  padding: var(--row-py) 12px;
+  border-top: 1px solid var(--line);
+}
+.drive-trash__row:first-child {
+  border-top: 0;
+}
+.drive-trash__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--sunken);
+  color: var(--muted);
+}
+.drive-trash__title {
+  overflow-wrap: anywhere;
+}
+.drive-trash__meta {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.drive-trash__meta > .ac-avatar {
+  flex: none;
+}
+.drive-trash__by {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drive-group {
+    animation: drive-in 0.3s var(--out) both;
+  }
+  .drive-dropzone {
+    animation: drive-in 0.18s var(--out) both;
+  }
+  .drive-uploads__row[data-status="sending"] .drive-uploads__track i {
+    animation: drive-track 1.2s ease-in-out infinite;
+  }
+}
+@keyframes drive-track {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drive-card,
+  .drive-card .drive-check,
+  .drive-row {
+    transition: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .drive-table__head,
+  .drive-row {
+    grid-template-columns: 40px minmax(0, 2.4fr) minmax(0, 1.2fr) 96px 40px;
+  }
+  .drive-table__head .drive-row__where,
+  .drive-row__where {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .drive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .drive-card {
+    padding: 5px;
+    border-radius: 16px;
+  }
+  .drive-card .drive-check {
+    top: 14px;
+    left: 11px;
+  }
+  .drive-card__where {
+    display: none;
+  }
+  .drive-table__head {
+    display: none;
+  }
+  .drive-row {
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    gap: 10px;
+    padding: 8px;
+  }
+  .drive-row__who,
+  .drive-row__when {
+    display: none;
+  }
+  .drive-row__mobile {
+    display: inline;
+  }
+  .drive-uploads {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* ---------- Folders (docs/adr/doug-0036-drive-folders.md) ----------
+ * The way down to the folder open, the folders in it as cards with a folder's tab (below),
+ * each a drop target for files dragged onto it, and a draft's quiet mark. */
+.drive-path {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  margin-top: calc(-1 * var(--space-1));
+}
+.drive-path__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.drive-path__step {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.drive-path__step + .drive-path__step::before {
+  content: "›";
+  padding: 0 var(--space-1);
+  color: var(--faint);
+}
+.drive-path__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--muted);
+  cursor: pointer;
+  min-width: 0;
+}
+.drive-path__btn > span {
+  overflow-wrap: anywhere;
+}
+.drive-path__btn:hover,
+.drive-path__btn--over {
+  background: var(--sunken);
+  color: var(--ink);
+}
+.drive-path__btn[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.drive-path__btn--over {
+  box-shadow:
+    inset 0 0 0 1.5px var(--line-strong),
+    var(--e2);
+}
+
+/* The folders as cards with a folder's tab (the owner, 5 December 2026): an aurora in the brand's lime, silver and
+ * graphite that turns slowly, its blobs drifting and changing shape, leaning toward the pointer on a spring; a glass ↗
+ * at the top; and the sheet, a folder's silhouette in the card's own ground, its tab holding the name and who made it,
+ * the files' count large at its foot. Only transform and opacity move, cards out of sight sleep (`data-asleep`, set by
+ * an IntersectionObserver), and reduced motion stops every loop and the follow. */
+.drive-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 639px) {
+  .drive-folders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.drive-folder {
+  /* Dark first: the ground the sheet and the frame share, the aurora's base and blobs, the glass of the ↗. */
+  --fold-ground: #141615;
+  --fold-hair: rgba(255, 255, 255, 0.09);
+  --fold-sky: linear-gradient(160deg, #1d201e, #0e100f);
+  --fold-lime: rgba(245, 158, 11, 0.62);
+  --fold-lime-2: rgba(180, 83, 9, 0.5);
+  --fold-silver: rgba(200, 206, 214, 0.46);
+  --fold-graphite: rgba(98, 104, 100, 0.7);
+  --fold-vignette: linear-gradient(to top, rgba(0, 0, 0, 0.42), transparent 60%);
+  --fold-glass: rgba(12, 13, 12, 0.46);
+  --fold-glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --fold-shadow: 0 0 0 1px var(--fold-hair), 0 18px 36px -20px rgba(0, 0, 0, 0.8);
+  --fold-up: 0 -10px 14px rgba(0, 0, 0, 0.28);
+  --fold-r: 28px;
+  --fold-pad: var(--space-2);
+  /* Rounded inside rounded: the canvas and the sheet's corners are the card's less its padding. */
+  --fold-in: calc(var(--fold-r) - var(--fold-pad));
+  --fold-step: 12px;
+  --fold-sky-h: 96px;
+  container: fold / inline-size;
+  position: relative;
+  display: grid;
+  min-width: 0;
+  border-radius: var(--fold-r);
+  background: var(--fold-ground);
+  box-shadow: var(--fold-shadow);
+  transition:
+    transform 0.34s var(--vd-glide, var(--spring)),
+    box-shadow 0.2s var(--out);
+}
+[data-theme="light"] .drive-folder {
+  --fold-ground: #fafafa;
+  --fold-hair: rgba(13, 14, 12, 0.1);
+  --fold-sky: linear-gradient(160deg, #f1f4ee, #dde2da);
+  --fold-lime: rgba(217, 119, 6, 0.55);
+  --fold-lime-2: rgba(251, 191, 36, 0.62);
+  --fold-silver: rgba(255, 255, 255, 0.95);
+  --fold-graphite: rgba(122, 128, 122, 0.42);
+  --fold-vignette: linear-gradient(to top, rgba(13, 14, 12, 0.12), transparent 60%);
+  --fold-glass: rgba(255, 255, 255, 0.72);
+  --fold-glass-rim: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 0.5px rgba(13, 14, 12, 0.14);
+  --fold-shadow: 0 0 0 1px var(--fold-hair), inset 0 1px 0 #fff, 0 16px 32px -20px rgba(20, 24, 16, 0.38);
+  --fold-up: 0 -8px 14px rgba(20, 24, 16, 0.1);
+}
+.drive-folder:hover {
+  /* Hover darkens the rim, never lifts: a lifted card leaves a pointer on its bottom edge blinking. */
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    var(--fold-shadow);
+}
+.drive-folder--over {
+  box-shadow:
+    0 0 0 2px var(--vd-accent, var(--line-strong)),
+    var(--fold-shadow);
+  transform: scale(1.015);
+}
+html:not([data-pointer]) .drive-folder:has(.drive-hit:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+.drive-folder__open {
+  position: relative;
+  display: grid;
+  /* The aurora keeps at least this much in sight; the sheet below takes what its words need. */
+  grid-template-rows: minmax(var(--fold-sky-h), 1fr) auto;
+  min-height: 100%;
+  padding: var(--fold-pad);
+  border-radius: inherit;
+}
+.drive-folder__canvas {
+  position: absolute;
+  inset: var(--fold-pad);
+  overflow: hidden;
+  border-radius: var(--fold-in);
+  background: var(--fold-sky);
+  /* Its own layer, clipped: the blobs' blur never reaches the sheet or the next card. */
+  isolation: isolate;
+  contain: paint;
+}
+.drive-folder__canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--fold-vignette);
+}
+/* The pointer's lean, on a spring; the turn and the drift are the layers inside it. */
+.drive-folder__drift {
+  position: absolute;
+  inset: -20%;
+  transform: translate3d(var(--fold-x, 0px), var(--fold-y, 0px), 0);
+  transition: transform 0.7s var(--vd-glide, var(--spring));
+}
+.drive-folder__aurora {
+  position: absolute;
+  inset: 0;
+  filter: blur(16px);
+  animation: drive-fold-turn 22s linear infinite;
+}
+.drive-folder__blob {
+  position: absolute;
+  width: 58%;
+  height: 58%;
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  animation: drive-fold-drift-a 6s ease-in-out infinite alternate;
+}
+.drive-folder__blob--a {
+  top: 6%;
+  left: 4%;
+  background: radial-gradient(circle at 40% 40%, var(--fold-lime), transparent 70%);
+}
+.drive-folder__blob--b {
+  top: 4%;
+  right: 2%;
+  background: radial-gradient(circle at 55% 45%, var(--fold-silver), transparent 70%);
+  animation: drive-fold-drift-b 7s ease-in-out infinite alternate;
+}
+.drive-folder__blob--c {
+  bottom: 8%;
+  left: 18%;
+  background: radial-gradient(circle at 50% 55%, var(--fold-graphite), transparent 72%);
+  animation: drive-fold-drift-c 5s ease-in-out infinite alternate;
+}
+.drive-folder__blob--d {
+  right: 10%;
+  bottom: 18%;
+  width: 46%;
+  height: 46%;
+  background: radial-gradient(circle at 50% 50%, var(--fold-lime-2), transparent 70%);
+  animation: drive-fold-drift-b 6.5s ease-in-out infinite alternate-reverse;
+}
+@keyframes drive-fold-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drive-fold-drift-a {
+  to {
+    transform: translate(14%, 10%) scale(1.18);
+    border-radius: 58% 42% 37% 63% / 56% 59% 41% 44%;
+  }
+}
+@keyframes drive-fold-drift-b {
+  to {
+    transform: translate(-12%, 14%) scale(0.86);
+    border-radius: 37% 63% 46% 54% / 62% 38% 62% 38%;
+  }
+}
+@keyframes drive-fold-drift-c {
+  to {
+    transform: translate(10%, -12%) scale(1.12);
+    border-radius: 63% 37% 54% 46% / 38% 62% 38% 62%;
+  }
+}
+.drive-folder[data-asleep] :is(.drive-folder__aurora, .drive-folder__blob) {
+  animation-play-state: paused;
+}
+
+/* The glass ↗: it opens the folder with the rest of the card, and leans when the card is pointed at or pressed. */
+.drive-folder__go {
+  position: absolute;
+  top: calc(var(--fold-pad) * 2);
+  right: calc(var(--fold-pad) * 2);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--fold-glass);
+  box-shadow: var(--fold-glass-rim);
+  transition: transform 0.34s var(--vd-glide, var(--spring));
+}
+.drive-folder__open:is(:hover, :focus-visible) .drive-folder__go {
+  transform: scale(1.1) rotate(6deg);
+}
+.drive-folder__open:active .drive-folder__go {
+  transform: scale(0.94);
+}
+
+/* The sheet: the tab (its height the name's, so a long name wraps and the tab grows) over the body, one silhouette;
+ * the step between them is the fillet, and the sheet's soft shadow goes up over the aurora. */
+.drive-folder__sheet {
+  position: relative;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  filter: drop-shadow(0 -1px 0 var(--fold-hair)) drop-shadow(1px 0 0 var(--fold-hair))
+    drop-shadow(-1px 0 0 var(--fold-hair)) drop-shadow(var(--fold-up));
+}
+.drive-folder__tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-self: flex-start;
+  width: max-content;
+  min-width: 58%;
+  max-width: calc(100% - var(--fold-step) - var(--fold-in));
+  margin-bottom: -1px;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  border-radius: var(--fold-in) var(--fold-step) 0 0;
+  background: var(--fold-ground);
+}
+.drive-folder__fillet {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  width: var(--fold-step);
+  height: calc(var(--fold-step) + 1px);
+  fill: var(--fold-ground);
+}
+.drive-folder__name {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.drive-folder__sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.drive-folder__by {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.drive-folder__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-radius: 0 var(--fold-in) var(--fold-in) var(--fold-in);
+  background: var(--fold-ground);
+}
+.drive-folder__count {
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.drive-folder__num {
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.drive-folder__when {
+  font-size: 12.5px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+/* The menu, beside the ↗ (8 apart), glass as it is, shown on hover and focus as a file card's. */
+.drive-folder__more {
+  position: absolute;
+  z-index: var(--z-lifted);
+  top: calc(var(--fold-pad) * 2);
+  right: calc(var(--fold-pad) * 2 + 32px + var(--space-2));
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.drive-folder__more .ac-btn {
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--fold-glass);
+  box-shadow: var(--fold-glass-rim);
+}
+.drive-folder:is(:hover, :focus-within) .drive-folder__more,
+.drive-folder__more:has([aria-expanded="true"]) {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse) {
+  .drive-folder__more {
+    opacity: 1;
+  }
+}
+
+/* A narrow card (two to a phone's row): less padding and a smaller count, the same shape. */
+@container fold (max-width: 219px) {
+  .drive-folder__open {
+    grid-template-rows: minmax(64px, 1fr) auto;
+  }
+  .drive-folder__tab {
+    padding: var(--space-3) var(--space-3) var(--space-1);
+  }
+  .drive-folder__foot {
+    padding: var(--space-1) var(--space-3) var(--space-3);
+  }
+  .drive-folder__name {
+    font-size: 14px;
+  }
+  .drive-folder__num {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drive-folder__aurora {
+    animation: none;
+  }
+  .drive-folder__blob {
+    animation: none;
+  }
+  .drive-folder__blob--b {
+    animation: none;
+  }
+  .drive-folder__blob--c {
+    animation: none;
+  }
+  .drive-folder__blob--d {
+    animation: none;
+  }
+  .drive-folder__drift {
+    transform: none;
+    transition: none;
+  }
+  .drive-folder,
+  .drive-folder__go {
+    transition: none;
+  }
+  .drive-folder:hover,
+  .drive-folder--over,
+  .drive-folder__open:is(:hover, :focus-visible, :active) .drive-folder__go {
+    transform: none;
+  }
+}
+
+.drive-draft {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.drive-row__sub .drive-draft {
+  margin: 0 0 0 var(--space-2);
+}
+
+.drive-move .ac-optrow__title .drive-move__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.drive-card[draggable="true"],
+.drive-row[draggable="true"] {
+  -webkit-user-drag: element;
+}

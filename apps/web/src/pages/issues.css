@@ -1,0 +1,2518 @@
+/*
+ * Tarefas (issues in the code): agents working now, the tasks as a board or a
+ * list (grouped by stage, with the org's custom columns inside fixed stages, by
+ * assignee or by priority; cards drag between and inside groups, issue-drag.ts),
+ * and the details (the shared details dialog, or the task's own page). Pixel
+ * pieces: CriteriaPixels and WorkSweep from @talos/ui (their holders are
+ * `position: relative`).
+ */
+.issues {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 0 20px;
+  padding-bottom: 96px;
+}
+.issues__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ── Stalled tasks, above the board ──────────────────────────────────────── */
+.issues-now {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The stalled tasks as one line: how many, whose, "See stalled" and "Continue all". Every piece stands on the first
+   line's 32px axis (the buttons' plate), so a line that wraps keeps the icon and the buttons with its first words. */
+.issues-stalled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 12px;
+  min-height: 48px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--line2);
+}
+.issues-stalled.is-sent {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.issues-stalled__icon {
+  flex: none;
+  margin-block: 8px;
+  color: var(--warn);
+}
+.issues-stalled.is-sent .issues-stalled__icon {
+  color: var(--agent);
+}
+.issues-stalled__text {
+  flex: 1 1 240px;
+  min-width: 0;
+  min-height: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.issues-stalled__text > b {
+  font-weight: 650;
+}
+.issues-stalled__who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink-muted);
+}
+.issues-stalled__who > .ac-avatar-stack {
+  flex: none;
+}
+.issues-stalled__acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  margin-left: auto;
+}
+
+/* The stalled tasks' dialog: grouped by agent, each task its title, then when it stopped and its last step. */
+.issues-stalled__group + .issues-stalled__group {
+  margin-top: 8px;
+}
+.issues-stalled__grouphead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 0 2px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.issues-stalled__grouphead > span {
+  font-weight: 400;
+}
+.issues-stalled__task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 16px;
+  padding: 12px 0;
+}
+.issues-stalled__task + .issues-stalled__task {
+  border-top: 1px solid var(--line);
+}
+.issues-stalled__tasktext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.issues-stalled__title {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.issues-stalled__title:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--line2);
+  text-underline-offset: 3px;
+}
+html:not([data-pointer]) .issues-stalled__title:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.issues-stalled__title > .ac-mediarow__num {
+  margin-right: 1px;
+}
+.issues-stalled__meta {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Its pause mark leads the line (.ac-iconline), a little closer than the kit's 8. */
+.issues-stalled__meta.ac-iconline {
+  gap: 4px;
+}
+.issues-stalled__meta > .ac-icon {
+  color: var(--warn);
+}
+.issues-stalled__task.is-sent .issues-stalled__meta {
+  color: var(--agent);
+}
+/* The 32px button centred on the title's 20px first line, its words ending on the list's edge (the ghost's plate past
+   it). */
+.issues-stalled__task > .ac-btn {
+  margin-top: -6px;
+  margin-right: calc(-1 * var(--ghost-plate));
+  padding-inline: var(--ghost-plate);
+}
+@media (max-width: 480px) {
+  .issues-stalled__task {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+  .issues-stalled__task > .ac-btn {
+    justify-self: start;
+    margin: 0 0 0 calc(-1 * var(--ghost-plate));
+  }
+}
+
+/* ── The trash beside the search (IssueTrash) ──────────────────────────────── */
+/* The closed search's twin at rest: a round plate of the toolbar's height, the glyph in its middle. While a task moves
+   it says what letting go there does ("Excluir"), and under the card it turns the danger tone. */
+.issues-trash {
+  --trash-h: var(--tool-h, var(--control-h-sm));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--trash-h);
+  min-width: var(--trash-h);
+  padding: 0 calc((var(--trash-h) - 16px) / 2);
+  border-radius: calc(var(--trash-h) / 2);
+  background: var(--field-bg);
+  box-shadow: inset 0 0 0 1px var(--field-line);
+  color: var(--faint);
+  font-size: var(--control-fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s var(--out),
+    box-shadow 0.15s var(--out),
+    color 0.15s var(--out),
+    opacity 0.15s var(--out),
+    padding 0.3s var(--out),
+    transform 0.2s var(--out);
+}
+.issues-trash__icon {
+  flex: none;
+}
+.issues-trash__words {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.3s var(--out),
+    margin 0.3s var(--out),
+    opacity 0.2s var(--out);
+}
+/* With its words it is a toolbar button's size (Projeto, Filtro beside it): their padding, their gap. */
+.issues-trash[data-moving] {
+  padding: 0 var(--control-px-sm);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.issues-trash[data-moving] .issues-trash__words {
+  max-width: 12em;
+  margin-inline-start: 6px;
+  opacity: 1;
+}
+.issues-trash[data-drop-over] {
+  background: color-mix(in srgb, var(--danger) 16%, var(--field-bg));
+  box-shadow: inset 0 0 0 1px var(--danger);
+  color: var(--danger);
+  transform: scale(1.06);
+}
+/* A task I may not delete passes over it. */
+.issues-trash[data-refused] {
+  opacity: 0.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .issues-trash,
+  .issues-trash__words {
+    transition: none;
+  }
+  .issues-trash[data-drop-over] {
+    transform: none;
+  }
+}
+
+/* ── Toolbar end: "Exibição" and "Mais opções" ──────────────────────────── */
+/* The toolbar's own gap between its buttons. */
+.issues-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.issues-display__trigger.ac-btn {
+  gap: 6px;
+}
+.issues-display__sub {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+/* The narrowest phones: the layout's name alone, so the toolbar keeps two lines. */
+@media (max-width: 360px) {
+  .issues-display__sub {
+    display: none;
+  }
+}
+.issues-display__trigger .issues-display__chev {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-muted);
+}
+
+/* "Exibição": layout cards with their pictures, the grouping, the order, what the cards show, canceled ones. */
+.issues-display.ac-popover {
+  --menu-pad: var(--space-2);
+  width: 344px;
+  max-width: calc(100vw - 24px);
+  padding: var(--menu-pad);
+  gap: 14px;
+}
+.issues-layouts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.issues-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 8px;
+  border: 0;
+  /* On the popover's room, in its top corners: its corner less that room. */
+  border-radius: var(--radius-item) var(--radius-item) var(--radius-item) 4px;
+  background: var(--raised);
+  box-shadow:
+    0 0 0 1px var(--line2),
+    var(--e1);
+  color: var(--ink2);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+.issues-layout[aria-pressed="true"] {
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  color: var(--ink);
+}
+html:not([data-pointer]) .issues-layout:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.issues-mini__well {
+  fill: var(--sunken);
+}
+.issues-mini__card {
+  fill: var(--raised);
+  stroke: var(--line2);
+  stroke-width: 0.5;
+}
+.issues-mini__ink {
+  fill: var(--ink);
+}
+.issues-display__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: var(--popover-in);
+}
+.issues-display__row--col {
+  flex-direction: column;
+  align-items: stretch;
+}
+.issues-display__label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.issues-display__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.issues-display__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  /* Its words as far under the hairline as over the popover's edge. */
+  padding: 14px var(--popover-in) var(--popover-in);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.issues-display__foot > span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.issues-display__foot > span > .ac-icon {
+  flex: none;
+  line-height: 22px;
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+  color: var(--ok);
+}
+@supports (top: 1lh) {
+  .issues-display__foot > span > .ac-icon {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.issues-display__foot .ac-icon {
+  color: var(--ok);
+}
+.issues-display__reset {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+}
+
+/* ── Board ──────────────────────────────────────────────────────────────── */
+/*
+ * The board scrolls sideways in its own box, with the kit's scrollbar always drawn along its bottom (no fade, no
+ * arrows: the bar, a drag on its empty space, shift and the wheel, a trackpad, a finger). The card drag scrolls it near
+ * its edges too. Where the page fills the window (`.page-split`, over-pages.css) that bottom is the window's and each
+ * column scrolls on its own, as Trello's lists do. The box runs out over the page's side room to the work area's
+ * edges, its first column on the page's line: the columns slide under those edges.
+ */
+.issues-boardframe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.issues-boardwrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin: 0 calc(-1 * var(--page-x));
+  padding: 2px var(--page-x) 10px;
+  scroll-padding-inline: var(--page-x);
+}
+.issues-board {
+  --cw: 248px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: min-content;
+}
+.issues-board.is-grouped {
+  gap: 20px;
+}
+/* A stage holds its columns side by side; it grows with how many it has. */
+.issues-stage {
+  /* `--n` open columns and `--f` folded ones (strips of `--fw`). */
+  --n: 1;
+  --f: 0;
+  --fw: 44px;
+  flex: var(--n) 1 0;
+  min-width: calc(var(--n) * var(--cw) + var(--f) * var(--fw) + (var(--n) + var(--f) - 1) * 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Stage header: neutral and quiet, only on a customized board. */
+.issues-stage__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--line2);
+  color: var(--muted);
+}
+.issues-stage__head h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.issues-stage__head span {
+  font-size: 12px;
+  color: var(--faint);
+}
+.issues-stage__cols {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.issues-col {
+  flex: 1 1 0;
+  min-width: var(--cw);
+  min-height: 180px;
+  padding: 8px;
+  border-radius: var(--radius-section);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+/* Folded: a strip with its mark, count and name down it, the whole strip the button that opens it. A card dropped on
+   it goes in; one moved in with the keyboard opens the column around itself. */
+.issues-col.is-folded:not(:has(.issues-col__slot)) {
+  flex: 0 0 var(--fw);
+  min-width: var(--fw);
+  padding: 0;
+}
+.issues-col.is-folded > .issues-col__cards {
+  min-height: 0;
+}
+.issues-col__unfold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 180px;
+  padding: 14px 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 650;
+  color: var(--ink2);
+  cursor: pointer;
+}
+.issues-col__unfold:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.issues-col__unfold > .tabular {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.issues-col__vname {
+  writing-mode: vertical-rl;
+  max-height: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html:not([data-pointer]) .issues-col__unfold:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+/* Where the moving card would land lights up. */
+.issues-col.is-over {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.issues-col.is-canceled {
+  opacity: 0.8;
+}
+/* Its icon, name and count on the middle of its 32 buttons ("+", "…"); a long name wraps, its first line there too. */
+.issues-col__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 40px;
+  padding: 2px 2px 8px 6px;
+  color: var(--muted);
+}
+.issues-col__head > .ac-icon {
+  margin-block: calc((var(--control-h-sm) - 16px) / 2);
+}
+.issues-col__head > .ac-avatar {
+  margin-block: calc((var(--control-h-sm) - 18px) / 2);
+}
+.issues-col__head h2 {
+  margin: 0;
+  min-width: 0;
+  padding-block: calc((var(--control-h-sm) - 20px) / 2);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 650;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.issues-col__head > .tabular {
+  font-size: 12.5px;
+  line-height: var(--control-h-sm);
+  color: var(--faint);
+}
+.issues-col__head .issues-col__grow {
+  flex: 1;
+}
+.issues-col__rename.ac-input {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-h-sm);
+  border-radius: var(--control-r-sm);
+  font-size: 13px;
+  font-weight: 650;
+}
+.issues-col__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 24px;
+}
+.issues-col__slot {
+  display: flex;
+  flex-direction: column;
+}
+/* Empty: compact and calm; it says where a card would land only while one moves. */
+.issues-col__empty,
+.issues-col__drop {
+  margin: 0;
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--faint);
+}
+.issues-col__drop {
+  color: var(--ink2);
+  font-weight: 600;
+}
+@media (min-width: 941px) and (min-height: 560px) {
+  .issues-board {
+    height: 100%;
+    align-items: stretch;
+  }
+  .issues-stage {
+    min-height: 0;
+  }
+  .issues-stage__cols {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  /* As tall as its cards, up to the board's height: then its cards scroll under its head, "Nova tarefa" under them. */
+  .issues-col {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+  }
+  .issues-col > * {
+    flex-shrink: 0;
+  }
+  /* Out to the column's sides and bottom, so the scroll cuts no card's shadow, lift or focus ring. Contained neither
+     way: a sideways trackpad swipe over a column still slides the board, and a column scrolled to its end hands the
+     wheel to the page, which scrolls when what sits above squeezes the board. */
+  .issues-col > .issues-col__cards {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin: -4px -8px -8px;
+    padding: 4px 8px 8px;
+  }
+}
+.issue-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--raised);
+  box-shadow: var(--e1), var(--top);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  cursor: grab;
+  transition:
+    transform 0.22s var(--spring),
+    box-shadow 0.2s var(--out);
+}
+.issue-card:hover {
+  box-shadow: var(--e2), var(--top);
+}
+html:not([data-pointer]) .issue-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.issue-card.is-on {
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  transform: var(--chosen-lift);
+}
+/* Over the sky an agent waiting on a person paints at the top: every part sits above it, the sweep along the bottom. */
+.issue-card > :not(.ac-approval__sky, .ac-work-sweep) {
+  position: relative;
+}
+.issue-card > .ac-approval__sky {
+  height: 64px;
+  transition: opacity 0.2s var(--out);
+}
+@starting-style {
+  .issue-card > .ac-approval__sky {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .issue-card > .ac-approval__sky {
+    transition: none;
+  }
+}
+/* The title is the card: whole, never cut, a word longer than the card (a link) broken where it must. */
+.issue-card__title {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 19px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.issue-card[data-status="done"] .issue-card__title,
+.issue-card[data-status="canceled"] .issue-card__title {
+  color: var(--muted);
+}
+/* The red count of mentions of me sits with the conversation's count, a step past the fact's own gap. */
+.issue-card__facts .task-talk__mentions {
+  margin-inline-start: 2px;
+}
+.issue-card__facts > .ac-factline__fact > :is(svg, .ac-colordot) {
+  margin-block-start: 0;
+  translate: 0 calc(9px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .issue-card__facts > .ac-factline__fact > :is(svg, .ac-colordot) {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+/*
+ * Who has it and the one state, as one block of words: the face 24 on the name's capitals, the name, then the state
+ * 8 after it. A long name wraps under the face at the full width; the state moves whole to the next line.
+ */
+.issue-card__who {
+  --who-face: 24px;
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.issue-card__who > .ac-who > .ac-avatar {
+  margin-inline-end: var(--space-2);
+}
+.issue-card__who > .ac-who > b {
+  font-weight: 600;
+  color: var(--ink2);
+}
+/* In the name's line of words, so they share one baseline; the space before it lets it move whole to the next line.
+   That space is 0.2em in the app's font: with it, 8 after the name. A state longer than the card (a stopped run's
+   reason) wraps inside itself on the line it then has to itself. */
+.issue-card__state {
+  display: inline-block;
+  max-width: 100%;
+  font-weight: 600;
+}
+.ac-who + .issue-card__state {
+  margin-inline-start: calc(var(--space-2) - 0.2em);
+}
+/*
+ * Several people and agents: their faces alone, overlapping, then "+N". One box in the line of words, on the capitals
+ * as a single face is (layout containment gives it no baseline of its own, so its bottom edge is what the offset
+ * moves), with the state after it on the same line. Nothing here clips: the rings and a working face's motion show
+ * whole.
+ */
+.issue-faces {
+  --faces-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  contain: layout;
+  height: var(--faces-size);
+  vertical-align: calc(var(--cap-top) - var(--cap-mid) - var(--faces-size) / 2);
+  white-space: nowrap;
+}
+.issue-faces[data-size="xs"] {
+  --faces-size: 18px;
+}
+.issue-faces > .ac-avatar-stack {
+  display: inline-flex;
+  flex: none;
+}
+/* The overlap is the stack's own wherever it sits: a field's button pulls a lone face toward its edge (`.ac-props`),
+   which would spread these apart. Initials fill their tile, so the face after one starts past it, as in the kit. */
+.issue-faces .ac-avatar-stack > .ac-avatar {
+  margin-inline-start: 0;
+}
+.issue-faces .ac-avatar-stack > .ac-avatar + .ac-avatar {
+  margin-inline-start: -6px;
+}
+.issue-faces .ac-avatar-stack > .ac-avatar[data-kind="person"]:not(:has(img)) + .ac-avatar {
+  margin-inline-start: 0;
+}
+/* Each face is cut out of what it stands on: the card's own face, a field's. */
+.issue-card {
+  --stack-ring: var(--raised);
+}
+.ac-props .ac-btn:has(> .issue-faces) {
+  --stack-ring: var(--field-bg);
+}
+/* The agent at work stands in front of the faces beside it: the next one's ring cut into it otherwise. */
+.issue-faces .issue-faces__working {
+  z-index: var(--z-raised);
+}
+.issue-faces__more {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.issue-faces + .issue-card__state {
+  margin-inline-start: var(--space-2);
+}
+.issue-card__state > .ac-icon {
+  margin-inline-end: var(--space-1);
+}
+.issue-card__state[data-tone="warn"] {
+  color: var(--ink);
+}
+.issue-card__state[data-tone="warn"] > .ac-icon {
+  color: var(--warn);
+}
+.issue-card__state[data-tone="agent"] {
+  color: var(--agent);
+}
+
+/* ── List ───────────────────────────────────────────────────────────────── */
+/*
+ * The list is one table: a band of column names, then each group as a band across it and its tasks as rows, flat, a
+ * hairline under each. On a phone the rows stack as cards (the last block of this sheet). The frame ends the page
+ * (`.page-split`, over-pages.css): where the page fills the window the table takes the height under the toolbar and
+ * scrolls there, both ways.
+ */
+.issue-tableframe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.issues-group {
+  display: flex;
+  flex-direction: column;
+}
+.issues-group__col {
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.18s;
+}
+.issues-group__col.is-over {
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.issue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.issue-list__row {
+  position: relative;
+  display: grid;
+  /* On its own (the copy a drag carries): the facts take what they need up to 40% of the row and wrap inside it, the
+     title keeps the rest. In the list it is a row of the table below. */
+  grid-template-columns: 52px minmax(0, 1fr) fit-content(40%) minmax(0, 200px);
+  grid-template-areas: "num title facts who";
+  /* On one line of words: a part that wraps (a stopped run's reason) grows down from it. */
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 12px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.12s;
+}
+.issue-list__row:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.issue-list__row.is-on {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+html:not([data-pointer]) .issue-list__row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+.issue-list__num {
+  grid-area: num;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.issue-list__title {
+  grid-area: title;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.issue-list__row > .issue-card__facts {
+  grid-area: facts;
+  justify-content: flex-end;
+}
+/* Wide, the number has its own column. */
+.issue-list__row > .issue-card__facts > :first-child {
+  display: none;
+}
+.issue-list__row > .issue-card__who {
+  grid-area: who;
+}
+.issue-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/*
+ * The table, wider than a phone: one grid for the whole list, which every group, list and row hands down (subgrid), so
+ * a fact stands in the same column in every row of every group. Each column has a width (`--col-<name>`, set by
+ * IssuesPage: its own, or the one the person dragged it to; 0 when "Display" turns it off), the same whatever the
+ * tasks hold; the title takes the room left over, never under its least. With less room than that, the table scrolls
+ * sideways.
+ */
+@media (min-width: 721px) {
+  /* The table scrolls in this box both ways, so its column names can stay at the top (a box that scrolls sideways
+     only would hold them still against itself, not against the page). Where the page scrolls instead (a short or a
+     narrow window) it is shorter than the window by the page's foot room (96) and the frame around the work area, so
+     the page scrolled to its end still shows the table whole, names at its top. As the board, it runs out to the work
+     area's edges, its first column on the page's line. */
+  .issue-tablewrap {
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior-x: contain;
+    max-height: calc(100dvh - 160px);
+    margin: 0 calc(-1 * var(--page-x));
+    padding: 0 var(--page-x);
+    scroll-padding-inline: var(--page-x);
+  }
+  .issue-table {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns:
+      [num] minmax(52px, auto) [title] var(--col-title) [project] var(--col-project) [label] var(--col-label)
+      [priority] var(--col-priority) [due] var(--col-due) [criteria] var(--col-criteria)
+      [pullRequest] var(--col-pullRequest) [assignee] var(--col-assignee) [fill] var(--col-fill) [end];
+    gap: 0;
+    /* As wide as its columns, the title at its least, or as the page when that is wider. */
+    width: max-content;
+    min-width: 100%;
+  }
+  .issue-table > *,
+  .issue-table :is(.issues-group, .issues-group__col, .issue-list) > *,
+  .issue-table .issue-list__row {
+    grid-column: 1 / -1;
+  }
+  /* A row is a task's (`data-slot`): where a card would land and what an empty group says are plain lines. */
+  .issue-table
+  :is(
+    .issue-table__head,
+    .issues-group,
+    .issues-group__col,
+    .issue-list,
+    .issue-list > li[data-slot],
+    .issue-list__row
+  ) {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  .issue-table .issue-list > li[data-slot][hidden] {
+    display: none;
+  }
+  /* The hairline at a column's start, down the whole table: over the rows, under the groups' bands. Its place is the
+     column's grid line (set on it by IssuesPage). */
+  .issue-table > :is(.issue-table__rule, .issue-table__guide) {
+    position: absolute;
+    z-index: var(--z-raised);
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+  /* While a column's end moves: an ink line down the table at that end. Under the bands, as the hairlines are, so it
+     never crosses a group's name. */
+  .issue-table > .issue-table__guide {
+    inset-inline: auto -1px;
+    width: 2px;
+    background: var(--ink);
+  }
+  .issue-table > .issue-table__guide[hidden] {
+    display: none;
+  }
+  /* The column names: a band that stays at the top while the rows go under it, so it is filled. */
+  .issue-table__head {
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--z-lifted) + 1);
+    padding-inline-start: 14px;
+    border-block: 1px solid var(--line);
+    background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .issue-table__head > [data-column] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 8px 8px 8px 12px;
+    border-inline-start: 1px solid var(--line);
+  }
+  .issue-table__head > [data-column="title"] {
+    grid-column: title;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .issue-table__head > [data-column="project"] {
+    grid-column: project;
+  }
+  .issue-table__head > [data-column="label"] {
+    grid-column: label;
+  }
+  .issue-table__head > [data-column="priority"] {
+    grid-column: priority;
+  }
+  .issue-table__head > [data-column="due"] {
+    grid-column: due;
+  }
+  .issue-table__head > [data-column="criteria"] {
+    grid-column: criteria;
+  }
+  .issue-table__head > [data-column="pullRequest"] {
+    grid-column: pullRequest;
+  }
+  .issue-table__head > [data-column="assignee"] {
+    grid-column: assignee;
+  }
+  /* A group: a band across the table, its fold button, icon, name and count on it, its rows right under it. Filled, so
+     the columns' hairlines stop at it. */
+  .issue-table .ac-grouphead {
+    position: relative;
+    z-index: var(--z-lifted);
+    margin: 0;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  }
+  /* A column's name inside its stage (customized board only): a lighter band, a step in. */
+  .issue-table .issues-group__col > .ac-grouphead {
+    padding-inline-start: 36px;
+    background: color-mix(in srgb, var(--ink) 2%, var(--surface));
+  }
+  .issue-table .issue-list > li[data-slot],
+  .issue-table .issue-list__drop {
+    border-bottom: 1px solid var(--line);
+  }
+  /* No named areas here: a cell's column is the table's line of its name. The row's start room stands in the
+     number's column; a cell keeps its own room from its column's hairlines. */
+  .issue-table .issue-list__row {
+    grid-template-areas: none;
+    gap: 0;
+    padding: 10px 0 10px 14px;
+  }
+  .issue-table .issue-list__num {
+    grid-area: auto;
+    grid-column: num;
+    grid-row: 1;
+    padding-inline-end: 8px;
+    white-space: nowrap;
+  }
+  /* One line, ending in "…". No width of its own (`width: 0`), so a long title never widens its column; it fills the
+     column through its least width. */
+  .issue-table .issue-list__title {
+    grid-area: auto;
+    grid-column: title;
+    grid-row: 1;
+    display: block;
+    width: 0;
+    min-width: calc(100% - 12px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  /* The conversation's count stands at the title column's end: the title stops before it. */
+  .issue-table .issue-list__row:has([data-fact="talk"]) > .issue-list__title {
+    min-width: calc(100% - 72px);
+  }
+  /* The facts are the row's own cells: each on one line inside its column, ending in "…" when it does not fit. */
+  .issue-table .issue-list__row > .issue-card__facts {
+    display: contents;
+  }
+  .issue-table .issue-card__facts > .ac-factline__fact {
+    grid-row: 1;
+    justify-self: start;
+    display: block;
+    min-width: 0;
+    max-width: calc(100% - 20px);
+    margin-inline-start: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .issue-table .issue-card__facts > [data-fact="number"] {
+    display: none;
+  }
+  /* A mark with its words, as one line that can end in "…": the mark sits in the line, on its middle. */
+  .issue-table .issue-card__facts > .ac-factline__fact > :is(svg, .ac-colordot) {
+    margin-inline-end: var(--space-1);
+    translate: none;
+    vertical-align: -2px;
+  }
+  .issue-table .issue-card__facts > [data-fact="talk"] {
+    grid-column: title;
+    justify-self: end;
+    max-width: 52px;
+    margin-inline: 0 12px;
+  }
+  .issue-table .issue-card__facts > [data-fact="project"] {
+    grid-column: project;
+  }
+  .issue-table .issue-card__facts > :is([data-fact="label"], [data-fact="labels"]) {
+    grid-column: label;
+  }
+  /* "+2" stands at the column's end, the first label stopping before it. */
+  .issue-table .issue-card__facts > [data-fact="labels"] {
+    justify-self: end;
+    margin-inline: 0 8px;
+  }
+  .issue-table .issue-card__facts:has(> [data-fact="labels"]) > [data-fact="label"] {
+    max-width: calc(100% - 56px);
+  }
+  .issue-table .issue-card__facts > [data-fact="priority"] {
+    grid-column: priority;
+  }
+  .issue-table .issue-card__facts > [data-fact="due"] {
+    grid-column: due;
+  }
+  .issue-table .issue-card__facts > [data-fact="criteria"] {
+    grid-column: criteria;
+  }
+  .issue-table .issue-card__facts > :is([data-fact="pr"], [data-fact="github"]) {
+    grid-column: pullRequest;
+  }
+  /* One line holds one of them: with a pull request, the cell says it and the task itself keeps the link. */
+  .issue-table .issue-card__facts:has(> [data-fact="pr"]) > [data-fact="github"] {
+    display: none;
+  }
+  .issue-table .issue-list__row > .issue-card__who {
+    grid-area: auto;
+    grid-column: assignee;
+    grid-row: 1;
+    min-width: 0;
+    margin-inline: 12px 8px;
+  }
+  /* The name on one line, ending in "…"; the state under or after it, on two lines at most. */
+  .issue-table .issue-card__who > .ac-who {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .issue-table .issue-card__who > .ac-who > b {
+    white-space: nowrap;
+  }
+  .issue-table .issue-card__who > .issue-card__state {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .issue-table .issue-card__who > .ac-who + .issue-card__state {
+    margin-inline-start: 0;
+  }
+}
+/* Where the page fills the window (`.page-split`, over-pages.css) the table has the height under the toolbar, whole. */
+@media (min-width: 941px) and (min-height: 560px) {
+  .issue-tablewrap {
+    max-height: none;
+  }
+}
+/* A column's name: one line, ending in "…" in a column dragged narrower than it. */
+.issue-table__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A column's name that orders the list: quiet words, its arrow only while that order is on. */
+.issue-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.issue-table__sort:hover,
+.issue-table__sort[aria-pressed="true"] {
+  color: var(--ink);
+}
+.issue-table__sort > .ac-icon {
+  flex: none;
+  visibility: hidden;
+}
+.issue-table__sort[aria-pressed="true"] > .ac-icon {
+  visibility: visible;
+}
+html:not([data-pointer]) .issue-table__sort:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+/*
+ * The handle at a column name's end, across the hairline between two columns: dragged, it sizes the column. Nothing
+ * shows until the pointer is on it; then a short ink bar, whole while it moves or holds the keyboard. Ink, never the
+ * agents' color. It takes the touch for itself (`touch-action`), so a finger on it sizes the column instead of
+ * scrolling the table.
+ */
+.issue-table__grip {
+  position: absolute;
+  z-index: var(--z-raised);
+  inset-block: 0;
+  inset-inline-end: -5px;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.issue-table__grip::after {
+  content: "";
+  position: absolute;
+  inset-block: 7px;
+  inset-inline-start: 3px;
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: transparent;
+  transition: background-color 0.12s;
+}
+.issue-table__grip:hover::after {
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.issue-table__grip:active::after {
+  background: var(--ink);
+}
+html:not([data-pointer]) .issue-table__grip:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+html:not([data-pointer]) .issue-table__grip:focus-visible::after {
+  background: var(--ink);
+}
+/* Under a finger there is no hover to find it by: the bar always shows, faint, in a wider place to press. */
+@media (hover: none) {
+  .issue-table__grip {
+    inset-inline-end: -10px;
+    width: 20px;
+  }
+  .issue-table__grip::after {
+    inset-inline-start: 8px;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+/* A folded group: its name and count, no rows; still where a card can be dropped (its `[data-col]`). */
+.issues-group__col > .issue-list.issue-list--folded {
+  display: none;
+}
+/* An empty group while a card moves: what a drop there does. */
+.issue-list__drop {
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+/* ── Moving cards (issue-drag.ts) ───────────────────────────────────────── */
+.issue-card,
+.issue-list__row {
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+body.issues-dragging,
+body.issues-dragging * {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.issues [data-slot][hidden] {
+  display: none;
+}
+/* Sent back: hidden in its place until its copy lands there. */
+.issues [data-landing] {
+  visibility: hidden;
+}
+/* The copy under the pointer, above the page. */
+.issue-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-floating);
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: 30% 20%;
+}
+.issue-ghost > .issue-card,
+.issue-ghost .issue-list__row {
+  background: var(--raised);
+  box-shadow: var(--e3);
+}
+/* A row's copy is a card of its own, whatever the list it left looks like. */
+.issue-ghost > .issue-list {
+  border-radius: var(--radius-section);
+  background: var(--raised);
+  box-shadow: var(--e3);
+  overflow: hidden;
+}
+/* Where it would land: a well in fine pixels, the card's size and corners. */
+.issue-spot {
+  box-sizing: border-box;
+  flex: none;
+  border-radius: 16px;
+  background:
+    repeating-conic-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 0 25%, transparent 0 50%) 0 0 / 4px 4px,
+    var(--sunken);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 18%, transparent);
+  transform-origin: top;
+}
+.issue-spot--row {
+  margin: 2px 0;
+  border-radius: 12px;
+  list-style: none;
+}
+/* Picked with Space: lifted and ringed while the arrows move it. */
+.issue-card.is-picked {
+  outline: none;
+  box-shadow:
+    var(--e3),
+    0 0 0 2px var(--ink);
+  transform: translateY(-3px) rotate(-1deg);
+  transition: transform 0.18s var(--spring);
+}
+/* A row sits in its list's clipped box: the ring goes inside. */
+.issue-list__row.is-picked {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.issues [data-count] {
+  display: inline-block;
+}
+.issue-burst {
+  position: fixed;
+  z-index: var(--z-floating);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .issue-card.is-picked {
+    transform: none;
+  }
+}
+
+/* ── New issue ──────────────────────────────────────────────────────────── */
+.issue-critprev {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sunken);
+}
+.issue-critprev ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.issue-critprev li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.issue-critprev li::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--line2);
+}
+.issue-agent-note {
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── Columns: "Nova coluna" and "Excluir a coluna" ─────────────────────── */
+.issues-stagepick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.issues-explain {
+  gap: 9px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--control-r-md);
+  background: var(--sunken);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.issues-explain .ac-icon {
+  color: var(--muted);
+}
+.issues-dests {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.issues-dests__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.issues-dests__stage > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--faint);
+}
+.issues-dests__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.issues-dest {
+  height: var(--control-h-sm);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--control-r-sm);
+  background: var(--field-bg);
+  box-shadow: inset 0 0 0 1px var(--field-line);
+  color: var(--ink2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  cursor: pointer;
+}
+.issues-dest[aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+}
+html:not([data-pointer]) .issues-dest:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ── Details: the details dialog, or the task's page ───────────────────── */
+.issue-details {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.issue-details__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.issue-details__title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.issue-details__count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.issue-description {
+  margin: 0;
+}
+.issue-criterion {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px 2px;
+  font-size: 14px;
+}
+.issue-criterion label {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.issue-criterion[data-done] label {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line2);
+}
+/* On the criterion's first line (the row's 22px line), however many lines the criterion takes. */
+.issue-criterion__by {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 22px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+/*
+ * The dialog's bar: "#131" inline before the title, a word's gap from it, so a long title wraps under the number
+ * instead of in a column beside it, and the pencil after its last word. Its field, while edited, sits beside the
+ * number. The bar's ⋯ and × follow on the title's first line, 16 after it.
+ */
+.ac-details__eyebrow:has(> .issue-bartitle) {
+  font-size: 20px;
+}
+.issue-bartitle {
+  flex: 1;
+  min-width: 0;
+  padding-right: 36px;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--ink);
+}
+.issue-bartitle:has(> .issue-inplace__title) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-right: 0;
+}
+.issue-bartitle__number {
+  margin-right: 6px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.issue-bartitle__number:has(+ .issue-inplace__title) {
+  flex: none;
+  margin-right: 0;
+}
+/* The title's plate (on hover) on its words' lines, never on "#131" or on "Salvo". */
+.issue-bartitle > .issue-inplace {
+  display: inline;
+  position: static;
+  margin: 0;
+  padding: 2px 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.issue-bartitle .issue-details__title {
+  display: inline;
+}
+/* The pencil takes no room in the line (its room is the title's end padding), so it never wraps to a line alone. */
+.issue-bartitle .issue-inplace__pen {
+  position: relative;
+  inset: auto;
+  margin: -2px -36px -2px 4px;
+  vertical-align: top;
+}
+.issue-bartitle > .issue-inplace__title {
+  flex: 1;
+  min-width: 0;
+  margin-inline: 0;
+}
+.issue-bartitle .issue-details__title,
+.issue-bartitle .issue-inplace__title {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 480px) {
+  .ac-details__eyebrow:has(> .issue-bartitle),
+  .issue-bartitle,
+  .issue-bartitle .issue-details__title,
+  .issue-bartitle .issue-inplace__title {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .issue-bartitle {
+    padding-right: 28px;
+  }
+  .issue-bartitle .issue-inplace__pen {
+    margin-right: -28px;
+  }
+}
+/* "Saved" on the title's last line, hung from its top, so the empty slot never moves the line. */
+.issue-bartitle__saved {
+  height: 28px;
+  vertical-align: top;
+}
+/* "✓ Salvo" (SavedNote) at the end of the source line. */
+.issue-details__saved {
+  margin-left: 8px;
+  vertical-align: -1px;
+}
+/* Text edited where it is (title, description): on hover a soft plate and the pencil; a press opens the field. */
+.issue-inplace {
+  position: relative;
+  margin: -6px -10px;
+  padding: 6px 44px 6px 10px;
+  border-radius: var(--radius-md);
+  cursor: text;
+  transition: background 0.15s;
+}
+.issue-inplace:hover {
+  background: var(--plate-soft);
+}
+.issue-inplace__pen {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.issue-inplace:hover .issue-inplace__pen,
+.issue-inplace:focus-within .issue-inplace__pen {
+  opacity: 1;
+}
+/* The title's field: the same size and place as the title it replaces (a channel's name field, larger). */
+.issue-inplace__title {
+  box-sizing: border-box;
+  width: calc(100% + 20px);
+  margin: -6px -10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--field-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--field-line),
+    var(--field-ring);
+  color: var(--ink);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  outline: none;
+}
+/* A criterion: its pencil shows on hover (or when the keyboard reaches it). */
+.issue-criterion__pen {
+  flex: none;
+  margin: -5px 0 -5px auto;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.issue-criterion:hover .issue-criterion__pen,
+.issue-criterion:focus-within .issue-criterion__pen {
+  opacity: 1;
+}
+/* No hover on touch: the pencil a tap reaches is always there. */
+@media (hover: none) {
+  .issue-criterion__pen {
+    opacity: 1;
+  }
+  .issue-inplace__pen {
+    opacity: 1;
+  }
+}
+.issue-criterion--edit {
+  background: var(--sunken);
+}
+/*
+ * The task's fields as one strip at its top (`.ac-props`): Coluna, Responsável, Prioridade, Prazo and Quem vê, each its
+ * icon or face and its value, the name on hover; then its pull requests, labels and GitHub link.
+ */
+.issue-props {
+  margin: 0;
+}
+.issue-prop {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.issue-props .issue-github__chip,
+.issue-props .issue-link {
+  font-size: 13.5px;
+}
+/* A label's or the link's name wraps inside its chip rather than ending in "…": it says which one it is. Lines of 18
+   with 2 above and below keep one line at the chip's 22. */
+.issue-props :is(.issue-github__chip, .issue-label) {
+  height: auto;
+  min-height: 22px;
+  padding-block: 2px;
+  line-height: 18px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Wrapped, the mark stays on the first line's capitals. */
+.issue-props .issue-github__chip {
+  align-items: flex-start;
+}
+.issue-props .issue-github__chip > svg {
+  flex: none;
+  translate: 0 calc(9px - var(--cap-mid) - 50%);
+}
+.issue-props .issue-github__chip > .ac-chip__text {
+  text-overflow: clip;
+}
+.issue-props .issue-link {
+  color: var(--ink2);
+}
+.issue-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.issue-link:hover {
+  text-decoration: underline;
+}
+.issue-github {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.issue-github__chip {
+  max-width: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+.issue-github__chip:hover {
+  background: var(--sunken);
+}
+/* "GitHub": pasting the link, a field and its button in the popover. The menu's room, the field further in, Salvar on
+   the room in its corner: the room also holds Salvar's grown touch target, so nothing scrolls by a sliver. */
+.issue-github__pop.ac-popover {
+  --menu-pad: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(360px, calc(100vw - 32px));
+  padding: var(--menu-pad);
+}
+.issue-github__field {
+  margin: var(--popover-in) var(--popover-in) 0;
+}
+.issue-github__acts {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The agent's work: live steps, or stalled. */
+.issue-work {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 12px 16px;
+  border-radius: 16px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+.issue-work.is-stalled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--line2);
+  padding-bottom: 12px;
+}
+/* The face and Stop on the title's first line (`.ac-iconline`), when the title wraps too. */
+.issue-work__head {
+  gap: 10px;
+}
+.issue-work__tail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 22px;
+}
+.issue-work__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.issue-work__text b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.issue-work__text small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.issue-work__last {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.issue-work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.issue-work__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.issue-work__steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.issue-work__steps li span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue-work__steps li.is-current {
+  color: var(--ink);
+  font-weight: 600;
+}
+.issue-work__steps time {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.issue-work__dot {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--ink2);
+}
+.is-current .issue-work__dot {
+  background: var(--agent);
+  /* Dark's agent blue is light: its own ink, not white. */
+  color: var(--on-agent);
+}
+
+/* Background work in a task's details (IssueWorkBlock): its line starts on the panel's own gap and spans the
+   column as the sections do (in a conversation it keeps the message card's width and its air above). */
+.issue-work-block > .ac-workline {
+  margin-top: 0;
+  max-width: none;
+}
+
+/* Activity events. */
+/* Events sit on the comments' avatar column: the icon centered under a 36px avatar, the words beside it; the icon
+   stays on the first line when the words wrap (`.ac-iconline`). */
+.issue-event {
+  gap: 18px;
+  padding: 4px 4px 4px 10px;
+}
+.issue-event__who {
+  color: var(--ink);
+}
+.issue-event__auto {
+  margin-left: 6px;
+  height: 18px;
+  font-size: 10.5px;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  .issues-board {
+    --cw: 78vw;
+  }
+  .issues-boardwrap {
+    scroll-snap-type: x mandatory;
+  }
+  .issues-col {
+    scroll-snap-align: start;
+  }
+  /* No table on a phone: each group is a card of rows under its name, the groups 24 apart. */
+  .issue-table__head,
+  .issue-table__rule,
+  .issue-table__guide {
+    display: none;
+  }
+  .issues-group__col {
+    border-radius: var(--radius-section);
+  }
+  .issues-group__col + .issues-group__col {
+    margin-top: 6px;
+  }
+  /* A column's name inside its stage (customized board only): its group stands apart from the one above. */
+  .issues-group__col + .issues-group__col:has(> .ac-grouphead) {
+    margin-top: var(--space-4);
+  }
+  .issue-list {
+    border-radius: var(--radius-section);
+    background: var(--raised);
+    box-shadow: var(--e1), var(--top);
+    overflow: hidden;
+  }
+  .issue-list li + li {
+    border-top: 1px solid var(--line);
+  }
+  /* The list clips its rows at its rounded corners: the first and last rows take them, so a picked or focused row's
+     ring is drawn whole there, not cut square. */
+  .issue-list > li:first-child,
+  .issue-list > li:first-child > .issue-list__row {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+  .issue-list > li:last-child,
+  .issue-list > li:last-child > .issue-list__row {
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+  }
+  /* Stacked as a card: the title, its facts with the number among them, who has it. */
+  .issue-list__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .issue-list__num {
+    display: none;
+  }
+  .issue-list__row > .issue-card__facts {
+    justify-content: flex-start;
+  }
+  .issue-list__row > .issue-card__facts > :first-child {
+    display: inline-flex;
+  }
+}
+
+/* ── Nova tarefa: rápida (uma caixa) e completa (o formulário da tarefa) ─── */
+.issue-new__quick {
+  gap: 8px;
+}
+.issue-new__title {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  padding: 4px 0;
+  outline: none;
+}
+.issue-new__title--lg {
+  font-size: 24px;
+  line-height: 1.25;
+}
+.issue-new__title::placeholder,
+.issue-new__text::placeholder,
+.issue-new__criterion input::placeholder {
+  color: var(--faint);
+}
+.issue-new__text {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 96px;
+  max-height: 40vh;
+  field-sizing: content;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 23px;
+  resize: none;
+  padding: 0;
+  outline: none;
+}
+.issue-new__files.ac-composer__attachments {
+  padding: 4px 0;
+}
+.issue-new__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.issue-new__hint > .ac-icon {
+  flex: none;
+  line-height: 18px;
+  translate: 0 calc(9px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .issue-new__hint > .ac-icon {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+/* Nova tarefa's strip (`.ac-props`): in the quick form, under the text and its files, after a hairline. Its date reads
+   as the buttons beside it do, their ink and weight. */
+.issue-new__quick > .issue-new__props {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.issue-new__props .ac-date__trigger {
+  font-weight: 600;
+  color: var(--ink);
+}
+.issue-new__props .ac-date__placeholder {
+  color: inherit;
+}
+.issue-new__grow {
+  flex: 1;
+}
+.issue-new__again {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+/* On a phone "create another" has its own line, so the two buttons stay side by side. */
+@media (max-width: 480px) {
+  .issue-new__foot > .issue-new__again {
+    flex: 1 1 100%;
+  }
+  /* The keyboard's hint is no use there. */
+  .issue-new__foot > .issue-new__grow.small {
+    display: none;
+  }
+}
+/* Files dragged over the dialog: the whole card takes them. */
+.issue-new__drop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+  box-shadow: inset 0 0 0 2px var(--line-strong);
+  pointer-events: none;
+}
+.issue-new__drop-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.issue-new__drop-in b {
+  font-size: 15px;
+  color: var(--ink);
+}
+/* The full form: one column, its fields as the strip under the title. */
+.issue-new__wide {
+  padding: 0;
+}
+.issue-new__main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 var(--dialog-pad) var(--dialog-pad);
+}
+.issue-new__editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--field-bg, var(--surface-raised));
+  box-shadow: 0 0 0 1px var(--field-line, var(--line));
+}
+.issue-new__editor:focus-within {
+  box-shadow: var(--focus-ring);
+}
+.issue-new__editor:has(textarea[aria-invalid="true"]) {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+.issue-new__images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.issue-new__image {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--sunken);
+  box-shadow: var(--e1), var(--top);
+}
+.issue-new__image img {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+}
+.issue-new__image[data-status="uploading"] img {
+  opacity: 0.5;
+}
+.issue-new__image-state {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.issue-new__image-name {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  padding: 2px 8px;
+  border-radius: var(--radius-item);
+  background: var(--glass-solid);
+  box-shadow: var(--e1);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue-new__criteria {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.issue-new__criterion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 4px 0 6px;
+  border-radius: var(--radius-md);
+}
+.issue-new__criterion:hover,
+.issue-new__criterion:focus-within {
+  background: var(--sunken);
+}
+.issue-new__criterion input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  padding: 4px 0;
+  outline: none;
+}
+.issue-new__criterion--add {
+  color: var(--ink-muted);
+}
+.issue-new__box {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+}
+/* The face on the sentence's first line (`.ac-iconline`). */
+
+/* ── A tarefa: abas, arquivos sob a descrição, Anexos, Histórico ───────── */
+.issue-details .ac-tabpanel {
+  gap: 16px;
+}
+/* The labels 16 under the header's last line, as the spec's header, toolbar and content are: the strip's own 8 of top
+   room makes the rest. */
+.issue-details .ac-tabs {
+  margin-top: -10px;
+}
+.issue-description__files {
+  margin-top: 4px;
+}
+.issue-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.issue-files {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: var(--radius-lg);
+}
+.issue-files[data-over] {
+  box-shadow: 0 0 0 2px var(--line-strong);
+}
+.issue-files__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.issue-files__grow {
+  flex: 1;
+}
+.issue-files__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.issue-file {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--e1), var(--top);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+/* A saved file: the whole tile opens it (its button), the × beside it takes it off. */
+.issue-file[data-saved] {
+  transition: box-shadow 0.2s var(--out);
+}
+.issue-file[data-saved]:has(.issue-file__open:hover) {
+  box-shadow: var(--e2), var(--top);
+}
+html:not([data-pointer]) .issue-file[data-saved]:has(.issue-file__open:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+.issue-file__open {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+.issue-file[data-status="failed"] {
+  box-shadow: 0 0 0 2px var(--danger);
+}
+.issue-file__thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--sunken);
+  color: var(--ink-muted);
+}
+.issue-file__thumb > .drive-pv {
+  width: 100%;
+  border-radius: 0;
+}
+.issue-file__thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.issue-file[data-status="uploading"] .issue-file__thumb > img {
+  opacity: 0.5;
+}
+.issue-file__state {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.issue-file__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 10px 9px;
+}
+.issue-file__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue-file__meta {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue-file__remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--glass-solid);
+  box-shadow: var(--e1);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.issue-file:hover .issue-file__remove,
+.issue-file__remove:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .issue-file__remove {
+    opacity: 1;
+  }
+}
+.issue-files__add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 150px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--sunken);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+.issue-files__add:hover {
+  color: var(--ink);
+}
+html:not([data-pointer]) .issue-files__add:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+.issue-files__add b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.issue-files__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.issue-files__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.issue-files__row:last-child {
+  border-bottom: 0;
+}
+/* The last button (×) reaches out by its plate: its icon ends on the hairline's edge, as the name starts on it. */
+.issue-files__row > .ac-btn--ghost:last-child {
+  margin-inline-end: calc(-1 * var(--ghost-plate));
+}
+.issue-files__open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+html:not([data-pointer]) .issue-files__open:focus-visible {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+.issue-files__name,
+.issue-files__from {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue-files__name {
+  font-weight: 600;
+}
+.issue-files__noprev {
+  flex: none;
+  width: 54px;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  background: var(--sunken);
+}
+@media (max-width: 640px) {
+  .issue-files__row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .issue-files__from,
+  .issue-files__size {
+    display: none;
+  }
+}
+
+/* A task's conversation (ADR 0145): its count on the card and the row, its line and its panel in the details. */
+/* Where "Discussão" was: one line that opens the conversation. */
+.task-talk__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--plate-soft);
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.task-talk__summary:hover {
+  background: var(--plate);
+}
+html:not([data-pointer]) .task-talk__summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.task-talk__summary b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.task-talk__open {
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: 600;
+}
+.task-talk__chev {
+  flex: none;
+}
+.task-talk__summary > span:only-of-type {
+  flex: 1;
+}
+.task-talk__toggle .ac-countchip {
+  margin-left: 2px;
+}
+/* A reply I haven't read in it: the label in ink and heavier, as an unread channel's name. A ghost button is already
+   600 in the muted color, so weight alone would change nothing. */
+.task-talk__toggle[data-unread] {
+  color: var(--ink);
+  font-weight: 700;
+}
+/* Mentions of me not read there: the sidebar's red count (`.sidebar__unread`), on the button, a card and a row. */
+.task-talk__mentions {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: var(--danger);
+  color: var(--raised);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: normal;
+}
+/* The task's own page with its conversation: the details and the thread panel side by side. */
+.issue-page__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.issue-page__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* "Tasks" and "Conversation" sit a step above the details, never on the fields card. */
+.issue-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.ac-details__side > .thread-panel__chat {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+.issue-subl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.issue-subl li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 6px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: inherit;
+  text-decoration: none;
+}
+.issue-subl li a:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.issue-subl__num {
+  width: 38px;
+  font-size: 12.5px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.issue-subl__tx {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.issue-subl__who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}

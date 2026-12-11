@@ -1,0 +1,124 @@
+/*
+ * Post and message drafts on their card (docs/adr/doug-0140-post-draft-cards.md): each one as the post it will be,
+ * side by side in the kit's carousel, Discard and Post under it. A card is 16 inside (`--card-pad`), its buttons 8 apart.
+ */
+/* The request card's body already keeps its 16 around it. Its width decides the cards' (below). */
+.pd-row {
+  container: pd-row / inline-size;
+}
+.pd-row .ac-carousel__track {
+  gap: var(--space-3);
+}
+/* Wide enough for a post's 280 characters to read as a post, the next card peeking at the edge (36 on a phone). */
+.pd-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(320px, 82%);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow: var(--e1, none);
+}
+.pd-row--one .pd-card {
+  width: min(420px, 100%);
+}
+/* A column too narrow for a peek and "Deslize para enviar" both (a 320 window with the members column): each card takes it all. */
+@container pd-row (width < 240px) {
+  .pd-card {
+    width: 100%;
+  }
+}
+.pd-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.pd-card__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+.pd-card__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 18px;
+}
+.pd-card__who b {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pd-card__who small {
+  font-size: 12px;
+  color: var(--ink3);
+}
+.pd-card__to,
+.pd-card__carry {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink3);
+}
+.pd-card__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+}
+/* The words, what they carry and "Editar" stand as the card's own rows do, 8 apart. */
+.pd-card .rq-draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.pd-card__foot {
+  margin-top: auto;
+  padding-top: var(--space-1);
+}
+/* Side by side while both fit; on a narrow card the button that sends takes a row of its own, full width. */
+.pd-card__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.pd-card__acts > * {
+  flex: 1 1 auto;
+}
+.pd-card__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink3);
+}
+.pd-card__state[data-tone="ok"] {
+  color: var(--ok);
+}
+.pd-card__state[data-tone="danger"] {
+  color: var(--danger);
+}
+.pd-card__link {
+  color: var(--ink2);
+  text-decoration: none;
+}
+.pd-card__link:hover {
+  color: var(--ink);
+}
+.pd-card[data-state="discarded"] .pd-card__text,
+.pd-card[data-state="expired"] .pd-card__text,
+.pd-card[data-state="canceled"] .pd-card__text {
+  color: var(--ink3);
+}

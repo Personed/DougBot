@@ -1,0 +1,328 @@
+{
+  "nota": "Áreas de trabalho que a skill oferece no primeiro acesso. Para mudar a lista da equipe, edite este arquivo: 'tarefas' define os tempos que aparecem no painel e 'ajustes' define quais recomendações entram. Tipos de tarefa aceitos: video, video_lote, transcricao, copia, envio, imagem, compactacao, lote_cpu, texto, carga_modelo e download_modelo. Em lote_cpu, 'segundos_cada' é quanto um trabalho leva sozinho na máquina de referência.",
+  "areas": [
+    {
+      "id": "video",
+      "nome": "Vídeo e motion",
+      "descricao": "Edição, cortes para Reels e Shorts, motion e exportação.",
+      "ia_local": "opcional",
+      "tok_s_minimo": 15,
+      "ajustes": [
+        "energia",
+        "codificador_video",
+        "trabalhos_paralelos",
+        "disco",
+        "memoria",
+        "modelo_local",
+        "transcricao",
+        "video_ia"
+      ],
+      "tarefas": [
+        {
+          "tipo": "video",
+          "teste": "h264_hardware",
+          "segundos": 60,
+          "rotulo": "Exportar um Reel de 60 s em H.264 pelo chip de vídeo"
+        },
+        {
+          "tipo": "video",
+          "teste": "hevc_hardware_veloz",
+          "segundos": 60,
+          "rotulo": "Exportar um Reel de 60 s em HEVC pelo chip, com prioridade de velocidade"
+        },
+        {
+          "tipo": "video",
+          "teste": "h264_software_medium",
+          "segundos": 60,
+          "rotulo": "Exportar um Reel de 60 s em H.264 por software (entrega final)"
+        },
+        {
+          "tipo": "video_lote",
+          "teste": "h264_hardware",
+          "segundos": 45,
+          "quantidade": 10,
+          "rotulo": "Exportar 10 cortes de 45 s em fila, pelo chip de vídeo"
+        },
+        {
+          "tipo": "transcricao",
+          "motor": "preferido",
+          "minutos": 10,
+          "rotulo": "Transcrever 10 minutos de fala para legendas"
+        },
+        {
+          "tipo": "lote_cpu",
+          "quantidade": 20,
+          "segundos_cada": 60,
+          "rotulo": "Renderizar um lote de 20 cenas de motion (1 minuto de processador cada)"
+        },
+        {
+          "tipo": "copia",
+          "gb": 10,
+          "rotulo": "Gravar 10 GB de material bruto no disco interno"
+        },
+        {
+          "tipo": "envio",
+          "mb": 300,
+          "rotulo": "Enviar um vídeo de 300 MB para a nuvem"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "nome": "Design e imagem",
+      "descricao": "Artes estáticas, tratamento de foto e geração de imagem.",
+      "ia_local": "opcional",
+      "tok_s_minimo": 15,
+      "ajustes": [
+        "energia",
+        "memoria",
+        "imagem_local",
+        "disco",
+        "modelo_local"
+      ],
+      "tarefas": [
+        {
+          "tipo": "imagem",
+          "modelo": "sdxl",
+          "quantidade": 1,
+          "rotulo": "Gerar uma imagem SDXL de 1024 x 1024 no próprio Mac"
+        },
+        {
+          "tipo": "imagem",
+          "modelo": "flux-schnell",
+          "quantidade": 1,
+          "rotulo": "Gerar uma imagem FLUX.1 schnell no próprio Mac"
+        },
+        {
+          "tipo": "imagem",
+          "modelo": "sdxl",
+          "quantidade": 20,
+          "rotulo": "Gerar um lote de 20 imagens SDXL"
+        },
+        {
+          "tipo": "lote_cpu",
+          "quantidade": 100,
+          "segundos_cada": 6,
+          "rotulo": "Tratar um lote de 100 imagens pesadas (6 s de processador cada)"
+        },
+        {
+          "tipo": "copia",
+          "gb": 5,
+          "rotulo": "Gravar 5 GB de arquivos de projeto no disco interno"
+        },
+        {
+          "tipo": "envio",
+          "mb": 100,
+          "rotulo": "Enviar 20 imagens de 5 MB para a nuvem"
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "nome": "Áudio e transcrição",
+      "descricao": "Transcrição de reuniões, podcasts e gravações, e resumo do que foi dito.",
+      "ia_local": "util",
+      "tok_s_minimo": 15,
+      "ajustes": [
+        "energia",
+        "transcricao",
+        "modelo_local",
+        "contexto",
+        "memoria"
+      ],
+      "tarefas": [
+        {
+          "tipo": "transcricao",
+          "motor": "preferido",
+          "minutos": 30,
+          "rotulo": "Transcrever uma reunião de 30 minutos"
+        },
+        {
+          "tipo": "transcricao",
+          "motor": "preferido",
+          "minutos": 120,
+          "rotulo": "Transcrever um podcast de 2 horas"
+        },
+        {
+          "tipo": "transcricao",
+          "motor": "parakeet-tdt-v3",
+          "minutos": 30,
+          "rotulo": "Transcrever 30 minutos com o Parakeet (o mais rápido publicado)"
+        },
+        {
+          "tipo": "transcricao",
+          "motor": "qwen3-asr-1.7b",
+          "minutos": 30,
+          "rotulo": "Transcrever 30 minutos com o Qwen3-ASR (o mais exato publicado)"
+        },
+        {
+          "tipo": "texto",
+          "entrada_tokens": 8000,
+          "saida_tokens": 300,
+          "rotulo": "Resumir a transcrição de 30 minutos com o modelo local"
+        }
+      ]
+    },
+    {
+      "id": "texto",
+      "nome": "Texto e redes sociais",
+      "descricao": "Legendas, roteiros, carrosséis e revisão de texto.",
+      "ia_local": "util",
+      "tok_s_minimo": 15,
+      "ajustes": [
+        "modelo_local",
+        "contexto",
+        "kv_cache",
+        "memoria",
+        "energia"
+      ],
+      "tarefas": [
+        {
+          "tipo": "texto",
+          "entrada_tokens": 300,
+          "saida_tokens": 230,
+          "rotulo": "Escrever uma legenda de 150 palavras com o modelo local"
+        },
+        {
+          "tipo": "texto",
+          "entrada_tokens": 500,
+          "saida_tokens": 200,
+          "rotulo": "Escrever um roteiro de Reels de 45 segundos"
+        },
+        {
+          "tipo": "texto",
+          "entrada_tokens": 5000,
+          "saida_tokens": 300,
+          "rotulo": "Resumir um documento de 10 páginas"
+        },
+        {
+          "tipo": "texto",
+          "entrada_tokens": 1500,
+          "saida_tokens": 1500,
+          "rotulo": "Revisar um texto de 1.000 palavras"
+        }
+      ]
+    },
+    {
+      "id": "codigo",
+      "nome": "Programação e automação",
+      "descricao": "Código, scripts, automações e agentes.",
+      "ia_local": "util",
+      "tok_s_minimo": 30,
+      "ajustes": [
+        "agentes_claude",
+        "trabalhos_paralelos",
+        "modelo_local",
+        "contexto",
+        "kv_cache",
+        "memoria",
+        "energia",
+        "disco"
+      ],
+      "tarefas": [
+        {
+          "tipo": "texto",
+          "entrada_tokens": 2000,
+          "saida_tokens": 600,
+          "rotulo": "Gerar uma função de 600 tokens com o modelo local"
+        },
+        {
+          "tipo": "texto",
+          "entrada_tokens": 30000,
+          "saida_tokens": 400,
+          "rotulo": "Ler um repositório de 30 mil tokens e responder com o modelo local"
+        },
+        {
+          "tipo": "compactacao",
+          "gb": 1,
+          "rotulo": "Compactar 1 GB de arquivos de texto, em partes paralelas"
+        },
+        {
+          "tipo": "lote_cpu",
+          "quantidade": 40,
+          "segundos_cada": 30,
+          "rotulo": "Rodar 40 arquivos de teste (30 s de processador cada)"
+        },
+        {
+          "tipo": "copia",
+          "gb": 5,
+          "rotulo": "Gravar 5 GB de dependências e artefatos no disco interno"
+        }
+      ]
+    },
+    {
+      "id": "ia_local",
+      "nome": "IA local",
+      "descricao": "Rodar modelos de linguagem no próprio Mac, sem enviar dados para fora.",
+      "ia_local": "essencial",
+      "tok_s_minimo": 20,
+      "ajustes": [
+        "modelo_local",
+        "contexto",
+        "kv_cache",
+        "limite_gpu",
+        "ollama",
+        "memoria",
+        "energia",
+        "disco",
+        "macos"
+      ],
+      "tarefas": [
+        {
+          "tipo": "texto",
+          "entrada_tokens": 4000,
+          "saida_tokens": 300,
+          "rotulo": "Responder a um prompt de 4 mil tokens"
+        },
+        {
+          "tipo": "texto",
+          "entrada_tokens": 30000,
+          "saida_tokens": 500,
+          "rotulo": "Analisar um documento de 30 mil tokens"
+        },
+        {
+          "tipo": "carga_modelo",
+          "rotulo": "Carregar o modelo do disco para a memória"
+        },
+        {
+          "tipo": "download_modelo",
+          "rotulo": "Baixar o modelo pela internet"
+        }
+      ]
+    },
+    {
+      "id": "pesquisa",
+      "nome": "Pesquisa e estratégia",
+      "descricao": "Pesquisa de mercado, concorrência, dossiês e relatórios.",
+      "ia_local": "opcional",
+      "tok_s_minimo": 15,
+      "ajustes": [
+        "agentes_claude",
+        "pesquisa_claude",
+        "modelo_local",
+        "contexto",
+        "memoria",
+        "energia"
+      ],
+      "tarefas": [
+        {
+          "tipo": "texto",
+          "entrada_tokens": 25000,
+          "saida_tokens": 500,
+          "rotulo": "Resumir 50 páginas sem internet (modelo local)"
+        },
+        {
+          "tipo": "texto",
+          "entrada_tokens": 5000,
+          "saida_tokens": 300,
+          "rotulo": "Resumir um relatório de 10 páginas (modelo local)"
+        },
+        {
+          "tipo": "envio",
+          "mb": 50,
+          "rotulo": "Enviar um PDF de 50 MB para a nuvem"
+        }
+      ]
+    }
+  ]
+}

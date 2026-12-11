@@ -1,0 +1,657 @@
+/* The 404 page (NotFoundScreen.tsx): a dark office drawn in CSS, lit by a click on its lamp.
+   The scene keeps the proportion it was drawn in (1750 × 1080) and covers the window; everything in it is placed in
+   percentages of the scene and sized in its container units (cqw), so it holds at any width. */
+
+.nf {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--ink);
+  container-type: size;
+}
+
+/* the switch: a checkbox whose label is the lamp, so the page needs no script */
+.nf__switch {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nf__scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 162cqh);
+  aspect-ratio: 1750 / 1080;
+  transform: translate(-50%, -50%);
+  container-type: size;
+  overflow: hidden;
+  background: #0e120d;
+}
+.nf__scene > * {
+  position: absolute;
+}
+
+/* ---------- the room ---------- */
+.nf__room {
+  inset: 0;
+  perspective: 34cqw;
+  perspective-origin: 50% 40%;
+  overflow: hidden;
+}
+.nf__room > * {
+  position: absolute;
+}
+.nf__wall {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30% 26% at 50% 40%, #1a2118 0%, transparent 100%),
+    linear-gradient(180deg, #0c100b 0%, #121811 40%, #0d120c 60%, #0b0f0a 100%);
+}
+.nf__ceiling {
+  left: -150cqw;
+  width: 400cqw;
+  top: 0;
+  height: 160cqw;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background:
+    repeating-linear-gradient(90deg, #0f130e 0 0.35cqw, transparent 0.35cqw 11cqw),
+    repeating-linear-gradient(0deg, #0f130e 0 0.35cqw, transparent 0.35cqw 11cqw), #141913;
+}
+.nf__floor {
+  left: -150cqw;
+  width: 400cqw;
+  bottom: 0;
+  height: 160cqw;
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background:
+    radial-gradient(circle at 30% 40%, rgb(255 255 255 / 0.025) 0 0.2cqw, transparent 0.3cqw) 0 0 / 1.3cqw 1.3cqw,
+    #111710;
+}
+/* the haze that swallows the far end of the room */
+.nf__far {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 34% 22% at 50% 40%,
+    rgb(10 13 9 / 0.95) 0%,
+    rgb(10 13 9 / 0.6) 55%,
+    transparent 100%
+  );
+}
+/* the product's name on the back wall, behind the monitor */
+.nf__word {
+  left: 0;
+  right: 0;
+  top: 30.5%;
+  text-align: center;
+  font-family: var(--font-brand, var(--font-sans));
+  font-weight: 700;
+  font-size: 15cqw;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: #fff;
+  mix-blend-mode: overlay;
+  user-select: none;
+}
+
+.nf__pillar {
+  background: linear-gradient(90deg, #121711, #1a2019 40%, #0e120d);
+}
+.nf__pillar--l {
+  left: 12%;
+  width: 5%;
+  top: 20%;
+  height: 42%;
+}
+.nf__pillar--r {
+  left: 83.5%;
+  width: 5%;
+  top: 20%;
+  height: 42%;
+}
+.nf__pillar--l2 {
+  left: 31%;
+  width: 2%;
+  top: 30%;
+  height: 20%;
+  opacity: 0.7;
+}
+.nf__pillar--r2 {
+  left: 67%;
+  width: 2%;
+  top: 30%;
+  height: 20%;
+  opacity: 0.7;
+}
+
+.nf__booth {
+  background: linear-gradient(180deg, #1b2219 0 12%, #141a13 12% 100%);
+  border-top: 0.25cqw solid #232b21;
+}
+.nf__booth--1 {
+  left: 17%;
+  width: 8%;
+  top: 46%;
+  height: 9%;
+}
+.nf__booth--2 {
+  left: 76%;
+  width: 7%;
+  top: 46%;
+  height: 9%;
+}
+.nf__booth--3 {
+  left: 26%;
+  width: 4.5%;
+  top: 47%;
+  height: 6%;
+  opacity: 0.6;
+}
+.nf__booth--4 {
+  left: 70%;
+  width: 4.5%;
+  top: 47%;
+  height: 6%;
+  opacity: 0.6;
+}
+
+/* the near booths, at the edges: a partition and a drawer unit */
+.nf__side {
+  top: 45%;
+  height: 30%;
+  width: 11%;
+}
+.nf__side--l {
+  left: -1%;
+}
+.nf__side--r {
+  right: -1%;
+}
+.nf__side::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 34%;
+  background: linear-gradient(180deg, #1d241c, #161c15);
+  border-top: 0.3cqw solid #262e24;
+}
+.nf__side::after {
+  content: "";
+  position: absolute;
+  top: 34%;
+  bottom: 0;
+  width: 70%;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0 31%,
+      #0c100b 31% 32.5%,
+      transparent 32.5% 64%,
+      #0c100b 64% 65.5%,
+      transparent 65.5%
+    ),
+    linear-gradient(180deg, #2a3127, #1e241c);
+  border-top: 0.4cqw solid #343c31;
+}
+.nf__side--l::after {
+  right: 0;
+}
+.nf__side--r::after {
+  left: 0;
+}
+
+/* ---------- the lamp and its light ---------- */
+.nf__lamp {
+  left: 40.3%;
+  width: 20%;
+  top: 8.4%;
+  height: 3.2%;
+  cursor: pointer;
+  border-radius: 0.2cqw;
+  background: #0d100c;
+  box-shadow: inset 0 0 0 0.2cqw #151a14;
+  z-index: 5;
+}
+.nf__lamp::before {
+  content: "";
+  position: absolute;
+  inset: 22% 2.5%;
+  border-radius: 0.2cqw;
+  background: #141913;
+}
+.nf__lamp:hover::before {
+  background: #1f261d;
+}
+html:not([data-pointer]) .nf__switch:focus-visible ~ .nf__scene .nf__lamp {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 0.4cqw;
+}
+.nf__tube {
+  left: 40.8%;
+  width: 19%;
+  top: 9.1%;
+  height: 1.8%;
+  border-radius: 0.2cqw;
+  background: linear-gradient(180deg, #fff, #eef7e2);
+  box-shadow:
+    0 0 0.6cqw 0.2cqw rgb(238 247 226 / 0.9),
+    0 0 4cqw 1cqw rgb(214 236 190 / 0.45),
+    0 0 16cqw 4cqw rgb(170 210 140 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.nf__beam {
+  left: 26%;
+  width: 48%;
+  top: 10%;
+  height: 82%;
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    180deg,
+    rgb(220 240 200 / 0.16) 0%,
+    rgb(200 230 180 / 0.07) 45%,
+    rgb(200 230 180 / 0.025) 80%,
+    transparent 100%
+  );
+  filter: blur(3cqw);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.nf__ceiling-glow {
+  left: 20%;
+  width: 60%;
+  top: -6%;
+  height: 34%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(200 230 180 / 0.16), transparent 70%);
+  pointer-events: none;
+}
+.nf__pool {
+  left: 22%;
+  width: 56%;
+  top: 68%;
+  height: 30%;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 45%,
+    rgb(190 220 170 / 0.13) 0%,
+    rgb(190 220 170 / 0.05) 55%,
+    transparent 75%
+  );
+  pointer-events: none;
+}
+.nf__desk-shadow {
+  left: 33%;
+  width: 34%;
+  top: 78%;
+  height: 10%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(0 0 0 / 0.75), transparent 70%);
+  filter: blur(0.6cqw);
+}
+.nf__vignette {
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 75% at 50% 45%,
+    transparent 35%,
+    rgb(0 0 0 / 0.55) 80%,
+    rgb(0 0 0 / 0.85) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---------- the desk ---------- */
+.nf__top {
+  left: 36.6%;
+  width: 27.8%;
+  top: 56.8%;
+  height: 5.4%;
+  clip-path: polygon(4.5% 0, 95.5% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #8f9488 0%, #b3b7ab 70%, #bcc0b4 100%);
+}
+.nf__edge {
+  left: 36.6%;
+  width: 27.8%;
+  top: 62.2%;
+  height: 1.2%;
+  background: linear-gradient(180deg, #a3a79b, #767b71);
+}
+.nf__skirt {
+  left: 37.6%;
+  width: 18%;
+  top: 63.4%;
+  height: 5%;
+  background: linear-gradient(180deg, #4c5148, #31352e);
+}
+.nf__drawers {
+  left: 56.2%;
+  width: 7.3%;
+  top: 63.4%;
+  height: 15.6%;
+  background:
+    linear-gradient(180deg, transparent 0 38%, #5a5f55 38% 39%, transparent 39% 100%),
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 0.25)), linear-gradient(90deg, #8e9387, #aaaea2 30%, #9a9e92);
+  border-left: 0.15cqw solid #7d8278;
+}
+.nf__drawers::before,
+.nf__drawers::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 22%;
+  height: 3.5%;
+  transform: translateX(-50%);
+  background: #5b6056;
+  border-radius: 0.2cqw;
+}
+.nf__drawers::before {
+  top: 14%;
+}
+.nf__drawers::after {
+  top: 58%;
+}
+.nf__leg {
+  width: 0.55%;
+  background: linear-gradient(90deg, #8b9085, #b7bbaf, #7a7f74);
+}
+.nf__leg--a {
+  left: 37.7%;
+  top: 63.4%;
+  height: 21%;
+}
+.nf__leg--b {
+  left: 39.7%;
+  top: 63.4%;
+  height: 18.5%;
+  opacity: 0.8;
+}
+.nf__leg--c {
+  left: 63%;
+  top: 79%;
+  height: 5.2%;
+}
+.nf__keyboard {
+  left: 43.9%;
+  width: 13.2%;
+  top: 57.4%;
+  height: 3.1%;
+  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 0.55cqw, rgb(0 0 0 / 0.35) 0.55cqw 0.65cqw),
+    repeating-linear-gradient(180deg, transparent 0 0.5cqw, rgb(0 0 0 / 0.35) 0.5cqw 0.6cqw),
+    linear-gradient(180deg, #a1a599, #bfc2b7);
+  border-bottom: 0.25cqw solid #8d9288;
+}
+.nf__cable {
+  left: 54.5%;
+  width: 4.2%;
+  top: 55.2%;
+  height: 2.6%;
+  border: 0.18cqw solid #3a3f36;
+  border-left: 0;
+  border-top: 0;
+  border-radius: 0 0 2cqw;
+}
+
+/* ---------- the monitor ---------- */
+.nf__monitor {
+  left: 46%;
+  width: 9%;
+  top: 43.3%;
+  height: 12.6%;
+  border-radius: 0.9cqw 0.9cqw 0.5cqw 0.5cqw;
+  background: linear-gradient(180deg, #cfd2c8, #c2c5ba 60%, #a3a79b);
+  box-shadow: inset 0 -0.3cqw 0 rgb(0 0 0 / 0.15);
+}
+.nf__stand {
+  left: 48.4%;
+  width: 4.2%;
+  top: 55.7%;
+  height: 1.6%;
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #8e9387, #b1b5a9);
+}
+/* the screen sits over the dark: it is what lights the room while the lamp is off */
+.nf__screen {
+  left: 46.9%;
+  width: 7.2%;
+  top: 44.6%;
+  height: 9.6%;
+  border-radius: 1.2cqw / 1.6cqw;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse 70% 70% at 50% 50%, #302f0a 0%, #141305 100%);
+  box-shadow:
+    inset 0 0 1.2cqw rgb(0 0 0 / 0.9),
+    0 0 0.25cqw 0.1cqw #555a50;
+  overflow: hidden;
+  z-index: 4;
+}
+.nf__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.28) 0 0.12cqw, transparent 0.12cqw 0.3cqw);
+  pointer-events: none;
+}
+.nf__screen span {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 3.3cqw;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: var(--db-verde-claro, #f59e0b);
+  text-shadow:
+    0 0 0.25cqw var(--db-verde, #d97706),
+    0 0 1cqw rgb(156 250 5 / 0.85),
+    0 0 2.4cqw rgb(156 250 5 / 0.5);
+  animation: nf-hum 4.2s steps(1) infinite;
+}
+/* the green the screen throws on the desk and the chair */
+.nf__glow {
+  left: 30%;
+  width: 41%;
+  top: 26%;
+  height: 62%;
+  background:
+    radial-gradient(ellipse 22% 15% at 50% 30%, rgb(156 250 5 / 0.32) 0%, rgb(156 250 5 / 0.1) 55%, transparent 100%),
+    radial-gradient(ellipse 50% 42% at 50% 42%, rgb(156 250 5 / 0.08) 0%, transparent 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- the chair ---------- */
+.nf__back {
+  left: 44.2%;
+  width: 11.8%;
+  top: 61.4%;
+  height: 13.6%;
+  border-radius: 1.6cqw 1.6cqw 0.9cqw 0.9cqw;
+  background: linear-gradient(180deg, #27272a 0%, #18181b 60%, #050505 100%);
+  box-shadow: inset 0 0.3cqw 0.4cqw rgb(255 255 255 / 0.07);
+}
+.nf__seat {
+  left: 43.9%;
+  width: 12.4%;
+  top: 74.6%;
+  height: 2.4%;
+  border-radius: 0.6cqw;
+  background: linear-gradient(180deg, #18181b, #050505);
+}
+.nf__rod {
+  width: 0.35%;
+  background: linear-gradient(90deg, #6f746a, #b5b9ad, #6a6f65);
+}
+.nf__rod--a {
+  left: 44.6%;
+  top: 70%;
+  height: 21%;
+}
+.nf__rod--b {
+  left: 55.1%;
+  top: 70%;
+  height: 21%;
+}
+.nf__rod--c {
+  left: 46.4%;
+  top: 77%;
+  height: 9.5%;
+  opacity: 0.6;
+}
+.nf__rod--d {
+  left: 53.4%;
+  top: 77%;
+  height: 9.5%;
+  opacity: 0.6;
+}
+
+/* ---------- the dark ---------- */
+.nf__dark {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 9% 13% at 50.5% 50%, rgb(0 0 0 / 0.35) 0%, rgb(0 0 0 / 0.78) 55%, transparent 100%),
+    radial-gradient(
+      ellipse 20% 34% at 50.5% 56%,
+      rgb(0 0 0 / 0.8) 0%,
+      rgb(0 0 0 / 0.92) 35%,
+      rgb(0 0 0 / 0.985) 70%,
+      #000 100%
+    );
+  pointer-events: none;
+  z-index: 3;
+}
+/* in the dark only a trace of the beam and the lamp is left */
+.nf__ghost {
+  left: 36%;
+  width: 28%;
+  top: 7%;
+  height: 60%;
+  clip-path: polygon(18% 0, 82% 0, 70% 100%, 30% 100%);
+  background: linear-gradient(180deg, rgb(120 150 110 / 0.07), rgb(120 150 110 / 0.02) 60%, transparent);
+  filter: blur(2.4cqw);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- on and off ----------
+   Measured frame by frame on the reference at 60 fps: a flash, three frames almost dark, a second flash and the ramp
+   up, 190 ms in all. Off is instant, one frame. */
+.nf__switch:checked ~ .nf__scene .nf__dark,
+.nf__switch:checked ~ .nf__scene .nf__ghost {
+  animation: nf-dark 190ms linear forwards;
+}
+.nf__switch:checked ~ .nf__scene .nf__tube {
+  animation: nf-tube 190ms linear forwards;
+}
+@keyframes nf-dark {
+  0% {
+    opacity: 0.67;
+  }
+  10% {
+    opacity: 0.73;
+  }
+  20%,
+  40% {
+    opacity: 0.93;
+  }
+  50% {
+    opacity: 0.67;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes nf-tube {
+  0% {
+    opacity: 0.45;
+  }
+  10% {
+    opacity: 0.3;
+  }
+  20%,
+  40% {
+    opacity: 0.05;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* the screen flickers a little, as a tube would */
+@keyframes nf-hum {
+  0%,
+  62%,
+  89%,
+  100% {
+    opacity: 1;
+  }
+  61% {
+    opacity: 0.82;
+  }
+  88% {
+    opacity: 0.9;
+  }
+}
+
+/* ---------- the page's words ---------- */
+.nf__foot {
+  position: absolute;
+  left: var(--space-8);
+  bottom: var(--space-8);
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  z-index: 10;
+}
+.nf__foot p {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink-muted);
+}
+
+@media (max-width: 640px) {
+  .nf__scene {
+    transform: translate(-50%, -57%);
+  }
+  .nf__scene::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 16%;
+    background: linear-gradient(180deg, transparent, #000);
+    z-index: 7;
+    pointer-events: none;
+  }
+  .nf__foot {
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: var(--space-6);
+    max-width: none;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf__switch:checked ~ .nf__scene .nf__dark,
+  .nf__switch:checked ~ .nf__scene .nf__ghost {
+    animation: none;
+    opacity: 0;
+  }
+  .nf__switch:checked ~ .nf__scene .nf__tube {
+    animation: none;
+    opacity: 1;
+  }
+  .nf__screen span {
+    animation: none;
+  }
+}

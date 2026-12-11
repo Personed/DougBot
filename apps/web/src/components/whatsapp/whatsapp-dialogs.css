@@ -1,0 +1,185 @@
+/* A number's dialogs: automatic replies and their simulator, Meta's webhook, the direction bar. */
+.wa-auto__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.wa-auto__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: var(--form-gap);
+}
+.wa-auto__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.wa-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.wa-days__day {
+  min-width: var(--control-h-lg);
+  height: var(--control-h-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line2);
+  border-radius: var(--control-r-sm);
+  background: var(--plate-soft);
+  color: var(--ink2);
+  font: inherit;
+  font-size: var(--control-fs-sm);
+  cursor: pointer;
+}
+.wa-days__day:hover:not([aria-pressed="true"]) {
+  background: var(--plate);
+}
+.wa-days__day[aria-pressed="true"] {
+  border-color: var(--agent);
+  background: var(--agent-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+.wa-keyword {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+  padding: var(--card-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--plate-soft);
+}
+.wa-keyword__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.wa-keyword__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+.wa-sim__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.wa-sim__note {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+.wa-sim__error {
+  margin: 0;
+  color: var(--danger);
+}
+.wa-sim__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--card-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--plate-soft);
+}
+.wa-sim__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.wa-sim__said {
+  align-self: flex-end;
+  max-width: 86%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--agent-soft);
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wa-sim__handoff {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  overflow-wrap: anywhere;
+}
+.wa-meta__copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.wa-meta__copy > .ac-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.wa-meta__text {
+  margin: 0;
+  color: var(--ink2);
+}
+.wa-direction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.wa-direction__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.wa-direction__bar > .ac-input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.wa-direction__state {
+  display: inline-flex;
+  flex: 1 1 160px;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--control-h-md);
+  color: var(--ink2);
+}
+.wa-direction__state[data-recording="true"] {
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+.wa-direction__heard {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.wa-direction__after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.wa-direction__diff {
+  max-height: 240px;
+  overflow: auto;
+}
+
+/* A WhatsApp group's autopilot (docs/adr/doug-0161-whatsapp-group-autopilot.md). */
+.wa-group__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.wa-group__channel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-md);
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,695 @@
+/* Reuniões (docs/adr/doug-0127-meetings-hub.md): the live call, the agenda, the transcripts and their numbers. */
+.mh-body {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+}
+.mh-muted {
+  color: var(--muted);
+}
+.mh-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* The call the bot is in now. */
+.mh-live {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.mh-live__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.mh-live__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+.mh-live__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* Próximas: the calendars, the rule and the days. */
+.mh-upcoming {
+  display: grid;
+  gap: var(--space-4);
+}
+.mh-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mh-bar__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.mh-cals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-cals__connect {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.mh-cals__connect:hover {
+  color: var(--ink);
+}
+.mh-rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.mh-rules__label,
+.mh-rules__toggle,
+.mh-meeting__doug {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+.mh-rules__note {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.mh-day {
+  display: grid;
+  gap: var(--space-2);
+}
+.mh-day__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+.mh-day__title::first-letter {
+  text-transform: uppercase;
+}
+.mh-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-meeting {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.mh-meeting[data-asks] {
+  border-color: var(--line-strong);
+}
+.mh-meeting__time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+}
+.mh-meeting__main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.mh-meeting__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--ink);
+}
+.mh-meeting__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.mh-meeting__meta > * + *::before {
+  content: "·";
+  margin-inline-end: var(--space-2);
+}
+.mh-meeting__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Transcrições & Atas: the list, and the open transcript beside it. */
+.mh-library {
+  display: grid;
+  gap: var(--space-4);
+}
+.mh-library[data-open] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: start;
+}
+.mh-library__list {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.mh-session {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+.mh-session:hover,
+.mh-session[aria-current="true"] {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+html:not([data-pointer]) .mh-session:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.mh-session__title {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--ink);
+}
+.mh-detail {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--card-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.mh-detail__head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mh-detail__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-lg, 18px);
+  color: var(--ink);
+}
+.mh-detail__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.mh-detail__drive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.mh-detail__people {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+.mh-transcript {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.mh-seg {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+.mh-seg__at {
+  grid-row: span 2;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.mh-seg__who {
+  font-weight: 600;
+  color: var(--ink);
+}
+.mh-seg__text {
+  overflow-wrap: anywhere;
+  color: var(--ink2);
+}
+.mh-seg[data-kind="gap"] .mh-seg__text,
+.mh-seg[data-kind="system"] .mh-seg__text {
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Structured minutes (phase 2 of doug-0127): template, overview, highlights, decisions, next steps, talk time. */
+.mh-summary {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--line);
+}
+.mh-summary__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mh-summary__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.mh-summary__body {
+  display: grid;
+  gap: var(--space-4);
+}
+.mh-summary__overview {
+  margin: 0;
+  color: var(--ink);
+}
+.mh-summary__highlights {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.mh-summary__highlight {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+}
+.mh-summary__highlight dt {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.mh-summary__highlight dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mh-summary__block {
+  display: grid;
+  gap: var(--space-2);
+}
+.mh-summary__heading {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+.mh-summary__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+.mh-summary__cite {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.mh-steps {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--row-py) 0;
+  border-bottom: 1px solid var(--line);
+}
+.mh-step:last-child {
+  border-bottom: 0;
+}
+.mh-step__main {
+  display: grid;
+  flex: 1 1 240px;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.mh-step__title {
+  font-size: var(--text-sm);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mh-step__task {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mh-talk {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-talk__row {
+  display: grid;
+  grid-template-columns: minmax(80px, 160px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.mh-talk__who {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mh-talk__bar {
+  display: block;
+  height: var(--space-2);
+  border-radius: var(--space-1);
+  background: var(--sunken);
+  overflow: hidden;
+}
+.mh-talk__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink2);
+}
+.mh-talk__pct {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The briefing before a call, opened under its row. */
+.mh-brief {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+.mh-brief__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mh-brief__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.mh-brief__when {
+  color: var(--muted);
+}
+.mh-brief__text {
+  margin: var(--space-1) 0 0;
+  color: var(--ink2);
+}
+.mh-brief__block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Insights (phase 3 of doug-0127): the question across meetings and the period's digest. */
+.mh-insights {
+  display: grid;
+  gap: var(--space-6);
+}
+.mh-card__body {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--card-pad) var(--card-pad);
+}
+.mh-ask {
+  display: grid;
+  gap: var(--space-2);
+}
+.mh-ask__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mh-answer {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.mh-answer__text {
+  margin: 0;
+  color: var(--ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.mh-answer__note {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+/* A citation inside the answer: a small number that opens its line. */
+.mh-cite {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  margin-inline: 2px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--sunken);
+  color: var(--ink2);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.1em;
+  cursor: pointer;
+}
+.mh-cite:hover {
+  color: var(--ink);
+}
+html:not([data-pointer]) .mh-cite:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.mh-cites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-digest {
+  display: grid;
+  gap: var(--space-4);
+}
+.mh-digest__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mh-digest__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink);
+}
+.mh-digest__cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.mh-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.mh-stat {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.mh-stat dt {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.mh-stat dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.mh-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+}
+.mh-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+.mh-topic__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.mh-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-rows > li + li {
+  border-top: 1px solid var(--line);
+}
+/* A decision or a step that opens its meeting: the row's words, no button look. */
+.mh-row {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--row-py) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mh-row:hover .mh-row__title,
+.mh-row:hover .mh-step__title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+html:not([data-pointer]) .mh-row:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+.mh-row__title {
+  font-size: var(--text-sm);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mh-step .mh-row {
+  padding: 0;
+}
+/* The line a citation opened. */
+.mh-seg[data-focus] {
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+  box-shadow: inset 2px 0 0 var(--line-strong);
+}
+.mh-quote {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* The schedule dialog's fields. */
+.mh-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: var(--space-3);
+}
+
+@media (max-width: 720px) {
+  .mh-meeting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mh-meeting__actions {
+    flex-wrap: wrap;
+  }
+  .mh-library[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mh-digest__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mh-form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mh-talk__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mh-talk__bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

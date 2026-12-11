@@ -1,0 +1,85 @@
+# Lean production stack for a small host: TALOS plus the native whatsmeow gateway.
+# No PostgreSQL, Redis, Evolution API, backup sidecar, updater, embeddings service, meeting bot or proxy.
+# Copy `.env.example` to `.env`, set the required secrets documented there, then run:
+#   docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+
+services:
+  talos:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DOUG_COMMIT: ${DOUG_COMMIT:-}
+        DOUG_BUILT_AT: ${DOUG_BUILT_AT:-}
+    image: ${TALOS_IMAGE:-${DOUGBOT_IMAGE:-talos:local}}
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: sqlite:////app/data/talos.db
+      FILES_DIR: /app/data/files
+      RUN_MIGRATIONS_ON_BOOT: "true"
+      WHATSAPP_GATEWAY_URL: http://whatsmeow:8080
+      WHATSAPP_HOOK_URL: http://talos:3000
+      DOUG_COMPOSE_SERVICE: talos
+    volumes:
+      - talos-data:/app/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3000}:3000"
+    depends_on:
+      whatsmeow:
+        condition: service_started
+    networks:
+      - talos
+    restart: unless-stopped
+    mem_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-512m}}"
+    memswap_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-512m}}"
+    stop_grace_period: 40s
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  whatsmeow:
+    build:
+      context: .
+      dockerfile: gateway/whatsmeow/Dockerfile
+    image: ${WHATSAPP_GATEWAY_IMAGE:-talos-whatsmeow:local}
+    user: "1000:1000"
+    environment:
+      DATA_DIR: /app/data
+      WHATSAPP_DB: /app/data/whatsapp.db
+      WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:?set WHATSAPP_GATEWAY_KEY in .env}"
+      LISTEN_ADDR: ":8080"
+      GOGC: "${WHATSAPP_GOGC:-20}"
+      GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"
+    volumes:
+      - talos-data:/app/data
+    # Loopback-only by default: enough for local validation of /health, /status and /qr.
+    # Remove this port mapping in production if only TALOS should reach the gateway.
+    ports:
+      - "${WHATSAPP_BIND_ADDRESS:-127.0.0.1}:${WHATSAPP_HOST_PORT:-18080}:8080"
+    networks:
+      - talos
+    restart: unless-stopped
+    mem_limit: "${WHATSAPP_MEMORY:-256m}"
+    memswap_limit: "${WHATSAPP_MEMORY:-256m}"
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+
+networks:
+  talos:
+    driver: bridge
+
+volumes:
+  talos-data:

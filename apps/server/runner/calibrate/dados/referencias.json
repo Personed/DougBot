@@ -1,0 +1,664 @@
+{
+  "versao": "2026-11-25",
+  "nota": "Números publicados por terceiros, tirados do 'M5 Pro AI Optimization Playbook' (pesquisa profunda de novembro de 2026) e conferidos, quando foi possível, nos repositórios públicos dos modelos. A skill usa estes números só quando não há medição feita na própria máquina, e sempre mostra de onde eles vieram.",
+  "situacoes": {
+    "publicado": "Número publicado por terceiros e citado no playbook. Não foi conferido de forma independente.",
+    "conferido": "Número publicado e conferido numa segunda fonte ou numa medição deste projeto.",
+    "calculado": "O playbook admite que o número é conta, e não medição.",
+    "corrigido": "O número do playbook estava errado ou incoerente e foi corrigido; o campo 'observacao' explica."
+  },
+  "fontes": {
+    "apple_mlr": {
+      "nome": "Apple Machine Learning Research: Exploring LLMs with MLX and the Neural Accelerators in the M5 GPU",
+      "url": "https://machinelearning.apple.com/research/exploring-llms-mlx-m5"
+    },
+    "apple_newsroom": {
+      "nome": "Apple Newsroom: MacBook Pro com M5 Pro e M5 Max (março de 2026)",
+      "url": "https://www.apple.com/newsroom/2026/03/apple-introduces-macbook-pro-with-all-new-m5-pro-and-m5-max/"
+    },
+    "graham_miranda": {
+      "nome": "Graham Miranda: MacBook Pro M5 Pro 64GB Local AI Guide",
+      "url": "https://tech.grahammiranda.com/macbook-pro-m5-pro-64gb-local-ai-guide/"
+    },
+    "llamaperf_64": {
+      "nome": "LlamaPerf: relatos de M5 Pro 64 GB",
+      "url": "https://llamaperf.com/gpu/m5-pro-64gb/reports"
+    },
+    "llamaperf_48": {
+      "nome": "LlamaPerf: M5 Pro 48 GB",
+      "url": "https://llamaperf.com/gpu/m5-pro-48gb"
+    },
+    "mlx_app": {
+      "nome": "MLX.app: chip M5 Pro",
+      "url": "https://mlx.app/learn/chip/m5-pro"
+    },
+    "modelvram": {
+      "nome": "ModelVRAM: M5 Pro 24 GB",
+      "url": "https://modelvram.com/llm-vram-calculator/gpu/m5-pro-mac-24gb/"
+    },
+    "promptzone": {
+      "nome": "PromptZone: Run local LLMs on Mac in 2026",
+      "url": "https://www.promptzone.com/lukas_tanaka/run-local-llms-on-mac-in-2026-lm-studio-ollama-and-mlx-guide-3f2d"
+    },
+    "ollama_blog": {
+      "nome": "Blog do Ollama: MLX",
+      "url": "https://ollama.com/blog/mlx"
+    },
+    "axiomi": {
+      "nome": "Axiomi: KV cache quantization",
+      "url": "https://axiomi.si/guides/kv-cache-quantization"
+    },
+    "soniqo": {
+      "nome": "Soniqo: benchmarks de fala",
+      "url": "https://soniqo.audio/benchmarks"
+    },
+    "draw_things": {
+      "nome": "Draw Things",
+      "url": "https://drawthings.ai/downloads/"
+    },
+    "notebookcheck": {
+      "nome": "Notebookcheck: análise do M5 Pro e do M5 Max",
+      "url": "https://www.notebookcheck.net/Apple-M5-Pro-M5-Max-CPU-Analysis-M5-Max-is-not-much-faster-than-the-M4-Max.1246054.0.html"
+    },
+    "medicao_local": {
+      "nome": "Medição deste projeto num MacBook Pro M5 Pro de 14 polegadas, 24 GB, macOS 27.0.1, em 2026-11-25",
+      "url": null
+    },
+    "hf_mlx": {
+      "nome": "Hugging Face, organização mlx-community: tamanho dos arquivos e config.json de cada modelo, lidos em 2026-11-25",
+      "url": "https://huggingface.co/mlx-community"
+    },
+    "ollama_lib": {
+      "nome": "Biblioteca do Ollama: etiquetas conferidas em 2026-11-25",
+      "url": "https://ollama.com/library"
+    },
+    "apple_especificacoes": {
+      "nome": "Apple: especificações técnicas do MacBook Pro (lida em 25/11/2026)",
+      "url": "https://www.apple.com/macbook-pro/specs/"
+    },
+    "apple_modos_energia": {
+      "nome": "Apple Suporte: sobre os modos de energia do Mac (publicada em 05/11/2026)",
+      "url": "https://support.apple.com/101613"
+    },
+    "openai_gpt_oss": {
+      "nome": "OpenAI: ficha dos modelos gpt-oss-120b e gpt-oss-20b",
+      "url": "https://arxiv.org/abs/2508.10925"
+    }
+  },
+  "banda_nominal_gbs": {
+    "nota": "Banda de memória anunciada pela Apple, em GB/s. Serve de comparação e de reserva quando a GPU não pôde ser medida; a skill prefere a banda medida. Nos chips Max existem duas versões com bandas diferentes; a tabela traz a maior. No M5 Pro a Apple anuncia 307 nas duas versões (16 e 20 núcleos de GPU); a máquina de referência, de 16, leu 244 pela GPU, 80% do anunciado. No M6 a Apple anuncia 153 com 16 GB e 170 com 24 ou 32 GB; a tabela traz o menor.",
+    "Apple M1": 68,
+    "Apple M1 Pro": 200,
+    "Apple M1 Max": 400,
+    "Apple M1 Ultra": 800,
+    "Apple M2": 100,
+    "Apple M2 Pro": 200,
+    "Apple M2 Max": 400,
+    "Apple M2 Ultra": 800,
+    "Apple M3": 100,
+    "Apple M3 Pro": 150,
+    "Apple M3 Max": 400,
+    "Apple M3 Ultra": 819,
+    "Apple M4": 120,
+    "Apple M4 Pro": 273,
+    "Apple M4 Max": 546,
+    "Apple M5": 153,
+    "Apple M5 Pro": 307,
+    "Apple M5 Max": 614,
+    "Apple M6": 153
+  },
+  "modelos": [
+    {
+      "id": "qwen3-0.6b",
+      "nome": "Qwen3 0.6B",
+      "formato": "MLX 4 bits",
+      "tipo": "denso",
+      "parametros_b": 0.6,
+      "ativos_b": 0.6,
+      "params_sem_vocabulario_b": 0.44,
+      "pesos_gb": 0.34,
+      "kv_kib_por_token": 112,
+      "atencao_rel": 1.0,
+      "apelidos": [
+        "qwen3-0.6b",
+        "qwen3:0.6b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3-0.6B-4bit",
+        "ollama": "qwen3:0.6b"
+      },
+      "uso": "Classificar, extrair campos e reescrever frases curtas. Erra em tarefas que pedem raciocínio.",
+      "qualidade": 1,
+      "situacao": "conferido",
+      "fontes": [
+        "medicao_local",
+        "hf_mlx"
+      ]
+    },
+    {
+      "id": "qwen3-1.7b",
+      "nome": "Qwen3 1.7B",
+      "formato": "MLX 4 bits",
+      "tipo": "denso",
+      "parametros_b": 1.7,
+      "ativos_b": 1.7,
+      "params_sem_vocabulario_b": 1.41,
+      "pesos_gb": 0.97,
+      "kv_kib_por_token": 112,
+      "atencao_rel": 1.0,
+      "apelidos": [
+        "qwen3-1.7b",
+        "qwen3:1.7b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3-1.7B-4bit",
+        "ollama": "qwen3:1.7b"
+      },
+      "uso": "Rascunhos curtos, resumos simples e correção de texto com o Mac ocupado por outros programas.",
+      "qualidade": 2,
+      "situacao": "conferido",
+      "fontes": [
+        "medicao_local",
+        "hf_mlx"
+      ]
+    },
+    {
+      "id": "qwen3-4b",
+      "nome": "Qwen3 4B",
+      "formato": "MLX 4 bits",
+      "tipo": "denso",
+      "parametros_b": 4.0,
+      "ativos_b": 4.0,
+      "params_sem_vocabulario_b": 3.63,
+      "pesos_gb": 2.26,
+      "kv_kib_por_token": 144,
+      "atencao_rel": 2.57,
+      "apelidos": [
+        "qwen3-4b",
+        "qwen3:4b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3-4B-4bit",
+        "ollama": "qwen3:4b"
+      },
+      "uso": "Resumos, legendas e respostas do dia a dia sem pesar na memória.",
+      "qualidade": 3,
+      "situacao": "conferido",
+      "fontes": [
+        "medicao_local",
+        "hf_mlx"
+      ]
+    },
+    {
+      "id": "qwen3-8b",
+      "nome": "Qwen3 8B",
+      "formato": "MLX 4 bits",
+      "tipo": "denso",
+      "parametros_b": 8.2,
+      "ativos_b": 8.2,
+      "params_sem_vocabulario_b": 7.57,
+      "pesos_gb": 4.61,
+      "kv_kib_por_token": 144,
+      "atencao_rel": 2.57,
+      "apelidos": [
+        "qwen3-8b",
+        "qwen3:8b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3-8B-4bit",
+        "ollama": "qwen3:8b"
+      },
+      "uso": "Texto e resumo com mais qualidade que os modelos de 4B, ainda leve.",
+      "qualidade": 4,
+      "situacao": "calculado",
+      "fontes": [
+        "hf_mlx"
+      ],
+      "observacao": "Tamanho e arquitetura lidos do repositório do modelo. A velocidade é estimada pelo modelo calibrado nesta skill, não medida."
+    },
+    {
+      "id": "qwen3.5-9b",
+      "nome": "Qwen3.5 9B",
+      "formato": "MLX 4 bits",
+      "tipo": "denso",
+      "parametros_b": 9.0,
+      "ativos_b": 9.0,
+      "pesos_gb": 5.95,
+      "ram_publicada_gb": [
+        6.0,
+        6.0
+      ],
+      "decode_publicado": [
+        44.0,
+        44.0
+      ],
+      "kv_kib_por_token": 128,
+      "atencao_rel": 2.29,
+      "apelidos": [
+        "qwen3.5-9b",
+        "qwen3.5:9b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3.5-9B-4bit",
+        "ollama": "qwen3.5:9b"
+      },
+      "uso": "Raciocínio e resumo offline com pouca pressão de memória.",
+      "qualidade": 5,
+      "situacao": "corrigido",
+      "fontes": [
+        "llamaperf_48",
+        "hf_mlx",
+        "ollama_lib"
+      ],
+      "observacao": "O playbook chama este modelo de 'DeepSeek V4 Flash 9B'. O DeepSeek V4 Flash oficial tem 151 GB em 4 bits e não cabe em nenhum M5 Pro; o que existe com 9 bilhões de parâmetros é o Qwen3.5 9B e versões dele treinadas para imitar o DeepSeek. O playbook dá 5,1 GB; o arquivo real em 4 bits tem 5,95 GB. Os 44 tokens por segundo publicados são dessa versão derivada."
+    },
+    {
+      "id": "gpt-oss-20b",
+      "nome": "gpt-oss-20b",
+      "formato": "MXFP4",
+      "tipo": "moe",
+      "parametros_b": 20.9,
+      "ativos_b": 3.6,
+      "pesos_gb": 12.1,
+      "ativos_gb": 2.1,
+      "ram_publicada_gb": [
+        12.1,
+        14.8
+      ],
+      "decode_publicado": [
+        66,
+        80
+      ],
+      "prefill_publicado": [
+        1500,
+        2200
+      ],
+      "kv_kib_por_token": 48,
+      "atencao_rel": 1.71,
+      "apelidos": [
+        "gpt-oss-20b",
+        "gpt-oss:20b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/gpt-oss-20b-MXFP4-Q8",
+        "ollama": "gpt-oss:20b"
+      },
+      "uso": "Programação e uso geral. É o maior modelo de primeira linha que cabe num Mac de 24 GB sem mexer no limite da GPU.",
+      "qualidade": 7,
+      "situacao": "corrigido",
+      "fontes": [
+        "graham_miranda",
+        "apple_mlr",
+        "modelvram",
+        "hf_mlx",
+        "ollama_lib",
+        "openai_gpt_oss"
+      ],
+      "observacao": "O playbook informa cerca de 5,1 bilhões de parâmetros ativos. Na ficha da OpenAI, 5,1 bilhões é do gpt-oss-120b; o gpt-oss-20b tem 3,6 bilhões ativos de 20,9 bilhões, com 4 de 32 especialistas por token (conferido em 2026-11-25). O arquivo MLX tem 12,1 GB (11,2 GB na versão Q4); no Ollama o download é de 14 GB."
+    },
+    {
+      "id": "qwen3.6-27b",
+      "nome": "Qwen3.6 27B",
+      "formato": "MLX 4 bits",
+      "tipo": "denso",
+      "parametros_b": 27.0,
+      "ativos_b": 27.0,
+      "pesos_gb": 16.05,
+      "ram_publicada_gb": [
+        16.1,
+        16.1
+      ],
+      "decode_publicado": [
+        17.8,
+        17.8
+      ],
+      "prefill_publicado": [
+        381,
+        470
+      ],
+      "kv_kib_por_token": 256,
+      "atencao_rel": 6.86,
+      "apelidos": [
+        "qwen3.6-27b",
+        "qwen3.6:27b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3.6-27B-4bit",
+        "ollama": "qwen3.6:27b"
+      },
+      "uso": "Escrita e análise com modelo denso. Mais lento que os modelos MoE do mesmo tamanho.",
+      "qualidade": 8,
+      "situacao": "corrigido",
+      "fontes": [
+        "graham_miranda",
+        "llamaperf_64",
+        "promptzone",
+        "hf_mlx",
+        "ollama_lib"
+      ],
+      "observacao": "Os 36 tokens por segundo citados no playbook só aparecem com um segundo modelo auxiliar (DFlash2). Sem ele, o número publicado é 17,8. O playbook dá 15,2 GB de pesos; o arquivo real tem 16,05 GB."
+    },
+    {
+      "id": "qwen3-30b-a3b",
+      "nome": "Qwen3 30B-A3B",
+      "formato": "MLX 4 bits",
+      "tipo": "moe",
+      "parametros_b": 30.5,
+      "ativos_b": 3.3,
+      "pesos_gb": 17.17,
+      "ativos_gb": 1.86,
+      "ram_publicada_gb": [
+        17.3,
+        17.3
+      ],
+      "decode_publicado": [
+        98.2,
+        98.2
+      ],
+      "prefill_publicado": [
+        1365,
+        1365
+      ],
+      "kv_kib_por_token": 96,
+      "atencao_rel": 3.43,
+      "apelidos": [
+        "qwen3-30b-a3b",
+        "qwen3:30b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3-30B-A3B-4bit",
+        "ollama": "qwen3:30b"
+      },
+      "uso": "Assistente diário rápido e de boa qualidade. Num Mac de 24 GB ocupa quase todo o limite da GPU.",
+      "qualidade": 8,
+      "situacao": "publicado",
+      "fontes": [
+        "llamaperf_64",
+        "apple_mlr",
+        "hf_mlx",
+        "ollama_lib"
+      ],
+      "observacao": "98,2 é o maior valor publicado ('até'). O prefill vem de 'menos de 3 s para 4 mil tokens'."
+    },
+    {
+      "id": "qwen3.5-35b-a3b",
+      "nome": "Qwen3.5 35B-A3B",
+      "formato": "MLX 4 bits",
+      "tipo": "moe",
+      "parametros_b": 35.0,
+      "ativos_b": 3.0,
+      "pesos_gb": 20.39,
+      "ativos_gb": 1.75,
+      "ram_publicada_gb": [
+        18,
+        21
+      ],
+      "decode_publicado": [
+        55,
+        70
+      ],
+      "kv_kib_por_token": 80,
+      "atencao_rel": 2.86,
+      "apelidos": [
+        "qwen3.5-35b-a3b",
+        "qwen3.5:35b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3.5-35B-A3B-4bit",
+        "ollama": "qwen3.5:35b"
+      },
+      "uso": "Programação, chamadas de ferramentas e instruções estruturadas, em Macs de 48 GB ou mais.",
+      "qualidade": 9,
+      "situacao": "publicado",
+      "fontes": [
+        "graham_miranda",
+        "ollama_blog",
+        "hf_mlx",
+        "ollama_lib"
+      ],
+      "observacao": "O playbook dá 19,7 GB de pesos; o arquivo real em 4 bits tem 20,39 GB."
+    },
+    {
+      "id": "llama-3.3-70b",
+      "nome": "Llama 3.3 70B",
+      "formato": "MLX 4 bits",
+      "tipo": "denso",
+      "parametros_b": 70.6,
+      "ativos_b": 70.6,
+      "pesos_gb": 39.69,
+      "ram_publicada_gb": [
+        39.4,
+        39.7
+      ],
+      "kv_kib_por_token": 320,
+      "atencao_rel": 11.43,
+      "apelidos": [
+        "llama-3.3-70b",
+        "llama3.3:70b"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/Llama-3.3-70B-Instruct-4bit"
+      },
+      "uso": "Processamento em lote durante a noite e extração de documentos. Lento demais para conversa.",
+      "qualidade": 9,
+      "situacao": "calculado",
+      "fontes": [
+        "mlx_app",
+        "graham_miranda",
+        "hf_mlx"
+      ],
+      "observacao": "O playbook cita 7 a 12 tokens por segundo, mas o próprio texto calcula um teto de 7,8 e admite que o número é conta. A skill ignora o valor publicado e usa a própria estimativa."
+    },
+    {
+      "id": "glm-4.5-air",
+      "nome": "GLM-4.5 Air (106B-A12B)",
+      "formato": "MLX 3 bits",
+      "tipo": "moe",
+      "parametros_b": 106.0,
+      "ativos_b": 12.0,
+      "pesos_gb": 46.79,
+      "ativos_gb": 5.3,
+      "ram_publicada_gb": [
+        40,
+        44
+      ],
+      "decode_publicado": [
+        30,
+        30
+      ],
+      "kv_kib_por_token": 184,
+      "atencao_rel": 9.86,
+      "apelidos": [
+        "glm-4.5-air"
+      ],
+      "como_obter": {
+        "mlx": "mlx-community/GLM-4.5-Air-3bit"
+      },
+      "uso": "Raciocínio e síntese perto dos modelos de ponta, só em Macs de 64 GB.",
+      "qualidade": 10,
+      "situacao": "corrigido",
+      "fontes": [
+        "graham_miranda",
+        "hf_mlx"
+      ],
+      "observacao": "O playbook chama este modelo de 'GLM-4.6 Air'. Não existe modelo oficial com esse nome; o de 106 bilhões de parâmetros com 12 bilhões ativos é o GLM-4.5 Air. O playbook dá 40 a 44 GB de memória, mas o arquivo em 3 bits tem 46,8 GB (60,1 GB em 4 bits)."
+    }
+  ],
+  "limite_gpu": {
+    "nota": "O playbook afirma que um M5 Pro de 24 GB libera perto de 16 GB para a GPU. Neste projeto a API Metal informou 17,76 GiB (19,07 GB) no macOS 27.0.1, e o MLX leu o mesmo valor. A skill sempre lê o limite real da máquina.",
+    "reserva_sistema_gib": {
+      "24": 5,
+      "48": 8,
+      "64": 8,
+      "padrao_fracao": 0.2
+    },
+    "comando": "sudo sysctl iogpu.wired_limit_mb={mb}",
+    "desfazer": "sudo sysctl iogpu.wired_limit_mb=0",
+    "situacao": "publicado",
+    "fontes": [
+      "graham_miranda",
+      "medicao_local"
+    ]
+  },
+  "kv_cache": {
+    "nota": "O cache de atenção em 8 bits (q8_0) ocupa 53% do tamanho em 16 bits; em 4 bits (q4_0), 28%. São 8,5 e 4,5 bits por valor contra 16.",
+    "fator": {
+      "16": 1.0,
+      "8": 0.53,
+      "4": 0.28
+    },
+    "situacao": "conferido",
+    "fontes": [
+      "axiomi"
+    ]
+  },
+  "transcricao": [
+    {
+      "id": "parakeet-tdt-v3",
+      "nome": "Parakeet TDT v3",
+      "vezes_tempo_real": 117.4,
+      "ram_gb": 0.9,
+      "como_obter": {
+        "mlx": "mlx-community/parakeet-tdt-0.6b-v3"
+      },
+      "observacao": "O mais rápido dos publicados. Cobre 25 línguas europeias, entre elas o português.",
+      "situacao": "publicado",
+      "fontes": [
+        "soniqo",
+        "hf_mlx"
+      ]
+    },
+    {
+      "id": "mlx-whisper-large-v3-turbo",
+      "nome": "Whisper Large-v3 Turbo (mlx-whisper)",
+      "vezes_tempo_real": 61.4,
+      "ram_gb": 1.6,
+      "como_obter": {
+        "mlx": "mlx-community/whisper-large-v3-turbo"
+      },
+      "observacao": "Medido neste projeto com 156 segundos de fala sintética em português, na tomada. Na bateria com Pouca Energia: 44,2 vezes o tempo real.",
+      "situacao": "conferido",
+      "fontes": [
+        "medicao_local",
+        "hf_mlx"
+      ]
+    },
+    {
+      "id": "qwen3-asr-1.7b",
+      "nome": "Qwen3-ASR 1.7B (MLX, 5 bits)",
+      "vezes_tempo_real": 36.4,
+      "ram_gb": 1.92,
+      "como_obter": {
+        "mlx": "mlx-community/Qwen3-ASR-1.7B-5bit"
+      },
+      "observacao": "Taxa de erro de 1,32% no teste publicado.",
+      "situacao": "publicado",
+      "fontes": [
+        "soniqo",
+        "hf_mlx"
+      ]
+    },
+    {
+      "id": "whisperkit-large-v3-turbo",
+      "nome": "WhisperKit Large-v3 Turbo",
+      "vezes_tempo_real": 11.9,
+      "ram_gb": null,
+      "observacao": "Taxa de erro de 1,71% no teste publicado.",
+      "situacao": "publicado",
+      "fontes": [
+        "soniqo"
+      ]
+    }
+  ],
+  "imagem": [
+    {
+      "id": "sdxl",
+      "nome": "SDXL 1024x1024 no Draw Things",
+      "segundos": [
+        5,
+        10
+      ],
+      "observacao": "O playbook diz 'segundos de um dígito' num M5 Pro com GPU de 20 núcleos.",
+      "situacao": "publicado",
+      "fontes": [
+        "graham_miranda",
+        "draw_things"
+      ]
+    },
+    {
+      "id": "flux-schnell",
+      "nome": "FLUX.1 schnell (4 passos) no Draw Things",
+      "segundos": [
+        12,
+        20
+      ],
+      "observacao": "O playbook diz 'menos de 20 segundos' num M5 Pro com GPU de 20 núcleos.",
+      "situacao": "publicado",
+      "fontes": [
+        "graham_miranda",
+        "draw_things"
+      ]
+    }
+  ],
+  "video_ia": {
+    "nota": "Vídeo por IA no próprio Mac só é prático com modelos destilados em 480p e clipes de 2 a 5 segundos, com minutos de espera por clipe. Para 720p ou 1080p, o caminho é a nuvem.",
+    "situacao": "publicado",
+    "fontes": [
+      "graham_miranda"
+    ]
+  },
+  "aceleradores_neurais": {
+    "nota": "Do M5 em diante, cada núcleo da GPU tem um acelerador de matrizes. O MLX só usa esses aceleradores no macOS 26.2 ou mais novo. A Apple publicou ganho de 3,3 a 4,06 vezes na leitura do prompt e de 3,7 a 3,8 vezes na geração de imagem, contra a geração M4.",
+    "macos_minimo": "26.2",
+    "ganho_leitura_prompt": [
+      3.3,
+      4.06
+    ],
+    "ganho_imagem": [
+      3.7,
+      3.8
+    ],
+    "situacao": "publicado",
+    "fontes": [
+      "apple_mlr",
+      "apple_newsroom"
+    ]
+  },
+  "calor": {
+    "nota": "Em carga longa, o MacBook Pro de 14 polegadas com M5 Pro perde desempenho antes do de 16 polegadas.",
+    "situacao": "publicado",
+    "fontes": [
+      "notebookcheck",
+      "graham_miranda"
+    ]
+  },
+  "ollama": {
+    "nota": "Variáveis que ligam a atenção rápida e o cache de atenção em 8 bits no Ollama, e mantêm o modelo carregado por 15 minutos.",
+    "variaveis": {
+      "OLLAMA_FLASH_ATTENTION": "1",
+      "OLLAMA_KV_CACHE_TYPE": "q8_0",
+      "OLLAMA_KEEP_ALIVE": "15m"
+    },
+    "situacao": "publicado",
+    "fontes": [
+      "graham_miranda",
+      "axiomi"
+    ]
+  },
+  "publicados_e_esta_maquina": {
+    "nota": "Os dois modelos densos que têm número publicado para o M5 Pro (Qwen3.5 9B e Qwen3.6 27B) aparecem 20% e 30% mais rápidos nas publicações do que o modelo calibrado neste projeto prevê para a máquina de referência, usando o tamanho real dos arquivos. O número do 27B exige ler 274 GB por segundo, mais do que a GPU desta máquina leu em qualquer medição (254 no melhor caso; 244 em repouso) e menos que os 307 anunciados pela Apple. A causa não foi estabelecida. A página de especificações da Apple traz os mesmos 307 GB/s para as duas versões do M5 Pro (15 núcleos de CPU com 16 de GPU e 18 com 20; conferido em 2026-11-25), então a banda anunciada não explica a diferença. Uma hipótese é que a leitura seja limitada pelos núcleos da GPU, e não pela memória: 244 x 20/16 dá 305, perto do anunciado, e os Macs de 48 e 64 GB das publicações costumam ter a GPU de 20 núcleos. Não havia um Mac assim para medir. Por isso a skill multiplica os números publicados por 0,8 antes de usá-los, corrige pela banda medida em cada Mac e abre a faixa até o valor publicado cheio.",
+    "fator_sobre_o_publicado": 0.8,
+    "faixa": [
+      0.75,
+      1.0
+    ],
+    "situacao": "calculado",
+    "fontes": [
+      "medicao_local",
+      "llamaperf_48",
+      "llamaperf_64",
+      "apple_especificacoes"
+    ]
+  },
+  "nota_parametros": "'params_sem_vocabulario_b' é o número de parâmetros, em bilhões, sem a tabela de vocabulário (embedding); é o que entra na conta da leitura do prompt. Onde falta, a skill usa 95% dos parâmetros ativos."
+}

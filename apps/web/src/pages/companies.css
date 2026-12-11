@@ -1,0 +1,114 @@
+/*
+ * The company request page ("Quero o TALOS na minha empresa", `/empresas`): the sign-in's look (the calm column, the
+ * horizon), with the form's fields in that same column. Tokens only, so light and dark follow the theme.
+ */
+.companies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+.companies__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.companies__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+/* Name and company on one row while the column has room for both; each full width alone on a phone. */
+.companies__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--field-gap);
+}
+@media (max-width: 560px) {
+  .companies__pair {
+    grid-template-columns: 1fr;
+    row-gap: var(--form-gap);
+  }
+}
+/* The size bands, as a wrap of pills that can be pressed (a radio group): one per line at a phone's width. */
+.companies__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.companies__size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-md);
+  padding-inline: var(--control-px-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-btn);
+  background: var(--raised);
+  color: var(--ink2);
+  font-size: var(--control-fs-md);
+  cursor: pointer;
+}
+.companies__size:has(input:checked) {
+  border-color: var(--action);
+  background: var(--chosen-bg);
+  color: var(--ink);
+}
+/* The radio itself is the pill's own: hidden from sight, its state drawn above, still reachable by keyboard. */
+.companies__size input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+html:not([data-pointer]) .companies__size:has(input:focus-visible) {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.companies__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.companies__consent input {
+  margin-top: 0.15em;
+  accent-color: var(--action);
+}
+.companies__done {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* The waiting list's one field: the email and its button on one line, the button under it on a phone. */
+.companies__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.companies__row {
+  display: flex;
+  gap: var(--space-2);
+}
+.companies__row .ac-input {
+  flex: 1;
+  min-width: 0;
+}
+.companies__row .ac-btn {
+  flex: none;
+}
+@media (max-width: 480px) {
+  .companies__row {
+    flex-direction: column;
+  }
+  .companies__row .ac-input {
+    flex: none;
+  }
+}
+.companies__privacy {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink2);
+}

@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": [
+    "vite.config.ts",
+    "vite-locale-preload.ts",
+    "vite-precompress.ts",
+    "vite-boot-styles.ts",
+    "vite-head-order.ts",
+    "vite-screen-alone.ts",
+    "vite-html-integrity.ts",
+    "scripts/check-dist.ts"
+  ]
+}

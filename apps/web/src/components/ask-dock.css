@@ -1,0 +1,149 @@
+/*
+ * The request docked above the composer (AskDock), in one line: who asks and what (cut with "…", a press opens the
+ * card), its options and ×. The composer's width, on the 4px grid: the kit's small buttons (28px) 8 from the edge (the kit's least), 12px
+ * on the left, parts 8 apart. What it asks grows, so the line's end sits at the right with no auto margin; too narrow,
+ * the options go under what it asks, starting their line, never the words onto two lines.
+ */
+.ask-dock {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 8px 8px 8px 12px;
+  border: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line2);
+  border-radius: 12px;
+}
+.ask-dock__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1 1 160px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ask-dock__head:hover .ask-dock__what {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ask-dock__who {
+  flex: none;
+  max-width: 40%;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ask-dock__what {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ask-dock__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ask-dock__option {
+  max-width: 100%;
+}
+.ask-dock__option .ac-btn__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ask-dock__close {
+  flex: none;
+}
+/*
+ * The card whole over the dock while the mouse rests on the request (AskPeek): the kit's floating layer (`.ac-glass`,
+ * nearly opaque, so the conversation never reads through), the dock's width at most a card's, 8 above it. Short: the
+ * copy loses its own plate (the layer is its plate), its sides are the dock's 12, its parts 4 to 8 apart, its words a
+ * step smaller, no "Mudar quando perguntar", and past 320px it scrolls inside. The dock's × at its corner, 4 in, the
+ * words kept clear of it.
+ */
+.ask-peek {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  border-radius: 16px;
+}
+.ask-peek__card {
+  max-height: 320px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+}
+.ask-peek__close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.ask-peek .ask-peek__card > .rq,
+.ask-peek .ask-peek__card > .q-card {
+  margin: 0;
+  max-width: none;
+  padding: 8px 40px 8px 12px;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.ask-peek__card .rq__heading {
+  margin-top: 0;
+}
+.ask-peek__card :is(.rq__heading > b, .rq__title-row > b, .q-card__title) {
+  font-size: 14px;
+  line-height: 20px;
+}
+.ask-peek__card :is(.rq__lead, .q-card__body) {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.ask-peek .ask-peek__card .rq__foot {
+  margin: 8px -40px -8px -12px;
+  padding: 8px 12px;
+  min-height: 0;
+}
+.ask-peek .ask-peek__card :is(.rq__warning, .rq__origin, .rq__more, .rq__preview) {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.ask-peek__card .q-card__choices {
+  margin-top: 8px;
+}
+.ask-peek__card :is(.rq__under, .ac-approval__sky) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ask-peek {
+    animation: ask-peek-in 120ms ease-out;
+  }
+}
+@keyframes ask-peek-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

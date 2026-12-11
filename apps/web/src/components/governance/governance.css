@@ -1,0 +1,261 @@
+/*
+ * Settings › Governança (docs/adr/doug-0136-guardrails-and-governance.md). Kit tokens only: the cards, rows and
+ * controls are the kit's, these lay out what sits inside them.
+ */
+
+/* The tab strip and its panel, as far apart as the settings' header and its content. */
+.gov {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.gov__activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Fields under each other, the kit's form rhythm. */
+.gov-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+  min-width: 0;
+}
+
+.gov-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* The kill switch's two rows, with what each one's pause says under its title. */
+.gov-pause {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.gov-pause__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.gov-pause__state[data-on] {
+  color: var(--warn);
+  font-weight: 600;
+}
+.gov-pause__reason {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* A card's list: rows a hairline apart, the words first and what acts on them at the end. */
+.gov-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gov-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--row-py) 0;
+  border-top: 1px solid var(--line);
+}
+.gov-list__row:first-child {
+  border-top: 0;
+}
+.gov-list__text {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.gov-list__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.gov-list__meta {
+  color: var(--muted);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.gov-list__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.gov-list__chips:empty {
+  display: none;
+}
+.gov-list__time {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The posture in numbers: as many columns as fit, each a label over its number. */
+.gov-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+.gov-facts__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.gov-facts__item dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.gov-facts__item dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gov-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.gov-breakdown li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.gov-breakdown__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Checkboxes with their line under the label (detectors, required approvals). */
+.gov-checks {
+  display: flex;
+  flex-direction: column;
+}
+.gov-checks > .gov-check:first-child {
+  border-top: 0;
+}
+.gov-check__text {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* What the DLP tester found: the counts, masked samples and the text as it would go. */
+.gov-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.gov-result__none {
+  margin: 0;
+  color: var(--muted);
+}
+.gov-result__title {
+  font-weight: 600;
+}
+.gov-result__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gov-result__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.gov-result__samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.gov-result__redacted {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Inventário, Revisões and Incidentes (docs/adr/doug-0152-auditable-ai-governance.md, part 2). */
+/* The name opens the system's card: a link's look, starting on the row's edge like the names around it. */
+.aigov-name {
+  align-self: flex-start;
+  text-align: start;
+}
+.aigov-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.aigov-facts dd {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.aigov-sub {
+  margin: 0 0 var(--space-2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.aigov-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+/* Keep and cut, two plated buttons 8 apart. */
+.aigov-pair {
+  display: flex;
+  gap: var(--space-2);
+}
+/* Auditoria (docs/adr/doug-0152-auditable-ai-governance.md): the pack's two days side by side while they fit. */
+.gov-period {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--form-gap);
+  min-width: 0;
+}
+
+/* Data Foundation (docs/adr/doug-0152-data-foundation.md): each protocol's number before its words. */
+.gov-protocols__number {
+  flex: 0 0 auto;
+  width: 28px;
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A source's form opens under its row, the row's full width. */
+.gov-catalog__form {
+  flex: 1 1 100%;
+  padding-top: var(--space-2);
+}

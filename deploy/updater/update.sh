@@ -1,0 +1,267 @@
+#!/bin/sh
+# TALOS's updater (docs/adr/doug-0077-self-host-updates.md): the compose file's `updater` service, keeping a
+# self-hosted server on the version talos.app runs. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
+# that brings a new one it downloads the compose file again, migrates while the running version still serves,
+# announces the restart (SIGUSR2, docs/adr/doug-0005: agents stop at their next step), swaps the app once nothing long
+# runs and goes back to the version before when the new one isn't healthy, never trying that one again.
+#
+# This file travels inside docker-compose.yml (the `updater-script` config, which people download alone):
+# `bun run sync:updater` copies it there after every change. POSIX sh and busybox: it runs in the docker:cli image.
+# The same on every machine Docker runs TALOS on: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows
+# (Docker Desktop, from WSL 2 or from PowerShell).
+set -u
+
+EVERY=${AUTO_UPDATE_EVERY:-5}
+COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://talos.app/install/docker-compose.yml}
+REF=${UPDATER_IMAGE:-ghcr.io/talosapp/talos:latest}
+WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
+STATE=${UPDATER_STATE:-/state}
+MOUNT=${UPDATER_PROJECT:-/project}
+APP=${UPDATER_APP_URL:-http://talos:3000}
+# The server lets go of a hold nobody followed with a restart after 30 minutes (RESTART_HOLD_MAX_MS).
+HOLD_MAX=${UPDATER_HOLD_MAX:-1800}
+TICK=${UPDATER_TICK:-10}
+
+say() { printf '%s updater: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
+short() { id=${1#sha256:}; printf '%.12s' "$id"; }
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+
+# Compose as the person runs it: their project, files and directory, read from this container's own labels. The
+# directory is mounted at MOUNT and reached by its path on the host, so the paths Compose hands Docker are the host's.
+self=${UPDATER_SELF:-$(hostname)}
+label() { docker inspect --format "{{index .Config.Labels \"com.docker.compose.$1\"}}" "$self" 2>/dev/null; }
+project=$(label project)
+workdir=$(label project.working_dir)
+files=$(label project.config_files)
+if [ -z "$project" ] || [ -z "$workdir" ] || [ -z "$files" ]; then
+  say "not started by Docker Compose, nothing to update"
+  exec sleep 2147483647
+fi
+# Docker Desktop on Windows, run from PowerShell or cmd: the paths are the Windows side's (C:\Users\…), which only the
+# Windows CLI translates. The directory is then reached at MOUNT itself: no service but this one mounts a path of it.
+windows=
+case $workdir in
+[A-Za-z]:[\\/]* | \\\\*)
+  windows=1
+  list=
+  rest=$files,
+  while [ -n "$rest" ]; do
+    one=${rest%%,*}
+    rest=${rest#*,}
+    one=$(printf '%s' "$one" | tr '\134' /)
+    list=${list:+$list,}$MOUNT/${one##*/}
+  done
+  files=$list
+  workdir=$MOUNT
+  ;;
+esac
+if [ "$workdir" != "$MOUNT" ] && [ ! -e "$workdir" ]; then
+  mkdir -p "$(dirname "$workdir")" && ln -s "$MOUNT" "$workdir"
+fi
+cd "$workdir" || exit 1
+COMPOSE_PROJECT_NAME=$project
+COMPOSE_FILE=$files
+COMPOSE_PATH_SEPARATOR=,
+export COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_PATH_SEPARATOR
+main_file=${files%%,*}
+mkdir -p "$STATE"
+
+# Every core service except this one and the meeting sidecars (updated in their own idle-only pass, doug-0126).
+services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress'; }
+
+# Meeting sidecars update in a separate non-blocking pass only when idle (0 active calls), never rolling back `talos`.
+update_meetings() {
+  meeting_svcs=$(docker compose config --services | grep -xE 'meeting-bot|meeting-egress' || true)
+  if [ -z "$meeting_svcs" ]; then return 0; fi
+  if docker compose ps --quiet meeting-bot 2>/dev/null | grep -q .; then
+    bot_health=$(docker compose exec -T meeting-bot sh -c 'wget -q -T 3 -O - http://127.0.0.1:8092/health 2>/dev/null || true' 2>/dev/null || true)
+    case $bot_health in
+    *'"busy":true'*)
+      say "meeting-bot is in a call: skipping sidecar update until idle"
+      return 0
+      ;;
+    esac
+  fi
+  # shellcheck disable=SC2086 # one word per service
+  docker compose up --detach --no-deps $meeting_svcs >/dev/null 2>&1 ||
+    say "meeting sidecars didn't update; the app stays on the new version"
+}
+
+# The app is back once /api/health answers; announced, it says `restart: ready` once nothing long runs there.
+health() { wget -q -T 5 -O - "$APP/api/health" 2>/dev/null; }
+
+hold_for_restart() {
+  container=$1
+  # Sent from inside the container. `docker kill` with a signal marks it as stopped by hand (the image names no
+  # STOPSIGNAL for dockerd to tell them apart), and `restart: unless-stopped` then leaves it down after a reboot or
+  # a crash should this update be cut short. PID 1 is Docker's init (`init: true`), which passes it to the server.
+  if ! docker exec "$container" sh -c 'kill -USR2 1' >/dev/null 2>&1; then
+    say "couldn't announce the restart, swapping now"
+    return
+  fi
+  waited=0
+  while [ "$waited" -lt "$HOLD_MAX" ]; do
+    case $(health) in
+    *'"restart":"ready"'*) return ;;
+    esac
+    sleep "$TICK"
+    waited=$((waited + TICK))
+  done
+  say "agents still at work after $((HOLD_MAX / 60)) minutes, swapping now"
+}
+
+# The new compose file in place of the old, kept only when Compose reads it.
+fresh_compose() {
+  if [ "$(lower "$COMPOSE_URL")" = off ]; then return 0; fi
+  if ! wget -q -T 30 -O "$main_file.new" "$COMPOSE_URL" || ! grep -q '^services:' "$main_file.new"; then
+    rm -f "$main_file.new"
+    say "couldn't download the compose file from $COMPOSE_URL, keeping this one"
+    return 0
+  fi
+  if cmp -s "$main_file.new" "$main_file"; then
+    rm -f "$main_file.new"
+    return 0
+  fi
+  mv "$main_file.new" "$main_file"
+  if ! docker compose config --quiet; then
+    cp "$STATE/compose.previous" "$main_file"
+    say "the new compose file doesn't read with this .env, keeping the one before"
+  fi
+}
+
+# This service runs the old script until it is recreated, which it can't do to itself: a container of the same
+# image does it a moment later, with the host's directory at its own path.
+swap_self() {
+  if [ -n "$windows" ]; then
+    say "the updater itself changed: docker compose up -d, on this computer, starts the new one"
+    return
+  fi
+  image=$(docker inspect --format '{{.Config.Image}}' "$self")
+  socket=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/run/docker.sock"}}{{.Source}}{{end}}{{end}}' "$self")
+  docker run --detach --rm --volume "${socket:-/var/run/docker.sock}:/var/run/docker.sock" \
+    --volume "$workdir:$workdir" --workdir "$workdir" \
+    --env COMPOSE_PROJECT_NAME --env COMPOSE_FILE --env COMPOSE_PATH_SEPARATOR \
+    --entrypoint sh "$image" -c 'sleep 3; docker compose up --detach --no-deps updater' >/dev/null ||
+    say "couldn't restart the updater on the new compose file: docker compose up -d does it"
+}
+
+update() {
+  container=$1 running=$2 new=$3
+  say "new version $(short "$new") (this server runs $(short "$running")): updating"
+  postgres_live=
+  if docker compose ps --quiet postgres 2>/dev/null | grep -q .; then postgres_live=1; fi
+  whatsapp_running=
+  whatsapp_container=$(docker compose ps --quiet whatsapp 2>/dev/null || true)
+  if [ -n "$whatsapp_container" ]; then
+    whatsapp_running=$(docker inspect --format '{{.Image}}' "$whatsapp_container" 2>/dev/null || true)
+  fi
+  cp "$main_file" "$STATE/compose.previous"
+  fresh_compose
+  # A PostgreSQL install never opens as an empty SQLite one. Its data needs an explicit export/import
+  # first; until then the updater keeps the version that still reads it.
+  if [ -n "$postgres_live" ] && grep -q 'sqlite:///' "$main_file"; then
+    cp "$STATE/compose.previous" "$main_file"
+    printf '%s\n' "$new" >"$STATE/skip"
+    say "this server still runs PostgreSQL: migrate its data to SQLite before updating; staying on $(short "$running")"
+    return
+  fi
+  # Before the swap, so a migration that fails leaves the running version serving.
+  if ! docker compose run --rm --no-deps -T talos migrate; then
+    cp "$STATE/compose.previous" "$main_file"
+    printf '%s\n' "$new" >"$STATE/skip"
+    say "the migration failed: this server stays on $(short "$running") and won't try $(short "$new") again"
+    return
+  fi
+  hold_for_restart "$container"
+  # Past the image's health check start period (120 s, Dockerfile): a slow boot isn't a broken version.
+  # shellcheck disable=SC2046 # one word per service
+  # A service the new file renamed leaves its old container behind, holding the old one's port: it goes.
+  if docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services); then
+    rm -f "$STATE/skip"
+    say "updated to $(short "$new")"
+    update_meetings
+    if ! cmp -s "$STATE/compose.previous" "$main_file"; then swap_self; fi
+    return
+  fi
+  docker compose logs --no-color --tail 50 talos || true
+  say "$(short "$new") is not healthy, going back to $(short "$running")"
+  cp "$STATE/compose.previous" "$main_file"
+  printf '%s\n' "$new" >"$STATE/skip"
+  # shellcheck disable=SC2046 # one word per service
+  if [ -n "$whatsapp_running" ]; then
+    TALOS_IMAGE=$running WHATSAPP_GATEWAY_IMAGE=$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
+      say "the version before is not healthy either"
+  else
+    TALOS_IMAGE=$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
+      say "the version before is not healthy either"
+  fi
+}
+
+# A digest, a version tag or an image of this machine holds that version (SELF_HOSTING.md, Upgrades); the app's
+# notice reads TALOS_IMAGE the same way (heldImage, packages/engine/src/server-latest.ts).
+held() {
+  case $REF in
+  *@*) return 0 ;;
+  */*) ;;
+  *) return 0 ;;
+  esac
+  case ${REF##*/} in
+  *:latest | *:edge) return 1 ;;
+  *:*) return 0 ;;
+  esac
+  return 1
+}
+
+held_ref() {
+  ref=$1
+  case $ref in
+  *@*) return 0 ;;
+  */*) ;;
+  *) return 0 ;;
+  esac
+  case ${ref##*/} in
+  *:latest | *:edge) return 1 ;;
+  *:*) return 0 ;;
+  esac
+  return 1
+}
+
+check() {
+  if [ "$(lower "${AUTO_UPDATE:-on}")" = off ]; then return; fi
+  if held; then return; fi
+  container=$(docker compose ps --quiet talos 2>/dev/null)
+  if [ -z "$container" ]; then return; fi
+  running=$(docker inspect --format '{{.Image}}' "$container") || return
+  if ! docker pull --quiet "$REF" >/dev/null; then
+    say "couldn't reach $REF, trying again in $EVERY minutes"
+    return
+  fi
+  # Core and gateway move together: a new core can speak a gateway protocol the image already on disk doesn't know.
+  if services | grep -qx whatsapp && ! held_ref "$WHATSAPP_REF"; then
+    if ! docker compose pull --quiet whatsapp >/dev/null; then
+      say "couldn't reach $WHATSAPP_REF, trying again in $EVERY minutes"
+      return
+    fi
+  fi
+  new=$(docker image inspect --format '{{.Id}}' "$REF") || return
+  if [ "$new" = "$running" ]; then return; fi
+  if [ -f "$STATE/skip" ] && [ "$(cat "$STATE/skip")" = "$new" ]; then return; fi
+  update "$container" "$running" "$new"
+}
+
+if [ "$(lower "${AUTO_UPDATE:-on}")" = off ]; then
+  say "off (AUTO_UPDATE=off in .env)"
+elif held; then
+  say "not updating: TALOS_IMAGE holds this server on $REF. For new versions again, remove the TALOS_IMAGE line from .env and run docker compose pull && docker compose up -d"
+else
+  say "on: looking for a new version of $REF every $EVERY minutes"
+fi
+if [ -n "${UPDATER_ONCE:-}" ]; then
+  check
+  exit 0
+fi
+sleep 60
+while :; do
+  check
+  sleep $((EVERY * 60))
+done

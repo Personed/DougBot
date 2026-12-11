@@ -1,0 +1,130 @@
+/* A post as Instagram's feed shows it (`InstagramPost.tsx`): its dark look whatever the app's theme. */
+.ig {
+  width: 100%;
+  max-width: 420px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #000;
+  color: #f5f5f5;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  font-size: 14px;
+}
+.ig-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+}
+.ig-head strong {
+  flex: 1;
+}
+.ig-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #b08a5a, #5b3a22);
+  box-shadow:
+    0 0 0 2px #000,
+    0 0 0 3.5px #d92e7f;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.ig-media {
+  position: relative;
+  width: 100%;
+  background: #111;
+}
+.ig-strip {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.ig-strip::-webkit-scrollbar {
+  display: none;
+}
+.ig-slide {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+}
+.ig-slide img,
+.ig-slide video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ig-count {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ig-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+.ig-dots {
+  display: flex;
+  gap: 4px;
+  margin: 0 auto;
+  transform: translateX(-24px);
+}
+.ig-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+.ig-dots i[data-on] {
+  background: #3897f0;
+}
+.ig-save {
+  margin-left: auto;
+}
+.ig-caption {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: pre-line;
+}
+.ig-caption[data-open] {
+  display: block;
+}
+.ig-more {
+  padding: 0 var(--space-3) var(--space-3);
+  border: 0;
+  background: none;
+  color: #a8a8a8;
+  font: inherit;
+}
+.ig-caption + :not(.ig-more),
+.ig > .ig-caption:last-child {
+  padding-bottom: var(--space-3);
+}
+.ig-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}

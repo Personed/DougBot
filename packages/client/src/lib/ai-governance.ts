@@ -1,0 +1,239 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ApiClient } from "../api/client";
+import { useApi } from "../api/context";
+import { ApiError } from "../api/http";
+import type { AuditRow } from "../api/types";
+import type {
+  AccessReviewDecision,
+  AccessReviewDetail,
+  AccessReviewSummary,
+  AiHistoryEntry,
+  AiIncidentInput,
+  AiIncidentSeverity,
+  AiRiskTierShown,
+  AiSystemSummary,
+} from "./ai-governance-types";
+
+export type * from "./ai-governance-types";
+
+/*
+ * Settings › Governance's Inventário, Revisões and Incidentes (docs/adr/doug-0152-auditable-ai-governance.md, part 2):
+ * the queries both apps share and the few rules that pick what shows. The server decides and checks every change.
+ */
+
+export const aiGovKeys = {
+  all: (orgId: string) => ["org", orgId, "ai-governance"] as const,
+  inventory: (orgId: string) => ["org", orgId, "ai-governance", "inventory"] as const,
+  system: (orgId: string, agentId: string) => ["org", orgId, "ai-governance", "system", agentId] as const,
+  questionnaire: (orgId: string) => ["org", orgId, "ai-governance", "questionnaire"] as const,
+  assessments: (orgId: string, agentId: string) => ["org", orgId, "ai-governance", "assessments", agentId] as const,
+  oversight: (orgId: string, months: number) => ["org", orgId, "ai-governance", "oversight", months] as const,
+  dataFlows: (orgId: string, months: number) => ["org", orgId, "ai-governance", "data-flows", months] as const,
+  reviews: (orgId: string) => ["org", orgId, "ai-governance", "reviews"] as const,
+  review: (orgId: string, reviewId: string) => ["org", orgId, "ai-governance", "reviews", reviewId] as const,
+  incidents: (orgId: string) => ["org", orgId, "ai-governance", "incidents"] as const,
+};
+
+/** The cadences a workspace may pick for its access reviews, in months; 0 opens none on its own. */
+export const ACCESS_REVIEW_CADENCES = [0, 1, 3, 6, 12] as const;
+export const INCIDENT_SEVERITIES = [
+  "low",
+  "medium",
+  "high",
+  "critical",
+] as const satisfies readonly AiIncidentSeverity[];
+export const INCIDENT_STATUSES = ["open", "mitigated", "closed"] as const;
+/** How many months the oversight and data views read by default. */
+export const AI_GOV_MONTHS = 6;
+
+const TIER_RANK: Record<AiRiskTierShown, number> = { high: 0, unassessed: 1, medium: 2, low: 3 };
+
+/** The inventory in the order a reviewer reads it: high risk, then never assessed, then overdue first, then by name. */
+export function sortedSystems(systems: readonly AiSystemSummary[]): AiSystemSummary[] {
+  return [...systems].sort(
+    (a, b) =>
+      TIER_RANK[a.riskTier] - TIER_RANK[b.riskTier] ||
+      Number(!!b.assessment?.overdue) - Number(!!a.assessment?.overdue) ||
+      a.name.localeCompare(b.name),
+  );
+}
+
+/** Whether an agent's assessment wants attention: none yet, overdue, or its reach grew since. */
+export const needsAssessment = (s: Pick<AiSystemSummary, "assessment">): boolean =>
+  !s.assessment || s.assessment.overdue || s.assessment.reachGrew;
+
+/** A share 0..1 as a whole percent, or null when there was nothing to decide. */
+export const sharePercent = (share: number | null): number | null => (share === null ? null : Math.round(share * 100));
+
+/** What is left to decide in a review. */
+export const reviewLeft = (r: Pick<AccessReviewSummary, "items" | "decided">): number =>
+  Math.max(0, r.items - r.decided);
+
+const gov = (api: ApiClient) => {
+  if (!api.aiGovernance) throw new ApiError(404, "aiGov.off", "This server has no AI governance");
+  return api.aiGovernance;
+};
+
+export const useAiInventory = (orgId: string, enabled = true) => {
+  const api = useApi();
+  return useQuery({ queryKey: aiGovKeys.inventory(orgId), queryFn: () => gov(api).inventory(orgId), enabled });
+};
+
+export const useAiSystem = (orgId: string, agentId: string | null) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: aiGovKeys.system(orgId, agentId ?? ""),
+    queryFn: () => gov(api).system(orgId, agentId ?? ""),
+    enabled: !!agentId,
+  });
+};
+
+export const useAiQuestionnaire = (orgId: string, enabled = true) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: aiGovKeys.questionnaire(orgId),
+    queryFn: () => gov(api).questionnaire(orgId),
+    enabled,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+};
+
+export const useAssessAgent = (orgId: string) => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { agentId: string; answers: Record<string, boolean>; reviewEveryDays?: number | null }) =>
+      gov(api).assess(orgId, input.agentId, { answers: input.answers, reviewEveryDays: input.reviewEveryDays }),
+    onSettled: () => qc.invalidateQueries({ queryKey: aiGovKeys.all(orgId) }),
+  });
+};
+
+export const useAiOversight = (orgId: string, months = AI_GOV_MONTHS, enabled = true) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: aiGovKeys.oversight(orgId, months),
+    queryFn: () => gov(api).oversight(orgId, months),
+    enabled,
+  });
+};
+
+export const useAiDataFlows = (orgId: string, months = AI_GOV_MONTHS, enabled = true) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: aiGovKeys.dataFlows(orgId, months),
+    queryFn: () => gov(api).dataFlows(orgId, months),
+    enabled,
+  });
+};
+
+export const useAccessReviews = (orgId: string, enabled = true) => {
+  const api = useApi();
+  return useQuery({ queryKey: aiGovKeys.reviews(orgId), queryFn: () => gov(api).reviews(orgId), enabled });
+};
+
+export const useAccessReview = (orgId: string, reviewId: string | null) => {
+  const api = useApi();
+  return useQuery({
+    queryKey: aiGovKeys.review(orgId, reviewId ?? ""),
+    queryFn: () => gov(api).review(orgId, reviewId ?? ""),
+    enabled: !!reviewId,
+  });
+};
+
+export const useOpenAccessReview = (orgId: string) => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => gov(api).openReview(orgId),
+    onSettled: () => qc.invalidateQueries({ queryKey: aiGovKeys.reviews(orgId) }),
+  });
+};
+
+export const useCloseAccessReview = (orgId: string) => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (reviewId: string) => gov(api).closeReview(orgId, reviewId),
+    onSettled: () => qc.invalidateQueries({ queryKey: aiGovKeys.reviews(orgId) }),
+  });
+};
+
+/** Keep or cut one grant: the review's line changes at once; a cut also changes the agent's reach. */
+export const useDecideAccessReviewItem = (orgId: string, reviewId: string) => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ itemId, decision }: { itemId: string; decision: AccessReviewDecision }) =>
+      gov(api).decide(orgId, itemId, decision),
+    onSuccess: (item) =>
+      qc.setQueryData<AccessReviewDetail>(aiGovKeys.review(orgId, reviewId), (prev) =>
+        prev ? { ...prev, items: prev.items.map((i) => (i.id === item.id ? item : i)) } : prev,
+      ),
+    onSettled: (_item, _error, input) => {
+      void qc.invalidateQueries({ queryKey: aiGovKeys.reviews(orgId) });
+      if (input?.decision === "cut") void qc.invalidateQueries({ queryKey: aiGovKeys.inventory(orgId) });
+    },
+  });
+};
+
+export const useSetAccessReviewCadence = (orgId: string) => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (everyMonths: number) => gov(api).setCadence(orgId, everyMonths),
+    onSettled: () => qc.invalidateQueries({ queryKey: aiGovKeys.reviews(orgId) }),
+  });
+};
+
+export const useAiIncidents = (orgId: string, enabled = true) => {
+  const api = useApi();
+  return useQuery({ queryKey: aiGovKeys.incidents(orgId), queryFn: () => gov(api).incidents(orgId), enabled });
+};
+
+export const useFileAiIncident = (orgId: string) => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: AiIncidentInput & { title: string; severity: AiIncidentSeverity }) =>
+      gov(api).fileIncident(orgId, input),
+    onSettled: () => qc.invalidateQueries({ queryKey: aiGovKeys.incidents(orgId) }),
+  });
+};
+
+export const useUpdateAiIncident = (orgId: string) => {
+  const api = useApi();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...input }: AiIncidentInput & { id: string }) => gov(api).updateIncident(orgId, id, input),
+    onSettled: () => qc.invalidateQueries({ queryKey: aiGovKeys.incidents(orgId) }),
+  });
+};
+
+/** A history line as the audit's row, so the card says it in the audit's own words (`auditSentence`). */
+export function historyRow(entry: AiHistoryEntry, agentId: string): AuditRow {
+  const type =
+    entry.actorType === "agent" || entry.actorType === "system" || entry.actorType === "routine"
+      ? entry.actorType
+      : "person";
+  return {
+    id: entry.id,
+    at: entry.at,
+    actor: { type, id: entry.actorId, name: entry.actorName },
+    action: entry.action,
+    target: { type: "agent", id: agentId },
+    details: entry.details,
+    runId: null,
+    channelId: null,
+    channel: null,
+    onBehalfOf: null,
+    outcome: null,
+    approval: null,
+    secret: null,
+    seq: null,
+    hash: null,
+    operationId: null,
+    operation: null,
+    cause: null,
+    annotations: [],
+  };
+}

@@ -1,0 +1,16 @@
+/* The maker's logo beside a model's name (ModelMark): 16px, the icons' column. Its own sheet, since the chat's caption
+   under a generated picture shows it too and never loads Mídia's (the owner saw the Zim mark at its file's size under a
+   picture, 8 December 2026). */
+.media-mark {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.media-mark--mono {
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}

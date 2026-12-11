@@ -1,0 +1,141 @@
+/* A routine's report as a card (RoutineReportCard): its head, why it came, its three parts, what is out of its reach
+   and its actions. 16 inside, the kit's card. */
+.rrc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 640px;
+  margin-top: var(--space-1);
+  padding: var(--card-pad, 16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  font-size: 14px;
+  line-height: 20px;
+}
+.rrc--quiet {
+  gap: var(--space-2);
+}
+/* The mark on the title's capitals, the line under it beside the title. */
+.rrc__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.rrc__mark {
+  flex: none;
+  color: var(--agent);
+  translate: 0 calc(10px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .rrc__mark {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.rrc__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rrc__title b {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.rrc__when,
+.rrc__why {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-muted);
+}
+.rrc__headline {
+  margin: 0;
+  color: var(--ink2);
+}
+.rrc__parts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+/* A label column beside its items while there is room; the label over them on a narrow screen. */
+.rrc__part {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: var(--space-3);
+}
+@media (max-width: 640px) {
+  .rrc__part {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}
+.rrc__part dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 20px;
+  font-weight: 600;
+}
+.rrc__part[data-part="checked"] dt .ac-icon {
+  color: var(--ok);
+}
+.rrc__part[data-part="missing"] dt .ac-icon {
+  color: var(--warn);
+}
+.rrc__part[data-part="next"] dt .ac-icon {
+  color: var(--info);
+}
+.rrc__part dd {
+  margin: 0;
+  color: var(--ink2);
+}
+.rrc__part ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rrc__part li + li {
+  margin-top: var(--space-1);
+}
+.rrc__blocked {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+}
+.rrc__blocked .ac-icon {
+  color: var(--warn);
+}
+/* Its actions on one row, 16 between what the eye sees (`.ac-acts`), wrapping whole on a narrow screen. */
+.rrc__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.rrc__toggle,
+.rrc__link {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.rrc__toggle:hover,
+.rrc__link:hover {
+  color: var(--agent);
+}
+html:not([data-pointer]) .rrc__toggle:focus-visible,
+html:not([data-pointer]) .rrc__link:focus-visible {
+  outline: 2px solid var(--focus, var(--agent));
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}

@@ -1,0 +1,730 @@
+/* Long work under an agent's reply (docs/adr/doug-0046-conversation-without-technique.md, addendum 2026-11-27): a
+   discreet card in the lab's look (the raised surface, a hairline ring, radius 14), as wide as the message's cards. */
+.reply-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* The mockup's width: a status, not a document. */
+  max-width: min(100%, var(--msg-card-w), 560px);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  border-radius: 14px;
+  background: var(--lab-raised, var(--raised));
+  box-shadow: inset 0 0 0 1px var(--lab-hair, var(--line));
+  font-size: 13px;
+  line-height: 18px;
+}
+/* `.ac-iconline`: the mark on the title's capitals, also when a long title wraps. */
+.reply-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.reply-card__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--ink2);
+}
+.reply-card--done .reply-card__mark {
+  color: var(--ok);
+}
+.reply-card--failed .reply-card__mark {
+  color: var(--danger);
+}
+.reply-card--waiting .reply-card__mark,
+.reply-card--queued .reply-card__mark {
+  color: var(--warn);
+}
+.reply-card__title {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.reply-card__side {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.reply-card__bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.reply-card__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ink2);
+  transition: width var(--dur-panel, 150ms) ease-out;
+}
+.reply-card__sub {
+  margin: 0;
+  color: var(--muted);
+}
+/* The delivered chips (`ProofLine`) inside: wrapped, no top margin of their own. */
+.reply-card > .proof-line {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+.reply-card__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+.reply-card__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  min-width: 0;
+}
+.reply-card__grow {
+  flex: 1;
+}
+.reply-card__act {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-h-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.reply-card__act:hover {
+  color: var(--ink);
+}
+.reply-card__act:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+.reply-card__fold {
+  color: var(--muted);
+}
+.reply-card__act--danger,
+.reply-card__act--danger:hover {
+  color: var(--danger);
+}
+.reply-card__act--primary {
+  min-height: var(--control-h-sm);
+  margin-bottom: var(--space-1);
+  padding: 0 var(--control-px-sm);
+  border-radius: var(--control-r-sm);
+  background: var(--ink);
+  color: var(--on-ink, var(--bg));
+}
+.reply-card__act--primary:hover {
+  color: var(--on-ink, var(--bg));
+  opacity: 0.9;
+}
+html:not([data-pointer]) .reply-card__act:focus-visible,
+html:not([data-pointer]) .reply-line__toggle:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--focus-ring);
+}
+
+/* A quick reply's single quiet line (option C): "✓ Feito · 2 passos ›", its steps opening under it. */
+.reply-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin-top: var(--space-2);
+}
+.reply-line__toggle {
+  display: inline-flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: min(100%, var(--msg-card-w));
+  min-height: 24px;
+  margin: 0;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+.reply-line__toggle:hover {
+  color: var(--ink2);
+}
+.reply-line__toggle--still,
+.reply-line__toggle--still:hover {
+  color: var(--muted);
+  cursor: default;
+}
+.reply-line--working .reply-line__toggle {
+  color: var(--ink2);
+}
+.reply-line__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  line-height: 18px;
+  translate: 0 calc(9px - var(--cap-mid) - 50%);
+  color: var(--ok);
+}
+@supports (top: 1lh) {
+  .reply-line__mark {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.reply-line--working .reply-line__mark {
+  color: var(--ink2);
+}
+.reply-line__t {
+  min-width: 0;
+}
+.reply-line__chev {
+  flex: none;
+  align-self: center;
+  color: var(--faint);
+}
+.reply-line__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-self: stretch;
+}
+
+/* The task a finished work closed, on the head's right: its words open it. */
+.reply-card__side-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.reply-card__side-link:hover {
+  color: var(--ink2);
+}
+/* The agent's plan, opened by "Passos": ✓, the ring, an empty circle. */
+.reply-card__plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.reply-card__plan-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.reply-card__plan-step--done {
+  color: var(--ink2);
+}
+.reply-card__plan-step--doing {
+  color: var(--ink);
+}
+.reply-card__plan-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+.reply-card__plan-step--done .reply-card__plan-mark {
+  color: var(--ok);
+}
+.reply-card__plan-mark > i {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--faint);
+  border-radius: 50%;
+}
+
+/* A finished work is a receipt, not a status to follow: one quiet meta line under the reply, "✓ Pronto em 57 min
+   › Passos · 136", 12/16 in the muted ink (its ✓ muted too), 20 tall, no plate or ring, as wide as its words. What it
+   delivered and its opened steps go under that line, at the card's full width. */
+.reply-card--done {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-3);
+  width: fit-content;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.reply-card--done .reply-card__head {
+  gap: 6px;
+}
+.reply-card--done .reply-card__mark {
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+}
+.reply-card--done .reply-card__mark svg {
+  width: 12px;
+  height: 12px;
+}
+.reply-card--done .reply-card__title {
+  font-weight: 400;
+  color: var(--muted);
+}
+.reply-card--done .reply-card__acts {
+  column-gap: var(--space-3);
+}
+/* 20 tall, its press reaching the small control's 32 (44 on touch) past what it draws. */
+.reply-card--done .reply-card__act {
+  position: relative;
+  min-height: 20px;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.reply-card--done .reply-card__act:hover {
+  color: var(--ink2);
+}
+.reply-card--done .reply-card__act::after {
+  content: "";
+  position: absolute;
+  inset: calc((20px - var(--control-h-sm)) / 2) -4px;
+}
+@media (pointer: coarse) {
+  .reply-card--done .reply-card__act::after {
+    inset: calc((20px - var(--touch-target)) / 2) -4px;
+  }
+}
+.reply-card--done .reply-card__act .ac-icon {
+  width: 12px;
+  height: 12px;
+}
+.reply-card--done .reply-card__act--primary {
+  min-height: 20px;
+  margin-bottom: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink2);
+}
+.reply-card--done .reply-card__act--primary:hover {
+  color: var(--ink);
+  opacity: 1;
+}
+.reply-card--done .reply-card__grow {
+  display: none;
+}
+.reply-card--done > .proof-line,
+.reply-card--done .reply-card__steps {
+  flex-basis: 100%;
+  order: 1;
+}
+.reply-card--done > .proof-line {
+  padding-bottom: 4px;
+}
+.reply-card--done .reply-card__steps {
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Quiet in-chat status line under a long work's anchor message (ADR doug-0101): no outer box,
+   inline discreet #N link to open the task dialog, expandable steps, and zero background jargon. */
+/* The mark in a column of its own, on the first line's middle; the words, the actions and what opens under them share
+   the body's one left edge, wrapped or not. */
+.work-chat-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(100%, var(--msg-card-w), 560px);
+  margin-top: var(--space-2);
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.work-chat-line__body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-3);
+  min-width: 0;
+}
+.work-chat-line__head {
+  display: inline-flex;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 20px;
+}
+.work-chat-line__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 20px;
+  translate: 0 calc(-1 * var(--cap-mid));
+  color: var(--muted);
+}
+.work-chat-line--working .work-chat-line__mark {
+  color: var(--ink2);
+}
+.work-chat-line--waiting .work-chat-line__mark,
+.work-chat-line--queued .work-chat-line__mark,
+.work-chat-line--paused .work-chat-line__mark {
+  color: var(--warn);
+}
+.work-chat-line--failed .work-chat-line__mark {
+  color: var(--danger);
+}
+.work-chat-line__text {
+  min-width: 0;
+  color: var(--muted);
+}
+.work-chat-line--working .work-chat-line__text,
+.work-chat-line--waiting .work-chat-line__text {
+  color: var(--ink2);
+}
+.work-chat-line__meta {
+  flex: none;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.work-chat-line__acts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: 2px;
+}
+.work-chat-line__act {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.work-chat-line__act:hover {
+  color: var(--ink2);
+}
+.work-chat-line__act:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+.work-chat-line__act::after {
+  content: "";
+  position: absolute;
+  inset: calc((20px - var(--control-h-sm)) / 2) -4px;
+}
+@media (pointer: coarse) {
+  .work-chat-line__act::after {
+    inset: calc((20px - var(--touch-target)) / 2) -4px;
+  }
+}
+.work-chat-line__act .ac-icon {
+  width: 12px;
+  height: 12px;
+}
+.work-chat-line__act--danger,
+.work-chat-line__act--danger:hover {
+  color: var(--danger);
+}
+.work-chat-line__act--primary {
+  color: var(--ink2);
+  font-weight: 600;
+}
+.work-chat-line__act--primary:hover {
+  color: var(--ink);
+}
+html:not([data-pointer]) .work-chat-line__act:focus-visible,
+html:not([data-pointer]) .active-work-strip__main:focus-visible,
+html:not([data-pointer]) .active-work-strip__act:focus-visible {
+  outline: none;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--focus-ring);
+}
+.work-chat-line__steps,
+.work-chat-line__proof {
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: var(--space-1);
+}
+.work-chat-line__steps {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Lightweight composer strip while work runs in this conversation (ADR doug-0101). */
+.active-work-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+.active-work-strip__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--lab-raised, var(--surface-raised, var(--raised)));
+  box-shadow: inset 0 0 0 1px var(--lab-hair, var(--line));
+  font-size: 12px;
+  line-height: 16px;
+}
+.active-work-strip__mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: var(--ink2);
+}
+.active-work-strip__row--waiting .active-work-strip__mark,
+.active-work-strip__row--queued .active-work-strip__mark,
+.active-work-strip__row--paused .active-work-strip__mark {
+  color: var(--warn);
+}
+.active-work-strip__main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-h-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.active-work-strip__main:hover .active-work-strip__text {
+  color: var(--ink);
+}
+.active-work-strip__agent {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+.active-work-strip__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink2);
+}
+.active-work-strip__meta {
+  flex: none;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.active-work-strip__acts {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+}
+.active-work-strip__act {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.active-work-strip__act:hover {
+  color: var(--ink);
+}
+.active-work-strip__act--danger,
+.active-work-strip__act--danger:hover {
+  color: var(--danger);
+}
+.active-work-strip__act:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.reply-line-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.reply-line-row > .reply-line {
+  margin-top: 0;
+}
+
+.reply-skill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reply-skill-btn:hover {
+  color: var(--ink);
+}
+
+html:not([data-pointer]) .reply-skill-btn:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 380px) {
+  .active-work-strip__meta {
+    display: none;
+  }
+}
+
+/* Calm chat's agent at work (addendum 2026-12-04): tiny borderless floating Doug head hopping playfully beside
+   three small pulsing dots, vertically centered together and aligned neatly under the agent bubbles column. */
+.vd-inl-list:has(> .calm-typing) {
+  padding-left: calc(var(--name-face, 24px) + 8px);
+}
+.calm-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.calm-typing__bot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  line-height: 0;
+}
+.calm-typing__bot .ac-avatar {
+  width: 11px;
+  height: 11px;
+}
+.calm-typing__dots {
+  display: inline-flex;
+  align-items: center;
+  height: 14px;
+  gap: 5px;
+  line-height: 0;
+}
+.calm-typing__dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--vd-accent, #f59e0b);
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Each hop on a layer of its own: repainted in place, the composer's glass below never redraws the strip under it. */
+  .calm-typing__bot {
+    animation: calm-typing-hop 1.08s ease-in-out infinite;
+    will-change: transform;
+  }
+  .calm-typing__dots span {
+    animation: calm-typing-dot 1.15s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  .calm-typing__dots span:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .calm-typing__dots span:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+}
+@keyframes calm-typing-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  18% {
+    transform: translateY(1px) scale(1.06, 0.92) rotate(0deg);
+  }
+  45% {
+    transform: translateY(-2px) scale(0.97, 1.05) rotate(-7deg);
+  }
+  70% {
+    transform: translateY(0.5px) scale(1.04, 0.95) rotate(4deg);
+  }
+  86% {
+    transform: translateY(-0.5px) scale(1) rotate(0deg);
+  }
+}
+@keyframes calm-typing-dot {
+  0%,
+  72%,
+  100% {
+    opacity: 0.32;
+    transform: translateY(0) scale(0.84);
+  }
+  36% {
+    opacity: 1;
+    transform: translateY(-3.5px) scale(1.16);
+  }
+}

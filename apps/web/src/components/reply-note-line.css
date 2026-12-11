@@ -1,0 +1,16 @@
+/* The server's own word under a reply (ADR 0117 addendum; doug-0136): a quiet line. No plate and no card: a
+   footnote's words, wrapped whole, its mark in the warning colour. */
+.reply-note {
+  max-width: min(100%, var(--msg-card-w));
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.reply-note > svg {
+  color: var(--warn);
+}
+.reply-note__t {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

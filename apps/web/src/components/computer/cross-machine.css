@@ -1,0 +1,70 @@
+/* Agents on several computers of one account (CrossMachine.tsx, docs/adr/doug-0160-cross-machine-agent-channels.md). */
+
+/* The conversation's computers in its header: quiet labels nobody presses, on the glyphs' line. */
+.channel-computers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.channel-computers__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.channel-computers__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.channel-computers__chip[data-online] .channel-computers__dot {
+  background: var(--ok, var(--accent));
+}
+.channel-computers__state {
+  color: var(--muted);
+}
+/* A phone's header keeps its name and its glyphs: the members say where each agent works. */
+@media (width <= 760px) {
+  .channel-computers {
+    display: none;
+  }
+}
+
+/* Beside an agent's name in the members column: its computer's name, quiet. */
+.agent-computer-badge {
+  flex: none;
+  max-width: 50%;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+.agent-computer-badge[data-online]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: var(--space-1);
+  border-radius: 50%;
+  background: var(--ok, var(--accent));
+  vertical-align: middle;
+}
+
+/* Settings › Devices: the person's own computers in other workspaces. */
+.account-computers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-6);
+}
+.account-computers__hint {
+  margin: 0;
+  color: var(--muted);
+}

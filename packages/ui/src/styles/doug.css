@@ -1,0 +1,4396 @@
+/*
+ * TALOS: the app's look in the forged-bronze identity. Loaded unlayered after the app's sheets
+ * (apps/web/src/styles.css).
+ *
+ * The identity in three rules: obsidian glass is the stage, bronze marks autonomy and the one main action, and every
+ * agent keeps its own color only where that agent is. Controls and cards sit on the 6px radius system.
+ */
+
+@import "./talos-tokens.css";
+
+/* ── Type: Geist for the interface, Space Grotesk for titles, JetBrains Mono for values, logs and terminals,
+   all self-hosted (@fontsource-variable, apps/web/src/styles.css). ── */
+html:root {
+  --font-sans: var(--db-f-texto);
+  --font-display: var(--db-f-titulo);
+  --font-mono: var(--db-f-codigo);
+  --font-display-weight: 700;
+  --cap-mid: 0.01ex;
+  --cap-top: 0.68ex;
+  /* A dialog title (Space Grotesk 700, 20/26). */
+  --title-cap-mid: 0.25px;
+}
+/* Numbers that change in place ask for `tabular-nums` themselves (`.ac-num`, the counts). */
+html:root:is(:lang(ja), :lang(ko), :lang(zh-Hans)) {
+  --font-sans: "Geist Variable", Geist, system-ui, sans-serif;
+}
+/* Geist is the interface face; tabular figures stay only on numbers that ask for them. */
+html:root body {
+  font-feature-settings: normal;
+}
+:is(.ac-dialog__title, .ac-pagehead__title, .channel__title, .sidebar__org-name, .auth h1, .auth h2, .ac-card__title) {
+  --cap-mid: -0.04ex;
+  --cap-top: 0.61ex;
+  font-family: var(--font-display);
+}
+/* Titles: Space Grotesk 700 with negative tracking; never all capitals, no shadow. */
+.ac-pagehead__title {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.ac-dialog__title {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.channel__title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+/* Numbers line up (§5). */
+:is(.ac-msg__time, .ac-count, .ac-countchip, .ac-kbd, time) {
+  font-variant-numeric: tabular-nums;
+}
+code,
+kbd,
+pre,
+.ac-code,
+.ac-inlinecode {
+  font-family: var(--db-f-codigo);
+}
+
+/* ── The kit's tokens, from the identity's (both themes: the values switch in talos-tokens.css) ── */
+:root,
+[data-theme] {
+  --bg: var(--db-palco);
+  --pane: var(--db-palco-2);
+  --surface: var(--db-palco-2);
+  --surface-raised: var(--db-palco-3);
+  --surface-sunken: var(--db-palco);
+  --raised: var(--db-palco-3);
+  --raised-2: var(--db-palco-4);
+  --sunken: var(--db-palco);
+  --side: var(--db-palco-2);
+  --glass: var(--db-vidro);
+  --glass-solid: var(--db-palco-2);
+  --line: var(--border);
+  --line2: var(--db-linha-2);
+  --line-strong: var(--db-linha-3);
+  --ink: var(--db-texto);
+  --ink2: var(--db-texto);
+  --ink-muted: var(--db-texto-2);
+  --muted: var(--db-texto-2);
+  --faint: var(--db-texto-leve);
+  --agent: var(--db-verde-acento);
+  --agent2: var(--db-verde-acento);
+  --agent-soft: var(--db-verde-suave);
+  --on-agent: var(--db-verde-tinta);
+  --accent-text: var(--db-verde-acento);
+  --action: var(--db-verde);
+  --on-action: var(--db-verde-tinta);
+  --ok: var(--db-verde-acento);
+  --warn: var(--db-atencao);
+  --danger: var(--db-erro);
+  --info: var(--db-azul);
+  --plate: var(--db-chapa);
+  --plate-soft: var(--db-chapa-leve);
+  --side-hover: var(--db-chapa-leve);
+  --side-chosen: var(--db-verde-suave);
+  --side-active: var(--db-verde-suave);
+  --chosen-bg: var(--db-palco-4);
+  --focus-color: var(--db-verde-acento);
+  --top: var(--db-vidro-brilho);
+  --e1: var(--db-vidro-brilho), 0 0 0 1px var(--db-vidro-borda);
+  --e2: var(--db-vidro-brilho), 0 0 0 1px var(--db-vidro-borda), var(--db-sombra);
+  --e3: var(--db-vidro-brilho), 0 0 0 1px var(--db-vidro-borda), var(--db-sombra-grande);
+  --dg-ease: var(--db-saida);
+  /* Glass rim and card tokens on the identity's light: white rims on the dark stage, ink
+     rims on the light one (`--dg-luz`). */
+  --dg-blur: 20px;
+  --dg-sombra-funda: rgba(0, 0, 0, 0.85);
+  --dg-sombra-media: rgba(0, 0, 0, 0.45);
+  --dg-saturate: 140%;
+  --dg-glass-bg: var(--db-vidro);
+  --dg-glass-card: var(--db-vidro-cartao);
+  --dg-pill: color-mix(in srgb, var(--dg-luz) 5.5%, transparent);
+  --dg-pill-hover: color-mix(in srgb, var(--dg-luz) 9%, transparent);
+  --dg-rim-top: color-mix(in srgb, var(--dg-luz) 16%, transparent);
+  --dg-rim: color-mix(in srgb, var(--dg-luz) 8.5%, transparent);
+  --dg-rim-bottom: color-mix(in srgb, var(--dg-luz) 4%, transparent);
+  --dg-reflection: color-mix(in srgb, var(--dg-luz) 7%, transparent);
+  --dg-shadow: var(--db-sombra);
+  --dg-shadow-lg: var(--db-sombra-grande);
+  --dg-edge: inset 0 1px 0 var(--dg-rim-top), inset 0 -1px 0 var(--dg-rim-bottom), inset 0 0 0 1px var(--dg-rim);
+  --dg-glow: color-mix(in srgb, var(--db-verde-acento) 35%, transparent);
+  --dg-lime-chosen: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--db-verde-acento) 20%, transparent),
+    color-mix(in srgb, var(--db-verde-acento) 6%, transparent) 55%,
+    color-mix(in srgb, var(--db-verde-acento) 3%, transparent)
+  );
+  /* Geometry. */
+  --dg-s1: 4px;
+  --dg-s2: 8px;
+  --dg-s3: 12px;
+  --dg-s4: 16px;
+  --dg-s5: 20px;
+  --dg-s6: 24px;
+  --dg-gap-control: 12px;
+  --dg-gap-box: 16px;
+  --dg-gap-window: 20px;
+  --dg-r-window: 36px;
+  --dg-side-w: 288px;
+}
+
+/* ════ Layout and structure: round 3.1's (commit 68d307310), its colors on the identity's tokens, both themes (its
+   `[data-theme]` keeps the weight 3.1's rules had over the kit's page sheets) ════ */
+/* ── The ground: the portal's near black, neutral, with a soft white light from the top ── */
+[data-theme] body,
+[data-theme] .shell,
+[data-theme] .auth {
+  background:
+    radial-gradient(80% 50% at 50% -18%, color-mix(in srgb, var(--dg-luz) 4.5%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+[data-theme] .shell__work:not(.shell__work--bare) {
+  background: transparent;
+}
+
+/* ── The glass: what floats over the content (pills, bars, menus) ── */
+:where([data-theme] :is(.dg-glass, .ac-menu, .ac-popover, .ac-dialog, .ac-toast)) {
+  background: radial-gradient(120% 50% at 50% -12%, var(--dg-reflection), transparent 60%), var(--db-vidro);
+  -webkit-backdrop-filter: blur(24px) saturate(var(--dg-saturate));
+  backdrop-filter: blur(24px) saturate(var(--dg-saturate));
+  border-color: transparent;
+  box-shadow: var(--dg-edge), var(--dg-shadow-lg);
+}
+:where([data-theme] :is(.ac-menu, .ac-popover)) {
+  border-radius: 16px;
+}
+:where([data-theme] .ac-dialog) {
+  border-radius: 20px;
+}
+[data-theme] .ac-dialog__scrim {
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(8px) saturate(120%);
+}
+/* Menu rows: a glass pill under the pointer, the checked one's mark in lime. */
+[data-theme] .ac-menu__item {
+  border-radius: 10px;
+}
+[data-theme] .ac-menu__item:is(:hover, [data-highlighted], [data-active], [data-state="open"]) {
+  background: color-mix(in srgb, var(--dg-luz) 7.5%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 6%, transparent);
+}
+[data-theme] .ac-menu__item[data-state="checked"] > .ac-icon {
+  color: var(--agent);
+}
+/* The lens: on Chromium the floating pieces' rims bend the backdrop (packages/ui/src/brand/liquid-glass.ts sets
+   `--dg-lens` and `<html data-glass-lens>`); a no-op stands in until a piece has its filter. */
+[data-theme][data-glass-lens]:not([data-shape="lab"])
+:is(
+  .dg-glass,
+  .channel__head-text,
+  .channel__acts,
+  .dm-who,
+  .ac-composer,
+  .ac-composer__plus,
+  .sidebar__dock,
+  .sidebar__jump,
+  .sidebar__me
+) {
+  -webkit-backdrop-filter: var(--dg-lens, blur(0px)) blur(var(--dg-blur)) saturate(var(--dg-saturate));
+  backdrop-filter: var(--dg-lens, blur(0px)) blur(var(--dg-blur)) saturate(var(--dg-saturate));
+}
+
+/* ── The work's sheet: the portal's card, a step lighter than the ground, with the glass's rim ── */
+@media (min-width: 761px) {
+  [data-theme] .shell__pages {
+    background: var(--db-palco-2);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 5.1%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 5.9%, transparent),
+      0 30px 60px -30px var(--dg-sombra-funda);
+  }
+}
+
+/* ── Sidebar: floating glass panel (`.side`), glass hierarchy inside ── */
+[data-theme] .sidebar {
+  background: var(--db-vidro);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 5.1%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 7.1%, transparent),
+    0 30px 60px -30px var(--dg-sombra-funda);
+  --side-active: color-mix(in srgb, var(--dg-luz) 7%, transparent);
+}
+@media (min-width: 761px) {
+  [data-theme] .sidebar {
+    flex-basis: var(--side-w, 272px);
+    width: var(--side-w, 272px);
+    min-width: var(--side-w, 272px);
+    height: auto;
+    margin: 12px 0 12px 12px;
+    border-radius: 24px;
+  }
+  [data-theme] .sidebar[data-rail="true"] {
+    flex-basis: 68px;
+    width: 68px;
+    min-width: 68px;
+  }
+  [data-theme] .shell__work:not(.shell__work--bare) {
+    padding: 12px;
+  }
+}
+[data-theme] .workspace-sky {
+  display: none;
+}
+/* Rows: the portal's side items. A glass hover; the open one in the lime wash with its hairline, glow and the bar of
+   light on its left edge. */
+[data-theme] .sidebar__item {
+  --item-r: 12px;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--muted);
+  transition:
+    background-color 0.18s var(--dg-ease),
+    box-shadow 0.18s var(--dg-ease),
+    color 0.18s var(--dg-ease);
+}
+[data-theme] .sidebar__item:hover {
+  background: color-mix(in srgb, var(--dg-luz) 4%, transparent);
+  color: var(--ink);
+}
+[data-theme] .sidebar__item[data-status="active"],
+[data-theme] .sidebar__item[data-status="active"]:hover {
+  background: var(--dg-lime-chosen);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--db-verde-acento) 7.8%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--db-verde-acento) 34.9%, transparent),
+    0 0 24px -8px color-mix(in srgb, var(--db-verde-acento) 45.1%, transparent);
+  color: var(--db-texto);
+}
+/* The open page's bar is measured from its own row: a row with no wrapper (the right hand) would hand it to the
+   whole sidebar, a bar as tall as the list. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item[data-status="active"] {
+  position: relative;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item[data-status="active"]::after {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--agent);
+  box-shadow:
+    0 0 14px var(--dg-glow),
+    0 0 4px var(--agent);
+  pointer-events: none;
+}
+[data-theme] .sidebar__item > .ac-icon,
+[data-theme] .sidebar__item .sidebar__channel-icon {
+  color: var(--db-texto-3);
+}
+[data-theme] .sidebar__item[data-status="active"] > .ac-icon,
+[data-theme] .sidebar__item[data-status="active"] .sidebar__channel-icon {
+  color: var(--agent);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--db-verde-acento) 55%, transparent));
+}
+[data-theme] .sidebar__item[data-kind="channel"] .sidebar__item-label {
+  color: var(--muted);
+}
+[data-theme] .sidebar__item[data-kind="channel"]:is([data-unread="true"], [data-status="active"]) .sidebar__item-label {
+  color: var(--ink);
+}
+[data-theme] .sidebar__item[data-kind="channel"][data-unread="true"]::before {
+  background: var(--agent);
+  box-shadow: 0 0 8px var(--dg-glow);
+}
+/* An agent's row: the name in ink, the role under it as plain words, no plate. */
+[data-theme] .sidebar__row .sidebar__item .sidebar__item-label {
+  color: var(--ink);
+  font-weight: 550;
+}
+[data-theme] .sidebar__item-role.ac-tag,
+[data-theme] .sidebar__item[data-status="active"] .sidebar__item-role.ac-tag {
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--faint);
+}
+[data-theme] .sidebar__item[data-status="active"] .sidebar__item-role {
+  color: var(--db-texto-2);
+}
+/* Section headers: a short title in sentence case, its chevron after it. */
+[data-theme] .sidebar__label,
+[data-theme] .sidebar__section--part .sidebar__section-head .sidebar__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--faint);
+}
+[data-theme] .sidebar__section-head .sidebar__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--faint);
+}
+[data-theme] .sidebar__section-toggle:hover .sidebar__label {
+  color: var(--ink);
+}
+[data-theme] .sidebar__section-head:hover {
+  background: transparent;
+}
+[data-theme] .sidebar__pins-end {
+  border-color: color-mix(in srgb, var(--dg-luz) 6%, transparent);
+}
+
+/* The workspace's header: the name in Space Grotesk. */
+[data-theme] .sidebar__org-name {
+  font-size: 15px;
+  font-weight: 750;
+}
+[data-theme] .sidebar__org-button:hover {
+  background: color-mix(in srgb, var(--dg-luz) 5%, transparent);
+}
+/* Go to…: a round glass pill for search. */
+[data-theme] .sidebar__jump {
+  border-radius: 999px;
+  background: var(--dg-pill);
+  box-shadow: var(--dg-edge);
+}
+[data-theme] .sidebar__jump:hover {
+  background: var(--dg-pill-hover);
+}
+[data-theme] .sidebar__jump .ac-kbd {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--dg-luz) 6%, transparent);
+  box-shadow: none;
+}
+[data-theme] .sidebar__collapse.ac-btn {
+  border-radius: 999px;
+}
+
+/* ── The dock: the tools as one glass bar of icons (bottom toolbar and segmented glass
+   control). Each icon keeps its name for a screen reader and on hover; counts sit on its corner. ── */
+.sidebar:not([data-rail="true"]) .sidebar__dock {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dg-luz) 4.5%, transparent);
+  box-shadow:
+    var(--dg-edge),
+    0 6px 18px -10px var(--dg-sombra-media);
+  -webkit-backdrop-filter: blur(var(--dg-blur, 20px)) saturate(var(--dg-saturate, 140%));
+  backdrop-filter: blur(var(--dg-blur, 20px)) saturate(var(--dg-saturate, 140%));
+}
+/* A tool's own drag grip has no room between the dock's icons: the order is set in Personalizar (More's menu) and the
+   section keeps its grip. */
+.sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__tool-grip {
+  display: none;
+}
+.sidebar:not([data-rail="true"]) .sidebar__dock > .sidebar__more-active {
+  display: contents;
+}
+.sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  gap: 0;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 999px;
+}
+.sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item::after {
+  display: none;
+}
+.sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item > .ac-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item:hover > .ac-icon {
+  color: var(--ink);
+}
+.sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item :is(.sidebar__item-label, .sidebar__more-chevron) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item > :is(.ac-count, .ac-countchip, .sidebar__unread) {
+  position: absolute;
+  top: -2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item[data-status="active"] {
+  background: var(--db-verde-botao);
+  box-shadow:
+    inset 0 1px color-mix(in srgb, #fff 90%, transparent),
+    inset 0 -2px color-mix(in srgb, var(--db-verde-acento) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--db-verde-acento) 50.2%, transparent),
+    0 6px 18px -6px color-mix(in srgb, var(--db-verde-acento) 54.9%, transparent);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item[data-status="active"] > .ac-icon {
+  /* The ink on the green is its own token: dark in both themes (the stage turns light in the light theme). */
+  color: var(--db-verde-tinta);
+  filter: none;
+}
+.sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item[data-unread="true"]::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  left: auto;
+  width: 6px;
+  height: 6px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--agent);
+}
+
+/* ── The pinned hero: big glass faces in a row under the search, the name under each ── */
+.sidebar__hero {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 0 0;
+  list-style: none;
+}
+.sidebar__hero-item {
+  flex: 0 1 25%;
+  min-width: 0;
+}
+.sidebar__hero-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px 4px;
+  border-radius: 16px;
+  color: var(--muted);
+  text-decoration: none;
+  transition:
+    background-color 0.18s var(--dg-ease, ease),
+    color 0.18s var(--dg-ease, ease);
+}
+.sidebar__hero-link:hover {
+  background: color-mix(in srgb, var(--dg-luz) 4%, transparent);
+  color: var(--ink);
+}
+html:not([data-pointer]) .sidebar__hero-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.sidebar__hero-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  transition: box-shadow 0.22s var(--dg-ease, ease);
+}
+.sidebar__hero-face > .ac-avatar {
+  width: 48px;
+  height: 48px;
+}
+.sidebar__hero[data-count="4"] .sidebar__hero-face > .ac-avatar {
+  width: 44px;
+  height: 44px;
+}
+.sidebar__hero-link[data-status="active"] {
+  color: var(--db-texto);
+}
+.sidebar__hero-link[data-status="active"] .sidebar__hero-face {
+  box-shadow:
+    0 0 0 2px var(--bg, var(--db-palco)),
+    0 0 0 4px var(--agent),
+    0 0 22px -2px var(--dg-glow, color-mix(in srgb, var(--db-verde-acento) 35%, transparent));
+}
+.sidebar__hero-link[data-busy="true"] .sidebar__hero-face {
+  box-shadow:
+    0 0 0 2px var(--bg, var(--db-palco)),
+    0 0 0 3px color-mix(in srgb, var(--agent) 60%, transparent);
+}
+/* The count sits on the face's top left: the top right is the working bubble's (a bot at work), the lower right
+   the status dot's. */
+.sidebar__hero-face > :is(.ac-count, .sidebar__unread) {
+  position: absolute;
+  top: -3px;
+  left: -5px;
+}
+/* The whole name, on two lines when it needs them (no ellipsis). */
+.sidebar__hero-name {
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sidebar__hero-link[data-unread="true"] .sidebar__hero-name {
+  color: var(--ink);
+}
+
+/* The person at the foot: a glass pill profile button, the bell a round glass button beside. */
+[data-theme] .sidebar__me {
+  border-radius: 999px;
+  background: var(--dg-pill);
+  box-shadow:
+    var(--dg-edge),
+    0 8px 20px -12px var(--dg-sombra-media);
+}
+[data-theme] .sidebar__me > .sidebar__user {
+  border-radius: 999px;
+}
+[data-theme] .sidebar__me > .sidebar__user:hover {
+  background: color-mix(in srgb, var(--dg-luz) 6%, transparent);
+}
+[data-theme] .sidebar__bell.ac-btn {
+  border-radius: 999px;
+}
+/* How many agents work now: a breathing lime dot and a count, over the account pill. */
+.sidebar__working {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sidebar__working-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--agent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--agent) 22%, transparent);
+  animation: dg-breathe 2.4s var(--dg-ease, ease) infinite;
+}
+@keyframes dg-breathe {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--agent) 8%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar__working-dot {
+    animation: none;
+  }
+}
+
+/* ── The conversation's head: no bar. Floating chathead: the name in a glass pill and the buttons in another,
+   floating over the conversation, which fades out under them. ── */
+[data-theme] .channel__header {
+  position: relative;
+  z-index: 3;
+  margin-bottom: -16px;
+  padding-bottom: 20px;
+  border-bottom: 0;
+  background: linear-gradient(to bottom, var(--db-palco-2) calc(100% - 22px), transparent);
+}
+@media (min-width: 761px) {
+  [data-theme] .channel__header {
+    background: linear-gradient(to bottom, var(--db-palco-2) calc(100% - 22px), transparent);
+  }
+}
+[data-theme] .channel__head-text {
+  flex: 0 1 auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 16px 6px 10px;
+  border-radius: 999px;
+  background: var(--dg-pill);
+  box-shadow: var(--dg-edge), var(--dg-shadow);
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(var(--dg-saturate));
+  backdrop-filter: blur(var(--dg-blur)) saturate(var(--dg-saturate));
+}
+[data-theme] .channel__title {
+  font-size: 16px;
+  line-height: 24px;
+}
+html[data-theme]:not([data-surface="extension"]) .channel__title-hash {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--agent-soft);
+  color: var(--agent);
+}
+[data-theme] .channel__topic {
+  color: var(--muted);
+}
+/* In the hugging pill the topic takes the room its words need (the kit's grows from nothing and is kept out of the
+   line's width); words that don't fit still wrap to the hidden second line, so it shows whole or not at all. Its
+   empty first item (the kit's trick) becomes a small dot between the name and the topic. */
+[data-theme] .channel__head-text > .channel__topic {
+  flex: 0 1 auto;
+  min-width: 0;
+  contain: none;
+}
+[data-theme] .channel__head-text > .channel__topic::before {
+  width: 4px;
+  margin-right: 10px;
+  background: radial-gradient(circle, var(--db-texto-3) 2px, transparent 2.5px);
+}
+[data-theme] .channel__acts {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--dg-pill);
+  box-shadow: var(--dg-edge), var(--dg-shadow);
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(var(--dg-saturate));
+  backdrop-filter: blur(var(--dg-blur)) saturate(var(--dg-saturate));
+}
+[data-theme] .channel__acts .ac-btn--icon,
+[data-theme] .channel__acts .channel__icon {
+  border-radius: 999px;
+}
+[data-theme] .channel__acts .ac-btn[aria-pressed="true"] {
+  color: var(--agent);
+}
+/* A DM's face and lines (DmWho): the same pill. */
+[data-theme] .dm-who {
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: min(100%, 640px);
+  margin: 0 auto 0 0;
+  padding: 5px 16px 5px 6px;
+  border-radius: 999px;
+  background: var(--dg-pill);
+  box-shadow: var(--dg-edge), var(--dg-shadow);
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(var(--dg-saturate));
+  backdrop-filter: blur(var(--dg-blur)) saturate(var(--dg-saturate));
+}
+/* In the pill the face keeps a column beside its two short lines (the name, the line under it):
+   the line under the name sets the pill's width too, wrapping only at the pill's cap. */
+[data-theme] .dm-who__text {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+}
+[data-theme] .dm-who__text:has(> .channel__topic) {
+  align-items: start;
+}
+[data-theme] .dm-who__text > .ac-avatar {
+  float: none;
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+[data-theme] .dm-who__text > :not(.ac-avatar) {
+  grid-column: 2;
+}
+@media (max-width: 760px) {
+  [data-theme] .dm-who__text {
+    display: flow-root;
+  }
+  [data-theme] .dm-who__text > .ac-avatar {
+    float: left;
+    margin-right: 10px;
+  }
+  [data-theme] .dm-who__text > .channel__topic {
+    clear: left;
+    margin-top: 2px;
+  }
+}
+[data-theme] .dm-who__text > .channel__topic {
+  contain: none;
+}
+[data-theme] .dm-who:hover {
+  background: var(--dg-pill-hover);
+}
+/* The messages run under the pills. */
+[data-theme] .channel__messages {
+  padding-top: 28px;
+}
+
+/* ── The composer: a 26px pill of glass, a round glass + to attach, the send a lime circle ── */
+[data-theme] .ac-composer {
+  border-radius: 26px;
+  border-color: transparent;
+  background: radial-gradient(120% 60% at 50% -20%, var(--dg-reflection), transparent 60%), var(--db-palco-3);
+  -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(var(--dg-saturate));
+  backdrop-filter: blur(var(--dg-blur)) saturate(var(--dg-saturate));
+  box-shadow: var(--dg-edge), var(--dg-shadow-lg);
+}
+[data-theme] .ac-composer:focus-within {
+  box-shadow:
+    var(--dg-edge),
+    0 0 0 1px color-mix(in srgb, var(--db-verde-acento) 35%, transparent),
+    0 0 28px -10px var(--dg-glow),
+    var(--dg-shadow-lg);
+}
+[data-theme] .ac-composer .ac-btn--icon,
+[data-theme] .ac-composer .ac-btn[data-icon-only] {
+  border-radius: 999px;
+}
+[data-theme] .ac-composer__plus.ac-btn {
+  border-radius: 999px;
+  background: var(--dg-pill);
+  box-shadow: var(--dg-edge);
+  color: var(--ink);
+}
+[data-theme] .ac-composer__plus.ac-btn:hover {
+  background: var(--dg-pill-hover);
+}
+[data-theme] .ac-composer__send.ac-btn {
+  min-width: 0;
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--db-palco-4);
+  color: var(--db-texto-3);
+}
+[data-theme] .ac-composer__send.ac-btn:is([data-ready], [data-mode="stop"]) {
+  background: var(--db-verde-botao);
+  /* The ink on the green is its own token: dark in both themes (the stage turns light in the light theme). */
+  color: var(--db-verde-tinta);
+  opacity: 1;
+  box-shadow:
+    inset 0 1px color-mix(in srgb, #fff 90%, transparent),
+    inset 0 -2px color-mix(in srgb, var(--db-verde-acento) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--db-verde-acento) 50.2%, transparent),
+    0 6px 18px -6px color-mix(in srgb, var(--db-verde-acento) 54.9%, transparent);
+}
+
+/* ── Messages, in bubbles: theirs on a glass card on the left, mine on the right in the lime's
+   wash. Cards, threads and files keep the kit's places. ── */
+[data-theme] .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__text {
+  background: var(--db-palco-3);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 5.1%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 4.7%, transparent);
+}
+[data-theme] .ac-msg--own[data-look="bubbles"] {
+  --own-bubble: color-mix(in srgb, var(--db-verde-acento) 14%, var(--db-palco-3));
+}
+[data-theme] .ac-msg--own[data-look="bubbles"] .ac-msg__text {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--db-verde-acento) 10%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--db-verde-acento) 20%, transparent);
+}
+/* A message's actions on hover: a glass pill of round buttons. */
+[data-theme] .ac-msg__actions {
+  --bar-r: 999px;
+  --bar-pad: 3px;
+  --bar-btn: 28px;
+  background: var(--db-vidro);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--dg-edge), var(--dg-shadow);
+}
+[data-theme] .ac-msg__actions .ac-btn--sm {
+  border-radius: 999px;
+}
+[data-theme] .ac-msg__name {
+  font-weight: 650;
+}
+/* Cards on the panel: the portal's glass card. */
+:where([data-theme] .ac-card) {
+  --card-face-top: color-mix(in srgb, var(--dg-luz) 4.3%, transparent);
+  border-radius: 16px;
+  background: var(--dg-glass-card);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 3.9%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 7.1%, transparent);
+}
+
+/* ── Buttons: the portal's. The primary is the lime gradient with its glow; the rest graphite with a top light. ── */
+:where([data-theme] .ac-btn--primary) {
+  border-color: transparent;
+  background: var(--db-verde-botao);
+  /* The ink on the green is its own token: dark in both themes (the stage turns light in the light theme). */
+  color: var(--db-verde-tinta);
+  font-weight: 650;
+  box-shadow:
+    inset 0 1px color-mix(in srgb, #fff 90%, transparent),
+    inset 0 -2px color-mix(in srgb, var(--db-verde-acento) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--db-verde-acento) 50.2%, transparent),
+    0 10px 30px -8px color-mix(in srgb, var(--db-verde-acento) 54.9%, transparent),
+    0 0 22px -6px color-mix(in srgb, var(--db-verde-acento) 45.1%, transparent);
+}
+:where([data-theme] .ac-btn--primary:hover:not(:disabled)) {
+  background: var(--db-verde-botao);
+  opacity: 1;
+}
+/* Disabled, the green goes quiet: lit and glowing it read as ready to press. A loading button keeps its look. */
+:where([data-theme] .ac-btn--primary:disabled:not(.ac-btn--loading)),
+:where([data-theme] .ac-btn--primary[aria-disabled="true"]:not(.ac-btn--loading)) {
+  opacity: 0.45;
+  box-shadow: inset 0 1px color-mix(in srgb, #fff 60%, transparent);
+}
+:where([data-theme] .ac-btn--secondary) {
+  background: var(--db-palco-3);
+  border-color: var(--db-linha-2);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 3.9%, transparent);
+}
+/* Tags and counts: the portal's chips. */
+[data-theme] .ac-tag {
+  background: color-mix(in srgb, var(--dg-luz) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 6%, transparent);
+}
+/* The segmented control in glass: a pill track, the chosen option on a glass pill. */
+[data-theme] .ac-seg {
+  --seg-r: 999px;
+  background: color-mix(in srgb, var(--dg-luz) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 6%, transparent);
+}
+[data-theme] .ac-seg__pill {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dg-luz) 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--dg-rim-top),
+    inset 0 0 0 1px var(--dg-rim),
+    0 6px 18px rgba(0, 0, 0, 0.28);
+}
+[data-theme] .ac-seg__item {
+  border-radius: 999px;
+}
+/* Fields: the portal's inputs. */
+:where([data-theme] :is(.ac-input, .ac-select__trigger, .ac-textarea)) {
+  background: var(--db-palco-2);
+}
+/* Switch thumb: solid opaque fills across both themes so it never disappears on #d97706 or dark tracks. */
+[data-theme="dark"] .ac-switch__thumb {
+  background: #fafafa;
+}
+[data-theme="light"] .ac-switch__thumb {
+  background: #ffffff;
+}
+[data-theme] .ac-switch[data-state="checked"] .ac-switch__thumb {
+  background: var(--on-action, #050505);
+}
+[data-theme="dark"] .ac-switch:disabled:not([data-state="checked"]) .ac-switch__thumb {
+  background: var(--db-texto-3, #71717a);
+}
+[data-theme="light"] .ac-switch:disabled:not([data-state="checked"]) .ac-switch__thumb {
+  background: var(--line-strong, #a1a1aa);
+}
+/* Presence: round dots with a ring cut from the surface, no pixel cells. Offline and hidden stay
+   outlines, as the kit draws them. */
+[data-theme] .ac-presence {
+  border-radius: 999px;
+  background: var(--presence);
+  box-shadow: 0 0 0 2px var(--presence-ring, var(--db-palco-2));
+}
+[data-theme] .ac-presence > path {
+  display: none;
+}
+[data-theme] .ac-presence:is([data-presence="offline"], [data-presence="hidden"]) {
+  background: var(--db-palco-2);
+  box-shadow:
+    inset 0 0 0 1.5px var(--db-texto-3),
+    0 0 0 2px var(--presence-ring, var(--db-palco-2));
+}
+
+/* ── Agents' faces: a glass circle in the agent's own color, its monogram in white ── */
+.ac-avatar.ac-avatar--glass {
+  border-radius: var(--radius-full);
+  contain: none;
+  color: var(--db-texto);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background:
+    radial-gradient(85% 60% at 32% 18%, color-mix(in srgb, var(--dg-luz) 50%, transparent), transparent 58%),
+    radial-gradient(120% 120% at 70% 110%, rgba(0, 0, 0, 0.35), transparent 60%),
+    linear-gradient(160deg, var(--av-top, var(--db-verde-acento)), var(--av-bottom, var(--db-verde-acento)));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 45%, transparent),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 14%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--av-bottom, var(--db-verde-acento)) 70%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.ac-avatar--glass {
+  container-type: inline-size;
+}
+.ac-avatar__monogram {
+  font-family: var(--font-display);
+  font-size: 46cqi;
+  font-weight: 800;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+.ac-avatar--glass > .ac-avatar__monogram {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.dg-band {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 140% at 18% -10%, color-mix(in srgb, var(--av-top) 45%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--av-bottom) 28%, transparent), transparent);
+}
+.dg-band[data-person] {
+  opacity: 0.5;
+}
+.ac-avatar--glass.ac-avatar--running::after {
+  inset: -3px;
+  border: 2px solid color-mix(in srgb, var(--av-top, var(--db-verde-acento)) 55%, transparent);
+  border-radius: var(--radius-full);
+  animation: dg-ring 1.8s var(--dg-ease, ease) infinite;
+}
+@keyframes dg-ring {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-avatar--glass.ac-avatar--running::after {
+    animation: none;
+  }
+}
+/* People's faces: rounded squares of the portal's 1rem family, so a person never reads as an agent. */
+:where([data-theme] .ac-avatar:not(.ac-avatar--glass)) {
+  border-radius: 30%;
+}
+
+/* ── Doug's mark and the boot ── */
+img.ac-logo__mark {
+  display: block;
+  object-fit: contain;
+}
+.ac-logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.sky-boot {
+  background:
+    radial-gradient(60% 45% at 50% 42%, color-mix(in srgb, var(--db-verde-acento) 10%, transparent), transparent 70%),
+    var(--db-palco);
+}
+.sky-boot__in {
+  color: var(--db-texto-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.sky-boot__in .ac-logo {
+  color: var(--db-texto);
+  text-transform: none;
+  letter-spacing: -0.04em;
+}
+
+/* ── Sign in: the portal's card, glass with a hair rim, the mark with its lime glow ── */
+.auth__mark {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 6px 22px color-mix(in srgb, var(--db-verde-acento) 25%, transparent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth__mark[data-busy] {
+    animation: dg-ring 1.4s var(--dg-ease, ease) infinite;
+  }
+}
+[data-theme] .auth__bubble {
+  border-radius: 24px;
+  background: var(--db-vidro);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 5.1%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 7.1%, transparent),
+    0 30px 60px -30px var(--dg-sombra-funda);
+}
+[data-theme] .auth .ac-btn--primary {
+  border-radius: 999px;
+}
+
+/* ── Round 3.1: framing. Concentric corners, and a clearance that never shrinks ──────────────────────────────────────
+   Every rounded container declares its radius (`--r-outer`) and its clearance (`--pad`): no child comes closer to its
+   edge than that, and a child against a corner has `--r-inner = --r-outer - --pad`. To make things fit, the child gets
+   smaller or the container bigger, never the clearance. The clearances:
+     12  compact pieces (pills of 40 to 64: rows, search, dock, header pieces, the person's card, menus);
+     16  boxes (the composer, Início's box, cards, bubbles' sides, notices);
+     20  the sidebar; 24 the sheet and dialogs.
+   Small controls under 40 (chips, keys, buttons) keep at least 6 around their own content.
+   A text block sits on its container's optical middle: no capitals' rise (`.ac-captop`) inside these pieces, and two
+   lines on tight line heights so their capitals' top and last baseline centre on the piece (measured: optic.py).
+   Shell: page margins and the gutter 12; sidebar 288 wide, corner 48 (28 + 20); sheet corner 56, so a 64 piece sits 24
+   from its corner, a 56 piece 28 and a 48 piece 32: every piece in a corner centres 56 from both edges. */
+[data-theme] {
+  --dg-s1: 4px;
+  --dg-s2: 8px;
+  --dg-s3: 12px;
+  --dg-s4: 16px;
+  --dg-s5: 24px;
+  --dg-s6: 32px;
+  --dg-gap-compact: 12px;
+  --dg-gap-box: 16px;
+  --dg-gap-side: 20px;
+  --dg-gap-panel: 24px;
+  --dg-r-side: 48px;
+  --dg-r-sheet: 56px;
+  --dg-side-w: 288px;
+  --control-px-md: var(--dg-s4);
+  --control-px-sm: var(--dg-s3);
+}
+[data-theme]
+  :is(
+    .sidebar,
+    .shell__pages,
+    .sidebar__me,
+    .sidebar__org-button,
+    .sidebar__jump,
+    .sidebar__dock,
+    .sidebar__item,
+    .channel__head-text,
+    .dm-who,
+    .channel__acts,
+    .search-box__field,
+    .ac-composer,
+    .ac-menu,
+    .ac-popover,
+    .ac-dialog,
+    .ac-card
+  ) {
+  --r-inner: max(4px, calc(var(--r-outer) - var(--pad)));
+}
+
+/* ── The shell ── */
+@media (min-width: 761px) {
+  [data-theme] .sidebar {
+    --r-outer: var(--dg-r-side);
+    --pad: var(--dg-gap-side);
+    flex-basis: var(--dg-side-w);
+    width: var(--dg-side-w);
+    min-width: var(--dg-side-w);
+    margin: var(--dg-s3) 0 var(--dg-s3) var(--dg-s3);
+    padding: var(--pad);
+    gap: var(--dg-s4);
+    border-radius: var(--r-outer);
+  }
+  [data-theme] .sidebar__scroll {
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+  }
+  [data-theme] .shell__work:not(.shell__work--bare) {
+    padding: var(--dg-s3);
+  }
+  [data-theme] .shell__pages {
+    --r-outer: var(--dg-r-sheet);
+    --pad: var(--dg-gap-panel);
+    border-radius: var(--r-outer);
+  }
+}
+
+/* ── Sidebar ── */
+/* The workspace's header: a 56 pill (28 = 48 less 20), its mark a 32 circle 12 in (16 = 28 less 12). */
+[data-theme] .sidebar__org-button {
+  --r-outer: 28px;
+  --pad: var(--dg-gap-compact);
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: var(--pad) var(--dg-s4) var(--pad) var(--pad);
+  border-radius: var(--r-outer);
+  gap: var(--dg-s3);
+}
+[data-theme] .sidebar__org-button .sidebar__org-mark {
+  width: calc(2 * var(--r-inner));
+  height: calc(2 * var(--r-inner));
+  border-radius: 999px;
+}
+/* Go to…: a 48 pill, its keys 24 high 12 in (12 = 24 less 12); the collapse a 48 circle. */
+[data-theme] .sidebar__jump-row {
+  gap: var(--dg-s2);
+}
+[data-theme] .sidebar__jump {
+  --r-outer: 24px;
+  --pad: var(--dg-gap-compact);
+  height: 48px;
+  min-height: 48px;
+  padding: 0 var(--pad) 0 var(--dg-s4);
+  border-radius: var(--r-outer);
+  gap: var(--dg-s2);
+}
+[data-theme] .sidebar__jump .ac-kbd {
+  height: calc(2 * var(--r-inner));
+  min-width: calc(2 * var(--r-inner));
+  padding: 0 var(--dg-s2);
+  border-radius: var(--r-inner);
+}
+[data-theme] .sidebar__jump .ac-kbd + .ac-kbd {
+  margin-left: calc(var(--dg-s1) - var(--dg-s2));
+}
+[data-theme] .sidebar__collapse.ac-btn {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 999px;
+}
+/* The dock: a 56 pill, its 32 buttons 12 in (16 = 28 less 12), spread across it. */
+.sidebar:not([data-rail="true"]) .sidebar__dock {
+  --r-outer: 28px;
+  --pad: 12px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: var(--pad);
+  justify-content: space-between;
+  border-radius: var(--r-outer);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  border-radius: 999px;
+}
+/* The pinned hero: big faces, the open one ringed in light (a lime ring 3 off the face and its glow), no plate. */
+[data-theme] .sidebar__hero {
+  gap: 0;
+  justify-content: space-between;
+  padding: var(--dg-s1) 0 0;
+}
+[data-theme] .sidebar__hero-item {
+  flex: 0 0 25%;
+}
+[data-theme] .sidebar__hero-link,
+[data-theme] .sidebar__hero-link:hover,
+[data-theme] .sidebar__hero-link[data-status="active"] {
+  padding: var(--dg-s1) 2px var(--dg-s1);
+  gap: var(--dg-s2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-theme] .sidebar__hero-face > .ac-avatar,
+[data-theme] .sidebar__hero[data-count="4"] .sidebar__hero-face > .ac-avatar {
+  width: 44px;
+  height: 44px;
+}
+[data-theme] .sidebar__hero-face,
+[data-theme] .sidebar__hero-link:is(:hover, [data-status="active"], [data-busy="true"]) .sidebar__hero-face {
+  box-shadow: none;
+}
+/* The ring is its own circle 3 off the face (concentric: the face's radius plus 3), so the gap shows the glass
+   behind, not a dark band; the glow comes from the ring. Hover: a faint white ring; working: a faint lime one. */
+[data-theme] .sidebar__hero-face::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  pointer-events: none;
+  transition:
+    border-color 0.25s var(--dg-ease, ease),
+    box-shadow 0.25s var(--dg-ease, ease);
+}
+[data-theme] .sidebar__hero-link:hover .sidebar__hero-face::after {
+  border-color: color-mix(in srgb, var(--dg-luz) 16%, transparent);
+}
+[data-theme] .sidebar__hero-link[data-busy="true"]:not([data-status="active"]) .sidebar__hero-face::after {
+  border-color: color-mix(in srgb, var(--db-verde-acento) 40%, transparent);
+}
+[data-theme] .sidebar__hero-link[data-status="active"] .sidebar__hero-face::after {
+  border-color: color-mix(in srgb, var(--db-verde-acento) 90%, transparent);
+  box-shadow:
+    0 0 14px 1px color-mix(in srgb, var(--db-verde-acento) 38%, transparent),
+    inset 0 0 8px color-mix(in srgb, var(--db-verde-acento) 22%, transparent);
+}
+[data-theme] .sidebar__hero-face > :is(.ac-count, .sidebar__unread) {
+  z-index: 1;
+}
+[data-theme] .sidebar__hero-link[data-status="active"] .sidebar__hero-name {
+  color: var(--db-texto);
+}
+/* Rows: 48 pills, what leads them a 24 box 12 in (12 = 24 less 12): a group's photo a 24 circle; an agent's two lines
+   with its 32 face make a 56 pill with the face 12 in (16 = 28 less 12). The words centre on the row. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item {
+  --r-outer: 24px;
+  --pad: var(--dg-gap-compact);
+  min-height: 48px;
+  padding-inline: var(--pad) var(--dg-s4);
+  border-radius: var(--r-outer);
+  gap: var(--dg-s3);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item > :is(.sidebar__channel-icon, .ac-icon) {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  box-sizing: border-box;
+  flex: none;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item .sidebar__channel-photo {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  flex: none;
+}
+/* Every row led by a face (agents, people, the right hand): a 56 pill, single-line rows on its middle, two-line rows
+   aligned from the face's top (`ac-captop`). */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item:has(> .ac-avatar) {
+  --r-outer: 28px;
+  min-height: 56px;
+  padding-block: var(--pad);
+  align-items: center;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item:has(> .ac-avatar + .sidebar__item-text > :nth-child(2)) {
+  align-items: flex-start;
+}
+[data-theme]
+  .sidebar:not([data-rail="true"])
+  .sidebar__item:has(> .ac-avatar + .sidebar__item-text > :nth-child(2))
+  > :is(.sidebar__unread, .ac-count) {
+  align-self: center;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item > .ac-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+}
+[data-theme] .sidebar .sidebar__item-label {
+  line-height: 18px;
+}
+[data-theme] .sidebar .sidebar__item-role {
+  line-height: 16px;
+}
+[data-theme] .sidebar .sidebar__item-text {
+  justify-content: center;
+}
+/* The open row's buttons (add people, settings): 24 circles, 12 from its round end and its top and foot. */
+[data-theme] .sidebar__row-acts {
+  right: var(--dg-gap-compact);
+  gap: var(--dg-s2);
+}
+[data-theme] .sidebar__row-acts .ac-btn,
+[data-theme] .sidebar__row-menu.ac-btn {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  border-radius: 999px;
+}
+[data-theme] .sidebar__row[data-acts] {
+  --acts-room: calc(var(--dg-gap-compact) + 2 * 24px + var(--dg-s2) + var(--dg-s2));
+}
+/* The open row's bar of light, on the sidebar's own edge. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__item[data-status="active"]::after {
+  left: calc(-1 * var(--dg-gap-side));
+  top: var(--dg-s3);
+  bottom: var(--dg-s3);
+}
+[data-theme] .sidebar__new-agent-face {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+}
+/* The person at the foot: a 56 pill (28 = 48 less 20), the face and the bell 32 circles 12 in (16 = 28 less 12),
+   the name and the line on the card's optical middle. */
+[data-theme] .sidebar__me {
+  --r-outer: 28px;
+  --pad: var(--dg-gap-compact);
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: var(--pad);
+  gap: var(--dg-s3);
+  border-radius: var(--r-outer);
+  align-items: center;
+}
+[data-theme] .sidebar__me > .sidebar__user {
+  min-height: calc(2 * var(--r-inner));
+  padding: 0;
+  gap: var(--dg-s3);
+  border-radius: var(--r-inner);
+  background: none;
+}
+/* Centred on the face, unless a status line under the name makes it a face line (`.ac-faceline` keeps its own). */
+[data-theme] .sidebar__me > .sidebar__user:not(.ac-faceline) {
+  align-items: center;
+}
+[data-theme] .sidebar__me > .sidebar__user:hover {
+  background: none;
+}
+[data-theme] .sidebar__me > .sidebar__user > .ac-avatar {
+  width: calc(2 * var(--r-inner));
+  height: calc(2 * var(--r-inner));
+  border-radius: 999px;
+  font-size: 12px;
+}
+[data-theme] .sidebar__me .sidebar__user-text .ac-captop,
+[data-theme] .sidebar__me .sidebar__user-name {
+  margin-block-start: 0;
+  line-height: 18px;
+}
+[data-theme] .sidebar__me .sidebar__user-line {
+  line-height: 16px;
+}
+[data-theme] .sidebar__me .sidebar__bell {
+  width: calc(2 * var(--r-inner));
+  height: calc(2 * var(--r-inner));
+  min-height: 0;
+  border-radius: 999px;
+  flex: none;
+}
+[data-theme] .sidebar__me .ac-avatar__badge {
+  right: -2px;
+  bottom: -2px;
+}
+[data-theme] .sidebar__foot {
+  padding-top: 0;
+}
+
+/* ── The conversation's head: every corner piece centres 56 from the sheet's edges ── */
+[data-theme] .channel__header,
+[data-theme] .channel__header:has(.channel__head-text) {
+  padding: var(--dg-gap-panel) var(--dg-gap-panel) var(--dg-s4);
+  min-height: 0;
+}
+[data-theme] .channel__line {
+  min-height: 64px;
+  align-items: center;
+}
+/* A group's name: a 56 pill (28 from the corner), its photo or # a 32 circle 12 in (16 = 28 less 12). */
+[data-theme] .channel__head-text {
+  --r-outer: 28px;
+  --pad: var(--dg-gap-compact);
+  min-height: 56px;
+  margin-left: 4px;
+  box-sizing: border-box;
+  padding: var(--pad) var(--r-outer) var(--pad) var(--pad);
+  border-radius: var(--r-outer);
+  align-items: center;
+  column-gap: var(--dg-s3);
+}
+[data-theme] .channel__head-text .channel__title {
+  align-items: center;
+  gap: var(--dg-s3);
+  padding-block: 0;
+}
+[data-theme] .channel__head-text :is(.channel__title-hash.ac-icon, .channel__title-photo) {
+  width: calc(2 * var(--r-inner));
+  height: calc(2 * var(--r-inner));
+  padding: 8px;
+  border-radius: 999px;
+  translate: none;
+}
+[data-theme] .channel__head-text .channel__title-photo.channel__title-photo.channel__title-photo {
+  padding: 0;
+  object-fit: cover;
+}
+/* The header's buttons and search: a 56 pill (28 from the corner), everything 32 high 12 in (16 = 28 less 12). */
+[data-theme] .channel__acts {
+  --r-outer: 28px;
+  --pad: var(--dg-gap-compact);
+  min-height: 56px;
+  margin-right: 4px;
+  box-sizing: border-box;
+  padding: var(--pad);
+  gap: var(--dg-s2);
+  border-radius: var(--r-outer);
+}
+[data-theme] .channel__acts > * {
+  margin: 0;
+}
+[data-theme] .channel__acts :is(.ac-btn--icon, .channel__icon).ac-btn {
+  width: calc(2 * var(--r-inner));
+  height: calc(2 * var(--r-inner));
+  min-height: 0;
+  border-radius: 999px;
+}
+[data-theme] .channel__acts .channel__search.search-box {
+  margin: 0;
+}
+/* The search field: a 32 pill, its icon and words 12 in, a filter in it 24 high 4 in (12 = 16 less 4). */
+[data-theme] .channel__search .search-box__field {
+  --r-outer: 16px;
+  --pad: 4px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 var(--dg-s3) 0 36px;
+  border-radius: var(--r-outer);
+  background: color-mix(in srgb, var(--dg-luz) 5%, transparent);
+}
+[data-theme] .channel__search .search-box__icon {
+  left: var(--dg-s3);
+}
+[data-theme] .channel__search .search-box__field .ac-token {
+  height: 24px;
+  border-radius: 12px;
+}
+[data-theme] .channel__search .search-box__x {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+}
+/* A DM's head: a 64 glass piece (24 from the corner), the face a 40 circle 12 in (20 = 32 less 12), the name in
+   Space Grotesk over one quiet line, on the piece's optical middle; the words clear of the round end. */
+[data-theme] .dm-who {
+  --r-outer: 32px;
+  --pad: var(--dg-gap-compact);
+  min-height: 64px;
+  margin-left: 0;
+  box-sizing: border-box;
+  padding: var(--pad) var(--r-outer) var(--pad) var(--pad);
+  border-radius: var(--r-outer);
+  display: flex;
+  align-items: center;
+}
+[data-theme] .dm-who__text:not(.lab-head__pill) {
+  column-gap: var(--dg-s3);
+  row-gap: 2px;
+}
+[data-theme] .dm-who__text:not(.lab-head__pill) > .ac-avatar {
+  width: calc(2 * var(--r-inner));
+  height: calc(2 * var(--r-inner));
+}
+[data-theme] .dm-who .channel__title {
+  font-size: 17px;
+  line-height: 20px;
+}
+[data-theme] .dm-who__text > .channel__topic {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--faint);
+}
+@media (max-width: 760px) {
+  [data-theme] .channel__header:not(.mh),
+  [data-theme] .channel__header:has(.channel__head-text) {
+    padding: var(--dg-s3) var(--dg-s3) var(--dg-s3);
+  }
+  [data-theme] .channel__line {
+    min-height: 56px;
+  }
+  [data-theme] :is(.channel__head-text, .channel__acts) {
+    margin: 0;
+  }
+}
+
+/* ── The conversation: its rows start on the composer's and the head's edge (24 in); bubbles keep 12 above and below
+   their words and 16 at their sides, the time 12 from the corner. ── */
+[data-theme] .channel__messages[data-look="bubbles"] {
+  padding-inline: var(--dg-s4);
+}
+[data-theme] .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__text,
+[data-theme] .ac-msg--own[data-look="bubbles"] .ac-msg__text {
+  padding: var(--dg-s3) var(--dg-s4);
+  border-radius: 20px;
+}
+[data-theme] .ac-msg[data-look="bubbles"] .ac-msg__stamp {
+  right: var(--dg-s3);
+  bottom: var(--dg-s3);
+}
+[data-theme] .ac-msg--own[data-look="bubbles"] > .ac-msg__body > .ac-msg__actions {
+  top: -6px;
+}
+@media (hover: none), (pointer: coarse) {
+  [data-theme] .ac-msg--own[data-look="bubbles"] > .ac-msg__body > .ac-msg__actions {
+    top: -14px;
+  }
+}
+
+/* ── The composer: a 64 pill (24 from the sheet's corner), its buttons 32 circles 16 in (16 = 32 less 16) ── */
+[data-theme] .ac-composer {
+  --r-outer: 32px;
+  --pad: var(--dg-gap-box);
+  border-radius: var(--r-outer);
+}
+[data-theme] .ac-composer__row {
+  padding: var(--pad);
+  gap: var(--dg-s2);
+  align-items: flex-end;
+}
+[data-theme] .ac-composer__tools {
+  gap: var(--dg-s2);
+}
+[data-theme] .ac-composer__tools .ac-btn {
+  width: 32px;
+  min-width: 0;
+  height: 32px;
+  min-height: 0;
+  border-radius: 999px;
+}
+:where([data-theme] .ac-composer textarea) {
+  min-height: 32px;
+  padding: 5px var(--dg-s2);
+}
+/* Início's box: the agent's pick a 32 pill 16 from the corner (16 = 32 less 16), its face a 20 circle 6 in. */
+[data-theme] .ac-composer__pills {
+  padding: var(--pad) var(--pad) 0;
+  gap: var(--dg-s2);
+}
+[data-theme] .ac-composer__pills + .ac-composer__row {
+  padding-top: var(--dg-s2);
+}
+[data-theme] .ac-composer__pills :is(.ac-select__trigger, .ac-composer__agent, .ac-composer__pill) {
+  height: 32px;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 6px var(--dg-s3);
+  gap: var(--dg-s2);
+  border-radius: 999px;
+}
+[data-theme] .ac-composer__pills :is(.ac-composer__agent, .ac-composer__pill:has(> .ac-avatar, > .ac-rolemark)) {
+  padding-left: 6px;
+}
+[data-theme] .ac-composer__pills .ac-composer__pill.composer-reply {
+  padding-right: 10px;
+}
+[data-theme] .ac-composer__pills :is(.ac-select__trigger, .ac-composer__agent) .ac-avatar {
+  width: 20px;
+  height: 20px;
+}
+/* The chips of the agents a group's draft calls. The kit's composer draws no agent chip of its own, so their base is
+   here: a pill like the kit's context pills, in the agent's tint, its name ending in "…" before its face is squeezed. */
+[data-theme] .ac-composer__agent {
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: normal;
+  background: var(--agent-soft);
+  color: var(--agent);
+  border: 0;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+}
+[data-theme] .ac-composer__agent > :not(.ac-composer__pill-text) {
+  flex: none;
+}
+[data-theme] .channel__composer {
+  padding: var(--dg-s2) var(--dg-gap-panel) var(--dg-gap-panel);
+}
+@media (max-width: 760px) {
+  [data-theme] .channel__composer {
+    padding: var(--dg-s2) var(--dg-s3) var(--dg-s3);
+  }
+}
+
+/* ── Menus and popovers (compact panels): a 20 corner, 12 around the rows, rows at 8 (20 less 12) ── */
+:where([data-theme] :is(.ac-menu, .ac-popover)) {
+  --r-outer: 20px;
+  border-radius: var(--r-outer);
+}
+:where([data-theme] :is(.ac-menu:not(.ac-filter__menu, .ac-tz__menu, .ac-menu--select), .ac-popover)) {
+  --pad: var(--dg-gap-compact);
+  padding: var(--pad);
+}
+:where([data-theme] .ac-menu .ac-menu__item),
+:where([data-theme] .ac-popover .ac-menu__item) {
+  border-radius: var(--r-inner);
+}
+/* Dialogs: a 40 corner, 24 around everything, the close a 32 circle 24 in (16 = 40 less 24). */
+:where([data-theme] .ac-dialog) {
+  --r-outer: 40px;
+  --pad: var(--dg-gap-panel);
+  --dialog-pad: var(--dg-gap-panel);
+  border-radius: var(--r-outer);
+}
+[data-theme] .ac-dialog__close .ac-btn,
+[data-theme] .ac-dialog__close.ac-btn {
+  border-radius: 999px;
+}
+[data-theme] .ac-dialog__close > .ac-btn--glyph {
+  --glyph-air: 0px;
+}
+[data-theme] .settings__link {
+  border-radius: 999px;
+  padding-inline: var(--dg-s3);
+}
+[data-theme] .channel-photo--field {
+  border-radius: 999px;
+}
+/* Cards: a 24 corner, 16 around their words. */
+:where([data-theme] .ac-card) {
+  --r-outer: 24px;
+  --pad: var(--dg-gap-box);
+  border-radius: var(--r-outer);
+}
+/* Fields of one line and plated buttons: pills, their words 16 (12 when small) from the round ends. A field of
+   several lines is never a pill: its round ends would cut the text, so it keeps the textarea's 16. A code's box
+   (CodeInput) is as tall as it is wide, where round ends make an oval: it keeps the kit's radius for its height. */
+:where(
+  [data-theme]
+    :is(.ac-input:not(textarea, .ac-code__box), .ac-select__trigger, .ac-btn:not(.ac-btn--icon):not(.ac-btn--glyph))
+) {
+  border-radius: 999px;
+}
+:where([data-theme] :is(.ac-textarea, textarea.ac-input)) {
+  border-radius: 16px;
+}
+:where([data-theme] .ac-toast) {
+  border-radius: 24px;
+  padding: var(--dg-s3) var(--dg-s4);
+}
+
+/* ── What the framing audit found (doug-ui/audit.mjs), each set to the rule ── */
+/* The person's two lines fit the 32 face's height, so they centre on it. */
+[data-theme] .sidebar__me .sidebar__user-text .ac-captop,
+[data-theme] .sidebar__me .sidebar__user-name {
+  font-size: 14px;
+  line-height: 16px;
+}
+[data-theme] .sidebar__me .sidebar__user-line {
+  font-size: 12px;
+  line-height: 14px;
+}
+/* "Os agentes ainda não têm uma IA": a 64 pill like the composer under it, 16 around, its button a 32 pill. */
+[data-theme] .noai-banner {
+  min-height: 64px;
+  box-sizing: border-box;
+  margin: 0 0 var(--dg-s2);
+  padding: var(--dg-gap-box);
+  border-radius: 32px;
+}
+[data-theme] .noai-banner .ac-btn {
+  height: 32px;
+  min-height: 0;
+}
+[data-theme] .cmp-banner {
+  padding: 10px;
+  border-radius: 26px;
+}
+/* An agent's setup card in its DM: a 24 corner all round, 16 under its last row. */
+[data-theme] .setup-cl {
+  border-radius: 24px;
+  padding-bottom: 6px;
+}
+/* "Doug BOSS não vai responder…" and the other event pills: a box with a 32 corner, 16 around the words; its actions
+   go under the words (the kit's action line) as 32 pills 16 from the edge and the foot (16 = 32 less 16), never a
+   square segment against the corner. A pill with no action stays a 50 pill (25 = its half). */
+[data-theme] .ac-eventpill__frame {
+  border-radius: 25px;
+}
+[data-theme] .ac-eventpill__main {
+  padding: var(--dg-s4) var(--dg-s4);
+}
+[data-theme] .ac-eventpill__frame:has(.ac-eventpill__actions) {
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 32px;
+}
+[data-theme] .ac-eventpill__frame:has(.ac-eventpill__actions) > .ac-eventpill__main {
+  padding-bottom: var(--dg-s3);
+}
+[data-theme] .ac-eventpill__actions {
+  gap: var(--dg-s2);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--dg-s4) var(--dg-s4);
+  align-items: center;
+}
+[data-theme] .ac-eventpill__action {
+  height: 32px;
+  padding: 0 var(--dg-s4);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+}
+@media (max-width: 480px) {
+  [data-theme] .ac-eventpill__frame {
+    font-size: 13px;
+  }
+  [data-theme] .ac-eventpill__main {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    padding: 8px 10px;
+  }
+  [data-theme] .ac-eventpill__main > .ac-eventpill__text {
+    flex: 0 1 auto;
+    max-width: calc(100% - 22px);
+  }
+  [data-theme] .ac-eventpill__actions {
+    padding: 0 10px 10px;
+  }
+  [data-theme] .ac-eventpill__action {
+    height: auto;
+    min-height: 32px;
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: 16px;
+    white-space: normal;
+    text-align: left;
+  }
+}
+/* Início's "Continue de onde parou": a 48 pill, its face 24 at 12 and its chevron 16 from the end. */
+[data-theme] .home-continue {
+  min-height: 48px;
+  padding: var(--dg-s3) var(--dg-s4) var(--dg-s3) var(--dg-s3);
+  border-radius: 24px;
+}
+/* An empty place keeps to its words. The figure that stood over them is a pixel agent, and agents here are drawn as
+   bots in every avatar, so it read as another product's mark; the title, the line and the buttons say what the place
+   is for. */
+[data-theme] .ac-empty__agent {
+  display: none;
+}
+/* The Doug himself is the product's mark (docs/adr/doug-0060-animations.md, addendum 2026-11-30): his head peeking
+   over a ledge, asleep until the pointer moves. */
+[data-theme] .ac-empty__agent.ac-empty__doug {
+  display: grid;
+  width: auto;
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--db-linha-2);
+  padding-inline: var(--space-6);
+}
+/* Pages start 24 from the sheet's edges, as the conversation's pieces do. */
+@media (min-width: 761px) {
+  [data-theme] .shell__pages {
+    --page-top: var(--dg-gap-panel);
+    --page-x: var(--dg-gap-panel);
+  }
+}
+/* The agent's side panel: its words and buttons 24 from the sheet's edge. */
+[data-theme] .dm-side__sec {
+  padding-inline: var(--dg-gap-panel);
+}
+/* A group's settings: the side list 24 from the dialog's edges, its corner the dialog's own. */
+[data-theme] .channel-settings__nav {
+  padding: var(--dg-s4) var(--dg-s4) var(--dg-gap-panel) var(--dg-gap-panel);
+  border-bottom-left-radius: var(--r-outer);
+}
+/* A field with a prefix: a pill like the others. */
+[data-theme] .ac-input-affix {
+  border-radius: 999px;
+}
+/* The setup card: its row checks (24 circles 16 in) are concentric with a 28 corner. */
+[data-theme] .setup-cl {
+  border-radius: 28px;
+}
+/* The dock's icons: 20 in their 32 circles, 6 around. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item > .ac-icon {
+  width: 20px;
+  height: 20px;
+}
+/* Dialogs: a 44 corner, so a 40 field 24 from it is concentric (20 = 44 less 24). */
+:where([data-theme] .ac-dialog) {
+  --r-outer: 44px;
+}
+[data-theme] .ac-input-affix > input {
+  padding-right: var(--dg-s3);
+}
+/* The drag grips sit inside the sidebar's 20, on the row's own left padding. */
+[data-theme] .sidebar:not([data-rail="true"]) :is(.sidebar__grip, .sidebar__tool-grip) {
+  left: 0;
+}
+/* On touch the composer's row is a 40 target: the pill grows to 72 (36), its 32 buttons centred 20 in (16 = 36 less 20). */
+@media (max-width: 760px), (pointer: coarse) {
+  [data-theme] .ac-composer {
+    --r-outer: 36px;
+  }
+}
+/* ── Reduced transparency: the glass turns into solid chips with the same rim. ── */
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme]
+    :is(
+      .dg-glass,
+      .ac-menu,
+      .ac-popover,
+      .ac-dialog,
+      .ac-toast,
+      .sidebar,
+      .sidebar__dock,
+      .channel__head-text,
+      .channel__acts,
+      .dm-who,
+      .ac-composer
+    ) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--db-palco-2);
+  }
+}
+/* The person's two lines on the card's optical middle: the name's capitals and the status line's baseline sit 2 low
+   in their line boxes (Geist 14/16 over 12/14, measured: optic.py +1.75), so the block rises 2. */
+[data-theme] .sidebar__me .sidebar__user-text {
+  position: relative;
+  top: -2px;
+}
+/* ── Groups' photos (round 3.1): a circle wherever a group shows its photo, as faces are, so it sits concentric in
+   every pill it leads (sidebar row, header, Go to, a mention's chip). ── */
+[data-theme] .channel-photo:not(.channel-photo--empty) {
+  border-radius: 999px;
+  background: var(--db-palco);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dg-luz) 8%, transparent);
+}
+/* A #group mention: a 22 pill; with a photo, the photo a 14 circle 4 in (7 = 11 less 4) and the name 8 from the end. */
+[data-theme] .channel-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  line-height: 22px;
+  background: color-mix(in srgb, var(--dg-luz) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 6%, transparent);
+}
+[data-theme] .channel-ref:is(.id-ref, .file-ref) {
+  align-items: flex-start;
+}
+[data-theme] .channel-ref > svg.ac-icon {
+  margin-top: 0;
+  translate: 0 calc(-1 * var(--cap-mid));
+}
+[data-theme] .channel-ref:is(.id-ref, .file-ref) > svg.ac-icon {
+  line-height: 22px;
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  [data-theme] .channel-ref:is(.id-ref, .file-ref) > svg.ac-icon {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+[data-theme] .channel-ref:has(> .channel-ref__photo) {
+  padding-left: 4px;
+}
+[data-theme] .channel-ref > .channel-ref__photo {
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  vertical-align: 0;
+}
+/* Go to… (Ctrl K): a group's photo as big as the faces beside it. */
+[data-theme] .ac-palette__mark > .channel-photo {
+  width: 22px;
+  height: 22px;
+}
+/* The hero: an offline dot says nothing there and would sit on the open face's ring. */
+[data-theme] .sidebar__hero-face .ac-avatar__badge:has(> [data-presence="offline"]) {
+  display: none;
+}
+/* A dialog's close beside a title and its line: on the pair's optical middle (Space Grotesk title over Geist line, measured
+   by optic.py: the close sat 1.25 above its middle), so the close comes down 1. */
+[data-theme] .ac-actline:has(> .ac-dialog__titles > .ac-dialog__sub:not(:empty)) + .ac-dialog__close {
+  translate: 0 1px;
+}
+/* The members column: an agent's role as plain quiet words under its name, as in the sidebar (no plate hugging it). */
+[data-theme] .members-side__line.ac-tag {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* The light theme: 3.1's rims and glows drawn in ink would read heavy; a quieter edge and shadow. */
+[data-theme="light"] {
+  --dg-sombra-funda: rgba(10, 10, 10, 0.1);
+  --dg-sombra-media: rgba(10, 10, 10, 0.08);
+  --dg-rim-top: rgba(255, 255, 255, 0.9);
+  --dg-rim: rgba(10, 10, 10, 0.09);
+  --dg-rim-bottom: rgba(10, 10, 10, 0.04);
+  --dg-reflection: rgba(255, 255, 255, 0.6);
+}
+
+/* ════ The identity over it: the bots, the signature, the boot, the agent's photo ════ */
+/* ── The bots (§2, §6–8): drawn by talos-avatar.js in the DOM. No tile, no ring: the bot's own glass and the
+   light on its floor, which spills past its box. A photo takes the bot's shape. ── */
+:where(.ac-avatar.ac-avatar--bot) {
+  background: none;
+  overflow: visible;
+  contain: none;
+  box-shadow: none;
+}
+.ac-avatar--bot::after {
+  display: none;
+}
+:where(.ac-bot) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  line-height: 0;
+}
+.ac-bot > svg,
+.ac-bot > .ac-bot__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ac-bot > .ac-bot__img {
+  border-radius: inherit;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* A still bot in its material (BotPortrait): the kit's picture, laid where its canvas stood in the box. */
+.ac-bot__retrato {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ac-bot__retrato > img {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.ac-bot--photo {
+  position: relative;
+}
+.ac-bot--photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+/* A photo's state, as the drawn bot shows it: asleep dims it, asking lights the white seal, at work a ring in the
+   bot's color hugs its shape. */
+.ac-bot--photo[data-estado="dormindo"] > img {
+  filter: grayscale(1) brightness(0.55);
+}
+.ac-bot--photo[data-estado="pedindo"]::after {
+  content: "";
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  width: 18%;
+  height: 18%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 max(2px, 6%) var(--db-verde-tinta);
+}
+.ac-bot--photo[data-estado="trabalhando"] {
+  filter: drop-shadow(0 0 0 var(--bot-cor)) drop-shadow(0 0 2px var(--bot-cor));
+}
+:where(.ac-logo__mark) {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  line-height: 0;
+}
+.ac-logo__mark .ac-bot > svg {
+  overflow: visible;
+}
+
+/* ── The signature (§3): the Doug close up 1.42 times the name, 0.36 of it away; TALOS in 800,
+   tracking -0.035em, live text in Space Grotesk. ── */
+.db-assina,
+.ac-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  font: 500 var(--t, 22px) / 1 var(--db-f-titulo);
+  letter-spacing: -0.035em;
+  color: var(--db-texto);
+  white-space: nowrap;
+}
+.ac-logo b,
+.db-assina b {
+  font-weight: 800;
+}
+.db-assina > .ac-logo__mark,
+.ac-logo > .ac-logo__mark {
+  width: calc(var(--t, 22px) * 1.42);
+  height: calc(var(--t, 22px) * 1.42);
+}
+.ac-logo--mono {
+  color: currentColor;
+}
+
+/* ── The boot screen: the stage and the signature, the Doug at work while it loads ── */
+.sky-boot {
+  background: var(--db-palco);
+}
+.sky-boot__in {
+  color: var(--db-texto-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sky-boot__in .ac-logo {
+  color: var(--db-texto);
+  text-transform: none;
+}
+
+/* ── The Doug walking into his tile (DougStage; docs/adr/doug-0060-animations.md, addendum 2026-11-29): the boot screen
+   and the workspace switch's curtain. The tile in the middle, the words under it; he walks and jumps around the tile,
+   so nothing here clips. The name comes in as he becomes the logo (`OPENING.wordsFrom`). ── */
+.db-boot__in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: 0 var(--page-x, var(--space-4));
+  text-align: center;
+}
+.db-boot__words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 46ch;
+}
+.db-boot__name {
+  margin: 0;
+  font: 500 26px / 1.2 var(--db-f-titulo);
+  letter-spacing: -0.035em;
+  color: var(--db-texto);
+}
+.db-boot__name b {
+  font-weight: 800;
+}
+.db-boot__name[data-late] {
+  opacity: 0;
+  animation: db-boot-words 0.3s ease-out 2.3s forwards;
+}
+.db-boot__title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--db-texto);
+  text-wrap: balance;
+}
+.db-boot__line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--db-texto-2);
+  overflow-wrap: anywhere;
+}
+.db-boot__line b {
+  font-weight: 650;
+  color: var(--db-texto);
+}
+/* "…" that fills while it waits: three dots, each fading in turn. */
+.db-dots > span {
+  display: inline-block;
+  opacity: 0.25;
+  animation: db-dot 1.2s ease-in-out infinite;
+}
+.db-dots > span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.db-dots > span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+/* The switch's curtain over the app: it fades after the Doug's flight into his place (`WALK.fly`). */
+.sky-boot.db-switch {
+  z-index: 1000;
+  transition: opacity 0.26s ease 0.32s;
+}
+/* The opening's curtain at the root (BootCurtain): its ground is a layer of its own, so it thins into the app while the
+   Doug lands on the sidebar's logo whole; the words go with the ground. */
+.sky-boot.db-curtain {
+  background: none;
+}
+.db-curtain__ground {
+  position: absolute;
+  inset: 0;
+  background: var(--db-palco);
+  transition: opacity 0.42s ease-out;
+}
+.db-curtain[data-leaving] {
+  pointer-events: none;
+}
+.db-curtain[data-leaving] :is(.db-curtain__ground, .db-boot__words) {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+/* The moments that float over the page and leave it usable (`MomentFloat`): the theme turning, in the middle, over a
+   soft glass; an agent made, carried in near the bottom with its words under it. */
+.db-float {
+  position: fixed;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.26s ease;
+}
+.db-float[data-kind="theme"] {
+  top: 50%;
+  padding: var(--space-4);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--db-palco) 72%, transparent);
+  box-shadow: 0 18px 48px -18px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+}
+.db-float[data-kind="agent"] {
+  bottom: 12%;
+}
+.db-float[data-leaving] {
+  opacity: 0;
+}
+.db-float__words {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--db-palco) 82%, transparent);
+  color: var(--db-texto);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 650;
+}
+/* A moment (a workspace made, signing out) fades as soon as its scene played. */
+.sky-boot.db-moment {
+  transition-delay: 0s;
+}
+.db-switch[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes db-boot-words {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes db-dot {
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .db-boot__name[data-late] {
+    opacity: 1;
+    animation: none;
+  }
+  .db-dots > span {
+    opacity: 1;
+    animation: none;
+  }
+  .sky-boot.db-switch {
+    transition-delay: 0s;
+  }
+}
+
+/* ── Sign in: a glass panel of 22, the Doug beside the question ── */
+.auth__mark {
+  width: 48px;
+  height: 48px;
+  filter: none;
+}
+.auth__mark[data-busy] {
+  animation: none;
+}
+.auth__bubble {
+  border-radius: var(--db-r-4);
+  background: var(--db-vidro);
+  -webkit-backdrop-filter: var(--db-desfoque);
+  backdrop-filter: var(--db-desfoque);
+  border: 1px solid var(--db-vidro-borda);
+  box-shadow: var(--db-vidro-brilho);
+}
+.auth .ac-btn--primary {
+  height: 44px;
+  border-radius: var(--db-r-2);
+  font-size: 15px;
+}
+
+/* ── Groups' photos: a tile of 8 wherever a group shows its photo (the bots keep their own shapes). ── */
+.channel-photo:not(.channel-photo--empty) {
+  border-radius: var(--db-r-1);
+  background: var(--db-palco);
+  box-shadow: 0 0 0 1px var(--db-vidro-borda);
+}
+.channel-photo--field {
+  border-radius: var(--db-r-2);
+}
+.channel-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  line-height: 22px;
+  background: var(--db-chapa);
+  box-shadow: none;
+}
+.channel-ref:is(.id-ref, .file-ref) {
+  align-items: flex-start;
+}
+.channel-ref > svg.ac-icon {
+  margin-top: 0;
+  translate: 0 calc(-1 * var(--cap-mid));
+}
+.channel-ref:is(.id-ref, .file-ref) > svg.ac-icon {
+  line-height: 22px;
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .channel-ref:is(.id-ref, .file-ref) > svg.ac-icon {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.channel-ref:has(> .channel-ref__photo) {
+  padding-left: 4px;
+}
+.channel-ref > .channel-ref__photo {
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border-radius: 3px;
+  vertical-align: 0;
+}
+.ac-palette__mark > .channel-photo {
+  width: 22px;
+  height: 22px;
+}
+.members-side__line.ac-tag {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 12px;
+  color: var(--db-texto-leve);
+}
+
+/* ── The team (Equipe): each agent a bot's row (§6): bot 44, NAME 13/16 capitals in Space Grotesk 800, trade 12/16 ── */
+.db-linha-bot {
+  display: flex;
+  align-items: center;
+  gap: var(--dg-s3);
+  min-width: 0;
+}
+.db-linha-bot__nome {
+  display: block;
+  font: 800 13px / 16px var(--db-f-titulo);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--db-texto);
+}
+.db-linha-bot__oficio {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--db-texto-leve);
+}
+
+/* ── A bot alive and calm (docs/adr/doug-0084-avatar-motion.md). At rest it breathes: a slow rise of 2% from its
+   floor, once every 6.4 s, out of step with its neighbours (`--bot-fase`, from its name), never on the 18 px faces
+   of receipts and lines of text. A reply that just ended gives one small hop with its happy eyes. The Doug's logo,
+   which has no drawn state, bobs while he works like the other bots. The live kit (`.ac-bot--vivo`) moves itself. ── */
+@media (prefers-reduced-motion: no-preference) {
+  .ac-avatar--bot:not(.ac-avatar--xs)[data-estado="ok"] > .ac-bot:not(.ac-bot--vivo) {
+    transform-origin: 50% 90%;
+    animation: db-respira 6.4s ease-in-out var(--bot-fase, 0s) infinite;
+  }
+  .ac-avatar--bot[data-estado="terminou"] > .ac-bot:not(.ac-bot--vivo) {
+    transform-origin: 50% 90%;
+    animation: db-pronto 560ms var(--spring) 1;
+  }
+  .ac-avatar--bot[data-estado="trabalhando"] > .ac-bot--logo {
+    transform-origin: 50% 85%;
+    animation: db-corpo 1.6s var(--dg-ease, ease-in-out) infinite;
+  }
+  .ac-bot--photo[data-estado="trabalhando"] > img {
+    transform-origin: 50% 85%;
+    animation: db-corpo 1.6s var(--dg-ease, ease-in-out) infinite;
+  }
+}
+@keyframes db-respira {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-0.5px) scale(1.02, 1.025);
+  }
+}
+@keyframes db-pronto {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-3px) scale(1.05);
+  }
+  70% {
+    transform: translateY(0) scale(0.98, 1.01);
+  }
+}
+/* Off screen (one shared observer marks it, avatar-motion.ts) every loop of a face stands still. */
+.ac-avatar[data-offscreen],
+.ac-avatar[data-offscreen]::before,
+.ac-avatar[data-offscreen] * {
+  /* biome-ignore lint/complexity/noImportantStyles: a pause over every loop a face has, however specific its rule
+     (the animation shorthand resets the play state) */
+  animation-play-state: paused !important;
+}
+
+/* When idle (`data-sight="idle"`, ADR 0228), resting CSS-fallback bots stop breathing while working/thinking bots keep moving. */
+html[data-sight="idle"] .ac-avatar--bot[data-estado="ok"] > .ac-bot:not(.ac-bot--vivo) {
+  animation-play-state: paused;
+}
+
+/* ── Reduced motion: nothing moves (a bot's eyes say its state by their shape, not by moving). ── */
+@media (prefers-reduced-motion: reduce) {
+  .ac-bot,
+  .ac-bot * {
+    animation: none;
+    transition: none;
+  }
+}
+/* Equipe's list: each agent a bot's row (§6): its bot 40, its NAME 13/16 capitals in Space Grotesk 800, the handle 12/16. */
+.team-table__row .team-who > .ac-avatar--bot {
+  width: 40px;
+  height: 40px;
+}
+.team-table__row a.team-who {
+  gap: var(--dg-s3);
+  align-items: center;
+}
+.team-table__row .team-who__text > b {
+  font: 800 13px / 16px var(--db-f-titulo);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.team-table__row .team-who__text > .muted {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--db-texto-leve);
+}
+/* Equipe: a group's chip keeps one line. */
+.team-chip {
+  white-space: nowrap;
+}
+/* An agent's "Foto" (its settings): a row of 16, 16 around: the bot or its photo, the words, the two buttons. */
+.agent-photo {
+  --r-outer: var(--db-r-3);
+  --pad: var(--dg-gap-box);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--dg-s3) var(--dg-s4);
+  margin-top: var(--dg-s4);
+  padding: var(--pad);
+  border-radius: var(--r-outer);
+  background: var(--db-vidro-cartao);
+  border: 1px solid var(--db-vidro-borda);
+  box-shadow: var(--db-vidro-brilho);
+}
+.agent-photo__face.ac-avatar {
+  width: 56px;
+  height: 56px;
+}
+.agent-photo__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.agent-photo__title {
+  margin-block-start: calc(var(--cap-top) - 10px);
+  font: 700 15px / 20px var(--db-f-titulo);
+  letter-spacing: -0.01em;
+}
+@supports (top: 1lh) {
+  .agent-photo__title {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.agent-photo__help {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--db-texto-leve);
+}
+.agent-photo__acts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dg-s2);
+}
+@media (max-width: 760px) {
+  .agent-photo__text {
+    display: contents;
+  }
+  .agent-photo__title {
+    align-self: center;
+    margin-block-start: 0;
+  }
+  .agent-photo__help {
+    grid-column: 1 / -1;
+  }
+}
+/* A bot's message carries its color (`--msg-name-dark` on the dark stage, the darker `--msg-name` on the light one):
+   a notice it raises takes its edge from it (§6 "Aviso"). */
+.ac-msg--agent {
+  --bot-cor: var(--msg-name-dark);
+}
+[data-theme="light"] .ac-msg--agent {
+  --bot-cor: var(--msg-name);
+}
+/* No decorative gradients (§11): the agent's cover is the stage itself; its bot carries the color. */
+[data-theme] .agp-cover,
+[data-theme] .agp-cover__sky {
+  background: none;
+}
+.dg-band {
+  display: none;
+}
+/* The agent's panel beside its DM: the bot at 72 (the Doug in his bust from 60), its name as the bots' are written. */
+[data-theme] .dm-side__face .ac-avatar {
+  width: 72px;
+  height: 72px;
+}
+[data-theme] .dm-side__name {
+  font: 800 16px / 20px var(--db-f-titulo);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* The agent's identity card: its bot (or photo) on the stage, no colored tile behind it. */
+[data-theme] .agp-id__look {
+  background: none;
+  box-shadow: none;
+}
+/* The hero's face over the cover: only the bot, no square behind it (the owner, 28 November 2026: "não precisava ter
+   esse quadrado aqui, só o avatar"). The page's ring cut a face out of a painted cover; the cover here is the stage
+   itself, so the ring was a dark tile around the bot, its presence dot on the tile's corner instead of the bot's. */
+[data-theme] .agp-face {
+  background: none;
+  box-shadow: none;
+}
+
+/* ════ Round 5: 3.1's layout with the identity, and what the owner asked over it ════ */
+/* The conversation never starts under the head: 3.1's head pulled the list up under its fade (-16), which covered the
+   first card of a DM; now the list starts below it. */
+[data-theme] .channel__header,
+[data-theme] .channel__header:has(.channel__head-text) {
+  margin-bottom: 0;
+}
+[data-theme] .channel__messages {
+  padding-top: var(--dg-s3);
+}
+/* The tools: one row of icons in one glass piece, as in 3.1, with the identity's 22 instead of a pill: 12 around the
+   32 buttons (their 10 = 22 less 12), each icon 20 in the ink (it read faint and small), its name on hover. */
+.sidebar:not([data-rail="true"]) .sidebar__dock {
+  --r-outer: var(--db-r-4);
+  border-radius: var(--r-outer);
+  /* The buttons are spread by the room left over: a gap of their own would push a seventh one out of the bar. */
+  gap: 0;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item {
+  border-radius: 10px;
+  /* With more tools in sight than the bar holds at 32, each gives a little rather than the last one being cut. */
+  flex: 0 1 32px;
+  min-width: 24px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item > .ac-icon {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--db-texto);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item[data-status="active"] > .ac-icon {
+  color: var(--db-verde-tinta);
+}
+/* The dock's icons share its width: six fit at 32, and past six (a tool that comes into sight while something waits
+   in it, Portal beside "Waiting on you" where the server has an approval portal, ADR 9001) each gives way evenly
+   instead of the last one running out of the bar. An icon is 20, so nine still show whole. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item {
+  flex: 0 1 32px;
+  min-width: 0;
+}
+/* The pinned agents: their bots where the letters were; the open one keeps 3.1's ring of light, drawn around the bot's
+   glass (16, the bots' corner) instead of a circle. */
+[data-theme] .sidebar__hero-face::after {
+  inset: -14px;
+  border: 0;
+  border-radius: 50%;
+  z-index: -1;
+  box-shadow: none;
+  opacity: 0;
+  background: radial-gradient(closest-side, var(--hero-glow, transparent), transparent);
+  transition: opacity 0.25s var(--dg-ease, ease);
+}
+[data-theme] .sidebar__hero-link:is(:hover, [data-busy="true"], [data-status="active"]) .sidebar__hero-face::after {
+  border-color: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+[data-theme] .sidebar__hero-link:hover .sidebar__hero-face {
+  --hero-glow: color-mix(in srgb, var(--dg-luz) 12%, transparent);
+}
+[data-theme] .sidebar__hero-link[data-busy="true"] .sidebar__hero-face {
+  --hero-glow: color-mix(in srgb, var(--db-verde-acento) 22%, transparent);
+}
+[data-theme] .sidebar__hero-link[data-status="active"] .sidebar__hero-face {
+  --hero-glow: color-mix(in srgb, var(--db-verde-acento) 45%, transparent);
+}
+[data-theme] .sidebar__hero-face {
+  isolation: isolate;
+}
+/* The signature on top of the sidebar (IDENTIDADE.md §3): no box, its Doug on the workspace mark's left edge below
+   it (12 in, the header's own), half the Doug's height free under it before the header. */
+[data-theme] .sidebar__assina {
+  --t: 18px;
+  align-self: flex-start;
+  margin: 2px 0 0 var(--dg-s3);
+}
+/* A workspace without a logo: its initial on a quiet round tile (the Doug is right above; never twice in a row). */
+.org-mark--initial {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 999px;
+  background: var(--db-palco-4);
+  box-shadow: inset 0 0 0 1px var(--db-vidro-borda);
+  color: var(--db-texto);
+  font-family: var(--db-f-titulo);
+  font-weight: 800;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+/* A group's head: its photo, name and topic on the piece's middle, the piece as wide as its words. */
+[data-theme] .channel__head-text,
+[data-theme] .channel__head-text .channel__title {
+  align-items: center;
+}
+/* The sidebar's list ends 28 over the window's foot (48 with its 20): its last row clears the 48 corner, so a row's
+   16 never sits in the corner's curve (the kit's own fade at the scroller's end). */
+@media (min-width: 761px) {
+  [data-theme] .sidebar__scroll {
+    padding-bottom: 28px;
+  }
+}
+/* The person on top (the owner's sketch): one glass block 64 high, 16 around: their photo 32 with its presence, the
+   name and under it the workspace with its counts, the chevron, then the bell (32) on the same middle. The block's
+   32 corner is concentric with the 32 circles 16 in (16 = 32 less 16). It opens the workspaces and the account. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__org--head {
+  --r-outer: 32px;
+  --pad: var(--dg-gap-box);
+  display: flex;
+  align-items: center;
+  gap: var(--dg-s2);
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: var(--pad);
+  border-radius: var(--r-outer);
+  background: var(--dg-pill);
+  box-shadow:
+    var(--dg-edge),
+    0 8px 20px -12px var(--dg-sombra-media);
+}
+[data-theme] .sidebar__org--head .sidebar__org-button.sidebar__org-button--me {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  gap: var(--dg-s3);
+  border-radius: 16px;
+  background: none;
+  box-shadow: none;
+  align-items: flex-start;
+}
+[data-theme] .sidebar__org--head .sidebar__org-button--me:hover {
+  background: none;
+}
+[data-theme] .sidebar__org--head .sidebar__org-button--me > .ac-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  flex: none;
+}
+[data-theme] .sidebar__org--head .sidebar__org-text {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 1px;
+}
+[data-theme] .sidebar__org--head .sidebar__org-name {
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-block-start: calc(var(--cap-top) - 8px);
+}
+@supports (top: 1lh) {
+  [data-theme] .sidebar__org--head .sidebar__org-name {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+/* The whole line, never cut: it wraps under itself when the workspace's name and counts don't fit beside the face. */
+[data-theme] .sidebar__org--head .sidebar__org-meta {
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--db-texto-leve);
+  white-space: normal;
+  overflow: visible;
+}
+/* Its parts wrap whole; each opens with its "·" in a 1em lead the text column clips, so a part that starts a line
+   shows no dot ("Café Aurora" / "1 membro · 13 agentes"), and one line reads "Café Aurora · 1 membro · 13 agentes". */
+[data-theme] .sidebar__org--head .sidebar__org-text {
+  overflow: hidden;
+}
+[data-theme] .sidebar__org--head .sidebar__org-meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -1em;
+}
+[data-theme] .sidebar__org--head .sidebar__org-meta > span {
+  white-space: nowrap;
+}
+[data-theme] .sidebar__org--head .sidebar__org-meta > span::before {
+  content: "·";
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+}
+[data-theme] .sidebar__org--head .sidebar__org-name {
+  display: flex;
+  align-items: center;
+  gap: var(--dg-s1);
+}
+[data-theme] .sidebar__org--head .sidebar__org-name > .ac-icon {
+  flex: none;
+  color: var(--db-texto-2);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__org--head .sidebar__bell {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+}
+[data-theme] .sidebar__org--head .ac-avatar__badge {
+  right: -2px;
+  bottom: -2px;
+}
+/* A field with a prefix keeps its words 12 from its end; the select's chevron and a search field's glyph 12 in. */
+[data-theme] .ac-input-affix > input {
+  padding-right: var(--dg-s3);
+}
+:where([data-theme] .ac-select__trigger) {
+  padding-right: var(--dg-s3);
+}
+[data-theme] .ac-searchfield {
+  --search-glyph-x: var(--dg-s3);
+}
+/* Buttons of 40: their glyph 16, so it keeps 12 from the top and the foot. */
+[data-theme] .ac-btn:not(.ac-btn--sm):not(.ac-btn--lg):not(.channel__icon) > .ac-icon {
+  width: 16px;
+  height: 16px;
+}
+/* A mention's chip inside a bubble keeps a small corner (it can sit on the bubble's first line, near its corner). */
+[data-theme] .ac-msg__text .ac-mention {
+  border-radius: 4px;
+}
+/* The members column ends 24 above the sheet's foot, as its top. */
+:where([data-theme] .members-side) {
+  padding-bottom: var(--dg-s6);
+}
+/* ── The workspace's full-screen menu (the head opens it): the app blurred under the stage, no pixel horizon; the
+   person's card ("Você") beside the workspace's on a wide screen, stacked on a phone. Cards of 22, 10 around their
+   rows of 12 (concentric), the close 24 from the corner. ── */
+[data-theme] .ac-mo__scrim {
+  background: color-mix(in srgb, var(--db-palco) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+[data-theme] .ac-mo__backdrop {
+  display: none;
+}
+[data-theme] .ac-mo__close {
+  top: var(--dg-s6);
+  right: var(--dg-s6);
+}
+[data-theme] .ac-mo__title {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+[data-theme] .ac-mo__group {
+  --menu-pad: 10px;
+  border-radius: var(--db-r-4);
+  background: var(--db-vidro);
+  border: 1px solid var(--db-vidro-borda);
+  box-shadow: var(--db-vidro-brilho), var(--db-sombra);
+}
+[data-theme] .ac-mo__item {
+  border-radius: var(--db-r-2);
+}
+[data-theme] .sidebar__menu-crew .ac-avatar {
+  width: 22px;
+  height: 22px;
+}
+.mo-you {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dg-s3);
+  padding: 6px 14px 10px;
+}
+.mo-you > .ac-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+}
+.mo-you__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.mo-you__name {
+  font: 700 17px / 22px var(--db-f-titulo);
+  letter-spacing: -0.01em;
+  margin-block-start: calc(var(--cap-top) - 11px);
+}
+@supports (top: 1lh) {
+  .mo-you__name {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.mo-you__line {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--db-texto-2);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  [data-theme] .ac-mo__wrap:has(.mo-you) {
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--dg-s6);
+  }
+  [data-theme] .ac-mo__wrap:has(.mo-you) > .ac-mo__head {
+    grid-column: 1 / -1;
+  }
+  /* "Você" and, under it, "Seus workspaces" on the left; the workspace's card on the right, both tops aligned. */
+  [data-theme] .ac-mo__wrap:has(.mo-you) > .ac-mo__group:has(.mo-you) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  [data-theme] .ac-mo__wrap:has(.mo-you) > .ac-mo__group:last-child {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  [data-theme] .ac-mo__wrap:has(.mo-you) > .ac-mo__group:not(:has(.mo-you)):not(:last-child) {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+}
+/* The pinned row's bot and its name as one block on the tile's middle (optic.py: the name's line leaves 3.5 under its
+   baseline, given back above). */
+[data-theme] .sidebar__hero-link,
+[data-theme] .sidebar__hero-link:hover,
+[data-theme] .sidebar__hero-link[data-status="active"] {
+  padding-top: 7.5px;
+}
+/* The list's end under the foot: a clean fade 48 long that is clear 16 before the foot ("3 trabalhando"), so a row
+   cut by the scroller reads as gone, never half there against the foot. With the kit's scrollbar strip. */
+@media (min-width: 761px) {
+  [data-theme] .sidebar__scroll[data-fade-bottom="true"] {
+    -webkit-mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 var(--sidebar-fade-top),
+        #000 calc(100% - 64px),
+        transparent calc(100% - 16px)
+      ),
+      var(--scroll-strip);
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 var(--sidebar-fade-top),
+        #000 calc(100% - 64px),
+        transparent calc(100% - 16px)
+      ),
+      var(--scroll-strip);
+  }
+}
+/* What scrolls ends 20 to 28 before its window's foot, so a row never sits in a window's corner curve nor closer than
+   the window's clearance: the sidebar's list (48 with the window's 20), the members column and a page's body. */
+@media (min-width: 761px) {
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__scroll {
+    margin-bottom: 28px;
+  }
+  [data-theme] .members-side {
+    margin-bottom: var(--dg-s5);
+  }
+  [data-theme] .shell__main:not(.shell__main--chat) {
+    margin-bottom: var(--dg-s5);
+  }
+}
+
+/* ── The sidebar's top and foot (the owner's notes of 2026-11-13): less round, on two columns, the tools fixed at the
+   foot ── */
+/* Two rows on one grid: the person's block beside the bell, Go to… beside the collapse; the bell and the collapse are
+   loose icons (no glass), 40 squares in one column, so they sit on one axis. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dg-s2);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__org--head {
+  --r-outer: 20px;
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  padding: var(--dg-s3);
+  border-radius: var(--r-outer);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row .sidebar__org-button--me {
+  gap: 10px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) :is(.sidebar__head-row > .sidebar__bell, .sidebar__collapse.ac-btn) {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 12px;
+  color: var(--db-texto-2);
+  background: none;
+  box-shadow: none;
+}
+[data-theme]
+  .sidebar:not([data-rail="true"])
+  :is(.sidebar__head-row > .sidebar__bell, .sidebar__collapse.ac-btn):hover {
+  color: var(--db-texto);
+  background: color-mix(in srgb, var(--dg-luz) 6%, transparent);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__bell > .ac-icon {
+  width: 20px;
+  height: 20px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__bell > .sidebar__unread {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}
+/* Go to…: 40 high (48 read tall), a 14 corner; its keys 22 high, 9 in, so 5 (14 less 9). */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump {
+  --r-outer: 14px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 9px 0 var(--dg-s3);
+  border-radius: var(--r-outer);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump .ac-kbd {
+  height: 22px;
+  min-width: 22px;
+  border-radius: 5px;
+}
+/* The tools at the foot: fixed under the list whatever it scrolls to, Configurações last. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__foot {
+  padding-top: var(--dg-s2);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__foot > .sidebar__dock {
+  margin: 0;
+  padding-inline: 20px;
+}
+/* A seventh icon in the row (the tool opened from More stays in sight beside it, or one more a person keeps there):
+   seven 32 buttons don't fit the 208 between the row's 20s, and Configurações ran past the glass. The buttons give up
+   width evenly, never under the icon's 24, and with More's tool in the row it goes to its own 12 on the sides. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__dock .sidebar__item {
+  flex: 0 1 32px;
+  min-width: 24px;
+}
+[data-theme]
+  .sidebar:not([data-rail="true"])
+  .sidebar__foot
+  > .sidebar__dock:has(> .sidebar__more-active > [data-status="active"]) {
+  padding-inline: 12px;
+}
+
+/* ── The live screen's edge (SkyStrip): green glass, not pixels. A hairline of the identity's green that fades at both
+   ends, a soft glow under it; while the agent works a brighter light runs along it. ── */
+[data-theme] .ac-sky-strip {
+  display: block;
+  width: 100%;
+  height: 2px;
+  flex: none;
+  background:
+    linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--db-verde-acento) 90%, white) 50%, transparent 100%)
+    0 0 / 40% 100% no-repeat,
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--db-verde-acento) 45%, transparent) 20%,
+      color-mix(in srgb, var(--db-verde-acento) 45%, transparent) 80%,
+      transparent 100%
+    );
+  background-position:
+    -60% 0,
+    0 0;
+  box-shadow: 0 1px 10px color-mix(in srgb, var(--db-verde-acento) 28%, transparent);
+  -webkit-backdrop-filter: blur(var(--dg-blur, 20px)) saturate(var(--dg-saturate, 140%));
+  backdrop-filter: blur(var(--dg-blur, 20px)) saturate(var(--dg-saturate, 140%));
+}
+[data-theme] .ac-sky-strip[data-moving] {
+  animation: dg-strip-run 2.6s var(--dg-ease, ease-in-out) infinite;
+}
+[data-theme] .ac-sky-strip.is-muted {
+  filter: saturate(0.2);
+  opacity: 0.6;
+  animation: none;
+}
+@keyframes dg-strip-run {
+  from {
+    background-position:
+      -60% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      160% 0,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme] .ac-sky-strip[data-moving] {
+    animation: none;
+  }
+}
+/* With the tools fixed at the foot, the list no longer meets the window's corner: it runs to the dock, 8 over it, and
+   only its last 24 fade (the 28 + 28 clearance and the 64 fade left an empty band over the dock). */
+@media (min-width: 761px) {
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__scroll {
+    margin-bottom: 0;
+    padding-bottom: var(--dg-s2);
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__scroll[data-fade-bottom="true"] {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0, #000 var(--sidebar-fade-top), #000 calc(100% - 24px), transparent 100%),
+      var(--scroll-strip);
+    mask-image:
+      linear-gradient(to bottom, transparent 0, #000 var(--sidebar-fade-top), #000 calc(100% - 24px), transparent 100%),
+      var(--scroll-strip);
+  }
+}
+/* The person's block, lower and longer (the owner's note): 52 high, one line under the name (the workspace and its
+   agents, cut with an ellipsis, never wrapped), the loose bell and collapse 32 wide, 4 from it. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row,
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump-row {
+  gap: var(--dg-s1);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__org--head {
+  min-height: 52px;
+  padding: 10px var(--dg-s3);
+}
+[data-theme] .sidebar:not([data-rail="true"]) :is(.sidebar__head-row > .sidebar__bell, .sidebar__collapse.ac-btn) {
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row .sidebar__org-meta {
+  display: block;
+  margin-left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row .sidebar__org-meta > span + span::before {
+  content: " · ";
+  display: inline;
+  white-space: pre;
+  width: auto;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row .sidebar__org-meta > span:first-child::before {
+  content: none;
+}
+
+/* The signature's line holds the bell and the collapse (the owner's note): loose 32 icons at its end, on the logo's
+   middle; the person's block and Go to… take the whole width under it. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dg-s2);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__brand-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--dg-s1);
+}
+[data-theme]
+  .sidebar:not([data-rail="true"])
+  :is(.sidebar__brand-acts > .sidebar__bell, .sidebar__brand-acts > .sidebar__collapse.ac-btn) {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--db-texto-2);
+  background: none;
+  box-shadow: none;
+}
+[data-theme]
+  .sidebar:not([data-rail="true"])
+  :is(.sidebar__brand-acts > .sidebar__bell, .sidebar__brand-acts > .sidebar__collapse.ac-btn):hover {
+  color: var(--db-texto);
+  background: color-mix(in srgb, var(--dg-luz) 6%, transparent);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__brand-acts > .sidebar__bell > .ac-icon {
+  width: 20px;
+  height: 20px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__brand-acts > .sidebar__bell > .sidebar__unread {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__org--head,
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump-row > .sidebar__jump {
+  flex: 1;
+  width: 100%;
+}
+/* Less round (the owner's note): the person's block 14, Go to… 12, its keys 3 (12 less 9). */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__org--head {
+  --r-outer: 14px;
+  border-radius: var(--r-outer);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump {
+  --r-outer: 12px;
+  border-radius: var(--r-outer);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump .ac-kbd {
+  border-radius: 3px;
+}
+
+/* ── A bot at work (the owner's note of 2026-11-13: Rosa working read as asleep): its eyes stay open, a little
+   narrowed, and scan from side to side as if reading; with less motion asked for, they rest looking aside. ── */
+.ac-bot[data-estado="trabalhando"] .db-varre {
+  transform-box: fill-box;
+  animation: db-varre 2.2s var(--dg-ease, ease-in-out) infinite alternate;
+}
+@keyframes db-varre {
+  0%,
+  12% {
+    transform: translateX(-2.5px);
+  }
+  88%,
+  100% {
+    transform: translateX(2.5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-bot[data-estado="trabalhando"] .db-varre {
+    animation: none;
+    transform: translateX(2px);
+  }
+}
+/* Its status dot on the corner, as people's: online, busy, away, out, offline at a glance across the list. */
+[data-theme] .ac-avatar--bot > .ac-avatar__badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  z-index: 2;
+  line-height: 0;
+}
+:where([data-theme] .ac-avatar--bot) {
+  position: relative;
+}
+/* …and a small "working" bubble on its top corner (the identity's green, three dots that light in turn), from the
+   36 faces up: the list and the hero row say who is at work without reading a line. Only on a face drawn still (the
+   SVG, a photo, the logo): the kit's live face says it by moving (docs/adr/doug-0083-bot-alive.md), one motion a face. */
+.ac-avatar--bot:not(.ac-avatar--xs, .ac-avatar--sm):has(
+  > .ac-bot:not(.ac-bot--vivo)[data-estado="trabalhando"]
+)::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  z-index: 2;
+  width: 20px;
+  height: 11px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle, var(--db-tinta-verde, #10200a) 1.6px, transparent 1.9px) 3px 50% / 5px 5px no-repeat,
+    radial-gradient(circle, var(--db-tinta-verde, #10200a) 1.6px, transparent 1.9px) 7.5px 50% / 5px 5px no-repeat,
+    radial-gradient(circle, var(--db-tinta-verde, #10200a) 1.6px, transparent 1.9px) 12px 50% / 5px 5px no-repeat,
+    var(--db-verde-acento);
+  box-shadow:
+    0 0 0 2px var(--db-palco-2, var(--bg)),
+    0 2px 8px color-mix(in srgb, var(--db-verde-acento) 45%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-avatar--bot:not(.ac-avatar--xs, .ac-avatar--sm):has(
+    > .ac-bot:not(.ac-bot--vivo)[data-estado="trabalhando"]
+  )::before {
+    animation: db-bolha 1.4s ease-in-out infinite;
+  }
+}
+@keyframes db-bolha {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-avatar--bot:has(> .ac-bot:not(.ac-bot--vivo)[data-estado="trabalhando"])::before {
+    animation: none;
+  }
+}
+/* At work the body moves too (the owner's note): a light bob with a small sway, and the eyes blink now and then
+   while they scan. The bob moves the face's own box, not the SVG inside it: a transform animated on an HTML box gets
+   a compositor layer, the drawing is rasterized once and the GPU moves it, where a transform on the inline SVG root
+   repaints the drawing on every frame in some engines. Same box (the SVG fills it), same origin, same motion. The live
+   kit moves itself, a photo moves its picture and the logo is moved by its avatar (above). */
+@media (prefers-reduced-motion: no-preference) {
+  .ac-bot:not(.ac-bot--vivo, .ac-bot--photo, .ac-bot--logo)[data-estado="trabalhando"] {
+    transform-origin: 50% 85%;
+    animation: db-corpo 1.6s var(--dg-ease, ease-in-out) infinite;
+  }
+}
+@keyframes db-corpo {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-1.5px) rotate(-2.5deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-1.5px) rotate(2.5deg);
+  }
+}
+.ac-bot[data-estado="trabalhando"] .db-varre > rect {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: db-pisca 3.4s linear infinite;
+}
+@keyframes db-pisca {
+  0%,
+  44%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-bot[data-estado="trabalhando"],
+  .ac-bot[data-estado="trabalhando"] .db-varre > rect {
+    animation: none;
+  }
+}
+/* Every bot shows its dot, the hero's offline ones too (the owner asked for the dots back). */
+[data-theme] .sidebar__hero-face .ac-avatar__badge:has(> [data-presence="offline"]) {
+  display: block;
+}
+/* Discreet (the owner's note): a bot's dot is small, 6 on the big faces and 5 on the list's, with a thin ring, in
+   the status set's own colors (Online, Ausente, Ocupado, Fora do escritório, Oculto). */
+/* On the body's own lower corner (where the owner marked it), not on the box's: the glass sits inside the box. */
+[data-theme] .ac-avatar--bot > .ac-avatar__badge {
+  right: 9%;
+  bottom: 4%;
+}
+[data-theme] .ac-avatar--bot > .ac-avatar__badge .ac-presence {
+  width: 6px;
+  height: 6px;
+  max-width: 6px;
+  max-height: 6px;
+  box-shadow: 0 0 0 1.5px var(--presence-ring, var(--db-palco-2));
+}
+[data-theme] .ac-avatar--bot:is(.ac-avatar--xs, .ac-avatar--sm) > .ac-avatar__badge .ac-presence {
+  width: 5px;
+  height: 5px;
+  max-width: 5px;
+  max-height: 5px;
+}
+[data-theme] .ac-avatar--bot > .ac-avatar__badge .ac-presence:is([data-presence="offline"], [data-presence="hidden"]) {
+  box-shadow:
+    inset 0 0 0 1.25px var(--db-texto-3),
+    0 0 0 1.5px var(--presence-ring, var(--db-palco-2));
+}
+/* The working bubble, quieter: 14 by 8, its dots 1.2. */
+.ac-avatar--bot:not(.ac-avatar--xs, .ac-avatar--sm):has(
+  > .ac-bot:not(.ac-bot--vivo)[data-estado="trabalhando"]
+)::before {
+  top: -2px;
+  right: -3px;
+  width: 14px;
+  height: 8px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle, var(--db-tinta-verde, #10200a) 1.1px, transparent 1.4px) 2px 50% / 4px 4px no-repeat,
+    radial-gradient(circle, var(--db-tinta-verde, #10200a) 1.1px, transparent 1.4px) 5px 50% / 4px 4px no-repeat,
+    radial-gradient(circle, var(--db-tinta-verde, #10200a) 1.1px, transparent 1.4px) 8px 50% / 4px 4px no-repeat,
+    var(--db-verde-acento);
+  box-shadow: 0 0 0 1.5px var(--db-palco-2, var(--bg));
+}
+
+/* ── The rail (the sidebar collapsed) ──
+   Nothing on top: the list starts there, 24 under the rail's edge (its 20 and the focus ring's 4). The person,
+   the bell, Go to… and the toggle are one glass card at the foot (read from the bottom up: me, the bell, Go to…, the
+   toggle). The card is the full sidebar's dock turned upright (56: 32 circles 12 in) and keeps the window's 20 from
+   every edge, so the rail is 96 wide: its 48 corner, the card's 28 and the circles' 16 are concentric (48 = 28 + 20,
+   28 = 16 + 12). */
+@media (min-width: 761px) {
+  [data-theme] .sidebar[data-rail="true"] {
+    --r-outer: var(--dg-r-side);
+    --pad: var(--dg-gap-side);
+    flex-basis: 96px;
+    width: 96px;
+    min-width: 96px;
+    padding: 0 var(--pad) var(--pad);
+    border-radius: var(--r-outer);
+  }
+  [data-theme] .sidebar[data-rail="true"]:not([data-personal]) .sidebar__top {
+    display: none;
+  }
+  /* One 48 column (a 40 tile and its focus ring) on the rail's middle. The list takes the rail's top 24 as its own
+     padding, so the open tile's glow has room under the rail's edge instead of a straight cut at the list's. */
+  [data-theme] .sidebar[data-rail="true"] .sidebar__scroll {
+    grid-template-columns: 48px;
+    justify-content: center;
+    margin: 0 calc(-1 * var(--pad));
+    padding: var(--dg-s5) var(--dg-s4) var(--dg-s4);
+    justify-items: center;
+  }
+  /* The first group starts the list: no rule over it. */
+  [data-theme] .sidebar[data-rail="true"] .sidebar__scroll > :first-child > .sidebar__group:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  [data-theme] .sidebar[data-rail="true"] .sidebar__foot {
+    align-self: stretch;
+    width: auto;
+    gap: var(--dg-gap-compact);
+  }
+  [data-theme] .sidebar[data-rail="true"] .sidebar__me--rail {
+    --r-outer: 28px;
+    --pad: var(--dg-gap-compact);
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    width: auto;
+    min-height: 0;
+    padding: var(--pad);
+    gap: var(--dg-gap-compact);
+    border-radius: var(--r-outer);
+    background: var(--dg-pill);
+    box-shadow:
+      var(--dg-edge),
+      0 8px 20px -12px var(--dg-sombra-media);
+    --presence-ring: var(--side);
+  }
+  [data-theme] .sidebar[data-rail="true"] .sidebar__me--rail > :is(.ac-btn, .sidebar__bell, .sidebar__user) {
+    flex: none;
+    width: calc(2 * var(--r-inner));
+    height: calc(2 * var(--r-inner));
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--r-inner);
+  }
+  [data-theme] .sidebar[data-rail="true"] .sidebar__me--rail > .sidebar__user > .ac-avatar {
+    width: calc(2 * var(--r-inner));
+    height: calc(2 * var(--r-inner));
+  }
+  /* Every glyph 20, the bell's size. */
+  [data-theme] .sidebar[data-rail="true"] .sidebar__me--rail > .ac-btn > .ac-icon {
+    width: 20px;
+    height: 20px;
+  }
+  [data-theme] .sidebar[data-rail="true"] .sidebar__me--rail > :is(.ac-btn, .sidebar__bell):hover {
+    background: color-mix(in srgb, var(--dg-luz) 8%, transparent);
+  }
+}
+
+/* ── A sticker is the agent's TALOS (`AgentSticker`, ADR 0091): it has no arms, so a mood is its face plus a small
+   motion of its own. A wave is one hop that holds; a celebration bounces; a "wow" floats. Still with less motion. ── */
+.ac-sticker--bot {
+  display: inline-grid;
+  place-items: center;
+}
+.ac-sticker--bot > .ac-bot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 90%;
+}
+.ac-sticker--bot:is([data-mood="wave"], [data-mood="deal"]) > .ac-bot {
+  animation: db-sticker-hop 1.1s var(--dg-ease, ease-in-out) 0.2s 2 both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-sticker--bot:is([data-mood="celebrate"], [data-mood="love"]) > .ac-bot {
+    animation: db-sticker-hop 0.9s var(--dg-ease, ease-in-out) infinite;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-sticker--bot[data-mood="wow"] > .ac-bot {
+    animation: db-sticker-float 2.4s var(--dg-ease, ease-in-out) infinite;
+  }
+}
+.ac-sticker--bot[data-once] > .ac-bot {
+  animation-iteration-count: 1;
+}
+@keyframes db-sticker-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-6%) rotate(-4deg);
+  }
+  60% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+@keyframes db-sticker-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-sticker--bot > .ac-bot {
+    animation: none;
+  }
+}
+
+/* ── The channel's greeting of a new day (ChannelWelcome): the portal's glass panel, not the blue pixel sky (§11, no
+   decorative gradients). Words in the stage's ink, the title in Space Grotesk; the only color is the green's faint light
+   behind the bots on the right, where the Doug stands. The bots sit whole inside the panel. ── */
+[data-theme] .sky-welcome {
+  height: auto;
+  min-height: 148px;
+  display: flex;
+  align-items: center;
+  border-radius: 22px;
+  background:
+    radial-gradient(42% 120% at 100% 100%, color-mix(in srgb, var(--db-verde-acento) 9%, transparent), transparent 70%),
+    var(--dg-glass-card), var(--db-palco-2);
+  box-shadow: var(--dg-edge);
+  color: var(--ink);
+}
+[data-theme] .sky-welcome .ac-sky {
+  display: none;
+}
+[data-theme] .sky-welcome__text {
+  gap: var(--dg-s2);
+  padding: var(--dg-s6);
+}
+[data-theme] .sky-welcome__when {
+  font: 600 11px / 14px var(--db-f-texto);
+  letter-spacing: 0.12em;
+  color: var(--db-texto-leve);
+}
+[data-theme] .sky-welcome__title {
+  font-family: var(--db-f-titulo);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--db-texto);
+}
+[data-theme] .sky-welcome__lead {
+  color: var(--db-texto-2);
+  font-size: 14px;
+}
+[data-theme] .sky-welcome__crew {
+  top: 50%;
+  bottom: auto;
+  right: 72px;
+  transform: translateY(-50%);
+  align-items: center;
+}
+[data-theme] .sky-welcome__close {
+  top: 12px;
+  right: 12px;
+  border-radius: 999px;
+  background: var(--dg-pill);
+  color: var(--db-texto-2);
+  box-shadow: var(--dg-edge);
+  transition:
+    background-color 0.18s var(--dg-ease),
+    color 0.18s var(--dg-ease);
+}
+[data-theme] .sky-welcome__close:hover {
+  background: var(--dg-pill-hover);
+  color: var(--db-texto);
+}
+html[data-theme]:not([data-pointer]) .sky-welcome__close:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--db-palco),
+    0 0 0 4px var(--focus-color);
+}
+
+/* ── Widgets (ADR 0135): glass in the bot's own color, no pixels (§1 the color comes from the bots, §11 no pixel art).
+   `widgetTileVars` gives the bot's color as `--wg-f` and its line as `--wg-s`; a fill is a piece of glass as a
+   routine's runs are (the color, a light on its top, the depth at its foot), never a dither. ── */
+[data-theme] {
+  --wg-glass-up: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.3));
+}
+/* A refresh and a build: a hairline of the bot's light running along the card's top, inside its corners. */
+[data-theme] .wg__sweep {
+  right: var(--r-outer, 24px);
+  left: var(--r-outer, 24px);
+  height: 2px;
+  border-radius: 999px;
+}
+[data-theme] .wg__sweep::before {
+  background: linear-gradient(90deg, transparent, var(--wg-s), transparent);
+  image-rendering: auto;
+  animation-duration: 1.6s;
+  animation-timing-function: var(--dg-ease, ease-in-out);
+}
+/* Being built: thin bars of glass, round-ended, a light walking across them. The box shows the whole bars that fit
+   its width (the rest wrap under it, out of sight), spread from edge to edge. */
+.wk-build__glass {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: space-between;
+  column-gap: 4px;
+  overflow: hidden;
+  border-radius: 0;
+}
+.wk-build__glass > i {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  width: 6px;
+  height: 100%;
+}
+.wk-build__glass > i::after {
+  content: "";
+  width: 100%;
+  height: var(--h);
+  border-radius: 999px;
+  background: var(--wg-glass-up), var(--wg-f, var(--db-texto-3));
+  opacity: 0.22;
+  /* One lap of the light every 24 bars (`GLASS_WAVE`), so it passes from one stretch to the next without a seam. */
+  animation: wk-glass-walk 1.9s var(--dg-ease, ease-in-out) infinite;
+  animation-delay: calc(var(--i) * 1.9s / 24 - 1.9s);
+}
+.wk-build__glass[data-still] > i::after {
+  opacity: 0.4;
+  animation: none;
+}
+@keyframes wk-glass-walk {
+  0%,
+  55%,
+  100% {
+    opacity: 0.22;
+  }
+  22% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-build__glass > i::after {
+    opacity: 0.4;
+    animation: none;
+  }
+}
+/* Bars and a goal's progress: glass, no outline. */
+[data-theme] .wk-bar__b {
+  border: 0;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--wg-glass-up), var(--wg-f);
+  image-rendering: auto;
+}
+[data-theme] .wk-goal__track {
+  border-radius: 999px;
+  background: var(--dg-pill);
+  box-shadow: inset 0 0 0 1px var(--dg-rim);
+}
+[data-theme] .wk-goal__fill {
+  border: 0;
+  border-radius: 999px;
+  background: var(--wg-glass-up), var(--wg-f);
+  image-rendering: auto;
+}
+/* A chart in a message (apps/web ChartBlock): the card is the panel's glass card, and what it draws is glass in the
+   writing bot's color (`--chart-c`, its bars; the line and the ring take it from the code), never a dither. */
+[data-theme] .chart-card {
+  border-radius: 24px;
+  background: var(--dg-glass-card);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 3.9%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 7.1%, transparent);
+}
+[data-theme] .chart-card__titles b {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+[data-theme] .chart-bar__rail,
+[data-theme] .chart-bar__fill {
+  border-radius: 999px;
+}
+[data-theme] .chart-bar__rail {
+  background: var(--dg-pill);
+  box-shadow: inset 0 0 0 1px var(--dg-rim);
+}
+[data-theme] .chart-bar__fill {
+  background: var(--wg-glass-up), var(--chart-c, var(--db-texto-3));
+}
+[data-theme] .chart-bar__value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+[data-theme] .chart-line__wash {
+  opacity: 0;
+  transition: opacity 0.5s 0.2s;
+}
+[data-theme] .chart-line__wash[data-shown="true"] {
+  opacity: 1;
+}
+[data-theme] .chart-pie__well {
+  stroke: var(--dg-pill);
+}
+[data-theme] .chart-pie__slice {
+  transition: stroke-dasharray 0.7s var(--out);
+}
+[data-theme] :is(.chart-legend i, .chart-pie__legend i) {
+  border-radius: 999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme] :is(.chart-line__wash, .chart-pie__slice) {
+    transition: none;
+  }
+}
+/* A color pick (a role, a project, an agent group) and a role's mark: round drops of glass (`colorFace`), never a
+   pixel tile. The picked one keeps the ring, as round as the drop. */
+[data-theme] .roles-colors {
+  gap: 8px;
+}
+[data-theme] .roles-color {
+  border-radius: 999px;
+  image-rendering: auto;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 14%, transparent);
+}
+[data-theme] .roles-color[aria-checked="true"] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--dg-luz) 14%, transparent),
+    0 0 0 2px var(--stack-ring, var(--raised)),
+    0 0 0 4px var(--ink);
+}
+[data-theme] .ac-rolemark {
+  image-rendering: auto;
+}
+/* A board's thumbnail: each widget a small pane of its bot's glass. */
+[data-theme] .db-thumb__tile:not(.db-thumb__tile--empty) {
+  border: 0;
+  background: var(--wg-tile);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 14%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--wg-f) 40%, transparent);
+  image-rendering: auto;
+  opacity: 1;
+}
+/* Where a card would land while organizing: a well of glass, no checker. */
+[data-theme] .wb-spot {
+  background: color-mix(in srgb, var(--dg-luz) 3.5%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--dg-luz) 14%, transparent);
+  image-rendering: auto;
+}
+/* New widget: the card stands on the stage itself, no dotted ground. */
+[data-theme] .nw-stage {
+  background: var(--db-palco);
+  box-shadow: inset 0 0 0 1px var(--db-vidro-borda);
+}
+
+/* ── The team on its stage (TeamScene: Connect an AI, the beta notice, the feedback form, the model picker): with the
+   pixel art off (`PIXEL_ART`) only the scene's fallback night blue was left. The Doug's glass instead, as the
+   channel's greeting above: graphite, the green only as a faint light behind the AI's mark on the right. ── */
+[data-theme] .team-scene {
+  background:
+    radial-gradient(40% 130% at 85% 100%, color-mix(in srgb, var(--db-verde-acento) 9%, transparent), transparent 70%),
+    var(--dg-glass-card), var(--db-palco-2);
+}
+/* A band of its own (the connect step's) has the glass edge; a dialog's hero ends on a hairline over its words. */
+[data-theme] .team-scene.connect-scene {
+  box-shadow: var(--dg-edge);
+}
+[data-theme] .arrival-hero {
+  border-bottom: 1px solid var(--line);
+}
+[data-theme] .arrival-hero__close {
+  border-radius: 999px;
+  background: var(--dg-pill);
+  color: var(--db-texto-2);
+  box-shadow: var(--dg-edge);
+}
+[data-theme] .arrival-hero__close:hover {
+  background: var(--dg-pill-hover);
+  color: var(--db-texto);
+}
+/* What the night sky drew in white (the beta word, "+12", the trail to the AI) takes the stage's ink, so it reads on
+   the light theme's glass too. */
+[data-theme] :is(.arrival-beta__word, .team-scene__more) {
+  color: var(--db-texto);
+}
+[data-theme] .team-scene__trail i {
+  background: color-mix(in srgb, var(--db-texto) 25%, transparent);
+}
+/* Connected: the trail lights in the green. */
+[data-theme] .team-scene__trail[data-state="done"] i {
+  background: var(--db-verde-acento);
+}
+
+/* ── The team sidebar, one column of rows (the owner's choice of 2026-11-15): the signature with Agora, the bell and
+   the collapse; the person flat under it; Go to… beside the tools' grid; the tools the team opens all day as named
+   rows; no dock at the foot. Rows are list rows (8 above and below a 20 line: 36). ── */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__brand-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--dg-s1);
+}
+[data-theme]
+  .sidebar:not([data-rail="true"])
+  .sidebar__brand-acts
+  > :is(.sidebar__agora, .sidebar__bell, .sidebar__collapse) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--db-texto-2);
+  background: none;
+  box-shadow: none;
+}
+[data-theme]
+  .sidebar:not([data-rail="true"])
+  .sidebar__brand-acts
+  > :is(.sidebar__agora, .sidebar__bell, .sidebar__collapse):hover {
+  color: var(--db-texto);
+  background: none;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__brand-acts > .sidebar__bell > .sidebar__unread {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+}
+/* The person: no card, the face and the two lines straight on the sidebar, its hover the rows' own. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__org--head {
+  min-height: 0;
+  padding: var(--dg-s1);
+  margin-inline: calc(-1 * var(--dg-s1));
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__org--head:hover {
+  background: var(--side-hover);
+}
+/* Go to… and the grid's button: one height, 8 apart. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dg-s2);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__launch.ac-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 12px;
+  color: var(--db-texto);
+  background: var(--plate-soft);
+  box-shadow: none;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__launch.ac-btn:is(:hover, [data-state="open"]) {
+  background: var(--plate);
+}
+/* The tools as rows: the icon in the text's colour, the open one on a soft plate with its icon in the green. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item {
+  min-height: 36px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item > .ac-icon {
+  color: var(--db-texto-2);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item {
+  color: var(--db-texto);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item[data-status="active"] {
+  background: var(--plate-soft);
+  box-shadow: none;
+  font-weight: 700;
+}
+/* No green ring nor edge mark on the open tool: the plate and its green icon say it. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item[data-status="active"]::after {
+  content: none;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item[data-status="active"] > .ac-icon {
+  color: var(--db-verde-acento);
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item > :is(.ac-count, .ac-countchip) {
+  margin-left: auto;
+}
+/* The channels and the people: list rows too (36), so the list reads lighter. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__scroll .sidebar__item:not(:has(.ac-avatar)) {
+  min-height: 36px;
+}
+
+/* The grid of every tool: 5 to a row (each group one row), an icon on its plate (40, its corner 12) and the name under it. */
+.sidebar__launcher {
+  width: 432px;
+  max-width: calc(100vw - 16px);
+  padding: var(--dg-s3, 12px);
+}
+.sidebar__launcher-group + .sidebar__launcher-group {
+  margin-top: var(--dg-s2, 8px);
+  padding-top: var(--dg-s2, 8px);
+  border-top: 1px solid var(--line);
+}
+.sidebar__launcher-head {
+  margin: 4px 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.sidebar__launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.sidebar__launcher-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.sidebar__launcher-tile:is(:hover, :focus-visible) {
+  background: var(--side-hover);
+}
+.sidebar__launcher-tile[data-status="active"] .sidebar__launcher-icon {
+  color: var(--db-verde-acento, currentColor);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.sidebar__launcher-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--plate-soft);
+}
+.sidebar__launcher-icon > .ac-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+}
+/* Names wrap between words, never inside one ("Gerenciador / de tarefas"). */
+.sidebar__launcher-name {
+  overflow-wrap: break-word;
+}
+/* A phone's screen: four to a row, so every name keeps its longest word whole. */
+@media (max-width: 640px) {
+  .sidebar__launcher-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.sidebar__launcher-create {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sidebar__launcher-new {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--plate-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar__launcher-new:hover {
+  background: var(--plate);
+}
+.sidebar__launcher-new > .ac-icon {
+  flex: none;
+  color: var(--ink2);
+}
+.sidebar__launcher-customize {
+  display: block;
+  margin: 12px 4px 2px;
+}
+/* The pinned faces under the rows: 40, so the top stays lighter than the list. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero .ac-avatar {
+  width: 40px;
+  height: 40px;
+}
+
+/* ── A denser sidebar (the owner's note of 2026-11-17: the top took too much room): the top's parts 10 apart and the
+   person's block 44 high, so the list gets the height. The pinned row leads the list and scrolls away with it
+   (Sidebar.tsx), 8 under the list's top so the open face's glow (14 out) is never cut by the scroller's edge. ── */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__top {
+  gap: 10px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__head-row > .sidebar__org--head {
+  min-height: 44px;
+  padding-block: 6px;
+}
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero {
+  padding: var(--dg-s2) 0 0;
+}
+/* The denser rows only for a mouse on a wide screen: these rules are unlayered and loaded last, so they would beat
+   the touch rules (layout.css, in the base layer) that keep a finger's rows 36 to 40 high on phones and tablets.
+   There the tools are 28 high and 0 apart, the pinned faces 28, Go to… and the grid's button 34. */
+@media (min-width: 761px) and (pointer: fine) {
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav {
+    gap: 0;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item {
+    min-height: 28px;
+    font-size: 13.5px;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__nav .sidebar__item > .ac-icon {
+    width: 20px;
+    height: 20px;
+    padding: 2px;
+  }
+  /* The 28 faces' glow reaches 8 out: 4 above the row and the link's 4 keep it whole. */
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero {
+    padding: var(--dg-s1) 0 0;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero-link,
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero-link:hover,
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero-link[data-status="active"] {
+    gap: 3px;
+    padding: 4px 2px 0;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero .ac-avatar {
+    width: 28px;
+    height: 28px;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero-face::after {
+    inset: -8px;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero-face > :is(.ac-count, .sidebar__unread) {
+    top: -5px;
+    left: -8px;
+  }
+  /* Smaller type, still the whole name: on two lines when it needs them, never cut with an ellipsis. */
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__hero-name {
+    font-size: 10.5px;
+    line-height: 14px;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump {
+    height: 34px;
+    min-height: 34px;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__jump .ac-kbd {
+    height: 20px;
+    min-width: 20px;
+  }
+  [data-theme] .sidebar:not([data-rail="true"]) .sidebar__launch.ac-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+/* The "N working" line at the foot: no room of its own under the list beyond its line. */
+[data-theme] .sidebar:not([data-rail="true"]) .sidebar__working {
+  padding: 2px var(--dg-s3) 0;
+}
+
+/* ── A client's highlight (ADR doug-0032) ──
+   A server deployed for one client paints its own color, set as `--client-accent` on <html> from its `config.json`
+   (`clients/<code>/config.json`, `product.accent`). It stands where the identity puts the green on the screen's own
+   accents (the highlighted words, `--accent-text`, and the focus ring, `--focus-color`), never on the bots: a bot's
+   color is its own. The color must stand at least 3:1 on both of the identity's stages (`#0a0a0a` and `#fafafa`),
+   whatever theme is on: that is what the config refuses a darker or lighter one for.
+
+   A server with no client never sets the variable, so every rule here falls back to the identity's green.
+
+   A part of the page that themes itself (`data-theme` further down, a landing's own) re-reads the kit's tokens, and
+   those name the green again from its own theme. `data-client-accent` on <html> says a client's color is set (the web
+   sets it with the variable and drops it with it), and only then does that color reach a nested part: whichever theme
+   it is in, it reads the client's accent from the root, which is why the config checks it on both stages. Without a
+   client the attribute is absent, every rule here is the green it was, and a nested part keeps its own theme's. */
+html:root {
+  --client-accent: var(--db-verde-acento);
+  --accent-text: var(--client-accent);
+  --focus-color: var(--client-accent);
+}
+html[data-client-accent] [data-theme] {
+  --accent-text: var(--client-accent);
+  --focus-color: var(--client-accent);
+}
+
+/* ── A failed run's actions: "Copy details" beside the close ×, both in the row's last column, 8 apart, hung over the
+   reason's first line as the × alone was (the kit's `.ac-msg__error-row > .ac-btn--icon`). ── */
+[data-theme] .ac-msg__error-row > .ac-msg__error-acts {
+  display: flex;
+  gap: var(--space-2);
+  margin-block: calc((var(--msg-line) - var(--control-h-sm)) / 2);
+}
+@media (max-width: 480px) {
+  [data-theme] .ac-msg__error-row:has(> .ac-msg__error-acts) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+  [data-theme] .ac-msg__error-row > .ac-msg__error-acts {
+    grid-column: 1;
+    margin-block: 0;
+    margin-inline-start: calc(16px + 6px - var(--ghost-plate));
+  }
+}
+
+/* ── A failed run's way back ("Tentar novamente", "Tentar em outro modelo"): a line of its own under the reason (and
+   under its fix), where the words start, as the fix's button does. ── */
+[data-theme] .ac-msg__error-row > .ac-msg__retry {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  margin-inline-start: calc(16px + 6px);
+}
+@media (max-width: 480px) {
+  [data-theme] .ac-msg__error-row > .ac-msg__retry {
+    margin-block-start: var(--space-1);
+  }
+}
+
+/* ── Creating an agent that runs long: the line that says it is still going. Alone on the narrow footer, it takes
+   the row above Create. ── */
+[data-theme] .nac__slow {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+[data-theme] .nac__foot--create > .nac__slow {
+  flex: 1 1 100%;
+}
+
+/* ── A connector's one-color mark on the dark plate: a deep brand color (Atlassian's blue, Datadog's purple) sank
+   under 3:1 against it, so it leans a quarter toward the ink, as a link's pill already does (layout.css). Measured on
+   the catalog: the faintest mark goes from 1.87 to 3.25. ── */
+[data-theme="dark"] .connector-icon__mark {
+  background: color-mix(in srgb, var(--connector-color, var(--ink)) 75%, var(--ink));
+}
+
+/* ── Browser card in chat: minimal neutral window aligned with the Doug surface tokens ── */
+[data-theme] .brw-ac.brw-mf {
+  padding: 0;
+  border-radius: var(--db-r-3);
+  background: color-mix(in srgb, var(--dg-luz) 2%, var(--db-palco-2));
+  background-size: auto;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 6%, transparent),
+    0 0 0 1px var(--db-vidro-borda),
+    var(--db-sombra);
+}
+[data-theme] .brw-ac.brw-mf.is-working {
+  animation: brw-grow-in 0.24s var(--out);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme] .brw-ac.brw-mf.is-working {
+    animation: none;
+  }
+}
+[data-theme] .brw-ac.brw-mf.is-control {
+  background: color-mix(in srgb, var(--dg-luz) 2%, var(--db-palco-2));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 6%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--db-verde-acento) 42%, var(--db-linha-2)),
+    var(--db-sombra);
+}
+[data-theme] .brw-mf > .brw-mf__top + * {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+[data-theme] .brw-mf > :last-child:not(.brw-mf__top) {
+  border-bottom-left-radius: var(--db-r-3);
+  border-bottom-right-radius: var(--db-r-3);
+}
+[data-theme] .brw-mf > .brw-mf__top + .brw-ac__body > .brw-ac__stage::after {
+  box-shadow: none;
+}
+
+/* Top browser toolbar: live indicator, recessed omnibox, fixed actions */
+[data-theme] .brw-mf__top {
+  min-height: 44px;
+  padding: 8px 10px;
+  gap: 8px;
+  border-radius: var(--db-r-3) var(--db-r-3) 0 0;
+  background: color-mix(in srgb, var(--dg-luz) 3%, var(--db-palco-2));
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+[data-theme] .brw-mf__top:has(.brw-mf__over.is-pinned) {
+  flex-wrap: wrap;
+}
+[data-theme] .brw-mf__top .ac-btn--ghost {
+  color: var(--muted);
+}
+[data-theme] .brw-mf__top .ac-btn--ghost:hover,
+[data-theme] .brw-mf__top .ac-btn--ghost[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--plate);
+}
+[data-theme] .brw-mf__top .ac-btn--ghost:active:not(:disabled) {
+  background: var(--plate);
+}
+[data-theme] .brw-mf__top .ac-btn--ghost:disabled {
+  color: var(--faint);
+  background: transparent;
+}
+[data-theme] .brw-mf__top .ac-btn--ghost.ac-btn--glyph:hover {
+  background: transparent;
+}
+[data-theme] .brw-mf__top .ac-btn--ghost.ac-btn--glyph:hover::before {
+  background: var(--plate);
+}
+[data-theme] .brw-mf__top .ac-btn--sm {
+  height: 28px;
+  border-radius: var(--db-r-1);
+}
+[data-theme] .brw-mf__top .ac-btn--sm.ac-btn--icon {
+  width: 28px;
+}
+[data-theme] .brw-mf__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--db-linha-3);
+}
+[data-theme] .brw-mf__dot.is-live {
+  background: var(--mf-bot, var(--db-verde-acento));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--mf-bot, var(--db-verde-acento)) 48%, transparent);
+}
+[data-theme] .brw-mf__dot.is-control {
+  background: var(--db-verde-acento);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--db-verde-acento) 45%, transparent);
+}
+[data-theme] .brw-mf__site {
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 9px;
+  gap: 7px;
+  border-radius: var(--db-r-1);
+  background: var(--db-palco);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-theme] .brw-mf__site b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+[data-theme] .brw-mf__site .brw-ac__path {
+  color: var(--faint);
+  font-weight: 400;
+}
+[data-theme] .brw-mf__site > .ac-icon {
+  color: var(--muted);
+  flex: none;
+}
+[data-theme] :is(.brw-mf, .brw-mf-end) .brw-site-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--dg-luz) 8%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: 9px;
+}
+[data-theme] :is(.brw-mf, .brw-mf-end) .brw-site-icon:has(img) {
+  background: var(--site-paper);
+}
+[data-theme] .brw-mf__top > .brw-mf__over {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  gap: var(--dg-s2);
+  flex: none;
+}
+[data-theme] .brw-mf__top > .brw-mf__over:empty {
+  display: none;
+}
+[data-theme] .brw-mf__top > .brw-mf__over.is-pinned {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+@media (max-width: 480px) {
+  [data-theme] .brw-mf__top {
+    flex-wrap: wrap;
+    row-gap: var(--dg-s2);
+  }
+  [data-theme] .brw-mf__site {
+    flex: 1 1 160px;
+  }
+  [data-theme] .brw-mf__top > .brw-mf__over {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}
+@media (hover: none) {
+  [data-theme] .brw-mf:has(.brw-mf__now:hover > .brw-mf__hist) .brw-mf__top > .brw-mf__over:not(.is-pinned) {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+[data-theme] .brw-mf__now--icon {
+  width: 28px;
+  height: 28px;
+  max-width: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--db-r-1);
+  background: color-mix(in srgb, var(--dg-luz) 5.5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  cursor: pointer;
+}
+[data-theme] .brw-mf__now--icon:hover {
+  color: var(--ink);
+  background: var(--plate);
+}
+[data-theme] .brw-mf__now-btn {
+  all: unset;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  cursor: pointer;
+}
+html:not([data-pointer]) .brw-mf__now--icon:has(> .brw-mf__now-btn:focus-visible) {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+html:not([data-pointer]) .brw-mf__now--icon:has(> .brw-mf__now-btn:focus-visible) .brw-mf__hist {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.18s 0.12s,
+    transform 0.3s var(--spring, ease) 0.12s,
+    visibility 0s 0.12s;
+}
+
+/* Dark-native blank stage, compact dot-matrix blocked canvas, elevated cover pill */
+[data-theme] .brw-ac__page--blank {
+  background-color: var(--db-palco);
+}
+[data-theme] .brw-skel i {
+  background: color-mix(in srgb, var(--dg-luz) 8%, transparent);
+}
+[data-theme] .brw-mf.is-empty-stage .brw-ac__page--blank {
+  aspect-ratio: auto;
+  min-height: 224px;
+  background-image: radial-gradient(color-mix(in srgb, var(--dg-luz) 9%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+[data-theme] .brw-mf.is-empty-stage .brw-dim:not(.brw-dim--sky) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 20px 16px;
+}
+[data-theme] .brw-mf .brw-dim__box {
+  padding: 16px 18px;
+  gap: 9px;
+  border-radius: 14px;
+  max-width: 320px;
+  background: color-mix(in srgb, var(--db-palco-3) 94%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 6%, transparent),
+    0 0 0 1px var(--db-vidro-borda),
+    var(--db-sombra);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+[data-theme] .brw-dim__tile {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--dg-luz) 5.5%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 6%, transparent),
+    inset 0 0 0 1px var(--line);
+  color: var(--muted);
+}
+[data-theme] .brw-mf .brw-dim__box small {
+  text-wrap: balance;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Slim bottom status footer and upward steps popover */
+[data-theme] .brw-mf > .brw-mf__foot:last-child {
+  position: relative;
+  z-index: 2;
+  padding: 7px 11px;
+  background: color-mix(in srgb, var(--dg-luz) 1.5%, var(--db-palco-2));
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--db-r-3) var(--db-r-3);
+  overflow: visible;
+}
+[data-theme] .brw-mf__foot .brw-mf__now {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  max-width: none;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: default;
+}
+[data-theme] .brw-mf__foot .brw-mf__now[tabindex="0"] {
+  cursor: pointer;
+}
+[data-theme] .brw-mf__foot .brw-mf__dot {
+  width: 6px;
+  height: 6px;
+}
+[data-theme] .brw-mf__now-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-theme] .brw-mf__foot .ac-who > .ac-avatar {
+  display: none;
+}
+[data-theme] .brw-mf__foot .ac-who > b {
+  color: var(--ink2);
+  font-weight: 600;
+}
+[data-theme] .brw-mf__steps-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  overflow: visible;
+  color: var(--ink2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+[data-theme] .brw-mf__steps-hint .ac-icon {
+  width: 12px;
+  height: 12px;
+}
+html:not([data-pointer]) .brw-mf .brw-mf__now:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+[data-theme] .brw-mf__foot .brw-mf__hist {
+  top: auto;
+  bottom: 100%;
+  right: 0;
+  padding-top: 0;
+  padding-bottom: 8px;
+  transform: translateY(4px) scale(0.98);
+  transform-origin: bottom right;
+}
+[data-theme] .brw-mf__foot .brw-mf__now:hover .brw-mf__hist,
+html:not([data-pointer]) .brw-mf__foot .brw-mf__now:focus-visible .brw-mf__hist {
+  transform: none;
+}
+
+/* Post-run trail and folded stack lines */
+[data-theme] .brw-ac.brw-trail.brw-mf-end,
+[data-theme] .brw-ac.brw-trail.brw-mf-end.is-open,
+[data-theme] .brw-stack__line {
+  border-radius: var(--db-r-2);
+  background: var(--db-palco-2);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--dg-luz) 5%, transparent),
+    0 0 0 1px var(--db-vidro-borda);
+}
+[data-theme] .brw-ac.brw-trail.brw-mf-end .brw-mf-end__log {
+  border-radius: var(--db-r-1);
+  background: var(--db-palco);
+  box-shadow: inset 0 0 0 1px var(--line);
+}

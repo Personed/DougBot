@@ -1,0 +1,215 @@
+/* The Doug's moving face (docs/adr/doug-0060-animations.md): transform and opacity only, one element each, nothing
+   with prefers-reduced-motion. The numbers are the phone's (packages/ui/src/motion/doug-face.ts). */
+.db-face {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.db-face--logo {
+  overflow: hidden;
+  border-radius: 28%;
+}
+.db-face img,
+.db-face__head,
+.db-face__head svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.db-face img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.db-face__head svg {
+  overflow: visible;
+}
+.db-face__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Only for who doesn't ask for less motion: otherwise the face stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  /* A face change: the eyes open into the new shape (180 ms, the phone's squash). */
+  .db-face--alive .db-face__eye {
+    animation: db-face-open 0.18s ease-out both;
+  }
+  /* His own blinks, every 4.2 s, each face out of step (--db-face-delay). */
+  .db-face--alive:is(.db-face--idle, .db-face--lookLeft, .db-face--lookRight, .db-face--surprised, .db-face--thinking)
+  .db-face__eye {
+    animation:
+      db-face-open 0.18s ease-out both,
+      db-face-blink 4.2s linear var(--db-face-delay, 0s) infinite;
+  }
+  /* Thinking: the eyes drift up and side to side. Sleeping: the head breathes. */
+  .db-face--alive.db-face--thinking .db-face__head svg {
+    animation: db-face-drift 2.4s ease-in-out infinite alternate;
+  }
+  .db-face--alive.db-face--sleeping .db-face__head {
+    animation: db-face-breathe 3.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes db-face-open {
+  from {
+    transform: scaleY(0.1);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes db-face-blink {
+  0%,
+  95% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.1);
+  }
+  98%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes db-face-drift {
+  from {
+    transform: translate(-1.2%, -1%);
+  }
+  to {
+    transform: translate(1.2%, -1.6%);
+  }
+}
+@keyframes db-face-breathe {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(1.2%);
+  }
+}
+
+/* The Doug walking into his tile (DougStage, motion/doug-stage.ts; docs/adr/doug-0060-animations.md, addendum
+   2026-11-29): the tile's size, its overflow visible so he walks and jumps outside it. The glow around the tile and the
+   light on the floor under him are the brand's lime; on a light ground the floor's is a deeper green. */
+.db-stage {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.db-stage__glow {
+  fill: #d97706;
+}
+.db-stage__floor {
+  fill: #d97706;
+}
+[data-theme="light"] .db-stage__floor {
+  fill: #92400e;
+}
+
+/* The Doug's small scenes (DougScenes, motion/doug-scenes.ts; docs/adr/doug-0060-animations.md, addendum 2026-11-30):
+   the "z"s of his nap and the "?" of a page not found in the brand's lime, the confetti of a workspace made, and the
+   tile a workspace without a logo turns into (its color from the host, `--their-color`). */
+.db-scene {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.db-scene__z,
+.db-scene__ask {
+  fill: #d97706;
+  font-family: var(--db-f-titulo, "Space Grotesk Variable", "Space Grotesk", sans-serif);
+  font-weight: 800;
+}
+[data-theme="light"] :is(.db-scene__z, .db-scene__ask) {
+  fill: #92400e;
+}
+.db-scene__bit {
+  fill: #d97706;
+}
+.db-scene__bit--light {
+  fill: #fbbf24;
+}
+.db-scene__their-tile {
+  fill: var(--their-color, #7c5cff);
+}
+.db-scene__initial {
+  fill: #fff;
+  font-family: var(--db-f-titulo, "Space Grotesk Variable", "Space Grotesk", sans-serif);
+  font-weight: 800;
+}
+.db-scene__cable {
+  stroke: #d97706;
+}
+.db-scene__lens {
+  fill: rgba(255, 255, 255, 0.08);
+  stroke: #d97706;
+}
+[data-theme="light"] :is(.db-scene__cable, .db-scene__lens) {
+  stroke: #92400e;
+}
+
+/* A message sent (Composer, docs/adr/doug-0060-animations.md): the send button pops where it is, 1 → 1.12 → 1 in about
+   220 ms, with a soft lime glow behind it that swells and fades. Two names for one animation, so a send right after
+   another plays it again. Reduced motion: the glow's fade alone. */
+.ac-composer__send[data-sent] {
+  position: relative;
+  /* Its own layer: the glow paints behind the glyph but over what is under the composer. */
+  isolation: isolate;
+}
+.ac-composer__send[data-sent]::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(217, 119, 6, 0.55), rgba(217, 119, 6, 0));
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-composer__send[data-sent="a"] {
+    animation: db-send-a 0.22s ease-out;
+  }
+  .ac-composer__send[data-sent="b"] {
+    animation: db-send-b 0.22s ease-out;
+  }
+}
+.ac-composer__send[data-sent="a"]::after {
+  animation: db-send-glow-a 0.6s ease-out;
+}
+.ac-composer__send[data-sent="b"]::after {
+  animation: db-send-glow-b 0.6s ease-out;
+}
+@keyframes db-send-a {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes db-send-b {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes db-send-glow-a {
+  30% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes db-send-glow-b {
+  30% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}

@@ -1,0 +1,406 @@
+/*
+ * Decisões as the mock (docs/adr/doug-0055-redesign-vidro.md §9): the title, its chips and a small search on one row,
+ * then everything as two columns of glass rows (a picture or an icon, the words, one action), the clients' change
+ * requests and the team's ideas under labels. The glass is the redesign's faked one (`.vd-card`, §12): no blur here.
+ */
+
+/* ── Head: title, chips, search ── */
+.dc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  margin: 0 0 16px;
+}
+.dc-head__title {
+  margin: 0;
+  font-family: var(--db-f-titulo);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--vd-ink);
+}
+.dc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s var(--out);
+}
+.dc-chip:hover {
+  color: var(--vd-ink);
+}
+.dc-chip[aria-pressed="true"] {
+  background: var(--vd-green);
+  box-shadow: var(--vd-green-shadow);
+  color: var(--vd-on-green);
+  font-weight: 600;
+}
+html:not([data-pointer]) .dc-chip:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.dc-head__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.dc-search.ac-searchfield {
+  width: 220px;
+  border-radius: 999px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+}
+
+/* ── Sections and the two columns ── */
+.dc-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dc-section__more {
+  margin: 22px 6px 10px;
+  color: var(--vd-ink-2);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.dc-section__more:hover {
+  color: var(--vd-ink);
+}
+.dc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── A row: lead, words, action ── */
+.dc-item {
+  min-width: 0;
+  border-radius: 22px;
+  outline: none;
+}
+/* Open, its whole card takes the page's width under it. */
+.dc-item.is-open {
+  grid-column: 1 / -1;
+}
+html:not([data-pointer]) .dc-item:focus-visible > .dc-row,
+html:not([data-pointer]) .dc-row__main:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.dc-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 14px;
+}
+.dc-row__main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 13px;
+  row-gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dc-row__lead,
+.dc-row__mark {
+  grid-column: 1;
+  grid-row: 1;
+}
+.dc-row__lead {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink);
+}
+.dc-row__lead--pic {
+  border-radius: 14px;
+  background: var(--vd-base);
+  box-shadow: inset 0 0 0 1px var(--vd-hair);
+}
+.dc-row__lead--pic > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* An agent's own face is the lead itself, at the tile's size. */
+.dc-row__lead:has(> .ac-avatar) {
+  overflow: visible;
+}
+.dc-row__lead:has(> .ac-avatar--lg) {
+  background: none;
+  box-shadow: none;
+}
+.dc-row__lead > .ac-avatar--lg {
+  width: 52px;
+  height: 52px;
+}
+/* A client's mark: its initials in a small round, as the mock's. */
+.dc-row__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.dc-row__mark > .portal-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+}
+.dc-row__text {
+  display: contents;
+}
+.dc-row__title {
+  grid-column: 2;
+  grid-row: 1;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-block-start: calc(var(--cap-top) - 9.45px);
+  color: var(--vd-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+@supports (top: 1lh) {
+  .dc-row__title {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.dc-row__title b {
+  font-weight: 600;
+}
+.dc-row__meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  overflow: hidden;
+  color: var(--vd-ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dc-row__act {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+/* The row's own button: a glass pill as the mock's, the lime one for what decides (an approval's Aprovar). */
+.dc-row :is(.dc-row__act .ac-btn, .ac-btn.dc-row__act):not(.ac-btn--primary) {
+  border-color: transparent;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink);
+}
+.dc-row :is(.dc-row__act .ac-btn, .ac-btn.dc-row__act) {
+  height: 34px;
+  padding-inline: 15px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.dc-row :is(.dc-row__act .ac-slide, .ac-slide.dc-row__act, .dc-row__acts > .ac-slide) {
+  --slide-h: 34px;
+  min-width: 184px;
+}
+.dc-item__card {
+  margin-top: 8px;
+}
+
+/* Arriving and leaving, as the inbox's cards. */
+.dc-item.is-new {
+  animation: dc-in 0.3s var(--out) both;
+}
+.dc-item.is-leaving {
+  opacity: 0;
+  transform: translateX(16px);
+  transition:
+    opacity 0.18s var(--out),
+    transform 0.18s var(--out);
+}
+@keyframes dc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-item.is-new {
+    animation: none;
+  }
+  .dc-item.is-leaving {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* A phone's width (the phone mock's s=dec): one column, a small search beside the title, the chips under them. */
+@media (max-width: 760px) {
+  .dc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dc-head__end {
+    order: 1;
+    min-width: 0;
+  }
+  .dc-chips {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .dc-search.ac-searchfield {
+    width: 132px;
+  }
+  .dc-row {
+    gap: 10px;
+    padding: 12px;
+  }
+  .dc-row__main {
+    gap: 10px;
+  }
+  .dc-row__lead {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .dc-row__lead > .ac-avatar--lg {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* A change request's two actions: "Passar p/ <agent>" in lime, "Abrir" in glass beside it. */
+.dc-row__acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 760px) {
+  /* A phone's width: the row itself opens the card, so "Abrir" steps aside for the hand-off. */
+  .dc-row__acts > .dc-row__act:not(.ac-btn--primary):not(:only-child) {
+    display: none;
+  }
+}
+
+/*
+ * A phone (phone.html?s=dec): a row's title and the words under it each take two lines if they need them, as the
+ * mock's ("Kiara · 6 cobranças / esperando"), never cut on their first. The button keeps its words without the check.
+ */
+@media (max-width: 760px) {
+  /* The title whole on up to two lines (the mock's "“Pode ser num verde mais claro?”"), never cut on its first. */
+  .dc-row__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+  /* Then who · where · when on one line, cut at its end: a row stays about the mock's 80 px, so "Ideias do time"
+     comes on the first screen. */
+  .dc-row__meta {
+    white-space: nowrap;
+  }
+  .dc-row :is(.dc-row__act .ac-btn, .ac-btn.dc-row__act) {
+    height: 44px;
+    padding-inline: 12px;
+    font-size: 12.5px;
+  }
+  .dc-row :is(.dc-row__act .ac-slide, .ac-slide.dc-row__act, .dc-row__acts > .ac-slide) {
+    --slide-h: 44px;
+  }
+  /* A row is pressed as a whole (it opens its card): 44 px at least, the change requests' too (WCAG 2.5.5). */
+  .dc-row__main {
+    min-height: 44px;
+  }
+  /* The first row 28 px under the chips' pill (drawn 7 px inside its 44 px box), as phone.html's. */
+  .dc:is(.page, .dc--part) .dc-head {
+    margin-bottom: 5px;
+  }
+  .dc-row :is(.dc-row__act .ac-btn, .ac-btn.dc-row__act):has(.ac-btn__label) > svg {
+    display: none;
+  }
+}
+
+/* The mock's rhythm at a desk's width: the first rows close under the head, each label close over its rows. */
+@media (min-width: 761px) {
+  .dc:is(.page, .dc--part) .dc-head {
+    margin-bottom: 0;
+  }
+  .dc:is(.page, .dc--part) .dc-section__label {
+    margin-top: 12px;
+  }
+  /* The mock's row: 78 px over a 52 px lead (12 above and under it), its words a size smaller, its button the word
+     alone (no check before "Aprovar"). */
+  .dc:is(.page, .dc--part) .dc-row {
+    padding-block: 12px;
+  }
+  .dc:is(.page, .dc--part) .dc-row__meta {
+    font-size: 12px;
+  }
+  .dc:is(.page, .dc--part) .dc-row :is(.dc-row__act .ac-btn, .ac-btn.dc-row__act):has(.ac-btn__label) > svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .dc-row {
+    flex-wrap: wrap;
+  }
+  .dc-row__main {
+    flex: 1 1 180px;
+  }
+  .dc-row__act,
+  .dc-row__acts {
+    flex: 1 1 100%;
+  }
+  .dc-row :is(.dc-row__act, .dc-row__acts) > .ac-btn:only-child {
+    flex: 1 1 auto;
+  }
+  .dc-row :is(.dc-row__act .ac-slide, .ac-slide.dc-row__act, .dc-row__acts > .ac-slide) {
+    flex: 1 1 auto;
+  }
+}

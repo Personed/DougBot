@@ -1,0 +1,2143 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { isLoopback } from "@talos/client/lib/server";
+import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@talos/client/lib/work-area";
+import { portalHere } from "@talos/engine/approval-portal-tasks";
+import {
+  avatarFile,
+  invitationLogoFile,
+  orgLogoFile,
+  removeAvatar,
+  removeOrgLogo,
+  setAvatar,
+  setOrgLogo,
+} from "@talos/engine/avatars";
+import { bugReportDesk, hidesBugDesk } from "@talos/engine/bug-reports";
+import { deriveSecret } from "@talos/engine/crypto";
+import { brandPendingIn } from "@talos/engine/doug-team/brand";
+import { queueInvitationEmail } from "@talos/engine/email";
+import { clearPassword, undoEmailChange, undoneSince } from "@talos/engine/email-change";
+import { CODE_LENGTH } from "@talos/engine/email-codes";
+import { NotFoundError } from "@talos/engine/errors";
+import { addHostComputer } from "@talos/engine/host-computer";
+import { INVITE_CHOICES_MAX } from "@talos/engine/invite-choices";
+import { joinStatus, noticeInvitationAccepted, settleJoinRequests } from "@talos/engine/invite-requests";
+import { isValidTimeZone, updateOrgSettings } from "@talos/engine/management";
+import { notificationCountsByOrg } from "@talos/engine/notifications";
+import {
+  acceptInvitation,
+  announceMembers,
+  announceProfile,
+  can,
+  canCreateWorkspace,
+  changeMemberRole,
+  countUsers,
+  createInvitation,
+  createOrganization,
+  getOrganization,
+  hasPassword,
+  invitationState,
+  isEmailVerified,
+  LEGACY_ONBOARDING_STEPS,
+  listInvitations,
+  listMembers,
+  listMemberships,
+  myAccount,
+  needsWorkspaceAllowance,
+  ONBOARDING_STEPS,
+  onboardingStepOf,
+  pinnedOwner,
+  previewInvitation,
+  removalPreview,
+  removeMember,
+  requirePermission,
+  revokeInvitation,
+  saveOnboarding,
+  setMyLocale,
+  setMyWorkArea,
+  signInOptions,
+  USER_LOCALES,
+  unfinishedWorkspaces,
+  updateMyProfile,
+  updateOrganization,
+} from "@talos/engine/organizations";
+import { memberPasswordLink } from "@talos/engine/password-link";
+import { resolvePermissions } from "@talos/engine/permissions";
+import { rightHandId } from "@talos/engine/right-hand";
+import { serverUpdateNotice } from "@talos/engine/server-latest";
+import { closedRefusal, cloudNotice, toldReason } from "@talos/engine/standing";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import {
+  accountDeletionPlan,
+  type DeletionDeps,
+  requireOwnerToDelete,
+  restoreAccount,
+  restoreWorkspace,
+  scheduleAccountDeletion,
+  scheduleDeletion,
+  sendDeletionCode,
+  soleOwnerRefusal,
+  workspaceContents,
+  workspaceDeletions,
+} from "@talos/engine/workspace-deletion";
+import { WORKSPACE_MODES, workspaceMode } from "@talos/engine/workspace-mode";
+import { requestReset } from "@talos/engine/workspace-reset";
+import {
+  authUiConfig,
+  changeAccountEmail,
+  confirmsOnThisMac,
+  deletionProof,
+  deviceAccountsOf,
+  mintPhoneSignIn,
+  replacePassword,
+  sessionOf,
+  sessionUser,
+  signedInLately,
+  signOutDeviceAccount,
+  signupOpen,
+  signupPolicy,
+  switchDeviceAccount,
+  workspacePolicy,
+} from "../../auth";
+import { requestLimitIp } from "../../http/client-ip";
+import { apiError, errorResponse } from "../../http/errors";
+import { humanCheckRefusal } from "../../http/human-check";
+import { humanPassesFor } from "../../http/human-pass";
+import { imageFile } from "../../http/image-file";
+import { buildName, releaseOf } from "../../version";
+import { landingPageOn } from "./companies";
+import {
+  type AppDeps,
+  body,
+  createAppRouter,
+  errors,
+  iso,
+  json,
+  noContent,
+  OrgParams,
+  requireSession,
+  security,
+} from "./context";
+import { emailStates, InvitationEmail } from "./email-delivery";
+import { Invitation, Member, Organization, Role } from "./schemas";
+
+const tags = ["Account"];
+/** E-mail lookups on the sign-in screen: enough for typos and a few accounts, not for listing who has one. */
+const SIGN_IN_OPTIONS_PER_IP = { limit: 30, windowMs: 10 * 60_000 };
+/** A workspace's deletions in a day: deleting and restoring it over and over can't email its people all day. */
+const DELETIONS_PER_DAY = { limit: 3, windowMs: 86_400_000 };
+/** Workspaces a person makes in a day: making and deleting them over and over can't churn the Cloud's computers. */
+const WORKSPACES_PER_DAY = { limit: 10, windowMs: 86_400_000 };
+/** What proves it's you before deleting (ADR 0088 §2): the code emailed to you, or your password where no email goes. */
+const Proof = z.object({
+  code: z
+    .string()
+    .regex(new RegExp(`^\\d{${CODE_LENGTH}}$`))
+    .optional(),
+  password: z.string().min(1).max(128).optional(),
+});
+const PROOF_TEXT =
+  "Proof that it's you: the `code` emailed by `POST …/deletion/code` (403 `reauth.code` without one; `reauth.code_wrong`, `reauth.code_expired` or `reauth.code_tries` when refused, and 429 `reauth.code_limit` for every code once the account's 10 wrong tries of the day are spent; it works once, for this deletion only). On a server that sends no email, `password` instead (403 `reauth.password` without it or wrong, 429 after 5 in 15 minutes), or nothing from the owner `GET /me` marks `confirmsOnThisMac` who signed in less than 10 minutes ago (403 `reauth.sign_in` past that).";
+const Sent = json(
+  z.object({
+    email: z.string().openapi({ description: "Where it went: the account's own address." }),
+    resendIn: z.number().int().openapi({ description: "Seconds before another can go." }),
+  }),
+  "Sent",
+);
+/** "This wasn't me" from one address: room for a few retries, never for guessing a link's token. */
+const EMAIL_UNDO_PER_IP = { limit: 10, windowMs: 10 * 60_000 };
+/** A join page loads its logo once (cached for good): room for an office opening a link at once, not for hosting it. */
+const INVITE_LOGO_PER_IP = { limit: 60, windowMs: 60_000 };
+const Name = z.string().trim().min(1).max(100);
+const Context = z.string().max(20_000).openapi({ description: "Shared with every agent of the organization." });
+
+/** The step names an older app still sends (docs/adr/doug-0042-onboarding-curto.md). */
+const LEGACY_ONBOARDING_KEYS = Object.keys(LEGACY_ONBOARDING_STEPS) as (keyof typeof LEGACY_ONBOARDING_STEPS)[];
+
+/** `GET /me`: the signed-in person and their workspaces, also in the answers that finish a workspace's onboarding. */
+const Me = z
+  .object({
+    user: z.object({
+      id: z.string(),
+      name: z.string(),
+      email: z.string(),
+      image: z.string().nullable(),
+      hasPassword: z.boolean().openapi({
+        description:
+          "Signs in with a password. False for social sign-ins only, and for the owner the desktop app signs in.",
+      }),
+      emailVerified: z.boolean().openapi({
+        description: "The person opened the link that confirms their email address.",
+      }),
+      confirmsOnThisMac: z.boolean().openapi({
+        description:
+          "A sign-in in the last 10 minutes is their proof before a deletion, with no password or code: the installation's owner on the desktop app's own server (an owner key, no email), whom the app signs in again with Continue on this Mac.",
+      }),
+      locale: z.string().nullable().openapi({
+        description: "The app's language (`PATCH /me`); null until an app said one.",
+      }),
+      localeAuto: z.boolean().openapi({
+        description: "The language follows each device's own until the person picks one (ADR 0122).",
+      }),
+      workArea: z.enum(WORK_AREA_ANSWERS).nullable().openapi({
+        description:
+          "The person's own area (`PUT /me/work-area`), asked once during the onboarding, or `skipped`; null until asked.",
+      }),
+      canCreateWorkspace: z.boolean().openapi({
+        description:
+          "`POST /organizations` would make a workspace for them. False on TALOS Cloud while sign-up is by invitation, unless early access allowed their account and its address is confirmed (ADR 0078). `org.create_refused` and `org.create_unpaid` (ADR 0079) can still refuse it.",
+      }),
+      deletion: z
+        .object({
+          dueAt: z.string().nullable().openapi({ description: "When it goes for good; null once that date passed." }),
+          requestedAt: z.string().nullable(),
+        })
+        .optional()
+        .openapi({
+          description:
+            "They deleted this account: the apps show only its waiting screen (`DELETE /account/deletion` restores it). No workspace answers meanwhile.",
+        }),
+    }),
+    organizations: z.array(Organization),
+    clientCode: z.string().nullable().openapi({
+      description:
+        "This installation's client code (`DOUG_CLIENT_CODE`), shown in Support. Null: none. Never on the sign-in screen (`GET /auth-config`).",
+    }),
+    client: z
+      .object({
+        name: z
+          .string()
+          .nullable()
+          .openapi({ description: "What this client's apps call the product; null: the product's own name." }),
+        accent: z
+          .string()
+          .nullable()
+          .openapi({ description: "The color its apps highlight, `#rrggbb`; null: the product's own." }),
+      })
+      .optional()
+      .openapi({
+        description:
+          "This server's client customizations (ADR doug-0032), from `clients/<DOUG_CLIENT_CODE>/config.json`. Absent: a server with no client, which answers exactly as the build does, and the apps show the product's own name, color and tools.",
+      }),
+    updateAvailable: z
+      .object({
+        current: z.object({ version: z.string().nullable(), commit: z.string().nullable() }),
+        latest: z.object({ version: z.string().nullable(), commit: z.string(), date: z.string().nullable() }),
+        notes: z.array(z.string()).openapi({ description: "What the newer server brings, newest first." }),
+        howTo: z.object({
+          guideUrl: z.string(),
+          command: z.string().openapi({ example: "docker compose pull && docker compose up -d" }),
+          pinned: z.literal(true).optional().openapi({
+            description: "`TALOS_IMAGE` holds this server on a version: the command takes that line out of .env first.",
+          }),
+        }),
+      })
+      .optional()
+      .openapi({
+        description:
+          "A newer TALOS server is out than this one runs (docs/adr/doug-0071-outdated-server-notice.md): the apps show it to whoever owns or configures a workspace here until the server is updated. Absent for everyone else, on TALOS's own servers, with `SERVER_UPDATE_CHECK=off`, and while this server is the newest.",
+      }),
+  })
+  .openapi("Me");
+
+const RightHandId = z.uuid().nullable().openapi({
+  description: "The right hand, whose DM the workspace opens in (ADR 0137); null when it has none.",
+});
+const Created = z.object({
+  organization: Organization,
+  generalChannelId: z.uuid(),
+  rightHandId: RightHandId,
+  me: Me.optional().openapi({ description: "`GET /me` as it is now." }),
+});
+
+/** Account, organizations, members and invitations. */
+export function accountRoutes(deps: AppDeps) {
+  const { db, config } = deps;
+  /**
+   * The installation's owner on a self-hosted server: the person Settings › Company requests belongs to. A public
+   * route, so the session is read here and the owner checked; TALOS's own servers never answer true.
+   */
+  const signedInOwner = async (c: { req: { raw: Request } }): Promise<boolean> => {
+    if (isAgentesCloud(config.PUBLIC_URL)) return false;
+    const user = await sessionUser(deps.auth, c.req.raw.headers);
+    return Boolean(user && (await pinnedOwner(db)) === user.id);
+  };
+  /** What decides a deletion's proof, read when it's asked: whether this server sends email now. */
+  const proofDeps = () => ({
+    db,
+    rateLimiter: deps.adapters.rateLimiter,
+    emailDelivers: deps.adapters.email.delivers === true,
+    ownerKey: Boolean(config.OWNER_KEY_SHA256),
+  });
+  /** `GET /me`'s body; null once the account is deleted. */
+  const meBody = async (user: { id: string; name: string; email: string }): Promise<z.infer<typeof Me> | null> => {
+    const [memberships, password, verified, creates, unfinished, account, onThisMac] = await Promise.all([
+      listMemberships(db, user.id),
+      hasPassword(db, user.id),
+      isEmailVerified(db, user.id),
+      canCreateWorkspace(db, user.id, workspacePolicy(config)),
+      unfinishedWorkspaces(db, user.id),
+      myAccount(db, user.id),
+      confirmsOnThisMac(proofDeps(), user.id),
+    ]);
+    if (verified === null) return null;
+    const onboardingOf = (orgId: string) => unfinished.find((u) => u.organization.id === orgId);
+    const brandWaits = await brandPendingIn(
+      db,
+      unfinished.map((u) => u.organization.id),
+    );
+    const deletions = await workspaceDeletions(
+      db,
+      memberships.flatMap((m) => (m.standing?.deletionDueAt ? [m.orgId] : [])),
+    );
+    const now = Date.now();
+    // The approval portal is one workspace's (ADR 9001 §18): only there do the apps show it.
+    const portalOrg = deps.adapters.approvalPortal
+      ? (await Promise.all(memberships.map(async (m) => ((await portalHere(db, m.orgId)) ? m.orgId : null)))).find(
+          Boolean,
+        )
+      : undefined;
+    return {
+      user: {
+        id: user.id,
+        name: account.name ?? user.name,
+        email: user.email,
+        image: account.image,
+        hasPassword: password,
+        emailVerified: verified,
+        confirmsOnThisMac: onThisMac,
+        locale: account.locale,
+        localeAuto: account.localeAuto,
+        workArea: isWorkAreaAnswer(account.workArea) ? account.workArea : null,
+        canCreateWorkspace: creates && !account.deletionDueAt,
+        ...(account.deletionDueAt
+          ? {
+              deletion: {
+                dueAt: account.deletionDueAt.getTime() > now ? account.deletionDueAt.toISOString() : null,
+                requestedAt: iso(account.deletionRequestedAt),
+              },
+            }
+          : {}),
+      },
+      // The installation's code, shown in Support: only a signed-in person reads it, never the sign-in screen.
+      clientCode: config.DOUG_CLIENT_CODE ?? null,
+      // The bug reports' workspace is only `/reportabug` for whoever just reports there (docs/adr/doug-0064-report-a-bug.md).
+      organizations: memberships
+        .filter((m) => !hidesBugDesk(bugReportDesk(config), m))
+        .map((m) => {
+          const setup = onboardingOf(m.orgId);
+          const deleting = deletions.get(m.orgId);
+          return {
+            id: m.orgId,
+            name: m.orgName,
+            role: m.role,
+            permissions: [...m.permissions],
+            rank: m.rank,
+            logo: m.orgLogo ?? null,
+            ...(m.orgCreatedAt ? { createdAt: m.orgCreatedAt.toISOString() } : {}),
+            ...(m.start ? { start: m.start } : {}),
+            showActivity: m.showActivity ?? false,
+            agentStyle: m.agentStyle ?? null,
+            chatPrefs: m.chatPrefs ?? {},
+            mode: m.mode ?? "team",
+            hiddenTools: m.hiddenTools ?? [],
+            portal: m.orgId === portalOrg,
+            ...(m.standing
+              ? { standing: { state: m.standing.state, reason: toldReason(m.standing), ...cloudNotice() } }
+              : {}),
+            ...(setup
+              ? {
+                  onboarding: {
+                    // A row an older server left on a step that is gone reads as the one that took its place.
+                    step: onboardingStepOf(setup.organization.onboardingStep),
+                    generalChannelId: setup.general.id,
+                    ...(brandWaits.has(m.orgId) ? { brandPending: true } : {}),
+                  },
+                }
+              : {}),
+            ...(deleting
+              ? {
+                  deletion: {
+                    dueAt: deleting.dueAt.getTime() > now ? deleting.dueAt.toISOString() : null,
+                    requestedAt: iso(deleting.requestedAt),
+                    requestedBy: deleting.requestedBy,
+                  },
+                }
+              : {}),
+          };
+        }),
+      // Absent, not null, on a server with no client: its answer is the build's own, byte for byte (ADR doug-0032).
+      ...(deps.client ? { client: { name: deps.client.name, accent: deps.client.accent } } : {}),
+      ...(await updateNoticeFor(user.id, memberships)),
+    };
+  };
+  /**
+   * A newer server is out (docs/adr/doug-0071-outdated-server-notice.md): told to whoever can act on this server, the
+   * installation's owner and anyone who owns or configures a workspace here. Nobody else hears of it.
+   */
+  const updateNoticeFor = async (
+    userId: string,
+    memberships: { role: string; permissions: ReadonlySet<string> }[],
+  ): Promise<{ updateAvailable?: NonNullable<z.infer<typeof Me>["updateAvailable"]> }> => {
+    if (config.SERVER_UPDATE_CHECK !== "on" || isAgentesCloud(config.PUBLIC_URL)) return {};
+    const acts =
+      memberships.some((m) => m.role === "owner" || m.permissions.has("configure")) ||
+      (await pinnedOwner(db)) === userId;
+    if (!acts) return {};
+    const notice = await serverUpdateNotice(db, {
+      commit: config.DOUG_COMMIT,
+      version: config.APP_VERSION ?? buildName(config),
+      sourceUrl: config.SOURCE_URL,
+      builtAt: config.DOUG_BUILT_AT,
+      image: config.TALOS_IMAGE,
+    });
+    return notice ? { updateAvailable: notice } : {};
+  };
+  /** What finishing a workspace's onboarding answers: where it opens (its right hand's DM) and `/me` as it is now. */
+  const opened = async (user: { id: string; name: string; email: string }, orgId: string) => {
+    const me = await meBody(user);
+    return { rightHandId: await rightHandId(db, orgId), ...(me ? { me } : {}) };
+  };
+  const app = createAppRouter(deps);
+  const session = requireSession(deps.auth);
+  const deletion: DeletionDeps = {
+    db,
+    pubsub: deps.adapters.pubsub,
+    hub: deps.extras?.sandbox?.machines?.hub,
+    emails: deps.adapters.email.delivers ? { publicUrl: config.PUBLIC_URL, support: config.SUPPORT_EMAIL } : null,
+  };
+  const codes = {
+    db,
+    rateLimiter: deps.adapters.rateLimiter,
+    emails: { publicUrl: config.PUBLIC_URL, support: config.SUPPORT_EMAIL },
+  };
+  /** The proof a deletion takes (`deletionProof`). */
+  const prove = (
+    c: { req: { raw: Request } },
+    userId: string,
+    orgId: string | null,
+    proof: z.infer<typeof Proof>,
+    reset = false,
+  ) => deletionProof(deps.auth, proofDeps(), c.req.raw.headers, userId, orgId, proof, reset);
+  for (const path of [
+    "/me",
+    "/me/unread",
+    "/me/password",
+    "/me/work-area",
+    "/phone-sign-in",
+    "/account",
+    "/account/*",
+    "/avatars/*",
+    "/org-logos/*",
+    "/organizations",
+    "/organizations/*",
+    "/invitations/:token/accept",
+  ])
+    app.use(path, session);
+
+  // ── Public ────────────────────────────────────────────────────────────────
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/auth-config",
+      tags,
+      summary: "Sign-in options for the login page",
+      responses: {
+        200: json(
+          z.object({
+            socialProviders: z.object({ google: z.boolean(), github: z.boolean(), apple: z.boolean() }),
+            googleRelay: z.boolean().openapi({
+              description:
+                "Google sign-in through TALOS's site (docs/adr/doug-0061-google-relay.md): the web's button goes to `/api/auth/google-relay/start`.",
+            }),
+            signupOpen: z
+              .boolean()
+              .openapi({ description: "Offer the sign-up form (invited people can always sign up)." }),
+            firstRun: z.boolean().openapi({ description: "No account exists yet: show first-run setup." }),
+            ownerClaim: z.boolean().openapi({
+              description: "No account yet, and only the owner link (`OWNER_CLAIM_SHA256`) creates the first one.",
+            }),
+            passwordReset: z.boolean().openapi({ description: 'Offer "forgot password" (e-mail is configured).' }),
+            composeService: z.string().nullable().openapi({
+              description:
+                "The app's service name in this server's compose file (`DOUG_COMPOSE_SERVICE`), for the new-password link's command (ADR 0158). Null: not known.",
+            }),
+            termsUrl: z
+              .string()
+              .nullable()
+              .openapi({ description: "Terms of service linked on the sign-in screen (TERMS_URL)." }),
+            privacyUrl: z
+              .string()
+              .nullable()
+              .openapi({ description: "Privacy policy linked on the sign-in screen (PRIVACY_URL)." }),
+            supportEmail: z.string().nullable().openapi({
+              description: "Where people write to whoever runs this server (SUPPORT_EMAIL): hold, suspension.",
+            }),
+            support: z
+              .object({
+                email: z.string().nullable(),
+                whatsapp: z.string().nullable(),
+              })
+              .nullable()
+              .openapi({
+                description:
+                  "How people reach whoever runs this installation (`SUPPORT_EMAIL`, `SUPPORT_WHATSAPP`), shown in Support under the account; null: neither is set, and Support shows nothing.",
+              }),
+            clientCode: z.string().nullable().openapi({
+              description:
+                "Always null: a server from before this reached `GET /me` said it here, and a signed-in person reads it there now.",
+            }),
+            feedback: z.boolean().openapi({
+              description:
+                "The apps offer the feedback form (FEEDBACK_EMAIL is set, or FEEDBACK_RELAY is on): `POST /api/app/feedback`.",
+            }),
+            feedbackRelay: z.boolean().openapi({
+              description:
+                "Feedback goes to the TALOS team rather than to whoever runs this server (no FEEDBACK_EMAIL): the form says so and takes pictures only.",
+            }),
+            workspaceComputer: z.boolean().openapi({
+              description:
+                "Every workspace gets a computer of its own (MACHINE_PROVISIONING=external): a new person's setup has none to connect.",
+            }),
+            approvalPortal: z.boolean().openapi({
+              description:
+                "This server has an approval portal (APPROVAL_PORTAL_URL, ADR 9001): the apps show the Portal page.",
+            }),
+            approvalPortalEmbedded: z.boolean().openapi({
+              description:
+                "The portal is this server's own (docs/adr/doug-0031-embedded-approval-portal.md), not a bridge's: the workspace manages its clients and their links here.",
+            }),
+            zimMedia: z.boolean().openapi({
+              description:
+                "This server generates images and videos from a credit wallet (ZIM_MEDIA_URL, ADR doug-0011, or through TALOS's wallet relay while it answers, docs/adr/doug-0135-doug-wallet.md): the apps show the Mídia page.",
+            }),
+            wallet: z.enum(["direct", "relay"]).nullable().openapi({
+              description:
+                "How this server reaches Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct`, `relay` (through TALOS's wallet relay, once this server reached it) or null (no wallet, or a relay never reached).",
+            }),
+            walletUnreached: z.boolean().openapi({
+              description:
+                "The wallet goes through TALOS's wallet relay and this server never reached it (`wallet` is null meanwhile): the wallet's page says so, and nothing offers credits.",
+            }),
+            localApps: z.boolean().openapi({
+              description:
+                "Installable Mini-Apps are turned on for this server (`LOCAL_APPS`, docs/adr/doug-0133-mini-apps.md): the apps show Mini-apps and Save as app. Off by default.",
+            }),
+            billingUrl: z.string().nullable().openapi({
+              description:
+                "The billing service (BILLING_URL, ADR 0079): owners and admins open a workspace's plan and billing there through `POST …/billing-link`. Null: no billing.",
+            }),
+            cloud: z.boolean().openapi({
+              description:
+                "One of TALOS's own servers (`cloud` in `GET /api/instance`): the apps show no About screen there, which every other server shows.",
+            }),
+            sourceDownload: z.string().nullable().openapi({
+              description:
+                "This server's own source archive (AGPL-3.0 section 13, docs/adr/doug-0125-source-offer.md): the apps offer it on sign-in, About and the client's page, TALOS's own servers included. Null: it offers none.",
+            }),
+            landingPage: z.boolean().openapi({
+              description:
+                "`/` shows TALOS's landing page to whoever isn't signed in (`LANDING_PAGE`); otherwise it opens sign-in.",
+            }),
+            companyRequests: z.boolean().openapi({
+              description:
+                "The signed-in person is this server's installation owner, on a self-hosted server: Settings › Company requests (the companies that asked for TALOS on `/empresas`) is theirs.",
+            }),
+            turnstileSiteKey: z.string().nullable().openapi({
+              description:
+                "The bot check's site key (`TURNSTILE_SITE_KEY`, ADR 0075): pages run Cloudflare Turnstile and send its token in `x-captcha-response`. Null: no check, and nothing loads from Cloudflare.",
+            }),
+            errorReports: z
+              .object({ dsn: z.string(), environment: z.string(), release: z.string() })
+              .nullable()
+              .openapi({
+                description:
+                  "Where the app reports its own errors (`SENTRY_WEB_DSN`, a Sentry-compatible server, ADR 0104), and under which environment and release. Null: it reports nothing and loads no reporting code.",
+              }),
+            mobileErrorReports: z
+              .object({ dsn: z.string(), environment: z.string(), release: z.string() })
+              .nullable()
+              .openapi({
+                description:
+                  "The same for the phone app (`SENTRY_MOBILE_DSN`, else `SENTRY_WEB_DSN`); `release` is the server's, the app files its reports under its own.",
+              }),
+          }),
+        ),
+      },
+    }),
+    async (c) => {
+      const users = await countUsers(db);
+      // The first account of an installation that waits for its owner's link or key is made there, not here.
+      const ownerWaits = users === 0 && signupPolicy(config).ownerByLink;
+      const reportsTo = (dsn: string | undefined) =>
+        dsn ? { dsn, environment: config.SENTRY_ENVIRONMENT, release: releaseOf(config) } : null;
+      return c.json(
+        {
+          ...authUiConfig(config),
+          // Who runs the installation, for anyone: sign-in and the Support entry read it before a session exists.
+          support:
+            config.SUPPORT_EMAIL || config.SUPPORT_WHATSAPP
+              ? { email: config.SUPPORT_EMAIL ?? null, whatsapp: config.SUPPORT_WHATSAPP ?? null }
+              : null,
+          // The installation's code is for the people who use it, not for whoever opens the sign-in page.
+          clientCode: null,
+          signupOpen: await signupOpen(db, config, users),
+          firstRun: users === 0 && !ownerWaits,
+          ownerClaim: users === 0 && Boolean(config.OWNER_CLAIM_SHA256),
+          passwordReset: deps.adapters.email.delivers === true,
+          composeService: config.DOUG_COMPOSE_SERVICE ?? null,
+          workspaceComputer: config.MACHINE_PROVISIONING === "external",
+          billingUrl: config.BILLING_URL ?? null,
+          approvalPortal: Boolean(deps.adapters.approvalPortal),
+          approvalPortalEmbedded: Boolean(deps.adapters.approvalPortalEmbedded),
+          // A relay that isn't there shows nothing new (doug-0135 §7): Mídia while it doesn't answer, and the wallet
+          // itself on a server that never reached one (a new installation while TALOS's relay is off has no wallet,
+          // rather than a page saying it didn't answer). One that did keeps its page, which says when the relay is away.
+          zimMedia: Boolean(deps.adapters.zimMedia) && (deps.adapters.zimMedia?.available?.() ?? true),
+          wallet: (deps.adapters.zimMedia?.known?.() ?? true) ? (deps.adapters.zimMedia?.mode ?? null) : null,
+          walletUnreached: deps.adapters.zimMedia?.known?.() === false,
+          localApps: config.LOCAL_APPS,
+          cloud: isAgentesCloud(config.PUBLIC_URL),
+          sourceDownload: deps.sourceDownload ?? null,
+          landingPage: landingPageOn(config),
+          companyRequests: await signedInOwner(c),
+          turnstileSiteKey: deps.adapters.humanCheck?.siteKey ?? null,
+          errorReports: reportsTo(config.SENTRY_WEB_DSN),
+          mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),
+        },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/sign-in-options",
+      tags,
+      summary: "How an e-mail signs in (the login screen asks for the e-mail first)",
+      description:
+        "Tells whether the e-mail has an account, so it is rate limited per IP, and guarded by the bot check when this server has one (`human_check`, `human_check_blocked`).",
+      request: {
+        body: body(
+          z.object({
+            email: z.email().max(254),
+            access: z.string().max(64).optional().catch(undefined).openapi({
+              type: "string",
+              maxLength: 64,
+              description:
+                "The token of an early-access link (`/signup?access=`, ADR 0078), when the page has one. Any other value counts as absent.",
+            }),
+          }),
+        ),
+      },
+      responses: {
+        200: json(
+          z.object({
+            account: z.boolean(),
+            password: z.boolean().openapi({ description: "The account has a password." }),
+            providers: z
+              .array(z.enum(["google", "github", "apple"]))
+              .openapi({ description: "Social sign-ins linked." }),
+            canSignUp: z.boolean().openapi({ description: "No account, and this e-mail may create one." }),
+            accessExpired: z.literal(true).optional().openapi({
+              description: "`access` is the link of an invitation to this same address, and it expired.",
+            }),
+            pass: z.string().optional().openapi({
+              description:
+                "Only with the bot check on: sent as `x-captcha-response` in place of a token, it stands for the check at this address's sign-in, sign-up or password reset, from the same network, for ten minutes and a few calls (ADR 0075).",
+            }),
+          }),
+        ),
+        429: errorResponse("Too many attempts (`rate_limited`)"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const ip = requestLimitIp(c.req.raw.headers, config.TRUSTED_PROXIES);
+      const limit = await deps.adapters.rateLimiter.consume(`sign-in-options:${ip}`, SIGN_IN_OPTIONS_PER_IP);
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many requests. Try again later.");
+      const refused = await humanCheckRefusal(
+        deps.adapters.humanCheck,
+        c.req.raw.headers,
+        "email-lookup",
+        config.TRUSTED_PROXIES,
+      );
+      if (refused) return apiError(c, 403, refused.code, refused.message);
+      const { email, access } = c.req.valid("json");
+      const found = await signInOptions(db, email, signupPolicy(config), access);
+      // Checked once: the step after this one, for this address, goes with the pass and no second check.
+      if (!deps.adapters.humanCheck) return c.json(found, 200);
+      const pass = humanPassesFor(deriveSecret(config.AGENTES_SECRET, "human-pass")).issue(email, ip);
+      return c.json({ ...found, pass }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/invitations/{token}",
+      tags,
+      summary: "Preview an invitation",
+      description:
+        "Public. For an invitation link (ADR 0068), also what the signed-in person's request stands at (`you`).",
+      request: { params: z.object({ token: z.string() }) },
+      responses: {
+        200: json(
+          z.object({
+            orgName: z.string(),
+            email: z.string().openapi({ description: "Empty for an org-wide invite link." }),
+            role: Role,
+            kind: z.enum(["email", "link"]),
+            invitedBy: z.string().nullable().openapi({ description: "Who invited (their name), when known." }),
+            mode: z
+              .enum(WORKSPACE_MODES)
+              .optional()
+              .openapi({
+                description:
+                  "Who the workspace is for, `team` or `personal` (ADR 0159), so the page speaks of a team or of the " +
+                  "person who invited. Absent on one that no longer works.",
+              }),
+            logo: z
+              .string()
+              .optional()
+              .openapi({
+                description:
+                  "The workspace's logo, at an address that serves it for this invitation or link only, while " +
+                  "it works. Absent without one, and while the workspace is paused or being deleted.",
+              }),
+            agents: z
+              .array(
+                z.object({
+                  id: z.uuid(),
+                  name: z.string(),
+                  appearance: z.object({ color: z.string(), eyes: z.string(), accessory: z.string() }).nullable(),
+                }),
+              )
+              .openapi({
+                description:
+                  "The organization's first agents (name and look), the ones an invitation starts the person with first.",
+              }),
+            yours: z
+              .number()
+              .int()
+              .positive()
+              .optional()
+              .openapi({
+                description:
+                  "An email invitation (ADR 0184): how many of `agents`, from the first, it starts the person with. The " +
+                  "page's host is the first.",
+              }),
+            roles: z
+              .array(z.object({ name: z.string(), color: z.string(), icon: z.string() }))
+              .optional()
+              .openapi({
+                description:
+                  "An email invitation: the cargos it gives (ADR 0184), the ones whoever sent it may still give. Empty: " +
+                  "a member.",
+              }),
+            moreAgents: z
+              .number()
+              .int()
+              .positive()
+              .optional()
+              .openapi({ description: "How many more agents work there than `agents` names." }),
+            closed: z
+              .literal(true)
+              .optional()
+              .openapi({
+                description:
+                  "A link turned off, expired, or whose workspace is paused, or an invitation to a workspace paused " +
+                  "or being deleted: nobody can ask or join.",
+              }),
+            expiresAt: z.string().optional().openapi({ description: "An email invitation: until when it works." }),
+            account: z
+              .object({
+                exists: z.boolean(),
+                password: z.boolean(),
+                providers: z.array(z.enum(["google", "github", "apple"])),
+              })
+              .optional()
+              .openapi({
+                description:
+                  "An email invitation: how its address signs in (ADR 0090), so the page asks only what is missing.",
+              }),
+            full: z
+              .literal(true)
+              .optional()
+              .openapi({
+                description:
+                  "An email invitation to a workspace with no seat left, or a link that took all the people it may " +
+                  "(ADR 0184, asking answers `join.link_full`): said before anyone makes an account or asks.",
+              }),
+            you: z
+              .object({
+                member: z.boolean(),
+                orgId: z.uuid().optional().openapi({ description: "Only when a member." }),
+                email: z.string(),
+                request: z
+                  .object({ status: z.enum(["pending", "approved", "denied"]), reason: z.string().nullable() })
+                  .nullable()
+                  .openapi({
+                    description:
+                      "The latest request for their address through a link, with its answer; always null while " +
+                      "the address isn't confirmed.",
+                  }),
+              })
+              .optional()
+              .openapi({
+                description:
+                  "A link opened signed in: where they stand. On a link that no longer works, only a member's.",
+              }),
+          }),
+        ),
+        404: errors[404],
+      },
+    }),
+    async (c) => {
+      const token = c.req.valid("param").token;
+      const invitation = await previewInvitation(db, token);
+      if (!invitation) return apiError(c, 404, "not_found", "Invitation not found or expired");
+      const user = invitation.kind === "link" ? await sessionUser(deps.auth, c.req.raw.headers) : null;
+      const status = user ? await joinStatus(db, user, token) : null;
+      // A link that no longer works still tells a member they're in; anyone else hears only that it doesn't work.
+      const you = "closed" in invitation && !status?.member ? null : status;
+      return c.json({ ...invitation, ...(you ? { you } : {}) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/invitations/{token}/state",
+      tags,
+      summary: "What an email invitation that no longer opens says (ADR 0090)",
+      description:
+        "Public, for the token's holder. `accepted` (with the workspace's id, to open it when signed in as a " +
+        "member) or `expired` (when, and who invited). 404 for a token that matches none, a cancelled " +
+        "invitation's included, and for one that still opens (read the preview).",
+      request: { params: z.object({ token: z.string().max(200) }) },
+      responses: {
+        200: json(
+          z.discriminatedUnion("state", [
+            z.object({ state: z.literal("accepted"), orgId: z.uuid(), orgName: z.string(), at: z.string() }),
+            z.object({
+              state: z.literal("expired"),
+              orgName: z.string(),
+              invitedBy: z.string().nullable(),
+              at: z.string(),
+            }),
+          ]),
+        ),
+        404: errors[404],
+      },
+    }),
+    async (c) => {
+      const found = await invitationState(db, c.req.valid("param").token);
+      if (!found) return apiError(c, 404, "not_found", "Invitation not found");
+      return c.json(found, 200);
+    },
+  );
+
+  // The preview's `logo`: the workspace's current logo for whoever holds a working invitation or link, 404 otherwise.
+  // No session guards it, so it is limited per address and only this server's own pages may show it.
+  app.get("/invitations/:token/logo/:file", async (c) => {
+    const ip = requestLimitIp(c.req.raw.headers, config.TRUSTED_PROXIES);
+    const limit = await deps.adapters.rateLimiter.consume(`invite-logo:${ip}`, INVITE_LOGO_PER_IP);
+    if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many requests. Try again in a minute.");
+    const file = await invitationLogoFile(
+      { db, blobs: deps.adapters.platformBlobs },
+      c.req.param("token"),
+      c.req.param("file"),
+    );
+    return imageFile(file, { "cross-origin-resource-policy": "same-origin" });
+  });
+
+  // ── The accounts signed in on this browser (ADR 0183) ─────────────────────
+  // No session guards these: a browser whose own session ended still lists the others and moves to one.
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/device-accounts",
+      tags,
+      summary: "The accounts signed in on this browser",
+      description:
+        "Every account this browser is signed in to on this server (ADR 0183), the request's own first (`current`), each with its workspaces and their unread counts, so one list shows them all. Empty with nobody signed in. Accounts are named by person: no session token is answered.",
+      responses: {
+        200: json(
+          z.object({
+            accounts: z.array(
+              z.object({
+                current: z.boolean(),
+                user: z.object({
+                  id: z.string(),
+                  name: z.string(),
+                  email: z.string(),
+                  image: z.string().nullable(),
+                }),
+                organizations: z.array(Organization),
+                unread: z.array(z.object({ orgId: z.string(), unread: z.number().int(), waiting: z.number().int() })),
+              }),
+            ),
+          }),
+        ),
+      },
+    }),
+    async (c) => {
+      const { accounts, cookies } = await deviceAccountsOf(deps.auth, c.req.raw.headers);
+      const listed = await Promise.all(
+        accounts.map(async (a) => {
+          const [me, unread] = await Promise.all([
+            meBody(a.user),
+            notificationCountsByOrg({ db, pubsub: deps.adapters.pubsub }, a.user.id),
+          ]);
+          if (!me) return null;
+          const { id, name, email, image } = me.user;
+          return { current: a.current, user: { id, name, email, image }, organizations: me.organizations, unread };
+        }),
+      );
+      for (const cookie of cookies) c.header("set-cookie", cookie, { append: true });
+      return c.json({ accounts: listed.filter((a) => a !== null) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/device-accounts/switch",
+      tags,
+      summary: "Move this browser to another account signed in on it",
+      description:
+        "Makes `userId`'s session the browser's (ADR 0183); every account stays signed in. 404 when that person isn't signed in on this browser.",
+      request: { body: body(z.object({ userId: z.string().min(1).max(200) })) },
+      responses: { 204: noContent[204], 404: errors[404] },
+    }),
+    async (c) => {
+      const cookies = await switchDeviceAccount(deps.auth, c.req.raw.headers, c.req.valid("json").userId);
+      if (!cookies) return apiError(c, 404, "not_found", "That account isn't signed in on this browser");
+      for (const cookie of cookies) c.header("set-cookie", cookie, { append: true });
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/device-accounts/sign-out",
+      tags,
+      summary: "Sign one account out of this browser",
+      description:
+        "Ends the session of `userId` on this browser, the request's own without it (ADR 0183); the other accounts stay signed in. `signedIn`: the browser still has an account, the next one when its own left.",
+      request: { body: body(z.object({ userId: z.string().min(1).max(200).optional() })) },
+      responses: { 200: json(z.object({ signedIn: z.boolean() })), 404: errors[404] },
+    }),
+    async (c) => {
+      const out = await signOutDeviceAccount(deps.auth, c.req.raw.headers, c.req.valid("json").userId);
+      if (!out) return apiError(c, 404, "not_found", "That account isn't signed in on this browser");
+      for (const cookie of out.cookies) c.header("set-cookie", cookie, { append: true });
+      return c.json({ signedIn: out.signedIn }, 200);
+    },
+  );
+
+  // ── Signed in ─────────────────────────────────────────────────────────────
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/me",
+      tags,
+      security,
+      summary: "The signed-in person and their organizations",
+      description: "401 once the account is deleted: its sessions go with it.",
+      responses: { 200: json(Me), 401: errors[401] },
+    }),
+    async (c) => {
+      const me = await meBody(c.get("user"));
+      if (!me) return apiError(c, 401, "unauthorized", "Sign in to continue");
+      return c.json(me, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/me/unread",
+      tags,
+      security,
+      summary: "Unread and waiting in each of the person's workspaces",
+      description:
+        "The inbox counts of `GET /organizations/{orgId}/notifications/count` for every workspace the person reads, in one call: the phone and desktop apps list workspaces from several servers with their unread counts (ADR 0154).",
+      responses: {
+        200: json(
+          z.object({
+            organizations: z.array(
+              z.object({ orgId: z.string(), unread: z.number().int(), waiting: z.number().int() }),
+            ),
+          }),
+        ),
+        401: errors[401],
+      },
+    }),
+    async (c) =>
+      c.json(
+        { organizations: await notificationCountsByOrg({ db, pubsub: deps.adapters.pubsub }, c.get("user").id) },
+        200,
+      ),
+  );
+
+  app.openapi(
+    createRoute({
+      method: "patch",
+      path: "/me",
+      tags,
+      security,
+      summary: "Change your app language",
+      description:
+        "The language of the apps on every device and of the emails and pushes sent to you (ADR 0122). `auto: true` when a device detected it (Automático: each device follows its own until you pick one), false when you picked it.",
+      request: {
+        body: body(z.object({ locale: z.enum(USER_LOCALES), auto: z.boolean().default(false) })),
+      },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { locale, auto } = c.req.valid("json");
+      await setMyLocale(db, c.get("user").id, locale, auto, deps.adapters.pubsub);
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/me/work-area",
+      tags,
+      security,
+      summary: "Say your own area",
+      description:
+        "The person's own area, asked once during the onboarding (about the person, never a workspace): one of the ids, or `skipped` when they skipped the question. The operator API's account reads it.",
+      request: { body: body(z.object({ area: z.enum(WORK_AREA_ANSWERS) })) },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      await setMyWorkArea(db, c.get("user").id, c.req.valid("json").area);
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/me/password",
+      tags,
+      security,
+      summary: "Add a password, or set a new one",
+      description:
+        "For an account that signs in another way (Google, Apple, or the desktop app that runs this server), so it can also sign in with its email from other browsers, and to set a new password in place of one (ADR 0158 §4: the server's owner after Continue on this Mac, or anyone who just signed in). Needs a sign-in in the last 10 minutes (403 `reauth.sign_in`): a password proves it's the person, so a session alone can't set one. A new password ends every other session and cuts off the AI apps the old one let in.",
+      request: { body: body(z.object({ password: z.string().min(8).max(128) })) },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const startedAt = Date.now();
+      const userId = c.get("user").id;
+      if (!(await signedInLately(deps.auth, c.req.raw.headers, userId))) {
+        return apiError(c, 403, "reauth.sign_in", "Sign in again to set a password");
+      }
+      const { password } = c.req.valid("json");
+      if (await hasPassword(db, userId)) {
+        const current = await sessionOf(deps.auth, c.req.raw.headers);
+        if (!current) return apiError(c, 401, "unauthorized", "Sign in to continue");
+        await replacePassword(deps.auth, db, userId, password, current.session.token);
+      } else {
+        await deps.auth.api.setPassword({ body: { newPassword: password }, headers: c.req.raw.headers });
+      }
+      // "This wasn't me" ran meanwhile: the session was read before the undo, the password landed after it cleared one.
+      if (await undoneSince(db, userId, startedAt)) {
+        await clearPassword(db, userId);
+        return apiError(c, 401, "unauthorized", "Sign in to continue");
+      }
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/phone-sign-in",
+      tags,
+      security,
+      summary: "A one-time sign-in for the phone app",
+      description:
+        "For the QR code of “Abrir no celular”: `agenteschat://connect?server=…&token=…`. The phone trades the token at `POST /api/auth/sign-in/one-time-token` for a session of its own: once, within a few minutes, and only while this session lasts. Refused with 409 `phone.local_only` while a computer's own install (`INSTALL_MODE` desktop or native) has this computer's address (the desktop app's server with access from other devices off): no phone could reach it.",
+      responses: {
+        201: json(
+          z.object({
+            token: z.string(),
+            server: z.string(),
+            expiresIn: z.number().int().openapi({ description: "Seconds the token lasts, from this answer." }),
+          }),
+          "Created",
+        ),
+        401: errors[401],
+        409: errorResponse("The server answers only on its own computer (`phone.local_only`)"),
+        429: errorResponse("Too many codes"),
+      },
+    }),
+    async (c) => {
+      const server = new URL(config.PUBLIC_URL).origin;
+      // A computer's own install (the desktop app's server, or one from the terminal) at an address only that computer
+      // answers: a code would open nothing on the phone. Development servers keep theirs (a simulator reaches them).
+      if (isLoopback(server) && (config.INSTALL_MODE === "desktop" || config.INSTALL_MODE === "native")) {
+        return apiError(c, 409, "phone.local_only", "This server answers only on its own computer");
+      }
+      const current = await sessionOf(deps.auth, c.req.raw.headers);
+      if (!current) return apiError(c, 401, "unauthorized", "Sign in to continue");
+      const limit = await deps.adapters.rateLimiter.consume(`phone-sign-in:${current.user.id}`, {
+        limit: 30,
+        windowMs: 3600_000,
+      });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many codes. Try again later.");
+      const { token, expiresIn } = await mintPhoneSignIn(deps.auth, current.session.token);
+      return c.json({ token, server, expiresIn }, 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/account/deletion",
+      tags,
+      security,
+      summary: "What deleting your account would do",
+      description:
+        "Everything `DELETE /account` would refuse, close, leave and remove, so the page can show it before anyone confirms.",
+      responses: {
+        200: json(
+          z.object({
+            closes: z
+              .array(
+                z.object({
+                  id: z.uuid(),
+                  name: z.string(),
+                  agents: z
+                    .number()
+                    .int()
+                    .optional()
+                    .openapi({ description: "Its agents, unless already being deleted." }),
+                  messages: z
+                    .number()
+                    .int()
+                    .optional()
+                    .openapi({ description: "Its messages, unless already being deleted." }),
+                  deletion: z
+                    .object({
+                      dueAt: z
+                        .string()
+                        .nullable()
+                        .openapi({ description: "When it goes for good; null once that date passed." }),
+                    })
+                    .optional()
+                    .openapi({ description: "It is being deleted already, and keeps its date." }),
+                }),
+              )
+              .openapi({
+                description:
+                  "Workspaces only they are in: they close now and are deleted for good 7 days later, or on their own date when already being deleted.",
+              }),
+            leaves: z
+              .array(z.object({ id: z.uuid(), name: z.string(), role: Role }))
+              .openapi({ description: "Workspaces with others in them, which they leave." }),
+            soleOwner: z.array(z.object({ id: z.uuid(), name: z.string() })).openapi({
+              description:
+                "Workspaces they are the only owner of, with others in them and not being deleted: make someone else an owner, or delete the workspace, first (`sole_owner`).",
+            }),
+            computers: z.array(z.object({ orgId: z.uuid(), id: z.uuid(), name: z.string() })).openapi({
+              description:
+                "Computers they connected in the workspaces they leave, not in system mode: removed with the account.",
+            }),
+            staysBehind: z
+              .array(z.object({ orgId: z.uuid(), kind: z.enum(["key", "connection", "mailbox"]), name: z.string() }))
+              .openapi({
+                description:
+                  "Keys, connections and mailboxes they added to the workspaces they leave: the workspace's, so they stay. Disconnect one first if it's theirs.",
+              }),
+            serverOwner: z.boolean().openapi({
+              description:
+                "They set up this server: its own settings will have no owner here, only in its environment (ADR 0073).",
+            }),
+          }),
+        ),
+        401: errors[401],
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const [plan, owner] = await Promise.all([accountDeletionPlan(db, user.id), pinnedOwner(db)]);
+      const contents = await workspaceContents(
+        db,
+        plan.closes.flatMap((o) => (o.dueAt ? [] : [o.id])),
+      );
+      const now = Date.now();
+      return c.json(
+        {
+          ...plan,
+          // As `GET /me` says it: no date once it passed.
+          closes: plan.closes.map(({ dueAt, ...org }) =>
+            dueAt
+              ? { ...org, deletion: { dueAt: dueAt.getTime() > now ? dueAt.toISOString() : null } }
+              : { ...org, ...contents.get(org.id) },
+          ),
+          serverOwner: owner === user.id,
+        },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/account/deletion/code",
+      tags,
+      security,
+      summary: "Email a code to delete your account",
+      description:
+        "To your own address: the proof `DELETE /account` takes, for that only. It works for 10 minutes, and once. Refused with `sole_owner` first, as `DELETE /account` is. 60 s between two (`reauth.code_wait` with `retryIn`), 5 an hour and 10 a day per account, and none once its 10 wrong tries of the day are spent (`reauth.code_limit`). 409 `reauth.no_email` on a server that sends no email: the password is the proof there.",
+      responses: {
+        202: Sent,
+        401: errors[401],
+        403: errors[403],
+        409: errorResponse(
+          "Only owner of a workspace with others in it (`sole_owner`), or no email (`reauth.no_email`)",
+        ),
+        429: errorResponse("Too many codes (`reauth.code_wait`, `reauth.code_limit`)"),
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const refusal = soleOwnerRefusal(await accountDeletionPlan(db, user.id));
+      if (refusal) throw refusal;
+      if (deps.adapters.email.delivers !== true)
+        return apiError(c, 409, "reauth.no_email", "This server doesn't send email. Give your password.");
+      const sent = await sendDeletionCode(codes, user.id, null);
+      deps.wakeWorkers?.();
+      return c.json(sent, 202);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/account/email",
+      tags,
+      security,
+      summary: "Change your account's email address",
+      description:
+        "The same account under `newEmail` (ADR 0088 §2, addendum 2026-11-13), the only way to change it: Better Auth's `/api/auth/change-email` is off. Refused for the address it has (400 `email.same`) and for one another account just left (409 `email.held`, held 7 days for its “This wasn't me”). On a server that sends email it takes the 6-digit `code` emailed to the account's current address for this new one, with every emailed code's rules (`reauth.code_wrong`, `reauth.code_expired`, `reauth.code_tries`, 429 `reauth.code_wait` with `retryIn` and `reauth.code_limit`), or a sign-in in the last 10 minutes instead. Without either it emails that code and answers 202 `code`, except to an address the account never confirmed, which gets no code (403 `reauth.sign_in`: a fresh sign-in is the proof there). With the proof, 200 `sent`: a link goes to `newEmail` and the address changes once it is opened, when the old one, only if the account had confirmed it, gets a notice with “This wasn't me” (`POST /email-undo`). 5 links an hour and 10 a day per account (429 `rate_limited`). On a server that sends no email, 200 `changed` at once, as an unconfirmed address only (409 `email.no_mail` for a confirmed one, 409 `email.taken` when another account has it).",
+      request: {
+        body: body(
+          z.object({
+            newEmail: z.email().max(254),
+            code: z
+              .string()
+              .regex(new RegExp(`^\\d{${CODE_LENGTH}}$`))
+              .optional(),
+          }),
+        ),
+      },
+      responses: {
+        200: json(
+          z.object({
+            status: z.enum(["sent", "changed"]),
+            email: z.string().openapi({ description: "The new address." }),
+          }),
+          "Sent, or changed at once",
+        ),
+        202: json(
+          z.object({
+            status: z.literal("code"),
+            email: z.string().openapi({ description: "Where the code went: the account's current address." }),
+            resendIn: z.number().int().openapi({ description: "Seconds before another can go." }),
+          }),
+          "A code went to the current address",
+        ),
+        400: errorResponse("The address it has (`email.same`), or a wrong code (`reauth.code_wrong`)"),
+        401: errors[401],
+        403: errorResponse("Blocked, or an address never confirmed without a fresh sign-in (`reauth.sign_in`)"),
+        409: errorResponse(
+          "Held for another account (`email.held`), a code refused (`reauth.code_expired`, `reauth.code_tries`), or on a server that sends no email `email.no_mail` and `email.taken`",
+        ),
+        429: errorResponse("Too many codes (`reauth.code_wait`, `reauth.code_limit`) or links (`rate_limited`)"),
+      },
+    }),
+    async (c) => {
+      const result = await changeAccountEmail(
+        deps.auth,
+        { ...codes, emailDelivers: deps.adapters.email.delivers === true },
+        c.req.raw.headers,
+        c.get("user").id,
+        c.req.valid("json"),
+      );
+      deps.wakeWorkers?.();
+      return result.status === "code" ? c.json(result, 202) : c.json(result, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/email-undo",
+      tags,
+      summary: "“This wasn't me”: put the account's old email address back",
+      description:
+        "Public, from the page the notice to an account's old address links to (`/email-undo?token=`), never from the link itself: mail scanners open links. Within 7 days of the change and once, it puts that address back (confirmed), ends every session and cuts off every AI app and token, as a new password does. It also removes what the other mailbox got since the change was asked: the sign-ins made since then, every reset link still waiting and the phones' push registrations, and it clears the password, which “Forgot my password” at the address that came back sets anew. A sign-in under way when it runs gets nothing. It voids the newer ones of the same account, never the older. 404 `email.undo_gone` once used, run out or its account gone; 409 `email.undo_taken` (`params.email`) when another account has the address, which changes nothing. 10 tries per 10 minutes per IP address (429 `rate_limited`).",
+      request: { body: body(z.object({ token: z.string().min(16).max(200) })) },
+      responses: {
+        ...errors,
+        200: json(z.object({ email: z.string().openapi({ description: "The address the account has again." }) })),
+        404: errorResponse("Used, run out, or its account is gone (`email.undo_gone`)"),
+        409: errorResponse("Another account has the address (`email.undo_taken`)"),
+        429: errorResponse("Too many tries (`rate_limited`)"),
+      },
+    }),
+    async (c) => {
+      const ip = requestLimitIp(c.req.raw.headers, config.TRUSTED_PROXIES);
+      const limit = await deps.adapters.rateLimiter.consume(`email-undo:${ip}`, EMAIL_UNDO_PER_IP);
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many requests. Try again later.");
+      const back = await undoEmailChange(db, c.req.valid("json").token);
+      // Every session ended: this browser's too.
+      for (const cookie of expiredSessionCookies()) c.header("set-cookie", cookie, { append: true });
+      return c.json(back, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/account",
+      tags,
+      security,
+      summary: "Delete your account",
+      description: `Deletes the signed-in person in 7 days: their sessions and phones end now, and no workspace answers them, but signing in shows a waiting screen with \`DELETE /account/deletion\` to restore it until then. Workspaces only they are in close now and go on the same date. At the date they leave the others, and the computers they connected there are removed (not in system mode). Messages they wrote stay without an author. What it would do: \`GET /account/deletion\`. Refused with \`sole_owner\` (params: \`organizations\`, their names, and \`orgIds\`) while they are the only owner of a workspace that has others in it and isn't being deleted, before the proof. ${PROOF_TEXT}`,
+      request: { body: { ...body(Proof), required: false } },
+      responses: {
+        204: { description: "Scheduled; the session cookies are cleared" },
+        400: errorResponse("A malformed code, or a wrong one (`reauth.code_wrong`)"),
+        401: errors[401],
+        403: errorResponse("Blocked, or no proof that it's you (`reauth.code`, `reauth.password`, `reauth.sign_in`)"),
+        409: errorResponse(
+          "Only owner of a workspace with others in it (`sole_owner`), or a code refused (`reauth.code_expired`, `reauth.code_tries`)",
+        ),
+        429: errorResponse("Too many tries today (`reauth.code_limit`), or password tries (`rate_limited`)"),
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      // Before the proof: a code would be spent for nothing while a workspace still needs its owner.
+      const refusal = soleOwnerRefusal(await accountDeletionPlan(db, user.id));
+      if (refusal) throw refusal;
+      await prove(c, user.id, null, c.req.valid("json"));
+      await scheduleAccountDeletion(deletion, user.id);
+      deps.wakeWorkers?.();
+      for (const cookie of expiredSessionCookies()) c.header("set-cookie", cookie, { append: true });
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/account/deletion",
+      tags,
+      security,
+      summary: "Restore your account",
+      description:
+        "Before its date only: the account is back as it was, with the workspaces that closed with it. Plans that stopped renewing stay that way. 409 `account.not_restorable` when it isn't being deleted or its date passed.",
+      responses: {
+        204: { description: "Restored" },
+        401: errors[401],
+        409: errorResponse("Not being deleted, or its date passed (`account.not_restorable`)"),
+      },
+    }),
+    async (c) => {
+      await restoreAccount(deletion, c.get("user").id);
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/me/avatar",
+      tags,
+      security,
+      summary: "Set your photo (JPEG, PNG or WebP up to 2 MB; metadata is removed). It is yours in every organization.",
+      request: {
+        params: OrgParams,
+        body: body(
+          z.object({
+            imageBase64: z
+              .string()
+              .min(1)
+              .max(3_000_000)
+              .openapi({ description: "The image bytes in base64 (a data: URL prefix is accepted)." }),
+            contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+            portrait: z.string().max(400).optional().openapi({
+              description:
+                'For a portrait drawn in the app: the recipe it was drawn from ("1." and its values between dots). It is kept on the photo\'s address as a `#px=` fragment.',
+            }),
+          }),
+        ),
+      },
+      responses: {
+        200: json(z.object({ avatarUrl: z.string() })),
+        429: errorResponse("Too many photo changes"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      await requirePermission(db, user.id, c.req.valid("param").orgId, "read");
+      const limit = await deps.adapters.rateLimiter.consume(`avatar:${user.id}`, { limit: 10, windowMs: 3600_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many photo changes. Try again later.");
+      const avatar = await setAvatar({ db, blobs: deps.adapters.platformBlobs }, user.id, c.req.valid("json"));
+      await announceProfile(db, deps.adapters.pubsub, user.id);
+      return c.json(avatar, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/me/avatar",
+      tags,
+      security,
+      summary: "Remove your photo (back to initials)",
+      request: { params: OrgParams },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      await requirePermission(db, c.get("user").id, c.req.valid("param").orgId, "read");
+      await removeAvatar({ db, blobs: deps.adapters.platformBlobs }, c.get("user").id);
+      await announceProfile(db, deps.adapters.pubsub, c.get("user").id);
+      return c.body(null, 204);
+    },
+  );
+
+  // The workspace logo: an admin uploads it; every member sees it.
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/logo",
+      tags,
+      security,
+      summary: "Set the workspace logo (JPEG, PNG or WebP up to 2 MB; metadata is removed). Admins.",
+      request: {
+        params: OrgParams,
+        body: body(
+          z.object({
+            imageBase64: z
+              .string()
+              .min(1)
+              .max(3_000_000)
+              .openapi({ description: "The image bytes in base64 (a data: URL prefix is accepted)." }),
+            contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+          }),
+        ),
+      },
+      responses: {
+        200: json(z.object({ logo: z.string() })),
+        429: errorResponse("Too many logo changes"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const { orgId } = c.req.valid("param");
+      await requirePermission(db, user.id, orgId, "configure");
+      const limit = await deps.adapters.rateLimiter.consume(`org-logo:${orgId}`, { limit: 20, windowMs: 3600_000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many logo changes. Try again later.");
+      return c.json(
+        await setOrgLogo({ db, blobs: deps.adapters.platformBlobs }, user.id, orgId, c.req.valid("json")),
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/logo",
+      tags,
+      security,
+      summary: "Remove the workspace logo (back to the agent mark). Admins.",
+      request: { params: OrgParams },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      await removeOrgLogo({ db, blobs: deps.adapters.platformBlobs }, c.get("user").id, c.req.valid("param").orgId);
+      return c.body(null, 204);
+    },
+  );
+
+  // The logo file, for the org's members.
+  app.get("/org-logos/:orgId/:file", async (c) =>
+    imageFile(
+      await orgLogoFile(
+        { db, blobs: deps.adapters.platformBlobs },
+        c.get("user").id,
+        c.req.param("orgId"),
+        c.req.param("file"),
+      ),
+    ),
+  );
+
+  // A person's photo, for people who share an organization with them. The file
+  // name is a content hash, so a new photo gets a new URL and the old one can be cached.
+  app.get("/avatars/:userId/:file", async (c) =>
+    imageFile(
+      await avatarFile(
+        { db, blobs: deps.adapters.platformBlobs },
+        c.get("user").id,
+        c.req.param("userId"),
+        c.req.param("file"),
+      ),
+    ),
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations",
+      tags,
+      security,
+      summary: "Create an organization (you become its owner)",
+      description:
+        "Its owner sets it up in the onboarding, already past its first step (`onboarding` in `GET /me` until `PATCH …/onboarding` says it's finished, or `finished` here). While they have one they haven't finished, that one comes back (200) instead of a new one, so a stale tab or a second press makes no other, even one waiting for its first plan; `timezone`, `memberTimezone` and `finished` apply to it as they would to a new one. The answer says where it opens (`rightHandId`) and carries `GET /me` as it is now, so an app opens it without asking again. 403 `org.create_refused` while your account is blocked or you are in a workspace suspended or on a hold the billing service didn't set; 403 `org.create_unpaid` (`params.orgId`) while you own a workspace waiting for its first plan; 403 `org.create_invite_only` on TALOS Cloud while sign-up is by invitation, unless early access allowed the person's account and its address is confirmed (ADR 0078). With BILLING_HOLD_NEW_WORKSPACES it starts on the `payment` hold (ADR 0079). 429 after 10 tries in a day; 401 once your account is deleted.",
+      request: {
+        body: body(
+          z.object({
+            name: Name,
+            context: Context.optional(),
+            teamSize: z.enum(["solo", "small", "medium", "large"]).optional(),
+            timezone: z.string().max(64).optional().openapi({ description: "IANA zone, e.g. America/Sao_Paulo." }),
+            memberTimezone: z.string().max(64).optional().openapi({
+              description:
+                "The owner's own zone in it (`PATCH …/me`), when it isn't the workspace's. An unknown one is left out.",
+            }),
+            finished: z.literal(true).optional().openapi({
+              description: "Its onboarding is over at once (`PATCH …/onboarding`'s `finished`).",
+            }),
+            mode: z
+              .enum(WORKSPACE_MODES)
+              .optional()
+              .openapi({ description: "Who it is for (ADR 0159): `team` (the default) or `personal`." }),
+          }),
+        ),
+      },
+      responses: {
+        201: json(Created, "Created"),
+        200: json(Created, "The workspace they are still setting up"),
+        ...errors,
+        429: errorResponse("More than 10 in a day (`rate_limited`)"),
+      },
+    }),
+    async (c) => {
+      const { teamSize, timezone, memberTimezone, finished, ...input } = c.req.valid("json");
+      const user = c.get("user");
+      const userId = user.id;
+      if (!(await deps.adapters.rateLimiter.consume(`new-workspace:${userId}`, WORKSPACES_PER_DAY)).allowed) {
+        return apiError(c, 429, "rate_limited", "Too many new workspaces today. Try again tomorrow.");
+      }
+      const { organization, general, existing } = await createOrganization(db, userId, input, {
+        holdForPayment: config.BILLING_HOLD_NEW_WORKSPACES,
+        needsAllowance: await needsWorkspaceAllowance(db, userId, workspacePolicy(config)),
+        onboarding: true,
+      });
+      if (!existing && config.HOST_COMPUTER_TOKEN) await addHostComputer(db, organization.id);
+      if (teamSize || (timezone && isValidTimeZone(timezone))) {
+        await updateOrgSettings(db, userId, organization.id, {
+          ...(teamSize ? { teamSize } : {}),
+          ...(timezone && isValidTimeZone(timezone) ? { timezone } : {}),
+        });
+      }
+      if (memberTimezone && isValidTimeZone(memberTimezone))
+        await updateMyProfile(db, userId, organization.id, { timezone: memberTimezone });
+      if (finished) await saveOnboarding(db, userId, organization.id, { finished: true });
+      const answer = {
+        organization: {
+          id: organization.id,
+          name: organization.name,
+          role: "owner" as const,
+          permissions: [...resolvePermissions(true, [])],
+          rank: null,
+          context: organization.context,
+          mode: existing ? await workspaceMode(db, organization.id) : (input.mode ?? "team"),
+        },
+        generalChannelId: general.id,
+        ...(await opened(user, organization.id)),
+      };
+      return existing ? c.json(answer, 200) : c.json(answer, 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "patch",
+      path: "/organizations/{orgId}/onboarding",
+      tags,
+      security,
+      summary: "Save how far you got in setting up your workspace",
+      description:
+        "Its owner only (403 for anyone else). `step`: the furthest step reached, saved as each one is passed (a skipped one counts); it only moves forward, so an earlier one changes nothing. `finished`: the onboarding is over, for good; the answer then says where the workspace opens (`rightHandId`) and carries `GET /me` as it is now. Until then the apps open the onboarding instead of the workspace (`onboarding` in `GET /me`). `holdBrand` (docs/adr/doug-0030-time-doug.md): the app draws the brand step itself and asks to be held by it, which answers 409 `onboarding.brand_pending` while the Doug team's brand still waits; without it the workspace finishes, and the brand is then asked for in the DM.",
+      request: {
+        params: OrgParams,
+        body: body(
+          z.object({
+            step: z
+              .enum([...ONBOARDING_STEPS, ...LEGACY_ONBOARDING_KEYS])
+              .optional()
+              .openapi({
+                description:
+                  "An older app's names for the steps the onboarding no longer has (`context`, `import`, `brand`, `computer`) are taken and saved as the step that took their place (docs/adr/doug-0042-onboarding-curto.md).",
+              }),
+            finished: z.literal(true).optional(),
+            holdBrand: z.literal(true).optional().openapi({
+              description: "The app draws the brand step: 409 while it still waits, instead of finishing.",
+            }),
+          }),
+        ),
+      },
+      responses: {
+        200: json(
+          z.object({
+            step: z.enum(ONBOARDING_STEPS).openapi({ description: "The furthest step reached." }),
+            finished: z.boolean(),
+            rightHandId: RightHandId.optional(),
+            me: Me.optional(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const { orgId } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const saved = await saveOnboarding(db, user.id, orgId, input);
+      return c.json({ ...saved, ...(input.finished ? await opened(user, orgId) : {}) }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}",
+      tags,
+      security,
+      summary: "An organization you belong to",
+      request: { params: OrgParams },
+      responses: { 200: json(Organization), ...errors },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      const membership = await requirePermission(db, c.get("user").id, orgId, "read");
+      const org = await getOrganization(db, orgId);
+      return c.json(
+        {
+          id: orgId,
+          name: membership.orgName,
+          role: membership.role,
+          permissions: [...membership.permissions],
+          rank: membership.rank,
+          // What the agents know of the workspace: only for who configures it.
+          context: can(membership, "configure") ? (org?.context ?? "") : "",
+          logo: org?.logo ?? null,
+          mode: await workspaceMode(db, orgId),
+        },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "patch",
+      path: "/organizations/{orgId}",
+      tags,
+      security,
+      summary: "Rename or change the organization context",
+      request: { params: OrgParams, body: body(z.object({ name: Name.optional(), context: Context.optional() })) },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      await updateOrganization(db, c.get("user").id, c.req.valid("param").orgId, c.req.valid("json"));
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/deletion",
+      tags,
+      security,
+      summary: "Delete a workspace (owners)",
+      description: `It turns read-only for everyone now: its members still read it, every other change answers 403 \`org.deleting\` (restoring it, leaving it, read marks, the inbox and their own settings there stay open), and its people's apps hear an \`org.deleting\` org event. Its work stops, and it is deleted for good 7 days later. Until then any owner can restore it (\`DELETE …/deletion\`). ${PROOF_TEXT} A workspace takes 3 deletions a day (429). Already being deleted, it answers 202 with its date before any proof, and nobody is told again. 403 \`forbidden\` for anyone but an owner, \`org.suspended\` while suspended.`,
+      request: { params: OrgParams, body: body(Proof) },
+      responses: {
+        202: json(
+          z.object({
+            deletion: z.object({ dueAt: z.string().openapi({ description: "When it goes for good." }) }),
+          }),
+          "Being deleted",
+        ),
+        ...errors,
+        429: errorResponse(
+          "Too many tries today (`reauth.code_limit`), or password tries or deletions of it today (`rate_limited`)",
+        ),
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const { orgId } = c.req.valid("param");
+      const due = (await requireOwnerToDelete(db, user.id, orgId)).standing?.deletionDueAt;
+      if (due) return c.json({ deletion: { dueAt: due.toISOString() } }, 202);
+      await prove(c, user.id, orgId, c.req.valid("json"));
+      if (!(await deps.adapters.rateLimiter.consume(`org-deletion:${orgId}`, DELETIONS_PER_DAY)).allowed) {
+        return apiError(c, 429, "rate_limited", "This workspace was deleted too many times today. Try again tomorrow.");
+      }
+      const { dueAt } = await scheduleDeletion(deletion, user.id, orgId, "owner");
+      deps.wakeWorkers?.();
+      return c.json({ deletion: { dueAt: dueAt.toISOString() } }, 202);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/deletion/code",
+      tags,
+      security,
+      summary: "Email a code to delete a workspace (owners)",
+      description:
+        "To your own address: the proof `POST …/deletion` takes, for this workspace only. It works for 10 minutes, and once. 60 s between two (`reauth.code_wait` with `retryIn`), 5 an hour and 10 a day per account, and none once its 10 wrong tries of the day are spent (`reauth.code_limit`). 409 `reauth.no_email` on a server that sends no email: the password is the proof there. 403 `forbidden` for anyone but an owner, `org.suspended` while suspended.",
+      request: { params: OrgParams },
+      responses: {
+        202: Sent,
+        ...errors,
+        429: errorResponse("Too many codes (`reauth.code_wait`, `reauth.code_limit`)"),
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const { orgId } = c.req.valid("param");
+      await requireOwnerToDelete(db, user.id, orgId);
+      if (deps.adapters.email.delivers !== true)
+        return apiError(c, 409, "reauth.no_email", "This server doesn't send email. Give your password.");
+      const sent = await sendDeletionCode(codes, user.id, orgId);
+      deps.wakeWorkers?.();
+      return c.json(sent, 202);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/reset",
+      tags,
+      security,
+      summary: "Reset a workspace (owners)",
+      description: `Erases everything made in it, at once and for good: its agents (the right hand too), conversations, files, tasks, routines, memory and browser profiles. It keeps its name, plan, people, roles, invitations, AI accounts, computers, connectors, the Vault and usage, and starts over like a new one: the right hand, #general with everyone in it, and the onboarding. Its people's apps hear an \`org.reset\` org event once it is done. ${PROOF_TEXT.replace("POST …/deletion/code", "POST …/reset/code").replace("for this deletion only", "for this reset only")} A workspace takes 3 resets a day (429). Already under way, it answers 202 before any proof. 403 \`forbidden\` for anyone but an owner, \`org.suspended\` while suspended, \`org.deleting\` while it is being deleted.`,
+      request: { params: OrgParams, body: body(Proof) },
+      responses: {
+        202: json(
+          z.object({
+            reset: z.object({ startedAt: z.string().openapi({ description: "When it started." }) }),
+          }),
+          "Resetting",
+        ),
+        ...errors,
+        429: errorResponse(
+          "Too many tries today (`reauth.code_limit`), or password tries or resets of it today (`rate_limited`)",
+        ),
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const { orgId } = c.req.valid("param");
+      const refusal = closedRefusal((await requireOwnerToDelete(db, user.id, orgId)).standing);
+      if (refusal) throw refusal;
+      const under = (await getOrganization(db, orgId))?.resetRequestedAt;
+      if (under) return c.json({ reset: { startedAt: under.toISOString() } }, 202);
+      await prove(c, user.id, orgId, c.req.valid("json"), true);
+      const limiter = deps.adapters.rateLimiter;
+      const key = `org-reset:${orgId}`;
+      if (!(await limiter.consume(key, DELETIONS_PER_DAY)).allowed) {
+        return apiError(c, 429, "rate_limited", "This workspace was reset too many times today. Try again tomorrow.");
+      }
+      // Only a reset this request started counts against the day's.
+      const { startedAt, started } = await requestReset(db, user.id, orgId).catch(async (error) => {
+        await limiter.release(key);
+        throw error;
+      });
+      if (!started) await limiter.release(key);
+      deps.wakeWorkers?.();
+      return c.json({ reset: { startedAt: startedAt.toISOString() } }, 202);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/reset/code",
+      tags,
+      security,
+      summary: "Email a code to reset a workspace (owners)",
+      description:
+        "To your own address: the proof `POST …/reset` takes, for this workspace only, with the same rules as `POST …/deletion/code`. 409 `reauth.no_email` on a server that sends no email: the password is the proof there. 403 `forbidden` for anyone but an owner, `org.suspended` while suspended.",
+      request: { params: OrgParams },
+      responses: {
+        202: Sent,
+        ...errors,
+        429: errorResponse("Too many codes (`reauth.code_wait`, `reauth.code_limit`)"),
+      },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const { orgId } = c.req.valid("param");
+      await requireOwnerToDelete(db, user.id, orgId);
+      if (deps.adapters.email.delivers !== true)
+        return apiError(c, 409, "reauth.no_email", "This server doesn't send email. Give your password.");
+      const sent = await sendDeletionCode(codes, user.id, orgId, new Date(), true);
+      deps.wakeWorkers?.();
+      return c.json(sent, 202);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/deletion",
+      tags,
+      security,
+      summary: "Restore a workspace being deleted (owners)",
+      description:
+        "Any owner, before its date; it opens again and its members are told. 409 `org.not_restorable` when it isn't being deleted or its date passed; 403 `forbidden` for anyone but an owner, `org.suspended` while suspended, `org.create_unpaid` (`params.orgId`) when it waits for its first plan and you own another that does; 404 once it is gone.",
+      request: { params: OrgParams },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      await requireOwnerToDelete(db, c.get("user").id, orgId);
+      await restoreWorkspace(deletion, c.get("user").id, orgId);
+      deps.wakeWorkers?.();
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/members",
+      tags,
+      security,
+      summary: "People in the organization",
+      request: { params: OrgParams },
+      responses: { 200: json(z.object({ members: z.array(Member) })), ...errors },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      await requirePermission(db, c.get("user").id, orgId, "read");
+      const members = await listMembers(db, orgId);
+      return c.json(
+        {
+          // Status and availability only go out through `/people`, where a hidden person reads as offline.
+          members: members.map(({ availability, statusText, statusEmoji, statusUntil, ...m }) => ({
+            ...m,
+            joinedAt: m.joinedAt.toISOString(),
+          })),
+        },
+        200,
+      );
+    },
+  );
+
+  const MemberParams = OrgParams.extend({ userId: z.string() });
+  /** The right hand's people card it was applied from, for the audit's "via" (ADR 0137 §4). */
+  const ViaQuery = z.object({ via: z.uuid().optional() });
+  app.openapi(
+    createRoute({
+      method: "patch",
+      path: "/organizations/{orgId}/members/{userId}",
+      tags,
+      security,
+      summary: "Make a member an owner, or not (owners)",
+      description:
+        "Only an owner does it; the last owner stays one. What anyone may do is their roles (`PUT …/roles`).",
+      request: { params: MemberParams, query: ViaQuery, body: body(z.object({ role: Role })) },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { orgId, userId } = c.req.valid("param");
+      await changeMemberRole(db, c.get("user").id, orgId, userId, c.req.valid("json").role, {
+        pubsub: deps.adapters.pubsub,
+        via: c.req.valid("query").via,
+      });
+      return c.body(null, 204);
+    },
+  );
+
+  const Named = z.object({ id: z.string(), name: z.string() });
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/members/{userId}/removal",
+      tags,
+      security,
+      summary: "What removing a member (or leaving) does",
+      description: "Refused exactly as the removal would be. 404 when they aren't a member.",
+      request: { params: MemberParams },
+      responses: {
+        200: json(
+          z.object({
+            heir: z.object({ userId: z.string(), name: z.string() }).nullable(),
+            agents: z.array(Named),
+            losePlan: z.array(Named),
+            computers: z.array(Named),
+            routines: z.number().int(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, userId } = c.req.valid("param");
+      const preview = await removalPreview(db, c.get("user").id, orgId, userId);
+      if (!preview) throw new NotFoundError("That user is not a member");
+      return c.json(preview, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/members/{userId}",
+      tags,
+      security,
+      summary: "Remove a member (or leave)",
+      request: { params: MemberParams, query: ViaQuery },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { orgId, userId } = c.req.valid("param");
+      await removeMember(db, c.get("user").id, orgId, userId, {
+        pubsub: deps.adapters.pubsub,
+        via: c.req.valid("query").via,
+      });
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/members/{userId}/password-link",
+      tags,
+      security,
+      summary: "A new-password link for a member (owners, servers without email)",
+      description:
+        "ADR 0158: the reset link the email would carry, for a member who forgot their password on a server that sends no email. It works once, for an hour, and ends the earlier one; the audit log keeps who made it, never the link. 403 for oneself, the server's owner (`password_link.server_owner`) and someone who also belongs to a workspace the caller doesn't own (`password_link.other_workspace`); 409 `password_link.email` where the server emails it.",
+      request: { params: MemberParams },
+      responses: {
+        201: json(z.object({ url: z.string(), expiresAt: z.string() }), "Created"),
+        ...errors,
+        409: errorResponse("The server emails the person their own link (`password_link.email`)"),
+        429: errorResponse("Too many links"),
+      },
+    }),
+    async (c) => {
+      const { orgId, userId } = c.req.valid("param");
+      const actorId = c.get("user").id;
+      const limit = await deps.adapters.rateLimiter.consume(`password-link:${actorId}`, {
+        limit: 20,
+        windowMs: 3600_000,
+      });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many links. Try again later.");
+      const link = await memberPasswordLink(
+        db,
+        { publicUrl: config.PUBLIC_URL, emailDelivers: deps.adapters.email.delivers === true },
+        actorId,
+        orgId,
+        userId,
+      );
+      return c.json({ url: link.url, expiresAt: link.expiresAt.toISOString() }, 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/invitations",
+      tags,
+      security,
+      summary: "Pending invitations",
+      request: { params: OrgParams },
+      responses: {
+        200: json(z.object({ invitations: z.array(Invitation.extend({ delivery: InvitationEmail.optional() })) })),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      await requirePermission(db, c.get("user").id, orgId, "invite_people");
+      const rows = await listInvitations(db, orgId);
+      const delivery = await emailStates(deps, orgId, rows);
+      return c.json(
+        {
+          invitations: rows.map((i) => ({
+            id: i.id,
+            email: i.email,
+            role: i.role,
+            roleIds: i.roleIds,
+            expiresAt: i.expiresAt.toISOString(),
+            ...(delivery.has(i.id) ? { delivery: delivery.get(i.id) } : {}),
+          })),
+        },
+        200,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/invitations",
+      tags,
+      security,
+      summary: "Invite someone by email",
+      description: "Returns the invitation link to share. Only a hash of its token is stored.",
+      request: {
+        params: OrgParams,
+        body: body(
+          z.object({
+            email: z.email(),
+            role: Role.optional().openapi({ description: "`owner` invites an owner (owners only); else a member." }),
+            roleIds: z
+              .array(z.string().uuid())
+              .max(50)
+              .optional()
+              .openapi({ description: "Roles they get on accepting, below your own (ADR 0085)." }),
+            channelIds: z
+              .array(z.string().uuid())
+              .max(INVITE_CHOICES_MAX)
+              .optional()
+              .openapi({ description: "Channels they join on accepting, as the batch's (ADR 0184)." }),
+            agentIds: z
+              .array(z.string().uuid())
+              .max(INVITE_CHOICES_MAX)
+              .optional()
+              .openapi({ description: "Agents they start with, as the batch's (ADR 0184)." }),
+          }),
+        ),
+      },
+      responses: { 201: json(z.object({ invitation: Invitation, url: z.string() }), "Created"), ...errors },
+    }),
+    async (c) => {
+      const { invitation, token } = await createInvitation(db, c.get("user").id, c.req.valid("param").orgId, {
+        ...c.req.valid("json"),
+        secret: config.AGENTES_SECRET,
+      });
+      const url = `${config.PUBLIC_URL.replace(/\/$/, "")}/invite/${token}`;
+      await queueInvitationEmail(db, {
+        orgId: invitation.orgId,
+        invitationId: invitation.id,
+        email: invitation.email,
+        role: invitation.role,
+        url,
+        inviterId: c.get("user").id,
+        secret: config.AGENTES_SECRET,
+      });
+      deps.wakeWorkers?.();
+      return c.json(
+        {
+          invitation: {
+            id: invitation.id,
+            email: invitation.email,
+            role: invitation.role,
+            roleIds: invitation.roleIds,
+            expiresAt: iso(invitation.expiresAt) ?? "",
+          },
+          url,
+        },
+        201,
+      );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/invitations/{invitationId}",
+      tags,
+      security,
+      summary: "Revoke an invitation",
+      request: { params: OrgParams.extend({ invitationId: z.uuid() }) },
+      responses: { 204: noContent[204], ...errors },
+    }),
+    async (c) => {
+      const { orgId, invitationId } = c.req.valid("param");
+      await revokeInvitation(db, c.get("user").id, orgId, invitationId);
+      return c.body(null, 204);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/invitations/{token}/accept",
+      tags,
+      security,
+      summary: "Accept an invitation (signed in with the invited email)",
+      request: {
+        params: z.object({ token: z.string() }),
+        query: z.object({
+          mail: z
+            .string()
+            .max(100)
+            .optional()
+            .openapi({
+              description:
+                "The `mail` of the link in the invitation's own email (ADR 0090): accepted with it, the address counts " +
+                "as confirmed. A copied link has none.",
+            }),
+        }),
+      },
+      responses: { 200: json(z.object({ orgId: z.uuid() })), ...errors },
+    }),
+    async (c) => {
+      const user = c.get("user");
+      const mail = { secret: config.AGENTES_SECRET, proof: c.req.valid("query").mail };
+      const joined = await acceptInvitation(db, user, c.req.valid("param").token, new Date(), mail);
+      await announceMembers(deps.adapters.pubsub, joined.orgId, joined.agents);
+      // A request to join they had waiting closed as they joined: the admins' notice goes with the last one.
+      await settleJoinRequests({ db, pubsub: deps.adapters.pubsub }, joined.orgId);
+      await noticeInvitationAccepted(
+        { db, pubsub: deps.adapters.pubsub },
+        { orgId: joined.orgId, inviterId: joined.invitedBy, userId: user.id },
+      );
+      return c.json({ orgId: joined.orgId }, 200);
+    },
+  );
+
+  return app;
+}
+
+/** Better Auth's session cookies, expired (plain and `__Secure-` names, as on http and https). */
+function expiredSessionCookies() {
+  const cookies: string[] = [];
+  for (const prefix of ["", "__Secure-"]) {
+    const secure = prefix ? "; Secure" : "";
+    for (const name of ["session_token", "session_data", "dont_remember"])
+      cookies.push(`${prefix}better-auth.${name}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure}`);
+  }
+  return cookies;
+}

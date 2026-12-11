@@ -1,0 +1,43 @@
+/* "Trocar a IA" (ChangeAiDialog.tsx): where the agent comes from when its account is at its limit, and each choice's
+   meter, on the kit's numbers (radius 16 for an inner card, the 8 px grid). */
+.change-ai__from {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--raised);
+}
+.change-ai__from-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.change-ai__from-head > :first-child {
+  flex: none;
+  line-height: 22px;
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .change-ai__from-head > :first-child {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+.change-ai__from-name {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.change-ai__to {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+.change-ai__meter {
+  margin-top: var(--space-2);
+}

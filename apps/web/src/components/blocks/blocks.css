@@ -1,0 +1,548 @@
+/*
+ * A live block and a vote in the conversation (ADR 0113): the request card's shape (a hairline, the cut corner, the
+ * agent's sky a thin band on top), with its title, the frame, and the app's own strip under a hairline.
+ */
+.live-block {
+  position: relative;
+  /* The one width every card in a message shares (the request card, the tools, a chart). */
+  max-width: var(--msg-card-w);
+  margin: 4px 0 8px;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line2);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.live-block > :not(.ac-approval__sky) {
+  position: relative;
+}
+.live-block > .ac-approval__sky {
+  height: 10px;
+  opacity: 0.7;
+}
+.live-block--loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  color: var(--faint);
+  font-size: 13.5px;
+}
+.live-block__skel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.live-block__skel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.live-block__skel-chips span,
+.live-block__skel-cards div {
+  background: linear-gradient(90deg, var(--sunken), color-mix(in srgb, var(--line2) 70%, var(--sunken)), var(--sunken));
+  background-size: 200% 100%;
+  animation: live-block-shimmer 1.3s infinite linear;
+}
+.live-block__skel-chips span {
+  height: 22px;
+  border-radius: var(--radius-full);
+}
+.live-block__skel-chips span:nth-child(1) {
+  width: 72px;
+}
+.live-block__skel-chips span:nth-child(2) {
+  width: 112px;
+}
+.live-block__skel-chips span:nth-child(3) {
+  width: 64px;
+}
+.live-block__skel-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.live-block__skel-cards div {
+  height: 68px;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+@keyframes live-block-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+@media (max-width: 520px) {
+  .live-block__skel-cards {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-block__skel-chips span,
+  .live-block__skel-cards div {
+    animation: none;
+  }
+}
+/* The title and its buttons (an `.ac-acts`, the last icon on the card's 16px side): in an `.ac-actline`, buttons that
+   don't fit beside the title go under it, from its edge. A close × stays beside it. */
+.live-block__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+  padding: 12px 16px 6px;
+}
+.live-block__titles {
+  /* Its words' own width: in an `.ac-actline` the head's actions go under a title that doesn't fit beside them. */
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.live-block__titles b {
+  font-size: 14.5px;
+  line-height: 20px;
+  font-weight: 650;
+}
+.live-block__titles small {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--faint);
+}
+.live-block__frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  transition: height 0.18s var(--ease-out, ease-out);
+}
+.live-block__room {
+  width: 100%;
+}
+/* The block's one height in the conversation (`INLINE_HEIGHT`): the frame inside is as tall as its page, the rest is
+   cut with a fade at the foot until "Show all" opens it in place. */
+.live-block__view {
+  overflow: hidden;
+  transition: height 0.22s var(--ease-out, ease-out);
+}
+.live-block__view[data-cut] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+}
+.live-block__more {
+  display: flex;
+  justify-content: center;
+  padding: 0 8px 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-block__frame,
+  .live-block__view {
+    transition: none;
+  }
+}
+.live-block__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 8px 8px 16px;
+  border-top: 1px solid var(--line);
+}
+.live-block__draft {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.live-block__draft b {
+  font-weight: 600;
+  color: var(--ink2);
+}
+.live-block__sent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.live-block__mark {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 4px;
+  background: var(--ok);
+}
+.live-block__mark[data-open] {
+  background: var(--faint);
+}
+.live-block__broken {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.live-block__broken span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.live-block__broken b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.live-block__broken small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+/* One column of faces for every option, as wide as the widest: the bars share one scale, each its share of one track. */
+.poll__options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  padding: 6px 16px 16px;
+}
+.poll__option {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  /* Without subgrid, each option keeps its own two columns. */
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px 6px 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@supports (grid-template-columns: subgrid) {
+  .poll__option {
+    grid-template-columns: subgrid;
+  }
+}
+.poll__option:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--faint);
+}
+.poll__option:disabled {
+  cursor: default;
+}
+/* The box and the label on the share's fill, which spans the option up to its faces: out to its left edge, top to
+   bottom. */
+.poll__track {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: -6px 0 -6px -12px;
+  padding: 6px 0 6px 12px;
+}
+.poll__track > :not(.poll__fill) {
+  position: relative;
+}
+.poll__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--plate);
+  transition: width 0.3s var(--ease-out, ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .poll__fill {
+    transition: none;
+  }
+}
+.poll__box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.6px var(--faint);
+  color: var(--raised);
+}
+.poll__option[aria-pressed="true"] .poll__box {
+  background: var(--ink);
+  box-shadow: none;
+}
+.poll__label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.poll__option[data-won] .poll__label::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 8px;
+  vertical-align: 2px;
+  background: var(--ok);
+}
+/* Who voted: the kit's stack of faces, cut out of the option's face, then how many more. */
+.poll__faces {
+  --stack-ring: var(--raised);
+  display: inline-flex;
+  flex: none;
+  justify-self: end;
+  align-items: center;
+  gap: var(--space-1);
+}
+.poll__more {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.poll__note {
+  margin: -8px 16px 12px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+/* A choice card (ADR 0124): the vote's rows, bigger, each with its letter; one question at a time. */
+.choices__question {
+  margin: 0;
+  padding: 0 16px 8px;
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.choices__options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 16px 16px;
+  border: 0;
+}
+/* A MediaRow (the kit's `.ac-mediarow`): its letter in the face's place, the option on its line, what it adds (or what
+   was written for Outra resposta) under them at the row's width. */
+.choices__option {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 12px 12px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choices__option:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--faint);
+  background: var(--plate);
+}
+.choices__option:disabled {
+  cursor: default;
+}
+.choices__letter {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.choices__option[aria-pressed="true"] .choices__letter,
+.choices__picked .choices__letter {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--raised);
+}
+.choices__label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.choices__description {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.choices__foot {
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 6px 8px;
+}
+.choices__dots {
+  display: flex;
+  gap: 6px;
+}
+.choices__dot {
+  width: 6px;
+  height: 6px;
+  background: var(--line2);
+}
+.choices__dot[data-done] {
+  background: var(--faint);
+}
+.choices__dot[data-on] {
+  background: var(--ink);
+}
+.choices__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 16px 14px;
+  list-style: none;
+}
+.choices__summary li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.choices__asked {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.choices__picked {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.choices__picked > .choices__letter {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+/* Beside its 24 px letter: one line sits on the letter's middle, a long written answer wraps under it. */
+.choices__said {
+  min-width: 0;
+  padding-top: 2px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/* "Outra resposta" open: the field under the rows, then Enviar and Cancelar. */
+.choices__write {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4);
+}
+.choices__write-acts {
+  display: flex;
+  gap: var(--space-2);
+}
+.choices__closed {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-size: 13px;
+  color: var(--faint);
+}
+/* The person's pick, sent from a choice card: one compact line, not a bubble of its own words. */
+.choice-reply {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--muted);
+  white-space: pre-line;
+}
+.choice-reply b {
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+/*
+ * A connected app's view (docs/adr/doug-0133-mcp-apps-inline-cards.md): the block card with the service's mark beside
+ * its two lines, the page at its whole height, and under it, outside its frame, what the page asks the person to do.
+ */
+.mcp-app__head {
+  gap: var(--space-3);
+}
+.mcp-app__head > .connector-icon {
+  flex: none;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+}
+.mcp-app__head > .ac-actline {
+  flex: 1;
+}
+.mcp-app__body[hidden] {
+  display: none;
+}
+/* A card folded to its head keeps its padding even. */
+.mcp-app__head:has(+ div > .mcp-app__body[hidden]) {
+  padding-bottom: var(--space-3);
+}
+.mcp-app__ask {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.mcp-app__line {
+  flex: 1;
+}
+.mcp-app__words {
+  display: flex;
+  flex-direction: column;
+  padding-block: calc((var(--control-h-sm) - 18px) / 2);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+/* The page's own words, whole, as they would be written: a long one scrolls. */
+.mcp-app__words b {
+  max-height: 144px;
+  overflow: auto;
+  font-weight: 600;
+  color: var(--ink2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mcp-app__failed {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+.mcp-app__failed .ac-btn {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+}
+.mcp-app__failed b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.mcp-app__failed small {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.mcp-app__failed pre {
+  max-height: 240px;
+  margin: var(--space-2) 0 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 17px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

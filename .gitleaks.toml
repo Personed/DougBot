@@ -1,0 +1,122 @@
+[extend]
+useDefault = true
+
+# Tests never read .env and never touch the network: every key, token and password in them is made
+# up, most on purpose to check redaction, encryption at rest and masking. Only the generic rule is
+# off there: a real key in a provider's format (Anthropic, OpenAI, AWS, GitHub, a private key...)
+# pasted into a test still fails the scan.
+[[allowlists]]
+description = "Made-up keys and tokens in tests"
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)test/''',
+  '''\.test\.tsx?$''',
+]
+
+# The curl-header rule stays on in tests: it is the only one that catches keys with no rule of their own
+# (OpenRouter's sk-or-v1-, DeepSeek's, Gemini's AQ.). Only the made-up tokens of the tests that check a
+# command's label, or a recalled tool call, never show what the command hides are let through, by value.
+[[allowlists]]
+description = "Made-up curl header tokens of the command label test"
+targetRules = ["curl-auth-header"]
+condition = "AND"
+paths = ['''(^|/)test/''']
+regexes = ['''^(abc123def456ghi789|9f8e7d6c5b4a3210|sk-ant-api03-abcdefghijklmnop|sk-live-secret-token-123456789|ghp_1234567890abcdefghijklmnopqrstuvwx)$''']
+
+# A made-up GitHub token in the test that checks a local app's tool output is masked before the agent reads it.
+# Only that exact value, only in tests.
+[[allowlists]]
+description = "Made-up GitHub token of the local-apps masking test"
+targetRules = ["github-pat"]
+condition = "AND"
+paths = ['''(^|/)test/''']
+regexes = ['''^ghp_1234567890abcdef1234567890abcdef1234$''']
+
+# A Himetrica site key only names the site to the analytics tracker, which sends it from every page.
+[[allowlists]]
+description = "Himetrica site keys (public by design)"
+regexes = ['''^hm_[0-9a-f]{48}$''']
+
+# A made-up JWT in a test's list of ordinary curl commands: header and payload say "reply", the signature is the
+# word "signature-here". Only that exact token is allowed, by value, in tests.
+[[allowlists]]
+description = "Made-up reply token in the bad-actor test"
+targetRules = ["jwt"]
+condition = "AND"
+paths = ['''(^|/)test/''']
+regexes = ['''^eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiJyZXBseSJ9\.c2lnbmF0dXJlLWhlcmU$''']
+
+# A test's made-up private keys (a run nobody is behind must never send a credential) once sat close enough
+# that the private-key rule read them as one key, in a commit already on main. History stays as it is, so
+# that commit is allowed for this rule only; a real key in any other commit still fails the scan.
+[[allowlists]]
+description = "Made-up private keys read as one in a test, in one past commit"
+targetRules = ["private-key"]
+commits = ["cfab1cb463a3470c8303f3b2efac9c17959d5e2b"]
+
+# The characters the runner draws a desktop's VNC passwords from (letters and digits without look-alikes) sit
+# in a constant whose name says "password", so the generic rule reads the alphabet as a key. Only that exact
+# string is allowed.
+[[allowlists]]
+description = "The desktop's VNC password alphabet"
+targetRules = ["generic-api-key"]
+regexes = ['''^ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789$''']
+
+# The conduct policy's plain-language words "private/outbound data" made the generic rule read
+# "private/outbound" as a key in a commit already on main. Only that exact non-secret string, in this file.
+[[allowlists]]
+description = "Plain-language private/outbound words in the conduct policy"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^packages/engine/src/conduct-policy\.ts$''']
+regexes = ['''^private/outbound$''']
+
+# Chrome uses this bundled RSA public key only to give the offline extension a stable ID.
+# Limit this exception to this exact key and file; other keys in the manifest still fail.
+[[allowlists]]
+description = "Offline extension's public identity key"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^apps/server/runner/assets/start/manifest\.json\.txt$''']
+regexes = ['''^MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnhHkuBQUoz\+h1CDNDjKFRN6qmKBiey0bQXO4ala21CVMUbnDKeeaBpdxdpizXTti7He9go8\+XKN/pX\+dxPlvLmwCrx38awhaA0j3SFSYpN2HoSUuV22wZNKUPjthrVQeQQPUrzv/tuXrU5NlGEBkaGyH6Zp2Jc6P2acX7e9DiKnQJj6G1nfGVo3WXCC2Om1WwGPVzgM\+dBzi7yiigB2sI6EYWIXMB\+eNIb3vcxv4KNjk7BuldvLzBt9EwYyUVlVxkVSxnpvohUhicoMVZvqH1O6WHZCYsoQ2HF1tQQtr9QTgWx5asALgGtMkeKHWiKRiCuoUpG5/7SkZpyUban7ZUQIDAQAB$''']
+
+# The Chrome extension's manifest carries the same kind of RSA public key, only to keep the extension's ID
+# stable across installs. Limited to this exact key in this file.
+[[allowlists]]
+description = "Chrome extension's public identity key"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^apps/extension/static/manifest\.json$''']
+regexes = ['''^MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy8tsgI1//w8oHu8r1VAbIv6LvjtsGvCsibtd7XiaGg7HajziRp\+DfOriLORTv3APogonDfNQ3jtbcfXnIpCbnVVB7EXV7WdFUMHeC7d7zKZskq32Rhd/uqibds90bAflwvwcoOi/XjM7ugYvGYwAmg62BYpiQMHlgoq7llMUS/whvjqAaZ/Y12pwJJ4iRKC9KRX\+cXoxTa6XhU8NnJWqeJqsu68AZANC4aKglTqV\+emHdOmeUARqqSb2S9s938yjFO2ft3OEZIVi\+XMVrxig\+\+RvWA8a8cBeSKERam5GPjtmUnzGlhKUpeYIdElMR0Xk/nzyCWLGT1fw8xAdMAHDuQIDAQAB$''']
+
+# S78 feeds this exact made-up curl token to a failing tool to verify that judge evidence masks it.
+[[allowlists]]
+description = "Synthetic curl token in the autonomy error-masking test"
+targetRules = ["curl-auth-header"]
+condition = "AND"
+paths = ['''^packages/engine/test/autonomy/turn-end\.test\.ts$''']
+regexes = ['''^abcdef0123456789$''']
+
+# A keyboard-shortcut list named *_KEYS, not a credential.
+[[allowlists]]
+description = "Keyboard shortcut lists"
+targetRules = ["generic-api-key"]
+regexes = ['''^Alt\+Shift\+Arrow(Up|Down)( Alt\+Shift\+Arrow(Up|Down))*$''']
+
+# A made-up bearer token in the history-recall test's list of commands that must be remembered without their secrets:
+# the test checks it never reaches a prompt. Only that exact value, in that file.
+[[allowlists]]
+description = "Made-up bearer token of the history-recall test"
+targetRules = ["curl-auth-header"]
+condition = "AND"
+paths = ['''^packages/engine/test/history-recall\.test\.ts$''']
+regexes = ['''^ghp_1234567890abcdefghijklmnopqrstuvwx$''']
+
+# The browser extension's manifest carries its public key (it fixes the extension's ID, and the Chrome Web Store
+# shows it to anyone): a public key, not a credential. Only this exact value, in this file.
+[[allowlists]]
+description = "Browser extension's public manifest key"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^apps/extension/static/manifest\.json$''']
+regexes = ['''^MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy8tsgI1//w8oHu8r1VAbIv6LvjtsGvCsibtd7XiaGg7HajziRp\+DfOriLORTv3APogonDfNQ3jtbcfXnIpCbnVVB7EXV7WdFUMHeC7d7zKZskq32Rhd/uqibds90bAflwvwcoOi/XjM7ugYvGYwAmg62BYpiQMHlgoq7llMUS/whvjqAaZ/Y12pwJJ4iRKC9KRX\+cXoxTa6XhU8NnJWqeJqsu68AZANC4aKglTqV\+emHdOmeUARqqSb2S9s938yjFO2ft3OEZIVi\+XMVrxig\+\+RvWA8a8cBeSKERam5GPjtmUnzGlhKUpeYIdElMR0Xk/nzyCWLGT1fw8xAdMAHDuQIDAQAB$''']

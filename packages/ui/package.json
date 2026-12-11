@@ -1,0 +1,115 @@
+{
+  "name": "@talos/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./boot": "./src/boot.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./doug.css": "./src/styles/doug.css",
+    "./vidro.css": "./src/styles/vidro.css",
+    "./testing": "./testing/index.ts",
+    "./testing/dom": "./testing/dom.ts",
+    "./testing/property": "./testing/property.ts",
+    "./agent/live": "./src/agent/live.ts",
+    "./agent/engine": {
+      "types": "./src/agent/engine.d.ts",
+      "default": "./src/agent/engine.js"
+    },
+    "./agent/look": "./src/components/AgentLook.ts",
+    "./agent/stickers": "./src/agent/stickers.ts",
+    "./components/doug-scenes": "./src/components/DougScenes.tsx",
+    "./components/DougStage": "./src/components/DougStage.tsx",
+    "./brain/portrait": {
+      "types": "./src/brain/portrait.d.ts",
+      "default": "./src/brain/portrait.js"
+    },
+    "./computer/portrait": {
+      "types": "./src/computer/portrait.d.ts",
+      "default": "./src/computer/portrait.js"
+    },
+    "./message-file": "./src/message-file.ts",
+    "./brand/marks": "./src/brand/marks.ts",
+    "./brand/talos-time": "./src/brand/talos-time.ts",
+    "./brand/talos-files": "./src/brand/talos-files.ts",
+    "./brand/talos-avatar": {
+      "types": "./src/brand/talos-avatar.d.ts",
+      "default": "./src/brand/talos-avatar.js"
+    },
+    "./brand/talos-avatares": {
+      "types": "./src/brand/talos-avatares.d.ts",
+      "default": "./src/brand/talos-avatares.js"
+    },
+    "./brand/bot-kit": "./src/brand/bot-kit.ts",
+    "./brand/bot-budget": "./src/brand/bot-budget.ts",
+    "./motion/bot-motion": "./src/motion/bot-motion.ts",
+    "./motion/hover-pill": "./src/motion/hover-pill.ts",
+    "./motion/doug-face": "./src/motion/doug-face.ts",
+    "./motion/pull": "./src/motion/pull.ts",
+    "./motion/launch": "./src/motion/launch.ts",
+    "./motion/micro": "./src/motion/micro.ts",
+    "./motion/doug-walk": "./src/motion/doug-walk.ts",
+    "./gen-reveal": "./src/gen-reveal.ts",
+    "./stage/doug-stage": "./src/stage/doug-stage.ts",
+    "./motion/doug-scenes": "./src/motion/doug-scenes.ts",
+    "./presence/badge": "./src/presence/badge.ts",
+    "./sfx": "./src/sfx/synth.ts",
+    "./sky/engine": "./src/sky/engine.ts",
+    "./sky/math": "./src/sky/math.ts",
+    "./sky/forming": "./src/sky/forming.ts",
+    "./sky/horizon": "./src/sky/horizon.ts",
+    "./sky/chart": "./src/sky/chart.ts",
+    "./sky/avatar": "./src/sky/avatar.ts",
+    "./sky/workspace": "./src/sky/workspace.ts",
+    "./sky/team": "./src/sky/team.ts",
+    "./agent-talk": "./src/agent-talk.ts",
+    "./answer/cards": "./src/answer/cards.ts",
+    "./answer/map": "./src/answer/map.ts",
+    "./channel-refs": "./src/channel-refs.ts",
+    "./clip": "./src/clip.ts",
+    "./diff": "./src/diff.ts",
+    "./format": "./src/format.ts",
+    "./markdown": "./src/markdown.ts",
+    "./mcp-apps": "./src/mcp-apps/index.ts",
+    "./media-grid": "./src/media-grid.ts",
+    "./names": "./src/names.ts",
+    "./plan-state": "./src/plan-state.ts",
+    "./recurrence": "./src/recurrence.ts",
+    "./search": "./src/search.ts",
+    "./timezones": "./src/timezones.ts",
+    "./brand/flags": "./src/brand/flags.ts",
+    "./blocks/expr": "./src/blocks/expr.ts",
+    "./blocks/spec": "./src/blocks/spec.ts",
+    "./blocks/pipeline": "./src/blocks/pipeline.ts",
+    "./blocks/source-marks": "./src/blocks/source-marks.ts",
+    "./widgets/spec": "./src/widgets/spec.ts",
+    "./emoji-data": "./src/emoji-data.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "icons": "bun scripts/generate-icons.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "@talos/i18n": "workspace:*",
+    "@talos/tokens": "workspace:*",
+    "radix-ui": "^1.8.1",
+    "uqr": "0.1.3"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "happy-dom": "^21.0.1"
+  }
+}

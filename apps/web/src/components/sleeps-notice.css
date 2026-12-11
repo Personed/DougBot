@@ -1,0 +1,61 @@
+/*
+ * "Suas rotinas param quando este computador dorme" (docs/adr/doug-0154-start-here.md): the two places side by side,
+ * then the title, one sentence and the actions.
+ */
+.sleeps__places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+.sleeps__place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.sleeps__label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sleeps__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+}
+.sleeps__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.sleeps__place[data-on="true"] .sleeps__dot {
+  background: var(--ok);
+}
+.sleeps__arrow {
+  flex: none;
+  color: var(--muted);
+}
+.sleeps__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.sleeps__text {
+  margin: 0;
+  color: var(--muted);
+}
+/* On a phone the two places stack, the arrow pointing down from one to the other under the first portrait. */
+@media (max-width: 639px) {
+  .sleeps__places {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sleeps__arrow {
+    rotate: 90deg;
+    margin-inline-start: 2px;
+  }
+}

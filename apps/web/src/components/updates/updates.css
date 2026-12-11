@@ -1,0 +1,168 @@
+/* Novidades (docs/adr/doug-0166-novidades.md): a quiet list, not cards. Each day a small heading, each change a row:
+   its icon as a glyph of the title's line and its kind at the line's end, then one sentence and, where there is one,
+   what the person would say, full width under it (rule 4: the icon owns no column). Rows part by a hairline. */
+/* The panel: the side panel every pane uses (`SidePanel`, threads.css: it slides in from the window's right edge over
+   the scrim and back out), narrower, with its own head and a column that scrolls. */
+.thread-panel.updates-panel {
+  width: min(440px, calc(100vw - 20px));
+}
+.updates-panel__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2) var(--space-6);
+}
+.updates-panel__title {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  color: var(--ink);
+}
+.updates-panel__title > .ac-icon {
+  margin-inline-end: var(--space-2);
+  color: var(--ok);
+}
+.updates {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 0;
+  padding: var(--space-2) var(--space-6) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.updates > * {
+  flex-shrink: 0;
+}
+.updates__day {
+  display: flex;
+  flex-direction: column;
+}
+/* A day's mark ("09.dez") in the code face, held at the top of the column while its changes scroll under it, on the
+   panel's own ground so nothing shows through. */
+.updates__date {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--space-2));
+  margin: 0;
+  padding: var(--space-2) 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: var(--pane);
+  border-bottom: 1px solid var(--line);
+}
+.updates__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.updates__row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+}
+.updates__row + .updates__row {
+  border-top: 1px solid var(--line);
+}
+.updates__line {
+  display: flex;
+  align-self: stretch;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.updates__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--ink);
+}
+.updates__title > .ac-icon {
+  margin-inline-end: var(--space-2);
+  color: var(--muted);
+}
+.updates__kind {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.updates__kind::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+.updates__kind[data-kind="new"]::before {
+  background: var(--ok);
+}
+.updates__kind[data-kind="fixed"]::before {
+  background: var(--info);
+}
+.updates__body {
+  margin: 0;
+  color: var(--ink2);
+}
+.updates__example {
+  display: block;
+  margin-top: var(--space-1);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--line-strong);
+  font-style: italic;
+  color: var(--muted);
+}
+.updates__example::before {
+  content: "“";
+}
+.updates__example::after {
+  content: "”";
+}
+.updates__try.ac-link {
+  gap: 2px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* Motion: as the panel lands, the day headings and rows come in one after another from the right, each a little after
+   the one above it (`--i`), with a soft spring; the newspaper in the title lands with a small turn. Opacity and transform only, no
+   layout. Reduced motion: everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .updates__date,
+  .updates__row {
+    animation: updates-row-in 520ms var(--spring) both;
+    animation-delay: calc(120ms + min(var(--i, 0), 12) * 45ms);
+  }
+  .updates-panel__title > .ac-icon {
+    animation: updates-spark 900ms var(--spring) 160ms both;
+  }
+  .updates-panel[data-leaving] :is(.updates__date, .updates__row) {
+    animation: none;
+  }
+}
+@keyframes updates-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes updates-spark {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-90deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2) rotate(12deg);
+  }
+}

@@ -1,0 +1,804 @@
+/*
+ * Mídia (ADR doug-0011): the form that generates an image or a video beside the gallery of what was made, the wallet's
+ * balance in the header and the top-up dialog.
+ */
+.media-wallet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.media-wallet__balance {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.media-note {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* The Zim Studio's workbench: the form a column of its own, what was made beside it. Under 1040 the gallery has no
+   room for two tiles beside the form, so they stack. */
+.media-layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+@media (max-width: 1040px) {
+  .media-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.media-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* Room for "Proporção" and "16:9" whole: three fit beside each other from about 360, two under that. */
+.media-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: var(--space-3);
+}
+.media-form__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+/* Gerar, its price and what stops it stay at the bottom of the window while the form scrolls under them, at every
+   width: on a laptop the form is taller than the screen as soon as a frame is in. */
+.media-form__foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad));
+  padding: var(--space-3) var(--card-pad) var(--card-pad);
+  border-top: 1px solid var(--line);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  background: var(--vd-base, var(--surface-raised));
+}
+.media-form__why {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+/* The words on the small button's middle, as a dialog's title beside its actions. */
+.media-form__why > :first-child {
+  /* Browsers without the lh unit: a small text's 20px line. */
+  padding-block: calc((var(--control-h-sm) - 20px) / 2);
+}
+@supports (top: 1lh) {
+  .media-form__why > :first-child {
+    padding-block: calc((var(--control-h-sm) - 1lh) / 2);
+  }
+}
+.media-form__go {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* A phone: the balance over a full-width Gerar (a card's lone primary button). */
+@media (max-width: 640px) {
+  .media-form__go {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+}
+.media-form__price {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.media-form__price:empty {
+  display: none;
+}
+
+/*
+ * The input block (`pages/media/MediaInput.tsx`), the Zim Studio's "Input" card in our kit: the mode on top, then the
+ * layout of that mode. An empty slot is a surface, never a dashed cut-out (the Studio's note: a dashed frame reads as an
+ * upload form), and only a held file turns it dashed, where it will land.
+ */
+.media-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.media-input__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.media-input__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* An empty slot or field: its whole face picks a file, the library link sits over it. */
+.media-slot,
+.media-drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 128px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--field-bg);
+  color: var(--muted);
+  overflow: hidden;
+  transition:
+    background-color var(--dur-fast) var(--out),
+    border-color var(--dur-fast) var(--out);
+}
+.media-slot:hover,
+.media-drop:hover {
+  border-color: var(--line-strong);
+  background: var(--raised);
+}
+.media-slot[data-over],
+.media-drop[data-over] {
+  border-style: dashed;
+  border-color: var(--focus-color);
+  background: var(--raised);
+  color: var(--ink);
+}
+.media-slot__pick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.media-slot__pick:disabled {
+  cursor: progress;
+}
+html:not([data-pointer]) .media-slot__pick:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+.media-slot__face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  text-align: center;
+  pointer-events: none;
+}
+.media-slot__title,
+.media-drop__title {
+  color: var(--ink);
+  font-weight: 600;
+}
+.media-slot__sub {
+  font-size: var(--text-sm);
+}
+.media-slot__library {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.media-slot__library:hover {
+  background: var(--plate-soft);
+  color: var(--ink);
+}
+html:not([data-pointer]) .media-slot__library:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* A finger's target is 44 tall: the plate stays 32. */
+@media (pointer: coarse) {
+  .media-slot__library::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+
+/* A picture whole in the video's shape, the same picture blurred around it (the Studio's note: it fills without
+   lying about the framing). */
+.media-slot--full {
+  display: block;
+}
+.media-slot--full:hover {
+  background: var(--field-bg);
+}
+.media-slot__blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  filter: blur(24px);
+  transform: scale(1.15);
+}
+.media-slot__img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.media-slot__tag {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  max-width: calc(100% - 56px);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 24px;
+  box-shadow: var(--e1);
+}
+
+/* Remove: a round plate in the corner, always in sight (a finger has no hover). */
+.media-x {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--e1);
+  cursor: pointer;
+}
+.media-x:hover {
+  background: var(--danger);
+  color: var(--on-action, #fff);
+}
+html:not([data-pointer]) .media-x:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* The two frames share the row and the video's shape; ⇄ sits on the seam, not between them (the Studio's note: as
+   an item of the row it shrank the frames, and the framing is what's being decided). */
+.media-frames {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.media-frames__row {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+}
+.media-frames__row > .media-slot {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Full, the shape is the video's: that's what is being decided. Empty, the height floor wins (the Studio's note: a
+   16:9 slot half a column wide is 97 tall, less than its icon, name, line and library link). */
+.media-frames__row > .media-slot--full {
+  aspect-ratio: var(--frame-ratio);
+  max-height: 260px;
+}
+.media-frames__row:not([data-pair]) > .media-slot--full {
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: calc(260px * var(--frame-ratio));
+  margin-inline: auto;
+}
+.media-frames__swap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--e1);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+.media-frames__swap:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+.media-frames__swap:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+html:not([data-pointer]) .media-frames__swap:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+@media (pointer: coarse) {
+  .media-frames__swap::after,
+  .media-x::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+/* The clip a mode works on: in its own shape, playing silently, a tap pauses it. */
+.media-slot--clip {
+  min-height: 132px;
+}
+.media-slot--clip[data-big] {
+  min-height: 160px;
+}
+.media-clip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.media-clip__frame {
+  position: relative;
+  width: min(100%, calc(260px * var(--clip-ratio)));
+  aspect-ratio: var(--clip-ratio);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #000;
+}
+.media-clip__frame[data-over] {
+  border-style: dashed;
+  border-color: var(--focus-color);
+}
+.media-clip__frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media-clip__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+html:not([data-pointer]) .media-clip__play:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+.media-clip__knob {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  transition: opacity var(--dur-fast) var(--out);
+}
+@media (hover: hover) {
+  .media-clip__knob[data-playing] {
+    opacity: 0;
+  }
+}
+.media-clip__frame:hover .media-clip__knob,
+.media-clip__play:focus-visible .media-clip__knob {
+  opacity: 1;
+}
+.media-clip__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.media-clip__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.media-clip__seconds {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The references: one large field while empty, then a grid of three with a "+". */
+.media-drop--refs {
+  min-height: 148px;
+}
+.media-drop__plus {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-1);
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+}
+/* The prompt alone: a held file shows where it lands, and dropping it opens the mode that takes it. */
+.media-input > .media-drop {
+  min-height: 96px;
+  gap: var(--space-1);
+  align-content: center;
+}
+.media-refs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  list-style: none;
+}
+.media-refs[data-over] {
+  outline: 1px dashed var(--focus-color);
+  outline-offset: 4px;
+}
+.media-refs__tally {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.media-thumb {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--field-bg);
+}
+.media-thumb[draggable="true"] {
+  cursor: grab;
+}
+.media-thumb[data-held] {
+  opacity: 0.4;
+}
+.media-thumb[data-aim] {
+  box-shadow: 0 0 0 2px var(--focus-color);
+}
+.media-thumb > img,
+.media-thumb > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media-thumb--waiting {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.media-thumb--add {
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.media-add {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px dashed var(--line2);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.media-add:hover,
+.media-add[data-state="open"] {
+  border-color: var(--line-strong);
+  background: var(--raised);
+  color: var(--ink);
+}
+html:not([data-pointer]) .media-add:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.media-thumb__audio {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.media-thumb__play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+html:not([data-pointer]) .media-thumb__play:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.media-thumb__seconds,
+.media-thumb__grip {
+  position: absolute;
+  bottom: var(--space-1);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+.media-thumb__seconds {
+  left: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.media-thumb__grip {
+  right: var(--space-1);
+  display: grid;
+  place-items: center;
+  height: 20px;
+  color: var(--muted);
+}
+
+/* The library: the workspace's generations as a grid of pictures, each a button. */
+.media-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.media-library__item {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--field-bg);
+  cursor: pointer;
+}
+.media-library__item:hover {
+  border-color: var(--line-strong);
+}
+html:not([data-pointer]) .media-library__item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.media-library__item > img,
+.media-library__item > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.media-library__mark {
+  position: absolute;
+  bottom: var(--space-1);
+  left: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .media-drop--refs {
+    min-height: 120px;
+  }
+  .media-slot--clip,
+  .media-slot--clip[data-big] {
+    min-height: 128px;
+  }
+}
+
+.media-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+/* Who sees it on the left, which kind on the right; a phone puts them on two rows, each its own width. */
+.media-gallery__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.media-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+/* Every tile one square, whatever it holds: the picture or the clip covers it (the viewer shows it whole), a
+   generation on its way or one that failed is a quiet plate of the same size. */
+.media-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: var(--space-1);
+  padding: var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--field-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.media-tile--ready {
+  padding: 0;
+  cursor: zoom-in;
+}
+.media-tile--ready:hover {
+  border-color: var(--line-strong);
+}
+html:not([data-pointer]) .media-tile--ready:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.media-tile--ready > img,
+.media-tile--ready > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.media-tile__badge {
+  position: absolute;
+  bottom: var(--space-2);
+  left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--vd-base, var(--surface));
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+}
+.media-tile__title {
+  color: var(--ink);
+  font-weight: 600;
+}
+.media-tile__time {
+  font-variant-numeric: tabular-nums;
+}
+.media-tile--failed > svg:first-child {
+  color: var(--danger);
+}
+/* The prompt in two lines under its tile, whole in the tile's tip. */
+.media-item__prompt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.media-item__facts {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.media-tip {
+  max-width: min(420px, calc(100vw - var(--space-8)));
+  white-space: pre-wrap;
+}
+.media-packs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.media-pack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.media-pack[aria-pressed="true"] {
+  border-color: var(--focus-color);
+  box-shadow: 0 0 0 1px var(--focus-color);
+}
+.media-pack__credits {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.media-pack__price {
+  color: var(--muted);
+}
+
+/* With no file in it yet, the references' box holds only its hidden file field: it takes no place in the form's
+   stack, so the fields around it stay 16 apart. */
+.ac-form > .media-input:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+/* The prompt's count beside its label, and an aspect's shape before its numbers (the Zim Studio's picker). */
+.media-form__count {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.media-aspect {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--muted);
+}

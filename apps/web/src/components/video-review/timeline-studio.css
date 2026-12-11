@@ -1,0 +1,834 @@
+/*
+ * The review's timeline (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): a toolbar, the program monitor
+ * beside the clip inspector (one column under 1024), and the tracks across the page's width under both. Tracks' heads
+ * stay on the left as the clips scroll sideways, on an opaque ground (ui-polish 58). Only the brand's colours: each
+ * kind of track is the ink or the lime at its own strength, so both themes read it.
+ */
+.vr-tl {
+  --tl-head: 172px;
+  --tl-row: calc(var(--control-h-md) + var(--space-2));
+  --tl-max-h: 52svh;
+  --tl-mono: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.vr-tl > * {
+  flex-shrink: 0;
+}
+@media (max-width: 639px) {
+  .vr-tl {
+    --tl-head: 112px;
+  }
+}
+@media (min-width: 1024px) {
+  .vr-tl {
+    --tl-max-h: min(64vh, 720px);
+  }
+}
+
+/* The toolbar: the view's switches on the left, the zoom, then the edit's facts. */
+.vr-tl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.vr-tl-bar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.vr-tl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vr-tl-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--control-h-sm) - var(--space-2));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.vr-tl-pill--num,
+.vr-tl-pill--clock {
+  font-family: var(--tl-mono);
+  font-variant-numeric: tabular-nums;
+}
+.vr-tl-pill--clock {
+  background: var(--ink);
+  color: var(--on-ink, var(--bg));
+}
+
+/* No timeline kept: one quiet line. */
+.vr-tl-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.vr-tl-banner > .ac-icon {
+  flex: none;
+  /* The 14px glyph centred on the first line: the body's 22px line where lh is unknown. */
+  margin-block-start: calc(11px - 7px);
+}
+@supports (top: 1lh) {
+  .vr-tl-banner > .ac-icon {
+    margin-block-start: calc(0.5lh - 7px);
+  }
+}
+
+/* Monitor and inspector. */
+.vr-tl-upper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .vr-tl-upper {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  }
+}
+.vr-tl-monitor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.vr-tl-monitor > * {
+  flex-shrink: 0;
+}
+.vr-tl-frame {
+  position: relative;
+  width: min(100%, calc(var(--tl-max-h) * var(--tl-ar, 0.5625)));
+  aspect-ratio: var(--tl-ar, 0.5625);
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+  background: #000;
+  overflow: hidden;
+}
+.vr-tl-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The Reels safe zone over a 1080×1920 frame: the top 250, the bottom 420 and the buttons' rail (193 wide) on the
+   right of the lower half, where the app's own words and buttons cover the video. */
+.vr-tl-safe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.vr-tl-safe > span {
+  position: absolute;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--vd-accent, var(--agent)) 26%, transparent) 0 6px,
+    color-mix(in srgb, var(--vd-accent, var(--agent)) 10%, transparent) 6px 12px
+  );
+}
+.vr-tl-safe__top {
+  inset: 0 0 auto;
+  height: 13.02%;
+  border-block-end: 1px solid var(--vd-accent, var(--agent));
+}
+.vr-tl-safe__bottom {
+  inset: auto 0 0;
+  height: 21.875%;
+  border-block-start: 1px solid var(--vd-accent, var(--agent));
+}
+.vr-tl-safe__rail {
+  inset: 50% 0 21.875% auto;
+  width: 17.87%;
+  border-inline-start: 1px solid var(--vd-accent, var(--agent));
+}
+
+.vr-tl-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.vr-tl-transport__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+@media (max-width: 639px) {
+  /* A phone has no keys: the hint is for a keyboard. */
+  .vr-tl-keys {
+    display: none;
+  }
+}
+
+/* The inspector: a clip's facts, or the edit's summary with the notes and the decision. */
+.vr-tl-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.vr-tl-insp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+.vr-tl-insp > * {
+  flex-shrink: 0;
+}
+.vr-tl-insp__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.vr-tl-insp__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.vr-tl-code {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: calc(var(--control-h-sm) - var(--space-3));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+  font-family: var(--tl-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.vr-tl-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+.vr-tl-facts--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.vr-tl-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.vr-tl-fact > dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.vr-tl-fact > dd {
+  margin: 0;
+  font-family: var(--tl-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.vr-tl-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+.vr-tl-sec__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.vr-tl-sec__line {
+  margin: 0;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.vr-tl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.vr-tl-fx {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vr-tl-fx > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.vr-tl-quote {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--ink);
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+.vr-tl-comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+.vr-tl-comment__where {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-family: var(--tl-mono);
+  font-size: var(--text-xs);
+}
+.vr-tl-comment__acts,
+.vr-tl-decide__acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.vr-tl-decide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+.vr-tl-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vr-tl-note {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.vr-tl-note:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.vr-tl-notes > li[data-active] > .vr-tl-note {
+  background: color-mix(in srgb, var(--agent) 18%, transparent);
+}
+.vr-tl-notes > li[data-sent] > .vr-tl-note {
+  color: var(--muted);
+}
+.vr-tl-note__time {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--tl-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.vr-tl-note__words {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The tracks. */
+.vr-tl-tracks {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+/* The kit's scrollbar (components.css), its thumb clear until the pointer is on the tracks, then in the strong line.
+   Through the kit's token: setting `scrollbar-color` here would hand Chrome's own scrollbar back. */
+.vr-tl-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  --scroll-thumb: transparent;
+}
+.vr-tl-scroll:hover {
+  --scroll-thumb: var(--line-strong);
+}
+.vr-tl-canvas {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+.vr-tl-row {
+  display: flex;
+  min-height: var(--tl-row);
+  border-block-end: 1px solid var(--line);
+}
+.vr-tl-row:last-of-type {
+  border-block-end: 0;
+}
+.vr-tl-row--ruler {
+  min-height: var(--control-h-sm);
+}
+.vr-tl-head {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 var(--tl-head);
+  align-items: center;
+  gap: var(--space-2);
+  width: var(--tl-head);
+  padding: 0 var(--space-2);
+  border-inline-end: 1px solid var(--line);
+  background: var(--vd-base, var(--pane));
+}
+.vr-tl-head__code {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--control-h-sm) - var(--space-1));
+  min-height: calc(var(--control-h-sm) - var(--space-2));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  font-family: var(--tl-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.vr-tl-head__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.vr-tl-head__acts {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+@media (max-width: 639px) {
+  /* The compact head keeps the code and its switch; the name stays for screen readers. */
+  .vr-tl-head__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .vr-tl-head__acts {
+    margin-inline-start: auto;
+  }
+}
+.vr-tl-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-btn, var(--radius-sm));
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--tl-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+.vr-tl-toggle:hover {
+  color: var(--ink);
+}
+.vr-tl-toggle[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+html:not([data-pointer]) .vr-tl-toggle:focus-visible {
+  outline: 2px solid var(--focus-color, var(--agent));
+  outline-offset: -2px;
+}
+
+.vr-tl-ruler,
+.vr-tl-lane {
+  position: relative;
+  flex: 0 0 auto;
+}
+.vr-tl-ruler {
+  cursor: ew-resize;
+  touch-action: none;
+}
+html:not([data-pointer]) .vr-tl-ruler:focus-visible {
+  outline: 2px solid var(--focus-color, var(--agent));
+  outline-offset: -2px;
+}
+.vr-tl-tick {
+  position: absolute;
+  inset-block-end: 0;
+  width: 1px;
+  height: 25%;
+  background: var(--line-strong);
+}
+.vr-tl-tick[data-major] {
+  height: 45%;
+}
+.vr-tl-tick__label {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: var(--space-1);
+  color: var(--muted);
+  font-family: var(--tl-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vr-tl-flag {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  width: var(--space-2);
+  min-width: 2px;
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+.vr-tl-flag[data-kind="hook"],
+.vr-tl-flag--note {
+  background: var(--agent);
+}
+.vr-tl-flag[data-kind="cut"] {
+  background: var(--ink);
+}
+.vr-tl-flag--note[data-sent] {
+  background: var(--muted);
+}
+.vr-tl-flag[data-active] {
+  height: var(--space-2);
+  box-shadow: 0 0 0 2px var(--vd-base, var(--pane));
+}
+
+.vr-tl-clip {
+  position: absolute;
+  inset-block: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 3px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-xs);
+  text-align: start;
+  overflow: hidden;
+  cursor: pointer;
+}
+.vr-tl-clip:hover {
+  border-color: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+.vr-tl-clip[data-selected],
+html:not([data-pointer]) .vr-tl-clip:focus-visible {
+  outline: 2px solid var(--focus-color, var(--agent));
+  outline-offset: -2px;
+}
+.vr-tl-clip[data-cut="warn"] {
+  border-color: var(--warn);
+}
+.vr-tl-row[data-kind="motion"] .vr-tl-clip {
+  background: color-mix(in srgb, var(--agent) 16%, transparent);
+}
+.vr-tl-row[data-kind="text"] .vr-tl-clip {
+  background: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+.vr-tl-row[data-kind="fx"] .vr-tl-clip {
+  background: color-mix(in srgb, var(--agent) 26%, transparent);
+}
+.vr-tl-row[data-kind="audio"] .vr-tl-clip {
+  background: color-mix(in srgb, var(--agent) 10%, transparent);
+}
+.vr-tl-row[data-kind="sfx"] .vr-tl-clip {
+  background: color-mix(in srgb, var(--agent) 20%, transparent);
+}
+.vr-tl-row[data-kind="music"] .vr-tl-clip {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.vr-tl-row[data-hidden] .vr-tl-lane {
+  opacity: 0.35;
+}
+.vr-tl-row[data-muted] .vr-tl-lane {
+  opacity: 0.5;
+}
+/* A clip is as wide as its time, so its name keeps one line and ends in "…" like an editor's (the whole name is the
+   clip's label and the inspector's title). Too narrow for a word, it shows none. */
+.vr-tl-clip {
+  container-type: inline-size;
+}
+.vr-tl-clip__label {
+  flex: none;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container (max-width: 48px) {
+  .vr-tl-clip__label {
+    display: none;
+  }
+}
+.vr-tl-clip__wave {
+  flex: 1;
+  min-height: 0;
+}
+.vr-tl-clip__count {
+  align-self: flex-start;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  font-family: var(--tl-mono);
+  white-space: nowrap;
+}
+.vr-tl-clip__hit {
+  position: absolute;
+  inset-block-end: var(--space-1);
+  width: var(--space-2);
+  height: var(--space-2);
+  translate: -50% 0;
+  rotate: 45deg;
+  background: var(--ink);
+}
+/* A transition: a soft ramp inside the clip's edge, its corners kept whole (ui-polish 16a). */
+.vr-tl-clip__ramp {
+  position: absolute;
+  inset-block: 0;
+  width: var(--space-3);
+  pointer-events: none;
+}
+.vr-tl-clip__ramp[data-side="in"] {
+  inset-inline-start: 0;
+  background: linear-gradient(to right, color-mix(in srgb, var(--ink) 26%, transparent), transparent);
+}
+.vr-tl-clip__ramp[data-side="out"] {
+  inset-inline-end: 0;
+  background: linear-gradient(to left, color-mix(in srgb, var(--ink) 26%, transparent), transparent);
+}
+.vr-tl-playhead {
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--agent);
+  pointer-events: none;
+}
+
+/* A waveform's canvas takes its clip's width; its bars are the canvas's own colour. */
+.vr-wave {
+  display: block;
+  width: 100%;
+  color: var(--muted);
+}
+.vr-tl-clip[data-selected] .vr-wave {
+  color: var(--ink);
+}
+
+/* A speed ramp or a camera move as a small curve. */
+.vr-curve {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+.vr-curve__plot {
+  display: block;
+  width: 100%;
+  height: calc(var(--control-h-md) + var(--space-4));
+  overflow: visible;
+}
+.vr-curve[data-compact] {
+  flex: 1;
+  min-height: 0;
+}
+.vr-curve[data-compact] .vr-curve__plot {
+  height: 100%;
+  min-height: var(--space-3);
+}
+.vr-curve__base {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.vr-curve__line {
+  fill: none;
+  stroke: var(--agent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.vr-curve__dot {
+  fill: var(--agent);
+}
+.vr-curve__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.vr-curve__pill {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  font-family: var(--tl-mono, ui-monospace, monospace);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vr-curve__pill[data-peak] {
+  background: var(--ink);
+  color: var(--on-ink, var(--bg));
+}
+
+/* Sony's styles. */
+/* In the dialog's scrolling body: never pressed to fit it (ui-polish 16b). */
+.vr-styles,
+.vr-styles__hint {
+  flex-shrink: 0;
+}
+.vr-styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vr-style {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+.vr-style__preview {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: #000;
+}
+.vr-style[data-aspect="16:9"] .vr-style__preview {
+  aspect-ratio: 16 / 9;
+}
+.vr-style__preview > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.vr-style__aspect {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--vd-base, var(--pane));
+  color: var(--ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: var(--text-xs);
+}
+.vr-style__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4);
+  overflow-wrap: anywhere;
+}
+.vr-style__name {
+  font-weight: 600;
+}
+.vr-style__summary {
+  font-size: var(--text-sm);
+}
+.vr-style__best {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.vr-style__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.vr-styles__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* The review's home: the full review and its timeline, side by side. */
+.vr-tl-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-inline-start: auto;
+}
+.vr-tl-links > .rh-more__link {
+  margin-inline-start: 0;
+}
+
+/* The Timeline tab's mark when the editor kept one for the version. */
+.vr-tab-dot {
+  display: inline-block;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--agent);
+}

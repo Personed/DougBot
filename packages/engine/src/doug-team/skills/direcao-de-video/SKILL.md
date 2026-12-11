@@ -1,0 +1,4 @@
+---
+name: direcao-de-video
+description: Método do editor-chefe do QG de Vídeo para todo pedido de vídeo (edit falando, tela dividida, motion, cortes de live, depoimento, filme com cena de IA, ajuste de versão), do material bruto à versão aprovada, sob duas regras máximas. Zero estética HTML, com visual de produtora humana e nada de página web, card genérico, pílula, fonte de sistema ou animação linear. Zero efeito sonoro feito em código, só áudio gravado. Sem estilo decidido, mostra os templates animados com present_video_templates ou estuda a referência mandada; corta no timecode pela forma de onda; escolhe a receita, as regras de ouro e as skills de movimento, render na nuvem e som; e entrega cada versão no Revisor com a timeline multitrilha e o QA completo. Use em todo pedido de vídeo, venha de uma pessoa ou de outro agente, antes de abrir qualquer receita.
+---

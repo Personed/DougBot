@@ -1,0 +1,174 @@
+/* Painel de IA (docs/adr/doug-0017-agents-lean.md). */
+.aip-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.aip-list.ac-card {
+  padding-block: var(--space-1);
+}
+
+.aip-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "who role model change";
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  min-height: 48px;
+  padding-block: var(--row-py);
+}
+
+.aip-who {
+  grid-area: who;
+}
+
+.aip-role {
+  grid-area: role;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aip-model {
+  grid-area: model;
+}
+
+.aip-row > .ac-btn {
+  grid-area: change;
+}
+
+.aip-row + .aip-row {
+  border-top: 1px solid var(--line);
+}
+
+.aip-model .mp-label__text {
+  white-space: nowrap;
+}
+
+.aip-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.aip-who:hover b {
+  text-decoration: underline;
+}
+
+.aip-who__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .aip-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "who change"
+      "role role"
+      "model model";
+  }
+}
+
+/* "Sem cota agora" (ADR doug-0003, addendum 2026-11-28): the agents stopped at a limit and one place to move them to. */
+.aip-quota.ac-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.aip-quota__sub {
+  margin: 0;
+  color: var(--muted);
+}
+
+.aip-quota__agents {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The box, the face and the name on one line; why it stopped and what the switch does under them, from the face. */
+.aip-quota__agent {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  padding-block: var(--row-py);
+}
+
+.aip-quota__agent + .aip-quota__agent {
+  border-top: 1px solid var(--line);
+}
+
+.aip-quota__who {
+  display: contents;
+  cursor: pointer;
+}
+
+.aip-quota__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.aip-quota__line,
+.aip-quota__outcome {
+  grid-column: 2 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.aip-quota__outcome[data-ok] {
+  color: var(--ink2);
+}
+
+/* A place's mark on its name's capitals, as a line led by an icon (`.ac-iconline`), with the line under them. */
+.aip-quota .ac-optrow--lead {
+  align-items: flex-start;
+}
+
+.aip-quota .ac-optrow--lead > .ac-optrow__lead {
+  font-size: 14px;
+  /* Browsers without the lh unit: the page's 22px line. */
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .aip-quota .ac-optrow--lead > .ac-optrow__lead {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+
+.aip-quota__label {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.aip-quota__acts {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* On a phone the card's one main action takes its width, its words over it. */
+@media (max-width: 640px) {
+  .aip-quota__acts {
+    flex-direction: column;
+    align-items: stretch;
+    row-gap: var(--space-2);
+  }
+
+  .aip-quota__acts > .ac-btn {
+    width: 100%;
+  }
+}

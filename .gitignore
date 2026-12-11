@@ -1,0 +1,42 @@
+node_modules
+dist/
+# The Doug team's texts for an image's build, from their private repository (docs/adr/doug-0063, addendum 2026-12-03).
+.doug-texts/
+.data/
+.env
+.env.*
+!.env.example
+*.log
+# Backups as SELF_HOSTING.md takes them.
+*.dump
+files-*.tar.gz
+.DS_Store
+coverage/
+__pycache__/
+# Coding agents' local state stays out; the project's skills (.claude/skills/) are tracked.
+.claude/*
+!.claude/skills/
+*.local.json
+packages/engine/eval/out/
+packages/engine/scripts/out/
+
+# Design prototypes stay local (never in the repo).
+docs/design/telas/
+*.keystore
+*.jks
+
+# Translation work files (bun run i18n:missing)
+i18n-work/
+
+# Local demo seeds for screenshots, never committed.
+apps/server/.demo-seed/
+
+# What a new version brings, written before the image is built (apps/web/vite-release-notes.ts).
+release-log.txt
+
+# Android builds of the local modules
+apps/mobile/modules/*/android/build/
+apps/mobile/modules/*/android/.gradle/
+# The commit's export for the image's source offer, made before a build (docs/adr/doug-0125-source-offer.md).
+.source-offer/*
+!.source-offer/README.md

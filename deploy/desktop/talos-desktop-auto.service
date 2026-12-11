@@ -1,0 +1,11 @@
+# The desktop app follows production (deploy/desktop/auto-release.sh). A user unit of the account whose `gh` may
+# push to the build repository: copy both files to ~/.config/systemd/user/, write BUILD_REPO=owner/repo in
+# ~/.config/talos-desktop-auto.env, then `systemctl --user enable --now talos-desktop-auto.timer`.
+[Unit]
+Description=TALOS desktop release when production moves
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/talos-desktop-auto.env
+ExecStart=/bin/bash %h/.local/share/talos-desktop-auto/auto-release.sh

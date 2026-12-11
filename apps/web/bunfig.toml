@@ -1,0 +1,5 @@
+[test]
+# `bun test` started inside apps/web reads this file, not the root `bunfig.toml`: the same preloads, so a test file
+# run alone here gets the DOM and the stubs the root run gives it (without them a page that imports mermaid's bundle
+# as a `?url` address runs the bundle itself and fails). Keep this list equal to the root's.
+preload = ["../../packages/db/test/preload.ts", "../../packages/db/test/memory-guard.ts", "../../packages/engine/test/doug-team-texts.ts", "../../packages/ui/testing/preload.ts", "../../packages/ui/testing/preload-done.ts"]

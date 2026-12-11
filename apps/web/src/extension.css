@@ -1,0 +1,108 @@
+/*
+ * The app in the browser extension's side panel (docs/adr/doug-0078-browser-extension.md): the chat first. Chrome's
+ * panel is 320 to about 500 px wide beside a page the person is reading, so everything is a step smaller, the
+ * conversation's header is one slim row (☰ and the name; the rest stays in the menu, the members and search in the
+ * full app), and no tab bar. Unlayered, so it wins over the kit and the base sheets (`styles.css`); only with
+ * `html[data-surface="extension"]`, which `startExtensionBridge` sets inside the panel's frame.
+ */
+
+/* A step smaller, all of it at once: words, names, titles, buttons and the gaps between them keep their proportions. */
+html[data-surface="extension"] {
+  --ext-zoom: 0.9;
+}
+html[data-surface="extension"] body {
+  zoom: var(--ext-zoom);
+}
+/* Under the zoom a viewport unit is a zoomed one too: the app and a centered card fill the panel again. */
+html[data-surface="extension"] .shell {
+  height: calc(100dvh / var(--ext-zoom));
+}
+html[data-surface="extension"] .center {
+  min-height: calc(100dvh / var(--ext-zoom));
+}
+
+/* The conversation's header: one row, a 32 px control with 8 around it (48), the name quiet beside ☰. */
+html[data-surface="extension"] .channel__header {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: calc(var(--control-h-sm) + 2 * var(--space-2));
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+html[data-surface="extension"] .channel__header > .channel__line {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+html[data-surface="extension"] .channel__head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The name wraps whole when long (never cut), beside its mark. */
+html[data-surface="extension"] .channel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  font-size: var(--control-fs-lg);
+  line-height: 20px;
+  letter-spacing: -0.01em;
+}
+html[data-surface="extension"] .channel__title > span,
+html[data-surface="extension"] .channel__title .channel__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html[data-surface="extension"] .channel__title-hash,
+html[data-surface="extension"] .channel__title-photo,
+html[data-surface="extension"] svg.channel__title-hash {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+}
+html[data-surface="extension"] .channel__topic,
+html[data-surface="extension"] .channel__faces {
+  display: none;
+}
+/* Calls, members, search and the rest of the row: the full app's. The chat keeps ☰. */
+html[data-surface="extension"] .channel__header .channel__acts {
+  display: none;
+}
+html[data-surface="extension"] .channel__header .nav-toggle,
+html[data-surface="extension"] .channel__header .nav-back {
+  flex: none;
+  width: var(--control-h-sm);
+  min-width: var(--control-h-sm);
+  height: var(--control-h-sm);
+}
+/* A DM's header: the face and the name, small. */
+html[data-surface="extension"] .channel__header .dm-who {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* No tab bar under the chat: the panel is one conversation at a time, the rest behind ☰. */
+html[data-surface="extension"] .vd-tabbar {
+  display: none;
+}
+html[data-surface="extension"] .shell :is(.shell__work, .shell__pages) {
+  padding-bottom: 0;
+}
+
+/* The composer close to the panel's foot and sides. */
+html[data-surface="extension"] .channel__composer {
+  padding: 0 var(--space-2) var(--space-2);
+}
