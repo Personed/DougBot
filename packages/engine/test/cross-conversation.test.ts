@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { eq, rowsOf, schema, sql } from "@dougbot/db";
-import { migrationsFolder } from "@dougbot/db/testing";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import { eq, rowsOf, schema, sql } from "@talos/db";
+import { migrationsFolder } from "@talos/db/testing";
+import type { ModelRequest } from "@talos/providers";
+import { systemText } from "@talos/providers";
 import {
   addChannelMember,
   consolidateItem,

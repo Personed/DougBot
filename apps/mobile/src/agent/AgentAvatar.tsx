@@ -1,7 +1,7 @@
-import { type BotKitState, resolveBotState } from "@dougbot/client/lib/bot-state";
-import { bodyTones, drawAccessory, drawAgent, drawSleep, type Expression, EYE_COLOR } from "@dougbot/ui/agent/engine";
-import { kitFaceSpec } from "@dougbot/ui/brand/bot-kit";
-import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@dougbot/ui/sky/avatar";
+import { type BotKitState, resolveBotState } from "@talos/client/lib/bot-state";
+import { bodyTones, drawAccessory, drawAgent, drawSleep, type Expression, EYE_COLOR } from "@talos/ui/agent/engine";
+import { kitFaceSpec } from "@talos/ui/brand/bot-kit";
+import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@talos/ui/sky/avatar";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, View } from "react-native";
@@ -40,7 +40,7 @@ export interface AgentAvatarProps {
   framed?: boolean;
   /** A face held for a moment (the sign-in screens, a hello): the identity's state that matches it. */
   expression?: Expression;
-  /** Kept for callers (the old bodies looked up or down): DougBot's bots look up only to ask. */
+  /** Kept for callers (the old bodies looked up or down): TALOS's bots look up only to ask. */
   gaze?: Gaze;
   /** Away on a routine: the piece dims until it comes back. */
   bodyless?: boolean;
@@ -75,7 +75,7 @@ export function agentFrame(
   const box = frame ? framedLayout(size, Boolean(accessory)) : agentLayout(size, Boolean(accessory));
   const rec = new RecordingContext();
   if (frame) {
-    // The tile's sky (`@dougbot/ui/sky/avatar`): a Bayer dither from the top tone to the bottom one.
+    // The tile's sky (`@talos/ui/sky/avatar`): a Bayer dither from the top tone to the bottom one.
     const [top, bottom] = avatarSkyTones(agent.color, frame.dark);
     const n = avatarSkyCells(size * 2);
     const cell = size / n;

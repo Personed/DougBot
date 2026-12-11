@@ -11,9 +11,9 @@ import {
   useVideoReviews,
   useWaitingOnMe,
   useWorkingRuns,
-} from "@dougbot/client";
-import { clientChangeRequests } from "@dougbot/client/lib/decisions";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { clientChangeRequests } from "@talos/client/lib/decisions";
+import { relativeTime } from "@talos/client/lib/format";
 import {
   type HomeWidget,
   homeWidgetsOf,
@@ -22,10 +22,10 @@ import {
   WIDGET_ICONS,
   widgetChoices,
   widgetPages,
-} from "@dougbot/client/lib/home-widgets";
-import { portalClientName, portalTotals } from "@dougbot/client/lib/portal";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Dialog, DialogBody, Icon, type IconName } from "@dougbot/ui";
+} from "@talos/client/lib/home-widgets";
+import { portalClientName, portalTotals } from "@talos/client/lib/portal";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Button, Dialog, DialogBody, Icon, type IconName } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -145,7 +145,7 @@ CREATE TABLE `organization_settings` (
 	`meeting_speech` text,
 	`meeting_egress_mode` text DEFAULT 'direct' NOT NULL,
 	`meeting_platforms` text DEFAULT '{"google_meet":true,"microsoft_teams":true}' NOT NULL,
-	`meeting_display_name` text DEFAULT 'DougBot Notes' NOT NULL,
+	`meeting_display_name` text DEFAULT 'TALOS Notes' NOT NULL,
 	`meeting_logo_camera` integer DEFAULT true NOT NULL,
 	`summary_model` text,
 	`timezone` text DEFAULT 'UTC' NOT NULL,
@@ -2944,7 +2944,7 @@ CREATE TABLE `meeting_sessions` (
 	`url_kek_id` text NOT NULL,
 	`url_label` text NOT NULL,
 	`title` text DEFAULT '' NOT NULL,
-	`display_name` text DEFAULT 'DougBot Notes' NOT NULL,
+	`display_name` text DEFAULT 'TALOS Notes' NOT NULL,
 	`egress_mode` text DEFAULT 'direct' NOT NULL,
 	`speech_mode` text DEFAULT 'local_only' NOT NULL,
 	`status` text DEFAULT 'requested' NOT NULL,
@@ -4528,7 +4528,7 @@ CREATE INDEX `audit_log_org_id_actor_type_actor_id_id_idx` ON `audit_log` (`org_
 CREATE UNIQUE INDEX `audit_log_org_seq` ON `audit_log` (`org_id`,`seq`);--> statement-breakpoint
 CREATE INDEX `audit_log_operation` ON `audit_log` (`org_id`,`operation_id`);--> statement-breakpoint
 CREATE TRIGGER `audit_log_append_only_update` BEFORE UPDATE ON `audit_log`
-WHEN coalesce(current_setting('dougbot.audit_purge', true), '') = '' AND NOT (
+WHEN coalesce(current_setting('talos.audit_purge', true), '') = '' AND NOT (
   old.seq IS NULL AND new.seq IS NOT NULL
   AND new.id IS old.id AND new.org_id IS old.org_id AND new.actor_type IS old.actor_type
   AND new.actor_id IS old.actor_id AND new.action IS old.action AND new.target_type IS old.target_type
@@ -4538,7 +4538,7 @@ WHEN coalesce(current_setting('dougbot.audit_purge', true), '') = '' AND NOT (
   AND new.operation_id IS old.operation_id AND new.cause IS old.cause)
 BEGIN SELECT RAISE(ABORT, 'audit_log is append-only (docs/adr/doug-0152-auditable-ai-governance.md)'); END;--> statement-breakpoint
 CREATE TRIGGER `audit_log_append_only_delete` BEFORE DELETE ON `audit_log`
-WHEN coalesce(current_setting('dougbot.audit_purge', true), '') = ''
+WHEN coalesce(current_setting('talos.audit_purge', true), '') = ''
 BEGIN SELECT RAISE(ABORT, 'audit_log is append-only (docs/adr/doug-0152-auditable-ai-governance.md)'); END;
 --> statement-breakpoint
 CREATE TABLE `blobs` (

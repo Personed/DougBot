@@ -1,4 +1,4 @@
-import type { Actor, Issue, IssueActivity, IssuePatch, IssuePriority } from "@dougbot/client";
+import type { Actor, Issue, IssueActivity, IssuePatch, IssuePriority } from "@talos/client";
 import {
   ApiError,
   keys,
@@ -7,18 +7,18 @@ import {
   useIssueAction,
   useIssueActivity,
   useIssueColumns,
-} from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { relativeTime, whenAt } from "@dougbot/client/lib/format";
-import { githubLinkLabel, isGithubLink } from "@dougbot/client/lib/github-link";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { webUrl } from "@dougbot/client/lib/guards";
-import { NO_PROJECT } from "@dougbot/client/lib/issue-projects";
-import { issueEventText } from "@dougbot/client/lib/issues";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName } from "@dougbot/client/lib/portal";
-import { devModeOn } from "@dougbot/client/lib/simple-mode";
-import { foldSteps, shownSteps } from "@dougbot/client/lib/work";
+} from "@talos/client";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { relativeTime, whenAt } from "@talos/client/lib/format";
+import { githubLinkLabel, isGithubLink } from "@talos/client/lib/github-link";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { webUrl } from "@talos/client/lib/guards";
+import { NO_PROJECT } from "@talos/client/lib/issue-projects";
+import { issueEventText } from "@talos/client/lib/issues";
+import { can } from "@talos/client/lib/permissions";
+import { portalClientName } from "@talos/client/lib/portal";
+import { devModeOn } from "@talos/client/lib/simple-mode";
+import { foldSteps, shownSteps } from "@talos/client/lib/work";
 import {
   Alert,
   Button,
@@ -47,7 +47,7 @@ import {
   Tabs,
   useAutoGrow,
   WorkSweep,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";

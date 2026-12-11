@@ -1,6 +1,6 @@
-import { canOpenGovernance } from "@dougbot/client/lib/governance";
-import { can } from "@dougbot/client/lib/permissions";
-import { Icon } from "@dougbot/ui";
+import { canOpenGovernance } from "@talos/client/lib/governance";
+import { can } from "@talos/client/lib/permissions";
+import { Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,5 +1,5 @@
-import type { Database, schema } from "@dougbot/db";
-import type { ToolImage } from "@dougbot/providers";
+import type { Database, schema } from "@talos/db";
+import type { ToolImage } from "@talos/providers";
 import type { OutcomeKind } from "../context/outcomes";
 import type { JsonSchema } from "./json-schema";
 

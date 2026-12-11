@@ -25,9 +25,9 @@ export function sanitizeLauncherName(raw: string): string {
     .replace(/\.+$/, "")
     .replace(/\s+/g, " ")
     .trim();
-  if (!clean || clean === "." || clean === "..") return "DougBot App";
+  if (!clean || clean === "." || clean === "..") return "TALOS App";
   clean = Array.from(clean).slice(0, LAUNCHER_NAME_MAX).join("").trim().replace(/\.+$/, "");
-  if (!clean) return "DougBot App";
+  if (!clean) return "TALOS App";
   if (WINDOWS_RESERVED.test(clean)) clean = `${clean} App`;
   return clean;
 }
@@ -37,9 +37,9 @@ export function appHash(orgId: string, appId: string): string {
 }
 
 export function appBundleId(orgId: string, appId: string): string {
-  return `app.dougbot.desktop.localapp.${appHash(orgId, appId)}`;
+  return `app.talos.desktop.localapp.${appHash(orgId, appId)}`;
 }
 
 export function desktopFileSlug(orgId: string, appId: string): string {
-  return `dougbot-app-${appHash(orgId, appId)}`;
+  return `talos-app-${appHash(orgId, appId)}`;
 }

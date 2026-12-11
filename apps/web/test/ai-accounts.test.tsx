@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { AiAccounts, AiComputer } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { AiAccounts, AiComputer } from "@talos/client";
+import { ApiError } from "@talos/client";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -203,7 +203,7 @@ describe("IA e uso: the viewer's own accounts", () => {
     try {
       await signIn();
       expect(shownText(dialog)).toContain(
-        "Este computador ainda não conecta o Claude desse jeito. Atualize o programa do DougBot nele, ou use uma chave de API.",
+        "Este computador ainda não conecta o Claude desse jeito. Atualize o programa do TALOS nele, ou use uma chave de API.",
       );
       expect(shownText(dialog)).not.toContain("não respondeu");
       api.machines.beginAccountLogin = async () => {

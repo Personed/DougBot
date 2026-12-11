@@ -1,8 +1,8 @@
 /**
  * BotVivoMobile: avatar kit 0.3 alive on the phone with Skia + Reanimated (docs/adr/doug-0083-bot-alive.md).
  *
- * Uses the exact same kit data (`kitFaceSpec` from `@dougbot/ui/brand/bot-kit` → `dougbot-avatares.js`), the exact
- * same motion equations (`botPoseAt` / `botEyeGeometry` from `@dougbot/ui/motion/bot-motion`), and the shared mobile
+ * Uses the exact same kit data (`kitFaceSpec` from `@talos/ui/brand/bot-kit` → `talos-avatares.js`), the exact
+ * same motion equations (`botPoseAt` / `botEyeGeometry` from `@talos/ui/motion/bot-motion`), and the shared mobile
  * budget (`bot-budget.ts`).
  *
  * Performance architecture:
@@ -14,30 +14,7 @@
  *  - Every worklet calls only worklets (`botPoseAt`, `botEyeGeometry`, `finiteOr`), uses no non-literal default
  *    parameters, and checks `Number.isFinite` before writing to Skia or transforms.
  */
-import {
-  CABECA,
-  chavesPathD,
-  type EstadoDoKit,
-  FONE_CLASSICO,
-  GRAVATA_CLASSICA,
-  type KitFaceSpec,
-  kitPalette,
-  kitSvg,
-  LUGAR_DO_DOUG,
-  OLHOS_DO_DOUG,
-  PERTO_PX,
-  rgbaHex,
-  TINTA,
-} from "@dougbot/ui/brand/bot-kit";
-import {
-  type BotEyeRect,
-  botEyeGeometry,
-  botPoseAt,
-  botSeed,
-  estadoCodeOf,
-  finiteOr,
-  olhoCodeOf,
-} from "@dougbot/ui/motion/bot-motion";
+
 import {
   Canvas,
   Circle,
@@ -52,6 +29,30 @@ import {
   usePathValue,
   vec,
 } from "@shopify/react-native-skia";
+import {
+  CABECA,
+  chavesPathD,
+  type EstadoDoKit,
+  FONE_CLASSICO,
+  GRAVATA_CLASSICA,
+  type KitFaceSpec,
+  kitPalette,
+  kitSvg,
+  LUGAR_DO_DOUG,
+  OLHOS_DO_DOUG,
+  PERTO_PX,
+  rgbaHex,
+  TINTA,
+} from "@talos/ui/brand/bot-kit";
+import {
+  type BotEyeRect,
+  botEyeGeometry,
+  botPoseAt,
+  botSeed,
+  estadoCodeOf,
+  finiteOr,
+  olhoCodeOf,
+} from "@talos/ui/motion/bot-motion";
 import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue } from "react-native-reanimated";
@@ -237,7 +238,7 @@ const BotLiveLayer = memo(function BotLiveLayer({
     };
   });
 
-  // Exact `quadro` + Doug `LUGAR` coordinate projection matching `dougbot-avatares.js` and `BotLiveSkia`.
+  // Exact `quadro` + Doug `LUGAR` coordinate projection matching `talos-avatares.js` and `BotLiveSkia`.
   const q = spec.quadro;
   const rostoScale = q.k * pxScale;
   const rostoOx = (50 - q.cx * q.k) * pxScale;
@@ -535,7 +536,7 @@ const BotLiveSkia = memo(function BotLiveSkia({
     [spec.acessorio],
   );
 
-  // Maps local kit coordinates (`rosto` frame) into `0..size` canvas coordinates, matching `dougbot-avatares.js`.
+  // Maps local kit coordinates (`rosto` frame) into `0..size` canvas coordinates, matching `talos-avatares.js`.
   const baseMatrix = useMemo(() => {
     const q = spec.quadro;
     const s = size / 100;

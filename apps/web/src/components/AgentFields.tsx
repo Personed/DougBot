@@ -1,7 +1,7 @@
-import type { Credential, Member } from "@dougbot/client";
-import { apiPickOptions, type BrainPickOption, brainPickText } from "@dougbot/client/lib/brain-picker";
-import { keyLine, keySource, type ModelChoice } from "@dougbot/client/lib/providers";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import type { Credential, Member } from "@talos/client";
+import { apiPickOptions, type BrainPickOption, brainPickText } from "@talos/client/lib/brain-picker";
+import { keyLine, keySource, type ModelChoice } from "@talos/client/lib/providers";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   ACESSORIOS_DO_PICKER,
   AffixInput,
@@ -32,7 +32,7 @@ import {
   SearchSelect,
   Select,
   type SelectOption,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import type { TFunction } from "i18next";
 import {
   type CSSProperties,

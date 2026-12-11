@@ -1,5 +1,5 @@
-import { useAuthConfig } from "@dougbot/client";
-import { APP_SERVICE_NAMES, passwordLinkCommands } from "@dougbot/client/lib/text";
+import { useAuthConfig } from "@talos/client";
+import { APP_SERVICE_NAMES, passwordLinkCommands } from "@talos/client/lib/text";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";

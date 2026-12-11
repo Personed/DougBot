@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, type Database, desc, eq, inArray, lt, schema, sql } from "@dougbot/db";
+import { and, type Database, desc, eq, inArray, lt, schema, sql } from "@talos/db";
 import type { ToolOutput } from "../../tools/types";
 import type { ConnectionSecret } from "../connections";
 import {

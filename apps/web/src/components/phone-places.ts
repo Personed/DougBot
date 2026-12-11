@@ -1,4 +1,4 @@
-import type { PortalItem } from "@dougbot/client";
+import type { PortalItem } from "@talos/client";
 import type { TFunction } from "i18next";
 
 /*

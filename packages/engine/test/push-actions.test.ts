@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { APNS_CATEGORY, createFakePushSender } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import type { BlockSpec } from "@dougbot/ui/blocks/spec";
+import { APNS_CATEGORY, createFakePushSender } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
+import type { BlockSpec } from "@talos/ui/blocks/spec";
 import {
   ACT_ACTION_PREFIX,
   BLOCK_ACTION_PREFIX,

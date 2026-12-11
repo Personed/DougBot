@@ -6,19 +6,19 @@ import {
   useJoinRequests,
   useRoles,
   useWorkspaceLimits,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames } from "@talos/client/lib/format";
 import {
   approvalCargos,
   changedLists,
   inviteRefusal,
   inviteRefusalText,
   type RefusedPick,
-} from "@dougbot/client/lib/invite-start";
-import { approvalNews, handOffKey, JOIN_REASON_MAX } from "@dougbot/client/lib/join-requests";
-import { membersFull } from "@dougbot/client/lib/limits";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/invite-start";
+import { approvalNews, handOffKey, JOIN_REASON_MAX } from "@talos/client/lib/join-requests";
+import { membersFull } from "@talos/client/lib/limits";
+import { can } from "@talos/client/lib/permissions";
 import { Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Share, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";

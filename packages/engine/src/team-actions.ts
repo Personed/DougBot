@@ -1,4 +1,4 @@
-import { simpleCommands } from "@dougbot/adapters";
+import { simpleCommands } from "@talos/adapters";
 import {
   and,
   arrayOverlaps,
@@ -12,7 +12,7 @@ import {
   ne,
   or,
   schema,
-} from "@dougbot/db";
+} from "@talos/db";
 import { caches } from "./cache";
 import { agentSearchChannels, enqueueIndex } from "./search";
 import { registerDocumentBuilder, registerReindexSource } from "./search-sources";

@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, asc, eq, inArray, isNull, schema, sql } from "@talos/db";
 import {
   isWidgetFormat,
   isWidgetSchedule,
@@ -11,7 +11,7 @@ import {
   type WidgetFormat,
   type WidgetSchedule,
   type WidgetSpec,
-} from "@dougbot/ui/widgets/spec";
+} from "@talos/ui/widgets/spec";
 import { getAgent } from "../agents";
 import { canTalkTo, speakerOf } from "../audience";
 import { accountablePerson, runAuthorityById } from "../authority";

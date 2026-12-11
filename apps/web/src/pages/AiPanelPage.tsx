@@ -1,10 +1,10 @@
-import type { Agent } from "@dougbot/client";
-import { useAiStatus } from "@dougbot/client";
-import { listsAgent, managesAgent } from "@dougbot/client/lib/audience";
-import { mayChangeAi } from "@dougbot/client/lib/brain-picker";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { Button, Card, EmptyState, GroupHeading, PageHeader } from "@dougbot/ui";
+import type { Agent } from "@talos/client";
+import { useAiStatus } from "@talos/client";
+import { listsAgent, managesAgent } from "@talos/client/lib/audience";
+import { mayChangeAi } from "@talos/client/lib/brain-picker";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { Button, Card, EmptyState, GroupHeading, PageHeader } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

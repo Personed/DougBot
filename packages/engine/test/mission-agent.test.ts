@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   addChannelMember,
   chooseDecision,

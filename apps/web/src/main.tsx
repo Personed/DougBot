@@ -20,9 +20,9 @@ import {
   outbox,
   readBoot,
   type WorkspaceBoot,
-} from "@dougbot/client/boot";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
-import { installTitleTips, SKELETON_DELAY_MS, setClientProductName, trackInput, watchSight } from "@dougbot/ui/boot";
+} from "@talos/client/boot";
+import { ErrorBoundary } from "@talos/client/lib/error-boundary";
+import { installTitleTips, SKELETON_DELAY_MS, setClientProductName, trackInput, watchSight } from "@talos/ui/boot";
 import { AppProviders, type AppServices } from "./app/providers";
 import { createQueryClient } from "./app/query-client";
 import { backToSignIn } from "./app/unauthorized";
@@ -134,7 +134,7 @@ if (platform) {
   // desktop.css drops the blurs and endless loops.
   const renderer = desktopRenderer();
   if (renderer) document.documentElement.dataset.desktopRenderer = renderer;
-  if (renderer === "cpu") void import("@dougbot/ui/sky/engine").then((m) => m.holdSkies());
+  if (renderer === "cpu") void import("@talos/ui/sky/engine").then((m) => m.holdSkies());
 }
 // Focus rings only while the keys move the focus (`data-pointer` on <html>, read by the stylesheet).
 // Focus rings follow keyboard navigation; `watchSight` pauses idle loops when nobody is looking (ADR 0228).
@@ -152,7 +152,7 @@ const onUnauthorized = () => backToSignIn({ router, queryClient, toasts, i18n })
 const queryClient = createQueryClient({
   onUnauthorized,
   onMutationError: (message) => toasts.show(message, "error"),
-  describeError: (error) => import("@dougbot/client/lib/errors").then((m) => m.errorText(i18n.t, error, i18n.language)),
+  describeError: (error) => import("@talos/client/lib/errors").then((m) => m.errorText(i18n.t, error, i18n.language)),
 });
 if (!(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT) {
   notifyManager.setScheduler(notifyOncePerFrame());

@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, or, schema } from "@dougbot/db";
+import { and, asc, eq, isNull, or, schema } from "@talos/db";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
 import { can, requireActiveMembership } from "../organizations";
 import { requireWhatsAppUse, type WhatsAppDeps } from "./accounts";

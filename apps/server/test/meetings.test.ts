@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { createFakeMeetingBridge } from "@dougbot/adapters";
-import { actionCardOf } from "@dougbot/client/lib/action-cards";
-import { eq, schema } from "@dougbot/db";
-import { createChannel, type ExternalCalendarClient, pollDueMeetingSessions } from "@dougbot/engine";
+import { createFakeMeetingBridge } from "@talos/adapters";
+import { actionCardOf } from "@talos/client/lib/action-cards";
+import { eq, schema } from "@talos/db";
+import { createChannel, type ExternalCalendarClient, pollDueMeetingSessions } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let activeServer: TestServer | null = null;
@@ -32,7 +32,7 @@ describe("meeting bot routes (ADR doug-0126)", () => {
     };
     expect(status.available).toBe(false);
     expect(status.workersOnline).toBe(0);
-    expect(status.displayName).toBe("DougBot Notes");
+    expect(status.displayName).toBe("TALOS Notes");
     expect(status.useLogoCamera).toBe(true);
 
     const joinRes = await owner(`/api/app/organizations/${orgId}/meetings/join`, {
@@ -68,11 +68,11 @@ describe("meeting bot routes (ADR doug-0126)", () => {
     });
     expect(denied.status).toBe(403);
 
-    // Owner updates meeting settings with DougBot Notes branding & virtual logo camera
+    // Owner updates meeting settings with TALOS Notes branding & virtual logo camera
     const updated = await owner(`/api/app/organizations/${orgId}/meetings/settings`, {
       method: "PUT",
       json: {
-        displayName: "DougBot Notes",
+        displayName: "TALOS Notes",
         useLogoCamera: true,
         speechMode: "local_only",
         platforms: { google_meet: true, microsoft_teams: true },
@@ -82,7 +82,7 @@ describe("meeting bot routes (ADR doug-0126)", () => {
     expect(await updated.json()).toMatchObject({
       available: true,
       workersOnline: 1,
-      displayName: "DougBot Notes",
+      displayName: "TALOS Notes",
       useLogoCamera: true,
       speechMode: "local_only",
       platforms: { google_meet: true, microsoft_teams: true },
@@ -109,13 +109,13 @@ describe("meeting bot routes (ADR doug-0126)", () => {
     };
     expect(joinedBody.deduplicated).toBe(false);
     expect(joinedBody.session.platform).toBe("google_meet");
-    expect(joinedBody.session.displayName).toBe("DougBot Notes");
+    expect(joinedBody.session.displayName).toBe("TALOS Notes");
     expect(joinedBody.session.title).toBe("Daily de Produto");
 
-    // Verify bridge received useLogoCamera=true and DougBot Notes display name
+    // Verify bridge received useLogoCamera=true and TALOS Notes display name
     const startedReq = bridge.started.get(joinedBody.session.id);
     expect(startedReq).toBeDefined();
-    expect(startedReq?.displayName).toBe("DougBot Notes");
+    expect(startedReq?.displayName).toBe("TALOS Notes");
     expect(startedReq?.useLogoCamera).toBe(true);
 
     // Verify a live meeting ActionCard message was posted in #general

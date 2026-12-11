@@ -12,9 +12,9 @@ import type {
   MailAccount,
   MailConnectError,
   MailProviders,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { defaultPolicy } from "@dougbot/client/lib/mail";
+} from "@talos/client";
+import { ApiError } from "@talos/client";
+import { defaultPolicy } from "@talos/client/lib/mail";
 import { clone, MockNotFoundError, mockId } from "./context";
 
 export interface FakeMail {

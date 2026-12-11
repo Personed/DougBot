@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, mock, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, BrowserHandoff, DesktopStatus, DesktopViewState, SocketFactory } from "@dougbot/client";
-import { ApiError, keys } from "@dougbot/client";
-import { icons } from "@dougbot/ui";
+import type { Agent, BrowserHandoff, DesktopStatus, DesktopViewState, SocketFactory } from "@talos/client";
+import { ApiError, keys } from "@talos/client";
+import { icons } from "@talos/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ComputerDialog } from "@/components/computer/ComputerDialog";
 import { DesktopView } from "@/components/desktop/DesktopView";
@@ -1425,7 +1425,7 @@ describe("the agent's screen in the computer dialog", () => {
     expect(screen().getByText("As telas estão desligadas no Servidor de casa. Ligue lá:")).toBeTruthy();
     // A system-mode computer's settings are its administrator's.
     expect(document.querySelector(".machine-command__code")?.textContent).toBe(
-      "sudo dougbot-runner tools enable desktop",
+      "sudo talos-runner tools enable desktop",
     );
     expect(view().getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
     cleanup();

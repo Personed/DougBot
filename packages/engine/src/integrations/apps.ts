@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, lt, or, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, lt, or, schema, sql } from "@talos/db";
 import { randomBase62 } from "../apps/urls";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

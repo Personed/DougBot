@@ -1,4 +1,4 @@
-import type { PlanCard, PortalComment, PortalPlan, PortalType } from "@dougbot/client";
+import type { PlanCard, PortalComment, PortalPlan, PortalType } from "@talos/client";
 import {
   useDeletePortalCard,
   useMovePortalCardState,
@@ -8,8 +8,8 @@ import {
   usePortalPlan,
   usePortalTasks,
   useSavePortalCard,
-} from "@dougbot/client";
-import { linkPill } from "@dougbot/client/lib/link-pills";
+} from "@talos/client";
+import { linkPill } from "@talos/client/lib/link-pills";
 import {
   PORTAL_SEND_FILES,
   PORTAL_TYPES,
@@ -26,7 +26,7 @@ import {
   portalTimeOf,
   portalWhen,
   portalWriterName,
-} from "@dougbot/client/lib/portal";
+} from "@talos/client/lib/portal";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -781,7 +781,7 @@ function Description({ w, card }: { w: PortalWords; card: PlanCard }) {
               {
                 color: c.ink,
                 backgroundColor: dark ? "rgba(0, 0, 0, 0.35)" : "#FFFFFF",
-                borderColor: dark ? "#9CFA05" : "#84E407",
+                borderColor: dark ? "#D97706" : "#B45309",
                 boxShadow: dark ? EDIT_GLOW_DARK : EDIT_GLOW_LIGHT,
               },
             ]}
@@ -852,7 +852,7 @@ function Checklist({ w, card }: { w: PortalWords; card: PlanCard }) {
           {checks ? (
             <View style={[styles.checkBar, { backgroundColor: ink.hair }]}>
               <LinearGradient
-                colors={["#E2FF8F", "#9CFA05"]}
+                colors={["#FBBF24", "#D97706"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={[styles.checkBarOn, { width: `${Math.round((checks.done / checks.total) * 100)}%` }]}
@@ -925,7 +925,7 @@ function CheckRow({
       >
         {done ? (
           <LinearGradient
-            colors={["#E2FF8F", "#9CFA05"]}
+            colors={["#FBBF24", "#D97706"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.checkBox}
@@ -997,12 +997,12 @@ function EditPill({
     >
       {primary ? (
         <LinearGradient
-          colors={dark ? ["#E2FF8F", "#9CFA05"] : ["rgba(214, 255, 120, 0.62)", "rgba(156, 250, 5, 0.32)"]}
+          colors={dark ? ["#FBBF24", "#D97706"] : ["rgba(251, 191, 36, 0.62)", "rgba(217, 119, 6, 0.32)"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.pill, dark ? null : styles.pillLightRim]}
         >
-          <RNText style={[styles.pillWord, { color: dark ? "#0A0A0A" : "#1F4A00" }]}>{label}</RNText>
+          <RNText style={[styles.pillWord, { color: dark ? "#0A0A0A" : "#92400e" }]}>{label}</RNText>
         </LinearGradient>
       ) : (
         <View
@@ -1223,11 +1223,11 @@ function Linked({ text, variant = "subhead" }: { text: string; variant?: "subhea
 }
 
 /** The field being written in (`.ed`): a lime glow on the dark stage, a lime halo on the light one. */
-const EDIT_GLOW_DARK = "0px 0px 14px -4px rgba(156, 250, 5, 0.6)";
-const EDIT_GLOW_LIGHT = "0px 0px 0px 4px rgba(156, 250, 5, 0.2)";
+const EDIT_GLOW_DARK = "0px 0px 14px -4px rgba(217, 119, 6, 0.6)";
+const EDIT_GLOW_LIGHT = "0px 0px 0px 4px rgba(217, 119, 6, 0.2)";
 
 const styles = StyleSheet.create({
-  // The mockups' card editor (`cardedit`): the small tracked line in the bar, the title in Manrope 800, the tags in a
+  // The mockups' card editor (`cardedit`): the small tracked line in the bar, the title in Space Grotesk 700, the tags in a
   // row, the two days side by side in clear glass.
   eyebrow: { fontFamily: DB_FONTES.texto500, fontSize: 11, lineHeight: 14, letterSpacing: 1.5 },
   top: { gap: 12 },
@@ -1248,7 +1248,7 @@ const styles = StyleSheet.create({
   // The lime rim is the field's only ring: no focus outline of its own (the web's would draw over it).
   editing: {
     borderWidth: 1.5,
-    borderColor: "#9CFA05",
+    borderColor: "#D97706",
     outlineWidth: 0,
     ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null),
   },

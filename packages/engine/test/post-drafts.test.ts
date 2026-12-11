@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
+import { schema } from "@talos/db";
 import { composioToolkitUrl } from "../src/connectors/presets";
 import { insertMessage } from "../src/messages";
 import { postDrafts } from "../src/post-drafts";

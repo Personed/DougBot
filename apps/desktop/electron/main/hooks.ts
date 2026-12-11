@@ -33,7 +33,7 @@ export interface AppHooks {
   serverMoved(old: string, next: string): void;
   /** A server left the list: its windows close, or the last one moves on (`main-window.ts` `serverRemoved`). */
   serverRemoved(origin: string): void | Promise<void>;
-  /** Opens one installed Mini-App in its standalone window (`dougbot://app/<orgId>/<appId>?window=1`). */
+  /** Opens one installed Mini-App in its standalone window (`talos://app/<orgId>/<appId>?window=1`). */
   openLocalApp(orgId: string, appId: string): void | Promise<void>;
   /** The main window on the server open now, or the first run while there is none (`open_app`). */
   openMain(page?: string | null): void | Promise<void>;

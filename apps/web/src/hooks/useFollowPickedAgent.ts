@@ -1,4 +1,4 @@
-import { useAgents } from "@dougbot/client/core-queries";
+import { useAgents } from "@talos/client/core-queries";
 import { useEffect } from "react";
 import { followPickedAgent } from "@/lib/app-icon";
 

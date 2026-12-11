@@ -1,4 +1,4 @@
-import { cx, FactLine, Icon, type IconName, type LineFact, useDragScroll } from "@dougbot/ui";
+import { cx, FactLine, Icon, type IconName, type LineFact, useDragScroll } from "@talos/ui";
 import {
   type HTMLAttributes,
   type MouseEvent as ReactMouseEvent,

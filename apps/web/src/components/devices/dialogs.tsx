@@ -1,8 +1,8 @@
-import type { DeviceAudience, DeviceJoinRequest } from "@dougbot/client";
-import { defaultLinkAudience, joinFacts, lendsInternet } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { Button, ComputerPortrait, Dialog, DialogBody, DialogFooter, Field, Icon, Input, Locked } from "@dougbot/ui";
+import type { DeviceAudience, DeviceJoinRequest } from "@talos/client";
+import { defaultLinkAudience, joinFacts, lendsInternet } from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
+import { computerKind } from "@talos/client/lib/machines";
+import { Button, ComputerPortrait, Dialog, DialogBody, DialogFooter, Field, Icon, Input, Locked } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

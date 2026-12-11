@@ -1,4 +1,4 @@
-# DougBot desktop: release notes
+# TALOS desktop: release notes
 
 What the app shows under "What's new in <version>" (Preferences › Updates) and the GitHub Release's notes. The
 Desktop workflow (`.github/workflows/desktop.yml`) reads them when it cuts a release, in this order:
@@ -14,7 +14,7 @@ one short line per change, starting with `- `. A `min-version: x.y.z` line makes
 ## 0.8.17
 
 - Preferences, the menu bar popover and the first run look like the site: plain sheets, a quieter page.
-- About DougBot is a small note at the end of Updates.
+- About TALOS is a small note at the end of Updates.
 - Windows: no more PowerShell or console windows popping up while agents work.
 - Mac: the app no longer closes by itself when a window is out of place.
 - AI accounts show once each: no more duplicates after connecting one.
@@ -49,15 +49,15 @@ one short line per change, starting with `- `. A `min-version: x.y.z` line makes
 
 ## 0.8.23
 
-- First screen: use your own server, or install yours for free. Signing in to dougbot.app is a small link for those who already have an account.
+- First screen: use your own server, or install yours for free. Signing in to talos.app is a small link for those who already have an account.
 
 ## 0.8.22
 
-- Mac: the offer to move DougBot into Applications reaches the Mac (0.8.21 went out for Windows and Linux only).
+- Mac: the offer to move TALOS into Applications reaches the Mac (0.8.21 went out for Windows and Linux only).
 
 ## 0.8.21
 
-- Mac: if DougBot runs from outside the Applications folder, where macOS won't let it update itself, it offers to move there and opens again by itself.
+- Mac: if TALOS runs from outside the Applications folder, where macOS won't let it update itself, it offers to move there and opens again by itself.
 - An app from before 0.8.20 is told the version its updater installs, not one it can't reach.
 
 ## 0.8.20
@@ -66,7 +66,7 @@ one short line per change, starting with `- `. A `min-version: x.y.z` line makes
 - Mac: dictating a message asks for permission to use speech recognition, instead of closing the app.
 - Mac: the notch alert arrives small and opens only when you click it, never by itself, and it leaves when you read the message.
 - Mac: the notch no longer says an agent is using the browser.
-- Windows: DougBot shows up as published by "DougBot" in Installed apps, and the download page explains what to do when Smart App Control blocks the installer.
+- Windows: TALOS shows up as published by "TALOS" in Installed apps, and the download page explains what to do when Smart App Control blocks the installer.
 - A conversation's work line is a glass pill, and "See" opens the agent's current task.
 - Picking an agent's AI: the model first, the effort below it.
 - An agent working on a Mac that lends its internet no longer leaves the server offline when that fails.
@@ -75,7 +75,7 @@ one short line per change, starting with `- `. A `min-version: x.y.z` line makes
 
 ## 0.8.26
 
-- "Run DougBot on this computer" catches up with dougbot.app: everything below works on a Mac with no server of your own.
+- "Run TALOS on this computer" catches up with talos.app: everything below works on a Mac with no server of your own.
 - Agents can have their own email address, with your workspace in it (rosa.acme@…); each message wakes the agent, and the mailbox opens as an E-mail tab beside the conversation.
 - Posts and direct messages on X, Instagram and LinkedIn arrive as drafts you can edit before sending; slide to send.
 - WhatsApp: an agent can just suggest replies, and you send one with a click.

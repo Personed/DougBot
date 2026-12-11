@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, inArray, rowsOf, schema, sql } from "@talos/db";
 import { runAuthorityById } from "./authority";
 import type { KanbanActor, KanbanCardView } from "./kanban";
 import { RONDA_DUE_SOON_MS, RONDA_KANBAN_STALE_HOURS } from "./ronda-changes";

@@ -1,8 +1,8 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { EventEmitter } from "node:events";
 import { connect, createServer, type Socket } from "node:net";
-import { dialUpstream, type EgressUpstream, upstreamFailures } from "@dougbot/adapters";
-import { publicHostAddress, type ResolveHost, resolveHostDns } from "@dougbot/engine/net-guard";
+import { dialUpstream, type EgressUpstream, upstreamFailures } from "@talos/adapters";
+import { publicHostAddress, type ResolveHost, resolveHostDns } from "@talos/engine/net-guard";
 
 /**
  * The only way out of the server's browser (docs/adr/doug-0062-doug-server-browser.md): an HTTP proxy on loopback
@@ -85,7 +85,7 @@ export function forwardedHead(lines: string[], path: string): string {
 
 export async function startBrowserProxy(options: BrowserProxyOptions = {}): Promise<BrowserProxy> {
   const resolve = options.resolve ?? resolveHostDns;
-  const user = "dougbot";
+  const user = "talos";
   const password = randomBytes(24).toString("hex");
   const expected = Buffer.from(password);
   /** The workspace a session's credentials name (`o.<orgId>`), "" for the shared user, null when they are wrong. */
@@ -152,7 +152,7 @@ export async function startBrowserProxy(options: BrowserProxyOptions = {}): Prom
     // Chrome asks without credentials first and sends them once challenged.
     const orgId = authorized(header(lines, "proxy-authorization"));
     if (orgId === null) {
-      answer(client, "407 Proxy Authentication Required", ['Proxy-Authenticate: Basic realm="dougbot"']);
+      answer(client, "407 Proxy Authentication Required", ['Proxy-Authenticate: Basic realm="talos"']);
       return;
     }
     const to = targetOf(method, target);

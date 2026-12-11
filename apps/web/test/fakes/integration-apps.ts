@@ -2,7 +2,7 @@
  * Test fake — integration apps (ADR 0251), same shapes as the server's `…/integration-apps` routes: a token and a
  * webhook secret come back once, only their hint stays.
  */
-import type { ApiClient, IntegrationApp, IntegrationAppInput } from "@dougbot/client";
+import type { ApiClient, IntegrationApp, IntegrationAppInput } from "@talos/client";
 
 export interface FakeIntegrationApps {
   client: ApiClient["integrationApps"];

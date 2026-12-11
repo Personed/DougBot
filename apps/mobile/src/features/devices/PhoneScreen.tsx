@@ -1,7 +1,7 @@
-import { computerName } from "@dougbot/client/lib/computer";
-import { iphoneOverWifi, personInControl } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { computerName } from "@talos/client/lib/computer";
+import { iphoneOverWifi, personInControl } from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

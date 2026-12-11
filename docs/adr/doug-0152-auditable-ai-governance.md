@@ -27,7 +27,7 @@ Three parts, each its own section of the code. Names below are the contract betw
 
 - **Append-only in the database.** A trigger on `audit_log` refuses `UPDATE` and `DELETE`, except: the cascade of a
   workspace's deletion (`purgeWorkspace`) and reset, and retention, each only inside a transaction that set
-  `SET LOCAL dougbot.audit_purge = '<reason>'` through one helper, `allowAuditPurge(tx, reason)` in
+  `SET LOCAL talos.audit_purge = '<reason>'` through one helper, `allowAuditPurge(tx, reason)` in
   `packages/engine/src/audit-chain.ts`. Made at boot by `EXTRA_COLUMNS`.
 - **A hash chain per workspace.** New columns `audit_log.seq bigint` (per workspace, from 1), `prev_hash text`,
   `hash text` (hex SHA-256 over a canonical JSON of the row's fields and `prev_hash`). Written by `recordAudit` under a

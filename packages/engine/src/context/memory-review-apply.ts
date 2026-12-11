@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, inArray, isNull, schema, sql } from "@talos/db";
 import type { Judge } from "../judge";
 import { enqueueIndex } from "../search";
 import { type ContextItem, changesPermissions, looksLikeSecret } from "./items";

@@ -5,7 +5,7 @@ import {
   ISSUES_GROUPS,
   ISSUES_SORTS,
   ISSUES_VIEW_DEFAULT,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import {
   ISSUES_VIEW_DEFAULT as APP_DEFAULT,
   ISSUE_CARD_FIELDS as APP_FIELDS,

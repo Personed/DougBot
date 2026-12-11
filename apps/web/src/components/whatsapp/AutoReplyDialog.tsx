@@ -6,7 +6,7 @@ import {
   type WhatsAppAccount,
   type WhatsAppAutoReplyConfig,
   type WhatsAppSimulationResult,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   Button,
   CheckboxPill,
@@ -22,7 +22,7 @@ import {
   SettingRow,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type FormEvent, useState } from "react";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

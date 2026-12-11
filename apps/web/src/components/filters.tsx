@@ -1,4 +1,4 @@
-import type { FilterOption } from "@dougbot/ui";
+import type { FilterOption } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar, AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";

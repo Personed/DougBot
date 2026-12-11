@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { eq, like, schema, sql } from "@dougbot/db";
+import { eq, like, schema, sql } from "@talos/db";
 import {
   type Browser,
   browser,

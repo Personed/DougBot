@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
 import {
   browser,
   createTestServer,
@@ -26,7 +26,7 @@ async function start() {
   const gateway = createFakeWhatsAppGateway();
   const server = await createTestServer({
     whatsapp: gateway,
-    env: { WHATSAPP_HOOK_URL: "http://dougbot:3000", DOUGBOT_SECRET: "a-test-secret-that-is-long-enough-000" },
+    env: { WHATSAPP_HOOK_URL: "http://talos:3000", TALOS_SECRET: "a-test-secret-that-is-long-enough-000" },
   });
   t = server;
   const owner = browser(server);

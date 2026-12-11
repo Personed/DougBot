@@ -1,6 +1,6 @@
 {
   "platforms": ["android"],
   "android": {
-    "modules": ["app.dougbot.edgeswipe.EdgeSwipeModule"]
+    "modules": ["app.talos.edgeswipe.EdgeSwipeModule"]
   }
 }

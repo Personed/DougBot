@@ -5,11 +5,11 @@ import {
   useBlockReply,
   useBlockValues,
   useMe,
-} from "@dougbot/client";
-import { blockOpenPhone } from "@dougbot/client/lib/block-open";
-import type { ChartSpec } from "@dougbot/client/lib/chart";
-import { clockHour } from "@dougbot/client/lib/format";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
+} from "@talos/client";
+import { blockOpenPhone } from "@talos/client/lib/block-open";
+import type { ChartSpec } from "@talos/client/lib/chart";
+import { clockHour } from "@talos/client/lib/format";
+import type { AgentColorName } from "@talos/ui/agent/engine";
 import {
   type BlockOpen,
   type BlockViewPart,
@@ -25,7 +25,7 @@ import {
   pipelineWords,
   type SlideEdit,
   viewBlock,
-} from "@dougbot/ui/blocks/spec";
+} from "@talos/ui/blocks/spec";
 import * as Clipboard from "expo-clipboard";
 import { randomUUID } from "expo-crypto";
 import { Image } from "expo-image";
@@ -117,8 +117,8 @@ const Copy = createContext<{
   acting: boolean;
   open: (to: BlockOpen) => void;
 }>({
-  accent: "#9be22d",
-  accentInk: "#336B00",
+  accent: "#e2b02d",
+  accentInk: "#92400e",
   say: () => {},
   said: new Set(),
   busy: false,
@@ -174,7 +174,7 @@ type Values = ReturnType<typeof useBlockValues>;
 /**
  * A live block drawn by the app itself (ADR 0113): the parts the agent described, with the app's own controls, over
  * the state everyone in the conversation shares. Nothing the agent wrote runs on the phone: its words reach the screen
- * only as text, and its formulas are read by our interpreter (`@dougbot/ui/blocks/spec`). So it needs no web view,
+ * only as text, and its formulas are read by our interpreter (`@talos/ui/blocks/spec`). So it needs no web view,
  * draws at once with the message, and any number of them can be on screen.
  */
 export function SpecBlock({

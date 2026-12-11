@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import path from "node:path";
-import { AGENT_COLORS } from "@dougbot/ui";
-import { gradientOf } from "@dougbot/ui/agent/engine";
-import { contrastRatio, mix } from "@dougbot/ui/sky/math";
+import { AGENT_COLORS } from "@talos/ui";
+import { gradientOf } from "@talos/ui/agent/engine";
+import { contrastRatio, mix } from "@talos/ui/sky/math";
 import { atRule, declarations, rules, topLevel } from "./built-css";
 
 const ROOT = path.join(import.meta.dir, "../../..");

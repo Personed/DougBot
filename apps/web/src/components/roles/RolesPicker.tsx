@@ -1,8 +1,8 @@
-import type { OrgRole } from "@dougbot/client";
-import { personalHelperRole } from "@dougbot/client/lib/personal-view";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, Icon, Menu, MenuCheckboxItem, MenuHeading, MenuNote, MenuSeparator, RoleMark } from "@dougbot/ui";
+import type { OrgRole } from "@talos/client";
+import { personalHelperRole } from "@talos/client/lib/personal-view";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, Icon, Menu, MenuCheckboxItem, MenuHeading, MenuNote, MenuSeparator, RoleMark } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

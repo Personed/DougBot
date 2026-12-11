@@ -484,7 +484,7 @@ export const EXTRA_COLUMNS = [
     "finished_at" timestamp with time zone
   )`,
   `CREATE INDEX IF NOT EXISTS "machine_calibrations_machine" ON "machine_calibrations" ("machine_id", "created_at")`,
-  // The companies that asked for DougBot on the page ("Quero o DougBot na minha empresa"), and the team's list of them.
+  // The companies that asked for TALOS on the page ("Quero o TALOS na minha empresa"), and the team's list of them.
   `CREATE TABLE IF NOT EXISTS "company_requests" (
     "id" uuid PRIMARY KEY,
     "name" text NOT NULL,
@@ -1314,7 +1314,7 @@ export const EXTRA_COLUMNS = [
     "last_seen_at" timestamp with time zone
   )`,
   `CREATE INDEX IF NOT EXISTS "bug_report_invites_org_id_index" ON "bug_report_invites" ("org_id")`,
-  // The newest DougBot server as this installation last heard it (docs/adr/doug-0071-outdated-server-notice.md): one
+  // The newest TALOS server as this installation last heard it (docs/adr/doug-0071-outdated-server-notice.md): one
   // row for the whole installation, no tenant's.
   `CREATE TABLE IF NOT EXISTS "instance_server_update" (
     "id" integer PRIMARY KEY DEFAULT 1 NOT NULL,
@@ -1328,8 +1328,8 @@ export const EXTRA_COLUMNS = [
     "command" text,
     CONSTRAINT "instance_server_update_one_row" CHECK ("instance_server_update"."id" = 1)
   )`,
-  // DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): the relay's installations, their
-  // Composio accounts, triggers and daily use on dougbot.app; on every other server, its own identity there.
+  // TALOS's connector relay (docs/adr/doug-0072-connectors-via-talos.md): the relay's installations, their
+  // Composio accounts, triggers and daily use on talos.app; on every other server, its own identity there.
   `CREATE TABLE IF NOT EXISTS "composio_relay_installations" (
     "id" uuid PRIMARY KEY NOT NULL,
     "secret_hash" text NOT NULL UNIQUE,
@@ -1378,8 +1378,8 @@ export const EXTRA_COLUMNS = [
     "updated_at" timestamp with time zone NOT NULL DEFAULT now(),
     CONSTRAINT "instance_composio_relay_one_row" CHECK ("id" = 1)
   )`,
-  // Jev's courtesy week through DougBot (docs/adr/doug-0105-jev-courtesy-relay.md): one trial per DougBot account on
-  // dougbot.app; on every other server, the trial this installation got.
+  // Jev's courtesy week through TALOS (docs/adr/doug-0105-jev-courtesy-relay.md): one trial per TALOS account on
+  // talos.app; on every other server, the trial this installation got.
   `CREATE TABLE IF NOT EXISTS "jev_relay_trials" (
     "id" uuid PRIMARY KEY NOT NULL,
     "user_id" text UNIQUE REFERENCES "users"("id") ON DELETE set null,
@@ -1496,7 +1496,7 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "limit_connector_nano_usd" bigint`,
   // Instinct mode (docs/adr/doug-0080-instinct-mode.md): on by default, a workspace's owners may turn it off.
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "instinct_mode" boolean NOT NULL DEFAULT true`,
-  // Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent, null until set up.
+  // Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the workspace's X agent, null until set up.
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "x_replies_agent_id" uuid`,
   // The owner's purchase rule (docs/adr/doug-0080-instinct-mode.md): the limit of one purchase an agent makes alone, in
   // cents (null: every purchase asks), and every purchase declared before paying.
@@ -1806,7 +1806,7 @@ export const EXTRA_COLUMNS = [
   `CREATE INDEX IF NOT EXISTS "marketplace_installs_skill_idx" ON "marketplace_installs" ("skill_id") WHERE "skill_id" IS NOT NULL`,
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "marketplace_source" jsonb`,
   `ALTER TABLE "skills" ADD COLUMN IF NOT EXISTS "marketplace_source" jsonb`,
-  // Message origin (ADR 0250): how each message reached DougBot; pre-origin rows default to 'unknown'.
+  // Message origin (ADR 0250): how each message reached TALOS; pre-origin rows default to 'unknown'.
   `ALTER TABLE "messages" ADD COLUMN IF NOT EXISTS "origin" text DEFAULT 'unknown' NOT NULL`,
   // Integration apps (ADR 0251): apps post as author_type='app' with dedicated token & webhook tables.
   `ALTER TYPE "public"."author_type" ADD VALUE IF NOT EXISTS 'app'`,
@@ -1860,7 +1860,7 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_speech" text`,
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_egress_mode" text NOT NULL DEFAULT 'direct'`,
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_platforms" jsonb NOT NULL DEFAULT '{"google_meet":true,"microsoft_teams":true}'::jsonb`,
-  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_display_name" text NOT NULL DEFAULT 'DougBot Notes'`,
+  `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_display_name" text NOT NULL DEFAULT 'TALOS Notes'`,
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "meeting_logo_camera" boolean NOT NULL DEFAULT true`,
   `CREATE TABLE IF NOT EXISTS "meeting_sessions" (
     "id" uuid PRIMARY KEY NOT NULL,
@@ -1881,7 +1881,7 @@ export const EXTRA_COLUMNS = [
     "url_kek_id" text NOT NULL,
     "url_label" text NOT NULL,
     "title" text NOT NULL DEFAULT '',
-    "display_name" text NOT NULL DEFAULT 'DougBot Notes',
+    "display_name" text NOT NULL DEFAULT 'TALOS Notes',
     "egress_mode" text NOT NULL DEFAULT 'direct',
     "speech_mode" text NOT NULL DEFAULT 'local_only',
     "status" text NOT NULL DEFAULT 'requested',
@@ -2063,7 +2063,7 @@ export const EXTRA_COLUMNS = [
   // The workspace's data catalog: domain, responsible person, classification, dictionary and retention per data
   // source (docs/adr/doug-0152-data-foundation.md).
   `ALTER TABLE "organization_settings" ADD COLUMN IF NOT EXISTS "data_catalog" jsonb NOT NULL DEFAULT '{}'::jsonb`,
-  // Doug Wallet (docs/adr/doug-0135-doug-wallet.md §5, §6, §9): the wallet relay's installations on dougbot.app, this
+  // Doug Wallet (docs/adr/doug-0135-doug-wallet.md §5, §6, §9): the wallet relay's installations on talos.app, this
   // installation's identity there, the metered calls not yet charged, and the services a workspace switched off.
   `CREATE TABLE IF NOT EXISTS "wallet_relay_installations" (
     "id" uuid PRIMARY KEY NOT NULL,
@@ -2276,9 +2276,9 @@ export const EXTRA_COLUMNS = [
   `ALTER TABLE "instance_secrets" DROP CONSTRAINT IF EXISTS "instance_secrets_name"`,
   `ALTER TABLE "instance_secrets" ADD CONSTRAINT "instance_secrets_name"
     CHECK ("name" in ('typesafe', 'giphy', 'speech', 'github_app', 'audit_signing'))`,
-  `CREATE OR REPLACE FUNCTION "dougbot_audit_append_only"() RETURNS trigger LANGUAGE plpgsql AS $$
+  `CREATE OR REPLACE FUNCTION "talos_audit_append_only"() RETURNS trigger LANGUAGE plpgsql AS $$
   BEGIN
-    IF coalesce(current_setting('dougbot.audit_purge', true), '') <> '' THEN
+    IF coalesce(current_setting('talos.audit_purge', true), '') <> '' THEN
       IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
       RETURN NEW;
     END IF;
@@ -2295,7 +2295,7 @@ export const EXTRA_COLUMNS = [
       USING ERRCODE = 'insufficient_privilege';
   END $$`,
   `CREATE OR REPLACE TRIGGER "audit_log_append_only" BEFORE UPDATE OR DELETE ON "audit_log"
-    FOR EACH ROW EXECUTE FUNCTION "dougbot_audit_append_only"()`,
+    FOR EACH ROW EXECUTE FUNCTION "talos_audit_append_only"()`,
   // doug-0152 part 2: the AI system in view (docs/adr/doug-0152-auditable-ai-governance.md, `schema/ai-governance.ts`):
   // impact assessments, access reviews, the incident register, why an agent never asks, and the review cadence.
   `ALTER TABLE "agents" ADD COLUMN IF NOT EXISTS "never_ask_reason" text`,

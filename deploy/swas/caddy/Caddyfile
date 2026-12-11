@@ -1,5 +1,5 @@
-# O Caddy dos clientes do DougBot, um por máquina: TLS automático (Let's Encrypt) para cada
-# <slug>.dougbot.app, cada um na porta local do servidor daquele cliente. Cada cliente tem o
+# O Caddy dos clientes do TALOS, um por máquina: TLS automático (Let's Encrypt) para cada
+# <slug>.talos.app, cada um na porta local do servidor daquele cliente. Cada cliente tem o
 # seu arquivo em clientes/<slug>.caddy, escrito e removido pelo doug-cliente; a lista de
 # clientes não fica neste arquivo.
 {

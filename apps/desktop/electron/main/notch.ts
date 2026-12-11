@@ -1,6 +1,6 @@
 /**
  * The notch: a transparent floating `type: "panel"` window over the MacBook's camera housing that shows what the agents
- * are doing and lets the person answer inline without activating DougBot or stealing focus from the app in front.
+ * are doing and lets the person answer inline without activating TALOS or stealing focus from the app in front.
  * On by default on a Mac (Preferences → General): the window only exists while it's on. It stays at a compact height
  * with click-through forwarding while idle or collapsed (`setIgnoreMouseEvents(true, { forward: true })`), expands its
  * bounds on pointer hover or open panels, and enables keyboard focus only while a reply field inside it is clicked,
@@ -179,7 +179,7 @@ async function makeWindow(): Promise<void> {
   const compact = boundsFor(found, false);
   const made = new BrowserWindow({
     ...compact,
-    title: "DougBot",
+    title: "TALOS",
     type: "panel",
     show: false,
     useContentSize: true,

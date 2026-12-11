@@ -219,7 +219,7 @@ describe("marketplace routes", () => {
 
     // Reserved curated author name is rejected with 400.
     const reservedRes = await owner(`${base}/publish/bot`, {
-      json: { agentId: maia.id, authorName: "DougBot" },
+      json: { agentId: maia.id, authorName: "TALOS" },
     });
     expect(reservedRes.status).toBe(400);
     expect((await reservedRes.json()) as { error: { code: string } }).toMatchObject({

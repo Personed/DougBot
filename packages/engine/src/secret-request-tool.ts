@@ -1,5 +1,5 @@
-import { isReservedSecretName, type PubSub } from "@dougbot/adapters";
-import { and, eq, gt, isNull, ne, or, schema, sql } from "@dougbot/db";
+import { isReservedSecretName, type PubSub } from "@talos/adapters";
+import { and, eq, gt, isNull, ne, or, schema, sql } from "@talos/db";
 import { recordAudit } from "./audit";
 import { isAbsoluteMachinePath, pathInOwnFolder } from "./machine-access";
 import { type ComputerHandle, requireComputerManager } from "./sandbox";

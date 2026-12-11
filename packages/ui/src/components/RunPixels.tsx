@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { type AgenteParaBot, botDoAgente } from "../brand/dougbot-time";
+import { type AgenteParaBot, botDoAgente } from "../brand/talos-time";
 import { cx } from "../cx";
 import type { AgentColor, AgentEyes } from "./AgentLook";
 import { BotFace } from "./BotFace";

@@ -17,7 +17,7 @@ import {
   STREAM_LIMITS,
   type StreamControl,
   type WifiIphone,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   ANDROID_APP,
   adbStateOf,

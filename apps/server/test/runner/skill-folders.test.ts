@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { COMPUTER_SKILL_BYTES } from "@dougbot/adapters/machine-protocol";
+import { COMPUTER_SKILL_BYTES } from "@talos/adapters/machine-protocol";
 import { RunnerError } from "../../runner/errors";
 import { findSkillFolders, readSkillFolder } from "../../runner/skill-folders";
 import { removeDirs, tempDir } from "./helpers";

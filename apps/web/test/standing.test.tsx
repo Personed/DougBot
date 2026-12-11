@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, keys, type OrgStanding, type Role } from "@dougbot/client";
+import { ApiError, keys, type OrgStanding, type Role } from "@talos/client";
 import type { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { setNavigateAway } from "@/lib/navigate";
@@ -147,23 +147,23 @@ describe("a billing hold (ADR 0079): its own words, and its fix for whoever runs
     const banner = () => screen().getByRole("region", { name: STATUS });
     // A team, waiting for its first plan: one line, no pause, no second line.
     expect(banner().textContent).toBe(
-      "Seu time está pronto. Falta um plano do DougBot para ele começar.Ver planos do DougBot",
+      "Seu time está pronto. Falta um plano do TALOS para ele começar.Ver planos do TALOS",
     );
     expect(banner().querySelector(".outage__icon")).toBeNull();
     // Not back from paying: nothing to wait for, so `/me` isn't asked again.
     expect(meEvery(services.queryClient)).not.toContain(5000);
-    await act(async () => fireEvent.click(within(banner()).getByRole("button", { name: "Ver planos do DougBot" })));
+    await act(async () => fireEvent.click(within(banner()).getByRole("button", { name: "Ver planos do TALOS" })));
     await settle(4);
     expect(state.calls.find((c) => c.method === "orgs.billingLink")?.args).toEqual([ORG_ID, "hold"]);
     expect(left).toEqual(["https://billing.example.com/link?t=hold"]);
 
     await set({ state: "hold", reason: "unpaid" });
     expect(banner().textContent).toContain(
-      "Dá para ler e escrever aqui. Os agentes voltam quando o plano do DougBot estiver em dia.",
+      "Dá para ler e escrever aqui. Os agentes voltam quando o plano do TALOS estiver em dia.",
     );
     expect(within(banner()).getByRole("button", { name: "Atualizar o pagamento" })).toBeTruthy();
     await set({ state: "hold", reason: "ended" });
-    expect(banner().textContent).toContain("O plano do DougBot deste workspace terminou, e os agentes pararam.");
+    expect(banner().textContent).toContain("O plano do TALOS deste workspace terminou, e os agentes pararam.");
     expect(within(banner()).getByRole("button", { name: "Assinar de novo" })).toBeTruthy();
   });
 
@@ -181,7 +181,7 @@ describe("a billing hold (ADR 0079): its own words, and its fix for whoever runs
       path: `/org/${ORG_ID}?paid=1`,
     });
     const banner = () => screen().queryByRole("region", { name: STATUS });
-    expect(banner()?.textContent).toBe("Pagamento recebido. O plano do DougBot começa em instantes.");
+    expect(banner()?.textContent).toBe("Pagamento recebido. O plano do TALOS começa em instantes.");
     expect(within(banner() as HTMLElement).queryByRole("button")).toBeNull();
     await set({ state: "active", reason: null });
     expect(banner()).toBeNull();
@@ -232,7 +232,7 @@ describe("a billing hold (ADR 0079): its own words, and its fix for whoever runs
       errorParams: { reason: "payment" },
     });
     expect(screen().getByRole("alert").textContent).toBe(
-      "Ada não respondeu. Este workspace ainda não tem um plano do DougBot. Os agentes começam a trabalhar quando ele tiver.",
+      "Ada não respondeu. Este workspace ainda não tem um plano do TALOS. Os agentes começam a trabalhar quando ele tiver.",
     );
   });
 
@@ -247,14 +247,14 @@ describe("a billing hold (ADR 0079): its own words, and its fix for whoever runs
     await act(async () => fireEvent.click(screen().getByRole("button", { name: "Entrar na Acme" })));
     await settle(4);
     expect(screen().getByRole("alert").textContent).toBe(
-      "O pagamento do plano do DougBot deste workspace não passou, e os agentes pararam.",
+      "O pagamento do plano do TALOS deste workspace não passou, e os agentes pararam.",
     );
   });
 });
 
-const CONTEST = "Para contestar, escreva para legal@dougbot.app.";
+const CONTEST = "Para contestar, escreva para legal@talos.app.";
 
-describe("on DougBot Cloud: what it is, the Terms section and how to contest it", () => {
+describe("on TALOS Cloud: what it is, the Terms section and how to contest it", () => {
   test("the automatic hold reads the review line, an operator's reason how to contest it, a silent hold neither", async () => {
     const { set } = await open({ state: "hold", reason: "review", cloud: true }, false, null, { cloud: true });
     const banner = () => screen().getByRole("region", { name: STATUS });

@@ -1,4 +1,4 @@
-import type { Agent, Issue, Routine } from "@dougbot/client";
+import type { Agent, Issue, Routine } from "@talos/client";
 import {
   agentStateIn,
   asksPicture,
@@ -10,7 +10,7 @@ import {
   useRoutines,
   useTaskManager,
   useUsage,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   entryButton,
   entryKind,
@@ -19,21 +19,21 @@ import {
   entryState,
   pictureWhen,
   surfaceOf,
-} from "@dougbot/client/lib/agent-computer";
-import { managesAgent, seesDetails } from "@dougbot/client/lib/audience";
-import { computerName } from "@dougbot/client/lib/computer";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
-import { formatPercent, formatUsd, relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isAssignee, STATUS_ICON } from "@dougbot/client/lib/issues";
-import { usageShown } from "@dougbot/client/lib/plan-usage";
-import { agentFaceWord } from "@dougbot/client/lib/presence";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { siteHost } from "@dougbot/client/lib/secret-requests";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { taskWaitWords, waitsFor } from "@dougbot/client/lib/task-manager";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, ComputerPortrait, GroupHeading, Icon, InfoHint, PresenceBadge, Switch } from "@dougbot/ui";
+} from "@talos/client/lib/agent-computer";
+import { managesAgent, seesDetails } from "@talos/client/lib/audience";
+import { computerName } from "@talos/client/lib/computer";
+import { ErrorBoundary } from "@talos/client/lib/error-boundary";
+import { formatPercent, formatUsd, relativeTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isAssignee, STATUS_ICON } from "@talos/client/lib/issues";
+import { usageShown } from "@talos/client/lib/plan-usage";
+import { agentFaceWord } from "@talos/client/lib/presence";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { siteHost } from "@talos/client/lib/secret-requests";
+import { shownName } from "@talos/client/lib/shown-name";
+import { taskWaitWords, waitsFor } from "@talos/client/lib/task-manager";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, ComputerPortrait, GroupHeading, Icon, InfoHint, PresenceBadge, Switch } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

@@ -6,9 +6,9 @@ import {
   orgTopic,
   type PubSub,
   type RealtimeEvent,
-} from "@dougbot/adapters";
-import { and, asc, eq, schema } from "@dougbot/db";
-import { agentClientId, agentOrigin, LIVE_LIMITS, SYSTEM } from "@dougbot/live";
+} from "@talos/adapters";
+import { and, asc, eq, schema } from "@talos/db";
+import { agentClientId, agentOrigin, LIVE_LIMITS, SYSTEM } from "@talos/live";
 import * as encoding from "lib0/encoding";
 import * as Y from "yjs";
 import { createChannel, type LiveDocs, type LiveTiming, NotFoundError, ValidationError } from "../src";

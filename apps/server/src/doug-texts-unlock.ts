@@ -5,18 +5,18 @@ import {
   WalletRelayError,
   WalletRelayIdentityError,
   WalletRelayUnreachableError,
-} from "@dougbot/adapters";
-import { asc, type Database, schema } from "@dougbot/db";
-import type { HouseKeyStore } from "@dougbot/engine/doug-team/house-key";
-import { protectHouseMaterial } from "@dougbot/engine/doug-team/protected";
-import { isSealedBundle } from "@dougbot/engine/doug-team/sealed-bundle";
+} from "@talos/adapters";
+import { asc, type Database, schema } from "@talos/db";
+import type { HouseKeyStore } from "@talos/engine/doug-team/house-key";
+import { protectHouseMaterial } from "@talos/engine/doug-team/protected";
+import { isSealedBundle } from "@talos/engine/doug-team/sealed-bundle";
 import {
   type DougTeamTexts,
   type DougTeamTrouble,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine/doug-team/texts";
-import { dougTeamTextsOfBytes, loadDougTeamTexts } from "@dougbot/engine/doug-team/texts-load";
+} from "@talos/engine/doug-team/texts";
+import { dougTeamTextsOfBytes, loadDougTeamTexts } from "@talos/engine/doug-team/texts-load";
 import type { Logger } from "./logger";
 
 export const dougTextsCounts = (texts: DougTeamTexts) => ({
@@ -51,7 +51,7 @@ class DougTextsNoKey extends Error {
 }
 
 /**
- * The sealed texts come from DougBot's wallet relay (`GET craft/bundle`, doug-0136 addendum 2026-12-06): a server built
+ * The sealed texts come from TALOS's wallet relay (`GET craft/bundle`, doug-0136 addendum 2026-12-06): a server built
  * from the repository has none of its own. `keepIn`: a folder the bundle is kept in between boots (under `FILES_DIR`),
  * so a restart with the relay away opens it with the kept key; without it, the bundle lives in memory only.
  */
@@ -126,7 +126,7 @@ function failureOf(error: unknown): { cause: DougTeamTrouble; final: boolean } {
 }
 
 /**
- * Opens the image's sealed Doug team texts with the key DougBot's wallet relay hands this installation
+ * Opens the image's sealed Doug team texts with the key TALOS's wallet relay hands this installation
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md), behind the boot: the server serves meanwhile, saying
  * why the team is away (`dougTeamTrouble`), and the rows made before it was kept by reference are turned into
  * references once the texts are in memory. A try that brings no key is made again, waiting twice as long each time up
@@ -136,7 +136,7 @@ function failureOf(error: unknown): { cause: DougTeamTrouble; final: boolean } {
  * answers and looks again shortly.
  *
  * The key that opened them is kept sealed (`kept`, doug-0136 addendum 2026-12-05): a boot opens the texts with it
- * before the relay is asked, so a restart serves the team without waiting on dougbot.app, and the relay is asked
+ * before the relay is asked, so a restart serves the team without waiting on talos.app, and the relay is asked
  * behind, so that its turning the installation away is still heard. That answer drops the kept key and takes the team
  * away. The key is never logged nor written readable.
  *

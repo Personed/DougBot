@@ -1,6 +1,6 @@
-import type { Agent } from "@dougbot/client";
-import { useAiStatus, useModels } from "@dougbot/client";
-import { agentThinks } from "@dougbot/client/lib/brain";
+import type { Agent } from "@talos/client";
+import { useAiStatus, useModels } from "@talos/client";
+import { agentThinks } from "@talos/client/lib/brain";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";

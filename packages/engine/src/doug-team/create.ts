@@ -1,7 +1,7 @@
-import { holdEvents } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import type { AppLocale } from "@dougbot/i18n/locale";
-import { serverText } from "@dougbot/i18n/server";
+import { holdEvents } from "@talos/adapters";
+import { and, type Database, eq, inArray, isNull, schema, sql } from "@talos/db";
+import type { AppLocale } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
 import { checkRoutine, giveApps, type ProposedRoutine, suggestAgentAi } from "../agent-proposals";
 import { type Agent, createAgent, freeHandle, NEW_AGENT_DEFAULTS, takenHandles } from "../agents";
 import { recordAudit } from "../audit";

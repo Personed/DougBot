@@ -487,7 +487,7 @@ export function useSetInstinctMode(orgId: string) {
   });
 }
 
-/** Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
+/** Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
 export function useXReplies(orgId: string, enabled = true) {
   const api = useApi();
   return useQuery({ queryKey: keys.xReplies(orgId), queryFn: () => api.orgs.xReplies(orgId), enabled });

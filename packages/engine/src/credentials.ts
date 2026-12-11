@@ -1,5 +1,5 @@
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNull, like, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, like, schema, sql } from "@talos/db";
 import {
   checkOpenRouterKey,
   customModelId,
@@ -19,7 +19,7 @@ import {
   type ProviderId,
   parseCustomModel,
   refreshOpenRouterModels,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { caches } from "./cache";
@@ -199,7 +199,7 @@ function passedCheck(providerId: string, result: KeyCheck | undefined) {
 /** A key is no way around a billing hold: it would only sit there reading as ready. */
 async function assertKeysOpen(db: Database, orgId: string) {
   if (await billingHold(db, orgId)) {
-    throw new ForbiddenError("API keys open with the workspace's DougBot plan", "credentials.plan_hold");
+    throw new ForbiddenError("API keys open with the workspace's TALOS plan", "credentials.plan_hold");
   }
 }
 

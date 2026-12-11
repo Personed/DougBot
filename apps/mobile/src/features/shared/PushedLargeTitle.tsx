@@ -78,7 +78,7 @@ export function PushedLargeTitle({
             {collapsed ? null : (
               <Animated.View entering={FadeIn.duration(200)} exiting={FadeOutUp.duration(180)}>
                 <Animated.View style={[styles.head, aside ? styles.headRow : null, titleFade]}>
-                  {/* The redesign's small title (≈22 Manrope 800, rule 5). A long one (a card's, a file's) wraps
+                  {/* The redesign's small title (≈22 Space Grotesk 700, rule 5). A long one (a card's, a file's) wraps
                       rather than losing its words to "…" (ui-polish 17). */}
                   <RNText
                     accessibilityRole="header"

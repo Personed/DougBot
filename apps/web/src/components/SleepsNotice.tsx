@@ -1,7 +1,7 @@
-import { instanceQuery } from "@dougbot/client";
-import { appDocsUrl } from "@dougbot/i18n/docs";
-import { Button, ComputerPortrait, Icon } from "@dougbot/ui";
-import type { ComputerKind } from "@dougbot/ui/computer/portrait";
+import { instanceQuery } from "@talos/client";
+import { appDocsUrl } from "@talos/i18n/docs";
+import { Button, ComputerPortrait, Icon } from "@talos/ui";
+import type { ComputerKind } from "@talos/ui/computer/portrait";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
-import { useBoot, usePrefetchRecent, useSendWaiting } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useBoot, usePrefetchRecent, useSendWaiting } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import { type ErrorBoundaryProps, Stack } from "expo-router";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -308,7 +308,7 @@ function AppStack() {
       <Stack.Screen name="settings-sheet" options={settingsSheet} />
       <Stack.Screen name="usage-sheet" options={usageSheet} />
       <Stack.Screen name="phone-call" options={phoneCallSheet} />
-      {/* Another workspace (ADR 0154): on a server of one's own a new one there first, then DougBot or the team's
+      {/* Another workspace (ADR 0154): on a server of one's own a new one there first, then TALOS or the team's
           own server; a short sheet fitted to its rows. */}
       <Stack.Screen name="me/add-workspace" options={pushSheet} />
       {/* On the sign-in's ruler: its own sky and back circle, no bar. */}

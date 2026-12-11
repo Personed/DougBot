@@ -59,7 +59,7 @@ export async function bootLate(): Promise<void> {
     .then(() => refreshLoginItem())
     .catch(() => {});
   await runners.startAll().catch((error: unknown) => {
-    process.stderr.write(`DougBot: starting the runners: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.stderr.write(`TALOS: starting the runners: ${error instanceof Error ? error.message : String(error)}\n`);
   });
   hostSync.start();
   workspaces.start();
@@ -81,18 +81,18 @@ function wireApp(): void {
   setAppVersion(app.getVersion());
   process.on("uncaughtException", (error) => {
     const msg = error instanceof Error ? (error.stack ?? error.message) : String(error);
-    process.stderr.write(`DougBot: uncaughtException: ${msg}\n`);
+    process.stderr.write(`TALOS: uncaughtException: ${msg}\n`);
     logLine(`uncaughtException: ${msg}`);
   });
   process.on("unhandledRejection", (reason) => {
     const msg = reason instanceof Error ? (reason.stack ?? reason.message) : String(reason);
-    process.stderr.write(`DougBot: unhandledRejection: ${msg}\n`);
+    process.stderr.write(`TALOS: unhandledRejection: ${msg}\n`);
     logLine(`unhandledRejection: ${msg}`);
   });
   app.on("child-process-gone", (_event, details) => {
     if (details.reason === "clean-exit") return;
     const msg = `child-process-gone: ${details.type} ${details.reason} (exit ${details.exitCode})`;
-    process.stderr.write(`DougBot: ${msg}\n`);
+    process.stderr.write(`TALOS: ${msg}\n`);
     logLine(msg);
   });
   installIpc(ipcMain, bootInfo, (label, width, height) => hooks.resizePage(label, width, height));
@@ -132,9 +132,7 @@ void app
     // A link that opened the app (its own arguments on Windows and Linux, `open-url` on a Mac) waits for the windows.
     void Promise.resolve(hooks.ready(started))
       .catch((error: unknown) => {
-        process.stderr.write(
-          `DougBot: opening the windows: ${error instanceof Error ? error.message : String(error)}\n`,
-        );
+        process.stderr.write(`TALOS: opening the windows: ${error instanceof Error ? error.message : String(error)}\n`);
       })
       .then(() => deepLink.markReady(deepLink.urlsIn(process.argv)));
     setImmediate(() => void bootLate());
@@ -150,7 +148,7 @@ void app
   })
   .catch((error: unknown) => {
     process.stderr.write(
-      `DougBot: starting: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+      `TALOS: starting: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
     );
   });
 

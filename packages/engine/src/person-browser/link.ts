@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { type PubSub, userTopic } from "@dougbot/adapters";
-import { and, type Database, eq, gt, like, lt, schema } from "@dougbot/db";
+import { type PubSub, userTopic } from "@talos/adapters";
+import { and, type Database, eq, gt, like, lt, schema } from "@talos/db";
 import type { ScreenAction } from "../screen";
 
 /**
- * The person's own browser for their agents (docs/adr/doug-0079-person-browser.md): the DougBot extension's side panel
+ * The person's own browser for their agents (docs/adr/doug-0079-person-browser.md): the TALOS extension's side panel
  * tells the server, through the app in its frame, that it is open in a window of that person's Chrome (`setTabLink`,
  * kept alive every `TAB_LINK_BEAT_MS` while open), and whether the person lets agents act there now. An agent's call is
  * kept as a short-lived row and announced to the person as the user event `tab.call`; the app hands it to the panel,
@@ -266,14 +266,14 @@ export async function callTab(
   await deps.db.delete(schema.verifications).where(eq(schema.verifications.identifier, callKey(id)));
   if (!reply) {
     throw new TabLinkError(
-      "The person's DougBot panel didn't answer in time: it may have closed, or the page is still loading. Read the page again (person_browser_read) before going on.",
+      "The person's TALOS panel didn't answer in time: it may have closed, or the page is still loading. Read the page again (person_browser_read) before going on.",
       "timeout",
     );
   }
   if (!reply.ok) {
     if (reply.code === "stopped") {
       throw new TabLinkError(
-        "The person stopped you in their browser (Parar in the DougBot panel). Don't act there again unless they ask you to.",
+        "The person stopped you in their browser (Parar in the TALOS panel). Don't act there again unless they ask you to.",
         "stopped",
       );
     }

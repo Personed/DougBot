@@ -14,8 +14,8 @@ import {
   useKanbanComment,
   useRemoveKanbanComment,
   useUpdateKanbanCard,
-} from "@dougbot/client";
-import { clockAt, formatFullDate, relativeTime } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { clockAt, formatFullDate, relativeTime } from "@talos/client/lib/format";
 import {
   Button,
   Checkbox,
@@ -31,7 +31,7 @@ import {
   Select,
   Textarea,
   useUnsavedInDialog,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

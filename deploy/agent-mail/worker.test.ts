@@ -5,8 +5,8 @@ import worker, { deliver, retryPending } from "./src/worker.js";
 
 const SECRET = "w".repeat(40);
 const env = (extra: Record<string, unknown> = {}) => ({
-  DOUGBOT_URL: "https://dougbot.example.com/",
-  DOUGBOT_SECRET: SECRET,
+  TALOS_URL: "https://talos.example.com/",
+  TALOS_SECRET: SECRET,
   ...extra,
 });
 const raw = new TextEncoder().encode("Subject: hi\r\n\r\nhello");
@@ -52,10 +52,21 @@ test("the Worker signs each message as the server checks it, and reads the serve
   const s = server(["doug@agents.example.com"]);
   const message = { delivery: crypto.randomUUID(), to: "doug@agents.example.com", from: "a@b.com", raw };
   expect(await deliver(env(), message, s.fetcher)).toBe("delivered");
-  expect(s.calls[0]?.url).toBe("https://dougbot.example.com/api/webhooks/agent-mail");
+  expect(s.calls[0]?.url).toBe("https://talos.example.com/api/webhooks/agent-mail");
   expect(await deliver(env(), { ...message, to: "nobody@agents.example.com" }, s.fetcher)).toBe("unknown");
   expect(await deliver(env(), message, server(["doug@agents.example.com"], 503).fetcher)).toBe("failed");
-  expect(await deliver(env({ DOUGBOT_SECRET: "" }), message, s.fetcher)).toBe("failed");
+  expect(await deliver(env({ TALOS_SECRET: "" }), message, s.fetcher)).toBe("failed");
+});
+
+test("the Worker still reads the install's DougBot setting names as deprecated fallbacks", async () => {
+  const s = server(["doug@agents.example.com"]);
+  const message = { delivery: crypto.randomUUID(), to: "doug@agents.example.com", from: "a@b.com", raw };
+  const legacy = {
+    DOUGBOT_URL: "https://talos.example.com/",
+    DOUGBOT_SECRET: SECRET,
+  };
+  expect(await deliver(legacy, message, s.fetcher)).toBe("delivered");
+  expect(s.calls[0]?.url).toBe("https://talos.example.com/api/webhooks/agent-mail");
 });
 
 test("an unknown address bounces; a message the server can't take is kept and sent again later", async () => {

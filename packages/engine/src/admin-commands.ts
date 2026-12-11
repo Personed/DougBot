@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 /**
  * Commands run as the computer's administrator after one person's approval (docs/adr/doug-0064-admin-commands.md).
  * The server signs the exact script a person approved, for one computer, once and for two minutes; the computer's own
- * administrator door (`scripts/host/dougbot-admin.py`, run by sudo, the only thing sudo lets the runner's user run)
+ * administrator door (`scripts/host/talos-admin.py`, run by sudo, the only thing sudo lets the runner's user run)
  * checks the signature with the computer's key, that the ticket is fresh and never used, and runs it as root. An agent
  * on the computer can read the ticket but not make one: the server's key never leaves the server, and each computer
  * holds only its own key, derived from it.
@@ -12,15 +12,15 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 /** The tool (`sandbox-tools.ts`): always one card, like the tools whose job is asking (`asksByChoice`). */
 export const ADMIN_TOOL = "run_as_admin";
 /** Where the door is installed on every computer (the sudoers rule names this path alone). */
-export const ADMIN_DOOR = "/usr/local/sbin/dougbot-admin";
+export const ADMIN_DOOR = "/usr/local/sbin/talos-admin";
 /** What the signature covers first: a change to the ticket's shape changes this word. */
-const TICKET_WORD = "dougbot-admin/v1";
+const TICKET_WORD = "talos-admin/v1";
 /** A ticket is good this long after the approval runs it. */
 export const ADMIN_TICKET_SECONDS = 120;
 
-/** The key one computer holds (a `<machine id> <key>` line of `/etc/dougbot/admin.key`), derived from the server's `ADMIN_COMMAND_KEY`. */
+/** The key one computer holds (a `<machine id> <key>` line of `/etc/talos/admin.key`), derived from the server's `ADMIN_COMMAND_KEY`. */
 export function adminMachineKey(master: string, machineId: string): string {
-  return createHmac("sha256", master).update(`dougbot-admin-machine:${machineId}`).digest("hex");
+  return createHmac("sha256", master).update(`talos-admin-machine:${machineId}`).digest("hex");
 }
 
 export interface AdminTicket {
@@ -65,7 +65,7 @@ export function adminTicket(input: {
 
 /** The door's own refusals and sudo's when the door isn't installed: the computer has no administrator door yet. */
 export function adminDoorMissing(stderr: string): boolean {
-  return /a password is required|is not allowed to (run|execute)|not in the sudoers|sudo: command not found|dougbot-admin: (no key|not installed)/i.test(
+  return /a password is required|is not allowed to (run|execute)|not in the sudoers|sudo: command not found|talos-admin: (no key|not installed)/i.test(
     stderr,
   );
 }

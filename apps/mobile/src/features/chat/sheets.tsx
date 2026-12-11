@@ -23,14 +23,14 @@ import {
   useThreadInfo,
   useThreadMutation,
   useToggleReaction,
-} from "@dougbot/client";
-import { textOrMedia } from "@dougbot/client/lib/media";
-import { messagePath } from "@dougbot/client/lib/message-links";
-import { summaryParts } from "@dougbot/client/lib/missions";
-import { canReport } from "@dougbot/client/lib/safety";
-import { listedText } from "@dougbot/client/lib/voice";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { chartBlocksOf } from "@dougbot/ui/widgets/spec";
+} from "@talos/client";
+import { textOrMedia } from "@talos/client/lib/media";
+import { messagePath } from "@talos/client/lib/message-links";
+import { summaryParts } from "@talos/client/lib/missions";
+import { canReport } from "@talos/client/lib/safety";
+import { listedText } from "@talos/client/lib/voice";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { chartBlocksOf } from "@talos/ui/widgets/spec";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";

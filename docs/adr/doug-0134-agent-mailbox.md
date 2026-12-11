@@ -27,7 +27,7 @@ Agents read people's mailboxes (Gmail, Outlook, IMAP). Many jobs want the opposi
 
 ## Addendum 2026-12-06: the workspace in every address
 
-On a server shared by many accounts, several workspaces have an agent called Rosa. With one address per server and first come, first served, the first workspace kept `rosa@` for good and the next got `rosa-1a2b@`, a mark nobody reads. Now every address is the agent's part and the workspace's: `rosa.acme@mail.dougbot.app`.
+On a server shared by many accounts, several workspaces have an agent called Rosa. With one address per server and first come, first served, the first workspace kept `rosa@` for good and the next got `rosa-1a2b@`, a mark nobody reads. Now every address is the agent's part and the workspace's: `rosa.acme@mail.talos.app`.
 
 - **The workspace's part** (`organization_settings.agent_mail_name`, unique on the server, `EXTRA_COLUMNS`) is chosen from the workspace's name at its first mailbox (letters and digits, accents dropped, up to 24: "Zim Content" → `zimcontent`; `acme2` when another workspace has `acme`; `w` and the id's first characters for a name with no Latin letters) and kept: renaming the workspace doesn't move its addresses. `workspaceMailName` in `agent-mailbox.ts`; the view's `workspacePart`.
 - **The agent's part** is what a person types (`agentMailAgentPart`: letters, digits, hyphens, underscores, up to 32, no dot), so the part after the last dot is always the workspace's and no workspace can take a name inside another's. Unique within the workspace; the suggestion is the agent's handle, numbered when the workspace already has it.

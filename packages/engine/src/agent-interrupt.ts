@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { currentHandles } from "./agents";
 import { LATER_JOB } from "./brakes";
 import { stopRun } from "./cancel";

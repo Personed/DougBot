@@ -1,5 +1,5 @@
-import { dmReads, listDms, markChannelRead, openDm, setChannelMuted } from "@dougbot/engine/dms";
 import { createRoute, z } from "@hono/zod-openapi";
+import { dmReads, listDms, markChannelRead, openDm, setChannelMuted } from "@talos/engine/dms";
 import {
   type AppDeps,
   body,

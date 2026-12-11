@@ -143,7 +143,7 @@ describe("the agents' stickers (ADR 0091)", () => {
     expect(stickerSeed("ag-1")).toBeLessThan(10);
   });
 
-  test.skipIf(PIXEL_ART)("AgentSticker in DougBot: the agent's bot in its mood's face, named when labelled", () => {
+  test.skipIf(PIXEL_ART)("AgentSticker in TALOS: the agent's bot in its mood's face, named when labelled", () => {
     const { container } = render(
       <>
         <AgentSticker who={{ name: "Dev" }} mood="love" size={120} label="Figurinha do Dev: amei" />

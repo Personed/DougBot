@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, desc, type Executor, eq, gte, inArray, rowsOf, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, desc, type Executor, eq, gte, inArray, rowsOf, schema, sql } from "@talos/db";
 import { publishApproval } from "./approvals";
 import type { BrainKind, BrainSession, BrainTurn, ToolResult } from "./brains/types";
 import { abortLocalRun, RUN_CANCEL_TOPIC } from "./cancel";

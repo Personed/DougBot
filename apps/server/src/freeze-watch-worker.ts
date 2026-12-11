@@ -2,8 +2,8 @@
  * The freeze watch's thread (`startFreezeWatch`): it reads only the shared memory the main thread writes, so it goes on
  * while that thread is stuck, and reports for it.
  */
-import { createErrorReporter } from "@dougbot/adapters/error-reports";
-import { readInFlight } from "@dougbot/adapters/in-flight";
+import { createErrorReporter } from "@talos/adapters/error-reports";
+import { readInFlight } from "@talos/adapters/in-flight";
 import type { FreezeWatchStart } from "./freeze-watch";
 import { createLogger } from "./logger";
 

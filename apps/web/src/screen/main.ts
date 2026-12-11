@@ -1,4 +1,4 @@
-import { SHARED_SEAT } from "@dougbot/client/lib/seat";
+import { SHARED_SEAT } from "@talos/client/lib/seat";
 import { type ScreenEvent, ScreenSession } from "./session";
 
 declare global {

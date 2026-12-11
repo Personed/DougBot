@@ -1,5 +1,5 @@
-import { ApiError, useAccountDeletionPlan, useApi, useAuthConfig, useMe } from "@dougbot/client";
-import { formatTimeLeft } from "@dougbot/client/lib/actions";
+import { ApiError, useAccountDeletionPlan, useApi, useAuthConfig, useMe } from "@talos/client";
+import { formatTimeLeft } from "@talos/client/lib/actions";
 import {
   type AccountDeletionLine,
   accountDeletionLines,
@@ -9,11 +9,11 @@ import {
   proofToSend,
   workspaceLabel,
   workspaceNotes,
-} from "@dougbot/client/lib/deletion";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate, joinNames } from "@dougbot/client/lib/format";
-import { settingUp } from "@dougbot/client/lib/guards";
-import { typedCode } from "@dougbot/client/lib/join-requests";
+} from "@talos/client/lib/deletion";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { formatShortDate, joinNames } from "@talos/client/lib/format";
+import { settingUp } from "@talos/client/lib/guards";
+import { typedCode } from "@talos/client/lib/join-requests";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";

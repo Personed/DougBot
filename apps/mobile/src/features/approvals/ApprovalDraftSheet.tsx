@@ -1,4 +1,4 @@
-import { type Approval, useApprovalsDeciding } from "@dougbot/client";
+import { type Approval, useApprovalsDeciding } from "@talos/client";
 import {
   approvalDrafts,
   type DraftEntry,
@@ -9,8 +9,8 @@ import {
   editableOf,
   isDraftAddress,
   useApprovalDraft,
-} from "@dougbot/client/lib/approval-draft";
-import { approvalLetter, approvalLetterTo } from "@dougbot/client/lib/approval-words";
+} from "@talos/client/lib/approval-draft";
+import { approvalLetter, approvalLetterTo } from "@talos/client/lib/approval-words";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

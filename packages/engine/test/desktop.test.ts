@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { MACHINE_PROTOCOL_VERSION, orgTopic, parseRunnerFrame, type ServerFrame } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, orgTopic, parseRunnerFrame, type ServerFrame } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   accessNotice,
   authenticateMachine,
@@ -664,7 +664,7 @@ describe("folders and tools on the machine (protocol 10)", () => {
         bodyParams: {
           path: "/Users/ana/Documents",
           computer: "MacBook",
-          command: "dougbot-runner folders allow /Users/ana/Documents --agent dev",
+          command: "talos-runner folders allow /Users/ana/Documents --agent dev",
         },
         machineAccess: { requestId: asked?.id, decision: "pending" },
       },
@@ -850,10 +850,10 @@ describe("folders and tools on the machine (protocol 10)", () => {
     const detail = "/Users/sam/Projects is outside your folder (ask for it with request_folder_access)";
     const mac = { os: "darwin", executors: {} };
     expect(notAllowedMessage("Sam's Mac", detail, "/Users/sam/Projects", false, mac)).toBe(
-      "/Users/sam/Projects is outside your folder. Ask the owner of Sam's Mac for /Users/sam/Projects with request_folder_access (with computer: \"Sam's Mac\", path and a short reason), or they can allow it directly in the DougBot app there (Preferences › Folders).",
+      "/Users/sam/Projects is outside your folder. Ask the owner of Sam's Mac for /Users/sam/Projects with request_folder_access (with computer: \"Sam's Mac\", path and a short reason), or they can allow it directly in the TALOS app there (Preferences › Folders).",
     );
     expect(notAllowedMessage("Box", detail, "/srv", false, { os: "linux", executors: {} })).toContain(
-      "with `dougbot-runner folders allow /srv` there",
+      "with `talos-runner folders allow /srv` there",
     );
     expect(notAllowedMessage("Sam's Mac", "Cursor is turned off on this computer", undefined, false, mac)).toBe(
       "Cursor is turned off on this computer. On Sam's Mac, only the person at it can allow folders or turn tools on: tell them.",
@@ -864,7 +864,7 @@ describe("folders and tools on the machine (protocol 10)", () => {
     const phones: { name: string; platform: string }[] = [];
     const mac = devicesText({ computers: [{ name: "Sam's Mac", os: "darwin" }], phones });
     expect(mac).toContain("`screencapture -x screen.png`");
-    expect(mac).toContain("the DougBot app there is already asking the person and you will be told once it is allowed");
+    expect(mac).toContain("the TALOS app there is already asking the person and you will be told once it is allowed");
     expect(mac).toContain("don't ask them again and don't retry");
     expect(mac).toContain("System Events needs another permission (Automation)");
     // macOS refuses a protected folder with EPERM: a shell says "Operation not permitted", the runner's file tools

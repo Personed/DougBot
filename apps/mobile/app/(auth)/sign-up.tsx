@@ -1,4 +1,4 @@
-import { earlyAccessToken } from "@dougbot/client/lib/guards";
+import { earlyAccessToken } from "@talos/client/lib/guards";
 import { useLocalSearchParams } from "expo-router";
 import { AuthFlow } from "@/features/auth/AuthFlow";
 

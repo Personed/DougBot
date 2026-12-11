@@ -1,21 +1,17 @@
-import { MAX_OWN_ACTIONS } from "@dougbot/engine/approval-rules";
-import { CONNECTOR_EVENTS } from "@dougbot/engine/connector-triggers";
+import { createRoute, z } from "@hono/zod-openapi";
+import { MAX_OWN_ACTIONS } from "@talos/engine/approval-rules";
+import { CONNECTOR_EVENTS } from "@talos/engine/connector-triggers";
 import {
   createMcpEventSubscription,
   deleteMcpEventSubscription,
   listMcpEventSubscriptions,
   reconnectMcpEventSubscription,
   updateMcpEventSubscription,
-} from "@dougbot/engine/connectors/mcp-events";
-import { schedulesOf } from "@dougbot/engine/context/summaries";
-import { requirePermission } from "@dougbot/engine/organizations";
-import {
-  clearRoutineBrain,
-  getRoutineBrain,
-  ROUTINE_BRAIN_KINDS,
-  setRoutineBrain,
-} from "@dougbot/engine/routine-brain";
-import { ROUTINE_ACCESS, ROUTINE_REPORT } from "@dougbot/engine/routine-brief";
+} from "@talos/engine/connectors/mcp-events";
+import { schedulesOf } from "@talos/engine/context/summaries";
+import { requirePermission } from "@talos/engine/organizations";
+import { clearRoutineBrain, getRoutineBrain, ROUTINE_BRAIN_KINDS, setRoutineBrain } from "@talos/engine/routine-brain";
+import { ROUTINE_ACCESS, ROUTINE_REPORT } from "@talos/engine/routine-brief";
 import {
   HOOK_METHODS,
   HOOK_OUTCOMES,
@@ -24,7 +20,7 @@ import {
   removeRoutineHookSecret,
   routineHookView,
   sendRoutineHookTest,
-} from "@dougbot/engine/routine-hooks";
+} from "@talos/engine/routine-hooks";
 import {
   cancelReminder,
   continueRoutineUsagePause,
@@ -45,11 +41,10 @@ import {
   stopRoutineRun,
   takeOverRoutine,
   updateRoutine,
-} from "@dougbot/engine/routines";
-import { describeRule, normalizeRule, ruleOccurrences, ruleToCron, type ScheduleRule } from "@dougbot/engine/rrule";
-import { describeWhen, readSchedule } from "@dougbot/engine/schedule";
-import { localDateTimeOf } from "@dougbot/engine/schedule-reader";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/routines";
+import { describeRule, normalizeRule, ruleOccurrences, ruleToCron, type ScheduleRule } from "@talos/engine/rrule";
+import { describeWhen, readSchedule } from "@talos/engine/schedule";
+import { localDateTimeOf } from "@talos/engine/schedule-reader";
 import { errorResponse } from "../../http/errors";
 import {
   type AppDeps,

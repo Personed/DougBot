@@ -1,14 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
-import { safeRedirect } from "@dougbot/client/lib/guards";
-import { decryptCredential } from "@dougbot/engine/credentials";
-import { aesGcmDecrypt, aesGcmEncrypt, deriveSecret } from "@dougbot/engine/crypto";
-import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
-import { type JevKey, type JevKeyView, jevMonth } from "@dougbot/engine/jev-key";
-import { JEV_TRIAL_CALLBACK_PATH, JEV_TRIAL_KEY } from "@dougbot/engine/jev-relay";
-import { pinnedOwner, requirePermission } from "@dougbot/engine/organizations";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
-import { nanoUsdToUsd } from "@dougbot/providers";
 import { createRoute, z } from "@hono/zod-openapi";
+import { safeRedirect } from "@talos/client/lib/guards";
+import { decryptCredential } from "@talos/engine/credentials";
+import { aesGcmDecrypt, aesGcmEncrypt, deriveSecret } from "@talos/engine/crypto";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { type JevKey, type JevKeyView, jevMonth } from "@talos/engine/jev-key";
+import { JEV_TRIAL_CALLBACK_PATH, JEV_TRIAL_KEY } from "@talos/engine/jev-relay";
+import { pinnedOwner, requirePermission } from "@talos/engine/organizations";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import { nanoUsdToUsd } from "@talos/providers";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, requireSession, security, signInFirst } from "./context";
@@ -19,11 +19,11 @@ const Jev = z
   .object({
     source: z.enum(["env", "settings", "trial"]).nullable().openapi({
       description:
-        "`env`: `TYPESAFE_API_KEY`, read-only here. `settings`: added here. `trial`: DougBot's courtesy week, while no key is set. Null: none.",
+        "`env`: `TYPESAFE_API_KEY`, read-only here. `settings`: added here. `trial`: TALOS's courtesy week, while no key is set. Null: none.",
     }),
     via: z.enum(["typesafe", "openrouter", "relay"]).nullable().openapi({
       description:
-        "Who the key is from: Jev is called and paid through TypeSafe, through OpenRouter with an OpenRouter key, or through DougBot's relay during the courtesy week. Null: no key, or a saved one this server can't open.",
+        "Who the key is from: Jev is called and paid through TypeSafe, through OpenRouter with an OpenRouter key, or through TALOS's relay during the courtesy week. Null: no key, or a saved one this server can't open.",
     }),
     hint: z.string().nullable().openapi({ description: "The key's last 4 characters. The key is never returned." }),
     state: z.enum(["off", "ok", "invalid", "no_credit"]).openapi({
@@ -35,7 +35,7 @@ const Jev = z
       .openapi({ description: "Jev's calls this month (UTC), every workspace on the server together." }),
     trial: z.object({ email: z.string(), endsAt: z.string(), ended: z.boolean() }).nullable().openapi({
       description:
-        "DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md), tied to a DougBot account: in use while no key is set and it hasn't ended. Null: never started here.",
+        "TALOS's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md), tied to a TALOS account: in use while no key is set and it hasn't ended. Null: never started here.",
     }),
     trialOffered: z.boolean().openapi({
       description:
@@ -71,10 +71,10 @@ const ApiKey = z.union([
 /** Limits checking keys through this server, so it can't test keys in bulk. */
 const WRITES = { limit: 10, windowMs: 60_000 };
 
-const notFound = "404 for everyone but the installation's pinned owner (ADR 0073), and on DougBot itself.";
+const notFound = "404 for everyone but the installation's pinned owner (ADR 0073), and on TALOS itself.";
 
-/** The courtesy week's start, kept sealed in this browser until DougBot sends it back (10 minutes). */
-const TRIAL_COOKIE = "dougbot_jev_trial";
+/** The courtesy week's start, kept sealed in this browser until TALOS sends it back (10 minutes). */
+const TRIAL_COOKIE = "talos_jev_trial";
 const TRIAL_COOKIE_PATH = "/api/app/jev/trial";
 const TRIAL_STATE_MS = 10 * 60_000;
 const TRIAL_SEAL_AAD = "jev-trial-state";
@@ -95,11 +95,11 @@ const Redeemed = z.object({
 });
 const tooMany = { 429: errorResponse("Too many tries (`rate_limited`)") };
 
-/** The installation's Jev key (ADR 0073): only its pinned owner, and never on DougBot's own servers. */
+/** The installation's Jev key (ADR 0073): only its pinned owner, and never on TALOS's own servers. */
 export function jevRoutes(deps: AppDeps) {
   const { db, config } = deps;
   const app = createAppRouter(deps);
-  // DougBot sends the browser back here: signed out, the sign-in page first.
+  // TALOS sends the browser back here: signed out, the sign-in page first.
   app.use(JEV_TRIAL_CALLBACK_PATH.replace("/api/app", ""), signInFirst(deps.auth, config.PUBLIC_URL));
   app.use("/jev", requireSession(deps.auth));
   app.use("/jev/*", requireSession(deps.auth));
@@ -220,8 +220,8 @@ export function jevRoutes(deps: AppDeps) {
       method: "post",
       path: "/jev/trial/start",
       tags,
-      summary: "Start DougBot's courtesy week of Jev: where to send the browser to consent",
-      description: `${notFound} Also 404 when the courtesy week is off (\`JEV_RELAY_URL=off\`). The answer's \`url\` is DougBot's consent page; once the owner signs in there with a DougBot account and consents, the browser comes back to \`${JEV_TRIAL_CALLBACK_PATH}\`, which keeps the week here.`,
+      summary: "Start TALOS's courtesy week of Jev: where to send the browser to consent",
+      description: `${notFound} Also 404 when the courtesy week is off (\`JEV_RELAY_URL=off\`). The answer's \`url\` is TALOS's consent page; once the owner signs in there with a TALOS account and consents, the browser comes back to \`${JEV_TRIAL_CALLBACK_PATH}\`, which keeps the week here.`,
       security,
       request: { body: body(TrialStart) },
       responses: { 200: json(z.object({ url: z.string() })), ...errors },
@@ -250,7 +250,7 @@ export function jevRoutes(deps: AppDeps) {
     },
   );
 
-  // DougBot's consent page sends the browser back here with a ticket, traded server to server for the week.
+  // TALOS's consent page sends the browser back here with a ticket, traded server to server for the week.
   app.get("/jev/trial/callback", async (c) => {
     const jev = await ownerOnly(c.get("user").id);
     const sealed = getCookie(c, TRIAL_COOKIE);
@@ -290,8 +290,8 @@ export function jevRoutes(deps: AppDeps) {
       method: "delete",
       path: "/jev/trial",
       tags,
-      summary: "Stop using DougBot's courtesy week here",
-      description: `${notFound} DougBot still counts the week as started for its account: it never starts again.`,
+      summary: "Stop using TALOS's courtesy week here",
+      description: `${notFound} TALOS still counts the week as started for its account: it never starts again.`,
       security,
       responses: { 200: json(Jev), 401: errors[401], 404: errors[404] },
     }),

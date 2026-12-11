@@ -4,6 +4,6 @@
     "modules": ["TalkEntryModule"]
   },
   "android": {
-    "modules": ["app.dougbot.talkentry.TalkEntryModule"]
+    "modules": ["app.talos.talkentry.TalkEntryModule"]
   }
 }

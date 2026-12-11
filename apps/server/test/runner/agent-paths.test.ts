@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
 import { chmodSync, existsSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { MachineRequest, RunnerAccess } from "@dougbot/adapters/machine-protocol";
-import { sealSecret, secretAad } from "@dougbot/adapters/secret-box";
-import { readZip } from "@dougbot/engine";
+import type { MachineRequest, RunnerAccess } from "@talos/adapters/machine-protocol";
+import { sealSecret, secretAad } from "@talos/adapters/secret-box";
+import { readZip } from "@talos/engine";
 import { RunnerError } from "../../runner/errors";
 import { type HandlerContext, handleRequest, OP_ROUTES, type RequestScope } from "../../runner/handlers";
 import { agentFolderName, resolveForAgent } from "../../runner/paths";

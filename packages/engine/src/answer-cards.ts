@@ -1,4 +1,4 @@
-import { and, asc, type Database, desc, type Executor, eq, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, desc, type Executor, eq, schema, sql } from "@talos/db";
 import {
   ANSWER_CARDS_MAX,
   ANSWER_SOURCES_MAX,
@@ -6,7 +6,7 @@ import {
   type AnswerSource,
   answerRefs,
   siteOf,
-} from "@dougbot/ui/answer/cards";
+} from "@talos/ui/answer/cards";
 import { requireChannelAccess } from "./channels";
 
 const { agentRunSteps, messages } = schema;

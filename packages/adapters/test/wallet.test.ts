@@ -13,7 +13,7 @@ import {
 } from "../src";
 
 // Doug Wallet's adapters (docs/adr/doug-0135-doug-wallet.md): the wallet service in memory, the wallet over any
-// transport, and the installation's client of DougBot's wallet relay.
+// transport, and the installation's client of TALOS's wallet relay.
 
 const ORG = "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b";
 
@@ -158,7 +158,7 @@ describe("the wallet relay's client (§7)", () => {
           { status: 201 },
         );
       }
-      asked.push({ path, auth: headers.get("authorization"), org: headers.get("x-dougbot-org") });
+      asked.push({ path, auth: headers.get("authorization"), org: headers.get("x-talos-org") });
       return answer(path, init);
     }) as typeof globalThis.fetch;
     const client = createWalletRelayClient({
@@ -288,10 +288,10 @@ describe("the wallet relay's client (§7)", () => {
   });
 
   test("the relay's address compares in a normal form", () => {
-    expect(walletRelayUrlForm("https://DougBot.app/api/wallet-relay/v1/")).toBe(
-      walletRelayUrlForm("https://dougbot.app:443/api/wallet-relay/v1"),
+    expect(walletRelayUrlForm("https://TALOS.app/api/wallet-relay/v1/")).toBe(
+      walletRelayUrlForm("https://talos.app:443/api/wallet-relay/v1"),
     );
-    expect(walletRelayUrlForm("https://dougbot.app/api/wallet-relay/v1")).not.toBe(
+    expect(walletRelayUrlForm("https://talos.app/api/wallet-relay/v1")).not.toBe(
       walletRelayUrlForm("https://other.example/api/wallet-relay/v1"),
     );
   });
@@ -325,7 +325,7 @@ describe("the wallet relay's client (§7)", () => {
   });
 
   test("registered: false on a server that never reached a relay, true once it has an identity, away or not", async () => {
-    // DougBot's relay is off: the registration is refused (no such route), again and again.
+    // TALOS's relay is off: the registration is refused (no such route), again and again.
     const off = relayed(() => Response.json({ ok: true }), {
       register: () => Response.json({ error: { code: "not_found", message: "Route not found" } }, { status: 404 }),
     });
@@ -394,7 +394,7 @@ describe("the wallet relay's client (§7)", () => {
     );
     const socket = await r.client.socket("voice/house", { org: ORG, query: { voice: "a" } });
     expect(socket.url).toBe("wss://relay.example/v1/voice/house?voice=a");
-    expect(socket.headers["x-dougbot-org"]).toBe(ORG);
+    expect(socket.headers["x-talos-org"]).toBe(ORG);
     const error = await WalletRelayError.from(await r.client.request("jev/systemone", { method: "POST", org: ORG }));
     expect([error.status, error.code, error.balance]).toEqual([402, "no_credit", 3]);
   });

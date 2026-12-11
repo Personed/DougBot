@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
-import { matchesWords } from "@dougbot/ui/search";
+import { resources } from "@talos/i18n";
+import { matchesWords } from "@talos/ui/search";
 import i18next, { type TFunction } from "i18next";
 import type {
   Agent,
@@ -830,7 +830,7 @@ describe("why a plan can't sign in yet, in plain words (`gateLine`)", () => {
       rechecks: true,
     });
     const runner =
-      "O programa do DougBot no Computador da Acme está desatualizado e a atualização já está a caminho. Isto muda sozinho quando ela terminar.";
+      "O programa do TALOS no Computador da Acme está desatualizado e a atualização já está a caminho. Isto muda sozinho quando ela terminar.";
     expect(line(off("runner_old"), "cloud")).toEqual({ text: runner, rechecks: true });
     expect(line(off("keys"), "cloud")).toEqual({ text: runner, rechecks: true });
     expect(line(off("exec_off"), "cloud", "claude_code")).toEqual({
@@ -1145,7 +1145,7 @@ describe("the right hand's stand-in line (ADR 0137 §7, amended 2026-11-15)", ()
     expect(serverBody(enT, "Answered…", line, "en")).toBe("Answered with Claude da Ana: Claude Max needs a computer.");
   });
   test("the house AI is named in the reader's words (docs/adr/doug-0047-house-ai.md)", () => {
-    const via = "DougBot's reserve AI";
+    const via = "TALOS's reserve AI";
     const housed = {
       bodyCode: "right_hand_stand_in",
       bodyParams: { via, plan: "Claude Max", why: "limit", house: "1" },
@@ -1155,11 +1155,11 @@ describe("the right hand's stand-in line (ADR 0137 §7, amended 2026-11-15)", ()
     const ptI18n = i18next.createInstance();
     void ptI18n.init({ lng: "pt-BR", resources, initAsync: false, interpolation: { escapeValue: false } });
     expect(serverBody(ptI18n.t.bind(ptI18n), "Answered…", housed, "pt-BR")).toBe(
-      "Respondi com a IA reserva do DougBot: Claude Max chegou ao limite.",
+      "Respondi com a IA reserva do TALOS: Claude Max chegou ao limite.",
     );
     const card = noAiCardOf(housed);
     expect(card?.standIn).toEqual({ via, plan: "Claude Max", why: "limit", house: true });
-    expect(standInVia(enT, card?.standIn ?? { via })).toBe("DougBot's reserve AI");
+    expect(standInVia(enT, card?.standIn ?? { via })).toBe("TALOS's reserve AI");
     expect(standInVia(enT, { via: "Claude da Ana" })).toBe("Claude da Ana");
   });
 });

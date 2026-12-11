@@ -1,12 +1,13 @@
-import { MAX_SECRET_BYTES, SECRET_NAME, VaultSourceError } from "@dougbot/adapters";
-import { NotFoundError, TooManyError, ValidationError } from "@dougbot/engine/errors";
+import { createRoute, z } from "@hono/zod-openapi";
+import { MAX_SECRET_BYTES, SECRET_NAME, VaultSourceError } from "@talos/adapters";
+import { NotFoundError, TooManyError, ValidationError } from "@talos/engine/errors";
 import {
   connectVaultSource,
   deleteVaultConnection,
   syncVaultConnection,
   updateVaultConnection,
-} from "@dougbot/engine/vault/connections";
-import { importVaultCsv } from "@dougbot/engine/vault/csv";
+} from "@talos/engine/vault/connections";
+import { importVaultCsv } from "@talos/engine/vault/csv";
 import {
   createVaultItem,
   deleteVaultItem,
@@ -14,11 +15,10 @@ import {
   listVault,
   moveVaultItem,
   updateVaultItem,
-} from "@dougbot/engine/vault/items";
-import { importVaultKeys } from "@dougbot/engine/vault/keys";
-import { VaultRefusal } from "@dougbot/engine/vault/refusals";
-import { VAULT_LIMITS, type VaultDeps } from "@dougbot/engine/vault/service";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/vault/items";
+import { importVaultKeys } from "@talos/engine/vault/keys";
+import { VaultRefusal } from "@talos/engine/vault/refusals";
+import { VAULT_LIMITS, type VaultDeps } from "@talos/engine/vault/service";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";

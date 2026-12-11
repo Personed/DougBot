@@ -8,8 +8,8 @@ import {
   type WalletServiceId,
   type WalletView,
   walletServiceOf,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { openLinkAsync } from "@/lib/open-link";

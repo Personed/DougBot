@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { type MachineRequest, PERSON_APPS_PROTOCOL } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { type MachineRequest, PERSON_APPS_PROTOCOL } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   actArgs,
   appsText,
@@ -65,7 +65,7 @@ async function appsSetup(opts?: { enabled?: boolean }) {
       ? r.command === "snapshot" || r.command === "find"
         ? { ok: true, data: SNAPSHOT }
         : r.command === "list-apps"
-          ? { ok: true, data: { apps: [{ name: "Mail" }, { name: "DougBot" }, { name: "agentes.chat" }] } }
+          ? { ok: true, data: { apps: [{ name: "Mail" }, { name: "TALOS" }, { name: "agentes.chat" }] } }
           : {
               ok: true,
               data: { action: r.command, disposition: { delivery: "delivered_unverified", retry: "unsafe" } },
@@ -111,12 +111,12 @@ test("offered on a connected computer whose runner serves the person's apps, wit
   expect(await a.names()).toEqual([]);
 });
 
-test("apps_list never exposes DougBot (or agentes.chat) even if listed", async () => {
+test("apps_list never exposes TALOS (or agentes.chat) even if listed", async () => {
   const a = await appsSetup();
   const r = await a.invoke("apps_list", {});
   if (r.type !== "result") throw new Error("expected a result");
   expect(r.output.content).toContain("Mail");
-  expect(r.output.content).not.toMatch(/dougbot|agentes\.chat/i);
+  expect(r.output.content).not.toMatch(/talos|agentes\.chat/i);
 });
 
 test("apps_read is the app's elements as untrusted screen text, each with its ref", async () => {
@@ -194,7 +194,7 @@ test("the CLI's refusals in the agent's words", async () => {
   expect(r.output.isError).toBe(true);
   expect(r.output.content).toContain("Accessibility");
   expect(r.output.content).toContain("Ana's Mac");
-  expect(r.output.content).toContain("DougBot");
+  expect(r.output.content).toContain("TALOS");
 });
 
 test("words that send, pay, publish or delete, in the apps' languages", () => {

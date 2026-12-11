@@ -132,8 +132,8 @@ function create(name: UiWindow): BrowserWindow {
     // The popover owns the computers' bridge: its page keeps answering while it is hidden.
     backgroundThrottling: name !== "popover",
   };
-  const base = { show: false, useContentSize: true, title: "DougBot", webPreferences: web } as const;
-  const ground = dark ? "#0a0a09" : "#f8f8f6";
+  const base = { show: false, useContentSize: true, title: "TALOS", webPreferences: web } as const;
+  const ground = dark ? "#050505" : "#FAFAFA";
   let win: BrowserWindow;
   if (name === "popover") {
     win = new BrowserWindow({
@@ -201,7 +201,7 @@ function create(name: UiWindow): BrowserWindow {
       win.hide();
       return;
     }
-    // Closing it while DougBot is being set up only hides it: the setup goes on (Cancel stops it).
+    // Closing it while TALOS is being set up only hides it: the setup goes on (Cancel stops it).
     if (name === "welcome" && settingUp()) {
       event.preventDefault();
       win.hide();
@@ -218,7 +218,7 @@ function create(name: UiWindow): BrowserWindow {
   if (name === "popover" && isMac()) {
     win.excludedFromShownWindowsMenu = true;
   }
-  // Named in the app's language (the Dock's list, the Window menu): never a second "DougBot".
+  // Named in the app's language (the Dock's list, the Window menu): never a second "TALOS".
   const key = titleKey[name];
   const title = key ? labels()[key] : undefined;
   if (title) win.setTitle(title);

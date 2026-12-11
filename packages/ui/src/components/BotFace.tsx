@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { kitSvg, stillFaceSpec } from "../brand/bot-still";
-import DougBot, { type DougBotEstado, type DougBotOpcoes } from "../brand/dougbot-avatar.js";
+import TALOS, { type TALOSEstado, type TALOSOpcoes } from "../brand/talos-avatar.js";
 import { cx } from "../cx";
 import { useDocumentFundo } from "../hooks/useDocumentFundo";
 
@@ -40,12 +40,12 @@ function pictureOf(svg: string): string {
  * (docs/adr/doug-0083-bot-alive.md). `marca` is the product's mark instead: the Doug peeking from his green piece.
  */
 function drawing(
-  bot: DougBotOpcoes,
-  o: { estado: DougBotEstado; px: number; claro: boolean; id: string; marca: boolean },
+  bot: TALOSOpcoes,
+  o: { estado: TALOSEstado; px: number; claro: boolean; id: string; marca: boolean },
 ): string {
   if (!o.marca) return kitSvg(stillFaceSpec(bot), { estado: o.estado, size: o.px, claro: o.claro, id: o.id });
   return (
-    DougBot.avatar({ ...bot, estado: o.estado, tamanho: o.px, brilho: false, id: o.id })
+    TALOS.avatar({ ...bot, estado: o.estado, tamanho: o.px, brilho: false, id: o.id })
       .replace(/ width="\d+(\.\d+)?" height="\d+(\.\d+)?"/, "")
       // Who it is is said by the face around it (`Avatar`'s label), once: the drawing itself is decoration.
       .replace(/ role="img" aria-label="[^"]*"><title>[^<]*<\/title>/, ' aria-hidden="true" focusable="false">')
@@ -53,7 +53,7 @@ function drawing(
 }
 
 /**
- * A DougBot standing still, drawn by code: SVG in the DOM, never an image. It reads its own size (under 60 px the
+ * A TALOS standing still, drawn by code: SVG in the DOM, never an image. It reads its own size (under 60 px the
  * Doug's head fills his piece). `guess` is the size before the first measure (the class's), so the first paint is
  * already right.
  */
@@ -64,8 +64,8 @@ export function BotFace({
   marca = false,
   className,
 }: {
-  bot: DougBotOpcoes;
-  estado?: DougBotEstado;
+  bot: TALOSOpcoes;
+  estado?: TALOSEstado;
   guess?: number;
   /** The product's own mark (the boot's Doug), in the identity's drawing. */
   marca?: boolean;

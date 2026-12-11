@@ -1,4 +1,4 @@
-import { SHIMMER_MS, SHIMMER_PAUSE_MS } from "@dougbot/ui/motion/micro";
+import { SHIMMER_MS, SHIMMER_PAUSE_MS } from "@talos/ui/motion/micro";
 import { LinearGradient } from "expo-linear-gradient";
 import { createContext, type ReactNode, useContext, useEffect } from "react";
 import { type DimensionValue, StyleSheet, useWindowDimensions, View } from "react-native";

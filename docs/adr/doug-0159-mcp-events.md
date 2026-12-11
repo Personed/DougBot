@@ -1,6 +1,6 @@
 # doug-0159: MCP events, both ways
 
-Status: accepted, 2026-12-08. This instance's own. Evolves ADR 0119 (DougBot as an MCP server) and doug-0158 (Claude
+Status: accepted, 2026-12-08. This instance's own. Evolves ADR 0119 (TALOS as an MCP server) and doug-0158 (Claude
 and Gemini as a way into the agents); builds on ADR 0053 (routines and unattended work), doug-0128 (event cooldown),
 doug-0132 (MCP recovery) and ADR 0117 (outside text reaches models only fenced).
 
@@ -11,7 +11,7 @@ doug-0132 (MCP recovery) and ADR 0117 (outside text reaches models only fenced).
   routine that should react to it had to run on a clock and look.
 - An agent's tool list was cached per connection. A server that announced `notifications/tools/list_changed` kept
   its old list until the cache aged out.
-- On `/mcp`, DougBot answered JSON only. An AI app that sent a long `send_to_agent` saw nothing until the answer, and
+- On `/mcp`, TALOS answered JSON only. An AI app that sent a long `send_to_agent` saw nothing until the answer, and
   could not be told when an agent replied, asked a question or needed an approval unless it polled.
 
 ## Decision
@@ -72,14 +72,14 @@ Stateless JSON stays exactly as it was: a client whose `Accept` lacks `text/even
   moved at most once a minute). The answer carries `Mcp-Session-Id`. A POST with an unknown or expired session id is a
   404, which tells the app to initialize again. Sessions past their end are purged on the workers' `apps` tick.
 - **Subscriptions.** With a session, the server says `resources.subscribe` and answers `resources/subscribe` and
-  `resources/unsubscribe` for `dougbot://agents`, `dougbot://channels`, `dougbot://tasks` (the person's app tasks of
-  the last week) and `dougbot://channels/{id}` (a channel the person reads, checked when subscribing and again when
+  `resources/unsubscribe` for `talos://agents`, `talos://channels`, `talos://tasks` (the person's app tasks of
+  the last week) and `talos://channels/{id}` (a channel the person reads, checked when subscribing and again when
   the stream opens), at most 50 per session.
 - **The event stream.** `GET /mcp` with the bearer and the session's id is the session's stream: the person's own
-  notifications (`notifications/dougbot/event` of type `notification`: what waits for them, replies), and for what the
-  session watches `notifications/resources/updated` plus `notifications/dougbot/event` of types `message`,
+  notifications (`notifications/talos/event` of type `notification`: what waits for them, replies), and for what the
+  session watches `notifications/resources/updated` plus `notifications/talos/event` of types `message`,
   `run_finished`, `question` and `approval_requested`, with ids, the place's address and a preview of at most 500
-  characters in `untrusted_text` with the notice that it is content. Approvals are decided only inside DougBot. Every
+  characters in `untrusted_text` with the notice that it is content. Approvals are decided only inside TALOS. Every
   frame has an `id`, a comment goes out every 25 s on a quiet stream, at most 3 streams per connection and 500 per
   process. A channel the person may no longer read is dropped from what the stream follows.
 - **Ending.** `DELETE /mcp` with the session's id ends it (204) and closes its streams. `GET` and `DELETE` without a

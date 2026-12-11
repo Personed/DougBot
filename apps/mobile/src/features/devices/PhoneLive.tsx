@@ -1,5 +1,5 @@
-import type { DesktopMode, PhoneDevice, SocketLike } from "@dougbot/client";
-import { desktopRetryMs } from "@dougbot/client";
+import type { DesktopMode, PhoneDevice, SocketLike } from "@talos/client";
+import { desktopRetryMs } from "@talos/client";
 import {
   controlRefusalText,
   mayTakePhone,
@@ -11,8 +11,8 @@ import {
   phoneScreenCover,
   phoneScreenUrl,
   screenGesture,
-} from "@dougbot/client/lib/devices";
-import { firstName } from "@dougbot/client/lib/format";
+} from "@talos/client/lib/devices";
+import { firstName } from "@talos/client/lib/format";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

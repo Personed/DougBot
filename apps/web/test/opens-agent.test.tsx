@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -109,7 +109,7 @@ describe("the picture on an agent's card", () => {
   test("its bot carries its state, and its status dot on the corner as people's", async () => {
     await go(seedState());
     const c = await openCard();
-    // DougBot's bots wear the status dot too (online, busy, away, offline at a glance), on the face's corner.
+    // TALOS's bots wear the status dot too (online, busy, away, offline at a glance), on the face's corner.
     expect(c.querySelector(".ac-avatar--bot > .ac-avatar__badge .ac-presence")).toBeTruthy();
     expect(c.querySelector(".ac-avatar--bot[data-estado]")).toBeTruthy();
   });

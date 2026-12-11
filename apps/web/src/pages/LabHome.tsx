@@ -14,7 +14,7 @@ import type {
   TeamAgendaTask,
   VideoReviewSummary,
   WaitingItem,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   frozenBoard,
   useAgentStatuses,
@@ -30,14 +30,14 @@ import {
   useTeamAgenda,
   useVideoReviews,
   useWaitingOnMe,
-} from "@dougbot/client";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { HOME_SECTIONS, type HomeSection } from "@dougbot/client/lib/chat-look";
-import { capitalize, firstName, formatTime } from "@dougbot/client/lib/format";
-import { askStandsFor } from "@dougbot/client/lib/home";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName, portalWhen } from "@dougbot/client/lib/portal";
+} from "@talos/client";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { HOME_SECTIONS, type HomeSection } from "@talos/client/lib/chat-look";
+import { capitalize, formatTime } from "@talos/client/lib/format";
+import { askStandsFor } from "@talos/client/lib/home";
+import { previewBody } from "@talos/client/lib/message-body";
+import { can } from "@talos/client/lib/permissions";
+import { portalClientName, portalWhen } from "@talos/client/lib/portal";
 import {
   type AgendaItem,
   type AgendaPerson,
@@ -49,9 +49,8 @@ import {
   queueMoveFor,
   TEAM_AGENDA_DAYS,
   tasksByDay,
-} from "@dougbot/client/lib/team-agenda";
-import { looksUnread } from "@dougbot/client/lib/unread";
-import { dayPart } from "@dougbot/client/lib/welcome";
+} from "@talos/client/lib/team-agenda";
+import { looksUnread } from "@talos/client/lib/unread";
 import {
   Avatar,
   Button,
@@ -65,13 +64,14 @@ import {
   SkeletonGroup,
   useAfterSkeleton,
   useNow,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type KeyboardEvent, lazy, type ReactNode, Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { ActorAvatar, AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";
+import { CommandCenterNav } from "@/components/CommandCenterNav";
 import { useOrg } from "@/components/org-context";
 import { useQueueDrag } from "@/components/queue-drag";
 import { usePortalOn } from "@/components/sidebar-setup-hooks";
@@ -294,11 +294,6 @@ export function LabHome() {
       ? summaryParts.join(" · ")
       : [dateLabel, t("home.summary.calm")].join(" · ");
 
-  const first = firstName(me.user.name);
-  const greeting = first
-    ? t(`home.greeting.${dayPart(new Date(now).getHours())}`, { name: first })
-    : t("lab.home.title");
-
   const showTeamAgenda = admin && shows("team") && Boolean(agenda) && (weeks > 0 || everyone.length > 0);
   const showPortalTasks =
     portalOn &&
@@ -310,8 +305,13 @@ export function LabHome() {
       <div className="lab-home__wrap">
         <header className="lab-home__header">
           <div className="lab-home__greet">
-            <h1 className="lab-home__title">{greeting}</h1>
-            <p className="lab-home__subtitle">{subtitle}</p>
+            <h1 className="lab-home__title">
+              {t("brand.commandCenter.title", { defaultValue: "TALOS Command Center" })}
+            </h1>
+            <p className="lab-home__subtitle">
+              {t("brand.commandCenter.slogan", { defaultValue: "Forged for autonomy" })}
+            </p>
+            <p className="lab-home__status">{subtitle}</p>
           </div>
           <div className="lab-home__actions">
             <HomeCustomize hidden={hidden} admin={admin} portalOn={portalOn} />
@@ -338,6 +338,8 @@ export function LabHome() {
             )}
           </div>
         </header>
+
+        <CommandCenterNav orgId={orgId} />
 
         {/* On a phone browser (where the sidebar is absent), Conversas starts with the conversations list. */}
         <HomeRoster />

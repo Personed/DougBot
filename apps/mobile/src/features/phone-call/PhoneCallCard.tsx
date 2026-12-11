@@ -6,7 +6,7 @@ import {
   useEndPhoneCall,
   usePhoneCall,
   useTakeOverPhoneCall,
-} from "@dougbot/client";
+} from "@talos/client";
 import { memo, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text as RNText, StyleSheet, View } from "react-native";

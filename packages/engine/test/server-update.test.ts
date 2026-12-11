@@ -13,8 +13,8 @@ import {
   UPDATE_FOLDER,
 } from "../src/server-update";
 
-const IMAGE = "ghcr.io/dougbotapp/dougbot:latest";
-const SOURCE = "https://github.com/DougBotAPP/dougbot";
+const IMAGE = "ghcr.io/talosapp/talos:latest";
+const SOURCE = "https://github.com/TALOSAPP/talos";
 const OLD = "1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const NEW = "2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
@@ -37,7 +37,7 @@ function fakeNet(commit: string | null, calls: string[] = []) {
       return ok({ config: { digest: "sha256:cfg" } });
     if (url.endsWith("/blobs/sha256:cfg"))
       return ok({ config: { Env: ["PATH=/bin", ...(commit ? [`DOUG_COMMIT=${commit}`] : [])] } });
-    if (url.startsWith("https://api.github.com/repos/DougBotAPP/dougbot/compare/"))
+    if (url.startsWith("https://api.github.com/repos/TALOSAPP/talos/compare/"))
       return ok({
         ahead_by: 3,
         commits: [
@@ -77,9 +77,9 @@ afterEach(async () => {
 
 describe("reading the published image", () => {
   test("an image reference, and a GitHub source", () => {
-    expect(parseImage(IMAGE)).toEqual({ registry: "ghcr.io", repo: "dougbotapp/dougbot", tag: "latest" });
+    expect(parseImage(IMAGE)).toEqual({ registry: "ghcr.io", repo: "talosapp/talos", tag: "latest" });
     expect(parseImage("no-tag")).toBeNull();
-    expect(githubRepoOf(SOURCE)).toBe("DougBotAPP/dougbot");
+    expect(githubRepoOf(SOURCE)).toBe("TALOSAPP/talos");
     expect(githubRepoOf("https://gitlab.com/a/b")).toBeNull();
   });
 

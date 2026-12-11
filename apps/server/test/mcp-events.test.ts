@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { openMcpStreams } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { openMcpStreams } from "@talos/engine";
 import { connectApp, mcp } from "./ai-apps";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -178,12 +178,12 @@ describe("sessions and the GET stream", () => {
         jsonrpc: "2.0",
         id: 3,
         method: "resources/subscribe",
-        params: { uri: "dougbot://channels/00000000-0000-4000-8000-000000000000" },
+        params: { uri: "talos://channels/00000000-0000-4000-8000-000000000000" },
       },
       { "mcp-session-id": sessionId },
     );
     expect(((await unknown.json()) as { error: { code: number } }).error.code).toBe(-32602);
-    for (const uri of [`dougbot://channels/${channelId}`, "dougbot://tasks"]) {
+    for (const uri of [`talos://channels/${channelId}`, "talos://tasks"]) {
       const ok = await mcp(
         t,
         app.access,
@@ -193,7 +193,7 @@ describe("sessions and the GET stream", () => {
       expect(((await ok.json()) as { result: unknown }).result).toEqual({});
     }
     const [watching] = await t.db.select().from(schema.mcpSessions);
-    expect(watching?.subscribedUris).toEqual([`dougbot://channels/${channelId}`, "dougbot://tasks"]);
+    expect(watching?.subscribedUris).toEqual([`talos://channels/${channelId}`, "talos://tasks"]);
 
     const stream = await t.app.request("/mcp", {
       method: "GET",
@@ -207,11 +207,11 @@ describe("sessions and the GET stream", () => {
       f.some((x) => x.data?.params?.type === "run_finished"),
     );
     const updated = frames.filter((f) => f.data?.method === "notifications/resources/updated");
-    expect(updated.map((f) => f.data?.params?.uri)).toContain(`dougbot://channels/${channelId}`);
-    expect(updated.map((f) => f.data?.params?.uri)).toContain("dougbot://tasks");
+    expect(updated.map((f) => f.data?.params?.uri)).toContain(`talos://channels/${channelId}`);
+    expect(updated.map((f) => f.data?.params?.uri)).toContain("talos://tasks");
     const reply = frames.find(
       (f) =>
-        f.data?.method === "notifications/dougbot/event" &&
+        f.data?.method === "notifications/talos/event" &&
         f.data.params?.type === "message" &&
         f.data.params.author_kind === "agent",
     );

@@ -1,6 +1,6 @@
-import { type CostlyDecision, type Message, useApi } from "@dougbot/client";
-import { costlyProposalOf, mayDecideCostly, mayRememberCostly } from "@dougbot/client/lib/action-cards";
-import { managesAgent } from "@dougbot/client/lib/audience";
+import { type CostlyDecision, type Message, useApi } from "@talos/client";
+import { costlyProposalOf, mayDecideCostly, mayRememberCostly } from "@talos/client/lib/action-cards";
+import { managesAgent } from "@talos/client/lib/audience";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";

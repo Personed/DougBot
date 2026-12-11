@@ -22,7 +22,7 @@ export const CURTAIN = {
    * once, in a short fade, so the dictation the person pressed for is what they see.
    */
   hurryExitMs: 120,
-  /** Soft handover fade from solid native #B8FA32 into the gradient curtain surface (ms). */
+  /** Soft handover fade from solid native #D97706 into the gradient curtain surface (ms). */
   handoverMs: 360,
   /** Delay after JS mounts before Doug blinks once cleanly on stage (ms). */
   greetingBlinkDelayMs: 240,

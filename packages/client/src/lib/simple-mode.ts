@@ -1,4 +1,4 @@
-import { geminiLevelOf, slugLabel } from "@dougbot/providers/plans";
+import { geminiLevelOf, slugLabel } from "@talos/providers/plans";
 import type { TFunction } from "i18next";
 import type { Agent, AgentBrain, AiStatus, Model, OrgSummary } from "../api/types";
 import { accountCardTitle } from "./ai-panel";

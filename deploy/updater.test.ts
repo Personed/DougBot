@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "..");
 const script = join(root, "deploy/updater/update.sh");
-const dir = mkdtempSync(join(tmpdir(), "dougbot-updater-"));
+const dir = mkdtempSync(join(tmpdir(), "talos-updater-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 /** An executable stand-in on a PATH of its own. */
@@ -16,24 +16,24 @@ function stub(bin: string, name: string, body: string) {
 }
 
 const bin = join(dir, "bin");
-// docker: answers from files in $STUB_STATE and records every call, with DOUGBOT_IMAGE when a call sets it.
+// docker: answers from files in $STUB_STATE and records every call, with TALOS_IMAGE when a call sets it.
 stub(
   bin,
   "docker",
   `#!/usr/bin/env bash
 state=$STUB_STATE
-printf '%s\\n' "\${DOUGBOT_IMAGE:+DOUGBOT_IMAGE=$DOUGBOT_IMAGE }\${WHATSAPP_GATEWAY_IMAGE:+WHATSAPP_GATEWAY_IMAGE=$WHATSAPP_GATEWAY_IMAGE }docker $*" >>"$state/calls"
+printf '%s\\n' "\${TALOS_IMAGE:+TALOS_IMAGE=$TALOS_IMAGE }\${WHATSAPP_GATEWAY_IMAGE:+WHATSAPP_GATEWAY_IMAGE=$WHATSAPP_GATEWAY_IMAGE }docker $*" >>"$state/calls"
 printf '%s %s\\n' "$PWD" "\${COMPOSE_FILE:-}" >"$state/where"
 val() { cat "$state/$1" 2>/dev/null; }
 case "$*" in
-*'"com.docker.compose.project"'*) echo dougbot ;;
+*'"com.docker.compose.project"'*) echo talos ;;
 *'"com.docker.compose.project.working_dir"'*) echo "\${STUB_LABEL_DIR:-$STUB_WORK}" ;;
 *'"com.docker.compose.project.config_files"'*) echo "\${STUB_LABEL_FILES:-$STUB_WORK/docker-compose.yml}" ;;
 *'.Config.Image'*) echo docker:cli ;;
 *'.Mounts'*) echo /var/run/docker.sock ;;
-"compose config --services") val services || printf 'postgres\\nupdater\\ndougbot\\ncaddy\\n' ;;
+"compose config --services") val services || printf 'postgres\\nupdater\\ntalos\\ncaddy\\n' ;;
 "compose config --quiet") exit "$(val config_fails || echo 0)" ;;
-"compose ps --quiet dougbot") echo app1 ;;
+"compose ps --quiet talos") echo app1 ;;
 "compose ps --quiet postgres") val postgres_container ;;
 "compose ps --quiet whatsapp") val whatsapp_container ;;
 "inspect --format {{.Image}} app1") val running ;;
@@ -41,8 +41,8 @@ case "$*" in
 "pull --quiet "*) exit "$(val pull_fails || echo 0)" ;;
 "image inspect --format {{.Id}} "*) val latest ;;
 "compose pull --quiet whatsapp") exit "$(val whatsapp_pull_fails || echo 0)" ;;
-"compose run --rm --no-deps -T dougbot migrate") exit "$(val migrate_fails || echo 0)" ;;
-"compose up --detach --remove-orphans --wait"*) [[ -n \${DOUGBOT_IMAGE:-} ]] && exit 0; exit "$(val up_fails || echo 0)" ;;
+"compose run --rm --no-deps -T talos migrate") exit "$(val migrate_fails || echo 0)" ;;
+"compose up --detach --remove-orphans --wait"*) [[ -n \${TALOS_IMAGE:-} ]] && exit 0; exit "$(val up_fails || echo 0)" ;;
 esac
 exit 0
 `,
@@ -67,9 +67,9 @@ esac
 const OLD = "sha256:1111111111111111111111111111111111111111111111111111111111111111";
 const NEW = "sha256:2222222222222222222222222222222222222222222222222222222222222222";
 const OLD_WHATSAPP = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-const OLD_COMPOSE = "services:\n  dougbot: {}\n";
+const OLD_COMPOSE = "services:\n  talos: {}\n";
 const NEW_COMPOSE =
-  "services:\n  dougbot:\n    environment:\n      DATABASE_URL: sqlite:////app/data/dougbot.db\n  updater: {}\n";
+  "services:\n  talos:\n    environment:\n      DATABASE_URL: sqlite:////app/data/talos.db\n  updater: {}\n";
 
 let n = 0;
 let state = "";
@@ -125,7 +125,7 @@ describe("deploy/updater/update.sh", () => {
   test("the same image: nothing more than a pull", () => {
     writeFileSync(join(state, "latest"), `${OLD}\n`);
     const { calls } = run();
-    expect(calls).toContain("docker pull --quiet ghcr.io/dougbotapp/dougbot:latest");
+    expect(calls).toContain("docker pull --quiet ghcr.io/talosapp/talos:latest");
     expect(calls).not.toContain("migrate");
     expect(calls).not.toContain("USR2");
     expect(compose()).toBe(OLD_COMPOSE);
@@ -134,7 +134,7 @@ describe("deploy/updater/update.sh", () => {
   test("a running PostgreSQL install is never swapped onto an empty SQLite database", () => {
     writeFileSync(join(state, "postgres_container"), "pg1\n");
     const { calls, out } = run();
-    expect(calls).not.toContain("dougbot migrate");
+    expect(calls).not.toContain("talos migrate");
     expect(calls).not.toContain("compose up --detach --remove-orphans");
     expect(compose()).toBe(OLD_COMPOSE);
     expect(readFileSync(skip(), "utf8")).toBe(`${NEW}\n`);
@@ -146,10 +146,10 @@ describe("deploy/updater/update.sh", () => {
     const { calls, out } = run();
     expect(compose()).toBe(NEW_COMPOSE);
     const order = [
-      "docker compose run --rm --no-deps -T dougbot migrate",
+      "docker compose run --rm --no-deps -T talos migrate",
       "docker exec app1 sh -c kill -USR2 1",
       // Every service but the updater itself, which a container of its own recreates after.
-      "docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres dougbot caddy",
+      "docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres talos caddy",
       "docker run --detach --rm",
     ].map((line) => calls.indexOf(line));
     expect(order.every((at) => at >= 0)).toBe(true);
@@ -161,27 +161,27 @@ describe("deploy/updater/update.sh", () => {
   });
 
   test("the WhatsApp gateway is pulled with the app and rolled back with it", () => {
-    writeFileSync(join(state, "services"), "postgres\nupdater\ndougbot\nwhatsapp\ncaddy\n");
+    writeFileSync(join(state, "services"), "postgres\nupdater\ntalos\nwhatsapp\ncaddy\n");
     writeFileSync(join(state, "whatsapp_container"), "wa1\n");
     writeFileSync(join(state, "whatsapp_running"), `${OLD_WHATSAPP}\n`);
     writeFileSync(join(state, "up_fails"), "1");
     const { calls, out } = run();
     const pull = calls.indexOf("docker compose pull --quiet whatsapp");
     expect(pull).toBeGreaterThanOrEqual(0);
-    expect(pull).toBeLessThan(calls.indexOf("dougbot migrate"));
+    expect(pull).toBeLessThan(calls.indexOf("talos migrate"));
     expect(calls).toContain(
-      `DOUGBOT_IMAGE=${OLD} WHATSAPP_GATEWAY_IMAGE=${OLD_WHATSAPP} docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres dougbot whatsapp caddy`,
+      `TALOS_IMAGE=${OLD} WHATSAPP_GATEWAY_IMAGE=${OLD_WHATSAPP} docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres talos whatsapp caddy`,
     );
     expect(out).toContain("going back");
   });
 
   test("the WhatsApp gateway image unreachable: the app waits for both instead of updating alone", () => {
-    writeFileSync(join(state, "services"), "updater\ndougbot\nwhatsapp\n");
+    writeFileSync(join(state, "services"), "updater\ntalos\nwhatsapp\n");
     writeFileSync(join(state, "whatsapp_pull_fails"), "1");
     const { calls, out } = run();
-    expect(calls).not.toContain("dougbot migrate");
+    expect(calls).not.toContain("talos migrate");
     expect(calls).not.toContain("compose up --detach");
-    expect(out).toContain("couldn't reach ghcr.io/dougbotapp/whatsapp:latest");
+    expect(out).toContain("couldn't reach ghcr.io/talosapp/whatsapp:latest");
   });
 
   test("the compose file unchanged: no recreating the updater", () => {
@@ -221,7 +221,7 @@ describe("deploy/updater/update.sh", () => {
     writeFileSync(join(state, "up_fails"), "1");
     const { calls, out } = run();
     expect(calls).toContain(
-      `DOUGBOT_IMAGE=${OLD} docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres dougbot caddy`,
+      `TALOS_IMAGE=${OLD} docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres talos caddy`,
     );
     expect(out).toContain("is not healthy, going back to 111111111111");
     expect(compose()).toBe(OLD_COMPOSE);
@@ -238,9 +238,8 @@ describe("deploy/updater/update.sh", () => {
 
   test("Docker Desktop on Windows, from PowerShell: the directory at its mount, the updater left for a start by hand", () => {
     const { calls, out } = run({
-      STUB_LABEL_DIR: "C:\\Users\\ana\\dougbot",
-      STUB_LABEL_FILES:
-        "C:\\Users\\ana\\dougbot\\docker-compose.yml,C:\\Users\\ana\\dougbot\\docker-compose.override.yml",
+      STUB_LABEL_DIR: "C:\\Users\\ana\\talos",
+      STUB_LABEL_FILES: "C:\\Users\\ana\\talos\\docker-compose.yml,C:\\Users\\ana\\talos\\docker-compose.override.yml",
     });
     expect(compose()).toBe(NEW_COMPOSE);
     expect(readFileSync(join(state, "where"), "utf8").trim()).toBe(
@@ -253,8 +252,8 @@ describe("deploy/updater/update.sh", () => {
 
   test("a held version, an image of this machine or AUTO_UPDATE=off: not even a pull", () => {
     for (const env of [
-      { UPDATER_IMAGE: "ghcr.io/dougbotapp/dougbot:1.2.3" },
-      { UPDATER_IMAGE: "ghcr.io/dougbotapp/dougbot@sha256:abc" },
+      { UPDATER_IMAGE: "ghcr.io/talosapp/talos:1.2.3" },
+      { UPDATER_IMAGE: "ghcr.io/talosapp/talos@sha256:abc" },
       { UPDATER_IMAGE: "agentes:current" },
       { AUTO_UPDATE: "OFF" },
     ]) {
@@ -262,16 +261,16 @@ describe("deploy/updater/update.sh", () => {
       expect(run(env).calls).not.toContain("pull");
     }
     // Held, the log says so and how to let go, never that it is looking for a new version.
-    for (const UPDATER_IMAGE of ["ghcr.io/dougbotapp/dougbot:doug-2d4a65f", "ghcr.io/dougbotapp/dougbot@sha256:abc"]) {
+    for (const UPDATER_IMAGE of ["ghcr.io/talosapp/talos:doug-2d4a65f", "ghcr.io/talosapp/talos@sha256:abc"]) {
       const { out } = run({ UPDATER_IMAGE });
-      expect(out).toContain(`not updating: DOUGBOT_IMAGE holds this server on ${UPDATER_IMAGE}`);
-      expect(out).toContain("remove the DOUGBOT_IMAGE line from .env");
+      expect(out).toContain(`not updating: TALOS_IMAGE holds this server on ${UPDATER_IMAGE}`);
+      expect(out).toContain("remove the TALOS_IMAGE line from .env");
       expect(out).not.toContain("looking for a new version");
     }
     expect(run().out).toContain("looking for a new version");
     // `:edge` follows too.
     rmSync(join(state, "calls"), { force: true });
-    expect(run({ UPDATER_IMAGE: "ghcr.io/dougbotapp/dougbot:edge" }).calls).toContain("pull");
+    expect(run({ UPDATER_IMAGE: "ghcr.io/talosapp/talos:edge" }).calls).toContain("pull");
   });
 
   test("the registry unreachable: tried again later, nothing touched", () => {

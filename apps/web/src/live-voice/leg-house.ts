@@ -1,4 +1,4 @@
-import type { HouseLiveSession } from "@dougbot/client";
+import type { HouseLiveSession } from "@talos/client";
 import type { LegHandlers, LiveEvent } from "./leg";
 
 /**
@@ -12,7 +12,7 @@ import type { LegHandlers, LiveEvent } from "./leg";
 
 /** Resamples the input to the session's rate and posts 40 ms of 16-bit PCM at a time. */
 export const CAPTURE_WORKLET = `
-class DougbotPcm extends AudioWorkletProcessor {
+class TalosPcm extends AudioWorkletProcessor {
   constructor(options) {
     super();
     this.ratio = sampleRate / options.processorOptions.rate;
@@ -40,7 +40,7 @@ class DougbotPcm extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor("dougbot-pcm", DougbotPcm);
+registerProcessor("talos-pcm", TalosPcm);
 `;
 
 /** How far ahead the first chunk of an answer is scheduled, so the next ones arrive in time. */
@@ -135,7 +135,7 @@ export class HouseLeg {
         .addModule(URL.createObjectURL(new Blob([CAPTURE_WORKLET], { type: "application/javascript" })))
         .then(async () => {
           if (ctx.state === "suspended") await ctx.resume().catch(() => {});
-          leg.capture = new AudioWorkletNode(ctx, "dougbot-pcm", {
+          leg.capture = new AudioWorkletNode(ctx, "talos-pcm", {
             // Gemini Live hears 16 kHz and speaks 24 kHz; the house voice is 24 kHz both ways.
             processorOptions: { rate: session.inputSampleRate ?? session.sampleRate },
             numberOfInputs: 1,

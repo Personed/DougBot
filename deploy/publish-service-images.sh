@@ -2,10 +2,10 @@
 # Publishes the images of the compose file's other services, the ones built from this repository's deploy/ folders:
 # backup (the `backup` profile), the meeting bot's two (the `meetings` profile,
 # docs/adr/doug-0126-meeting-bot.md) and the WhatsApp gateway (the `whatsapp` profile,
-# docs/adr/9007-native-whatsmeow-gateway.md). Each goes to ghcr.io/dougbotapp/<name> for amd64 and arm64 at once, from
-# the checkout this script is in, tagged doug-<commit> and latest. dougbot.app's update runs it beside
-# deploy/publish-image.sh, so a self-hosted server that turns a profile on runs the same code dougbot.app runs, never
-# an image of the project this one comes from (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-12-07).
+# docs/adr/9007-native-whatsmeow-gateway.md). Each goes to ghcr.io/talosapp/<name> for amd64 and arm64 at once, from
+# the checkout this script is in, tagged doug-<commit> and latest. talos.app's update runs it beside
+# deploy/publish-image.sh, so a self-hosted server that turns a profile on runs the same code talos.app runs, never
+# an image of the project this one comes from (docs/adr/doug-0044-talos-official-repo.md, addendum 2026-12-07).
 #   deploy/publish-service-images.sh [--dry-run] [name ...]
 #     name       backup, meeting-egress, meeting-bot or whatsapp; none means all four
 #     --dry-run  builds every platform and pushes nothing
@@ -14,11 +14,11 @@
 # other platform). Docker
 # must already be signed in to ghcr.io with a token that writes the packages.
 #
-# PREFIX (ghcr.io/dougbotapp) and PLATFORMS (linux/amd64,linux/arm64) change where and what.
+# PREFIX (ghcr.io/talosapp) and PLATFORMS (linux/amd64,linux/arm64) change where and what.
 set -euo pipefail
-PREFIX=${PREFIX:-ghcr.io/dougbotapp}
+PREFIX=${PREFIX:-ghcr.io/talosapp}
 PLATFORMS=${PLATFORMS:-linux/amd64,linux/arm64}
-BUILDER=${BUILDER:-dougbot-multiarch}
+BUILDER=${BUILDER:-talos-multiarch}
 ALL=(backup meeting-egress meeting-bot whatsapp)
 usage() { echo "usage: deploy/publish-service-images.sh [--dry-run] [backup|meeting-egress|meeting-bot|whatsapp]..." >&2 && exit 2; }
 push=true
@@ -47,7 +47,7 @@ for name in "${names[@]}"; do
     dockerfile=(-f gateway/whatsmeow/Dockerfile)
   fi
   if docker buildx build --builder "$BUILDER" --platform "$PLATFORMS" \
-    --label "org.opencontainers.image.source=https://github.com/DougBotAPP/dougbot" \
+    --label "org.opencontainers.image.source=https://github.com/TALOSAPP/talos" \
     --label "org.opencontainers.image.revision=$commit" \
     "${dockerfile[@]}" \
     -t "$PREFIX/$name:doug-$commit" -t "$PREFIX/$name:latest" \

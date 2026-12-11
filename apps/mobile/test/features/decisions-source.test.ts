@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AppNotification } from "@dougbot/client";
+import type { AppNotification } from "@talos/client";
 import { changesOf, decisionCount, decisionsOf, readState } from "../../src/features/activity/decisions";
 
 const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", path), "utf8");

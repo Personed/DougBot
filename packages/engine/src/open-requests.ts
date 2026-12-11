@@ -1,4 +1,4 @@
-import { and, type Executor, eq, gt, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, gt, rowsOf, schema, sql } from "@talos/db";
 import { UUID } from "./authority";
 import { cutText } from "./format";
 

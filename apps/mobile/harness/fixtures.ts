@@ -4,7 +4,7 @@
  * Investimentos), so a screenshot of a real screen compares with its mockup on the same content. Times are relative to
  * now. Each answer names only what matters: the server completes the rest from the client's own types.
  */
-import type { Me } from "@dougbot/client";
+import type { Me } from "@talos/client";
 import { ago, ahead, at, type Fixture, fixed, get, ID, id, ME_ID, ORG } from "./kit";
 
 export { ME_ID, ORG };
@@ -464,7 +464,7 @@ export const MESSAGES: Record<string, ReturnType<typeof msg>[]> = {
       "m-ipe-2",
       IPE,
       ROSA,
-      `Fiz a versão 2 com o logo maior e mandei para revisão: https://dougbot.app/org/${ORG}/review/${REVIEW_CAPA}`,
+      `Fiz a versão 2 com o logo maior e mandei para revisão: https://talos.app/org/${ORG}/review/${REVIEW_CAPA}`,
       at(7, 38),
       {
         artifacts: [
@@ -536,7 +536,7 @@ export const RUNS = [
 const channelOf = (cid: string) => CHANNELS.find((c) => c.id === cid);
 
 /**
- * `HARNESS_CLOUD=1`: the server says it is DougBot Cloud, as dougbot.app does, the app's default server: its sign-in only
+ * `HARNESS_CLOUD=1`: the server says it is TALOS Cloud, as talos.app does, the app's default server: its sign-in only
  * signs in, and the first question's own-server door has no server of its own to go on to.
  */
 const cloud = process.env.HARNESS_CLOUD === "1";
@@ -553,15 +553,15 @@ export const FIXTURES: Fixture[] = [
     approvalPortal: true,
     approvalPortalEmbedded: true,
     zimMedia: true,
-    // Doug Wallet through DougBot's relay, as a self-hosted server (docs/adr/doug-0135-doug-wallet.md §2).
+    // Doug Wallet through TALOS's relay, as a self-hosted server (docs/adr/doug-0135-doug-wallet.md §2).
     wallet: "relay",
     mobileErrorReports: null,
     errorReports: null,
   }),
-  // The server's check (`readInstance`): `name` is what a DougBot server answers, and its own
+  // The server's check (`readInstance`): `name` is what a TALOS server answers, and its own
   // address is wherever this answers, so a second harness or a proxy in front of it is still "this server".
   fixed("GET", "/api/instance", (_m: RegExpMatchArray, url: URL) => ({
-    name: "dougbot",
+    name: "talos",
     version: "harness",
     api: 99,
     minApi: 1,

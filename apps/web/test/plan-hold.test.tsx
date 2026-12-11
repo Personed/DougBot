@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { AgentBrain, AiAccounts, AiComputer, BrainOption, ComputerSetup, OrgStanding } from "@dougbot/client";
-import { PLAN_CHOICES, type PlanChoice, planLabel, planTitle } from "@dougbot/client/lib/no-ai";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { AgentBrain, AiAccounts, AiComputer, BrainOption, ComputerSetup, OrgStanding } from "@talos/client";
+import { PLAN_CHOICES, type PlanChoice, planLabel, planTitle } from "@talos/client/lib/no-ai";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -15,17 +15,17 @@ import { renderApp, screen, settle } from "./render";
 afterEach(() => cleanup());
 
 /*
- * The four people a plan's screens answer: a workspace with its DougBot plan, one without it for whoever pays and
+ * The four people a plan's screens answer: a workspace with its TALOS plan, one without it for whoever pays and
  * for a member, and a self-hosted server, which has no such plan.
  */
 type Who = "paid" | "owner" | "member" | "selfhost";
 
-const WHY = "Um plano entra no computador do workspace, e o computador vem com um plano ativo do DougBot.";
+const WHY = "Um plano entra no computador do workspace, e o computador vem com um plano ativo do TALOS.";
 const ASK = "Quem administra o workspace pode resolver isso.";
-const PAY = "Ver planos do DougBot";
+const PAY = "Ver planos do TALOS";
 const KEY = "Usar uma chave de API";
-const HELD = "Os agentes usam a chave quando o plano do DougBot do workspace estiver ativo.";
-const CLOSED = "As chaves de API abrem com o plano do DougBot do workspace.";
+const HELD = "Os agentes usam a chave quando o plano do TALOS do workspace estiver ativo.";
+const CLOSED = "As chaves de API abrem com o plano do TALOS do workspace.";
 
 const COMPUTER: AiComputer = {
   machineId: "machine_1",
@@ -131,7 +131,7 @@ async function planPanel(dialog: HTMLElement, choice: PlanChoice) {
 const disabledButtons = (box: HTMLElement) => Array.from(box.querySelectorAll("button:disabled"));
 const buttonNamed = (box: HTMLElement, name: string) => within(box).queryByRole("button", { name });
 
-describe("a plan with no DougBot plan in force", () => {
+describe("a plan with no TALOS plan in force", () => {
   test("whoever pays: Connect says why with the plans page, and no plan, key or sign-in to pick", async () => {
     const { dialog } = await connect("owner");
     expect(shownText(dialog)).toContain(WHY);
@@ -171,7 +171,7 @@ describe("a plan with no DougBot plan in force", () => {
     const { dialog } = await connect("selfhost");
     for (const choice of PLAN_CHOICES) {
       const panel = await planPanel(dialog, choice);
-      expect(shownText(panel)).not.toContain("DougBot");
+      expect(shownText(panel)).not.toContain("TALOS");
       expect(buttonNamed(panel, PAY)).toBeNull();
     }
     await pickCard(dialog, "Chave de API");

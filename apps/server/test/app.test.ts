@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { MachineRequestError } from "@dougbot/engine";
-import type { ModuleContext } from "@dougbot/modules";
+import { MachineRequestError } from "@talos/engine";
+import type { ModuleContext } from "@talos/modules";
 import { createApp } from "../src/app";
 import { workerHealth } from "../src/routes/health";
 import { createTestServer } from "./harness";

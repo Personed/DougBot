@@ -7,12 +7,12 @@ import type {
   Memory,
   OrgSummary,
   Routine,
-} from "@dougbot/client";
-import { asksAt, levelOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { formatMonth, formatPercent, formatUsd } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import type { ExactAi } from "@dougbot/client/lib/simple-mode";
-import type { WorkItem } from "@dougbot/client/lib/working";
+} from "@talos/client";
+import { asksAt, levelOf, resourcesOf } from "@talos/client/lib/access-levels";
+import { formatMonth, formatPercent, formatUsd } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import type { ExactAi } from "@talos/client/lib/simple-mode";
+import type { WorkItem } from "@talos/client/lib/working";
 import type { TFunction } from "i18next";
 import { daysAgo, previewOf } from "../shared/logic";
 
@@ -21,7 +21,7 @@ import { daysAgo, previewOf } from "../shared/logic";
  * Início, and what an agent's profile shows about its month.
  */
 
-export { type WorkItem, workByAgent, workingNow } from "@dougbot/client/lib/working";
+export { type WorkItem, workByAgent, workingNow } from "@talos/client/lib/working";
 
 /** Agents with something in progress. */
 export const busyAgents = (work: WorkItem[]) => new Set(work.map((w) => w.agentId));

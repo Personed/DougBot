@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { bridgeToolsFor, createAgent, drainOutbox, invokeToolForRun, postPersonMessage, sendMessageCall } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

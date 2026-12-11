@@ -1,5 +1,5 @@
-import { and, type Database, eq, isNull, schema, sql } from "@dougbot/db";
-import { isWidgetKind, WIDGET_KINDS } from "@dougbot/ui/widgets/spec";
+import { and, type Database, eq, isNull, schema, sql } from "@talos/db";
+import { isWidgetKind, WIDGET_KINDS } from "@talos/ui/widgets/spec";
 import { cachesEnabled, TtlCache } from "../cache";
 import { resolveSummaryModel } from "../context/summaries";
 import { requireActiveMembership } from "../organizations";

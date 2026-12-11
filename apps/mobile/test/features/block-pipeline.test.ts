@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { blockOpenPhone } from "@dougbot/client/lib/block-open";
+import { blockOpenPhone } from "@talos/client/lib/block-open";
 import {
   type BlockSpec,
   buildPipelineSteps,
@@ -10,7 +10,7 @@ import {
   isApprovalAction,
   PIPELINE_STAGES,
   pipelineWords,
-} from "@dougbot/ui/blocks/spec";
+} from "@talos/ui/blocks/spec";
 
 // A content block's next step on the phone (docs/adr/doug-0152-jev-content-pipeline.md): the places its card opens,
 // the shared words it draws (ui-polish rule 21), and the phone's own rules for the file that draws it.

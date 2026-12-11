@@ -1,5 +1,5 @@
-import { type PurposeKind, SCENE_ACTIVITIES, SCENE_FACES } from "@dougbot/client/lib/purpose-scene";
-import { playAgentReaction, prefersReducedMotion } from "@dougbot/ui";
+import { type PurposeKind, SCENE_ACTIVITIES, SCENE_FACES } from "@talos/client/lib/purpose-scene";
+import { playAgentReaction, prefersReducedMotion } from "@talos/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** The wake's step from one agent to the next (ADR 0162). */

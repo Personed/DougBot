@@ -46,9 +46,9 @@ import type {
   MachineOutages,
   MoveAgentsResult,
   SecretBox,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { isPlanId, planOf } from "@dougbot/client/lib/plans";
+} from "@talos/client";
+import { ApiError } from "@talos/client";
+import { isPlanId, planOf } from "@talos/client/lib/plans";
 import { clone, type MockContext, MockNotFoundError } from "./context";
 
 export interface FakeMachines {

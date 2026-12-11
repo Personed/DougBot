@@ -6,12 +6,12 @@ import {
   useWhatsAppBrain,
   type WhatsAppBrain,
   type WhatsAppBrainInput,
-} from "@dougbot/client";
-import { brainLine } from "@dougbot/client/lib/brain";
-import { modelInput, modelRows } from "@dougbot/client/lib/brain-picker";
-import { contextSize } from "@dougbot/client/lib/context-limits";
-import { brainPlan } from "@dougbot/client/lib/plans";
-import { isAuto } from "@dougbot/client/lib/providers";
+} from "@talos/client";
+import { brainLine } from "@talos/client/lib/brain";
+import { modelInput, modelRows } from "@talos/client/lib/brain-picker";
+import { contextSize } from "@talos/client/lib/context-limits";
+import { brainPlan } from "@talos/client/lib/plans";
+import { isAuto } from "@talos/client/lib/providers";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { GroupedFooter, GroupedHeader, GroupedList, GroupedRow, ProviderLogo, Segmented, Text, useToast } from "@/ui";

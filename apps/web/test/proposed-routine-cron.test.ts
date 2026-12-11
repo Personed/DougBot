@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { ProposedRoutine } from "@dougbot/client";
-import { ptBR } from "@dougbot/i18n";
+import type { ProposedRoutine } from "@talos/client";
+import { ptBR } from "@talos/i18n";
 import i18next from "i18next";
 import { proposedRoutineWhen as phone } from "../../mobile/src/features/routines/rule";
 import { proposedRoutineWhen as web } from "../src/lib/recurrence";

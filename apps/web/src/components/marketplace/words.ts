@@ -1,5 +1,5 @@
-import type { MarketplaceCategory, MarketplaceKnowledgeItem } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
+import type { MarketplaceCategory, MarketplaceKnowledgeItem } from "@talos/client";
+import { errorCode, errorText } from "@talos/client/lib/errors";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -236,7 +236,7 @@ const en = {
     public: "This server",
     everywhere: "Every server",
     everywhereNote: (author: string) =>
-      `It goes to DougBot's shared Marketplace and shows up for everyone, on every server, signed "${author}". Anyone can import it.`,
+      `It goes to TALOS's shared Marketplace and shows up for everyone, on every server, signed "${author}". Anyone can import it.`,
     author: "Signed by",
     authorExample: "Your name, or how you want to be credited",
     done: (name: string) => `${name} is in the Marketplace`,
@@ -246,19 +246,19 @@ const en = {
     offer: "Only on this server for now.",
     send: "Send to every server",
     sendVersion: "Send the new version",
-    pending: "Under review to reach every DougBot server.",
-    approved: "On every DougBot server.",
+    pending: "Under review to reach every TALOS server.",
+    approved: "On every TALOS server.",
     rejected: (note: string | null) =>
       note ? `Not accepted for every server: ${note}` : "Not accepted for every server.",
     newer: (version: number) => `Version ${version} isn't on every server yet.`,
     sent: (name: string) => `${name} went to review.`,
-    live: (name: string) => `${name} is on every DougBot server.`,
+    live: (name: string) => `${name} is on every TALOS server.`,
     notSent: (name: string, why: string) => `${name} is on this server, but didn't reach every server: ${why}`,
   },
   errors: {
     "marketplace_feed.off": "This server reads no shared Marketplace.",
     "marketplace_feed.queue_full": "The review queue is full. Try again later.",
-    "marketplace_feed.unreachable": "DougBot's Marketplace didn't answer. Try again in a few minutes.",
+    "marketplace_feed.unreachable": "TALOS's Marketplace didn't answer. Try again in a few minutes.",
     "marketplace.contains_secret": "There seems to be a password or key in the text. Remove it and try again.",
     "marketplace.protected_house": "This comes from the Doug team and can't be published.",
     "marketplace.personal_skill": "Only your own personal skills can be published.",
@@ -494,7 +494,7 @@ const ptBR: typeof en = {
     public: "Este servidor",
     everywhere: "Todos os servidores",
     everywhereNote: (author) =>
-      `Vai para o Marketplace compartilhado do DougBot e aparece para todo mundo, em todos os servidores, assinado "${author}". Qualquer pessoa pode importar.`,
+      `Vai para o Marketplace compartilhado do TALOS e aparece para todo mundo, em todos os servidores, assinado "${author}". Qualquer pessoa pode importar.`,
     author: "Assinado por",
     authorExample: "Seu nome, ou como quer aparecer nos créditos",
     done: (name) => `${name} está no Marketplace`,
@@ -504,19 +504,19 @@ const ptBR: typeof en = {
     offer: "Por enquanto só neste servidor.",
     send: "Enviar para todos os servidores",
     sendVersion: "Enviar a versão nova",
-    pending: "Em análise para chegar a todos os servidores DougBot.",
-    approved: "Em todos os servidores DougBot.",
+    pending: "Em análise para chegar a todos os servidores TALOS.",
+    approved: "Em todos os servidores TALOS.",
     rejected: (note) =>
       note ? `Não foi aceito para todos os servidores: ${note}` : "Não foi aceito para todos os servidores.",
     newer: (version) => `A versão ${version} ainda não está em todos os servidores.`,
     sent: (name) => `${name} foi para análise.`,
-    live: (name) => `${name} está em todos os servidores DougBot.`,
+    live: (name) => `${name} está em todos os servidores TALOS.`,
     notSent: (name, why) => `${name} está neste servidor, mas não chegou a todos os servidores: ${why}`,
   },
   errors: {
     "marketplace_feed.off": "Este servidor não lê o Marketplace compartilhado.",
     "marketplace_feed.queue_full": "A fila de análise está cheia. Tente mais tarde.",
-    "marketplace_feed.unreachable": "O Marketplace do DougBot não respondeu. Tente de novo em alguns minutos.",
+    "marketplace_feed.unreachable": "O Marketplace do TALOS não respondeu. Tente de novo em alguns minutos.",
     "marketplace.contains_secret": "Parece haver uma senha ou chave no texto. Tire e tente de novo.",
     "marketplace.protected_house": "Isto vem do time Doug e não pode ser publicado.",
     "marketplace.personal_skill": "Apenas suas próprias skills pessoais podem ser publicadas.",

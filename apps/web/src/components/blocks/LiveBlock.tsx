@@ -1,16 +1,9 @@
-import {
-  type BlockChange,
-  newClientId,
-  useArtifact,
-  useBlockReply,
-  useKeepBlock,
-  useSharedBlock,
-} from "@dougbot/client";
-import { type BlockEvent, type BlockHost, blockEvent, blockPage, DRAFT_SETTLE_MS } from "@dougbot/client/lib/blocks";
-import { formatTime } from "@dougbot/client/lib/format";
-import { PAGE_SANDBOX } from "@dougbot/client/lib/isolated-page";
-import { Button, Menu, MenuItem, Spinner } from "@dougbot/ui";
-import { chartRamp } from "@dougbot/ui/sky/chart";
+import { type BlockChange, newClientId, useArtifact, useBlockReply, useKeepBlock, useSharedBlock } from "@talos/client";
+import { type BlockEvent, type BlockHost, blockEvent, blockPage, DRAFT_SETTLE_MS } from "@talos/client/lib/blocks";
+import { formatTime } from "@talos/client/lib/format";
+import { PAGE_SANDBOX } from "@talos/client/lib/isolated-page";
+import { Button, Menu, MenuItem, Spinner } from "@talos/ui";
+import { chartRamp } from "@talos/ui/sky/chart";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useArtifactViewer } from "@/components/artifacts/ArtifactViewer";
@@ -56,10 +49,10 @@ type ForPage = { state: Record<string, unknown>; who: Record<string, BlockChange
 /** Our font for a block, inlined: it has no network. Loaded once, and a block just uses the system's if it fails. */
 let fontFace: Promise<string> | null = null;
 function loadFontFace() {
-  fontFace ??= import("@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?inline")
+  fontFace ??= import("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?inline")
     .then(
       (m: { default: string }) =>
-        `@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(${m.default}) format("woff2")}`,
+        `@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(${m.default}) format("woff2")}`,
     )
     .catch(() => "");
   return fontFace;

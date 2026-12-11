@@ -7,8 +7,8 @@ import {
   useSetPhoneEngine,
   useSetUseCallerId,
   useVerifyCallerId,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   Button,
   Card,
@@ -23,7 +23,7 @@ import {
   Locked,
   Segmented,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

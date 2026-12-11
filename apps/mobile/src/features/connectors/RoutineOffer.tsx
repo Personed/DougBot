@@ -1,4 +1,4 @@
-import { type Agent, keys, useApi, useRoutines } from "@dougbot/client";
+import { type Agent, keys, useApi, useRoutines } from "@talos/client";
 import {
   type ConnectRoutine,
   connectRoutineAgents,
@@ -10,8 +10,8 @@ import {
   connectRule,
   suggestedAgent,
   todayYmd,
-} from "@dougbot/client/lib/connect-routines";
-import { capitalize } from "@dougbot/client/lib/format";
+} from "@talos/client/lib/connect-routines";
+import { capitalize } from "@talos/client/lib/format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

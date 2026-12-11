@@ -3,15 +3,9 @@
  * `…/databases/*` and `…/agents/{id}/databases` routes. A connect fails with
  * the code in `fake.nextError` (once).
  */
-import type {
-  AgentDatabase,
-  ApiClient,
-  DatabaseConnectError,
-  DatabaseConnection,
-  DatabaseTable,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { defaultDatabasePolicy } from "@dougbot/client/lib/databases";
+import type { AgentDatabase, ApiClient, DatabaseConnectError, DatabaseConnection, DatabaseTable } from "@talos/client";
+import { ApiError } from "@talos/client";
+import { defaultDatabasePolicy } from "@talos/client/lib/databases";
 import { clone, MockNotFoundError } from "./context";
 
 export interface FakeDatabases {

@@ -1,11 +1,11 @@
-import type { MachineConnection, MachineHub } from "@dougbot/engine/machine-hub";
+import type { MachineConnection, MachineHub } from "@talos/engine/machine-hub";
 
 /**
  * `GET /api/machines/connect`: the runner's WebSocket (ADR 0025). No cookie
  * and no Origin: it is not a browser, and the first frame (`hello`) carries
  * the machine token. A request with an Origin header is refused, so a web
  * page can't open it from someone's browser. Everything after the upgrade
- * is the hub's (`@dougbot/engine` `createMachineHub`).
+ * is the hub's (`@talos/engine` `createMachineHub`).
  */
 export interface MachineSocketData {
   kind: "machine";

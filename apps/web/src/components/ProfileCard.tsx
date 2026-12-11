@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, DmTarget } from "@dougbot/client";
+import type { Agent, AgentAudience, DmTarget } from "@talos/client";
 import {
   agentWorkingIn,
   useAgentDetail,
@@ -11,8 +11,8 @@ import {
   useSetMemberRoles,
   useSettings,
   useUpdateAgent,
-} from "@dougbot/client";
-import { type WorkPlaceNames, workDetail } from "@dougbot/client/lib/agent-work";
+} from "@talos/client";
+import { type WorkPlaceNames, workDetail } from "@talos/client/lib/agent-work";
 import {
   audienceLines,
   audienceNotice,
@@ -23,18 +23,18 @@ import {
   canTalk,
   modeOf,
   seesDetails,
-} from "@dougbot/client/lib/audience";
-import { brainLine, engineOfBrain } from "@dougbot/client/lib/brain";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockHour, formatMonthYear, formatPercent, relativeTime, shortModel } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { agentFaceWord, agentWhyKey, isOutOfOffice, statusEndNote } from "@dougbot/client/lib/presence";
-import { apiModelName, autoMakerOf } from "@dougbot/client/lib/providers";
-import { isRightHand, tellsNameStory } from "@dougbot/client/lib/right-hand";
-import { rolesOf } from "@dougbot/client/lib/roles";
-import { timezoneName } from "@dougbot/client/lib/routines";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/audience";
+import { brainLine, engineOfBrain } from "@talos/client/lib/brain";
+import { errorText } from "@talos/client/lib/errors";
+import { clockHour, formatMonthYear, formatPercent, relativeTime, shortModel } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
+import { agentFaceWord, agentWhyKey, isOutOfOffice, statusEndNote } from "@talos/client/lib/presence";
+import { apiModelName, autoMakerOf } from "@talos/client/lib/providers";
+import { isRightHand, tellsNameStory } from "@talos/client/lib/right-hand";
+import { rolesOf } from "@talos/client/lib/roles";
+import { timezoneName } from "@talos/client/lib/routines";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   Avatar,
   Button,
@@ -48,7 +48,7 @@ import {
   ProviderLogo,
   RoleMark,
   Token,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type ReactNode, useRef, useState } from "react";

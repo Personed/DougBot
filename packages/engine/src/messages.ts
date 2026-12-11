@@ -1,4 +1,4 @@
-import { GIF_ID_PATTERN, type GifProvider, type PubSub } from "@dougbot/adapters";
+import { GIF_ID_PATTERN, type GifProvider, type PubSub } from "@talos/adapters";
 import {
   and,
   asc,
@@ -16,12 +16,12 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { mentionsEveryone } from "@dougbot/i18n/everyone";
-import { withoutStrayDirectives } from "@dougbot/ui/answer/cards";
-import { CHANNEL_REF } from "@dougbot/ui/channel-refs";
-import { clipWhole } from "@dougbot/ui/clip";
-import { plainLine } from "@dougbot/ui/markdown";
+} from "@talos/db";
+import { mentionsEveryone } from "@talos/i18n/everyone";
+import { withoutStrayDirectives } from "@talos/ui/answer/cards";
+import { CHANNEL_REF } from "@talos/ui/channel-refs";
+import { clipWhole } from "@talos/ui/clip";
+import { plainLine } from "@talos/ui/markdown";
 import { type AgentActionView, actionsFor } from "./agent-actions";
 import { currentHandles } from "./agents";
 import { withDeletedArtifacts } from "./artifacts";
@@ -634,7 +634,7 @@ export interface NewMessage {
   body: string;
   meta?: Record<string, unknown>;
   /**
-   * How it reached the server (`MessageOrigin`, ADR 0250). A person's message defaults to `app` (typed in DougBot's own
+   * How it reached the server (`MessageOrigin`, ADR 0250). A person's message defaults to `app` (typed in TALOS's own
    * apps): whatever posts one from anywhere else (a token, an AI app, WhatsApp, the Approval Portal, a bridge, the
    * server itself) says so here.
    */
@@ -819,7 +819,7 @@ export async function insertMessageWithRuns(
   // A quote reply's quoted message (`replyRefFor` wrote it, never the client).
   const quotedId = person ? (input.meta?.replyTo as ReplyRef | undefined)?.messageId : undefined;
   const quotedMessageId = quotedId && UUID.test(quotedId) ? quotedId : null;
-  // Only a person's reply answers an agent's question. Typed in DougBot's own apps, where the question is a card, only a
+  // Only a person's reply answers an agent's question. Typed in TALOS's own apps, where the question is a card, only a
   // quote of that card answers it (docs/adr/doug-0152-task-scoped-cards.md): any other message is a new request and the
   // card waits for its own answer. Where no card shows (WhatsApp, a bridged chat, an AI app), the person's next words
   // there still answer it.
@@ -1571,7 +1571,7 @@ export async function postPersonMessage(
      */
     page?: PageRefInput | null;
     /**
-     * Typed in the DougBot panel of the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum
+     * Typed in the TALOS panel of the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum
      * 2026-12-07): stored as `meta.fromBrowser`, read by the agent as "do this turn's web work in their browser".
      */
     fromBrowser?: boolean;
@@ -1580,7 +1580,7 @@ export async function postPersonMessage(
      * as `meta.qa`, read by the agent as "test what this names in their browser, then report" (`qaModeLine`).
      */
     qa?: boolean;
-    /** How it reached the server (ADR 0250): `app` by default, for what the person typed in DougBot's own apps. */
+    /** How it reached the server (ADR 0250): `app` by default, for what the person typed in TALOS's own apps. */
     origin?: "app" | "mcp" | "surface" | "whatsapp" | "portal";
   },
   /**
@@ -1622,7 +1622,7 @@ export async function postPersonMessage(
   }
   const comment = input.comment && liveRef ? OPEN_COMMENT : null;
   const page = input.page ? cleanPageRef(input.page) : null;
-  // Only what the person typed in DougBot's own apps can say it came from their browser.
+  // Only what the person typed in TALOS's own apps can say it came from their browser.
   const fromBrowser = input.fromBrowser === true && (input.origin ?? "app") === "app";
   const qa = fromBrowser && input.qa === true;
   const clientId = normalizeClientId(input.clientId);

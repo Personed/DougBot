@@ -1,13 +1,13 @@
-import type { Machine } from "@dougbot/client";
-import { commandInReason, machineReasonText, oneClickTerminal } from "@dougbot/client/lib/machines";
-import { Card, CardHeader, Chip, Icon } from "@dougbot/ui";
+import type { Machine } from "@talos/client";
+import { commandInReason, machineReasonText, oneClickTerminal } from "@talos/client/lib/machines";
+import { Card, CardHeader, Chip, Icon } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { MachineToolButtons, useToolOneClick } from "../devices/ToolOneClick";
 import { CommandBlock, TerminalFallback } from "../machine-bits";
 import "../browser/browser.css";
 
 /** Both switches desktop use needs, turned on at the computer. */
-const TURN_ON = "dougbot-runner tools enable desktop && dougbot-runner tools enable commands";
+const TURN_ON = "talos-runner tools enable desktop && talos-runner tools enable commands";
 
 /**
  * Apps on the agents' desktops, on a computer's page (ADR 0062): whether agents can use apps on their own

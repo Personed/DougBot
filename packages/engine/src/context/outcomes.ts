@@ -1,4 +1,4 @@
-import { and, type Database, desc, type Executor, eq, gte, inArray, or, schema } from "@dougbot/db";
+import { and, type Database, desc, type Executor, eq, gte, inArray, or, schema } from "@talos/db";
 
 const { outcomes } = schema;
 

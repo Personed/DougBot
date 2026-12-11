@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { en } from "@dougbot/i18n";
+import { en } from "@talos/i18n";
 
 /*
  * AI governance's words (docs/adr/doug-0152-auditable-ai-governance.md, part 2) are typed loosely in `en` (any

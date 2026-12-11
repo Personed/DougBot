@@ -7,7 +7,7 @@ import { ditherUrl } from "../sky/dither";
 import type { AgentColor } from "./AgentLook";
 
 /**
- * A color's face as a `background-image`: the agents' dither (`cells` across) with the pixel art, DougBot's glass
+ * A color's face as a `background-image`: the agents' dither (`cells` across) with the pixel art, TALOS's glass
  * without it (the color's gradient, a light on its top and its depth at the foot, as a widget's bars). Every color
  * pick (a role, a project, an agent group) and a role's mark draw it, so they match.
  */

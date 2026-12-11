@@ -1,4 +1,4 @@
-import { type Artifact, type ArtifactLiveContent, isLiveFileKind, useArtifact } from "@dougbot/client";
+import { type Artifact, type ArtifactLiveContent, isLiveFileKind, useArtifact } from "@talos/client";
 import { Image } from "expo-image";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";

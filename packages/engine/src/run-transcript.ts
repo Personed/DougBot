@@ -1,4 +1,4 @@
-import type { ContentBlock } from "@dougbot/providers";
+import type { ContentBlock } from "@talos/providers";
 import type { Transcript } from "./executor";
 
 /** Adds text to the conversation as the person's side (joined to a last user message, never two in a row). */

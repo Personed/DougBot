@@ -17,5 +17,5 @@ module.exports = (config) => ({
     "com.apple.security.application-groups": [`group.${config.ios.bundleIdentifier}`],
   },
   // The stage and the green of the identity (apps/mobile/src/brand/tokens.ts).
-  colors: { $accent: "#9CFA05", $widgetBackground: "#0A0A0A" },
+  colors: { $accent: "#D97706", $widgetBackground: "#0A0A0A" },
 });

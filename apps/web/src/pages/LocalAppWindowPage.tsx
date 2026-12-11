@@ -1,5 +1,5 @@
-import { type Me, useMe } from "@dougbot/client/boot";
-import { membershipIn } from "@dougbot/client/lib/guards";
+import { type Me, useMe } from "@talos/client/boot";
+import { membershipIn } from "@talos/client/lib/guards";
 import { DesktopDragStrip } from "@/components/DesktopWindow";
 import { LocalAppView } from "@/components/local-apps/LocalAppView";
 import { NotMember } from "@/components/NotMember";

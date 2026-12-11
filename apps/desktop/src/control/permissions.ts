@@ -5,7 +5,7 @@
  * disk are allowed without asking. Full Disk Access has no prompt: people turn the app on in System Settings. Local
  * Network has no state at all, only whether the app asked. An ad-hoc signed app loses every grant when it updates.
  */
-import type { OsPermission, PermissionNeed } from "@dougbot/adapters/machine-protocol";
+import type { OsPermission, PermissionNeed } from "@talos/adapters/machine-protocol";
 import type { Host } from "../host/types";
 import type { Home } from "./store";
 

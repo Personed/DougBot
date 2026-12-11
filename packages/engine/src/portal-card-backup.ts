@@ -1,5 +1,5 @@
-import type { ApprovalPortal, PortalCard, PortalType } from "@dougbot/adapters";
-import { and, desc, type Executor, eq, inArray, schema } from "@dougbot/db";
+import type { ApprovalPortal, PortalCard, PortalType } from "@talos/adapters";
+import { and, desc, type Executor, eq, inArray, schema } from "@talos/db";
 import { archivePortalCard } from "./portal-attachments";
 
 const { portalCardFileBackups } = schema;

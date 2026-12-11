@@ -1,5 +1,5 @@
-import { OutboundAddressError } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, isNull, schema } from "@dougbot/db";
+import { OutboundAddressError } from "@talos/adapters";
+import { and, type Database, type Executor, eq, isNull, schema } from "@talos/db";
 import {
   customModelId,
   ENDPOINT_STYLES,
@@ -9,7 +9,7 @@ import {
   parseCustomModel,
   setCustomModels,
   type ToolSpec,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { caches } from "./cache";

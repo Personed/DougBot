@@ -1,8 +1,8 @@
-import { type Agent, type AgentEditors, useRoles, useUpdateAgent } from "@dougbot/client";
-import { editorsOf, editorsSummary } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
+import { type Agent, type AgentEditors, useRoles, useUpdateAgent } from "@talos/client";
+import { editorsOf, editorsSummary } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

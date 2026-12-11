@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, type Executor, eq, gt, inArray, isNull, lte, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, desc, type Executor, eq, gt, inArray, isNull, lte, schema, sql } from "@talos/db";
 import { getAgent, requireAgentEditor } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

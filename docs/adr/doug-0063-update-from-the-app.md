@@ -1,15 +1,15 @@
 # doug-0063: Updating a self-hosted server from the app
 
-Status: accepted. This instance's own. 2026-11-23. Builds on docs/adr/doug-0044-dougbot-official-repo.md (the published
+Status: accepted. This instance's own. 2026-11-23. Builds on docs/adr/doug-0044-talos-official-repo.md (the published
 image), docs/adr/doug-0055-plug-and-play-install.md (the self-hosted install), ADR doug-0005 (restart at a stopping
 point) and ADR 0060 (the installation's pinned owner).
 
 ## Context
 
-The official repository is public and its production server publishes `ghcr.io/dougbotapp/dougbot` after each healthy
+The official repository is public and its production server publishes `ghcr.io/talosapp/talos` after each healthy
 deploy, tagged `doug-<commit>` and `latest`. A self-hosted server still updates only when its owner runs
 `docker compose pull && docker compose up -d` by hand, so most installs fall behind, and nothing in the app says a
-newer DougBot exists. Code editors put that news at the foot of their sidebar, beside a usage meter, and the owner asked
+newer TALOS exists. Code editors put that news at the foot of their sidebar, beside a usage meter, and the owner asked
 for the same.
 
 ## Decision
@@ -30,11 +30,11 @@ app root on the machine. `deploy/update/doug-update.sh`, run every minute by a s
 the server only through `docker compose exec`, in a folder of the files volume (`FILES_DIR/.doug-update`): it writes
 `agent` (its heartbeat) and `status`, and takes `request`, which the server writes when the owner asks. One update:
 pull the image (nothing more when it is the same), back the database up (`pg_dump`, the last 7 kept), tag the running
-image `dougbot-previous`, SIGUSR2 and wait for `restart: ready` on `/api/health` (ADR doug-0005, 15 minutes at most),
+image `talos-previous`, SIGUSR2 and wait for `restart: ready` on `/api/health` (ADR doug-0005, 15 minutes at most),
 `docker compose up -d`, and if the container isn't healthy in 3 minutes, tag the previous image back and bring it up.
 
 **Only the installation's owner, only where it works.** `GET`/`POST /api/app/server-update` answer the pinned owner
-(the usage report's rule, ADR 0060) on a Docker install with `FILES_DIR` and `UPDATES` on, never on DougBot's own
+(the usage report's rule, ADR 0060) on a Docker install with `FILES_DIR` and `UPDATES` on, never on TALOS's own
 servers, and 404 everyone else. The request is refused without a newer image or a live updater. Without the updater,
 the dialog shows the two commands that install it.
 
@@ -56,6 +56,6 @@ card. The dialog says the version change, one sentence about the backup and the 
 ## Addendum 2026-12-05: the setup command works on today's install
 
 The command the dialog shows downloads the script under `sudo` too: the folder of an install made as the administrator
-is root's. The script finds the app's service (`dougbot`, or `agentes` on an install made before the name) instead of
+is root's. The script finds the app's service (`talos`, or `agentes` on an install made before the name) instead of
 assuming the old one, under which it answered nothing on a newer install, and dumps the database by the names in its
 own environment.

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { channelTopic } from "@talos/adapters";
+import { schema } from "@talos/db";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** Long work over HTTP (ADR 0121): the anchor's view in the list, `agent.work` live, and Parar for who may. */

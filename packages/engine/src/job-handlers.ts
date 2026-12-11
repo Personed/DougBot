@@ -8,8 +8,8 @@ import type {
   SearchIndexResolver,
   SearchKind,
   WebPushSender,
-} from "@dougbot/adapters";
-import { and, count, eq, inArray, isNull, ne, queryTrace, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, count, eq, inArray, isNull, ne, queryTrace, schema, sql } from "@talos/db";
 import { ACCOUNT_CONTACT_JOB, saveAccountContact } from "./account-contacts";
 import { AGENT_MEDIA_JOB, enqueueAgentMedia, maybeSendAgentMedia } from "./agent-media";
 import { aiConnectIntent, type ConnectIntent } from "./ai-intent";
@@ -219,7 +219,7 @@ export interface JobDeps extends RunExecutorDeps {
   email?: EmailSender;
   /** Where feedback's pictures and videos are kept (jobs `feedback.send`, `feedback.file.purge`). */
   feedbackBlobs?: BlobStore;
-  /** How a feedback reaches the DougBot team's inbox (ADR 0160 §13); the network's own by default. */
+  /** How a feedback reaches the TALOS team's inbox (ADR 0160 §13); the network's own by default. */
   feedbackFetch?: typeof fetch;
   /** Where emails get their pictures (`emailArtFor`); absent: from each link's own server. */
   emailArt?: EmailArt;

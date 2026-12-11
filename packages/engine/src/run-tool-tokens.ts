@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { isRunToolToken, RUN_TOOL_TOKEN_PREFIX } from "@dougbot/adapters";
-import { and, type Executor, eq, isNull, schema, sql } from "@dougbot/db";
+import { isRunToolToken, RUN_TOOL_TOKEN_PREFIX } from "@talos/adapters";
+import { and, type Executor, eq, isNull, schema, sql } from "@talos/db";
 import { sha256 } from "./crypto";
 
 const { runToolTokens, agentRuns, machineTasks } = schema;

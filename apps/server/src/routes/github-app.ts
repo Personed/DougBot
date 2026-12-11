@@ -1,17 +1,18 @@
 import { randomBytes } from "node:crypto";
-import { escapeHtml } from "@dougbot/client/lib/text";
-import { connectorOAuthApps, githubAppConfig } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
-import { peekOAuthState } from "@dougbot/engine/connectors/connections";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { escapeHtml } from "@talos/client/lib/text";
+import { connectorOAuthApps, githubAppConfig } from "@talos/config";
+import { eq, schema } from "@talos/db";
+import { peekOAuthState } from "@talos/engine/connectors/connections";
 import {
   appOAuthRedirect,
   desktopReturnPath,
   isAppReturn,
   isDesktopReturn,
   oauthReturnTo,
-} from "@dougbot/engine/connectors/oauth-return";
-import { emailLocale } from "@dougbot/engine/email";
-import { NotFoundError } from "@dougbot/engine/errors";
+} from "@talos/engine/connectors/oauth-return";
+import { emailLocale } from "@talos/engine/email";
+import { NotFoundError } from "@talos/engine/errors";
 import {
   completeGitHubAppInstall,
   type GitHubAppInstallDeps,
@@ -23,7 +24,7 @@ import {
   removeGitHubAppInstallation,
   startGitHubAppInstall,
   validGitHubAppSignature,
-} from "@dougbot/engine/git/github-app-installs";
+} from "@talos/engine/git/github-app-installs";
 import {
   convertGitHubAppManifest,
   type GitHubAppSettings,
@@ -31,13 +32,12 @@ import {
   issueManifestState,
   missingGitHubAppEvents,
   readManifestState,
-} from "@dougbot/engine/git/github-app-settings";
-import { answerGitHubNotice, queueGitHubAppEvent } from "@dougbot/engine/git/github-events";
-import { githubOrgAccess, listOrgRepositories } from "@dougbot/engine/git/repo-listing";
-import { pinnedOwner, requirePermission } from "@dougbot/engine/organizations";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
-import { serverText } from "@dougbot/i18n/server";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/git/github-app-settings";
+import { answerGitHubNotice, queueGitHubAppEvent } from "@talos/engine/git/github-events";
+import { githubOrgAccess, listOrgRepositories } from "@talos/engine/git/repo-listing";
+import { pinnedOwner, requirePermission } from "@talos/engine/organizations";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import { serverText } from "@talos/i18n/server";
 import { sessionUser } from "../auth";
 import { apiError, errorResponse, isExpectedError } from "../http/errors";
 import {
@@ -130,7 +130,7 @@ export function githubAppInstallDeps(deps: AppDeps): GitHubAppInstallDeps {
 /** Limits starting the manifest flow, like the installation's other keys. */
 const MANIFEST_STARTS = { limit: 10, windowMs: 60_000 };
 
-const ownerOnly = "404 for everyone but the server's pinned owner (ADR 0073), and on DougBot itself.";
+const ownerOnly = "404 for everyone but the server's pinned owner (ADR 0073), and on TALOS itself.";
 
 /**
  * Our public GitHub App (ADR 0033, 0156): organizations install it from the app, which binds the installation to them;
@@ -154,7 +154,7 @@ export function githubAppRoutes(deps: AppDeps) {
   const base = deps.config.PUBLIC_URL.replace(/\/$/, "");
   const settings = deps.extras?.githubApp;
 
-  /** The holder for the server's owner, off DougBot; null for anyone else. */
+  /** The holder for the server's owner, off TALOS; null for anyone else. */
   const ownerSettings = async (userId: string): Promise<GitHubAppSettings | null> =>
     settings && !isAgentesCloud(deps.config.PUBLIC_URL) && (await pinnedOwner(deps.db)) === userId ? settings : null;
   const setupOf = async (holder: GitHubAppSettings) => {
@@ -171,7 +171,7 @@ export function githubAppRoutes(deps: AppDeps) {
       tags,
       security,
       summary: "The GitHub App: whether it can be installed here, this organization's installations, the server's app",
-      description: `Installations are checked with GitHub first, at most once a minute per organization: one uninstalled there is gone here. \`setup\`: the server's own app, for its pinned owner only (null for anyone else, and on DougBot). \`ownerCreates\`: the server has no app and its owner can make one in Settings, so the admins can be told who to ask (false on DougBot).`,
+      description: `Installations are checked with GitHub first, at most once a minute per organization: one uninstalled there is gone here. \`setup\`: the server's own app, for its pinned owner only (null for anyone else, and on TALOS). \`ownerCreates\`: the server has no app and its owner can make one in Settings, so the admins can be told who to ask (false on TALOS).`,
       request: { params: OrgParams },
       responses: {
         200: json(

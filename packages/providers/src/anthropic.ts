@@ -100,7 +100,7 @@ export function createAnthropicProvider(
     id,
     async stream(input, { apiKey, workspaceId, endpoint, onDelta, onOutput }): Promise<ModelResult> {
       const request = laidOut(input);
-      // A key that names its own address (a workspace endpoint, or DougBot's wallet relay serving a house key,
+      // A key that names its own address (a workspace endpoint, or TALOS's wallet relay serving a house key,
       // docs/adr/doug-0135-doug-wallet.md §8.5) is sent there instead of the provider's.
       const baseURL = endpoint?.style === "anthropic" ? endpoint.baseURL : undefined;
       const info = MODEL_CATALOG[request.model];

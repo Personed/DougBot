@@ -1,4 +1,4 @@
-# doug-0033: Companies ask for DougBot on the page, and the installation's owner keeps their requests
+# doug-0033: Companies ask for TALOS on the page, and the installation's owner keeps their requests
 
 Status: accepted. This instance's own. 2026-11-18. Builds on ADR 0078 (early access) and ADR 0180. Revised 2026-11-18:
 the person's own delete link (point 8), the address's daily email wall (point 4) and the sweep's two clocks.
@@ -41,7 +41,7 @@ servers are not where an installation is sold from, and the page and its route a
    resolved one (`pt-BR`, `es`…); any tag it falls back from is taken (`en-US` reads English, `es-MX` Spanish), and an
    unknown one reads English, never a 400.
 4. **The public form is this server's page, the same checks as the waiting list.** `POST /api/companies` and the page
-   at `/empresas` ("Quero o DougBot na minha empresa"); a rate limit per address (10 an hour) and **in total, 200 an
+   at `/empresas` ("Quero o TALOS na minha empresa"); a rate limit per address (10 an hour) and **in total, 200 an
    hour across the installation**, with Cloudflare Turnstile's bot check where the server has one, all wired as the
    waiting list's are (ADR 0075). The bot check is required by the route when the server has one (`humanCheckRefusal`),
    and it is asked *before* the global count is spent, so a refused bot never takes a slot from a real form; without

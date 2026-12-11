@@ -1,7 +1,7 @@
-import type { AccountLoginStart, AccountLoginStatus, MachineAccount, MachineAccountKind } from "@dougbot/client";
-import { keys, useAccountLogin, useAiAccounts, useApi } from "@dougbot/client";
-import { accountTitle, reusableAccount, signInOf } from "@dougbot/client/lib/ai-accounts";
-import { knownErrorText } from "@dougbot/client/lib/errors";
+import type { AccountLoginStart, AccountLoginStatus, MachineAccount, MachineAccountKind } from "@talos/client";
+import { keys, useAccountLogin, useAiAccounts, useApi } from "@talos/client";
+import { accountTitle, reusableAccount, signInOf } from "@talos/client/lib/ai-accounts";
+import { knownErrorText } from "@talos/client/lib/errors";
 import {
   beginLogin,
   freeDuplicate,
@@ -13,10 +13,10 @@ import {
   loginRead,
   loginReadPasses,
   otherThanHint,
-} from "@dougbot/client/lib/machines";
-import { GEMINI_ENTERPRISE_PROVIDER, planKeyFits, signInKey } from "@dougbot/client/lib/plans";
-import { accountCodeAad, INSECURE_CONTEXT, sealSecret } from "@dougbot/client/lib/secret-box";
-import { AffixInput, Button, cx, Icon, InfoHint, Locked, ProviderLogo, SettingNote, SwapLabel } from "@dougbot/ui";
+} from "@talos/client/lib/machines";
+import { GEMINI_ENTERPRISE_PROVIDER, planKeyFits, signInKey } from "@talos/client/lib/plans";
+import { accountCodeAad, INSECURE_CONTEXT, sealSecret } from "@talos/client/lib/secret-box";
+import { AffixInput, Button, cx, Icon, InfoHint, Locked, ProviderLogo, SettingNote, SwapLabel } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

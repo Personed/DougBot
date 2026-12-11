@@ -1,4 +1,4 @@
-import { useApi } from "@dougbot/client";
+import { useApi } from "@talos/client";
 import { type Href, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";

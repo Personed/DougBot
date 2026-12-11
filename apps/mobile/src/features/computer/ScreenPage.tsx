@@ -1,5 +1,5 @@
-import type { DesktopViewState } from "@dougbot/client";
-import { useSeat } from "@dougbot/client/lib/seat-context";
+import type { DesktopViewState } from "@talos/client";
+import { useSeat } from "@talos/client/lib/seat-context";
 import { type Ref, useImperativeHandle, useRef } from "react";
 import { StyleSheet } from "react-native";
 import { WebView } from "react-native-webview";

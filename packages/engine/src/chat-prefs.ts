@@ -1,4 +1,4 @@
-import { and, type Executor, eq, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, schema, sql } from "@talos/db";
 
 const { organizationMembers } = schema;
 

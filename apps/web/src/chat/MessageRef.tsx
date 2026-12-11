@@ -1,6 +1,6 @@
-import { useMessageCard } from "@dougbot/client";
-import { type MessageLink, messageRefLabel } from "@dougbot/client/lib/message-links";
-import { Icon } from "@dougbot/ui";
+import { useMessageCard } from "@talos/client";
+import { type MessageLink, messageRefLabel } from "@talos/client/lib/message-links";
+import { Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 

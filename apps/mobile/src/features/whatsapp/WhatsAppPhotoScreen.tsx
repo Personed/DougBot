@@ -1,4 +1,4 @@
-import { whatsappFileUrl } from "@dougbot/client";
+import { whatsappFileUrl } from "@talos/client";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { nameIsPassword } from "@dougbot/client/lib/text";
-import type { Config } from "@dougbot/config";
-import { type Database, schema, sql } from "@dougbot/db";
-import { safeEqual, sha256 } from "@dougbot/engine/crypto";
-import { recordSignUp } from "@dougbot/engine/operator-events";
-import { onUserCreated, pinnedOwner } from "@dougbot/engine/organizations";
+import { nameIsPassword } from "@talos/client/lib/text";
+import type { Config } from "@talos/config";
+import { type Database, schema, sql } from "@talos/db";
+import { safeEqual, sha256 } from "@talos/engine/crypto";
+import { recordSignUp } from "@talos/engine/operator-events";
+import { onUserCreated, pinnedOwner } from "@talos/engine/organizations";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, formCsrfMiddleware } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
@@ -60,7 +60,7 @@ export function ownerSignIn(deps: OwnerSignInDeps) {
   /** Writes the owner, with a password hash or none; throws `OwnerExists` when an account is there. */
   async function createOwner(input: { id: string; name: string; email: string; passwordHash: string | null }) {
     await db.transaction(async (tx) => {
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('DougBot:first-account'))`);
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('TALOS:first-account'))`);
       const [row] = await tx.select({ n: sql<number>`count(*)::int` }).from(schema.users);
       if ((row?.n ?? 0) > 0) throw new OwnerExists();
       await tx.insert(schema.users).values({ id: input.id, name: input.name, email: input.email.toLowerCase() });

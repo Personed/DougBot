@@ -1,10 +1,10 @@
 /**
- * `agentes-server`: DougBot with nothing else to install (native mode, ADR 0060 §2). One program
+ * `agentes-server`: TALOS with nothing else to install (native mode, ADR 0060 §2). One program
  * whose database is embedded SQLite (`DATABASE_URL=sqlite:///<file>`), keeping everything in one
  * folder, `--data` (`~/.agentes` by default):
  *
  *   .env             the settings, mode 600; variables already in the environment win over it
- *   data/dougbot.db  the database
+ *   data/talos.db  the database
  *   files/           uploaded files (FILES_DIR)
  *   logs/server.log  the log, 5 MB × 3
  *   server.lock      the pid of the one process using the folder
@@ -26,11 +26,11 @@ import {
 import os from "node:os";
 import { join, resolve } from "node:path";
 import { format, parseArgs } from "node:util";
-import { loadConfig } from "@dougbot/config";
-import { createDatabase, openSqliteDatabase, sqliteUrl } from "@dougbot/db";
-import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@dougbot/engine/password-link";
-import { INSTALL_DOCS_URL } from "@dougbot/i18n/help";
-import { envEntries, upsertEnv } from "@dougbot/setup/src/lib";
+import { loadConfig } from "@talos/config";
+import { createDatabase, openSqliteDatabase, sqliteUrl } from "@talos/db";
+import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@talos/engine/password-link";
+import { INSTALL_DOCS_URL } from "@talos/i18n/help";
+import { envEntries, upsertEnv } from "@talos/setup/src/lib";
 import { expandHome } from "../runner/config";
 import { acquireLock, type LockResult } from "../runner/lock";
 import { RotatingFile } from "../runner/logfile";
@@ -59,11 +59,11 @@ const LOCK_FILE = "server.lock";
  */
 const PACKAGE = resolve(import.meta.dir, "..", "..");
 
-const USAGE = `agentes-server ${version}: DougBot on this computer, with its database built in.
+const USAGE = `agentes-server ${version}: TALOS on this computer, with its database built in.
 
 Usage:
   agentes-server [--data <folder>] [--until-stdin-ends]
-      Runs DougBot until it's stopped (Ctrl-C, or the end of stdin with --until-stdin-ends).
+      Runs TALOS until it's stopped (Ctrl-C, or the end of stdin with --until-stdin-ends).
       The folder (default ~/.agentes) keeps everything. A new one gets its settings, in .env, the
       first time.
   agentes-server migrate [--data <folder>]
@@ -92,15 +92,15 @@ Exit codes: 0 stopped, 1 an error, 3 another agentes-server uses the folder, 4 t
 export function nativeFiles(dir: string) {
   return {
     env: join(dir, ".env"),
-    db: join(dir, "data", "dougbot.db"),
+    db: join(dir, "data", "talos.db"),
     files: join(dir, "files"),
     log: join(dir, "logs", "server.log"),
     ready: join(dir, "server.json"),
   };
 }
 
-const ENV_HEADER = `# DougBot on this computer, with its database built in (agentes-server). The guide:
-# ${INSTALL_DOCS_URL}. DOUGBOT_SECRET encrypts the keys stored in the database: it
+const ENV_HEADER = `# TALOS on this computer, with its database built in (agentes-server). The guide:
+# ${INSTALL_DOCS_URL}. TALOS_SECRET encrypts the keys stored in the database: it
 # travels with the folder in a backup, and changing it makes them unreadable.
 `;
 
@@ -131,7 +131,7 @@ async function nativeEnv(dir: string, env: NodeJS.ProcessEnv = process.env) {
   chmodSync(dir, 0o700);
   if (!existsSync(files.env)) {
     const entries = {
-      DOUGBOT_SECRET: randomBytes(48).toString("base64"),
+      TALOS_SECRET: randomBytes(48).toString("base64"),
       PORT: env.PORT ?? String(await firstFreePort()),
     };
     writeFileSync(files.env, upsertEnv(ENV_HEADER, entries), { mode: 0o600, flag: "wx" });
@@ -250,7 +250,7 @@ async function run(dir: string, untilStdinEnds = false): Promise<number> {
     await startServer({ edition: "selfhost", ownHostsOnly: true });
   } catch (error) {
     if ((error as { code?: string }).code === "EADDRINUSE") return fail(EXIT.port, `Port ${port} is taken.`);
-    return fail(EXIT.error, `DougBot didn't start: ${error instanceof Error ? error.message : String(error)}`);
+    return fail(EXIT.error, `TALOS didn't start: ${error instanceof Error ? error.message : String(error)}`);
   }
   process.once("exit", () => rmSync(files.ready, { force: true }));
   writeAtomic(
@@ -324,7 +324,7 @@ async function restore(dir: string, input: string): Promise<number> {
     rmSync(`${files.db}-shm`, { force: true });
     return fail(
       EXIT.error,
-      `That file isn't a SQLite database DougBot can open: ${error instanceof Error ? error.message : String(error)}`,
+      `That file isn't a SQLite database TALOS can open: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
   return EXIT.ok;
@@ -394,7 +394,7 @@ export function serviceDefinition(dir: string, manager: "systemd" | "launchd"): 
   return {
     unit: "agentes-server",
     label: "chat.agentes.server",
-    description: "DougBot",
+    description: "TALOS",
     program: [join(PACKAGE, "bin", "agentes-server")],
     args: ["--data", dir],
     env: [[SERVICE_ENV, manager]],
@@ -429,11 +429,11 @@ function service(action: string | undefined, dir: string): number {
   }
   if (action !== "install") return fail(EXIT.error, USAGE);
   const [launcher = ""] = d.program;
-  if (!existsSync(launcher)) return fail(EXIT.error, `Install DougBot first: ${launcher} isn't there.`);
+  if (!existsSync(launcher)) return fail(EXIT.error, `Install TALOS first: ${launcher} isn't there.`);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   if (process.platform === "darwin") {
     if (!startLaunchAgent(d, { print })) return EXIT.error;
-    print(`DougBot starts at login now. Its log: ${nativeFiles(dir).log}`);
+    print(`TALOS starts at login now. Its log: ${nativeFiles(dir).log}`);
     return EXIT.ok;
   }
   if (!systemdUserAvailable()) {
@@ -443,7 +443,7 @@ function service(action: string | undefined, dir: string): number {
   // Without it, systemd stops the person's services when they log out, and starts them only at their login.
   const user = os.userInfo().username;
   const linger = Bun.spawnSync(["loginctl", "enable-linger", user], { stdout: "ignore", stderr: "ignore" });
-  print(`DougBot starts with this computer now. Its log: ${nativeFiles(dir).log}`);
+  print(`TALOS starts with this computer now. Its log: ${nativeFiles(dir).log}`);
   if (linger.exitCode !== 0) print(`To keep it running after you log out, run as root: loginctl enable-linger ${user}`);
   return EXIT.ok;
 }

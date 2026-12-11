@@ -4,8 +4,8 @@ import {
   type AppsRunReply,
   PERSON_APPS_PROTOCOL,
   permissionWaitText,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@talos/adapters";
+import type { Database } from "@talos/db";
 import { getAgentCached } from "../agents";
 import { MAX_PAGE_TEXT } from "../browser/tools";
 import { DESKTOP_SCOPE } from "../browser/types";
@@ -116,7 +116,7 @@ export async function agentPersonAppsStatus(
   if (!status || status.orgId !== orgId) return no(REMOVED_COMPUTER_MESSAGE);
   if (status.protocol < PERSON_APPS_PROTOCOL) {
     return no(
-      `The DougBot app on ${status.name} is too old for using its apps. Tell the person: its owner should update it.`,
+      `The TALOS app on ${status.name} is too old for using its apps. Tell the person: its owner should update it.`,
     );
   }
   const info = status.executors.apps;
@@ -413,7 +413,7 @@ export function createPersonAppsToolSource(deps: PersonAppsToolDeps): ToolSource
         const data = isRecord(done.reply.data) ? done.reply.data : {};
         const names = (Array.isArray(data.apps) ? data.apps : [])
           .map((a) => (isRecord(a) ? oneLine(a.name, 100) : ""))
-          .filter((n) => n && !/dougbot|agentes/i.test(n));
+          .filter((n) => n && !/talos|agentes/i.test(n));
         return {
           content: names.length
             ? `Open on ${done.machineName}:\n${screenBlock(names.join("\n"))}\nAn app that isn't open: apps_act \`open\`.`

@@ -1,6 +1,6 @@
-import { decideDeviceAccess, firstNames } from "@dougbot/engine/device-resolve";
-import { afterDeviceAccessDecided, deviceWaitAction } from "@dougbot/engine/device-waits";
 import { createRoute, z } from "@hono/zod-openapi";
+import { decideDeviceAccess, firstNames } from "@talos/engine/device-resolve";
+import { afterDeviceAccessDecided, deviceWaitAction } from "@talos/engine/device-waits";
 import { type AppDeps, body, createAppRouter, errors, noContent, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Devices"];

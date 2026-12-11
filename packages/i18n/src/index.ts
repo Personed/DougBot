@@ -1,8 +1,8 @@
 /**
- * @dougbot/i18n: the UI strings of the web, phone and desktop apps (ADR 0035, ADR 0122).
+ * @talos/i18n: the UI strings of the web, phone and desktop apps (ADR 0035, ADR 0122).
  * English is the source; pt-BR keeps its TypeScript file (its comments are notes for translators); every other
  * language is a JSON file in `locales/`, filled by `bun run i18n:apply`, and falls back to English per key.
- * Apps load one language at a time through `@dougbot/i18n/load`; this module holds them all (tests, tools).
+ * Apps load one language at a time through `@talos/i18n/load`; this module holds them all (tests, tools).
  */
 import { brandTree } from "./brand";
 import { en } from "./en";
@@ -28,7 +28,7 @@ export { fillPluralGaps, type LocaleStrings } from "./plurals";
 export { ptBR } from "./pt-BR";
 
 /**
- * Every language's strings as written. DougBot: under this instance's name (`brandTree`), so a string merged from the
+ * Every language's strings as written. TALOS: under this instance's name (`brandTree`), so a string merged from the
  * original project that names it reads as ours with no edit to the language files.
  */
 export const STRINGS: Record<AppLocale, LocaleStrings> = /* @__PURE__ */ brandTree({

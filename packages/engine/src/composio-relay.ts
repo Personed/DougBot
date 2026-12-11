@@ -7,8 +7,8 @@ import {
   type ComposioWebhookEvent,
   type KeyWrapper,
   type RateLimiter,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, isNull, lte, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, desc, eq, gte, isNull, lte, or, schema, sql } from "@talos/db";
 import { forgetComposioAccount } from "./connectors/composio";
 import { MCP_PRESETS } from "./connectors/presets";
 import { openSecret, randomToken, type SealedSecret, safeEqual, sealSecret, sha256 } from "./crypto";
@@ -23,12 +23,12 @@ const {
 } = schema;
 
 /**
- * DougBot's connector relay, the relay's side (docs/adr/doug-0072-connectors-via-dougbot.md), on the server that has
- * DougBot's Composio key (`COMPOSIO_RELAY_SERVE`, dougbot.app). A self-hosted installation without a key of its own
+ * TALOS's connector relay, the relay's side (docs/adr/doug-0072-connectors-via-talos.md), on the server that has
+ * TALOS's Composio key (`COMPOSIO_RELAY_SERVE`, talos.app). A self-hosted installation without a key of its own
  * registers here on its own (no account), then asks for what it would ask Composio. Each installation's Composio users
  * are its own users' ids under its id (`relayUserId`), every account and trigger it makes is kept against it, and every
  * call on one is checked against that list: an installation never reads, runs or deletes another's. Its tool runs are
- * limited per hour and per month, counted per day and toolkit (DougBot's cost of it), and its operator can cut it off.
+ * limited per hour and per month, counted per day and toolkit (TALOS's cost of it), and its operator can cut it off.
  * Tool arguments and answers pass through, never stored or logged.
  */
 
@@ -54,7 +54,7 @@ const WEBHOOK_SECRET_AAD = "composio_relay_installations:webhook_secret";
 /** The job that hands a Composio event on to the installation whose account it is. */
 export const COMPOSIO_RELAY_FORWARD_JOB = "composio_relay.forward";
 
-/** The toolkits the relay serves: the ones DougBot's catalog offers through Composio, and the mailboxes. */
+/** The toolkits the relay serves: the ones TALOS's catalog offers through Composio, and the mailboxes. */
 export const RELAY_TOOLKITS: ReadonlySet<string> = new Set([
   ...MCP_PRESETS.flatMap((p) => (p.composio ? [p.composio.toolkit] : [])),
   "gmail",
@@ -68,7 +68,7 @@ for (const p of MCP_PRESETS) {
   if (p.composio?.prefix) PREFIXES.get(p.composio.toolkit)?.push(p.composio.prefix.toUpperCase());
 }
 
-/** The Composio user id an installation's user id is at DougBot's project: its own, under the installation's id. */
+/** The Composio user id an installation's user id is at TALOS's project: its own, under the installation's id. */
 export function relayUserId(installationId: string, userId: string): string {
   if (!INSTALLATION_USER.test(userId)) throw new ValidationError("userId is not a workspace's Composio user");
   return `relay_${installationId}_${userId}`;
@@ -76,7 +76,7 @@ export function relayUserId(installationId: string, userId: string): string {
 
 export interface ComposioRelayDeps {
   db: Database;
-  /** DougBot's own Composio client (its key). */
+  /** TALOS's own Composio client (its key). */
   client: ComposioClient;
   rateLimiter: RateLimiter;
   /** Seals and opens the webhook secrets: the first seals. */
@@ -235,7 +235,7 @@ async function meterCall(deps: ComposioRelayDeps, installation: RelayInstallatio
     const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
     throw new RelayLimitError(
       "monthly_limit",
-      `This installation used its ${cap.toLocaleString("en")} calls to apps through DougBot this month. They come back on ${next.toISOString().slice(0, 10)}; a Composio key of its own (COMPOSIO_API_KEY) has no such limit.`,
+      `This installation used its ${cap.toLocaleString("en")} calls to apps through TALOS this month. They come back on ${next.toISOString().slice(0, 10)}; a Composio key of its own (COMPOSIO_API_KEY) has no such limit.`,
       next,
     );
   }
@@ -256,7 +256,7 @@ const str = (v: unknown, max = 500) => (typeof v === "string" && v.length > 0 &&
 
 function toolkitOf(raw: unknown): string {
   const toolkit = typeof raw === "string" ? raw.toLowerCase() : "";
-  if (!RELAY_TOOLKITS.has(toolkit)) throw new ValidationError("toolkit is not one DougBot offers", "relay.toolkit");
+  if (!RELAY_TOOLKITS.has(toolkit)) throw new ValidationError("toolkit is not one TALOS offers", "relay.toolkit");
   return toolkit;
 }
 
@@ -305,7 +305,7 @@ export async function relayGetAccount(
 
 /**
  * Deletes one of the installation's accounts. Never revoked at the provider: Composio's Google and Microsoft apps share
- * a grant across every account of the same person in DougBot's project, other installations' included.
+ * a grant across every account of the same person in TALOS's project, other installations' included.
  */
 export async function relayDeleteAccount(
   deps: ComposioRelayDeps,
@@ -512,7 +512,7 @@ const hostOf = (url: string | null) => {
   }
 };
 
-/** The relay's installations, with their use over `[from, to]` (UTC days): DougBot's cost per installation. */
+/** The relay's installations, with their use over `[from, to]` (UTC days): TALOS's cost per installation. */
 export async function listRelayInstallations(db: Database, input: { from: string; to: string; limit?: number }) {
   const rows = await db
     .select()
@@ -556,7 +556,7 @@ export async function listRelayInstallations(db: Database, input: { from: string
 
 /**
  * Cuts an installation off (or lets it back). Cut off, its requests are refused and its events dropped; `forget` also
- * deletes its Composio accounts at DougBot's project, so nothing of it keeps a token there.
+ * deletes its Composio accounts at TALOS's project, so nothing of it keeps a token there.
  */
 export async function setRelayInstallationBlocked(
   deps: { db: Database; client?: Pick<ComposioClient, "deleteConnectedAccount"> | null },

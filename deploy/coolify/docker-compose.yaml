@@ -1,14 +1,14 @@
-# documentation: https://dougbot.app/docs
+# documentation: https://talos.app/docs
 # slogan: Open-source, self-hosted Slack alternative where your team and AI agents work together.
 # category: communication
 # tags: chat,ai-agents,slack-alternative,self-hosted,llm,mcp
-# logo: svgs/dougbot.svg
+# logo: svgs/talos.svg
 # port: 3000
 #
-# DougBot on Coolify: the app and Postgres with pgvector, and nothing else.
+# TALOS on Coolify: the app and Postgres with pgvector, and nothing else.
 #
 # The metadata above is what a Coolify one-click template needs, so this file can be copied
-# into coollabsio/coolify as templates/compose/dougbot.yaml (SELF_HOSTING.md and the
+# into coollabsio/coolify as templates/compose/talos.yaml (SELF_HOSTING.md and the
 # README next to this file cover the rest).
 #
 # Coolify fills in what this file leaves open, and nothing here names a host:
@@ -50,7 +50,7 @@ services:
       retries: 10
 
   agentes:
-    image: ${AGENTES_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}
+    image: ${AGENTES_IMAGE:-ghcr.io/talosapp/talos:latest}
     environment:
       - SERVICE_URL_AGENTES_3000
       - PUBLIC_URL=${SERVICE_URL_AGENTES}

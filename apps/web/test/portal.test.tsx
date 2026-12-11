@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { PortalPostNote } from "@dougbot/client";
-import { ApiError, keys, PORTAL_JOB_POLL_MS } from "@dougbot/client";
+import type { PortalPostNote } from "@talos/client";
+import { ApiError, keys, PORTAL_JOB_POLL_MS } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { resolvePortalLink } from "@/components/portal/portal-link";
 import { createFakeApi, fakePortalOf, meWithRole, ORG_ID, seedState } from "./fake-api";

@@ -7,7 +7,7 @@ import type {
   Member,
   SidebarSection as SectionKey,
   SidebarItem,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   agentStateIn,
   agentWorkingIn,
@@ -36,9 +36,9 @@ import {
   useSidebarItems,
   useSkills,
   useTasksUnread,
-} from "@dougbot/client";
-import { agentSections, groupOf } from "@dougbot/client/lib/agent-groups";
-import { conversationWork, WORK_TICK_MS, workLine } from "@dougbot/client/lib/agent-work";
+} from "@talos/client";
+import { agentSections, groupOf } from "@talos/client/lib/agent-groups";
+import { conversationWork, WORK_TICK_MS, workLine } from "@talos/client/lib/agent-work";
 import {
   audienceChip,
   audienceNames,
@@ -48,28 +48,28 @@ import {
   listsAllAgents,
   managesAgent,
   opensDm,
-} from "@dougbot/client/lib/audience";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { workspaceNotes } from "@dougbot/client/lib/deletion";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatTime, upperFirst } from "@dougbot/client/lib/format";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { waitingAgents } from "@dougbot/client/lib/outages";
-import { can, makesAgents, managesChannel } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
-import { clientRoomOf, groupsAreClients } from "@dougbot/client/lib/portal";
-import { agentFaceWord, isOutOfOffice } from "@dougbot/client/lib/presence";
-import { recentDms } from "@dougbot/client/lib/recent";
-import { isRightHand, rightHandSeenKey } from "@dougbot/client/lib/right-hand";
-import { SERVER_PLACE_ICON } from "@dougbot/client/lib/server";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { inSidebarList, sidebarItemOrder, sidebarPlace } from "@dougbot/client/lib/sidebar-items";
-import { AGENT_SORTS, sortAgents, splitPinned } from "@dougbot/client/lib/sidebar-view";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { badgeCount, looksUnread } from "@dougbot/client/lib/unread";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/audience";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { workspaceNotes } from "@talos/client/lib/deletion";
+import { ErrorBoundary } from "@talos/client/lib/error-boundary";
+import { errorText } from "@talos/client/lib/errors";
+import { formatTime, upperFirst } from "@talos/client/lib/format";
+import { previewBody } from "@talos/client/lib/message-body";
+import { aiStateOf } from "@talos/client/lib/no-ai";
+import { waitingAgents } from "@talos/client/lib/outages";
+import { can, makesAgents, managesChannel } from "@talos/client/lib/permissions";
+import { settingsSectionNameKey } from "@talos/client/lib/personal-view";
+import { clientRoomOf, groupsAreClients } from "@talos/client/lib/portal";
+import { agentFaceWord, isOutOfOffice } from "@talos/client/lib/presence";
+import { recentDms } from "@talos/client/lib/recent";
+import { isRightHand, rightHandSeenKey } from "@talos/client/lib/right-hand";
+import { SERVER_PLACE_ICON } from "@talos/client/lib/server";
+import { shownName } from "@talos/client/lib/shown-name";
+import { inSidebarList, sidebarItemOrder, sidebarPlace } from "@talos/client/lib/sidebar-items";
+import { AGENT_SORTS, sortAgents, splitPinned } from "@talos/client/lib/sidebar-view";
+import { showsAdvanced } from "@talos/client/lib/simple-mode";
+import { badgeCount, looksUnread } from "@talos/client/lib/unread";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   type AgentColor,
   Avatar,
@@ -101,7 +101,7 @@ import {
   SkeletonGroup,
   selectionSkyUrl,
   subscribeBrand,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   type CSSProperties,
@@ -364,7 +364,7 @@ export function Sidebar() {
     .flatMap((s) => (s.work ? [`${s.agentId}:${s.work.state}`] : []))
     .sort()
     .join();
-  // The tab's title: "(3) DougBot", what the sidebar's numbers add up to (agents it doesn't list left out).
+  // The tab's title: "(3) TALOS", what the sidebar's numbers add up to (agents it doesn't list left out).
   const hiddenAgents = useMemo(() => hiddenAgentIds(org, dir.agents), [org, dir.agents]);
   useUnreadTitle(orgId, hiddenAgents);
   const dms = useDms(orgId);
@@ -467,7 +467,7 @@ export function Sidebar() {
   const ordered = (items: Agent[]) => sortAgents(items, view.agentSort, me.user.id, busy, lastActive);
   // Pinned hero: up to four agents pinned on top leave the list for a row of big faces under the
   // search. The rail keeps them as rows.
-  // DougBot: the right hand (the Doug, the team's chief) always first in the row, fixed; then the pinned ones.
+  // TALOS: the right hand (the Doug, the team's chief) always first in the row, fixed; then the pinned ones.
   const pinnedLoose = splitPinned(byGroup.ungrouped, pins.agents, (a) => a.id).top;
   // The redesign (docs/adr/doug-0055-redesign-vidro.md): no row of big faces. "Fixado" leads the list: the Doug, then up
   // to four agents the person pinned, as rows. The rail keeps them as rows of its own list.
@@ -715,7 +715,7 @@ export function Sidebar() {
   // The agents' rows, under the Agentes header in a team's workspace and with none in a personal one (ADR 0159).
   const agentRows = (
     <>
-      {/* DougBot: the right hand heads the faces on top, so the list doesn't name it twice. */}
+      {/* TALOS: the right hand heads the faces on top, so the list doesn't name it twice. */}
       {rightHand && (rail || personal) && (
         <RightHandRow
           rail={rail}
@@ -1065,7 +1065,7 @@ export function Sidebar() {
   );
   // The product's name on top: the client's, on a server deployed for one (ADR doug-0032).
   const brand = useSyncExternalStore(subscribeBrand, brandName, brandName);
-  // DougBot's head opens the workspace's own menu from the person's.
+  // TALOS's head opens the workspace's own menu from the person's.
   const headRef = useRef<HTMLDivElement>(null);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const accountActions = useRef<AccountActions | null>(null);
@@ -1132,7 +1132,7 @@ export function Sidebar() {
           </div>
         ) : (
           <>
-            {/* DougBot: the person on top (their face, name, the workspace under it, the bell beside), one menu for the
+            {/* TALOS: the person on top (their face, name, the workspace under it, the bell beside), one menu for the
                 workspaces and the account; no card at the foot repeating it. The rail has nothing on top: its list
                 starts there and the person, the bell, Go to… and the toggle are one card at its foot. */}
             {/* Search or ask (⌘K), then the five places (docs/adr/doug-0055-redesign-vidro.md). Every tool that had a
@@ -1161,7 +1161,7 @@ export function Sidebar() {
         onKeyDown={(e) => spaceEvent(e) && sidebarMenu.onKeyDown(e)}
         onContextMenu={(e) => spaceEvent(e) && sidebarMenu.onContextMenu(e)}
       >
-        {/* DougBot: the pinned faces lead the list and scroll away with it (like a chat app's pinned chats), so the
+        {/* TALOS: the pinned faces lead the list and scroll away with it (like a chat app's pinned chats), so the
             list below gets the room. */}
         {heroRow}
         {fixedBlock}
@@ -1211,7 +1211,7 @@ export function Sidebar() {
       {groupDialog && <GroupNameDialog purpose={groupDialog} onClose={() => setGroupDialog(null)} />}
       {deletingGroup && <DeleteGroupDialog group={deletingGroup} onClose={() => setDeletingGroup(null)} />}
 
-      {/* DougBot: no feedback row at the bottom (it went to DougBot's team); the list keeps the room. */}
+      {/* TALOS: no feedback row at the bottom (it went to TALOS's team); the list keeps the room. */}
       {/* No foot in a personal workspace (ADR 0159): the person, the bell and the collapse are on top. */}
       {!personal && (
         <div className="sidebar__foot">
@@ -1245,7 +1245,7 @@ export function Sidebar() {
               </span>
             </div>
           )}
-          {/* The foot's tools, as in a code editor's: Uso, and the owner's update when a newer DougBot is published
+          {/* The foot's tools, as in a code editor's: Uso, and the owner's update when a newer TALOS is published
               (docs/adr/doug-0063-update-from-the-app.md). The rail keeps them in its card below. */}
           {!rail && (
             <div className="sidebar__footbar">
@@ -2563,9 +2563,9 @@ function WorkspaceMenu({
   you,
 }: {
   summary: string | null;
-  /** DougBot's head: the person's own card ("Você") on the same full-screen menu. */
+  /** TALOS's head: the person's own card ("Você") on the same full-screen menu. */
   you?: { current: AccountActions | null };
-  /** Opened from elsewhere (DougBot's head: the person's menu), with no button of its own. */
+  /** Opened from elsewhere (TALOS's head: the person's menu), with no button of its own. */
   control?: { open: boolean; onOpenChange: (open: boolean) => void; anchor: RefObject<HTMLElement | null> };
 }) {
   const { t } = useTranslation();
@@ -2612,12 +2612,12 @@ function WorkspaceMenu({
         onOpenChange={setOpen}
         anchor={trigger}
         closeLabel={t("common.close")}
-        // DougBot: no pixel horizon under it; the workspace's logo, or the Doug drawn by code.
+        // TALOS: no pixel horizon under it; the workspace's logo, or the Doug drawn by code.
         mark={<OrgMark logo={org.logo} size={82} />}
         title={org.name}
         meta={
           <>
-            {/* With no button of its own (DougBot's head), where it lives is said here, before its counts. */}
+            {/* With no button of its own (TALOS's head), where it lives is said here, before its counts. */}
             {control && place && (
               <span className="sidebar__org-where">
                 <Icon name={SERVER_PLACE_ICON[place]} size={14} />
@@ -2628,7 +2628,7 @@ function WorkspaceMenu({
             {/* The agents the summary counts: the right hand isn't one of them, so no face beside "0 agents". */}
             {dir.agents.some((a) => !isRightHand(a)) && (
               <span className="sidebar__menu-crew">
-                {/* The bots drawn by code, the Doug first (DougBot's chief). */}
+                {/* The bots drawn by code, the Doug first (TALOS's chief). */}
                 {[...dir.agents]
                   .filter((a) => !isRightHand(a) || a.handle === "doug")
                   .sort(
@@ -2652,7 +2652,7 @@ function WorkspaceMenu({
 }
 
 /**
- * "Você" on the workspace's full-screen menu (DougBot's head): your face, name, @handle and how you appear, then your
+ * "Você" on the workspace's full-screen menu (TALOS's head): your face, name, @handle and how you appear, then your
  * status, profile, account settings and Sair. The dialogs live in the head's `AccountMenu`; this card runs them.
  */
 function YouOptions({ actions, onDone }: { actions: { current: AccountActions | null }; onDone: () => void }) {

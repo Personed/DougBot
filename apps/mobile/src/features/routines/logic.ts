@@ -10,11 +10,11 @@ import type {
   RoutineReport,
   RoutineTarget,
   RoutineTargetInput,
-} from "@dougbot/client";
-import { createsRoutinesFor } from "@dougbot/client/lib/audience";
-import type { RunStatus } from "@dougbot/client/lib/calendar";
-import { pausedFix, type RoutineFix, runPixels } from "@dougbot/client/lib/routine-view";
-import { matchesRoutineKind } from "@dougbot/client/lib/routines";
+} from "@talos/client";
+import { createsRoutinesFor } from "@talos/client/lib/audience";
+import type { RunStatus } from "@talos/client/lib/calendar";
+import { pausedFix, type RoutineFix, runPixels } from "@talos/client/lib/routine-view";
+import { matchesRoutineKind } from "@talos/client/lib/routines";
 import type { IconName } from "@/ui";
 import { defaultRule, fromApiRule, onceAt, onceRule, type RecurrenceRule, toApiRule } from "./rule";
 
@@ -88,7 +88,7 @@ export function routineTitle(r: Pick<Routine, "name" | "prompt"> & Partial<Pick<
 }
 
 /** Every N minutes for a routine kept as a cron (`*\/N * * * *`, no rule); null otherwise. */
-export { everyMinutes } from "@dougbot/client/lib/cron-words";
+export { everyMinutes } from "@talos/client/lib/cron-words";
 
 // ── The list ────────────────────────────────────────────────────────────────
 

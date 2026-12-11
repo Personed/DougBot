@@ -1,5 +1,5 @@
-import type { Agent } from "@dougbot/client";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
+import type { Agent } from "@talos/client";
+import { can, makesAgents } from "@talos/client/lib/permissions";
 import type { ConversationRow } from "../chats/logic";
 import { matches } from "../search/logic";
 

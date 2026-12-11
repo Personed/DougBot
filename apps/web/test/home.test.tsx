@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { type ApiClient, keys, type Mission, type Routine, type StartChoice, type WorkingRun } from "@dougbot/client";
-import { WORKING_POLL_MS } from "@dougbot/client/lib/working";
+import { type ApiClient, keys, type Mission, type Routine, type StartChoice, type WorkingRun } from "@talos/client";
+import { WORKING_POLL_MS } from "@talos/client/lib/working";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { showWorkspace } from "@/lib/start";
 import {
@@ -211,8 +211,17 @@ describe("Início", () => {
     const { api, state } = busy();
     const { router, services } = await renderApp(`/org/${ORG_ID}/home`, { api });
     await settle(4);
-    expect(screen().getByRole("heading", { level: 1 }).textContent).toMatch(/^(Bom dia|Boa tarde|Boa noite), Walter$/);
-    expect(document.querySelector(".ac-pagehead__meta")?.textContent).toBe(
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("TALOS Command Center");
+    expect(document.querySelector(".ac-pagehead__meta")?.textContent).toBe("Forged for autonomy");
+    expect([...document.querySelectorAll(".command-center__item > span")].map((item) => item.textContent)).toEqual([
+      "Operational Overview",
+      "Agents",
+      "Tasks",
+      "Runtime",
+      "Activity",
+      "Settings",
+    ]);
+    expect(document.querySelector(".command-center__item--active small")?.textContent).toBe(
       "4 coisas esperando você · 1 agente trabalhando",
     );
     // The sidebar names the home Conversas, the first of the glass redesign's places (docs/adr/doug-0055-redesign-vidro.md).
@@ -299,9 +308,7 @@ describe("Início", () => {
     state.connections = [];
     const { router } = await renderApp(`/org/${ORG_ID}/home`, { api: backend(state) });
     await settle(6);
-    expect(document.querySelector(".ac-pagehead__meta")?.textContent).toBe(
-      "Seu workspace está pronto. Comece por aqui.",
-    );
+    expect(document.querySelector(".ac-pagehead__meta")?.textContent).toBe("Forged for autonomy");
     // The card's three rows (ADR 0162): an AI, apps, people.
     const line = document.querySelector(".home-continue:not(.home-apps)") as HTMLElement;
     expect(line.textContent).toBe("Continue de onde parou · 1 de 3");
@@ -370,7 +377,7 @@ describe("the widgets row on Início (docs/adr/doug-0055-redesign-vidro.md, adde
     expect(pages()).toEqual([2, 2]);
     expect(screen().getAllByRole("tab", { name: /^Página / })).toHaveLength(2);
     // Início keeps what it held: the greeting, Personalizar and the start choice.
-    expect(screen().getByRole("heading", { level: 1 }).textContent).toMatch(/^(Bom dia|Boa tarde|Boa noite), /);
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("TALOS Command Center");
     expect(screen().getByRole("button", { name: "Personalizar" })).toBeTruthy();
   });
 });

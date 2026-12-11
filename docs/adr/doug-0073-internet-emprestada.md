@@ -8,10 +8,10 @@ amendments of 2026-11-26 (no daily cap) and 2026-11-27 (self-hosted servers)
 Some sites answer only visitors from their own country, or treat a datacenter address as a robot. The original
 project lets a person's own computer lend its connection: the workspace's computer, and on a self-hosted server this
 server's own computer and its reads of web pages, open websites through it, so sites see that person's location
-(ADR 0237, copied here as `docs/adr/0237-agents-use-a-persons-internet.md`). DougBot runs mostly self-hosted, on a
+(ADR 0237, copied here as `docs/adr/0237-agents-use-a-persons-internet.md`). TALOS runs mostly self-hosted, on a
 VPS used from the desktop app on someone's own computer: exactly the case the 2026-11-27 amendment is for.
 
-DougBot's main left the original project on 2026-11-10, so the feature is brought by hand, not merged, and three
+TALOS's main left the original project on 2026-11-10, so the feature is brought by hand, not merged, and three
 things differ from the original.
 
 ## Decision
@@ -20,20 +20,20 @@ Everything in ADR 0237 and its two amendments holds here, with these differences
 
 1. **Columns through `EXTRA_COLUMNS`, not migrations.** The original adds `machines.egress_share`, `egress_share_at`
    and `egress_via` (migration 0350), notifies owners of computers paired before (0351) and adds `egress_lent_at`
-   (0365). DougBot's numbered migrations stay the original's, so these go in `EXTRA_COLUMNS`
+   (0365). TALOS's numbered migrations stay the original's, so these go in `EXTRA_COLUMNS`
    (`packages/db/src/client.ts`): the first three columns in one `DO` block that also runs 0351's insert
    (`EGRESS_SHARE_NOTICE`) once, when the columns are added, and `egress_lent_at` as `ADD COLUMN IF NOT EXISTS`.
    The Drizzle schema (`packages/db/src/schema/machines.ts`) says the same.
 
 2. **The self-hosted notice runs at every start, guarded by a column.** The original tells the owners of lending
-   computers on a self-hosted server through a start task that runs once (`once: true`). DougBot has no such task,
+   computers on a self-hosted server through a start task that runs once (`once: true`). TALOS has no such task,
    so the same `DO` block adds `machines.egress_notice_due`, true for every person's computer paired before the
    columns existed, and `noticeLendingComputers` (`packages/engine/src/devices.ts`), called off the boot path where
    the server lends, notifies only those computers, clears the column as it reads it, and skips any computer whose
    owner was already told (0351's insert, in a workspace with its own computer). A later start tells nobody again.
 
 3. **Protocol numbers.** The original's `EGRESS_SHARE_PROTOCOL` is 81 and `EGRESS_PROXY_PROTOCOL` 95, after
-   protocols DougBot doesn't have. Here they are 70 and 71, the next free numbers after DougBot's 69. Nothing from
+   protocols TALOS doesn't have. Here they are 70 and 71, the next free numbers after TALOS's 69. Nothing from
    the original's protocols 70 to 94 is brought: the runner's `stream.starting`, task limits and problem reports
    that sit beside the original's hunks are left out.
 
@@ -42,7 +42,7 @@ at boot (`apps/server/src/start.ts`). Every server lends to its own computer, to
 with its own switch off, and to its own reads of web pages; a server whose computers a provisioner makes lends only to
 each workspace's managed computer.
 
-The apps follow the original where DougBot has the same screen: the switch on a computer's page (web, phone), Let it
+The apps follow the original where TALOS has the same screen: the switch on a computer's page (web, phone), Let it
 join and `/conectar` saying it lends, the inbox's once-only notice with Turn off, and the borrowing computer's line
 naming the lending one (its owner on the name's tip). The desktop app has no "Let the whole workspace use it" switch
 after pairing, so its internet row shows in a card of its own on the pairing's last screen (`InternetCardFor`, beside

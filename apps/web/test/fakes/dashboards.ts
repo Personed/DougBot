@@ -21,15 +21,15 @@ import type {
   WidgetStep,
   WidgetSuggestions,
   WidgetUpdate,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+} from "@talos/client";
+import { ApiError } from "@talos/client";
 import {
   chartBlockToWidgetSpec,
   type ExampleWords,
   exampleWidgetSpec,
   sizeToLayout,
   type WidgetSpec,
-} from "@dougbot/ui/widgets/spec";
+} from "@talos/ui/widgets/spec";
 import { clone, mockId } from "./context";
 
 export interface FakeDashboards {

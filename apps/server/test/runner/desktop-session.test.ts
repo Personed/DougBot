@@ -16,7 +16,7 @@ import {
 import { createConnection } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import type { AgentScope, MachineRequest, RunnerAccess } from "@dougbot/adapters/machine-protocol";
+import type { AgentScope, MachineRequest, RunnerAccess } from "@talos/adapters/machine-protocol";
 import { systemLauncher } from "../../runner/agent-users";
 import {
   KEEPER_STATE,
@@ -591,7 +591,7 @@ test("a step before X that is held up (a pipe in the HOME, a hung disk) is stopp
   expect(await t.desktops.ensure(dev)).toMatchObject({ started: true });
   const [look] = t.fake.of("agentes-look");
   expect(t.fake.kills).toContainEqual([look?.pid ?? 0, "SIGTERM"]);
-  expect(t.logs).toContainEqual(expect.stringContaining("writing the DougBot look was stopped after 0.03 s"));
+  expect(t.logs).toContainEqual(expect.stringContaining("writing the TALOS look was stopped after 0.03 s"));
   await t.desktops.stop(dev);
 
   // The prepare held up: that start fails, the display is free again, and the next start goes on.

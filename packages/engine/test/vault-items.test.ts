@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import { createVaultItem, deleteVaultItem, getVaultItem, listVault, updateVaultItem, type VaultAccess } from "../src";
 import { itemAad, openItemValue } from "../src/vault/seal";
 import { everythingStored, storedValue, type VaultFixture, vaultSetup } from "./vault-fixtures";

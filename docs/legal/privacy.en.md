@@ -7,7 +7,7 @@ Last updated on December 3, 2026.
 
 ## 1. Overview and roles
 
-This Policy explains which personal data DougBot processes, for what purpose, for how long, with whom it is shared, and how each person can exercise their rights under Law No. 13.709/2018 (LGPD) and, for people in the European Economic Area, the United Kingdom and California, under the GDPR, the UK GDPR and the California Consumer Privacy Act (CCPA/CPRA).
+This Policy explains which personal data TALOS processes, for what purpose, for how long, with whom it is shared, and how each person can exercise their rights under Law No. 13.709/2018 (LGPD) and, for people in the European Economic Area, the United Kingdom and California, under the GDPR, the UK GDPR and the California Consumer Privacy Act (CCPA/CPRA).
 
 There are two roles, and they must be clear:
 
@@ -15,7 +15,7 @@ There are two roles, and they must be clear:
 - **The Provider is the processor** of that data: it processes workspace content only to operate the installation, following the customer company's instructions and the Data Processing Addendum in Annex I, which applies without a separate signature.
 - **The Provider is the controller** of the account data it creates and keeps to give access to the Service (name, e-mail, credentials, sessions), and of the installation's security and operation data.
 
-DougBot is a hosted service shared by many workspaces. It runs on servers in {{serverLocation}}, and the Service ties every record to the workspace it belongs to, so one workspace's data is kept apart from another's. It is available on the web, in the Mac, Windows and Linux apps, in the iPhone and Android apps and in a browser extension, and this Policy covers all of them.
+TALOS is a hosted service shared by many workspaces. It runs on servers in {{serverLocation}}, and the Service ties every record to the workspace it belongs to, so one workspace's data is kept apart from another's. It is available on the web, in the Mac, Windows and Linux apps, in the iPhone and Android apps and in a browser extension, and this Policy covers all of them.
 
 ## 2. Data we process
 
@@ -115,13 +115,13 @@ Besides model providers, the installation may use external services. Each is tur
 - **The house voice on calls** (Qwen Audio, through Empirio Labs), paid in the media service's credits. It receives the call's audio, the agent's instructions and what was said on the call while the call lasts. The key stays on the server.
 {{/if}}
 {{#if svc.walletRelay}}
-- **Doug Wallet, through DougBot's relay** (dougbot.app). The workspace's credits, their top-ups (through Mercado Pago's checkout) and the paid services that aren't an agent's own AI reach their providers through DougBot's site, which keeps nothing of what passes through it, only what each call cost, per workspace. Once, to register, it receives this installation's address and version. Then, for each call a workspace pays with credits, it receives the workspace's identifier and what that service needs: the request and the references of an image or a video, and the finished file; a call's audio and the agent's instructions (the house voice, through Empirio Labs, or GPT-Live, through OpenAI); the questions put to the Jev router, with the stretches of conversation and the screens it needs (TypeSafe); the recordings to transcribe and the text an agent says on WhatsApp (the speech services); search terms, page addresses and place searches (Brave, Firecrawl, Google); and the requests of the reserve AI (DeepSeek), which carry the conversation it answers, and of the planner that guides an agent's browser (OpenRouter). A service the workspace has a key of its own for, or switched off, sends nothing this way.
+- **Doug Wallet, through TALOS's relay** (talos.app). The workspace's credits, their top-ups (through Mercado Pago's checkout) and the paid services that aren't an agent's own AI reach their providers through TALOS's site, which keeps nothing of what passes through it, only what each call cost, per workspace. Once, to register, it receives this installation's address and version. Then, for each call a workspace pays with credits, it receives the workspace's identifier and what that service needs: the request and the references of an image or a video, and the finished file; a call's audio and the agent's instructions (the house voice, through Empirio Labs, or GPT-Live, through OpenAI); the questions put to the Jev router, with the stretches of conversation and the screens it needs (TypeSafe); the recordings to transcribe and the text an agent says on WhatsApp (the speech services); search terms, page addresses and place searches (Brave, Firecrawl, Google); and the requests of the reserve AI (DeepSeek), which carry the conversation it answers, and of the planner that guides an agent's browser (OpenRouter). A service the workspace has a key of its own for, or switched off, sends nothing this way.
 {{/if}}
 {{#if svc.speech}}
 - **Voice transcription** through a speech service configured by the installation (AssemblyAI, ElevenLabs, Soniox, Groq, OpenAI or DeepInfra, in the order the installation tries them). It receives the voice message's audio. Agents that speak on WhatsApp with ElevenLabs send it the text they are about to say. A speech server of the installation's own, on the same network, sends nothing out.
 {{/if}}
 {{#if svc.push}}
-- **Phone notifications**, with the notice's text and the device token, sent{{#if svc.pushDirect}} straight to Firebase Cloud Messaging (Android) and the Apple Push Notification service (iPhone), with the installation's credentials{{/if}}{{#if svc.pushRelay}}{{#if svc.pushDirect}}, and, where the installation has no credentials for a platform,{{/if}} through DougBot's notification relay (dougbot.app), which every notice's text passes through{{/if}}.
+- **Phone notifications**, with the notice's text and the device token, sent{{#if svc.pushDirect}} straight to Firebase Cloud Messaging (Android) and the Apple Push Notification service (iPhone), with the installation's credentials{{/if}}{{#if svc.pushRelay}}{{#if svc.pushDirect}}, and, where the installation has no credentials for a platform,{{/if}} through TALOS's notification relay (talos.app), which every notice's text passes through{{/if}}.
 {{/if}}
 - **Browser notifications** (Web Push), encrypted and delivered by the browser's own notification service (Google, Mozilla or Apple), with the key the server generates.
 {{#if svc.composio}}
@@ -135,11 +135,11 @@ Besides model providers, the installation may use external services. Each is tur
 - **Error reports** to a Sentry-compatible server configured by the installation, from the server and, where an address is set for them, from browsers. The report carries the error, the stack, the version and internal identifiers, never message content, e-mails, IPs, cookies or tokens.
 {{/if}}
 {{#if svc.billing}}
-- **Billing**, through a separate service. When a person opens the plan and billing page, the server hands it, in a signed link, the workspace's name and identifier, the person's identifier, name, e-mail, role and language, and usage counts (members, agents, messages, channels, files, storage). DougBot stores no card numbers.
+- **Billing**, through a separate service. When a person opens the plan and billing page, the server hands it, in a signed link, the workspace's name and identifier, the person's identifier, name, e-mail, role and language, and usage counts (members, agents, messages, channels, files, storage). TALOS stores no card numbers.
 {{/if}}
 - **Hosting**: the servers the Service runs on, contracted by the Provider, in {{serverLocation}}.
 {{#if svc.telemetry}}
-- **Anonymous usage report** to the DougBot project, described in section 11.
+- **Anonymous usage report** to the TALOS project, described in section 11.
 {{/if}}
 
 The sub-processors that process data on the Customer's behalf are in Annex II, with each service, its purpose and its state.
@@ -187,11 +187,11 @@ The installation is in {{serverLocation}}. Model providers and the services in s
 ## 11. Anonymous usage report
 
 {{#if svc.telemetry}}
-The installation sends an anonymous usage report once a day to the DougBot project's own usage panel. The report carries counts and sizes: how many people, agents and computers exist, which models were used and how many tokens, the sizes of the machines and how much the agents' browsers carried. It never carries messages, files, names, e-mails, addresses, paths or identifiers of people, workspaces or computers. The only identifier is a random number created at the installation's first start.
+The installation sends an anonymous usage report once a day to the TALOS project's own usage panel. The report carries counts and sizes: how many people, agents and computers exist, which models were used and how many tokens, the sizes of the machines and how much the agents' browsers carried. It never carries messages, files, names, e-mails, addresses, paths or identifiers of people, workspaces or computers. The only identifier is a random number created at the installation's first start.
 
 Sending is **on by default** (it is an opt-out, and does not rest on consent), and the legal basis is legitimate interest under Art. 7, IX, of the LGPD: the project's interest in knowing how the software runs so it can maintain and fix it, with data that identifies no one.
 {{#if telemetryForced}}
-On DougBot's own servers the report cannot be turned off.
+On TALOS's own servers the report cannot be turned off.
 {{else}}
 To turn it off, the installation's owner sets `TELEMETRY=off` in the server's configuration or uses the switch in Settings › General. Turned off, nothing is sent. The server's `telemetry` command shows exactly what would be sent.
 {{/if}}
@@ -213,7 +213,7 @@ This installation has no waiting-list form, and nothing is collected that way.
 
 The Service uses a session cookie to keep the person signed in. The browser and the apps keep preferences on the device itself, such as language, theme, app icon and unsent message drafts. We use no advertising or cross-site tracking cookies.
 
-**Browser extension (DougBot):** the extension reads the URL, title, text selection, readable page text, visual annotations and screenshots of the open tab only when the person explicitly asks for it ("Use this page", "Annotate elements" or opening a chat link beside the conversation) or authorizes an agent to use tabs in the window. That data goes exclusively to the DougBot server configured by the person and is never sold, used for advertising or sent to third parties outside the providers configured by the workspace. In the browser's local `storage`, the extension stores only the chosen server address and extension preferences (tab grouping, idle tab cleanup and approval mode). Optional permissions (`debugger` and `notifications`) are requested only after explicit consent: while tab control is active, every step is visible with an immediate **Stop** button, access ends when the panel closes, agents ask for approval before irreversible actions (sending, paying, deleting or publishing) and never type or read passwords. All extension code is bundled locally with no remote code execution.
+**Browser extension (TALOS):** the extension reads the URL, title, text selection, readable page text, visual annotations and screenshots of the open tab only when the person explicitly asks for it ("Use this page", "Annotate elements" or opening a chat link beside the conversation) or authorizes an agent to use tabs in the window. That data goes exclusively to the TALOS server configured by the person and is never sold, used for advertising or sent to third parties outside the providers configured by the workspace. In the browser's local `storage`, the extension stores only the chosen server address and extension preferences (tab grouping, idle tab cleanup and approval mode). Optional permissions (`debugger` and `notifications`) are requested only after explicit consent: while tab control is active, every step is visible with an immediate **Stop** button, access ends when the panel closes, agents ask for approval before irreversible actions (sending, paying, deleting or publishing) and never type or read passwords. All extension code is bundled locally with no remote code execution.
 
 ## 14. Rights of the people whose data we process
 
@@ -302,9 +302,9 @@ The table shows, for each service, whether it is on in this installation, accord
 | Voice transcription | Turning audio into text | The voice message's audio | {{on:svc.speech}} |
 | Live voice | Speaking on a call | The call's audio | According to the workspace's key |
 | House voice (Empirio Labs) | Speaking on a call | The call's audio | {{on:svc.houseVoice}} |
-| DougBot wallet relay (Doug Wallet) | Paying in credits for the AI services that aren't an agent's own | What each service paid with credits needs, on its way to the provider | {{on:svc.walletRelay}} |
+| TALOS wallet relay (Doug Wallet) | Paying in credits for the AI services that aren't an agent's own | What each service paid with credits needs, on its way to the provider | {{on:svc.walletRelay}} |
 | Firebase and Apple (notifications) | Delivering the notice to the device | The notice's text and the device token | {{on:svc.pushDirect}} |
-| DougBot notification relay | Delivering the notice to the device | The notice's text and the device token | {{on:svc.pushRelay}} |
+| TALOS notification relay | Delivering the notice to the device | The notice's text and the device token | {{on:svc.pushRelay}} |
 | Browser notifications | Delivering the notice to the browser | The notice, encrypted | Always |
 | Service integrator (Composio) | Connecting e-mail and other apps | What the connector's call needs | {{on:svc.composio}} |
 | Semantic search | Finding texts by meaning | The indexed stretches | {{on:svc.embeddings}} |

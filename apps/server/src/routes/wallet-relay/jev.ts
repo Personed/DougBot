@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { Config } from "@dougbot/config";
-import { ValidationError } from "@dougbot/engine/errors";
-import { callJev, type JevKey, JevOffError, type JevState } from "@dougbot/engine/jev-key";
-import { JEV_RELAY_LIMITS, jevRelayRequest } from "@dougbot/engine/jev-relay";
-import { jevCostNanoUsd, jevCostOf } from "@dougbot/engine/router-jev";
+import type { Config } from "@talos/config";
+import { ValidationError } from "@talos/engine/errors";
+import { callJev, type JevKey, JevOffError, type JevState } from "@talos/engine/jev-key";
+import { JEV_RELAY_LIMITS, jevRelayRequest } from "@talos/engine/jev-relay";
+import { jevCostNanoUsd, jevCostOf } from "@talos/engine/router-jev";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import {
@@ -19,7 +19,7 @@ import {
 /**
  * Jev at the wallet relay (docs/adr/doug-0135-doug-wallet.md §8.4): `POST jev/systemone`, TypeSafe's request as written
  * (checked by `jevRelayRequest`, as the courtesy week's relay does, docs/adr/doug-0105-jev-courtesy-relay.md), for the
- * workspace `x-dougbot-org` names. Before Jev is called, the most the request can cost by its own content
+ * workspace `x-talos-org` names. Before Jev is called, the most the request can cost by its own content
  * (`jevRequestMostTokens` at Jev's price) is held against the workspace's wallet under its lock (§6), so a burst of
  * large requests on a small wallet is refused once their holds reach what it can spend (402 `no_credit`); the call is
  * made with this server's own Jev key, and what it cost (`jevCostOf`) is charged to the workspace's wallet beside the
@@ -29,11 +29,11 @@ import {
  *
  * One installation never turns Jev off for the others (§8.4): a relayed call reports into this server's own key memory
  * only that the key answered (`ok`), never an outage: a request one installation found TypeSafe answers 5xx to would
- * otherwise skip Jev for every DougBot workspace, and the server's own calls find a real outage by themselves. The
- * relay's calls together stay under `WALLET_RELAY_JEV_LIMITS.relayPerMinute`, so DougBot's own workspaces keep their
+ * otherwise skip Jev for every TALOS workspace, and the server's own calls find a real outage by themselves. The
+ * relay's calls together stay under `WALLET_RELAY_JEV_LIMITS.relayPerMinute`, so TALOS's own workspaces keep their
  * share of the key's own rate limit whatever the installations send. A refusal of one installation's
  * request (401, 403, credit words in an error) or a limit its burst hit (429) is that installation's alone, remembered
- * here per installation (`held`), and answered to it without calling until it passes. Only the models DougBot's own
+ * here per installation (`held`), and answered to it without calling until it passes. Only the models TALOS's own
  * features send are relayed (`walletRelayJevModels`).
  */
 export interface WalletRelayJevDeps {
@@ -50,7 +50,7 @@ const PASSED_HEADERS = ["typesafe-danger-zone-images"];
  * Calls per installation, every workspace together: the courtesy relay's limits, a busy server's peaks. And every
  * installation together (`relayPerMinute`, per relay process): TypeSafe limits the key, not the caller, and this code
  * doesn't know the key's own limit, so a constant: two and a half busy installations' peaks, well below what a key
- * that serves DougBot's own workspaces takes, so their calls never meet the key's limit for an installation's burst.
+ * that serves TALOS's own workspaces takes, so their calls never meet the key's limit for an installation's burst.
  */
 export const WALLET_RELAY_JEV_LIMITS = {
   perMinute: JEV_RELAY_LIMITS.perMinute,
@@ -59,7 +59,7 @@ export const WALLET_RELAY_JEV_LIMITS = {
 } as const;
 
 /**
- * A relayed request's body at most. The largest DougBot's own features send is a screen judgment: a screenshot (JPEG at
+ * A relayed request's body at most. The largest TALOS's own features send is a screen judgment: a screenshot (JPEG at
  * quality 70; the busiest page measured at 4K is about 250 KB, a third more as base64) with a page of state. 2 MiB is
  * six times that; the courtesy relay's 8 MiB is never needed here.
  */
@@ -89,7 +89,7 @@ export const WALLET_RELAY_JEV_REFUSED_HOLD_MS = 5 * 60_000;
 const RATE_LIMITED_HOLD_MS = 10_000;
 
 /**
- * The Jev models DougBot's own features send, the only ones relayed: the judge and the router ask `jev-latest`, the
+ * The Jev models TALOS's own features send, the only ones relayed: the judge and the router ask `jev-latest`, the
  * screen judgments `JEV_VISION_MODEL` (`jev-preview` unless this server sets another).
  */
 export function walletRelayJevModels(config: Pick<Config, "JEV_VISION_MODEL">): ReadonlySet<string> {
@@ -139,17 +139,17 @@ export function walletRelayJevRoutes(deps: WalletRelayDeps) {
       throw error;
     }
     if (!models.has(request.model)) {
-      return relayError(c, 400, "invalid_request", "model must be one DougBot's features use");
+      return relayError(c, 400, "invalid_request", "model must be one TALOS's features use");
     }
     const hold = held.get(installation);
     if (hold && hold.until > Date.now()) {
       if (hold.why === "rate_limited") return limited(c, new Date(hold.until));
-      return relayError(c, 503, "jev_unavailable", "Jev isn't answering through DougBot right now", {
+      return relayError(c, 503, "jev_unavailable", "Jev isn't answering through TALOS right now", {
         retryable: true,
       });
     }
     if (hold) held.delete(installation);
-    // Every installation together, after its own: DougBot's own workspaces keep their share of the key's limit.
+    // Every installation together, after its own: TALOS's own workspaces keep their share of the key's limit.
     const relayWide = await deps.rateLimiter.consume("wallet-relay:jev:all", WALLET_RELAY_JEV_LIMITS.relayPerMinute);
     if (!relayWide.allowed) return limited(c, relayWide.resetAt);
     // The most this request can cost, held under the wallet's lock before Jev hears it (§6).
@@ -229,7 +229,7 @@ export function walletRelayJevRoutes(deps: WalletRelayDeps) {
       // Our own key's trouble, or this installation's refusal held: it reads as an outage and its next step decides.
       const off = error instanceof JevOffError;
       deps.log?.warn("wallet relay: Jev didn't answer", { off, error: off ? undefined : String(error) });
-      return relayError(c, 503, "jev_unavailable", "Jev isn't answering through DougBot right now", {
+      return relayError(c, 503, "jev_unavailable", "Jev isn't answering through TALOS right now", {
         retryable: true,
       });
     }
@@ -243,7 +243,7 @@ export function walletRelayJevRoutes(deps: WalletRelayDeps) {
 
 /**
  * The most input tokens a relayed request can be billed for, by its own content (`JEV_HOLD_RULES`). A 400
- * `ValidationError` for what DougBot's features never send: an asset other than a JPEG or PNG in `data_base64`, an
+ * `ValidationError` for what TALOS's features never send: an asset other than a JPEG or PNG in `data_base64`, an
  * image whose size can't be read or is past the side limit, more images than the limit.
  */
 export function jevRequestMostTokens(request: Record<string, unknown>): number {

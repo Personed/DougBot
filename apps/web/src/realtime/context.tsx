@@ -13,7 +13,7 @@ import type {
   SecretRequest,
   ThreadInfo,
   VoiceDroppedEvent,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   ApiError,
   applyBrowserHandoff,
@@ -94,17 +94,17 @@ import {
   unmarkStopping,
   useIssueLive,
   useSendWaiting,
-} from "@dougbot/client";
-import { type AgentUnavailableEvent, isAgentUnavailable } from "@dougbot/client/lib/audience";
-import { newerBlockState } from "@dougbot/client/lib/blocks";
-import { deviceWaitEventOf } from "@dougbot/client/lib/devices";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { formatPercent } from "@dougbot/client/lib/format";
-import { isReturnLine } from "@dougbot/client/lib/notices";
-import { nextMonthIso, usageWhen } from "@dougbot/client/lib/plan-usage";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { playSound, soundForEvent } from "@dougbot/client/lib/sounds";
-import { playAgentReaction } from "@dougbot/ui";
+} from "@talos/client";
+import { type AgentUnavailableEvent, isAgentUnavailable } from "@talos/client/lib/audience";
+import { newerBlockState } from "@talos/client/lib/blocks";
+import { deviceWaitEventOf } from "@talos/client/lib/devices";
+import { knownErrorText } from "@talos/client/lib/errors";
+import { formatPercent } from "@talos/client/lib/format";
+import { isReturnLine } from "@talos/client/lib/notices";
+import { nextMonthIso, usageWhen } from "@talos/client/lib/plan-usage";
+import { useSeat } from "@talos/client/lib/seat-context";
+import { playSound, soundForEvent } from "@talos/client/lib/sounds";
+import { playAgentReaction } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { type ReactNode, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";

@@ -1,17 +1,17 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   applyMemoryCleanup,
   latestMemoryCleanupProposal,
   proposeMemoryCleanup,
   revertMemoryCleanup,
-} from "@dougbot/engine/context/memory-cleanup";
+} from "@talos/engine/context/memory-cleanup";
 import {
   dismissSkillSuggestion,
   getMemoryReviewSettings,
   saveSkillSuggestion,
   setMemoryReviewSettings,
-} from "@dougbot/engine/context/memory-review";
-import { MisconfiguredError } from "@dougbot/engine/errors";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/context/memory-review";
+import { MisconfiguredError } from "@talos/engine/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Knowledge"];

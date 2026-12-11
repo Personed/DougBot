@@ -1,5 +1,5 @@
-import { useIssues, useOverview, useVideoReviews, useWhatsApp, useWhatsAppChats } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+import { useIssues, useOverview, useVideoReviews, useWhatsApp, useWhatsAppChats } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -152,7 +152,7 @@ export function openTool(tool: ToolDef) {
 const TILE = 60;
 const GLYPH = 22;
 const PIN = 18;
-/** The pills' height: a finger's target, round ends (as the kit's own buttons on dougbot.app). */
+/** The pills' height: a finger's target, round ends (as the kit's own buttons on talos.app). */
 const PILL = 44;
 /** The room the sheet leaves on both sides of the pills' row, all together (26 a side, as laid out at 320). */
 const SHEET_SIDES = 52;

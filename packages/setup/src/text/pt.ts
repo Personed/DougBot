@@ -24,7 +24,7 @@ export const pt: Text = {
       `Uma opção está sem valor, ou com um valor que ela não aceita (${message}). Rode com --help para ver as opções.`,
     unexpected: (message) => `Há um texto solto no comando (${message}). Rode com --help para ver as opções.`,
     lang: "--lang é pt ou en.",
-    langEnv: "DOUGBOT_LANG é pt ou en.",
+    langEnv: "TALOS_LANG é pt ou en.",
     network: "--network é tailscale, domain ou local.",
     email: "--email é skip, smtp ou api.",
     computer: "--computer é yes ou no.",
@@ -36,13 +36,13 @@ export const pt: Text = {
   },
 
   help: (guide, tag, hostname, apiUrl, sender, keys, simpleUser, requirements) =>
-    `Instalação do DougBot: o seu próprio DougBot, com Docker, na pasta atual.
+    `Instalação do TALOS: o seu próprio TALOS, com Docker, na pasta atual.
 
-Uso: curl -fsSL https://dougbot.app/install | sh -s -- [opções]
+Uso: curl -fsSL https://talos.app/install | sh -s -- [opções]
 
 Ele pergunta só o que precisa e preenche só o que falta, então rodar de novo não estraga nada.
 
-  --lang <pt|en>                      O idioma da instalação. Sem a opção: DOUGBOT_LANG, senão o
+  --lang <pt|en>                      O idioma da instalação. Sem a opção: TALOS_LANG, senão o
                                       idioma deste computador, e português quando ele não diz nenhum.
   --network <tailscale|domain|local>  Como as pessoas acessam. local (o padrão): http://localhost, só
                                       nesta máquina (num servidor, por um túnel SSH). tailscale:
@@ -70,13 +70,13 @@ Ele pergunta só o que precisa e preenche só o que falta, então rodar de novo 
                                       os agentes como o usuário ${simpleUser}, sem sudo
   --requirements <all|none|lista>     O que instalar para os agentes quando faltar, sem perguntar:
                                       ${requirements} (padrão: pergunta uma vez, sim)
-  --telemetry <on|off>                Enviar estatísticas de uso anônimas ao DougBot (padrão on)
+  --telemetry <on|off>                Enviar estatísticas de uso anônimas ao TALOS (padrão on)
   --typesafe-key <chave>              Chave da TypeSafe para o Jev, ou uma chave da OpenRouter
                                       (sk-or-…), opcional (${keys})
   --owner-claim <sha256>              Para um servidor que você monta para outra pessoa: o SHA-256
                                       (64 hex) do código do link do dono, como OWNER_CLAIM_SHA256. Só
                                       <endereço>/owner#claim=<código> cria a primeira conta.
-  --invite <código>                   O código do convite do DougBot que trouxe esta instalação, como
+  --invite <código>                   O código do convite do TALOS que trouxe esta instalação, como
                                       TELEMETRY_INVITE: o relatório diário de uso leva o código, e quem
                                       convidou vê as contagens deste servidor. Nunca nomes ou conteúdo.
   --operator-port <porta>             Liga a API de operador, para a sua própria automação: um
@@ -91,8 +91,8 @@ Ele pergunta só o que precisa e preenche só o que falta, então rodar de novo 
                                       na saída de erro
   -h, --help
 
-Toda opção também pode vir do ambiente: DOUGBOT_SETUP_<OPÇÃO>, como
-DOUGBOT_SETUP_TAILSCALE_KEY=tskey-auth-… Sem um terminal, as respostas são lidas uma por linha da
+Toda opção também pode vir do ambiente: TALOS_SETUP_<OPÇÃO>, como
+TALOS_SETUP_TAILSCALE_KEY=tskey-auth-… Sem um terminal, as respostas são lidas uma por linha da
 entrada padrão, e uma linha vazia ou o fim da entrada fica com o padrão.
 
 Guia: ${guide}`,
@@ -102,11 +102,11 @@ Guia: ${guide}`,
       "isso é um token de API. Cole uma chave de acesso (tskey-auth-…) ou um segredo de cliente OAuth (tskey-client-…).",
     tailscaleKey:
       "isso não é uma chave do Tailscale: ela começa com tskey-auth- (ou tskey-client-, no caso de um segredo de cliente OAuth) e não tem espaços.",
-    tag: "uma tag é escrita assim: tag:dougbot.",
-    hostname: "o nome do aparelho só tem letras minúsculas, números e hífens, como dougbot.",
+    tag: "uma tag é escrita assim: tag:talos.",
+    hostname: "o nome do aparelho só tem letras minúsculas, números e hífens, como talos.",
     domainTailnet: "um nome ts.net vem do Tailscale: escolha Tailscale.",
     domainAddress: (localChoice) =>
-      `um endereço IP não consegue certificado HTTPS, e o DougBot não abre sem ele. Use um domínio (um subdomínio de um que você já tem serve), ou pare aqui (Ctrl-C), rode a instalação de novo e escolha o Tailscale (HTTPS privado, sem precisar de domínio) ou "${localChoice}", que você acessa do seu computador por um túnel SSH.`,
+      `um endereço IP não consegue certificado HTTPS, e o TALOS não abre sem ele. Use um domínio (um subdomínio de um que você já tem serve), ou pare aqui (Ctrl-C), rode a instalação de novo e escolha o Tailscale (HTTPS privado, sem precisar de domínio) ou "${localChoice}", que você acessa do seu computador por um túnel SSH.`,
     domain: "isso não é um domínio como chat.exemplo.com.",
     smtpUrl:
       "isso não é um endereço SMTP como smtps://usuario:senha@smtp.exemplo.com:465 (caracteres especiais no usuário e na senha vão codificados, com %).",
@@ -119,8 +119,8 @@ Guia: ${guide}`,
       `a chave não está inteira. Copie de novo em ${keys}, ou em ${openRouterKeys} se for uma chave da OpenRouter.`,
   },
 
-  envHeader: (guide) => `# Configurações do DougBot, gravadas pelo instalador (pode rodar de novo sem medo). O guia:
-# ${guide}. O DOUGBOT_SECRET protege as chaves guardadas no
+  envHeader: (guide) => `# Configurações do TALOS, gravadas pelo instalador (pode rodar de novo sem medo). O guia:
+# ${guide}. O TALOS_SECRET protege as chaves guardadas no
 # banco de dados: faça uma cópia dele separada do banco e nunca o troque.
 `,
 
@@ -135,7 +135,7 @@ Guia: ${guide}`,
       `Crie uma nova em ${keys} (botão "Generate auth key") e rode a instalação de novo com ela: --network tailscale --tailscale-key tskey-auth-….`,
     keyMissingError: "O Tailscale precisa de uma chave para colocar este servidor na sua rede.",
     keyMissingFix: (keys) =>
-      `Crie uma em ${keys} (botão "Generate auth key") e passe para a instalação: --tailscale-key tskey-auth-… (ou DOUGBOT_SETUP_TAILSCALE_KEY). Num terminal, a instalação também entra por um link.`,
+      `Crie uma em ${keys} (botão "Generate auth key") e passe para a instalação: --tailscale-key tskey-auth-… (ou TALOS_SETUP_TAILSCALE_KEY). Num terminal, a instalação também entra por um link.`,
     approvalError: "Este servidor está esperando aprovação na sua rede do Tailscale.",
     approvalFix: (machines) =>
       `Abra ${machines}, ache o servidor marcado como "Needs approval" e escolha Approve no menu … dele. Uma chave já pré-aprovada pula este passo.`,
@@ -178,13 +178,13 @@ Guia: ${guide}`,
     nobodySignedIn: (minutes) => `Ninguém entrou no Tailscale em ${minutes} minutos.`,
     newLinkFix: "Rode a instalação de novo e escolha Tailscale: aparece um link novo.",
     signedIn: "Você entrou no Tailscale",
-    goingOn: (why) => `${why} O DougBot vai ligar sem o Tailscale.`,
+    goingOn: (why) => `${why} O TALOS vai ligar sem o Tailscale.`,
     laterTitle: "O Tailscale ficou para depois",
     upHere: (url, tunnel) =>
-      `O DougBot está no ar só nesta máquina, em ${url}. Se isto é um servidor, abra no seu computador por um túnel SSH:\n$ ${tunnel}`,
-    upBefore: (url) => `O DougBot está no ar pelo acesso de antes, em ${url}.`,
+      `O TALOS está no ar só nesta máquina, em ${url}. Se isto é um servidor, abra no seu computador por um túnel SSH:\n$ ${tunnel}`,
+    upBefore: (url) => `O TALOS está no ar pelo acesso de antes, em ${url}.`,
     again: (command) => `Para tentar o Tailscale de novo, rode a instalação e escolha Tailscale:\n$ ${command}`,
-    endsWithout: "O DougBot está no ar, sem o Tailscale",
+    endsWithout: "O TALOS está no ar, sem o Tailscale",
     canceledWithout: (command) =>
       `Para instalar sem o Tailscale, rode a instalação de novo e escolha "Só nesta máquina" (--network local):\n$ ${command}`,
     canceledBefore: (command) =>
@@ -248,7 +248,7 @@ Guia: ${guide}`,
     anImage: "uma imagem",
     refusedError: (image) => `O Docker não conseguiu baixar ${image}: o repositório recusou.`,
     refusedFix: (registry) =>
-      `A imagem pode ser privada: entre com docker login ${registry} (com um token que pode ler pacotes), ou coloque em DOUGBOT_IMAGE, no .env, uma imagem que este computador consiga baixar. Depois rode a instalação de novo.`,
+      `A imagem pode ser privada: entre com docker login ${registry} (com um token que pode ler pacotes), ou coloque em TALOS_IMAGE, no .env, uma imagem que este computador consiga baixar. Depois rode a instalação de novo.`,
     found: (engine, compose) => `Docker ${engine} com Compose ${compose}`,
     runAgain: "Rode a instalação de novo.",
     upFailed: (why) => `O comando docker compose up falhou: ${why}`,
@@ -261,7 +261,7 @@ Guia: ${guide}`,
     roomDesktop:
       "Aqui o Docker tem um disco só dele. Docker Desktop: aumente em Settings › Resources › Virtual disk limit. Colima: colima stop e depois colima start --disk 40. OrbStack: libere espaço neste computador. docker system prune apaga imagens sem uso",
     lowError: (free, need) =>
-      `Falta espaço em disco: o Docker tem ${free} GB livres, e baixar o DougBot precisa de uns ${need} GB.`,
+      `Falta espaço em disco: o Docker tem ${free} GB livres, e baixar o TALOS precisa de uns ${need} GB.`,
     lowFix: (room) => `${room}. Depois rode a instalação de novo: suas respostas ficam guardadas no .env.`,
     fullError: "Esta máquina ficou sem espaço em disco (No space left on device).",
     fullFix: (room) => `${room}. Depois rode a instalação de novo.`,
@@ -276,29 +276,29 @@ Guia: ${guide}`,
       `Corrija esses valores no .env e rode a instalação de novo. O comando docker compose logs ${service} mostra a mensagem inteira.`,
     passwordError: "O banco de dados daqui é de uma instalação anterior e recusa a senha (POSTGRES_PASSWORD) do .env.",
     passwordFix: (user, service) =>
-      `Seus dados continuam aí. O melhor: coloque de volta nesta pasta o .env da instalação anterior (ele também tem o DOUGBOT_SECRET que abre as suas chaves salvas) e rode a instalação de novo. Se esse arquivo se perdeu, passe a senha nova para o banco: docker compose exec postgres psql -U ${user} -d postgres -c '\\password ${user}' (digite o POSTGRES_PASSWORD do .env) e depois docker compose up -d --force-recreate ${service}. As chaves de IA salvas antes disso precisam ser digitadas de novo.`,
+      `Seus dados continuam aí. O melhor: coloque de volta nesta pasta o .env da instalação anterior (ele também tem o TALOS_SECRET que abre as suas chaves salvas) e rode a instalação de novo. Se esse arquivo se perdeu, passe a senha nova para o banco: docker compose exec postgres psql -U ${user} -d postgres -c '\\password ${user}' (digite o POSTGRES_PASSWORD do .env) e depois docker compose up -d --force-recreate ${service}. As chaves de IA salvas antes disso precisam ser digitadas de novo.`,
     upstreamFolderError: (dir) =>
-      `${dir} é uma instalação do projeto original (github.com/agentes-chat/agentes-chat), e o DougBot não abre o banco de dados dela: os bancos dos dois projetos se separaram em novembro de 2026.`,
+      `${dir} é uma instalação do projeto original (github.com/agentes-chat/agentes-chat), e o TALOS não abre o banco de dados dela: os bancos dos dois projetos se separaram em novembro de 2026.`,
     upstreamFolderFix:
-      "Nada aqui foi mudado, e essa instalação continua funcionando como está. Instale o DougBot numa pasta só dele: rode o instalador de novo sem --dir (ele instala em ~/dougbot, ou /opt/dougbot como root), ou com --dir e uma pasta vazia.",
+      "Nada aqui foi mudado, e essa instalação continua funcionando como está. Instale o TALOS numa pasta só dele: rode o instalador de novo sem --dir (ele instala em ~/talos, ou /opt/talos como root), ou com --dir e uma pasta vazia.",
     otherBuildError:
-      "O banco de dados desta pasta foi criado por outra versão (o projeto original, github.com/agentes-chat/agentes-chat, ou um fork dele), e o DougBot não consegue abri-lo: os bancos se separaram.",
+      "O banco de dados desta pasta foi criado por outra versão (o projeto original, github.com/agentes-chat/agentes-chat, ou um fork dele), e o TALOS não consegue abri-lo: os bancos se separaram.",
     otherBuildFix: (service) =>
-      `Seus dados continuam intactos. Libere as portas com docker compose stop ${service} nesta pasta e instale o DougBot numa pasta só dele: rode o instalador de novo com --dir ~/dougbot (ou outra pasta vazia). Para voltar a rodar o projeto original aqui, recoloque o arquivo do compose dele: curl -fsSLO https://agentes.chat/install/docker-compose.yml e depois docker compose up -d.`,
+      `Seus dados continuam intactos. Libere as portas com docker compose stop ${service} nesta pasta e instale o TALOS numa pasta só dele: rode o instalador de novo com --dir ~/talos (ou outra pasta vazia). Para voltar a rodar o projeto original aqui, recoloque o arquivo do compose dele: curl -fsSLO https://agentes.chat/install/docker-compose.yml e depois docker compose up -d.`,
     healthError: (seconds) => `O app não respondeu em /api/health depois de ${seconds} segundos.`,
     healthFix: (service) =>
       `O comando docker compose logs ${service} mostra o motivo. Depois de resolver, rode a instalação de novo (--timeout espera mais).`,
-    starting: "Ligando o DougBot (docker compose up -d)",
+    starting: "Ligando o TALOS (docker compose up -d)",
     startingDetail: "Na primeira vez ele baixa cerca de 1,5 GB, que ocupam uns 6 GB de disco.",
-    startingPrivately: "Ligando o DougBot primeiro só para você (docker compose up -d)",
-    up: (version) => `DougBot ${version} está no ar`,
-    upHere: (version) => `DougBot ${version} está no ar, por enquanto só neste servidor`,
-    waiting: "Esperando o DougBot responder",
+    startingPrivately: "Ligando o TALOS primeiro só para você (docker compose up -d)",
+    up: (version) => `TALOS ${version} está no ar`,
+    upHere: (version) => `TALOS ${version} está no ar, por enquanto só neste servidor`,
+    waiting: "Esperando o TALOS responder",
   },
 
   telemetry: {
     text: [
-      "Enviar estatísticas de uso anônimas ao DougBot: contagens como pessoas, agentes,",
+      "Enviar estatísticas de uso anônimas ao TALOS: contagens como pessoas, agentes,",
       "tamanho das máquinas, tokens de IA usados e o volume de dados que os navegadores dos agentes enviam e",
       "recebem. Nunca mensagens, arquivos, nomes ou sites.",
     ],
@@ -314,7 +314,7 @@ Guia: ${guide}`,
     ok: "Jev: chave conferida",
     noCredit: (where) =>
       `Jev: a chave funciona, mas está sem crédito. Coloque crédito em ${where} e o Jev começa sozinho.`,
-    unchecked: (who) => `Jev: a ${who} não respondeu, então a chave não foi conferida. O DougBot confere quando usar.`,
+    unchecked: (who) => `Jev: a ${who} não respondeu, então a chave não foi conferida. O TALOS confere quando usar.`,
   },
 
   computer: {
@@ -336,22 +336,22 @@ Guia: ${guide}`,
       `Rode como root, nesta pasta (curl -fsSL ${url} | sudo sh -s -- --dir ${dir} --computer yes), ou ${later}.`,
     systemdError: "O computador dos agentes roda como um serviço do sistema, e o systemd não está rodando aqui.",
     connectedError:
-      "Esta máquina já está ligada a um DougBot como computador, então não pode ser também o computador deste servidor.",
+      "Esta máquina já está ligada a um TALOS como computador, então não pode ser também o computador deste servidor.",
     connectedFix: (later) => `A ligação atual continua como está. Então ${later}.`,
     noApt: "Esta máquina não tem apt-get, então os programas de tela e navegador dos agentes ficariam por sua conta.",
     smallMemory: (gb) =>
       `Esta máquina tem ${gb} GB de memória. A tela de cada agente usa uns 0,2 GB, e o navegador dele mais 0,6 GB.`,
     conflictError: (setting) =>
-      `O DougBot não liga com o código desta máquina (HOST_COMPUTER_TOKEN no .env) e ${setting} ao mesmo tempo.`,
+      `O TALOS não liga com o código desta máquina (HOST_COMPUTER_TOKEN no .env) e ${setting} ao mesmo tempo.`,
     conflictFix: (setting) => `Coloque ${setting} no .env, ou rode a instalação de novo com --computer no.`,
     simpleWhy: (user) => [
       "Esta máquina não consegue dar um usuário próprio a cada agente: o systemd dela não foi feito com BPF_FRAMEWORK (o do Ubuntu não é; o do Debian 13 é).",
       `No modo simples, todos os agentes trabalham como um único usuário, ${user}, sem sudo: eles veem as pastas uns dos outros, mas não as suas nem as do servidor.`,
     ],
-    offError: "O DougBot está rodando sem o código desta máquina (HOST_COMPUTER_TOKEN no .env).",
+    offError: "O TALOS está rodando sem o código desta máquina (HOST_COMPUTER_TOKEN no .env).",
     offFix: "Rode docker compose up -d --force-recreate e depois a instalação de novo.",
     tokenRefusedError:
-      "O DougBot recusou o código desta máquina: o arquivo host-computer-token e o HOST_COMPUTER_TOKEN do .env são diferentes.",
+      "O TALOS recusou o código desta máquina: o arquivo host-computer-token e o HOST_COMPUTER_TOKEN do .env são diferentes.",
     tokenRefusedFix: "Rode a instalação de novo: ela grava o arquivo a partir do .env.",
     noTokenError: "O computador dos agentes não consegue ler o código dele, no arquivo host-computer-token.",
     skipped: (why) => `Computador dos agentes: pulado. ${why}`,
@@ -373,21 +373,21 @@ Guia: ${guide}`,
     commandsAsk: "Eles também podem rodar comandos aqui?",
     commandsWhy: "Os comandos rodam como você e alcançam os seus arquivos.",
     removing:
-      "Esta máquina deixa de ser o computador dos agentes quando o DougBot reiniciar. Para apagar o que rodava os agentes aqui:",
+      "Esta máquina deixa de ser o computador dos agentes quando o TALOS reiniciar. Para apagar o que rodava os agentes aqui:",
 
     userError: (user, why) => `Não consegui criar o usuário ${user}: ${why}`,
     userFix: (user) =>
-      `Crie você mesmo (useradd -m -s /bin/bash ${user}) e rode a instalação de novo: o DougBot já está no ar.`,
+      `Crie você mesmo (useradd -m -s /bin/bash ${user}) e rode a instalação de novo: o TALOS já está no ar.`,
     servicesError: (user, why) => `Os serviços do usuário ${user} não ligaram (loginctl enable-linger ${user}): ${why}`,
     noBus: (bus) => `não existe ${bus}`,
-    servicesFix: "Confira se o systemd-logind roda aqui e rode a instalação de novo: o DougBot já está no ar.",
+    servicesFix: "Confira se o systemd-logind roda aqui e rode a instalação de novo: o TALOS já está no ar.",
     downloadError: (url, why) => `Não consegui baixar o instalador do computador dos agentes em ${url}: ${why}`,
-    downloadFix: "Rode a instalação de novo: o DougBot já está no ar.",
+    downloadFix: "Rode a instalação de novo: o TALOS já está no ar.",
     installing: (list) => `Instalando para os agentes: ${list}`,
     installingDetail: "Na primeira vez leva alguns minutos.",
     installError: (why) => `Não consegui instalar o que os agentes precisam: ${why}`,
     installFix: (command) =>
-      `Resolva o que as linhas acima dizem e rode a instalação de novo (ou ${command}): o DougBot já está no ar.`,
+      `Resolva o que as linhas acima dizem e rode a instalação de novo (ou ${command}): o TALOS já está no ar.`,
     installed: (list) => `Instalado para os agentes: ${list}`,
     checking: (what) => `Conferindo ${what} como computador dos seus agentes`,
     ready: (what) => `Computador dos agentes: ${what}`,
@@ -397,10 +397,10 @@ Guia: ${guide}`,
     settingUpDetail:
       "Um usuário e uma tela para cada um, e os programas que eles precisam: na primeira vez leva alguns minutos.",
     setupError: (why) => `Não consegui preparar o computador dos agentes: ${why}`,
-    setupFix: "Resolva o que as linhas acima dizem e rode a instalação de novo: o DougBot já está no ar.",
-    waiting: (what) => `Esperando ${what} responder ao DougBot`,
+    setupFix: "Resolva o que as linhas acima dizem e rode a instalação de novo: o TALOS já está no ar.",
+    waiting: (what) => `Esperando ${what} responder ao TALOS`,
     silent: (where) =>
-      `Computador dos agentes: preparado, mas ainda não respondeu ao DougBot. Ele continua tentando. O registro dele: ${where}`,
+      `Computador dos agentes: preparado, mas ainda não respondeu ao TALOS. Ele continua tentando. O registro dele: ${where}`,
   },
 
   requirements: {
@@ -411,13 +411,13 @@ Guia: ${guide}`,
     desktop: "Uma tela para cada agente (Xtigervnc e XFCE, uns 300 MB)",
     box: "Uma caixa de proteção para o computador dos agentes (bubblewrap, passt e nftables: as ferramentas de programação deles trabalham com acesso total lá dentro, com segurança)",
     missingApt: (names) =>
-      `Não foi instalado: ${names}. O instalador de programas do sistema não conseguiu (veja acima). O DougBot funciona, e os agentes daqui ficam sem isso até você instalar o que falta e rodar a instalação de novo.`,
+      `Não foi instalado: ${names}. O instalador de programas do sistema não conseguiu (veja acima). O TALOS funciona, e os agentes daqui ficam sem isso até você instalar o que falta e rodar a instalação de novo.`,
     missingAptMany: (names) =>
-      `Não foram instalados: ${names}. O instalador de programas do sistema não conseguiu (veja acima). O DougBot funciona, e os agentes daqui ficam sem esses itens até você instalar o que falta e rodar a instalação de novo.`,
+      `Não foram instalados: ${names}. O instalador de programas do sistema não conseguiu (veja acima). O TALOS funciona, e os agentes daqui ficam sem esses itens até você instalar o que falta e rodar a instalação de novo.`,
     missingNoApt: (names) =>
-      `Não foi instalado: ${names}. O instalador dos computadores usa o apt, que esta máquina não tem. O DougBot funciona, e os agentes daqui ficam sem isso: o Debian ou o Ubuntu trazem tudo.`,
+      `Não foi instalado: ${names}. O instalador dos computadores usa o apt, que esta máquina não tem. O TALOS funciona, e os agentes daqui ficam sem isso: o Debian ou o Ubuntu trazem tudo.`,
     missingNoAptMany: (names) =>
-      `Não foram instalados: ${names}. O instalador dos computadores usa o apt, que esta máquina não tem. O DougBot funciona, e os agentes daqui ficam sem esses itens: o Debian ou o Ubuntu trazem tudo.`,
+      `Não foram instalados: ${names}. O instalador dos computadores usa o apt, que esta máquina não tem. O TALOS funciona, e os agentes daqui ficam sem esses itens: o Debian ou o Ubuntu trazem tudo.`,
     noBox:
       "Sem a caixa de proteção (que não é usada com SELinux, o padrão do Fedora e do AlmaLinux), as ferramentas de programação deles continuam com a proteção própria.",
     present: (names) => `Já existe aqui para os agentes: ${names}`,
@@ -432,7 +432,7 @@ Guia: ${guide}`,
     on: "Caixa de proteção do computador dos agentes: ligada (conferida agora)",
     offNow: "Caixa de proteção do computador dos agentes: desligada. O motivo e o que digitar estão no fim.",
     off: (why) =>
-      `A caixa ficou desligada porque ${why}. O DougBot funciona; as ferramentas de programação dos agentes continuam com a proteção própria.`,
+      `A caixa ficou desligada porque ${why}. O TALOS funciona; as ferramentas de programação dos agentes continuam com a proteção própria.`,
     turnOn: (command) => `Para ligar:\n$ ${command}`,
     look: (command) => `Para ver o que falta:\n$ ${command}`,
     noWay: "Neste computador ainda não há como ligar.",
@@ -454,7 +454,7 @@ Guia: ${guide}`,
       proxy: () => "este computador sai para a internet por um proxy, que a caixa não usa",
       reach: (p) => `de dentro da caixa não se chega a ${p.names || "internet"}, e deste computador sim`,
       programs: (p) => `${p.names || "um programa"} não rodou dentro da caixa`,
-      server: () => "o DougBot não responde de dentro da caixa",
+      server: () => "o TALOS não responde de dentro da caixa",
       "not-running": () => "a caixa funciona, mas o computador dos agentes está rodando fora dela",
       failed: (p) => `a conferência dela falhou${p.said ? ` (${p.said})` : ""}`,
       unchecked: () => "não foi possível conferir",
@@ -476,10 +476,10 @@ Guia: ${guide}`,
     iphone: (url, code) =>
       `iPhone: instale o TestFlight pela App Store, depois abra ${url} no iPhone ou digite o código ${code} no TestFlight`,
     android: (url) => `Android: baixe ${url}`,
-    phoneApp: "instale o app do DougBot",
-    phoneAppFrom: (stores) => `instale o app do DougBot (${stores})`,
+    phoneApp: "instale o app do TALOS",
+    phoneAppFrom: (stores) => `instale o app do TALOS (${stores})`,
     desktop: (url) =>
-      `Mac ou Windows: instale o app do DougBot em ${url} e abra, nesse computador, o link "App" que está acima.`,
+      `Mac ou Windows: instale o app do TALOS em ${url} e abra, nesse computador, o link "App" que está acima.`,
     scan: `toque em "Trocar" ao lado do servidor e depois em "Escanear QR code" ("Change" e "Scan QR code" em inglês)`,
     tailnetComputer: (download, url, account) =>
       `No seu computador, instale o Tailscale (${download}) e entre com a mesma conta. Depois abra ${url} e ${account}.`,
@@ -539,7 +539,7 @@ Guia: ${guide}`,
     computerOn: (who, file) => `computador dos agentes: ${who} (HOST_COMPUTER_TOKEN, também em ${file})`,
     present: (list) => `já existe aqui para os agentes: ${list}`,
     telemetryKept: (value) => `estatísticas de uso: manter o que o .env já tem (TELEMETRY=${value})`,
-    telemetryOn: "estatísticas de uso: enviadas ao DougBot (TELEMETRY=on)",
+    telemetryOn: "estatísticas de uso: enviadas ao TALOS (TELEMETRY=on)",
     telemetryOff: "estatísticas de uso: não enviadas (TELEMETRY=off)",
     jevKept: "Jev: manter o que o .env já tem (TYPESAFE_API_KEY)",
     jevGiven: "Jev: TYPESAFE_API_KEY vinda de --typesafe-key, conferida quando a instalação rodar",
@@ -563,7 +563,7 @@ Guia: ${guide}`,
     keptComputer: (command, seconds) =>
       `computador dos agentes: se não estiver ligado e atualizado, ${command}, e esperar até ${seconds} s pela resposta`,
     finishLinked:
-      "fim: o endereço, o link que abre o app do DougBot (celular ou computador) nele, com o QR code, e o que fazer depois",
+      "fim: o endereço, o link que abre o app do TALOS (celular ou computador) nele, com o QR code, e o que fazer depois",
     finish: "fim: o endereço e o que fazer depois",
     ownerClaim: "OWNER_CLAIM_SHA256: só o link do dono cria a primeira conta",
     invite: "TELEMETRY_INVITE: o código do convite, enviado no relatório diário de uso",
@@ -585,7 +585,7 @@ Guia: ${guide}`,
     answerYesNo: (prompt) => `${prompt}: responda s ou n.`,
     answerYesNoAgain: "Responda s ou n.",
     portMoved: (port) =>
-      `A porta 3000 desta máquina está ocupada por outro programa: o DougBot fica na porta ${port} (HOST_PORT no .env).`,
+      `A porta 3000 desta máquina está ocupada por outro programa: o TALOS fica na porta ${port} (HOST_PORT no .env).`,
     found: (files, dir) => `Encontrei ${files} em ${dir}: só o que falta será preenchido.`,
     and: " e ",
     settingUp: (dir) => `Instalando em ${dir}.`,
@@ -594,7 +594,7 @@ Guia: ${guide}`,
     envWriteFix: "Rode a instalação com o usuário dono desta pasta e do .env dela (ls -l mostra quem é).",
     envWritten: (keys) => `.env gravado: ${keys} (só você consegue ler)`,
     envKept: ".env mantido como estava (só você consegue ler)",
-    reach: "Como as pessoas vão acessar o seu DougBot?",
+    reach: "Como as pessoas vão acessar o seu TALOS?",
     reachTailscale: "Tailscale: acesso privado e seguro, só para os seus aparelhos, sem domínio",
     reachDomain: "Um domínio público (um endereço seu na internet), com HTTPS nas portas 80 e 443",
     reachLocal: "Só nesta máquina (http://localhost)",
@@ -648,12 +648,12 @@ Guia: ${guide}`,
     thenDomain: (domain) =>
       `Depois, no .env, coloque PUBLIC_URL=https://${domain}, acrescente https em COMPOSE_PROFILES e rode docker compose up -d.`,
     againComputer:
-      "Rode a instalação de novo: ela espera o DougBot ligar, transforma esta máquina no computador dos agentes e mostra o endereço.",
-    again: "Rode a instalação de novo: ela espera o DougBot ligar e mostra o endereço.",
-    isUp: "O DougBot está no ar",
-    address: "Endereço do DougBot",
+      "Rode a instalação de novo: ela espera o TALOS ligar, transforma esta máquina no computador dos agentes e mostra o endereço.",
+    again: "Rode a instalação de novo: ela espera o TALOS ligar e mostra o endereço.",
+    isUp: "O TALOS está no ar",
+    address: "Endereço do TALOS",
     appLabel: "App:",
-    appNote: 'Abra o link "App" onde o app do DougBot estiver instalado, ou aponte a câmera do celular para cá.',
+    appNote: 'Abra o link "App" onde o app do TALOS estiver instalado, ou aponte a câmera do celular para cá.',
     afterwards: "Depois",
     now: "Faça isto agora",
   },
@@ -681,7 +681,7 @@ Guia: ${guide}`,
     notFromHere: (url) =>
       `O Caddy já tem o certificado, mas este servidor não consegue abrir ${url} sozinho (alguns roteadores não deixam). Abra de outro aparelho.`,
     goingBack: "O domínio não entrou no ar: voltando ao modo de acesso de antes",
-    endsWithout: "O DougBot está no ar, sem o domínio",
+    endsWithout: "O TALOS está no ar, sem o domínio",
   },
 
   /** O Time Doug num servidor que não consegue oferecê-lo agora (docs/adr/doug-0136). */
@@ -689,10 +689,10 @@ Guia: ${guide}`,
     ready: "Time Doug: pronto",
     withAccount: "Time Doug: pronto para abrir. Ele entra assim que você criar a conta",
     unreachable:
-      "Time Doug: ainda não abriu. Confira o acesso a https://dougbot.app (porta 443). O resto funciona. Ele segue tentando sozinho. Detalhes: docker compose logs dougbot",
+      "Time Doug: ainda não abriu. Confira o acesso a https://talos.app (porta 443). O resto funciona. Ele segue tentando sozinho. Detalhes: docker compose logs talos",
     refused:
-      "Time Doug: ainda não abriu, porque o dougbot.app não o liberou para este servidor. O resto funciona. O motivo está em: docker compose logs dougbot",
-    off: "O Time Doug precisa do dougbot.app, e essa conexão está desligada aqui (WALLET_RELAY_URL no .env). Tire essa linha, ou preencha DOUG_TEAM_TEXTS_KEY, e rode o instalador de novo.",
+      "Time Doug: ainda não abriu, porque o talos.app não o liberou para este servidor. O resto funciona. O motivo está em: docker compose logs talos",
+    off: "O Time Doug precisa do talos.app, e essa conexão está desligada aqui (WALLET_RELAY_URL no .env). Tire essa linha, ou preencha DOUG_TEAM_TEXTS_KEY, e rode o instalador de novo.",
   },
 
   smtp: {
@@ -745,7 +745,7 @@ Guia: ${guide}`,
     thisAddress: (address) => (address ? `o IP público deste servidor (${address})` : "o IP público deste servidor"),
     error: (domain, reason) => `O HTTPS de ${domain} não ligou: ${reason}`,
     fix: (fix, localChoice) =>
-      `${fix} Depois rode a instalação de novo. Para usar outro domínio, rode de novo, escolha o domínio público e digite o novo quando ela perguntar (ou passe --domain). Ou rode de novo e escolha "${localChoice}": o domínio pode esperar, e o DougBot continua funcionando enquanto isso.`,
+      `${fix} Depois rode a instalação de novo. Para usar outro domínio, rode de novo, escolha o domínio público e digite o novo quando ela perguntar (ou passe --domain). Ou rode de novo e escolha "${localChoice}": o domínio pode esperar, e o TALOS continua funcionando enquanto isso.`,
     dns: {
       reason: "o registro DNS dele ainda não aponta para este servidor.",
       fix: (address) => `Crie um registro DNS do tipo A (AAAA para IPv6) com ${address}, e espere alguns minutos.`,

@@ -1,1 +1,1 @@
-export { type Platform, platformOf } from "@dougbot/client/lib/machines";
+export { type Platform, platformOf } from "@talos/client/lib/machines";

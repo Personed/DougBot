@@ -1,18 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import {
-  ApiError,
-  keys,
-  type OrgDeletion,
-  type OrgSummary,
-  type Role,
-  useMe,
-  useRestoreAccount,
-} from "@dougbot/client";
-import { CLOUD_SERVER } from "@dougbot/client/lib/server";
+import { ApiError, keys, type OrgDeletion, type OrgSummary, type Role, useMe, useRestoreAccount } from "@talos/client";
+import { CLOUD_SERVER } from "@talos/client/lib/server";
 import type { QueryClient } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ENG_ID, meAsAdmin, ORG_ID, seedState } from "./fake-api";
@@ -345,7 +337,7 @@ describe("a workspace being deleted, at its end and in the desktop app", () => {
 describe("the workspace menu tells closed and same-named workspaces apart", () => {
   const rows = async () => {
     await act(async () => {
-      // DougBot's head is me: my button opens the workspace's menu, the workspaces in it.
+      // TALOS's head is me: my button opens the workspace's menu, the workspaces in it.
       fireEvent.click(screen().getByRole("button", { name: /^Conta: / }));
     });
     await settle(4);
@@ -386,7 +378,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
   const OWN = "https://agentes.exemplo.com.br";
   const menuRows = async () => {
     await act(async () => {
-      // DougBot's head is me: my button opens the workspace's menu, the workspaces in it.
+      // TALOS's head is me: my button opens the workspace's menu, the workspaces in it.
       fireEvent.click(screen().getByRole("button", { name: /^Conta: / }));
     });
     await settle(4);
@@ -429,7 +421,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
     if (home) domWindow().happyDOM.setURL(home);
   });
 
-  test("by server with unread counts; another server's opens there; on DougBot, Adicionar workspace alone opens the app's window", async () => {
+  test("by server with unread counts; another server's opens there; on TALOS, Adicionar workspace alone opens the app's window", async () => {
     const asked = inDesktop(CLOUD_SERVER, OWN);
     await open(`/org/${ORG_ID}/issues`);
     const menu = await menuRows();
@@ -459,7 +451,7 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
       expect.stringContaining("Acme"),
       expect.stringContaining("Beta"),
       "Novo workspace",
-      "DougBot",
+      "TALOS",
       expect.stringMatching(/Oficina.*4/),
       expect.stringContaining("Adicionar workspace"),
       expect.stringContaining("Adicionar conta"),
@@ -469,12 +461,12 @@ describe("the desktop app lists every server's workspaces (ADR 0154)", () => {
     expect(router.state.location.pathname).toBe("/onboarding");
   });
 
-  test("a personal workspace's account menu the same: Novo workspace under one's own server, not on DougBot", async () => {
+  test("a personal workspace's account menu the same: Novo workspace under one's own server, not on TALOS", async () => {
     const own = "agentes.exemplo.com.br · Seu servidor";
     const oficina = expect.stringMatching(/Oficina.*4/);
     for (const [here, other, servers] of [
-      [CLOUD_SERVER, OWN, ["DougBot", expect.anything(), "Beta", own, oficina]],
-      [OWN, CLOUD_SERVER, [own, expect.anything(), "Beta", "Novo workspace", "DougBot", oficina]],
+      [CLOUD_SERVER, OWN, ["TALOS", expect.anything(), "Beta", own, oficina]],
+      [OWN, CLOUD_SERVER, [own, expect.anything(), "Beta", "Novo workspace", "TALOS", oficina]],
     ] as const) {
       inDesktop(here, other);
       const { router } = await open(`/org/${ORG_ID}/issues`, { mode: "personal" });
@@ -558,7 +550,7 @@ describe("deleting your account (Configurações › Sua conta)", () => {
 
   test("the account menu doesn't offer it beside Sair", async () => {
     await open(`/org/${ORG_ID}/issues`);
-    // DougBot's head is me: my button opens the workspace's menu, "Você" in it with Sair.
+    // TALOS's head is me: my button opens the workspace's menu, "Você" in it with Sair.
     await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Conta: / })));
     await settle(2);
     const menu = screen().getByRole("menu", { name: "Você" });
@@ -1017,7 +1009,7 @@ describe("an account waiting for its deletion", () => {
     await click(screen().getByRole("button", { name: /^Continuar(?! com)/ }));
     await settle(4);
     await type(screen().getByLabelText("Senha"), "correct horse");
-    await click(screen().getByRole("button", { name: /^Entrar/ }));
+    await click(screen().getByRole("button", { name: /^Authenticate/ }));
     await settle(8);
     expect(router.state.location.pathname).toBe("/onboarding");
     expect(waits()).toBe(true);

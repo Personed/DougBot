@@ -1,6 +1,6 @@
-import type { BlobStoreResolver, PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, eq, gt, inArray, isNull, lte, or, type SQL, schema, sql } from "@dougbot/db";
-import { SKILL_ASSET_BYTES, SKILL_TEXT_BYTES, SKILL_ZIP_BYTES } from "@dougbot/tokens/skills";
+import type { BlobStoreResolver, PubSub } from "@talos/adapters";
+import { and, asc, type Database, eq, gt, inArray, isNull, lte, or, type SQL, schema, sql } from "@talos/db";
+import { SKILL_ASSET_BYTES, SKILL_TEXT_BYTES, SKILL_ZIP_BYTES } from "@talos/tokens/skills";
 import { getAgent } from "./agents";
 import { type ArtifactActor, storedFileOfArtifact } from "./artifacts";
 import { editsAgent } from "./audience";
@@ -875,7 +875,7 @@ async function githubGet(
   for (let hop = 0; ; hop++) {
     const at = await assertPublicHttpsUrl(next, deps.resolveHost);
     if (!GITHUB_HOSTS.has(at.hostname)) throw new ValidationError("Only GitHub URLs can be imported for now");
-    const headers: Record<string, string> = { accept, "user-agent": "DougBot" };
+    const headers: Record<string, string> = { accept, "user-agent": "TALOS" };
     const authenticated = Boolean(token) && at.origin === GITHUB_API;
     if (authenticated) headers.authorization = `Bearer ${token}`;
     const res = await http(at.toString(), {

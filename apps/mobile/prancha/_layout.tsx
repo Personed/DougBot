@@ -1,6 +1,6 @@
-import { ApiProvider } from "@dougbot/client";
-import { fillPluralGaps } from "@dougbot/i18n/plurals";
-import { ptBR } from "@dougbot/i18n/pt-BR";
+import { ApiProvider } from "@talos/client";
+import { fillPluralGaps } from "@talos/i18n/plurals";
+import { ptBR } from "@talos/i18n/pt-BR";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Slot } from "expo-router";
 import i18n from "i18next";
@@ -14,7 +14,7 @@ import { useAppFonts } from "@/providers/fonts";
 import { ThemeProvider } from "@/ui/theme";
 
 /**
- * The visual board (`DOUGBOT_PRANCHA=1 expo start --web`, or `expo export --platform web`): the app's own components
+ * The visual board (`TALOS_PRANCHA=1 expo start --web`, or `expo export --platform web`): the app's own components
  * with sample data, in a browser, for the Q&A of the identity (both themes follow the browser's `prefers-color-scheme`).
  * It is not the app: no server, no session, no navigation. See the README's "Prancha".
  */

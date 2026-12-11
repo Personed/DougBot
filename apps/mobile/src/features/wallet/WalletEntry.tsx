@@ -1,4 +1,4 @@
-import { useWallet } from "@dougbot/client";
+import { useWallet } from "@talos/client";
 import { useTranslation } from "react-i18next";
 import { addsCreditsHere } from "@/lib/store";
 import { useOrg } from "@/providers/org";

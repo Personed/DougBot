@@ -36,7 +36,7 @@ test("the kit's screens, grouped rows and toolbar controls read those numbers in
 
 test("a small button and a card's footer button are the web's 32, their targets grown to 44 above and below only", () => {
   const button = source("Button.tsx");
-  // Round as on dougbot.app: the small button is a pill (half its height).
+  // Round as on talos.app: the small button is a pill (half its height).
   expect(button).toContain("const SMALL = { height: TOOL_H, radius: TOOL_H / 2, padding: 14");
   expect(button).toMatch(/card: SMALL,\s*sm: SMALL,/);
   expect(button).toContain("const grow = (TOUCH - height) / 2;");

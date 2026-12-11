@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
-import type { ApiClient, ImportFileInput, ImportInput, ImportItemResult, ImportPlan } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+import type { ApiClient, ImportFileInput, ImportInput, ImportItemResult, ImportPlan } from "@talos/client";
+import { ApiError } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { fileSaver } from "@/components/artifacts/fileSaver";
 import { ImportFlow, useImportFlow } from "@/components/ImportFlow";
@@ -110,7 +110,7 @@ const iconLine = (line: Element | null) =>
   !!line?.classList.contains("ac-iconline") && !!line.firstElementChild?.matches("svg.ac-icon");
 /** What an app given `EXPORT_PROMPT` writes, naming itself `app`. */
 const exportReply = (app: string, name: string) => ({
-  format: "dougbot.bundle",
+  format: "talos.bundle",
   version: 1,
   source: { app, ref: "my-bots", name, files: [] },
   agents: [
@@ -172,13 +172,13 @@ describe("Configurações → Importar e exportar", () => {
     // Whoever shares the file needs to know what never goes in it: one line. The full list is on the help page.
     expect(card.querySelector(".imp-note")?.textContent).toBe("Nunca leva chaves, senhas, logins nem conversas.");
     const whatsIn = within(card).getByRole("link", { name: "O que vai no arquivo" });
-    expect(whatsIn.getAttribute("href")).toBe("https://dougbot.app/docs/import#export");
+    expect(whatsIn.getAttribute("href")).toBe("https://talos.app/docs/import#export");
     expect(whatsIn.className).toBe("ac-link ac-link--muted");
     expect([whatsIn.getAttribute("target"), whatsIn.getAttribute("rel")]).toEqual(["_blank", "noopener noreferrer"]);
     await click(within(card).getByRole("button", { name: "Baixar o arquivo" }));
     expect(saved).toHaveLength(1);
     expect(saved[0]?.[0]).toBe(`/api/app/organizations/${ORG_ID}/export`);
-    expect(saved[0]?.[1]).toMatch(/^dougbot-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(saved[0]?.[1]).toMatch(/^talos-\d{4}-\d{2}-\d{2}\.json$/);
   });
 
   test("members don't see it", async () => {
@@ -211,7 +211,7 @@ describe("Configurações → Importar e exportar", () => {
         ["Hermes Agent", "/brands/hermes.svg"],
         ["OpenClaw", "/brands/openclaw.svg"],
         ["Paperclip", "/brands/paperclip.svg"],
-        ["DougBot", "/favicon.svg"],
+        ["TALOS", "/favicon.svg"],
         // It names many apps: no one maker's logo fits.
         ["Outro app", null],
       ]);
@@ -227,7 +227,7 @@ describe("Configurações → Importar e exportar", () => {
         ["Hermes Agent", "/brands/hermes-dark.svg"],
         ["OpenClaw", "/brands/openclaw.svg"],
         ["Paperclip", "/brands/paperclip-dark.svg"],
-        ["DougBot", "/favicon.svg"],
+        ["TALOS", "/favicon.svg"],
         ["Outro app", null],
       ]);
     } finally {
@@ -283,14 +283,14 @@ describe("Configurações → Importar e exportar", () => {
     expect(steps.map((li) => (li.querySelector(".apps-step > span") ?? li).textContent)).toEqual([
       "Na conversa com o seu bot, mande:",
       "Clique em Add it e depois em Authorize.",
-      "Entre com sua conta do DougBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
+      "Entre com sua conta do TALOS na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
       "Na conversa, digite @ e escolha agentes.",
       "Cole este pedido no app:",
     ]);
     expect([...mcp.querySelectorAll(".machine-command__code")].map((c) => c.textContent)).toEqual([
       `Add a custom MCP server called agentes at ${SERVER_URL}`,
     ]);
-    const prompt = `Use o servidor MCP do DougBot que você acabou de conectar (${SERVER_URL}) para trazer o que você tem para o DougBot. Primeiro chame import_summary para ver o que já existe lá e não duplicar nada. Depois, para cada agente, instrução, habilidade e tarefa que se repete que você tem, crie o equivalente com create_agent, create_skill e create_routine, e guarde o que cada agente deve lembrar com add_memory.`;
+    const prompt = `Use o servidor MCP do TALOS que você acabou de conectar (${SERVER_URL}) para trazer o que você tem para o TALOS. Primeiro chame import_summary para ver o que já existe lá e não duplicar nada. Depois, para cada agente, instrução, habilidade e tarefa que se repete que você tem, crie o equivalente com create_agent, create_skill e create_routine, e guarde o que cada agente deve lembrar com add_memory.`;
     expect((within(mcp).getByLabelText("Pedido para o seu app de IA") as HTMLTextAreaElement).value).toBe(prompt);
     await click(within(mcp).getByRole("button", { name: "Copiar o pedido" }), 2);
     expect(writes).toEqual([prompt]);
@@ -330,7 +330,7 @@ describe("Configurações → Importar e exportar", () => {
     expect(within(mcp).getByText(SERVER_URL)).toBeTruthy();
     expect(mcp.textContent).toContain("Não dá para adicionar pelo app do celular.");
     expect(mcp.textContent).toContain(
-      "Entre com sua conta do DougBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
+      "Entre com sua conta do TALOS na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
     );
   });
 
@@ -346,7 +346,7 @@ describe("Configurações → Importar e exportar", () => {
     expect(words()).toEqual([
       "Cole em ~/.hermes/config.yaml:",
       "Para entrar, rode hermes mcp login agentes.",
-      "Entre com sua conta do DougBot na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
+      "Entre com sua conta do TALOS na página que abrir e escolha Criar e editar agentes, tarefas que se repetem e habilidades.",
       "Depois digite /reload-mcp na conversa.",
       "Cole este pedido no app:",
     ]);
@@ -371,12 +371,12 @@ describe("Configurações → Importar e exportar", () => {
     expect(text()).toContain("Cole o endereço no app. Ele abre esta página para você entrar.");
     const help = screen().getByRole("link", { name: "Como conectar, app por app" });
     expect([help.getAttribute("href"), help.getAttribute("target")]).toEqual([
-      "https://dougbot.app/docs/apps-de-ia#connect",
+      "https://talos.app/docs/apps-de-ia#connect",
       "_blank",
     ]);
 
     // Paperclip and our own export take no MCP server: their tip alone.
-    for (const name of [/^Paperclip$/, /^DougBot$/]) {
+    for (const name of [/^Paperclip$/, /^TALOS$/]) {
       await click(button(name), 2);
       expect(screen().queryByRole("radiogroup", { name: "Como trazer" })).toBeNull();
       expect(document.querySelector(".imp-tip")).toBeTruthy();
@@ -469,7 +469,7 @@ describe("Configurações → Importar e exportar", () => {
   test("a file dropped on the MCP steps, then Trocar arquivo: focus lands on the steps, the drop zone isn't there", async () => {
     await go();
     await click(button("Grok Bot"), 4);
-    const file = new File([JSON.stringify(exportReply("grok-bot", "Meu bot"))], "dougbot-export.json");
+    const file = new File([JSON.stringify(exportReply("grok-bot", "Meu bot"))], "talos-export.json");
     await drop({ files: [file], items: [] });
     expect(text()).toContain("Veio do Grok Bot");
     await click(button("Trocar arquivo"), 4);
@@ -557,7 +557,7 @@ describe("Configurações → Importar e exportar", () => {
     const state = seedState();
     state.me?.organizations.push({ id: "org-north", name: "Estúdio Norte", role: "owner", showActivity: true });
     await go(state);
-    await click(button(/^DougBot$/), 1);
+    await click(button(/^TALOS$/), 1);
     const tip = document.querySelector(".imp-tip") as HTMLElement;
     expect(tip.textContent).toBe("Baixe o arquivo do outro workspace e solte o .json aqui.Baixar de Estúdio Norte");
     const link = within(tip).getByRole("link", { name: "Baixar de Estúdio Norte" });
@@ -576,7 +576,7 @@ describe("Configurações → Importar e exportar", () => {
     await click(button(/^OpenBot\.run$/), 1);
     await click(radio("Por arquivo"), 1);
     expect(text()).toContain("Solte o openbot-import.json");
-    await click(button(/^DougBot$/), 1);
+    await click(button(/^TALOS$/), 1);
     expect(text()).toContain("Configurações → Importar e exportar → Baixar o arquivo");
 
     await pick("Pasta para importar", folder("paperclip-company"));
@@ -822,7 +822,7 @@ describe("Configurações → Importar e exportar", () => {
     // Where each app puts its file is on the help page, one link under the request.
     expect(other.querySelector("dl")).toBeNull();
     const where = within(other).getByRole("link", { name: "Onde cada app entrega" });
-    expect(where.getAttribute("href")).toBe("https://dougbot.app/docs/import#other-apps");
+    expect(where.getAttribute("href")).toBe("https://talos.app/docs/import#other-apps");
     expect(where.className).toBe("ac-link ac-link--muted");
 
     await click(within(other).getByRole("button", { name: "Copiar o pedido" }), 2);
@@ -872,7 +872,7 @@ describe("Configurações → Importar e exportar", () => {
     await click(radio("Só o pedido"), 2);
     await pasteReply(exportReply("grok-bot", "Minhas automações"));
     expect(text()).toContain("Veio do Grok Bot");
-    // This test picked the light theme above: Grok Bot's light file (the dark one is for DougBot's default, dark).
+    // This test picked the light theme above: Grok Bot's light file (the dark one is for TALOS's default, dark).
     expect(document.querySelector(".imp-head .imp-mark img")?.getAttribute("src")).toBe("/brands/grok-bot.svg");
     await click(button("Trocar arquivo"), 2);
     expect(button("Grok Bot").getAttribute("aria-pressed")).toBe("true");

@@ -226,7 +226,7 @@ function TextBody({ spec }: { spec: TextWidgetSpec }) {
  * A widget being built: the agent's dither with a wave walking across it (one frame, still, with reduced motion or
  * when nothing is being built).
  *
- * DougBot (`PIXEL_ART` off): thin bars of glass in the bot's color (the card's `--wg-f`), round-ended as a routine's
+ * TALOS (`PIXEL_ART` off): thin bars of glass in the bot's color (the card's `--wg-f`), round-ended as a routine's
  * runs are, a light walking across them. Still, they keep one even light.
  */
 export function BuildingDither(props: { color: string; still?: boolean }) {

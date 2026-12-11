@@ -1,4 +1,4 @@
-import type { LiveRef, LiveSelection } from "@dougbot/client";
+import type { LiveRef, LiveSelection } from "@talos/client";
 import { useSyncExternalStore } from "react";
 
 /*

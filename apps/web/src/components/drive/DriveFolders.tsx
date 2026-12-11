@@ -1,8 +1,8 @@
-import type { DriveFolder } from "@dougbot/client";
-import { useDriveOrganize } from "@dougbot/client";
-import { folderAndBelow, folderChain, folderRows } from "@dougbot/client/lib/drive-folders";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+import type { DriveFolder } from "@talos/client";
+import { useDriveOrganize } from "@talos/client";
+import { folderAndBelow, folderChain, folderRows } from "@talos/client/lib/drive-folders";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
 import {
   Button,
   cx,
@@ -16,7 +16,7 @@ import {
   Locked,
   Menu,
   OptionList,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type DragEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";

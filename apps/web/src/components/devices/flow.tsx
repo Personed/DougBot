@@ -1,4 +1,4 @@
-import { Button, DialogFooter } from "@dougbot/ui";
+import { Button, DialogFooter } from "@talos/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 

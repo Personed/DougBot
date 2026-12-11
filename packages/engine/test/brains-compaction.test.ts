@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, SESSION_COMPACTION_PROTOCOL } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, SESSION_COMPACTION_PROTOCOL } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   type Brain,
   type BrainEvent,

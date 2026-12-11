@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { EmailError, type EmailSender, type PubSub } from "@dougbot/adapters";
+import { EmailError, type EmailSender, type PubSub } from "@talos/adapters";
 import {
   and,
   asc,
@@ -15,13 +15,13 @@ import {
   ne,
   schema,
   sql,
-} from "@dougbot/db";
-import { BRAND_NAME, brandText } from "@dougbot/i18n/brand";
-import { formatMoneyUsd } from "@dougbot/i18n/format";
-import { appLocale, localeInfo } from "@dougbot/i18n/locale";
-import { serverText } from "@dougbot/i18n/server";
-import { deepMerge } from "@dougbot/i18n/tree";
-import { nanoUsdToUsd } from "@dougbot/providers";
+} from "@talos/db";
+import { BRAND_NAME, brandText } from "@talos/i18n/brand";
+import { formatMoneyUsd } from "@talos/i18n/format";
+import { appLocale, localeInfo } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
+import { deepMerge } from "@talos/i18n/tree";
+import { nanoUsdToUsd } from "@talos/providers";
 import { z } from "zod";
 import { notifiedIds } from "./approvals";
 import { isComputerBrain, planName } from "./brains/types";
@@ -560,7 +560,7 @@ function withoutQuery(url: string): string {
 
 /**
  * One email's content: our words in the subject, preheader, headline and buttons; what people typed or
- * agents wrote only in the body, made inert. `sender`: the self-hosted server's host, or null on DougBot.
+ * agents wrote only in the body, made inert. `sender`: the self-hosted server's host, or null on TALOS.
  */
 function docOf(t: EmailTemplate, sender: string | null): EmailDoc {
   const lang = emailLocale(t.locale);
@@ -1272,7 +1272,7 @@ export function renderEmail(
   const sender = URL.canParse(art.home) && !isAgentesCloud(art.home) ? new URL(art.home).host : null;
   const doc = docOf(t, sender);
   const { html, text, ...rest } = renderDoc(doc, art);
-  // DougBot: every email leaves under this instance's name, whatever a word merged from the original project says
+  // TALOS: every email leaves under this instance's name, whatever a word merged from the original project says
   // (`brandText` leaves addresses alone: a link, a sender's host and a picture's source stay as they are).
   return {
     subject: brandText(doc.subject),

@@ -1,14 +1,14 @@
 import { afterEach, expect, test } from "bun:test";
-import { ZimMediaError } from "@dougbot/adapters";
-import { schema, sql } from "@dougbot/db";
-import { HOUSE_AI_MODEL, relayWalletKey, settleRelayHouseAiCharges, walletRelayModelAccess } from "@dougbot/engine";
-import { createAnthropicProvider, PROVIDERS, type ProviderInfo } from "@dougbot/providers";
+import { ZimMediaError } from "@talos/adapters";
+import { schema, sql } from "@talos/db";
+import { HOUSE_AI_MODEL, relayWalletKey, settleRelayHouseAiCharges, walletRelayModelAccess } from "@talos/engine";
+import { createAnthropicProvider, PROVIDERS, type ProviderInfo } from "@talos/providers";
 import { estimatedTokens, SLOW_READER_BYTES, walletRelayAiSettled } from "../src/routes/wallet-relay/ai";
 import { createWalletRelayPair, RELAY_URL, type WalletRelayPair } from "./wallet-relay-harness";
 
 /*
  * docs/adr/doug-0135-doug-wallet.md §8.5: the wallet relay serves the reserve AI (DeepSeek's Anthropic-style messages)
- * and the navigator (OpenRouter's chat completions) with its house keys, only in the shapes DougBot's own adapters
+ * and the navigator (OpenRouter's chat completions) with its house keys, only in the shapes TALOS's own adapters
  * send, and charges the installation's workspace's wallet once the answer ended: the reserve AI at its list price, the
  * navigator what OpenRouter said it cost.
  */

@@ -1,7 +1,7 @@
-import { LICENSE_URL, PUBLIC_SOURCE_URL } from "@dougbot/client/lib/about";
-import { CLOUD_SERVER, originOf } from "@dougbot/client/lib/server";
-import { DOCS_SITE } from "@dougbot/i18n/docs";
-import { Button, Chip, InfoHint, Switch } from "@dougbot/ui";
+import { LICENSE_URL, PUBLIC_SOURCE_URL } from "@talos/client/lib/about";
+import { CLOUD_SERVER, originOf } from "@talos/client/lib/server";
+import { DOCS_SITE } from "@talos/i18n/docs";
+import { Button, Chip, InfoHint, Switch } from "@talos/ui";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useHost } from "../../app";

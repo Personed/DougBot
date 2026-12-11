@@ -1,5 +1,5 @@
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
-import { installTitleTips, switchTheme } from "@dougbot/ui";
+import { ErrorBoundary } from "@talos/client/lib/error-boundary";
+import { installTitleTips, switchTheme } from "@talos/ui";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";

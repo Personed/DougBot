@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { ownWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { ownWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { editorPage } from "@dougbot/client/lib/design-bridge";
+import { editorPage } from "@talos/client/lib/design-bridge";
 
 /* The piece's own editor script, run for real: the text layer reports its line and letter spacing in percent of the
  * font size, a patch sets them, and one undo puts them back (the person asked for both in the edit window). */

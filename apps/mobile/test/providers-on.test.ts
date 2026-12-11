@@ -24,7 +24,7 @@ describe("the providers a phone signs in with", () => {
   });
 });
 
-describe("Google through DougBot's relay (doug-0061, addendum 2026-12-07)", () => {
+describe("Google through TALOS's relay (doug-0061, addendum 2026-12-07)", () => {
   test("a server with no Google client of its own offers Google through the relay", () => {
     const config = { socialProviders: { google: false, github: false }, googleRelay: true };
     expect(googleThroughRelay(config)).toBe(true);

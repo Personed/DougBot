@@ -1,11 +1,11 @@
-import type { BundleTodo, ImportItemKind, ImportItemResult, ImportSkipReason, MigrationBundle } from "@dougbot/client";
-import { keys, useAgents, useApps, useMe } from "@dougbot/client";
-import { aiAppImport } from "@dougbot/client/lib/apps";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes, MAX_IMPORT_FILE_MB } from "@dougbot/client/lib/files";
-import { joinNames } from "@dougbot/client/lib/format";
-import { frontmatter, PASTED } from "@dougbot/client/lib/import/shared";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
+import type { BundleTodo, ImportItemKind, ImportItemResult, ImportSkipReason, MigrationBundle } from "@talos/client";
+import { keys, useAgents, useApps, useMe } from "@talos/client";
+import { aiAppImport } from "@talos/client/lib/apps";
+import { errorText } from "@talos/client/lib/errors";
+import { formatBytes, MAX_IMPORT_FILE_MB } from "@talos/client/lib/files";
+import { joinNames } from "@talos/client/lib/format";
+import { frontmatter, PASTED } from "@talos/client/lib/import/shared";
+import { can, makesAgents } from "@talos/client/lib/permissions";
 import {
   AffixInput,
   Alert,
@@ -30,7 +30,7 @@ import {
   SwapLabel,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
@@ -1056,7 +1056,7 @@ export function Preview({
           </p>
         </div>
       </header>
-      {(bundle.source.ref === `dougbot:${orgId}` || bundle.source.ref === `agenteschat:${orgId}`) && (
+      {(bundle.source.ref === `talos:${orgId}` || bundle.source.ref === `agenteschat:${orgId}`) && (
         <Alert tone="neutral">{t("onboarding.import.sameWorkspace")}</Alert>
       )}
 

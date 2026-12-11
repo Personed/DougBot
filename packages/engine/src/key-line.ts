@@ -1,5 +1,5 @@
-import { and, type Database, type Executor, eq, inArray, schema, sql } from "@dougbot/db";
-import { modelProvider, ProviderError, parseCustomModel } from "@dougbot/providers";
+import { and, type Database, type Executor, eq, inArray, schema, sql } from "@talos/db";
+import { modelProvider, ProviderError, parseCustomModel } from "@talos/providers";
 import type { Agent } from "./agents";
 import { enqueue } from "./outbox";
 

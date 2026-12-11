@@ -9,9 +9,9 @@ import {
   type SteerPhase,
   type SteerState,
   steerWords,
-} from "@dougbot/client";
-import { listNames } from "@dougbot/client/lib/activity";
-import { isEventLine } from "@dougbot/client/lib/notices";
+} from "@talos/client";
+import { listNames } from "@talos/client/lib/activity";
+import { isEventLine } from "@talos/client/lib/notices";
 import type { TFunction } from "i18next";
 
 /**

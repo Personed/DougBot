@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { customModelId } from "@dougbot/providers";
+import { customModelId } from "@talos/providers";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { WhatsAppMessage } from "@dougbot/client";
+import type { WhatsAppMessage } from "@talos/client";
 import {
   holdAt,
   linkParts,
@@ -15,9 +15,9 @@ import {
 
 describe("links in a message", () => {
   test("addresses, www and e-mails become links, sentence punctuation stays outside", () => {
-    expect(linkParts("olha https://dougbot.app/a?b=1, e www.zim.com.br.")).toEqual([
+    expect(linkParts("olha https://talos.app/a?b=1, e www.zim.com.br.")).toEqual([
       { text: "olha " },
-      { text: "https://dougbot.app/a?b=1", href: "https://dougbot.app/a?b=1" },
+      { text: "https://talos.app/a?b=1", href: "https://talos.app/a?b=1" },
       { text: ", e " },
       { text: "www.zim.com.br", href: "https://www.zim.com.br" },
       { text: "." },

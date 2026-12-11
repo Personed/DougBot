@@ -1,6 +1,6 @@
-import { CLOUD_SERVER, checkServer, helpUrl, normalizeServer, serverHost } from "@dougbot/client/lib/server";
-import { DOWNLOAD_URL } from "@dougbot/i18n/docs";
-import { Button, Dialog, DialogBody, DialogFooter, Field, HostingScene, Icon, Input } from "@dougbot/ui";
+import { CLOUD_SERVER, checkServer, helpUrl, normalizeServer, serverHost } from "@talos/client/lib/server";
+import { DOWNLOAD_URL } from "@talos/i18n/docs";
+import { Button, Dialog, DialogBody, DialogFooter, Field, HostingScene, Icon, Input } from "@talos/ui";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./hosting.css";
@@ -9,10 +9,10 @@ import "./hosting.css";
 const EXAMPLE_HOST = "agentes.example.com";
 
 /**
- * "Onde fica o seu workspace?": DougBot is launched self-hosted (docs/adr/doug-0060-animations.md, addendum
- * 2026-12-05), so the sheet takes the address of one's own server, checked before the page goes there. DougBot's own
+ * "Onde fica o seu workspace?": TALOS is launched self-hosted (docs/adr/doug-0060-animations.md, addendum
+ * 2026-12-05), so the sheet takes the address of one's own server, checked before the page goes there. TALOS's own
  * server is neither recommended nor offered as a place to make an account: elsewhere, a quiet line goes to its sign-in
- * for who has an account there. `here`: the server this page is on; `cloud`: it is DougBot's own.
+ * for who has an account there. `here`: the server this page is on; `cloud`: it is TALOS's own.
  */
 export function HostingSheet({
   open,

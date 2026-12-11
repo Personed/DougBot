@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Approval } from "@dougbot/client";
-import { approvalDrafts } from "@dougbot/client/lib/approval-draft";
+import type { Approval } from "@talos/client";
+import { approvalDrafts } from "@talos/client/lib/approval-draft";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { fakeSockets } from "./fake-socket";

@@ -6,9 +6,9 @@ import {
   type MergeDone,
   PERMISSION_TOOL,
   type PubSub,
-} from "@dougbot/adapters";
-import { startInFlight } from "@dougbot/adapters/in-flight";
-import { and, desc, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { startInFlight } from "@talos/adapters/in-flight";
+import { and, desc, eq, inArray, isNotNull, isNull, or, schema, sql } from "@talos/db";
 import { ADMIN_TOOL } from "../admin-commands";
 import { auditsCall, callSubject, callTitle, recordToolCall, type ToolCallSubject } from "../agent-audit";
 import { getAgentCached } from "../agents";
@@ -937,7 +937,7 @@ export function createToolGateway(deps: {
   ): Promise<AheadOutcome> {
     const no = (message: string): AheadOutcome => ({ ok: false, message });
     if (authority?.kind !== "person") return no("Only a person's request can have an action approved ahead.");
-    // An approval asked ahead stands until its time (ADR 0250): only for a request the person typed in DougBot's apps.
+    // An approval asked ahead stands until its time (ADR 0250): only for a request the person typed in TALOS's apps.
     if (authority.relayed) return no(relayedRefusal().content);
     const tool = (await allToolsWith(ctx, request.tool.trim())).get(request.tool.trim());
     if (!tool)

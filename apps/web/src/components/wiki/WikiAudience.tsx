@@ -1,9 +1,9 @@
-import type { WikiFolderAudience, WikiPage } from "@dougbot/client";
-import { useRoles, useSetWikiFolderAudience, useWikiAction, useWikiFolderAudience } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { wikiAudienceOf } from "@dougbot/client/lib/who-sees";
+import type { WikiFolderAudience, WikiPage } from "@talos/client";
+import { useRoles, useSetWikiFolderAudience, useWikiAction, useWikiFolderAudience } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { can } from "@talos/client/lib/permissions";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { wikiAudienceOf } from "@talos/client/lib/who-sees";
 import {
   OPEN_WIKI_ACCESS,
   type WikiAccess,
@@ -14,8 +14,8 @@ import {
   wikiAccessOf,
   wikiBaseLevels,
   wikiRowCap,
-} from "@dougbot/client/lib/wiki";
-import { AccessDialog, type AccessLevel, type AccessSubject, Avatar, Button, Icon, RoleMark } from "@dougbot/ui";
+} from "@talos/client/lib/wiki";
+import { AccessDialog, type AccessLevel, type AccessSubject, Avatar, Button, Icon, RoleMark } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

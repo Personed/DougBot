@@ -1,8 +1,8 @@
-import type { ConnectorDef } from "@dougbot/client";
-import { hiddenWithoutComposio } from "@dougbot/client/lib/composio";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { connectorDescription, connectorName } from "@dougbot/client/lib/scopes";
-import { Button, Dialog, DialogBody, DialogFooter, GroupHeading, Icon, SearchField } from "@dougbot/ui";
+import type { ConnectorDef } from "@talos/client";
+import { hiddenWithoutComposio } from "@talos/client/lib/composio";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { connectorDescription, connectorName } from "@talos/client/lib/scopes";
+import { Button, Dialog, DialogBody, DialogFooter, GroupHeading, Icon, SearchField } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConnectorIcon, searchCatalog } from "@/components/ConnectorCatalog";

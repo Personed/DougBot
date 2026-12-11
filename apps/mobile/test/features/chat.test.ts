@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import type { LiveConsult, LiveRun, LiveWork, Message, RunConsultation, SecretRequest } from "@dougbot/client";
-import { activitySentence, barElapsed, barFaces, barWords, facesOf } from "@dougbot/client/lib/activity";
-import { questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import { runAround, runPosition } from "@dougbot/client/lib/chat";
-import { consultBlocksNearEnd, consultsForLine } from "@dougbot/client/lib/consult-group";
-import { formatInt } from "@dougbot/client/lib/format";
-import { issueTakenOf, issueWorkOf } from "@dougbot/client/lib/issues";
+import type { LiveConsult, LiveRun, LiveWork, Message, RunConsultation, SecretRequest } from "@talos/client";
+import { activitySentence, barElapsed, barFaces, barWords, facesOf } from "@talos/client/lib/activity";
+import { questionWaitsOn } from "@talos/client/lib/agent-questions";
+import { runAround, runPosition } from "@talos/client/lib/chat";
+import { consultBlocksNearEnd, consultsForLine } from "@talos/client/lib/consult-group";
+import { formatInt } from "@talos/client/lib/format";
+import { issueTakenOf, issueWorkOf } from "@talos/client/lib/issues";
 import {
   latestSecret,
   secretClosedBy,
@@ -14,9 +14,9 @@ import {
   secretRequestOf,
   secretValueProblem,
   secretWhere,
-} from "@dougbot/client/lib/secret-requests";
-import { secretOutcome } from "@dougbot/client/lib/secret-words";
-import { toolCalls, toolNow, toolPhrase, toolWhy } from "@dougbot/client/lib/work";
+} from "@talos/client/lib/secret-requests";
+import { secretOutcome } from "@talos/client/lib/secret-words";
+import { toolCalls, toolNow, toolPhrase, toolWhy } from "@talos/client/lib/work";
 import {
   AGENT_WORDS_MIN,
   aboutFits,

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { EmailError } from "@dougbot/adapters";
-import { eq, schema, sql } from "@dougbot/db";
-import { completeJob, failJob, type OutboxJob, rethrowEmailError } from "@dougbot/engine";
+import { EmailError } from "@talos/adapters";
+import { eq, schema, sql } from "@talos/db";
+import { completeJob, failJob, type OutboxJob, rethrowEmailError } from "@talos/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
 import { createTestServer, planOfLast, type TestServer } from "./harness";

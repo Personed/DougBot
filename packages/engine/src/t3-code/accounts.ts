@@ -1,5 +1,5 @@
-import { isAccountKind, T3_CODE_LIMITS, type T3CodeAccountRef } from "@dougbot/adapters/machine-protocol";
-import { and, type Database, type Executor, eq, schema, sql } from "@dougbot/db";
+import { isAccountKind, T3_CODE_LIMITS, type T3CodeAccountRef } from "@talos/adapters/machine-protocol";
+import { and, type Database, type Executor, eq, schema, sql } from "@talos/db";
 
 const { machineAccounts } = schema;
 
@@ -13,7 +13,7 @@ export interface AuthorizedT3AccountsInput {
 }
 
 /**
- * Returns the active DougBot AI accounts on `machineId` authorized for this requester (`ADR 0059 §3` privacy):
+ * Returns the active TALOS AI accounts on `machineId` authorized for this requester (`ADR 0059 §3` privacy):
  * workspace-shared (`serves !== "owner"`) accounts plus `owner`-scoped accounts belonging to the effective user,
  * ordered by configured `useOrder` first then oldest creation timestamp.
  */

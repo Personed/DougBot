@@ -15,8 +15,8 @@ import {
   type RunnerPhone,
   STREAM_CLOSE,
   STREAM_LIMITS,
-} from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gt, inArray, isNull, lt, rowsOf, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, type Executor, eq, gt, inArray, isNull, lt, rowsOf, schema, sql } from "@talos/db";
 import { AUDIENCE_MODES, type AudienceMode } from "./audience";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
@@ -130,7 +130,7 @@ export interface ComputerDevice {
   /** Background tasks it runs at once. */
   maxTasks: number | null;
   toolchains: Record<string, string>;
-  /** The OS permissions its agents' work waits on there, each asked in its DougBot app (`OS_PERMISSIONS_PROTOCOL`). */
+  /** The OS permissions its agents' work waits on there, each asked in its TALOS app (`OS_PERMISSIONS_PROTOCOL`). */
   permissions: PermissionNeed[];
   /** A Mac whose app opens Xcode and looks at its iPhone again for the iPhone guide (`IPHONE_DEV_MODE_PROTOCOL`). */
   opensXcode: boolean;

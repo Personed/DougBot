@@ -1,8 +1,8 @@
-import type { ArtifactRef, Message } from "@dougbot/client";
-import { useArtifact } from "@dougbot/client";
-import { filesShown } from "@dougbot/client/lib/artifacts";
-import { offersOptions, pickOf, savedFilesOf } from "@dougbot/client/lib/file-pick";
-import { Button, Icon } from "@dougbot/ui";
+import type { ArtifactRef, Message } from "@talos/client";
+import { useArtifact } from "@talos/client";
+import { filesShown } from "@talos/client/lib/artifacts";
+import { offersOptions, pickOf, savedFilesOf } from "@talos/client/lib/file-pick";
+import { Button, Icon } from "@talos/ui";
 import { createContext, lazy, Suspense, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { ImageSet, useMaybeArtifactViewer } from "@/components/artifacts/ArtifactViewer";

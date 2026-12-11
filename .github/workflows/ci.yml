@@ -37,8 +37,8 @@ permissions:
   contents: read
 
 env:
-  APP_IMAGE: ghcr.io/agentes-chat/agentes
-  BACKUP_IMAGE: ghcr.io/agentes-chat/backup
+  APP_IMAGE: ghcr.io/talosapp/talos
+  BACKUP_IMAGE: ghcr.io/talosapp/backup
 
 # A newer push supersedes a running check of the same branch or pull request (on main only the newest
 # commit's image matters); a release tag's run is never cancelled. A pull request's runs and a manual run
@@ -396,9 +396,9 @@ jobs:
       - *cache-bun
       - *install
       - name: Build the app (main, preloads, pages)
-        run: bun run --filter '@dougbot/desktop' build
+        run: bun run --filter '@talos/desktop' build
       - name: Run the built preloads the way the sandbox will
-        run: bun run --filter '@dougbot/desktop' verify:preload
+        run: bun run --filter '@talos/desktop' verify:preload
       - name: Tests
         run: bun test --timeout 20000 apps/desktop/test
 
@@ -476,7 +476,7 @@ jobs:
   # here is no install), migrations on boot, the health
   # probe, the first sign-up (the installation's owner), an organization, a second sign-up refused
   # (sign-up is closed by default), the web app, the runner download and install.sh at /install,
-  # then an upgrade's steps on the same volumes, the usage report the image prints (`dougbot telemetry`),
+  # then an upgrade's steps on the same volumes, the usage report the image prints (`talos telemetry`),
   # and the backup profile: a dump and its restore.
   # amd64 only, nothing pushed.
   # Only pushes write the layer cache, which the image build below then reuses: entries scoped to a
@@ -489,8 +489,8 @@ jobs:
     timeout-minutes: 20
     env:
       # The names docker-compose.yml reads, so compose runs the images built here, not the published ones.
-      DOUGBOT_IMAGE: dougbot:ci
-      DOUGBOT_BACKUP_IMAGE: dougbot-backup:ci
+      TALOS_IMAGE: talos:ci
+      TALOS_BACKUP_IMAGE: talos-backup:ci
       URL: http://localhost:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -510,22 +510,22 @@ jobs:
             DOUG_COMMIT=${{ steps.source.outputs.commit }}
             DOUG_BUILT_AT=${{ steps.source.outputs.built_at }}
           load: true
-          tags: ${{ env.DOUGBOT_IMAGE }}
+          tags: ${{ env.TALOS_IMAGE }}
           cache-from: type=gha,scope=app-amd64
           cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=app-amd64,mode=max' || '' }}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: deploy/backup
           load: true
-          tags: ${{ env.DOUGBOT_BACKUP_IMAGE }}
+          tags: ${{ env.TALOS_BACKUP_IMAGE }}
           cache-from: type=gha,scope=backup-amd64
           cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=backup-amd64,mode=max' || '' }}
       - name: Boot and use it
         run: |
-          docker image ls "$DOUGBOT_IMAGE"
+          docker image ls "$TALOS_IMAGE"
           # WALLET_RELAY_URL=off: this is the production image, which would otherwise register itself at
-          # DougBot's wallet relay on every run.
-          printf 'DOUGBOT_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=%s\nWALLET_RELAY_URL=off\n' \
+          # TALOS's wallet relay on every run.
+          printf 'TALOS_SECRET=%s\nPOSTGRES_PASSWORD=%s\nPUBLIC_URL=%s\nWALLET_RELAY_URL=off\n' \
             "$(openssl rand -base64 48)" "$(openssl rand -hex 16)" "$URL" > .env
           PASSWORD=$(openssl rand -hex 12)
           docker compose up -d
@@ -558,7 +558,7 @@ jobs:
             done
           done
           # Boot the real web app in headless Chromium inside the container: React must mount #root and hold .boot.
-          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp dougbot \
+          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp talos \
             /usr/bin/chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
             --user-data-dir=/tmp/ci-chrome --dump-dom --virtual-time-budget=10000 \
             http://127.0.0.1:3000/login > login-dom.html
@@ -570,7 +570,7 @@ jobs:
             echo "::error::.boot skeleton stayed unheld in headless Chromium on /login" >&2
             exit 1
           fi
-          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp dougbot \
+          docker compose exec -T -e HOME=/tmp -e XDG_CONFIG_HOME=/tmp -e XDG_CACHE_HOME=/tmp talos \
             /usr/bin/chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
             --user-data-dir=/tmp/ci-chrome-screen --dump-dom --virtual-time-budget=5000 \
             http://127.0.0.1:3000/screen.html > screen-dom.html
@@ -584,11 +584,11 @@ jobs:
           curl -fs "$URL/install" | cmp - install.sh
           # New containers on the same volumes, migrations first: the organization must still be there.
           docker compose down
-          docker compose run --rm dougbot migrate
+          docker compose run --rm talos migrate
           docker compose up -d
           healthy
           curl -fs -b cookies.txt "$URL/api/app/me" | jq -e '.organizations | length == 1'
-          docker compose run --rm -T dougbot telemetry > report.json
+          docker compose run --rm -T talos telemetry > report.json
           jq -e '.report == 1 and .install == "docker" and .host.container and .people.total == 1' report.json
       # The bucket is rclone serving a folder over the S3 API, on the compose network. Its access key
       # id has at least 3 characters: rclone serve s3 answers a shorter one with 403 InvalidAccessKeyId.
@@ -775,7 +775,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release view "$TAG" > /dev/null 2>&1 ||
-            gh release create "$TAG" --verify-tag --title "DougBot ${TAG#v}" --generate-notes
+            gh release create "$TAG" --verify-tag --title "TALOS ${TAG#v}" --generate-notes
           gh release upload "$TAG" install.sh --clobber
 
   # A version tag's release also carries agentes.chat without Docker (ADR 0060 §2): one package per
@@ -798,7 +798,7 @@ jobs:
       - *cache-bun
       - *install
       # The Doug team's texts, sealed, from the published image (docs/adr/doug-0063-protected-house-material.md, addendum
-      # 2026-12-06): a server without Docker has no /usr/local/share/dougbot, so they go in its server/ folder.
+      # 2026-12-06): a server without Docker has no /usr/local/share/talos, so they go in its server/ folder.
       - name: Take the Doug team's sealed texts
         run: |
           bun scripts/doug-texts-from-image.ts \

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import {
   addMemberRolesInTx,
   addRunStep,
@@ -909,7 +909,7 @@ describe("marketplace security, privacy, and regression fixes", () => {
 
     // Reserved author name and secret in tags/authorName are refused.
     await expect(
-      publishBotToMarketplace(f.db, bob.id, f.org.id, { agentId: aliceShared.id, authorName: "DougBot" }),
+      publishBotToMarketplace(f.db, bob.id, f.org.id, { agentId: aliceShared.id, authorName: "TALOS" }),
     ).rejects.toMatchObject({ code: "marketplace.reserved_author" });
     await expect(
       publishSkillToMarketplace(f.db, bob.id, f.org.id, {

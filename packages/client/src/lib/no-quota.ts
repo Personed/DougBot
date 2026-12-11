@@ -1,4 +1,4 @@
-import { planState } from "@dougbot/ui/plan-state";
+import { planState } from "@talos/ui/plan-state";
 import type { Agent, AgentSetup, AgentSetupResult, AgentStatus, AiAccounts, AiLimit } from "../api/types";
 import { accountCardTitle, standingOf } from "./ai-panel";
 import { managesAgent } from "./audience";

@@ -218,7 +218,7 @@ export const channelPermissionOverrides = pgTable(
 export const authorTypeEnum = pgEnum("author_type", ["person", "agent", "app"]);
 
 /**
- * How a message reached the server (ADR 0250). Only `app` (typed in DougBot's own web, desktop or phone app through
+ * How a message reached the server (ADR 0250). Only `app` (typed in TALOS's own web, desktop or phone app through
  * a signed-in session) is a person's own words: `mcp` (an AI app or a script with a personal token), `surface` (an
  * outside chat bridged in, ADR 0187), `whatsapp` (relayed from WhatsApp) and `portal` (submitted from the external
  * Approval Portal) may carry anyone's text under the person's name. `system`: written by the server (a routine's brief,

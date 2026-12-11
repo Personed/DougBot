@@ -1,7 +1,7 @@
-import { invitationQuery, type SignInOptions, useApi, useAuthConfig } from "@dougbot/client";
-import { type HumanAction, humanCheckHeaders, withHumanCheck } from "@dougbot/client/lib/human-check";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
+import { invitationQuery, type SignInOptions, useApi, useAuthConfig } from "@talos/client";
+import { type HumanAction, humanCheckHeaders, withHumanCheck } from "@talos/client/lib/human-check";
+import { legalLinkFor } from "@talos/client/lib/legal-links";
+import { CLOUD_SERVER, serverHost } from "@talos/client/lib/server";
 import {
   emailTypoFix,
   isEmail,
@@ -9,8 +9,8 @@ import {
   nameIsPassword,
   passwordState,
   webmailOf,
-} from "@dougbot/client/lib/text";
-import { DOWNLOAD_URL } from "@dougbot/i18n/docs";
+} from "@talos/client/lib/text";
+import { DOWNLOAD_URL } from "@talos/i18n/docs";
 import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { openBrowserAsync } from "expo-web-browser";
@@ -56,7 +56,7 @@ import { WhereBrand, WhereChoice } from "./WhereChoice";
 import { firstSignInStep, leavingServer, movedServer } from "./where";
 
 /**
- * Sign in and sign up in one flow (like the web's `AuthPage`); on DougBot's own server it only signs in
+ * Sign in and sign up in one flow (like the web's `AuthPage`); on TALOS's own server it only signs in
  * (`signUpInApp`). Entrar leads with "Escanear QR code" (the computer's
  * code brings the right server and signs in), "Entrar com e-mail" under it. From the e-mail on: the e-mail
  * first, then the one next step the server says it needs (the password, the provider the account signs
@@ -136,7 +136,7 @@ export function AuthFlow({
   const config = useAuthConfig();
   // Where an invitation opened before this sign-in leads (its workspace, by its token), read once.
   const [waiting] = useState(pendingInvite);
-  // Entrar leads with the first question, the QR code and then DougBot Cloud; read once, so the e-mail reached from them
+  // Entrar leads with the first question, the QR code and then TALOS Cloud; read once, so the e-mail reached from them
   // goes back to them.
   const [opening] = useState(() =>
     firstSignInStep({
@@ -172,7 +172,7 @@ export function AuthFlow({
   const allProviders = useSocialProviders();
   const canReset = config.data?.passwordReset === true;
   const requests = earlyAccessRequests(access);
-  // DougBot's own server only signs in (an early-access link aside): the words never offer an account there.
+  // TALOS's own server only signs in (an early-access link aside): the words never offer an account there.
   const makesAccounts = signUpHere(config.data?.cloud, access !== undefined);
   // Where this sign-in leads, in place of the general line: the invitation opened before it, as the web's sign-in
   // says it.
@@ -249,7 +249,7 @@ export function AuthFlow({
 
   /** A provider refused: its words, and the address an unconfirmed account's refusal was for, in the field. */
   const socialRefused = (text: string, address?: string) => {
-    // No account on DougBot's own server: the screen that says why and where else to go, as the e-mail's lookup.
+    // No account on TALOS's own server: the screen that says why and where else to go, as the e-mail's lookup.
     if (config.data?.cloud && text === t("auth.flow.closedRefused")) return go("closed");
     setError(text);
     if (address && text === t("auth.unconfirmed")) setEmail(address);
@@ -431,7 +431,7 @@ export function AuthFlow({
     name: [t("mobile.auth.flow.signUp"), who],
     newPassword: [first ? t("auth.flow.newPasswordNamed", { name: first }) : t("auth.flow.newPassword"), who],
     // The phone can always change servers: the likely case first, an account on one's own server, not this one.
-    // On DougBot's own: why no account is made there (as the server says its sign-up is), and the way on one's own.
+    // On TALOS's own: why no account is made there (as the server says its sign-up is), and the way on one's own.
     closed: [
       t("auth.flow.closedOn", { server: serverHost(server) }),
       config.data?.cloud
@@ -471,8 +471,8 @@ export function AuthFlow({
     if (step === "where" || step === "closed") go("email");
   }, [server, step]);
 
-  /** An account on DougBot Cloud: the e-mail next (on it already, as the build's own; moved to it otherwise). */
-  const signInOnDougBot = () => {
+  /** An account on TALOS Cloud: the e-mail next (on it already, as the build's own; moved to it otherwise). */
+  const signInOnTALOS = () => {
     if (serverUrl() !== CLOUD_SERVER) {
       leavingServer(serverUrl());
       void setServer(CLOUD_SERVER);
@@ -561,7 +561,7 @@ export function AuthFlow({
           onAddress={typeOwn}
           onOther={scanOwn}
           onGet={getOwn}
-          onCloud={signInOnDougBot}
+          onCloud={signInOnTALOS}
         />
       ) : null}
 

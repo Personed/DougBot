@@ -1,5 +1,5 @@
-import type { NotificationKind } from "@dougbot/client";
-import { type OpenTarget, ROUTINE_TROUBLE, WIDGET_NOTICES } from "@dougbot/client/lib/notifications";
+import type { NotificationKind } from "@talos/client";
+import { type OpenTarget, ROUTINE_TROUBLE, WIDGET_NOTICES } from "@talos/client/lib/notifications";
 import type { PushOpenData } from "./push-open-core";
 
 export * from "./push-open-core";

@@ -1,4 +1,4 @@
-import { type ConversationSession, heldRunsOf, inCurrentSession } from "@dougbot/client";
+import { type ConversationSession, heldRunsOf, inCurrentSession } from "@talos/client";
 
 /**
  * Nova sessão (the pencil at the conversation's top right, docs/adr/doug-0057-redesign-vidro-celular.md): a fresh session with
@@ -35,7 +35,7 @@ export interface SessionSummary {
 /** The server's first session has no id (`null`); its routes take `first` for it. */
 export const FIRST_ID = "first";
 
-/** The server's sessions (`@dougbot/client`'s `ConversationSession`) as the phone keeps them: every one with an id. */
+/** The server's sessions (`@talos/client`'s `ConversationSession`) as the phone keeps them: every one with an id. */
 export const fromServer = (sessions: readonly ConversationSession[]): ChatSession[] =>
   sessions.map((s) => ({
     id: s.id ?? FIRST_ID,

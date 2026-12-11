@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, countQueries, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import { and, countQueries, eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
+import { systemText } from "@talos/providers";
 import {
   addChannelMember,
   BROWSER_SCOPE,

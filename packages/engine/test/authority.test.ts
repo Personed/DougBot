@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { countQueries, eq, schema } from "@dougbot/db";
+import { countQueries, eq, schema } from "@talos/db";
 import {
   accountablePerson,
   createAgent,

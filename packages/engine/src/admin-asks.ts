@@ -1,4 +1,4 @@
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { ConflictError, NotFoundError } from "./errors";

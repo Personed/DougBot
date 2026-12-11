@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -16,9 +16,9 @@ const go = async (path: string, state = seedState()) => {
 };
 const click = (el: Element) => act(async () => fireEvent.click(el));
 const type = (el: Element, value: string) => act(async () => fireEvent.change(el, { target: { value } }));
-/** A help line's link: to the page on DougBot in Portuguese, in a new tab with no referrer. */
+/** A help line's link: to the page on TALOS in Portuguese, in a new tab with no referrer. */
 const expectHelpLink = (link: HTMLElement, page: string) => {
-  expect(link.getAttribute("href")).toBe(`https://dougbot.app/docs/${page}`);
+  expect(link.getAttribute("href")).toBe(`https://talos.app/docs/${page}`);
   expect(link.getAttribute("target")).toBe("_blank");
   expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   expect(link.className).toBe("ac-link ac-link--muted");

@@ -1,19 +1,19 @@
-import type { DougTeamTemplate, TeamTemplate } from "@dougbot/client";
+import type { DougTeamTemplate, TeamTemplate } from "@talos/client";
 import {
   BUSINESS_TYPES,
   type BusinessType,
   dougLeadHere,
   dougPickHandles,
   dougPickList,
-} from "@dougbot/client/lib/team-plan";
-import { AgentSticker, Avatar, Button, Chip, Icon, type IconName, Spinner, type StickerMood } from "@dougbot/ui";
+} from "@talos/client/lib/team-plan";
+import { AgentSticker, Avatar, Button, Chip, Icon, type IconName, Spinner, type StickerMood } from "@talos/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import "./first-run.css";
 
 /*
- * The first run's pieces (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): the same screen as DougBot's
+ * The first run's pieces (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): the same screen as TALOS's
  * desktop first run, the team in a row over a big title, one short line and one or two choices to tap, with dots for
  * the steps after the first and the team again, with a scribble, while the workspace opens.
  */

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { eq, schema } from "@dougbot/db";
-import { createAgent, publishBotToMarketplace, refreshMarketplaceFeed } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { createAgent, publishBotToMarketplace, refreshMarketplaceFeed } from "@talos/engine";
 import { createLogger } from "../src/logger";
 import { marketplaceFeedSourceOf } from "../src/marketplace-feed";
 import { createOperatorApp } from "../src/operator/app";
@@ -9,7 +9,7 @@ import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 /**
  * The Marketplace's catalog over the internet (docs/adr/doug-0151-marketplace-feed.md), end to end: one test server
- * plays DougBot's site (it serves the feed and reviews what comes in), another a self-hosted server whose workspace
+ * plays TALOS's site (it serves the feed and reviews what comes in), another a self-hosted server whose workspace
  * sends a listing there and then offers the approved item.
  */
 
@@ -34,7 +34,7 @@ function keyPair() {
   };
 }
 
-test("a self-hosted server's listing goes through DougBot's review and comes back in its own Marketplace", async () => {
+test("a self-hosted server's listing goes through TALOS's review and comes back in its own Marketplace", async () => {
   const keys = keyPair();
   const site = await createTestServer({
     env: {
@@ -80,7 +80,7 @@ test("a self-hosted server's listing goes through DougBot's review and comes bac
   expect(sent.status).toBe(200);
   expect(((await sent.json()) as { state: string }).state).toBe("pending");
 
-  // DougBot's site: only the full operator token reads the queue.
+  // TALOS's site: only the full operator token reads the queue.
   const operator = createOperatorApp(
     { db: site.db, config: site.config, version: "test", log: createLogger("error") },
     TOKEN,

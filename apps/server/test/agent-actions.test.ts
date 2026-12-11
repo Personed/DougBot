@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { createIssueToolSource, insertMessage, linkRunActions } from "@dougbot/engine";
+import { channelTopic } from "@talos/adapters";
+import { createIssueToolSource, insertMessage, linkRunActions } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

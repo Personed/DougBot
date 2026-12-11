@@ -1,7 +1,7 @@
 /**
  * A new version of the app, said in the window people look at. The popover's check (every 6 h and at start, `hooks.ts`
  * `useUpdateCheck`) hands the version it found here; every server window's page then shows the site's own card (the
- * Doug rising over its edge, "DougBot 0.8.34 is here", Update now). "Update now" downloads with its progress on the
+ * Doug rising over its edge, "TALOS 0.8.34 is here", Update now). "Update now" downloads with its progress on the
  * card and reopens the app (`updater.ts`), the same path as Preferences › Updates. Before, only the tray's menu and
  * Preferences knew, and most people never opened either: they stayed on an old version for days.
  *

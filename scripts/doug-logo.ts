@@ -1,4 +1,4 @@
-// Writes packages/ui/src/brand/doug-logo.gen.ts: the official DougBot logo (the green piece with the Doug peeking from
+// Writes packages/ui/src/brand/doug-logo.gen.ts: the official TALOS logo (the green piece with the Doug peeking from
 // the corner, docs/adr/doug-0010-doug-app-icons.md, `pose: "peek"`) as an SVG string, drawn by the app icons' own
 // drawer (apps/mobile/src/brand/doug-icons.js, `iconSvg`) so the web never keeps a hand-made copy of it. The web shows
 // it as an image (one decode, cached), the Doug's own avatar and the mark at the sidebar's top

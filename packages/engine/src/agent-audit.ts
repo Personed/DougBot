@@ -14,7 +14,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor, annotationCovers, auditAnnotations } from "./audit-chain";
 import type { RunAuthority } from "./authority";

@@ -13,7 +13,7 @@ export const AGENT_IDLE_CLOSE_KEY = "agentIdleCloseMinutes";
 export const AGENT_MUTE_TABS_KEY = "agentMuteTabs";
 export const AGENT_NOTIFY_HANDOFF_KEY = "agentNotifyHandoff";
 
-export const STATUS_PORT = "dougbot-status";
+export const STATUS_PORT = "talos-status";
 export const AGENTS_PORT = "agents";
 
 export type AgentMode = "approve" | "auto";
@@ -167,7 +167,7 @@ export function formatGroupTitle(mode: AgentGrouping, agentName: string | null, 
 /** Formats a plain-text diagnostics report safe to paste into a bug report (no cookies, tokens, or page content). */
 export function formatDiagnosticsReport(snapshot: WorkerSnapshot, events: DiagnosticEvent[]): string {
   const lines = [
-    `DougBot Extension v${snapshot.version}`,
+    `TALOS Extension v${snapshot.version}`,
     `Extension ID: ${snapshot.extensionId}`,
     `Server: ${snapshot.server ?? "(not configured)"}`,
     `Connection: ${snapshot.connection}`,

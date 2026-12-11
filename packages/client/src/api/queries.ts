@@ -270,7 +270,7 @@ export const useServerTelemetry = () => {
 };
 
 /**
- * Whether a newer DougBot is published (ADR doug-0063): `null` for everyone but the installation's owner. Read again
+ * Whether a newer TALOS is published (ADR doug-0063): `null` for everyone but the installation's owner. Read again
  * every 10 seconds while an update runs, every half hour otherwise.
  */
 export const useServerUpdate = () => {
@@ -325,14 +325,14 @@ function useJevChange<T>(change: (api: ApiClient, input: T) => Promise<JevKey>, 
 export const useSaveJevKey = () => useJevChange((api, input: JevKeyInput) => api.system.saveJev(input), true);
 export const useCheckJevKey = () => useJevChange<void>((api) => api.system.checkJev());
 export const useRemoveJevKey = () => useJevChange<void>((api) => api.system.removeJev());
-/** Stops using DougBot's courtesy week here (docs/adr/doug-0105-jev-courtesy-relay.md). */
+/** Stops using TALOS's courtesy week here (docs/adr/doug-0105-jev-courtesy-relay.md). */
 export const useStopJevTrial = () => useJevChange<void>((api) => api.system.stopJevTrial());
-/** Starts the courtesy week: the browser then goes to DougBot's consent page. */
+/** Starts the courtesy week: the browser then goes to TALOS's consent page. */
 export const useStartJevTrial = () => {
   const api = useApi();
   return useMutation({ mutationFn: (redirect: string) => api.system.startJevTrial(redirect) });
 };
-/** On DougBot's own site: this account's courtesy week. */
+/** On TALOS's own site: this account's courtesy week. */
 export const useJevCourtesy = () => {
   const api = useApi();
   return useQuery({ queryKey: [...keys.jev, "courtesy"], queryFn: () => api.system.jevCourtesy() });
@@ -395,7 +395,7 @@ export const useSaveSpeechKey = () =>
 export const useRemoveSpeechKey = () => useSpeechKeyChange<void>((api) => api.system.removeSpeechKey());
 
 /**
- * The company requests, for the installation's owner (`null` to everyone else, and on DougBot itself), one page
+ * The company requests, for the installation's owner (`null` to everyone else, and on TALOS itself), one page
  * at a time, filtered by step and by a search over the company, the person and the address.
  */
 export const useCompanyRequests = (query: { status?: string; q?: string } = {}) => {

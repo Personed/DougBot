@@ -1,5 +1,5 @@
-import type { AppLocale } from "@dougbot/i18n/locale";
-import { serverText } from "@dougbot/i18n/server";
+import type { AppLocale } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
 
 /** `3 min`, `1 h 05 min`, `40 s`. */
 export function formatDuration(seconds: number) {

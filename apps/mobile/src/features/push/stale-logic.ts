@@ -1,4 +1,4 @@
-import type { NotificationCount } from "@dougbot/client";
+import type { NotificationCount } from "@talos/client";
 
 /** At most this many ids in one `POST /api/app/push/stale` call (matches `PUSH_STALE_MAX` on the server). */
 export const STALE_PUSH_BATCH = 100;

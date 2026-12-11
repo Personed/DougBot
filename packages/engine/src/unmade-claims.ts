@@ -1,7 +1,7 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { type AppLocale, LOCALE_CODES } from "@dougbot/i18n/locale";
-import { serverText } from "@dougbot/i18n/server";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
+import { type AppLocale, LOCALE_CODES } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
 import { runAuthorityById } from "./authority";
 import { type LostInvitation, lostInvitations, stillTrying } from "./email/delivery";
 import { publishMessageCreated } from "./events";

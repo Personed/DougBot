@@ -1,17 +1,12 @@
-import type { Config } from "@dougbot/config";
+import type { Config } from "@talos/config";
 import {
   RELAY_VOICE_LIMITS,
   type RelayPipe,
   type RelayVoice,
   type RelayVoiceRefusal,
-} from "@dougbot/engine/live-voice-wallet";
-import {
-  authenticateWalletRelay,
-  isUuid,
-  relayWalletKey,
-  walletRelayRequestAllowed,
-} from "@dougbot/engine/wallet/relay";
-import { HOUSE_VOICE_MODEL, LIVE_VOICE_MODEL, LIVE_VOICE_NANO_USD_PER_SECOND } from "@dougbot/providers/live-voice";
+} from "@talos/engine/live-voice-wallet";
+import { authenticateWalletRelay, isUuid, relayWalletKey, walletRelayRequestAllowed } from "@talos/engine/wallet/relay";
+import { HOUSE_VOICE_MODEL, LIVE_VOICE_MODEL, LIVE_VOICE_NANO_USD_PER_SECOND } from "@talos/providers/live-voice";
 import { relayError, requireOrg, type WalletRelayDeps, type WalletRelayHints, walletRelayRouter } from "./kit";
 
 /**
@@ -95,7 +90,7 @@ export function walletRelayVoiceRoutes(deps: WalletRelayDeps) {
     if (!made.ok) return refused(made);
     return new Response(made.body, {
       status: made.status,
-      headers: { "content-type": "application/json", "x-dougbot-max-seconds": String(made.maxSeconds) },
+      headers: { "content-type": "application/json", "x-talos-max-seconds": String(made.maxSeconds) },
     });
   });
 
@@ -124,7 +119,7 @@ type VoiceSocket = Bun.ServerWebSocket<WalletVoiceSocketData>;
 
 /**
  * The relay's voice sockets, upgraded beside the server's others: authenticated like every relay call (the
- * installation's bearer, `x-dougbot-org`, its per-minute limit), checked before the upgrade (an empty wallet is
+ * installation's bearer, `x-talos-org`, its per-minute limit), checked before the upgrade (an empty wallet is
  * refused before the model is dialled), then piped.
  */
 export function walletRelayVoiceSockets(deps: WalletRelayDeps) {
@@ -134,23 +129,23 @@ export function walletRelayVoiceSockets(deps: WalletRelayDeps) {
     const found = await authenticateWalletRelay(
       deps.db,
       req.headers.get("authorization"),
-      req.headers.get("x-dougbot-public-url"),
+      req.headers.get("x-talos-public-url"),
       new Date(),
-      isUuid(req.headers.get("x-dougbot-org")),
+      isUuid(req.headers.get("x-talos-org")),
     );
     if (found === "unauthorized") return unauthorized();
     if (found === "blocked")
       return Response.json(
-        { error: { code: "blocked", message: "This installation is cut off from DougBot's wallet relay" } },
+        { error: { code: "blocked", message: "This installation is cut off from TALOS's wallet relay" } },
         { status: 403 },
       );
     const allowed = await walletRelayRequestAllowed(deps.rateLimiter, found.id);
     if (!allowed.allowed)
       return Response.json({ error: { code: "rate_limited", message: "Too many requests" } }, { status: 429 });
-    const orgId = req.headers.get("x-dougbot-org") ?? "";
+    const orgId = req.headers.get("x-talos-org") ?? "";
     if (!isUuid(orgId))
       return Response.json(
-        { error: { code: "invalid_org", message: "x-dougbot-org must be the workspace's uuid" } },
+        { error: { code: "invalid_org", message: "x-talos-org must be the workspace's uuid" } },
         { status: 400 },
       );
     return { installationId: found.id, wallet: relayWalletKey(found.id, orgId) };

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { documentToMarkdown, LiveEditError, markdownToBlocks } from "@dougbot/live";
+import { documentToMarkdown, LiveEditError, markdownToBlocks } from "@talos/live";
 import { docxToDocument, readCsv, readXls } from "../src/office";
 import { parseXml, tagCount } from "../src/office/xml";
 import { zip } from "../src/zip";

@@ -1,4 +1,4 @@
-import { everyoneWord, isEveryoneWord } from "@dougbot/i18n/everyone";
+import { everyoneWord, isEveryoneWord } from "@talos/i18n/everyone";
 import { mentionsHandle } from "./markdown";
 import { can } from "./permissions";
 

@@ -1,3 +1,4 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   createIntegrationApp,
   deleteIntegrationApp,
@@ -7,8 +8,7 @@ import {
   rotateIntegrationToken,
   rotateWebhookSecret,
   updateIntegrationApp,
-} from "@dougbot/engine/integrations/apps";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/integrations/apps";
 import {
   type AppDeps,
   body,

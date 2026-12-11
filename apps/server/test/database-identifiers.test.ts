@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { identPath, parseIdentPath, tableRuleNames } from "@dougbot/engine";
+import { identPath, parseIdentPath, tableRuleNames } from "@talos/engine";
 import * as app from "../../../packages/client/src/lib/databases";
 
 const SAMPLES = [

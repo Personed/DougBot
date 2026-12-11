@@ -1,4 +1,4 @@
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
+import type { AgentColorName } from "@talos/ui/agent/engine";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 
 export interface SkyProps {
@@ -13,7 +13,7 @@ export interface SkyProps {
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
 
 /**
- * Where the pixel sky was (home greeting, agent cover, auth). DougBot has no decorative sky: the stage is the plain
+ * Where the pixel sky was (home greeting, agent cover, auth). TALOS has no decorative sky: the stage is the plain
  * dark ground, so this is an empty box with the caller's style (no layout moves).
  */
 export function Sky({ style }: SkyProps) {

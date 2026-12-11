@@ -187,7 +187,7 @@ describe("lab glassmorphic surface, clearance and motion", () => {
     expect(desktopLightLens).toContain("#ffffff");
     expect(desktopCss).not.toMatch(/transition(-property)?\s*:[^;]*\ball\b/);
     expect(last(desktopTop, ".dk-pop", "padding")).toBe("8px");
-    expect(last(desktopTop, ".dk-pbody", "border-radius")).toBe("18px");
+    expect(last(desktopTop, ".dk-pbody", "border-radius")).toBe("var(--radius-section)");
   });
 
   test("built CSS keeps single frosted composer blur while eliminating double and hidden fixed-chrome blurs", async () => {

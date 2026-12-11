@@ -1,5 +1,5 @@
-import { keys, useApi } from "@dougbot/client";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { keys, useApi } from "@talos/client";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

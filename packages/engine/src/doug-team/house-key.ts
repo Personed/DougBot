@@ -1,5 +1,5 @@
-import type { KeyWrapper } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+import type { KeyWrapper } from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
 import { openSecret, type SealedSecret, SealedValueError, sealSecret } from "../crypto";
 
 const { instanceHouseKey } = schema;
@@ -15,7 +15,7 @@ export interface HouseKeyStore {
 }
 
 /**
- * The key DougBot's wallet relay hands this installation, in the `instance_house_key` row (id 1), sealed like the
+ * The key TALOS's wallet relay hands this installation, in the `instance_house_key` row (id 1), sealed like the
  * installation's other secrets and never written readable
  * (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-05). A key service that doesn't
  * answer now is an error to retry, never "none kept".

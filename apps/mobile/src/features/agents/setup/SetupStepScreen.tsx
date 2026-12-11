@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, AudienceMode, SetupStep } from "@dougbot/client";
+import type { Agent, AgentAudience, AudienceMode, SetupStep } from "@talos/client";
 import {
   keys,
   useAgentAccess,
@@ -14,7 +14,7 @@ import {
   useUpdateAgent,
   useUpdateSettings,
   useWidenAudience,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   type AccessResource,
   asksAt,
@@ -23,27 +23,27 @@ import {
   levelOf,
   nextLevel,
   resourcesOf,
-} from "@dougbot/client/lib/access-levels";
-import { channelsAfter, sameAudience } from "@dougbot/client/lib/agent-edit";
-import { audienceOf, audiencePatch, managesAgent } from "@dougbot/client/lib/audience";
-import { firstName } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { addsAgentsTo } from "@dougbot/client/lib/permissions";
-import { rolePicksInSight } from "@dougbot/client/lib/personal-view";
-import { planOf } from "@dougbot/client/lib/plans";
-import { AUTO } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { firstRunAppList, setupRole, suggestedChannels, suggestedLevels } from "@dougbot/client/lib/setup-checklist";
+} from "@talos/client/lib/access-levels";
+import { channelsAfter, sameAudience } from "@talos/client/lib/agent-edit";
+import { audienceOf, audiencePatch, managesAgent } from "@talos/client/lib/audience";
+import { firstName } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { addsAgentsTo } from "@talos/client/lib/permissions";
+import { rolePicksInSight } from "@talos/client/lib/personal-view";
+import { planOf } from "@talos/client/lib/plans";
+import { AUTO } from "@talos/client/lib/providers";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { connectorName } from "@talos/client/lib/scopes";
+import { firstRunAppList, setupRole, suggestedChannels, suggestedLevels } from "@talos/client/lib/setup-checklist";
 import {
   aboutYouContext,
   LIFE_AREAS,
   type LifeArea,
   lifeAreaTemplate,
   readAboutYou,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/team-plan";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -5,9 +5,9 @@ import {
   APP_LINK_WEB_QUERIES,
   androidAssetLinks,
   appleAppSiteAssociation,
-  DOUGBOT_APP_IDS,
   listOf,
   registerAppLinks,
+  TALOS_APP_IDS,
 } from "../src/app-links";
 
 test("iOS: the app's pages open the app once team and bundle ids are set, the ones it lacks excluded first", () => {
@@ -98,13 +98,13 @@ test("served as JSON with no redirect, Apple's at /.well-known/ and at the root;
   expect((await bare.request("/.well-known/assetlinks.json")).status).toBe(404);
 });
 
-test("DougBot: with the app unnamed on the server, its own builds (app.dougbot) get the links", () => {
-  expect(DOUGBOT_APP_IDS).toEqual(["app.dougbot", "app.dougbot.preview", "app.dougbot.development"]);
+test("TALOS: with the app unnamed on the server, its own builds (app.talos) get the links", () => {
+  expect(TALOS_APP_IDS).toEqual(["app.talos", "app.talos.preview", "app.talos.development"]);
   const aasa = appleAppSiteAssociation({ APPLE_TEAM_ID: "ABCDE12345", APPLE_APP_BUNDLE_ID: undefined });
   expect(aasa?.applinks.details[0]?.appIDs).toEqual([
-    "ABCDE12345.app.dougbot",
-    "ABCDE12345.app.dougbot.preview",
-    "ABCDE12345.app.dougbot.development",
+    "ABCDE12345.app.talos",
+    "ABCDE12345.app.talos.preview",
+    "ABCDE12345.app.talos.development",
   ]);
   // Still nothing without the team, and a blank variable still means none.
   expect(appleAppSiteAssociation({ APPLE_TEAM_ID: undefined, APPLE_APP_BUNDLE_ID: undefined })).toBeNull();
@@ -112,5 +112,5 @@ test("DougBot: with the app unnamed on the server, its own builds (app.dougbot) 
     androidAssetLinks({ ANDROID_APP_PACKAGE: undefined, ANDROID_APP_CERT_SHA256: "aa:bb" })?.map(
       (t) => t.target.package_name,
     ),
-  ).toEqual(DOUGBOT_APP_IDS);
+  ).toEqual(TALOS_APP_IDS);
 });

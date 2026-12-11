@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AiStatus, JevKey } from "@dougbot/client";
+import type { AiStatus, JevKey } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, OPENROUTER_KEY, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -157,7 +157,7 @@ describe("Jev's key in Configurações › IA e uso", () => {
     const section = screen().getByRole("region", { name: "Quem escolhe os agentes" });
     expect(section.textContent).toContain("Cada plano escolhe só nas mensagens de quem o conectou.");
     expect(within(section).getByRole("link", { name: "Como os agentes são escolhidos" }).getAttribute("href")).toBe(
-      "https://dougbot.app/docs/who-answers",
+      "https://talos.app/docs/who-answers",
     );
     expect(screen().queryByRole("region", { name: "Jev" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/jev|typesafe/i);
@@ -197,7 +197,7 @@ describe("Jev's key in Configurações › IA e uso", () => {
     ])
       expect(card().textContent).toContain(why);
     expect(within(card()).getByRole("link", { name: "Como o Jev funciona" }).getAttribute("href")).toBe(
-      "https://dougbot.app/docs/jev",
+      "https://talos.app/docs/jev",
     );
     expect(within(card()).queryByLabelText("Cole aqui")).toBeNull();
 
@@ -519,7 +519,7 @@ describe("Jev through OpenRouter (ADR 0073 §9)", () => {
   });
 });
 
-describe("DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md)", () => {
+describe("TALOS's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md)", () => {
   const DAY = 86_400_000;
   const onTrial = (days: number, ended = false): JevKey => ({
     ...OFF,
@@ -531,7 +531,7 @@ describe("DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.
 
   test("offered: seven free days first, its own key beside it", async () => {
     await open({ jev: { ...OFF, trialOffered: true } });
-    expect(card().textContent).toContain("Use o Jev do DougBot grátis por 7 dias");
+    expect(card().textContent).toContain("Use o Jev do TALOS grátis por 7 dias");
     const buttons = within(card())
       .getAllByRole("button")
       .map((b) => b.textContent)
@@ -542,7 +542,7 @@ describe("DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.
   test("in use: its account and the days left, then its own key or stop", async () => {
     const { state } = await open({ jev: onTrial(3.5) });
     expect(card().querySelector(".ac-chip")?.textContent).toBe("Ligado");
-    expect(card().textContent).toContain("Jev do DougBot, semana de cortesia");
+    expect(card().textContent).toContain("Jev do TALOS, semana de cortesia");
     expect(card().textContent).toContain("Conta dono@exemplo.com · Faltam 4 dias");
     expect(card().textContent).toContain("Quando a semana acabar, o Jev desliga aqui até você conectar sua chave.");
     await click(within(card()).getByRole("button", { name: "Parar de usar" }), 6);
@@ -560,11 +560,11 @@ describe("DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.
 
   test("the owner is reminded every day on top of the work area, and hiding it lasts until tomorrow", async () => {
     try {
-      localStorage.removeItem("dougbot.jevCourtesy.hiddenOn");
+      localStorage.removeItem("talos.jevCourtesy.hiddenOn");
     } catch {}
     await open({ jev: onTrial(2.5) });
     const banner = () => screen().queryByRole("region", { name: "Jev de cortesia" });
-    expect(banner()?.textContent).toContain("Faltam 3 dias do Jev do DougBot");
+    expect(banner()?.textContent).toContain("Faltam 3 dias do Jev do TALOS");
     expect(
       within(banner() as HTMLElement)
         .getByRole("link", { name: "Conectar o Jev" })
@@ -575,7 +575,7 @@ describe("DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.
   });
 });
 
-describe("DougBot's consent page for the courtesy week", () => {
+describe("TALOS's consent page for the courtesy week", () => {
   const ASK = new URLSearchParams({
     return: "http://casa.local:3000/api/app/jev/trial/callback",
     state: "s".repeat(43),
@@ -588,12 +588,12 @@ describe("DougBot's consent page for the courtesy week", () => {
     return state;
   };
 
-  test("names the server that asked, what it costs and what passes through DougBot", async () => {
+  test("names the server that asked, what it costs and what passes through TALOS", async () => {
     await page({ jevCourtesy: { trial: null, days: 7 } });
     const text = document.body.textContent ?? "";
-    expect(text).toContain("Usar o Jev do DougBot por 7 dias");
+    expect(text).toContain("Usar o Jev do TALOS por 7 dias");
     expect(text).toContain("Para o servidor em http://casa.local:3000");
-    expect(text).toContain("as mensagens que o Jev lê passam pelo DougBot");
+    expect(text).toContain("as mensagens que o Jev lê passam pelo TALOS");
     expect(screen().getByRole("button", { name: "Começar os 7 dias" })).toBeTruthy();
   });
 

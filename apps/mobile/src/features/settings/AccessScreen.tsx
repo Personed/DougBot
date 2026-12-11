@@ -1,4 +1,4 @@
-import { type Agent, useAgents } from "@dougbot/client";
+import { type Agent, useAgents } from "@talos/client";
 import {
   type AccessResource,
   asksAt,
@@ -7,9 +7,9 @@ import {
   levelOf,
   nextLevel,
   resourcesOf,
-} from "@dougbot/client/lib/access-levels";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { addsConnectors, can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/access-levels";
+import { managesAgent } from "@talos/client/lib/audience";
+import { addsConnectors, can } from "@talos/client/lib/permissions";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";

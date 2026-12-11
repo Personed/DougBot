@@ -51,8 +51,8 @@ test("a failed read is never kept, nor one of a file that isn't on disk", async 
   expect((await readVersion(run, file, reads)).status).toBe(0);
   expect(calls).toHaveLength(2);
   const gone = counting(() => ({ status: 0, stdout: "1.0.0\n" }));
-  await readVersion(gone.run, "/nowhere/dougbot-no-such-cli", reads);
-  await readVersion(gone.run, "/nowhere/dougbot-no-such-cli", reads);
+  await readVersion(gone.run, "/nowhere/talos-no-such-cli", reads);
+  await readVersion(gone.run, "/nowhere/talos-no-such-cli", reads);
   expect(gone.calls).toHaveLength(2);
   expect(fileStamp("relative/path")).toBeNull();
 });

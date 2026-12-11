@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, or, schema } from "@dougbot/db";
+import { and, asc, eq, isNull, or, schema } from "@talos/db";
 import { learnTrust, ownWords } from "../context/learn";
 import { hiddenToolsOf } from "../sidebar-items";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";
@@ -100,7 +100,7 @@ export function createMarketplaceToolSource(): ToolSource {
     {
       name: PUBLISH_BOT_TO_MARKETPLACE_TOOL,
       description:
-        "Publish yourself (this bot) as a workspace or public template in the DougBot Marketplace when a person asks directly in chat ('suba você como template público', 'publique você no marketplace', 'publish yourself as a public template'). Private/channel/playbook memories, personal skills, protected house material, and credentials are stripped or refused automatically. Set `visibility: \"public\"` for a public template across the server or `\"org\"` for this workspace only (default `org`).",
+        "Publish yourself (this bot) as a workspace or public template in the TALOS Marketplace when a person asks directly in chat ('suba você como template público', 'publique você no marketplace', 'publish yourself as a public template'). Private/channel/playbook memories, personal skills, protected house material, and credentials are stripped or refused automatically. Set `visibility: \"public\"` for a public template across the server or `\"org\"` for this workspace only (default `org`).",
       scope: "",
       inputSchema: {
         type: "object",
@@ -170,7 +170,7 @@ export function createMarketplaceToolSource(): ToolSource {
     {
       name: PUBLISH_SKILL_TO_MARKETPLACE_TOOL,
       description:
-        "Publish a workspace team skill or the asking person's own personal skill to the DougBot Marketplace when they ask in chat ('suba essa skill como template público', 'publique a skill X no marketplace', 'publish this skill as a public template'). Refuses protected house skills, another person's personal skills, and skills containing credentials. Attached files stay out of the listing. Set `visibility: \"public\"` for a public template or `\"org\"` for this workspace only (default `org`).",
+        "Publish a workspace team skill or the asking person's own personal skill to the TALOS Marketplace when they ask in chat ('suba essa skill como template público', 'publique a skill X no marketplace', 'publish this skill as a public template'). Refuses protected house skills, another person's personal skills, and skills containing credentials. Attached files stay out of the listing. Set `visibility: \"public\"` for a public template or `\"org\"` for this workspace only (default `org`).",
       scope: "",
       inputSchema: {
         type: "object",

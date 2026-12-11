@@ -11,7 +11,7 @@ import {
   type DesktopRegion,
   type MachineReplies,
   type RunnerDesktopUseInfo,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { RunnerError } from "./errors";
 import { type ChildProcessWithoutNullStreams, spawn as runnerSpawn, spawnSync as runnerSpawnSync } from "./spawn";
 

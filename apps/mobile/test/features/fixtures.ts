@@ -1,5 +1,5 @@
-import type { Agent, AppNotification, Approval, Message, Mission, MissionDecision, ThreadInfo } from "@dougbot/client";
-import { resources } from "@dougbot/i18n";
+import type { Agent, AppNotification, Approval, Message, Mission, MissionDecision, ThreadInfo } from "@talos/client";
+import { resources } from "@talos/i18n";
 import i18next, { type TFunction } from "i18next";
 import { featureKeysEn } from "../../src/features/i18n/keys.en";
 import { featureKeysPtBR } from "../../src/features/i18n/keys.pt-BR";

@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, type Database, eq, gt, isNotNull, isNull, lte, or, schema, sql } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { FetchLike, Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
+import { and, type Database, eq, gt, isNotNull, isNull, lte, or, schema, sql } from "@talos/db";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { recordAudit } from "../audit";
 import { connectorNotYours } from "../connector-triggers";
 import { NotFoundError, ValidationError } from "../errors";

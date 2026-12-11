@@ -1,11 +1,11 @@
 import { ZimMediaError, type ZimMediaTransport, zimMediaRefusal } from "./zim-media";
 
 /**
- * Doug Wallet through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §2, §5, §7), the installation's side.
+ * Doug Wallet through TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §2, §5, §7), the installation's side.
  * A server without the wallet service's address and secret reaches the credit wallet and the house services through
- * the relay on dougbot.app. It registers there on first use (no account, nothing to configure), as with the connector
- * relay (docs/adr/doug-0072-connectors-via-dougbot.md), and keeps what the relay gave it. Every call names the workspace
- * that pays (`x-dougbot-org`); the relay builds the wallet's key from it and this installation's id, so nothing here can
+ * the relay on talos.app. It registers there on first use (no account, nothing to configure), as with the connector
+ * relay (docs/adr/doug-0072-connectors-via-talos.md), and keeps what the relay gave it. Every call names the workspace
+ * that pays (`x-talos-org`); the relay builds the wallet's key from it and this installation's id, so nothing here can
  * name another's wallet.
  *
  * That id is what the workspaces' paid credits hang on, so it is never replaced by accident (§5, "Identity"): it
@@ -83,16 +83,16 @@ export class WalletRelayError extends Error {
     const nested = error && typeof error === "object" ? error : null;
     const code = nested?.code ?? body.code ?? `http_${response.status}`;
     const message =
-      nested?.message ?? (typeof error === "string" ? error : `DougBot's wallet relay answered ${response.status}`);
+      nested?.message ?? (typeof error === "string" ? error : `TALOS's wallet relay answered ${response.status}`);
     const balance = nested?.params?.balance ?? body.balance;
     return new WalletRelayError(message, response.status, code, typeof balance === "number" ? balance : undefined);
   }
 }
 
-/** DougBot's wallet relay gave no answer (down, or this server can't get out to it), or was away a moment ago. */
+/** TALOS's wallet relay gave no answer (down, or this server can't get out to it), or was away a moment ago. */
 export class WalletRelayUnreachableError extends Error {
   constructor(cause: unknown) {
-    super(`could not reach DougBot's wallet relay: ${String(cause)}`);
+    super(`could not reach TALOS's wallet relay: ${String(cause)}`);
     this.name = "WalletRelayUnreachableError";
   }
 }
@@ -126,7 +126,7 @@ export interface WalletRelayRequest {
 }
 
 export interface WalletRelayClient {
-  /** The relay's base, e.g. `https://dougbot.app/api/wallet-relay/v1`. */
+  /** The relay's base, e.g. `https://talos.app/api/wallet-relay/v1`. */
   readonly url: string;
   /**
    * Registers lazily, only while no identity is stored. Returns the relay's answer whatever its status; throws
@@ -179,7 +179,7 @@ export function createWalletRelayClient(o: {
   const http = o.fetch ?? fetch;
   const base = o.url.replace(/\/+$/, "");
   const now = o.now ?? Date.now;
-  const userAgent = `dougbot/${o.version}`;
+  const userAgent = `talos/${o.version}`;
   let registering: Promise<WalletRelayIdentity> | null = null;
   /** Whether the relay answered the last time it was asked; false until it has once. */
   let answered = false;
@@ -197,10 +197,10 @@ export function createWalletRelayClient(o: {
   const sayKnown = (instanceId?: string) => {
     if (toldKnown) return;
     toldKnown = true;
-    o.log?.warn("Doug Wallet: this address had another installation at DougBot's wallet relay before this identity", {
+    o.log?.warn("Doug Wallet: this address had another installation at TALOS's wallet relay before this identity", {
       ...(instanceId ? { instanceId } : {}),
       publicUrl: o.publicUrl,
-      note: "Credits this server's workspaces bought before (a restore from a backup older than the first registration, for one) are under that other identity. To get them back, ask DougBot's operator to attach this server to it again: they check it is yours, then give <id>.<secret>, stored here with `main.ts wallet-relay-attach <id>.<secret>` (docs/adr/doug-0135-doug-wallet.md §5).",
+      note: "Credits this server's workspaces bought before (a restore from a backup older than the first registration, for one) are under that other identity. To get them back, ask TALOS's operator to attach this server to it again: they check it is yours, then give <id>.<secret>, stored here with `main.ts wallet-relay-attach <id>.<secret>` (docs/adr/doug-0135-doug-wallet.md §5).",
     });
   };
   /** A refusal's `retry-after`, in ms: how long to wait before asking again (at most two hours). */
@@ -235,7 +235,7 @@ export function createWalletRelayClient(o: {
   /** A stored identity this server can't use: said in the log, the wallet unavailable for a minute, then read again. */
   const identityTrouble = (error: WalletRelayIdentityError) => {
     away(error.reason);
-    o.log?.error("Doug Wallet: this installation's identity at DougBot's wallet relay can't be used", {
+    o.log?.error("Doug Wallet: this installation's identity at TALOS's wallet relay can't be used", {
       reason: error.reason,
       relay: base,
       // What the owner must know: nothing was registered over it, and why it matters.
@@ -271,7 +271,7 @@ export function createWalletRelayClient(o: {
       if (typeof body.id !== "string" || typeof body.secret !== "string") {
         away("registration answered without credentials");
         throw new WalletRelayError(
-          "DougBot's wallet relay answered the registration without credentials",
+          "TALOS's wallet relay answered the registration without credentials",
           502,
           "bad_answer",
         );
@@ -279,7 +279,7 @@ export function createWalletRelayClient(o: {
       // Another replica may have registered first: the identity stored is the one every replica uses.
       const stored = await o.credentials.save({ instanceId: body.id, secret: body.secret });
       identified = true;
-      o.log?.warn("Doug Wallet: this installation registered at DougBot's wallet relay", {
+      o.log?.warn("Doug Wallet: this installation registered at TALOS's wallet relay", {
         instanceId: stored.instanceId,
         note: "Back up the instance_wallet_relay row and the key that seals it: the workspaces' credits are tied to this identity.",
       });
@@ -312,9 +312,9 @@ export function createWalletRelayClient(o: {
   const authHeaders = (who: WalletRelayIdentity, org?: string): Record<string, string> => ({
     authorization: `Bearer ${who.instanceId}.${who.secret}`,
     // Kept by the relay as this installation's address (authenticated calls only): a top-up returns there.
-    "x-dougbot-public-url": o.publicUrl,
+    "x-talos-public-url": o.publicUrl,
     "user-agent": userAgent,
-    ...(org ? { "x-dougbot-org": org } : {}),
+    ...(org ? { "x-talos-org": org } : {}),
   });
 
   async function request(path: string, init: WalletRelayRequest = {}): Promise<Response> {

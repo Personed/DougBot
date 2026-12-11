@@ -1,6 +1,6 @@
-import { and, asc, eq, gt, inArray, lte, schema } from "@dougbot/db";
-import { type ModelRequest, systemText, textOf } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { and, asc, eq, gt, inArray, lte, schema } from "@talos/db";
+import { type ModelRequest, systemText, textOf } from "@talos/providers";
+import type { FakeReply } from "@talos/providers/testing";
 import {
   type Agent,
   addChannelMember,

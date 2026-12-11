@@ -6,7 +6,7 @@ import {
   SkeletonList,
   TopProgress,
   useDelayed,
-} from "@dougbot/ui/boot";
+} from "@talos/ui/boot";
 import { notifyManager, type Query, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

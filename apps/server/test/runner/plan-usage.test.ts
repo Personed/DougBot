@@ -8,8 +8,8 @@ import {
   type PlanUsage,
   parsePlanUsage,
   parseRunnerFrame,
-} from "@dougbot/adapters/machine-protocol";
-import { planState } from "@dougbot/ui/plan-state";
+} from "@talos/adapters/machine-protocol";
+import { planState } from "@talos/ui/plan-state";
 import { AccountManager, type AccountManagerOptions } from "../../runner/accounts";
 import {
   antigravityUsage,

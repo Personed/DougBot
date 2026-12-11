@@ -1,4 +1,4 @@
-import type { ApiClient, NotificationCount, NotificationEvent, PushDeviceInput } from "@dougbot/client";
+import type { ApiClient, NotificationCount, NotificationEvent, PushDeviceInput } from "@talos/client";
 import type { AuthClient } from "@/auth/client";
 import { inDesktopApp } from "./desktop-env";
 import { inExtension } from "./extension-env";

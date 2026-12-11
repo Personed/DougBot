@@ -1,4 +1,4 @@
-import type { Credential, OrgSettings } from "@dougbot/client";
+import type { Credential, OrgSettings } from "@talos/client";
 import {
   useAddCredential,
   useAiAccounts,
@@ -17,18 +17,18 @@ import {
   useUpdateSettings,
   useUsageReport,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { selfHosted, showsAbout } from "@dougbot/client/lib/about";
-import { keyRemovalText } from "@dougbot/client/lib/ai-accounts";
-import { composioUsageText, showsComposioUsage } from "@dougbot/client/lib/composio";
-import { computerEdition } from "@dougbot/client/lib/computer";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, keyRefusal } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { formatShortDate, formatUsd, relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey, settingsSectionTextKey } from "@dougbot/client/lib/personal-view";
+} from "@talos/client";
+import { selfHosted, showsAbout } from "@talos/client/lib/about";
+import { keyRemovalText } from "@talos/client/lib/ai-accounts";
+import { composioUsageText, showsComposioUsage } from "@talos/client/lib/composio";
+import { computerEdition } from "@talos/client/lib/computer";
+import { settingsFrozen } from "@talos/client/lib/deletion";
+import { CUSTOM_PROVIDER } from "@talos/client/lib/endpoints";
+import { errorText, keyRefusal } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { formatShortDate, formatUsd, relativeTime } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { settingsSectionNameKey, settingsSectionTextKey } from "@talos/client/lib/personal-view";
 import {
   keyCopiesLine,
   keyLooksValid,
@@ -39,14 +39,14 @@ import {
   providerLabel,
   providerOf,
   shownKeys,
-} from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import type { RoleTab } from "@dougbot/client/lib/roles";
-import { settingsNav, settingsTabs } from "@dougbot/client/lib/settings-nav";
-import { DEV_SETTINGS, LIST_ENTRIES, SIMPLE_SETTINGS, showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { setSupportCameFrom } from "@dougbot/client/lib/support";
-import { parseAmount } from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/providers";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import type { RoleTab } from "@talos/client/lib/roles";
+import { settingsNav, settingsTabs } from "@talos/client/lib/settings-nav";
+import { DEV_SETTINGS, LIST_ENTRIES, SIMPLE_SETTINGS, showsAdvanced } from "@talos/client/lib/simple-mode";
+import { setSupportCameFrom } from "@talos/client/lib/support";
+import { parseAmount } from "@talos/client/lib/text";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -74,7 +74,7 @@ import {
   Tabs,
   Textarea,
   useScrollSides,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -801,7 +801,7 @@ function DeleteWorkspaceCard() {
 
 /**
  * The usage report's switch (ADR 0060 §5): the title, the switch and "Ver o que é enviado". Only the
- * installation's owner gets it (the API answers `null` to everyone else, and on DougBot itself).
+ * installation's owner gets it (the API answers `null` to everyone else, and on TALOS itself).
  */
 function UsageStatisticsCard() {
   const { t } = useTranslation();

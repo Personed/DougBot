@@ -1,9 +1,9 @@
-import type { Artifact, ArtifactContent, ArtifactKind } from "@dougbot/client";
-import { ApiError, isLiveFileKind, keys } from "@dougbot/client";
-import { fileName } from "@dougbot/client/lib/artifacts";
-import { artifactPlace } from "@dougbot/client/lib/drive";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogFooter, type IconName, Menu } from "@dougbot/ui";
+import type { Artifact, ArtifactContent, ArtifactKind } from "@talos/client";
+import { ApiError, isLiveFileKind, keys } from "@talos/client";
+import { fileName } from "@talos/client/lib/artifacts";
+import { artifactPlace } from "@talos/client/lib/drive";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogFooter, type IconName, Menu } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

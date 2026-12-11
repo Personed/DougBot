@@ -1,5 +1,5 @@
-import type { AgentPlanUsage } from "@dougbot/client";
-import { useAgentPlanUsage, useApi } from "@dougbot/client";
+import type { AgentPlanUsage } from "@talos/client";
+import { useAgentPlanUsage, useApi } from "@talos/client";
 import {
   formatMonth,
   formatPercent,
@@ -7,10 +7,10 @@ import {
   formatTokensShort,
   formatUsd,
   joinNames,
-} from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { brandOf, noWindowsText, partedUsage, usageSourceName, usageSourcePart } from "@dougbot/client/lib/plan-usage";
-import { gradientOf } from "@dougbot/ui/agent/engine";
+} from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { brandOf, noWindowsText, partedUsage, usageSourceName, usageSourcePart } from "@talos/client/lib/plan-usage";
+import { gradientOf } from "@talos/ui/agent/engine";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";

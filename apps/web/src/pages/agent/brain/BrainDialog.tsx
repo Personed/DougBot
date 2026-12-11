@@ -1,10 +1,10 @@
-import type { AgentBrain, AgentBrainInput, AgentSetup, BrainKind, MachineAccount } from "@dougbot/client";
-import { keys, useAgents, useApi, useSetComputerTarget, useUpdateAgent } from "@dougbot/client";
-import type { BrainScreen } from "@dougbot/client/lib/agent-edit";
-import { autonomyWords, setupOutcome } from "@dougbot/client/lib/agent-setup";
-import { signInPlan } from "@dougbot/client/lib/ai-accounts";
-import { EVERYONE_AUDIENCE, setupPlanQuestion } from "@dougbot/client/lib/audience";
-import { thinksWith } from "@dougbot/client/lib/brain";
+import type { AgentBrain, AgentBrainInput, AgentSetup, BrainKind, MachineAccount } from "@talos/client";
+import { keys, useAgents, useApi, useSetComputerTarget, useUpdateAgent } from "@talos/client";
+import type { BrainScreen } from "@talos/client/lib/agent-edit";
+import { autonomyWords, setupOutcome } from "@talos/client/lib/agent-setup";
+import { signInPlan } from "@talos/client/lib/ai-accounts";
+import { EVERYONE_AUDIENCE, setupPlanQuestion } from "@talos/client/lib/audience";
+import { thinksWith } from "@talos/client/lib/brain";
 import {
   type Advanced,
   advancedDefaults,
@@ -13,17 +13,17 @@ import {
   effortTextOf,
   isAdvancedDefault,
   modelSetsEffort,
-} from "@dougbot/client/lib/brain-advanced";
-import { brainModelLine, brainPickText, fixedModelDefaultEffort } from "@dougbot/client/lib/brain-picker";
-import { contextSize } from "@dougbot/client/lib/context-limits";
-import { keyRefusal } from "@dougbot/client/lib/errors";
-import { namesText, rosterText } from "@dougbot/client/lib/format";
-import { brainTool, installableCli } from "@dougbot/client/lib/machines";
-import { type AiChoice, planMark } from "@dougbot/client/lib/no-ai";
-import { usageWhen } from "@dougbot/client/lib/plan-usage";
-import { geminiPersonal, isPlanId, planFreeHint, signInProviderOf } from "@dougbot/client/lib/plans";
-import { AUTO, isAuto, modelOnKey, providerLabel } from "@dougbot/client/lib/providers";
-import { sceneTeam } from "@dougbot/client/lib/right-hand";
+} from "@talos/client/lib/brain-advanced";
+import { brainModelLine, brainPickText, fixedModelDefaultEffort } from "@talos/client/lib/brain-picker";
+import { contextSize } from "@talos/client/lib/context-limits";
+import { keyRefusal } from "@talos/client/lib/errors";
+import { namesText, rosterText } from "@talos/client/lib/format";
+import { brainTool, installableCli } from "@talos/client/lib/machines";
+import { type AiChoice, planMark } from "@talos/client/lib/no-ai";
+import { usageWhen } from "@talos/client/lib/plan-usage";
+import { geminiPersonal, isPlanId, planFreeHint, signInProviderOf } from "@talos/client/lib/plans";
+import { AUTO, isAuto, modelOnKey, providerLabel } from "@talos/client/lib/providers";
+import { sceneTeam } from "@talos/client/lib/right-hand";
 import {
   AvatarStack,
   Button,
@@ -37,7 +37,7 @@ import {
   ProviderLogo,
   planState,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";

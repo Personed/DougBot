@@ -16,7 +16,7 @@ import {
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Readable, Writable } from "node:stream";
-import { AGENT_WORKER_HOMES } from "@dougbot/adapters/command-policy";
+import { AGENT_WORKER_HOMES } from "@talos/adapters/command-policy";
 import {
   type AccountKind,
   type AgentScope,
@@ -43,8 +43,8 @@ import {
   T3_CODE_LIMITS,
   type ToolNotice,
   type TurnContext,
-} from "@dougbot/adapters/machine-protocol";
-import { saysDiskFull } from "@dougbot/adapters/redact";
+} from "@talos/adapters/machine-protocol";
+import { saysDiskFull } from "@talos/adapters/redact";
 import type { AccountGrant } from "./accounts";
 import { type AgentUser, keepContainers, readAgentUsers, rootlessContainers, systemLauncher } from "./agent-users";
 import { type BindPolicyOptions, ensureBrowserBindPolicy } from "./browser-bind-policy";
@@ -861,7 +861,7 @@ export class Supervisor {
       if (!w.ready) continue;
       this.send(w, { type: "worker.close" });
       w.ready = false;
-      this.endSession(w, "The computer lost its connection to DougBot");
+      this.endSession(w, "The computer lost its connection to TALOS");
     }
   }
 

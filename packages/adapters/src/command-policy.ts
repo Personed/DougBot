@@ -359,8 +359,8 @@ const SECRET_DIRS = [
   ".password-store",
   "Keychains",
   ".agentes-runner",
-  // Its home under DougBot's names (apps/server/runner/names.ts).
-  ".dougbot-runner",
+  // Its home under TALOS's names (apps/server/runner/names.ts).
+  ".talos-runner",
   path.basename(AGENT_WORKER_HOMES),
   path.basename(GROK_ACCOUNT_HOMES),
   SYSTEM_RUNNER_HOME.slice(1),
@@ -1003,8 +1003,8 @@ function readOnlySimple(s: Simple, scope: CommandScope, plan = false): boolean {
     // system mode's, root's (`SYSTEM_LAUNCHER`).
     case "agentes-runner":
     case "/usr/local/bin/agentes-runner":
-    case "dougbot-runner":
-    case "/usr/local/bin/dougbot-runner":
+    case "talos-runner":
+    case "/usr/local/bin/talos-runner":
       return args.length === 1 && args[0] === "computer";
     default:
       return false;
@@ -1154,8 +1154,8 @@ export const SECRET_BASH_DENY_RULES: readonly string[] = [
   ".config/gh",
   ".config/gcloud",
   ".agentes-runner",
-  // Its home under DougBot's names (apps/server/runner/names.ts).
-  ".dougbot-runner",
+  // Its home under TALOS's names (apps/server/runner/names.ts).
+  ".talos-runner",
   path.basename(AGENT_WORKER_HOMES),
   path.basename(GROK_ACCOUNT_HOMES),
   SYSTEM_RUNNER_HOME.slice(1),
@@ -2562,7 +2562,7 @@ function wordProblem(word: string, scope: CommandScope): string | null {
     .replace(/^[@<]/, "")
     .replace(/^file:\/\//, "");
   if (!p || elsewhere(p)) return null;
-  if (/(agentes|dougbot)-runner/i.test(p) && /[/\\~]/.test(p) && !insideFolders(scope, p)) return RUNNER;
+  if (/(agentes|talos)-runner/i.test(p) && /[/\\~]/.test(p) && !insideFolders(scope, p)) return RUNNER;
   if (storeSecret(p, scope)) return SECRETS;
   return otherHome(p, scope) ? OTHER : null;
 }
@@ -2570,7 +2570,7 @@ function wordProblem(word: string, scope: CommandScope): string | null {
 /** Why a file a command writes is refused: the system's, a credential store (a project's `.env` aside), the runner's. */
 function writeProblem(file: string, scope: CommandScope): string | null {
   if (!file || elsewhere(file)) return null;
-  if (/(agentes|dougbot)-runner/i.test(file) && !insideFolders(scope, file)) return RUNNER;
+  if (/(agentes|talos)-runner/i.test(file) && !insideFolders(scope, file)) return RUNNER;
   const r = resolveIn(scope, file);
   if (r === null) return OTHER;
   if (SYSTEM_DIRS.test(r)) return SYSTEM_REASON;
@@ -2857,7 +2857,7 @@ function commandProblem(s: Loose, scope: CommandScope): string | null {
     return SECRETS;
   // The runner by name: stopped or killed (a search for the name, `pgrep` and a status are not).
   if (
-    args.some((a) => /(agentes|dougbot)-runner/i.test(a)) &&
+    args.some((a) => /(agentes|talos)-runner/i.test(a)) &&
     (/^(pkill|killall)$/.test(cmd) ||
       (cmd === "systemctl" && args.some((a) => SYSTEMCTL_CHANGES.test(a))) ||
       (cmd === "service" && args.some((a) => /^(stop|restart|reload)$/.test(a))) ||

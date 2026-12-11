@@ -11,8 +11,8 @@ import {
   type RunnerAccess,
   type RunnerFolderGrant,
   type RunnerTools,
-} from "@dougbot/adapters/machine-protocol";
-import type { ControlAccessRequest, ControlErrorCode } from "@dougbot/adapters/runner-control";
+} from "@talos/adapters/machine-protocol";
+import type { ControlAccessRequest, ControlErrorCode } from "@talos/adapters/runner-control";
 import { expandHome } from "./config";
 import { runnerContained } from "./contained";
 import { isInside } from "./paths";
@@ -160,7 +160,7 @@ export function checkFolder(
     throw new ControlError(
       "invalid_path",
       runnerContained()
-        ? `${abs} isn't in this computer's box: its owner shows a folder to it with "dougbot-runner box allow <folder>" and restarts the runner`
+        ? `${abs} isn't in this computer's box: its owner shows a folder to it with "talos-runner box allow <folder>" and restarts the runner`
         : `${abs} doesn't exist`,
     );
   }

@@ -10,7 +10,7 @@ import path from "node:path";
  */
 
 /** A folder `/tmp` gives it as its home: the image's root filesystem is read-only. */
-const HOME = "/tmp/dougbot-firecrawl-local";
+const HOME = "/tmp/talos-firecrawl-local";
 /** How long it may take to answer `/health` after it starts, and how often it is asked. */
 const START_MS = 10_000;
 const HEALTH_EVERY_MS = 100;

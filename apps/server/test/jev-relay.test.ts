@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 /**
- * Jev's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), end to end: one test server plays DougBot's site
+ * Jev's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), end to end: one test server plays TALOS's site
  * (the relay, with its own Jev key) and another the self-hosted installation, whose ticket trade reaches the first.
  */
 
@@ -12,7 +12,7 @@ afterEach(async () => {
   for (const s of servers.splice(0)) await s.close();
 });
 
-const RELAY_KEY = "ts_live_dougbot_relay_7a1e";
+const RELAY_KEY = "ts_live_talos_relay_7a1e";
 
 /** A fake TypeSafe: records the key each call came with. */
 function typesafe() {
@@ -35,17 +35,17 @@ async function relayServer() {
   return { t, ts };
 }
 
-/** A DougBot account on the relay, with its address confirmed. */
-async function dougbotAccount(t: TestServer, email: string) {
+/** A TALOS account on the relay, with its address confirmed. */
+async function talosAccount(t: TestServer, email: string) {
   const b = browser(t);
   await signUp(b, email);
   await t.db.update(schema.users).set({ emailVerified: true }).where(eq(schema.users.email, email));
   return b;
 }
 
-test("the relay: a confirmed account consents, the ticket is traded once, and Jev answers on DougBot's key", async () => {
+test("the relay: a confirmed account consents, the ticket is traded once, and Jev answers on TALOS's key", async () => {
   const { t, ts } = await relayServer();
-  const account = await dougbotAccount(t, "dono@exemplo.com");
+  const account = await talosAccount(t, "dono@exemplo.com");
   expect(await (await account("/api/app/jev-relay/trial")).json()).toEqual({ trial: null, days: 7 });
 
   const verifier = "v".repeat(43);
@@ -127,10 +127,10 @@ test("the relay refuses an address nobody confirmed, and isn't there without JEV
   expect((await plain.app.request("/api/jev-relay/v1/redeem", { method: "POST" })).status).toBe(404);
 });
 
-test("the installation: its owner starts the week, consents on DougBot, and Jev runs on it", async () => {
+test("the installation: its owner starts the week, consents on TALOS, and Jev runs on it", async () => {
   const relay = await relayServer();
-  const account = await dougbotAccount(relay.t, "dono@exemplo.com");
-  // The installation reaches DougBot's site by the relay's address; here, the relay test server.
+  const account = await talosAccount(relay.t, "dono@exemplo.com");
+  // The installation reaches TALOS's site by the relay's address; here, the relay test server.
   const toRelay = (async (url: string, init: RequestInit) => {
     const { pathname, search } = new URL(url);
     return relay.t.app.request(`${pathname}${search}`, init);
@@ -148,7 +148,7 @@ test("the installation: its owner starts the week, consents on DougBot, and Jev 
   const started = await owner("/api/app/jev/trial/start", { json: { redirect: "/settings?sec=ai" } });
   expect(started.status).toBe(200);
   const consent = new URL(((await started.json()) as { url: string }).url);
-  expect(consent.origin).toBe("https://dougbot.app");
+  expect(consent.origin).toBe("https://talos.app");
   expect(consent.pathname).toBe("/jev-cortesia");
 
   const granted = await account("/api/app/jev-relay/grant", {

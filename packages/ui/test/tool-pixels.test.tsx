@@ -47,7 +47,7 @@ describe("tool review pixels", () => {
     const imgs = within(container).getAllByRole("img");
     expect(imgs.map((i) => i.getAttribute("aria-label"))).toEqual(["1 consulta · 1 muda", "2 consultam · 1 muda"]);
     expect(container.querySelector(".ac-toolpx-swatch")?.getAttribute("data-level")).toBe("off");
-    // The agent in "needs your decision" and the done card is the DougBot (SVG) unless the pixel art is on.
+    // The agent in "needs your decision" and the done card is the TALOS (SVG) unless the pixel art is on.
     expect(container.querySelectorAll("canvas")).toHaveLength(PIXEL_ART ? 2 : 0);
     if (!PIXEL_ART) expect(container.querySelectorAll(".ac-sticker--bot .ac-bot")).toHaveLength(2);
   });

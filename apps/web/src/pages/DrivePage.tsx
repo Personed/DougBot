@@ -1,4 +1,4 @@
-import type { Artifact, ArtifactFilters, ArtifactKind } from "@dougbot/client";
+import type { Artifact, ArtifactFilters, ArtifactKind } from "@talos/client";
 import {
   isLiveFileKind,
   keys as queryKeys,
@@ -7,8 +7,8 @@ import {
   useChannels,
   useDriveFolders,
   useDriveOrganize,
-} from "@dougbot/client";
-import { ARTIFACT_KINDS, KIND_ICON } from "@dougbot/client/lib/artifacts";
+} from "@talos/client";
+import { ARTIFACT_KINDS, KIND_ICON } from "@talos/client/lib/artifacts";
 import {
   DRIVE_GROUPS,
   DRIVE_SORTS,
@@ -22,12 +22,12 @@ import {
   onlyItsConversation,
   PRIVATE_SECTION,
   rangeOf,
-} from "@dougbot/client/lib/drive";
-import { folderChain, folderPathOf, foldersIn } from "@dougbot/client/lib/drive-folders";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { labShape } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client/lib/drive";
+import { folderChain, folderPathOf, foldersIn } from "@talos/client/lib/drive-folders";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { labShape } from "@talos/client/lib/simple-mode";
 import {
   Button,
   Checkbox,
@@ -47,7 +47,7 @@ import {
   Segmented,
   Toolbar,
   useMatchMedia,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type DragEvent, type MouseEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import type { AgentBrain, AiComputer, Machine, MachineAccount } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { AgentBrain, AiComputer, Machine, MachineAccount } from "@talos/client";
+import { ApiError } from "@talos/client";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -436,9 +436,9 @@ describe("Quem pensa (its dialog)", () => {
     expect(within(r.d).getByRole("button", { name: "Pedir a Rui" })).toBeTruthy();
     // An app too old on a server: update it there, the command behind "Prefiro no Terminal".
     r = await reason({ name: "Servidor", os: "linux" });
-    expect(r.text).toContain("Atualize o app do DougBot no Servidor para ligar daqui.");
+    expect(r.text).toContain("Atualize o app do TALOS no Servidor para ligar daqui.");
     expect(r.text).toContain("Prefiro no Terminal");
-    expect(r.d.textContent).toContain("sudo dougbot-runner tools enable claude");
+    expect(r.d.textContent).toContain("sudo talos-runner tools enable claude");
   });
 });
 

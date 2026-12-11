@@ -1,9 +1,9 @@
-import { type Memory, useMemoryAction, useOrgMemories } from "@dougbot/client";
-import { canTalk } from "@dougbot/client/lib/audience";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { type Memory, useMemoryAction, useOrgMemories } from "@talos/client";
+import { canTalk } from "@talos/client/lib/audience";
+import { relativeTime } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { memoryLine } from "@talos/client/lib/proposals";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";

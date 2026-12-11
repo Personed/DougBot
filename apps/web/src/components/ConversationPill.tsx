@@ -1,4 +1,4 @@
-import type { ConversationSession, LateReply, Message } from "@dougbot/client";
+import type { ConversationSession, LateReply, Message } from "@talos/client";
 import {
   sessionOfRun,
   sessionTitle,
@@ -11,10 +11,10 @@ import {
   useSessionMessages,
   useSessions,
   useStartSession,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { sessionFresh } from "@dougbot/client/lib/session-fresh";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { serverBody } from "@talos/client/lib/message-body";
+import { sessionFresh } from "@talos/client/lib/session-fresh";
 import {
   Alert,
   Button,
@@ -28,7 +28,7 @@ import {
   MenuItem,
   MenuSeparator,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";

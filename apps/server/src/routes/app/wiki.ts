@@ -1,5 +1,6 @@
-import { connectorOAuthApps } from "@dougbot/config";
-import { requirePermission } from "@dougbot/engine/organizations";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
+import { requirePermission } from "@talos/engine/organizations";
 import {
   appendSourceToWiki,
   createPageFromSource,
@@ -35,10 +36,9 @@ import {
   type WikiDeps,
   wikiGraph,
   wikiTree,
-} from "@dougbot/engine/wiki";
-import { readGithubNotes } from "@dougbot/engine/wiki-github";
-import { parseWikiLinks, resolveWikiTargets } from "@dougbot/engine/wiki-links";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/wiki";
+import { readGithubNotes } from "@talos/engine/wiki-github";
+import { parseWikiLinks, resolveWikiTargets } from "@talos/engine/wiki-links";
 import { errorResponse } from "../../http/errors";
 import { githubAppOf } from "../github-app";
 import {

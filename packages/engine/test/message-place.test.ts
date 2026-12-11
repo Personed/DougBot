@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { channelTopic } from "@talos/adapters";
+import { schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   buildRunContext,
   catchUpText,

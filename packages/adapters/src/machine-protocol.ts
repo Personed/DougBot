@@ -263,7 +263,7 @@ export const PLAN_RECHECK_MS = 5 * 60_000;
 export const TOKEN_RECHECK_MS = 10 * 60_000;
 /**
  * From this protocol on: coding plans as key accounts on Claude Code (ADR
- * 0059). `begin` with `provider` (a plan of `@dougbot/providers/plans`)
+ * 0059). `begin` with `provider` (a plan of `@talos/providers/plans`)
  * starts no CLI: the runner makes the folder and a key the browser seals the
  * plan's key to, and `code` hands it over (kept in the folder,
  * `provider.json`, mode 600). Turns in that folder think through the
@@ -836,7 +836,7 @@ export const OS_PERMISSION_LABELS: Record<OsPermission, string> = {
  * person was asked there, and it goes on once they allow it. Never a workaround: the permission is the person's call.
  */
 export const permissionWaitText = (name: string, permission: OsPermission) =>
-  `Waiting for the person to allow ${OS_PERMISSION_LABELS[permission]} on ${name}: the DougBot app there is asking them now. Don't ask them in chat and don't run it again: you'll be told here once it is allowed, then run the same command again. Say in one line what it is waiting on. Don't look for a way around it.`;
+  `Waiting for the person to allow ${OS_PERMISSION_LABELS[permission]} on ${name}: the TALOS app there is asking them now. Don't ask them in chat and don't run it again: you'll be told here once it is allowed, then run the same command again. Say in one line what it is waiting on. Don't look for a way around it.`;
 
 /** What the agent that waited is told once the person allowed `permission` on the computer `name`. */
 export const permissionAllowedText = (name: string, permission: OsPermission) =>
@@ -956,7 +956,7 @@ export type AppsRunReply =
 /**
  * From this protocol on (ADR doug-0137): coding agents (`junin` and `isCoderRole`) can orchestrate engineering work
  * through a headless T3 Code server (`t3 serve`) managed per-agent by the runner, over T3 Code's MCP server. Logged-in
- * DougBot machine accounts are mirrored into T3 Code `providerInstances` so the person's existing subscriptions and
+ * TALOS machine accounts are mirrored into T3 Code `providerInstances` so the person's existing subscriptions and
  * keys work seamlessly without desktop app changes or re-authentication.
  */
 export const T3_CODE_PROTOCOL = 78;
@@ -1351,7 +1351,7 @@ export const T3_CODE_LIMITS = {
   id: 120,
 } as const;
 /**
- * Allowlisted T3 Code MCP tools exposed to DougBot coding agents (destructive/host-wide admin tools such as
+ * Allowlisted T3 Code MCP tools exposed to TALOS coding agents (destructive/host-wide admin tools such as
  * `t3_project_delete`, `t3_environment_preferences_update`, `t3_theme_set`, `request_secret`, `pull_request_merge` are
  * omitted intentionally).
  */
@@ -1384,7 +1384,7 @@ export type T3CodeToolName = (typeof T3_CODE_ALLOWED_TOOLS)[number];
 export const isT3CodeToolName = (v: unknown): v is T3CodeToolName =>
   typeof v === "string" && (T3_CODE_ALLOWED_TOOLS as readonly string[]).includes(v);
 
-/** Metadata for one authorized DougBot AI account requested for mirroring into T3 Code. */
+/** Metadata for one authorized TALOS AI account requested for mirroring into T3 Code. */
 export interface T3CodeAccountRef {
   kind: AccountKind;
   id: string;
@@ -1393,7 +1393,7 @@ export interface T3CodeAccountRef {
   mode?: string;
 }
 
-/** Result of attempting to mirror one DougBot AI account into a T3 Code `providerInstance`. */
+/** Result of attempting to mirror one TALOS AI account into a T3 Code `providerInstance`. */
 export interface T3CodeSyncedProvider {
   instanceId: string;
   accountId: string;
@@ -2174,7 +2174,7 @@ export const CHROME_FAILURES = {
   missingChromium:
     "Google Chrome isn't installed on this computer, and Google makes none for Linux on ARM: install Chromium on it (sudo apt install chromium on Debian, sudo snap install chromium on Ubuntu), then try again.",
   missingServer:
-    "Google Chrome isn't installed on this computer. Its admin should run the DougBot installer on it again.",
+    "Google Chrome isn't installed on this computer. Its admin should run the TALOS installer on it again.",
   start: "Google Chrome didn't start on this computer.",
   profile: "The agent's browser profile on this computer didn't open. Try again in a minute.",
   outdated:
@@ -2781,7 +2781,7 @@ export interface RunnerExecutorInfo {
  * the SHA-256 of `OWN_SIGN_IN_SALT`, a colon and the value (the email lowercased and trimmed, or the organization's
  * id as the CLI says it). The runner and the server each compute it with their own SHA-256.
  */
-export const OWN_SIGN_IN_SALT = "dougbot-own-sign-in";
+export const OWN_SIGN_IN_SALT = "talos-own-sign-in";
 export const OWN_SIGN_IN_PRINT = /^[0-9a-f]{32}$/;
 
 /** A model Cursor's CLI (`agent models`) or OpenCode's (`opencode models`) lists. */
@@ -5227,7 +5227,7 @@ export interface MissionMcpTool {
 }
 
 const RULES_START =
-  "You work on a DougBot mission. Read the files in .agentes/ first (mission.md, decisions.md, notes.md). Use the agentes tools: keep the plan with update_plan, report milestones with report, ask decisions only with ask_decision, and ask for a review with request_review when you have something to show. Write plan items, reports, decisions and reviews in the language the people use in the thread (the language of the mission goal), short and plain.";
+  "You work on a TALOS mission. Read the files in .agentes/ first (mission.md, decisions.md, notes.md). Use the agentes tools: keep the plan with update_plan, report milestones with report, ask decisions only with ask_decision, and ask for a review with request_review when you have something to show. Write plan items, reports, decisions and reviews in the language the people use in the thread (the language of the mission goal), short and plain.";
 const RULES_END =
   "Plan items are short outcomes in the people's language; never put tool names (request_review, upload_artifact and the like) in them. When every plan item is done, call complete_mission with what you delivered and what the person should check; don't keep working. Write what you learn and the next steps in .agentes/notes.md. When a tool tells you to stop and wait, end your turn.";
 

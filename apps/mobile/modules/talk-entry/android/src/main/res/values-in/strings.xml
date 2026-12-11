@@ -3,7 +3,7 @@
   <string name="doug_talk_dictate">Dikte</string>
   <string name="doug_talk_talk_long">Bicara dengan agen</string>
   <string name="doug_talk_dictate_long">Dikte ke agen</string>
-  <string name="doug_talk_icon_label">DougBot Bicara</string>
+  <string name="doug_talk_icon_label">TALOS Bicara</string>
   <string name="doug_talk_widget_about">Bicara atau dikte ke agen Anda dengan satu ketukan.</string>
   <string name="doug_talk_unlock">Buka kunci untuk bicara</string>
 </resources>

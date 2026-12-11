@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, schema } from "@dougbot/db";
+import { and, desc, type Executor, eq, schema } from "@talos/db";
 import type { BrainTool } from "../brains/types";
 
 /**

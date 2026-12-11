@@ -1,8 +1,8 @@
-import { type AgentColorName, gradientOf, mixHex } from "@dougbot/ui/agent/engine";
-import { BAYER, bayerAt, ditherIndex } from "@dougbot/ui/sky/math";
+import { type AgentColorName, gradientOf, mixHex } from "@talos/ui/agent/engine";
+import { BAYER, bayerAt, ditherIndex } from "@talos/ui/sky/math";
 
 /** The web's soft tones (activity bar, cards): the same function, so both draw the same colors. */
-export { softTones } from "@dougbot/ui/sky/math";
+export { softTones } from "@talos/ui/sky/math";
 
 export { BAYER, bayerAt };
 

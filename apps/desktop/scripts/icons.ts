@@ -1,8 +1,8 @@
 /**
- * Draws the desktop app's icons. DougBot: the tray glyphs are the official logo, the peek icon (the tile with the Doug's
+ * Draws the desktop app's icons. TALOS: the tray glyphs are the official logo, the peek icon (the tile with the Doug's
  * head leaning in from its bottom right corner, docs/adr/doug-0055-redesign-vidro.md) in one color: the tile's outline
  * and the head solid in it, its eyes as holes (the head and eyes are the identity's drawer's,
- * apps/mobile/src/brand/dougbot-avatar.js); the app icon
+ * apps/mobile/src/brand/talos-avatar.js); the app icon
  * is the official logo too, the peek icon in color (apps/mobile/src/brand/doug-icons.js). Run by CI
  * before packaging (`bun apps/desktop/scripts/icons.ts`); electron-builder makes the .icns and .ico from the 1024 px
  * master: app-icon.png on macOS, app-icon-tile.png on Windows and Linux (both the peek icon).
@@ -23,7 +23,7 @@ import { deflateSync } from "node:zlib";
 import { Resvg } from "@resvg/resvg-js";
 import { png, rounded } from "../../mobile/scripts/icon-png.mjs";
 import { ICON_LOOKS, iconSvg, READY_ICONS, SHIPPED_ICON, SIDE } from "../../mobile/src/brand/doug-icons.js";
-import DougAvatar from "../../mobile/src/brand/dougbot-avatar.js";
+import DougAvatar from "../../mobile/src/brand/talos-avatar.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -260,7 +260,7 @@ function appIcons(): {
   }
   const [shipped] = ids;
   if (!shipped) throw new Error("icons: no app icons");
-  // DougBot: the shipped icon, on every system, is the official logo, the peek icon (the Doug's head leaning in from
+  // TALOS: the shipped icon, on every system, is the official logo, the peek icon (the Doug's head leaning in from
   // the tile's bottom right corner), never the centered front head.
   dock.set(shipped, png(macSvg(OFFICIAL_ICON), 512));
   window.set(shipped, png(rounded(iconSvg(OFFICIAL_ICON)), 256));

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { HOVER_CLOSE_MS, mentionQuery } from "@dougbot/ui";
+import { HOVER_CLOSE_MS, mentionQuery } from "@talos/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,
@@ -240,7 +240,7 @@ describe("profile card", () => {
       "Claude · Opus",
     );
     // Nobody chose Ada's model: "Automático" with the maker, naming no model (ADR doug-0122, addendum of 2026-12-04).
-    // DougBot's line names no computer, even beside an agent on another.
+    // TALOS's line names no computer, even beside an agent on another.
     expect(
       await model({
         [ADA_ID]: { kind: "claude_code", model: "auto", computer: "MacBook" },

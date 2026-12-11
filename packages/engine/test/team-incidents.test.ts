@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import {
   afterRoutineRunEnded,
   createAgent,
@@ -131,7 +131,7 @@ async function execRetryThread(
   return tool.execute(input, ctx);
 }
 
-describe("team-incidents (DougBot Right Hand + Ronda)", () => {
+describe("team-incidents (TALOS Right Hand + Ronda)", () => {
   test("failed run opens 'Problemas para olhar' thread, wraps data in untrustedBlock, wakes Doug with unattended authority + diagnostic tools", async () => {
     const replies: string[] = [];
     f = await setup({

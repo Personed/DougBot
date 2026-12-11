@@ -5,8 +5,8 @@ import {
   type AgentAppearance,
   type AgentColor,
   type AgentFullLook,
-} from "@dougbot/tokens/look";
-import { isSecretPath, setsCredential } from "@dougbot/tokens/names";
+} from "@talos/tokens/look";
+import { isSecretPath, setsCredential } from "@talos/tokens/names";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import type {
   ApiRule,
@@ -78,7 +78,7 @@ export const IMPORT_TEXT_MAX_BYTES = 32 * 1024 * 1024;
 export const PASTED = "pasted";
 /** One JSON with a whole team in it (OpenBot.run's, OpenMausBot's, ours): its memories can run past `IMPORT_MAX_BYTES`. */
 const MANIFEST_PATH =
-  /(^|\/)(openbot-import\.json|openbot-transfer\.json|dougbot-export\.json|agentes-chat-export\.json|[^/]*\.openmaus\.json)$/i;
+  /(^|\/)(openbot-import\.json|openbot-transfer\.json|talos-export\.json|agentes-chat-export\.json|[^/]*\.openmaus\.json)$/i;
 /** The most of one file the import reads. */
 export const importFileCap = (path: string) =>
   path === PASTED || MANIFEST_PATH.test(path) ? IMPORT_TEXT_MAX_BYTES : IMPORT_MAX_BYTES;

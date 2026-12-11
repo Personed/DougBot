@@ -2,7 +2,7 @@
 
 Status: accepted (2026-12-04) · This instance's own · Builds on doug-0011 (media paid in credits), doug-0036 (the house
 voice), doug-0047 (the house AI), doug-0075 (the fixed IP), ADR 0073 and doug-0105 (Jev's key and its courtesy week),
-and follows the shape of the connector relay (docs/adr/doug-0072-connectors-via-dougbot.md) and the push relay (ADR 0152)
+and follows the shape of the connector relay (docs/adr/doug-0072-connectors-via-talos.md) and the push relay (ADR 0152)
 
 ## Context
 
@@ -10,11 +10,11 @@ A workspace plugs in its agents' brains: Claude, ChatGPT/Codex, Gemini and the o
 Around the brain there is a dozen smaller paid services: the voice of calls (GPT-Live, the house voice), Jev (who
 answers, the judge, reading a screen), speech to text, web search, page reading, places, the reserve AI, the navigator
 of `web_task`, images and videos. Each one used to ask for a key of its own (an OpenAI key for GPT-Live, a TypeSafe key
-for Jev, a speech key, a Brave key, a Firecrawl key…) or existed only on DougBot's own servers, where the house keys
+for Jev, a speech key, a Brave key, a Firecrawl key…) or existed only on TALOS's own servers, where the house keys
 and the credit wallet are (`ZIM_MEDIA_URL`, `ZIM_MEDIA_SECRET`). A self-hosted server had none of the house services
 and most owners never pasted the other keys, so most of the product stayed dark there.
 
-The owner's decision: people plug in only the brains. Everything else is bought from DougBot by default, from one
+The owner's decision: people plug in only the brains. Everything else is bought from TALOS by default, from one
 prepaid wallet in credits (provider cost plus a 15% margin), topped up through the Mercado Pago checkout, and it works
 the same on a self-hosted server.
 
@@ -38,9 +38,9 @@ except the reserve AI of doug-0047, which stays what it was.
 ### 2. Two ways to reach the wallet
 
 - **`direct`**: the server has the wallet service's address and secret (`ZIM_MEDIA_URL`, `ZIM_MEDIA_SECRET`) and the
-  house keys in its environment. DougBot's own site.
+  house keys in its environment. TALOS's own site.
 - **`relay`**: every other server, unless `WALLET_RELAY_URL=off`. It reaches the wallet and the house keys through
-  DougBot's wallet relay (`WALLET_RELAY_URL`, default `https://dougbot.app/api/wallet-relay/v1`, never this server
+  TALOS's wallet relay (`WALLET_RELAY_URL`, default `https://talos.app/api/wallet-relay/v1`, never this server
   itself). Nothing to set up: no account, no key.
 - **`off`**: neither. No wallet, as before.
 
@@ -74,9 +74,9 @@ Besides what it has (catalog, quote, balance, references, generations, top-ups, 
   (`media`: reserves minus releases, `house-voice`: `qwen-live` calls, `phone`: `qwen` calls, `house-ai`, `fixed-ip`).
 - `GET /v1/catalog` adds `usage: { creditsPerUsd, marginBps }`.
 - A ledger row of kind `usage` carries its `service`.
-- Top-ups stay Mercado Pago Checkout Pro with fixed packs; the item reads as DougBot credits, no longer media only.
+- Top-ups stay Mercado Pago Checkout Pro with fixed packs; the item reads as TALOS credits, no longer media only.
 
-### 5. DougBot's wallet relay (`WALLET_RELAY_SERVE=on`, only on a `direct` server)
+### 5. TALOS's wallet relay (`WALLET_RELAY_SERVE=on`, only on a `direct` server)
 
 `apps/server/src/routes/wallet-relay/`, mounted at `/api/wallet-relay/v1`. Server to server, no session or CSRF. The
 logic is `packages/engine/src/wallet/relay.ts`.
@@ -84,8 +84,8 @@ logic is `packages/engine/src/wallet/relay.ts`.
 - **Identity**, as the connector relay's. `POST instances { publicUrl, version }` registers an installation on its own
   (limited per address and in total; a refusal carries `retry-after`, which the client honours before it asks again)
   and answers `{ id, secret, known }`; only the secret's SHA-256 is kept (`wallet_relay_installations`). Every other
-  call carries `Authorization: Bearer <id>.<secret>`, `x-dougbot-public-url` (kept when it changes) and, where a
-  workspace pays, `x-dougbot-org: <its uuid>`. 401 `unauthorized`, 403 `blocked` (the operator set `blocked_at`). A
+  call carries `Authorization: Bearer <id>.<secret>`, `x-talos-public-url` (kept when it changes) and, where a
+  workspace pays, `x-talos-org: <its uuid>`. 401 `unauthorized`, 403 `blocked` (the operator set `blocked_at`). A
   separate registration from the other relays', so one can be cut off without the others. The first authenticated call
   sets `used_at`; a registration never used is deleted a day after it was made (`forgetUnusedWalletRelayRegistrations`,
   an hourly tick of the relay's workers), so registrations anyone can make never pile up; a used one stays, since its
@@ -110,8 +110,8 @@ logic is `packages/engine/src/wallet/relay.ts`.
   re-attach below gets them back. `known` tells whoever registers with an address that it was used at the relay before;
   an address is public, and nothing else of that installation is said.
 - **Attaching an installation to its identity again.** When an installation lost its stored identity, or the relay
-  refuses it, DougBot's operator gives the existing installation row a new secret (`reattachWalletRelay`, run on
-  DougBot's site as `main.ts wallet-relay-reattach <installation id> <its registered address>`), and the owner stores it
+  refuses it, TALOS's operator gives the existing installation row a new secret (`reattachWalletRelay`, run on
+  TALOS's site as `main.ts wallet-relay-reattach <installation id> <its registered address>`), and the owner stores it
   on the installation with `main.ts wallet-relay-attach <id>.<secret>` (sealed in place of whatever was stored, with
   the key wrappers the server builds at start, a module's included: `installationKeyWrappers`). The same command is how
   an owner moves a server to another relay address on purpose. No operator API route does this. The id alone is never
@@ -127,7 +127,7 @@ logic is `packages/engine/src/wallet/relay.ts`.
   reaches the old wallets again.
 - **Namespacing.** An installation's workspace has its own wallet at the wallet service, under a key only the relay
   builds: `r_<installation id>_<org id>`, both as 22 characters of base64url (`relayWalletKey`). An installation can
-  never name another's wallet, nor one of DougBot's own workspaces (their key is the workspace's uuid).
+  never name another's wallet, nor one of TALOS's own workspaces (their key is the workspace's uuid).
 - **`GET services`**: what this relay serves now and the hints a screen needs: `{ pricing: { creditsPerUsd, marginBps },
   services: [{ id, costNanoUsd?, unit? }] }` (§8). Cached five minutes by the installation. Each service's hints come
   with the service; until then an entry is its id alone.
@@ -160,7 +160,7 @@ logic is `packages/engine/src/wallet/relay.ts`.
   the write (a generation's answer carries it; otherwise the relay reads it at once) is noted as holding it. Swapping
   the IP (`POST proxy/replace`), turning it off, top-ups and reference uploads spend nothing and hold nothing. The
   fixed IP's monthly renewal is the wallet service's own and goes through no route of the relay (see Not done). That address is the one it registered
-  with, moved only by its own authenticated calls (`x-dougbot-public-url`): the check keeps a buyer's checkout from
+  with, moved only by its own authenticated calls (`x-talos-public-url`): the check keeps a buyer's checkout from
   coming back to a mistyped address, and protects nothing from the installation itself, which may name any address it
   likes for its own buyers.
 - **Metered services** (§8). Each one: the wallet must be able to pay beyond what is owed and held against it (402
@@ -226,7 +226,7 @@ Sessions billed by time (voice) charge once when they end, by their own id.
   charge the wallet service refused for good (a 4xx other than 404, 408 or 429) is parked like a batch: `failed_at` on
   its row, logged, never tried again, and its `held_credits` set to 0. A paying workspace's credits are never locked
   by a charge nobody will take.
-- **The same reservation holds on DougBot's own site.** A wallet-paid voice session there (the house voice, GPT-Live)
+- **The same reservation holds on TALOS's own site.** A wallet-paid voice session there (the house voice, GPT-Live)
   holds its limit at its price under the same lock, by its own id in `wallet_relay_holds`, sized against `available`,
   and let go when its charge is written (`walletSeconds` in `live-voice.ts`), so several calls at once on one
   workspace never each get the whole balance. A phone call paid in credits (docs/adr/doug-0035-phone-calls.md) does
@@ -252,7 +252,7 @@ monthly renewal can take credits the relay holds for a call that is running: "No
   apps' `zimMedia` flag follows: a relay that isn't there shows nothing new. It also says whether this server ever
   reached its relay (`known()`, the client's `registered()`: it has an identity there, stored in an earlier life
   included), which is what the apps' `wallet` follows (`GET /api/app/auth-config`): a server that never did, such as
-  a new installation while DougBot's relay is off, is told of no wallet at all (no balance on the rail, no page, no
+  a new installation while TALOS's relay is off, is told of no wallet at all (no balance on the rail, no page, no
   "buy credits", no fixed IP card), rather than shown one that never answers, and the Mídia page opened by a link says
   it isn't set up there (`media.off`); a server that did keeps its page, which says so itself when the relay is away.
   New methods: `chargeUsage` (direct only), `usage`.
@@ -279,7 +279,7 @@ monthly renewal can take credits the relay holds for a call that is running: "No
   Every sum says on purpose whether they belong: a workspace's own spend on a screen counts them (`WORKSPACE_SPEND`,
   `org` and `wallet`: the Usage page's totals, a widget's cost, a stretch's spend against an agent's budget), the
   platform cap never does (`platform` alone), and Jev's month on the owner's card leaves them out (`jevMonth`).
-- A server says at every boot that the wallet's services go through DougBot's relay and how to stop it.
+- A server says at every boot that the wallet's services go through TALOS's relay and how to stop it.
 
 ### 8. The services
 
@@ -327,7 +327,7 @@ cache), so every input token is priced as fresh.
 
 On a `relay` server the session's socket to the model opens at the relay (`LiveVoiceDeps.house.open`), which opens the
 model's with the house key. It passes the model's frames as they are, and the installation's only in the shapes and at
-the pace DougBot's own `houseSession` sends them; anything else ends the session. It bills at least as DougBot's own
+the pace TALOS's own `houseSession` sends them; anything else ends the session. It bills at least as TALOS's own
 site does (`openHouseRelay`): the time the session ran, never the installation's own count. Since the provider bills
 by token, the context it reads on every answer included, while the wallet bills the minute, it also adds up what each
 answer cost the house (the usage in the model's `response.done`, priced as `houseVoiceCost` prices it) and bills the
@@ -337,7 +337,7 @@ the session at what the wallet pays for (whichever count reaches it), and charge
 price, by the session's key. The installation reads what was charged and records it as it did.
 
 How it runs: the installation dials `GET voice/house?key=<its session id>&maxSeconds=<the kind's limit>` with its
-bearer and `x-dougbot-org`; the relay refuses before upgrading (402 `no_credit` without a minute, 409 `key_used` for a
+bearer and `x-talos-org`; the relay refuses before upgrading (402 `no_credit` without a minute, 409 `key_used` for a
 key seen before, 429 past 16 open sessions per wallet) and writes a `wallet_relay_sessions` row (the wallet, the key,
 the service, its limit, what it holds, its seconds as they grow, what was charged). The session gets what the wallet can
 spend beyond every other open session's hold (§6): sixteen sessions on a one-minute wallet share that minute.
@@ -347,7 +347,7 @@ the fields `houseSessionUpdate` sets (the realtime type, instructions up to `HOU
 format at the voice's rate both ways, a voice, the languages, the one delegation tool and `tool_choice: auto`: never a
 text output, another model or other tools), `conversation.item.create` with a system or user line of text or a
 delegated work's `function_call_output` (4,000 characters at most), and `response.create` with nothing in it. The
-instructions' bound is what `houseSession` can send: its base cut at 48,000 characters (the largest DougBot builds, a
+instructions' bound is what `houseSession` can send: its base cut at 48,000 characters (the largest TALOS builds, a
 meeting's with every field at its own cut, is about 41,000), the delegation line and at most 6,000 characters added
 during a call, about 54,300 in all. And at its pace (`RELAY_VOICE_LIMITS`): at most 40 lines at once, 40 a minute and
 3,000 a session; 6 answers asked at once and 20 a minute; 10 settings at once and 10 a minute. Past any of them the
@@ -370,8 +370,8 @@ the sweep takes up a row whose heartbeat is a minute old at its next tick, claim
 charge the wallet service refused for good parks the row (§6).
 `LiveVoiceDeps.house.charge` is what settles a session: `chargeCall` on a direct server, that read on a relay server.
 A wallet whose balance can't be read is refused before upgrading, 503 `house_voice_unavailable` (§5).
-On DougBot's own site a house voice session reserves its limit as the relay's do (§6) and is still billed by its time
-alone: its frames are DougBot's own.
+On TALOS's own site a house voice session reserves its limit as the relay's do (§6) and is still billed by its time
+alone: its frames are TALOS's own.
 
 #### 8.3 GPT-Live
 
@@ -389,7 +389,7 @@ and the row keeps the meter's estimate in credits. At the relay, `POST voice/gpt
 `{ key, maxSeconds, safetyIdentifier, session, transport }` (OpenAI's body as the installation builds it; any other key,
 another model, another transport or delegation refused, instructions up to 100,000 characters, the SDP up to 64,000),
 sends OpenAI a body it rebuilds itself with the model pinned and the person's id hashed with the installation's, and
-answers OpenAI's answer with the seconds it may run in `x-dougbot-max-seconds` (the body untouched). A refusal from
+answers OpenAI's answer with the seconds it may run in `x-talos-max-seconds` (the body untouched). A refusal from
 OpenAI deletes the row (the installation may try again with the default voice under the same key); the house key's
 401/403 and OpenAI's 5xx read as 503 `gpt_live_unavailable`, as does a wallet whose balance can't be read (§5). The
 attach socket carries only the server's own sideband commands (`session.close`, `session.*.append`, mute and unmute).
@@ -431,7 +431,7 @@ for that workspace, with its own memory of an empty wallet (skipped for a minute
   and `paid(costNanoUsd)`. The installation's key or week is exactly what it was (its memory, its outages), billed to
   the platform; on a `direct` server past the workspace's cap with its wallet `ready`, the same key is billed to the
   wallet and `paid` writes the charge (`charges.charge`, service `jev`, a new uuid). With nothing of the
-  installation's, a `relay` server's way posts TypeSafe's request to the relay (`jev/systemone`, `x-dougbot-org`,
+  installation's, a `relay` server's way posts TypeSafe's request to the relay (`jev/systemone`, `x-talos-org`,
   the call's wait plus 1.5 s for the hop) and charges nothing. `ready(orgId, "jev")` is asked at most every 15 s per
   workspace; a 402 skips that workspace a minute; the relay's outages and 429s are the installation's (three outages
   in a row skip it a minute for every workspace, as a key's), a 400 says nothing.
@@ -445,9 +445,9 @@ for that workspace, with its own memory of an empty wallet (skipped for a minute
 - **Usage.** A wallet-paid call's row is `billed_to` `wallet` with Jev's cost; `jevMonth` (the owner's card) leaves
   those out. `JevKeyView.wallet` says when nothing of the installation's is set and the wallet answers.
 - **At the relay.** `POST jev/systemone` (`routes/wallet-relay/jev.ts`) checks the shape with `jevRelayRequest`
-  (at most 2 MiB, `WALLET_RELAY_JEV_BODY_BYTES`: the largest request DougBot's own features send is a screen judgment,
+  (at most 2 MiB, `WALLET_RELAY_JEV_BODY_BYTES`: the largest request TALOS's own features send is a screen judgment,
   a JPEG screenshot at quality 70, about 250 KB at 4K on the busiest page measured, a third more as base64, with a page
-  of state; only `TypeSafe-Danger-Zone-Images` passed on) and takes only the models DougBot's own features send
+  of state; only `TypeSafe-Danger-Zone-Images` passed on) and takes only the models TALOS's own features send
   (`walletRelayJevModels`: `jev-latest` for the judge and the router, `jev-preview` and the relay's `JEV_VISION_MODEL`
   for screens; any other 400). Before Jev is called it holds the most the request can cost by its own content
   (`jevRequestMostTokens`, `JEV_HOLD_RULES`) under the wallet's lock (§6): its text at one token per UTF-8 byte of the
@@ -458,15 +458,15 @@ for that workspace, with its own memory of an empty wallet (skipped for a minute
   with the relay server's own key (`callJev`), charges `jevCostOf(usage)` beside the answer and only then lets the
   hold go (or after five minutes when nothing does); 400 `jev_rejected` and 503 `jev_unavailable` charge nothing.
 - **One installation never turns Jev off for the others.** A relayed call reports into the server's own key memory
-  (which every DougBot workspace and every installation reads) only that the key answered, never an outage: a
+  (which every TALOS workspace and every installation reads) only that the key answered, never an outage: a
   well-formed request TypeSafe answers 5xx to (a huge or odd image, a state that crashes it) would otherwise skip Jev a
-  minute at a time for every DougBot workspace, and the server's own calls find a real outage by themselves. A refusal
+  minute at a time for every TALOS workspace, and the server's own calls find a real outage by themselves. A refusal
   of one installation's request (401, 403, credit words in an error) is held for that installation alone for five
   minutes (`WALLET_RELAY_JEV_REFUSED_HOLD_MS`, answered 503 without calling), and a 429 its burst hit for the
   `retry-after` time (answered 429). The memory is the relay process's own, per installation. 240 calls a minute and
   20,000 a day per installation (the courtesy relay's), and 600 a minute for every installation together
   (`WALLET_RELAY_JEV_LIMITS.relayPerMinute`, per relay process): TypeSafe limits the key, not the caller, and the
-  code doesn't know the key's own limit, so a constant well below what a key serving DougBot's own workspaces takes,
+  code doesn't know the key's own limit, so a constant well below what a key serving TALOS's own workspaces takes,
   which keeps their share whatever the installations send.
   Served only while the key is the server's own (`JevKey.own`: the environment's or a saved one), which is also its
   `served` line. `GET services` says `{ costNanoUsd: 42, unit: "input_token", model: "jev-latest" }`.
@@ -494,7 +494,7 @@ tokens. The navigator's models are the relay's own list.
   key or is past its limit is 503 `house_ai_unavailable` or `navigator_unavailable`; any other refusal of the request is
   passed on as the provider said it.
 - **Streamed calls only.** Both routes refuse a call without `stream: true` (400 `stream_required`): every call
-  DougBot's own adapters send them streams (the Anthropic adapter on DeepSeek, a compatible endpoint, never pre-warms or
+  TALOS's own adapters send them streams (the Anthropic adapter on DeepSeek, a compatible endpoint, never pre-warms or
   counts tokens; the OpenRouter adapter always streams), and a whole answer has no headers until the provider is done.
 - **Holding.** Before the provider is called the call holds its most against the wallet (§6): its prompt and its
   `max_tokens`, at the reserve AI's list price or at the price above every navigator model's. The prompt's part is a
@@ -565,7 +565,7 @@ engines and charges the hour's price by the recording's length. The agent's What
   that may answer, in credits; a wallet that can't cover it gets the 402 with nothing transcribed, and the hold is let
   go once the charge is written (or after fifteen minutes when nothing lets it go). It charges that same figure of the
   engine that answered. Engines are asked one at a time, the next only when one failed or refused the recording: never
-  two at once, which DougBot would pay both of while the wallet pays the one that answered (`firstWords` with no
+  two at once, which TALOS would pay both of while the wallet pays the one that answered (`firstWords` with no
   hedge; the installation's own chain keeps its hedge). It answers `{ text, engine, model, seconds }`; `{ text: null }`, charged nothing, when every
   engine refused the recording; 503 `speech_unavailable` when none could answer. `GET services` gives `speech` the
   first engine's hourly cost and model, which the installation's `wallet` engine records its costs by.
@@ -633,13 +633,13 @@ server: on a `direct` one the house keys are the operator's, used as before and 
   crawl still running after ten minutes). It asks less often as a crawl gets older (`crawlFollowDelay`: a quarter of
   its age, from five seconds to a minute, about twenty reads over ten minutes), and follows at most ten crawls at once
   for every installation together (`WALLET_RELAY_CRAWLS_AT_ONCE`, per relay process): each is up to 15 pages on the
-  account DougBot's own workspaces scrape with, served on a plan's few concurrent browsers, so ten keep at most 150 of
-  the installations' pages queued ahead of DougBot's own and at most two status reads a second on the key. A crawl past
+  account TALOS's own workspaces scrape with, served on a plan's few concurrent browsers, so ten keep at most 150 of
+  the installations' pages queued ahead of TALOS's own and at most two status reads a second on the key. A crawl past
   it is refused before anything is held or sent (503 `web_scrape_unavailable`, retryable), and the tools read the pages
   another way. So a crawl is charged once for what it read whether its
   starter comes back for the pages, stops it or never asks again; only a relay restarted in the middle of a crawl
   leaves the pages its starter never asked for uncharged (at most the crawl's 15). Its id goes to the installation
-  signed for that installation and workspace (an HMAC under `DOUGBOT_SECRET`), so no other one can read or stop it
+  signed for that installation and workspace (an HMAC under `TALOS_SECRET`), so no other one can read or stop it
   and nothing is stored to know who started it; a big answer's next part comes back signed the same way.
 - Usage rows of a wallet-paid call keep the direct call's names (provider `web`, model `brave`, `firecrawl`,
   `google-places`) with the provider's cost and `billed_to` `wallet`; the tools' results say `paidBy: "wallet"`.
@@ -704,7 +704,7 @@ server: on a `direct` one the house keys are the operator's, used as before and 
 
 ### 10. Privacy
 
-On a `relay` server, what a wallet-paid service needs passes through dougbot.app to its provider and nothing of it is
+On a `relay` server, what a wallet-paid service needs passes through talos.app to its provider and nothing of it is
 kept there: a call's audio and the agent's instructions (the voices), Jev's questions (the table in SELF_HOSTING.md),
 recordings to transcribe, search queries, addresses to read, the reserve AI's and the navigator's prompts, and what a
 generation was asked. Registering sends the server's `PUBLIC_URL` and version. A service with a key of one's own, or
@@ -714,10 +714,10 @@ leaves the server.
 ## Consequences
 
 - A self-hosted server needs only its agents' brains: the rest lights up when its workspace adds credits.
-- DougBot's own keys answer for other installations, so a provider may hold DougBot to what they send. The relay serves
-  only the shapes DougBot's own features send (never an open proxy), keeps counts per installation, and the operator
+- TALOS's own keys answer for other installations, so a provider may hold TALOS to what they send. The relay serves
+  only the shapes TALOS's own features send (never an open proxy), keeps counts per installation, and the operator
   cuts one off (`blocked_at`).
-- The relay carries other servers' voice audio and files. It runs on the same process as DougBot's site.
+- The relay carries other servers' voice audio and files. It runs on the same process as TALOS's site.
 - A charge is sent after the call, but nothing is served that wasn't reserved first (§6): a wallet ends short
   (`unpaid`) only by what the wallet service charges on its own (the fixed IP's renewal) and by a crawl the relay was
   restarted in the middle of.
@@ -729,7 +729,7 @@ leaves the server.
   - A Jev call the relay gave up on after its deadline (§8.4) is charged nothing, though TypeSafe may have worked on it:
     at most one request's hold (2 MiB of state and four images) per call that timed out.
   - Jev's budget for every installation together (`WALLET_RELAY_JEV_LIMITS.relayPerMinute`) and its memory of an
-    installation's refusals are each relay process's own: with several processes, DougBot's share of the key is that
+    installation's refusals are each relay process's own: with several processes, TALOS's share of the key is that
     budget times their number. So are the crawls followed at once (§8.7) and the decodes at once and refused
     recordings of speech (§8.6).
   - The five-second margin by which a charge counts against a balance read just after it (§6) assumes the relay's
@@ -747,7 +747,7 @@ leaves the server.
 - What a minute of the house voice really costs on a long call was worked out from the provider's price list, never
   measured: by that reckoning the 20 credits a minute cover the first minutes and fall under the cost as the call's
   context grows. The relay would bill the larger of the two (§8.2) and so stays off for other installations
-  (`WALLET_RELAY_HOUSE_VOICE`) until a long call is measured; DougBot's own site still bills by time alone. The list
+  (`WALLET_RELAY_HOUSE_VOICE`) until a long call is measured; TALOS's own site still bills by time alone. The list
   price is the wallet service's, and its owner's to set once a long call was measured.
 - The fixed IP's monthly renewal and a generation's refund happen inside the wallet service, through no route of the
   relay: a renewal can take a month from credits the relay holds for a call that is running (the call then ends short
@@ -762,9 +762,9 @@ leaves the server.
 ## Addendum 2026-12-05: only a real installation goes to the relay on its own
 
 Test and development servers on a developer's machine (`http://127.0.0.1:4310` and the like) had registered
-themselves at DougBot's production relay, each one a new installation. A loopback address can't be the rule: an install
+themselves at TALOS's production relay, each one a new installation. A loopback address can't be the rule: an install
 for this machine only runs at `http://localhost:3000` too. The default of `WALLET_RELAY_URL` therefore follows
-`NODE_ENV`, decided where the configuration is read (`loadConfig`): DougBot's relay with `production` (the image, the
+`NODE_ENV`, decided where the configuration is read (`loadConfig`): TALOS's relay with `production` (the image, the
 installer's compose file, the desktop app), `off` otherwise (`test`, `development`, which `bun run dev` and the test
 harnesses are). Setting the address asks for it in any mode. CI's boot of the production image sets it `off`.
 
@@ -774,7 +774,7 @@ A fourth review found that `POST instances`, which needs no account, was enough 
 in full, and that two bounds on paid work leaned on a check that could be dodged. What changed:
 
 - **A real workspace before anything of the house.** The house craft's unlock (`craft/unlock`, doug-0136) and the
-  audio bank (`audio-bank/search`, doug-0136) now take `x-dougbot-org` as every paid route does (`requireOrg`): a
+  audio bank (`audio-bank/search`, doug-0136) now take `x-talos-org` as every paid route does (`requireOrg`): a
   registration alone gets nothing. The installation asks with its oldest workspace (`oldestWorkspace` in
   `apps/server/src/doug-texts-unlock.ts`; with none yet the team waits, `opening`, and is asked again), and the audio
   bank's tool with the workspace the agent works for. The unlock stays on, since the owner wants the Doug team on
@@ -824,7 +824,7 @@ until it updates; images before the sealed bundle carried the texts and never as
 A self-hosted test opened `/wallet` on a server that had never reached the relay and read "page not found". §7 stands:
 such a server tells the apps of no wallet and nothing offers credits. Its `auth-config` also says `walletUnreached`,
 and the wallet's own page, on the web and the phone, says that the wallet isn't available yet because the server hasn't
-reached dougbot.app, asks again every 30 s (each ask has the server try, at most once a minute) and offers to try
+reached talos.app, asks again every 30 s (each ask has the server try, at most once a minute) and offers to try
 again.
 
 ## Addendum 2026-12-05 (second): voice messages without credits ask for them
@@ -839,7 +839,7 @@ which adds no credits (§9) and shows the reason and the balance alone.
 ## Addendum 2026-12-06: telling people to top up, and the welcome credit
 
 A wallet that runs dry stops calls, images and the rest with nobody warned. Every wallet now starts with a one-time
-welcome credit (100 credits on dougbot.app), which the wallet service writes as a ledger row of kind `welcome`; the
+welcome credit (100 credits on talos.app), which the wallet service writes as a ledger row of kind `welcome`; the
 history words it ("Crédito de boas-vindas"), and a kind the apps don't know yet reads as a plain entry, never a key.
 
 Who may add credits (`manage_billing`, the view's `canTopUp`) hears it twice per dip: "running low" once the credits
@@ -865,7 +865,7 @@ generation) now name Doug Wallet.
 ## Addendum 2026-12-09: the navigator on a `direct` server's key is the wallet's
 
 Before this, a `direct` server's `NAVIGATOR_OPENROUTER_KEY` came first and was the server's own expense (`billed_to`
-`org`), so DougBot's own workspaces had the navigator only with an OpenRouter key of their own. Now, where the server
+`org`), so TALOS's own workspaces had the navigator only with an OpenRouter key of their own. Now, where the server
 reaches the wallet itself and has that key (`navigatorWallet` in the Model Gateway), the order is the table's (§8): the
 workspace's own OpenRouter key first, then the server's key while the workspace's wallet is `ready` for `navigator`.
 Each call of the second way is `billed_to` `wallet` and charged what its usage row says it cost (OpenRouter's reported

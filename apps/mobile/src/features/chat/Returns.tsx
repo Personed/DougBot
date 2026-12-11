@@ -1,7 +1,7 @@
-import { type PendingReturn, useCancelFollowUp, useFollowUps } from "@dougbot/client";
-import { returnClock, returnFaces, returnSentence, returnsHere, returnWhen } from "@dougbot/client/lib/agent-work";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import { type PendingReturn, useCancelFollowUp, useFollowUps } from "@talos/client";
+import { returnClock, returnFaces, returnSentence, returnsHere, returnWhen } from "@talos/client/lib/agent-work";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, Text as RNText, StyleSheet, View } from "react-native";

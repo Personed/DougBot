@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, arrayOverlaps, type Database, eq, inArray, isNotNull, isNull, ne, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, arrayOverlaps, type Database, eq, inArray, isNotNull, isNull, ne, schema } from "@talos/db";
 import { publishChannelEvent } from "./events";
 
 const { contextItems, messages } = schema;

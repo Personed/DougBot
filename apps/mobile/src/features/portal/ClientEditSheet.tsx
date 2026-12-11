@@ -1,4 +1,4 @@
-import type { PortalClientColor } from "@dougbot/client";
+import type { PortalClientColor } from "@talos/client";
 import {
   ApiError,
   usePortalOverview,
@@ -6,14 +6,14 @@ import {
   useSetPortalClientHidden,
   useSetPortalClientLogo,
   useSetPortalClientName,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   PORTAL_CLIENT_COLORS,
   portalClientColors,
   portalClientLogos,
   portalClientName,
   portalClientSlugName,
-} from "@dougbot/client/lib/portal";
+} from "@talos/client/lib/portal";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { GroupedList, GroupedRow, Icon, Text, useTheme, useToast } from "@/ui";
 import { useOrgId } from "../shared/hooks";

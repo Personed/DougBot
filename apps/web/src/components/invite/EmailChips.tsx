@@ -1,5 +1,5 @@
-import { addressesIn } from "@dougbot/client/lib/text";
-import { Avatar, Button, Select, type SelectOption } from "@dougbot/ui";
+import { addressesIn } from "@talos/client/lib/text";
+import { Avatar, Button, Select, type SelectOption } from "@talos/ui";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./invite.css";

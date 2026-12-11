@@ -133,12 +133,12 @@ function transformed(file: string): Any {
   return entry;
 }
 
-/** `@/x` and relative imports to a file; `@dougbot/<pkg>/…` to the package's source. */
+/** `@/x` and relative imports to a file; `@talos/<pkg>/…` to the package's source. */
 export function resolveImport(from: string, source: string): string | undefined {
   let base: string | undefined;
   if (source.startsWith(".")) base = resolve(dirname(from), source);
   else if (source.startsWith("@/")) base = join(mobile, "src", source.slice(2));
-  else if (source.startsWith("@dougbot/")) {
+  else if (source.startsWith("@talos/")) {
     const [, pkg, ...rest] = source.split("/");
     const root = join(repo, "packages", pkg ?? "");
     if (!existsSync(root)) return undefined;

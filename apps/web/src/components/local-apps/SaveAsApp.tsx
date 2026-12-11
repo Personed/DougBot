@@ -1,6 +1,6 @@
-import type { LocalApp } from "@dougbot/client";
-import { useSaveLocalApp } from "@dougbot/client";
-import { Button } from "@dougbot/ui";
+import type { LocalApp } from "@talos/client";
+import { useSaveLocalApp } from "@talos/client";
+import { Button } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useLocalAppsOn } from "@/components/SidebarSetup";
 import { useToast } from "@/lib/toast";

@@ -1,5 +1,5 @@
-import { type PageAnnotation, type PageRef, pageHost } from "@dougbot/client/lib/page-ref";
-import { Button, Icon } from "@dougbot/ui";
+import { type PageAnnotation, type PageRef, pageHost } from "@talos/client/lib/page-ref";
+import { Button, Icon } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

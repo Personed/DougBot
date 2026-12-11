@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { ARTIFACT_LIMITS } from "@dougbot/engine";
+import { ARTIFACT_LIMITS } from "@talos/engine";
 import { type Browser, browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

@@ -6,7 +6,7 @@ import {
   MAX_A1_ROWS,
   type SheetData,
   type WorkbookData,
-} from "@dougbot/live";
+} from "@talos/live";
 import { stripFunctionPrefixes } from "./formulas";
 import { isOfficeError, OFFICE_LIMITS, officeEncrypted, officeTooLarge, officeUnreadable } from "./limits";
 import { OfficePackage } from "./package";

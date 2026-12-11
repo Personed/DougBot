@@ -43,7 +43,7 @@ export const strings: Partial<PushStrings> = {
   browserHandoffBody: "Tik om het scherm te openen.",
   desktopHandoffTitle: (a) => `${a} heeft je nodig op de computer`,
   desktopHandoffReminderTitle: (a) => `${a} heeft je nog nodig op de computer`,
-  desktopHandoffBody: "Open DougBot op een laptop om te helpen.",
+  desktopHandoffBody: "Open TALOS op een laptop om te helpen.",
   secretTitle: (a) => `${a} heeft een geheim van je nodig`,
   secretBody: "Tik om het veilig te sturen.",
   widgetAlertTitle: (a, w) => (w ? `${a}: ${w}` : `${a} heeft een widget gemarkeerd`),

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { eq, like, schema } from "@dougbot/db";
+import { createMemoryRateLimiter } from "@talos/adapters";
+import { eq, like, schema } from "@talos/db";
 import {
   addressHeld,
   askEmailChange,

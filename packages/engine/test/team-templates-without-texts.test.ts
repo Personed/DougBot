@@ -3,7 +3,7 @@
  * gallery shows still makes a team.
  */
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   BUSINESS_TEMPLATES,
   dougTemplateView,

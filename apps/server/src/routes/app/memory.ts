@@ -1,7 +1,8 @@
-import { and, type Database, eq, inArray, schema, sql } from "@dougbot/db";
-import { twinReachOf } from "@dougbot/engine/agent-twins";
-import { getAgent } from "@dougbot/engine/agents";
-import { isPlaybook } from "@dougbot/engine/audience";
+import { createRoute, z } from "@hono/zod-openapi";
+import { and, type Database, eq, inArray, schema, sql } from "@talos/db";
+import { twinReachOf } from "@talos/engine/agent-twins";
+import { getAgent } from "@talos/engine/agents";
+import { isPlaybook } from "@talos/engine/audience";
 import {
   type ContextItem,
   editContextItem,
@@ -14,7 +15,7 @@ import {
   makeTeamMemory,
   mayEditItem,
   revertMemoryChange,
-} from "@dougbot/engine/context/items";
+} from "@talos/engine/context/items";
 import {
   askProposal,
   decideProposal,
@@ -25,15 +26,14 @@ import {
   type Proposal as ProposalRow,
   SERVER_REASONS,
   WAITING_GROUP,
-} from "@dougbot/engine/context/proposals";
-import { memoryScorecard } from "@dougbot/engine/context/scorecard";
-import { ForbiddenError, NotFoundError } from "@dougbot/engine/errors";
-import { announceMessageMemories } from "@dougbot/engine/message-memories";
-import { resolveNotifications } from "@dougbot/engine/notifications";
-import { can, requirePermission } from "@dougbot/engine/organizations";
-import { userVisibleChannels } from "@dougbot/engine/search";
-import { SETTING_GROUP, settingsGroup } from "@dougbot/engine/settings-proposals";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/context/proposals";
+import { memoryScorecard } from "@talos/engine/context/scorecard";
+import { ForbiddenError, NotFoundError } from "@talos/engine/errors";
+import { announceMessageMemories } from "@talos/engine/message-memories";
+import { resolveNotifications } from "@talos/engine/notifications";
+import { can, requirePermission } from "@talos/engine/organizations";
+import { userVisibleChannels } from "@talos/engine/search";
+import { SETTING_GROUP, settingsGroup } from "@talos/engine/settings-proposals";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Knowledge"];

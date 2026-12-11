@@ -1,7 +1,7 @@
 /** Types of the private web-app API (`/api/app/*`, apps/server/src/routes/app). */
 
-import type { CanvasPreview, DocumentPreview, SheetPreview, SlidesPreview } from "@dougbot/live";
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
+import type { CanvasPreview, DocumentPreview, SheetPreview, SlidesPreview } from "@talos/live";
+import type { AnswerCard } from "@talos/ui/answer/cards";
 import type {
   ContentKind,
   PersistedPipelineExecution,
@@ -9,8 +9,8 @@ import type {
   PipelineAction,
   PipelineStage,
   PipelineStepView,
-} from "@dougbot/ui/blocks/pipeline";
-import type { McpAppInfo } from "@dougbot/ui/mcp-apps";
+} from "@talos/ui/blocks/pipeline";
+import type { McpAppInfo } from "@talos/ui/mcp-apps";
 import type { PhoneCall, PhoneLineSource } from "../conversation/types";
 import type { ChatPrefs } from "../lib/chat-look";
 import type { RoleId } from "../lib/new-agent";
@@ -36,7 +36,7 @@ export interface Health {
   restart?: "waiting" | "ready";
 }
 
-/** Whether a newer DougBot is published, for the installation's owner (`GET /api/app/server-update`, ADR doug-0063). */
+/** Whether a newer TALOS is published, for the installation's owner (`GET /api/app/server-update`, ADR doug-0063). */
 export interface ServerUpdate {
   /** This server's commit; null when its image doesn't say. */
   current: string | null;
@@ -57,7 +57,7 @@ export interface ServerUpdate {
   howTo?: UpdateHowTo;
 }
 
-/** How a server is updated by hand. `pinned`: `DOUGBOT_IMAGE` holds a version, and the command takes that out first. */
+/** How a server is updated by hand. `pinned`: `TALOS_IMAGE` holds a version, and the command takes that out first. */
 export interface UpdateHowTo {
   guideUrl: string;
   command: string;
@@ -119,11 +119,11 @@ export interface WorkspaceBoot {
 /** The installation's Jev key, for its pinned owner on a self-hosted server (`GET /api/app/jev`, ADR 0073). */
 export interface JevKey {
   /**
-   * `env`: `TYPESAFE_API_KEY`, read-only here. `settings`: added in Settings. `trial`: DougBot's courtesy week
+   * `env`: `TYPESAFE_API_KEY`, read-only here. `settings`: added in Settings. `trial`: TALOS's courtesy week
    * (docs/adr/doug-0105-jev-courtesy-relay.md), while no key is set. Null: none.
    */
   source: "env" | "settings" | "trial" | null;
-  /** Who the key is from: Jev called and paid through TypeSafe, OpenRouter, or DougBot's relay (the week). */
+  /** Who the key is from: Jev called and paid through TypeSafe, OpenRouter, or TALOS's relay (the week). */
   via: "typesafe" | "openrouter" | "relay" | null;
   /** The key's last 4 characters (the key itself is never returned). */
   hint: string | null;
@@ -131,7 +131,7 @@ export interface JevKey {
   state: "off" | "ok" | "invalid" | "no_credit";
   /** Jev's calls this month (UTC), every workspace together. */
   month: { decisions: number; costUsd: number };
-  /** The courtesy week, tied to a DougBot account; null when never started here. */
+  /** The courtesy week, tied to a TALOS account; null when never started here. */
   trial: { email: string; endsAt: string; ended: boolean } | null;
   /** Whether the owner may start the courtesy week here. */
   trialOffered: boolean;
@@ -139,13 +139,13 @@ export interface JevKey {
   wallet: boolean;
 }
 
-/** A DougBot account's courtesy week of Jev, on DougBot's consent page (`GET /api/app/jev-relay/trial`). */
+/** A TALOS account's courtesy week of Jev, on TALOS's consent page (`GET /api/app/jev-relay/trial`). */
 export interface JevCourtesy {
   trial: { startedAt: string; endsAt: string; ended: boolean; origin: string | null } | null;
   days: number;
 }
 
-/** What DougBot's consent page sends back to the installation that asked. */
+/** What TALOS's consent page sends back to the installation that asked. */
 export interface JevCourtesyAsk {
   return: string;
   state: string;
@@ -156,7 +156,7 @@ export interface JevCourtesyAsk {
 export type JevKeyInput = string | { orgId: string; credentialId: string };
 
 /**
- * The installation's GIPHY key, for its pinned owner on a server that isn't DougBot's own (`GET
+ * The installation's GIPHY key, for its pinned owner on a server that isn't TALOS's own (`GET
  * /api/app/gif-key`, ADR 0091): with it, every workspace has GIFs (`OrgSettings.gifsAvailable`).
  */
 export interface GifKey {
@@ -182,7 +182,7 @@ export const COMPANY_REQUEST_STATUSES = ["new", "talking", "invited", "deployed"
 export type CompanyRequestStatus = (typeof COMPANY_REQUEST_STATUSES)[number];
 
 /**
- * A company that asked for DougBot on the installation's page ("Quero o DougBot na minha empresa"), read by the
+ * A company that asked for TALOS on the installation's page ("Quero o TALOS na minha empresa"), read by the
  * installation's owner (`GET /api/app/companies`). The public form itself is `POST /api/companies`.
  */
 export interface CompanyRequest {
@@ -224,7 +224,7 @@ export interface CompanyRequestInvite {
 }
 
 /**
- * The installation's speech engine, for its pinned owner on a server that isn't DougBot's own (`GET
+ * The installation's speech engine, for its pinned owner on a server that isn't TALOS's own (`GET
  * /api/app/speech-key`, ADR 0100): with one, every workspace has voice messages (`OrgSettings.voiceAvailable`).
  */
 export interface SpeechKey {
@@ -368,7 +368,7 @@ export interface AuthConfig {
    */
   sourceDownload?: string | null;
   /**
-   * Google sign-in through DougBot's site (docs/adr/doug-0061-google-relay.md), on a server with no Google client of
+   * Google sign-in through TALOS's site (docs/adr/doug-0061-google-relay.md), on a server with no Google client of
    * its own: the web's button goes to `/api/auth/google-relay/start` (absent: false).
    */
   googleRelay?: boolean;
@@ -394,13 +394,13 @@ export interface AuthConfig {
   clientCode?: string | null;
   /** The server takes feedback (`POST /api/app/feedback`): the apps show the form; absent: a server too old to. */
   feedback?: boolean;
-  /** It goes to the DougBot team, not to whoever runs this server: the form says so and takes pictures only. */
+  /** It goes to the TALOS team, not to whoever runs this server: the form says so and takes pictures only. */
   feedbackRelay?: boolean;
   /** Every workspace gets a computer of its own (the Cloud); absent: a server too old to say. */
   workspaceComputer?: boolean;
   /** The billing service (ADR 0079): owners and admins open a workspace's plan there; null or absent: no billing. */
   billingUrl?: string | null;
-  /** One of DougBot's own servers (`Instance.cloud`); absent: a self-hosted server too old to say. */
+  /** One of TALOS's own servers (`Instance.cloud`); absent: a self-hosted server too old to say. */
   cloud?: boolean;
   /** The bot check's site key (Cloudflare Turnstile, ADR 0075); null or absent: no check, nothing from Cloudflare. */
   turnstileSiteKey?: string | null;
@@ -418,12 +418,12 @@ export interface AuthConfig {
   /** The server generates images and videos from a credit wallet (ADR doug-0011): the apps show Mídia. */
   zimMedia?: boolean;
   /**
-   * How the server reaches Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct`, `relay` (through DougBot's
+   * How the server reaches Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct`, `relay` (through TALOS's
    * wallet relay) or null (no wallet). Absent from an older server.
    */
   wallet?: "direct" | "relay" | null;
   /**
-   * Its wallet goes through DougBot's wallet relay and it never reached one, so `wallet` is null and nothing offers
+   * Its wallet goes through TALOS's wallet relay and it never reached one, so `wallet` is null and nothing offers
    * credits: only the wallet's own page says why. Absent or false otherwise, and from an older server.
    */
   walletUnreached?: boolean;
@@ -431,7 +431,7 @@ export interface AuthConfig {
   localApps?: boolean;
   /**
    * The signed-in person is this server's installation owner, on a self-hosted server: Settings › Company requests
-   * (the companies that asked for DougBot on `/empresas`) is theirs. Absent on agents's own servers and from an older.
+   * (the companies that asked for TALOS on `/empresas`) is theirs. Absent on agents's own servers and from an older.
    */
   /** `/` shows the landing page to whoever isn't signed in (`LANDING_PAGE`); otherwise sign-in. */
   landingPage?: boolean;
@@ -497,7 +497,7 @@ export interface SignInOptions {
 
 /** `GET /api/instance`: what the phone and desktop apps check before using a server. Public, nothing secret. */
 export interface Instance {
-  /** "dougbot" (a server from before the rename answers "agentes.chat"). */
+  /** "talos" (a server from before the rename answers "agentes.chat"). */
   name: string;
   version: string;
   /** The app API contract the server speaks, and the oldest one it still serves. */
@@ -512,7 +512,7 @@ export interface Instance {
   /** No account yet, and the first one only through the owner link the setup printed (absent: false). */
   ownerClaim?: boolean;
   /**
-   * One of DougBot's own servers (dougbot.app): `/terms` and `/privacy` are DougBot's own documents there by default,
+   * One of TALOS's own servers (talos.app): `/terms` and `/privacy` are TALOS's own documents there by default,
    * in English, with `/termos` and `/privacidade` in Portuguese. Any other server serves them when it names its
    * company, or sends them to its own `TERMS_URL` and `PRIVACY_URL` (absent: an older server).
    */
@@ -535,7 +535,7 @@ export interface Instance {
    * (`web_map`), and multi-page crawling (`web_crawl`). Absent or false when disabled or on an older server.
    */
   firecrawlLocal?: boolean;
-  /** Listings here can go to DougBot's shared Marketplace, on every server (doug-0151). Absent: an older server. */
+  /** Listings here can go to TALOS's shared Marketplace, on every server (doug-0151). Absent: an older server. */
   marketplaceFeed?: boolean;
   /** This server runs inside a person's own computer, so its agents stop while it sleeps (doug-0154). */
   personalComputer?: boolean;
@@ -574,7 +574,7 @@ export interface LegalFacts {
   backup: boolean;
   /** Where files are kept. */
   storage: "s3" | "disk" | "database";
-  /** One of DougBot's own servers, where the usage report is not optional. */
+  /** One of TALOS's own servers, where the usage report is not optional. */
   telemetryForced: boolean;
   /** Days a company's waiting-list request is kept; null: this server has no such form. */
   companyRequestsRetentionDays: number | null;
@@ -779,13 +779,13 @@ export interface Me {
    */
   client?: ClientBrand;
   /**
-   * A newer DougBot server is out than this one runs (docs/adr/doug-0071-outdated-server-notice.md); only for whoever
+   * A newer TALOS server is out than this one runs (docs/adr/doug-0071-outdated-server-notice.md); only for whoever
    * owns or configures a workspace here. Absent: nothing to update, or not theirs to update.
    */
   updateAvailable?: ServerUpdateNotice;
 }
 
-/** A newer DougBot server is out (`GET /me`'s `updateAvailable`). */
+/** A newer TALOS server is out (`GET /me`'s `updateAvailable`). */
 export interface ServerUpdateNotice {
   current: { version: string | null; commit: string | null };
   latest: { version: string | null; commit: string; date: string | null };
@@ -3051,7 +3051,7 @@ export type ConnectorCategory =
   | "automation"
   | "social";
 
-/** A connector DougBot knows (`GET /connectors/catalog`: ours and the one-click MCP servers, one per service). */
+/** A connector TALOS knows (`GET /connectors/catalog`: ours and the one-click MCP servers, one per service). */
 export interface ConnectorDef {
   id: string;
   label: string;
@@ -3071,7 +3071,7 @@ export interface ConnectorDef {
   available: boolean;
   /** Optional incremental OAuth permission bundles enabled on this server (`google-workspace`). */
   availableBundles?: string[];
-  /** The vendor hasn't approved DougBot yet: greyed out with a lock, nothing to open. Older servers leave it out. */
+  /** The vendor hasn't approved TALOS yet: greyed out with a lock, nothing to open. Older servers leave it out. */
   soon?: boolean;
   /** A connector of ours that needs a developer app this self-hosted server hasn't registered (ADR 0170). */
   needsApp?: boolean;
@@ -3180,11 +3180,11 @@ export interface InstinctMode {
   canEdit: boolean;
 }
 
-/** Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
+/** Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
 export interface XReplies {
-  /** The agent that answers a reply on X mentioning DougBot; null when it isn't set up. */
+  /** The agent that answers a reply on X mentioning TALOS; null when it isn't set up. */
   agent: { id: string; name: string; handle: string } | null;
-  /** DougBot's accounts on X, without @. */
+  /** TALOS's accounts on X, without @. */
   handles: string[];
   /** Whether the person may set it up or turn it off (`create_agents`). */
   canSetUp: boolean;
@@ -3327,9 +3327,9 @@ export interface GitHubAppSetup {
 export interface GitHubAppInfo {
   installable: boolean;
   installations: GitHubAppInstallation[];
-  /** The server's pinned owner only; null for everyone else and on DougBot. */
+  /** The server's pinned owner only; null for everyone else and on TALOS. */
   setup?: GitHubAppSetup | null;
-  /** The server has no app and its owner can make one in Settings (never on DougBot). */
+  /** The server has no app and its owner can make one in Settings (never on TALOS). */
   ownerCreates?: boolean;
 }
 
@@ -4086,7 +4086,7 @@ export type CustomConnectStart =
   /** `pasteBack`: the sign-in ends on the person's computer; they paste that address to finish (Frame.io). */
   | { status: "oauth"; authorizeUrl: string; pasteBack?: true }
   /**
-   * `not_approved`: it has OAuth but only lets in apps it approved, and DougBot isn't one yet. `detail`: how it
+   * `not_approved`: it has OAuth but only lets in apps it approved, and TALOS isn't one yet. `detail`: how it
    * refused our registration, in its own words (`error: error_description`, short).
    */
   | { status: "needs_key"; reason?: "not_approved"; detail?: string };
@@ -4782,7 +4782,7 @@ export type ArtifactContent =
   | { kind: "diagram"; mermaid: string }
   | { kind: "html"; html: string }
   /**
-   * Parts the apps draw (`spec`, checked and drawn by `@dougbot/ui/blocks/spec`), or the agent's own page (`html`),
+   * Parts the apps draw (`spec`, checked and drawn by `@talos/ui/blocks/spec`), or the agent's own page (`html`),
    * which runs only when a person asks (ADR 0113). Exactly one of the two. With `app`, the `html` is a connected
    * server's view of one call (docs/adr/doug-0133-mcp-apps-inline-cards.md), run through `lib/mcp-apps`.
    */
@@ -4840,7 +4840,7 @@ export interface BlockState {
   rev: number;
 }
 
-/** A content block's next step (`@dougbot/ui/blocks/pipeline`): its kind, its stage and what approving it leads to. */
+/** A content block's next step (`@talos/ui/blocks/pipeline`): its kind, its stage and what approving it leads to. */
 export type BlockPipelineContentKind = ContentKind;
 export type BlockPipelineStage = PipelineStage;
 export type BlockPipelineAction = PipelineAction;
@@ -7976,7 +7976,7 @@ export interface AccountLoginStart {
   expiresAt: string;
 }
 
-/** Why a sign-in ended on the computer (mirror of `ACCOUNT_LOGIN_FAILURES` in `@dougbot/adapters`). */
+/** Why a sign-in ended on the computer (mirror of `ACCOUNT_LOGIN_FAILURES` in `@talos/adapters`). */
 export type AccountLoginFailure =
   | "not_installed"
   | "no_tty"
@@ -8519,7 +8519,7 @@ export type NotificationKind =
    */
   | "ai_governance"
   /**
-   * A company asked for DougBot on the installation's page (`source.companyRequestId`, the company in `source.label`,
+   * A company asked for TALOS on the installation's page (`source.companyRequestId`, the company in `source.label`,
    * `latest.title` the company and `latest.text` the person): the installation's owner, waiting. Never the form.
    */
   | "company_request";
@@ -10551,7 +10551,7 @@ export interface ComputerDevice {
   status: DeviceStatus;
   maxTasks: number | null;
   toolchains: Record<string, string>;
-  /** The OS permissions its agents' work waits on there, asked in its DougBot app; absent from an older server. */
+  /** The OS permissions its agents' work waits on there, asked in its TALOS app; absent from an older server. */
   permissions?: PermissionNeed[];
   /** A Mac whose app opens Xcode and looks at its iPhone again for the iPhone guide; absent from an older server. */
   opensXcode?: boolean;
@@ -10611,7 +10611,7 @@ export interface WifiIphone {
   osVersion: string;
 }
 
-/** The iPhones a Mac offers over Wi-Fi; `update`: its DougBot is too old for it. */
+/** The iPhones a Mac offers over Wi-Fi; `update`: its TALOS is too old for it. */
 export interface WifiIphones {
   available: WifiIphone[];
   update?: true;
@@ -10645,7 +10645,7 @@ export interface CliInstall {
   cause?: "git_missing" | "still_missing";
 }
 
-/** `fix: null`: none ran; `update`: the Mac's DougBot is too old to fix it (the Terminal way instead). */
+/** `fix: null`: none ran; `update`: the Mac's TALOS is too old to fix it (the Terminal way instead). */
 export interface XcodeFixView {
   fix: XcodeFix | null;
   update?: true;
@@ -10656,7 +10656,7 @@ export interface WifiPairing {
   id: string;
   way: "qr" | "code";
   state: "waiting" | "pairing" | "connecting" | "connected" | "failed";
-  /** Why it failed; `update`: the computer's DougBot is too old for it. */
+  /** Why it failed; `update`: the computer's TALOS is too old for it. */
   reason?: WifiPairFailure;
   /** Only when it starts: Android's QR text for Wireless debugging. */
   qr?: string;

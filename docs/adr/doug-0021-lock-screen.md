@@ -138,7 +138,7 @@ including what it says once out of date (`stale`).
 
 The look is the app's: dark glass (light glass in the light theme) with the green glow under it that the app's bars
 have, the agent's face drawn by the app from the avatar kit in the kit's own state for the moment (working, asking,
-done), "DOUGBOT · <workspace>" in small mono capitals, the line in green at work, amber waiting on the person, ✓ when
+done), "TALOS · <workspace>" in small mono capitals, the line in green at work, amber waiting on the person, ✓ when
 done, the time in mono counting by itself. The Dynamic Island: the face (stacked faces with several) and, on the right,
 the plan's ring, the time, the count with several, or how it ended; expanded, the card with its bar. The call's
 activity takes the same look: the face, "Falando…" in green, the time, a green wave of the state and its two buttons.
@@ -175,8 +175,8 @@ session is readable only with the phone unlocked, and whoever holds a locked pho
 
 ### What it still needs
 
-- The widget extension ships only with `DOUGBOT_APPLE_TARGETS=1` on the build (Xcode Cloud's environment, the iOS
-  workflow's or EAS's), with `app.dougbot.live` and `app.dougbot.notice` on the Apple team (doug-0126 §5).
+- The widget extension ships only with `TALOS_APPLE_TARGETS=1` on the build (Xcode Cloud's environment, the iOS
+  workflow's or EAS's), with `app.talos.live` and `app.talos.notice` on the Apple team (doug-0126 §5).
 - Updates with the app closed need `APNS_KEY`, `APNS_KEY_ID`, `APNS_TEAM_ID` and `APNS_APP_IDS` on the server (and
   `PUSH_SENDER` `auto` or `direct`). Without them every activity still starts, follows the work while the app runs and
   for its half minute in the background, and then says it is out of date until the app opens again.

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { rowsOf, sql } from "@dougbot/db";
+import { rowsOf, sql } from "@talos/db";
 import { createIssue, createLiveFile, openDm, openFileConversation, openTaskConversation } from "../src";
 import { insertMessageWithRuns, type NewMessage } from "../src/messages";
 import { addMember, type Fixture, setup } from "./fixtures";

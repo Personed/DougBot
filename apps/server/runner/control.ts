@@ -1,5 +1,5 @@
 import { createInterface } from "node:readline";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters/machine-protocol";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters/machine-protocol";
 import {
   CONTROL_MAX_LINE,
   CONTROL_PROTOCOL_VERSION,
@@ -7,7 +7,7 @@ import {
   type ControlIn,
   type ControlOut,
   parseControlIn,
-} from "@dougbot/adapters/runner-control";
+} from "@talos/adapters/runner-control";
 import { ControlError } from "./access";
 import { type DaemonOptions, RunnerDaemon } from "./daemon";
 import { RUNNER_VERSION, RunnerError } from "./errors";

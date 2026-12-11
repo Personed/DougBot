@@ -1,7 +1,7 @@
-import { type Agent, type Approval, type PostDraft, useApprovalsDeciding, useDecideApproval } from "@dougbot/client";
-import { useApprovalDraft } from "@dougbot/client/lib/approval-draft";
-import { POST_NETWORK_NAMES, postDraftLink, postDraftState, postDraftVerb } from "@dougbot/client/lib/post-drafts";
-import { Button, Carousel } from "@dougbot/ui";
+import { type Agent, type Approval, type PostDraft, useApprovalsDeciding, useDecideApproval } from "@talos/client";
+import { useApprovalDraft } from "@talos/client/lib/approval-draft";
+import { POST_NETWORK_NAMES, postDraftLink, postDraftState, postDraftVerb } from "@talos/client/lib/post-drafts";
+import { Button, Carousel } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApprovalDraftBlock } from "@/components/ApprovalDraft";

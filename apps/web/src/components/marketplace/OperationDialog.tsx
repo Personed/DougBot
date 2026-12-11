@@ -1,5 +1,5 @@
-import type { MarketplaceOperationView } from "@dougbot/client";
-import { useCatalog, useInstallMarketplaceOperation } from "@dougbot/client";
+import type { MarketplaceOperationView } from "@talos/client";
+import { useCatalog, useInstallMarketplaceOperation } from "@talos/client";
 import {
   Alert,
   Button,
@@ -13,7 +13,7 @@ import {
   GroupHeading,
   Input,
   List,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";

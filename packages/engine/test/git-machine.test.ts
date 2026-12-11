@@ -7,8 +7,8 @@ import {
   type GitSyncRepo,
   MACHINE_PROTOCOL_VERSION,
   type ServerFrame,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   addChannelMember,
   type ConnectorDeps,
@@ -184,7 +184,7 @@ describe("git on a connected machine through the proxy (ADR 0024 addendum)", () 
     const w = await world({ scopes: ["github:git.read", "github:git.write"] });
     const setupFor = await machineGitSetup(w.machineDeps, f.org.id, f.agent.id, w.paired.machineId);
     expect(setupFor?.proxy.base).toBe(`${PUBLIC_URL}/api/git/${f.org.id}/${w.connection.id}/`);
-    expect(setupFor?.author).toEqual({ name: "Dev (DougBot)", email: "dev@agents.agentes.test" });
+    expect(setupFor?.author).toEqual({ name: "Dev (TALOS)", email: "dev@agents.agentes.test" });
     const claims = verifyGitToken(SECRET, setupFor?.proxy.token ?? "");
     expect(claims).toMatchObject({ kind: "machine", sandboxId: w.paired.machineId, agentId: f.agent.id });
     expect(setupFor?.proxy.token).not.toContain(GH_TOKEN);
@@ -380,7 +380,7 @@ describe("git on a connected machine through the proxy (ADR 0024 addendum)", () 
     // Where it starts goes in the turn's prompt, with the agent's own line on its commits (ADR 0156): the system text
     // stays the same whichever checkout a turn is about.
     expect(named?.start).toBe(
-      `You start in ${FOLDER}/repos/acme/web.\nCommits you make this turn: end each commit message with the line Co-authored-by: Dev <noreply@dougbot.app>`,
+      `You start in ${FOLDER}/repos/acme/web.\nCommits you make this turn: end each commit message with the line Co-authored-by: Dev <noreply@talos.app>`,
     );
     expect(named?.prompt).not.toContain("beta/old");
     // Nothing named: the agent's first repository.
@@ -781,12 +781,12 @@ describe("agents' commits and the GitHub App (ADR 0156)", () => {
     }) as typeof globalThis.fetch;
     const deps = { ...w.machineDeps, github: { app, http: { apiUrl: API, fetch } } };
     const setupNow = () => machineGitSetup(deps, f.org.id, f.agent.id, w.paired.machineId);
-    expect((await setupNow())?.author).toEqual({ name: "Dev (DougBot)", email: "dev@agents.agentes.test" });
+    expect((await setupNow())?.author).toEqual({ name: "Dev (TALOS)", email: "dev@agents.agentes.test" });
     await f.db
       .insert(schema.githubAppInstallations)
       .values({ orgId: f.org.id, installationId: 9, accountLogin: "acme", accountType: "Organization" });
     expect((await setupNow())?.author).toEqual({
-      name: "Dev (DougBot)",
+      name: "Dev (TALOS)",
       email: "77+agentes-machine-test[bot]@users.noreply.github.com",
     });
 
@@ -799,7 +799,7 @@ describe("agents' commits and the GitHub App (ADR 0156)", () => {
       session: { machineId: w.paired.machineId, cwd: "" },
     };
     w.answers.fn = () => [];
-    const dev = "Co-authored-by: Dev <noreply@dougbot.app>";
+    const dev = "Co-authored-by: Dev <noreply@talos.app>";
     const own = `Commits you make this turn: end each commit message with the line ${dev}`;
     // The agent's own line turned off and no GitHub linked: nothing to say.
     await setAgentCoAuthor(f.db, f.org.id, false);

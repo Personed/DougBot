@@ -27,7 +27,7 @@ changes except that it opens faster; nothing the app keeps moves.
 
 ### Continuity: the same app, to the system
 
-- **`app.dougbot.desktop` stays**: it is the `appId` of `electron-builder.yml` and the name of the config and data folder
+- **`app.talos.desktop` stays**: it is the `appId` of `electron-builder.yml` and the name of the config and data folder
   (`appConfigDir()`, `appDataDir()` in `electron/main/paths.ts`), exactly where Tauri kept them. `servers.json`,
   `window.json`, `theme`, `local-server.json`, `setup.json`, `background-service.json`, `compatibility-mode` and the
   login item carry over untouched, as do `~/.agentes` (the server here) and `~/.agentes-runner` (the runners' homes).
@@ -71,7 +71,7 @@ with a path to Node.**
   and help go to the browser; Cloudflare's bot check stays on its host and default port; `blob:`, `data:` and `about:` stay;
   the web, mail and the app's own links go out; every other scheme (`file:`, `smb:`, `vscode:`, `javascript:`…) is dropped.
   A frame inside a page never opens the browser.
-- **The app's own pages** are served by a scheme of their own, `dougbot-desktop://app/…`, from `out/renderer` in the
+- **The app's own pages** are served by a scheme of their own, `talos-desktop://app/…`, from `out/renderer` in the
   archive (`electron/main/protocol.ts`): host `app` only, GET and HEAD only, the path resolved under the folder and refused
   if it leaves it, `no-store`, `nosniff`, and the pages' strict CSP on those answers alone. The remote main window's own
   headers are never touched. Electron's fuses switch off running as Node, Node's environment hooks and inspector flags, and
@@ -109,8 +109,8 @@ older server when it loads).
 
 The sentence above ("an installed Tauri app has no path to the first Electron build") no longer holds: the release also
 carries what the Tauri updater (tauri-plugin-updater 2.x, key id `7A0F2B5B27AB4282`) installs, under the names
-`/api/desktop/update` already serves: `DougBot_<v>_universal.app.tar.gz` (the notarized, stapled app, one root folder,
-no AppleDouble files), `DougBot_<v>_{x64,arm64}-setup.exe` and `DougBot_<v>_{amd64,arm64}.AppImage`, each with a `.sig`
+`/api/desktop/update` already serves: `TALOS_<v>_universal.app.tar.gz` (the notarized, stapled app, one root folder,
+no AppleDouble files), `TALOS_<v>_{x64,arm64}-setup.exe` and `TALOS_<v>_{amd64,arm64}.AppImage`, each with a `.sig`
 made by `apps/desktop/scripts/bridge-sign.sh` (the pinned Tauri CLI) and checked against the public key by
 `bridge-sig.ts` before upload. On Windows the updater runs the installer with `/P /UPDATE /R /ARGS …`: `installer.nsh`
 shows only the progress, removes the Tauri install (folder, processes, uninstall entry, publisher key), points the login
@@ -155,7 +155,7 @@ from a click, never from the page). So the decision is the server's:
   read from the right, past `TRUSTED_PROXIES` and internal hops, which is what the proxy in front appended; what the
   client wrote further left never counts. The list takes it only from that header: without `x-forwarded-for` the request
   did not come through the proxy, and `x-real-ip`, `cf-connecting-ip`, `true-client-ip` and `forwarded` are the client's
-  to write, so they are never read. On dougbot.app the DNS points at the machine, Caddy (`reverse_proxy agentes:3000`)
+  to write, so they are never read. On talos.app the DNS points at the machine, Caddy (`reverse_proxy agentes:3000`)
   sets `X-Forwarded-For` to the client alone, there is no Cloudflare in front and `TRUSTED_PROXIES` is empty. Behind
   Cloudflare, `TRUSTED_PROXIES` must hold its ranges and the proxy after it must append. The route answers
   `Cache-Control: no-store`: its answer depends on who asks.
@@ -173,7 +173,7 @@ A Mac app outside Applications can't update itself: opened from Downloads or a d
 
 ### The app follows production (addendum 2026-12-06)
 
-The app carries the server's own files for "Run DougBot on this computer", so a release cut by hand days earlier ran an older DougBot than the site: people downloading only the Mac app took it for the old version and built from source instead. Now a timer on the machine that deploys (`deploy/desktop/auto-release.sh`, `dougbot-desktop-auto.timer`, every two hours) reads the commit production runs from `/api/health` and, when the newest release doesn't carry what changed under `apps/server`, `apps/web`, `apps/desktop` or `packages`, moves the build repository's main forward to it (never forced) and starts the Desktop workflow with `release = auto`. That mode needs no version commit on main: when main's version is already released, the next patch goes in a commit of its own on top of main, reachable only from its tag; a version a person wrote on main, with its notes in `RELEASE_NOTES.md`, is released as it is. Without a written section, the notes say the app caught up with the site and list the new features' subjects. One release a day at most (`MIN_HOURS`, 20): a Mac build costs ten times Linux minutes. Every release, by hand or automatic, also goes to the public repository's Releases with the same files and notes, on main's commit (`PUBLIC_RELEASES_TOKEN`), since the builds are cut in a private repository that holds the Apple secrets.
+The app carries the server's own files for "Run TALOS on this computer", so a release cut by hand days earlier ran an older TALOS than the site: people downloading only the Mac app took it for the old version and built from source instead. Now a timer on the machine that deploys (`deploy/desktop/auto-release.sh`, `talos-desktop-auto.timer`, every two hours) reads the commit production runs from `/api/health` and, when the newest release doesn't carry what changed under `apps/server`, `apps/web`, `apps/desktop` or `packages`, moves the build repository's main forward to it (never forced) and starts the Desktop workflow with `release = auto`. That mode needs no version commit on main: when main's version is already released, the next patch goes in a commit of its own on top of main, reachable only from its tag; a version a person wrote on main, with its notes in `RELEASE_NOTES.md`, is released as it is. Without a written section, the notes say the app caught up with the site and list the new features' subjects. One release a day at most (`MIN_HOURS`, 20): a Mac build costs ten times Linux minutes. Every release, by hand or automatic, also goes to the public repository's Releases with the same files and notes, on main's commit (`PUBLIC_RELEASES_TOKEN`), since the builds are cut in a private repository that holds the Apple secrets.
 
 ### A new version said in the window (addendum 2026-12-09)
 

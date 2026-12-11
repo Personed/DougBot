@@ -69,7 +69,7 @@ export const providerCredentials = pgTable(
     orgId: uuid()
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
-    /** Provider id from `PROVIDERS` in `@dougbot/providers` (text, so new providers need no migration). */
+    /** Provider id from `PROVIDERS` in `@talos/providers` (text, so new providers need no migration). */
     provider: text().notNull(),
     label: text().notNull(),
     /** `v1.<iv>.<ciphertext>.<tag>` of the API key, under the data key. */
@@ -186,7 +186,7 @@ export const agents = pgTable(
      * (docs/adr/doug-0063-protected-house-material.md).
      */
     houseTemplate: text(),
-    /** Model id from the catalog in `@dougbot/providers`. */
+    /** Model id from the catalog in `@talos/providers`. */
     model: text().notNull(),
     /** Optional cap on concurrent non-main-DM tasks for this agent (default 4, ADR doug-0090). Created by the SQLite baseline. */
     taskLimit: integer(),
@@ -584,8 +584,8 @@ export const organizationSettings = pgTable("organization_settings", {
    * - `meetingSpeech`: `local_only` (default when local STT is first) or `chain`.
    * - `meetingEgressMode`: `direct` or `fixed_ip` (strict, requires `doug-0075` fixed IP).
    * - `meetingPlatforms`: per-platform kill-switch (`google_meet`, `microsoft_teams`).
-   * - `meetingDisplayName`: bot display name without parentheses (default `DougBot Notes`).
-   * - `meetingLogoCamera`: whether to expose the static 1 FPS DougBot logo virtual camera frame.
+   * - `meetingDisplayName`: bot display name without parentheses (default `TALOS Notes`).
+   * - `meetingLogoCamera`: whether to expose the static 1 FPS TALOS logo virtual camera frame.
    */
   meetingSpeech: text().$type<"local_only" | "chain">(),
   meetingEgressMode: text().$type<"direct" | "fixed_ip">().notNull().default("direct"),
@@ -593,7 +593,7 @@ export const organizationSettings = pgTable("organization_settings", {
     .$type<{ google_meet: boolean; microsoft_teams: boolean }>()
     .notNull()
     .default({ google_meet: true, microsoft_teams: true }),
-  meetingDisplayName: text().notNull().default("DougBot Notes"),
+  meetingDisplayName: text().notNull().default("TALOS Notes"),
   meetingLogoCamera: boolean().notNull().default(true),
   /** Model that writes thread/period summaries. Null = `SUMMARY_MODEL` of the deployment. */
   summaryModel: text(),
@@ -713,8 +713,8 @@ export const organizationSettings = pgTable("organization_settings", {
    */
   instinctMode: boolean().notNull().default(true),
   /**
-   * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the agent that answers a reply mentioning
-   * DougBot's account on X, sent by the Chrome extension. Null: not set up. A column of this instance's own
+   * Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the agent that answers a reply mentioning
+   * TALOS's account on X, sent by the Chrome extension. Null: not set up. A column of this instance's own
    * (the SQLite baseline).
    */
   xRepliesAgentId: uuid(),

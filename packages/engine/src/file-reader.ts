@@ -1,5 +1,5 @@
 import { inflateSync } from "node:zlib";
-import { PDF_MEDIA_TYPE, type ToolImage } from "@dougbot/providers";
+import { PDF_MEDIA_TYPE, type ToolImage } from "@talos/providers";
 import { MODEL_IMAGE_BYTES, sniffModelImage } from "./avatars";
 import { decodeXmlEntities, formatBytes, tableToCsv, textOfBytes } from "./format";
 import { OFFICE_PART_BYTES } from "./office/limits";

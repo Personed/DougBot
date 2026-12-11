@@ -1,4 +1,4 @@
-import { type Database, eq, like, schema } from "@dougbot/db";
+import { type Database, eq, like, schema } from "@talos/db";
 import { type BlobStore, badBlobRange, readableRange } from "./blob";
 
 const { blobs } = schema;

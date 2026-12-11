@@ -4,21 +4,8 @@ import {
   type PubSub,
   TASK_OUTPUT_PROTOCOL,
   TASKS_PROTOCOL,
-} from "@dougbot/adapters";
-import {
-  and,
-  asc,
-  type Database,
-  desc,
-  type Executor,
-  eq,
-  inArray,
-  isNull,
-  or,
-  rowsOf,
-  schema,
-  sql,
-} from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, or, rowsOf, schema, sql } from "@talos/db";
 import { getAgent, getAgentCached } from "./agents";
 import type { ArtifactDeps } from "./artifacts";
 import { audienceSql, managesAgent, managesAgentSql } from "./audience";
@@ -1234,7 +1221,7 @@ export async function createMission(
         authorType: "person",
         authorUserId: userId,
         body: goal,
-        // Typed on the mission's form in DougBot's apps (the only caller is its route).
+        // Typed on the mission's form in TALOS's apps (the only caller is its route).
         origin: "app",
         meta: { missionStart: { title } },
       })

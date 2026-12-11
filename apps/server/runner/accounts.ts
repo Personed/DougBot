@@ -14,7 +14,7 @@ import {
 import { chmod, lchown, lstat, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { AGENT_WORKER_HOMES, GROK_ACCOUNT_HOMES } from "@dougbot/adapters/command-policy";
+import { AGENT_WORKER_HOMES, GROK_ACCOUNT_HOMES } from "@talos/adapters/command-policy";
 import {
   ACCOUNT_KINDS,
   ACCOUNT_LOGIN_TTL_MS,
@@ -41,9 +41,9 @@ import {
   type RunnerAccountInfo,
   TOKEN_RECHECK_MS,
   type WireSecretBox,
-} from "@dougbot/adapters/machine-protocol";
-import { cutAtWord, errorLineOf, redactCommon } from "@dougbot/adapters/redact";
-import { generateSecretKeyPair, openSecret, redactSecrets } from "@dougbot/adapters/secret-box";
+} from "@talos/adapters/machine-protocol";
+import { cutAtWord, errorLineOf, redactCommon } from "@talos/adapters/redact";
+import { generateSecretKeyPair, openSecret, redactSecrets } from "@talos/adapters/secret-box";
 import {
   type CodingPlan,
   GEMINI_ENTERPRISE_PROVIDER,
@@ -53,7 +53,7 @@ import {
   planKeyFits,
   planModel,
   planOf,
-} from "@dougbot/providers/plans";
+} from "@talos/providers/plans";
 import { type Launcher, PROBE_AGENT_UID } from "./agent-users";
 import {
   AGY_FILE_TOKEN_ENV,
@@ -2063,7 +2063,7 @@ export class AccountManager {
       const missing = login.spawnError === "ENOENT";
       const message = missing
         ? `${LABEL[kind]} is not installed on this computer.`
-        : `${LABEL[kind]} didn't show a sign-in link. Update it, or add the account from the DougBot app on this computer.`;
+        : `${LABEL[kind]} didn't show a sign-in link. Update it, or add the account from the TALOS app on this computer.`;
       this.log(`account sign-in ${loginId.slice(0, 8)} (${kind}) didn't start`);
       // Nobody polls a sign-in that never started.
       this.settle(login, "failed", message);

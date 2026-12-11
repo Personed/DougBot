@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
+import { schema } from "@talos/db";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /** No AI connected over HTTP (ADR 0061): the AI status, the card, and "Responder agora". */

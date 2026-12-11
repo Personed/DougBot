@@ -1,5 +1,5 @@
-import type { ComputerDevice, DeviceAudience, Machine, PermissionNeed, PhoneDevice } from "@dougbot/client";
-import { useMachinePause, useMachines } from "@dougbot/client";
+import type { ComputerDevice, DeviceAudience, Machine, PermissionNeed, PhoneDevice } from "@talos/client";
+import { useMachinePause, useMachines } from "@talos/client";
 import {
   deviceName,
   findPhone,
@@ -14,12 +14,12 @@ import {
   shareInternetText,
   statusLook,
   statusSentence,
-} from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt } from "@dougbot/client/lib/format";
-import { isPaused, PAUSE_CHOICES, pauseChoiceText, pausedByText, pauseUntil } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
+import { clockAt } from "@talos/client/lib/format";
+import { isPaused, PAUSE_CHOICES, pauseChoiceText, pausedByText, pauseUntil } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   Alert,
   Avatar,
@@ -37,7 +37,7 @@ import {
   ProviderLogo,
   Select,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -282,7 +282,7 @@ function Toolchains({ tools }: { tools: Record<string, string> }) {
 }
 
 /**
- * An OS permission the computer waits on: what and where, that it is allowed in the DougBot app there (the only place
+ * An OS permission the computer waits on: what and where, that it is allowed in the TALOS app there (the only place
  * it can be), and which agent asked it for what.
  */
 function PermissionWait({ need, computer }: { need: PermissionNeed; computer: string }) {

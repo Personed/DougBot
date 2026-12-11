@@ -7,7 +7,7 @@ import {
   type SearchKind,
   type SearchQuery,
   SearchTimeoutError,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 import {
   and,
   asc,
@@ -23,8 +23,8 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
-import type { EmbeddingResult } from "@dougbot/providers";
+} from "@talos/db";
+import type { EmbeddingResult } from "@talos/providers";
 import { agentIdsSeen, isPlaybook } from "./audience";
 import { caches } from "./cache";
 import { ACCESS_WORD, HOW_TO_WORD } from "./context/items";

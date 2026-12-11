@@ -1,12 +1,6 @@
-import type {
-  Agent,
-  DatabaseConnectError,
-  DatabaseConnection,
-  DatabasePolicy,
-  DatabaseProvider,
-} from "@dougbot/client";
-import { keys, useAgentDatabases, useAgents, useDatabaseAction, useServerDatabases } from "@dougbot/client";
-import type { Level } from "@dougbot/client/lib/access-levels";
+import type { Agent, DatabaseConnectError, DatabaseConnection, DatabasePolicy, DatabaseProvider } from "@talos/client";
+import { keys, useAgentDatabases, useAgents, useDatabaseAction, useServerDatabases } from "@talos/client";
+import type { Level } from "@talos/client/lib/access-levels";
 import {
   activeGrantCount,
   DATABASE_PROVIDER_URLS,
@@ -20,8 +14,8 @@ import {
   POSTGRES_MARK,
   readOnlyRoleSql,
   widensDatabaseScope,
-} from "@dougbot/client/lib/databases";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@talos/client/lib/databases";
+import { relativeTime } from "@talos/client/lib/format";
 import {
   Alert,
   Button,
@@ -38,7 +32,7 @@ import {
   Segmented,
   Select,
   useUnsavedInDialog,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

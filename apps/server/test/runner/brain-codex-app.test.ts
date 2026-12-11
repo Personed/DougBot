@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { type MachineRequest, parseBrainEvent } from "@dougbot/adapters/machine-protocol";
-import { sealSecret, secretAad } from "@dougbot/adapters/secret-box";
+import { type MachineRequest, parseBrainEvent } from "@talos/adapters/machine-protocol";
+import { sealSecret, secretAad } from "@talos/adapters/secret-box";
 import {
   type CodexBrainEvent,
   CodexEventMapper,

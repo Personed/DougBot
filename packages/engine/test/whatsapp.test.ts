@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway, silentWav, userTopic, WhatsAppGatewayError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeWhatsAppGateway, silentWav, userTopic, WhatsAppGatewayError } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   createWhatsAppAccount,
   handleWhatsAppEvent,

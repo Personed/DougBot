@@ -1,6 +1,6 @@
 // The source of packages/ui/src/motion/doug-face-art.gen.ts (scripts/doug-face-art.ts writes it; a test compares).
 import { iconParts } from "../../../apps/mobile/src/brand/doug-icons.js";
-import DougBot from "../src/brand/dougbot-avatar.js";
+import TALOS from "../src/brand/talos-avatar.js";
 
 const LOGO = { ground: "day", color: "green", face: "normal", pose: "peek" } as const;
 
@@ -15,7 +15,7 @@ const one = (svg: string) => svg.replace(/\n/g, "");
 export function dougFaceArtValues() {
   const parts = iconParts(LOGO);
   const head = (dark: boolean) =>
-    DougBot.avatar({
+    TALOS.avatar({
       bot: "doug",
       peca: false,
       brilho: false,

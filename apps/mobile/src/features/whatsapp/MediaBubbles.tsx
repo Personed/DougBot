@@ -1,5 +1,5 @@
-import { type WhatsAppMessage, whatsappFileUrl, whatsappThumbUrl } from "@dougbot/client";
-import { mediaKindOf } from "@dougbot/client/lib/whatsapp-media-kind";
+import { type WhatsAppMessage, whatsappFileUrl, whatsappThumbUrl } from "@talos/client";
+import { mediaKindOf } from "@talos/client/lib/whatsapp-media-kind";
 import { Image } from "expo-image";
 import { memo, useMemo, useState } from "react";
 import { Pressable, Text as RNText, StyleSheet, View } from "react-native";

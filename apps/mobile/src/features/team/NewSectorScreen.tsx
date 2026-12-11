@@ -1,6 +1,6 @@
-import { useAgentGroupAction } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
+import { useAgentGroupAction } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput } from "react-native";

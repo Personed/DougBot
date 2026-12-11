@@ -1,8 +1,8 @@
-import { createPersonalToken, listApps, revokeGrant, TOKEN_EXPIRY_DAYS } from "@dougbot/engine/apps/grants";
-import { consentView, decideConsent } from "@dougbot/engine/apps/oauth";
-import { APP_SCOPES, appsUrls, reachableFromInternet } from "@dougbot/engine/apps/urls";
-import { ConflictError } from "@dougbot/engine/errors";
 import { createRoute, z } from "@hono/zod-openapi";
+import { createPersonalToken, listApps, revokeGrant, TOKEN_EXPIRY_DAYS } from "@talos/engine/apps/grants";
+import { consentView, decideConsent } from "@talos/engine/apps/oauth";
+import { APP_SCOPES, appsUrls, reachableFromInternet } from "@talos/engine/apps/urls";
+import { ConflictError } from "@talos/engine/errors";
 import { signedInLately } from "../../auth";
 import { apiError, errorResponse } from "../../http/errors";
 import {

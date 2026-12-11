@@ -11,18 +11,18 @@ import type {
   Skill,
   StorageConfig,
   StoragePlatform,
-} from "@dougbot/client";
-import { type AccessResource, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { type NoComputer, noComputerChoice, type SetupView, setupPending } from "@dougbot/client/lib/computer";
-import { clockAt, formatInt, formatPercent, relativeTime } from "@dougbot/client/lib/format";
-import { canOpenGovernance } from "@dougbot/client/lib/governance";
-import { folderName, hostDescKey, isPaused } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { type ModeSwitchLine, personalSettingsHost, personalSettingsNav } from "@dougbot/client/lib/personal-view";
-import { zoneDisplayName } from "@dougbot/client/lib/routines";
-import { settingsNav, settingsTabs } from "@dougbot/client/lib/settings-nav";
-import { SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS } from "@dougbot/client/lib/simple-mode";
-import { skillSourceKey, skillWaitingChip } from "@dougbot/client/lib/skills";
+} from "@talos/client";
+import { type AccessResource, resourcesOf } from "@talos/client/lib/access-levels";
+import { type NoComputer, noComputerChoice, type SetupView, setupPending } from "@talos/client/lib/computer";
+import { clockAt, formatInt, formatPercent, relativeTime } from "@talos/client/lib/format";
+import { canOpenGovernance } from "@talos/client/lib/governance";
+import { folderName, hostDescKey, isPaused } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { type ModeSwitchLine, personalSettingsHost, personalSettingsNav } from "@talos/client/lib/personal-view";
+import { zoneDisplayName } from "@talos/client/lib/routines";
+import { settingsNav, settingsTabs } from "@talos/client/lib/settings-nav";
+import { SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS } from "@talos/client/lib/simple-mode";
+import { skillSourceKey, skillWaitingChip } from "@talos/client/lib/skills";
 import type { TFunction } from "i18next";
 import type { IconName } from "@/ui";
 
@@ -477,10 +477,10 @@ export function reduceTexts(
 
 /** "Para liberar mais": the command that allows a folder, as the administrator in system mode (ADR 0057). */
 export const grantCommand = (m: Pick<Machine, "mode">, path: string, agent: string) =>
-  `${m.mode === "system" ? "sudo " : ""}dougbot-runner folders allow ${path} --agent ${agent}`;
+  `${m.mode === "system" ? "sudo " : ""}talos-runner folders allow ${path} --agent ${agent}`;
 
 /** Both switches apps on the agents' screens need, turned on at the computer (ADR 0062). */
-export const DESKTOP_TURN_ON = "dougbot-runner tools enable desktop && dougbot-runner tools enable commands";
+export const DESKTOP_TURN_ON = "talos-runner tools enable desktop && talos-runner tools enable commands";
 
 // ── Armazenamento ───────────────────────────────────────────────────────────
 
@@ -560,5 +560,5 @@ export function s3Missing(f: S3Form, keysSaved: boolean) {
 
 // ── Importar e exportar ─────────────────────────────────────────────────────
 
-/** The export's file name, as the web saves it: `dougbot-2026-10-28.json`. */
-export const exportFileName = (now: Date) => `dougbot-${now.toISOString().slice(0, 10)}.json`;
+/** The export's file name, as the web saves it: `talos-2026-10-28.json`. */
+export const exportFileName = (now: Date) => `talos-${now.toISOString().slice(0, 10)}.json`;

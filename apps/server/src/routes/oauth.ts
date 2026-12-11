@@ -1,6 +1,7 @@
-import { retryInSeconds } from "@dougbot/adapters";
-import { type FetchAppDocument, registerApp } from "@dougbot/engine/apps/clients";
-import { appPrincipal, authenticateAppBearer, touchGrant } from "@dougbot/engine/apps/grants";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { retryInSeconds } from "@talos/adapters";
+import { type FetchAppDocument, registerApp } from "@talos/engine/apps/clients";
+import { appPrincipal, authenticateAppBearer, touchGrant } from "@talos/engine/apps/grants";
 import {
   closeMcpSession,
   createMcpEventStream,
@@ -8,20 +9,13 @@ import {
   mcpPostShape,
   mcpSessionFor,
   openMcpSession,
-} from "@dougbot/engine/apps/mcp-sessions";
-import {
-  exchangeCode,
-  type OauthDeps,
-  refreshTokens,
-  revokeToken,
-  startAuthorization,
-} from "@dougbot/engine/apps/oauth";
-import { APP_SCOPES, appsUrls } from "@dougbot/engine/apps/urls";
-import { TooManyError } from "@dougbot/engine/errors";
-import { authenticateIntegrationApp, isIntegrationBearer } from "@dougbot/engine/integrations/apps";
-import { consumeIntegrationCall, INTEGRATION_RATE } from "@dougbot/engine/integrations/traffic";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import type { OpenAPIHono } from "@hono/zod-openapi";
+} from "@talos/engine/apps/mcp-sessions";
+import { exchangeCode, type OauthDeps, refreshTokens, revokeToken, startAuthorization } from "@talos/engine/apps/oauth";
+import { APP_SCOPES, appsUrls } from "@talos/engine/apps/urls";
+import { TooManyError } from "@talos/engine/errors";
+import { authenticateIntegrationApp, isIntegrationBearer } from "@talos/engine/integrations/apps";
+import { consumeIntegrationCall, INTEGRATION_RATE } from "@talos/engine/integrations/traffic";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
@@ -29,7 +23,7 @@ import { requestLimitIp } from "../http/client-ip";
 import type { AppDeps } from "./app/context";
 
 /**
- * DougBot as a remote MCP server for AI apps (ADR 0119): the discovery documents, this server's own OAuth 2.1
+ * TALOS as a remote MCP server for AI apps (ADR 0119): the discovery documents, this server's own OAuth 2.1
  * authorization server (`/api/oauth/*`) and the MCP endpoint (`/mcp`). One origin for all of them: Claude drops
  * `Authorization` on a cross-host redirect.
  */
@@ -358,10 +352,10 @@ export function registerAppsRoot(app: OpenAPIHono, deps: AppDeps, options: AppsR
 
 /** The MCP handler's dependencies, from the app's. */
 function mcpHandler(deps: AppDeps, version: string) {
-  type Handler = ReturnType<typeof import("@dougbot/engine/apps/tools").createAppsMcpHandler>;
+  type Handler = ReturnType<typeof import("@talos/engine/apps/tools").createAppsMcpHandler>;
   let loading: Promise<Handler> | null = null;
   const load = () => {
-    loading ??= import("@dougbot/engine/apps/tools").then((m) =>
+    loading ??= import("@talos/engine/apps/tools").then((m) =>
       m.createAppsMcpHandler(
         {
           db: deps.db,

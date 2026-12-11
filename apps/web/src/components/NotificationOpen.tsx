@@ -1,14 +1,14 @@
-import type { AiStatus, AppNotification, Dashboard } from "@dougbot/client";
-import { cacheNotification, keys, useApi, useMe } from "@dougbot/client";
-import { membershipIn } from "@dougbot/client/lib/guards";
+import type { AiStatus, AppNotification, Dashboard } from "@talos/client";
+import { cacheNotification, keys, useApi, useMe } from "@talos/client";
+import { membershipIn } from "@talos/client/lib/guards";
 import {
   homeTarget,
   type OpenTarget,
   opensConnectAi,
   opensOnComputer,
   openTarget,
-} from "@dougbot/client/lib/notifications";
-import { labShape } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client/lib/notifications";
+import { labShape } from "@talos/client/lib/simple-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useContext, useEffect, useRef } from "react";

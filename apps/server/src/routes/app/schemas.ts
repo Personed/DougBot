@@ -1,7 +1,8 @@
-import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@dougbot/adapters";
-import { AGENT_ACTION_KINDS } from "@dougbot/engine/agent-actions";
-import { AGENT_STYLES } from "@dougbot/engine/agent-style";
-import { CHANNEL_BROWSER_MODES, CHANNEL_LEAD_MODES } from "@dougbot/engine/channel-policies";
+import { z } from "@hono/zod-openapi";
+import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@talos/adapters";
+import { AGENT_ACTION_KINDS } from "@talos/engine/agent-actions";
+import { AGENT_STYLES } from "@talos/engine/agent-style";
+import { CHANNEL_BROWSER_MODES, CHANNEL_LEAD_MODES } from "@talos/engine/channel-policies";
 import {
   CHAT_OPEN_AT,
   CHAT_STYLES,
@@ -10,12 +11,11 @@ import {
   GROUPS_NAME_MAX,
   HOME_SECTIONS,
   HOME_WIDGETS,
-} from "@dougbot/engine/chat-prefs";
-import { ONBOARDING_STEPS, START_PAGES } from "@dougbot/engine/organizations";
-import { STANDING_STATES } from "@dougbot/engine/standing";
-import { WORKSPACE_MODES } from "@dougbot/engine/workspace-mode";
-import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@dougbot/providers";
-import { z } from "@hono/zod-openapi";
+} from "@talos/engine/chat-prefs";
+import { ONBOARDING_STEPS, START_PAGES } from "@talos/engine/organizations";
+import { STANDING_STATES } from "@talos/engine/standing";
+import { WORKSPACE_MODES } from "@talos/engine/workspace-mode";
+import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@talos/providers";
 
 /** Provenance and 3-way sync status for an agent or skill installed from the Marketplace (ADR doug-0114). */
 export const MarketplaceOrigin = z
@@ -255,7 +255,7 @@ export const Organization = z
         reason: z.string().nullable().openapi({ description: "Only when the workspace is told why; else null." }),
         cloud: z.literal(true).optional().openapi({
           description:
-            "DougBot Cloud: the apps read `review` as the automatic review hold's line (`review.<category>` naming what was flagged), and add how to contest a reason.",
+            "TALOS Cloud: the apps read `review` as the automatic review hold's line (`review.<category>` naming what was flagged), and add how to contest a reason.",
         }),
       })
       .optional()
@@ -507,7 +507,7 @@ export const AgentAppearance = z
     shape: z
       .enum(["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"])
       .optional()
-      .openapi({ description: "The DougBot's form; set, the bot draws as picked (color, eyes, accessory)." }),
+      .openapi({ description: "The TALOS's form; set, the bot draws as picked (color, eyes, accessory)." }),
     figure: z
       .enum([
         "balao",

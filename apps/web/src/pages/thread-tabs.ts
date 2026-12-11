@@ -1,4 +1,4 @@
-import type { ThreadTab } from "@dougbot/client";
+import type { ThreadTab } from "@talos/client";
 
 // Apart from the threads page so the route's search check doesn't load the page itself.
 

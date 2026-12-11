@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import type { MediaGeneration, MediaModel, MediaRequest, ZimMedia } from "@dougbot/adapters";
-import { ZimMediaError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import type { MediaGeneration, MediaModel, MediaRequest, ZimMedia } from "@talos/adapters";
+import { ZimMediaError } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   agentMonthSpent,
   createFileArtifact,

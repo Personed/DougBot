@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -18,10 +18,10 @@ import type {
   TaskSteps,
   TaskWait,
   WorkingRun,
-} from "@dougbot/client";
-import { keys, TASK_MANAGER_POLL_MS } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
-import { usageWhenShort } from "@dougbot/client/lib/plan-usage";
+} from "@talos/client";
+import { keys, TASK_MANAGER_POLL_MS } from "@talos/client";
+import { formatTime } from "@talos/client/lib/format";
+import { usageWhenShort } from "@talos/client/lib/plan-usage";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { narrowForDock } from "./dock-window";
 import {

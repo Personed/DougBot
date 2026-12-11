@@ -9,7 +9,7 @@ import { openSqliteDatabase } from "../src/sqlite";
 
 /**
  * Fresh embedded SQLite database with every migration applied, for tests. The
- * file name keeps the historical import path (`@dougbot/db/testing`) stable;
+ * file name keeps the historical import path (`@talos/db/testing`) stable;
  * no PostgreSQL or PGlite process is involved.
  */
 export async function createTestDatabase(): Promise<{ db: Database; close: () => Promise<void>; pglite?: never }> {

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import { createAgent, makeRightHand, RIGHT_HAND, RIGHT_HAND_DEFAULTS, rightHandId } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
-/** DougBot (ADR 0137 addendum 2026-11-13): the team's own chief becomes the right hand; the built-in one goes. */
+/** TALOS (ADR 0137 addendum 2026-11-13): the team's own chief becomes the right hand; the built-in one goes. */
 
 let f: Fixture;
 afterEach(async () => {

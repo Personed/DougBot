@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeApprovalPortal, type PortalItem } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeApprovalPortal, type PortalItem } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { cancelPortalTask, portalTaskOf, syncPortalTasks } from "../src";
 import { listFor, weekOfName } from "../src/portal-card-keep";
 import { type Fixture, setup } from "./fixtures";

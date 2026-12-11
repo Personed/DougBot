@@ -1,4 +1,4 @@
-import { moveErrorOf, pickedTargetKey, type TargetOption, targetOptions } from "@dougbot/client/lib/machine-outages";
+import { moveErrorOf, pickedTargetKey, type TargetOption, targetOptions } from "@talos/client/lib/machine-outages";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";

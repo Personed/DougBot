@@ -51,7 +51,7 @@ import {
 import { cleanXReply, X_ORIGINS, X_REPLY_KEY, X_SCRIPT_ID, type XReply, xReplyBody, xReplyPage } from "./x-replies";
 
 /**
- * DougBot Chrome extension service worker:
+ * TALOS Chrome extension service worker:
  * - Coordinates persistent debugger attachments (`debugger-hub`), agent tab lifecycle (`tab-cleanup`),
  *   smart tab grouping (`grouping`), optional dedicated agent window (`agent-window`), toolbar badges &
  *   user notices (`notices`), and live status/diagnostics (`STATUS_PORT`).
@@ -182,19 +182,19 @@ async function pushPageStatus(
 ) {
   if (payload.mode === "clear") {
     activeStatusTabs.delete(tabId);
-    await chrome.tabs.sendMessage(tabId, { __dougbotPageStatus: 1, ...payload }).catch(() => undefined);
+    await chrome.tabs.sendMessage(tabId, { __talosPageStatus: 1, ...payload }).catch(() => undefined);
     return;
   }
   activeStatusTabs.add(tabId);
   const delivered = await chrome.tabs
-    .sendMessage(tabId, { __dougbotPageStatus: 1, ...payload })
+    .sendMessage(tabId, { __talosPageStatus: 1, ...payload })
     .then(() => true)
     .catch(() => false);
   if (!delivered) {
     await chrome.scripting
       .executeScript({ target: { tabId }, files: ["page-status.js"], world: "ISOLATED" })
       .catch(() => undefined);
-    await chrome.tabs.sendMessage(tabId, { __dougbotPageStatus: 1, ...payload }).catch(() => undefined);
+    await chrome.tabs.sendMessage(tabId, { __talosPageStatus: 1, ...payload }).catch(() => undefined);
   }
 }
 
@@ -216,7 +216,7 @@ async function clearAllPageStatus() {
   const tabs = Array.from(activeStatusTabs);
   activeStatusTabs.clear();
   for (const tabId of tabs) {
-    await chrome.tabs.sendMessage(tabId, { __dougbotPageStatus: 1, mode: "clear" }).catch(() => undefined);
+    await chrome.tabs.sendMessage(tabId, { __talosPageStatus: 1, mode: "clear" }).catch(() => undefined);
   }
 }
 
@@ -404,7 +404,7 @@ chrome.runtime.onConnect.addListener((port) => {
   }
 });
 
-// ── Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md) ─────────────────────────────────────────────────
+// ── Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md) ─────────────────────────────────────────────────
 
 /** The script on x.com runs only while the person allows the extension there (asked once, in the panel). */
 async function syncXScript() {
@@ -486,8 +486,8 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   if (!raw || typeof raw !== "object") return;
   const msg = raw as Record<string, unknown>;
 
-  // A reply on X that mentions DougBot, from the script on x.com (only there).
-  if (msg.__dougbotXReply === 1) {
+  // A reply on X that mentions TALOS, from the script on x.com (only there).
+  if (msg.__talosXReply === 1) {
     const tabId = sender.tab?.id;
     const at = sender.tab?.url ?? sender.url ?? "";
     if (tabId === undefined || !/^https:\/\/(x|twitter)\.com\//.test(at)) return;
@@ -501,7 +501,7 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   }
 
   // Approval click coming from the in-page top-layer status card (only trusted clicks reach here).
-  if (msg.__dougbotPageStatusReply === 1) {
+  if (msg.__talosPageStatusReply === 1) {
     const tabId = sender.tab?.id;
     if (tabId === undefined) return;
     // Parar on the notch: only from a tab that shows it now.
@@ -522,7 +522,7 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   if (sender.id && sender.id !== chrome.runtime.id) return;
   if (sender.url && !sender.url.startsWith(chrome.runtime.getURL(""))) return;
 
-  if (msg.__dougbotWorkerRpc !== 1) return;
+  if (msg.__talosWorkerRpc !== 1) return;
 
   const op = msg.op;
   const handle = async (): Promise<unknown> => {

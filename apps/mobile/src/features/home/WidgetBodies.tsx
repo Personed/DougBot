@@ -6,10 +6,10 @@ import {
   useRoutines,
   useVideoReviews,
   useWorkingRuns,
-} from "@dougbot/client";
-import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@dougbot/client/lib/approval-lead";
-import { formatTime } from "@dougbot/client/lib/format";
-import { portalClientName, portalCountWords } from "@dougbot/client/lib/portal";
+} from "@talos/client";
+import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@talos/client/lib/approval-lead";
+import { formatTime } from "@talos/client/lib/format";
+import { portalClientName, portalCountWords } from "@talos/client/lib/portal";
 import { LinearGradient } from "expo-linear-gradient";
 import { createContext, memo, type ReactNode, useContext, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +38,7 @@ export const WIDGET_H = 144;
 /** A small widget's corner: the strip's 22 less the 8 around it (rounded inside rounded). */
 const MINI_RADIUS = 14;
 
-const LIME = ["#E2FF8F", "#9CFA05", "#84E407"] as const;
+const LIME = ["#FBBF24", "#D97706", "#B45309"] as const;
 /** The week's seven days, oldest first, as keys. */
 const DAYS = ["d6", "d5", "d4", "d3", "d2", "d1", "d0"] as const;
 
@@ -86,7 +86,7 @@ export const WidgetFrame = memo(function WidgetFrame({
         style={[styles.mini, { backgroundColor: headerCarbonLook(scheme).miniCardFill }]}
       >
         <View style={styles.head}>
-          {hot ? <View style={[styles.hot, { backgroundColor: scheme === "dark" ? "#9CFA05" : "#7FD800" }]} /> : null}
+          {hot ? <View style={[styles.hot, { backgroundColor: scheme === "dark" ? "#D97706" : "#d8a100" }]} /> : null}
           <RNText numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.miniLabel, { color: ink.label }]}>
             {label.toUpperCase()}
           </RNText>
@@ -100,7 +100,7 @@ export const WidgetFrame = memo(function WidgetFrame({
   return (
     <GlassCard radius={24} lit={lit} style={styles.card}>
       <View style={styles.head}>
-        {hot ? <View style={[styles.hot, { backgroundColor: scheme === "dark" ? "#9CFA05" : "#7FD800" }]} /> : null}
+        {hot ? <View style={[styles.hot, { backgroundColor: scheme === "dark" ? "#D97706" : "#d8a100" }]} /> : null}
         <RNText numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.label, { color: ink.label }]}>
           {label.toUpperCase()}
         </RNText>
@@ -148,7 +148,7 @@ function Initial({ name }: { name: string }) {
   const { scheme } = useTheme();
   return (
     <LinearGradient
-      colors={scheme === "dark" ? ["#EEF1F4", "#9AA1A9"] : ["#FFFFFF", "#CFD4D9"]}
+      colors={scheme === "dark" ? ["#FAFAFA", "#A1A1AA"] : ["#FFFFFF", "#D4D4D8"]}
       start={{ x: 0.15, y: 0 }}
       end={{ x: 0.85, y: 1 }}
       style={styles.initial}

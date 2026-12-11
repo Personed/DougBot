@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, expect, jest, test } from "bun:test";
 import path from "node:path";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -9,7 +9,7 @@ import { mockForFile } from "./mock-for-file";
 // The face is the avatar kit's own (tested there): here only where the cursor is and how it looks.
 await mockForFile("@/components/AgentAvatar", () => ({ AgentAvatar: () => <i className="face" /> }));
 
-import { type CountedPointer, CURSOR_IDLE_MS, CURSOR_REST_OPACITY } from "@dougbot/client";
+import { type CountedPointer, CURSOR_IDLE_MS, CURSOR_REST_OPACITY } from "@talos/client";
 import { act, cleanup, render } from "@testing-library/react";
 import { AgentCursor } from "@/components/browser/AgentCursor";
 import { declarations } from "./built-css";

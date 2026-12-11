@@ -132,7 +132,7 @@ The owner chose the mockups over what an earlier pass kept, for a build that goe
 6. **The steps survive a reload**: `GET …/channels/{id}/active-runs` carries each running run's latest calls (`work`:
    the fields the task manager's steps show, never a tool's input or output), and the app hydrates its live work from
    them, so the "Agora" pane shows the steps after a reload instead of "pensando…".
-7. **The workspace switcher** on top of a team's sidebar: a clear glass pill with the logo, the workspace and "DougBot
+7. **The workspace switcher** on top of a team's sidebar: a clear glass pill with the logo, the workspace and "TALOS
    · N workspaces"; its list shows every workspace of every account signed in here, unread counts, the current one
    checked, and "Adicionar workspace ou entrar em outra conta". The collapse shows beside it on hover.
 8. **No ready-made suggestion chips** under an empty conversation.

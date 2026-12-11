@@ -1,4 +1,4 @@
-import { Dialog, DialogBody } from "@dougbot/ui";
+import { Dialog, DialogBody } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { ImportFlow, useImportFlow } from "@/components/ImportFlow";
 

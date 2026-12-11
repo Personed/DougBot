@@ -17,10 +17,10 @@ import {
   useBrowserStuck,
   useDesktopPicture,
   useMachines,
-} from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@dougbot/client/lib/machines";
-import { isBlankPage } from "@dougbot/client/lib/sites";
+} from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@talos/client/lib/machines";
+import { isBlankPage } from "@talos/client/lib/sites";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

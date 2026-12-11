@@ -1,4 +1,4 @@
-import type { Credential, MachineAccount } from "@dougbot/client";
+import type { Credential, MachineAccount } from "@talos/client";
 import {
   keys,
   useAddCredential,
@@ -8,13 +8,13 @@ import {
   useCredentials,
   useMachines,
   useModels,
-} from "@dougbot/client";
-import { accountTitle, listsExisting } from "@dougbot/client/lib/ai-accounts";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, keyRefusal } from "@dougbot/client/lib/errors";
-import { namesText, rosterText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@talos/client";
+import { accountTitle, listsExisting } from "@talos/client/lib/ai-accounts";
+import { managesAgent } from "@talos/client/lib/audience";
+import { CUSTOM_PROVIDER } from "@talos/client/lib/endpoints";
+import { errorText, keyRefusal } from "@talos/client/lib/errors";
+import { namesText, rosterText } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   type AgentAi,
   type AiChoice,
@@ -38,10 +38,10 @@ import {
   planTitle,
   signsInOnce,
   signsInPerAgent,
-} from "@dougbot/client/lib/no-ai";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { isPlanId, planOf } from "@dougbot/client/lib/plans";
-import { keyThinks, providerGuess, providerLabel } from "@dougbot/client/lib/providers";
+} from "@talos/client/lib/no-ai";
+import { can, makesAgents } from "@talos/client/lib/permissions";
+import { isPlanId, planOf } from "@talos/client/lib/plans";
+import { keyThinks, providerGuess, providerLabel } from "@talos/client/lib/providers";
 import {
   isRightHand,
   rightHandOf,
@@ -51,8 +51,8 @@ import {
   sceneTeam,
   settleSavedKey,
   thinksWithLine,
-} from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/right-hand";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   AvatarStack,
   Button,
@@ -65,7 +65,7 @@ import {
   ProviderLogo,
   SettingNote,
   Spinner,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

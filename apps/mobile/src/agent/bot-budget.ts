@@ -1,7 +1,7 @@
 /**
  * Phone live-avatar budget (docs/adr/doug-0083-bot-alive.md addendum for mobile).
  *
- * Uses the same priority ranking controller as the web (`@dougbot/ui/motion/bot-budget`):
+ * Uses the same priority ranking controller as the web (`@talos/ui/motion/bot-budget`):
  *  - Visible faces on the focused screen take glass (`vidro`, full Skia gradients + live eyes + body motion) up to
  *    `MOBILE_GLASS_ALIVE`;
  *  - The next visible faces take flat (`chapado`, lightweight flat Skia + live eyes + body motion) up to
@@ -12,7 +12,7 @@
  * Working agents (thinking, working, asking, celebrating) always get priority over resting faces, followed by larger
  * faces (profile, headers, conversation rows), so long scrolling lists (200+ rows) keep a steady 60 fps.
  */
-import { type BotBudgetHandle, type BotTier, botBudgetPriority, createBotBudget } from "@dougbot/ui/brand/bot-budget";
+import { type BotBudgetHandle, type BotTier, botBudgetPriority, createBotBudget } from "@talos/ui/brand/bot-budget";
 
 export type { BotBudgetHandle, BotTier };
 export { botBudgetPriority };

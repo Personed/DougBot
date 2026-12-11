@@ -1,4 +1,4 @@
-import { type Executor, rowsOf, sql } from "@dougbot/db";
+import { type Executor, rowsOf, sql } from "@talos/db";
 import { cutText } from "./format";
 import { ACTIVE_RUN_STATUSES } from "./run-inbox";
 import { neutralizeUntrusted } from "./untrusted";

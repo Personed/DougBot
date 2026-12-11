@@ -1,8 +1,8 @@
-import { formatList } from "@dougbot/i18n/format";
-import { serverText } from "@dougbot/i18n/server";
-import { withoutAnswerDirectives } from "@dougbot/ui/answer/cards";
-import { clipWhole } from "@dougbot/ui/clip";
-import { type MessageFile, messageFileOf } from "@dougbot/ui/message-file";
+import { formatList } from "@talos/i18n/format";
+import { serverText } from "@talos/i18n/server";
+import { withoutAnswerDirectives } from "@talos/ui/answer/cards";
+import { clipWhole } from "@talos/ui/clip";
+import { type MessageFile, messageFileOf } from "@talos/ui/message-file";
 import { hiddenHostsOf } from "./hidden-instructions";
 import { appAuthorOf } from "./integrations/author";
 import { type MessageMedia, mediaOf } from "./media";

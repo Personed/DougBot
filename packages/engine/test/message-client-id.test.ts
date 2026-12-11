@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { addChannelMember, insertMessage, postPersonMessage, pruneMessageClientIds } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 

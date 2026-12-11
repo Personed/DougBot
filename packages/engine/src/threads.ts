@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@talos/adapters";
 import {
   and,
   type Database,
@@ -12,7 +12,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { outageIn, waitSinceIn, workStateOf } from "./agent-work";
 import { decidableBySql } from "./approvals";
 import { recordAudit } from "./audit";

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { localMeta, quoteExcerpt, replyOf } from "@dougbot/client/lib/reply";
-import { installTitleTips, TITLE_TIP_ID, TITLE_TIP_OPEN_MS } from "@dougbot/ui";
+import { localMeta, quoteExcerpt, replyOf } from "@talos/client/lib/reply";
+import { installTitleTips, TITLE_TIP_ID, TITLE_TIP_OPEN_MS } from "@talos/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { objectUrls } from "@/components/artifacts/FileView";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";

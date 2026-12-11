@@ -1,17 +1,13 @@
-import {
-  createIssueColumn,
-  deleteIssueColumn,
-  listIssueColumns,
-  updateIssueColumn,
-} from "@dougbot/engine/issue-columns";
-import { deleteIssue } from "@dougbot/engine/issue-deletion";
+import { createRoute, z } from "@hono/zod-openapi";
+import { createIssueColumn, deleteIssueColumn, listIssueColumns, updateIssueColumn } from "@talos/engine/issue-columns";
+import { deleteIssue } from "@talos/engine/issue-deletion";
 import {
   createIssueProject,
   deleteIssueProject,
   listIssueProjects,
   PROJECT_NAME_MAX,
   updateIssueProject,
-} from "@dougbot/engine/issue-projects";
+} from "@talos/engine/issue-projects";
 import {
   askAgentToImplement,
   commentIssue,
@@ -25,11 +21,10 @@ import {
   setCriterion,
   setIssueAudience,
   updateIssue,
-} from "@dougbot/engine/issues";
-import { ROLE_COLORS } from "@dougbot/engine/permissions";
-import { moveInQueue } from "@dougbot/engine/task-queue";
-import { TEAM_AGENDA_DAYS_MAX, teamAgenda } from "@dougbot/engine/team-agenda";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/issues";
+import { ROLE_COLORS } from "@talos/engine/permissions";
+import { moveInQueue } from "@talos/engine/task-queue";
+import { TEAM_AGENDA_DAYS_MAX, teamAgenda } from "@talos/engine/team-agenda";
 import {
   type AppDeps,
   body,

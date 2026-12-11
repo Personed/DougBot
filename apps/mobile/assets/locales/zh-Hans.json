@@ -4,6 +4,6 @@
     "NSCameraUsageDescription": "用于为对话拍照、拍摄智能体和你自己的照片，以及扫描二维码。",
     "NSPhotoLibraryAddUsageDescription": "用于将对话中的图片保存到“照片”。",
     "NSMicrophoneUsageDescription": "用于录制语音消息和在语音通话中讲话。",
-    "NSLocalNetworkUsageDescription": "用于连接您家中或办公室网络上的自有 DougBot 服务器。"
+    "NSLocalNetworkUsageDescription": "用于连接您家中或办公室网络上的自有 TALOS 服务器。"
   }
 }

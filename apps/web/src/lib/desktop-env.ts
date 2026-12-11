@@ -1,11 +1,11 @@
-import type { AppNotification, SignInProvider } from "@dougbot/client";
+import type { AppNotification, SignInProvider } from "@talos/client";
 import type { i18n as I18n } from "i18next";
 import { useEffect } from "react";
 import { STORAGE_KEYS, storage } from "./storage";
 import type { DesktopServerWorkspaces } from "./workspaces";
 
 /**
- * The site inside the DougBot desktop app (ADR 0036, ADR 0066): the app's main window loads it and
+ * The site inside the TALOS desktop app (ADR 0036, ADR 0066): the app's main window loads it and
  * sets `window.__agentesDesktop` before it starts. The site gets nothing of the computer but how it draws
  * (`renderer`, and on Linux `system`: distribution, session, WebKitGTK, graphics card). It draws its own
  * title bar and sends Google/Apple sign-in to the browser (`apps/desktop/electron/main/main-window.ts`).
@@ -88,7 +88,7 @@ export function applyDesktopDevice(i18n: I18n, platform: DesktopPlatform) {
 
 /**
  * A connector's OAuth started in the app's window: the provider opens in the browser, which isn't signed in, so
- * the server hands what it sent back to the app (`dougbot://desktop/connectors/oauth`), which opens
+ * the server hands what it sent back to the app (`talos://desktop/connectors/oauth`), which opens
  * `/desktop/connector` in its window to finish there (packages/engine oauth-return.ts). Apps from before say
  * nothing and keep the web's return.
  */
@@ -157,7 +157,7 @@ export function pageReady() {
 }
 
 /**
- * The person's theme as they chose it ("light", "dark" or "system"; DougBot opens dark when nothing was chosen): the
+ * The person's theme as they chose it ("light", "dark" or "system"; TALOS opens dark when nothing was chosen): the
  * app keeps it, so its window and its cover open in it next time, not only in the system's (apps/desktop cover.ts).
  */
 function themeChoice(): "light" | "dark" | "system" {
@@ -356,7 +356,7 @@ export const thisMac = {
    * addendum 2026-11-29): "Switching workspace" and where to. An older app refuses it: its cover opens as usual.
    */
   coverNote: (title: string, line: string) => invoke<unknown>({ kind: "coverNote", title, name: line }),
-  /** The app's own window to add a workspace: a new one on DougBot, or the team's server. */
+  /** The app's own window to add a workspace: a new one on TALOS, or the team's server. */
   addWorkspace: () => invoke<unknown>({ kind: "addWorkspace" }),
   /**
    * The window goes to a server of the app's list on its own first page (its sign-in when the app has no session
@@ -416,9 +416,7 @@ interface StandaloneBridge {
 }
 
 const standaloneBridge = (): StandaloneBridge | null =>
-  typeof window !== "undefined"
-    ? ((window as { __dougbotLocalApp?: StandaloneBridge }).__dougbotLocalApp ?? null)
-    : null;
+  typeof window !== "undefined" ? ((window as { __talosLocalApp?: StandaloneBridge }).__talosLocalApp ?? null) : null;
 
 /** Running inside a standalone Desktop Mini-App window (`local-app-window.cjs`). */
 export const inLocalAppWindow = () => standaloneBridge() !== null;
@@ -435,7 +433,7 @@ export const localAppDesktop = {
       return;
     }
     const url = `/local-app/${encodeURIComponent(orgId)}/${encodeURIComponent(appId)}`;
-    window.open(url, `dougbot-app-${appId}`, "width=1080,height=760,noopener");
+    window.open(url, `talos-app-${appId}`, "width=1080,height=760,noopener");
   },
   openChat: async (
     orgId: string,

@@ -1,4 +1,4 @@
-import { formatPercent } from "@dougbot/client/lib/format";
+import { formatPercent } from "@talos/client/lib/format";
 import {
   clampPan,
   clickZoom,
@@ -21,8 +21,8 @@ import {
   ZOOM_MAX,
   type ZoomView,
   zoomAt,
-} from "@dougbot/client/lib/zoom";
-import { Button, Spinner } from "@dougbot/ui";
+} from "@talos/client/lib/zoom";
+import { Button, Spinner } from "@talos/ui";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMatchMedia } from "@/hooks/useMatchMedia";

@@ -1,4 +1,4 @@
-import { schema } from "@dougbot/db";
+import { schema } from "@talos/db";
 import { sha256 } from "../crypto";
 import { canonicalJson } from "../tools/json-schema";
 

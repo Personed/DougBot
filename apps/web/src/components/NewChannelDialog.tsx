@@ -1,15 +1,10 @@
-import { keys, type OrgRole, useChannels, useRoles } from "@dougbot/client";
-import {
-  accessInput,
-  accessValid,
-  type ChannelAccess,
-  type ChannelAccessMode,
-} from "@dougbot/client/lib/channel-access";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { can } from "@dougbot/client/lib/permissions";
-import { rolePicksInSight } from "@dougbot/client/lib/personal-view";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { keys, type OrgRole, useChannels, useRoles } from "@talos/client";
+import { accessInput, accessValid, type ChannelAccess, type ChannelAccessMode } from "@talos/client/lib/channel-access";
+import { useHeldWhile } from "@talos/client/lib/hold";
+import { can } from "@talos/client/lib/permissions";
+import { rolePicksInSight } from "@talos/client/lib/personal-view";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Button,
   Dialog,
@@ -22,7 +17,7 @@ import {
   Select,
   Token,
   TokenList,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

@@ -4,8 +4,8 @@
  * runner's code. A pair link from the web (`agenteschat://pair`, checked in `deep-link.ts`): the runner asks with the
  * link, and the link's maker lets it in on the web. Either way the person confirmed in the app first.
  */
-import type { DeviceAudience } from "@dougbot/client";
-import { normalizeUserCode } from "@dougbot/client/lib/machines";
+import type { DeviceAudience } from "@talos/client";
+import { normalizeUserCode } from "@talos/client/lib/machines";
 import type { Host } from "../host/types";
 import { siteApi } from "./devices";
 import { appServer, homeServer, type ServerWorkspaces } from "./server";
@@ -35,10 +35,10 @@ export const PAIR_OFFERED_PREF = "pairOffered";
 
 export const targetKey = (t: Pick<PairTarget, "server" | "orgId">) => `${t.server} ${t.orgId}`;
 
-// DougBot: Rust hands the link over with the app's own scheme (deep-link.ts `pair_url`); the other one is still read.
-const PAIR_LINK = /^(?:dougbot|agenteschat):\/\/pair\/?\?(.*)$/i;
+// TALOS: Rust hands the link over with the app's own scheme (deep-link.ts `pair_url`); the other one is still read.
+const PAIR_LINK = /^(?:talos|agenteschat):\/\/pair\/?\?(.*)$/i;
 
-/** `dougbot://pair?server=&link=` as Rust hands it over: the server and the code as stored (`ABCDEFGH`). */
+/** `talos://pair?server=&link=` as Rust hands it over: the server and the code as stored (`ABCDEFGH`). */
 export function parsePairLink(raw: string): { server: string; code: string } | null {
   const query = PAIR_LINK.exec(raw.trim())?.[1];
   if (query === undefined) return null;

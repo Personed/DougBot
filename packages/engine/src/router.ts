@@ -1,19 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import {
-  and,
-  asc,
-  type Database,
-  desc,
-  type Executor,
-  eq,
-  gt,
-  inArray,
-  isNull,
-  lte,
-  ne,
-  schema,
-  sql,
-} from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, desc, type Executor, eq, gt, inArray, isNull, lte, ne, schema, sql } from "@talos/db";
 import {
   cheapModelOf,
   endpointFailed,
@@ -23,7 +9,7 @@ import {
   modelProvider,
   ProviderError,
   routerModelOf,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import type { AiStatusDeps } from "./ai-status";
 import { audienceSql } from "./audience";
 import { TYPING_GRACE_MS, typesInApp, typingLogFor } from "./burst";

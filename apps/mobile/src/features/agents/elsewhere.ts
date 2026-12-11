@@ -1,7 +1,7 @@
-import { keys, useApi } from "@dougbot/client";
-import { lowerFirst } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { keys, useApi } from "@talos/client";
+import { lowerFirst } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import { useCallback, useState } from "react";

@@ -117,7 +117,7 @@ export type SpeechFetch = typeof fetch;
 
 /**
  * The providers an owner can pick and save a key for, or the environment can set. With `SPEECH_ENGINES` empty, every
- * one with a key is tried in this order: Groq first, DougBot's default everywhere (ADR 0100, addendum 2026-12-09).
+ * one with a key is tried in this order: Groq first, TALOS's default everywhere (ADR 0100, addendum 2026-12-09).
  */
 export const SPEECH_KEY_PROVIDERS = [
   "groq",
@@ -130,7 +130,7 @@ export const SPEECH_KEY_PROVIDERS = [
 ] as const;
 export type SpeechKeyProviderId = (typeof SPEECH_KEY_PROVIDERS)[number];
 /**
- * Every engine id, with `wallet`: DougBot's wallet relay transcribing on its own engines, paid by the workspace's Doug
+ * Every engine id, with `wallet`: TALOS's wallet relay transcribing on its own engines, paid by the workspace's Doug
  * Wallet (docs/adr/doug-0135-doug-wallet.md §8.6). It has no key: nobody picks it.
  */
 export const SPEECH_PROVIDERS = [...SPEECH_KEY_PROVIDERS, "whispercpp", "wallet"] as const;

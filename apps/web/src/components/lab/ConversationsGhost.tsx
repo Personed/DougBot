@@ -1,4 +1,4 @@
-import { Skeleton, SkeletonGroup } from "@dougbot/ui/boot";
+import { Skeleton, SkeletonGroup } from "@talos/ui/boot";
 import { useTranslation } from "react-i18next";
 
 /** Placeholder widths for the loading rows: varied but stable, so they don't look stamped. */

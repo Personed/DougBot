@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@talos/adapters";
 import {
   and,
   type Database,
@@ -16,7 +16,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { waitSinceIn } from "./agent-work";
 import { currentHandles } from "./agents";
 import { type AiStatusDeps, agentAiState } from "./ai-status";

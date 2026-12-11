@@ -1,23 +1,23 @@
 #!/bin/sh
-# DougBot's updater (docs/adr/doug-0077-self-host-updates.md): the compose file's `updater` service, keeping a
-# self-hosted server on the version dougbot.app runs. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
+# TALOS's updater (docs/adr/doug-0077-self-host-updates.md): the compose file's `updater` service, keeping a
+# self-hosted server on the version talos.app runs. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
 # that brings a new one it downloads the compose file again, migrates while the running version still serves,
 # announces the restart (SIGUSR2, docs/adr/doug-0005: agents stop at their next step), swaps the app once nothing long
 # runs and goes back to the version before when the new one isn't healthy, never trying that one again.
 #
 # This file travels inside docker-compose.yml (the `updater-script` config, which people download alone):
 # `bun run sync:updater` copies it there after every change. POSIX sh and busybox: it runs in the docker:cli image.
-# The same on every machine Docker runs DougBot on: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows
+# The same on every machine Docker runs TALOS on: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows
 # (Docker Desktop, from WSL 2 or from PowerShell).
 set -u
 
 EVERY=${AUTO_UPDATE_EVERY:-5}
-COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://dougbot.app/install/docker-compose.yml}
-REF=${UPDATER_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}
-WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}
+COMPOSE_URL=${AUTO_UPDATE_COMPOSE_URL:-https://talos.app/install/docker-compose.yml}
+REF=${UPDATER_IMAGE:-ghcr.io/talosapp/talos:latest}
+WHATSAPP_REF=${UPDATER_WHATSAPP_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
 STATE=${UPDATER_STATE:-/state}
 MOUNT=${UPDATER_PROJECT:-/project}
-APP=${UPDATER_APP_URL:-http://dougbot:3000}
+APP=${UPDATER_APP_URL:-http://talos:3000}
 # The server lets go of a hold nobody followed with a restart after 30 minutes (RESTART_HOLD_MAX_MS).
 HOLD_MAX=${UPDATER_HOLD_MAX:-1800}
 TICK=${UPDATER_TICK:-10}
@@ -69,7 +69,7 @@ mkdir -p "$STATE"
 # Every core service except this one and the meeting sidecars (updated in their own idle-only pass, doug-0126).
 services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress'; }
 
-# Meeting sidecars update in a separate non-blocking pass only when idle (0 active calls), never rolling back `dougbot`.
+# Meeting sidecars update in a separate non-blocking pass only when idle (0 active calls), never rolling back `talos`.
 update_meetings() {
   meeting_svcs=$(docker compose config --services | grep -xE 'meeting-bot|meeting-egress' || true)
   if [ -z "$meeting_svcs" ]; then return 0; fi
@@ -166,7 +166,7 @@ update() {
     return
   fi
   # Before the swap, so a migration that fails leaves the running version serving.
-  if ! docker compose run --rm --no-deps -T dougbot migrate; then
+  if ! docker compose run --rm --no-deps -T talos migrate; then
     cp "$STATE/compose.previous" "$main_file"
     printf '%s\n' "$new" >"$STATE/skip"
     say "the migration failed: this server stays on $(short "$running") and won't try $(short "$new") again"
@@ -183,22 +183,22 @@ update() {
     if ! cmp -s "$STATE/compose.previous" "$main_file"; then swap_self; fi
     return
   fi
-  docker compose logs --no-color --tail 50 dougbot || true
+  docker compose logs --no-color --tail 50 talos || true
   say "$(short "$new") is not healthy, going back to $(short "$running")"
   cp "$STATE/compose.previous" "$main_file"
   printf '%s\n' "$new" >"$STATE/skip"
   # shellcheck disable=SC2046 # one word per service
   if [ -n "$whatsapp_running" ]; then
-    DOUGBOT_IMAGE=$running WHATSAPP_GATEWAY_IMAGE=$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
+    TALOS_IMAGE=$running WHATSAPP_GATEWAY_IMAGE=$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
       say "the version before is not healthy either"
   else
-    DOUGBOT_IMAGE=$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
+    TALOS_IMAGE=$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
       say "the version before is not healthy either"
   fi
 }
 
 # A digest, a version tag or an image of this machine holds that version (SELF_HOSTING.md, Upgrades); the app's
-# notice reads DOUGBOT_IMAGE the same way (heldImage, packages/engine/src/server-latest.ts).
+# notice reads TALOS_IMAGE the same way (heldImage, packages/engine/src/server-latest.ts).
 held() {
   case $REF in
   *@*) return 0 ;;
@@ -229,7 +229,7 @@ held_ref() {
 check() {
   if [ "$(lower "${AUTO_UPDATE:-on}")" = off ]; then return; fi
   if held; then return; fi
-  container=$(docker compose ps --quiet dougbot 2>/dev/null)
+  container=$(docker compose ps --quiet talos 2>/dev/null)
   if [ -z "$container" ]; then return; fi
   running=$(docker inspect --format '{{.Image}}' "$container") || return
   if ! docker pull --quiet "$REF" >/dev/null; then
@@ -252,7 +252,7 @@ check() {
 if [ "$(lower "${AUTO_UPDATE:-on}")" = off ]; then
   say "off (AUTO_UPDATE=off in .env)"
 elif held; then
-  say "not updating: DOUGBOT_IMAGE holds this server on $REF. For new versions again, remove the DOUGBOT_IMAGE line from .env and run docker compose pull && docker compose up -d"
+  say "not updating: TALOS_IMAGE holds this server on $REF. For new versions again, remove the TALOS_IMAGE line from .env and run docker compose pull && docker compose up -d"
 else
   say "on: looking for a new version of $REF every $EVERY minutes"
 fi

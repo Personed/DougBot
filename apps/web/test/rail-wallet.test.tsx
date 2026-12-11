@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { compactCredits } from "@dougbot/client";
+import { compactCredits } from "@talos/client";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState, withChatPrefs } from "./fake-api";
 import { walletView, withWallet } from "./fakes/wallet";

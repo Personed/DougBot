@@ -1,9 +1,9 @@
 #!/bin/bash
 # Sets up this host's administrator door, once, as root (docs/adr/doug-0064-admin-commands.md):
 #   sudo bash scripts/host/install-admin-door.sh <compose folder> <workspace id> [runner user]
-# Installs the door at /usr/local/sbin/dougbot-admin, adds ADMIN_COMMAND_KEY to the compose folder's .env if it has
+# Installs the door at /usr/local/sbin/talos-admin, adds ADMIN_COMMAND_KEY to the compose folder's .env if it has
 # none (a copy of the old .env is kept) and restarts the app, writes the workspace's computers' key lines to
-# /etc/dougbot/admin.key, and lets the runner's user run the door alone with sudo. Running it again is safe.
+# /etc/talos/admin.key, and lets the runner's user run the door alone with sudo. Running it again is safe.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run it with sudo."; exit 1; }
 APP=${1:?the compose folder, such as /opt/agentes-chat}
@@ -12,9 +12,9 @@ RUNNER_USER=${3:-agentes}
 HERE=$(cd "$(dirname "$0")" && pwd)
 id "$RUNNER_USER" >/dev/null
 
-install -o root -g root -m 0755 "$HERE/dougbot-admin.py" /usr/local/sbin/dougbot-admin
-install -d -o root -g root -m 0755 /etc/dougbot
-install -d -o root -g root -m 0700 /var/lib/dougbot-admin
+install -o root -g root -m 0755 "$HERE/talos-admin.py" /usr/local/sbin/talos-admin
+install -d -o root -g root -m 0755 /etc/talos
+install -d -o root -g root -m 0700 /var/lib/talos-admin
 
 cd "$APP"
 if ! grep -q '^ADMIN_COMMAND_KEY=' .env; then
@@ -30,7 +30,7 @@ fi
 
 LINES=$(docker compose exec -T agentes bun /app/apps/server/src/main.ts admin-key "$ORG")
 [ -n "$LINES" ] || { echo "No key lines came back for $ORG."; exit 1; }
-KEYS=/etc/dougbot/admin.key
+KEYS=/etc/talos/admin.key
 touch "$KEYS" && chown root:root "$KEYS" && chmod 0600 "$KEYS"
 while read -r machine key; do
   grep -v "^$machine " "$KEYS" >"$KEYS.new" || true
@@ -38,8 +38,8 @@ while read -r machine key; do
   install -o root -g root -m 0600 "$KEYS.new" "$KEYS" && rm -f "$KEYS.new"
 done <<<"$LINES"
 
-RULE=/etc/sudoers.d/dougbot-admin
-echo "$RUNNER_USER ALL=(root) NOPASSWD: /usr/local/sbin/dougbot-admin" >"$RULE.new"
+RULE=/etc/sudoers.d/talos-admin
+echo "$RUNNER_USER ALL=(root) NOPASSWD: /usr/local/sbin/talos-admin" >"$RULE.new"
 chmod 0440 "$RULE.new"
 visudo -cf "$RULE.new" >/dev/null && mv "$RULE.new" "$RULE"
 echo "Done: agents of $ORG run approved commands as administrator on this host."

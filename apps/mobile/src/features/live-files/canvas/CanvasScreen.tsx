@@ -1,7 +1,7 @@
-import { type ArtifactDetail, isLiveFileKind, type LiveSelection, nextFrame, useArtifact } from "@dougbot/client";
-import { type LiveRoom, useLiveDocVersion, useLivePeers } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
-import type { PeerUser } from "@dougbot/live/awareness";
+import { type ArtifactDetail, isLiveFileKind, type LiveSelection, nextFrame, useArtifact } from "@talos/client";
+import { type LiveRoom, useLiveDocVersion, useLivePeers } from "@talos/client/live";
+import { LOCAL } from "@talos/live";
+import type { PeerUser } from "@talos/live/awareness";
 import {
   type ArrowRoute,
   addShape,
@@ -17,7 +17,7 @@ import {
   shapeIndex,
   union,
   updateShape,
-} from "@dougbot/live/canvas";
+} from "@talos/live/canvas";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -11,7 +11,7 @@ import type {
   WhatsAppChatDetails,
   WhatsAppMessage,
   WhatsAppQuickReply,
-} from "@dougbot/client";
+} from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { fillQuickReply, parsePixAmount, quickReplyFor } from "@/components/whatsapp/composer-rules";
 import { ADA_ID, createFakeApi, ORG_ID, seedState } from "./fake-api";
@@ -318,7 +318,7 @@ async function go(setup: Setup = {}) {
     ...setup.over,
   } as unknown as ApiClient["whatsapp"];
 
-  if (setup.dossier) localStorage.setItem("dougbot.wa.dossier", "1");
+  if (setup.dossier) localStorage.setItem("talos.wa.dossier", "1");
   const query = setup.open === false ? "" : `&chat=${CHAT_ID}`;
   const app = await renderApp(`/org/${ORG_ID}/whatsapp?account=${ACCOUNT_ID}${query}`, { api });
   await settle(12);
@@ -1275,7 +1275,7 @@ describe("the sidebar, and a server that knows less", () => {
       Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 390 });
       await go({ dossier: true });
       expect(screen().queryByRole("complementary", { name: "Prontuário" })).toBeNull();
-      expect(localStorage.getItem("dougbot.wa.dossier")).toBe("1");
+      expect(localStorage.getItem("talos.wa.dossier")).toBe("1");
 
       Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: 1440 });
       await go({ dossier: true });
@@ -1284,7 +1284,7 @@ describe("the sidebar, and a server that knows less", () => {
       await act(async () => void window.dispatchEvent(new Event("resize")));
       await settle(4);
       expect(screen().queryByRole("complementary", { name: "Prontuário" })).toBeNull();
-      expect(localStorage.getItem("dougbot.wa.dossier")).toBe("1");
+      expect(localStorage.getItem("talos.wa.dossier")).toBe("1");
     } finally {
       Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: prevWidth });
     }

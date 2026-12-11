@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNull, lt, ne, or, schema, sql } from "@dougbot/db";
 import { StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import type { KeyWrapper } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, lt, ne, or, schema, sql } from "@talos/db";
 import { reachableFromInternet } from "../apps/urls";
 import { type AuditEntry, recordAudit } from "../audit";
 import { actingFor, withAuditOperation } from "../audit-chain";

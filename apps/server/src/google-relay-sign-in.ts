@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
-import { safeRedirect } from "@dougbot/client/lib/guards";
-import type { Config } from "@dougbot/config";
-import { aesGcmDecrypt, aesGcmEncrypt, deriveSecret } from "@dougbot/engine/crypto";
-import { EARLY_ACCESS_TOKEN } from "@dougbot/engine/early-access";
+import { safeRedirect } from "@talos/client/lib/guards";
+import type { Config } from "@talos/config";
+import { aesGcmDecrypt, aesGcmEncrypt, deriveSecret } from "@talos/engine/crypto";
+import { EARLY_ACCESS_TOKEN } from "@talos/engine/early-access";
 import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, isAPIError } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
@@ -12,7 +12,7 @@ import { isAppLink, issuePhoneCode, REFUSAL_CODE } from "./phone-browser-sign-in
 import { RELAY_CALLBACK_PATH } from "./routes/google-relay";
 
 /**
- * "Continue with Google" on a server with no Google client of its own, through DougBot's site
+ * "Continue with Google" on a server with no Google client of its own, through TALOS's site
  * (docs/adr/doug-0061-google-relay.md; the site's side is `routes/google-relay.ts`):
  *
  * 1. `GET /api/auth/google-relay/start?redirect=<app path>` makes a state and a PKCE verifier, keeps both sealed in a
@@ -27,7 +27,7 @@ import { RELAY_CALLBACK_PATH } from "./routes/google-relay";
  * later gets its own Google client keeps every one of them.
  */
 
-export const RELAY_COOKIE = "dougbot_google_relay";
+export const RELAY_COOKIE = "talos_google_relay";
 const RELAY_COOKIE_PATH = "/api/auth/google-relay";
 /** As long as the relay keeps its side of the sign-in. */
 const RELAY_STATE_MS = 10 * 60_000;

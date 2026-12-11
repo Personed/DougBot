@@ -1,5 +1,5 @@
-import { useSendWhatsAppSticker, useWhatsAppStickers, whatsappFileUrl } from "@dougbot/client";
-import { EMOJI_CATEGORIES, EMOJIS, type EmojiCategoryId } from "@dougbot/ui/emoji-data";
+import { useSendWhatsAppSticker, useWhatsAppStickers, whatsappFileUrl } from "@talos/client";
+import { EMOJI_CATEGORIES, EMOJIS, type EmojiCategoryId } from "@talos/ui/emoji-data";
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";
 import {

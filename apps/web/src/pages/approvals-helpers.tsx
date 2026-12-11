@@ -1,14 +1,14 @@
-import type { Agent, Approval, ConnectorDef } from "@dougbot/client";
-import { useCatalog, useCustomServers, useDecideApproval, useDecideApprovals } from "@dougbot/client";
-import { APPROVAL_REASON_MAX, approveAllScope } from "@dougbot/client/lib/approval-card";
-import { useApprovalDraftsState } from "@dougbot/client/lib/approval-draft";
-import { approvalAction, approvalRisk } from "@dougbot/client/lib/approval-kind";
-import { CODE_APPROVAL_TOOLS } from "@dougbot/client/lib/approval-lead";
-import { approvalCode, approvalReadsOnly, approvalValues } from "@dougbot/client/lib/approval-words";
-import { fromServer, itemName } from "@dougbot/client/lib/connected";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { simpleScreens } from "@dougbot/client/lib/simple-mode";
+import type { Agent, Approval, ConnectorDef } from "@talos/client";
+import { useCatalog, useCustomServers, useDecideApproval, useDecideApprovals } from "@talos/client";
+import { APPROVAL_REASON_MAX, approveAllScope } from "@talos/client/lib/approval-card";
+import { useApprovalDraftsState } from "@talos/client/lib/approval-draft";
+import { approvalAction, approvalRisk } from "@talos/client/lib/approval-kind";
+import { CODE_APPROVAL_TOOLS } from "@talos/client/lib/approval-lead";
+import { approvalCode, approvalReadsOnly, approvalValues } from "@talos/client/lib/approval-words";
+import { fromServer, itemName } from "@talos/client/lib/connected";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { connectorName } from "@talos/client/lib/scopes";
+import { simpleScreens } from "@talos/client/lib/simple-mode";
 import {
   Button,
   Chip,
@@ -26,7 +26,7 @@ import {
   type SlideToApproveTone,
   Textarea,
   Tip,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import type { TFunction } from "i18next";
 import type { ReactElement, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";

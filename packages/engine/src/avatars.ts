@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { type ApprovalPortal, type BlobStore, PORTAL_LOGO_FILE, type PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema, sql } from "@dougbot/db";
+import { type ApprovalPortal, type BlobStore, PORTAL_LOGO_FILE, type PubSub } from "@talos/adapters";
+import { and, type Database, eq, isNull, schema, sql } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { caches } from "./cache";

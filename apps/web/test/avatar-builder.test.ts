@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { en, ptBR } from "@dougbot/i18n";
-import { PERSON_DEFAULT, PERSON_FIELDS, type PersonRecipe, PIXEL_ART } from "@dougbot/ui";
+import { en, ptBR } from "@talos/i18n";
+import { PERSON_DEFAULT, PERSON_FIELDS, type PersonRecipe, PIXEL_ART } from "@talos/ui";
 import { cleanup } from "@testing-library/react";
 import { createElement } from "react";
 import { ChangeAvatarDialog, NAMED_FIELDS, optionsOf, switchBuild, tabsOf } from "@/components/AvatarBuilder";

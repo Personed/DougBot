@@ -2252,7 +2252,7 @@ html:not([data-pointer]) .portal-tile:focus-visible {
 
 /* ── The Cronograma estratégico as the redesign's Trello (docs/adr/doug-0055-redesign-vidro.md) ──────────────────
    No canvas behind the lists; each list a glass panel (fake glass: vidro.css's `.vd-card` recipe, no blur), its name
-   in Manrope 800 with its count in a pill; each card a light card with its labels on top (the kind and the team's, in
+   in Space Grotesk 700 with its count in a pill; each card a light card with its labels on top (the kind and the team's, in
    the brand's lime or clear glass), the title, the stage as a dot and its word, then the badges and its people. */
 .portal-plan .portal-canvas {
   /* Without a separate canvas box (docs/adr/doug-0055-redesign-vidro.md), the feathered edge strips fade into the page's own ground instead of the old light canvas token. */
@@ -2378,7 +2378,7 @@ html:not([data-pointer]) .portal-tile:focus-visible {
   border-radius: 50%;
   background:
     radial-gradient(closest-side, var(--vd-base) 78%, transparent 80% 100%),
-    conic-gradient(#9cfa05 calc(var(--p) * 1%), color-mix(in srgb, var(--vd-ink) 16%, transparent) 0);
+    conic-gradient(#d97706 calc(var(--p) * 1%), color-mix(in srgb, var(--vd-ink) 16%, transparent) 0);
   font-family: var(--db-f-titulo);
   font-weight: 800;
   font-size: 11px;
@@ -2692,7 +2692,7 @@ html:not([data-pointer]) .portal-head-who:focus-visible {
 [data-theme="dark"] .portal-plan .plan-card .portal-card__chips > .plan-card__kind:not([data-type="reel"]) {
   background: linear-gradient(180deg, #e4e6e1, #c9ccc6);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  color: #0d0e0c;
+  color: #09090b;
 }
 /* A phone, as phone.html?s=crono: the card's title a step larger, the card a little roomier. */
 @media (max-width: 760px) {

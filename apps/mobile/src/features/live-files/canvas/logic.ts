@@ -1,4 +1,4 @@
-import type { Peer } from "@dougbot/live/awareness";
+import type { Peer } from "@talos/live/awareness";
 import {
   type ArrowRoute,
   arrowPath,
@@ -13,7 +13,7 @@ import {
   type ShapeView,
   shapeBounds,
   union,
-} from "@dougbot/live/canvas";
+} from "@talos/live/canvas";
 import type * as Y from "yjs";
 import type { ArrowEndW, WBox } from "./camera";
 

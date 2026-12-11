@@ -1,4 +1,4 @@
-import { ApiError, useSetPortalClientLogo } from "@dougbot/client";
+import { ApiError, useSetPortalClientLogo } from "@talos/client";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";

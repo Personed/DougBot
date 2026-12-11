@@ -1,22 +1,22 @@
-import { appDocsUrl } from "@dougbot/i18n/docs";
+import { appDocsUrl } from "@talos/i18n/docs";
 import type { FetchLike } from "../api/http";
 import type { Instance } from "../api/types";
 
 /**
  * Choosing a server in the phone and desktop apps ("Seu servidor"): the address a person types, the connect
  * link that the web app's QR code and the self-host setup print, and the check that an address is an
- * DougBot server these apps can talk to.
+ * TALOS server these apps can talk to.
  */
 
-// DougBot: the apps' cloud server is this fork's own site.
-export const CLOUD_SERVER = "https://dougbot.app";
+// TALOS: the apps' cloud server is this fork's own site.
+export const CLOUD_SERVER = "https://talos.app";
 
 /**
  * A help page on the public docs site, in the reader's language, at a section. Every edition and app links there,
  * with only the page, the language and the section: no server, organization or person. Every language has every
- * page (`@dougbot/i18n` help test), so no English fallback here.
+ * page (`@talos/i18n` help test), so no English fallback here.
  *
- * DougBot: the page is this instance's own (`/docs/<page>` of its app, `appDocsUrl`), which shows it under its name
+ * TALOS: the page is this instance's own (`/docs/<page>` of its app, `appDocsUrl`), which shows it under its name
  * in the reader's own language, so `locale` picks nothing in the address.
  */
 export const helpUrl = (slug: string, _locale: string, section?: string) => appDocsUrl(slug, section);
@@ -39,10 +39,10 @@ export const webSettingsUrl = (server: string, orgId: string, section: string) =
   `${withoutTrailingSlashes(server)}/org/${encodeURIComponent(orgId)}/settings/${section}`;
 
 /**
- * `dougbot://connect?server=<origin>[&token=<one-time sign-in>][&claim=<owner claim>]` opens the phone or
+ * `talos://connect?server=<origin>[&token=<one-time sign-in>][&claim=<owner claim>]` opens the phone or
  * the desktop app on that server. Legacy `agenteschat://` links are also read for backwards compatibility.
  */
-const CONNECT_LINK = /^(?:dougbot|agenteschat):\/\/\/?connect\/?(?:\?(.*))?$/i;
+const CONNECT_LINK = /^(?:talos|agenteschat):\/\/\/?connect\/?(?:\?(.*))?$/i;
 /** A one-time sign-in or an owner claim inside a connect link. */
 const LINK_SECRET = /^[A-Za-z0-9_-]{20,200}$/;
 const MAX_LINK = 2048;
@@ -124,7 +124,7 @@ export type ConnectLink = {
   claim?: string;
 };
 
-// DougBot: stays `agenteschat://`; the phone app reads this link too (the QR code, the setup), and the desktop app
+// TALOS: stays `agenteschat://`; the phone app reads this link too (the QR code, the setup), and the desktop app
 // answers to both schemes.
 export function connectLink(server: string, { token, claim }: Omit<ConnectLink, "server"> = {}): string {
   const query = new URLSearchParams({ server });
@@ -137,8 +137,8 @@ export function connectLink(server: string, { token, claim }: Omit<ConnectLink, 
  * The desktop app connects this computer with a connect link (`link`, as `ABCD-EFGH`) of `server`, after the
  * person confirms in the app; the link's maker still lets it join on the web.
  */
-// DougBot: only the desktop app reads a pair link, so it carries the app's own scheme.
-export const pairLink = (server: string, link: string) => `dougbot://pair?${new URLSearchParams({ server, link })}`;
+// TALOS: only the desktop app reads a pair link, so it carries the app's own scheme.
+export const pairLink = (server: string, link: string) => `talos://pair?${new URLSearchParams({ server, link })}`;
 
 /**
  * Whether the desktop app takes a `pairLink` of `server`: https, and not on this computer itself. The app drops any
@@ -173,7 +173,7 @@ export function parseConnectLink(raw: string, opts: { allowHttp?: boolean | "loo
 
 /**
  * The host of a typed address or a connect link that is refused only for being plain http: the phone needs https
- * there, and says so in place of "not a DougBot server". Null for anything else, an address the app takes included.
+ * there, and says so in place of "not a TALOS server". Null for anything else, an address the app takes included.
  */
 export function needsHttps(input: string, opts: { allowHttp?: boolean | "loopback" } = {}): string | null {
   const text = input.trim();
@@ -192,13 +192,13 @@ export type ServerCheck =
   | { ok: false; server: string; problem: ServerProblem };
 
 /**
- * The names `GET /api/instance` answers with on a server these apps use: `dougbot` now, and `agentes.chat` from a
+ * The names `GET /api/instance` answers with on a server these apps use: `talos` now, and `agentes.chat` from a
  * server (or an app build) before the rename. Both are accepted, so an app and a server may be updated in either
  * order without one refusing the other.
  */
-const SERVER_NAMES = ["dougbot", "agentes.chat"] as const;
+const SERVER_NAMES = ["talos", "agentes.chat"] as const;
 
-/** What `GET /api/instance` answered: a DougBot server these apps can use, or why not. */
+/** What `GET /api/instance` answered: a TALOS server these apps can use, or why not. */
 export function readInstance(server: string, body: unknown): ServerCheck {
   const instance = (body ?? {}) as Partial<Instance>;
   if (!SERVER_NAMES.includes(instance.name as (typeof SERVER_NAMES)[number]) || typeof instance.api !== "number")

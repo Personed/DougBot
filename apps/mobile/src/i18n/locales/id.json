@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} bukan server agentes.chat. Periksa alamatnya.",
       "needsHttps": "{{host}} belum memakai HTTPS, padahal aplikasi ponsel memerlukannya. Jalankan lagi pemasang di server lalu pilih Tailscale atau domain.",
       "serverTooOld": "{{host}} perlu diperbarui agar bisa dipakai dengan aplikasi ini.",
-      "appTooOld": "Perbarui aplikasi DougBot untuk memakai {{host}}.",
+      "appTooOld": "Perbarui aplikasi TALOS untuk memakai {{host}}.",
       "down": {
         "line": "{{host}} tidak menjawab.",
         "text": "Mungkin sedang mati atau di luar jaringanmu. Aplikasi akan terbuka sendiri begitu server kembali.",
@@ -84,31 +84,31 @@
       "settings": "Buka Pengaturan"
     },
     "qr": {
-      "title": "Sudah memakai DougBot di komputer?",
+      "title": "Sudah memakai TALOS di komputer?",
       "scan": "Pindai kode QR",
       "where": "Di komputer: fotomu › {{settings}} › {{pair}}",
       "email": "Masuk dengan email"
     },
     "where": {
-      "title": "Hai. Di mana DougBot-mu?",
+      "title": "Hai. Di mana TALOS-mu?",
       "lead": "Bisa diubah nanti.",
       "own": "Server saya",
       "ownText": "Server perusahaanmu, atau yang kamu pasang sendiri.",
       "tagline": "Tempat orang dan agen AI bekerja bersama.",
       "ownContinue": "Lanjutkan di {{host}}",
       "ownOther": "Server lain",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "Hanya dengan undangan.",
-      "cloudSignIn": "Masuk ke DougBot Cloud",
+      "cloudSignIn": "Masuk ke TALOS Cloud",
       "neither": "Belum punya?",
-      "cloudFor": "Untuk yang diundang dan perusahaan yang disiapkan tim DougBot.",
-      "cloudOnly": "Jika perusahaan Anda belum disiapkan oleh tim DougBot dan Anda tidak diundang, email Anda tidak akan berfungsi di sini.",
+      "cloudFor": "Untuk yang diundang dan perusahaan yang disiapkan tim TALOS.",
+      "cloudOnly": "Jika perusahaan Anda belum disiapkan oleh tim TALOS dan Anda tidak diundang, email Anda tidak akan berfungsi di sini.",
       "findQr": "Di mana kode QR-nya?"
     }
   },
   "org": {
     "noneTitle": "Kamu belum ada di ruang kerja mana pun",
-    "noneSubtitle": "Minta undangan dari seseorang di tim Anda, atau jalankan DougBot di server Anda sendiri.",
+    "noneSubtitle": "Minta undangan dari seseorang di tim Anda, atau jalankan TALOS di server Anda sendiri.",
     "openSite": "Buka situs web",
     "signOut": "Keluar"
   },

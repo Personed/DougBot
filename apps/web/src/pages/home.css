@@ -165,6 +165,7 @@ html:not([data-pointer]) :is(a, button).home-row:focus-visible {
     position: static;
     padding: 0 16px 12px;
   }
+
   .home-start {
     width: 100%;
     justify-content: space-between;

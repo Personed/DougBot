@@ -1,5 +1,5 @@
-import type { WalletRelayClient, ZimMedia } from "@dougbot/adapters";
-import { type Executor, eq, schema } from "@dougbot/db";
+import type { WalletRelayClient, ZimMedia } from "@talos/adapters";
+import { type Executor, eq, schema } from "@talos/db";
 import { creditsAt, WALLET_DEFAULT_PRICING, type WalletCharges } from "./charges";
 import type { WalletServiceId } from "./services";
 

@@ -13,8 +13,8 @@ import {
   StorageError,
   speechEnginesFor,
   type VideoCopies,
-} from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { type ArtifactActor, type ArtifactDeps, storedFileOfArtifact } from "./artifacts";
 import { rangePart } from "./byte-range";
 import { requireChannelAccess } from "./channels";

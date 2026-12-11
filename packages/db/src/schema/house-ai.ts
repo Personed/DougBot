@@ -31,7 +31,7 @@ export const houseAiUses = pgTable(
 );
 
 /**
- * The reserve AI's calls DougBot's wallet relay served for other installations (docs/adr/doug-0135-doug-wallet.md
+ * The reserve AI's calls TALOS's wallet relay served for other installations (docs/adr/doug-0135-doug-wallet.md
  * §8.5), on the relay: each call's tokens, charged to the installation's workspace's wallet at the reserve AI's list
  * price by its own key (`id`), so a call the wallet service didn't take is charged later and never twice. Not a
  * tenant's (the wallet is a relayed key, `relayWalletKey`), so no `org_id`; nothing of the call but its tokens. Created

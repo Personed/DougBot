@@ -1,4 +1,4 @@
-import type { LiveKind, LiveRoomError, LiveSelection } from "@dougbot/client";
+import type { LiveKind, LiveRoomError, LiveSelection } from "@talos/client";
 import {
   ApiError,
   isLiveFileKind,
@@ -7,11 +7,11 @@ import {
   useFileConversation,
   useRestoreLiveVersion,
   useSaveLiveVersion,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockHour, dayLabel, formatTime } from "@dougbot/client/lib/format";
-import { useLivePeers } from "@dougbot/client/live";
-import type { Peer } from "@dougbot/live/awareness";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { clockHour, dayLabel, formatTime } from "@talos/client/lib/format";
+import { useLivePeers } from "@talos/client/live";
+import type { Peer } from "@talos/live/awareness";
 import {
   Button,
   cx,
@@ -25,7 +25,7 @@ import {
   SkeletonGroup,
   typingInField,
   useMatchMedia,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

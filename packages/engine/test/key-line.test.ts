@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema, sql } from "@dougbot/db";
-import { customModelId, ProviderError } from "@dougbot/providers";
+import { and, eq, schema, sql } from "@talos/db";
+import { customModelId, ProviderError } from "@talos/providers";
 import {
   KEY_LINE_LOOK_MS,
   KEY_LINE_PERSON_MINUTES,

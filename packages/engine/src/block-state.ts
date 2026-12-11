@@ -1,5 +1,5 @@
-import { redactCommon } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, schema } from "@dougbot/db";
+import { redactCommon } from "@talos/adapters";
+import { and, type Database, eq, inArray, isNull, schema } from "@talos/db";
 import {
   ACTED_STATE,
   type BlockSpec,
@@ -13,7 +13,7 @@ import {
   readPipelineState,
   type Value,
   viewBlock,
-} from "@dougbot/ui/blocks/spec";
+} from "@talos/ui/blocks/spec";
 import { type ArtifactDeps, getArtifact } from "./artifacts";
 import { requireChannelAccess } from "./channels";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";

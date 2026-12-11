@@ -4,8 +4,8 @@ import type { EventEmitter } from "node:events";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { parseLocalMcpServers } from "@dougbot/adapters/machine-protocol";
-import { sealSecret, vaultAad } from "@dougbot/adapters/secret-box";
+import { parseLocalMcpServers } from "@talos/adapters/machine-protocol";
+import { sealSecret, vaultAad } from "@talos/adapters/secret-box";
 import {
   hidden,
   localMcpDefs,
@@ -138,7 +138,7 @@ test("a turn's config gets the picked servers only; one with keys becomes the re
   const defs = localMcpDefs(ownerConfig());
   expect([...defs.keys()]).toEqual(["notes", "tracker"]);
   const keys = new Map([["notes", { NOTES_TOKEN: "tok-0000-fake-1111" }]]);
-  const relay = (name: string) => ({ type: "stdio", command: "dougbot-runner", args: ["mcp", "--relay-local", name] });
+  const relay = (name: string) => ({ type: "stdio", command: "talos-runner", args: ["mcp", "--relay-local", name] });
   const plain = localMcpEntries({ servers: [{ name: "tracker" }, { name: "gone" }] }, defs, new Map(), relay);
   expect(Object.keys(plain.entries)).toEqual(["tracker"]);
   expect(plain.spawns.size).toBe(0);
@@ -273,7 +273,7 @@ test("relay-local: the runner starts the server with its keys and hides them in 
   expect(await done).toBe(0);
 });
 
-/** `dougbot-runner mcp …` from source, as Claude Code starts it from a turn's mcp.json. */
+/** `talos-runner mcp …` from source, as Claude Code starts it from a turn's mcp.json. */
 function runnerMcp(args: string[], env: Record<string, string>) {
   const child = spawn(process.execPath, [path.join(import.meta.dir, "../../runner/main.ts"), "mcp", ...args], {
     env: { ...process.env, ...env },

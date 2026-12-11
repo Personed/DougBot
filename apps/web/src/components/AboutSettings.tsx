@@ -1,7 +1,7 @@
-import { instanceQuery } from "@dougbot/client";
-import { FIRECRAWL_SOURCE_URL, LICENSE_URL, PUBLIC_SOURCE_URL } from "@dougbot/client/lib/about";
-import { shownAddress } from "@dougbot/client/lib/sites";
-import { DOCS_SITE } from "@dougbot/i18n/docs";
+import { instanceQuery } from "@talos/client";
+import { FIRECRAWL_SOURCE_URL, LICENSE_URL, PUBLIC_SOURCE_URL } from "@talos/client/lib/about";
+import { shownAddress } from "@talos/client/lib/sites";
+import { DOCS_SITE } from "@talos/i18n/docs";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { join } from "node:path";
-import type { Message } from "@dougbot/client";
-import { markedPieces, markFaced, markInk } from "@dougbot/client/lib/activity";
-import { mentionsHandle } from "@dougbot/client/lib/markdown";
-import { apiProviderOf } from "@dougbot/client/lib/providers";
-import { splitAtNames, wordIndex } from "@dougbot/client/lib/text";
+import type { Message } from "@talos/client";
+import { markedPieces, markFaced, markInk } from "@talos/client/lib/activity";
+import { mentionsHandle } from "@talos/client/lib/markdown";
+import { apiProviderOf } from "@talos/client/lib/providers";
+import { splitAtNames, wordIndex } from "@talos/client/lib/text";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { ActorWho, AgentAvatar, withAgentFace, withAgentFaces } from "@/components/AgentAvatar";
@@ -314,7 +314,7 @@ describe("official provider logos", () => {
   test("the DM header shows the API model's maker, not a generic brain", async () => {
     await renderApp(`/org/${ORG_ID}/dm/agent/${ADA_ID}`, { api: createFakeApi(seedState()) });
     await settle(8);
-    // With the side panel beside it (DougBot's wide default) the header leaves how it thinks to the panel: closed.
+    // With the side panel beside it (TALOS's wide default) the header leaves how it thinks to the panel: closed.
     const toggle = document.querySelector(".dm-side-toggle");
     if (toggle?.getAttribute("aria-pressed") === "true") await act(async () => fireEvent.click(toggle));
     await settle(3);
@@ -369,7 +369,7 @@ describe("agent faces in a line of text", () => {
     expect(person?.querySelector(".ac-avatar[data-kind='person'] .ac-avatar__initials")?.textContent).toBe("J");
     expect(person?.querySelector("b")?.textContent).toBe("João");
     expect(person?.hasAttribute("data-lead")).toBe(true);
-    // DougBot draws an agent as its bot (no pixel canvas).
+    // TALOS draws an agent as its bot (no pixel canvas).
     expect(agent?.querySelector(".ac-avatar--agent .ac-bot")).not.toBeNull();
     expect(agent?.hasAttribute("data-lead")).toBe(false);
   });

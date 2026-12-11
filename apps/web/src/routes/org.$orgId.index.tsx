@@ -1,4 +1,4 @@
-import { channelsQuery, keys, noAnswer, rightHandOf, startPlace } from "@dougbot/client/boot";
+import { channelsQuery, keys, noAnswer, rightHandOf, startPlace } from "@talos/client/boot";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { channelOfPath, isChatPath, lastPlace, opensWorkspace } from "@/lib/start";
 

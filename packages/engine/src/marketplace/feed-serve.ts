@@ -1,4 +1,4 @@
-import { and, asc, count, type Database, desc, eq, schema, sql } from "@dougbot/db";
+import { and, asc, count, type Database, desc, eq, schema, sql } from "@talos/db";
 import { ConflictError, NotFoundError, TooManyError, ValidationError } from "../errors";
 import {
   checkFeedContent,
@@ -13,7 +13,7 @@ import {
 } from "./feed";
 
 /**
- * The serving side of the Marketplace feed (docs/adr/doug-0151-marketplace-feed.md), on DougBot's own site
+ * The serving side of the Marketplace feed (docs/adr/doug-0151-marketplace-feed.md), on TALOS's own site
  * (`MARKETPLACE_FEED_SERVE`): the queue of listings other servers send, the people's review through the operator API,
  * and the feed built from what they approved.
  */
@@ -24,7 +24,7 @@ const { marketplaceFeedItems: items, marketplaceFeedSubmissions: submissions } =
 export const FEED_PENDING_MAX = 500;
 
 /** Author names that only the reviewers give, never a submission. */
-const RESERVED_AUTHORS = new Set(["dougbot", "doug bot"]);
+const RESERVED_AUTHORS = new Set(["talos", "doug bot"]);
 
 /**
  * How a submission reaches the feed: `auto`, live at once once its checks pass (a person can still withdraw it);

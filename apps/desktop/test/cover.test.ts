@@ -60,7 +60,7 @@ test("Tailscale off over the server here: the Mac's app, Windows' icon by the cl
     expect(cover.tailnetSilent).not.toBe(cover.tailnetOff);
     expect(cover.tailnetDns).toMatch(/DNS/);
   }
-  // What follows "Connect Tailscale on this PC to open DougBot.": no sudo on Windows, the command elsewhere.
+  // What follows "Connect Tailscale on this PC to open TALOS.": no sudo on Windows, the command elsewhere.
   for (const { cover } of [desktopEn, desktopPtBR]) {
     expect(cover.openTailscale).toBeTruthy();
     expect(cover.tailnetTray).not.toMatch(/sudo|terminal/);
@@ -246,7 +246,7 @@ test("the cover and the window's ground follow the person's own theme, then the 
 describe("what the cover keeps of a theme and of a page that never painted", () => {
   let dir = "";
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "dougbot-cover-"));
+    dir = mkdtempSync(join(tmpdir(), "talos-cover-"));
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -261,11 +261,11 @@ describe("what the cover keeps of a theme and of a page that never painted", () 
     expect(savedTheme(dir)).toBe("light");
     for (const bad of ["purple", "", null, 3, { theme: "dark" }, "dark\n../x"]) rememberTheme(bad, dir);
     expect(savedTheme(dir)).toBe("light");
-    expect(ground(true, dir)).toBe("#f8f8f6");
-    expect(backdrop(true)).toBe("#0a0a09");
+    expect(ground(true, dir)).toBe("#FAFAFA");
+    expect(backdrop(true)).toBe("#050505");
     rmSync(join(dir, "theme"));
-    expect(ground(true, dir)).toBe("#0a0a09");
-    expect(ground(false, dir)).toBe("#f8f8f6");
+    expect(ground(true, dir)).toBe("#050505");
+    expect(ground(false, dir)).toBe("#FAFAFA");
   });
 
   test("a Linux opening that never painted on the graphics card falls back; one that didn't reach its page doesn't", () => {
@@ -303,12 +303,12 @@ describe("what the cover keeps of a theme and of a page that never painted", () 
 
   test("the window's own details: the system line, the server, the last 40 lines of window.log", () => {
     const log = Array.from({ length: 50 }, (_, n) => `${n + 1} 0.6.0 step ${n + 1}\n`).join("");
-    const text = windowDetails("DougBot 0.6.0 · macOS 15.1", "https://chat.example.com", log);
-    expect(text.startsWith("DougBot 0.6.0 · macOS 15.1\nserver: https://chat.example.com\n")).toBe(true);
+    const text = windowDetails("TALOS 0.6.0 · macOS 15.1", "https://chat.example.com", log);
+    expect(text.startsWith("TALOS 0.6.0 · macOS 15.1\nserver: https://chat.example.com\n")).toBe(true);
     // The last 40 lines only.
     expect(text).toContain("11 0.6.0 step 11");
     expect(text).not.toContain("\n10 0.6.0 step 10");
-    expect(windowDetails("DougBot 0.6.0 · macOS 15.1", "", "").endsWith("window.log:\n\n")).toBe(true);
+    expect(windowDetails("TALOS 0.6.0 · macOS 15.1", "", "").endsWith("window.log:\n\n")).toBe(true);
   });
 
   test("a retry clears the web cache and nothing the person signed in with or typed", () => {
@@ -335,10 +335,10 @@ describe("what the cover keeps of a theme and of a page that never painted", () 
 
   test("the cover page asks the shell through the cover's own bridge only", () => {
     const main = read(join(COVER, "main.ts"));
-    expect(main).toContain("__dougbotCover?: CoverBridge");
+    expect(main).toContain("__talosCover?: CoverBridge");
     expect(main).toContain(
-      'shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the DougBot app"))',
+      'shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the TALOS app"))',
     );
-    expect(main).not.toMatch(/__dougbotElectron|__TAURI_INTERNALS__|@tauri-apps/);
+    expect(main).not.toMatch(/__talosElectron|__TAURI_INTERNALS__|@tauri-apps/);
   });
 });

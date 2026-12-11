@@ -1,10 +1,10 @@
-import type { Artifact, LiveSelection } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { type PeerUser, readPeerState } from "@dougbot/live/awareness";
-import { DOC_BODY } from "@dougbot/live/document";
-import { Button, Icon } from "@dougbot/ui";
+import type { Artifact, LiveSelection } from "@talos/client";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { type PeerUser, readPeerState } from "@talos/live/awareness";
+import { DOC_BODY } from "@talos/live/document";
+import { Button, Icon } from "@talos/ui";
 import { deleteSelection } from "prosemirror-commands";
 import { type Command, EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";

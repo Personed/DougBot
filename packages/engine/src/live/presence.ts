@@ -1,4 +1,4 @@
-import { livePresenceTopic, type PubSub, type RealtimeEvent, type Unsubscribe } from "@dougbot/adapters";
+import { livePresenceTopic, type PubSub, type RealtimeEvent, type Unsubscribe } from "@talos/adapters";
 import { publishChannelEvent } from "../events";
 import type { PresencePeer } from "./awareness";
 

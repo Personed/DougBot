@@ -1,4 +1,4 @@
-import { and, type Executor, eq, isNull, ne, or, schema } from "@dougbot/db";
+import { and, type Executor, eq, isNull, ne, or, schema } from "@talos/db";
 import { decidesAgentApprovals } from "../approval-rules";
 import { type AuthorityRun, type RunAuthority, runAuthority } from "../authority";
 import { caches, rulesPresenceKey } from "../cache";

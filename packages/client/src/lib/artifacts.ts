@@ -4,7 +4,7 @@ import { ARTIFACT_KINDS, isArtifactKind } from "./artifact-kinds";
 
 export { ARTIFACT_KINDS, isArtifactKind };
 
-/** Each kind's design system icon (names from `@dougbot/ui`'s `IconName`). */
+/** Each kind's design system icon (names from `@talos/ui`'s `IconName`). */
 export const KIND_ICON = {
   document: "document",
   table: "table",

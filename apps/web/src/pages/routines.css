@@ -1,7 +1,7 @@
 /*
  * Rotinas: the horizon of the next hours, one aligned
  * row per routine (agent, title, when, runs in pixels, switch, actions) and a
- * details panel. The run marks are RunStrip / RunLane from @dougbot/ui.
+ * details panel. The run marks are RunStrip / RunLane from @talos/ui.
  */
 .routines {
   max-width: none;
@@ -225,7 +225,7 @@ html:not([data-pointer]) .routines-horizon__label:focus-visible {
 /* The light theme has no black blocks (docs/adr/doug-0055-redesign-vidro.md): "agora" is green glass there, its line
    the lime's ink. */
 [data-theme="light"] .routines-horizon__now {
-  background: color-mix(in srgb, #5f9b00 70%, transparent);
+  background: color-mix(in srgb, #9b7000 70%, transparent);
 }
 [data-theme="light"] .routines-horizon__now span {
   background: var(--vd-green);

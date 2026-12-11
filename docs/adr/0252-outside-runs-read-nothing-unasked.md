@@ -1,7 +1,7 @@
 # 0252. A run an outside person feeds reads nothing of the workspace unasked
 
 - Status: Accepted
-- Date: 2026-11-26 (adapted for DougBot, core + PR #1864 local MCP hardening)
+- Date: 2026-11-26 (adapted for TALOS, core + PR #1864 local MCP hardening)
 - Builds on: ADR 0251 (integration apps: a run an app's message starts is unattended, reason `app`, and its reply
   leaves through the app), ADR 0053 (who is behind a run, the run policy table), ADR 0117 (outside content), ADR 0137
   §4 (the right hand's locked computer turn), ADR 0173 (approvals levels)
@@ -40,7 +40,7 @@ app stay rooted in that app):
    Organization context, the agent's own instructions, rules, and team memory remain as intentionally shared context.
 3. **Computer turns run locked.** `right-hand.ts` (`locksTurn`) and `server/src/engine.ts` (`turnPermissions`) force
    `fromApp` computer turns into the locked `RIGHT_HAND_TURN` / `chat` tool-set—no shell, filesystem edits, or owner
-   local MCP servers bypass the DougBot tool policy.
+   local MCP servers bypass the TALOS tool policy.
 4. **Prompt guidance.** `context.ts` tells the agent that beyond the current conversation and the public web, workspace
    reads wait for a person's approval.
 
@@ -55,11 +55,11 @@ Approvals route to the agent's owner as in any unattended run.
   paths (writing refusal to stderr and exiting 1 when run inappropriately), ensuring Vault secrets stay out of model/tool
   environments.
 
-## Scope Note for DougBot
+## Scope Note for TALOS
 
 This port implements core ADR 0252 together with PR #1864's local-MCP Vault relay hardening. Later upstream addendums
 introducing a `sandbox:files` scope (migration `0378` / `FILES_TURN_PROTOCOL` for file-only shell turns) are intentionally
-omitted so `EXTRA_COLUMNS` remains the sole DougBot schema extension mechanism.
+omitted so `EXTRA_COLUMNS` remains the sole TALOS schema extension mechanism.
 
 ## Consequences
 

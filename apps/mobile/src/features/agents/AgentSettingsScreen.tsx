@@ -15,10 +15,10 @@ import {
   useUpdateAgent,
   useWidenAudience,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { sameAudience } from "@dougbot/client/lib/agent-edit";
-import { approvalRuleServer, approvalRuleWords } from "@dougbot/client/lib/approval-words";
-import { APPROVALS_LEVELS, followsWorkspace, shownApprovalsLevel } from "@dougbot/client/lib/approvals-level";
+} from "@talos/client";
+import { sameAudience } from "@talos/client/lib/agent-edit";
+import { approvalRuleServer, approvalRuleWords } from "@talos/client/lib/approval-words";
+import { APPROVALS_LEVELS, followsWorkspace, shownApprovalsLevel } from "@talos/client/lib/approvals-level";
 import {
   agentsReach,
   audienceOf,
@@ -30,16 +30,16 @@ import {
   managesAgent,
   offersConsultable,
   seesDetails,
-} from "@dougbot/client/lib/audience";
-import { brainLine } from "@dougbot/client/lib/brain";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { agentVoiceOf, VOICE_FIELD, voiceLabelOf } from "@dougbot/client/lib/live-voices";
-import { can } from "@dougbot/client/lib/permissions";
-import { rolePicksInSight } from "@dougbot/client/lib/personal-view";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { isRightHand, rightHandOf } from "@dougbot/client/lib/right-hand";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/audience";
+import { brainLine } from "@talos/client/lib/brain";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { agentVoiceOf, VOICE_FIELD, voiceLabelOf } from "@talos/client/lib/live-voices";
+import { can } from "@talos/client/lib/permissions";
+import { rolePicksInSight } from "@talos/client/lib/personal-view";
+import { memoryLine } from "@talos/client/lib/proposals";
+import { isRightHand, rightHandOf } from "@talos/client/lib/right-hand";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, ScrollView, StyleSheet, TextInput, View } from "react-native";

@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { planState, planWindows } from "@dougbot/ui/plan-state";
+import type { PubSub } from "@talos/adapters";
+import { planState, planWindows } from "@talos/ui/plan-state";
 import { ago, zoneOf } from "./context";
 import { defaultAccountLabel } from "./machine-accounts";
 import { type AgentPlanUsageView, type ApiAgentUsage, agentUsageFor, type PlanAccountUsage } from "./plan-usage";

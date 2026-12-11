@@ -1,4 +1,4 @@
-import type { KanbanAuthor, KanbanBoard, KanbanCard, KanbanCardPatch, KanbanFieldDef } from "@dougbot/client";
+import type { KanbanAuthor, KanbanBoard, KanbanCard, KanbanCardPatch, KanbanFieldDef } from "@talos/client";
 import {
   cardOf,
   checklistCount,
@@ -12,9 +12,9 @@ import {
   useMembers,
   useRemoveKanbanComment,
   useUpdateKanbanCard,
-} from "@dougbot/client";
-import { listsAgent } from "@dougbot/client/lib/audience";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { listsAgent } from "@talos/client/lib/audience";
+import { can } from "@talos/client/lib/permissions";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

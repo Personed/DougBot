@@ -1,4 +1,4 @@
-import type { Database } from "@dougbot/db";
+import type { Database } from "@talos/db";
 import type { JobDeps } from "./jobs";
 
 /**

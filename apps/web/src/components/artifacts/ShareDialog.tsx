@@ -1,11 +1,11 @@
-import type { Artifact, ArtifactSharing } from "@dougbot/client";
-import { keys, useRoles, useSetArtifactSharing } from "@dougbot/client";
-import { CONVERSATION_ONLY, livesInPrivate, onlyItsConversation, toggledSharing } from "@dougbot/client/lib/drive";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { rolePicksInSight } from "@dougbot/client/lib/personal-view";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import type { Artifact, ArtifactSharing } from "@talos/client";
+import { keys, useRoles, useSetArtifactSharing } from "@talos/client";
+import { CONVERSATION_ONLY, livesInPrivate, onlyItsConversation, toggledSharing } from "@talos/client/lib/drive";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames } from "@talos/client/lib/format";
+import { rolePicksInSight } from "@talos/client/lib/personal-view";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Avatar,
   Button,
@@ -18,7 +18,7 @@ import {
   OptionCard,
   RoleMark,
   SearchSelect,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

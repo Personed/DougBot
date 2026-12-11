@@ -1,4 +1,4 @@
-import type { LiveKind, LiveRef, LiveSelection } from "@dougbot/client";
+import type { LiveKind, LiveRef, LiveSelection } from "@talos/client";
 
 /**
  * A live file's own conversation on the phone (ADR 0199), the pure part: the line under the file (who took part, an

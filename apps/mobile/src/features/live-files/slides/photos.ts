@@ -1,4 +1,4 @@
-import { type LiveAsset, useUploadAsset } from "@dougbot/client";
+import { type LiveAsset, useUploadAsset } from "@talos/client";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

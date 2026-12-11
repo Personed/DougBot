@@ -1,6 +1,6 @@
-import type { LocaleState } from "@dougbot/client/lib/locale-sync";
-import { type AppLocale, isAppLocale, LOCALE_CODES } from "@dougbot/i18n/locale";
-import { fillPluralGaps, type LocaleStrings } from "@dougbot/i18n/plurals";
+import type { LocaleState } from "@talos/client/lib/locale-sync";
+import { type AppLocale, isAppLocale, LOCALE_CODES } from "@talos/i18n/locale";
+import { fillPluralGaps, type LocaleStrings } from "@talos/i18n/plurals";
 import { getLocales } from "expo-localization";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -13,20 +13,20 @@ import { readValueSync, writeValue } from "@/lib/storage";
  * first `require`, so the phone starts with English and its own language parsed.
  */
 const SHARED: Record<AppLocale, () => LocaleStrings> = {
-  en: () => require("@dougbot/i18n/en").en,
-  "pt-BR": () => require("@dougbot/i18n/pt-BR").ptBR,
-  es: () => require("@dougbot/i18n/locales/es.json"),
-  fr: () => require("@dougbot/i18n/locales/fr.json"),
-  de: () => require("@dougbot/i18n/locales/de.json"),
-  it: () => require("@dougbot/i18n/locales/it.json"),
-  nl: () => require("@dougbot/i18n/locales/nl.json"),
-  ja: () => require("@dougbot/i18n/locales/ja.json"),
-  ko: () => require("@dougbot/i18n/locales/ko.json"),
-  "zh-Hans": () => require("@dougbot/i18n/locales/zh-Hans.json"),
-  id: () => require("@dougbot/i18n/locales/id.json"),
-  tr: () => require("@dougbot/i18n/locales/tr.json"),
-  pl: () => require("@dougbot/i18n/locales/pl.json"),
-  ru: () => require("@dougbot/i18n/locales/ru.json"),
+  en: () => require("@talos/i18n/en").en,
+  "pt-BR": () => require("@talos/i18n/pt-BR").ptBR,
+  es: () => require("@talos/i18n/locales/es.json"),
+  fr: () => require("@talos/i18n/locales/fr.json"),
+  de: () => require("@talos/i18n/locales/de.json"),
+  it: () => require("@talos/i18n/locales/it.json"),
+  nl: () => require("@talos/i18n/locales/nl.json"),
+  ja: () => require("@talos/i18n/locales/ja.json"),
+  ko: () => require("@talos/i18n/locales/ko.json"),
+  "zh-Hans": () => require("@talos/i18n/locales/zh-Hans.json"),
+  id: () => require("@talos/i18n/locales/id.json"),
+  tr: () => require("@talos/i18n/locales/tr.json"),
+  pl: () => require("@talos/i18n/locales/pl.json"),
+  ru: () => require("@talos/i18n/locales/ru.json"),
 };
 
 const bundle = (code: AppLocale) =>

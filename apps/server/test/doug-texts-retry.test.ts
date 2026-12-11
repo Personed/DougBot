@@ -2,9 +2,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:te
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createWalletRelayClient, WalletRelayUnreachableError } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createWalletRelayClient, WalletRelayUnreachableError } from "@talos/adapters";
+import type { Database } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   type DougTeamTexts,
   dougTeamTexts,
@@ -13,7 +13,7 @@ import {
   sealHouseBundle,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { dougTextsRetryDelay, unlockDougTextsThroughRelay } from "../src/doug-texts-unlock";
 import type { Logger } from "../src/logger";
 

@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, isNull, schema } from "@dougbot/db";
+import { and, desc, type Executor, eq, isNull, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { ValidationError } from "./errors";

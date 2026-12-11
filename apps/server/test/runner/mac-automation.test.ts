@@ -24,9 +24,9 @@ describe("MacAutomationRunner", () => {
     };
     const runner = new MacAutomationRunner({ platform: "darwin", exec });
 
-    const res = await runner.openApp({ app: "Calendar", urlOrFile: "https://dougbot.app" });
+    const res = await runner.openApp({ app: "Calendar", urlOrFile: "https://talos.app" });
     expect(res).toEqual({ opened: true, app: "Calendar" });
-    expect(calls).toEqual([{ file: "/usr/bin/open", args: ["-a", "Calendar", "https://dougbot.app"] }]);
+    expect(calls).toEqual([{ file: "/usr/bin/open", args: ["-a", "Calendar", "https://talos.app"] }]);
 
     await expect(runner.openApp({ app: "-e" })).rejects.toBeInstanceOf(RunnerError);
     await expect(runner.openApp({ app: "Notes\0bad" })).rejects.toMatchObject({ code: "bad_request" });
@@ -172,8 +172,8 @@ describe("AcCaffeinate & LaunchAgent persistence", () => {
     expect(label).toBe(`${DESKTOP_LAUNCHD_PREFIX}home-123`);
     const plist = desktopLaunchAgentPlist(
       {
-        runtime: "/Applications/DougBot.app/Contents/MacOS/agentes-runner",
-        home: "/Users/alice/Library/Application Support/DougBot/homes/home-123",
+        runtime: "/Applications/TALOS.app/Contents/MacOS/agentes-runner",
+        home: "/Users/alice/Library/Application Support/TALOS/homes/home-123",
       },
       "home-123",
     );

@@ -1,5 +1,5 @@
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { mayAsk } from "@talos/client/lib/audience";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";

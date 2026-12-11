@@ -18,7 +18,7 @@ ways, session resumption and usage by token. Its protocol is Google's own, not O
 2. **Whose key.** The workspace's own Gemini key (its default `gemini` credential in `provider_credentials`) pays
    first, and the session row says `paid_by = own`. Otherwise the server's `LIVE_VOICE_GEMINI_KEY` pays
    (`paid_by = platform`). With neither, picking it fails with `live_voice.no_gemini_key`, and the settings link to
-   adding a key. The model is `GEMINI_LIVE_MODEL`, with a pinned default in `@dougbot/providers/live-voice`.
+   adding a key. The model is `GEMINI_LIVE_MODEL`, with a pinned default in `@talos/providers/live-voice`.
 3. **Through this server's relay, like the house voice.** The app's audio goes over `/api/live-voice/relay?ticket=` to
    this server, which opens the Live API socket with the key in the `x-goog-api-key` header (`bunGeminiSocket`). The key
    never reaches an app or an address. `geminiSession` (`packages/engine/src/live-voice-gemini.ts`) translates Gemini's

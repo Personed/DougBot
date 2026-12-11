@@ -1,9 +1,9 @@
-import { keys, useAuthConfig, useWorkspaceLimits } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { membersFull, membersFullText, membersFullWho, STORAGE_NEAR, storageLevel } from "@dougbot/client/lib/limits";
-import { can } from "@dougbot/client/lib/permissions";
-import { Meter, SettingNote, SettingRow } from "@dougbot/ui";
+import { keys, useAuthConfig, useWorkspaceLimits } from "@talos/client";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { formatBytes } from "@talos/client/lib/files";
+import { membersFull, membersFullText, membersFullWho, STORAGE_NEAR, storageLevel } from "@talos/client/lib/limits";
+import { can } from "@talos/client/lib/permissions";
+import { Meter, SettingNote, SettingRow } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

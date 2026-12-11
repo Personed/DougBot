@@ -1,7 +1,7 @@
 import { isUuid } from "./format";
 import { PORTAL_CARD_ID } from "./portal-keys";
 
-/** A block's place to open (`BlockOpen` in `@dougbot/ui/blocks/spec`, which this package doesn't import). */
+/** A block's place to open (`BlockOpen` in `@talos/ui/blocks/spec`, which this package doesn't import). */
 export interface BlockOpen {
   place: string;
   id?: string;

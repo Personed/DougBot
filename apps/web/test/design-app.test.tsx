@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { LiveWork, Run, RunStep } from "@dougbot/client";
-import { agentStateIn, agentStateOfRun, type LiveRun } from "@dougbot/client";
-import { workFromSteps, workHeader } from "@dougbot/client/lib/work";
+import type { LiveWork, Run, RunStep } from "@talos/client";
+import { agentStateIn, agentStateOfRun, type LiveRun } from "@talos/client";
+import { workFromSteps, workHeader } from "@talos/client/lib/work";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { LiveTools, SavedTools } from "@/components/ToolCalls";
 import { createI18n } from "@/i18n";

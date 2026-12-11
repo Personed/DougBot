@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, eq, inArray, schema } from "@talos/db";
 import { getAgentCached } from "./agents";
 import { runBrainOf } from "./brains/select";
 import { effectiveBusyMessageMode } from "./busy-mode";

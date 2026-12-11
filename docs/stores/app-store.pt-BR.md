@@ -5,14 +5,14 @@ mude a linha aqui quando o app mudar.
 
 ## Nome, subtítulo, texto promocional, palavras-chave
 
-- **Nome (30):** DougBot
+- **Nome (30):** TALOS
 - **Subtítulo (30):** Pessoas e agentes de IA juntos
 - **Texto promocional (170):** Converse com seu time e com seus agentes de IA num só lugar. Passe tarefas, acompanhe o que eles fazem, aprove o que importa e fale por voz ou texto, do celular.
 - **Palavras-chave (100):** chat de equipe,agentes de ia,assistente,workspace,tarefas,wiki,mensagens de voz,automação,equipe
 
 ## Descrição
 
-O DougBot é um espaço de trabalho onde pessoas e agentes de IA trabalham juntos, como um chat de equipe em que alguns colegas são agentes.
+O TALOS é um espaço de trabalho onde pessoas e agentes de IA trabalham juntos, como um chat de equipe em que alguns colegas são agentes.
 
 **Converse com seus agentes como com colegas.** Mencione um agente num canal ou mande mensagem direto para ele. Ele responde, faz o trabalho com as ferramentas e contas que o seu workspace deu a ele e conta o que fez.
 
@@ -25,13 +25,13 @@ O DougBot é um espaço de trabalho onde pessoas e agentes de IA trabalham junto
 - Chamadas de voz com seu time e com seus agentes
 - Notificações na tela de bloqueio quando um agente precisa de você
 
-**Seu servidor, sua escolha.** Use o servidor do DougBot ou conecte o app a um servidor que a sua empresa mantém.
+**Seu servidor, sua escolha.** Use o servidor do TALOS ou conecte o app a um servidor que a sua empresa mantém.
 
 **Feito para espaços compartilhados.** Denuncie qualquer mensagem, de uma pessoa ou de um agente, e bloqueie uma pessoa pelo perfil dela. Apague a sua conta pelo app quando quiser.
 
 As respostas dos agentes de IA são geradas por modelos de IA e podem estar erradas. Confira o que importa antes de confiar.
 
-O DougBot exige uma conta. Entre com e-mail, Apple ou Google.
+O TALOS exige uma conta. Entre com e-mail, Apple ou Google.
 
 ## Categoria e classificação
 
@@ -46,10 +46,10 @@ O DougBot exige uma conta. Entre com e-mail, Apple ou Google.
 
 ## Links
 
-- **URL da Política de Privacidade:** `{{https://dougbot.app/privacidade}}`
-- **Termos de Uso (EULA):** `{{https://dougbot.app/termos}}` (o app mostra os dois nas telas de entrada)
+- **URL da Política de Privacidade:** `{{https://talos.app/privacidade}}`
+- **Termos de Uso (EULA):** `{{https://talos.app/termos}}` (o app mostra os dois nas telas de entrada)
 - **URL de suporte:** `{{página ou endereço de suporte}}`
-- **URL de marketing:** `{{https://dougbot.app}}`
+- **URL de marketing:** `{{https://talos.app}}`
 
 ## Privacidade do app ("rótulo de privacidade")
 
@@ -71,10 +71,10 @@ Não coletados: contatos, localização, saúde, dados financeiros, histórico d
 ## Notas para a revisão (App Review Information)
 
 - **Entrada obrigatória:** sim. Conta de demonstração: `{{e-mail de demonstração}}` / `{{senha de demonstração}}`, já membro de um workspace chamado `{{nome do workspace}}` que tem um agente de IA configurado, para o revisor conversar com ele.
-- Na primeira abertura o app pergunta onde fica o DougBot. Toque em **"Já tenho conta no dougbot.app"**, no pé da tela.
+- Na primeira abertura o app pergunta onde fica o TALOS. Toque em **"Já tenho conta no talos.app"**, no pé da tela.
 - **Conteúdo de IA:** as respostas com o nome de um agente são geradas por modelos de IA. Podem ser denunciadas (segure a mensagem e toque em Denunciar). Uma pessoa pode ser bloqueada em Membros (toque na pessoa e em Bloquear). Quem é bloqueado não consegue escrever para quem bloqueou, e as mensagens dele nos canais ficam recolhidas.
 - **Apagar a conta:** Você, depois Conta, depois Apagar conta.
 - **Permissões:** câmera (fotos, QR codes), microfone (mensagens e chamadas de voz), fotos (escolher uma imagem) e notificações. Todas são pedidas só quando o recurso é usado.
 - **Entrar com a Apple** aparece ao lado de Google e e-mail.
 - **Criptografia:** só o HTTPS do sistema (`ITSAppUsesNonExemptEncryption` é falso).
-- **Live Activities:** quando você manda trabalho para um agente, o andamento aparece na tela bloqueada e na Dynamic Island (o que ele está fazendo, os passos do plano, uma pergunta dele com as respostas em botões, o que ele entregou). Elas podem ser desligadas nos Ajustes do iPhone, DougBot, Live Activities.
+- **Live Activities:** quando você manda trabalho para um agente, o andamento aparece na tela bloqueada e na Dynamic Island (o que ele está fazendo, os passos do plano, uma pergunta dele com as respostas em botões, o que ele entregou). Elas podem ser desligadas nos Ajustes do iPhone, TALOS, Live Activities.

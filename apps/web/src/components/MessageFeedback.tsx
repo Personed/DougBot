@@ -1,7 +1,7 @@
-import type { ReactionCount } from "@dougbot/client";
-import { useCorrectMessage } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Textarea } from "@dougbot/ui";
+import type { ReactionCount } from "@talos/client";
+import { useCorrectMessage } from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Textarea } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";

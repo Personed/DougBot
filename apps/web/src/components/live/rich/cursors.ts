@@ -1,4 +1,4 @@
-import { readPeerState } from "@dougbot/live/awareness";
+import { readPeerState } from "@talos/live/awareness";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { absolutePositionToRelativePosition, relativePositionToAbsolutePosition, ySyncPluginKey } from "y-prosemirror";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, asc, eq, schema } from "@dougbot/db";
+import { and, asc, eq, schema } from "@talos/db";
 import {
   addRunStep,
   afterTurnDone,

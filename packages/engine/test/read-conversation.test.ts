@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type RealtimeEvent, userTopic } from "@dougbot/adapters";
-import { and, countQueries, eq, schema } from "@dougbot/db";
+import { type RealtimeEvent, userTopic } from "@talos/adapters";
+import { and, countQueries, eq, schema } from "@talos/db";
 import {
   addChannelMember,
   markChannelRead,

@@ -33,7 +33,7 @@ const root = document.getElementById("root") as HTMLElement;
 await loadLanguage();
 reloadOnLanguageChange();
 document.documentElement.lang ||= chrome.i18n.getUILanguage();
-document.title = `DougBot — ${t("settingsPage")}`;
+document.title = `TALOS — ${t("settingsPage")}`;
 followTheme();
 
 let advancedOpen = false;
@@ -155,8 +155,8 @@ function buildServerSection(snapshot: WorkerSnapshot): HTMLElement {
   const input = el("input", {
     type: "url",
     className: "text-input",
-    value: snapshot.server ?? "https://dougbot.app",
-    placeholder: "https://dougbot.app",
+    value: snapshot.server ?? "https://talos.app",
+    placeholder: "https://talos.app",
     spellcheck: false,
   });
   const note = el("p", { className: "note" }, serverFeedback);

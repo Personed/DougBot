@@ -1,4 +1,4 @@
-import type { Mission, MissionControl, ThreadInfo } from "@dougbot/client";
+import type { Mission, MissionControl, ThreadInfo } from "@talos/client";
 import {
   cacheMission,
   useMachines,
@@ -8,8 +8,8 @@ import {
   useMissionPlan,
   useRequestJoin,
   useThreadTasks,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   formatSpan,
   isOpenMission,
@@ -18,9 +18,9 @@ import {
   missionTasks,
   planCells,
   planCellTitles,
-} from "@dougbot/client/lib/missions";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { AvatarStack, Button, Icon, Menu, MenuItem, MenuSeparator } from "@dougbot/ui";
+} from "@talos/client/lib/missions";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { AvatarStack, Button, Icon, Menu, MenuItem, MenuSeparator } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

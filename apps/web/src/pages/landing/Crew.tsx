@@ -1,13 +1,13 @@
-import { BotFace, type DougBotNome, type DougBotOpcoes, Icon } from "@dougbot/ui";
+import { BotFace, Icon, type TALOSNome, type TALOSOpcoes } from "@talos/ui";
 import { type CSSProperties, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { smooth, useScrollFrame } from "./motion";
 
 /** The team as the identity draws it (IDENTIDADE.md §6), in the order the page shows them. */
-const CREW: DougBotNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "junin"];
-const BOTS = Object.fromEntries(CREW.map((b) => [b, { bot: b }])) as Record<DougBotNome, DougBotOpcoes>;
+const CREW: TALOSNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "junin"];
+const BOTS = Object.fromEntries(CREW.map((b) => [b, { bot: b }])) as Record<TALOSNome, TALOSOpcoes>;
 /** The names stay the identity's own in every language. */
-const NAMES: Record<DougBotNome, string> = {
+const NAMES: Record<TALOSNome, string> = {
   doug: "Doug",
   rosa: "Rosa",
   sony: "Sony",
@@ -17,7 +17,7 @@ const NAMES: Record<DougBotNome, string> = {
   junin: "Junin",
 };
 /** Each bot's own color (IDENTIDADE.md §6), the light its card and the stage behind take while it is in front. */
-const TONES: Record<DougBotNome, string> = {
+const TONES: Record<TALOSNome, string> = {
   doug: "156 250 5",
   rosa: "236 72 153",
   sony: "34 211 238",
@@ -60,7 +60,7 @@ export function Crew() {
     });
     const now = Math.round(at);
     setActive(now);
-    el.style.setProperty("--tone", TONES[CREW[now] as DougBotNome]);
+    el.style.setProperty("--tone", TONES[CREW[now] as TALOSNome]);
   }, []);
   useScrollFrame(section, frame, true);
 
@@ -119,7 +119,7 @@ export function Crew() {
 }
 
 /** A small picture of each bot's work, drawn from the product's own pieces: decoration beside its words. */
-function Demo({ bot }: { bot: DougBotNome }) {
+function Demo({ bot }: { bot: TALOSNome }) {
   const { t } = useTranslation();
   const k = `companies.landing.team.demo.${bot}`;
   const say = (key: string) => t(`${k}.${key}` as never);

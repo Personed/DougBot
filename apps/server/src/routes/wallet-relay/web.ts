@@ -1,8 +1,8 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { assertPublicHttpsUrl, privateServerAllowed, type ResolveHost } from "@dougbot/engine/net-guard";
-import { GOOGLE_FIELDS, GOOGLE_TEXT_SEARCH_NANO_USD } from "@dougbot/engine/places";
-import type { WalletServiceId } from "@dougbot/engine/wallet/services";
-import { BRAVE_SEARCH_NANO_USD, FIRECRAWL_SCRAPE_NANO_USD } from "@dougbot/engine/web-tools";
+import { assertPublicHttpsUrl, privateServerAllowed, type ResolveHost } from "@talos/engine/net-guard";
+import { GOOGLE_FIELDS, GOOGLE_TEXT_SEARCH_NANO_USD } from "@talos/engine/places";
+import type { WalletServiceId } from "@talos/engine/wallet/services";
+import { BRAVE_SEARCH_NANO_USD, FIRECRAWL_SCRAPE_NANO_USD } from "@talos/engine/web-tools";
 import type { Context } from "hono";
 import {
   relayError,
@@ -19,9 +19,9 @@ import {
  * (Brave), `POST web/scrape`, `web/map`, `web/crawl`, `GET` and `DELETE web/crawl/:id` (the hosted Firecrawl) and
  * `POST places/search` (Google Places Text Search), each served only where this server has that house key.
  *
- * Every route: the workspace in `x-dougbot-org`, the call's price held against its wallet before anything is sent (§6:
+ * Every route: the workspace in `x-talos-org`, the call's price held against its wallet before anything is sent (§6:
  * 402 `no_credit` when the wallet can't cover it, so calls at once never spend the same credits), the call made with
- * the house key in the shape DougBot's own tools make it, the answer in the provider's own shape (so the installation
+ * the house key in the shape TALOS's own tools make it, the answer in the provider's own shape (so the installation
  * reads it with the parser it uses for a key of its own), the provider's cost charged beside it by `charges.charge`
  * under the call's own key, and the hold let go once that charge is written. An address is checked here against the
  * same public-address guard the tools use, never trusting the installation's; options are capped and pinned; a
@@ -105,9 +105,9 @@ export function crawlFollowDelay(ageMs: number): number {
 }
 /**
  * The most crawls the relay follows at once, for every installation together (per relay process, like Jev's budget):
- * each is up to 15 pages on the account DougBot's own workspaces scrape with, which Firecrawl serves on a plan's few
+ * each is up to 15 pages on the account TALOS's own workspaces scrape with, which Firecrawl serves on a plan's few
  * concurrent browsers (25 on its Standard plan), so ten keep at most 150 of the installations' pages queued ahead of
- * DougBot's own scrapes and at most two status reads a second on the key. A crawl past it is refused before anything
+ * TALOS's own scrapes and at most two status reads a second on the key. A crawl past it is refused before anything
  * is held or sent (503, retryable): the installation's tools then read the pages another way.
  */
 export const WALLET_RELAY_CRAWLS_AT_ONCE = 10;
@@ -546,7 +546,7 @@ export function walletRelayWebRoutes(deps: WalletRelayDeps) {
   }
 
   function crawlMac(c: Ctx, id: string) {
-    return createHmac("sha256", deps.config.DOUGBOT_SECRET)
+    return createHmac("sha256", deps.config.TALOS_SECRET)
       .update(`wallet-relay:crawl:${c.get("installation").id}:${c.get("wallet")}:${id}`)
       .digest("base64url")
       .slice(0, 32);

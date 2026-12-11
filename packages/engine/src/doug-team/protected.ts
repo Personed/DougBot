@@ -11,7 +11,7 @@ import {
   or,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { DOUG_RIGHT_HAND, dougAgent, dougAgents, dougSkills } from "./index";
 import { dougSkillHere, dougTeamAwaySince, dougTeamTexts, dougTeamTextsLoaded, onDougTeamTexts } from "./texts";
 

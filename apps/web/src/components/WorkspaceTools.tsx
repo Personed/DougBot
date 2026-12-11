@@ -1,7 +1,7 @@
-import { useSettings, useUpdateSettings, useWhatsApp } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { WORKSPACE_TOOLS, type WorkspaceTool } from "@dougbot/client/lib/sidebar-items";
-import { Card, CardHeader, Icon, Switch } from "@dougbot/ui";
+import { useSettings, useUpdateSettings, useWhatsApp } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { WORKSPACE_TOOLS, type WorkspaceTool } from "@talos/client/lib/sidebar-items";
+import { Card, CardHeader, Icon, Switch } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useMarketplaceWords } from "./marketplace/words";
 import { useOrg } from "./org-context";

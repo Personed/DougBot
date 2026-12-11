@@ -14,8 +14,8 @@ import {
   type WhatsAppAccount,
   type WhatsAppChat,
   type WhatsAppQuickReply,
-} from "@dougbot/client";
-import { clockAt } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { clockAt } from "@talos/client/lib/format";
 import {
   Button,
   Dialog,
@@ -31,7 +31,7 @@ import {
   SearchInput,
   Spinner,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

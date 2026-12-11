@@ -1,6 +1,6 @@
-import { useNotificationCount, useOverview, useSidebarItems, useWaitingOnMe } from "@dougbot/client";
-import { inSidebarList, sidebarPlace } from "@dougbot/client/lib/sidebar-items";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { useNotificationCount, useOverview, useSidebarItems, useWaitingOnMe } from "@talos/client";
+import { inSidebarList, sidebarPlace } from "@talos/client/lib/sidebar-items";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useOrg } from "@/components/org-context";
 
 /**

@@ -1,5 +1,5 @@
-import { and, type Executor, eq, notInArray, type SQL, schema, sql } from "@dougbot/db";
-import { PROVIDERS, type ProviderCause, ProviderError, providerCause, withoutModelNames } from "@dougbot/providers";
+import { and, type Executor, eq, notInArray, type SQL, schema, sql } from "@talos/db";
+import { PROVIDERS, type ProviderCause, ProviderError, providerCause, withoutModelNames } from "@talos/providers";
 import { BRAIN_NAMES, type ComputerBrainKind, planName } from "./brains/types";
 import { cutText, pgSafeJson } from "./format";
 import { GUARDRAIL_PAUSED_ERROR, type GuardrailPauseMatch } from "./guardrails";

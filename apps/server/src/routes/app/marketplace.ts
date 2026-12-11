@@ -1,5 +1,6 @@
-import { submitListingToFeed } from "@dougbot/engine/marketplace/feed-client";
-import { installMarketplaceOperation, OPERATION_PROJECT_MAX } from "@dougbot/engine/marketplace/operations";
+import { createRoute, z } from "@hono/zod-openapi";
+import { submitListingToFeed } from "@talos/engine/marketplace/feed-client";
+import { installMarketplaceOperation, OPERATION_PROJECT_MAX } from "@talos/engine/marketplace/operations";
 import {
   deleteMarketplaceListing,
   importMarketplaceBot,
@@ -9,7 +10,7 @@ import {
   previewBotPublish,
   publishBotToMarketplace,
   publishSkillToMarketplace,
-} from "@dougbot/engine/marketplace/service";
+} from "@talos/engine/marketplace/service";
 import {
   publishMarketplaceListingVersion,
   setMarketplaceAgentAutoUpdate,
@@ -17,9 +18,8 @@ import {
   syncMarketplaceAgent,
   syncMarketplaceSkill,
   syncOrgMarketplaceInstalls,
-} from "@dougbot/engine/marketplace/sync";
-import { MARKETPLACE_CATEGORIES } from "@dougbot/engine/marketplace/types";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/marketplace/sync";
+import { MARKETPLACE_CATEGORIES } from "@talos/engine/marketplace/types";
 import { marketplaceFeedSourceOf } from "../../marketplace-feed";
 import {
   type AppDeps,
@@ -87,7 +87,7 @@ const MarketplaceFeedSubmission = z
   })
   .openapi("MarketplaceFeedSubmission", {
     description:
-      "Where this workspace's listing stands on its way to every DougBot server (docs/adr/doug-0151-marketplace-feed.md).",
+      "Where this workspace's listing stands on its way to every TALOS server (docs/adr/doug-0151-marketplace-feed.md).",
   });
 
 const MarketplaceBotView = z
@@ -666,7 +666,7 @@ export function marketplaceRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/marketplace/listings/{listingId}/feed",
       tags,
       security,
-      summary: "Send a workspace listing to every DougBot server, through the Marketplace feed's review",
+      summary: "Send a workspace listing to every TALOS server, through the Marketplace feed's review",
       description:
         "Its publisher or an agent manager (docs/adr/doug-0151-marketplace-feed.md). The listing goes to the feed's review queue; once a person there approves it, every server that reads the feed offers it, and its later versions follow it there by themselves. 400 `marketplace_feed.off` on a server that reads no feed.",
       request: { params: ListingParams },

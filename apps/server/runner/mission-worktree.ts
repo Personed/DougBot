@@ -11,11 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import type {
-  MachineReplies,
-  MissionWorktreeEnsured,
-  MissionWorktreeRequest,
-} from "@dougbot/adapters/machine-protocol";
+import type { MachineReplies, MissionWorktreeEnsured, MissionWorktreeRequest } from "@talos/adapters/machine-protocol";
 import { RunnerError } from "./errors";
 import { CONFIG_LIST_ARGS, HARDENED_GIT_ARGS, unsafeConfigMessage, unsafeRepoConfig } from "./git-guard";
 import { isInside, normalizeRequestPath, resolveInWorkspace } from "./paths";

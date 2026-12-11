@@ -25,7 +25,7 @@ public struct DougCallAttributes: ActivityAttributes {
   /// The agent: its face is the app's drawing of it, in the app group (docs/adr/doug-0021-lock-screen.md, addendum
   /// 2026-12-04). "": its initial on its color.
   public var agentId: String
-  /// The product's name ("DougBot", or a client's own), on the card's top line.
+  /// The product's name ("TALOS", or a client's own), on the card's top line.
   public var brand: String
 
   public init(agentName: String, agentColor: String, startedAt: Date, agentId: String, brand: String) {

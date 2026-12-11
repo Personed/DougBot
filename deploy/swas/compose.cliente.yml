@@ -1,4 +1,4 @@
-# Um cliente do DougBot: o servidor, o Postgres só dele (com pgvector) e uma rede só dele.
+# Um cliente do TALOS: o servidor, o Postgres só dele (com pgvector) e uma rede só dele.
 # O doug-cliente copia este arquivo para /opt/doug-clientes/<codigo>-<slug>/compose.yml e
 # escreve o .env ao lado (de cliente.env.example). Não edite a cópia à mão: mude este modelo
 # e rode `doug-cliente compose <codigo>`, que reinstala o compose.yml do cliente e acrescenta ao

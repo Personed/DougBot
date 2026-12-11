@@ -34,7 +34,7 @@ test("pairs with the code from a private file, then keeps the runner running in 
   const fake = fakeSpawn(0);
   const launcher = createProcessSandboxLauncher({
     root,
-    serverUrl: "https://dougbot.example",
+    serverUrl: "https://talos.example",
     command: ["agentes-runner"],
     spawn: fake.spawn,
   });
@@ -44,7 +44,7 @@ test("pairs with the code from a private file, then keeps the runner running in 
     "agentes-runner",
     "pair",
     "--server",
-    "https://dougbot.example",
+    "https://talos.example",
     "--enroll-file",
     p.enroll,
     "--dir",

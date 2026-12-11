@@ -12,28 +12,28 @@ import {
   STREAM_LIMITS,
   type Unsubscribe,
   userTopic,
-} from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
-import { requireBrowserAccess } from "@dougbot/engine/browser/handoff";
-import { type BrowserLive, browserFrameBase64, browserFrameBytes, type LiveWatch } from "@dougbot/engine/browser/live";
-import { profileIdOfKey, requireProfileWatcher } from "@dougbot/engine/browser/profiles";
-import type { BrowserFrameMessage } from "@dougbot/engine/browser/types";
-import { requireChannelAccess } from "@dougbot/engine/channels";
-import { ForbiddenError, NotFoundError } from "@dougbot/engine/errors";
-import { type OrgEvent, publishTyping } from "@dougbot/engine/events";
-import { activityAudience } from "@dougbot/engine/follows";
-import { HOUSE_RELAY_PATH, houseRelayWaiting, type LiveVoiceDeps, openHouseRelay } from "@dougbot/engine/live-voice";
-import { announcePresence, isConnected } from "@dougbot/engine/member-status";
-import { getMembership, touchLastSeen } from "@dougbot/engine/organizations";
+} from "@talos/adapters";
+import type { Config } from "@talos/config";
+import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@talos/db";
+import { requireBrowserAccess } from "@talos/engine/browser/handoff";
+import { type BrowserLive, browserFrameBase64, browserFrameBytes, type LiveWatch } from "@talos/engine/browser/live";
+import { profileIdOfKey, requireProfileWatcher } from "@talos/engine/browser/profiles";
+import type { BrowserFrameMessage } from "@talos/engine/browser/types";
+import { requireChannelAccess } from "@talos/engine/channels";
+import { ForbiddenError, NotFoundError } from "@talos/engine/errors";
+import { type OrgEvent, publishTyping } from "@talos/engine/events";
+import { activityAudience } from "@talos/engine/follows";
+import { HOUSE_RELAY_PATH, houseRelayWaiting, type LiveVoiceDeps, openHouseRelay } from "@talos/engine/live-voice";
+import { announcePresence, isConnected } from "@talos/engine/member-status";
+import { getMembership, touchLastSeen } from "@talos/engine/organizations";
 import {
   openPhoneRelay,
   PHONE_RELAY_PATH,
   type PhoneRelayClient,
   phoneRelayWaiting,
-} from "@dougbot/engine/phone-call-relay";
-import { closesWorkspace, readRefusal } from "@dougbot/engine/standing";
-import { adminChannelSql, fileConversationReaderSql, taskReaderSql } from "@dougbot/engine/task-access";
+} from "@talos/engine/phone-call-relay";
+import { closesWorkspace, readRefusal } from "@talos/engine/standing";
+import { adminChannelSql, fileConversationReaderSql, taskReaderSql } from "@talos/engine/task-access";
 import type { Auth, SessionUser } from "../auth";
 import type { Logger } from "../logger";
 import { allowedOrigins, requestOriginAllowed } from "../routes/app/context";

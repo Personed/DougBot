@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema, sql } from "@dougbot/db";
-import { EXTRA_COLUMNS } from "@dougbot/db/testing";
-import type { ModelRequest } from "@dougbot/providers";
+import { eq, schema, sql } from "@talos/db";
+import { EXTRA_COLUMNS } from "@talos/db/testing";
+import type { ModelRequest } from "@talos/providers";
 import { drainOutbox, openDm, runRoutineNow } from "../src";
 import { routineReportParts } from "../src/hand-off";
 import { routineNameOf } from "../src/routines";

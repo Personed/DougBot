@@ -1,5 +1,5 @@
-import { tooLongText } from "@dougbot/client/lib/message-length";
-import { Icon } from "@dougbot/ui";
+import { tooLongText } from "@talos/client/lib/message-length";
+import { Icon } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 
 /**

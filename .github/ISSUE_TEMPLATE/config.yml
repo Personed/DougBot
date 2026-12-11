@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/DougBotAPP/dougbot/security/advisories/new
+    url: https://github.com/TALOSAPP/talos/security/advisories/new
     about: Report it privately, never in a public issue.
-  - name: Email the DougBot team
-    url: https://github.com/DougBotAPP/dougbot/blob/main/SUPPORT.md
-    about: For what doesn't fit a public issue, write to dev@dougbot.app.
-  - name: Have our team implement DougBot in your company
-    url: https://dougbot.app/#lista
-    about: Join the implementation list at dougbot.app.
+  - name: Email the TALOS team
+    url: https://github.com/TALOSAPP/talos/blob/main/SUPPORT.md
+    about: For what doesn't fit a public issue, write to dev@talos.app.
+  - name: Have our team implement TALOS in your company
+    url: https://talos.app/#lista
+    about: Join the implementation list at talos.app.

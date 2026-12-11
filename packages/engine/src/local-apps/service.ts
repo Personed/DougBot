@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import type { BlobStoreResolver, PubSub } from "@dougbot/adapters";
-import { and, desc, eq, inArray, rowsOf, schema, sql } from "@dougbot/db";
+import type { BlobStoreResolver, PubSub } from "@talos/adapters";
+import { and, desc, eq, inArray, rowsOf, schema, sql } from "@talos/db";
 import { type ArtifactDeps, getArtifact } from "../artifacts";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

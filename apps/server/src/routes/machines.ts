@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   CALIBRATION_AREAS,
   CALIBRATION_CAUSES,
@@ -14,17 +15,17 @@ import {
   CLI_MCP_TRANSPORTS,
   INSTALLABLE_CLIS,
   limitIp,
-} from "@dougbot/adapters";
-import { ARTIFACT_LIMITS } from "@dougbot/engine/artifacts";
-import { UUID } from "@dougbot/engine/authority";
-import { currentOrgLogo } from "@dougbot/engine/avatars";
-import { computerQueue } from "@dougbot/engine/computer-queue";
-import { safeEqual } from "@dougbot/engine/crypto";
-import { startLinkedDeviceCode } from "@dougbot/engine/device-links";
-import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
-import { openFilePull } from "@dougbot/engine/file-pulls";
-import { hostComputerState, hostKey, restoreHostComputer, syncHostComputer } from "@dougbot/engine/host-computer";
-import { allowMachineTool, askMachineTool, reduceMachineAccess } from "@dougbot/engine/machine-access";
+} from "@talos/adapters";
+import { ARTIFACT_LIMITS } from "@talos/engine/artifacts";
+import { UUID } from "@talos/engine/authority";
+import { currentOrgLogo } from "@talos/engine/avatars";
+import { computerQueue } from "@talos/engine/computer-queue";
+import { safeEqual } from "@talos/engine/crypto";
+import { startLinkedDeviceCode } from "@talos/engine/device-links";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { openFilePull } from "@talos/engine/file-pulls";
+import { hostComputerState, hostKey, restoreHostComputer, syncHostComputer } from "@talos/engine/host-computer";
+import { allowMachineTool, askMachineTool, reduceMachineAccess } from "@talos/engine/machine-access";
 import {
   applyCalibrationLevel,
   CALIBRATION_LEVELS,
@@ -33,14 +34,14 @@ import {
   setCalibrationArea,
   startMachineCalibration,
   undoCalibrationLevel,
-} from "@dougbot/engine/machine-calibration";
+} from "@talos/engine/machine-calibration";
 import {
   linkAccountMachine,
   listAccountPersonalMachines,
   listMachineLinks,
   unlinkAccountMachine,
-} from "@dougbot/engine/machine-channels";
-import { askMachineCliInstall, checkMachineClis, machineCliInstall } from "@dougbot/engine/machine-clis";
+} from "@talos/engine/machine-channels";
+import { askMachineCliInstall, checkMachineClis, machineCliInstall } from "@talos/engine/machine-clis";
 import {
   confirmDeviceCode,
   DeviceCodeLimitError,
@@ -48,31 +49,30 @@ import {
   getDeviceCode,
   pollDeviceToken,
   startDeviceCode,
-} from "@dougbot/engine/machine-device";
+} from "@talos/engine/machine-device";
 import {
   addMachineMcp,
   getMachineMcps,
   removeMachineMcp,
   setMachineMcpEnabled,
   syncMachineMcp,
-} from "@dougbot/engine/machine-mcps";
-import { listMachineOutages, moveAgentsFromMachine } from "@dougbot/engine/machine-outages";
-import { setMachinePause } from "@dougbot/engine/machine-pause";
+} from "@talos/engine/machine-mcps";
+import { listMachineOutages, moveAgentsFromMachine } from "@talos/engine/machine-outages";
+import { setMachinePause } from "@talos/engine/machine-pause";
 import {
   computerSetup,
   PROVISIONING_REASONS,
   PROVISIONING_STATES,
   PROVISIONING_STEPS,
-} from "@dougbot/engine/machine-provisioning";
+} from "@talos/engine/machine-provisioning";
 import {
   authenticateMachine,
   deleteMachine,
   listMachines,
   renameMachine,
   setAgentComputerTarget,
-} from "@dougbot/engine/machines";
-import { receiveMachineUpload } from "@dougbot/engine/uploads";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/machines";
+import { receiveMachineUpload } from "@talos/engine/uploads";
 import { installScript, withoutTrailingSlashes } from "../../runner/install-script";
 import { requestIp, requestLimitIp } from "../http/client-ip";
 import { apiError, domainErrorResponse, errorResponse } from "../http/errors";

@@ -1,4 +1,4 @@
-import type { AgentColorName, EyeStyle } from "@dougbot/ui/agent/engine";
+import type { AgentColorName, EyeStyle } from "@talos/ui/agent/engine";
 
 /** What the engine needs to draw an agent. */
 export interface AgentLookInput {
@@ -8,7 +8,7 @@ export interface AgentLookInput {
   accessory?: string;
   /** Optional: keeps this agent's idle life out of step with the others. */
   id?: string;
-  /** Who it is, for its DougBot (`botDoAgente`: the identity's bot by name or handle, else a free bot by its trade). */
+  /** Who it is, for its TALOS (`botDoAgente`: the identity's bot by name or handle, else a free bot by its trade). */
   name?: string;
   handle?: string;
   role?: string;
@@ -16,7 +16,7 @@ export interface AgentLookInput {
   builtin?: string | null;
   /** Its real photo (a backend path), shown instead of the drawing when it loads. */
   photo?: string | null;
-  /** The DougBot form picked for it: with one, the bot is drawn as picked (form, color, eyes, accessory). */
+  /** The TALOS form picked for it: with one, the bot is drawn as picked (form, color, eyes, accessory). */
   shape?: string;
   /** A free figure of the kit picked for it, drawn instead of `shape`. */
   figure?: string;

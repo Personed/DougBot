@@ -11,23 +11,22 @@
       },
     },
     "apps/desktop": {
-      "name": "@dougbot/desktop",
+      "name": "@talos/desktop",
       "version": "0.8.26",
       "dependencies": {
+        "@fontsource-variable/geist": "^5.3.1",
+        "@fontsource-variable/jetbrains-mono": "^5.3.0",
+        "@fontsource-variable/space-grotesk": "^5.3.1",
         "electron-updater": "6.8.11",
         "koffi": "3.3.5",
       },
       "devDependencies": {
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/client": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/ui": "workspace:*",
         "@electron/fuses": "1.8.0",
-        "@fontsource-variable/inter": "^5.3.0",
-        "@fontsource-variable/manrope": "^5.3.0",
-        "@fontsource-variable/martian-mono": "^5.3.0",
-        "@fontsource-variable/onest": "^5.3.1",
         "@resvg/resvg-js": "^2.6.2",
+        "@talos/adapters": "workspace:*",
+        "@talos/client": "workspace:*",
+        "@talos/i18n": "workspace:*",
+        "@talos/ui": "workspace:*",
         "@types/node": "^24.13.3",
         "@types/react": "^19.2.18",
         "@types/react-dom": "^19.2.7",
@@ -43,25 +42,19 @@
       },
     },
     "apps/extension": {
-      "name": "@dougbot/extension",
+      "name": "@talos/extension",
       "version": "0.3.9",
     },
     "apps/mobile": {
-      "name": "@dougbot/mobile",
+      "name": "@talos/mobile",
       "version": "0.0.0",
       "dependencies": {
         "@bacons/apple-targets": "5.0.0",
         "@better-auth/expo": "^1.7.10",
         "@config-plugins/react-native-webrtc": "15.0.2",
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/client": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
-        "@dougbot/ui": "workspace:*",
-        "@expo-google-fonts/inter": "^0.4.2",
+        "@expo-google-fonts/geist": "^0.4.2",
         "@expo-google-fonts/jetbrains-mono": "^0.4.1",
-        "@expo-google-fonts/manrope": "^0.4.3",
+        "@expo-google-fonts/space-grotesk": "^0.4.1",
         "@expo/metro-runtime": "~58.0.19",
         "@expo/ui": "~58.1.1",
         "@legendapp/list": "3.7.3",
@@ -69,6 +62,12 @@
         "@noble/curves": "^2.4.0",
         "@noble/hashes": "^2.4.0",
         "@shopify/react-native-skia": "2.14.0",
+        "@talos/adapters": "workspace:*",
+        "@talos/client": "workspace:*",
+        "@talos/i18n": "workspace:*",
+        "@talos/live": "workspace:*",
+        "@talos/tokens": "workspace:*",
+        "@talos/ui": "workspace:*",
         "@tanstack/react-query": "^5.104.1",
         "better-auth": "^1.7.10",
         "expo": "~58.1.2",
@@ -134,24 +133,24 @@
       },
     },
     "apps/server": {
-      "name": "@dougbot/server",
+      "name": "@talos/server",
       "version": "0.1.2",
       "dependencies": {
         "@better-auth/expo": "^1.7.7",
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/client": "workspace:*",
-        "@dougbot/config": "workspace:*",
-        "@dougbot/db": "workspace:*",
-        "@dougbot/engine": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/modules": "workspace:*",
-        "@dougbot/providers": "workspace:*",
-        "@dougbot/setup": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
-        "@dougbot/ui": "workspace:*",
         "@hono/zod-openapi": "^1.6.3",
         "@scalar/hono-api-reference": "^0.12.9",
+        "@talos/adapters": "workspace:*",
+        "@talos/client": "workspace:*",
+        "@talos/config": "workspace:*",
+        "@talos/db": "workspace:*",
+        "@talos/engine": "workspace:*",
+        "@talos/i18n": "workspace:*",
+        "@talos/live": "workspace:*",
+        "@talos/modules": "workspace:*",
+        "@talos/providers": "workspace:*",
+        "@talos/setup": "workspace:*",
+        "@talos/tokens": "workspace:*",
+        "@talos/ui": "workspace:*",
         "better-auth": "^1.7.7",
         "hono": "^4.13.13",
         "lib0": "0.2.120",
@@ -165,22 +164,21 @@
       },
     },
     "apps/web": {
-      "name": "@dougbot/web",
+      "name": "@talos/web",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/client": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/ui": "workspace:*",
-        "@fontsource-variable/inter": "^5.3.0",
+        "@fontsource-variable/geist": "^5.3.1",
         "@fontsource-variable/jetbrains-mono": "^5.3.0",
-        "@fontsource-variable/manrope": "^5.3.0",
-        "@fontsource-variable/martian-mono": "^5.3.0",
         "@fontsource-variable/onest": "^5.3.1",
         "@fontsource-variable/source-sans-3": "^5.3.1",
+        "@fontsource-variable/space-grotesk": "^5.3.1",
         "@novnc/novnc": "1.7.0",
         "@sentry/browser": "10.76.2",
+        "@talos/adapters": "workspace:*",
+        "@talos/client": "workspace:*",
+        "@talos/i18n": "workspace:*",
+        "@talos/live": "workspace:*",
+        "@talos/ui": "workspace:*",
         "@tanstack/react-query": "^5.104.1",
         "@tanstack/react-router": "^1.170.41",
         "better-auth": "^1.7.7",
@@ -218,21 +216,21 @@
       },
     },
     "clients": {
-      "name": "@dougbot/clients",
+      "name": "@talos/clients",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/modules": "workspace:*",
+        "@talos/modules": "workspace:*",
       },
     },
     "packages/adapters": {
-      "name": "@dougbot/adapters",
+      "name": "@talos/adapters",
       "version": "0.0.0",
       "dependencies": {
         "@1password/sdk": "0.5.0",
-        "@dougbot/db": "workspace:*",
         "@noble/ciphers": "^2.4.0",
         "@noble/hashes": "^2.4.0",
         "@sentry/core": "10.76.2",
+        "@talos/db": "workspace:*",
         "imapflow": "^2.5.5",
         "mailparser": "^3.9.46",
         "nodemailer": "^10.1.7",
@@ -245,14 +243,14 @@
       },
     },
     "packages/client": {
-      "name": "@dougbot/client",
+      "name": "@talos/client",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/providers": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
-        "@dougbot/ui": "workspace:*",
+        "@talos/i18n": "workspace:*",
+        "@talos/live": "workspace:*",
+        "@talos/providers": "workspace:*",
+        "@talos/tokens": "workspace:*",
+        "@talos/ui": "workspace:*",
         "lib0": "0.2.120",
         "y-protocols": "1.0.7",
         "yaml": "^2.9.1",
@@ -271,17 +269,17 @@
       },
     },
     "packages/config": {
-      "name": "@dougbot/config",
+      "name": "@talos/config",
       "version": "0.0.0",
       "dependencies": {
         "zod": "^4.6.5",
       },
     },
     "packages/db": {
-      "name": "@dougbot/db",
+      "name": "@talos/db",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/config": "workspace:*",
+        "@talos/config": "workspace:*",
         "drizzle-orm": "^0.45.3",
       },
       "devDependencies": {
@@ -289,19 +287,19 @@
       },
     },
     "packages/engine": {
-      "name": "@dougbot/engine",
+      "name": "@talos/engine",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/db": "workspace:*",
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/live": "workspace:*",
-        "@dougbot/providers": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
-        "@dougbot/ui": "workspace:*",
         "@modelcontextprotocol/sdk": "^1.32.1",
         "@modelcontextprotocol/server": "2.3.1",
         "@resvg/resvg-wasm": "2.6.2",
+        "@talos/adapters": "workspace:*",
+        "@talos/db": "workspace:*",
+        "@talos/i18n": "workspace:*",
+        "@talos/live": "workspace:*",
+        "@talos/providers": "workspace:*",
+        "@talos/tokens": "workspace:*",
+        "@talos/ui": "workspace:*",
         "@xmldom/xmldom": "0.9.12",
         "lib0": "0.2.120",
         "libpg-query": "17",
@@ -314,14 +312,14 @@
       },
     },
     "packages/i18n": {
-      "name": "@dougbot/i18n",
+      "name": "@talos/i18n",
       "version": "0.0.0",
       "devDependencies": {
         "i18next": "^26.4.2",
       },
     },
     "packages/live": {
-      "name": "@dougbot/live",
+      "name": "@talos/live",
       "version": "0.0.0",
       "dependencies": {
         "fractional-indexing": "4.0.0",
@@ -338,19 +336,19 @@
       },
     },
     "packages/modules": {
-      "name": "@dougbot/modules",
+      "name": "@talos/modules",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/adapters": "workspace:*",
-        "@dougbot/config": "workspace:*",
-        "@dougbot/db": "workspace:*",
-        "@dougbot/providers": "workspace:*",
         "@hono/zod-openapi": "^1.6.3",
+        "@talos/adapters": "workspace:*",
+        "@talos/config": "workspace:*",
+        "@talos/db": "workspace:*",
+        "@talos/providers": "workspace:*",
         "zod": "^4.6.5",
       },
     },
     "packages/providers": {
-      "name": "@dougbot/providers",
+      "name": "@talos/providers",
       "version": "0.0.0",
       "dependencies": {
         "@anthropic-ai/sdk": "^0.133.0",
@@ -358,7 +356,7 @@
       },
     },
     "packages/setup": {
-      "name": "@dougbot/setup",
+      "name": "@talos/setup",
       "version": "0.1.1",
       "bin": {
         "agentes-setup": "dist/index.js",
@@ -369,15 +367,15 @@
       },
     },
     "packages/tokens": {
-      "name": "@dougbot/tokens",
+      "name": "@talos/tokens",
       "version": "0.0.0",
     },
     "packages/ui": {
-      "name": "@dougbot/ui",
+      "name": "@talos/ui",
       "version": "0.0.0",
       "dependencies": {
-        "@dougbot/i18n": "workspace:*",
-        "@dougbot/tokens": "workspace:*",
+        "@talos/i18n": "workspace:*",
+        "@talos/tokens": "workspace:*",
         "radix-ui": "^1.8.1",
         "uqr": "0.1.3",
       },
@@ -609,42 +607,6 @@
 
     "@config-plugins/react-native-webrtc": ["@config-plugins/react-native-webrtc@15.0.2", "", { "peerDependencies": { "expo": ">=56" } }, "sha512-sH4T7Z4P2RowV91k9CEwEr0unn+396NBexxCNZwRXuJXwguDU1qZWpE6fcwN0730B8uiS83F7+CLTyhpC7qRHQ=="],
 
-    "@dougbot/adapters": ["@dougbot/adapters@workspace:packages/adapters"],
-
-    "@dougbot/client": ["@dougbot/client@workspace:packages/client"],
-
-    "@dougbot/clients": ["@dougbot/clients@workspace:clients"],
-
-    "@dougbot/config": ["@dougbot/config@workspace:packages/config"],
-
-    "@dougbot/db": ["@dougbot/db@workspace:packages/db"],
-
-    "@dougbot/desktop": ["@dougbot/desktop@workspace:apps/desktop"],
-
-    "@dougbot/engine": ["@dougbot/engine@workspace:packages/engine"],
-
-    "@dougbot/extension": ["@dougbot/extension@workspace:apps/extension"],
-
-    "@dougbot/i18n": ["@dougbot/i18n@workspace:packages/i18n"],
-
-    "@dougbot/live": ["@dougbot/live@workspace:packages/live"],
-
-    "@dougbot/mobile": ["@dougbot/mobile@workspace:apps/mobile"],
-
-    "@dougbot/modules": ["@dougbot/modules@workspace:packages/modules"],
-
-    "@dougbot/providers": ["@dougbot/providers@workspace:packages/providers"],
-
-    "@dougbot/server": ["@dougbot/server@workspace:apps/server"],
-
-    "@dougbot/setup": ["@dougbot/setup@workspace:packages/setup"],
-
-    "@dougbot/tokens": ["@dougbot/tokens@workspace:packages/tokens"],
-
-    "@dougbot/ui": ["@dougbot/ui@workspace:packages/ui"],
-
-    "@dougbot/web": ["@dougbot/web@workspace:apps/web"],
-
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.10.2", "", {}, "sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w=="],
 
     "@electric-sql/pglite": ["@electric-sql/pglite@0.5.8", "", {}, "sha512-n9tsbUOhwx2epK1V0ZG9Ar4SHWUju04dhmzZXiSBXwBoleOvIfals33NAaWgagQVAL4Rbvx/Ptsu3P+pA09f6Q=="],
@@ -723,11 +685,11 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.12", "", { "os": "win32", "cpu": "x64" }, "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA=="],
 
-    "@expo-google-fonts/inter": ["@expo-google-fonts/inter@0.4.2", "", {}, "sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ=="],
+    "@expo-google-fonts/geist": ["@expo-google-fonts/geist@0.4.2", "", {}, "sha512-cTsqJRQrvK5EniTVwH7UDK18RFf9Bc6yxciAuM936aViQ+eR6j3mLEI2rQkJXz5JP9kwtn8tHJviDyZ0ulH6oA=="],
 
     "@expo-google-fonts/jetbrains-mono": ["@expo-google-fonts/jetbrains-mono@0.4.1", "", {}, "sha512-CslACrtMOcRwoWXCO7OMEI+9w3fukWSoBtvNz46OqPoogEuuoY0tkDY1O8sFumk8t0pC6Cx0Xr95O0TOQhpkug=="],
 
-    "@expo-google-fonts/manrope": ["@expo-google-fonts/manrope@0.4.3", "", {}, "sha512-Jvu9AYoSfjum1maq5JT01OLj1xlr90/tmb+6beHRhL1bC/lYzXMrieH6PzACP7YcE03PT9/Ks9l0WphoLEV/wg=="],
+    "@expo-google-fonts/space-grotesk": ["@expo-google-fonts/space-grotesk@0.4.1", "", {}, "sha512-ZVQYw4Ok/pgcSJiufP8oRZE3AVxS9xtmKEUfsurbHkHNdMc/GA1gDXP9G4Cr7KL4KqSc0haexR2TuMigotCn4Q=="],
 
     "@expo/cli": ["@expo/cli@58.1.24", "", { "dependencies": { "2g": "^1.0.1", "@expo/code-signing-certificates": "^0.0.7", "@expo/config": "~58.0.13", "@expo/config-plugins": "~58.0.14", "@expo/devcert": "^1.2.2", "@expo/env": "~2.6.0", "@expo/image-utils": "^0.12.7", "@expo/inline-modules": "^0.2.11", "@expo/json-file": "^11.2.1", "@expo/log-box": "^58.0.16", "@expo/log-box-utils": "^58.0.2", "@expo/metro": "~58.1.0", "@expo/metro-config": "58.0.26", "@expo/metro-file-map": "^58.0.9", "@expo/osascript": "^2.8.1", "@expo/package-manager": "^1.14.2", "@expo/platforms": "^58.0.1", "@expo/plist": "^0.10.2", "@expo/prebuild-config": "^58.0.21", "@expo/require-utils": "^58.0.6", "@expo/router-server": "^58.0.26", "@expo/schema-utils": "^58.0.3", "@expo/spawn-async": "^1.8.0", "@expo/ws-tunnel": "^2.0.1", "@expo/xcpretty": "^4.4.6", "@react-native/asset-utils": "0.88.2", "@react-native/dev-middleware": "0.88.2", "@react-native/js-polyfills": "0.88.2", "accepts": "^1.3.8", "agent-cli-detector": "^0.1.8", "arg": "^5.0.2", "bplist-creator": "0.1.0", "bplist-parser": "^0.3.1", "chalk": "^4.0.0", "ci-info": "^3.3.0", "compression": "^1.7.4", "connect": "^3.7.0", "dnssd-advertise": "^1.1.6", "expo-server": "^58.1.1", "fetch-nodeshim": "^0.4.10", "lan-network": "^0.2.1", "multitars": "^1.0.2", "node-forge": "^1.4.0", "npm-package-arg": "^11.0.0", "ora": "^3.4.0", "picomatch": "^4.0.4", "pretty-format": "^29.7.0", "progress": "^2.0.3", "prompts": "^2.3.2", "resolve-from": "^5.0.0", "sandbox-cli-detector": "^0.2.0", "semver": "^7.7.4", "send": "^0.19.0", "slugify": "^1.3.4", "stacktrace-parser": "^0.1.10", "structured-headers": "^0.4.1", "terminal-link": "^2.1.1", "tinyglobby": "^0.2.15", "toqr": "^0.1.1", "wrap-ansi": "^7.0.0", "ws": "^8.12.1" }, "peerDependencies": { "expo": "*", "expo-mcp": "*", "expo-router": "*", "react-native": "*" }, "optionalPeers": ["expo-mcp", "expo-router", "react-native"], "bin": { "expo-internal": "bin/cli.js" } }, "sha512-NqK77SSO+kse8s8QQpQPLzySuvp2Ja6tx1ROoCc/H05SwD0DngiCPvMhi0KiNH90D/X8y7eRfHKcEelVgKlwkg=="],
 
@@ -811,17 +773,15 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.0", "", {}, "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="],
+    "@fontsource-variable/geist": ["@fontsource-variable/geist@5.3.1", "", {}, "sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w=="],
 
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.0", "", {}, "sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw=="],
-
-    "@fontsource-variable/manrope": ["@fontsource-variable/manrope@5.3.0", "", {}, "sha512-6D5dgokHsWDDMtmXHznKa0hK229NN+1a4BLPmUCLqcO1Pw5EEhWY5RFt0AcXnVRAljFFPfRtLkJePQj6LSsV6g=="],
-
-    "@fontsource-variable/martian-mono": ["@fontsource-variable/martian-mono@5.3.0", "", {}, "sha512-0wVODx9ILwNnaYC4XCuSaFRYtj1Prd89MRVaSuv2ng6zLiQkS4SepaWEPefs7vqCZS8sbEOA8jb/4F5KNMnGdg=="],
 
     "@fontsource-variable/onest": ["@fontsource-variable/onest@5.3.1", "", {}, "sha512-xaaw6G4HDB2/RczsWLD/2bnib4ykmQlTlBUN3GOEOiyErilZukQWVJG95h9zwAy0i8KY+QzDa+COPfqhI72Acw=="],
 
     "@fontsource-variable/source-sans-3": ["@fontsource-variable/source-sans-3@5.3.1", "", {}, "sha512-u0p5Z/PM2e1uxYOMiodLM6NVzxHwULcB6Oi7QSr2WU/sdoLBFP/BeOZ3YYHeJ6rHsjPZA1nZweZVaV7sf2MAyQ=="],
+
+    "@fontsource-variable/space-grotesk": ["@fontsource-variable/space-grotesk@5.3.1", "", {}, "sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg=="],
 
     "@hono/node-server": ["@hono/node-server@2.1.5", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-MgP/I06GdvsilDspMk/qmRzpk8LOUStP6jFAbSRi40W09DhoyUn+Mj7eyKICPqeYKybOjVFLVIAQzvu1bfIa7Q=="],
 
@@ -1200,6 +1160,42 @@
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
     "@szmarczak/http-timer": ["@szmarczak/http-timer@4.0.6", "", { "dependencies": { "defer-to-connect": "^2.0.0" } }, "sha512-4BAffykYOgO+5nzBWYwE3W90sBgLJoUPRWWcL8wlyiM8IB8ipJz3UMJ9KXQd1RKQXpKp8Tutn80HZtWsu2u76w=="],
+
+    "@talos/adapters": ["@talos/adapters@workspace:packages/adapters"],
+
+    "@talos/client": ["@talos/client@workspace:packages/client"],
+
+    "@talos/clients": ["@talos/clients@workspace:clients"],
+
+    "@talos/config": ["@talos/config@workspace:packages/config"],
+
+    "@talos/db": ["@talos/db@workspace:packages/db"],
+
+    "@talos/desktop": ["@talos/desktop@workspace:apps/desktop"],
+
+    "@talos/engine": ["@talos/engine@workspace:packages/engine"],
+
+    "@talos/extension": ["@talos/extension@workspace:apps/extension"],
+
+    "@talos/i18n": ["@talos/i18n@workspace:packages/i18n"],
+
+    "@talos/live": ["@talos/live@workspace:packages/live"],
+
+    "@talos/mobile": ["@talos/mobile@workspace:apps/mobile"],
+
+    "@talos/modules": ["@talos/modules@workspace:packages/modules"],
+
+    "@talos/providers": ["@talos/providers@workspace:packages/providers"],
+
+    "@talos/server": ["@talos/server@workspace:apps/server"],
+
+    "@talos/setup": ["@talos/setup@workspace:packages/setup"],
+
+    "@talos/tokens": ["@talos/tokens@workspace:packages/tokens"],
+
+    "@talos/ui": ["@talos/ui@workspace:packages/ui"],
+
+    "@talos/web": ["@talos/web@workspace:apps/web"],
 
     "@tanstack/history": ["@tanstack/history@1.162.5", "", {}, "sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA=="],
 

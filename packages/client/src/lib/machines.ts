@@ -45,7 +45,7 @@ export const installCommand = (origin: string) =>
 
 /** Granting happens on the machine: the fallback command for people without the app. */
 export const allowFolderCommand = (path: string, handle?: string) =>
-  `dougbot-runner folders allow ${shellQuote(path)}${handle ? ` --agent ${handle}` : ""}`;
+  `talos-runner folders allow ${shellQuote(path)}${handle ? ` --agent ${handle}` : ""}`;
 
 /**
  * Why a computer can't run its agent browser or desktop use yet, in the person's words (`machines.reasons.<code>`).
@@ -74,9 +74,9 @@ export function commandInReason(reason: string | null | undefined): string | nul
  * mode (ADR 0057).
  */
 export const toolOnCommand = (m: Pick<Machine, "mode">, tool: keyof MachineAccess["tools"]) =>
-  `${m.mode === "system" ? "sudo " : ""}dougbot-runner tools enable ${tool}`;
+  `${m.mode === "system" ? "sudo " : ""}talos-runner tools enable ${tool}`;
 
-/** A Mac or a PC: folders and tools are allowed in the DougBot app there. Any other may be a server without it. */
+/** A Mac or a PC: folders and tools are allowed in the TALOS app there. Any other may be a server without it. */
 export const allowsInApp = (os: string | null | undefined) => os === "darwin" || os === "windows";
 
 /** The switch of the program a brain runs on its computer: Claude Code's is "claude". */
@@ -372,7 +372,7 @@ export async function desktopCpu(): Promise<string | null> {
   }
 }
 
-/** Which portrait a computer gets; same names as `ComputerKind` in @dougbot/ui. */
+/** Which portrait a computer gets; same names as `ComputerKind` in @talos/ui. */
 export type ComputerKind = "mac" | "windows" | "linux";
 export type ComputerState = "online" | "paused" | "offline";
 

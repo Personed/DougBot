@@ -1,8 +1,8 @@
-import type { Agent, AgentGroup } from "@dougbot/client";
-import { useAgentGroupAction, useRoles } from "@dougbot/client";
-import { groupOf, NO_GROUP } from "@dougbot/client/lib/agent-groups";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
+import type { Agent, AgentGroup } from "@talos/client";
+import { useAgentGroupAction, useRoles } from "@talos/client";
+import { groupOf, NO_GROUP } from "@talos/client/lib/agent-groups";
+import { errorText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
 import {
   Button,
   colorFace,
@@ -20,7 +20,7 @@ import {
   MenuSeparator,
   overLimit,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type DragEvent, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDirectory } from "@/hooks/useDirectory";

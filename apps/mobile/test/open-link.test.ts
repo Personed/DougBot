@@ -49,8 +49,8 @@ describe("which links open in their own app", () => {
       "https://api.whatsapp.com/send?phone=5511999990000",
       "https://chat.whatsapp.com/AbCdEf123",
       "https://open.spotify.com/track/1",
-      "https://x.com/dougbot/status/1",
-      "https://twitter.com/dougbot",
+      "https://x.com/talos/status/1",
+      "https://twitter.com/talos",
       "https://www.waze.com/ul?ll=-23.56,-46.65",
       "https://maps.apple.com/?q=Paulista",
       "https://docs.google.com/document/d/1/edit",
@@ -80,7 +80,7 @@ describe("which links open in their own app", () => {
 
   test("any other page stays in the in-app browser, and a site's other paths too (google.com, not its /maps)", () => {
     for (const url of [
-      "https://dougbot.app/docs",
+      "https://talos.app/docs",
       "https://www.google.com/search?q=maps",
       "https://goo.gl/abc",
       "https://example.com/instagram.com",
@@ -150,9 +150,9 @@ describe("opening a link", () => {
   test("an app's link goes to the system, a page to the in-app browser, a script nowhere", async () => {
     const { sys, calls } = fakeSystem("ios");
     await openLinkWith("https://www.instagram.com/p/C123/", sys);
-    await openLinkWith("https://dougbot.app/docs", sys);
+    await openLinkWith("https://talos.app/docs", sys);
     await openLinkWith("javascript:alert(1)", sys);
-    expect(calls).toEqual(["open https://www.instagram.com/p/C123/", "browser https://dougbot.app/docs"]);
+    expect(calls).toEqual(["open https://www.instagram.com/p/C123/", "browser https://talos.app/docs"]);
   });
 
   test("Google Maps on an iPhone: its app when installed, else the same place in Apple Maps", async () => {
@@ -193,7 +193,7 @@ describe("opening a link", () => {
 
   test("a page the in-app browser can't open goes to the system", async () => {
     const calls: string[] = [];
-    await openLinkWith("https://dougbot.app/docs", {
+    await openLinkWith("https://talos.app/docs", {
       os: "ios",
       openURL: async (url) => void calls.push(`open ${url}`),
       canOpenURL: async () => false,
@@ -202,7 +202,7 @@ describe("opening a link", () => {
       },
       follow: async () => null,
     });
-    expect(calls).toEqual(["open https://dougbot.app/docs"]);
+    expect(calls).toEqual(["open https://talos.app/docs"]);
   });
 });
 

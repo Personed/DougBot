@@ -52,7 +52,7 @@
       "notAgentes": "{{host}}은(는) agentes.chat 서버가 아니에요. 주소를 확인해 주세요.",
       "needsHttps": "{{host}}에는 HTTPS가 없고 휴대폰 앱에는 HTTPS가 필요합니다. 서버에서 설치 프로그램을 다시 실행하고 Tailscale 또는 도메인을 선택하세요.",
       "serverTooOld": "{{host}}을(를) 이 앱에서 쓰려면 서버 업데이트가 필요해요.",
-      "appTooOld": "{{host}}을(를) 쓰려면 DougBot 앱을 업데이트해 주세요.",
+      "appTooOld": "{{host}}을(를) 쓰려면 TALOS 앱을 업데이트해 주세요.",
       "down": {
         "line": "{{host}}이(가) 응답하지 않았어요.",
         "text": "서버가 꺼져 있거나 네트워크 밖에 있을 수 있어요. 다시 켜지면 앱이 알아서 열려요.",
@@ -84,31 +84,31 @@
       "settings": "설정 열기"
     },
     "qr": {
-      "title": "컴퓨터에서 DougBot을 쓰고 있나요?",
+      "title": "컴퓨터에서 TALOS을 쓰고 있나요?",
       "scan": "QR 코드 스캔",
       "where": "컴퓨터에서: 내 사진 › {{settings}} › {{pair}}",
       "email": "이메일로 로그인"
     },
     "where": {
-      "title": "안녕하세요. DougBot은 어디에 있나요?",
+      "title": "안녕하세요. TALOS은 어디에 있나요?",
       "lead": "나중에 바꿀 수 있어요.",
       "own": "내 서버",
       "ownText": "회사 서버나 직접 설치한 서버.",
       "tagline": "사람과 AI 에이전트가 함께 일하는 곳.",
       "ownContinue": "{{host}}에서 계속",
       "ownOther": "다른 서버",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "초대받은 사람만 쓸 수 있어요.",
-      "cloudSignIn": "DougBot Cloud에 로그인",
+      "cloudSignIn": "TALOS Cloud에 로그인",
       "neither": "둘 다 없나요?",
-      "cloudFor": "초대받은 사람과 DougBot 팀이 도입한 회사를 위한 곳이에요.",
-      "cloudOnly": "회사가 DougBot 팀을 통해 도입되지 않았고 초대도 받지 않았다면, 이 이메일은 여기서 작동하지 않아요.",
+      "cloudFor": "초대받은 사람과 TALOS 팀이 도입한 회사를 위한 곳이에요.",
+      "cloudOnly": "회사가 TALOS 팀을 통해 도입되지 않았고 초대도 받지 않았다면, 이 이메일은 여기서 작동하지 않아요.",
       "findQr": "QR 코드는 어디에 있나요?"
     }
   },
   "org": {
     "noneTitle": "아직 워크스페이스가 없어요",
-    "noneSubtitle": "팀원에게 초대를 요청하거나, 내 서버에서 DougBot을 실행하세요.",
+    "noneSubtitle": "팀원에게 초대를 요청하거나, 내 서버에서 TALOS을 실행하세요.",
     "openSite": "웹사이트 열기",
     "signOut": "로그아웃"
   },

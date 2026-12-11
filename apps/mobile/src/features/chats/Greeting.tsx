@@ -10,7 +10,7 @@ import { useColors } from "../shared/hooks";
 import { useSurface } from "../shared/parts";
 
 /**
- * Conversas with nothing in it yet (no agent at all, rare: a new workspace has the Doug): DougBot's official logo, the
+ * Conversas with nothing in it yet (no agent at all, rare: a new workspace has the Doug): TALOS's official logo, the
  * title, one line and one primary "Criar meu primeiro agente", which asks the right hand. No ready-made requests
  * under it (the redesign's rule 1: no suggestions to tap) and only the brand's colors. Who can't create agents gets
  * the place's line instead.

@@ -1,13 +1,13 @@
-import { instanceQuery, useApi, useAuthConfig, useMe } from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { instanceQuery, useApi, useAuthConfig, useMe } from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import {
   type SupportDraftWords,
   supportCameFrom,
   supportContactOf,
   supportDraft,
   whatsAppHref,
-} from "@dougbot/client/lib/support";
+} from "@talos/client/lib/support";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

@@ -1,4 +1,5 @@
-import { eq, schema } from "@dougbot/db";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import { eq, schema } from "@talos/db";
 import {
   CLIENT_NOTE_MAX,
   clientDecision,
@@ -6,10 +7,10 @@ import {
   clientPortalFileSize,
   PORTAL_CONTACT_NAME_MAX,
   portalClientOfToken,
-} from "@dougbot/engine/approval-portal-clients";
-import { syncPortalTaskForItem } from "@dougbot/engine/approval-portal-tasks";
-import { portalLogoKeyOf } from "@dougbot/engine/avatars";
-import { ConflictError, NotFoundError, ValidationError } from "@dougbot/engine/errors";
+} from "@talos/engine/approval-portal-clients";
+import { syncPortalTaskForItem } from "@talos/engine/approval-portal-tasks";
+import { portalLogoKeyOf } from "@talos/engine/avatars";
+import { ConflictError, NotFoundError, ValidationError } from "@talos/engine/errors";
 import {
   addClientMark,
   CLIENT_ATTACHMENT_BYTES,
@@ -25,9 +26,8 @@ import {
   clientReadNotices,
   removeClientMark,
   sendClientMarks,
-} from "@dougbot/engine/portal-client-page";
-import { STANDING_COLUMNS, workRefusal } from "@dougbot/engine/standing";
-import type { OpenAPIHono } from "@hono/zod-openapi";
+} from "@talos/engine/portal-client-page";
+import { STANDING_COLUMNS, workRefusal } from "@talos/engine/standing";
 import type { Context } from "hono";
 import { z } from "zod";
 import { requestLimitIp } from "../http/client-ip";

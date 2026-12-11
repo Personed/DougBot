@@ -1,17 +1,5 @@
-import { heldWhole } from "@dougbot/client/lib/format";
-import {
-  Alert,
-  Button,
-  Chip,
-  Dialog,
-  DialogBody,
-  DialogFooter,
-  Icon,
-  Menu,
-  MenuItem,
-  Select,
-  Switch,
-} from "@dougbot/ui";
+import { heldWhole } from "@talos/client/lib/format";
+import { Alert, Button, Chip, Dialog, DialogBody, DialogFooter, Icon, Menu, MenuItem, Select, Switch } from "@talos/ui";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useSnapshot, useStore } from "../../app";
@@ -47,7 +35,7 @@ const KIND_SUB: Record<ServerKind, string> = {
 };
 
 /**
- * Preferences › Servers: where this app opens DougBot, each with its workspaces (ADR 0154). Each keeps its own
+ * Preferences › Servers: where this app opens TALOS, each with its workspaces (ADR 0154). Each keeps its own
  * sign-in (cookies are per origin).
  */
 export function Servers() {
@@ -324,7 +312,7 @@ function AccountRows({
   );
 }
 
-/** DougBot on this computer, stopped running here ("Stop running it here…"): its data stays, Start brings it back. */
+/** TALOS on this computer, stopped running here ("Stop running it here…"): its data stays, Start brings it back. */
 function StoppedHere({ local }: { local: LocalServerStatus }) {
   const { t } = useTranslation();
   const host = useHost();
@@ -369,7 +357,7 @@ function StoppedHere({ local }: { local: LocalServerStatus }) {
 }
 
 /**
- * DougBot on this computer (the app runs it): its state and address, reach from the person's other
+ * TALOS on this computer (the app runs it): its state and address, reach from the person's other
  * devices (Tailscale) and the phone's QR code with it, the usage-statistics switch, the way to Jev's key, its
  * version, data and backups, Restart and Stop, "Stop running it here…" (its data stays) and "Erase and start over…".
  */

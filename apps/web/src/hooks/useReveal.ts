@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "@dougbot/ui";
+import { prefersReducedMotion } from "@talos/ui";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
 /** How long folded words take to grow to their whole height. */

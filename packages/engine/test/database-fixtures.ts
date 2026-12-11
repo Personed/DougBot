@@ -1,5 +1,5 @@
-import { createFakeDatabaseDriver, type DatabaseError, type DatabaseTarget } from "@dougbot/adapters";
 import { PGlite } from "@electric-sql/pglite";
+import { createFakeDatabaseDriver, type DatabaseError, type DatabaseTarget } from "@talos/adapters";
 import {
   createDatabaseConnection,
   createDatabaseToolSource,

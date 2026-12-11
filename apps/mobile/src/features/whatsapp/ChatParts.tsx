@@ -1,4 +1,4 @@
-import type { WhatsAppQuote } from "@dougbot/client";
+import type { WhatsAppQuote } from "@talos/client";
 import { Image } from "expo-image";
 import { memo, type ReactNode } from "react";
 import { Pressable, Text as RNText, StyleSheet, View } from "react-native";

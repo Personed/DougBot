@@ -1,10 +1,10 @@
-import { type Agent, keys, useApi, useUpdateAgent } from "@dougbot/client";
-import { editsAgent, managesAgent } from "@dougbot/client/lib/audience";
-import { AGENT_HANDLE, cleanHandle, handleProblemText, takenHandles } from "@dougbot/client/lib/new-agent";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { colorKey, gradientOf, isHexColor, rgbOf } from "@dougbot/ui/agent/engine";
-import { lookDoBot } from "@dougbot/ui/brand/dougbot-time";
+import { type Agent, keys, useApi, useUpdateAgent } from "@talos/client";
+import { editsAgent, managesAgent } from "@talos/client/lib/audience";
+import { AGENT_HANDLE, cleanHandle, handleProblemText, takenHandles } from "@talos/client/lib/new-agent";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { colorKey, gradientOf, isHexColor, rgbOf } from "@talos/ui/agent/engine";
+import { lookDoBot } from "@talos/ui/brand/talos-time";
 import { useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { usePreventRemove } from "expo-router";

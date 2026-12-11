@@ -5,15 +5,15 @@ import {
   CHROME_NEEDED,
   CHROMIUM_LINUX,
   CHROMIUM_NEEDED,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   APPARMOR_DIR,
   APPARMOR_USERNS_FILE,
   PASTA_NAMED_ERE,
   PASTA_PROFILE,
   PASTA_PROFILE_NAME,
-} from "@dougbot/setup/src/box";
-import { TERM_SH } from "@dougbot/setup/src/term-sh";
+} from "@talos/setup/src/box";
+import { TERM_SH } from "@talos/setup/src/term-sh";
 import { BOX_APT_PACKAGES } from "./box-plan";
 import { DEFAULT_AGENT_UID_RANGE, SYSTEM_RUNNER_HOME } from "./config";
 import { WINDOWS_TASK } from "./service";
@@ -125,8 +125,8 @@ export const GOOGLE_APT = {
    * A systemd timer (`.timer`, `.service`) upgrading Chrome alone every 6 hours, written only when the installer
    * installed Chrome: a Debian without unattended upgrades would otherwise never update it.
    */
-  updates: "/etc/systemd/system/dougbot-chrome-update",
-  /** Its name before the DougBot name: a computer that has it keeps it, so it never gets two. */
+  updates: "/etc/systemd/system/talos-chrome-update",
+  /** Its name before the TALOS name: a computer that has it keeps it, so it never gets two. */
   updatesBefore: "/etc/systemd/system/agentes-chrome-update",
   /** `--desktop`: hides Chrome's own menu entry, so the agents' menus don't offer a second Chrome on the default profile. */
   desktopEntry: "/usr/local/share/applications/google-chrome.desktop",
@@ -235,7 +235,7 @@ export function installScript(publicUrl: string, options: { link?: string } = {}
     .map(([target, sha]) => `    ${target}) BUN_SHA256=${shQuote(sha)} ;;`)
     .join("\n");
   return `#!/bin/sh
-# DougBot runner installer: connects this computer to your organization.
+# TALOS runner installer: connects this computer to your organization.
 # Usage: curl -fsSL <server>/api/machines/install.sh | sh -s -- [--dir DIR] [--no-exec] [--name NAME] [--no-service] [--enroll-file FILE | --link CODE]
 # With a link made under Settings › Devices (the link's maker lets this computer join): curl -fsSL <server>/i/<code> | sh
 # On a Linux server, as root, the runner for the whole computer with each agent as its own user:
@@ -370,8 +370,8 @@ get_runner() {
   } > "$LAUNCHER.new"
   chmod 755 "$LAUNCHER.new"
   mv -f "$LAUNCHER.new" "$LAUNCHER"
-  # The command under DougBot's name, beside the one a computer installed under the earlier names already has.
-  if [ "\${LAUNCHER##*/}" != dougbot-runner ]; then ln -sf "\${LAUNCHER##*/}" "\${LAUNCHER%/*}/dougbot-runner"; fi
+  # The command under TALOS's name, beside the one a computer installed under the earlier names already has.
+  if [ "\${LAUNCHER##*/}" != talos-runner ]; then ln -sf "\${LAUNCHER##*/}" "\${LAUNCHER%/*}/talos-runner"; fi
   t_step "The runner, from $SERVER"
 }
 
@@ -923,14 +923,14 @@ forget_testing_chrome() { rm -rf "$BROWSER_DIR"/chrome-* "$BROWSER_DIR"/.chrome-
 # or the launchd agent's label), which would leave that connection's server without this computer.
 not_connected_for_host() {
   if [ -n "$HOST_TOKEN_FILE" ] && [ -f "$RUNNER_HOME/config.json" ] && grep -q '"token"' "$RUNNER_HOME/config.json" 2>/dev/null; then
-    die "this computer is already connected to DougBot as a computer, so it can't also be this server's own"
+    die "this computer is already connected to TALOS as a computer, so it can't also be this server's own"
   fi
 }
 
 # The end of the frame: the command, by its name, then Done.
 finish() {
   t_gap
-  t_info "The dougbot-runner command is \${LAUNCHER%/*}/dougbot-runner. To check this computer's connection:"
+  t_info "The talos-runner command is \${LAUNCHER%/*}/talos-runner. To check this computer's connection:"
   t_cmd "$1 status"
   t_gap
   done_in
@@ -977,20 +977,20 @@ install_system() {
     if [ "$NO_START" -eq 0 ]; then "$LAUNCHER" service install --system $WHEN_IDLE || die "starting the service failed"; fi
   fi
   if [ "$NO_START" -eq 0 ]; then forget_testing_chrome; fi
-  finish dougbot-runner
+  finish talos-runner
 }
 
 install_user() {
-  # DougBot's names on Linux (runner/names.ts); the earlier ones where a runner already has them, and on a Mac, whose
+  # TALOS's names on Linux (runner/names.ts); the earlier ones where a runner already has them, and on a Mac, whose
   # desktop app finds a runner there.
-  NAMES=dougbot
+  NAMES=talos
   if [ "$(uname -s)" != Linux ] || [ -d "$HOME/.agentes-runner" ]; then NAMES=agentes; fi
   if [ -n "\${AGENTES_RUNNER_HOME:-}" ] && [ -f "$AGENTES_RUNNER_HOME/agentes-runner.mjs" ]; then NAMES=agentes; fi
   RUNNER_HOME="\${AGENTES_RUNNER_HOME:-$HOME/.$NAMES-runner}"
   BUNDLE="$RUNNER_HOME/$NAMES-runner.mjs"
   LAUNCHER="$RUNNER_HOME/bin/$NAMES-runner"
   if [ -f "$RUNNER_HOME/config.json" ] && grep -q '"managedBy": *"desktop"' "$RUNNER_HOME/config.json" 2>/dev/null; then
-    die "this computer is connected by the DougBot app, so manage it there (or set AGENTES_RUNNER_HOME to another folder)"
+    die "this computer is connected by the TALOS app, so manage it there (or set AGENTES_RUNNER_HOME to another folder)"
   fi
   not_connected_for_host
   start_frame
@@ -1045,7 +1045,7 @@ install_user() {
     if [ "$NO_EXEC" -eq 1 ]; then set -- "$@" --no-exec; fi
     if [ -n "$WHEN_IDLE" ]; then set -- "$@" --when-idle; fi
     "$LAUNCHER" "$@" || die "installing this server's computer failed"
-    finish "\${LAUNCHER%/*}/dougbot-runner"
+    finish "\${LAUNCHER%/*}/talos-runner"
     return 0
   fi
   connect
@@ -1062,16 +1062,16 @@ install_user() {
   if [ "$SERVICE" -eq 1 ]; then
     if ! "$LAUNCHER" service install $WHEN_IDLE; then
       t_warn "Couldn't install the service. Start the runner yourself:"
-      t_cmd "\${LAUNCHER%/*}/dougbot-runner start"
+      t_cmd "\${LAUNCHER%/*}/talos-runner start"
     fi
   else
     t_gap
     t_info "Start the runner (keep it running, for example in tmux):"
-    t_cmd "\${LAUNCHER%/*}/dougbot-runner start"
+    t_cmd "\${LAUNCHER%/*}/talos-runner start"
   fi
 
   t_gap
-  t_info "To use the dougbot-runner command, add it to your PATH:"
+  t_info "To use the talos-runner command, add it to your PATH:"
   t_cmd "export PATH=\\"$RUNNER_HOME/bin:\\$PATH\\""
   t_gap
   done_in
@@ -1233,7 +1233,7 @@ export const RUNNER_BUN_WINDOWS_SHA256 = {
 export function installScriptPowerShell(publicUrl: string, options: { link?: string } = {}): string {
   const server = psQuote(withoutTrailingSlashes(publicUrl.trim()));
   const sha = RUNNER_BUN_WINDOWS_SHA256;
-  return `# DougBot runner installer for Windows: connects this computer to your organization.
+  return `# TALOS runner installer for Windows: connects this computer to your organization.
 # Usage, with a link made under Settings > Devices: irm <server>/i/<code>/ps | iex
 
 function Install-AgentesRunner {
@@ -1270,10 +1270,10 @@ function Install-AgentesRunner {
   $RunnerHome = if ($env:AGENTES_RUNNER_HOME) { $env:AGENTES_RUNNER_HOME } else { Join-Path $env:USERPROFILE '.agentes-runner' }
   $Config = Join-Path $RunnerHome 'config.json'
   if ((Test-Path $Config) -and ((Get-Content -Raw $Config) -match '"managedBy":\\s*"desktop"')) {
-    throw 'This computer is connected by the DougBot app, so manage it there.'
+    throw 'This computer is connected by the TALOS app, so manage it there.'
   }
   Write-Host ''
-  Write-Host "$([char]0x250C)  DougBot: connect this computer" -ForegroundColor White
+  Write-Host "$([char]0x250C)  TALOS: connect this computer" -ForegroundColor White
   Gap
   $Runtime = Join-Path $RunnerHome 'runtime'
   $Bin = Join-Path $RunnerHome 'bin'
@@ -1308,8 +1308,8 @@ function Install-AgentesRunner {
   # The launcher names nothing by its path: the runner's folder is the one above its own (%~dp0), so it is plain ASCII
   # for any user name and any code page.
   Save $Launcher @('@echo off', 'for %%I in ("%~dp0..") do set "AGENTES_RUNNER_HOME=%%~fI"', '"%~dp0..\\runtime\\bun.exe" "%~dp0..\\agentes-runner.mjs" %*') $false
-  # The command under DougBot's name, beside the one every installed computer already has.
-  Copy-Item -Force $Launcher (Join-Path $Bin 'dougbot-runner.cmd')
+  # The command under TALOS's name, beside the one every installed computer already has.
+  Copy-Item -Force $Launcher (Join-Path $Bin 'talos-runner.cmd')
   Step "The runner, from $Server"
   Gap
 
@@ -1352,7 +1352,7 @@ function Install-AgentesRunner {
     Step 'Runs in the background from sign-in (Startup folder)'
   }
   Gap
-  Info "The dougbot-runner command is $(Join-Path $Bin 'dougbot-runner.cmd'). To check this computer's connection:"
+  Info "The talos-runner command is $(Join-Path $Bin 'talos-runner.cmd'). To check this computer's connection:"
   Cmd "& $(Q $Launcher) status"
   Gap
   $S = [int][math]::Floor(((Get-Date) - $T0).TotalSeconds)

@@ -1,5 +1,5 @@
-import type { Agent } from "@dougbot/client";
-import { askKindWords } from "@dougbot/client/lib/approval-words";
+import type { Agent } from "@talos/client";
+import { askKindWords } from "@talos/client/lib/approval-words";
 import {
   cx,
   DougOutline,
@@ -11,7 +11,7 @@ import {
   Locked,
   prefersReducedMotion,
   Spinner,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import {
   createContext,
   type FormEvent,

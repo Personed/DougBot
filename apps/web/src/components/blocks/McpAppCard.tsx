@@ -1,6 +1,6 @@
-import { useCatalog, useKeepBlock } from "@dougbot/client";
-import { DRAFT_SETTLE_MS } from "@dougbot/client/lib/blocks";
-import { PAGE_SANDBOX } from "@dougbot/client/lib/isolated-page";
+import { useCatalog, useKeepBlock } from "@talos/client";
+import { DRAFT_SETTLE_MS } from "@talos/client/lib/blocks";
+import { PAGE_SANDBOX } from "@talos/client/lib/isolated-page";
 import {
   createMcpAppBridge,
   MCP_APP_INITIALIZED_WAIT_MS,
@@ -12,9 +12,9 @@ import {
   mcpAppPage,
   mcpAppPress,
   mcpAppStarted,
-} from "@dougbot/client/lib/mcp-apps";
-import { Button, Menu, MenuItem } from "@dougbot/ui";
-import type { McpAppInfo } from "@dougbot/ui/mcp-apps";
+} from "@talos/client/lib/mcp-apps";
+import { Button, Menu, MenuItem } from "@talos/ui";
+import type { McpAppInfo } from "@talos/ui/mcp-apps";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useArtifactViewer } from "@/components/artifacts/ArtifactViewer";

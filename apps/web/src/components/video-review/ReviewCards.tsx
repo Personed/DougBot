@@ -5,9 +5,9 @@ import {
   useVideoReviewOnce,
   useVideoReviews,
   type VideoReviewSummary,
-} from "@dougbot/client";
-import { feedAspect, postActions, postProfile, showsAsPost } from "@dougbot/client/lib/instagram-post";
-import { Button, Chip, type ChipTone, Icon } from "@dougbot/ui";
+} from "@talos/client";
+import { feedAspect, postActions, postProfile, showsAsPost } from "@talos/client/lib/instagram-post";
+import { Button, Chip, type ChipTone, Icon } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useApi } from "@/api/context";

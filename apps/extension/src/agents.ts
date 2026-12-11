@@ -85,7 +85,7 @@ async function workerRpc<T = { ok: boolean; error?: string }>(
   op: string,
   payload: Record<string, unknown> = {},
 ): Promise<T> {
-  const res = (await chrome.runtime.sendMessage({ __dougbotWorkerRpc: 1, op, ...payload })) as
+  const res = (await chrome.runtime.sendMessage({ __talosWorkerRpc: 1, op, ...payload })) as
     | ({ ok?: boolean; error?: string } & T)
     | undefined;
   if (res && res.ok === false) throw new Error(res.error || "worker request failed");
@@ -425,12 +425,9 @@ export function createAgents(deps: Deps) {
   async function tabFor(agent: AgentCall["agent"]): Promise<number> {
     const tabId = deps.tabId();
     if (tabId === undefined || !(await chrome.tabs.get(tabId).catch(() => null))) {
-      throw Object.assign(
-        new Error("The tab of the person's DougBot panel is gone: ask them to open the panel again."),
-        {
-          code: "no_tab" as const,
-        },
-      );
+      throw Object.assign(new Error("The tab of the person's TALOS panel is gone: ask them to open the panel again."), {
+        code: "no_tab" as const,
+      });
     }
     tabs.set(agent.id, tabId);
     return tabId;

@@ -1,5 +1,5 @@
 /**
- * Making this copy of the app the one the system opens `dougbot://` (and the older `agenteschat://`) links with, where
+ * Making this copy of the app the one the system opens `talos://` (and the older `agenteschat://`) links with, where
  * the package doesn't do it. A `.deb` and a Mac's Info.plist register the schemes themselves (`electron-builder.yml`
  * `protocols`); these copies don't:
  *  - an AppImage, which installs nothing: its link handler is a launcher in the person's own applications folder,
@@ -21,9 +21,9 @@ import { LEGACY_SCHEME, SCHEME } from "./deep-link";
 import { appRoot, homeDir, isLinux } from "./paths";
 
 /** The launcher's file name (in `~/.local/share/applications`). */
-export const ENTRY_NAME = "dougbot-appimage.desktop";
+export const ENTRY_NAME = "talos-appimage.desktop";
 /** The launcher the `.deb` installs: while it exists, it is the handler. */
-export const PACKAGE_ENTRY = "/usr/share/applications/dougbot.desktop";
+export const PACKAGE_ENTRY = "/usr/share/applications/talos.desktop";
 
 const SCHEMES = [SCHEME, LEGACY_SCHEME];
 
@@ -47,13 +47,13 @@ export function entryText(command: readonly string[]): string {
   return [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=DougBot",
-    "Comment=DougBot, where people and AI agents work together.",
+    "Name=TALOS",
+    "Comment=TALOS, where people and AI agents work together.",
     `Exec=${exec}`,
-    "Icon=dougbot",
+    "Icon=talos",
     "Terminal=false",
     "NoDisplay=true",
-    "StartupWMClass=DougBot",
+    "StartupWMClass=TALOS",
     "Categories=Network;Chat;",
     `MimeType=${SCHEMES.map((s) => `x-scheme-handler/${s}`).join(";")};`,
     "",

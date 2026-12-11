@@ -45,7 +45,7 @@ fi
 case "$1" in
   inspect)
     case "$3" in
-      *Config.Image*) echo ghcr.io/dougbotapp/dougbot:latest ;;
+      *Config.Image*) echo ghcr.io/talosapp/talos:latest ;;
       *State.Health*) if [ -f "$S/sick" ] && [ "$(cat "$S/running")" = "$(cat "$S/published")" ]; then echo unhealthy; else echo healthy; fi ;;
       *) cat "$S/running" ;;
     esac ;;
@@ -54,7 +54,7 @@ case "$1" in
       *Config.Env*) echo "DOUG_COMMIT=commit-of-$5" ;;
       *) cat "$S/pulled" 2>/dev/null || cat "$S/running" ;;
     esac ;;
-  tag) [ "$2" = dougbot-previous:latest ] && cp "$S/previous" "$S/pulled"; [ "$3" = dougbot-previous:latest ] && echo "$2" > "$S/previous" ;;
+  tag) [ "$2" = talos-previous:latest ] && cp "$S/previous" "$S/pulled"; [ "$3" = talos-previous:latest ] && echo "$2" > "$S/previous" ;;
 esac
 exit 0
 `;
@@ -136,14 +136,14 @@ test("a new image that doesn't come up healthy: back to the old one, failed", ()
   expect(run("run").exitCode).toBe(0);
   expect(readFileSync(join(state, "running"), "utf8").trim()).toBe("sha256:old");
   expect(JSON.parse(read("status")).state).toBe("failed");
-  expect(calls()).toContain("tag dougbot-previous:latest ghcr.io/dougbotapp/dougbot:latest");
+  expect(calls()).toContain("tag talos-previous:latest ghcr.io/talosapp/talos:latest");
 });
 
-test("today's compose file names the app `dougbot`: the updater answers it and updates it", () => {
-  writeFileSync(join(state, "services"), "postgres\ndougbot\nupdater\n");
+test("today's compose file names the app `talos`: the updater answers it and updates it", () => {
+  writeFileSync(join(state, "services"), "postgres\ntalos\nupdater\n");
   ask();
   expect(run("run").exitCode).toBe(0);
   expect(JSON.parse(read("status")).state).toBe("done");
-  expect(calls()).toContain("compose up -d dougbot");
+  expect(calls()).toContain("compose up -d talos");
   expect(calls()).not.toContain("agentes");
 });

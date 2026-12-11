@@ -1,4 +1,4 @@
-import { and, type Database, type Executor, eq, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, type Executor, eq, isNull, schema, sql } from "@talos/db";
 import { dougSkills } from "./doug-team";
 import { dougSkillHere } from "./doug-team/texts";
 import { RIGHT_HAND } from "./right-hand";

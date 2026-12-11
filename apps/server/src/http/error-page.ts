@@ -1,8 +1,8 @@
-import { requestLocale } from "@dougbot/engine/organizations";
-import { type AppLocale, appLocale } from "@dougbot/i18n/locale";
-import { serverText } from "@dougbot/i18n/server";
-import { filePath } from "@dougbot/tokens/message-links";
-import { dougMark } from "@dougbot/ui/brand/dougbot-files";
+import { requestLocale } from "@talos/engine/organizations";
+import { type AppLocale, appLocale } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
+import { filePath } from "@talos/tokens/message-links";
+import { dougMark } from "@talos/ui/brand/talos-files";
 import type { Context, MiddlewareHandler } from "hono";
 import { signInPage } from "../routes/app/context";
 
@@ -50,15 +50,15 @@ const escapeHtml = (s: string) =>
  * The app's signature (`Logo` in packages/ui): the Doug close up, as the identity's code draws him, then the name.
  * Drawn in the page itself: nothing loads.
  */
-const LOGO = `<span class="logo" role="img" aria-label="DougBot">${dougMark("dbe")}<span aria-hidden="true"><b>Doug</b>Bot</span></span>`;
+const LOGO = `<span class="logo" role="img" aria-label="TALOS">${dougMark("dbe")}<span aria-hidden="true"><b>Doug</b>Bot</span></span>`;
 
-/** DougBot's colors (packages/ui/src/styles/dougbot-tokens.css): dark is the identity's own, light from the system. */
+/** TALOS's colors (packages/ui/src/styles/talos-tokens.css): dark is the identity's own, light from the system. */
 const DARK =
-  "--db-palco:#0a0a0a;--db-palco-2:#121212;--db-linha:#262626;--db-texto:#ededed;--db-texto-2:#999999;--db-texto-3:#6b6b6b;--db-verde-acento:#9cfa05";
+  "--db-palco:#0a0a0a;--db-palco-2:#121212;--db-linha:#262626;--db-texto:#ededed;--db-texto-2:#999999;--db-texto-3:#6b6b6b;--db-verde-acento:#d97706";
 const LIGHT =
   "--db-palco:#f4f6f2;--db-palco-2:#ffffff;--db-linha:#dde0d8;--db-texto:#0a0a0a;--db-texto-2:#565a52;--db-texto-3:#8a8e85;--db-verde-acento:#3f6600";
 
-const CSS = `:root{color-scheme:dark;${DARK};--db-verde:#9cfa05;--db-verde-tinta:#0a0a0a;--db-verde-botao:linear-gradient(180deg,#c5ff52,#9cfa05 55%,#84e407);--font-sans:Onest,"Segoe UI",system-ui,sans-serif}
+const CSS = `:root{color-scheme:dark;${DARK};--db-verde:#d97706;--db-verde-tinta:#0a0a0a;--db-verde-botao:linear-gradient(180deg,#f59e0b,#d97706 55%,#b45309);--font-sans:Onest,"Segoe UI",system-ui,sans-serif}
 @media (prefers-color-scheme:light){:root{color-scheme:light;${LIGHT}}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:96px 16px 34vh;background:radial-gradient(60% 45% at 50% 42%,color-mix(in srgb,var(--db-verde-acento) 8%,transparent),transparent 70%),var(--db-palco);color:var(--db-texto);font:15px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}

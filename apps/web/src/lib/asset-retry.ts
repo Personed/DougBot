@@ -4,7 +4,7 @@
  * backoff and again as soon as the server or network comes back, and `vite:preloadError` waits for `/api/health`
  * before reloading so the window never reloads blindly into an unreachable server (`chrome-error://`).
  */
-import { HEALTH_PATH } from "@dougbot/client/boot";
+import { HEALTH_PATH } from "@talos/client/boot";
 
 /** Backoff schedule (ms) for retrying a failed stylesheet link. */
 export const CSS_RETRY_DELAYS_MS = [500, 1500, 3000, 6000] as const;

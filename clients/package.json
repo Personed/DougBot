@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/clients",
+  "name": "@talos/clients",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@dougbot/modules": "workspace:*"
+    "@talos/modules": "workspace:*"
   },
   "license": "AGPL-3.0-only"
 }

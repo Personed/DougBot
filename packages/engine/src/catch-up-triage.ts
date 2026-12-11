@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, gt, inArray, isNull, ne, or, type SQL, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, gt, inArray, isNull, ne, or, type SQL, schema, sql } from "@talos/db";
 import { ago } from "./context";
 import { andList, cutText, possessive } from "./format";
 import type { Judge, JudgeAnswer, JudgeQuestion } from "./judge";

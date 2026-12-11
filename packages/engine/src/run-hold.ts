@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, schema } from "@dougbot/db";
+import { and, type Executor, eq, inArray, schema } from "@talos/db";
 import { isConnectionWaitId } from "./connection-check";
 import { isDeviceWaitId } from "./device-waits";
 import type { StoredTranscript } from "./run-resume";

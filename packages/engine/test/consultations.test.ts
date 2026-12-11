@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { sealSecret, secretAad } from "@dougbot/adapters";
-import { asc, eq, inArray, ne, schema, sql } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import { sealSecret, secretAad } from "@talos/adapters";
+import { asc, eq, inArray, ne, schema, sql } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
+import { systemText } from "@talos/providers";
+import type { FakeReply } from "@talos/providers/testing";
 import {
   type AgentRun,
   answerNow,

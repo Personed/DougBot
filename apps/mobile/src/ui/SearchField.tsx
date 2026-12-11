@@ -99,8 +99,8 @@ export function SearchField({
           placeholderTextColor={colors.faint}
           keyboardAppearance={scheme}
           // The caret and the selection in the brand's lime (a deeper one on the light stage, AA).
-          selectionColor={scheme === "dark" ? "#C5FF52" : "#336B00"}
-          cursorColor={scheme === "dark" ? "#C5FF52" : "#336B00"}
+          selectionColor={scheme === "dark" ? "#F59E0B" : "#92400e"}
+          cursorColor={scheme === "dark" ? "#F59E0B" : "#92400e"}
           returnKeyType="search"
           autoCorrect={false}
           style={{ flex: 1, fontSize: systemText("body").fontSize, color: colors.ink, paddingVertical: 8 }}

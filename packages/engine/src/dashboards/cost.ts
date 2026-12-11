@@ -1,6 +1,6 @@
-import { and, type Database, eq, gte, inArray, isNotNull, schema, sql } from "@dougbot/db";
-import { costNanoUsd, isAutoModel, modelForTier, modelInfo } from "@dougbot/providers";
-import { isWidgetSchedule, scheduleRunsPerDay } from "@dougbot/ui/widgets/spec";
+import { and, type Database, eq, gte, inArray, isNotNull, schema, sql } from "@talos/db";
+import { costNanoUsd, isAutoModel, modelForTier, modelInfo } from "@talos/providers";
+import { isWidgetSchedule, scheduleRunsPerDay } from "@talos/ui/widgets/spec";
 import { isComputerBrain } from "../brains/types";
 import { ValidationError } from "../errors";
 import { requireActiveMembership } from "../organizations";
@@ -72,7 +72,7 @@ export function typicalRefreshCost(model: string | null): number | null {
  * What a widget's refreshes cost (ADR 0135 §7).
  *
  * Runs a day (`scheduleRunsPerDay`) × the agent's average cost of a background (routine) run over its last 30 days,
- * from `usage_records` (at least 3 runs: `basis: "history"`); else its model's price (`@dougbot/providers`
+ * from `usage_records` (at least 3 runs: `basis: "history"`); else its model's price (`@talos/providers`
  * catalog) for a typical refresh of 8,000 input and 1,000 output tokens (`basis: "model"`). A computer brain's plan
  * pays (`billedTo: "plan"`): no money. The person must be able to talk to the agent. The Model Gateway's budget
  * check still holds every run.

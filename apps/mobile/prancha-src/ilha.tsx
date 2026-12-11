@@ -10,7 +10,7 @@ import { Inicio } from "./telas";
 
 /*
  * The island on the board: Início under it, the status bar and the phone's camera or notch drawn over it (as the
- * hardware is). At rest the island is DougBot's signature; with `notice` it has grown into an agent's notice, the
+ * hardware is). At rest the island is TALOS's signature; with `notice` it has grown into an agent's notice, the
  * closed pill `NoticeIsland` draws (its numbers from `shape.ts`; the words are sample ones).
  */
 

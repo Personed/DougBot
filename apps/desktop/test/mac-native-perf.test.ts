@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { WALK } from "@dougbot/ui/motion/doug-walk";
+import { WALK } from "@talos/ui/motion/doug-walk";
 import { FADE_LONG_MS, FADE_MS, OPENING_MS } from "../electron/main/cover";
 import { SERVED_HERE_TTL_MS } from "../electron/main/discover";
 import { physicalNotchSize } from "../electron/main/mac-native";
@@ -38,7 +38,7 @@ describe("native shell performance & vibrancy guards (Electron)", () => {
     const windows = windowOptions({ width: 1240, height: 800 }, false, "win32");
     expect(windows.frame).toBe(false);
     expect(windows.vibrancy).toBeUndefined();
-    expect(windows.backgroundColor).toBe("#f8f8f6");
+    expect(windows.backgroundColor).toBe("#FAFAFA");
     const linux = windowOptions({ width: 1240, height: 800 }, true, "linux");
     expect(linux.frame).toBeUndefined();
     expect(linux.titleBarStyle).toBeUndefined();
@@ -182,9 +182,9 @@ describe("native shell performance & vibrancy guards (Electron)", () => {
       expect(src).toContain("let cached: Saved | null = null;");
       expect(src).toContain("WRITE_GEN");
       expect(src).toContain("COALESCE_MS");
-      dir = mkdtempSync(path.join(tmpdir(), "dougbot-window-"));
+      dir = mkdtempSync(path.join(tmpdir(), "talos-window-"));
       configurePaths({ home: dir, platform: "darwin", env: {}, resources: null });
-      const file = path.join(dir, "Library", "Application Support", "app.dougbot.desktop", "window.json");
+      const file = path.join(dir, "Library", "Application Support", "app.talos.desktop", "window.json");
       expect(load().width).toBeNull();
       const before = writeGeneration();
       for (let n = 1; n <= 20; n += 1) {

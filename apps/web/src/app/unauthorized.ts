@@ -1,4 +1,4 @@
-import { keys } from "@dougbot/client/boot";
+import { keys } from "@talos/client/boot";
 import type { QueryClient } from "@tanstack/react-query";
 import type { RegisteredRouter } from "@tanstack/react-router";
 import type { i18n as I18n } from "i18next";

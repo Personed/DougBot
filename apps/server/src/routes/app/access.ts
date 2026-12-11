@@ -1,14 +1,14 @@
-import { accessMatrix, getAgentAccess, setAgentAccess } from "@dougbot/engine/access";
+import { createRoute, z } from "@hono/zod-openapi";
+import { accessMatrix, getAgentAccess, setAgentAccess } from "@talos/engine/access";
 import {
   getAgentMergeRepositories,
   getAgentRepositories,
   MAX_AGENT_REPOSITORIES,
   setAgentMergeRepositories,
   setAgentRepositories,
-} from "@dougbot/engine/git/repos";
-import { publishMachineAgentsChanged } from "@dougbot/engine/machines";
-import { isRightHandId } from "@dougbot/engine/right-hand";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/git/repos";
+import { publishMachineAgentsChanged } from "@talos/engine/machines";
+import { isRightHandId } from "@talos/engine/right-hand";
 import { OthersQuery } from "./connectors-custom";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

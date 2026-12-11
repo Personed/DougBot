@@ -34,19 +34,19 @@ test("the kit and the app's base sheets share one cascade layer, so a page sheet
   }));
   const layered = imports.filter((i) => i.layer).map((i) => `${i.file} ${i.layer}`);
   expect(layered).toEqual([
-    "@dougbot/ui/styles.css base",
+    "@talos/ui/styles.css base",
     "./layout.css base",
     "./responsive.css base",
     "./chat/looks.css base",
   ]);
   // Fonts stay unlayered (they hold only @font-face), and the app rules that must outrank a page sheet's own (the
-  // desktop app's, written as `html[data-desktop] …` over the pages', and DougBot's look, `doug.css`, then the
+  // desktop app's, written as `html[data-desktop] …` over the pages', and TALOS's look, `doug.css`, then the
   // redesign's glass, `vidro.css` (docs/adr/doug-0055-redesign-vidro.md), and the lab's shape, `lab.css`, only under
   // `html[data-shape="lab"]` (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26), last over all of them); nothing else comes in
   // without a layer.
   for (const i of imports.filter((i) => !i.layer))
     expect(i.file).toMatch(
-      /^@fontsource-variable\/|^\.\/fonts\.css$|^\.\/desktop\.css$|^\.\/over-pages\.css$|^@dougbot\/ui\/(doug|vidro)\.css$|^\.\/lab\.css$/,
+      /^@fontsource-variable\/|^\.\/fonts\.css$|^\.\/desktop\.css$|^\.\/over-pages\.css$|^@talos\/ui\/(doug|vidro)\.css$|^\.\/lab\.css$/,
     );
 });
 

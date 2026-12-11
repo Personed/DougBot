@@ -1,5 +1,5 @@
-import type { EndedTask, ManagedTask } from "@dougbot/client";
-import { TASK_MANAGER_POLL_MS, useTaskSteps } from "@dougbot/client";
+import type { EndedTask, ManagedTask } from "@talos/client";
+import { TASK_MANAGER_POLL_MS, useTaskSteps } from "@talos/client";
 import {
   agentCardLine,
   agentSummary,
@@ -10,9 +10,9 @@ import {
   taskTitle,
   taskWaitWords,
   waitsOnPerson,
-} from "@dougbot/client/lib/task-manager";
-import { formatDuration } from "@dougbot/client/lib/work";
-import { Button, EmptyState, Icon, PixelStop } from "@dougbot/ui";
+} from "@talos/client/lib/task-manager";
+import { formatDuration } from "@talos/client/lib/work";
+import { Button, EmptyState, Icon, PixelStop } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

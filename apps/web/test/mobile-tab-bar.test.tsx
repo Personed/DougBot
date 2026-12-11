@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, VideoReviewSummary } from "@dougbot/client";
+import type { ApiClient, VideoReviewSummary } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { COMPACT_QUERY } from "@/components/NavDrawer";
 import {
@@ -128,7 +128,7 @@ describe("mobile web bottom tab bar — parity with iPhone app", () => {
     expect(mobilePlaceOfPath(`/org/${ORG_ID}/settings/devices`, true)).toBe("tools");
   });
 
-  test("navigates the four tabs and the top bar's bell, updates the active pill, and shows counts from @dougbot/client", async () => {
+  test("navigates the four tabs and the top bar's bell, updates the active pill, and shows counts from @talos/client", async () => {
     onPhone();
     const now = new Date().toISOString();
     const state = withChatPrefs(

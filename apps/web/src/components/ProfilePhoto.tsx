@@ -1,5 +1,5 @@
-import { keys, useSetChannelIcon } from "@dougbot/client";
-import { Avatar, type AvatarProps, Button, Dialog, DialogBody, DialogFooter, Locked } from "@dougbot/ui";
+import { keys, useSetChannelIcon } from "@talos/client";
+import { Avatar, type AvatarProps, Button, Dialog, DialogBody, DialogFooter, Locked } from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

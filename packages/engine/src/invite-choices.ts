@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { answersOthers, audienceChanged, audienceOf, canTalkTo, managesAgent, speakerOf } from "./audience";
 import { isComputerBrain } from "./brains/types";
 import { caches } from "./cache";

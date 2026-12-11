@@ -1,4 +1,5 @@
-import { OS_PERMISSIONS, pairAddress } from "@dougbot/adapters";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { OS_PERMISSIONS, pairAddress } from "@talos/adapters";
 import {
   approveDeviceJoin,
   connectLinkInfo,
@@ -6,7 +7,7 @@ import {
   createConnectLink,
   denyDeviceJoin,
   openConnectLink,
-} from "@dougbot/engine/device-links";
+} from "@talos/engine/device-links";
 import {
   cancelWifiPairing,
   lookForPhones,
@@ -16,12 +17,11 @@ import {
   wifiIphones,
   wifiPairingState,
   xcodeFix,
-} from "@dougbot/engine/device-wifi";
-import { forgetPhone, listDevices, stopPhone, updateComputerDevice, updatePhoneDevice } from "@dougbot/engine/devices";
-import { ValidationError } from "@dougbot/engine/errors";
-import { normalizeUserCode } from "@dougbot/engine/machine-device";
-import { deleteMachine } from "@dougbot/engine/machines";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/device-wifi";
+import { forgetPhone, listDevices, stopPhone, updateComputerDevice, updatePhoneDevice } from "@talos/engine/devices";
+import { ValidationError } from "@talos/engine/errors";
+import { normalizeUserCode } from "@talos/engine/machine-device";
+import { deleteMachine } from "@talos/engine/machines";
 import type { Context } from "hono";
 import {
   expiredLinkScript,
@@ -141,10 +141,10 @@ const Computer = z
     toolchains: z.record(z.string(), z.string()),
     permissions: z.array(PermissionNeed).openapi({
       description:
-        "The OS permissions its agents' work waits on there (macOS's Full Disk Access, Screen Recording…): what asked, which agent, since when. The DougBot app on it asks the person; the wait ends when they allow it there.",
+        "The OS permissions its agents' work waits on there (macOS's Full Disk Access, Screen Recording…): what asked, which agent, since when. The TALOS app on it asks the person; the wait ends when they allow it there.",
     }),
     opensXcode: z.boolean().openapi({
-      description: "A Mac whose DougBot opens Xcode and looks at its iPhone again for the iPhone guide.",
+      description: "A Mac whose TALOS opens Xcode and looks at its iPhone again for the iPhone guide.",
     }),
     lastSeenAt: z.string().nullable(),
     mayUse: z.boolean(),
@@ -235,7 +235,7 @@ const XcodeFixView = z
   })
   .openapi("XcodeFix", {
     description:
-      "A fix of the Mac's Xcode: `asking` (macOS's password window is open on the Mac), `running` (`step` of 3 done), `done`, `canceled`, `no_answer` (nobody typed the password in 3 minutes), `failed` (`message`), `unsupported` (this Mac can't: a system-mode runner, no Xcode in /Applications). `update`: the Mac's DougBot is too old for it.",
+      "A fix of the Mac's Xcode: `asking` (macOS's password window is open on the Mac), `running` (`step` of 3 done), `done`, `canceled`, `no_answer` (nobody typed the password in 3 minutes), `failed` (`message`), `unsupported` (this Mac can't: a system-mode runner, no Xcode in /Applications). `update`: the Mac's TALOS is too old for it.",
   });
 
 const MachineParams = OrgParams.extend({ machineId: z.uuid() });
@@ -549,7 +549,7 @@ export function deviceAppRoutes(deps: AppDeps) {
       security,
       summary: "Open Xcode on this Mac (its owner or an admin)",
       description:
-        "Xcode, open with an iPhone plugged in, shows the Developer Mode switch in the iPhone's Settings when it is hidden. `opened: false`: the Mac's DougBot is too old for it, or Xcode didn't open.",
+        "Xcode, open with an iPhone plugged in, shows the Developer Mode switch in the iPhone's Settings when it is hidden. `opened: false`: the Mac's TALOS is too old for it, or Xcode didn't open.",
       request: { params: MachineParams },
       responses: {
         200: json(z.object({ opened: z.boolean() }).openapi("XcodeOpened")),
@@ -574,7 +574,7 @@ export function deviceAppRoutes(deps: AppDeps) {
       security,
       summary: "iPhones on this Mac's Wi-Fi it could use (its owner or an admin)",
       description:
-        "The iPhones on the Mac's network that already trust it (they did over a cable once) and aren't used yet. None is used until picked with `PUT`. `update`: the Mac's DougBot is too old for this. An offline Mac lists none.",
+        "The iPhones on the Mac's network that already trust it (they did over a cable once) and aren't used yet. None is used until picked with `PUT`. `update`: the Mac's TALOS is too old for this. An offline Mac lists none.",
       request: { params: MachineParams },
       responses: { 200: json(WifiIphones), ...errors },
     }),

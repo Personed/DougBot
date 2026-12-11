@@ -1,5 +1,5 @@
-import type { WorkTone } from "@dougbot/client/lib/long-work";
-import { Icon, type IconName, Spinner } from "@dougbot/ui";
+import type { WorkTone } from "@talos/client/lib/long-work";
+import { Icon, type IconName, Spinner } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import "./reply-card.css";
 
@@ -8,7 +8,7 @@ import "./reply-card.css";
  * discreet card. Its head says how it stands ("Em segundo plano", "Pronto em 7 min") with the time on the right
  * ("faltam ~8 min", "Tarefa #97 fechada"); a thin bar while something says how far it is; the step it is on and when
  * the next update comes; what it delivered; then one row: "Passos" (opening the steps in the card), the actions, and
- * Parar, always in sight while it works. `replyLook` (`@dougbot/client/lib/reply-details`) decides when a reply gets it.
+ * Parar, always in sight while it works. `replyLook` (`@talos/client/lib/reply-details`) decides when a reply gets it.
  */
 export function ReplyCard({
   tone,

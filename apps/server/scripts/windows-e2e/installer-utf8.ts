@@ -7,7 +7,7 @@
  * runner (it only records how it was started), with this computer's Bun in the runtime folder so nothing is
  * downloaded. Then, for a home like `C:\Users\Public\José Müller\runner-home`:
  * - the launcher `bin\agentes-runner.cmd` is plain ASCII and finds its own folder (`%~dp0`), and both it and
- *   `dougbot-runner.cmd` start the runner from there;
+ *   `talos-runner.cmd` start the runner from there;
  * - the start script `bin\agentes-runner-start.ps1` is UTF-8 with a byte order mark, and the runner it starts (by the
  *   scheduled task, or by the Startup folder's `.cmd` where tasks are refused) reads the home back letter for letter.
  */
@@ -79,14 +79,14 @@ check(
   "the launcher is plain ASCII",
 );
 check(launcher.toString("ascii").includes("%~dp0"), "the launcher finds its own folder");
-check(existsSync(path.join(bin, "dougbot-runner.cmd")), "the dougbot-runner launcher is beside it");
+check(existsSync(path.join(bin, "talos-runner.cmd")), "the talos-runner launcher is beside it");
 
 const start = readFileSync(path.join(bin, "agentes-runner-start.ps1"));
 check([...start.subarray(0, 3)].join() === "239,187,191", "the start script has a UTF-8 byte order mark");
 check(start.subarray(3).toString("utf8").includes(NAME), "the start script keeps the user's letters");
 
 // Each launcher starts the runner from its own folder, whatever the path.
-for (const name of ["agentes-runner.cmd", "dougbot-runner.cmd"]) {
+for (const name of ["agentes-runner.cmd", "talos-runner.cmd"]) {
   rmSync(path.join(home, "status.txt"), { force: true });
   cp.spawnSync("cmd.exe", ["/d", "/c", path.join(bin, name), "status"], { encoding: "utf8", timeout: 60_000 });
   const said = existsSync(path.join(home, "status.txt")) ? readFileSync(path.join(home, "status.txt"), "utf8") : "";

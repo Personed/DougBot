@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import type { Agent, AgentBrain, AgentBrainInput, AiComputer, MachineAccount } from "@dougbot/client";
-import { CODING_PLANS, learnPlanModels } from "@dougbot/client/lib/plans";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { Agent, AgentBrain, AgentBrainInput, AiComputer, MachineAccount } from "@talos/client";
+import { CODING_PLANS, learnPlanModels } from "@talos/client/lib/plans";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -286,7 +286,7 @@ describe("Quem pensa: a coding plan's models", () => {
       ["DeepSeek V4 Pro", "Precisa da região Global no OpenCode."],
       ["DeepSeek V4.1 Flash", "Econômico", "Precisa da região Global no OpenCode."],
     ]);
-    // A model that trains on what it's sent: its provider does, never DougBot.
+    // A model that trains on what it's sent: its provider does, never TALOS.
     expect(
       brainRows(d)
         .find((r) => r.title === "Iceman Contributor Free")

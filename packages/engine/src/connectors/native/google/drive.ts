@@ -199,7 +199,7 @@ export const driveTools: Record<string, NativeTool> = {
 
   drive_read_file: {
     description:
-      "Read a Google Drive file: exports Docs as Markdown, Sheets as CSV and Slides as plain text; returns text files directly and saves binaries (PDF, Office, images) to DougBot Drive.",
+      "Read a Google Drive file: exports Docs as Markdown, Sheets as CSV and Slides as plain text; returns text files directly and saves binaries (PDF, Office, images) to TALOS Drive.",
     external: true,
     requiredOAuthScopes: requiredDrive,
     input: {
@@ -231,8 +231,7 @@ export const driveTools: Record<string, NativeTool> = {
             {},
             { responseType: "bytes", maxBytes: ARTIFACT_LIMITS.heldFileBytes },
           );
-          if (!call.saveFile)
-            throw new NativeError("connector.failed", "DougBot Drive isn't available to save exports.");
+          if (!call.saveFile) throw new NativeError("connector.failed", "TALOS Drive isn't available to save exports.");
           const saved = await call.saveFile({
             title: `${name}${exp.ext}`,
             name: `${name}${exp.ext}`,
@@ -299,7 +298,7 @@ export const driveTools: Record<string, NativeTool> = {
         {},
         { responseType: "bytes", maxBytes: ARTIFACT_LIMITS.heldFileBytes },
       );
-      if (!call.saveFile) throw new NativeError("connector.failed", "DougBot Drive isn't available to save this file.");
+      if (!call.saveFile) throw new NativeError("connector.failed", "TALOS Drive isn't available to save this file.");
       const saved = await call.saveFile({
         title: name,
         name,
@@ -350,13 +349,13 @@ export const driveTools: Record<string, NativeTool> = {
 
   drive_create_file: {
     description:
-      "Create or upload a file in Google Drive from inline text/Markdown/CSV content or an existing DougBot Drive file (`artifact_id`).",
+      "Create or upload a file in Google Drive from inline text/Markdown/CSV content or an existing TALOS Drive file (`artifact_id`).",
     requiredOAuthScopes: requiredDrive,
     input: {
       properties: {
         name: { type: "string", minLength: 1, maxLength: 255 },
         content: { type: "string", maxLength: 5_000_000, description: "Inline text content." },
-        artifact_id: { type: "string", minLength: 1, maxLength: 128, description: "DougBot Drive file id to upload." },
+        artifact_id: { type: "string", minLength: 1, maxLength: 128, description: "TALOS Drive file id to upload." },
         mime_type: {
           type: "string",
           maxLength: 200,

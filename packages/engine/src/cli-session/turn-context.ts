@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, type Executor, eq, schema } from "@dougbot/db";
+import { and, type Executor, eq, schema } from "@talos/db";
 import type { BrainSession } from "../brains/types";
 import { defaultKnowledgeCliSkills, defaultKnowledgeTurnHint, matchingDefaultKnowledge } from "../default-knowledge";
 import { type AgentCliSession, bindingOfSession, countTurn } from "./bindings";

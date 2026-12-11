@@ -1,5 +1,6 @@
-import { attachmentDisposition } from "@dougbot/engine/artifacts";
-import { NotFoundError, TooManyError, ValidationError } from "@dougbot/engine/errors";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { attachmentDisposition } from "@talos/engine/artifacts";
+import { NotFoundError, TooManyError, ValidationError } from "@talos/engine/errors";
 import {
   attachFeedbackFiles,
   dropFeedbackFile,
@@ -19,11 +20,10 @@ import {
   sendRelayedFeedback,
   sniffFeedbackFile,
   storeFeedbackFile,
-} from "@dougbot/engine/feedback";
-import { decideFeedbackOffer } from "@dougbot/engine/feedback-offers";
-import { getMembership } from "@dougbot/engine/organizations";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/feedback";
+import { decideFeedbackOffer } from "@talos/engine/feedback-offers";
+import { getMembership } from "@talos/engine/organizations";
+import { isAgentesCloud } from "@talos/engine/telemetry";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestLimitIp } from "../../http/client-ip";
@@ -75,7 +75,7 @@ const FeedbackOffer = z
 /**
  * The apps' feedback form (ADR 0160): what the person wrote goes by email to whoever runs the server
  * (`FEEDBACK_EMAIL`), through the outbox, with the pictures and the video they added. Without that address it goes to
- * the DougBot team's inbox, pictures only (§13); with neither there is no form and no route.
+ * the TALOS team's inbox, pictures only (§13); with neither there is no form and no route.
  */
 export function feedbackRoutes(deps: AppDeps) {
   const { db, config, adapters } = deps;
@@ -176,7 +176,7 @@ export function feedbackRoutes(deps: AppDeps) {
       tags,
       summary: "Send feedback to whoever runs this server",
       description:
-        "One email to `FEEDBACK_EMAIL` (or, where it is unset, one message to the DougBot team's inbox: `auth-config.feedbackRelay`) with the text, the person's name and address (to answer them), the workspace's name when `orgId` is one of theirs, what they reported (`about`), what the app knew of where they were (`facts`), their files as links good for thirty days, and this server's version. 404 when the server takes no feedback (`auth-config.feedback` is false), 429 past ten an hour.",
+        "One email to `FEEDBACK_EMAIL` (or, where it is unset, one message to the TALOS team's inbox: `auth-config.feedbackRelay`) with the text, the person's name and address (to answer them), the workspace's name when `orgId` is one of theirs, what they reported (`about`), what the app knew of where they were (`facts`), their files as links good for thirty days, and this server's version. 404 when the server takes no feedback (`auth-config.feedback` is false), 429 past ten an hour.",
       security,
       request: {
         body: body(
@@ -356,8 +356,8 @@ const Inbox = z.object({
  */
 export function registerFeedbackInbox(api: OpenAPIHono, deps: AppDeps) {
   const { config, adapters } = deps;
-  // DougBot: dougbot.app takes the feedback of every DougBot server (`FEEDBACK_URL`'s default, ADR doug-0044).
-  const home = isAgentesCloud(config.PUBLIC_URL) || new URL(config.PUBLIC_URL).hostname === "dougbot.app";
+  // TALOS: talos.app takes the feedback of every TALOS server (`FEEDBACK_URL`'s default, ADR doug-0044).
+  const home = isAgentesCloud(config.PUBLIC_URL) || new URL(config.PUBLIC_URL).hostname === "talos.app";
   const to = config.FEEDBACK_INBOX && home ? config.FEEDBACK_EMAIL : undefined;
   if (!to) return;
   api.post("/feedback/inbox", async (c) => {

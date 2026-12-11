@@ -7,8 +7,8 @@ import {
   type CalibrationLimits,
   type CalibrationMode,
   type CalibrationRun,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, desc, eq, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";

@@ -7,7 +7,7 @@ Atualizado em 3 de dezembro de 2026.
 
 ## 1. Visão geral e papéis
 
-Esta Política explica quais dados pessoais o DougBot trata, para quê, por quanto tempo, com quem são compartilhados e como cada pessoa pode exercer os seus direitos, conforme a Lei nº 13.709/2018 (LGPD) e, para pessoas no Espaço Econômico Europeu, no Reino Unido e na Califórnia, conforme o GDPR, o GDPR do Reino Unido e a Lei de Privacidade do Consumidor da Califórnia (CCPA/CPRA).
+Esta Política explica quais dados pessoais o TALOS trata, para quê, por quanto tempo, com quem são compartilhados e como cada pessoa pode exercer os seus direitos, conforme a Lei nº 13.709/2018 (LGPD) e, para pessoas no Espaço Econômico Europeu, no Reino Unido e na Califórnia, conforme o GDPR, o GDPR do Reino Unido e a Lei de Privacidade do Consumidor da Califórnia (CCPA/CPRA).
 
 Há dois papéis, e eles precisam ficar claros:
 
@@ -15,7 +15,7 @@ Há dois papéis, e eles precisam ficar claros:
 - **O Prestador é o operador** desses dados: trata o conteúdo do workspace apenas para operar a instalação, seguindo as instruções da empresa cliente e o Acordo de Tratamento de Dados do Anexo I, que vale sem assinatura à parte.
 - **O Prestador é o controlador** dos dados da conta que ele mesmo cria e mantém para dar acesso ao Serviço (nome, e-mail, credenciais, sessões), e dos dados de segurança e de operação da instalação.
 
-O DougBot é um serviço hospedado, compartilhado por vários workspaces. Ele roda em servidores em {{serverLocation}}, e o Serviço liga cada registro ao workspace a que pertence, de modo que os dados de um workspace ficam separados dos de outro. Está disponível na web, nos aplicativos para Mac, Windows e Linux, nos aplicativos para iPhone e Android e em uma extensão de navegador, e esta Política vale para todos eles.
+O TALOS é um serviço hospedado, compartilhado por vários workspaces. Ele roda em servidores em {{serverLocation}}, e o Serviço liga cada registro ao workspace a que pertence, de modo que os dados de um workspace ficam separados dos de outro. Está disponível na web, nos aplicativos para Mac, Windows e Linux, nos aplicativos para iPhone e Android e em uma extensão de navegador, e esta Política vale para todos eles.
 
 ## 2. Dados que tratamos
 
@@ -115,13 +115,13 @@ Além dos provedores de modelo, a instalação pode usar serviços externos. Cad
 - **Voz da casa nas chamadas** (Qwen Audio, pela Empirio Labs), paga em créditos do serviço de mídia. Ela recebe o áudio da chamada, as instruções do agente e o que foi dito nela enquanto a chamada dura. A chave fica só no servidor.
 {{/if}}
 {{#if svc.walletRelay}}
-- **Doug Wallet, pelo relay do DougBot** (dougbot.app). Os créditos do workspace, as recargas deles (pelo checkout do Mercado Pago) e os serviços pagos que não são a IA do próprio agente chegam aos seus provedores pelo site do DougBot, que não guarda nada do que passa por ele, só quanto custou cada chamada, por workspace. Uma vez, para se registrar, ele recebe o endereço e a versão desta instalação. Depois, a cada chamada que um workspace paga com créditos, ele recebe o identificador do workspace e o que aquele serviço precisa: o pedido e as referências de uma imagem ou de um vídeo, e o arquivo pronto; o áudio de uma chamada e as instruções do agente (a voz da casa, pela Empirio Labs, ou o GPT-Live, pela OpenAI); as perguntas feitas ao roteador Jev, com os trechos de conversa e as telas de que ele precisa (TypeSafe); as gravações a transcrever e o texto que um agente fala no WhatsApp (os serviços de fala); termos de busca, endereços de páginas e buscas de lugares (Brave, Firecrawl, Google); e os pedidos da IA reserva (DeepSeek), que levam a conversa que ela responde, e do planejador que guia o navegador de um agente (OpenRouter). Um serviço para o qual o workspace tem chave própria, ou que ele desligou, não manda nada por esse caminho.
+- **Doug Wallet, pelo relay do TALOS** (talos.app). Os créditos do workspace, as recargas deles (pelo checkout do Mercado Pago) e os serviços pagos que não são a IA do próprio agente chegam aos seus provedores pelo site do TALOS, que não guarda nada do que passa por ele, só quanto custou cada chamada, por workspace. Uma vez, para se registrar, ele recebe o endereço e a versão desta instalação. Depois, a cada chamada que um workspace paga com créditos, ele recebe o identificador do workspace e o que aquele serviço precisa: o pedido e as referências de uma imagem ou de um vídeo, e o arquivo pronto; o áudio de uma chamada e as instruções do agente (a voz da casa, pela Empirio Labs, ou o GPT-Live, pela OpenAI); as perguntas feitas ao roteador Jev, com os trechos de conversa e as telas de que ele precisa (TypeSafe); as gravações a transcrever e o texto que um agente fala no WhatsApp (os serviços de fala); termos de busca, endereços de páginas e buscas de lugares (Brave, Firecrawl, Google); e os pedidos da IA reserva (DeepSeek), que levam a conversa que ela responde, e do planejador que guia o navegador de um agente (OpenRouter). Um serviço para o qual o workspace tem chave própria, ou que ele desligou, não manda nada por esse caminho.
 {{/if}}
 {{#if svc.speech}}
 - **Transcrição de voz** por um serviço de fala configurado pela instalação (AssemblyAI, ElevenLabs, Soniox, Groq, OpenAI ou DeepInfra, na ordem em que a instalação os tenta). Ele recebe o áudio da mensagem de voz. Os agentes que falam no WhatsApp com a ElevenLabs enviam a ela o texto que vão dizer. Um servidor de fala da própria instalação, na mesma rede, não manda nada para fora.
 {{/if}}
 {{#if svc.push}}
-- **Notificações no celular**, com o texto do aviso e o token do aparelho, enviadas{{#if svc.pushDirect}} diretamente ao Firebase Cloud Messaging (Android) e ao Apple Push Notification service (iPhone), com as credenciais da instalação{{/if}}{{#if svc.pushRelay}}{{#if svc.pushDirect}}, e, onde a instalação não tem as credenciais de uma plataforma,{{/if}} pelo relay de notificações do DougBot (dougbot.app), por onde passa o texto de cada aviso{{/if}}.
+- **Notificações no celular**, com o texto do aviso e o token do aparelho, enviadas{{#if svc.pushDirect}} diretamente ao Firebase Cloud Messaging (Android) e ao Apple Push Notification service (iPhone), com as credenciais da instalação{{/if}}{{#if svc.pushRelay}}{{#if svc.pushDirect}}, e, onde a instalação não tem as credenciais de uma plataforma,{{/if}} pelo relay de notificações do TALOS (talos.app), por onde passa o texto de cada aviso{{/if}}.
 {{/if}}
 - **Notificações no navegador** (Web Push), cifradas e entregues pelo serviço de notificações do próprio navegador (Google, Mozilla ou Apple), com a chave que o servidor gera.
 {{#if svc.composio}}
@@ -135,11 +135,11 @@ Além dos provedores de modelo, a instalação pode usar serviços externos. Cad
 - **Relatórios de erro** para um servidor compatível com Sentry configurado pela instalação, do servidor e, se houver um endereço para eles, dos navegadores. O relatório leva o erro, a pilha, a versão e identificadores internos, nunca o conteúdo das mensagens, os e-mails, os IPs, os cookies ou os tokens.
 {{/if}}
 {{#if svc.billing}}
-- **Cobrança**, por um serviço à parte. Quando uma pessoa abre a página de plano e cobrança, o servidor entrega a ele, por um link assinado, o nome e o identificador do workspace, o identificador, o nome, o e-mail, o papel e o idioma da pessoa e contagens de uso (membros, agentes, mensagens, canais, arquivos, armazenamento). O DougBot não guarda números de cartão.
+- **Cobrança**, por um serviço à parte. Quando uma pessoa abre a página de plano e cobrança, o servidor entrega a ele, por um link assinado, o nome e o identificador do workspace, o identificador, o nome, o e-mail, o papel e o idioma da pessoa e contagens de uso (membros, agentes, mensagens, canais, arquivos, armazenamento). O TALOS não guarda números de cartão.
 {{/if}}
 - **Hospedagem**: os servidores onde o Serviço roda, contratados pelo Prestador, em {{serverLocation}}.
 {{#if svc.telemetry}}
-- **Relatório de uso anônimo** ao projeto DougBot, descrito no item 11.
+- **Relatório de uso anônimo** ao projeto TALOS, descrito no item 11.
 {{/if}}
 
 Os suboperadores que tratam dados em nome do Cliente estão no Anexo II, com o serviço, a finalidade e o estado de cada um.
@@ -187,11 +187,11 @@ A instalação fica em {{serverLocation}}. Os provedores de modelo e os serviço
 ## 11. Relatório de uso anônimo
 
 {{#if svc.telemetry}}
-A instalação envia uma vez por dia um relatório de uso anônimo para o painel de uso do próprio projeto DougBot. O relatório leva contagens e tamanhos: quantas pessoas, agentes e computadores existem, quais modelos foram usados e quantos tokens, o tamanho das máquinas e o quanto os navegadores dos agentes trafegaram. Ele nunca leva mensagens, arquivos, nomes, e-mails, endereços, caminhos ou identificadores de pessoas, de workspaces ou de computadores. O único identificador é um número aleatório criado na primeira inicialização da instalação.
+A instalação envia uma vez por dia um relatório de uso anônimo para o painel de uso do próprio projeto TALOS. O relatório leva contagens e tamanhos: quantas pessoas, agentes e computadores existem, quais modelos foram usados e quantos tokens, o tamanho das máquinas e o quanto os navegadores dos agentes trafegaram. Ele nunca leva mensagens, arquivos, nomes, e-mails, endereços, caminhos ou identificadores de pessoas, de workspaces ou de computadores. O único identificador é um número aleatório criado na primeira inicialização da instalação.
 
 O envio vem **ligado por padrão** (é uma opção de saída, e não depende de consentimento), e a base legal é o legítimo interesse do art. 7º, IX, da LGPD: o do projeto em saber como o software funciona para mantê-lo e corrigi-lo, com dados que não identificam ninguém.
 {{#if telemetryForced}}
-Nos servidores do próprio DougBot o relatório não pode ser desligado.
+Nos servidores do próprio TALOS o relatório não pode ser desligado.
 {{else}}
 Para desligá-lo, o proprietário da instalação define `TELEMETRY=off` na configuração do servidor ou usa o interruptor em Configurações › Geral. Desligado, nada é enviado. O comando `telemetry` do servidor mostra exatamente o que seria enviado.
 {{/if}}
@@ -213,7 +213,7 @@ Esta instalação não tem formulário de lista de espera, e nada é coletado de
 
 O Serviço usa um cookie de sessão para manter a pessoa conectada. O navegador e os aplicativos guardam no próprio aparelho preferências como o idioma, o tema, o ícone do aplicativo e os rascunhos de mensagens ainda não enviadas. Não usamos cookies de publicidade nem de rastreamento entre sites.
 
-**Extensão do navegador (DougBot):** a extensão lê o endereço (URL), o título, a seleção de texto, o texto legível da página, as anotações visuais marcadas e capturas de tela da aba aberta somente quando a pessoa solicita explicitamente ("Usar esta página", "Anotar elementos" ou ao abrir um link enviado na conversa ao lado) ou autoriza um agente a usar as abas da janela. Esses dados vão exclusivamente para o servidor DougBot configurado pela própria pessoa e nunca são vendidos nem usados para publicidade ou enviados a terceiros fora dos provedores configurados no workspace. No armazenamento local do navegador (`storage`), a extensão guarda apenas o endereço do servidor escolhido e as preferências da extensão (agrupamento de abas, limpeza de abas ociosas e modo de aprovação). As permissões opcionais (`debugger` e `notifications`) só são solicitadas após consentimento explícito da pessoa: enquanto o controle de abas está ativo, cada passo é visível com botão **Parar** imediato, o acesso se encerra ao fechar o painel, o agente pede aprovação antes de ações irreversíveis (enviar, pagar, excluir ou publicar) e nunca digita nem lê senhas. Todo o código da extensão é empacotado localmente, sem execução de código remoto.
+**Extensão do navegador (TALOS):** a extensão lê o endereço (URL), o título, a seleção de texto, o texto legível da página, as anotações visuais marcadas e capturas de tela da aba aberta somente quando a pessoa solicita explicitamente ("Usar esta página", "Anotar elementos" ou ao abrir um link enviado na conversa ao lado) ou autoriza um agente a usar as abas da janela. Esses dados vão exclusivamente para o servidor TALOS configurado pela própria pessoa e nunca são vendidos nem usados para publicidade ou enviados a terceiros fora dos provedores configurados no workspace. No armazenamento local do navegador (`storage`), a extensão guarda apenas o endereço do servidor escolhido e as preferências da extensão (agrupamento de abas, limpeza de abas ociosas e modo de aprovação). As permissões opcionais (`debugger` e `notifications`) só são solicitadas após consentimento explícito da pessoa: enquanto o controle de abas está ativo, cada passo é visível com botão **Parar** imediato, o acesso se encerra ao fechar o painel, o agente pede aprovação antes de ações irreversíveis (enviar, pagar, excluir ou publicar) e nunca digita nem lê senhas. Todo o código da extensão é empacotado localmente, sem execução de código remoto.
 
 ## 14. Direitos de quem tem dados tratados
 
@@ -302,9 +302,9 @@ A tabela mostra, para cada serviço, se ele está ligado nesta instalação, con
 | Transcrição de voz | Transformar áudio em texto | O áudio da mensagem de voz | {{on:svc.speech}} |
 | Voz ao vivo | Falar em uma chamada | O áudio da chamada | Conforme a chave do workspace |
 | Voz da casa (Empirio Labs) | Falar em uma chamada | O áudio da chamada | {{on:svc.houseVoice}} |
-| Relay da carteira do DougBot (Doug Wallet) | Pagar em créditos os serviços de IA que não são a IA do agente | O que cada serviço pago com créditos precisa, a caminho do provedor | {{on:svc.walletRelay}} |
+| Relay da carteira do TALOS (Doug Wallet) | Pagar em créditos os serviços de IA que não são a IA do agente | O que cada serviço pago com créditos precisa, a caminho do provedor | {{on:svc.walletRelay}} |
 | Firebase e Apple (notificações) | Entregar o aviso no aparelho | O texto do aviso e o token do aparelho | {{on:svc.pushDirect}} |
-| Relay de notificações do DougBot | Entregar o aviso no aparelho | O texto do aviso e o token do aparelho | {{on:svc.pushRelay}} |
+| Relay de notificações do TALOS | Entregar o aviso no aparelho | O texto do aviso e o token do aparelho | {{on:svc.pushRelay}} |
 | Notificações no navegador | Entregar o aviso no navegador | O aviso, cifrado | Sempre |
 | Integrador de serviços (Composio) | Conectar e-mail e outros aplicativos | O que a chamada do conector precisa | {{on:svc.composio}} |
 | Busca por significado | Encontrar textos por sentido | Os trechos indexados | {{on:svc.embeddings}} |

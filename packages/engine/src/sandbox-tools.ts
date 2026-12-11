@@ -20,8 +20,8 @@ import {
   VAULT_PROTOCOL,
   vaultAad,
   workspacePath,
-} from "@dougbot/adapters";
-import { and, eq, isNull, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, isNull, schema } from "@talos/db";
 import { ADMIN_DOOR, ADMIN_DOOR_MISSING, ADMIN_TOOL, adminDoorMissing, adminTicket } from "./admin-commands";
 import { getAgentCached } from "./agents";
 import { approvalActionTitle } from "./approval-action-title";

@@ -19,7 +19,7 @@ import {
 } from "../src/lib/server";
 
 const instance = (over: Record<string, unknown> = {}) => ({
-  name: "dougbot",
+  name: "talos",
   version: "1.2.0",
   api: APP_API,
   minApi: APP_API,
@@ -105,11 +105,11 @@ describe("server addresses", () => {
 
 describe("help links", () => {
   test("a page of this instance's own docs, with only the section after it", () => {
-    expect(helpUrl("memory", "en")).toBe("https://dougbot.app/docs/memory");
-    expect(helpUrl("computers", "pt-BR", "folders")).toBe("https://dougbot.app/docs/computers#folders");
+    expect(helpUrl("memory", "en")).toBe("https://talos.app/docs/memory");
+    expect(helpUrl("computers", "pt-BR", "folders")).toBe("https://talos.app/docs/computers#folders");
     // The page reads the reader's language itself: the address is the same in every language.
-    expect(helpUrl("wiki", "fr-CA")).toBe("https://dougbot.app/docs/wiki");
-    expect(helpUrl("wiki", "xx")).toBe("https://dougbot.app/docs/wiki");
+    expect(helpUrl("wiki", "fr-CA")).toBe("https://talos.app/docs/wiki");
+    expect(helpUrl("wiki", "xx")).toBe("https://talos.app/docs/wiki");
   });
 });
 
@@ -125,8 +125,8 @@ describe("connect links", () => {
     expect(parseConnectLink("agenteschat:///connect?server=https://app.agentes.chat")).toEqual({
       server: "https://app.agentes.chat",
     });
-    // DougBot: the desktop app's own scheme is read too; the links made for the phone stay `agenteschat://`.
-    expect(parseConnectLink("dougbot://connect?server=https%3A%2F%2Fbox.tail1234.ts.net")).toEqual({
+    // TALOS: the desktop app's own scheme is read too; the links made for the phone stay `agenteschat://`.
+    expect(parseConnectLink("talos://connect?server=https%3A%2F%2Fbox.tail1234.ts.net")).toEqual({
       server: "https://box.tail1234.ts.net",
     });
   });
@@ -168,7 +168,7 @@ describe("connect links", () => {
 
   test("the desktop app's pair link: the server and the connect link's code", () => {
     expect(pairLink("https://app.agentes.chat", "K7QM-4ZPA")).toBe(
-      "dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=K7QM-4ZPA",
+      "talos://pair?server=https%3A%2F%2Fapp.agentes.chat&link=K7QM-4ZPA",
     );
     expect(parseConnectLink(pairLink("https://app.agentes.chat", "K7QM-4ZPA"))).toBeNull();
     // Only where the app takes it: https, not on this computer.
@@ -187,11 +187,11 @@ describe("a server refused only for being plain http", () => {
   test("a typed address or a connect link says its host; anything else says nothing", () => {
     expect(needsHttps("http://192.168.0.5:3000")).toBe("192.168.0.5:3000");
     expect(needsHttps("http://chat.example.com/login")).toBe("chat.example.com");
-    expect(needsHttps("dougbot://connect?server=http%3A%2F%2Flocalhost%3A3000")).toBe("localhost:3000");
+    expect(needsHttps("talos://connect?server=http%3A%2F%2Flocalhost%3A3000")).toBe("localhost:3000");
     expect(needsHttps("agenteschat://connect?server=http%3A%2F%2Fbox.local")).toBe("box.local");
     expect(needsHttps("https://chat.example.com")).toBeNull();
     expect(needsHttps("chat.example.com")).toBeNull();
-    expect(needsHttps("dougbot://connect?server=https%3A%2F%2Fchat.example.com")).toBeNull();
+    expect(needsHttps("talos://connect?server=https%3A%2F%2Fchat.example.com")).toBeNull();
     expect(needsHttps("https://example.com/qr")).toBeNull();
     expect(needsHttps("WIFI:S:casa;;")).toBeNull();
     expect(needsHttps("http://user:secret@example.com")).toBeNull();

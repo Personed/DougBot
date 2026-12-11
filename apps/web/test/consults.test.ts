@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ChannelEvent, LiveRun, Message } from "@dougbot/client";
+import type { ChannelEvent, LiveRun, Message } from "@talos/client";
 import {
   applyConsultEvent,
   CONSULT_ASKING_MAX_MS,
@@ -7,7 +7,7 @@ import {
   type ConsultsState,
   consultsIn,
   elapsedClock,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   type ActivityEntry,
   activitySentence,
@@ -22,8 +22,8 @@ import {
   peopleGroups,
   someoneTypes,
   toolActivity,
-} from "@dougbot/client/lib/activity";
-import { consultationsOf, previewOf } from "@dougbot/client/lib/consultations";
+} from "@talos/client/lib/activity";
+import { consultationsOf, previewOf } from "@talos/client/lib/consultations";
 import type { TFunction } from "i18next";
 import { createI18n } from "@/i18n";
 

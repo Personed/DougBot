@@ -1,5 +1,5 @@
-import type { WalletRelayClient, ZimMedia } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, isNotNull, isNull, lt, schema, sql } from "@dougbot/db";
+import type { WalletRelayClient, ZimMedia } from "@talos/adapters";
+import { and, type Database, type Executor, eq, isNotNull, isNull, lt, schema, sql } from "@talos/db";
 import {
   HOUSE_VOICE_ENGINE,
   HOUSE_VOICE_SAMPLE_RATE,
@@ -9,7 +9,7 @@ import {
   LIVE_VOICE_MODEL,
   LIVE_VOICE_NANO_USD_PER_SECOND,
   liveVoiceCost,
-} from "@dougbot/providers/live-voice";
+} from "@talos/providers/live-voice";
 import type { OpenHouseSocket, OpenSideband, SidebandSocket } from "./live-voice";
 import { HOUSE_INSTRUCTIONS_MAX_CHARS, WORK_TOOL } from "./live-voice-house";
 import { refusedForGood, type WalletCharges } from "./wallet/charges";
@@ -18,8 +18,8 @@ import { isUuid } from "./wallet/relay";
 /**
  * The voices through Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3).
  *
- * The relay's side (`createRelayVoice`, on DougBot's own server with `WALLET_RELAY_SERVE=on`): the house voice's socket,
- * which passes to the model only the frames DougBot's own `houseSession` sends, in its shapes and at its pace, and
+ * The relay's side (`createRelayVoice`, on TALOS's own server with `WALLET_RELAY_SERVE=on`): the house voice's socket,
+ * which passes to the model only the frames TALOS's own `houseSession` sends, in its shapes and at its pace, and
  * bills the larger of the time the session ran (less the spans the installation said it was muted, while the voice
  * wasn't answering) and what its answers cost the house; and GPT-Live sessions on the house's OpenAI key, which it
  * creates and watches on its own sideband, billed at least the wall-clock time they ran, and watched again after a
@@ -33,7 +33,7 @@ import { isUuid } from "./wallet/relay";
 
 const { walletRelaySessions: sessions } = schema;
 
-/** The relay's bounds: it serves only the shapes DougBot's own apps send. */
+/** The relay's bounds: it serves only the shapes TALOS's own apps send. */
 export const RELAY_VOICE_LIMITS = {
   /** The longest session of any kind (a call's own limit). */
   maxSeconds: 60 * 60,
@@ -85,7 +85,7 @@ const OUTPUT_AUDIO_EVENTS = new Set(["response.output_audio.delta", "response.au
 const PCM_BYTES_PER_SECOND = HOUSE_VOICE_SAMPLE_RATE * 2;
 /**
  * The installation's word that its microphone is muted or not (a call, ADR doug-0006): never sent to the model. While
- * muted and the voice isn't answering, the time isn't billed, as on DougBot's own site, and its audio isn't passed.
+ * muted and the voice isn't answering, the time isn't billed, as on TALOS's own site, and its audio isn't passed.
  */
 export const RELAY_MUTE = "relay.input_audio.mute";
 export const RELAY_UNMUTE = "relay.input_audio.unmute";
@@ -270,7 +270,7 @@ export type HouseFrame =
   | { kind: "command"; command: "answer" | "settings" | "item" };
 
 /**
- * Only what DougBot's own `houseSession` sends the model (docs/adr/doug-0135-doug-wallet.md §8.2): the microphone
+ * Only what TALOS's own `houseSession` sends the model (docs/adr/doug-0135-doug-wallet.md §8.2): the microphone
  * (`input_audio_buffer.append`), the session's settings (`session.update`, its own fields only: no text output, no
  * other model), a line of text or a delegated work's answer (`conversation.item.create`), an answer asked for
  * (`response.create`, nothing in it), and the installation's mute and unmute. Anything else is refused: no honest
@@ -324,7 +324,7 @@ const tokens = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v
 
 /**
  * What one answer of the house voice cost the house, in nano-USD, from the usage the model reports in its
- * `response.done` (priced as `houseVoiceCost` prices it on DougBot's own site); 0 for any other frame or one without.
+ * `response.done` (priced as `houseVoiceCost` prices it on TALOS's own site); 0 for any other frame or one without.
  */
 export function houseAnswerCost(data: string): number {
   if (!data.includes('"response.done"')) return 0;
@@ -682,7 +682,7 @@ export function createRelayVoice(deps: RelayVoiceDeps) {
   /**
    * The installation's socket opened: the model's opens with the house key, the installation's frames pass only in the
    * shapes and at the pace `houseSession` sends them (anything else ends the session), the model's pass as they are.
-   * It is billed at least as DougBot's own site bills it (`openHouseRelay`): every second from the model's socket
+   * It is billed at least as TALOS's own site bills it (`openHouseRelay`): every second from the model's socket
    * opening to the end, less the spans the installation said it was muted while the voice wasn't answering, and never
    * less than the audio that crossed either way (sent faster than real time, it still costs its length). And never less
    * than what its answers cost the house: the provider bills by token, the context it reads included, so each
@@ -1091,7 +1091,7 @@ export function createRelayVoice(deps: RelayVoiceDeps) {
   }): Promise<RelayVoiceRefusal | { ok: true; status: number; body: string; maxSeconds: number }> {
     if (!deps.openaiKey) return refusal(404, "service_off", "This relay has no GPT-Live");
     const asked = parseGptLiveRequest(input.body);
-    if (!asked) return refusal(400, "invalid_request", "That isn't a GPT-Live session DougBot's apps open");
+    if (!asked) return refusal(400, "invalid_request", "That isn't a GPT-Live session TALOS's apps open");
     const perMinute = await perMinuteOfGptLive();
     const made = await reserveSession({
       installationId: input.installationId,

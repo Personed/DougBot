@@ -15,9 +15,9 @@ import {
   widgetAiReady,
   widgetNeedsAi,
   widgetStepWords,
-} from "@dougbot/client";
-import { canTalk } from "@dougbot/client/lib/audience";
-import { taskClock } from "@dougbot/client/lib/task-manager";
+} from "@talos/client";
+import { canTalk } from "@talos/client/lib/audience";
+import { taskClock } from "@talos/client/lib/task-manager";
 import {
   sizeToLayout,
   WIDGET_FORMATS,
@@ -25,7 +25,7 @@ import {
   WIDGET_SCHEDULES,
   WIDGET_SIZES,
   type WidgetSize,
-} from "@dougbot/ui/widgets/spec";
+} from "@talos/ui/widgets/spec";
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";

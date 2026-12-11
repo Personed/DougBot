@@ -43,7 +43,7 @@ export interface MarketplaceApi {
     input?: PublishMarketplaceVersionInput,
   ): Promise<MarketplaceListingSummary>;
   deleteListing(orgId: string, listingId: string): Promise<void>;
-  /** Sends a listing to every DougBot server, through the feed's review (docs/adr/doug-0151-marketplace-feed.md). */
+  /** Sends a listing to every TALOS server, through the feed's review (docs/adr/doug-0151-marketplace-feed.md). */
   sendToFeed(orgId: string, listingId: string): Promise<MarketplaceFeedSubmission>;
   syncAgent(orgId: string, agentId: string): Promise<MarketplaceAgentSyncResult>;
   syncSkill(orgId: string, skillId: string): Promise<MarketplaceSkillSyncResult>;

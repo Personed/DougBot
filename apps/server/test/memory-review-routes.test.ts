@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { insertContextItem, insertMessage, setAgentAudience, setAgentEditors } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { insertContextItem, insertMessage, setAgentAudience, setAgentEditors } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

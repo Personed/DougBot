@@ -33,14 +33,14 @@ const BODY = `# Web scraping e extração de dados
 
 Vale para toda tarefa de extração de dados da web. "Você" é o agente; "a pessoa" é quem pediu a coleta. Seis partes: método, extração por HTTP, browser e sessão, bloqueios, pipeline, e limites e entrega. O código marcado "rodado" foi executado contra um sandbox público; "esqueleto" é ponto de partida.
 
-## Integração com o DougBot
+## Integração com o TALOS
 
 Este guia segue o seu # Conduct, # Security & data, # Approvals e # Instinct mode; onde algo aqui parecer diferente, eles vencem.
 - Segredos, chaves e URLs de proxy nunca aparecem no chat nem no código: procure no Vault com vault_list ou peça com request_secret, e leia de variável de ambiente.
 - Nunca contrate, assine ou pague sozinho um proxy, unblocker ou serviço externo: leve a conta à pessoa e siga # Approvals (purchase_check quando for compra).
 - Nunca automatize nem tente burlar CAPTCHA, "verify you are human", login, conta ou compra. Um passo humano (login, 2FA, verificação interativa) vai para a pessoa com browser_ask_person; senão procure uma fonte legítima alternativa (API oficial, sitemap, feed) e reporte o bloqueio com honestidade.
 - O arquivo gerado (CSV, JSONL, planilha) é entregue no Drive ou anexado (create_artifact ou upload_file), nunca só como caminho local.
-- Coleta recorrente: prefira uma rotina do DougBot (create_routine) quando servir; antes de montar cron ou orquestrador fora dela, confirme com a pessoa onde vai rodar.
+- Coleta recorrente: prefira uma rotina do TALOS (create_routine) quando servir; antes de montar cron ou orquestrador fora dela, confirme com a pessoa onde vai rodar.
 
 # Parte 1. Método
 
@@ -253,7 +253,7 @@ No fim, compare esperado, coletado, únicos e falhas. Se não bate, a coleta nã
 
 ## 3.1 Quando abrir
 
-Só quando: o cookie ou token nasce de JavaScript; a URL da API é imprevisível; o dado só aparece depois de uma interação que você não reproduz por HTTP. No DougBot, browser_do e o seu browser servem para descobrir a chamada e ver a página; a coleta em volume volta para HTTP.
+Só quando: o cookie ou token nasce de JavaScript; a URL da API é imprevisível; o dado só aparece depois de uma interação que você não reproduz por HTTP. No TALOS, browser_do e o seu browser servem para descobrir a chamada e ver a página; a coleta em volume volta para HTTP.
 
 ## 3.2 Escutar a rede (rodado)
 
@@ -465,7 +465,7 @@ Retry tem orçamento por requisição e por rodada. N bloqueios seguidos interro
 
 Ao fim de cada rodada, compare com a anterior e alerte uma pessoa quando: vieram zero registros; o volume caiu mais de 30%; um campo que vinha preenchido virou nulo; a taxa de rejeição subiu. Tenha de um a três registros canário que você sabe que existem: se não vierem, a rodada falha antes de gravar.
 
-Para agendar: um comando só, idempotente, código de saída honesto e trava contra execução sobreposta. No DougBot, considere uma rotina (create_routine) que roda o coletor e entrega o resultado; para cron ou orquestrador (Prefect, Airflow) em outra máquina, pergunte antes onde vai rodar.
+Para agendar: um comando só, idempotente, código de saída honesto e trava contra execução sobreposta. No TALOS, considere uma rotina (create_routine) que roda o coletor e entrega o resultado; para cron ou orquestrador (Prefect, Airflow) em outra máquina, pergunte antes onde vai rodar.
 
 ## 5.5 Dado em fluxo
 

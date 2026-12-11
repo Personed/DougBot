@@ -1,11 +1,11 @@
-import type { WikiAuthor, WikiPage as WikiPageData, WikiPageSummary, WikiVersion } from "@dougbot/client";
-import { ApiError, keys, useRoles, useWikiAction, useWikiHistory, useWikiPage } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { fileIcon } from "@dougbot/client/lib/files";
-import { relativeTime, whenAt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { type AudienceChoice, EVERYONE } from "@dougbot/client/lib/who-sees";
-import { isImportedPage, leafTitle, wikiImportOf } from "@dougbot/client/lib/wiki";
+import type { WikiAuthor, WikiPage as WikiPageData, WikiPageSummary, WikiVersion } from "@talos/client";
+import { ApiError, keys, useRoles, useWikiAction, useWikiHistory, useWikiPage } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { fileIcon } from "@talos/client/lib/files";
+import { relativeTime, whenAt } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { type AudienceChoice, EVERYONE } from "@talos/client/lib/who-sees";
+import { isImportedPage, leafTitle, wikiImportOf } from "@talos/client/lib/wiki";
 import {
   Avatar,
   Button,
@@ -22,7 +22,7 @@ import {
   Menu,
   modKey,
   Popover,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";

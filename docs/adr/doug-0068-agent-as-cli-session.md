@@ -397,7 +397,7 @@ in its folder (6.5 against the lab's 8.8), with `upload_file` behind `tool_call`
 
 ## Addendum 2026-12-05: a routine's firing starts its own session
 
-Asked by the owner: a faster DougBot, with nothing broken. The addendum of 2026-11-26 gave a routine one session for all
+Asked by the owner: a faster TALOS, with nothing broken. The addendum of 2026-11-26 gave a routine one session for all
 its firings. Measured on production (sizes and times only): one agent's routine every 15 minutes resumed the same
 session, read about 600k tokens a turn (213k a call on average, 466k at its peak, growing ~1.6k a firing), ~68 million
 tokens a day, 30% of all the input, and each call took ~5 s against ~3.4 s under 60k.

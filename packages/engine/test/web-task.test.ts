@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { ProviderError } from "@dougbot/providers";
+import { and, eq, schema } from "@talos/db";
+import { ProviderError } from "@talos/providers";
 import {
   type BrowserLink,
   type BrowserReply,

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import {
   ALL_TOOLS,
   CONNECTOR_ALL,
@@ -486,7 +486,7 @@ describe("native Google Workspace OAuth, privacy, and tools", () => {
     expect(events[0]?.tone).toBe("blue");
   });
 
-  test("Drive tools: export Docs/Sheets, download binary to DougBot Drive, resumable upload from artifact, and share askAlways", async () => {
+  test("Drive tools: export Docs/Sheets, download binary to TALOS Drive, resumable upload from artifact, and share askAlways", async () => {
     f = await setup();
     const { http, state } = createGoogleHttpMock();
     const deps = connectorDeps(f, http);
@@ -512,11 +512,11 @@ describe("native Google Workspace OAuth, privacy, and tools", () => {
     const pdfData = pdfOut.data as { artifact?: { id: string; title: string } };
     expect(pdfData.artifact?.id).toBeTruthy();
 
-    // Verify artifact stored in DougBot Drive.
+    // Verify artifact stored in TALOS Drive.
     const [stored] = await f.db.select().from(schema.artifacts).where(eq(schema.artifacts.id, pdfData.artifact!.id));
     expect(stored?.title).toBe("Contract.pdf");
 
-    // Resumable upload from DougBot Drive artifact_id.
+    // Resumable upload from TALOS Drive artifact_id.
     const localArtifact = await createFileArtifact(f.artifactDeps, { type: "person", userId: f.owner.id }, f.org.id, {
       title: "notes.txt",
       name: "notes.txt",

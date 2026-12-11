@@ -1,4 +1,4 @@
-import type { LiveRoom } from "@dougbot/client/live";
+import type { LiveRoom } from "@talos/client/live";
 import { createContext, useContext } from "react";
 
 /**

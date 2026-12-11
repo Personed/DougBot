@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { proofLine, proofOf } from "@dougbot/client/lib/proof";
-import { resources } from "@dougbot/i18n";
-import { LOCALE_CODES } from "@dougbot/i18n/locale";
-import { compileBlock, parseBlockSpec, viewBlock } from "@dougbot/ui/blocks/spec";
+import { serverBody } from "@talos/client/lib/message-body";
+import { proofLine, proofOf } from "@talos/client/lib/proof";
+import { resources } from "@talos/i18n";
+import { LOCALE_CODES } from "@talos/i18n/locale";
+import { compileBlock, parseBlockSpec, viewBlock } from "@talos/ui/blocks/spec";
 import i18next from "i18next";
 import { FEATURES } from "../../src/features/i18n/locales";
 import { withMobileKeys } from "../../src/i18n/merge";

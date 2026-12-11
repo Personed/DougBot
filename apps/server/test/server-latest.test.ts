@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { resetServerUpdateCache } from "@dougbot/engine";
+import { resetServerUpdateCache } from "@talos/engine";
 import { startServerUpdateCheck } from "../src/server-update-check";
 import { browser, createTestServer, joinByInvitation, signUp, type TestServer } from "./harness";
 
@@ -12,7 +12,7 @@ const quiet = { debug() {}, info() {}, warn() {}, error() {} } as never;
 /** GitHub's compare between OLD and NEW: one plain commit and a merge, which is left out. */
 const github = (async (input: string | URL | Request) => {
   const url = String(input);
-  if (url === `https://api.github.com/repos/DougBotAPP/dougbot/compare/${OLD}...${NEW}`) {
+  if (url === `https://api.github.com/repos/TALOSAPP/talos/compare/${OLD}...${NEW}`) {
     return Response.json({
       ahead_by: 2,
       commits: [
@@ -31,10 +31,10 @@ afterEach(async () => {
   t = undefined;
 });
 
-test("DougBot's own site answers what it runs, with what changed since the asking server", async () => {
+test("TALOS's own site answers what it runs, with what changed since the asking server", async () => {
   t = await createTestServer({
     env: {
-      PUBLIC_URL: "https://dougbot.app",
+      PUBLIC_URL: "https://talos.app",
       DOUG_COMMIT: NEW,
       APP_VERSION: "2026.11.27.1",
       DOUG_BUILT_AT: "2026-11-27T12:00:00Z",
@@ -51,7 +51,7 @@ test("DougBot's own site answers what it runs, with what changed since the askin
     notes: [],
     behind: null,
     howTo: {
-      guideUrl: "https://dougbot.app/docs/install-on-a-server#upgrades",
+      guideUrl: "https://talos.app/docs/install-on-a-server#upgrades",
       command: "docker compose pull && docker compose up -d",
     },
   });
@@ -95,14 +95,14 @@ test("the daily check keeps the answer, and only owners and admins see it until 
 
   const check = startServerUpdateCheck({
     db: server.db,
-    config: { ...server.config, SERVER_UPDATE_URL: "https://dougbot.app" },
+    config: { ...server.config, SERVER_UPDATE_URL: "https://talos.app" },
     log: quiet,
     fetch: official,
     timers: { set: () => 0, clear: () => {} },
   });
   if (!check) throw new Error("the check should be on");
   await check.look();
-  expect(asked).toEqual([`https://dougbot.app/api/server/latest?from=${OLD}`]);
+  expect(asked).toEqual([`https://talos.app/api/server/latest?from=${OLD}`]);
   // Once a day: a second look the same day asks nothing.
   await check.look();
   expect(asked).toHaveLength(1);
@@ -120,8 +120,8 @@ test("the daily check keeps the answer, and only owners and admins see it until 
   expect(await (await server.app.request("/api/instance")).json()).not.toHaveProperty("updateAvailable");
 });
 
-test("off, and on DougBot's own servers, the check never starts", () => {
-  const base = { SERVER_UPDATE_URL: "https://dougbot.app", DOUG_COMMIT: OLD };
+test("off, and on TALOS's own servers, the check never starts", () => {
+  const base = { SERVER_UPDATE_URL: "https://talos.app", DOUG_COMMIT: OLD };
   const db = {} as never;
   expect(
     startServerUpdateCheck({
@@ -134,7 +134,7 @@ test("off, and on DougBot's own servers, the check never starts", () => {
     startServerUpdateCheck({
       db,
       log: quiet,
-      config: { ...base, SERVER_UPDATE_CHECK: "on", PUBLIC_URL: "https://dougbot.app" },
+      config: { ...base, SERVER_UPDATE_CHECK: "on", PUBLIC_URL: "https://talos.app" },
     }),
   ).toBeNull();
 });

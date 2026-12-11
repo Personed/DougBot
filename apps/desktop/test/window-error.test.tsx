@@ -1,11 +1,11 @@
 import { expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
+import { ErrorBoundary } from "@talos/client/lib/error-boundary";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";

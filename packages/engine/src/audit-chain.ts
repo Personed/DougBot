@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, desc, type Executor, eq, gt, isNotNull, isNull, lte, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@talos/adapters";
+import { and, asc, type Database, desc, type Executor, eq, gt, isNotNull, isNull, lte, schema, sql } from "@talos/db";
 import { type AuditEntry, recordAudit } from "./audit";
 import { openSecret, sealSecret } from "./crypto";
 
@@ -298,12 +298,12 @@ export const isTransaction = (db: Executor) => typeof (db as { rollback?: unknow
 export type AuditPurgeReason = "workspace_deleted" | "workspace_reset" | "retention" | "test";
 
 /**
- * Lets this transaction delete (or, for tests, change) audit rows: `SET LOCAL dougbot.audit_purge`, read by the
+ * Lets this transaction delete (or, for tests, change) audit rows: `SET LOCAL talos.audit_purge`, read by the
  * append-only trigger. The only door through it; ends with the transaction.
  */
 export async function allowAuditPurge(tx: Executor, reason: AuditPurgeReason) {
   if (!isTransaction(tx)) throw new Error("allowAuditPurge needs a transaction");
-  await tx.execute(sql`select set_config('dougbot.audit_purge', ${reason}, true)`);
+  await tx.execute(sql`select set_config('talos.audit_purge', ${reason}, true)`);
 }
 
 // ── Chaining what came before ─────────────────────────────────────────────
@@ -452,7 +452,7 @@ export async function auditSigningKey(
 
 /** The text a checkpoint signs. */
 export const checkpointMessage = (c: { orgId: string; seq: number; hash: string; signedAt: Date }) =>
-  `dougbot-audit-checkpoint\n${c.orgId}\n${c.seq}\n${c.hash}\n${c.signedAt.toISOString()}`;
+  `talos-audit-checkpoint\n${c.orgId}\n${c.seq}\n${c.hash}\n${c.signedAt.toISOString()}`;
 
 export function checkpointSignatureOk(
   publicKeyPem: string,

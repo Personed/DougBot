@@ -1,6 +1,6 @@
-import { loadStrings } from "@dougbot/i18n/load";
-import { LOCALE_CODES, readyLocales } from "@dougbot/i18n/locale";
-import { fillPluralGaps } from "@dougbot/i18n/plurals";
+import { loadStrings } from "@talos/i18n/load";
+import { LOCALE_CODES, readyLocales } from "@talos/i18n/locale";
+import { fillPluralGaps } from "@talos/i18n/plurals";
 import i18next, { type i18n as I18n, type InitOptions } from "i18next";
 import { initReactI18next } from "react-i18next";
 import type { Platform } from "../control/platform";

@@ -1,5 +1,5 @@
-import type { OsPermission } from "@dougbot/adapters/machine-protocol";
-import type { ServerCheck } from "@dougbot/client/lib/server";
+import type { OsPermission } from "@talos/adapters/machine-protocol";
+import type { ServerCheck } from "@talos/client/lib/server";
 import type { HelloLine } from "../control/client";
 import type { Candidate } from "../control/first-run";
 import type {
@@ -74,7 +74,7 @@ export interface AppInfo {
   arch: string;
   /** The system's own version where the app reads it (macOS: `15.1`). */
   system?: string | null;
-  /** The line to copy: versions, and on Linux how it draws ("DougBot 0.8.9 · Linux · Ubuntu 26.04 LTS · …"). */
+  /** The line to copy: versions, and on Linux how it draws ("TALOS 0.8.9 · Linux · Ubuntu 26.04 LTS · …"). */
   details: string;
 }
 
@@ -164,7 +164,7 @@ export interface Host {
   signOutServer(server: string): Promise<void>;
   /** Where a server may be: this computer and the person's Tailscale network, not checked yet. */
   discover(): Promise<Candidate[]>;
-  /** Whether `server` is a DougBot server this app can use (`GET /api/instance`). */
+  /** Whether `server` is a TALOS server this app can use (`GET /api/instance`). */
   checkServer(server: string): Promise<ServerCheck>;
   /** The connect link (`agenteschat://connect…`) waiting for an answer, taken once; null when none. */
   takeLink(): Promise<string | null>;
@@ -215,7 +215,7 @@ export interface Host {
   notchHaptic(): Promise<void>;
   /** Switches click-through, optional keyboard focus, and expanded panel height (`notch_interactive`). */
   notchInteractive(interactive: boolean, keyboard?: boolean, expanded?: boolean): Promise<void>;
-  /** Brings DougBot forward (or opens welcome on first run) when the folded idle notch is clicked (`notch_open_app`). */
+  /** Brings TALOS forward (or opens welcome on first run) when the folded idle notch is clicked (`notch_open_app`). */
   notchOpenApp(): Promise<void>;
   /** The island's news about the person's workspaces (the notch window only). */
   onIslandMessage(cb: (message: IslandMessage) => void): () => void;
@@ -256,7 +256,7 @@ export interface Host {
   localServer(): Promise<LocalServerStatus>;
   onLocalServer(cb: (status: LocalServerStatus) => void): () => void;
   /**
-   * "Run DougBot on this computer": sets it up, starts it, makes the owner, makes this computer its agents'
+   * "Run TALOS on this computer": sets it up, starts it, makes the owner, makes this computer its agents'
    * computer, turns reach on when asked, and opens the main window there, signed in. Rejects with the step that
    * failed, or "cancelled" after `cancelLocalSetup`; each step's progress arrives at `onSetupStep`.
    */

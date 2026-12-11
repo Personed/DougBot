@@ -8,7 +8,7 @@ struct StateInput: Record {
   @Field var agentId: String = ""
   @Field var agentName: String = ""
   @Field var role: String = ""
-  @Field var color: String = "#9cfa05"
+  @Field var color: String = "#d97706"
   @Field var line: String = ""
   @Field var detail: String = ""
   @Field var stepsDone: Int = 0
@@ -34,7 +34,7 @@ struct StateInput: Record {
 struct StartInput: Record {
   @Field var orgId: String = ""
   @Field var orgName: String = ""
-  @Field var brand: String = "DougBot"
+  @Field var brand: String = "TALOS"
   @Field var since: Double = 0
   /// When the system shows it as out of date without an update (ms since 1970).
   @Field var staleAt: Double = 0

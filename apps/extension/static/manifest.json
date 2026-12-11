@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_name__",
-  "short_name": "DougBot",
+  "short_name": "TALOS",
   "description": "__MSG_description__",
   "version": "0.0.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy8tsgI1//w8oHu8r1VAbIv6LvjtsGvCsibtd7XiaGg7HajziRp+DfOriLORTv3APogonDfNQ3jtbcfXnIpCbnVVB7EXV7WdFUMHeC7d7zKZskq32Rhd/uqibds90bAflwvwcoOi/XjM7ugYvGYwAmg62BYpiQMHlgoq7llMUS/whvjqAaZ/Y12pwJJ4iRKC9KRX+cXoxTa6XhU8NnJWqeJqsu68AZANC4aKglTqV+emHdOmeUARqqSb2S9s938yjFO2ft3OEZIVi+XMVrxig++RvWA8a8cBeSKERam5GPjtmUnzGlhKUpeYIdElMR0Xk/nzyCWLGT1fw8xAdMAHDuQIDAQAB",

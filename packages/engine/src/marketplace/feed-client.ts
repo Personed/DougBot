@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, type Database, eq, isNotNull, notInArray, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, isNotNull, notInArray, schema, sql } from "@talos/db";
 import { recordAudit } from "../audit";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { can, requirePermission } from "../organizations";
@@ -23,7 +23,7 @@ import { runMarketplaceFeedItemSync } from "./sync";
 
 /**
  * The reading side of the Marketplace feed (docs/adr/doug-0151-marketplace-feed.md): every server reads the catalog
- * DougBot's site serves, checks its signature and keeps a copy its workspaces' Marketplace offers; and sends a
+ * TALOS's site serves, checks its signature and keeps a copy its workspaces' Marketplace offers; and sends a
  * workspace's listing there to be reviewed.
  */
 

@@ -1,4 +1,4 @@
-import { useVoiceRecorder } from "@dougbot/ui";
+import { useVoiceRecorder } from "@talos/ui";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 

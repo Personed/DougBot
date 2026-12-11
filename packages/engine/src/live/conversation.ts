@@ -1,4 +1,4 @@
-import { and, type Database, type Executor, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Database, type Executor, eq, rowsOf, schema, sql } from "@talos/db";
 import { type ArtifactDeps, fileRefOf, isLiveArtifactKind, type LiveArtifactKind, liveFileAccess } from "../artifacts";
 import { caches } from "../cache";
 import { NotFoundError, ValidationError } from "../errors";

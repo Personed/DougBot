@@ -1,5 +1,5 @@
-import { INVITE_LINK_MAX_USES, INVITE_LINK_TTLS, type LinkChoices } from "@dougbot/client/lib/invite-start";
-import { Field, Select } from "@dougbot/ui";
+import { INVITE_LINK_MAX_USES, INVITE_LINK_TTLS, type LinkChoices } from "@talos/client/lib/invite-start";
+import { Field, Select } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 
 /** "Sem limite" in a select: no value of its own. */

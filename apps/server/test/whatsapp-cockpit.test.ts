@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { createLocalKeyWrapper, sendWhatsAppVoiceText } from "@dougbot/engine";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { createLocalKeyWrapper, sendWhatsAppVoiceText } from "@talos/engine";
 import {
   type Browser,
   browser,
@@ -70,7 +70,7 @@ async function start(options: Options & { gateway?: ReturnType<typeof createFake
   const server = await createTestServer({
     ...rest,
     ...(gateway ? { whatsapp: gateway } : {}),
-    env: { WHATSAPP_HOOK_URL: "http://agentes:3000", DOUGBOT_SECRET: SECRET, ...env },
+    env: { WHATSAPP_HOOK_URL: "http://agentes:3000", TALOS_SECRET: SECRET, ...env },
   });
   t = server;
   const owner = browser(server);

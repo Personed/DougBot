@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { z } from "zod";
 import {
   type ApprovalEdits,

@@ -1,5 +1,5 @@
-import { useCalendar } from "@dougbot/client";
-import { collapseRoutines, startOfDay, toItems } from "@dougbot/client/lib/calendar";
+import { useCalendar } from "@talos/client";
+import { collapseRoutines, startOfDay, toItems } from "@talos/client/lib/calendar";
 import { useMemo } from "react";
 import { useOrgId } from "../shared/hooks";
 import { AGENDA_DAYS, agendaDays, filterAgendaItems } from "./agenda";

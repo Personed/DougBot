@@ -1,6 +1,6 @@
-import { BILLING_FROM, mintBillingLink, PLAN_CLAIM } from "@dougbot/engine/billing-link";
-import { orgLimitsView } from "@dougbot/engine/limits";
 import { createRoute, z } from "@hono/zod-openapi";
+import { BILLING_FROM, mintBillingLink, PLAN_CLAIM } from "@talos/engine/billing-link";
+import { orgLimitsView } from "@talos/engine/limits";
 import { apiError } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

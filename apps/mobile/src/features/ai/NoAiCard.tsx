@@ -6,10 +6,10 @@ import {
   useMessages,
   useSetHouseAi,
   useThreadMessages,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import type { BillingHold } from "@dougbot/client/lib/billing";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import type { BillingHold } from "@talos/client/lib/billing";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   aiStateOf,
   cheapestWayOut,
@@ -27,10 +27,10 @@ import {
   signInAgainPlan,
   standInKey,
   standInVia,
-} from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { paysHere } from "@/lib/store";

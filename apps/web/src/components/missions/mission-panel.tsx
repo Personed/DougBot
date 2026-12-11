@@ -1,4 +1,4 @@
-import type { MissionFileName } from "@dougbot/client";
+import type { MissionFileName } from "@talos/client";
 import { createContext, lazy, type ReactNode, Suspense, useContext, useEffect, useState } from "react";
 
 const LazyMissionFilesPanel = lazy(() => import("./MissionFiles").then((m) => ({ default: m.MissionFilesPanel })));

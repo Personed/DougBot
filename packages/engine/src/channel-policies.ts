@@ -1,4 +1,4 @@
-import { and, type Database, eq, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, schema, sql } from "@talos/db";
 import { caches } from "./cache";
 
 const { agents, channelMembers, channels } = schema;

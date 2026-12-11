@@ -1,4 +1,4 @@
-import type { Expression } from "@dougbot/ui/agent/engine";
+import type { Expression } from "@talos/ui/agent/engine";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";

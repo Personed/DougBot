@@ -1,5 +1,5 @@
-import type { ArtifactFileContent } from "@dougbot/client";
-import { useArtifactBlob } from "@dougbot/client";
+import type { ArtifactFileContent } from "@talos/client";
+import { useArtifactBlob } from "@talos/client";
 import {
   fileIcon,
   formatBytes,
@@ -9,9 +9,9 @@ import {
   MAX_UPLOAD_BYTES,
   previewKind,
   previewType,
-} from "@dougbot/client/lib/files";
-import { usePreviewGivesWay, VIEW_WAIT_MS } from "@dougbot/client/lib/preview-wait";
-import { Icon, Spinner, Tip, VideoPlayer, type VideoPlayerLabels } from "@dougbot/ui";
+} from "@talos/client/lib/files";
+import { usePreviewGivesWay, VIEW_WAIT_MS } from "@talos/client/lib/preview-wait";
+import { Icon, Spinner, Tip, VideoPlayer, type VideoPlayerLabels } from "@talos/ui";
 import { lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

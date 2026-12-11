@@ -1,4 +1,4 @@
-import { modelInfo } from "@dougbot/providers";
+import { modelInfo } from "@talos/providers";
 import { cutText } from "./format";
 import type { ModelGateway } from "./gateway";
 import { type JevKeySource, jevWayFor } from "./jev-key";

@@ -2,7 +2,7 @@ import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadConfig } from "@dougbot/config";
+import { loadConfig } from "@talos/config";
 import { en } from "../../../packages/i18n/src/en";
 import { HELP, INSTALL_PAGE } from "../../../packages/i18n/src/help";
 import { ptBR } from "../../../packages/i18n/src/pt-BR";
@@ -89,7 +89,7 @@ interface RunOptions {
   real?: boolean;
   /** Shell commands run just before the installer, in its terminal. */
   before?: string;
-  /** Docker not signed in to DougBot's registry yet. */
+  /** Docker not signed in to TALOS's registry yet. */
   signedOut?: boolean;
 }
 
@@ -98,7 +98,7 @@ async function plan(machine: Machine, args: string[] = [], o: RunOptions = {}) {
   const home = tempDir("home");
   const log = join(bin, "calls.log");
   writeFileSync(log, "");
-  // Docker already signed in to DougBot's registry (install.sh, registry_login): no question either way now the image is public.
+  // Docker already signed in to TALOS's registry (install.sh, registry_login): no question either way now the image is public.
   if (!o.signedOut) {
     mkdirSync(join(home, ".docker"));
     writeFileSync(join(home, ".docker", "config.json"), '{"auths":{"ghcr.io":{}}}');
@@ -313,7 +313,7 @@ describe("the setup reads the agents' computer the way the runner writes it", ()
   });
 
   test("each setting the setup won't add the token beside is one the server refuses to start with", () => {
-    const valid = { DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db", AGENTES_SECRET: "x".repeat(48) };
+    const valid = { DATABASE_URL: "sqlite:////tmp/talos-config-test.db", AGENTES_SECRET: "x".repeat(48) };
     const token = { HOST_COMPUTER_TOKEN: "t".repeat(64), OPERATOR_API_TOKEN: "o".repeat(64) };
     const env = (setting: string) => Object.fromEntries([setting.split("=") as [string, string]]);
     for (const content of ["ALLOW_SIGNUP=true\n", "MACHINE_PROVISIONING=external\n"]) {
@@ -384,7 +384,7 @@ describe("install.sh", () => {
     expect(Bun.spawnSync([SH, "-n", SCRIPT]).exitCode).toBe(0);
   });
 
-  const GIVEN = "curl -fsSL https://dougbot.app/install | sh";
+  const GIVEN = "curl -fsSL https://talos.app/install | sh";
 
   test("everywhere people are given the command, it pipes the installer into sh, the install guide in every language included", () => {
     const places = [
@@ -396,7 +396,7 @@ describe("install.sh", () => {
     ];
     for (const file of places) {
       const words = readFileSync(join(import.meta.dir, "../../..", file), "utf8");
-      expect({ file, given: words.includes(GIVEN), other: words.includes("dougbot.app/install | bash") }).toEqual({
+      expect({ file, given: words.includes(GIVEN), other: words.includes("talos.app/install | bash") }).toEqual({
         file,
         given: true,
         other: false,
@@ -462,7 +462,7 @@ describe("install.sh", () => {
     const screen = plain(root.out);
     expect(screen).toContain("▀");
     expect(screen).toContain(
-      "┌   DougBot  install plan (--plan: nothing runs)\n│\n◇  Linux on x64, as root\n◇  A terminal: the setup asks its questions there\n",
+      "┌   TALOS  install plan (--plan: nothing runs)\n│\n◇  Linux on x64, as root\n◇  A terminal: the setup asks its questions there\n",
     );
     expect(screen).toContain("│\n└  Nothing ran. For the setup's own plan, run its command above with --dry-run.\n");
 
@@ -478,7 +478,7 @@ describe("install.sh", () => {
     // Its plan draws the logo and the frame, then stops where the root run would start.
     const planned = plain((await plan(user, ["--yes"], { tty: true })).out);
     expect(planned).toContain("▀");
-    expect(planned).toContain("┌   DougBot  install plan (--plan: nothing runs)\n│\n◇  Linux on x64\n");
+    expect(planned).toContain("┌   TALOS  install plan (--plan: nothing runs)\n│\n◇  Linux on x64\n");
     expect(planned).toEndWith(
       `●  Docker needs root here: running this installer again as root\n│  $ sudo sh ${SCRIPT} --yes --lang en\n│\n└  With --plan it stops here. As root, --plan shows the rest.\n`,
     );
@@ -531,7 +531,7 @@ describe("install.sh", () => {
   );
 
   test("hands over to the setup it ships with, on a Bun at least the repository's", () => {
-    // DougBot: the setup is the one the installer's own server serves, built into its image (Dockerfile).
+    // TALOS: the setup is the one the installer's own server serves, built into its image (Dockerfile).
     expect(text).toContain('fetch "$INSTALL_URL/setup.js" "$SETUP"');
     const root = JSON.parse(readFileSync(join(import.meta.dir, "../../../package.json"), "utf8"));
     const repo = (root.packageManager as string).replace(/^bun@/, "").split(".").map(Number);
@@ -549,10 +549,10 @@ describe("install.sh", () => {
     expect(run.out).toContain("$ sh <tmp>/get-docker.sh");
     expect(run.out).toContain("◇  Compose comes with it");
     expect(run.out).toContain(bunZip("linux-x64-baseline"));
-    expect(run.out).toContain("$ mv <tmp>/bun-linux-x64-baseline/bun /opt/dougbot/.runtime/bun");
-    expect(run.out).toContain("$ cd /opt/dougbot");
+    expect(run.out).toContain("$ mv <tmp>/bun-linux-x64-baseline/bun /opt/talos/.runtime/bun");
+    expect(run.out).toContain("$ cd /opt/talos");
     expect(run.out).toContain(
-      "$ /opt/dougbot/.runtime/bun --no-env-file /opt/dougbot/.runtime/setup.js --network local </dev/null",
+      "$ /opt/talos/.runtime/bun --no-env-file /opt/talos/.runtime/setup.js --network local </dev/null",
     );
     expect(run.changes).toEqual([]);
   });
@@ -585,7 +585,7 @@ describe("install.sh", () => {
     // --plan runs nothing again, so it starts as any plan does, then says where it stops.
     expect(file.out).toBe(
       [
-        "DougBot install plan (--plan: nothing runs)",
+        "TALOS install plan (--plan: nothing runs)",
         "◇  Linux on x64",
         "◇  No terminal: the setup takes its defaults and the options given",
         "●  Docker needs root here: running this installer again as root",
@@ -600,9 +600,7 @@ describe("install.sh", () => {
     // Under curl | sh there's no file to run again: it downloads the published one.
     const piped = await plan({ ...user, docker: "down" }, [], { piped: text });
     expect(piped.out).toContain("●  Docker needs root here: downloading this installer to run it again as root");
-    expect(piped.out).toContain(
-      "$ curl -fsSL --proto =https --retry 3 -o <tmp>/install.sh https://dougbot.app/install",
-    );
+    expect(piped.out).toContain("$ curl -fsSL --proto =https --retry 3 -o <tmp>/install.sh https://talos.app/install");
     expect(piped.out).toContain("$ sudo sh <tmp>/install.sh");
     expect(piped.changes).toEqual([]);
 
@@ -643,18 +641,18 @@ describe("install.sh", () => {
     const user: Machine = { os: "Linux", arch: "x86_64", uid: 1000 };
     const run = await plan(user, ["--yes"], { real: true, piped: text, env: { TMPDIR: tmp } });
     expect(run.code).toBe(0);
-    expect(run.calls.some((line) => line.startsWith(`sudo sh ${tmp}/dougbot-install.`))).toBe(true);
+    expect(run.calls.some((line) => line.startsWith(`sudo sh ${tmp}/talos-install.`))).toBe(true);
     expect(readdirSync(tmp)).toEqual([]);
   });
 
   test("the setup's options in the environment go on to the sudo run, by name only", async () => {
     const user: Machine = { os: "Linux", arch: "x86_64", uid: 1000 };
-    const env = { DOUGBOT_SETUP_TAILSCALE_KEY: "tskey-auth-EXAMPLE00000000", DOUGBOT_SETUP_EMAIL: "skip" };
+    const env = { TALOS_SETUP_TAILSCALE_KEY: "tskey-auth-EXAMPLE00000000", TALOS_SETUP_EMAIL: "skip" };
     const real = await plan(user, ["--yes"], { real: true, env });
     expect(real.code).toBe(0);
     const sudo = real.calls.find((line) => line.startsWith("sudo "));
     expect(sudo).toMatch(
-      /^sudo --preserve-env=DOUGBOT_SETUP_(EMAIL|TAILSCALE_KEY),DOUGBOT_SETUP_(EMAIL|TAILSCALE_KEY) sh /,
+      /^sudo --preserve-env=TALOS_SETUP_(EMAIL|TAILSCALE_KEY),TALOS_SETUP_(EMAIL|TAILSCALE_KEY) sh /,
     );
     expect([...real.calls, real.out, real.err].join("\n")).not.toContain("EXAMPLE00000000");
   });
@@ -665,7 +663,7 @@ describe("install.sh", () => {
     const why = "Making this machine your agents' computer (--computer yes) needs root";
     expect((await plan(user, ["--computer", "yes", "--network", "local"])).out).toBe(
       [
-        "DougBot install plan (--plan: nothing runs)",
+        "TALOS install plan (--plan: nothing runs)",
         "◇  Linux on x64",
         "◇  No terminal: the setup takes its defaults and the options given",
         `●  ${why}: running this installer again as root`,
@@ -679,7 +677,7 @@ describe("install.sh", () => {
     const real = await plan(user, ["--computer=yes"], { real: true });
     expect(real.code).toBe(0);
     expect(real.changes).toEqual([`sudo sh ${SCRIPT} --lang en --computer=yes`]);
-    // An install of this user's keeps its folder: as root, the default is /opt/dougbot.
+    // An install of this user's keeps its folder: as root, the default is /opt/talos.
     const installed = await plan(user, ["--computer", "yes"], {
       before: '/bin/mkdir -p "$HOME/agentes" && : > "$HOME/agentes/.env" && : > "$HOME/agentes/docker-compose.yml"',
     });
@@ -708,7 +706,7 @@ describe("install.sh", () => {
     const run = await plan({ os: "Linux", arch: "x86_64", uid: 1000, docker: "27.3.1" });
     expect(run.code).toBe(0);
     expect(run.out).toContain(`in ${run.home}/.docker/cli-plugins`);
-    expect(run.out).toContain(`$ cd ${run.home}/dougbot`);
+    expect(run.out).toContain(`$ cd ${run.home}/talos`);
     expect(run.changes).toEqual([]);
   });
 
@@ -718,9 +716,9 @@ describe("install.sh", () => {
     expect(run.out).toContain("◇  macOS on Apple silicon");
     expect(run.out).toContain("◇  Docker 28.5.1");
     expect(run.out).toContain(`◇  Bun 1.4.4 (${run.bin}/bun)`);
-    expect(run.out).toContain(`$ cd ${run.home}/dougbot`);
+    expect(run.out).toContain(`$ cd ${run.home}/talos`);
     expect(run.out).toContain(
-      `$ ${run.bin}/bun --no-env-file ${run.home}/dougbot/.runtime/setup.js --network local </dev/null`,
+      `$ ${run.bin}/bun --no-env-file ${run.home}/talos/.runtime/setup.js --network local </dev/null`,
     );
     expect(run.out).not.toContain("--native");
     expect(run.out).toContain("◇  Compose 2.40.0");
@@ -730,9 +728,9 @@ describe("install.sh", () => {
   test("a Mac without Docker, or with it stopped, is told what to install or start; --native isn't there yet", async () => {
     const none = await plan(mac, [], { real: true });
     expect(none.code).toBe(1);
-    expect(none.err).toContain("This installer runs DougBot on Docker, and this Mac doesn't have it.");
+    expect(none.err).toContain("This installer runs TALOS on Docker, and this Mac doesn't have it.");
     expect(none.err).toContain("Docker Desktop, OrbStack or Colima");
-    expect(none.err).toContain("Run DougBot on this Mac");
+    expect(none.err).toContain("Run TALOS on this Mac");
     expect(none.out).not.toContain("Bun");
     expect(none.changes).toEqual([]);
 
@@ -749,7 +747,7 @@ describe("install.sh", () => {
     for (const machine of [mac, linuxRoot]) {
       const native = await plan(machine, ["--native"]);
       expect(native.code).toBe(1);
-      expect(native.err).toContain("can't run DougBot without Docker yet (--native)");
+      expect(native.err).toContain("can't run TALOS without Docker yet (--native)");
       expect(native.calls).toEqual([]);
     }
   });
@@ -791,7 +789,7 @@ describe("install.sh", () => {
     expect(stopped.err).toContain("pass --yes to start it");
   });
 
-  test("the language: --lang, else DOUGBOT_LANG, else the locale, Portuguese when it names none; as the setup chooses", async () => {
+  test("the language: --lang, else TALOS_LANG, else the locale, Portuguese when it names none; as the setup chooses", async () => {
     const machine = { ...linuxRoot, docker: "26.1.5", compose: "2.26.1", bun: "1.4.4" };
     const cases: [Record<string, string>, string[]][] = [
       [{ LANG: "pt_BR.UTF-8" }, []],
@@ -806,16 +804,16 @@ describe("install.sh", () => {
       [{ LANG: "pt_BR.UTF-8", LC_ALL: "en_US.UTF-8" }, []],
       [{ LANG: "pt_BR.UTF-8", LC_MESSAGES: "en_GB.UTF-8" }, []],
       [{ LANG: "en_US.UTF-8", LC_ALL: "C" }, []],
-      [{ LANG: "en_US.UTF-8", DOUGBOT_LANG: "pt" }, []],
-      [{ LANG: "pt_BR.UTF-8", DOUGBOT_LANG: "en" }, []],
-      [{ LANG: "en_US.UTF-8", DOUGBOT_SETUP_LANG: "pt-BR", DOUGBOT_LANG: "en" }, []],
+      [{ LANG: "en_US.UTF-8", TALOS_LANG: "pt" }, []],
+      [{ LANG: "pt_BR.UTF-8", TALOS_LANG: "en" }, []],
+      [{ LANG: "en_US.UTF-8", TALOS_SETUP_LANG: "pt-BR", TALOS_LANG: "en" }, []],
       [{ LANG: "en_US.UTF-8" }, ["--lang", "pt"]],
-      [{ LANG: "pt_BR.UTF-8", DOUGBOT_LANG: "pt" }, ["--lang=en"]],
+      [{ LANG: "pt_BR.UTF-8", TALOS_LANG: "pt" }, ["--lang=en"]],
       [{ LANG: "pt_BR.UTF-8" }, ["--lang", "pt", "--lang", "EN_us"]],
     ];
     for (const [env, args] of cases) {
       const run = await plan(machine, args, { env });
-      const said = run.out.includes("DougBot plano de instalação") ? "pt" : "en";
+      const said = run.out.includes("TALOS plano de instalação") ? "pt" : "en";
       expect({ env, args, said }).toEqual({ env, args, said: detectLang(args, env) });
       expect(run.out).toContain(said === "pt" ? "Nada foi executado." : "Nothing ran.");
       // --lang goes on to the setup, which knows it.
@@ -827,7 +825,7 @@ describe("install.sh", () => {
   test("a language it doesn't speak is refused before anything, as the setup refuses it", async () => {
     for (const [args, env] of [
       [["--lang", "fr"], { LANG: "pt_BR.UTF-8" }],
-      [[], { LANG: "pt_BR.UTF-8", DOUGBOT_LANG: "portugues" }],
+      [[], { LANG: "pt_BR.UTF-8", TALOS_LANG: "portugues" }],
     ] as const) {
       const run = await plan(linuxRoot, [...args], { env });
       expect(run.code).toBe(1);
@@ -918,24 +916,21 @@ describe("install.sh", () => {
       ],
       [await plan({ os: "FreeBSD", arch: "amd64", uid: 0 }, [], { env: pt }), ["é instalado em macOS ou Linux"]],
       [await plan({ ...linuxRoot, musl: true }, [], { env: pt }), ["usa musl"]],
-      [await plan(linuxRoot, ["--native"], { env: pt }), ["ainda não roda o DougBot sem Docker"]],
+      [await plan(linuxRoot, ["--native"], { env: pt }), ["ainda não roda o TALOS sem Docker"]],
       [await plan(linuxRoot, ["--dir"], { env: pt }), ["--dir precisa de uma pasta"]],
       [await plan(linuxRoot, ["--github"], { env: pt }), ["--github precisa do seu usuário"]],
-      [
-        await plan(linuxRoot, ["--help"], { env: pt }),
-        ["Uso: curl -fsSL https://dougbot.app/install", "--lang <pt|en>"],
-      ],
+      [await plan(linuxRoot, ["--help"], { env: pt }), ["Uso: curl -fsSL https://talos.app/install", "--lang <pt|en>"]],
       [
         await plan(
           { ...linuxRoot, docker: "26.1.5", compose: "2.26.1", bun: "1.4.4" },
           ["--github", "ana:ghp_secret"],
           { env: pt, signedOut: true },
         ),
-        ["O assistente de instalação, em /opt/dougbot:"],
+        ["O assistente de instalação, em /opt/talos:"],
       ],
       [
         await plan({ ...linuxRoot, docker: "26.1.5", compose: "2.26.1", bun: "1.4.4" }, [], {
-          env: { ...pt, DOUGBOT_INSTALL_SETUP: "/nowhere" },
+          env: { ...pt, TALOS_INSTALL_SETUP: "/nowhere" },
         }),
         ["que não é um arquivo"],
       ],
@@ -943,7 +938,7 @@ describe("install.sh", () => {
     for (const [run, said] of runs) {
       const out = `${run.out}${run.err}`;
       for (const words of said) expect(out).toContain(words);
-      if (!out.startsWith("Instalador do DougBot"))
+      if (!out.startsWith("Instalador do TALOS"))
         expect(
           prose(out)
             .split("\n")
@@ -956,7 +951,7 @@ describe("install.sh", () => {
     const pt = { LANG: "pt_BR.UTF-8" };
     const machine = { ...linuxRoot, docker: "26.1.5", compose: "2.26.1", bun: "1.4.4" };
     const run = await plan(machine, [], { tty: true, env: pt });
-    expect(plain(run.out)).toContain("┌   DougBot  plano de instalação (--plan: nada é executado)\n");
+    expect(plain(run.out)).toContain("┌   TALOS  plano de instalação (--plan: nada é executado)\n");
     expect(plain(run.out)).toContain("◇  Há um terminal: as perguntas aparecem aqui\n");
   });
 
@@ -1069,7 +1064,7 @@ describe("install.sh", () => {
       const run = await plan(machine);
       expect(run.code).toBe(1);
       expect(run.err).toContain(`this is ${machine.os} on ${machine.arch}`);
-      expect(run.err).toContain("https://dougbot.app/docs/install-on-a-server");
+      expect(run.err).toContain("https://talos.app/docs/install-on-a-server");
     }
     const musl = await plan({ ...linuxRoot, musl: true });
     expect(musl.code).toBe(1);
@@ -1090,13 +1085,13 @@ describe("install.sh", () => {
     expect(piped.out).toContain("/.runtime/setup.js --email skip </dev/null");
   });
 
-  test("DougBot's public image: no sign-in asked; --github still signs Docker in, the token never printed", async () => {
+  test("TALOS's public image: no sign-in asked; --github still signs Docker in, the token never printed", async () => {
     const machine = { ...linuxRoot, docker: "26.1.5", compose: "2.26.1", bun: "1.4.4" };
     const given = await plan(machine, ["--github", "ana:ghp_secret"], { signedOut: true });
     expect(given.code).toBe(0);
     expect(given.out).toContain("$ docker login ghcr.io -u ana --password-stdin");
     expect(`${given.out}${given.err}`).not.toContain("ghp_secret");
-    const fromEnv = await plan(machine, [], { signedOut: true, env: { DOUGBOT_GITHUB: "ana:ghp_secret" } });
+    const fromEnv = await plan(machine, [], { signedOut: true, env: { TALOS_GITHUB: "ana:ghp_secret" } });
     expect(fromEnv.out).toContain("$ docker login ghcr.io -u ana --password-stdin");
     const none = await plan(machine, [], { signedOut: true });
     expect(none.code).toBe(0);
@@ -1108,7 +1103,7 @@ describe("install.sh", () => {
     const build = join(tempDir("setup"), "index.js");
     writeFileSync(build, "");
     const run = await plan({ ...linuxRoot, docker: "26.1.5", compose: "2.26.1", bun: "1.4.4" }, ["--json"], {
-      env: { DOUGBOT_INSTALL_SETUP: build },
+      env: { TALOS_INSTALL_SETUP: build },
     });
     expect(run.code).toBe(0);
     expect(run.out).toBe("");

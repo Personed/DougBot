@@ -1,5 +1,5 @@
 /**
- * The main window's cover (cover.ts): the DougBot ground with the Doug, over the server's page while it
+ * The main window's cover (cover.ts): the TALOS ground with the Doug, over the server's page while it
  * loads, so the window is never blank. Rust shows it and hides it (the page says when it painted); this page
  * only tells, while it shows, whether the server open now can be reached ("No internet connection…" or
  * "Can't reach {{host}}…"), and when it is back it asks to load the page again. Over the server here it says
@@ -8,12 +8,12 @@
  * expected. A server out of reach offers another one.
  */
 
-import { CLOUD_SERVER, isTailnet, serverHost } from "@dougbot/client/lib/server";
-import "@fontsource-variable/inter/index.css";
-import "@fontsource-variable/manrope/index.css";
+import { CLOUD_SERVER, isTailnet, serverHost } from "@talos/client/lib/server";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
 import "./cover.css";
-import { openingFrame, switchFrame, type WalkFrame, waitingFrame } from "@dougbot/ui/motion/doug-walk";
-import { mountDougStage } from "@dougbot/ui/stage/doug-stage";
+import { openingFrame, switchFrame, type WalkFrame, waitingFrame } from "@talos/ui/motion/doug-walk";
+import { mountDougStage } from "@talos/ui/stage/doug-stage";
 import {
   coverHere,
   coverTailnet,
@@ -41,8 +41,8 @@ interface CoverBridge {
 
 /** Without the shell (a browser while designing) every call fails, as a call the shell refuses does: the cover's own `.catch`es take it. */
 function invoke<T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T> {
-  const shell = (window as { __dougbotCover?: CoverBridge }).__dougbotCover;
-  return shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the DougBot app"));
+  const shell = (window as { __talosCover?: CoverBridge }).__talosCover;
+  return shell ? shell.invoke<T>(cmd, args) : Promise.reject(new Error("not inside the TALOS app"));
 }
 
 const platform = platformOf(navigator.userAgent);
@@ -89,7 +89,7 @@ function sayAside(text: string) {
 }
 
 /**
- * The Doug walking into his tile (`@dougbot/ui/motion/doug-walk`, docs/adr/doug-0060-animations.md, addendum
+ * The Doug walking into his tile (`@talos/ui/motion/doug-walk`, docs/adr/doug-0060-animations.md, addendum
  * 2026-11-29), drawn by the same stage the site's boot screen uses: the opening when the app opens, the workspace
  * switch when the site said one is loading (`__coverShown` with its words), the logo waiting at once over a page that
  * loads again. Asleep while the server can't be reached.
@@ -251,7 +251,7 @@ w.__coverStart = startOpening;
 w.__coverShown = shown;
 w.__coverFade = fade;
 
-/** The server the main window opens (servers.json, through Rust); DougBot before one is chosen. */
+/** The server the main window opens (servers.json, through Rust); TALOS before one is chosen. */
 const currentServer = () =>
   invoke<string | null>("cover_server").then(
     (s) => s ?? SITE_URL,
@@ -303,8 +303,8 @@ async function otherServer(status: LocalServerStatus | null): Promise<string | n
   if (!list) return null;
   return list.servers.find((s) => s !== list.current && !(status && isHereServer(status, s))) ?? null;
 }
-// DougBot: the cloud server is named after the product.
-const serverName = (server: string) => (server === CLOUD_SERVER ? "DougBot" : serverHost(server));
+// TALOS: the cloud server is named after the product.
+const serverName = (server: string) => (server === CLOUD_SERVER ? "TALOS" : serverHost(server));
 const openServer = (server: string) => void invoke("server_choose", { server }).catch(() => {});
 
 /** "Use only on this Mac": reach off, said while it takes and when it didn't work. */
@@ -364,7 +364,7 @@ function showHere(
         : []),
     ]);
   } else if (state === "otherBuild") {
-    // Another build's database: the welcome window asks whether DougBot starts with a new one.
+    // Another build's database: the welcome window asks whether TALOS starts with a new one.
     say(fill(words.otherBuild));
     buttons([
       [words.choose, () => void invoke("show_window", { name: "welcome" }).catch(() => {})],

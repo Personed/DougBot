@@ -1,4 +1,4 @@
-import { clipWhole } from "@dougbot/ui/clip";
+import { clipWhole } from "@talos/ui/clip";
 import { approvalActionTitle } from "./approval-action-title";
 import { readableBody, readableWords } from "./message-preview";
 import { isQuickAck } from "./quick-ack";

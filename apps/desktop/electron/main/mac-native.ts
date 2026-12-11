@@ -39,7 +39,7 @@ export interface Notch {
 }
 
 const log = (what: string, error: unknown) => {
-  process.stderr.write(`DougBot: ${what}: ${error instanceof Error ? error.message : String(error)}\n`);
+  process.stderr.write(`TALOS: ${what}: ${error instanceof Error ? error.message : String(error)}\n`);
 };
 
 interface Runtime {
@@ -216,7 +216,7 @@ export function findNotch(): Notch | null {
   return null;
 }
 
-/** Prevents clicking on an NSPanel handle from activating DougBot (`_setPreventsActivation:`). */
+/** Prevents clicking on an NSPanel handle from activating TALOS (`_setPreventsActivation:`). */
 export function preventPanelActivation(nativeHandle: Buffer): void {
   if (!isMac()) return;
   try {
@@ -246,7 +246,7 @@ export function hidePanelFromWindowSwitchers(nativeHandle: Buffer): void {
   }
 }
 
-/** Keeps the panel visible on screen even when the user hides DougBot (`Cmd+H`, `setCanHide:false`). */
+/** Keeps the panel visible on screen even when the user hides TALOS (`Cmd+H`, `setCanHide:false`). */
 export function keepPanelThroughAppHide(nativeHandle: Buffer): void {
   if (!isMac()) return;
   try {
@@ -361,10 +361,10 @@ export async function browseLocalNetwork(): Promise<void> {
     const koffi = requireModule("koffi") as Koffi;
     const lib = koffi.load("/usr/lib/libSystem.B.dylib");
     const reply = koffi.proto(
-      "void DougBotBrowseReply(void *sd, uint32_t flags, uint32_t interfaceIndex, int32_t error, const char *name, const char *type, const char *domain, void *context)",
+      "void TALOSBrowseReply(void *sd, uint32_t flags, uint32_t interfaceIndex, int32_t error, const char *name, const char *type, const char *domain, void *context)",
     );
     const browse = lib.func(
-      "int DNSServiceBrowse(_Out_ void **sd, uint32_t flags, uint32_t interfaceIndex, const char *type, const char *domain, DougBotBrowseReply *reply, void *context)",
+      "int DNSServiceBrowse(_Out_ void **sd, uint32_t flags, uint32_t interfaceIndex, const char *type, const char *domain, TALOSBrowseReply *reply, void *context)",
     );
     const deallocate = lib.func("void DNSServiceRefDeallocate(void *sd)");
     const ignore = koffi.register(() => {}, koffi.pointer(reply));

@@ -67,7 +67,7 @@ export const SKY_FACE = 18;
 const NAME_GAP = 6;
 const LABEL_H = 22;
 const AGENT_LABEL_H = 18;
-/** An agent's name is Manrope 800 at 12 px: about 7 px a letter at most. */
+/** An agent's name is Space Grotesk 700 at 12 px: about 7 px a letter at most. */
 const AGENT_CHAR = 7;
 /** The first ring of memories: past the face and the name under it. */
 const FIRST_RING = SKY_FACE + NAME_GAP + AGENT_LABEL_H + 12;

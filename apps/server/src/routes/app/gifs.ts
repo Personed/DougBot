@@ -1,7 +1,7 @@
-import { GIF_ID_PATTERN, GIF_PAGE_MAX, GIF_SIZES, type GifSize } from "@dougbot/adapters";
-import { GIF_CATEGORIES, GIF_CATEGORY_IDS, mediaSettings } from "@dougbot/engine/media";
-import { requirePermission } from "@dougbot/engine/organizations";
 import { createRoute, z } from "@hono/zod-openapi";
+import { GIF_ID_PATTERN, GIF_PAGE_MAX, GIF_SIZES, type GifSize } from "@talos/adapters";
+import { GIF_CATEGORIES, GIF_CATEGORY_IDS, mediaSettings } from "@talos/engine/media";
+import { requirePermission } from "@talos/engine/organizations";
 import { apiError, errorResponse } from "../../http/errors";
 import { imageFile } from "../../http/image-file";
 import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

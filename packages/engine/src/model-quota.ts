@@ -1,4 +1,4 @@
-import { keyLacksModel, modelInfo, ProviderError, siblingModels } from "@dougbot/providers";
+import { keyLacksModel, modelInfo, ProviderError, siblingModels } from "@talos/providers";
 
 /**
  * Models a key can't answer with for now (docs/adr/doug-0122): its daily quota is spent, or the provider doesn't offer

@@ -1,4 +1,4 @@
-import type { ControlJob, ControlStatus } from "@dougbot/adapters/runner-control";
+import type { ControlJob, ControlStatus } from "@talos/adapters/runner-control";
 import { browserBadgeOf } from "./browser";
 
 /**

@@ -1,4 +1,4 @@
-import { type ArtifactDetail, useLivePresence } from "@dougbot/client";
+import { type ArtifactDetail, useLivePresence } from "@talos/client";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

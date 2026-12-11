@@ -1,9 +1,5 @@
-import {
-  type BrainCompactionStatus,
-  type BrainCompactionTrigger,
-  SESSION_COMPACTION_PROTOCOL,
-} from "@dougbot/adapters";
-import { and, type Executor, eq, schema } from "@dougbot/db";
+import { type BrainCompactionStatus, type BrainCompactionTrigger, SESSION_COMPACTION_PROTOCOL } from "@talos/adapters";
+import { and, type Executor, eq, schema } from "@talos/db";
 import type { BrainKind } from "./types";
 
 /**

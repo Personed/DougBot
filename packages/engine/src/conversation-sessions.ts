@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@talos/adapters";
 import {
   and,
   asc,
@@ -15,7 +15,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { caches } from "./cache";
 import { channelHasAgent, requireChannelAccess } from "./channels";
 import { onChatCleared } from "./context/memory-review";

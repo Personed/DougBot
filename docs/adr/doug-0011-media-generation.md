@@ -6,7 +6,7 @@ Status: accepted. This instance's own. 2026-11-15.
 
 The team already generates images and videos for clients through the Zim Studio and its MCP server, with provider
 accounts the Zim pays for (CRUN.AI, APIMODELS, BytePlus ModelArk, Meta Muse). People asked to do the same inside the
-DougBot, and agents need it without anyone opening another app or adding an MCP server: a routine that writes a post
+TALOS, and agents need it without anyone opening another app or adding an MCP server: a routine that writes a post
 should be able to make its picture. Generation costs real money per call, so it needs a wallet that people top up, a
 price shown before anything runs, and brakes on what an agent spends alone.
 

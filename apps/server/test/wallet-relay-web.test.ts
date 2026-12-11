@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { WalletRelayError } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { WalletRelayError } from "@talos/adapters";
+import { schema } from "@talos/db";
 import {
   BRAVE_SEARCH_NANO_USD,
   createDougWallet,
@@ -11,7 +11,7 @@ import {
   relayWalletKey,
   resetAnswerIds,
   type ToolContext,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import {
   crawlFollowDelay,
   WALLET_RELAY_CRAWLS_AT_ONCE,
@@ -21,7 +21,7 @@ import {
 } from "../src/routes/wallet-relay/web";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";
 
-// Web search, page reading and places at DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.7): each made with
+// Web search, page reading and places at TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.7): each made with
 // the house key in the provider's own shape, charged to the installation's workspace once, never for an internal
 // address, a failed provider or an empty wallet.
 
@@ -419,14 +419,14 @@ describe("web/crawl", () => {
       })
     ).json()) as { id: string; secret: string };
     const theirs = await r.relay.app.request(`/web/crawl/${id}`, {
-      headers: { authorization: `Bearer ${other.id}.${other.secret}`, "x-dougbot-org": ORG },
+      headers: { authorization: `Bearer ${other.id}.${other.secret}`, "x-talos-org": ORG },
     });
     expect(theirs.status).toBe(404);
     expect(
       (
         await r.relay.app.request(`/web/crawl/${id}`, {
           method: "DELETE",
-          headers: { authorization: `Bearer ${other.id}.${other.secret}`, "x-dougbot-org": ORG },
+          headers: { authorization: `Bearer ${other.id}.${other.secret}`, "x-talos-org": ORG },
         })
       ).status,
     ).toBe(404);
@@ -566,7 +566,7 @@ describe("web/crawl", () => {
           method: "POST",
           headers: {
             authorization: `Bearer ${id}.${secret}`,
-            "x-dougbot-org": ORG,
+            "x-talos-org": ORG,
             "content-type": "application/json",
           },
           body: JSON.stringify(body),
@@ -582,7 +582,7 @@ describe("web/crawl", () => {
       method: "POST",
       headers: {
         authorization: `Bearer ${fresh.id}.${fresh.secret}`,
-        "x-dougbot-org": ORG,
+        "x-talos-org": ORG,
         "content-type": "application/json",
       },
       body: JSON.stringify(crawl),

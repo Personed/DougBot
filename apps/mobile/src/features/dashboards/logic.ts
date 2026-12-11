@@ -15,10 +15,10 @@ import {
   type WidgetFormat,
   type WidgetKind,
   type WidgetSpec,
-} from "@dougbot/client";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
-import { chartAreaTones, chartInk } from "@dougbot/ui/sky/chart";
-import { bayerAt } from "@dougbot/ui/sky/math";
+} from "@talos/client";
+import type { AgentColorName } from "@talos/ui/agent/engine";
+import { chartAreaTones, chartInk } from "@talos/ui/sky/chart";
+import { bayerAt } from "@talos/ui/sky/math";
 import {
   defaultSize,
   type ExampleWords,
@@ -26,7 +26,7 @@ import {
   phoneSpan,
   sizeToLayout,
   type WidgetSize,
-} from "@dougbot/ui/widgets/spec";
+} from "@talos/ui/widgets/spec";
 
 /**
  * Dashboards and widgets on the phone (ADR 0135), without React: the agent's tones and the dither the widgets are

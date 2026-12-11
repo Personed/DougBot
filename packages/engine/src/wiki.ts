@@ -1,4 +1,4 @@
-import { contentWords, type PubSub } from "@dougbot/adapters";
+import { contentWords, type PubSub } from "@talos/adapters";
 import {
   and,
   asc,
@@ -14,8 +14,8 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
-import { plainLine } from "@dougbot/ui/markdown";
+} from "@talos/db";
+import { plainLine } from "@talos/ui/markdown";
 import { getAgent } from "./agents";
 import { ARTIFACT_TRASH_DAYS } from "./artifacts";
 import { recordAudit } from "./audit";

@@ -11,7 +11,7 @@ import {
   Segmented,
   useVoiceRecorder,
   type VoiceTake,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { IG, IgActions, IgAvatar, IgCaption, IgGlyph, IgHead } from "@/components/instagram/InstagramPost";
 import { PortalRequestError } from "./api";

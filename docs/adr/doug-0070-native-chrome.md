@@ -68,7 +68,7 @@ the same rule (`labShape`: a team's workspace without Modo Dev; Modo Dev and a p
 1. **Conversas is one list, as a chat app's** (`features/chats/lab-list.ts`, `lab-menus.tsx`). The Doug first, then
    what the person pinned (their pins, `SidebarView.pins`, the web's), then every conversation by its last message,
    newest on top, agents without one yet at the end by name. Sections only for the person's own categories
-   (`SidebarView.folders`, the web's rules in `@dougbot/client/lib/lab-list`): a row's long press pins it, moves it
+   (`SidebarView.folders`, the web's rules in `@talos/client/lib/lab-list`): a row's long press pins it, moves it
    into a category or a new one, or takes it out; a category's "⋯" renames or deletes it; "Nova categoria" ends the
    list. The home widgets and the separate Fixado leave this list.
 2. **The conversation's sessions in its header** (docs/adr/doug-0056-conversation-sessions.md, the web's session

@@ -8,7 +8,7 @@ import type {
   LiveRun,
   Machine,
   PageTarget,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   browserFrameDataUrl,
   browserSiteUrl,
@@ -43,16 +43,16 @@ import {
   useBrowserStuck,
   useMachines,
   wheelEvent,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { formatTime, lowerFirst } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@dougbot/client/lib/machines";
-import { MAX_MESSAGE_LENGTH } from "@dougbot/client/lib/message-length";
-import type { PageAnnotation, PageViewport } from "@dougbot/client/lib/page-ref";
-import { can as canDo } from "@dougbot/client/lib/permissions";
-import { useSeat } from "@dougbot/client/lib/seat-context";
-import { isBlankPage } from "@dougbot/client/lib/sites";
+} from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { formatTime, lowerFirst } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { browserNoAnswerMessage, browserOffMessage, profileRefusalLine } from "@talos/client/lib/machines";
+import { MAX_MESSAGE_LENGTH } from "@talos/client/lib/message-length";
+import type { PageAnnotation, PageViewport } from "@talos/client/lib/page-ref";
+import { can as canDo } from "@talos/client/lib/permissions";
+import { useSeat } from "@talos/client/lib/seat-context";
+import { isBlankPage } from "@talos/client/lib/sites";
 import {
   agentGradient,
   Button,
@@ -69,7 +69,7 @@ import {
   SkyStrip,
   shortcut,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import {
   type CSSProperties,

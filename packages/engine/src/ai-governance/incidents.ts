@@ -5,7 +5,7 @@
  * is filed by a boot step through `fileTwinLoopIncident`.
  */
 
-import { and, type Database, desc, type Executor, eq, inArray, schema } from "@dougbot/db";
+import { and, type Database, desc, type Executor, eq, inArray, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { NotFoundError, ValidationError } from "../errors";
 import { requireGovernanceAdmin, requireGovernanceReader } from "./access";

@@ -1,6 +1,6 @@
-import { ApiError, useSetRowHolders, useUpdateRole } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { COMPUTERS_ROW, isEveryone, levelOn, peopleWith, roleLock, roleName } from "@dougbot/client/lib/roles";
+import { ApiError, useSetRowHolders, useUpdateRole } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { COMPUTERS_ROW, isEveryone, levelOn, peopleWith, roleLock, roleName } from "@talos/client/lib/roles";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

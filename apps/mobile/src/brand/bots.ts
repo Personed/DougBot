@@ -1,6 +1,6 @@
 /**
- * Mobile bridge to the shared DougBot avatar identity (`@dougbot/ui/brand/dougbot-time` and
- * `@dougbot/ui/brand/bot-kit`): zero copied team/trade tables, so every agent resolves to the exact same avatar kit
+ * Mobile bridge to the shared TALOS avatar identity (`@talos/ui/brand/talos-time` and
+ * `@talos/ui/brand/bot-kit`): zero copied team/trade tables, so every agent resolves to the exact same avatar kit
  * 0.3 figure, color, eyes, and accessories on web, Mac, and phone (docs/adr/doug-0083-bot-alive.md).
  *
  * Pure (no React Native): unit-tested.
@@ -15,19 +15,19 @@ import {
   type AgentFigure,
   type AgentMaterial,
   type AgentShape,
-} from "@dougbot/tokens/look";
-import { type EstadoDoKit, kitFaceSpec, kitSvg } from "@dougbot/ui/brand/bot-kit";
-import DougBot, { type DougBotEstado, type DougBotOpcoes } from "@dougbot/ui/brand/dougbot-avatar";
+} from "@talos/tokens/look";
+import { type EstadoDoKit, kitFaceSpec, kitSvg } from "@talos/ui/brand/bot-kit";
+import TALOS, { type TALOSEstado, type TALOSOpcoes } from "@talos/ui/brand/talos-avatar";
 import {
   BOTS_DO_TIME,
   botDoAgente as botDoAgenteUi,
   CORES_LIVRES,
   corDoBot,
   OFICIOS,
-} from "@dougbot/ui/brand/dougbot-time";
+} from "@talos/ui/brand/talos-time";
 
-export type { DougBotEstado, DougBotOpcoes, EstadoDoKit };
-export { BOTS_DO_TIME, CORES_LIVRES, corDoBot, DougBot, OFICIOS };
+export type { EstadoDoKit, TALOSEstado, TALOSOpcoes };
+export { BOTS_DO_TIME, CORES_LIVRES, corDoBot, OFICIOS, TALOS };
 
 const FORMAS: readonly string[] = ["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"];
 
@@ -54,8 +54,8 @@ export interface AgenteParaBot {
 const oneOf = <T extends string>(list: readonly T[], v: string | undefined): T | undefined =>
   v && (list as readonly string[]).includes(v) ? (v as T) : undefined;
 
-/** Resolves an agent to its shared DougBot options using `@dougbot/ui/brand/dougbot-time`. */
-export function botDoAgente(a: AgenteParaBot): DougBotOpcoes {
+/** Resolves an agent to its shared TALOS options using `@talos/ui/brand/talos-time`. */
+export function botDoAgente(a: AgenteParaBot): TALOSOpcoes {
   const figure = oneOf<AgentFigure>(AGENT_FIGURES, a.look?.figure);
   const material = oneOf<AgentMaterial>(AGENT_MATERIALS, a.look?.material);
   // A form or a figure draws the bot as picked; a material alone keeps the bot the agent is, in that material.
@@ -99,7 +99,7 @@ export function estadoDoModo(modo: ModoDoAgente, expressao?: string): EstadoDoKi
  * Renders the avatar kit 0.3 figure as a crisp static SVG (used for live activities, push icons, stickers, and
  * off-budget still faces). Removes fixed width/height/title so native views size and label it.
  */
-export function svgDoBot(opcoes: DougBotOpcoes & { tamanho: number; estado?: EstadoDoKit; claro?: boolean }): string {
+export function svgDoBot(opcoes: TALOSOpcoes & { tamanho: number; estado?: EstadoDoKit; claro?: boolean }): string {
   const spec = kitFaceSpec(opcoes);
   return kitSvg(spec, {
     estado: opcoes.estado ?? "ok",

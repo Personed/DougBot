@@ -49,9 +49,9 @@ Function BridgeSkipPage
   ${EndIf}
 FunctionEnd
 
-; What the Tauri app (identifier app.dougbot.desktop, per user) left: its files in its own folder, its uninstall entry
-; (`Uninstall\DougBot`, with `MainBinaryName`, which only Tauri's installer writes), its install-folder key under the
-; publisher, its login entry. The person's own data lives elsewhere (`%APPDATA%\app.dougbot.desktop`, `~\.agentes`) and
+; What the Tauri app (identifier app.talos.desktop, per user) left: its files in its own folder, its uninstall entry
+; (`Uninstall\TALOS`, with `MainBinaryName`, which only Tauri's installer writes), its install-folder key under the
+; publisher, its login entry. The person's own data lives elsewhere (`%APPDATA%\app.talos.desktop`, `~\.agentes`) and
 ; is never touched. The shortcuts have the same names as this installer's, which has just written them over.
 Function RemoveTauriInstall
   Push $R0
@@ -60,9 +60,9 @@ Function RemoveTauriInstall
   Push $R3
   Push $R4
   ClearErrors
-  ReadRegStr $R2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\DougBot" "MainBinaryName"
-  ReadRegStr $R3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\DougBot" "Publisher"
-  ReadRegStr $R1 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\DougBot" "InstallLocation"
+  ReadRegStr $R2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TALOS" "MainBinaryName"
+  ReadRegStr $R3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TALOS" "Publisher"
+  ReadRegStr $R1 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TALOS" "InstallLocation"
   ${If} $R2 == ""
     Goto done
   ${EndIf}
@@ -76,7 +76,7 @@ Function RemoveTauriInstall
     ${EndIf}
   ${EndIf}
   ${If} $R1 == ""
-    StrCpy $R1 "$LOCALAPPDATA\DougBot"
+    StrCpy $R1 "$LOCALAPPDATA\TALOS"
   ${EndIf}
   ; Only what is surely the Tauri app's folder, and never this installation's own.
   ${If} $R1 == $INSTDIR
@@ -90,18 +90,18 @@ Function RemoveTauriInstall
   Pop $R4
   Sleep 1500
   RMDir /r "$R1"
-  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\DougBot"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\TALOS"
   ${If} $R3 != ""
-    ReadRegStr $R4 HKCU "Software\$R3\DougBot" ""
+    ReadRegStr $R4 HKCU "Software\$R3\TALOS" ""
     ${If} $R4 == $R1
-      DeleteRegKey HKCU "Software\$R3\DougBot"
+      DeleteRegKey HKCU "Software\$R3\TALOS"
       DeleteRegKey /ifempty HKCU "Software\$R3"
     ${EndIf}
   ${EndIf}
   ; Its login entry (the autostart plugin's) names the exe just removed: it now starts this app, with the same flag.
-  ReadRegStr $R4 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "DougBot"
+  ReadRegStr $R4 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "TALOS"
   ${If} $R4 != ""
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "DougBot" '"$BridgeExe" --autostart'
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "TALOS" '"$BridgeExe" --autostart'
   ${EndIf}
   done:
   Pop $R4
@@ -112,11 +112,11 @@ Function RemoveTauriInstall
 FunctionEnd
 !endif
 
-; The app's links (`dougbot://`, and `agenteschat://`, which servers and phone QR codes still emit): electron-builder's
+; The app's links (`talos://`, and `agenteschat://`, which servers and phone QR codes still emit): electron-builder's
 ; NSIS ignores `protocols`, so the keys are written here, per user, over whatever another copy left (the Tauri app's
 ; named an exe its update removes). Without them a browser can't hand a connector's sign-in back to the app. The app
 ; writes the same keys at every start too (electron/main/protocol-client.ts).
-!macro dougbotSchemeOn SCHEME
+!macro talosSchemeOn SCHEME
   DeleteRegKey HKCU "Software\Classes\${SCHEME}"
   WriteRegStr HKCU "Software\Classes\${SCHEME}" "" "URL:${SCHEME}"
   WriteRegStr HKCU "Software\Classes\${SCHEME}" "URL Protocol" ""
@@ -124,7 +124,7 @@ FunctionEnd
 !macroend
 
 ; On uninstall, only keys that still open this copy go (another copy may have taken the scheme since).
-!macro dougbotSchemeOff SCHEME
+!macro talosSchemeOff SCHEME
   Push $R0
   ReadRegStr $R0 HKCU "Software\Classes\${SCHEME}\shell\open\command" ""
   ${If} $R0 == '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" "%1"'
@@ -136,15 +136,15 @@ FunctionEnd
 !macro customUnInstall
   ; An update uninstalls the older copy first and writes the keys again right after: left as they are.
   ${IfNot} ${isUpdated}
-    !insertmacro dougbotSchemeOff "dougbot"
-    !insertmacro dougbotSchemeOff "agenteschat"
+    !insertmacro talosSchemeOff "talos"
+    !insertmacro talosSchemeOff "agenteschat"
   ${EndIf}
 !macroend
 
 !macro customInstall
   StrCpy $BridgeExe "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
-  !insertmacro dougbotSchemeOn "dougbot"
-  !insertmacro dougbotSchemeOn "agenteschat"
+  !insertmacro talosSchemeOn "talos"
+  !insertmacro talosSchemeOn "agenteschat"
   ${If} $BridgeUpdate == "1"
     SetAutoClose true
   ${EndIf}

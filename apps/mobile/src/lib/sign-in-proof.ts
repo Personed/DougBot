@@ -1,5 +1,5 @@
-import { base64url } from "@dougbot/client/lib/base64url";
 import { sha256 } from "@noble/hashes/sha2.js";
+import { base64url } from "@talos/client/lib/base64url";
 
 /**
  * What ties a sign-in through the browser to the app that started it (ADR 0035, addendum 2026-11-11): the app keeps

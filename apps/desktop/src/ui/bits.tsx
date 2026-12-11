@@ -1,6 +1,6 @@
-import type { ControlAgent, ControlStatus } from "@dougbot/adapters/runner-control";
-import { helpUrl } from "@dougbot/client/lib/server";
-import type { HelpSlug } from "@dougbot/i18n/help";
+import type { ControlAgent, ControlStatus } from "@talos/adapters/runner-control";
+import { helpUrl } from "@talos/client/lib/server";
+import type { HelpSlug } from "@talos/i18n/help";
 import {
   type AgentState,
   Avatar,
@@ -14,7 +14,7 @@ import {
   type IconName,
   LogoMark,
   normalizeAppearance,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "../app";
@@ -71,7 +71,7 @@ export function CommandCopy({ command, inline = false }: { command: string; inli
 }
 
 /**
- * A help page on DougBot, in the app's language, as a help line's link: the browser opens it with only the
+ * A help page on TALOS, in the app's language, as a help line's link: the browser opens it with only the
  * page, the language and the section, so the site never learns which server this app opens.
  */
 export function HelpLink({ slug, section, children }: { slug: HelpSlug; section?: string; children: ReactNode }) {
@@ -347,7 +347,7 @@ export function MenuRow({
   );
 }
 
-/** A quiet count in Doto ("Agora 3"). */
+/** A quiet count in JetBrains Mono ("Agora 3"). */
 export const Count = ({ n }: { n: number }) => (n > 0 ? <CountChip size="sm">{n}</CountChip> : null);
 
 /** How an organization's connection reads, as a chip with an icon (never a colored dot). */

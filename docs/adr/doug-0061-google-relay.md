@@ -1,4 +1,4 @@
-# doug-0061: Google sign-in through DougBot's site
+# doug-0061: Google sign-in through TALOS's site
 
 Status: accepted (2026-11-23) · This instance's own · Builds on ADR 0006 (sign-in and tenancy), ADR 0060 §6 (the
 owner's link), ADR 0068 and 0078 (who may sign up) and the push relay (ADR 0152), whose shape it follows
@@ -6,22 +6,22 @@ owner's link), ADR 0068 and 0078 (who may sign up) and the push relay (ADR 0152)
 ## Context
 
 "Continue with Google" needs a Google OAuth client: a project in Google Cloud, a consent screen, a client id and
-secret, and the server's address among its redirect URIs. Almost nobody who installs DougBot on their own server does
+secret, and the server's address among its redirect URIs. Almost nobody who installs TALOS on their own server does
 that, so self-hosted servers show only the email form, and people who sign in with Google everywhere else stop there.
 
-DougBot's own site (dougbot.app) already has a Google client. Handing that client's secret to every server is not an
+TALOS's own site (talos.app) already has a Google client. Handing that client's secret to every server is not an
 option: anyone with a server would hold it.
 
 ## Decision
 
-**DougBot's site relays Google sign-in for other servers; only it talks to Google.** A server with no Google client of
+**TALOS's site relays Google sign-in for other servers; only it talks to Google.** A server with no Google client of
 its own sends the person to the relay, the relay signs them in with Google, and the server learns who signed in through
-a one-time ticket it trades server to server. The Google client's secret never leaves DougBot's site.
+a one-time ticket it trades server to server. The Google client's secret never leaves TALOS's site.
 
-### The relay (`GOOGLE_RELAY_SERVE=on`, only on DougBot's site)
+### The relay (`GOOGLE_RELAY_SERVE=on`, only on TALOS's site)
 
 `apps/server/src/routes/google-relay.ts`, mounted at `/api/google-relay` when the switch is on and the server has
-`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The Google client lists `https://dougbot.app/api/google-relay/callback`
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The Google client lists `https://talos.app/api/google-relay/callback`
 among its redirect URIs.
 
 1. `GET start?return&state&code_challenge` takes only `return = https://<server>/api/auth/google-relay/callback`
@@ -48,7 +48,7 @@ The `Origin` a server sends can be forged by anyone calling from a server, so it
 is: the verifier never leaves the server that started the sign-in (sealed in the person's own cookie), so a ticket
 read off a browser's history, a log or a `Referer` can't be traded by anyone else.
 
-### A server signing in through it (`GOOGLE_RELAY_URL`, default `https://dougbot.app`)
+### A server signing in through it (`GOOGLE_RELAY_URL`, default `https://talos.app`)
 
 `apps/server/src/google-relay-sign-in.ts`, a Better Auth plugin. It is on when the server has no Google client of its
 own, `GOOGLE_RELAY_URL` isn't `off`, and `PUBLIC_URL` is https (the relay sends people back only to https).
@@ -77,9 +77,9 @@ doesn't have. The web's "Continue with Google" (`SocialButtons.tsx`) shows with 
 
 ## Privacy
 
-DougBot's site learns which Google account (address, name, picture, Google's subject) signs in to which server
+TALOS's site learns which Google account (address, name, picture, Google's subject) signs in to which server
 address, at the moment it happens. It keeps that only as the pending sign-in (10 minutes at most) and the ticket (2
-minutes at most, deleted when traded), and logs none of it. Google sees DougBot's site as the app being signed in to.
+minutes at most, deleted when traded), and logs none of it. Google sees TALOS's site as the app being signed in to.
 
 A server turns it off with `GOOGLE_RELAY_URL=off`, or by setting `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` of its
 own, which always take its place. A server can also point `GOOGLE_RELAY_URL` at another relay it trusts.
@@ -87,11 +87,11 @@ own, which always take its place. A server can also point `GOOGLE_RELAY_URL` at 
 ## Consequences
 
 - A self-hosted server on https gets "Continue with Google" on the web with no setup.
-- A server that signs in through the relay trusts DougBot's site to say who signed in, as it would trust Google: a
+- A server that signs in through the relay trusts TALOS's site to say who signed in, as it would trust Google: a
   relay that lied could sign anyone in. That is why the relay is a switch on the server, and its own client removes it.
-- DougBot's site is one more thing the sign-in depends on. When it doesn't answer, the person sees the sign-in page's
+- TALOS's site is one more thing the sign-in depends on. When it doesn't answer, the person sees the sign-in page's
   server error and can still sign in by email.
-- The Google client on DougBot's site needs `https://dougbot.app/api/google-relay/callback` among its redirect URIs,
+- The Google client on TALOS's site needs `https://talos.app/api/google-relay/callback` among its redirect URIs,
   added by its owner in Google Cloud.
 
 ## Follow-ups
@@ -101,7 +101,7 @@ own, which always take its place. A server can also point `GOOGLE_RELAY_URL` at 
 
 ## Addendum 2026-12-07: Google on every server, in every app
 
-Google sign-in is offered on every server, DougBot Cloud or one's own, in the site, the Mac app and the phone app.
+Google sign-in is offered on every server, TALOS Cloud or one's own, in the site, the Mac app and the phone app.
 This closes the follow-up above.
 
 - **The phone app.** On a server with no Google client of its own, "Continue with Google" opens the system browser at

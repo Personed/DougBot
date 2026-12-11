@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -14,7 +14,7 @@ afterEach(() => cleanup());
 const open = async (path: string, state = seedState()) => {
   await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApi(state) });
   await settle(8);
-  // DougBot opens an agent's DM with its side panel beside it, whose Como pensa says how it thinks: the header's own
+  // TALOS opens an agent's DM with its side panel beside it, whose Como pensa says how it thinks: the header's own
   // line is there once the panel is closed.
   const toggle = document.querySelector(".dm-side-toggle");
   if (toggle?.getAttribute("aria-pressed") === "true") {

@@ -61,21 +61,21 @@ lets the splash run.
 
 `DougTalkControl` and `DougDictateControl` are `AppIntentControlConfiguration`s over `DougControlAgentIntent`, an
 optional agent. Left empty, a control follows the choice in Atalhos; set, it talks or dictates to that agent from
-Control Center, the Lock Screen or the Action Button's Controls. They are listed as "Talk to DougBot" and "Dictate to
-DougBot" (`control.*` in `DougTalk.xcstrings`), the same names the App Shortcuts now carry, so both Action Button paths
+Control Center, the Lock Screen or the Action Button's Controls. They are listed as "Talk to TALOS" and "Dictate to
+TALOS" (`control.*` in `DougTalk.xcstrings`), the same names the App Shortcuts now carry, so both Action Button paths
 say the same thing. `TalkEntry.configure` reloads the controls (`ControlCenter.shared.reloadAllControls()`) with the
 widgets, so a control shows the chosen agent's name.
 
 `plugins/with-talk-shortcuts.js` adds `group.<bundle id>` to the app's own entitlements (`withAppGroup`), which the
-intents read and write. `eas.json` sets `DOUGBOT_APPLE_TARGETS=1` for iOS in `preview` and `production`, so TestFlight
-and App Store builds carry the controls and widgets. That needs the App IDs doug-0126 lists (`app.dougbot.live`,
-`app.dougbot.notice`) on the Apple team, as the iOS workflow's default already assumes.
+intents read and write. `eas.json` sets `TALOS_APPLE_TARGETS=1` for iOS in `preview` and `production`, so TestFlight
+and App Store builds carry the controls and widgets. That needs the App IDs doug-0126 lists (`app.talos.live`,
+`app.talos.notice`) on the Apple team, as the iOS workflow's default already assumes.
 
 ### 6. Words
 
 The press screen says "Dictating to {{name}}" and "Dictate to {{name}}?" for a dictation press, never "Calling". Atalhos
-lists the Action Button twice, the control first (iOS 18: Settings, Action Button, Controls, Dictate to DougBot; press
-again to send) and then the shortcut (Shortcut, Dictate to DougBot or Talk to DougBot), and Siri's dictation phrase
+lists the Action Button twice, the control first (iOS 18: Settings, Action Button, Controls, Dictate to TALOS; press
+again to send) and then the shortcut (Shortcut, Dictate to TALOS or Talk to TALOS), and Siri's dictation phrase
 beside the talk one, in every language the app is in.
 
 ## Limits

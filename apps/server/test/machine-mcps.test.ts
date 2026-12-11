@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { MACHINE_PROTOCOL_VERSION, type MachineRequest, type ServerFrame } from "@dougbot/adapters/machine-protocol";
+import { MACHINE_PROTOCOL_VERSION, type MachineRequest, type ServerFrame } from "@talos/adapters/machine-protocol";
 import { createCliMcp, defaultCliMcpDeps } from "../runner/cli-mcp";
 import { browser, createTestServer, joinByInvitation, pairComputer, seedOrg, signUp, type TestServer } from "./harness";
 import { removeDirs, tempDir } from "./runner/helpers";

@@ -1,10 +1,10 @@
-import type { Agent, Channel, Member, PortalClientSummary } from "@dougbot/client";
-import { usePortalOverview } from "@dougbot/client";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { groupFaces } from "@dougbot/client/lib/group-faces";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Icon, MenuCheckboxItem, MenuItem } from "@dougbot/ui";
+import type { Agent, Channel, Member, PortalClientSummary } from "@talos/client";
+import { usePortalOverview } from "@talos/client";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { groupFaces } from "@talos/client/lib/group-faces";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Icon, MenuCheckboxItem, MenuItem } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";

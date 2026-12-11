@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { teamWeekWhen } from "@dougbot/client/lib/right-hand-prefs";
-import { teamWeekCardOf, teamWeekRowText, waitingNowOf } from "@dougbot/client/lib/team-week";
-import { resources } from "@dougbot/i18n";
+import { teamWeekWhen } from "@talos/client/lib/right-hand-prefs";
+import { teamWeekCardOf, teamWeekRowText, waitingNowOf } from "@talos/client/lib/team-week";
+import { resources } from "@talos/i18n";
 import i18next, { type TFunction } from "i18next";
 
 /** Lodi's weekly card on the phone (ADR 0137 §9), as on the web: the same card, stacked, and its schedule in Settings. */

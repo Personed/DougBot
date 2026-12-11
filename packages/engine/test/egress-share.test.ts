@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { connect } from "node:net";
-import { EGRESS_PROXY_PROTOCOL, EGRESS_SHARE_PROTOCOL, type MachineRequest, STREAM_CLOSE } from "@dougbot/adapters";
-import { eq, schema, sql } from "@dougbot/db";
-import { EGRESS_SHARE_NOTICE } from "@dougbot/db/testing";
+import { EGRESS_PROXY_PROTOCOL, EGRESS_SHARE_PROTOCOL, type MachineRequest, STREAM_CLOSE } from "@talos/adapters";
+import { eq, schema, sql } from "@talos/db";
+import { EGRESS_SHARE_NOTICE } from "@talos/db/testing";
 import {
   type ClaimedStream,
   createEgressFetch,

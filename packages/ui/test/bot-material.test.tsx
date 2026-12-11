@@ -23,11 +23,11 @@ beforeAll(() => {
 });
 afterAll(() => restoreCanvas());
 
-import { AGENT_FIGURES, AGENT_MATERIALS, normalizeAppearance, pickedLook } from "@dougbot/tokens/look";
+import { AGENT_FIGURES, AGENT_MATERIALS, normalizeAppearance, pickedLook } from "@talos/tokens/look";
 import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
-import { FIGURAS_LIVRES as KIT_FIGURES } from "../src/brand/dougbot-avatares.js";
-import { botDoAgente, lookDoBot } from "../src/brand/dougbot-time";
+import { FIGURAS_LIVRES as KIT_FIGURES } from "../src/brand/talos-avatares.js";
+import { botDoAgente, lookDoBot } from "../src/brand/talos-time";
 import { Avatar } from "../src/components/Avatar";
 import { BotPortrait, portraitKey, resetBotPortraits, seedBotPortrait } from "../src/components/BotPortrait";
 import { resetCanDrawPortraits } from "../src/person/PersonPortrait";

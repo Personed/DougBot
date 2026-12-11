@@ -1,9 +1,9 @@
-import { type Message, useAiAccounts, useStopReason } from "@dougbot/client";
-import { managesAgent, seesDetails } from "@dougbot/client/lib/audience";
-import { mayPickModel } from "@dougbot/client/lib/brain-picker";
-import { type StoppedNotice, stopLine, stopperOf } from "@dougbot/client/lib/notices";
-import { modelStandInKey } from "@dougbot/client/lib/plan-usage";
-import { planOf } from "@dougbot/client/lib/plans";
+import { type Message, useAiAccounts, useStopReason } from "@talos/client";
+import { managesAgent, seesDetails } from "@talos/client/lib/audience";
+import { mayPickModel } from "@talos/client/lib/brain-picker";
+import { type StoppedNotice, stopLine, stopperOf } from "@talos/client/lib/notices";
+import { modelStandInKey } from "@talos/client/lib/plan-usage";
+import { planOf } from "@talos/client/lib/plans";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

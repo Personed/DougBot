@@ -1,6 +1,6 @@
 /**
  * The conversation's texture, the parts with no React Native in them (`ChatBackdrop` draws them): the site's dot grid
- * (dougbot.app's `radial-gradient` of the ink, 1 px dots) and a soft glow from the top in the bot's color, the lime
+ * (talos.app's `radial-gradient` of the ink, 1 px dots) and a soft glow from the top in the bot's color, the lime
  * for Doug and in groups. Quiet enough that words over it keep their contrast in both themes: the dots stay under 8%
  * of the ink and the glow under 16% of its color.
  */
@@ -19,7 +19,7 @@ export interface BackdropTones {
 }
 
 /** The brand's green (`CORES_BOTS.verde`), the glow where no bot gives its own. */
-export const BRAND_GREEN = "#9CFA05";
+export const BRAND_GREEN = "#D97706";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 

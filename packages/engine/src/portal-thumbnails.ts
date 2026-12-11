@@ -1,6 +1,6 @@
-import type { BlobStore } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
-import { and, asc, desc, eq, schema, sql } from "@dougbot/db";
+import type { BlobStore } from "@talos/adapters";
+import type { Database } from "@talos/db";
+import { and, asc, desc, eq, schema, sql } from "@talos/db";
 import { type ArtifactDeps, artifactThumbnail, thumbKindOf } from "./artifacts";
 import { cachedPicture, makePicture, type Picture } from "./picture";
 

@@ -1,62 +1,51 @@
 /*
- * DougBot: the app's look, after the identity approved on 12 November 2026 (identidade/dougbot-identidade:
- * IDENTIDADE.md, tokens.css, dougbot-avatar.js). Loaded unlayered after the app's sheets (apps/web/src/styles.css).
+ * TALOS: the app's look in the forged-bronze identity. Loaded unlayered after the app's sheets
+ * (apps/web/src/styles.css).
  *
- * The identity in three rules: the form says the trade (each agent is a glass bot, `Avatar`), only the Doug is a
- * person, and the color comes from the bots (the interface is dark glass; a bot's color shows only where that bot is;
- * the green only on the Doug and on each screen's one main action).
- *
- * Geometry (the owner's rules, both themes): every rounded container has a radius from the identity's scale (8 small
- * items, 12 buttons and fields, 16 rows, notices, messages and the conversation's field, 22 panels, 34 windows) and a
- * clearance its contents never cross (12 controls, 16 boxes and the conversation's field, 20 to 24 big panels). A
- * piece in a corner is concentric: its radius is the container's less the clearance. The app's two windows (the
- * sidebar and the work's sheet) are 36: the 34 of the scale plus the 2 that make a 16 row sit concentric 20 in.
+ * The identity in three rules: obsidian glass is the stage, bronze marks autonomy and the one main action, and every
+ * agent keeps its own color only where that agent is. Controls and cards sit on the 6px radius system.
  */
 
-@import "./dougbot-tokens.css";
+@import "./talos-tokens.css";
 
-/* ── Type: Inter for the interface and the conversation, Manrope for titles and names, JetBrains Mono for values
-   (IDENTIDADE.md §5), all self-hosted (@fontsource-variable, apps/web/src/styles.css). Measured in Chromium
-   (doug-ui/measure-fonts.mjs): Inter's capitals' middle 0.01ex above the line's middle, their top 0.68ex; Manrope's
-   -0.04ex and 0.61ex. ── */
+/* ── Type: Geist for the interface, Space Grotesk for titles, JetBrains Mono for values, logs and terminals,
+   all self-hosted (@fontsource-variable, apps/web/src/styles.css). ── */
 html:root {
   --font-sans: var(--db-f-texto);
   --font-display: var(--db-f-titulo);
   --font-mono: var(--db-f-codigo);
-  --font-display-weight: 800;
+  --font-display-weight: 700;
   --cap-mid: 0.01ex;
   --cap-top: 0.68ex;
-  /* A dialog title (Manrope 800, 20/26), measured on screen (doug-ui/measure-dialog-title.mjs). */
+  /* A dialog title (Space Grotesk 700, 20/26). */
   --title-cap-mid: 0.25px;
-  font-feature-settings: "cv11", "ss01";
 }
-/* The kit's body asks for tabular figures everywhere ("tnum", made for Onest). Inter's tabular set takes the hyphen
-   too, at a figure's width, so "E-mail" read "E - mail" on every screen: the body keeps Inter's own features, and a
-   number that changes in place asks for `tabular-nums` itself (`.ac-num`, the counts). */
-html:root body {
-  font-feature-settings: "cv11", "ss01";
-}
+/* Numbers that change in place ask for `tabular-nums` themselves (`.ac-num`, the counts). */
 html:root:is(:lang(ja), :lang(ko), :lang(zh-Hans)) {
-  --font-sans: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-sans: "Geist Variable", Geist, system-ui, sans-serif;
+}
+/* Geist is the interface face; tabular figures stay only on numbers that ask for them. */
+html:root body {
+  font-feature-settings: normal;
 }
 :is(.ac-dialog__title, .ac-pagehead__title, .channel__title, .sidebar__org-name, .auth h1, .auth h2, .ac-card__title) {
   --cap-mid: -0.04ex;
   --cap-top: 0.61ex;
   font-family: var(--font-display);
 }
-/* Titles: Manrope 800 with a negative tracking (§5); never all capitals, no shadow. */
+/* Titles: Space Grotesk 700 with negative tracking; never all capitals, no shadow. */
 .ac-pagehead__title {
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.035em;
 }
 .ac-dialog__title {
   font-size: 20px;
   line-height: 26px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .channel__title {
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 /* Numbers line up (§5). */
@@ -71,7 +60,7 @@ pre,
   font-family: var(--db-f-codigo);
 }
 
-/* ── The kit's tokens, from the identity's (both themes: the values switch in dougbot-tokens.css) ── */
+/* ── The kit's tokens, from the identity's (both themes: the values switch in talos-tokens.css) ── */
 :root,
 [data-theme] {
   --bg: var(--db-palco);
@@ -85,7 +74,7 @@ pre,
   --side: var(--db-palco-2);
   --glass: var(--db-vidro);
   --glass-solid: var(--db-palco-2);
-  --line: var(--db-vidro-borda);
+  --line: var(--border);
   --line2: var(--db-linha-2);
   --line-strong: var(--db-linha-3);
   --ink: var(--db-texto);
@@ -367,7 +356,7 @@ pre,
   border-color: color-mix(in srgb, var(--dg-luz) 6%, transparent);
 }
 
-/* The workspace's header: the name in Manrope. */
+/* The workspace's header: the name in Space Grotesk. */
 [data-theme] .sidebar__org-name {
   font-size: 15px;
   font-weight: 750;
@@ -889,21 +878,21 @@ html[data-theme]:not([data-surface="extension"]) .channel__title-hash {
 :where([data-theme] :is(.ac-input, .ac-select__trigger, .ac-textarea)) {
   background: var(--db-palco-2);
 }
-/* Switch thumb: solid opaque fills across both themes so it never disappears on #9cfa05 or dark tracks. */
+/* Switch thumb: solid opaque fills across both themes so it never disappears on #d97706 or dark tracks. */
 [data-theme="dark"] .ac-switch__thumb {
-  background: #ededed;
+  background: #fafafa;
 }
 [data-theme="light"] .ac-switch__thumb {
   background: #ffffff;
 }
 [data-theme] .ac-switch[data-state="checked"] .ac-switch__thumb {
-  background: var(--on-action, #0a0a0a);
+  background: var(--on-action, #050505);
 }
 [data-theme="dark"] .ac-switch:disabled:not([data-state="checked"]) .ac-switch__thumb {
-  background: var(--db-texto-3, #6b6b6b);
+  background: var(--db-texto-3, #71717a);
 }
 [data-theme="light"] .ac-switch:disabled:not([data-state="checked"]) .ac-switch__thumb {
-  background: var(--line-strong, #b5bab0);
+  background: var(--line-strong, #a1a1aa);
 }
 /* Presence: round dots with a ring cut from the surface, no pixel cells. Offline and hidden stay
    outlines, as the kit draws them. */
@@ -1459,7 +1448,7 @@ img.ac-logo__mark {
   border-radius: 999px;
 }
 /* A DM's head: a 64 glass piece (24 from the corner), the face a 40 circle 12 in (20 = 32 less 12), the name in
-   Manrope over one quiet line, on the piece's optical middle; the words clear of the round end. */
+   Space Grotesk over one quiet line, on the piece's optical middle; the words clear of the round end. */
 [data-theme] .dm-who {
   --r-outer: 32px;
   --pad: var(--dg-gap-compact);
@@ -1838,7 +1827,7 @@ img.ac-logo__mark {
   }
 }
 /* The person's two lines on the card's optical middle: the name's capitals and the status line's baseline sit 2 low
-   in their line boxes (Inter 14/16 over 12/14, measured: optic.py +1.75), so the block rises 2. */
+   in their line boxes (Geist 14/16 over 12/14, measured: optic.py +1.75), so the block rises 2. */
 [data-theme] .sidebar__me .sidebar__user-text {
   position: relative;
   top: -2px;
@@ -1896,7 +1885,7 @@ img.ac-logo__mark {
 [data-theme] .sidebar__hero-face .ac-avatar__badge:has(> [data-presence="offline"]) {
   display: none;
 }
-/* A dialog's close beside a title and its line: on the pair's optical middle (Manrope title over Inter line, measured
+/* A dialog's close beside a title and its line: on the pair's optical middle (Space Grotesk title over Geist line, measured
    by optic.py: the close sat 1.25 above its middle), so the close comes down 1. */
 [data-theme] .ac-actline:has(> .ac-dialog__titles > .ac-dialog__sub:not(:empty)) + .ac-dialog__close {
   translate: 0 1px;
@@ -1921,7 +1910,7 @@ img.ac-logo__mark {
 }
 
 /* ════ The identity over it: the bots, the signature, the boot, the agent's photo ════ */
-/* ── The bots (§2, §6–8): drawn by dougbot-avatar.js in the DOM. No tile, no ring: the bot's own glass and the
+/* ── The bots (§2, §6–8): drawn by talos-avatar.js in the DOM. No tile, no ring: the bot's own glass and the
    light on its floor, which spills past its box. A photo takes the bot's shape. ── */
 :where(.ac-avatar.ac-avatar--bot) {
   background: none;
@@ -2005,8 +1994,8 @@ img.ac-logo__mark {
   overflow: visible;
 }
 
-/* ── The signature (§3): the Doug close up 1.42 times the name, 0.36 of it away; "Doug" 800 + "Bot" 500 in one
-   color, tracking -0.035em, live text in Manrope. ── */
+/* ── The signature (§3): the Doug close up 1.42 times the name, 0.36 of it away; TALOS in 800,
+   tracking -0.035em, live text in Space Grotesk. ── */
 .db-assina,
 .ac-logo {
   display: inline-flex;
@@ -2286,7 +2275,7 @@ img.ac-logo__mark {
   color: var(--db-texto-leve);
 }
 
-/* ── The team (Equipe): each agent a bot's row (§6): bot 44, NAME 13/16 capitals in Manrope 800, trade 12/16 ── */
+/* ── The team (Equipe): each agent a bot's row (§6): bot 44, NAME 13/16 capitals in Space Grotesk 800, trade 12/16 ── */
 .db-linha-bot {
   display: flex;
   align-items: center;
@@ -2372,7 +2361,7 @@ html[data-sight="idle"] .ac-avatar--bot[data-estado="ok"] > .ac-bot:not(.ac-bot-
     transition: none;
   }
 }
-/* Equipe's list: each agent a bot's row (§6): its bot 40, its NAME 13/16 capitals in Manrope 800, the handle 12/16. */
+/* Equipe's list: each agent a bot's row (§6): its bot 40, its NAME 13/16 capitals in Space Grotesk 800, the handle 12/16. */
 .team-table__row .team-who > .ac-avatar--bot {
   width: 40px;
   height: 40px;
@@ -3356,7 +3345,7 @@ html[data-sight="idle"] .ac-avatar--bot[data-estado="ok"] > .ac-bot:not(.ac-bot-
   }
 }
 
-/* ── A sticker is the agent's DougBot (`AgentSticker`, ADR 0091): it has no arms, so a mood is its face plus a small
+/* ── A sticker is the agent's TALOS (`AgentSticker`, ADR 0091): it has no arms, so a mood is its face plus a small
    motion of its own. A wave is one hop that holds; a celebration bounces; a "wow" floats. Still with less motion. ── */
 .ac-sticker--bot {
   display: inline-grid;
@@ -3412,7 +3401,7 @@ html[data-sight="idle"] .ac-avatar--bot[data-estado="ok"] > .ac-bot:not(.ac-bot-
 }
 
 /* ── The channel's greeting of a new day (ChannelWelcome): the portal's glass panel, not the blue pixel sky (§11, no
-   decorative gradients). Words in the stage's ink, the title in Manrope; the only color is the green's faint light
+   decorative gradients). Words in the stage's ink, the title in Space Grotesk; the only color is the green's faint light
    behind the bots on the right, where the Doug stands. The bots sit whole inside the panel. ── */
 [data-theme] .sky-welcome {
   height: auto;
@@ -3976,7 +3965,7 @@ html[data-theme]:not([data-pointer]) .sky-welcome__close:focus-visible {
    A server deployed for one client paints its own color, set as `--client-accent` on <html> from its `config.json`
    (`clients/<code>/config.json`, `product.accent`). It stands where the identity puts the green on the screen's own
    accents (the highlighted words, `--accent-text`, and the focus ring, `--focus-color`), never on the bots: a bot's
-   color is its own. The color must stand at least 3:1 on both of the identity's stages (`#0a0a0a` and `#f4f6f2`),
+   color is its own. The color must stand at least 3:1 on both of the identity's stages (`#0a0a0a` and `#fafafa`),
    whatever theme is on: that is what the config refuses a darker or lighter one for.
 
    A server with no client never sets the variable, so every rule here falls back to the identity's green.

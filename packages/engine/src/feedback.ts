@@ -1,5 +1,5 @@
-import type { BlobStore, EmailSender, InlinePart } from "@dougbot/adapters";
-import { and, count, type Database, type Executor, eq, gt, inArray, isNull, lt, schema } from "@dougbot/db";
+import type { BlobStore, EmailSender, InlinePart } from "@talos/adapters";
+import { and, count, type Database, type Executor, eq, gt, inArray, isNull, lt, schema } from "@talos/db";
 import { randomToken, sha256 } from "./crypto";
 import { rethrowEmailError } from "./email";
 import { NotFoundError, TooManyError, ValidationError } from "./errors";
@@ -11,8 +11,8 @@ import { enqueue, PermanentJobError } from "./outbox";
  * pictures, a video) and what the app knows of where they were. Nothing is stored beyond the outbox job and the
  * files, which expire.
  *
- * A server whose operator set no address sends it to the DougBot team instead (ADR 0160 §13): the same job posts
- * it to that team's inbox (`FEEDBACK_URL`), pictures included, and the inbox (on DougBot's own servers
+ * A server whose operator set no address sends it to the TALOS team instead (ADR 0160 §13): the same job posts
+ * it to that team's inbox (`FEEDBACK_URL`), pictures included, and the inbox (on TALOS's own servers
  * only) mails it to its own address without keeping anything.
  */
 
@@ -53,7 +53,7 @@ export const FEEDBACK_INBOX_ALL_PER_HOUR = { limit: 60, windowMs: 60 * 60_000 } 
 const RELAY_TIMEOUT_MS = 60_000;
 
 /**
- * Where this server's feedback goes, or undefined when it takes none: its operator's address, else the DougBot
+ * Where this server's feedback goes, or undefined when it takes none: its operator's address, else the TALOS
  * team's inbox unless the operator turned that off.
  */
 export function feedbackDestination(config: {
@@ -92,7 +92,7 @@ export interface FeedbackAbout {
 }
 
 export interface Feedback {
-  /** Whoever runs the server (`FEEDBACK_EMAIL`), or the DougBot team's inbox (a URL, `isFeedbackRelay`). */
+  /** Whoever runs the server (`FEEDBACK_EMAIL`), or the TALOS team's inbox (a URL, `isFeedbackRelay`). */
   to: string;
   /** Who wrote it: the reply goes to their address. */
   name: string;
@@ -247,7 +247,7 @@ export async function sendQueuedFeedback(sender: EmailSender, payload: Record<st
     .catch(rethrowEmailError);
 }
 
-/* ---------- to the DougBot team, from a server someone else runs ---------- */
+/* ---------- to the TALOS team, from a server someone else runs ---------- */
 
 /** What a server posts to the inbox: the feedback without an address, and its pictures as base64. */
 export interface RelayedFeedback {
@@ -270,7 +270,7 @@ function relayedFiles(files: readonly FeedbackFileRef[]) {
 }
 
 /**
- * Job `feedback.send` on a server whose feedback goes to the DougBot team: one POST to the inbox (`to`). A
+ * Job `feedback.send` on a server whose feedback goes to the TALOS team: one POST to the inbox (`to`). A
  * refusal of what was sent fails the job; anything else (no network, the inbox busy or down) runs it again.
  */
 export async function relayQueuedFeedback(post: typeof fetch, payload: Record<string, unknown>, blobs?: BlobStore) {

@@ -9,11 +9,11 @@ import {
   useSetLiveVoiceEngine,
   useSetLiveVoiceLimit,
   useUpdateAgent,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentVoiceOf, VOICE_FIELD, voiceLabelOf } from "@dougbot/client/lib/live-voices";
+} from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { settingsFrozen } from "@talos/client/lib/deletion";
+import { errorText } from "@talos/client/lib/errors";
+import { agentVoiceOf, VOICE_FIELD, voiceLabelOf } from "@talos/client/lib/live-voices";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, TextInput, View } from "react-native";

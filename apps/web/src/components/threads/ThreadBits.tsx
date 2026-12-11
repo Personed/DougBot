@@ -1,9 +1,9 @@
-import type { ThreadAction, ThreadInfo } from "@dougbot/client";
-import { keys, useThreadMutation } from "@dougbot/client";
-import { type ThreadWorkState, threadWorkState, threadWorkWord } from "@dougbot/client/lib/agent-work";
-import { errorText } from "@dougbot/client/lib/errors";
-import { type ThreadStatus, threadStatus, threadTitle } from "@dougbot/client/lib/threads";
-import { Button, Chip, Dialog, DialogFooter, type IconName } from "@dougbot/ui";
+import type { ThreadAction, ThreadInfo } from "@talos/client";
+import { keys, useThreadMutation } from "@talos/client";
+import { type ThreadWorkState, threadWorkState, threadWorkWord } from "@talos/client/lib/agent-work";
+import { errorText } from "@talos/client/lib/errors";
+import { type ThreadStatus, threadStatus, threadTitle } from "@talos/client/lib/threads";
+import { Button, Chip, Dialog, DialogFooter, type IconName } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";

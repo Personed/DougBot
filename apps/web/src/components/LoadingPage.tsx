@@ -1,4 +1,4 @@
-import { Skeleton, SkeletonCard, SkeletonGroup } from "@dougbot/ui/boot";
+import { Skeleton, SkeletonCard, SkeletonGroup } from "@talos/ui/boot";
 import { useTranslation } from "react-i18next";
 
 /** A page loading: a title bar and a few rows (keeps the page layout). */

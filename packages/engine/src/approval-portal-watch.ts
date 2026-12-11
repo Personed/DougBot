@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, notInArray, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, inArray, notInArray, schema, sql } from "@talos/db";
 import type { PortalColumn } from "./approval-portal";
 import { assigneesOf } from "./issue-assignees";
 

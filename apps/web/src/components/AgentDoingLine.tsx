@@ -1,9 +1,9 @@
-import { agentStateOfRun, useApi, useChannels } from "@dougbot/client";
-import { workLine } from "@dougbot/client/lib/agent-work";
-import { lowerFirst } from "@dougbot/client/lib/format";
-import { layWords } from "@dougbot/client/lib/lay-words";
-import { agentStatusText } from "@dougbot/client/lib/presence";
-import { cx } from "@dougbot/ui";
+import { agentStateOfRun, useApi, useChannels } from "@talos/client";
+import { workLine } from "@talos/client/lib/agent-work";
+import { lowerFirst } from "@talos/client/lib/format";
+import { layWords } from "@talos/client/lib/lay-words";
+import { agentStatusText } from "@talos/client/lib/presence";
+import { cx } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { runStepWords } from "@/chat/run-step";

@@ -1,5 +1,5 @@
-import { type DesktopMode, desktopModeFrame } from "@dougbot/client/desktop/protocol";
 import type { RfbChannel } from "@novnc/novnc";
+import { type DesktopMode, desktopModeFrame } from "@talos/client/desktop/protocol";
 
 /** One RFB session's side of a `DesktopLink`, in the shape noVNC takes for a socket. */
 export class DesktopChannel implements RfbChannel {

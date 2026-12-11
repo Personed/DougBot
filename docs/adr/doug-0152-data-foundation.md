@@ -94,11 +94,11 @@ now; the client hooks (`useDataFoundation`, `useDataCatalog`, `useSetDataCatalog
 ### What stays partial, and why
 
 - **Quality (9):** every delivery is checked against its goal and its proof (doug-0040, doug-0042). The quality of a
-  source's own records (duplicates, conflicting values between systems) is measured where the records live. DougBot
+  source's own records (duplicates, conflicting values between systems) is measured where the records live. TALOS
   reads governed copies; it doesn't own them.
 - **Versioning (10):** skills (`skill_revisions`), live documents and Drive files keep versions. A source's records are
   versioned at the source.
-- **Retention (11):** the catalog records each source's retention. DougBot never keeps a copy of the source's data
+- **Retention (11):** the catalog records each source's retention. TALOS never keeps a copy of the source's data
   beyond the run's own transcript, so there is nothing here to purge on the source's schedule.
 
 ## Consequences

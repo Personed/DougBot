@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { APP_TOOL_NAMES, APP_WRITE_TOOL_NAMES, openWaits, sha256 } from "@dougbot/engine";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { and, eq, schema } from "@talos/db";
+import { APP_TOOL_NAMES, APP_WRITE_TOOL_NAMES, openWaits, sha256 } from "@talos/engine";
 import { callTool, connectApp, mcp, token } from "./ai-apps";
 import {
   type Browser,
@@ -90,7 +90,7 @@ describe("protocol", () => {
     });
     const client = new Client({ name: "test", version: "1.0.0" });
     await client.connect(transport);
-    expect(client.getServerVersion()).toMatchObject({ name: "dougbot", title: "DougBot" });
+    expect(client.getServerVersion()).toMatchObject({ name: "talos", title: "TALOS" });
     expect(client.getInstructions()).toContain('This connection acts as owner in the workspace "Acme"');
     const { tools } = await client.listTools();
     expect(tools.map((x) => x.name)).toEqual([...APP_TOOL_NAMES]);
@@ -121,7 +121,7 @@ describe("protocol", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toStartWith("application/json");
     expect(Buffer.byteLength(text)).toBeLessThan(8 * 1024);
-    expect(text).toContain("dougbot");
+    expect(text).toContain("talos");
     expect(text).not.toContain("agentes-chat");
   });
 
@@ -341,7 +341,7 @@ describe("tools", () => {
     expect(openWaits()).toBe(0);
     // The agent read where it came from.
     const prompt = JSON.stringify(t.provider.calls.at(-1)?.request.messages);
-    expect(prompt).toContain("through Claude Code, an app connected to DougBot");
+    expect(prompt).toContain("through Claude Code, an app connected to TALOS");
   });
 
   test("a fence marker inside a reply is broken up; the same idempotency key sends once", async () => {

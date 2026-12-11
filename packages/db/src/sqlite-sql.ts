@@ -404,7 +404,7 @@ function rewriteDistinctOn(input: string) {
     // Nested rewrites move ORDER BY parameters ahead of the statement's other placeholders. Only a
     // parameterless ordering is safe there; the direct statement carries a rotation for its driver.
     if (!direct && moved > 0) return null;
-    const rewritten = `${sql.slice(0, at)}select * from (select ${selection}, row_number() over (partition by ${keys} order by ${order}) as __dougbot_distinct_on_rn ${fromWhere}) __dougbot_distinct_on where __dougbot_distinct_on_rn = 1 ${trailing}${sql.slice(end)}`;
+    const rewritten = `${sql.slice(0, at)}select * from (select ${selection}, row_number() over (partition by ${keys} order by ${order}) as __talos_distinct_on_rn ${fromWhere}) __talos_distinct_on where __talos_distinct_on_rn = 1 ${trailing}${sql.slice(end)}`;
     return { rewritten, moved };
   };
 
@@ -646,9 +646,9 @@ function replaceGenerateSeries(sql: string) {
     if (!aliasMatch) return out;
     const [start = "1", end = "0"] = splitTopLevel(out.slice(open + 1, close - 1));
     const alias = aliasMatch[1]!;
-    const replacement = `(with recursive __dougbot_generate_series(value) as (
-      select ${start} union all select value + 1 from __dougbot_generate_series where value < ${end}
-    ) select value as ${alias} from __dougbot_generate_series)`;
+    const replacement = `(with recursive __talos_generate_series(value) as (
+      select ${start} union all select value + 1 from __talos_generate_series where value < ${end}
+    ) select value as ${alias} from __talos_generate_series)`;
     out = out.slice(0, match.index) + replacement + out.slice(close + aliasMatch[0].length);
   }
   return out;

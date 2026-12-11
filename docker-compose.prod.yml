@@ -1,27 +1,27 @@
-# Lean production stack for a small host: DougBot plus the native whatsmeow gateway.
+# Lean production stack for a small host: TALOS plus the native whatsmeow gateway.
 # No PostgreSQL, Redis, Evolution API, backup sidecar, updater, embeddings service, meeting bot or proxy.
 # Copy `.env.example` to `.env`, set the required secrets documented there, then run:
 #   docker compose -f docker-compose.prod.yml --env-file .env up -d --build
 
 services:
-  dougbot:
+  talos:
     build:
       context: .
       dockerfile: Dockerfile
       args:
         DOUG_COMMIT: ${DOUG_COMMIT:-}
         DOUG_BUILT_AT: ${DOUG_BUILT_AT:-}
-    image: ${DOUGBOT_IMAGE:-talos-dougbot:local}
+    image: ${TALOS_IMAGE:-${DOUGBOT_IMAGE:-talos:local}}
     user: "1000:1000"
     env_file: .env
     environment:
       NODE_ENV: production
-      DATABASE_URL: sqlite:////app/data/dougbot.db
+      DATABASE_URL: sqlite:////app/data/talos.db
       FILES_DIR: /app/data/files
       RUN_MIGRATIONS_ON_BOOT: "true"
       WHATSAPP_GATEWAY_URL: http://whatsmeow:8080
-      WHATSAPP_HOOK_URL: http://dougbot:3000
-      DOUG_COMPOSE_SERVICE: dougbot
+      WHATSAPP_HOOK_URL: http://talos:3000
+      DOUG_COMPOSE_SERVICE: talos
     volumes:
       - talos-data:/app/data
     ports:
@@ -32,8 +32,8 @@ services:
     networks:
       - talos
     restart: unless-stopped
-    mem_limit: "${DOUGBOT_MEMORY:-512m}"
-    memswap_limit: "${DOUGBOT_MEMORY:-512m}"
+    mem_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-512m}}"
+    memswap_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-512m}}"
     stop_grace_period: 40s
     init: true
     security_opt:
@@ -60,7 +60,7 @@ services:
     volumes:
       - talos-data:/app/data
     # Loopback-only by default: enough for local validation of /health, /status and /qr.
-    # Remove this port mapping in production if only DougBot should reach the gateway.
+    # Remove this port mapping in production if only TALOS should reach the gateway.
     ports:
       - "${WHATSAPP_BIND_ADDRESS:-127.0.0.1}:${WHATSAPP_HOST_PORT:-18080}:8080"
     networks:

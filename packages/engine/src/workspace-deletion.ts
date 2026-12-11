@@ -1,4 +1,4 @@
-import { ACCOUNTS_PROTOCOL, type MailAdapters, type PubSub, type RateLimiter } from "@dougbot/adapters";
+import { ACCOUNTS_PROTOCOL, type MailAdapters, type PubSub, type RateLimiter } from "@talos/adapters";
 import {
   and,
   asc,
@@ -14,7 +14,7 @@ import {
   ne,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { enqueueAccountContact } from "./account-contacts";
 import { recordAudit } from "./audit";
 import { actingFor, allowAuditPurge } from "./audit-chain";

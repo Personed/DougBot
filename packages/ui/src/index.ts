@@ -1,5 +1,5 @@
 /**
- * @dougbot/ui — the agentes design system in React.
+ * @talos/ui — the agentes design system in React.
  * Visuals come from `styles.css` (tokens + `ac-*` classes, ported from
  * docs/design); keyboard, focus and screen-reader mechanics from Radix
  * primitives. Components take every user-facing string as a prop: the app
@@ -63,13 +63,14 @@ export {
   drawBrain,
 } from "./brain/portrait.js";
 export { BRAND_MARK_URL, BRAND_NAME, brandName, PIXEL_ART, setClientProductName, subscribeBrand } from "./brand/doug";
+export { installLiquidGlass, lensSupported } from "./brand/liquid-glass";
 export {
-  type DougBotEstado,
-  type DougBotForma,
-  type DougBotNome,
-  type DougBotOpcoes,
-  default as DougBot,
-} from "./brand/dougbot-avatar.js";
+  default as TALOS,
+  type TALOSEstado,
+  type TALOSForma,
+  type TALOSNome,
+  type TALOSOpcoes,
+} from "./brand/talos-avatar.js";
 export {
   ACESSORIOS_DO_PICKER,
   type AgenteParaBot,
@@ -81,8 +82,7 @@ export {
   lookDoBot,
   OFICIOS,
   OLHOS_DO_PICKER,
-} from "./brand/dougbot-time";
-export { installLiquidGlass, lensSupported } from "./brand/liquid-glass";
+} from "./brand/talos-time";
 export { channelQuery, insertChannelRef } from "./channel-refs";
 export {
   type AccessBase,

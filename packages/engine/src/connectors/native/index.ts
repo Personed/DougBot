@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { and, type Database, eq, gte, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gte, isNull, schema, sql } from "@talos/db";
 import {
   ARTIFACT_LIMITS,
   type ArtifactDeps,

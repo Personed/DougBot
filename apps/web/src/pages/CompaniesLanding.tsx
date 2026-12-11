@@ -1,8 +1,8 @@
-import { useDesktopLatest } from "@dougbot/client";
-import { downloadHref } from "@dougbot/client/lib/machines";
-import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
-import { DOCS_SITE, MAUSBOT_SITE } from "@dougbot/i18n/docs";
-import { Avatar, BotFace, Button, type DougBotNome, type DougBotOpcoes, Icon, Logo, ProviderLogo } from "@dougbot/ui";
+import { useDesktopLatest } from "@talos/client";
+import { downloadHref } from "@talos/client/lib/machines";
+import { PHONE_STORES } from "@talos/client/lib/phone-stores";
+import { DOCS_SITE, MAUSBOT_SITE } from "@talos/i18n/docs";
+import { Avatar, BotFace, Button, Icon, Logo, ProviderLogo, type TALOSNome, type TALOSOpcoes } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,11 +17,11 @@ import { WhyStage } from "./landing/WhyStage";
 import "./companies-landing.css";
 
 /** The team as the identity draws it (IDENTIDADE.md §6), in the order the page shows them. */
-const TEAM: DougBotNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "junin"];
+const TEAM: TALOSNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "junin"];
 /** One drawing option per bot, made once: `BotFace` redraws when its `bot` changes. */
-const BOTS = Object.fromEntries(TEAM.map((b) => [b, { bot: b }])) as Record<DougBotNome, DougBotOpcoes>;
+const BOTS = Object.fromEntries(TEAM.map((b) => [b, { bot: b }])) as Record<TALOSNome, TALOSOpcoes>;
 /** The names stay the identity's own in every language. */
-const NAMES: Record<DougBotNome, string> = {
+const NAMES: Record<TALOSNome, string> = {
   doug: "Doug",
   rosa: "Rosa",
   sony: "Sony",
@@ -31,19 +31,19 @@ const NAMES: Record<DougBotNome, string> = {
   junin: "Junin",
 };
 
-/** The comparison's rows: what a cloud bot service does (from its own page), and what DougBot does instead. */
+/** The comparison's rows: what a cloud bot service does (from its own page), and what TALOS does instead. */
 const ROWS = ["where", "talk", "setup", "price"] as const;
 const STEPS = ["join", "talk", "install"] as const;
 /**
- * The one line that installs DougBot on a server of one's own. The installer speaks Portuguese where the server's
+ * The one line that installs TALOS on a server of one's own. The installer speaks Portuguese where the server's
  * locale names no language (most fresh servers, install.sh), so a page in any other language asks it for English.
  */
-const SELF_HOST_COMMAND = "curl -fsSL https://dougbot.app/install | sh";
+const SELF_HOST_COMMAND = "curl -fsSL https://talos.app/install | sh";
 const SELF_HOST_COMMAND_EN = `${SELF_HOST_COMMAND} -s -- --lang en`;
-/** The official repository: the code, the issues and the pull requests (docs/adr/doug-0044-dougbot-official-repo.md). */
-const GITHUB_URL = "https://github.com/DougBotAPP/DougBot";
-/** Where people who run DougBot on their own server, and developers, write to the team. */
-const SUPPORT_EMAIL = "dev@dougbot.app";
+/** The official repository: the code, the issues and the pull requests (docs/adr/doug-0044-talos-official-repo.md). */
+const GITHUB_URL = "https://github.com/TALOSAPP/TALOS";
+/** Where people who run TALOS on their own server, and developers, write to the team. */
+const SUPPORT_EMAIL = "dev@talos.app";
 
 /**
  * Real screens of the app, the same set the repository's README shows, served from `/landing/<en|pt>-<file>.webp`:
@@ -119,7 +119,7 @@ const MODELS: { id: string; name: string }[] = [
   { id: "openrouter", name: "OpenRouter" },
 ];
 
-/** Where DougBot installs, the install block's tabs: a server of one's own, or the desktop app on each system. */
+/** Where TALOS installs, the install block's tabs: a server of one's own, or the desktop app on each system. */
 type Way = "server" | "mac" | "windows" | "linux";
 const WAYS: Way[] = ["server", "mac", "windows", "linux"];
 /** Each system's build (`/api/app/desktop/latest`'s target, as `/download` asks for it) and its maker's mark. */
@@ -131,7 +131,7 @@ const DESKTOP: Record<Exclude<Way, "server">, { target: "darwin" | "windows" | "
 
 /** What the team is doing, on the moving strip under the hero: who, which line, and in which state. */
 type State = "done" | "working" | "waiting";
-const ACTIVITY: { bot: DougBotNome; key: string; state: State }[] = [
+const ACTIVITY: { bot: TALOSNome; key: string; state: State }[] = [
   { bot: "rosa", key: "a", state: "done" },
   { bot: "sony", key: "b", state: "working" },
   { bot: "mark", key: "c", state: "waiting" },
@@ -142,20 +142,20 @@ const ACTIVITY: { bot: DougBotNome; key: string; state: State }[] = [
 ];
 
 /** The glass cards that float around the hero's window, each at its own depth (`z`) so they part as the page moves. */
-const FLOATERS: { bot: DougBotNome; key: string; state: State; className: string; z: number }[] = [
+const FLOATERS: { bot: TALOSNome; key: string; state: State; className: string; z: number }[] = [
   { bot: "rosa", key: "a", state: "done", className: "cl-float--a", z: 1 },
   { bot: "mark", key: "c", state: "waiting", className: "cl-float--b", z: 1.6 },
   { bot: "sony", key: "b", state: "working", className: "cl-float--c", z: 0.7 },
 ];
 
 /** The bots that circle the Doug's icon in the hero, the team that comes with him. */
-const ORBIT: DougBotNome[] = ["rosa", "sony", "mark", "chess", "kiara", "junin"];
+const ORBIT: TALOSNome[] = ["rosa", "sony", "mark", "chess", "kiara", "junin"];
 
 /**
  * The public landing of `/empresas` (ADR doug-0033): what the team does that a chat of bots doesn't, the app's real
- * screens, the team that comes with it, the connections, how DougBot differs from cloud bot services, how to install it
+ * screens, the team that comes with it, the connections, how TALOS differs from cloud bot services, how to install it
  * for free (the open-source code on GitHub, a server's one-line install and the desktop apps), and the list for an
- * implementation by the DougBot team (`form`, one email field): DougBot is installed in each company by the team, not
+ * implementation by the TALOS team (`form`, one email field): TALOS is installed in each company by the team, not
  * sold as a cloud subscription. Always on the identity's dark stage, in glass: the Doug's icon comes in over the hero and scrolls away
  * with it (the bar keeps its own mark), a field of shards swirls around the pointer, a window the scroll brings
  * level, a sentence that lights up word by word, a camera that travels between four scenes, the team sliding by, and
@@ -566,7 +566,7 @@ function Activity() {
   );
 }
 
-/** Grok Bot beside DougBot, row by row: the rows come in one after another, the team's side lit. */
+/** Grok Bot beside TALOS, row by row: the rows come in one after another, the team's side lit. */
 function Compare() {
   const { t } = useTranslation();
   const side = (us: boolean) => (
@@ -579,7 +579,7 @@ function Compare() {
         {us ? (
           <>
             <BotFace bot={BOTS.doug} guess={28} className="cl-versus__face" />
-            DougBot
+            TALOS
           </>
         ) : (
           <>
@@ -728,7 +728,7 @@ function Screens() {
   );
 }
 
-/** What DougBot connects to: the catalog's apps as a grid of marks, any MCP server, and the AI each workspace brings. */
+/** What TALOS connects to: the catalog's apps as a grid of marks, any MCP server, and the AI each workspace brings. */
 function Connections() {
   const { t } = useTranslation();
   return (
@@ -819,7 +819,7 @@ function GetStarted() {
         <div className="cl-start__get">
           <a className="cl-repo cl-glass" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
             <ProviderLogo id="github" size="sm" />
-            <span className="cl-repo__name">DougBotAPP/DougBot</span>
+            <span className="cl-repo__name">TALOSAPP/TALOS</span>
             <Icon name="external" size={16} />
           </a>
           <AppStoreBadge />

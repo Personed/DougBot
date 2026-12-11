@@ -3,7 +3,7 @@ import type { ClientBrand, Instance, Me } from "../src/api/types";
 import { clientLookOf, NO_CLIENT, productName } from "../src/lib/client-custom";
 
 const meWith = (client: ClientBrand | undefined) => ({ user: {}, organizations: [], client }) as unknown as Me;
-const instanceWith = (client: Instance["client"]) => ({ name: "dougbot", client }) as unknown as Instance;
+const instanceWith = (client: Instance["client"]) => ({ name: "talos", client }) as unknown as Instance;
 
 const EXAMPLE: ClientBrand = { name: "Padaria Aurora", accent: "#C2410C" };
 
@@ -26,9 +26,9 @@ describe("a server's client look (ADR doug-0032)", () => {
   });
 
   test("the product's name: the client's, else the build's", () => {
-    expect(productName(EXAMPLE, "DougBot")).toBe("Padaria Aurora");
-    expect(productName(NO_CLIENT, "DougBot")).toBe("DougBot");
-    expect(productName({ ...NO_CLIENT, name: "   " }, "DougBot")).toBe("DougBot");
+    expect(productName(EXAMPLE, "TALOS")).toBe("Padaria Aurora");
+    expect(productName(NO_CLIENT, "TALOS")).toBe("TALOS");
+    expect(productName({ ...NO_CLIENT, name: "   " }, "TALOS")).toBe("TALOS");
   });
 
   test("a color is painted only in the shape the server's config allows: `#rrggbb`, else none", () => {
@@ -40,6 +40,6 @@ describe("a server's client look (ADR doug-0032)", () => {
       expect(clientLookOf(meWith({ name: "Padaria Aurora", accent })).accent).toBeNull();
     }
     // A blank name is no name: the product's own stands.
-    expect(productName(clientLookOf(meWith({ name: "   ", accent: null })), "DougBot")).toBe("DougBot");
+    expect(productName(clientLookOf(meWith({ name: "   ", accent: null })), "TALOS")).toBe("TALOS");
   });
 });

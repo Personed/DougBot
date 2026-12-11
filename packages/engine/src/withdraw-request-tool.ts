@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { withdrawHandoff } from "./browser/handoff";
 import { hasOpenRequest, openRequestsOf, WITHDRAW_REQUEST_TOOL, WITHDRAW_RULE } from "./open-requests";
 import { quietEnd, withdrawMoot } from "./parked-asks";

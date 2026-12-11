@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, AgentProposal } from "@dougbot/client";
+import type { Agent, AgentAudience, AgentProposal } from "@talos/client";
 import {
   ApiError,
   useAgentProposal,
@@ -19,9 +19,9 @@ import {
   useRoles,
   useSettings,
   useSkills,
-} from "@dougbot/client";
-import { LEVELS, type Level, saveLevels, sharedLevel } from "@dougbot/client/lib/access-levels";
-import { draftLevels, draftMailLevels } from "@dougbot/client/lib/action-cards";
+} from "@talos/client";
+import { LEVELS, type Level, saveLevels, sharedLevel } from "@talos/client/lib/access-levels";
+import { draftLevels, draftMailLevels } from "@talos/client/lib/action-cards";
 import {
   autonomyName,
   autonomyWords,
@@ -29,8 +29,8 @@ import {
   type NewAgentStart,
   newAgentStart,
   newAgentStartText,
-} from "@dougbot/client/lib/agent-setup";
-import { thinksWith } from "@dougbot/client/lib/brain";
+} from "@talos/client/lib/agent-setup";
+import { thinksWith } from "@talos/client/lib/brain";
 import {
   type BrainPickOption,
   brainPickInput,
@@ -39,20 +39,20 @@ import {
   needsOwnSignIn,
   newPlanAccountOption,
   planAccountOption,
-} from "@dougbot/client/lib/brain-picker";
-import { type ConnectedItem, itemName, personalAllowed } from "@dougbot/client/lib/connected";
-import { errorText as failureText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { choiceOf, defaultPolicy, MAIL_ACTIONS, toMailLevel } from "@dougbot/client/lib/mail";
-import { overLimitText } from "@dougbot/client/lib/message-length";
-import { type PlanChoice as AiPlan, planOfKind } from "@dougbot/client/lib/no-ai";
-import { addsAgentsTo, can } from "@dougbot/client/lib/permissions";
-import { keeperKey } from "@dougbot/client/lib/personal-view";
-import { AUTO, apiProviderOf, isAuto, modelChoices, usableModels } from "@dougbot/client/lib/providers";
-import { scopeText } from "@dougbot/client/lib/scopes";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/brain-picker";
+import { type ConnectedItem, itemName, personalAllowed } from "@talos/client/lib/connected";
+import { errorText as failureText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { joinNames } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { choiceOf, defaultPolicy, MAIL_ACTIONS, toMailLevel } from "@talos/client/lib/mail";
+import { overLimitText } from "@talos/client/lib/message-length";
+import { type PlanChoice as AiPlan, planOfKind } from "@talos/client/lib/no-ai";
+import { addsAgentsTo, can } from "@talos/client/lib/permissions";
+import { keeperKey } from "@talos/client/lib/personal-view";
+import { AUTO, apiProviderOf, isAuto, modelChoices, usableModels } from "@talos/client/lib/providers";
+import { scopeText } from "@talos/client/lib/scopes";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   AffixInput,
   type AgentColor,
@@ -84,7 +84,7 @@ import {
   Spinner,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

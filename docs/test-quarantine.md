@@ -12,7 +12,7 @@ intentionally updated, remove the `.skip` and the row here.
 ## Geometry debt
 
 The geometry gate is not skipped. It was already red on `main` before this validation branch:
-[CI run 48594315998](https://github.com/Personed/DougBot/actions/runs/48594315998)
+[CI run 48594315998](https://github.com/Personed/TALOS/actions/runs/48594315998)
 laid out 2,498 screens, reported 77 offenders outside the committed baseline, and took almost the whole 35-minute
 step; the same step then timed out on this branch. Those are pre-existing visual/layout findings, not regressions of
 the SQLite, audio, whatsmeow or deploy-validation work, so fixing every one here would be another out-of-scope UI
@@ -43,7 +43,7 @@ former hash-order 2,494. The baseline was regenerated for the current upstream v
 | `packages/engine/test/budget-queries.test.ts` | `with tools, as every production run has them (find_agent among them): within 27 before the model call, 49 in all` | query budget ceiling |
 | `packages/engine/test/prompt-budget.test.ts` | `the rules every agent reads stay within their budget` | prompt budget ceiling |
 | `packages/engine/test/routines.test.ts` | `routines > silent by default: no hand_off posts nothing, the record is kept and the next run reads it` | routine behavior contract |
-| `packages/client/test/no-dom.test.ts` | `@dougbot/client stays platform-neutral > no DOM, browser storage, react-dom or @dougbot/ui in src` | upstream platform-boundary violation |
+| `packages/client/test/no-dom.test.ts` | `@talos/client stays platform-neutral > no DOM, browser storage, react-dom or @talos/ui in src` | upstream platform-boundary violation |
 | `packages/engine/test/instruction-architecture.test.ts` | `system[0] > at its largest (never asks, memory review with skill learning) stays under its ceiling and names no tool` | prompt size/tool contract |
 | `packages/engine/test/turn-context.test.ts` | `a routine's background run > the routine block: instructions, access, report, its last record and its event in the envelope` | routine prompt contract |
 | `packages/engine/test/turn-context.test.ts` | `a routine's background run > its first run, asked for now, speaks even without news (a routine made on connecting an app, ADR 0242)` | routine prompt contract |

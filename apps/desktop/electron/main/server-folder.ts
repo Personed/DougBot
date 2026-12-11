@@ -154,8 +154,8 @@ export function writeEnv(folder: Folder, entries: ReadonlyArray<readonly [string
 }
 
 const ENV_HEADER =
-  "# DougBot on this computer, run by the DougBot app. Help:\n" +
-  "# https://dougbot.app/docs/run-on-your-computer. AGENTES_SECRET encrypts the keys stored in the database: it\n" +
+  "# TALOS on this computer, run by the TALOS app. Help:\n" +
+  "# https://talos.app/docs/run-on-your-computer. AGENTES_SECRET encrypts the keys stored in the database: it\n" +
   "# travels with the folder in a backup, and changing it makes them unreadable.\n";
 
 /** The port the server takes and the address it answers at. */
@@ -467,14 +467,14 @@ export function eraseRefusal(kind: Installed, settingUp: boolean, moving: boolea
 /** Where an erased folder goes: a visible folder in `home` named with the day, with a number after it when that name is `taken`. Null once 99 of them are there. */
 export function erasedFolder(home: string, date: string, taken: (path: string) => boolean): string | null {
   for (let n = 1; n < 100; n += 1) {
-    const path = join(home, n === 1 ? `DougBot erased ${date}` : `DougBot erased ${date} ${n}`);
+    const path = join(home, n === 1 ? `TALOS erased ${date}` : `TALOS erased ${date} ${n}`);
     if (!taken(path)) return path;
   }
   return null;
 }
 
 /**
- * Where a database another build migrated goes when DougBot starts with a new one: beside it in the data folder,
+ * Where a database another build migrated goes when TALOS starts with a new one: beside it in the data folder,
  * `db-other-app-<date>`, with a number after it when that name is `taken` (never in `backups/`, whose `db-` copies are
  * pruned). Null once 99 of them are there.
  */

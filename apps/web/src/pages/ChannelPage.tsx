@@ -19,7 +19,7 @@ import type {
   SecretRequest,
   ThreadInfo,
   WorkView,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   ApiError,
   agentStateOfRun,
@@ -88,8 +88,8 @@ import {
   useWaitingOnMe,
   useWikiTree,
   type WaitingItem,
-} from "@dougbot/client";
-import { actionCardOf } from "@dougbot/client/lib/action-cards";
+} from "@talos/client";
+import { actionCardOf } from "@talos/client/lib/action-cards";
 import {
   barConsultTime,
   barElapsed,
@@ -100,18 +100,18 @@ import {
   lineStep,
   someoneTypes,
   waitsForWords,
-} from "@dougbot/client/lib/activity";
-import type { AgentTab } from "@dougbot/client/lib/agent-edit";
-import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@dougbot/client/lib/agent-talk";
-import { returnsHere } from "@dougbot/client/lib/agent-work";
-import { answerCardsOf, answerSourcesOf } from "@dougbot/client/lib/answers";
-import { looksLikeApiKey } from "@dougbot/client/lib/api-key-text";
-import { approvalCardItems, asOfNow, cardDeadline } from "@dougbot/client/lib/approval-card";
-import { artifactRefs } from "@dougbot/client/lib/artifacts";
-import { canTalk, unavailableNotice } from "@dougbot/client/lib/audience";
-import { accessInput, accessOf, accessValid, type ChannelAccess } from "@dougbot/client/lib/channel-access";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { channelRefsOf } from "@dougbot/client/lib/channel-refs";
+} from "@talos/client/lib/activity";
+import type { AgentTab } from "@talos/client/lib/agent-edit";
+import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@talos/client/lib/agent-talk";
+import { returnsHere } from "@talos/client/lib/agent-work";
+import { answerCardsOf, answerSourcesOf } from "@talos/client/lib/answers";
+import { looksLikeApiKey } from "@talos/client/lib/api-key-text";
+import { approvalCardItems, asOfNow, cardDeadline } from "@talos/client/lib/approval-card";
+import { artifactRefs } from "@talos/client/lib/artifacts";
+import { canTalk, unavailableNotice } from "@talos/client/lib/audience";
+import { accessInput, accessOf, accessValid, type ChannelAccess } from "@talos/client/lib/channel-access";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { channelRefsOf } from "@talos/client/lib/channel-refs";
 import {
   entersWithMotion,
   isScrollUpKey,
@@ -121,15 +121,15 @@ import {
   runPosition,
   screenAboveEnd,
   usageLine,
-} from "@dougbot/client/lib/chat";
-import { firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@dougbot/client/lib/chat-look";
-import { choiceReplyLine } from "@dougbot/client/lib/choices";
-import { draftKeyOf } from "@dougbot/client/lib/composer-drafts";
-import { type ConsultPairItem, consultsForLine, type RelayedAnswer } from "@dougbot/client/lib/consult-group";
-import { consultationsOf } from "@dougbot/client/lib/consultations";
-import { deviceWaitOf } from "@dougbot/client/lib/devices";
-import { clearDraft, draftJoins, onDraftFor, peekDraft } from "@dougbot/client/lib/drafts";
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
+} from "@talos/client/lib/chat";
+import { firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@talos/client/lib/chat-look";
+import { choiceReplyLine } from "@talos/client/lib/choices";
+import { draftKeyOf } from "@talos/client/lib/composer-drafts";
+import { type ConsultPairItem, consultsForLine, type RelayedAnswer } from "@talos/client/lib/consult-group";
+import { consultationsOf } from "@talos/client/lib/consultations";
+import { deviceWaitOf } from "@talos/client/lib/devices";
+import { clearDraft, draftJoins, onDraftFor, peekDraft } from "@talos/client/lib/drafts";
+import { ErrorBoundary } from "@talos/client/lib/error-boundary";
 import {
   errorCode,
   errorText,
@@ -140,26 +140,20 @@ import {
   runFailureLine,
   sendFailureText,
   sendNeedsEdit,
-} from "@dougbot/client/lib/errors";
-import { everyoneWord, isEveryoneMention, mentionsReader, offersEveryone } from "@dougbot/client/lib/everyone";
-import { openPickOf } from "@dougbot/client/lib/file-pick";
-import { droppedLink, fileIcon, fitsUpload, formatBytes, MAX_UPLOAD_MB, previewKind } from "@dougbot/client/lib/files";
-import { dayLabel, formatClock, formatFullDate, formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { issueTakenOf, issueWorkOf, taskConversationOf } from "@dougbot/client/lib/issues";
-import {
-  workAnchorBody,
-  workContinuable,
-  workDuration,
-  workIsOver,
-  workKeepsBusy,
-} from "@dougbot/client/lib/long-work";
-import { messageToolOff, supersededBrainNotices } from "@dougbot/client/lib/machine-outages";
-import { hasWideBlock } from "@dougbot/client/lib/markdown";
-import { isMediaAfterReply, isMediaAlone, messageMediaOf, quoteText } from "@dougbot/client/lib/media";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { joinDrafts, tooLongToSend } from "@dougbot/client/lib/message-length";
+} from "@talos/client/lib/errors";
+import { everyoneWord, isEveryoneMention, mentionsReader, offersEveryone } from "@talos/client/lib/everyone";
+import { openPickOf } from "@talos/client/lib/file-pick";
+import { droppedLink, fileIcon, fitsUpload, formatBytes, MAX_UPLOAD_MB, previewKind } from "@talos/client/lib/files";
+import { dayLabel, formatClock, formatFullDate, formatTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { useHeldWhile } from "@talos/client/lib/hold";
+import { issueTakenOf, issueWorkOf, taskConversationOf } from "@talos/client/lib/issues";
+import { workAnchorBody, workContinuable, workDuration, workIsOver, workKeepsBusy } from "@talos/client/lib/long-work";
+import { messageToolOff, supersededBrainNotices } from "@talos/client/lib/machine-outages";
+import { hasWideBlock } from "@talos/client/lib/markdown";
+import { isMediaAfterReply, isMediaAlone, messageMediaOf, quoteText } from "@talos/client/lib/media";
+import { serverBody } from "@talos/client/lib/message-body";
+import { joinDrafts, tooLongToSend } from "@talos/client/lib/message-length";
 import {
   groupAutoApproved,
   isOpenMission,
@@ -172,17 +166,17 @@ import {
   missionSuggestionOf,
   parseMissionCommand,
   taskNoticeOf,
-} from "@dougbot/client/lib/missions";
-import { aiStateOf, noAiCardOf } from "@dougbot/client/lib/no-ai";
-import { isTalkerReply, noticeOf, routineReportText, talkerWaited } from "@dougbot/client/lib/notices";
-import { brainUnavailableOf, isOfflineNotice } from "@dougbot/client/lib/outages";
-import { pageRefOf } from "@dougbot/client/lib/page-ref";
-import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@dougbot/client/lib/permissions";
-import { modelStandInText } from "@dougbot/client/lib/plan-usage";
-import { calmProofOf, proofOf } from "@dougbot/client/lib/proof";
-import { retryWords } from "@dougbot/client/lib/provider-retry";
-import { reachHandoffs, reachOf } from "@dougbot/client/lib/reach";
-import { localMeta, replyOf } from "@dougbot/client/lib/reply";
+} from "@talos/client/lib/missions";
+import { aiStateOf, noAiCardOf } from "@talos/client/lib/no-ai";
+import { isTalkerReply, noticeOf, routineReportText, talkerWaited } from "@talos/client/lib/notices";
+import { brainUnavailableOf, isOfflineNotice } from "@talos/client/lib/outages";
+import { pageRefOf } from "@talos/client/lib/page-ref";
+import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@talos/client/lib/permissions";
+import { modelStandInText } from "@talos/client/lib/plan-usage";
+import { calmProofOf, proofOf } from "@talos/client/lib/proof";
+import { retryWords } from "@talos/client/lib/provider-retry";
+import { reachHandoffs, reachOf } from "@talos/client/lib/reach";
+import { localMeta, replyOf } from "@talos/client/lib/reply";
 import {
   liveLook,
   replyCardDone,
@@ -192,30 +186,30 @@ import {
   replyShowsFiles,
   replySteps,
   silentWorkAnchor,
-} from "@dougbot/client/lib/reply-details";
-import { reviewDecisionOf } from "@dougbot/client/lib/review-decision";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@dougbot/client/lib/routines";
-import { picksForMe, replyAloneKey } from "@dougbot/client/lib/routing";
-import { planPosition } from "@dougbot/client/lib/run-plan";
-import { ConversationSeat } from "@dougbot/client/lib/seat-context";
-import { seenMessageId } from "@dougbot/client/lib/seen";
-import { shortRole, shownName } from "@dougbot/client/lib/shown-name";
-import { calmChat, simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { hiddenCount, tasksOf, todayStart } from "@dougbot/client/lib/task-manager";
-import { teamChecksOf } from "@dougbot/client/lib/team-checks";
+} from "@talos/client/lib/reply-details";
+import { reviewDecisionOf } from "@talos/client/lib/review-decision";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@talos/client/lib/routines";
+import { picksForMe, replyAloneKey } from "@talos/client/lib/routing";
+import { planPosition } from "@talos/client/lib/run-plan";
+import { ConversationSeat } from "@talos/client/lib/seat-context";
+import { seenMessageId } from "@talos/client/lib/seen";
+import { shortRole, shownName } from "@talos/client/lib/shown-name";
+import { calmChat, simpleScreens } from "@talos/client/lib/simple-mode";
+import { hiddenCount, tasksOf, todayStart } from "@talos/client/lib/task-manager";
+import { teamChecksOf } from "@talos/client/lib/team-checks";
 import {
   closedByItself,
   contextMarks,
   hiddenByThreads,
   rangeCandidates,
   threadStartOf,
-} from "@dougbot/client/lib/threads";
-import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@dougbot/client/lib/timeline";
-import { usageWaitOf } from "@dougbot/client/lib/usage-pause";
-import { appAuthor, appVia } from "@dougbot/client/lib/via";
-import { listedText, voiceOf } from "@dougbot/client/lib/voice";
-import { waitingAway, waitingNotification } from "@dougbot/client/lib/waiting";
+} from "@talos/client/lib/threads";
+import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@talos/client/lib/timeline";
+import { usageWaitOf } from "@talos/client/lib/usage-pause";
+import { appAuthor, appVia } from "@talos/client/lib/via";
+import { listedText, voiceOf } from "@talos/client/lib/voice";
+import { waitingAway, waitingNotification } from "@talos/client/lib/waiting";
 import {
   barStep,
   makingImage,
@@ -225,7 +219,7 @@ import {
   toolCalls,
   toolItemsLive,
   waitStep,
-} from "@dougbot/client/lib/work";
+} from "@talos/client/lib/work";
 import {
   AffixInput,
   type AgentColor,
@@ -270,8 +264,8 @@ import {
   SavedNote,
   Spinner,
   type VoiceNotice,
-} from "@dougbot/ui";
-import { answerRefs, withoutStrayDirectives } from "@dougbot/ui/answer/cards";
+} from "@talos/ui";
+import { answerRefs, withoutStrayDirectives } from "@talos/ui/answer/cards";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useRouter } from "@tanstack/react-router";
 import {

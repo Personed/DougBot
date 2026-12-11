@@ -1,4 +1,4 @@
-import { type PeerUser, readPeerState } from "@dougbot/live/awareness";
+import { type PeerUser, readPeerState } from "@talos/live/awareness";
 import type { Node as PMNode } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";

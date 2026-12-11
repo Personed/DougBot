@@ -1,5 +1,5 @@
-import { type AiStatus, keys, type Me, useApi } from "@dougbot/client";
-import { type PushOfferMoment, pushOfferDue, pushOffersFrom } from "@dougbot/client/lib/push-offer";
+import { type AiStatus, keys, type Me, useApi } from "@talos/client";
+import { type PushOfferMoment, pushOfferDue, pushOffersFrom } from "@talos/client/lib/push-offer";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Notifications from "expo-notifications";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -59,7 +59,7 @@ let afterSwitch: Notifications.NotificationResponse | null = null;
 
 /**
  * Push for a signed-in person with an organization: registers silently when already allowed, says when our
- * sheet should come before the system's prompt (`@dougbot/client/lib/push-offer`; never at launch, never inside a
+ * sheet should come before the system's prompt (`@talos/client/lib/push-offer`; never at launch, never inside a
  * conversation: Conversas opens it), and opens what a tapped notification is about.
  */
 export function PushProvider({ children }: { children: ReactNode }) {

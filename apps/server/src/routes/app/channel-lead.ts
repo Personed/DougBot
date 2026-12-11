@@ -1,5 +1,5 @@
-import { getChannelLeadMode, ORG_CHANNEL_LEAD_MODES, setChannelLeadMode } from "@dougbot/engine/channel-lead";
 import { createRoute, z } from "@hono/zod-openapi";
+import { getChannelLeadMode, ORG_CHANNEL_LEAD_MODES, setChannelLeadMode } from "@talos/engine/channel-lead";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Channels"];

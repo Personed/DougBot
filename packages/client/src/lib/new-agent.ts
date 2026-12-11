@@ -54,7 +54,7 @@ export type RoleGroupId = (typeof ROLE_GROUPS)[number]["id"];
 
 /* ---------- What a role starts with ---------- */
 
-/** A look as the agent engine draws it (names from `@dougbot/ui`'s `AgentAppearance`). */
+/** A look as the agent engine draws it (names from `@talos/ui`'s `AgentAppearance`). */
 export interface RoleLook {
   color: string;
   eyes: string;

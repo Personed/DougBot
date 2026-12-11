@@ -9,8 +9,8 @@
  * approved from the notification.
  */
 
-import { type AppLocale, appLocale } from "@dougbot/i18n/locale";
-import { clipWhole } from "@dougbot/ui/clip";
+import { type AppLocale, appLocale } from "@talos/i18n/locale";
+import { clipWhole } from "@talos/ui/clip";
 import type { PreviewMediaKind } from "./message-preview";
 import { pushStrings } from "./push/messages";
 

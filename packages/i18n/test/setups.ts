@@ -103,9 +103,9 @@ export const SHOWN_ONLY: Record<Condition, readonly string[]> = {
     "dougTeam.unavailable.",
     // The same server's agents and their owner, while the house's texts are away (`houseTexts`, doug-0136).
     "dougTeam.away.",
-    // Only a server whose Mídia goes through dougbot.app and couldn't reach it (`media.off` with `unreached`).
+    // Only a server whose Mídia goes through talos.app and couldn't reach it (`media.off` with `unreached`).
     "mediaGen.unreached.",
-    // Only a server whose wallet goes through dougbot.app and never reached it (`walletUnreached`, doug-0135).
+    // Only a server whose wallet goes through talos.app and never reached it (`walletUnreached`, doug-0135).
     "wallet.unreached.",
     // A connector of ours whose developer app this server lacks: the listing marks it off the Cloud only (`needsApp`).
     "connectors.needsApp",
@@ -221,7 +221,7 @@ export const SHOWN_ONLY: Record<Condition, readonly string[]> = {
     // the admins' line about it only where `ownerCreates` (false on agentes.chat, ADR 0156).
     "githubApp.server.",
     "githubApp.ownerHint",
-    // The outdated-server notice (docs/adr/doug-0071-outdated-server-notice.md): absent on DougBot's own servers.
+    // The outdated-server notice (docs/adr/doug-0071-outdated-server-notice.md): absent on TALOS's own servers.
     "serverOutdated.",
   ],
   email: [
@@ -340,9 +340,9 @@ export const ANYWHERE: readonly string[] = [
   "desktop.servers.",
   // The desktop app's workspaces by server: the line under a server that isn't agentes.chat, whichever server this is.
   "shell.yourServer",
-  // "Onde fica o seu workspace?": one's own server and the sign-in on DougBot's own, each named, whichever this is.
+  // "Onde fica o seu workspace?": one's own server and the sign-in on TALOS's own, each named, whichever this is.
   "hosting.",
-  // An e-mail with no account on DougBot's own server: the way on is a server of one's own.
+  // An e-mail with no account on TALOS's own server: the way on is a server of one's own.
   "auth.flow.closedInvite",
   "auth.flow.closedNoSignUp",
   // People connect their own computers and phones in every setup, the Cloud included.

@@ -1,15 +1,15 @@
-import type { AppAccess, AppsList, ConnectedApp, Me, PersonalToken, PersonalTokenInput } from "@dougbot/client";
-import { ApiError, keys, useAppActions, useApps, useMe } from "@dougbot/client";
+import type { AppAccess, AppsList, ConnectedApp, Me, PersonalToken, PersonalTokenInput } from "@talos/client";
+import { ApiError, keys, useAppActions, useApps, useMe } from "@talos/client";
 import {
   APP_CLIENT_GROUPS,
   APP_CLIENTS,
   type AppClient,
   type GuideStep,
   starterPrompt,
-} from "@dougbot/client/lib/app-clients";
-import { appFacts, appMark, isAppsEmpty, newlyConnected, tokenFacts } from "@dougbot/client/lib/apps";
-import { errorCode, errorText, REAUTH_SIGN_IN } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/app-clients";
+import { appFacts, appMark, isAppsEmpty, newlyConnected, tokenFacts } from "@talos/client/lib/apps";
+import { errorCode, errorText, REAUTH_SIGN_IN } from "@talos/client/lib/errors";
+import { can } from "@talos/client/lib/permissions";
 import {
   Alert,
   Button,
@@ -34,7 +34,7 @@ import {
   SettingNote,
   TabPanel,
   Tabs,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";

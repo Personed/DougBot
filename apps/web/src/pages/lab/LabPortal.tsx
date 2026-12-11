@@ -5,11 +5,11 @@
  * holds: its board, its schedule (Cronograma), its materials and what was posted. Production's data and routes
  * (ADR 9001, docs/adr/doug-0031-embedded-approval-portal.md).
  */
-import { usePortalOverview } from "@dougbot/client";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isPortalProject, portalClientName, portalCountWords, portalTotals } from "@dougbot/client/lib/portal";
-import { Button, Icon } from "@dougbot/ui";
+import { usePortalOverview } from "@talos/client";
+import { formatShortDate } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { isPortalProject, portalClientName, portalCountWords, portalTotals } from "@talos/client/lib/portal";
+import { Button, Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

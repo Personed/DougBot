@@ -1,11 +1,11 @@
-import type { Actor, Issue, IssueColumn, IssuePriority } from "@dougbot/client";
-import { useIssueAction, useIssueProjects, useStartAgentOnTask } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { MAX_UPLOAD_MB } from "@dougbot/client/lib/files";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { NO_PROJECT, pickableProjects } from "@dougbot/client/lib/issue-projects";
-import { type AudienceChoice, EVERYONE } from "@dougbot/client/lib/who-sees";
+import type { Actor, Issue, IssueColumn, IssuePriority } from "@talos/client";
+import { useIssueAction, useIssueProjects, useStartAgentOnTask } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { MAX_UPLOAD_MB } from "@talos/client/lib/files";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { NO_PROJECT, pickableProjects } from "@talos/client/lib/issue-projects";
+import { type AudienceChoice, EVERYONE } from "@talos/client/lib/who-sees";
 import {
   Button,
   ColorDot,
@@ -28,7 +28,7 @@ import {
   Spinner,
   Switch,
   useAutoGrow,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ClipboardEvent, type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";

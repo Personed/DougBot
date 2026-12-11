@@ -3,7 +3,7 @@
  * docs/adr/doug-0084-avatar-motion.md).
  *
  * Mirrors the exact timing, breathing, blinking, wandering, thinking, working, asking hop, sleeping breath, and
- * 3.87 s celebration turn of `packages/ui/src/brand/dougbot-avatares.js` so the phone app (Skia + Reanimated) moves
+ * 3.87 s celebration turn of `packages/ui/src/brand/talos-avatares.js` so the phone app (Skia + Reanimated) moves
  * with the same life as the web and Mac apps.
  *
  * Worklet invariants (verified by `apps/mobile/test/worklets-invariants.test.ts` and `ui-thread-guard.test.ts`):
@@ -11,7 +11,7 @@
  *  - No non-literal default parameters.
  *  - Every numeric input and output is sanitized with `Number.isFinite` so `NaN` never reaches Reanimated or Skia.
  */
-import type { EstadoDoKit, OlhoDoKit } from "../brand/dougbot-avatares.js";
+import type { EstadoDoKit, OlhoDoKit } from "../brand/talos-avatares.js";
 
 /** Numeric code for `EstadoDoKit` so SharedValues carry numbers cleanly on the UI thread. */
 export const ESTADO_CODE = {
@@ -23,7 +23,7 @@ export const ESTADO_CODE = {
   dormindo: 5,
 } as const;
 
-/** Duration of the kit's celebration turn (`DONE_TURN_S` in `dougbot-avatares.js`). */
+/** Duration of the kit's celebration turn (`DONE_TURN_S` in `talos-avatares.js`). */
 export const DONE_TURN_S = 3.87;
 
 export interface BotMotionPose {
@@ -92,7 +92,7 @@ export function smooth01(u: number): number {
   return x * x * (3 - 2 * x);
 }
 
-/** Deterministic FNV-1a seed from an agent's id/name (same hash as `hashString` in `dougbot-avatares.js`). */
+/** Deterministic FNV-1a seed from an agent's id/name (same hash as `hashString` in `talos-avatares.js`). */
 export function botSeed(s: string): number {
   "worklet";
   let h = 2166136261;
@@ -103,7 +103,7 @@ export function botSeed(s: string): number {
   return h >>> 0;
 }
 
-/** Deterministic 0..1 pseudo-random value (`noise` in `dougbot-avatares.js`). */
+/** Deterministic 0..1 pseudo-random value (`noise` in `talos-avatares.js`). */
 export function botNoise(seed: number, n: number): number {
   "worklet";
   let h = ((seed | 0) ^ Math.imul(n | 0, 2654435761)) >>> 0;
@@ -113,7 +113,7 @@ export function botNoise(seed: number, n: number): number {
   return (h >>> 0) / 4294967296;
 }
 
-/** Natural periodic blinking, occasionally double (`blinkAt` in `dougbot-avatares.js`). */
+/** Natural periodic blinking, occasionally double (`blinkAt` in `talos-avatares.js`). */
 export function botBlinkAt(seed: number, t: number): number {
   "worklet";
   if (!Number.isFinite(t)) return 0;
@@ -138,7 +138,7 @@ export function botBlinkAt(seed: number, t: number): number {
   return closure;
 }
 
-/** Smooth gaze wandering at rest (`wanderAt` in `dougbot-avatares.js`). */
+/** Smooth gaze wandering at rest (`wanderAt` in `talos-avatares.js`). */
 export function botWanderAt(seed: number, t: number): { x: number; y: number } {
   "worklet";
   if (!Number.isFinite(t)) return { x: 0, y: 0 };
@@ -152,7 +152,7 @@ export function botWanderAt(seed: number, t: number): { x: number; y: number } {
   return { x: ax + (bx - ax) * e, y: ay + (by - ay) * e };
 }
 
-/** Periodic energetic turn accent while working (`workTurn` in `dougbot-avatares.js`). */
+/** Periodic energetic turn accent while working (`workTurn` in `talos-avatares.js`). */
 export function botWorkTurn(seed: number, age: number): number {
   "worklet";
   if (!Number.isFinite(age) || age < 0) return -1;
@@ -469,7 +469,7 @@ export function botEyeGeometry(
   const blink = clampRange(pose.blink, 0, 1);
   const open = Math.max(0.09, (1 - blink) * (1 - 0.4 * squint));
 
-  // Style parameters matching `ESTILOS` in `dougbot-avatares.js`
+  // Style parameters matching `ESTILOS` in `talos-avatares.js`
   let baseW = 8;
   let baseH = 14;
   let wClosed = 11;

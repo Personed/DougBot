@@ -10,11 +10,11 @@ import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } f
 /** The source of this server's commit, offered only with `SOURCE_ARCHIVE=on` (docs/adr/doug-0125-source-offer.md). */
 
 const commit = "a".repeat(40);
-const file = `dougbot-source-${commit.slice(0, 12)}.tar.gz`;
+const file = `talos-source-${commit.slice(0, 12)}.tar.gz`;
 const body = Buffer.from("the archive's bytes");
 const sha256 = createHash("sha256").update(body).digest("hex");
 
-const dir = mkdtempSync(join(tmpdir(), "dougbot-offer-"));
+const dir = mkdtempSync(join(tmpdir(), "talos-offer-"));
 writeFileSync(join(dir, file), body);
 writeFileSync(join(dir, "source-offer.json"), JSON.stringify({ commit, file, sha256, bytes: body.length }));
 process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
@@ -46,7 +46,7 @@ describe("the source offer", () => {
   test("off: nothing under /source/, sourceUrl as always, and no screen is told of a download", async () => {
     t = await createTestServer({ env: { SOURCE_ARCHIVE: "off", DOUG_COMMIT: commit, SOURCE_ARCHIVE_DIR: dir } });
     for (const path of addresses) expect((await t.app.request(path)).status).toBe(404);
-    expect(await sourceUrl()).toBe("https://github.com/DougBotAPP/dougbot");
+    expect(await sourceUrl()).toBe("https://github.com/TALOSAPP/talos");
     expect(await sourceDownload()).toBeNull();
   });
 
@@ -142,6 +142,6 @@ describe("the source offer", () => {
   test("on without an archive of this commit: behaves as off", async () => {
     t = await createTestServer({ env: { SOURCE_ARCHIVE: "on", SOURCE_ARCHIVE_DIR: dir, DOUG_COMMIT: "b".repeat(40) } });
     expect((await t.app.request(`/source/${file}`)).status).toBe(404);
-    expect(await sourceUrl()).toBe("https://github.com/DougBotAPP/dougbot");
+    expect(await sourceUrl()).toBe("https://github.com/TALOSAPP/talos");
   });
 });

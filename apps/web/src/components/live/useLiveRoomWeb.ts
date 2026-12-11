@@ -1,6 +1,6 @@
-import { type LiveKind, loadLiveState, type SocketLike } from "@dougbot/client";
-import { LiveRoom, type LiveRoomView, useLiveRoom } from "@dougbot/client/live";
-import type { PeerUser } from "@dougbot/live/awareness";
+import { type LiveKind, loadLiveState, type SocketLike } from "@talos/client";
+import { LiveRoom, type LiveRoomView, useLiveRoom } from "@talos/client/live";
+import type { PeerUser } from "@talos/live/awareness";
 import { useQuery } from "@tanstack/react-query";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { useApi } from "@/api/context";

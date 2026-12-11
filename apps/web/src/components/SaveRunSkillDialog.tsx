@@ -1,7 +1,7 @@
-import { keys, type SaveRunSkillInput, useApi, useRunSkillDraft, useSaveRunSkill } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
-import { Alert, Button, Checkbox, Dialog, DialogBody, DialogFooter, Field, Input, Locked, Spinner } from "@dougbot/ui";
+import { keys, type SaveRunSkillInput, useApi, useRunSkillDraft, useSaveRunSkill } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { can } from "@talos/client/lib/permissions";
+import { Alert, Button, Checkbox, Dialog, DialogBody, DialogFooter, Field, Input, Locked, Spinner } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";

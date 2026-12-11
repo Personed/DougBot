@@ -48,11 +48,11 @@ afterAll(async () => {
   await t.close();
 });
 
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { createHttpApi, UNREAD_REFRESH_MS, UNREAD_SPREAD_MS } from "@dougbot/client";
+import { createHttpApi, UNREAD_REFRESH_MS, UNREAD_SPREAD_MS } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { DESKTOP_QUERY } from "@/components/NavDrawer";
 import { STORAGE_KEYS } from "@/lib/storage";

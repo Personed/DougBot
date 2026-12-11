@@ -1,5 +1,5 @@
-import type { MarketplaceOperationView } from "@dougbot/client";
-import { Button, Card, Chip } from "@dougbot/ui";
+import type { MarketplaceOperationView } from "@talos/client";
+import { Button, Card, Chip } from "@talos/ui";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { Tags } from "./parts";
 import { categoryName, useMarketplaceWords } from "./words";

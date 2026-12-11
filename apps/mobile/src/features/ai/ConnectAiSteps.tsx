@@ -1,4 +1,4 @@
-import type { BrainScope, Credential, Edition, Machine, MachineAccount, MachineAccountKind } from "@dougbot/client";
+import type { BrainScope, Credential, Edition, Machine, MachineAccount, MachineAccountKind } from "@talos/client";
 import {
   keys,
   useAgentBrain,
@@ -11,7 +11,7 @@ import {
   useCredentials,
   useMachines,
   useModels,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   accountTitle,
   type ExistingAi,
@@ -19,12 +19,12 @@ import {
   listsExisting,
   planWordOf,
   signInPlan,
-} from "@dougbot/client/lib/ai-accounts";
-import { computerEdition, computerName, managedNamed, setupView } from "@dougbot/client/lib/computer";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, holdText, keyRefusal } from "@dougbot/client/lib/errors";
-import { firstName, joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@talos/client/lib/ai-accounts";
+import { computerEdition, computerName, managedNamed, setupView } from "@talos/client/lib/computer";
+import { CUSTOM_PROVIDER } from "@talos/client/lib/endpoints";
+import { errorText, holdText, keyRefusal } from "@talos/client/lib/errors";
+import { firstName, joinNames } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   brainTool,
   CLI_GIT_MISSING,
@@ -32,7 +32,7 @@ import {
   cliOneClick,
   GIT_FOR_WINDOWS_URL,
   installableCli,
-} from "@dougbot/client/lib/machines";
+} from "@talos/client/lib/machines";
 import {
   type AiChoice,
   behindComputer,
@@ -56,9 +56,9 @@ import {
   planOfAccount,
   planPickText,
   planTitle,
-} from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { geminiPersonal, isPlanId, planOf, providerFitsChoice, signInProviderOf } from "@dougbot/client/lib/plans";
+} from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { geminiPersonal, isPlanId, planOf, providerFitsChoice, signInProviderOf } from "@talos/client/lib/plans";
 import {
   keyLooksValid,
   keyName,
@@ -68,9 +68,9 @@ import {
   providerLabel,
   providerOf,
   providersForKey,
-} from "@dougbot/client/lib/providers";
-import { agentOnKey, rightHandOnKey, savedKeyLine, thinksWithLine } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/providers";
+import { agentOnKey, rightHandOnKey, savedKeyLine, thinksWithLine } from "@talos/client/lib/right-hand";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

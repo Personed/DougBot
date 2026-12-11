@@ -1,13 +1,7 @@
-import {
-  type AccountKind,
-  isAccountKind,
-  type PlanUsage,
-  type PlanWindow,
-  type PlanWindowKind,
-} from "@dougbot/adapters";
-import { and, type Database, eq, gte, inArray, isNull, or, schema, sql } from "@dougbot/db";
-import { catalogModelOf, nanoUsdToUsd, summedCostNanoUsd } from "@dougbot/providers";
-import { modelLimitOf } from "@dougbot/providers/plans";
+import { type AccountKind, isAccountKind, type PlanUsage, type PlanWindow, type PlanWindowKind } from "@talos/adapters";
+import { and, type Database, eq, gte, inArray, isNull, or, schema, sql } from "@talos/db";
+import { catalogModelOf, nanoUsdToUsd, summedCostNanoUsd } from "@talos/providers";
+import { modelLimitOf } from "@talos/providers/plans";
 import { agentIdsWithDetails, canTalkTo, speakerFor } from "./audience";
 import { ownSignInProven, pickOwnSignInStandIn } from "./brains/select";
 import { sha256 } from "./crypto";

@@ -1,4 +1,4 @@
-import type { Dashboard } from "@dougbot/client";
+import type { Dashboard } from "@talos/client";
 import {
   frozenBoard,
   useDashboard,
@@ -6,9 +6,9 @@ import {
   useDeleteDashboard,
   useSetHomeDashboard,
   useUpdateDashboard,
-} from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
 import {
   Button,
   Dialog,
@@ -24,7 +24,7 @@ import {
   MenuSeparator,
   PageHeader,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

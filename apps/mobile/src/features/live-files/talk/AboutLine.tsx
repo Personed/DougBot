@@ -1,6 +1,6 @@
-import type { ArtifactAuthor, ArtifactDetail, LiveKind, LiveRef } from "@dougbot/client";
-import { useArtifact } from "@dougbot/client";
-import { joinNames } from "@dougbot/client/lib/format";
+import type { ArtifactAuthor, ArtifactDetail, LiveKind, LiveRef } from "@talos/client";
+import { useArtifact } from "@talos/client";
+import { joinNames } from "@talos/client/lib/format";
 import { Trans, useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon, type IconName, Text, TOUCH } from "@/ui";

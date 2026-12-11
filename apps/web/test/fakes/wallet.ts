@@ -6,7 +6,7 @@ import type {
   WalletServiceId,
   WalletServiceView,
   WalletView,
-} from "@dougbot/client";
+} from "@talos/client";
 
 /*
  * Doug Wallet for the web's tests (docs/adr/doug-0135-doug-wallet.md §9): the view the owner approved in the mockup

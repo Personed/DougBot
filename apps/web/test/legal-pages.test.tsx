@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { LegalFacts } from "@dougbot/client";
+import type { LegalFacts } from "@talos/client";
 import { cleanup, fireEvent } from "@testing-library/react";
 import { fillLegal, legalText, stripDraftBanner } from "@/legal/text";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
@@ -14,7 +14,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-/** A server that isn't DougBot's and links DougBot's own pages (it names its company), signed out. */
+/** A server that isn't TALOS's and links TALOS's own pages (it names its company), signed out. */
 const signedOut = (legal?: Partial<LegalFacts>) =>
   createFakeApi(
     seedState({
@@ -26,7 +26,7 @@ const signedOut = (legal?: Partial<LegalFacts>) =>
   );
 const ownServer = (authConfig: { termsUrl?: string; privacyUrl?: string } = {}) =>
   createFakeApi(seedState({ me: null, instance: { cloud: false, url: "http://localhost:3000" }, authConfig }));
-/** dougbot.app and the other official hosts: the server says `cloud`, and its sign-in links `/terms` and `/privacy`. */
+/** talos.app and the other official hosts: the server says `cloud`, and its sign-in links `/terms` and `/privacy`. */
 const officialServer = () =>
   createFakeApi(
     seedState({
@@ -62,7 +62,7 @@ const heading = () => screen().getByRole("heading", { level: 1 }).textContent;
 const body = () => document.querySelector(".legal__doc")?.textContent ?? "";
 
 describe("the legal pages", () => {
-  test("/termos opens DougBot's Terms of Use in Portuguese, with no sign-in", async () => {
+  test("/termos opens TALOS's Terms of Use in Portuguese, with no sign-in", async () => {
     await renderApp("/termos", { api: signedOut() });
     expect(heading()).toBe("Termos de Uso");
     expect(document.querySelector(".legal__draft")?.textContent).toContain("Rascunho, sujeito à revisão jurídica");
@@ -240,7 +240,7 @@ describe("the documents in the repository", () => {
 });
 
 describe("which page each address shows", () => {
-  test("on DougBot's own servers (the Cloud flag) /terms and /privacy are DougBot's documents, never another project's", async () => {
+  test("on TALOS's own servers (the Cloud flag) /terms and /privacy are TALOS's documents, never another project's", async () => {
     for (const [path, title] of [
       ["/terms", "Terms of Use"],
       ["/privacy", "Privacy Policy"],
@@ -251,7 +251,7 @@ describe("which page each address shows", () => {
       expect(router.state.location.pathname).toBe(path);
       expect(heading()).toBe(title);
       // The company that owns the contract is named by the installation's facts, never the upstream's.
-      // Only the attribution to the project DougBot is based on remains; its contract, address and e-mails do not.
+      // Only the attribution to the project TALOS is based on remains; its contract, address and e-mails do not.
       expect(body()).not.toContain("Orlando");
       expect(body()).not.toContain("@agentes.chat");
       expect(body()).not.toContain("CODARI GLOBAL");
@@ -323,7 +323,7 @@ describe("a server that sets only LEGAL_COMPANY_NAME", () => {
       expect(legalText("terms", lang)).toContain(heading);
   });
 
-  test("the documents keep the attribution to the project DougBot is based on, and none of its contract", () => {
+  test("the documents keep the attribution to the project TALOS is based on, and none of its contract", () => {
     for (const lang of ["pt-BR", "en"] as const) {
       const text = legalText("terms", lang);
       expect(text).toContain("agentes.chat");
@@ -459,7 +459,7 @@ describe("the paragraphs that depend on the installation", () => {
       "Cobrança",
       "Google Drive",
       "chave de modelo da plataforma",
-      "Doug Wallet, pelo relay do DougBot",
+      "Doug Wallet, pelo relay do TALOS",
     ])
       expect({ piece, found: all.includes(piece) }).toEqual({ piece, found: true });
     expect(all).toContain(
@@ -493,20 +493,20 @@ describe("the paragraphs that depend on the installation", () => {
     expect(privacy({ services: SERVICES({ platformKey: true }) })).toContain("chave de modelo da plataforma");
     expect(privacy()).not.toContain("chave de modelo da plataforma");
     const relay = privacy({ services: SERVICES({ push: true, pushRelay: true }) });
-    expect(relay).toContain("relay de notificações do DougBot (dougbot.app)");
+    expect(relay).toContain("relay de notificações do TALOS (talos.app)");
     expect(relay).not.toContain("diretamente ao Firebase");
   });
 
-  test("a server that pays through DougBot's wallet relay says what passes there, in both languages, and its row says on", () => {
+  test("a server that pays through TALOS's wallet relay says what passes there, in both languages, and its row says on", () => {
     const on = privacy({ services: SERVICES({ walletRelay: true, media: true }) });
-    expect(on).toContain("Doug Wallet, pelo relay do DougBot");
+    expect(on).toContain("Doug Wallet, pelo relay do TALOS");
     expect(on).toContain("só quanto custou cada chamada");
-    expect(on).toContain("| Relay da carteira do DougBot (Doug Wallet) |");
-    expect(on).toMatch(/\| Relay da carteira do DougBot \(Doug Wallet\) \|[^\n]*\| Ligado \|/);
+    expect(on).toContain("| Relay da carteira do TALOS (Doug Wallet) |");
+    expect(on).toMatch(/\| Relay da carteira do TALOS \(Doug Wallet\) \|[^\n]*\| Ligado \|/);
     const en = privacy({ services: SERVICES({ walletRelay: true }) }, "en");
-    expect(en).toContain("Doug Wallet, through DougBot's relay");
-    expect(en).toMatch(/\| DougBot wallet relay \(Doug Wallet\) \|[^\n]*\| On \|/);
-    expect(privacy()).toMatch(/\| Relay da carteira do DougBot \(Doug Wallet\) \|[^\n]*\| Desligado \|/);
+    expect(en).toContain("Doug Wallet, through TALOS's relay");
+    expect(en).toMatch(/\| TALOS wallet relay \(Doug Wallet\) \|[^\n]*\| On \|/);
+    expect(privacy()).toMatch(/\| Relay da carteira do TALOS \(Doug Wallet\) \|[^\n]*\| Desligado \|/);
   });
 
   test("the waiting list's section describes the form only where there is one, with its retention", () => {
@@ -608,7 +608,7 @@ describe("the blocks", () => {
   test("the Terms of Use state that the server offers the source code rather than saying it is published in a repo", async () => {
     await renderApp("/termos", { api: signedOut() });
     expect(body()).toContain("o servidor oferece o código-fonte desta versão para download");
-    expect(body()).not.toContain("código-fonte do DougBot está publicado");
+    expect(body()).not.toContain("código-fonte do TALOS está publicado");
     cleanup();
     await renderApp("/terms", { api: signedOut() });
     expect(body()).toContain("the server offers this version's source code for download");

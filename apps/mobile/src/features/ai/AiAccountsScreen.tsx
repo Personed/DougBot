@@ -1,4 +1,4 @@
-import type { Agent, AiAccounts as AiAccountsView, Credential } from "@dougbot/client";
+import type { Agent, AiAccounts as AiAccountsView, Credential } from "@talos/client";
 import {
   keys,
   useAiAccounts,
@@ -10,7 +10,7 @@ import {
   usePlatformKey,
   useSettings,
   useUpdateSettings,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   accountLogin,
   agentsToGive,
@@ -19,20 +19,20 @@ import {
   offersSignInAgain,
   onSeveralComputers,
   ownSignIns,
-} from "@dougbot/client/lib/ai-accounts";
-import { accountCards, accountCardTitle } from "@dougbot/client/lib/ai-panel";
-import { mayPickModel } from "@dougbot/client/lib/brain-picker";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { errorText, keyRefusal } from "@dougbot/client/lib/errors";
-import { joinNames, relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { agentAi, aiStateOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey, settingsSectionTextKey } from "@dougbot/client/lib/personal-view";
-import { planOf, signInProviderOf } from "@dougbot/client/lib/plans";
-import { keyCopiesLine, keyName, keyNamedAfterProvider, keySource, shownKeys } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/ai-accounts";
+import { accountCards, accountCardTitle } from "@talos/client/lib/ai-panel";
+import { mayPickModel } from "@talos/client/lib/brain-picker";
+import { computerNameOf } from "@talos/client/lib/computer";
+import { errorText, keyRefusal } from "@talos/client/lib/errors";
+import { joinNames, relativeTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { agentAi, aiStateOf } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { settingsSectionNameKey, settingsSectionTextKey } from "@talos/client/lib/personal-view";
+import { planOf, signInProviderOf } from "@talos/client/lib/plans";
+import { keyCopiesLine, keyName, keyNamedAfterProvider, keySource, shownKeys } from "@talos/client/lib/providers";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

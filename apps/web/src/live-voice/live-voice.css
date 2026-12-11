@@ -638,8 +638,8 @@
 }
 .lv-wave--stage {
   /* The stage is dark in either theme: the dark theme's green and white. */
-  --lv-wave-them: #9cfa05;
-  --lv-wave-me: #ededed;
+  --lv-wave-them: #d97706;
+  --lv-wave-me: #fafafa;
   --lv-wave-off: rgb(255 255 255 / 0.07);
   height: 140px;
   /* The dots fade into the stage at the top, so the wave reads as light from below, not as a box. */

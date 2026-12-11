@@ -1,1 +1,1 @@
-export { useNow } from "@dougbot/ui";
+export { useNow } from "@talos/ui";

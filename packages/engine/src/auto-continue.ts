@@ -1,4 +1,4 @@
-import type { ModelMessage } from "@dougbot/providers";
+import type { ModelMessage } from "@talos/providers";
 
 /**
  * A run a person asked for that reaches its step limit while its work still goes well continues by itself, as if

@@ -1,5 +1,5 @@
-import { and, type Database, eq, schema } from "@dougbot/db";
-import { isAutoModel, isKnownModel, parseCustomModel } from "@dougbot/providers";
+import { and, type Database, eq, schema } from "@talos/db";
+import { isAutoModel, isKnownModel, parseCustomModel } from "@talos/providers";
 import { type Agent, getAgent } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

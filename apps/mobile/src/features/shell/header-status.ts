@@ -1,4 +1,4 @@
-import type { ConnectionStatus } from "@dougbot/client";
+import type { ConnectionStatus } from "@talos/client";
 
 /**
  * Pure visibility, formatting, palette, and UI-thread worklet helpers for the reconnect drop-down banner
@@ -28,13 +28,13 @@ export const RECONNECT_DOUG_SIZE = 24;
 
 export const RECONNECT_BANNER_COLORS = {
   dark: {
-    bg: "#B8FA32",
-    ink: "#0A0A0A",
+    bg: "#F59E0B",
+    ink: "#050505",
     shimmer: ["rgba(255, 255, 255, 0)", "rgba(255, 255, 255, 0.42)", "rgba(255, 255, 255, 0)"] as const,
   },
   light: {
-    bg: "#B8FA32",
-    ink: "#0A0A0A",
+    bg: "#F59E0B",
+    ink: "#050505",
     shimmer: ["rgba(255, 255, 255, 0)", "rgba(255, 255, 255, 0.52)", "rgba(255, 255, 255, 0)"] as const,
   },
 } as const;

@@ -15,7 +15,7 @@ the conversation.
 
 ## Decision
 
-**The pure part is shared.** `packages/ui/src/blocks/pipeline.ts` (`@dougbot/ui/blocks/pipeline`, re-exported by
+**The pure part is shared.** `packages/ui/src/blocks/pipeline.ts` (`@talos/ui/blocks/pipeline`, re-exported by
 `blocks/spec`) reads what a block holds (`classifyContentBlock`: carousel, image, story, reel, ad, ideas, schedule,
 channel draft, or nothing to produce), where its work starts (`ideation`, `copy`, `production`, `review`, `portal`),
 the card a block becomes (`compileBlockForPortalCard`, from what the block shows now, its shared state applied), the

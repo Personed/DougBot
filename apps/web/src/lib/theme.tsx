@@ -1,4 +1,4 @@
-import { switchTheme } from "@dougbot/ui/boot";
+import { switchTheme } from "@talos/ui/boot";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { showThemeTurn } from "./doug-moments";
 import { STORAGE_KEYS, storage } from "./storage";

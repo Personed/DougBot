@@ -1,12 +1,5 @@
-import type { AgentBrain, BrainKind, MachineAccount, MachineAccountKind, PlanUsage } from "@dougbot/client";
-import {
-  useAiAccounts,
-  useComputerSetup,
-  useCredentials,
-  useModels,
-  usePlatformKey,
-  useSettings,
-} from "@dougbot/client";
+import type { AgentBrain, BrainKind, MachineAccount, MachineAccountKind, PlanUsage } from "@talos/client";
+import { useAiAccounts, useComputerSetup, useCredentials, useModels, usePlatformKey, useSettings } from "@talos/client";
 import {
   type AccountChoice,
   accountAbout,
@@ -21,12 +14,12 @@ import {
   ownSignInTitle,
   signInOf,
   withLogin,
-} from "@dougbot/client/lib/ai-accounts";
-import { advancedContents, effortOf, viewSpeedFits } from "@dougbot/client/lib/brain-advanced";
-import { computerNameOf, setupView } from "@dougbot/client/lib/computer";
-import { contextChoices, isContextLimit } from "@dougbot/client/lib/context-limits";
-import { holdText } from "@dougbot/client/lib/errors";
-import { firstName, namesText } from "@dougbot/client/lib/format";
+} from "@talos/client/lib/ai-accounts";
+import { advancedContents, effortOf, viewSpeedFits } from "@talos/client/lib/brain-advanced";
+import { computerNameOf, setupView } from "@talos/client/lib/computer";
+import { contextChoices, isContextLimit } from "@talos/client/lib/context-limits";
+import { holdText } from "@talos/client/lib/errors";
+import { firstName, namesText } from "@talos/client/lib/format";
 import {
   type AiChoice,
   aiChoiceOf,
@@ -38,8 +31,8 @@ import {
   planOfAccount,
   planOfKind,
   unsupportedGate,
-} from "@dougbot/client/lib/no-ai";
-import { can as canDo } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/no-ai";
+import { can as canDo } from "@talos/client/lib/permissions";
 import {
   brainModelChoice,
   brainModelChoices,
@@ -47,10 +40,10 @@ import {
   PLAN_IDS,
   planModel as planModelOf,
   planOf,
-} from "@dougbot/client/lib/plans";
-import { apiProviderOf, isAuto, keyLine, keySource, modelChoices, offeredChoices } from "@dougbot/client/lib/providers";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Icon, type IconName, ProviderLogo, planState } from "@dougbot/ui";
+} from "@talos/client/lib/plans";
+import { apiProviderOf, isAuto, keyLine, keySource, modelChoices, offeredChoices } from "@talos/client/lib/providers";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
+import { Icon, type IconName, ProviderLogo, planState } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { modelOptions as apiModelOptions, DEFAULT_KEY } from "@/components/AgentFields";
 import type { HaveItem } from "@/components/arrival/ConnectHave";

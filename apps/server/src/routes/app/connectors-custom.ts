@@ -1,7 +1,8 @@
-import { connectorOAuthApps } from "@dougbot/config";
-import { CONNECTOR_EVENTS } from "@dougbot/engine/connector-triggers";
-import { composioConnectorsOf, withComposio } from "@dougbot/engine/connectors/composio";
-import { revokeConnection } from "@dougbot/engine/connectors/connections";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
+import { CONNECTOR_EVENTS } from "@talos/engine/connector-triggers";
+import { composioConnectorsOf, withComposio } from "@talos/engine/connectors/composio";
+import { revokeConnection } from "@talos/engine/connectors/connections";
 import {
   acceptCustomSuggestion,
   type CustomDeps,
@@ -9,14 +10,13 @@ import {
   listCustomServers,
   refreshCustomServer,
   saveCustomTools,
-} from "@dougbot/engine/connectors/custom";
-import { connectorListing } from "@dougbot/engine/connectors/listing";
-import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
-import { MCP_PRESETS, mcpPreset } from "@dougbot/engine/connectors/presets";
-import { connectorIconFile } from "@dougbot/engine/connectors/server-icon";
-import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
-import { requirePermission } from "@dougbot/engine/organizations";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/connectors/custom";
+import { connectorListing } from "@talos/engine/connectors/listing";
+import { connectOverHttp } from "@talos/engine/connectors/mcp";
+import { MCP_PRESETS, mcpPreset } from "@talos/engine/connectors/presets";
+import { connectorIconFile } from "@talos/engine/connectors/server-icon";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { requirePermission } from "@talos/engine/organizations";
 import { imageFile } from "../../http/image-file";
 import {
   type AppDeps,
@@ -140,7 +140,7 @@ const ConnectStart = z.union([
   z.object({
     status: z.literal("needs_key"),
     reason: z.literal("not_approved").optional().openapi({
-      description: "It has OAuth but only lets in apps it approved, and DougBot isn't one yet.",
+      description: "It has OAuth but only lets in apps it approved, and TALOS isn't one yet.",
     }),
     detail: z.string().optional().openapi({
       description:
@@ -262,7 +262,7 @@ export function customConnectorRoutes(deps: AppDeps) {
       description: z.string(),
       icon: z.string(),
       serverUrl: z.string(),
-      soon: z.boolean().openapi({ description: "The vendor hasn't approved DougBot yet: it can't be connected." }),
+      soon: z.boolean().openapi({ description: "The vendor hasn't approved TALOS yet: it can't be connected." }),
     })
     .openapi("McpPreset");
   app.openapi(
@@ -298,7 +298,7 @@ export function customConnectorRoutes(deps: AppDeps) {
       summary:
         "Connect a one-click connector (the team's by admins, a personal one by any member): returns the OAuth URL to open",
       description:
-        "After the OAuth, our suggested classification is applied to its tools (admins can change it). No app registration needed. Accounts and `connectionId` as in `POST …/connectors/custom`. It connects by the way the catalog lists for it (the vendor's server, or Composio, ADR 0107). A `soon` one Composio doesn't serve here is refused (400 `connector.not_approved`): its vendor hasn't approved DougBot yet.",
+        "After the OAuth, our suggested classification is applied to its tools (admins can change it). No app registration needed. Accounts and `connectionId` as in `POST …/connectors/custom`. It connects by the way the catalog lists for it (the vendor's server, or Composio, ADR 0107). A `soon` one Composio doesn't serve here is refused (400 `connector.not_approved`): its vendor hasn't approved TALOS yet.",
       request: {
         params: OrgParams.extend({ presetId: z.string().max(60) }),
         body: body(
@@ -313,7 +313,7 @@ export function customConnectorRoutes(deps: AppDeps) {
       if (!preset) throw new NotFoundError("Unknown connector");
       const way = connectorListing({ oauthApps: custom.oauthApps ?? {}, composio }).find((e) => e.id === preset.id);
       if (way?.soon) {
-        throw new ValidationError(`${preset.label} hasn't approved DougBot yet`, "connector.not_approved", {
+        throw new ValidationError(`${preset.label} hasn't approved TALOS yet`, "connector.not_approved", {
           connector: preset.id,
         });
       }

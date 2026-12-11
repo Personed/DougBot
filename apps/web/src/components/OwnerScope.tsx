@@ -1,6 +1,6 @@
-import { personalOfParts } from "@dougbot/client/lib/connected";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Chip, Field, Segmented, SettingNote } from "@dougbot/ui";
+import { personalOfParts } from "@talos/client/lib/connected";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Chip, Field, Segmented, SettingNote } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 

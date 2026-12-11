@@ -11,7 +11,7 @@ import { fcmMessage } from "../src/push-fcm";
 
 /** The lock screen (docs/adr/doug-0021-lock-screen.md): a live block's buttons, and Live Activities. */
 
-const APP = "app.dougbot";
+const APP = "app.talos";
 const TOKEN = "ab".repeat(32);
 const BUTTONS = [
   { id: "block:2.0", title: "Confirmar", background: true },
@@ -55,7 +55,7 @@ describe("Live Activity pushes", () => {
       now,
     );
     expect(update.headers).toMatchObject({
-      "apns-topic": "app.dougbot.push-type.liveactivity",
+      "apns-topic": "app.talos.push-type.liveactivity",
       "apns-push-type": "liveactivity",
       "apns-priority": "5",
     });

@@ -10,8 +10,8 @@ import {
   STREAM_LIMITS,
   type StreamHello,
   type StreamRequest,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@talos/adapters";
+import type { Database } from "@talos/db";
 import { type MachineHub, MachineRequestError } from "./machine-hub";
 import { authenticateMachine, MachineOfflineError, MachinePausedError } from "./machines";
 import { AgentHeldError, OrgPausedError } from "./standing";

@@ -1,7 +1,7 @@
-import { NotFoundError } from "@dougbot/engine/errors";
-import { pinnedOwner } from "@dougbot/engine/organizations";
-import { buildTelemetryReport, isAgentesCloud, setTelemetryEnabled, telemetryState } from "@dougbot/engine/telemetry";
 import { createRoute, z } from "@hono/zod-openapi";
+import { NotFoundError } from "@talos/engine/errors";
+import { pinnedOwner } from "@talos/engine/organizations";
+import { buildTelemetryReport, isAgentesCloud, setTelemetryEnabled, telemetryState } from "@talos/engine/telemetry";
 import { ClientVitalsReport, clientVitals } from "../../client-vitals";
 import { telemetryFacts } from "../../telemetry";
 import { type AppDeps, body, createAppRouter, errors, json, noContent, requireSession, security } from "./context";
@@ -99,7 +99,7 @@ const Telemetry = z
   })
   .openapi("ServerTelemetry");
 
-/** The usage report's switch (ADR 0060 §5): only the installation's pinned owner, never on DougBot itself. */
+/** The usage report's switch (ADR 0060 §5): only the installation's pinned owner, never on TALOS itself. */
 export function telemetryRoutes(deps: AppDeps) {
   const { db, config } = deps;
   const app = createAppRouter(deps);
@@ -121,7 +121,7 @@ export function telemetryRoutes(deps: AppDeps) {
       tags,
       summary: "The usage report's switch, and the next report",
       description:
-        "404 for everyone but the installation's owner (its first account, kept once it is gone), and on DougBot itself.",
+        "404 for everyone but the installation's owner (its first account, kept once it is gone), and on TALOS itself.",
       security,
       responses: { 200: json(Telemetry), 401: errors[401], 404: errors[404] },
     }),

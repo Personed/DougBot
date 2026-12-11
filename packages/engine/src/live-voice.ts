@@ -1,5 +1,5 @@
-import { type KeyWrapper, MAX_NOTIFY_BYTES, type PubSub, type ZimMedia } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNull, lt, or, schema, sql } from "@dougbot/db";
+import { type KeyWrapper, MAX_NOTIFY_BYTES, type PubSub, type ZimMedia } from "@talos/adapters";
+import { and, asc, type Database, desc, eq, inArray, isNull, lt, or, schema, sql } from "@talos/db";
 import {
   CREDIT_NANO_USD,
   DEFAULT_GEMINI_VOICE,
@@ -27,7 +27,7 @@ import {
   liveVoiceChoices,
   liveVoiceCost,
   liveVoiceFor,
-} from "@dougbot/providers/live-voice";
+} from "@talos/providers/live-voice";
 import { type Agent, getAgent } from "./agents";
 import type { ArtifactDeps } from "./artifacts";
 import { audienceSql } from "./audience";
@@ -99,7 +99,7 @@ export type OpenSideband = (
   /** `open`, when the socket says so: the wallet relay tells a session it reached from one OpenAI no longer has. */
   on: { open?(): void; message(data: string): void; close(): void },
 ) => SidebandSocket;
-/** The session a house voice socket is for: through DougBot's wallet relay it names the workspace and its limit. */
+/** The session a house voice socket is for: through TALOS's wallet relay it names the workspace and its limit. */
 export interface HouseSocketSession {
   orgId: string;
   sessionId: string;
@@ -958,7 +958,7 @@ export async function sweepLiveVoiceSessions(deps: LiveVoiceDeps, orgId?: string
   for (const r of rows) await settle(deps, r.id, "swept");
 }
 
-/** How a session's sideband opens: with a key at OpenAI, or through DougBot's wallet relay. */
+/** How a session's sideband opens: with a key at OpenAI, or through TALOS's wallet relay. */
 type SidebandOpener = (on: { message(data: string): void; close(): void }) => SidebandSocket | null;
 
 function sidebandFor(deps: LiveVoiceDeps, orgId: string, providerSessionId: string, payer: GptLivePayer) {
@@ -1060,7 +1060,7 @@ async function safetyId(userId: string) {
 
 /**
  * Opens a GPT-Live session for the app's offer: at OpenAI with the key that pays (the workspace's, or the house's on a
- * server that reaches the wallet itself), or at DougBot's wallet relay, which creates it with the house key and may
+ * server that reaches the wallet itself), or at TALOS's wallet relay, which creates it with the house key and may
  * lower its limit to what the wallet pays for (`maxSeconds`).
  */
 async function createAtOpenAI(
@@ -1086,7 +1086,7 @@ async function createAtOpenAI(
       const res = await relay
         .createGptLive(input.orgId, { key: input.sessionId, maxSeconds, safetyIdentifier: sid, ...body })
         .catch(() => null);
-      const lowered = Number(res?.headers.get("x-dougbot-max-seconds"));
+      const lowered = Number(res?.headers.get("x-talos-max-seconds"));
       if (res?.ok && Number.isInteger(lowered) && lowered > 0) maxSeconds = Math.min(maxSeconds, lowered);
       return res;
     }
@@ -1288,7 +1288,7 @@ export async function startLiveSession(deps: LiveVoiceDeps, userId: string, orgI
         : new ValidationError("Update the app to call with the house voice", "live_voice.update_app");
   }
   // The model's socket opens while the rest is read: it takes a second to be ready. Only with the house key here: through
-  // DougBot's wallet relay the relay bills from its socket's opening and needs the session's ids, known only later
+  // TALOS's wallet relay the relay bills from its socket's opening and needs the session's ids, known only later
   // (docs/adr/doug-0135-doug-wallet.md §8.2), so there it opens when the app comes, as before.
   const warm = relayed === "house" && deps.house?.apiKey ? warmModel(deps.house) : null;
   try {
@@ -2755,7 +2755,7 @@ interface WarmModel {
 /**
  * Opens the model's socket before the app's comes: its session takes about 1.5 s to be ready and its first words as
  * much again (measured on 2026-12-03), which now go by while the app connects. Nothing is heard or billed until the app
- * attaches. Only with the house key on this server: through DougBot's wallet relay the socket is the relay's, which bills
+ * attaches. Only with the house key on this server: through TALOS's wallet relay the socket is the relay's, which bills
  * from its opening and is opened with the session's ids (docs/adr/doug-0135-doug-wallet.md §8.2), so it opens when the
  * app comes. Null when it can't open: the relay tries again.
  */
@@ -3048,7 +3048,7 @@ export function openHouseRelay(
     },
     { begun: Boolean(warm) },
   );
-  // Through DougBot's wallet relay (no key here), the relay bills a call's muted spans as this site does only when it
+  // Through TALOS's wallet relay (no key here), the relay bills a call's muted spans as this site does only when it
   // is told of them: the microphone's mute and unmute go to it too, never to the model (docs/adr/doug-0135-doug-wallet.md
   // §8.2).
   const relayed = !house.apiKey;
@@ -3305,7 +3305,7 @@ function openGeminiRelay(deps: LiveVoiceDeps, pending: PendingRelay, client: Rel
 }
 
 /**
- * What a house voice session through DougBot's wallet relay tells the relay when the app mutes or unmutes a call's
+ * What a house voice session through TALOS's wallet relay tells the relay when the app mutes or unmutes a call's
  * microphone (docs/adr/doug-0135-doug-wallet.md §8.2): the relay bills a call's muted spans as this site does only when
  * it knows them. Null for anything else, a session with the house key here, or a kind whose muted time is billed.
  */

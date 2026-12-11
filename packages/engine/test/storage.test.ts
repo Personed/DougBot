@@ -10,8 +10,8 @@ import {
   createS3BlobStore,
   StorageError,
   s3Error,
-} from "@dougbot/adapters";
-import { eq, rowsOf, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { eq, rowsOf, schema, sql } from "@talos/db";
 import {
   type ArtifactDeps,
   acceptVoiceClip,

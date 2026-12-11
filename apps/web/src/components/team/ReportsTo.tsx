@@ -1,10 +1,10 @@
-import type { AgentLineChange, TeamAgent } from "@dougbot/client";
-import { useSetAgentLines, useTeam } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { mayReportTo, mayUndoLines, reportsOf, supervisorOf } from "@dougbot/client/lib/team-views";
-import { Field, Icon, MenuRadioGroup, Select } from "@dougbot/ui";
+import type { AgentLineChange, TeamAgent } from "@talos/client";
+import { useSetAgentLines, useTeam } from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { rightHandOf } from "@talos/client/lib/right-hand";
+import { mayReportTo, mayUndoLines, reportsOf, supervisorOf } from "@talos/client/lib/team-views";
+import { Field, Icon, MenuRadioGroup, Select } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

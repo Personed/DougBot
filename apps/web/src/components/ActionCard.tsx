@@ -1,4 +1,4 @@
-import type { AgentDraft, AgentProposalCard, Message, SkillSourceUpdate } from "@dougbot/client";
+import type { AgentDraft, AgentProposalCard, Message, SkillSourceUpdate } from "@talos/client";
 import {
   useAiStatus,
   useAllInvitations,
@@ -16,7 +16,7 @@ import {
   useSkillAction,
   useSkills,
   useSkillUsage,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   actionCardOf,
   agentProposalEnd,
@@ -35,23 +35,23 @@ import {
   skillUpdateState,
   suggestedAiText,
   type UpdateSkillsCard,
-} from "@dougbot/client/lib/action-cards";
-import { delegateUndoLine } from "@dougbot/client/lib/approval-words";
-import { createsRoutinesFor } from "@dougbot/client/lib/audience";
-import { connectedItems, itemName, personalAllowed } from "@dougbot/client/lib/connected";
-import { setDraftFor } from "@dougbot/client/lib/drafts";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames, whenAt } from "@dougbot/client/lib/format";
-import { hostOf } from "@dougbot/client/lib/import/shared";
-import { choiceOf } from "@dougbot/client/lib/mail";
-import { can } from "@dougbot/client/lib/permissions";
-import { sentToText } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { holdersOf } from "@dougbot/client/lib/roles";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { calmChat, simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { SKILL_UPDATE_TOAST } from "@dougbot/client/lib/skills";
-import { Button, Dialog, EventPillAction, Icon, Spinner } from "@dougbot/ui";
+} from "@talos/client/lib/action-cards";
+import { delegateUndoLine } from "@talos/client/lib/approval-words";
+import { createsRoutinesFor } from "@talos/client/lib/audience";
+import { connectedItems, itemName, personalAllowed } from "@talos/client/lib/connected";
+import { setDraftFor } from "@talos/client/lib/drafts";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames, whenAt } from "@talos/client/lib/format";
+import { hostOf } from "@talos/client/lib/import/shared";
+import { choiceOf } from "@talos/client/lib/mail";
+import { can } from "@talos/client/lib/permissions";
+import { sentToText } from "@talos/client/lib/proposals";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { holdersOf } from "@talos/client/lib/roles";
+import { connectorName } from "@talos/client/lib/scopes";
+import { calmChat, simpleScreens } from "@talos/client/lib/simple-mode";
+import { SKILL_UPDATE_TOAST } from "@talos/client/lib/skills";
+import { Button, Dialog, EventPillAction, Icon, Spinner } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";

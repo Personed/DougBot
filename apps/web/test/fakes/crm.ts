@@ -11,8 +11,8 @@ import type {
   CrmLinkedCard,
   CrmWhatsAppContext,
   KanbanBoard,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+} from "@talos/client";
+import { ApiError } from "@talos/client";
 import { clone, mockId } from "./context";
 
 export interface FakeWhatsAppChatSeed {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
+import { createMemoryRateLimiter } from "@talos/adapters";
+import { asc, eq, schema } from "@talos/db";
 import {
   closeRoutineRun,
   createRoutine,
@@ -238,7 +238,7 @@ describe("event cooldown", () => {
         authorType: "person",
         authorUserId: f.owner.id,
         body: "oi",
-        // typed in DougBot's own app: only such a request may set a routine (ADR 0250)
+        // typed in TALOS's own app: only such a request may set a routine (ADR 0250)
         origin: "app",
       })
       .returning();

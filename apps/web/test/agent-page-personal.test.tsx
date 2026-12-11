@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -51,7 +51,7 @@ describe("a personal workspace's agent page", () => {
     expect(within(bar()).getByRole("tab", { name: "Avançado" }).getAttribute("aria-selected")).toBe("true");
     expect(heading("Responsável")).not.toBeNull();
     expect(heading("Arquivar ou apagar")).not.toBeNull();
-    expect(heading("Nativos do DougBot")).not.toBeNull();
+    expect(heading("Nativos do TALOS")).not.toBeNull();
     expect(heading("Identidade e jeito")).toBeNull();
     const links = screen().getByRole("navigation", { name: "Atividade, arquivos e uso" });
     await act(async () => fireEvent.click(within(links).getByRole("button", { name: "Uso" })));
@@ -72,7 +72,7 @@ describe("a personal workspace's agent page", () => {
   test("Can use shows its apps; the built-in areas and skills are in Advanced", async () => {
     await go("?tab=access");
     expect(heading("Os seus apps conectados")).not.toBeNull();
-    expect(heading("Nativos do DougBot")).toBeNull();
+    expect(heading("Nativos do TALOS")).toBeNull();
     expect(heading("Skills")).toBeNull();
   });
 

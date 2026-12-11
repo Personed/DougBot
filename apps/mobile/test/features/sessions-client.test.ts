@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
-import { type ApiClient, ApiError, type ConversationSession } from "@dougbot/client";
+import { type ApiClient, ApiError, type ConversationSession } from "@talos/client";
 
 // The phone's storage helper over SecureStore, held in memory here: the phone's own boundaries on an older server.
 const kept = new Map<string, string>();

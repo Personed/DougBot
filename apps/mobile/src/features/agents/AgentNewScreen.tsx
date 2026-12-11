@@ -1,14 +1,8 @@
-import { keys, useApi, useChannels } from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import {
-  AGENT_HANDLE,
-  cleanHandle,
-  handleForName,
-  handleProblemText,
-  takenHandles,
-} from "@dougbot/client/lib/new-agent";
-import { can } from "@dougbot/client/lib/permissions";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { keys, useApi, useChannels } from "@talos/client";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { AGENT_HANDLE, cleanHandle, handleForName, handleProblemText, takenHandles } from "@talos/client/lib/new-agent";
+import { can } from "@talos/client/lib/permissions";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import { useComputerSetup, useMachines, useMe } from "@dougbot/client";
+import { useComputerSetup, useMachines, useMe } from "@talos/client";
 import {
   etaLine,
   promisesEmail,
@@ -12,8 +12,8 @@ import {
   statusRestatesChip,
   useEtaNow,
   WORKSPACE_COMPUTER_KIND,
-} from "@dougbot/client/lib/computer";
-import { modeKey, workspaceModeOf } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/computer";
+import { modeKey, workspaceModeOf } from "@talos/client/lib/workspace-mode";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { ComputerIcon, ComputerPortrait } from "@/computer/ComputerPortrait";

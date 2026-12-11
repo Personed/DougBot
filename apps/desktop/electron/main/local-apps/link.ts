@@ -1,10 +1,10 @@
 import { goodId } from "../ids";
 
-const SCHEME = "dougbot";
+const SCHEME = "talos";
 const LEGACY_SCHEME = "agenteschat";
 
 /**
- * Deep links & page URLs for installable Mini-Apps (`dougbot://app/<orgId>/<appId>?window=1`).
+ * Deep links & page URLs for installable Mini-Apps (`talos://app/<orgId>/<appId>?window=1`).
  * Adapted from OpenMausBot (`electron/app-link.mjs`, Copyright 2026 Milind Soni and OpenMausBot contributors,
  * Apache-2.0).
  */

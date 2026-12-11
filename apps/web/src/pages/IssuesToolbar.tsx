@@ -1,4 +1,4 @@
-import type { Actor, Issue, IssuePriority, IssuesView } from "@dougbot/client";
+import type { Actor, Issue, IssuePriority, IssuesView } from "@talos/client";
 import {
   DONE_RECENT_DAYS,
   ISSUE_CARD_FIELDS,
@@ -9,7 +9,7 @@ import {
   isDefaultIssuesView,
   issueAssigneeKeys,
   PRIORITY_ORDER,
-} from "@dougbot/client/lib/issues-view";
+} from "@talos/client/lib/issues-view";
 import {
   Button,
   Icon,
@@ -21,7 +21,7 @@ import {
   Popover,
   Segmented,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";

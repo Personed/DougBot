@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { type AgentInput, ApiError, keys } from "@dougbot/client";
-import { en, ptBR } from "@dougbot/i18n";
+import { type AgentInput, ApiError, keys } from "@talos/client";
+import { en, ptBR } from "@talos/i18n";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   freeHandle,
@@ -1568,7 +1568,7 @@ describe("Criar agente: nothing leaves the steps", () => {
     // It opens the import: not one of the roles to choose, so it is never pressed-in.
     expect(other?.hasAttribute("aria-pressed")).toBe(false);
     expect([...(other?.querySelectorAll(".newag__marks img") ?? [])].map((i) => i.getAttribute("src"))).toEqual([
-      // DougBot opens dark: the dark mark of Grok.
+      // TALOS opens dark: the dark mark of Grok.
       "/brands/grok-bot-dark.svg",
       "/brands/chatgpt-dots.svg",
       "/brands/openbotrun.svg",

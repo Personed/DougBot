@@ -1,5 +1,5 @@
-import { useChannels, useDms, useSetStart } from "@dougbot/client";
-import { Select } from "@dougbot/ui";
+import { useChannels, useDms, useSetStart } from "@talos/client";
+import { Select } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "../org-context";
 

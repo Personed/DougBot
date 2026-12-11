@@ -1,5 +1,5 @@
-import type { OrgSummary } from "@dougbot/client";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
+import type { OrgSummary } from "@talos/client";
+import { showsAdvanced } from "@talos/client/lib/simple-mode";
 
 /**
  * The settings sheet's rules (rule 4 of the redesign), pure so they are unit-tested. The workspace's simple sections

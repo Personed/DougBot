@@ -129,7 +129,7 @@ export function windowsRegistryPath(env: NodeJS.ProcessEnv = process.env): strin
   const exported = (key: string) => {
     let dir: string | null = null;
     try {
-      dir = mkdtempSync(path.join(os.tmpdir(), "dougbot-reg-"));
+      dir = mkdtempSync(path.join(os.tmpdir(), "talos-reg-"));
       const file = path.join(dir, "key.reg");
       const r = spawnSync(reg, ["export", key, file, "/y"], {
         timeout: 5000,

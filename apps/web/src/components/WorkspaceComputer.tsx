@@ -1,5 +1,5 @@
-import type { Machine } from "@dougbot/client";
-import { useAgents, useAuthConfig, useComputerSetup, useMachines } from "@dougbot/client";
+import type { Machine } from "@talos/client";
+import { useAgents, useAuthConfig, useComputerSetup, useMachines } from "@talos/client";
 import {
   agentsWaitingForComputer,
   computerEdition,
@@ -19,12 +19,12 @@ import {
   statusRestatesChip,
   useEtaNow,
   WORKSPACE_COMPUTER_KIND,
-} from "@dougbot/client/lib/computer";
-import { joinNames, lowerFirst } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { namesComputers } from "@dougbot/client/lib/machines";
-import { around, endSentence } from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/computer";
+import { joinNames, lowerFirst } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { namesComputers } from "@talos/client/lib/machines";
+import { around, endSentence } from "@talos/client/lib/text";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Button,
   Card,
@@ -36,7 +36,7 @@ import {
   InfoHint,
   Spinner,
   Steps,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

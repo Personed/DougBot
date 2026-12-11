@@ -1,8 +1,8 @@
-import type { Availability, MemberPresence } from "@dougbot/client";
-import { useAiAccounts, useApi, useAuthConfig, useMe } from "@dougbot/client";
-import { workspaceNotes } from "@dougbot/client/lib/deletion";
-import { AVAILABILITIES, presenceOfAvailability, statusEndNote } from "@dougbot/client/lib/presence";
-import { setSupportCameFrom, supportContactOf } from "@dougbot/client/lib/support";
+import type { Availability, MemberPresence } from "@talos/client";
+import { useAiAccounts, useApi, useAuthConfig, useMe } from "@talos/client";
+import { workspaceNotes } from "@talos/client/lib/deletion";
+import { AVAILABILITIES, presenceOfAvailability, statusEndNote } from "@talos/client/lib/presence";
+import { setSupportCameFrom, supportContactOf } from "@talos/client/lib/support";
 import {
   Avatar,
   CountChip,
@@ -16,7 +16,7 @@ import {
   MenuSeparator,
   MenuSub,
   PresenceBadge,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -39,7 +39,7 @@ import { MyFace } from "./ProfilePhoto";
 import { useSaveStatus } from "./save-status";
 import { announceSwitch, openElsewhere, useWorkspaceLook } from "./WorkspaceSwitcher";
 
-const LazyProviderLogo = lazy(() => import("@dougbot/ui").then((m) => ({ default: m.ProviderLogo })));
+const LazyProviderLogo = lazy(() => import("@talos/ui").then((m) => ({ default: m.ProviderLogo })));
 
 const LazyProfileDialog = lazy(() => import("./AccountSettings").then((m) => ({ default: m.ProfileDialog })));
 const LazyEmailDialog = lazy(() => import("./AccountSettings").then((m) => ({ default: m.EmailDialog })));
@@ -58,7 +58,7 @@ function useEverOpened(open: boolean): boolean {
   return ever || open;
 }
 
-/** The account's actions the full-screen menu's "Você" card runs (DougBot's head). */
+/** The account's actions the full-screen menu's "Você" card runs (TALOS's head). */
 export interface AccountActions {
   status: () => void;
   profile: () => void;
@@ -69,7 +69,7 @@ export interface AccountActions {
 }
 
 /**
- * The person's menu. On top (`personal`, or `head` in a team's workspace, DougBot's sidebar): their face, name and a
+ * The person's menu. On top (`personal`, or `head` in a team's workspace, TALOS's sidebar): their face, name and a
  * line under it (`sub`: the workspace and its counts), opening the workspaces to switch and the account's actions.
  */
 export function AccountMenu({
@@ -412,7 +412,7 @@ export function AccountMenu({
 /**
  * Your workspaces in the account menu of a personal workspace (ADR 0159): the workspace menu's list, then New
  * workspace when the person may make one. In the desktop app (ADR 0154) by server, then Add workspace; New workspace
- * (it makes one here) sits under this server's workspaces only on a server of one's own, since on DougBot Add
+ * (it makes one here) sits under this server's workspaces only on a server of one's own, since on TALOS Add
  * workspace makes one (`offersNewWorkspace`). Mounted only while the menu is open: the counts load then. No role beside
  * each: one person's own workspaces.
  */

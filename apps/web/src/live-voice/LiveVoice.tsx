@@ -1,7 +1,7 @@
-import type { Agent, LiveVoiceRoom, Message } from "@dougbot/client";
-import { useChannelLiveRoom, useLiveVoice } from "@dougbot/client";
-import { keys } from "@dougbot/client/boot";
-import { Button, Icon } from "@dougbot/ui";
+import type { Agent, LiveVoiceRoom, Message } from "@talos/client";
+import { useChannelLiveRoom, useLiveVoice } from "@talos/client";
+import { keys } from "@talos/client/boot";
+import { Button, Icon } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

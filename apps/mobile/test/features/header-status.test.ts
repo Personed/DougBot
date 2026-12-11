@@ -117,8 +117,8 @@ describe("reconnect drop-down banner motion worklets", () => {
     expect(RECONNECT_DOUG_SIZE).toBe(24);
     for (const scheme of ["dark", "light"] as const) {
       const palette = RECONNECT_BANNER_COLORS[scheme];
-      expect(palette.bg).toBe("#B8FA32");
-      expect(palette.ink).toBe("#0A0A0A");
+      expect(palette.bg).toBe("#F59E0B");
+      expect(palette.ink).toBe("#050505");
       expect(contrastRatio(palette.ink, palette.bg)).toBeGreaterThanOrEqual(7);
     }
   });

@@ -1,6 +1,6 @@
-import type { BrowserTrailKind } from "@dougbot/client";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
 import { Canvas, createPicture, PaintStyle, Picture, Skia, type SkPaint } from "@shopify/react-native-skia";
+import type { BrowserTrailKind } from "@talos/client";
+import type { AgentColorName } from "@talos/ui/agent/engine";
 import { memo, useMemo } from "react";
 import { View } from "react-native";
 import type { AppColors } from "@/ui/palette";
@@ -8,7 +8,7 @@ import { useTheme } from "@/ui/theme";
 import { type CellRun, MARK_W, SKY_CELL, STRIP_ROWS, stripWidth, TRAIL_CELL } from "./trail-pixels";
 
 /**
- * The card's marks after a run in the agent's browser or desktop, drawn as clean vectors (DougBot: no pixel art):
+ * The card's marks after a run in the agent's browser or desktop, drawn as clean vectors (TALOS: no pixel art):
  * each step a small bar with rounded corners, as tall as the step weighs. Decorative: the card's words say what they
  * show, so screen readers skip them. The sizes are the old pixel drawings' (./trail-pixels.ts), so nothing moves.
  */
@@ -111,7 +111,7 @@ export const TrailMark = memo(function TrailMark({ kind }: { kind: BrowserTrailK
   );
 });
 
-/** Where the agent's sky edge ran along the top of the card: DougBot has no decorative sky, so an empty strip. */
+/** Where the agent's sky edge ran along the top of the card: TALOS has no decorative sky, so an empty strip. */
 export function TrailSky(_props: { color: AgentColorName }) {
   return <View style={{ height: 2 * SKY_CELL }} {...hidden} />;
 }

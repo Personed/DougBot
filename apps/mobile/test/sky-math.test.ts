@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { AGENT_GRADIENTS, mixHex } from "@dougbot/ui/agent/engine";
-import { FORMING_LOOP_S, formingField } from "@dougbot/ui/sky/forming";
-import { phoneField } from "@dougbot/ui/sky/workspace";
+import { AGENT_GRADIENTS, mixHex } from "@talos/ui/agent/engine";
+import { FORMING_LOOP_S, formingField } from "@talos/ui/sky/forming";
+import { phoneField } from "@talos/ui/sky/workspace";
 import {
   BAYER,
   barField,

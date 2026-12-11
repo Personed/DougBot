@@ -1,10 +1,11 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   endLiveActivity,
   liveActivityStartFor,
   liveActivityStateFor,
   registerLiveActivity,
   setLiveActivityPresence,
-} from "@dougbot/engine/live-activities";
+} from "@talos/engine/live-activities";
 import {
   APNS_APP_ID_MAX,
   APNS_PUSH_TOKEN,
@@ -14,9 +15,8 @@ import {
   registerPushDevice,
   stalePushNotifications,
   unregisterPushDevice,
-} from "@dougbot/engine/push";
-import { vapidKeys } from "@dougbot/engine/web-push";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/push";
+import { vapidKeys } from "@talos/engine/web-push";
 import { deviceAccountsOf, sessionOf } from "../../auth";
 import { apiError, errorResponse } from "../../http/errors";
 import {

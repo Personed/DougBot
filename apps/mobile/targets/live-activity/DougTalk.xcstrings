@@ -808,85 +808,85 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Talk to DougBot"
+            "value": "Talk to TALOS"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Falar com DougBot"
+            "value": "Falar com TALOS"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hablar con DougBot"
+            "value": "Hablar con TALOS"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parler à DougBot"
+            "value": "Parler à TALOS"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit DougBot sprechen"
+            "value": "Mit TALOS sprechen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parla con DougBot"
+            "value": "Parla con TALOS"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Praat met DougBot"
+            "value": "Praat met TALOS"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBotと話す"
+            "value": "TALOSと話す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot과 대화"
+            "value": "TALOS과 대화"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "与 DougBot 对话"
+            "value": "与 TALOS 对话"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bicara dengan DougBot"
+            "value": "Bicara dengan TALOS"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot ile konuş"
+            "value": "TALOS ile konuş"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porozmawiaj z DougBotem"
+            "value": "Porozmawiaj z TALOSem"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поговорить с DougBot"
+            "value": "Поговорить с TALOS"
           }
         }
       }
@@ -897,85 +897,85 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dictate to DougBot"
+            "value": "Dictate to TALOS"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditar para DougBot"
+            "value": "Ditar para TALOS"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dictar a DougBot"
+            "value": "Dictar a TALOS"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dicter à DougBot"
+            "value": "Dicter à TALOS"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot diktieren"
+            "value": "TALOS diktieren"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detta a DougBot"
+            "value": "Detta a TALOS"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dicteer aan DougBot"
+            "value": "Dicteer aan TALOS"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBotに音声入力"
+            "value": "TALOSに音声入力"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot에게 말로 보내기"
+            "value": "TALOS에게 말로 보내기"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "向 DougBot 口述"
+            "value": "向 TALOS 口述"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dikte ke DougBot"
+            "value": "Dikte ke TALOS"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "DougBot'a dikte et"
+            "value": "TALOS'a dikte et"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podyktuj DougBotowi"
+            "value": "Podyktuj TALOSowi"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Продиктовать DougBot"
+            "value": "Продиктовать TALOS"
           }
         }
       }

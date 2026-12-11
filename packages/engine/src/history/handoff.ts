@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, isNotNull, isNull, ne, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, isNotNull, isNull, ne, schema, sql } from "@talos/db";
 import { isRoutineRoomKey } from "../routine-brief";
 import { goalOf } from "../run-goal";
 import { replyThreadOf } from "../runs";
@@ -43,7 +43,7 @@ export const ROUTINE_COMMAND_CHARACTERS = 600;
 export const ROUTINE_STEPS_HEADER =
   "--- the last firing's steps (they worked: reuse them instead of looking for the way again) ---";
 
-export const HANDOFF_START = "Continue this DougBot conversation.";
+export const HANDOFF_START = "Continue this TALOS conversation.";
 export const HANDOFF_END = "--- end previous transcript ---";
 export const NEW_CHAT_NOTE =
   "A new chat started. Messages from before it are not in your context. Do not bring them up yourself. When the user refers to earlier work, find it with history_search.";

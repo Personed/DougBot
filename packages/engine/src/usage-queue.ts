@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gt, gte, inArray, ne, schema, sql } from "@dougbot/db";
-import { planCheckedAt } from "@dougbot/ui/plan-state";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, desc, eq, gt, gte, inArray, ne, schema, sql } from "@talos/db";
+import { planCheckedAt } from "@talos/ui/plan-state";
 import { managesAgent, REACH_COLUMNS } from "./audience";
 import { cancelRun, mayStopRun, runRequester } from "./cancel";
 import { writtenSince } from "./catch-up";

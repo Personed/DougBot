@@ -119,7 +119,7 @@ async function worldOf(tabId: number): Promise<number> {
   if (known?.key === key) return known.context;
   const { executionContextId } = await send<{ executionContextId: number }>(tabId, "Page.createIsolatedWorld", {
     frameId: frameTree.frame.id,
-    worldName: "dougbot",
+    worldName: "talos",
   });
   worlds.set(tabId, { key, context: executionContextId });
   return executionContextId;

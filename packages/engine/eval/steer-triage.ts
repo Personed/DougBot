@@ -11,7 +11,7 @@
  * Needs `TYPESAFE_API_KEY` (Jev, as in production) or `ANTHROPIC_API_KEY` for the LLM fallback (`EVAL_LLM_MODEL`,
  * default claude-haiku-5-5).
  */
-import { createAnthropicProvider } from "@dougbot/providers";
+import { createAnthropicProvider } from "@talos/providers";
 import { createJevJudge, createLlmJudge, isMessageForSomeoneElse, type Judge } from "../src/judge";
 
 const REPORT = "Gerar o relatório de vendas de outubro em PDF";

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { OrgRole, Person, RemovalPreview } from "@dougbot/client";
-import { removalLines } from "@dougbot/client/lib/removal";
-import { leaves, removes } from "@dougbot/client/lib/roles";
+import type { OrgRole, Person, RemovalPreview } from "@talos/client";
+import { removalLines } from "@talos/client/lib/removal";
+import { leaves, removes } from "@talos/client/lib/roles";
 import { translator } from "./fixtures";
 
 /** Remover do workspace on the members screen: who gets it, and what its confirmation says, in both languages. */

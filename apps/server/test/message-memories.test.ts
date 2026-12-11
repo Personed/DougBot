@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { consolidateItem } from "@dougbot/engine";
+import { channelTopic } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { consolidateItem } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

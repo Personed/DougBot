@@ -1,6 +1,6 @@
-import { formatInt, whenAt } from "@dougbot/client/lib/format";
-import type { ShapeView } from "@dougbot/live/canvas";
-import { Button, Icon } from "@dougbot/ui";
+import { formatInt, whenAt } from "@talos/client/lib/format";
+import type { ShapeView } from "@talos/live/canvas";
+import { Button, Icon } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";

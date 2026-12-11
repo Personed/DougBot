@@ -1,5 +1,5 @@
 /**
- * Builds DougBot to run without Docker (native mode, ADR 0060 §2):
+ * Builds TALOS to run without Docker (native mode, ADR 0060 §2):
  *
  *   bun scripts/native-package.ts folders [--out <dir>]
  *       <out>/agentes/<version>/: server/ (the bundled server and the packages with WebAssembly in them,
@@ -11,7 +11,7 @@
  *       the release signs (`native.json.sig`).
  *
  * The Doug team's texts go in sealed when `.doug-texts/texts.enc` (or `--doug-texts <file>`) is one: `server/doug-team-texts.enc`,
- * opened by the server with the key DougBot's wallet relay hands it (docs/adr/doug-0063-protected-house-material.md,
+ * opened by the server with the key TALOS's wallet relay hands it (docs/adr/doug-0063-protected-house-material.md,
  * addendum 2026-12-06). `bun scripts/doug-texts-from-image.ts` takes them from the published image. Plain texts never go in.
  *
  * The server is JavaScript and WebAssembly, so one machine builds every package: only Bun differs.
@@ -82,7 +82,7 @@ export const packageName = (version: string, target: Target) => `agentes-native-
 
 /** The launcher people and services run: the package's own Bun on its server. */
 export const LAUNCHER = `#!/bin/sh
-# DougBot without Docker: this package's Bun runs its server.
+# TALOS without Docker: this package's Bun runs its server.
 here=$(cd "$(dirname "$0")" && pwd -P)
 exec "$here/../runtime/bun" "$here/../server/native.js" "$@"
 `;
@@ -159,7 +159,7 @@ export async function buildFolders(out: string, version: string, dougTexts = DOU
   rmSync(base, { recursive: true, force: true });
   mkdirSync(base, { recursive: true });
 
-  sh(["bun", "run", "--filter", "@dougbot/web", "build"]);
+  sh(["bun", "run", "--filter", "@talos/web", "build"]);
   cpSync(join(ROOT, "apps/web/dist"), join(base, "web"), runtimeOnly);
   // The program that connects a computer, which every server offers for download (as the image does).
   const runner = await Bun.build({
@@ -171,8 +171,8 @@ export async function buildFolders(out: string, version: string, dougTexts = DOU
     metafile: true,
   });
   if (!runner.success) throw new AggregateError(runner.logs, "the runner didn't bundle");
-  // Under DougBot's name too (apps/server/runner/names.ts): a computer's update fetches the one it runs as.
-  cpSync(join(base, "web/runner/agentes-runner.mjs"), join(base, "web/runner/dougbot-runner.mjs"));
+  // Under TALOS's name too (apps/server/runner/names.ts): a computer's update fetches the one it runs as.
+  cpSync(join(base, "web/runner/agentes-runner.mjs"), join(base, "web/runner/talos-runner.mjs"));
 
   const server = join(base, "server");
   const built = await Bun.build({

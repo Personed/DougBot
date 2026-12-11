@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, or, schema } from "@dougbot/db";
+import { and, type Database, eq, inArray, or, schema } from "@talos/db";
 import { ForbiddenError } from "./errors";
 
 const { userBlocks } = schema;

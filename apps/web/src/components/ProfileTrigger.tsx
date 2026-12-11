@@ -1,5 +1,5 @@
-import type { Actor } from "@dougbot/client";
-import { Popover, useHoverCard } from "@dougbot/ui";
+import type { Actor } from "@talos/client";
+import { Popover, useHoverCard } from "@talos/ui";
 import { lazy, type ReactNode, type RefObject, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";

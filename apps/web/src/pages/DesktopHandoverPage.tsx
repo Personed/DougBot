@@ -1,4 +1,4 @@
-import { Button, DougMark } from "@dougbot/ui";
+import { Button, DougMark } from "@talos/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/context";

@@ -15,9 +15,9 @@ import { chmod, mkdir, readFile, readlink, rename, rm, writeFile } from "node:fs
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isStartPage, NEW_TAB_URL, START_FILE } from "@dougbot/adapters/browser-start";
-import { AGENT_BROWSER_PROFILE } from "@dougbot/adapters/command-policy";
-import { cgroupCounters } from "@dougbot/adapters/host-stats";
+import { isStartPage, NEW_TAB_URL, START_FILE } from "@talos/adapters/browser-start";
+import { AGENT_BROWSER_PROFILE } from "@talos/adapters/command-policy";
+import { cgroupCounters } from "@talos/adapters/host-stats";
 import {
   AGENT_BROWSER_SHA256,
   AGENT_BROWSER_VERSION,
@@ -50,10 +50,10 @@ import {
   SITE_SECRET_TTL_MS,
   usesChromium,
   type VaultTypeRefusal,
-} from "@dougbot/adapters/machine-protocol";
-import type { ControlBrowser, ControlBrowserDoing } from "@dougbot/adapters/runner-control";
-import { SECRET_NAME } from "@dougbot/adapters/secret-box";
-import { vaultRuleLabel, vaultRuleMatches } from "@dougbot/adapters/vault/site";
+} from "@talos/adapters/machine-protocol";
+import type { ControlBrowser, ControlBrowserDoing } from "@talos/adapters/runner-control";
+import { SECRET_NAME } from "@talos/adapters/secret-box";
+import { vaultRuleLabel, vaultRuleMatches } from "@talos/adapters/vault/site";
 import { inspectElementExpression, parseInspectReply } from "./browser-inspect";
 import type { BrowserPorts } from "./browser-ports";
 import { type CrashedPage, countChromeTraffic, emulationCommands, type TrafficCounter } from "./browser-traffic";
@@ -1484,7 +1484,7 @@ export function mouseScript(command: Record<string, unknown>): string | null {
     (s && s !== doc.documentElement ? s : view).scrollBy(a.deltaX, a.deltaY);
     return true;
   }
-  const key = "__dougbotPressed";
+  const key = "__talosPressed";
   if (a.type === "mousePressed") {
     fire("pointerdown", P, { pointerId: 1, pointerType: "mouse", isPrimary: true, buttons: 1 << a.button });
     const go = fire("mousedown", view.MouseEvent, { detail: a.clickCount, buttons: 1 << a.button });

@@ -1,6 +1,6 @@
-import { type Issue, type IssueActivity, useIssueActivity, useIssueLive } from "@dougbot/client";
-import { whenAt } from "@dougbot/client/lib/format";
-import { issueEventText } from "@dougbot/client/lib/issues";
+import { type Issue, type IssueActivity, useIssueActivity, useIssueLive } from "@talos/client";
+import { whenAt } from "@talos/client/lib/format";
+import { issueEventText } from "@talos/client/lib/issues";
 import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

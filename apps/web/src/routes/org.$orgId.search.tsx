@@ -1,4 +1,4 @@
-import { SEARCH_SORTS, type SearchSort } from "@dougbot/client/lib/search-sorts";
+import { SEARCH_SORTS, type SearchSort } from "@talos/client/lib/search-sorts";
 import { createFileRoute } from "@tanstack/react-router";
 import { Main } from "@/components/Main";
 import type { SearchFilter } from "@/hooks/useWorkspaceSearch";

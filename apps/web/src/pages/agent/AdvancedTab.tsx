@@ -1,5 +1,5 @@
-import type { AgentSection, AgentTab } from "@dougbot/client/lib/agent-edit";
-import { Button, GroupHeading, type IconName } from "@dougbot/ui";
+import type { AgentSection, AgentTab } from "@talos/client/lib/agent-edit";
+import { Button, GroupHeading, type IconName } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { AccessTab } from "./AccessTab";
 import { SettingsTab } from "./SettingsTab";

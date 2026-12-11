@@ -1,6 +1,6 @@
-import type { DesktopRelease } from "@dougbot/client";
-import { downloadHref, platformOf } from "@dougbot/client/lib/machines";
-import { Button, Icon } from "@dougbot/ui";
+import type { DesktopRelease } from "@talos/client";
+import { downloadHref, platformOf } from "@talos/client/lib/machines";
+import { Button, Icon } from "@talos/ui";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { type DesktopDownload, DownloadButtons, useBuildName, useDesktopDownloads } from "@/components/devices/parts";
@@ -38,24 +38,24 @@ export function buildTarget({ system, arm }: InstallBuild) {
  */
 export function fileOf({ system, arm }: InstallBuild, release: DesktopRelease | null): string {
   const named = release?.url.split("?")[0]?.split("/").pop();
-  // DougBot: the server saves the download under this app's own name (`savedName`), so the steps name that file.
-  if (named) return decodeURIComponent(named).replace(/^agentes_/, "DougBot_");
+  // TALOS: the server saves the download under this app's own name (`savedName`), so the steps name that file.
+  if (named) return decodeURIComponent(named).replace(/^agentes_/, "TALOS_");
   const v = release?.version ?? "*";
-  if (system === "windows") return `DougBot_${v}_${arm ? "arm64" : "x64"}-setup.exe`;
-  if (system === "linux") return `DougBot_${v}_${arm ? "arm64" : "amd64"}.deb`;
-  return `DougBot_${v}_universal.dmg`;
+  if (system === "windows") return `TALOS_${v}_${arm ? "arm64" : "x64"}-setup.exe`;
+  if (system === "linux") return `TALOS_${v}_${arm ? "arm64" : "amd64"}.deb`;
+  return `TALOS_${v}_universal.dmg`;
 }
 
 /** What makes a downloaded AppImage run: it comes without the right to, and has no installer. */
 export function appImageCommand(url: string): string {
-  // DougBot: the file as the server saves it (`savedName`).
-  const file = decodeURIComponent(url.split("?")[0]?.split("/").pop() ?? "").replace(/^agentes_/, "DougBot_");
+  // TALOS: the file as the server saves it (`savedName`).
+  const file = decodeURIComponent(url.split("?")[0]?.split("/").pop() ?? "").replace(/^agentes_/, "TALOS_");
   return `chmod +x ./${file} && ./${file}`;
 }
 
 /** What `xattr` clears on a Mac when the button never shows: the mark every browser download carries. */
-// DougBot: the app bundle is named after the product, DougBot.
-export const QUARANTINE_FIX = "xattr -dr com.apple.quarantine /Applications/DougBot.app";
+// TALOS: the app bundle is named after the product, TALOS.
+export const QUARANTINE_FIX = "xattr -dr com.apple.quarantine /Applications/TALOS.app";
 /** System Settings › Privacy & Security, scrolled to Security (a Mac's browser asks before it opens it). */
 const MAC_SECURITY = "x-apple.systempreferences:com.apple.preference.security?Security";
 

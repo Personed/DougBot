@@ -1,4 +1,4 @@
-import { type PubSub, ROUTE_LIMITS } from "@dougbot/adapters";
+import { type PubSub, ROUTE_LIMITS } from "@talos/adapters";
 import {
   and,
   asc,
@@ -15,7 +15,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { getAgent } from "./agents";
 import { type AutoModels, autoLine, autoModelFor, orgAutoModels } from "./auto-model";
 import {

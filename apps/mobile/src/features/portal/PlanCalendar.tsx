@@ -1,10 +1,10 @@
-import type { PlanCard, PortalPlan } from "@dougbot/client";
+import type { PlanCard, PortalPlan } from "@talos/client";
 import {
   type PortalCalendarBy,
   type PortalCalendarEntry,
   portalCalendar,
   portalMonthName,
-} from "@dougbot/client/lib/portal";
+} from "@talos/client/lib/portal";
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text as RNText, ScrollView, StyleSheet, View } from "react-native";
@@ -226,7 +226,7 @@ const DayCell = memo(function DayCell({
               : "rgba(255, 255, 255, 0.4)",
         },
         today
-          ? { borderWidth: 1.5, borderColor: dark ? "#9CFA05" : "#7FD800" }
+          ? { borderWidth: 1.5, borderColor: dark ? "#D97706" : "#d8a100" }
           : chosen
             ? { borderWidth: 1, borderColor: dark ? "rgba(255, 255, 255, 0.22)" : "#FFFFFF" }
             : null,
@@ -242,8 +242,8 @@ const DayCell = memo(function DayCell({
                 : "rgba(13, 14, 12, 0.22)"
               : today
                 ? dark
-                  ? "#C5FF52"
-                  : "#336B00"
+                  ? "#F59E0B"
+                  : "#92400e"
                 : chosen
                   ? ink.ink
                   : ink.ink2,

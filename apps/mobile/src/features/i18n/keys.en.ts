@@ -1,4 +1,4 @@
-import type { Widen } from "@dougbot/i18n/widen";
+import type { Widen } from "@talos/i18n/widen";
 import { boardEn } from "./vidro/board";
 import { chatEn } from "./vidro/chat";
 import { homeEn } from "./vidro/home";
@@ -22,8 +22,8 @@ export const featureKeysEn = {
       muted: "Microphone off",
     },
     notice: {
-      signedOut: "DougBot is signed out",
-      noMic: "DougBot has no microphone access",
+      signedOut: "TALOS is signed out",
+      noMic: "TALOS has no microphone access",
       voiceOff: "Voice is not available in this workspace",
       noCredits: "The voice credits have run out",
       offline: "No connection right now",
@@ -77,15 +77,15 @@ export const featureKeysEn = {
       /** iOS 18's control: one press records, the next sends (doug-0155). */
       control: "Action Button",
       controlSteps:
-        "In the iPhone's Settings, open Action Button, choose Controls and pick Dictate to DougBot. Press it once to record and again to send. iOS 18 or later.",
+        "In the iPhone's Settings, open Action Button, choose Controls and pick Dictate to TALOS. Press it once to record and again to send. iOS 18 or later.",
       action: "Action Button with a shortcut",
       actionSteps:
-        "In the iPhone's Settings, open Action Button, choose Shortcut and pick Dictate to DougBot or Talk to DougBot.",
+        "In the iPhone's Settings, open Action Button, choose Shortcut and pick Dictate to TALOS or Talk to TALOS.",
       lock: "Lock Screen button",
       lockSteps:
         "Hold the Lock Screen, tap Customize, remove one of the bottom buttons, tap + and choose Shortcut. iOS 18 or later.",
       siri: "With Siri",
-      siriSteps: "Say: Talk to my agent in DougBot. Or: Dictate to my agent in DougBot.",
+      siriSteps: "Say: Talk to my agent in TALOS. Or: Dictate to my agent in TALOS.",
       backTap: "Back of the iPhone",
       backTapSteps: "In the iPhone's Settings, open Accessibility, Touch, Back Tap and pick the shortcut.",
       openApp: "Open the Shortcuts app",
@@ -1245,8 +1245,8 @@ export const featureKeysEn = {
       invitation_accepted_other: "{{names}} accepted your invitation",
       composio_limit_one: "This workspace used its Composio calls for the month",
       composio_limit_other: "This workspace used its Composio calls for the month",
-      company_request_one: "{{names}} asked for DougBot for a company",
-      company_request_other: "{{names}} asked for DougBot for a company",
+      company_request_one: "{{names}} asked for TALOS for a company",
+      company_request_other: "{{names}} asked for TALOS for a company",
       change_request_one: "{{names}} asks for a change to the team",
       change_request_other: "{{names}} ask for a change to the team",
       usage_limit_warning: "You've used {{percent}}% of your limit this month",
@@ -1361,7 +1361,7 @@ export const featureKeysEn = {
     pushOffSub: "Turn them on in the phone's Settings to get alerts.",
     /** An Android app built without Firebase, or a phone without Google services: no setting turns them on. */
     pushNone: "No notifications on this device",
-    pushNoneHow: "This app can't receive notifications on this device. Use DougBot in a browser or the computer app.",
+    pushNoneHow: "This app can't receive notifications on this device. Use TALOS in a browser or the computer app.",
     language: "Language",
     start: "When the app opens",
     startHome: "Conversations",
@@ -1416,7 +1416,7 @@ export const featureKeysEn = {
     notificationsOnHint: "They also arrive in the browser and the desktop app, if they're on there.",
     notificationsOffHint: "Turn them on to get notifications here. The kinds below apply to all your devices.",
     notificationsKindsHint: "Activity keeps everything. This applies to this workspace, on all your devices.",
-    version: "DougBot · version {{version}}",
+    version: "TALOS · version {{version}}",
     /** The bar's word on Você: it opens Conta. */
     edit: "Edit",
     status: "Status",
@@ -1443,11 +1443,11 @@ export const featureKeysEn = {
     workspacesUnreachable: "No answer right now",
     addWorkspace: "Add workspace",
     addWorkspaceCreate: "Create a new workspace",
-    addWorkspaceCreateSub: "On DougBot",
+    addWorkspaceCreateSub: "On TALOS",
     addWorkspaceTeam: "Join your team's server",
     addWorkspaceTeamSub: "By its address or the QR code shown on the computer",
     teamServer: "Team server",
-    teamServerLead: "Your team's DougBot address, the same one shown in the browser.",
+    teamServerLead: "Your team's TALOS address, the same one shown in the browser.",
     teamServerFoot: "You don't leave any workspace: your team's server joins your list, with your account there.",
     /** The sheet from holding the workspace's mark in the bar, and its shorter words (ADR 0154). */
     workspacesHoldHint: "Hold to switch workspace",
@@ -1518,7 +1518,7 @@ export const featureKeysEn = {
     addPasswordFirst: "Add a password to your account on the website first, then type it here.",
     addPasswordWeb: "Add a password on the website",
     /** The owner of a server the desktop app runs, with no password: that app's sign-in is their proof. */
-    onThisComputer: "Delete it in the DougBot app on the computer that runs this server.",
+    onThisComputer: "Delete it in the TALOS app on the computer that runs this server.",
     otherAccount: "You signed in to another account. Nothing was deleted.",
     hold: "Hold to delete",
   },
@@ -2429,8 +2429,8 @@ export const featureKeysEn = {
       serverText: "One line to paste in its terminal",
       computer: "Another computer",
       computerText: "Install the app on it",
-      appNote: "On a Mac or a PC you use, the DougBot desktop app connects it too.",
-      appStep1: "Get the DougBot app on it",
+      appNote: "On a Mac or a PC you use, the TALOS desktop app connects it too.",
+      appStep1: "Get the TALOS app on it",
       appStep2: "Open it and sign in as yourself",
       appStep3: "Click Allow when it asks to let {{org}}'s agents use it",
       appShows: "It shows up here by itself, only for you until you share it.",
@@ -2453,7 +2453,7 @@ export const featureKeysEn = {
       connecting: "Connecting to {{host}}",
       computer: "Computer",
       noHost: "This phone works through a computer of yours. Connect one first.",
-      hostOffline: "{{host}} is offline. Turn it on and open DougBot there.",
+      hostOffline: "{{host}} is offline. Turn it on and open TALOS there.",
       step1: "Turn on Developer options",
       /** Android's own setting names; Samsung's own where its path differs. */
       step1Text:
@@ -2483,10 +2483,10 @@ export const featureKeysEn = {
       wifi2Text:
         "From Wireless debugging\u00a0›\u00a0Pair device with QR code. Don't use the camera: it reads the code as a Wi-Fi network and takes the phone off your Wi-Fi.",
       wifi2Hint:
-        "In DougBot on a computer, open Connect a device\u00a0›\u00a0Android phone\u00a0›\u00a0Over Wi-Fi and pick {{host}}.",
+        "In TALOS on a computer, open Connect a device\u00a0›\u00a0Android phone\u00a0›\u00a0Over Wi-Fi and pick {{host}}.",
       codeHead: "Pair with a pairing code",
       codeNote:
-        "From Wireless debugging\u00a0›\u00a0Pair device with pairing code. Open Settings and DougBot side by side so the code stays on screen.",
+        "From Wireless debugging\u00a0›\u00a0Pair device with pairing code. Open Settings and TALOS side by side so the code stays on screen.",
       wifiNote: "Wi-Fi can drop after a restart. A cable is more reliable.",
       done: "{{name}} is connected",
       openFailed: "This phone didn't open that screen. Find it in Settings.",
@@ -2558,7 +2558,7 @@ export const featureKeysEn = {
         openXcode: "Open Xcode",
         opened: "Xcode opened on {{host}}. Look in Settings again, then close Xcode there.",
         unlock: "Turned it on and it restarted? The alert with Turn On shows once this iPhone is unlocked.",
-        outdated: "The DougBot app on {{host}} is out of date. Update it on that Mac.",
+        outdated: "The TALOS app on {{host}} is out of date. Update it on that Mac.",
       },
     },
     /**
@@ -2670,9 +2670,9 @@ export const featureKeysEn = {
     usedBy_one: "{{names}} uses it",
     usedBy_other: "{{names}} use it",
     fromAgent: "Connect a service",
-    /** GitHub with the DougBot app (ADR 0156): the app first, an account as the other way. */
+    /** GitHub with the TALOS app (ADR 0156): the app first, an account as the other way. */
     githubApp: {
-      useApp: "Use the DougBot app",
+      useApp: "Use the TALOS app",
       useAccount: "Use a GitHub account",
       /** The server's owner makes the app on the web (GitHub's manifest flow needs the browser's session). */
       createInBrowser: "Create in the browser",
@@ -2780,13 +2780,13 @@ export const featureKeysEn = {
     anotherTitle: "What's the new workspace called?",
     /** Its first question (ADR 0159), before the name: "For me" or "For my team". */
     anotherPurpose: "What's the new workspace for?",
-    anotherLead: "On DougBot. You stay in {{org}} and can switch any time.",
+    anotherLead: "On TALOS. You stay in {{org}} and can switch any time.",
     /** The first run's name, suggested from a work address's domain. */
     suggested: "From your {{domain}} e-mail, I suggested {{org}}.",
     create: "Create",
     /** The onboarding's plan step on the phone, which can't take the plan: into the workspace, the team asleep. */
     enter: "Go to the workspace",
-    shareMessage: "Join {{org}} on DougBot: {{url}}",
+    shareMessage: "Join {{org}} on TALOS: {{url}}",
     failed: "Couldn't save. Try again.",
   },
   /** The onboarding's Doug team screens on the phone (docs/adr/doug-0030-time-doug.md): how to start, who joins, the brand. */
@@ -3890,21 +3890,21 @@ export const featureKeysEn = {
       },
     },
   },
-  /** DougBot: the photo of an agent or of the person, in place of the drawn bot. */
+  /** TALOS: the photo of an agent or of the person, in place of the drawn bot. */
   photo: {
     section: "Photo",
     upload: "Upload photo",
-    useBot: "Use the DougBot avatar",
+    useBot: "Use the TALOS avatar",
     fromLibrary: "Choose from library",
     fromCamera: "Take photo",
     failed: "Couldn't upload the photo. Try again.",
     agentHint: "The photo shows instead of the drawn bot, for the whole team.",
     meHint: "Your photo shows to the people in your workspaces.",
   },
-  /** DougBot: the fork's credit in About (AGPL-3.0). */
+  /** TALOS: the fork's credit in About (AGPL-3.0). */
   brand: {
-    basedOn: "Based on DougBot by Codari Global, LLC · AGPL-3.0",
-    source: "DougBot source code",
+    basedOn: "Based on TALOS by Codari Global, LLC · AGPL-3.0",
+    source: "TALOS source code",
   },
   /** Live files on the phone (ADR 0196): their bar, who is here, the spreadsheet. */
   live: {
@@ -4140,29 +4140,29 @@ export const featureKeysEn = {
   talkAndroid: {
     title: "Buttons on this phone",
     longPress: "App icon",
-    longPressSteps: "Hold the DougBot icon and choose Talk or Dictate. Drag one out to keep it on the home screen.",
+    longPressSteps: "Hold the TALOS icon and choose Talk or Dictate. Drag one out to keep it on the home screen.",
     tile: "Quick Settings",
     tileAdd: "Tap to add the Talk tile to the panel you pull down from the top.",
     tileThere: "The Talk tile is already in the panel.",
     tileSteps: "Pull down from the top twice, tap the pencil and drag Talk to your agent in.",
     widget: "Home screen widget",
     widgetAdd: "Tap to add Talk and Dictate to the home screen.",
-    widgetSteps: "Hold an empty spot on the home screen, tap Widgets and choose DougBot.",
+    widgetSteps: "Hold an empty spot on the home screen, tap Widgets and choose TALOS.",
     keys: "Phone keys",
     icon: "Talk icon in the app list",
     iconSub:
       "For keys and gestures that open an app. It opens the talk screen and waits for one tap, because any app could open it.",
     iconSamsung:
-      "For the side button: turn this on, then open Settings, Advanced features, Side button, Double press, Open app, and choose DougBot Talk. It waits for one tap, because any app could open it.",
+      "For the side button: turn this on, then open Settings, Advanced features, Side button, Double press, Open app, and choose TALOS Talk. It waits for one tap, because any app could open it.",
     routines: "Modes and Routines",
     routinesSteps:
-      "Create a routine, choose Open an app or do an app action, then DougBot and Talk. This one starts by itself.",
+      "Create a routine, choose Open an app or do an app action, then TALOS and Talk. This one starts by itself.",
     gesture: "Tap on the back of the phone",
     gestureSteps:
-      "On a Pixel: Settings, System, Gestures, Quick Tap, Open app. In DougBot's settings there, choose Talk, if it is offered.",
+      "On a Pixel: Settings, System, Gestures, Quick Tap, Open app. In TALOS's settings there, choose Talk, if it is offered.",
     assistant: "Use as the phone's assistant",
     assistantSub:
-      "Lets you choose DougBot in place of the phone's assistant, which then stops answering its own key. It also answers a headset's voice button. It waits for one tap.",
+      "Lets you choose TALOS in place of the phone's assistant, which then stops answering its own key. It also answers a headset's voice button. It waits for one tap.",
     choose: "Choose the assistant",
     locked: "With the phone locked, you unlock it first. No conversation shows on the lock screen.",
   },

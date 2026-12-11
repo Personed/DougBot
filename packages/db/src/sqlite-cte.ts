@@ -258,7 +258,7 @@ export function executeModifyingCte(
       let columns = rows[0] ? Object.keys(rows[0]) : expandedReturningColumns(sqlite, part.body);
       // PostgreSQL allows a CTE only for its side effect; without RETURNING it exposes no row shape.
       // Materialize a dummy shape so the main statement can still run after the side effect.
-      if (columns.length === 0) columns = ["__dougbot_side_effect"];
+      if (columns.length === 0) columns = ["__talos_side_effect"];
       const tableSql = `create temp table "${part.name.replaceAll('"', '""')}" (${columns
         .map((column) => `"${column.replaceAll('"', '""')}"`)
         .join(", ")})`;

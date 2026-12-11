@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createFakeApprovalPortal } from "@dougbot/adapters";
+import { createFakeApprovalPortal } from "@talos/adapters";
 import { myPortalWork, portalOverview, portalPipeline, portalPlan, withoutFinance } from "../src";
 
 // A client's finance (ADR 9001 §21): lists of what is to be charged and what was paid, on the same board as the

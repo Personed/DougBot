@@ -10,8 +10,8 @@ import type {
   ReactionCount,
   RunConsultation,
   TypingWho,
-} from "@dougbot/client";
-import { agentProposalOf, costlyProposalOf, stretchCardOf } from "@dougbot/client/lib/action-cards";
+} from "@talos/client";
+import { agentProposalOf, costlyProposalOf, stretchCardOf } from "@talos/client/lib/action-cards";
 import {
   type ActivityEntry,
   barEntries,
@@ -19,17 +19,17 @@ import {
   markedPieces,
   markInk,
   waitsForWords,
-} from "@dougbot/client/lib/activity";
-import { splitChannelRefs } from "@dougbot/client/lib/channel-refs";
-import type { ChatStyle, ChatTextSize } from "@dougbot/client/lib/chat-look";
-import type { RelayedAnswer } from "@dougbot/client/lib/consult-group";
-import { consultsForLine } from "@dougbot/client/lib/consult-group";
-import { agentsByAnyHandle } from "@dougbot/client/lib/directory";
-import { loneIdRef, splitIdRefs } from "@dougbot/client/lib/id-refs";
-import { issueWorkOf } from "@dougbot/client/lib/issues";
-import { detailsAt, MENTION, plainLine, type TableAlign, tableAt } from "@dougbot/client/lib/markdown";
-import { messageMediaOf } from "@dougbot/client/lib/media";
-import { parseMessageLink } from "@dougbot/client/lib/message-links";
+} from "@talos/client/lib/activity";
+import { splitChannelRefs } from "@talos/client/lib/channel-refs";
+import type { ChatStyle, ChatTextSize } from "@talos/client/lib/chat-look";
+import type { RelayedAnswer } from "@talos/client/lib/consult-group";
+import { consultsForLine } from "@talos/client/lib/consult-group";
+import { agentsByAnyHandle } from "@talos/client/lib/directory";
+import { loneIdRef, splitIdRefs } from "@talos/client/lib/id-refs";
+import { issueWorkOf } from "@talos/client/lib/issues";
+import { detailsAt, MENTION, plainLine, type TableAlign, tableAt } from "@talos/client/lib/markdown";
+import { messageMediaOf } from "@talos/client/lib/media";
+import { parseMessageLink } from "@talos/client/lib/message-links";
 import {
   answeredNotices,
   isAgentOnlyNotice,
@@ -40,16 +40,16 @@ import {
   noticeOf,
   noticeView,
   settledNotices,
-} from "@dougbot/client/lib/notices";
-import { replyOf } from "@dougbot/client/lib/reply";
-import { isRoutineCall, routineReplyOf } from "@dougbot/client/lib/routines";
-import { secretRequestOf } from "@dougbot/client/lib/secret-requests";
-import type { TableColumnKind } from "@dougbot/client/lib/table";
-import { usagePauseCardOf } from "@dougbot/client/lib/usage-pause";
-import { voiceOf } from "@dougbot/client/lib/voice";
-import { type AgentColorName, gradientOf, mentionTone, mixHex } from "@dougbot/ui/agent/engine";
-import { type AnswerDirective, parseAnswerDirective, shownWhileWriting } from "@dougbot/ui/answer/cards";
-import { opensWithBigNumber } from "@dougbot/ui/markdown";
+} from "@talos/client/lib/notices";
+import { replyOf } from "@talos/client/lib/reply";
+import { isRoutineCall, routineReplyOf } from "@talos/client/lib/routines";
+import { secretRequestOf } from "@talos/client/lib/secret-requests";
+import type { TableColumnKind } from "@talos/client/lib/table";
+import { usagePauseCardOf } from "@talos/client/lib/usage-pause";
+import { voiceOf } from "@talos/client/lib/voice";
+import { type AgentColorName, gradientOf, mentionTone, mixHex } from "@talos/ui/agent/engine";
+import { type AnswerDirective, parseAnswerDirective, shownWhileWriting } from "@talos/ui/answer/cards";
+import { opensWithBigNumber } from "@talos/ui/markdown";
 import type { TFunction } from "i18next";
 import { agentLook, previewOf } from "../shared/logic";
 import { continuesReply } from "./media";

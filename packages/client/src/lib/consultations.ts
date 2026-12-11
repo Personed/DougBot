@@ -1,10 +1,10 @@
-import { withoutRelayLine } from "@dougbot/ui/agent-talk";
+import { withoutRelayLine } from "@talos/ui/agent-talk";
 import type { TFunction } from "i18next";
 import type { ConsultationStatus, MessageConsultation } from "../api/types";
 import { plainLine } from "./markdown";
 import { formatLineTime } from "./work";
 
-export { CONSULT_SUBJECT_CHARS, consultSubject, withoutRelayLine } from "@dougbot/ui/agent-talk";
+export { CONSULT_SUBJECT_CHARS, consultSubject, withoutRelayLine } from "@talos/ui/agent-talk";
 
 /**
  * A pair row's time, from the ask to now or to what came back, waits included: the clock while it's out ("6 h"), then

@@ -1,12 +1,12 @@
-import type { RateLimiter } from "@dougbot/adapters";
-import { and, type Database, eq, isNotNull, isNull, lt, ne, schema, sql } from "@dougbot/db";
+import type { RateLimiter } from "@talos/adapters";
+import { and, type Database, eq, isNotNull, isNull, lt, ne, schema, sql } from "@talos/db";
 import { randomToken, safeEqual, sha256 } from "../crypto";
 
 const { walletRelayInstallations: installations } = schema;
 
 /**
- * DougBot's wallet relay, the relay's side (docs/adr/doug-0135-doug-wallet.md §5), on a server that reaches the wallet
- * service itself and runs the relay (`WALLET_RELAY_SERVE`, dougbot.app). A self-hosted installation registers here on
+ * TALOS's wallet relay, the relay's side (docs/adr/doug-0135-doug-wallet.md §5), on a server that reaches the wallet
+ * service itself and runs the relay (`WALLET_RELAY_SERVE`, talos.app). A self-hosted installation registers here on
  * its own (no account) and then reaches, for each of its workspaces, a wallet of its own at the wallet service, under a
  * key only the relay builds (`relayWalletKey`): it can never name another installation's wallet, nor one of the
  * relay's own workspaces. The wallet's own routes pass through an allowlist (`relayPassthrough`); charging is the
@@ -143,7 +143,7 @@ export async function noteCraftUnlock(db: Database, installationId: string, now 
  * Who is calling, from `Authorization: Bearer <id>.<secret>`. Unknown id or wrong secret: `unauthorized` (the client
  * reports it and registers nothing over its identity). Cut off by the operator: `blocked`. `publicUrl`: the address
  * it says it has now, kept, so only an authenticated installation ever moves its own address (a top-up's return
- * address is checked against it, §5). `workspace`: the call names one of its workspaces (`x-dougbot-org`, a uuid);
+ * address is checked against it, §5). `workspace`: the call names one of its workspaces (`x-talos-org`, a uuid);
  * only such a call marks the installation used (addendum 2026-12-05), so a registration that only reads `services`
  * is still forgotten.
  */
@@ -236,7 +236,7 @@ export async function walletRelayInstallationFacts(
  * an existing installation, printed once (only its hash is kept), which the installation's owner stores with
  * `main.ts wallet-relay-attach <id>.<secret>`. For an installation that lost its stored identity (a restore without
  * the `instance_wallet_relay` row or the key that seals it) and so can no longer reach the wallets its workspaces paid
- * for. Only DougBot's operator runs it (`main.ts wallet-relay-reattach <id> <address>`). The id alone is never enough:
+ * for. Only TALOS's operator runs it (`main.ts wallet-relay-reattach <id> <address>`). The id alone is never enough:
  * the installation's registered address must be given too and match (`address`, compared in the same normal form), so
  * a mistyped or guessed id re-attaches nothing. That proves only what the asker knows; who the asker is, the operator
  * checks against the facts this returns (§5 says how). The old secret stops working.
@@ -330,7 +330,7 @@ export function relayPassthrough(method: string, path: string, installationId: s
   if (!wallet) return off;
   const [, orgId = "", rest = ""] = wallet;
   if (CHARGES.some(([cm, re]) => cm === m && re.test(rest))) {
-    return { ok: false, status: 403, code: "relay_charges", message: "Charging is DougBot's relay's own" };
+    return { ok: false, status: 403, code: "relay_charges", message: "Charging is TALOS's relay's own" };
   }
   if (!WALLET_ROUTES.some(([wm, re]) => wm === m && re.test(rest))) return off;
   if (!isUuid(orgId)) return { ok: false, status: 400, code: "invalid_org", message: "The workspace is not a uuid" };

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { zoneDisplayName } from "@dougbot/client/lib/routines";
-import { TimezoneSelect } from "@dougbot/ui";
+import { zoneDisplayName } from "@talos/client/lib/routines";
+import { TimezoneSelect } from "@talos/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { useState } from "react";
 

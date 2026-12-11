@@ -8,7 +8,7 @@ const source = (path: string) => readFileSync(join(import.meta.dir, "../../src/f
 describe("the work behind a reply: a card for long work, one quiet line for a quick reply (ADR doug-0046)", () => {
   test("the row decides with the shared rule and keeps the screens' trails inside what folds", () => {
     const row = source("MessageRow.tsx");
-    expect(row).toContain('from "@dougbot/client/lib/reply-details"');
+    expect(row).toContain('from "@talos/client/lib/reply-details"');
     expect(row).toContain("replyLook(org, {");
     // Shown only for a person who turned it on; otherwise inside the card's "Passos" or the line, opened on a tap.
     expect(row).toContain("{workShown ? trailCards : null}");
@@ -100,6 +100,6 @@ describe("pages that hid instructions for AI agents (ADR 0117, addendum)", () =>
     expect(row).toContain("{isAgent ? <HiddenInstructionsLine message={m} /> : null}");
     const fold = row.slice(row.indexOf("<WorkFold"), row.indexOf("</WorkFold>"));
     expect(fold).not.toContain("HiddenInstructionsLine");
-    expect(source("HiddenInstructionsLine.tsx")).toContain('from "@dougbot/client/lib/hidden-instructions"');
+    expect(source("HiddenInstructionsLine.tsx")).toContain('from "@talos/client/lib/hidden-instructions"');
   });
 });

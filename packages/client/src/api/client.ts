@@ -1,5 +1,5 @@
-import type { AppLocale } from "@dougbot/i18n/locale";
-import type { PlanModel } from "@dougbot/providers/plans";
+import type { AppLocale } from "@talos/i18n/locale";
+import type { PlanModel } from "@talos/providers/plans";
 import type { CalibrationApi } from "../calibration/api";
 import type { CliMcpsApi } from "../cli-mcps/api";
 import type {
@@ -883,7 +883,7 @@ export interface ApiClient {
     instance(): Promise<Instance>;
     /** The company details the legal pages fill in (`LEGAL_*`): public, nothing secret. */
     legal(): Promise<LegalFacts>;
-    /** `null` unless I am the installation's owner (and not on DougBot itself). */
+    /** `null` unless I am the installation's owner (and not on TALOS itself). */
     telemetry(): Promise<ServerTelemetry | null>;
     setTelemetry(enabled: boolean): Promise<ServerTelemetry>;
     /** Reports client startup timings and runtime vitals (`POST /api/app/client-vitals`, ADR 0268). */
@@ -923,12 +923,12 @@ export interface ApiClient {
     saveJev(input: JevKeyInput): Promise<JevKey>;
     checkJev(): Promise<JevKey>;
     removeJev(): Promise<JevKey>;
-    /** Starts the courtesy week: DougBot's consent page to send the browser to. */
+    /** Starts the courtesy week: TALOS's consent page to send the browser to. */
     startJevTrial(redirect: string): Promise<{ url: string }>;
     stopJevTrial(): Promise<JevKey>;
-    /** On DougBot's own site: this account's week; null where the site doesn't run the relay. */
+    /** On TALOS's own site: this account's week; null where the site doesn't run the relay. */
     jevCourtesy(): Promise<JevCourtesy | null>;
-    /** On DougBot's own site: the week started (or handed over) for the installation that asked. */
+    /** On TALOS's own site: the week started (or handed over) for the installation that asked. */
     grantJevCourtesy(input: JevCourtesyAsk): Promise<{ redirect: string }>;
     /** The GIPHY key (ADR 0091): `null` unless I am the installation's owner on a self-hosted server. */
     gifKey(): Promise<GifKey | null>;
@@ -961,7 +961,7 @@ export interface ApiClient {
   };
   /** Voice messages (ADR 0100). */
   voice: {
-    /** Whether I may record now: fair use, on DougBot's own servers. */
+    /** Whether I may record now: fair use, on TALOS's own servers. */
     allowed(orgId: string): Promise<{ allowed: boolean }>;
     /**
      * Dictation: the words of a recording, back as text for the field; nothing is stored or posted (`POST
@@ -1316,7 +1316,7 @@ export interface ApiClient {
     instinct(orgId: string): Promise<InstinctMode>;
     /** Owners and administrators: turns instinct mode on or off. */
     setInstinct(orgId: string, input: { on?: boolean; purchaseLimitCents?: number | null }): Promise<InstinctMode>;
-    /** Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
+    /** Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
     xReplies(orgId: string): Promise<XReplies>;
     /** Makes the X agent (or keeps the one there is): `create_agents`. */
     setUpXReplies(orgId: string): Promise<XReplies>;
@@ -1701,7 +1701,7 @@ export interface ApiClient {
     /** This month's usage per agent; `null` without the `view_usage` permission. */
     usage(orgId: string): Promise<AgentUsage[] | null>;
   };
-  /** Bringing agents and what's around them from another app or another DougBot (ADR 0055); admins. */
+  /** Bringing agents and what's around them from another app or another TALOS (ADR 0055); admins. */
   imports: {
     /** The plan of a bundle (`dryRun`), or the picked items applied: either way every item with its action. */
     apply(orgId: string, input: ImportInput): Promise<ImportPlan>;
@@ -1889,7 +1889,7 @@ export interface ApiClient {
     undoRightHand(orgId: string, decisionId: string): Promise<void>;
   };
   connectors: {
-    /** Connectors DougBot knows, with their scopes, plus the built-in scopes. */
+    /** Connectors TALOS knows, with their scopes, plus the built-in scopes. */
     catalog(): Promise<ConnectorCatalog>;
     /** The team's connections and the person's own (no secrets). `others`: also everyone else's personal ones (who manages connectors gets them, as read-only rows). */
     list(orgId: string, options?: { others?: boolean }): Promise<Connection[]>;

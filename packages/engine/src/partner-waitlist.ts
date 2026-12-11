@@ -1,6 +1,6 @@
-import type { EmailSender } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
+import type { EmailSender } from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
+import { appLocale } from "@talos/i18n/locale";
 import { rethrowEmailError } from "./email";
 import { ValidationError } from "./errors";
 import { enqueue } from "./outbox";

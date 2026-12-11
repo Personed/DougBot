@@ -5,7 +5,7 @@ import {
   type RunConsultation,
   useConsultationConversation,
   useConsultations,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   asExchanges,
   type ConsultLineState,
@@ -22,12 +22,12 @@ import {
   pairItemOf,
   type RelayedAnswer,
   relayedAnswers,
-} from "@dougbot/client/lib/consult-group";
-import { consultSubject, consultTimeText, previewOf, withoutRelayLine } from "@dougbot/client/lib/consultations";
-import { joinNames, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import { cx, Icon, Tip } from "@dougbot/ui";
+} from "@talos/client/lib/consult-group";
+import { consultSubject, consultTimeText, previewOf, withoutRelayLine } from "@talos/client/lib/consultations";
+import { joinNames, namesText } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { calmChat } from "@talos/client/lib/simple-mode";
+import { cx, Icon, Tip } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { createContext, useContext, useMemo, useState } from "react";

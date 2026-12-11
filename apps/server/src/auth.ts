@@ -1,16 +1,16 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes, sign as signWithKey } from "node:crypto";
 import { expo } from "@better-auth/expo";
-import type { HumanAction, HumanCheck, PubSub, RateLimiter } from "@dougbot/adapters";
-import { jwtClaims, nameIsPassword } from "@dougbot/client/lib/text";
-import type { Config } from "@dougbot/config";
-import { and, type Database, eq, ne, schema } from "@dougbot/db";
-import { enqueueAccountContact } from "@dougbot/engine/account-contacts";
-import { revokeUserApps } from "@dougbot/engine/apps/revoke";
-import { cachesEnabled } from "@dougbot/engine/cache";
-import { deriveSecret, sha256 } from "@dougbot/engine/crypto";
-import { EARLY_ACCESS_HEADER, EARLY_ACCESS_TOKEN, earlyAccessLink, useEarlyAccess } from "@dougbot/engine/early-access";
-import { emailLocale, queueEmail } from "@dougbot/engine/email";
+import type { HumanAction, HumanCheck, PubSub, RateLimiter } from "@talos/adapters";
+import { jwtClaims, nameIsPassword } from "@talos/client/lib/text";
+import type { Config } from "@talos/config";
+import { and, type Database, eq, ne, schema } from "@talos/db";
+import { enqueueAccountContact } from "@talos/engine/account-contacts";
+import { revokeUserApps } from "@talos/engine/apps/revoke";
+import { cachesEnabled } from "@talos/engine/cache";
+import { deriveSecret, sha256 } from "@talos/engine/crypto";
+import { EARLY_ACCESS_HEADER, EARLY_ACCESS_TOKEN, earlyAccessLink, useEarlyAccess } from "@talos/engine/early-access";
+import { emailLocale, queueEmail } from "@talos/engine/email";
 import {
   addressHeld,
   askEmailChange,
@@ -18,17 +18,11 @@ import {
   clearPassword,
   finishEmailChange,
   undoneSince,
-} from "@dougbot/engine/email-change";
-import { CODE_LIMITS, sendProofCode, spendProofCode } from "@dougbot/engine/email-codes";
-import {
-  ConflictError,
-  ForbiddenError,
-  TooManyError,
-  UnauthorizedError,
-  ValidationError,
-} from "@dougbot/engine/errors";
-import { feedbackDestination, isFeedbackRelay } from "@dougbot/engine/feedback";
-import { recordSession, recordSignUp } from "@dougbot/engine/operator-events";
+} from "@talos/engine/email-change";
+import { CODE_LIMITS, sendProofCode, spendProofCode } from "@talos/engine/email-codes";
+import { ConflictError, ForbiddenError, TooManyError, UnauthorizedError, ValidationError } from "@talos/engine/errors";
+import { feedbackDestination, isFeedbackRelay } from "@talos/engine/feedback";
+import { recordSession, recordSignUp } from "@talos/engine/operator-events";
 import {
   announceProfile,
   countUsers,
@@ -42,11 +36,11 @@ import {
   signupAdmission,
   signupOpenToAll,
   type WorkspacePolicy,
-} from "@dougbot/engine/organizations";
-import { accountBlock } from "@dougbot/engine/standing";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
-import { spendDeletionCode } from "@dougbot/engine/workspace-deletion";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+} from "@talos/engine/organizations";
+import { accountBlock } from "@talos/engine/standing";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import { spendDeletionCode } from "@talos/engine/workspace-deletion";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { type BetterAuthPlugin, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import {
@@ -72,9 +66,9 @@ import { phoneBrowserSignIn, phoneFlowStarted } from "./phone-browser-sign-in";
 
 /**
  * Sign-in for people, built on Better Auth (ADR 0006):
- * Better Auth owns users, sessions, passwords and social sign-in; DougBot
+ * Better Auth owns users, sessions, passwords and social sign-in; TALOS
  * owns organizations, memberships, roles and invitations
- * (`@dougbot/engine` organizations). Agents are not users.
+ * (`@talos/engine` organizations). Agents are not users.
  * See docs/adr/0006-auth-and-tenancy.md.
  *
  * Mounted at `/api/auth/*`. The web app is served from the same origin, so
@@ -193,7 +187,7 @@ export function createAuth(deps: {
       phoneBrowserSignIn(),
       desktopSignIn(),
       ownerSignIn({ db, config, log, mint: (adapter, userId) => mintSignIn(adapter, `${FOR_USER}${userId}`) }),
-      // Google through DougBot's site when this server has no Google client (docs/adr/doug-0061-google-relay.md).
+      // Google through TALOS's site when this server has no Google client (docs/adr/doug-0061-google-relay.md).
       googleRelaySignIn({
         config,
         http: deps.http,
@@ -1224,7 +1218,7 @@ export function authUiConfig(config: Config) {
       github: Boolean(config.GITHUB_CLIENT_ID && config.GITHUB_CLIENT_SECRET),
       apple: appleConfigured(config),
     },
-    // "Continue with Google" through DougBot's site (docs/adr/doug-0061-google-relay.md): the web's button goes to
+    // "Continue with Google" through TALOS's site (docs/adr/doug-0061-google-relay.md): the web's button goes to
     // `/api/auth/google-relay/start`. Apart from `google`, which the phone and the Mac app read as Google's own flow.
     googleRelay: googleRelayOrigin(config) !== null,
     termsUrl: config.TERMS_URL ?? null,
@@ -1326,9 +1320,9 @@ const phoneSignIn = {
 } satisfies BetterAuthPlugin;
 
 /** The phone app's URL scheme (deep links back from social sign-in). */
-export const APP_SCHEME = "dougbot://";
+export const APP_SCHEME = "talos://";
 /**
- * Every scheme the phone app answers to (apps/mobile/app.config.ts `scheme`). `dougbot://` is its first, and
+ * Every scheme the phone app answers to (apps/mobile/app.config.ts `scheme`). `talos://` is its first, and
  * `agenteschat://` stays trusted for backwards compatibility with older mobile builds.
  */
 export const APP_SCHEMES = [APP_SCHEME, "agenteschat://"];

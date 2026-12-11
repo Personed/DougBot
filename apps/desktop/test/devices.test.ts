@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { RunnerPhone } from "@dougbot/adapters/machine-protocol";
-import type { ControlIphoneSetup } from "@dougbot/adapters/runner-control";
+import type { RunnerPhone } from "@talos/adapters/machine-protocol";
+import type { ControlIphoneSetup } from "@talos/adapters/runner-control";
 import {
   androidStepsUrl,
   deviceServer,
@@ -133,11 +133,11 @@ describe("the iPhone setup's checklist", () => {
 
 describe("this computer on its server", () => {
   test("the QR and the Android steps open this computer's own steps", () => {
-    expect(iphoneStepsUrl("https://dougbot.app", "o1", "m-1")).toBe(
-      "https://dougbot.app/org/o1/settings/devices/iphone-setup?computer=m-1",
+    expect(iphoneStepsUrl("https://talos.app", "o1", "m-1")).toBe(
+      "https://talos.app/org/o1/settings/devices/iphone-setup?computer=m-1",
     );
-    expect(androidStepsUrl("https://dougbot.app", "o1", "m-1")).toBe(
-      "https://dougbot.app/org/o1/settings/devices/android-setup?computer=m-1",
+    expect(androidStepsUrl("https://talos.app", "o1", "m-1")).toBe(
+      "https://talos.app/org/o1/settings/devices/android-setup?computer=m-1",
     );
   });
 

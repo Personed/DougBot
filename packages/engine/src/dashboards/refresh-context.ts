@@ -1,5 +1,5 @@
-import { and, type Database, desc, eq, schema } from "@dougbot/db";
-import { isWidgetKind, WIDGET_KINDS, WIDGET_LIMITS } from "@dougbot/ui/widgets/spec";
+import { and, type Database, desc, eq, schema } from "@talos/db";
+import { isWidgetKind, WIDGET_KINDS, WIDGET_LIMITS } from "@talos/ui/widgets/spec";
 import { neutralizeUntrusted, untrustedBlock } from "../untrusted";
 import { widgetChangeOf } from "./refresh-ledger";
 import { WIDGET_AGENT_TITLE_MAX } from "./types";

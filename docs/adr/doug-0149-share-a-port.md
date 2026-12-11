@@ -47,7 +47,7 @@ A new tool on computers, `share_port {port, what, path?}` (`packages/engine/src/
 - makes a preview (one row per agent and port, `port_previews` in `EXTRA_COLUMNS`: org, agent, machine, run, channel,
   port, `what`, created, last used, ends) and posts it in the conversation as a card (`meta.preview`) with the link,
   its QR code on the web, and Stop;
-- answers with the link `PUBLIC_URL/preview/<id>`: the DougBot address the person already opens, on the web or the
+- answers with the link `PUBLIC_URL/preview/<id>`: the TALOS address the person already opens, on the web or the
   phone app.
 
 The agent reads one line beside Run code: a page it serves on its computer reaches people only through `share_port`;
@@ -103,9 +103,9 @@ servers refuse hosts they don't know (Vite's `allowedHosts`). A runner older tha
 
 `PREVIEW_DOMAIN` (`packages/config/src/schema.ts`): a wildcard DNS name and certificate pointing at the server, which
 serves every host under it as a preview. Without it, `share_port` is not offered, and the agent shows its work the way
-it can today: its browser on the page with the person watching (ADR 0040), screenshots or a recording. DougBot's own
+it can today: its browser on the page with the person watching (ADR 0040), screenshots or a recording. TALOS's own
 servers set it; a self-hosted server sets it beside its domain (Caddy's on-demand wildcard needs a DNS challenge), or
-gets one with its public address once docs/adr/doug-0146-public-address-through-dougbot.md lands.
+gets one with its public address once docs/adr/doug-0146-public-address-through-talos.md lands.
 
 ## Consequences
 
@@ -117,7 +117,7 @@ gets one with its public address once docs/adr/doug-0146-public-address-through-
 
 ## Open questions for the owner
 
-1. The preview domain for DougBot's own servers (a registrable domain of its own, recommended, or a subdomain of the
+1. The preview domain for TALOS's own servers (a registrable domain of its own, recommended, or a subdomain of the
    app's).
 2. Whether people outside the workspace (a client) may ever open a preview, and how (a link with its own token, as the
    approval portal's `/p/<token>`, docs/adr/doug-0031-embedded-approval-portal.md).

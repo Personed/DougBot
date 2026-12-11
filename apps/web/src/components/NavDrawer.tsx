@@ -1,5 +1,5 @@
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, brandName, OPEN_LAYER, subscribeBrand } from "@dougbot/ui/boot";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, brandName, OPEN_LAYER, subscribeBrand } from "@talos/ui/boot";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   lazy,

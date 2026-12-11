@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { htmlToText } from "@dougbot/adapters";
+import { htmlToText } from "@talos/adapters";
 import {
   htmlHeadings,
   longPageText,

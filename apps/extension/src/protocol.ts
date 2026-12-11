@@ -1,5 +1,5 @@
 /**
- * What the side panel and the DougBot site say to each other (docs/adr/doug-0078-browser-extension.md,
+ * What the side panel and the TALOS site say to each other (docs/adr/doug-0078-browser-extension.md,
  * docs/adr/doug-0087-browser-annotation-mode.md), and the checks on both ends. Pure: no `chrome.*`, so it is tested
  * as it is.
  *
@@ -166,7 +166,7 @@ export function webUrl(value: unknown): string | null {
 }
 
 /**
- * The server's origin from what the person typed: "dougbot.app", "https://dougbot.app/org/x" and
+ * The server's origin from what the person typed: "talos.app", "https://talos.app/org/x" and
  * "http://localhost:3000" all work; a bare host is https unless it is this computer. Null when it isn't an address.
  */
 export function serverOrigin(typed: string): string | null {

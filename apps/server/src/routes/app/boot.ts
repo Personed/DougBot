@@ -1,5 +1,5 @@
-import { getMembership } from "@dougbot/engine/organizations";
 import { createRoute, z } from "@hono/zod-openapi";
+import { getMembership } from "@talos/engine/organizations";
 import { shareRequestSession } from "../../auth";
 import { apiError } from "../../http/errors";
 import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

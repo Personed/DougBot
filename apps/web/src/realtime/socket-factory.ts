@@ -1,4 +1,4 @@
-import type { SocketFactory } from "@dougbot/client";
+import type { SocketFactory } from "@talos/client";
 import { createContext } from "react";
 
 const browserSocket: SocketFactory = (url) => new WebSocket(url) as unknown as ReturnType<SocketFactory>;

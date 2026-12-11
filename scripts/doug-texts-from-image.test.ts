@@ -10,15 +10,15 @@ const KEY = "ab".repeat(32);
 
 describe("the published image's sealed texts", () => {
   test("an image is read in its parts, with its registry", () => {
-    expect(parseImage("ghcr.io/DougBotAPP/dougbot:latest")).toEqual({
+    expect(parseImage("ghcr.io/TALOSAPP/talos:latest")).toEqual({
       registry: "ghcr.io",
-      repository: "dougbotapp/dougbot",
+      repository: "talosapp/talos",
       reference: "latest",
     });
     expect(parseImage("ghcr.io/a/b").reference).toBe("latest");
     const digest = `sha256:${"0".repeat(64)}`;
     expect(parseImage(`ghcr.io/a/b:1.0@${digest}`).reference).toBe(digest);
-    expect(() => parseImage("dougbot:latest")).toThrow();
+    expect(() => parseImage("talos:latest")).toThrow();
   });
 
   test("an index gives its Linux manifest, a single manifest none", () => {
@@ -40,7 +40,7 @@ describe("the published image's sealed texts", () => {
       { digest: "c", size: 20 },
     ];
     expect(layersToSearch({ layers }).map((l) => l.digest)).toEqual(["c", "a"]);
-    expect(IN_LAYER).toBe("usr/local/share/dougbot/doug-team-texts.enc");
+    expect(IN_LAYER).toBe("usr/local/share/talos/doug-team-texts.enc");
   });
 });
 

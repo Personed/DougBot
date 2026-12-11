@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import {
   APP_MANAGE_TOOL_NAMES,
   APP_TOOL_NAMES,
@@ -9,7 +9,7 @@ import {
   MACHINE_CONTROL_TOPIC,
   parseScopes,
   reachableFromInternet,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { callTool, connectApp, mcp } from "./ai-apps";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 

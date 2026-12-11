@@ -1,4 +1,5 @@
-import { and, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { createRoute, z } from "@hono/zod-openapi";
+import { and, eq, inArray, isNull, schema, sql } from "@talos/db";
 import {
   type ArtifactDeps,
   duplicateLiveFile,
@@ -7,14 +8,13 @@ import {
   renameLiveFile,
   requireLiveFile,
   withPersonFacts,
-} from "@dougbot/engine/artifacts";
-import { copyAssetFrom, getAsset, LIVE_ASSET_BYTES, LIVE_ASSET_MB, putAsset } from "@dougbot/engine/live/assets";
-import { createLiveFile } from "@dougbot/engine/live/create";
-import type { LiveDeps, LiveDocs } from "@dougbot/engine/live/docs";
-import { MAX_MESSAGE_LENGTH } from "@dougbot/engine/messages";
-import { requireActiveMembership } from "@dougbot/engine/organizations";
-import { fileSeenSql } from "@dougbot/engine/task-access";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/artifacts";
+import { copyAssetFrom, getAsset, LIVE_ASSET_BYTES, LIVE_ASSET_MB, putAsset } from "@talos/engine/live/assets";
+import { createLiveFile } from "@talos/engine/live/create";
+import type { LiveDeps, LiveDocs } from "@talos/engine/live/docs";
+import { MAX_MESSAGE_LENGTH } from "@talos/engine/messages";
+import { requireActiveMembership } from "@talos/engine/organizations";
+import { fileSeenSql } from "@talos/engine/task-access";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";
 import { Artifact } from "./artifacts";

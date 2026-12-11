@@ -1,26 +1,21 @@
-import { MESSAGE_HAS, type MessageHas } from "@dougbot/adapters";
-import { and, desc, eq, inArray, schema } from "@dougbot/db";
-import { getAgent } from "@dougbot/engine/agents";
-import { readableChannelIds } from "@dougbot/engine/channels";
-import {
-  addReaction,
-  correctAgentMessage,
-  listMessageReactions,
-  removeReaction,
-} from "@dougbot/engine/context/feedback";
+import { createRoute, z } from "@hono/zod-openapi";
+import { MESSAGE_HAS, type MessageHas } from "@talos/adapters";
+import { and, desc, eq, inArray, schema } from "@talos/db";
+import { getAgent } from "@talos/engine/agents";
+import { readableChannelIds } from "@talos/engine/channels";
+import { addReaction, correctAgentMessage, listMessageReactions, removeReaction } from "@talos/engine/context/feedback";
 import {
   addContextItemByPerson,
   type ContextItem,
   deleteContextItem,
   editContextItem,
   listContextItems,
-} from "@dougbot/engine/context/items";
-import { memoryJudging } from "@dougbot/engine/context/summaries";
-import { ForbiddenError } from "@dougbot/engine/errors";
-import { can, requirePermission } from "@dougbot/engine/organizations";
-import { enqueue } from "@dougbot/engine/outbox";
-import { describeHits, searchForUser } from "@dougbot/engine/search";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/context/items";
+import { memoryJudging } from "@talos/engine/context/summaries";
+import { ForbiddenError } from "@talos/engine/errors";
+import { can, requirePermission } from "@talos/engine/organizations";
+import { enqueue } from "@talos/engine/outbox";
+import { describeHits, searchForUser } from "@talos/engine/search";
 import {
   type AppDeps,
   body,

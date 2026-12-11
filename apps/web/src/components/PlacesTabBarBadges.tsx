@@ -4,10 +4,10 @@ import {
   usePortalToSchedule,
   useUnreadThreads,
   useVideoReviews,
-} from "@dougbot/client";
-import { useChannels, useDms, useSidebarView } from "@dougbot/client/core-queries";
-import { hiddenAgentIds } from "@dougbot/client/lib/audience";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { useChannels, useDms, useSidebarView } from "@talos/client/core-queries";
+import { hiddenAgentIds } from "@talos/client/lib/audience";
+import { can } from "@talos/client/lib/permissions";
 import { useEffect, useMemo } from "react";
 import { useDirectory } from "@/hooks/useDirectory";
 import { countUnreadConversations, type MobileTabId } from "./mobile-tab-items";

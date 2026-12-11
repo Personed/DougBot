@@ -54,7 +54,7 @@ export function settle(was: number, now: number) {
 
 export type Rgb = readonly [number, number, number];
 
-/** A CSS color as the browser computes it (`#9cfa05`, `#abc`, `rgb(…)`), or null. */
+/** A CSS color as the browser computes it (`#d97706`, `#abc`, `rgb(…)`), or null. */
 export function rgbOf(color: string): Rgb | null {
   const c = color.trim();
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c)?.[1];

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, inArray, schema, sql } from "@dougbot/db";
-import { en, STRINGS } from "@dougbot/i18n";
+import { and, eq, inArray, schema, sql } from "@talos/db";
+import { en, STRINGS } from "@talos/i18n";
 import {
   actOnTeamWeek,
   createSetupToolSource,

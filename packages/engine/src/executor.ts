@@ -7,7 +7,7 @@ import {
   type ProviderFailureCause,
   type PubSub,
   saysDiskFull,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 import {
   and,
   count,
@@ -25,7 +25,7 @@ import {
   queryTrace,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import {
   type ContentBlock,
   ensureOpenRouterModels,
@@ -42,10 +42,10 @@ import {
   type ToolImage,
   textOf,
   withoutModelNames,
-} from "@dougbot/providers";
-import { autoPlanModel, droppedPlanModel, ownLimitsModel, planModel, planOf } from "@dougbot/providers/plans";
-import { type AnswerCard, answerRefs, shownWhileWriting, withoutStrayDirectives } from "@dougbot/ui/answer/cards";
-import { PLAN_NOTICE, PLAN_PAUSE } from "@dougbot/ui/plan-state";
+} from "@talos/providers";
+import { autoPlanModel, droppedPlanModel, ownLimitsModel, planModel, planOf } from "@talos/providers/plans";
+import { type AnswerCard, answerRefs, shownWhileWriting, withoutStrayDirectives } from "@talos/ui/answer/cards";
+import { PLAN_NOTICE, PLAN_PAUSE } from "@talos/ui/plan-state";
 import { pendingConnectors } from "./access";
 import { linkRunActions, publishMessageActions } from "./agent-actions";
 import { withTimeout } from "./agent-media";
@@ -924,7 +924,7 @@ export interface Transcript {
    * behind it from then on (`authority.ts`, `steeredByOf`).
    */
   steeredBy?: string;
-  /** What `steeredBy` wrote wasn't typed in DougBot's apps (`ownTyped`, ADR 0250): they are behind it, relayed. */
+  /** What `steeredBy` wrote wasn't typed in TALOS's apps (`ownTyped`, ADR 0250): they are behind it, relayed. */
   steeredRelayed?: true;
   /**
    * Near its tool-call cap it was told once to wrap up (`WRAP_UP_NOTE`, `WRAP_UP_REPLY_NOTE`): its final

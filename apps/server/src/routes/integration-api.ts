@@ -1,11 +1,12 @@
-import { retryInSeconds } from "@dougbot/adapters";
-import { TooManyError } from "@dougbot/engine/errors";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { retryInSeconds } from "@talos/adapters";
+import { TooManyError } from "@talos/engine/errors";
 import {
   authenticateIntegrationApp,
   INTEGRATION_LIMITS,
   type IntegrationPrincipal,
   isIntegrationBearer,
-} from "@dougbot/engine/integrations/apps";
+} from "@talos/engine/integrations/apps";
 import {
   appChannels,
   assertAppMayWork,
@@ -13,8 +14,7 @@ import {
   INTEGRATION_RATE,
   postAsApp,
   readAsApp,
-} from "@dougbot/engine/integrations/traffic";
-import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/integrations/traffic";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { requestLimitIp } from "../http/client-ip";
@@ -136,7 +136,7 @@ export function registerIntegrationApi(api: OpenAPIHono, deps: AppDeps) {
     const known = domainErrorResponse(error, c);
     if (known) return known;
     deps.log?.error("integration api failed", { path: c.req.path, error });
-    return apiError(c, 500, "internal_error", "Something went wrong in DougBot. Try again in a moment.");
+    return apiError(c, 500, "internal_error", "Something went wrong in TALOS. Try again in a moment.");
   });
 
   v1.openapi(

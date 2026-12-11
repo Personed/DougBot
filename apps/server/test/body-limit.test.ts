@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { ARTIFACT_LIMITS, IMPORT_LIMITS } from "@dougbot/engine";
-import { SKILL_ZIP_BASE64_CHARS } from "@dougbot/tokens/skills";
+import { ARTIFACT_LIMITS, IMPORT_LIMITS } from "@talos/engine";
+import { SKILL_ZIP_BASE64_CHARS } from "@talos/tokens/skills";
 import { API_BODY_BYTES, apiBodyMax, PORTAL_SEND_PATH } from "../src/http/body-limit";
 import { createTestServer, ORIGIN, type TestServer } from "./harness";
 

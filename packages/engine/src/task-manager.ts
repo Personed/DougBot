@@ -1,6 +1,6 @@
-import { and, type Database, eq, inArray, rowsOf, schema, sql } from "@dougbot/db";
-import { planOf as codingPlan, PLAN_IDS, planModel } from "@dougbot/providers/plans";
-import { CONSULT_SUBJECT_CHARS, consultSubject } from "@dougbot/ui/agent-talk";
+import { and, type Database, eq, inArray, rowsOf, schema, sql } from "@talos/db";
+import { planOf as codingPlan, PLAN_IDS, planModel } from "@talos/providers/plans";
+import { CONSULT_SUBJECT_CHARS, consultSubject } from "@talos/ui/agent-talk";
 import {
   type AgentWorkState,
   agentsOnlyIn,
@@ -905,7 +905,7 @@ export interface TaskStep {
   createdAt: string;
 }
 
-/** The computer's own permission check before a command (`PERMISSION_TOOL` in `@dougbot/adapters`). */
+/** The computer's own permission check before a command (`PERMISSION_TOOL` in `@talos/adapters`). */
 const PERMISSION_TOOL = "permission_prompt";
 
 /**

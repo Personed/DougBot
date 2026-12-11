@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Atualiza TODOS os clientes do DougBot (SWAS) para uma imagem nova, um de cada vez.
+# Atualiza TODOS os clientes do TALOS (SWAS) para uma imagem nova, um de cada vez.
 #
 #   doug-atualizar-clientes [opções] [<tag>]
 #

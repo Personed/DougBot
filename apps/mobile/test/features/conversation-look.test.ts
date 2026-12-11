@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { contrastOf } from "@dougbot/ui/agent/engine";
+import { contrastOf } from "@talos/ui/agent/engine";
 import { BACKDROP_STEP, BRAND_GREEN, backdropTones } from "../../src/features/chat/backdrop";
 import { ownBubble } from "../../src/features/chat/logic";
 import { appColors } from "../../src/ui/palette";
@@ -18,9 +18,9 @@ describe("my own bubble is the brand's green", () => {
       expect(contrastOf(c.greenInk, ownBubble("strong", c).fill)).toBeGreaterThanOrEqual(4.5);
     });
   }
-  test("the redesign's own bubble: the glass itself in dark, pale green glass in light, never a blue", () => {
-    expect(appColors("dark").bubble).toBe("#1B1C1B");
-    expect(appColors("light").bubble).toBe("#E6F6CC");
+  test("the redesign's own bubble: the glass itself in dark, pale bronze glass in light, never a blue", () => {
+    expect(appColors("dark").bubble).toBe("#352410");
+    expect(appColors("light").bubble).toBe("#F8E7C9");
   });
   test("the conversation takes no agent color for my bubble any more", async () => {
     const look = await read("features/chat/look.ts");

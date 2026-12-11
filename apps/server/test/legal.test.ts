@@ -25,7 +25,7 @@ const NO_SERVICES = {
 
 describe("GET /api/app/legal", () => {
   test("public, with nothing signed in: a fresh installation has no company details, and its retention numbers", async () => {
-    // An installation runs in production, where DougBot's wallet relay is the default (doug-0135, addendum 2026-12-05).
+    // An installation runs in production, where TALOS's wallet relay is the default (doug-0135, addendum 2026-12-05).
     const t = await createTestServer({ env: { NODE_ENV: "production" } });
     const res = await browser(t)("/api/app/legal");
     expect(res.status).toBe(200);
@@ -46,8 +46,8 @@ describe("GET /api/app/legal", () => {
       storage: "database",
       telemetryForced: false,
       companyRequestsRetentionDays: 365,
-      // Composio too: with no key of its own, apps go through DougBot's connector relay (doug-0072). And Doug Wallet
-      // through DougBot's wallet relay (doug-0135), which brings images and videos with it.
+      // Composio too: with no key of its own, apps go through TALOS's connector relay (doug-0072). And Doug Wallet
+      // through TALOS's wallet relay (doug-0135), which brings images and videos with it.
       services: {
         ...NO_SERVICES,
         push: true,
@@ -182,11 +182,11 @@ describe("GET /api/app/legal", () => {
     await t.close();
   });
 
-  test("Doug Wallet through DougBot's relay: on with no wallet service of its own, off with its own or with the relay off", async () => {
+  test("Doug Wallet through TALOS's relay: on with no wallet service of its own, off with its own or with the relay off", async () => {
     // A test server reaches no relay unless it asks (doug-0135, addendum 2026-12-05): the installation's default.
     const servicesOf = async (env: Record<string, string> = {}) => {
       const t = await createTestServer({
-        env: { WALLET_RELAY_URL: "https://dougbot.app/api/wallet-relay/v1", ...env },
+        env: { WALLET_RELAY_URL: "https://talos.app/api/wallet-relay/v1", ...env },
       });
       const facts = (await (await browser(t)("/api/app/legal")).json()) as {
         services: { walletRelay: boolean; media: boolean };
@@ -196,7 +196,7 @@ describe("GET /api/app/legal", () => {
     };
     // Through the relay, images and videos exist too.
     expect(await servicesOf()).toEqual([true, true]);
-    // A server with its own wallet service reaches its providers itself: media, and nothing through dougbot.app.
+    // A server with its own wallet service reaches its providers itself: media, and nothing through talos.app.
     expect(
       await servicesOf({
         ZIM_MEDIA_URL: "https://midia.example.com",
@@ -207,8 +207,8 @@ describe("GET /api/app/legal", () => {
     // A relay at this server's own address is no relay (as `walletModeOf` decides).
     expect(
       await servicesOf({
-        PUBLIC_URL: "https://dougbot.example.com",
-        WALLET_RELAY_URL: "https://dougbot.example.com/api/wallet-relay/v1",
+        PUBLIC_URL: "https://talos.example.com",
+        WALLET_RELAY_URL: "https://talos.example.com/api/wallet-relay/v1",
       }),
     ).toEqual([false, false]);
   });
@@ -239,7 +239,7 @@ describe("GET /api/app/legal", () => {
     };
     expect(await daysOf()).toBe(365);
     expect(await daysOf({ COMPANY_REQUESTS_RETENTION_DAYS: "180" })).toBe(180);
-    // The form is self-hosting's own: on DougBot's own servers the Policy says nothing of it, whatever the value.
+    // The form is self-hosting's own: on TALOS's own servers the Policy says nothing of it, whatever the value.
     expect(await daysOf({ PUBLIC_URL: "https://app.agentes.chat", COMPANY_REQUESTS_RETENTION_DAYS: "180" })).toBeNull();
     // A retention of 0 promised nothing to erase, so the setting no longer takes it: below 1, the server refuses it at
     // boot instead of quietly promising what the sweep wouldn't do.

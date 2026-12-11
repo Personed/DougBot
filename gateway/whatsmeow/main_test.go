@@ -223,15 +223,15 @@ func TestMediaPathNeedsAdminKey(t *testing.T) {
 }
 
 func TestStickerURLAllowedOnlySignedWebhookOrigin(t *testing.T) {
-	hook := "http://dougbot:3000/api/webhooks/whatsapp/hook-secret"
-	good := "http://dougbot:3000/api/webhooks/whatsapp-sticker/msg?e=1&s=sig"
+	hook := "http://talos:3000/api/webhooks/whatsapp/hook-secret"
+	good := "http://talos:3000/api/webhooks/whatsapp-sticker/msg?e=1&s=sig"
 	for raw, want := range map[string]bool{
 		good: true,
-		"http://dougbot:3000/api/webhooks/whatsapp/hook-secret":  false,
-		"http://dougbot:3000/api/app/organizations":              false,
+		"http://talos:3000/api/webhooks/whatsapp/hook-secret":  false,
+		"http://talos:3000/api/app/organizations":              false,
 		"http://169.254.169.254/latest/meta-data":                false,
-		"https://dougbot:3000/api/webhooks/whatsapp-sticker/msg": false,
-		"ftp://dougbot:3000/api/webhooks/whatsapp-sticker/msg":   false,
+		"https://talos:3000/api/webhooks/whatsapp-sticker/msg": false,
+		"ftp://talos:3000/api/webhooks/whatsapp-sticker/msg":   false,
 	} {
 		if got := stickerURLAllowed(hook, raw); got != want {
 			t.Fatalf("%s: got %v want %v", raw, got, want)

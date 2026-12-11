@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import type { RealtimeEvent } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { ProviderError } from "@dougbot/providers";
+import type { RealtimeEvent } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { ProviderError } from "@talos/providers";
 import {
   addChannelMember,
   addRunStep,

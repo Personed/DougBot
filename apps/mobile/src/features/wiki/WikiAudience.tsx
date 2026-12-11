@@ -5,8 +5,8 @@ import {
   useWikiFolderAudience,
   useWikiPage,
   type WikiFolderAudience,
-} from "@dougbot/client";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
+} from "@talos/client";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
 import {
   OPEN_WIKI_ACCESS,
   type WikiAccess,
@@ -17,7 +17,7 @@ import {
   wikiAccessOf,
   wikiBaseLevels,
   wikiRowCap,
-} from "@dougbot/client/lib/wiki";
+} from "@talos/client/lib/wiki";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";

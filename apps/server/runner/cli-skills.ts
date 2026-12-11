@@ -1,6 +1,6 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { BrainTurnRequest } from "@dougbot/adapters/machine-protocol";
+import type { BrainTurnRequest } from "@talos/adapters/machine-protocol";
 
 /**
  * An agent's skills as Claude Code loads its own (docs/adr/doug-0068-agent-as-cli-session.md §6): a plugin folder the

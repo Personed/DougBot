@@ -1,4 +1,4 @@
-import { serverText } from "@dougbot/i18n/server";
+import { serverText } from "@talos/i18n/server";
 import type * as Y from "yjs";
 import {
   type ArtifactActor,

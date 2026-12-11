@@ -27,7 +27,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   createModelProviders,
   type ModelProvider,
@@ -35,7 +35,7 @@ import {
   modelInfo,
   modelProvider,
   type ProviderId,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import { createJevJudge, type Judge } from "../src";
 import {
   type ArmGradeRow,

@@ -7,7 +7,7 @@
  * `/Applications/agentes.chat.app`), and the legal attribution (NOTICE, TRADEMARKS, the terms), which must keep
  * naming the project and its company. Those never go through `brandText`, or go through and stay as written.
  */
-export const BRAND_NAME = "DougBot";
+export const BRAND_NAME = "TALOS";
 
 /** The name of the project this instance is based on, as its own text writes it. */
 export const UPSTREAM_NAME = "agentes.chat";
@@ -71,10 +71,10 @@ const UPSTREAM_HYPHEN_NAME = "agentes-chat";
 const UPSTREAM_HYPHEN = /(^|[^\w@./:-])agentes-chat(?![\w/-]|\.\w)/g;
 
 /**
- * This build's name as a word, for a client's: the same rule, and a capital D so a lowercase address (`dougbot.app`)
+ * This build's name as a word, for a client's: the same rule, and a capital D so a lowercase address (`talos.app`)
  * never matches.
  */
-const BRAND_WORD = /(^|[^\w@./:-])DougBot(?![\w/-]|\.\w)/g;
+const BRAND_WORD = /(^|[^\w@./:-])TALOS(?![\w/-]|\.\w)/g;
 
 /**
  * `pattern`'s matches replaced by `name`, the captured character before kept. A function, never a `$`-template: a
@@ -91,7 +91,7 @@ const KEPT = "\u0000";
  * Keys whose words are the vendor's, never the product's: `hosting.cloud.name` is the Cloud offering's own name,
  * `onboarding.import.agenteschatName` the server this instance comes from, `onboarding.import.where.agentes-chat` the
  * steps in agentes.chat itself, whose export lands on a card of its own, and `settings.about.basedOn` the license's
- * attribution of the project DougBot is based on (NOTICE), which must keep that project's name. A client's name replaces neither — the plan
+ * attribution of the project TALOS is based on (NOTICE), which must keep that project's name. A client's name replaces neither — the plan
  * it sells and the server it is built from stay named as they are whichever workspace reads them (ADR doug-0032 §3).
  */
 export const KEPT_KEYS: ReadonlySet<string> = new Set([
@@ -117,12 +117,12 @@ const keptKey = (path: readonly string[]): boolean => {
 };
 
 /**
- * The vendor's own phrases inside a sentence, held out of the rename: "DougBot Cloud", "DougBot plan". They name what
+ * The vendor's own phrases inside a sentence, held out of the rename: "TALOS Cloud", "TALOS plan". They name what
  * the vendor sells, not the product the client runs, so a client's name never stands in them — "Padaria Aurora Cloud"
- * would name another company's cloud. The languages put the noun first or the article between ("plano do DougBot"), so
+ * would name another company's cloud. The languages put the noun first or the article between ("plano do TALOS"), so
  * the phrase is matched up to the name's end and the article before it is read as part of the words that follow.
  */
-const VENDOR_PHRASES = /\bDougBot\s+(?:Cloud|plan)\b|\bplan(?:o|os)?\s+d[oa]s?\s+DougBot\b/gi;
+const VENDOR_PHRASES = /\bTALOS\s+(?:Cloud|plan)\b|\bplan(?:o|os)?\s+d[oa]s?\s+TALOS\b/gi;
 
 /** A character no name or string carries: the vendor phrases stand as placeholders with it while the rename runs. */
 const HELD = "\u0001";
@@ -131,9 +131,9 @@ const HELD = "\u0001";
  * `text` with the product's name as this server's, addresses left alone.
  *
  * Applied twice, the text reads the same as once: the client's name already standing in it is held out, so a name
- * that itself holds the build's (`DougBot Padaria`) is not renamed again by its own tail. The build's name is also
+ * that itself holds the build's (`TALOS Padaria`) is not renamed again by its own tail. The build's name is also
  * renamed first, before the upstream pass writes the client's name in, which keeps a name that starts with the
- * build's (`DougBot Padaria`) from being taken for one more. A string branded by the language files when they load
+ * build's (`TALOS Padaria`) from being taken for one more. A string branded by the language files when they load
  * and again for the tab's title is what needs it.
  */
 export function brandText(text: string): string {

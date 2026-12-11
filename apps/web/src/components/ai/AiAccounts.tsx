@@ -1,5 +1,5 @@
-import type { AiAccounts as AiAccountsView } from "@dougbot/client";
-import { keys, useAiAccounts, useAiStatus, useApi, useMachines } from "@dougbot/client";
+import type { AiAccounts as AiAccountsView } from "@talos/client";
+import { keys, useAiAccounts, useAiStatus, useApi, useMachines } from "@talos/client";
 import {
   agentsToGive,
   endsOnClaude,
@@ -8,25 +8,14 @@ import {
   offersSignInAgain,
   type PlanAccount,
   unusedCopies,
-} from "@dougbot/client/lib/ai-accounts";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { agentAi, aiStateOf } from "@dougbot/client/lib/no-ai";
-import { isPlanId, planOf, signInProviderOf } from "@dougbot/client/lib/plans";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import {
-  Button,
-  Dialog,
-  DialogBody,
-  DialogFooter,
-  Field,
-  Input,
-  Locked,
-  Menu,
-  MenuItem,
-  SettingNote,
-} from "@dougbot/ui";
+} from "@talos/client/lib/ai-accounts";
+import { computerNameOf } from "@talos/client/lib/computer";
+import { joinNames } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { agentAi, aiStateOf } from "@talos/client/lib/no-ai";
+import { isPlanId, planOf, signInProviderOf } from "@talos/client/lib/plans";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked, Menu, MenuItem, SettingNote } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

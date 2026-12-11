@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { en, ptBR } from "@dougbot/i18n";
+import { en, ptBR } from "@talos/i18n";
 import i18next from "i18next";
 import { voiceCreditsBody } from "../../src/features/voice/credits-words";
 import { creditsHref } from "../../src/features/wallet/logic";

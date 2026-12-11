@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { ApiError, type Me } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { ApiError, type Me } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   clockAt,
   dayLabel,
@@ -20,8 +20,8 @@ import {
   shortModel,
   timeLeft,
   whenAt,
-} from "@dougbot/client/lib/format";
-import { agentGrammar, isFeminineName } from "@dougbot/client/lib/grammar";
+} from "@talos/client/lib/format";
+import { agentGrammar, isFeminineName } from "@talos/client/lib/grammar";
 import {
   earlyAccessHeaders,
   earlyAccessState,
@@ -32,10 +32,10 @@ import {
   safeRedirect,
   settingUp,
   webUrl,
-} from "@dougbot/client/lib/guards";
-import { ONBOARDING_STEPS, stepIndex } from "@dougbot/client/lib/onboarding";
-import { can } from "@dougbot/client/lib/permissions";
-import { setupRow } from "@dougbot/client/lib/setup-checklist";
+} from "@talos/client/lib/guards";
+import { ONBOARDING_STEPS, stepIndex } from "@talos/client/lib/onboarding";
+import { can } from "@talos/client/lib/permissions";
+import { setupRow } from "@talos/client/lib/setup-checklist";
 import {
   addressesIn,
   emailsFrom,
@@ -44,9 +44,9 @@ import {
   parseAmount,
   passwordState,
   slugify,
-} from "@dougbot/client/lib/text";
-import { timeSpan } from "@dougbot/client/lib/threads";
-import { en, ptBR } from "@dougbot/i18n";
+} from "@talos/client/lib/text";
+import { timeSpan } from "@talos/client/lib/threads";
+import { en, ptBR } from "@talos/i18n";
 import type { TFunction } from "i18next";
 import { createBetterAuthClient } from "@/auth/better-auth";
 import { createI18n } from "@/i18n";
@@ -500,7 +500,7 @@ describe("the confirmation email", () => {
       );
     }
     expect(shown).toEqual([
-      "Sem conexão com o DougBot agora. Tente de novo em instantes.",
+      "Sem conexão com o TALOS agora. Tente de novo em instantes.",
       "Muitas tentativas. Espere alguns minutos e tente de novo.",
       "Não deu certo. Confira o que preencheu e tente de novo.",
     ]);

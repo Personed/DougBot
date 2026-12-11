@@ -125,7 +125,7 @@ const ASK = [
  * blinks, the bubble bobs); still with reduced motion.
  */
 export function AskPixels(props: { color?: AgentColor; eyes?: AgentEyes; className?: string }) {
-  // In DougBot the Doug asking (its "pedindo" face and bubble), not the pixel agent.
+  // In TALOS the Doug asking (its "pedindo" face and bubble), not the pixel agent.
   return PIXEL_ART ? (
     <PixelAsk {...props} />
   ) : (
@@ -177,7 +177,7 @@ function PixelAsk({
 
 /** The done card's agent: happy, idle, alive (still with reduced motion). Its size comes from CSS (64px). */
 export function HappyAgent(props: { color?: AgentColor; eyes?: AgentEyes; size?: number; className?: string }) {
-  // In DougBot the Doug, done and happy, not the pixel agent.
+  // In TALOS the Doug, done and happy, not the pixel agent.
   return PIXEL_ART ? (
     <PixelHappy {...props} />
   ) : (

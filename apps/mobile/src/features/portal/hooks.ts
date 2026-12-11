@@ -1,8 +1,8 @@
-import type { PlanCard } from "@dougbot/client";
-import { useAuthConfig, usePortalToSchedule, useSendForApproval } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName, portalErrorText } from "@dougbot/client/lib/portal";
-import { portalHere } from "@dougbot/client/lib/sidebar-items";
+import type { PlanCard } from "@talos/client";
+import { useAuthConfig, usePortalToSchedule, useSendForApproval } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { portalClientName, portalErrorText } from "@talos/client/lib/portal";
+import { portalHere } from "@talos/client/lib/sidebar-items";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";

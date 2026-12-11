@@ -1,4 +1,4 @@
-import type { Message, TeamAgentDraft, TeamPlan, TeamProposalCard, TeamTemplate } from "@dougbot/client";
+import type { Message, TeamAgentDraft, TeamPlan, TeamProposalCard, TeamTemplate } from "@talos/client";
 import {
   useAiStatus,
   useApplyTeamTemplate,
@@ -8,11 +8,11 @@ import {
   useMessages,
   useTeamCard,
   useTeamTemplates,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames, whenAt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand, RIGHT_HAND_DEFAULT } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames, whenAt } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand, RIGHT_HAND_DEFAULT } from "@talos/client/lib/right-hand";
 import {
   answerAfter,
   answerPicks,
@@ -29,8 +29,8 @@ import {
   teamRoutines,
   teamStatus,
   teamUndoable,
-} from "@dougbot/client/lib/team-plan";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/team-plan";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   AgentSticker,
   Button,
@@ -44,7 +44,7 @@ import {
   Spinner,
   Textarea,
   WAVE_SECONDS,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";

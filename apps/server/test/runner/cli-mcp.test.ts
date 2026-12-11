@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { parseCliMcpSnapshot } from "@dougbot/adapters/machine-protocol";
+import { parseCliMcpSnapshot } from "@talos/adapters/machine-protocol";
 import {
   CLAUDE_AI_MANAGE_URL,
   type CliMcpDeps,

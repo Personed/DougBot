@@ -1,5 +1,5 @@
-import type { BlockChange, useBlockValues } from "@dougbot/client";
-import type { BlockViewPart, ChecklistStatus, StudioVoter } from "@dougbot/ui/blocks/spec";
+import type { BlockChange, useBlockValues } from "@talos/client";
+import type { BlockViewPart, ChecklistStatus, StudioVoter } from "@talos/ui/blocks/spec";
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";

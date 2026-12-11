@@ -15,8 +15,8 @@ import {
   type SpeechEngine,
   SpeechError,
   speechEnginesFor,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, gt, gte, isNull, lte, notInArray, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, desc, eq, gt, gte, isNull, lte, notInArray, or, schema, sql } from "@talos/db";
 import { getAgent } from "./agents";
 import { type ArtifactDeps, createArtifact } from "./artifacts";
 import { recordAudit } from "./audit";
@@ -46,7 +46,7 @@ import { untrustedBlock } from "./untrusted";
 /**
  * External meeting bot engine (docs/adr/doug-0126-meeting-bot.md).
  *
- * - Strictly unidirectional pull (`dougbot -> meeting-egress -> meeting-bot`) with 30 s DB leases
+ * - Strictly unidirectional pull (`talos -> meeting-egress -> meeting-bot`) with 30 s DB leases
  *   outside the outbox, so 4 h calls never block `SIGUSR2` restart-hold.
  * - Zero provider keys in the browser container: sequential server-side STT via `SpeechSettings`
  *   with `local_only | chain` privacy control and 300 ms overlap deduplication.
@@ -65,7 +65,7 @@ export const MEETING_MAX_JOINS_PER_HOUR = 6;
 export const MEETING_MAX_SECONDS_PER_DAY = 8 * 3600;
 export const MEETING_LEASE_MS = 30_000;
 export const MEETING_EMPTY_ROOM_TIMEOUT_SEC = 120;
-export const MEETING_DEFAULT_DISPLAY_NAME = "DougBot Notes";
+export const MEETING_DEFAULT_DISPLAY_NAME = "TALOS Notes";
 const MEETING_URL_AAD = (orgId: string, sessionId: string) => `meeting-url|${orgId}|${sessionId}`;
 const ASYNC_POLLING_STT_PROVIDERS = new Set(["assemblyai", "soniox"]);
 const ACTIVE_EXCLUDED_STATES = [...MEETING_TERMINAL_STATES];
@@ -1567,7 +1567,7 @@ function meetingJoinTool(deps: MeetingDeps, pastedHashes: Set<string>): ToolDefi
   return {
     name: MEETING_JOIN_TOOL,
     description:
-      "Join an external Google Meet or Microsoft Teams call as a visible listen-only note-taker (`DougBot Notes`). Announces itself in the call chat with `notes stop` before capturing audio, streams live transcript segments to this conversation's card, and publishes structured minutes plus the full transcript to the Drive when finished. Only use when a person asks you to join a meeting.",
+      "Join an external Google Meet or Microsoft Teams call as a visible listen-only note-taker (`TALOS Notes`). Announces itself in the call chat with `notes stop` before capturing audio, streams live transcript segments to this conversation's card, and publishes structured minutes plus the full transcript to the Drive when finished. Only use when a person asks you to join a meeting.",
     scope: "",
     // Always asks via `asksByChoice` (even on "Nunca perguntar") unless the person directly pasted a meeting link in the trigger message.
     sensitive: pastedHashes.size === 0,

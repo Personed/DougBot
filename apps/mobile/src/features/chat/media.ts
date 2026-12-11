@@ -1,6 +1,6 @@
-import type { Message } from "@dougbot/client";
-import { MEDIA_AFTER_KEY, messageMediaOf } from "@dougbot/client/lib/media";
-import { masonryColumns } from "@dougbot/ui/media-grid";
+import type { Message } from "@talos/client";
+import { MEDIA_AFTER_KEY, messageMediaOf } from "@talos/client/lib/media";
+import { masonryColumns } from "@talos/ui/media-grid";
 
 /**
  * GIFs and stickers in chat (ADR 0091), the phone's pure rules: how big a GIF shows, when the sticker or GIF an agent

@@ -1,6 +1,6 @@
-import { type OrgDeletion, type OrgSummary, useClosingMe, useRestoreWorkspace } from "@dougbot/client";
-import { deletedByText, deletingText, restorable } from "@dougbot/client/lib/deletion";
-import { errorText } from "@dougbot/client/lib/errors";
+import { type OrgDeletion, type OrgSummary, useClosingMe, useRestoreWorkspace } from "@talos/client";
+import { deletedByText, deletingText, restorable } from "@talos/client/lib/deletion";
+import { errorText } from "@talos/client/lib/errors";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

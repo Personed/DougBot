@@ -1,4 +1,4 @@
-import type { AnswerCard, AnswerSource } from "@dougbot/ui/answer/cards";
+import type { AnswerCard, AnswerSource } from "@talos/ui/answer/cards";
 
 /**
  * Rich answers in the apps (docs/adr/doug-0054-rich-answers.md): a reply's cards and sources from its message

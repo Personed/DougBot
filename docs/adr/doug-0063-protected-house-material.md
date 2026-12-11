@@ -91,7 +91,7 @@ offered" for the published image, and makes §5's private repository the place t
 secret. The repository still holds the roster only.
 
 - **In the image.** A build with `.doug-texts/texts.json` in its context (git ignores the folder) copies it to
-  `/usr/local/share/dougbot/doug-team-texts.json`, outside the code tree, the web app and `FILES_DIR`
+  `/usr/local/share/talos/doug-team-texts.json`, outside the code tree, the web app and `FILES_DIR`
   (`packages/engine/scripts/doug-team-image.ts`), only when it is the bundle the cleaning made for the public image
   (next addendum). Without the file, or with one that is refused, the image carries none and the build goes on.
 - **At boot.** `DOUG_TEAM_TEXTS` unset: that file, when there. `off`: no team. Any other value: as before. A file
@@ -131,9 +131,9 @@ verify. While that is open they stay out of the public image. The roster still l
 
 ## Addendum 2026-12-06: servers without Docker carry the sealed texts too
 
-The desktop app's own server ("Run DougBot on this computer") and the native packages that `install.sh` lays down
+The desktop app's own server ("Run TALOS on this computer") and the native packages that `install.sh` lays down
 run the same server with no image around it. They read the texts only from `DOUG_TEAM_TEXTS` or
-`/usr/local/share/dougbot`, and neither existed there, so they never offered the Doug team. Nobody was told: the
+`/usr/local/share/talos`, and neither existed there, so they never offered the Doug team. Nobody was told: the
 server had no source, so it had no trouble to report.
 
 - **What goes in.** Only the sealed bundle (doug-0136), the one the published image carries, as
@@ -141,7 +141,7 @@ server had no source, so it had no trouble to report.
   refuses anything that isn't sealed). The folders are downloads and the desktop app's resources, so plain texts never
   go there.
 - **Where it comes from.** The release builds take it from the published image (`scripts/doug-texts-from-image.ts`:
-  the registry's anonymous pull, the layer that holds `/usr/local/share/dougbot/doug-team-texts.enc`, no Docker),
+  the registry's anonymous pull, the layer that holds `/usr/local/share/talos/doug-team-texts.enc`, no Docker),
   before `native-package.ts` in the desktop workflow and in the native release. An image without it leaves the build
   without the team, as before, with a warning in the run.
 - **Where the server looks.** `dougTeamTextsSource`: `DOUG_TEAM_TEXTS` first, then the image's sealed file, then the

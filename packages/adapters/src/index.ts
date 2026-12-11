@@ -142,7 +142,7 @@ export interface Adapters {
   /** A bot check before public forms (ADR 0075): Turnstile when both of its keys are set; null/absent = none. */
   humanCheck?: HumanCheck | null;
   /**
-   * GIF search (ADR 0091): GIPHY with `GIPHY_API_KEY`, or, on a server that isn't DougBot's own, the provider
+   * GIF search (ADR 0091): GIPHY with `GIPHY_API_KEY`, or, on a server that isn't TALOS's own, the provider
    * that follows the installation's key (`createKeyedGifs`), whose `available()` says whether it has one now;
    * null/absent = no GIFs.
    */
@@ -177,8 +177,8 @@ export interface Adapters {
    */
   zimMedia?: ZimMedia | null;
   /**
-   * DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §2): on a server without the wallet service's address and
-   * secret, the wallet and the house services through dougbot.app; null/absent = none (a `direct` or an `off` server).
+   * TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §2): on a server without the wallet service's address and
+   * secret, the wallet and the house services through talos.app; null/absent = none (a `direct` or an `off` server).
    */
   walletRelay?: WalletRelayClient | null;
 }

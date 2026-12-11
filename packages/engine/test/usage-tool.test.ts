@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import type { PlanUsage } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import type { PlanUsage } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   agentPlanUsage,
   createAgent,

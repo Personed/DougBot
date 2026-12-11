@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { createFakeWhatsAppGateway, createMemoryRateLimiter } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeWhatsAppGateway, createMemoryRateLimiter } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   answerWhatsAppChat,
   assertLiveVoiceAllowed,

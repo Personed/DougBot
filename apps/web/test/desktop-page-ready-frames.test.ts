@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -8,7 +8,7 @@ import { PAINT_FALLBACK_MS, pageReadyAfterPaint } from "../src/lib/desktop";
 /**
  * The app's cover leaves when the site says it painted. A window the system gives no frames (it counts it as covered
  * or hidden) never runs the two frames `pageReadyAfterPaint` waits: the signal goes after `PAINT_FALLBACK_MS` anyway,
- * or the cover stays over a page that is there ("O DougBot não abriu" until "Mostrar assim mesmo").
+ * or the cover stays over a page that is there ("O TALOS não abriu" until "Mostrar assim mesmo").
  */
 
 type Desk = { __agentesDesktop?: unknown; __TAURI_INTERNALS__?: unknown };

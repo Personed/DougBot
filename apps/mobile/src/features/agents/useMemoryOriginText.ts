@@ -1,4 +1,4 @@
-import type { Memory } from "@dougbot/client";
+import type { Memory } from "@talos/client";
 import { useTranslation } from "react-i18next";
 import { useMeId, useWhen } from "../shared/hooks";
 import { dayWord, memoryOrigin } from "./logic";

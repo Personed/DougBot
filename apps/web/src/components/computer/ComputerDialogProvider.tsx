@@ -1,7 +1,7 @@
-import type { Agent } from "@dougbot/client";
-import { useAllAgents } from "@dougbot/client/core-queries";
-import { type Seat, screenId } from "@dougbot/client/lib/seat";
-import { SeatContext } from "@dougbot/client/lib/seat-context";
+import type { Agent } from "@talos/client";
+import { useAllAgents } from "@talos/client/core-queries";
+import { type Seat, screenId } from "@talos/client/lib/seat";
+import { SeatContext } from "@talos/client/lib/seat-context";
 import { lazy, type ReactNode, Suspense, useCallback, useMemo, useState } from "react";
 import { useOrg } from "../org-context";
 import { type OpenComputer, OpenComputerContext, OpenedComputerContext } from "./open";

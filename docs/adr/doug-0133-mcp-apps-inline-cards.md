@@ -6,7 +6,7 @@ Status: accepted (2026-12-04). This instance's own; amends ADR 0016, 0019, 0113 
 
 MCP servers may ship an interactive view of a tool's result (MCP Apps, SEP-1865): the tool names a `ui://` resource
 of type `text/html;profile=mcp-app`, and a host runs that page in a frame and talks to it in JSON-RPC over
-`postMessage`. DougBot showed only the result's words. The page is third-party code, and what it shows comes from
+`postMessage`. TALOS showed only the result's words. The page is third-party code, and what it shows comes from
 third-party data, so it must get no more than a live block gets.
 
 ## Decision
@@ -69,7 +69,7 @@ The bridge speaks a subset of SEP-1865:
 
 | From the page | What happens |
 |---|---|
-| `ui/initialize` | Host info `DougBot`, protocol `2026-01-26`, theme, locale, `inline`, size |
+| `ui/initialize` | Host info `TALOS`, protocol `2026-01-26`, theme, locale, `inline`, size |
 | `ui/notifications/initialized` | `ui/notifications/tool-input`, then `tool-result`, once for each `ui/initialize`. A page that never says it gets them 1.5 s after the answer |
 | `ui/notifications/size-changed` | The frame's height, 24 to 8000 px. A shim measures pages that report none, and marks growth that only follows the frame's own (`100vh` and a margin), which isn't followed. As a backstop, a page growing by the very same step over 40 quick times in a row stops growing |
 | `ui/message` | A proposal: plain text, at most 4000 characters, control, format (invisible and reordering) characters removed. Right after the person's own click or tap inside the frame, one message for each, it goes into the conversation's message box, after what it holds. Otherwise it waits under the frame with a button. Where nothing can be written, it can be copied. It is never sent |

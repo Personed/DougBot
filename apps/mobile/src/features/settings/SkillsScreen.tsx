@@ -7,7 +7,7 @@ import type {
   SkillSkipped,
   SkillSourceUpdate,
   SkillVia,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   keys,
   useAgents,
@@ -22,11 +22,11 @@ import {
   useSkills,
   useSkillUsage,
   useSyncMarketplaceSkill,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes, SKILL_ASSET_MB, SKILL_TEXT_MB, SKILL_ZIP_BYTES, SKILL_ZIP_MB } from "@dougbot/client/lib/files";
-import { formatPercent, relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatBytes, SKILL_ASSET_MB, SKILL_TEXT_MB, SKILL_ZIP_BYTES, SKILL_ZIP_MB } from "@talos/client/lib/files";
+import { formatPercent, relativeTime } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
 import {
   changedByText,
   changesSinceLink,
@@ -53,9 +53,9 @@ import {
   skillUpdateWords,
   skillViaText,
   skippedSkillText,
-} from "@dougbot/client/lib/skills";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { diffLines } from "@dougbot/ui/diff";
+} from "@talos/client/lib/skills";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { diffLines } from "@talos/ui/diff";
 import { useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";

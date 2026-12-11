@@ -102,7 +102,7 @@ jobs:
         run: |
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
-          package=app.dougbot
+          package=app.talos
           if [ "$APP_VARIANT" != production ]; then package="$package.$APP_VARIANT"; fi
           if [ -z "$GOOGLE_SERVICES_BASE64" ] || [ "$GOOGLE_SERVICES_BASE64" = PLACEHOLDER ]; then
             echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set: this build gets no push on Android."
@@ -165,7 +165,7 @@ jobs:
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: app.dougbot
+          packageName: app.talos
           releaseFiles: apps/mobile/android/app/build/outputs/bundle/release/*.aab
           track: internal
           status: draft

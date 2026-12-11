@@ -1,12 +1,12 @@
-import type { PortalItem, PortalPlan } from "@dougbot/client";
-import { capitalize } from "@dougbot/client/lib/format";
+import type { PortalItem, PortalPlan } from "@talos/client";
+import { capitalize } from "@talos/client/lib/format";
 import {
   type PortalCalendarBy,
   type PortalCalendarEntry,
   portalCalendar,
   portalMonthName,
-} from "@dougbot/client/lib/portal";
-import { Button, monthGrid, Segmented, ymd } from "@dougbot/ui";
+} from "@talos/client/lib/portal";
+import { Button, monthGrid, Segmented, ymd } from "@talos/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { stageName } from "./stage";

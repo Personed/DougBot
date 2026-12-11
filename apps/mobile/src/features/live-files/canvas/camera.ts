@@ -281,7 +281,7 @@ export interface ArrowEndW {
   box: boolean;
 }
 
-/** An arrow from border to border along the line between its ends' middles (`arrowPath` of `@dougbot/live`). */
+/** An arrow from border to border along the line between its ends' middles (`arrowPath` of `@talos/live`). */
 export const arrowLineW = (from: ArrowEndW, to: ArrowEndW) => {
   "worklet";
   const ca = from.box ? { x: from.x + from.w / 2, y: from.y + from.h / 2 } : { x: from.x, y: from.y };

@@ -1,5 +1,5 @@
-import type { SandboxLauncher } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { SandboxLauncher } from "@talos/adapters";
+import type { Database } from "@talos/db";
 import { issueManagedMachine, listMachineRequests } from "./machine-provisioning";
 
 /**

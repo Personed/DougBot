@@ -10,7 +10,7 @@ import {
   searchSortFor,
   searchWords,
   typingOperator,
-} from "@dougbot/client/lib/search-filters";
+} from "@talos/client/lib/search-filters";
 import { Stack, useIsFocused } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

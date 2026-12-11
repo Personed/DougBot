@@ -1,4 +1,4 @@
-import { voiceClock } from "@dougbot/client/lib/voice";
+import { voiceClock } from "@talos/client/lib/voice";
 import type { AudioSource } from "expo-audio";
 import { memo, type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

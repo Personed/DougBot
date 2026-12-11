@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, isNull, or, type SQL, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, inArray, isNull, or, type SQL, schema, sql } from "@talos/db";
 import { maySql } from "./permissions";
 
 const { wikiPages, wikiLinks, channels, channelMembers, organizationMembers } = schema;

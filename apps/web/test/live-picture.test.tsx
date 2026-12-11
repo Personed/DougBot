@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { BrowserFrame } from "@dougbot/client";
+import type { BrowserFrame } from "@talos/client";
 import { act, cleanup, render } from "@testing-library/react";
 import { createRef, StrictMode } from "react";
 import { LivePicture } from "@/components/browser/LivePicture";

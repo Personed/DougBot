@@ -1,4 +1,4 @@
-import type { ConnectorDef } from "@dougbot/client";
+import type { ConnectorDef } from "@talos/client";
 import {
   keys,
   useAllAgents,
@@ -9,8 +9,8 @@ import {
   useMembers,
   useSkill,
   useSkills,
-} from "@dougbot/client";
-import { type Level, saveLevels } from "@dougbot/client/lib/access-levels";
+} from "@talos/client";
+import { type Level, saveLevels } from "@talos/client/lib/access-levels";
 import type { ComponentType } from "react";
 import { NEW_AGENT_STEPS_QUERY } from "./NewAgentDialog";
 import {
@@ -27,15 +27,15 @@ import {
 } from "./new-agent-resume";
 import "../team-plan.css";
 import "./new-agent-card.css";
-import { personalAllowed } from "@dougbot/client/lib/connected";
-import { errorText as failureText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { addsAgentsTo, can } from "@dougbot/client/lib/permissions";
-import { connectorName, scopeText } from "@dougbot/client/lib/scopes";
-import { skillsToGive } from "@dougbot/client/lib/skills";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { personalAllowed } from "@talos/client/lib/connected";
+import { errorText as failureText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { useHeldWhile } from "@talos/client/lib/hold";
+import { addsAgentsTo, can } from "@talos/client/lib/permissions";
+import { connectorName, scopeText } from "@talos/client/lib/scopes";
+import { skillsToGive } from "@talos/client/lib/skills";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   type AgentColor,
   agentTones,
@@ -56,7 +56,7 @@ import {
   randomAppearance,
   setGaze,
   spriteTone,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {

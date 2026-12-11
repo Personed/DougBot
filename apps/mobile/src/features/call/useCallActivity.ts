@@ -1,4 +1,4 @@
-import { brandName } from "@dougbot/i18n/brand";
+import { brandName } from "@talos/i18n/brand";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { leaveFaces, liveAgentColor, liveAgentOf } from "../live-activity/face";

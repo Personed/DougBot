@@ -1,4 +1,4 @@
-import { AGENT_COLORS, AGENT_SHAPES, type AgentAppearance, type AgentColor } from "@dougbot/tokens/look";
+import { AGENT_COLORS, AGENT_SHAPES, type AgentAppearance, type AgentColor } from "@talos/tokens/look";
 import type { CSSProperties } from "react";
 import { gradientOf } from "../agent/gradients";
 
@@ -20,10 +20,10 @@ export {
   type AgentShape,
   normalizeAppearance,
   pickedLook,
-} from "@dougbot/tokens/look";
+} from "@talos/tokens/look";
 
 /**
- * A random look ("Sortear") for the DougBot: a form, a color, eyes and an accessory it draws (IDENTIDADE.md §6), different
+ * A random look ("Sortear") for the TALOS: a form, a color, eyes and an accessory it draws (IDENTIDADE.md §6), different
  * from `current` when possible.
  */
 export function randomAppearance(current: AgentAppearance = {}, rand: () => number = Math.random): AgentAppearance {
@@ -47,7 +47,7 @@ export function randomAppearance(current: AgentAppearance = {}, rand: () => numb
   return roll();
 }
 
-/** What the bot draws differently (`OLHOS_DO_PICKER`, `ACESSORIOS_DO_PICKER` in `brand/dougbot-time.ts`). */
+/** What the bot draws differently (`OLHOS_DO_PICKER`, `ACESSORIOS_DO_PICKER` in `brand/talos-time.ts`). */
 const RANDOM_EYES = ["round", "dots", "wide", "sleepy"] as const;
 const RANDOM_ACCESSORIES = ["none", "headphones", "tie", "keys"] as const;
 

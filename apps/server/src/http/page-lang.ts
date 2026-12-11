@@ -1,6 +1,6 @@
 import { promisify } from "node:util";
 import { brotliCompress, constants, gzip, zstdCompress } from "node:zlib";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import type { AppLocale } from "@talos/i18n/locale";
 import type { Context } from "hono";
 import { pageLocale } from "./error-page";
 import { pickEncoding } from "./static-assets";

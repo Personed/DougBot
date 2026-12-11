@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/engine",
+  "name": "@talos/engine",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,13 +16,13 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@dougbot/adapters": "workspace:*",
-    "@dougbot/db": "workspace:*",
-    "@dougbot/i18n": "workspace:*",
-    "@dougbot/live": "workspace:*",
-    "@dougbot/providers": "workspace:*",
-    "@dougbot/tokens": "workspace:*",
-    "@dougbot/ui": "workspace:*",
+    "@talos/adapters": "workspace:*",
+    "@talos/db": "workspace:*",
+    "@talos/i18n": "workspace:*",
+    "@talos/live": "workspace:*",
+    "@talos/providers": "workspace:*",
+    "@talos/tokens": "workspace:*",
+    "@talos/ui": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@modelcontextprotocol/server": "2.3.1",
     "@resvg/resvg-wasm": "2.6.2",

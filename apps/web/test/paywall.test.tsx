@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AiStatus, Message, OrgStanding, TeamProposalCard } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { setDraftFor } from "@dougbot/client/lib/drafts";
+import type { AiStatus, Message, OrgStanding, TeamProposalCard } from "@talos/client";
+import { ApiError } from "@talos/client";
+import { setDraftFor } from "@talos/client/lib/drafts";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,
@@ -28,7 +28,7 @@ afterEach(() => {
 type State = ReturnType<typeof seedState>;
 
 const KEPT = "Guardei a sua mensagem";
-const PLANS = "Ver planos do DougBot";
+const PLANS = "Ver planos do TALOS";
 const HOLD: OrgStanding = { state: "hold", reason: "payment" };
 const BILLING = "https://billing.example.com";
 
@@ -86,7 +86,7 @@ describe("the wall", () => {
     // A title, one sentence and the button: what the plan brings waits behind the ⓘ beside the title.
     expect(card().querySelector(".rq__title b")?.textContent).toBe(KEPT);
     expect([...card().querySelectorAll("p:not(.rq__title)")].map((p) => p.textContent)).toEqual([
-      "Respondo aqui quando o workspace tiver um plano do DougBot.",
+      "Respondo aqui quando o workspace tiver um plano do TALOS.",
     ]);
     const about = within(card()).getByRole("button", { name: `Sobre ${KEPT}` });
     expect(about.closest(".rq__title")).toBeTruthy();
@@ -114,7 +114,7 @@ describe("the wall", () => {
     const state = held(seedState({ aiStatus: noAi(ADA_ID) }), HOLD, "member");
     state.messages.push(wall());
     await open(state);
-    expect(card().textContent).toContain("Respondo aqui quando um admin resolver o plano do DougBot.");
+    expect(card().textContent).toContain("Respondo aqui quando um admin resolver o plano do TALOS.");
     expect(card().querySelector(".ac-btn")).toBeNull();
   });
 
@@ -147,7 +147,7 @@ describe("the wall", () => {
     state.messages.push(wall());
     await open(state);
     expect(card().querySelector(".rq__note")?.textContent).toBe(
-      "Respondo aqui quando o pagamento do plano do DougBot passar.",
+      "Respondo aqui quando o pagamento do plano do TALOS passar.",
     );
     expect(within(card()).getByRole("button", { name: "Atualizar o pagamento" })).toBeTruthy();
   });
@@ -271,7 +271,7 @@ describe("what stays out of reach on a hold", () => {
         .getAllByRole("menuitem")
         .map((i) => i.textContent),
     ).toEqual(["Apagar"]);
-    expect(document.body.textContent).toContain("As chaves de API abrem com o plano do DougBot");
+    expect(document.body.textContent).toContain("As chaves de API abrem com o plano do TALOS");
   });
 
   test("Membros offers no invitation link that would open on a refusal", async () => {
@@ -341,7 +341,7 @@ describe("Doug's DM on a hold", () => {
     ]);
     expect(count()).toBe("0 de 4");
     const plan = row("Ligue o time.");
-    expect(plan.textContent).toContain("Com um plano do DougBot, os agentes começam a trabalhar.");
+    expect(plan.textContent).toContain("Com um plano do TALOS, os agentes começam a trabalhar.");
     expect(row("Conecte uma IA.").textContent).toContain("É o passo seguinte ao plano.");
     for (const waits of ["Conecte os apps do trabalho.", "Chame quem trabalha com você."])
       expect(row(waits).textContent).toContain("Abre com o plano.");

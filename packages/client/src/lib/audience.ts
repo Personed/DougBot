@@ -1,4 +1,4 @@
-import { planOf } from "@dougbot/providers/plans";
+import { planOf } from "@talos/providers/plans";
 import type { TFunction } from "i18next";
 import type {
   Agent,

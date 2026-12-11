@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The desktop app follows production (docs/adr/doug-0104-desktop-electron.md, addendum 2026-12-06). The app carries the
-# server's own files ("Run DougBot on this computer"), so a build cut days ago runs an older DougBot than the site. Run
-# by a timer on the machine that deploys (deploy/desktop/dougbot-desktop-auto.timer), this starts the Desktop
+# server's own files ("Run TALOS on this computer"), so a build cut days ago runs an older TALOS than the site. Run
+# by a timer on the machine that deploys (deploy/desktop/talos-desktop-auto.timer), this starts the Desktop
 # workflow's `auto` release when production runs code the newest desktop release doesn't carry:
 #
 #   1. the commit production runs, read from SITE_URL's /api/health (only a deployed, healthy commit is released);
@@ -13,16 +13,16 @@
 #      public repository's Releases.
 #
 # Needs `gh` signed in with `repo` and `workflow` on BUILD_REPO (a push whose commits change workflows needs it).
-# Environment: BUILD_REPO (owner/repo, required), OFFICIAL_REPO (default DougBotAPP/dougbot), SITE_URL (default
-# https://dougbot.app), MIN_HOURS (default 20), STATE_DIR (default ~/.cache/dougbot-desktop-auto), DRY_RUN=1 says
+# Environment: BUILD_REPO (owner/repo, required), OFFICIAL_REPO (default TALOSAPP/talos), SITE_URL (default
+# https://talos.app), MIN_HOURS (default 20), STATE_DIR (default ~/.cache/talos-desktop-auto), DRY_RUN=1 says
 # what it would do and changes nothing.
 set -euo pipefail
 
 BUILD_REPO=${BUILD_REPO:?BUILD_REPO=owner/repo of the repository that builds the desktop app}
-OFFICIAL_REPO=${OFFICIAL_REPO:-DougBotAPP/dougbot}
-SITE_URL=${SITE_URL:-https://dougbot.app}
+OFFICIAL_REPO=${OFFICIAL_REPO:-TALOSAPP/talos}
+SITE_URL=${SITE_URL:-https://talos.app}
 MIN_HOURS=${MIN_HOURS:-20}
-STATE_DIR=${STATE_DIR:-$HOME/.cache/dougbot-desktop-auto}
+STATE_DIR=${STATE_DIR:-$HOME/.cache/talos-desktop-auto}
 DRY_RUN=${DRY_RUN:-0}
 # What the desktop app carries: the server, the site, the app itself and the shared packages. The phone app, the
 # extension and the docs never reach it.
@@ -57,7 +57,7 @@ fi
 
 # 2. The newest release, its age and the main commit it was cut from.
 LAST=$(gh release list -R "$BUILD_REPO" --limit 30 --json tagName,createdAt,isDraft \
-  --jq '[.[] | select(.isDraft | not) | select(.tagName | startswith("dougbot-desktop-v"))] | first | "\(.tagName) \(.createdAt)"')
+  --jq '[.[] | select(.isDraft | not) | select(.tagName | startswith("talos-desktop-v"))] | first | "\(.tagName) \(.createdAt)"')
 if [ -n "$LAST" ] && [ "$LAST" != "null null" ]; then
   read -r LAST_TAG LAST_AT <<< "$LAST"
   AGE_H=$(( ($(date +%s) - $(date -d "$LAST_AT" +%s)) / 3600 ))

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { MediaApi, MediaTopup, WalletView } from "@dougbot/client";
+import type { MediaApi, MediaTopup, WalletView } from "@talos/client";
 import { act, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { PackPicker, useTopupReturnHere } from "@/components/wallet/PackPicker";
 import { createFakeApi } from "./fake-api";
@@ -66,7 +66,9 @@ describe("a recarga aberta nesta janela", () => {
         await r.services.queryClient.refetchQueries({ type: "active" });
       });
       await waitFor(() => expect(screen().queryByRole("status")).toBeNull());
-      expect(r.services.toasts.get().map((t) => t.text)).toContain("Pagamento aprovado: +3.000 créditos.");
+      await waitFor(() =>
+        expect(r.services.toasts.get().map((t) => t.text)).toContain("Pagamento aprovado: +3.000 créditos."),
+      );
     } finally {
       window.open = open;
     }

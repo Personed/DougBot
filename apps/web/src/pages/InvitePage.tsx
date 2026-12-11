@@ -1,9 +1,9 @@
-import type { AskToJoinResult, InvitationPreview } from "@dougbot/client";
-import { ApiError, invitationQuery, invitationStateQuery, keys, useAuthConfig, useMe } from "@dougbot/client";
-import { authErrorText, errorCode, errorText, invitedErrorText, knownErrorText } from "@dougbot/client/lib/errors";
-import { formatShortDate, joinNames } from "@dougbot/client/lib/format";
-import { INVITATION_MAIL_PARAM, signInPath } from "@dougbot/client/lib/guards";
-import { type HumanAction, type HumanCheck, withHumanCheck } from "@dougbot/client/lib/human-check";
+import type { AskToJoinResult, InvitationPreview } from "@talos/client";
+import { ApiError, invitationQuery, invitationStateQuery, keys, useAuthConfig, useMe } from "@talos/client";
+import { authErrorText, errorCode, errorText, invitedErrorText, knownErrorText } from "@talos/client/lib/errors";
+import { formatShortDate, joinNames } from "@talos/client/lib/format";
+import { INVITATION_MAIL_PARAM, signInPath } from "@talos/client/lib/guards";
+import { type HumanAction, type HumanCheck, withHumanCheck } from "@talos/client/lib/human-check";
 import {
   ANSWER_POLL_MS,
   askView,
@@ -12,9 +12,9 @@ import {
   JOIN_NOTE_MAX,
   sendsEmail,
   typedCode,
-} from "@dougbot/client/lib/join-requests";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { phoneOf } from "@dougbot/client/lib/machines";
+} from "@talos/client/lib/join-requests";
+import { legalLinkFor } from "@talos/client/lib/legal-links";
+import { phoneOf } from "@talos/client/lib/machines";
 import {
   emailTypoFix,
   isEmail,
@@ -22,20 +22,9 @@ import {
   nameIsPassword,
   passwordState,
   webmailOf,
-} from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import {
-  Button,
-  cx,
-  type Expression,
-  Field,
-  Icon,
-  Input,
-  Locked,
-  overLimit,
-  PixelSpinner,
-  Textarea,
-} from "@dougbot/ui";
+} from "@talos/client/lib/text";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, cx, type Expression, Field, Icon, Input, Locked, overLimit, PixelSpinner, Textarea } from "@talos/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type KeyboardEvent, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
@@ -194,7 +183,7 @@ function InviteScreen({
 /** The host: the workspace's first agent, as it looks there; the product's own face when it has none. */
 function Host({ agent, expression, busy }: { agent?: Agentish | null; expression?: Expression; busy?: boolean }) {
   const state = busy ? "writing" : undefined;
-  if (!agent) return <AgentAvatar name="DougBot" size="lg" expression={expression} state={state} />;
+  if (!agent) return <AgentAvatar name="TALOS" size="lg" expression={expression} state={state} />;
   return <AgentAvatar name={agent.name} appearance={lookOf(agent)} size="lg" expression={expression} state={state} />;
 }
 

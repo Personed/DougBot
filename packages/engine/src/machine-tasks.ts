@@ -11,12 +11,12 @@ import {
   TASK_LIMITS,
   TASKS_PROTOCOL,
   type TaskExecutor,
-} from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import type { AppLocale } from "@dougbot/i18n/locale";
-import { serverText } from "@dougbot/i18n/server";
-import { isAutoModel } from "@dougbot/providers";
-import { autoPlanModel, claudeCodeModel, planOf } from "@dougbot/providers/plans";
+} from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
+import type { AppLocale } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
+import { isAutoModel } from "@talos/providers";
+import { autoPlanModel, claudeCodeModel, planOf } from "@talos/providers/plans";
 import { getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { createAgentRuns, eligibleChannelAgents } from "./dispatch";

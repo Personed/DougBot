@@ -88,7 +88,7 @@ test("compressJson prefers zstd when accepted and respects q=0 fallback to gzip"
 });
 
 test("createLocalizedPage negotiates br -> zstd -> gzip -> plain and respects q weights", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "dougbot-page-lang-zstd-"));
+  const dir = mkdtempSync(join(tmpdir(), "talos-page-lang-zstd-"));
   try {
     const html = `<!doctype html><html lang="en"><body>${"hello ".repeat(300)}</body></html>`;
     const file = join(dir, "index.html");

@@ -57,17 +57,17 @@ describe("the site's messages", () => {
 
 describe("the server's address", () => {
   test("what a person types becomes an origin", () => {
-    expect(serverOrigin("dougbot.app")).toBe("https://dougbot.app");
-    expect(serverOrigin(" https://dougbot.app/org/x?y=1 ")).toBe("https://dougbot.app");
+    expect(serverOrigin("talos.app")).toBe("https://talos.app");
+    expect(serverOrigin(" https://talos.app/org/x?y=1 ")).toBe("https://talos.app");
     expect(serverOrigin("localhost:3000")).toBe("http://localhost:3000");
     expect(serverOrigin("http://192.168.0.10:3000")).toBe("http://192.168.0.10:3000");
-    expect(serverOrigin("ftp://dougbot.app")).toBeNull();
+    expect(serverOrigin("ftp://talos.app")).toBeNull();
     expect(serverOrigin("doug")).toBeNull();
     expect(serverOrigin("")).toBeNull();
   });
   test("the permission pattern has no port", () => {
     expect(originPattern("http://localhost:3000")).toBe("http://localhost/*");
-    expect(originPattern("https://dougbot.app")).toBe("https://dougbot.app/*");
+    expect(originPattern("https://talos.app")).toBe("https://talos.app/*");
   });
 });
 

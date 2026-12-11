@@ -1,4 +1,4 @@
-import type { AgentSetupResult, MachineAccountKind } from "@dougbot/client";
+import type { AgentSetupResult, MachineAccountKind } from "@talos/client";
 import {
   keys,
   useAgentStatuses,
@@ -9,9 +9,9 @@ import {
   useModels,
   usePlatformKey,
   useSetupPreview,
-} from "@dougbot/client";
-import { setupResultLine } from "@dougbot/client/lib/agent-setup";
-import { ownSignInTitle } from "@dougbot/client/lib/ai-accounts";
+} from "@talos/client";
+import { setupResultLine } from "@talos/client/lib/agent-setup";
+import { ownSignInTitle } from "@talos/client/lib/ai-accounts";
 import {
   movers,
   type QuotaTarget,
@@ -19,11 +19,11 @@ import {
   type StuckAgent,
   stuckAgents,
   targetHelps,
-} from "@dougbot/client/lib/no-quota";
-import { can } from "@dougbot/client/lib/permissions";
-import { usageWhen } from "@dougbot/client/lib/plan-usage";
-import { modelChoices, usableModels } from "@dougbot/client/lib/providers";
-import { Button, Card, Checkbox, GroupHeading, Icon, Locked, OptionList, ProviderLogo, SettingNote } from "@dougbot/ui";
+} from "@talos/client/lib/no-quota";
+import { can } from "@talos/client/lib/permissions";
+import { usageWhen } from "@talos/client/lib/plan-usage";
+import { modelChoices, usableModels } from "@talos/client/lib/providers";
+import { Button, Card, Checkbox, GroupHeading, Icon, Locked, OptionList, ProviderLogo, SettingNote } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useState } from "react";

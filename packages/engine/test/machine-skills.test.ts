@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { COMPUTER_SKILLS_PROTOCOL } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { COMPUTER_SKILLS_PROTOCOL } from "@talos/adapters";
+import { schema } from "@talos/db";
 import {
   computerSkills,
   ForbiddenError,

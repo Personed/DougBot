@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { keys, type StoragePlatform } from "@dougbot/client";
+import { keys, type StoragePlatform } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, type FakeState, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { createMockStorage } from "./fakes/storage";
@@ -88,7 +88,7 @@ describe("Configurações → Armazenamento", () => {
     expect(s.textContent?.indexOf("Este servidor")).toBe(0);
     expect(text(server.closest("label"))).toBe("Este servidorOs arquivos ficam no disco dele.Nenhum arquivo");
     // Our storage is the Cloud's: never said where the server is someone's own.
-    expect(s.textContent).not.toMatch(/nosso armazenamento|Armazenamento do DougBot/);
+    expect(s.textContent).not.toMatch(/nosso armazenamento|Armazenamento do TALOS/);
     // No native Google Drive or OneDrive is coming (they connect through Conectores): never promised here.
     expect(
       within(s)
@@ -118,15 +118,15 @@ describe("Configurações → Armazenamento", () => {
     expect(within(section()).queryByRole("button", { name: "Mostrar a pasta" })).toBeNull();
   });
 
-  test("on the Cloud, DougBot storage keeps its words", async () => {
+  test("on the Cloud, TALOS storage keeps its words", async () => {
     const api = createFakeApi(seedState());
     fakeMachinesOf.get(api)?.setSetup({ state: "ready", machineId: "machine_1" });
     await renderApp(`/org/${ORG_ID}/settings/storage`, { api });
     await settle(5);
-    const ours = within(section()).getByRole("radio", { name: /Armazenamento do DougBot/ });
+    const ours = within(section()).getByRole("radio", { name: /Armazenamento do TALOS/ });
     expect(ours.getAttribute("aria-checked")).toBe("true");
     expect(text(ours.closest("label"))).toBe(
-      "Armazenamento do DougBotSeus arquivos ficam no nosso armazenamento, separados por workspace.Nenhum arquivo",
+      "Armazenamento do TALOSSeus arquivos ficam no nosso armazenamento, separados por workspace.Nenhum arquivo",
     );
     expect(section().textContent).not.toContain("Este servidor");
   });
@@ -477,7 +477,7 @@ describe("Configurações → Armazenamento", () => {
     expect(linesOf(ownStorage())).toEqual(["Cloudflare R2 · acme-instavel", "2 GB de arquivos"]);
   });
 
-  test("switch back to this server after confirming, or to DougBot storage on the Cloud", async () => {
+  test("switch back to this server after confirming, or to TALOS storage on the Cloud", async () => {
     const back = async (cloud: boolean) => {
       cleanup();
       const api = createFakeApi(seedState());
@@ -502,11 +502,11 @@ describe("Configurações → Armazenamento", () => {
 
     await back(true);
     expect(section().textContent).toContain(
-      "Copia para o seu bucket os arquivos que o armazenamento do DougBot ainda guarda.",
+      "Copia para o seu bucket os arquivos que o armazenamento do TALOS ainda guarda.",
     );
-    await click(within(section()).getByRole("button", { name: "Voltar para o armazenamento do DougBot" }));
-    const cloud = screen().getByRole("dialog", { name: "Voltar para o armazenamento do DougBot?" });
-    expect(cloud.textContent).toContain("Novos arquivos voltam para o armazenamento do DougBot.");
+    await click(within(section()).getByRole("button", { name: "Voltar para o armazenamento do TALOS" }));
+    const cloud = screen().getByRole("dialog", { name: "Voltar para o armazenamento do TALOS?" });
+    expect(cloud.textContent).toContain("Novos arquivos voltam para o armazenamento do TALOS.");
   });
 });
 

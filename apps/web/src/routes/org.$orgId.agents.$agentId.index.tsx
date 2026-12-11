@@ -1,4 +1,4 @@
-import { agentSearch } from "@dougbot/client/lib/agent-tabs";
+import { agentSearch } from "@talos/client/lib/agent-tabs";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Main } from "@/components/Main";
 import { AgentPage } from "@/pages/AgentPage";

@@ -1,10 +1,10 @@
-import type { RateLimiter, ZimMedia, ZimMediaTransport } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import type { WalletCharges } from "@dougbot/engine/wallet/charges";
-import type { DougWallet } from "@dougbot/engine/wallet/doug-wallet";
-import { isUuid, relayWalletKey, type WalletRelayInstallation } from "@dougbot/engine/wallet/relay";
-import type { WalletServiceId } from "@dougbot/engine/wallet/services";
+import type { RateLimiter, ZimMedia, ZimMediaTransport } from "@talos/adapters";
+import type { Config } from "@talos/config";
+import type { Database } from "@talos/db";
+import type { WalletCharges } from "@talos/engine/wallet/charges";
+import type { DougWallet } from "@talos/engine/wallet/doug-wallet";
+import { isUuid, relayWalletKey, type WalletRelayInstallation } from "@talos/engine/wallet/relay";
+import type { WalletServiceId } from "@talos/engine/wallet/services";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { apiError } from "../../http/errors";
@@ -17,7 +17,7 @@ import type { WalletRelayVoiceDeps } from "./voice";
 import type { WalletRelayWebDeps } from "./web";
 
 /**
- * What a service router of DougBot's wallet relay needs (docs/adr/doug-0135-doug-wallet.md §5), so each one is small:
+ * What a service router of TALOS's wallet relay needs (docs/adr/doug-0135-doug-wallet.md §5), so each one is small:
  * who is calling and for which workspace's wallet, whether that wallet can pay, and the relay's refusals. Every router
  * gets the same `WalletRelayDeps`. Nothing of a request or an answer is logged or stored: only what a call cost, by
  * `charges.charge`.
@@ -70,7 +70,7 @@ export type WalletRelayEnv = {
   Variables: {
     deps: WalletRelayDeps;
     installation: WalletRelayInstallation;
-    /** The workspace that pays (`x-dougbot-org`), set by `requireOrg`. */
+    /** The workspace that pays (`x-talos-org`), set by `requireOrg`. */
     orgId: string;
     /** Its wallet's key at the wallet service: `relayWalletKey(installation, workspace)`. */
     wallet: string;
@@ -91,10 +91,10 @@ export function relayError(
   return apiError(c, status, code, message, params);
 }
 
-/** The workspace that pays, from `x-dougbot-org`: 400 `invalid_org` without a uuid there. */
+/** The workspace that pays, from `x-talos-org`: 400 `invalid_org` without a uuid there. */
 export const requireOrg: MiddlewareHandler<WalletRelayEnv> = async (c, next) => {
-  const orgId = c.req.header("x-dougbot-org") ?? "";
-  if (!isUuid(orgId)) return relayError(c, 400, "invalid_org", "x-dougbot-org must be the workspace's uuid");
+  const orgId = c.req.header("x-talos-org") ?? "";
+  if (!isUuid(orgId)) return relayError(c, 400, "invalid_org", "x-talos-org must be the workspace's uuid");
   c.set("orgId", orgId);
   c.set("wallet", relayWalletKey(c.get("installation").id, orgId));
   await next();

@@ -11,7 +11,7 @@ import {
   useMembers,
   useSkillAction,
   useSkills,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   actionCardOf,
   connectAppDone,
@@ -19,16 +19,16 @@ import {
   installSkillDone,
   inviteDone,
   skillUpdateState,
-} from "@dougbot/client/lib/action-cards";
-import { APP_PAGES, appPagePath } from "@dougbot/client/lib/app-pages";
-import { slotText } from "@dougbot/client/lib/calendar";
-import { connectedItems } from "@dougbot/client/lib/connected";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { hostOf } from "@dougbot/client/lib/import/shared";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { calmChat, simpleScreens } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client/lib/action-cards";
+import { APP_PAGES, appPagePath } from "@talos/client/lib/app-pages";
+import { slotText } from "@talos/client/lib/calendar";
+import { connectedItems } from "@talos/client/lib/connected";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames } from "@talos/client/lib/format";
+import { hostOf } from "@talos/client/lib/import/shared";
+import { can } from "@talos/client/lib/permissions";
+import { connectorName } from "@talos/client/lib/scopes";
+import { calmChat, simpleScreens } from "@talos/client/lib/simple-mode";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { webPathOpensHere } from "@/lib/store";

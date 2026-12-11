@@ -355,7 +355,7 @@ describe("the living agent symbol", () => {
     expect(thinking?.className).toContain("ac-avatar--thinking");
     expect(thinking?.className).toContain("ac-avatar--running");
     expect(writing?.className).toContain("ac-avatar--writing");
-    // DougBot draws an agent as its bot by code (IDENTIDADE.md §7), not the pixel engine's canvas.
+    // TALOS draws an agent as its bot by code (IDENTIDADE.md §7), not the pixel engine's canvas.
     expect(writing?.querySelector(PIXEL_ART ? "canvas.ac-avatar__canvas" : ".ac-bot")).not.toBeNull();
     expect(person?.textContent).toBe("W");
     expect(person?.querySelector(".ac-avatar__badge .ac-presence")?.getAttribute("data-presence")).toBe("online");
@@ -389,13 +389,13 @@ describe("the presence badge (ADR 0084)", () => {
       ]);
     }
     expect(sm?.querySelector(".ac-avatar__badge")?.getAttribute("title")).toBe("Ocupado");
-    // An agent is its DougBot (IDENTIDADE.md §7): its state is drawn in the bot, and its small dot says it too.
+    // An agent is its TALOS (IDENTIDADE.md §7): its state is drawn in the bot, and its small dot says it too.
     expect(agent?.querySelector(".ac-avatar__badge [data-presence='online']")).toBeTruthy();
     expect(agent?.getAttribute("data-estado")).toBe("ok");
     expect(none?.querySelector(".ac-avatar__badge")).toBeNull();
   });
 
-  test.skipIf(PIXEL_ART)("DougBot: renders smooth span dots instead of 11×11 pixel SVGs", () => {
+  test.skipIf(PIXEL_ART)("TALOS: renders smooth span dots instead of 11×11 pixel SVGs", () => {
     const { container } = render(
       <>
         <PresenceBadge presence="busy" />

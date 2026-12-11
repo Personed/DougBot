@@ -1,5 +1,5 @@
-import type { HelpBlock } from "@dougbot/i18n/help";
-import { Logo, Select } from "@dougbot/ui";
+import type { HelpBlock } from "@talos/i18n/help";
+import { Logo, Select } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,7 +12,7 @@ import "./legal.css";
 import "./docs.css";
 
 /**
- * DougBot's docs (`/docs`, `/docs/<page>`), public: the help pages of `@/docs/doug-docs` in the reader's language,
+ * TALOS's docs (`/docs`, `/docs/<page>`), public: the help pages of `@/docs/doug-docs` in the reader's language,
  * with the menu of every page beside them. Without `slug`, the list of pages.
  */
 export function DocsPage({ slug }: { slug?: DocSlug }) {

@@ -1,4 +1,4 @@
-import { HOUSE_VOICE_SAMPLE_RATE, type HouseVoiceTokens, houseVoiceCost } from "@dougbot/providers/live-voice";
+import { HOUSE_VOICE_SAMPLE_RATE, type HouseVoiceTokens, houseVoiceCost } from "@talos/providers/live-voice";
 
 /**
  * The house voice's session (docs/adr/doug-0036-house-voice.md): Qwen Audio 3.1 Realtime Flash, which speaks OpenAI
@@ -89,7 +89,7 @@ export const START_CUE = "(The call just connected. Begin now, as your instructi
 const MAX_ADDED_CHARS = 6000;
 
 /**
- * The base instructions a session takes, at most. The largest DougBot builds is a meeting's (`callInstructions` with
+ * The base instructions a session takes, at most. The largest TALOS builds is a meeting's (`callInstructions` with
  * every field at its own cut: about 41,000 characters); past this the end is cut. The wallet relay refuses anything
  * longer than `HOUSE_INSTRUCTIONS_MAX_CHARS` (docs/adr/doug-0135-doug-wallet.md §8.2), so a session never sends it.
  */

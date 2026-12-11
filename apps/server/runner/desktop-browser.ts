@@ -2,7 +2,7 @@ import type { EventEmitter } from "node:events";
 import { chmodSync, chownSync, rmSync, statSync } from "node:fs";
 import { createConnection, createServer, type Server, type Socket } from "node:net";
 import path from "node:path";
-import type { MachineErrorCode } from "@dougbot/adapters/machine-protocol";
+import type { MachineErrorCode } from "@talos/adapters/machine-protocol";
 import { BROWSER_ICON, NOTE_ICON, NOTE_WM_CLASS, WAIT_WM_CLASS } from "./desktop-look";
 import { toMachineError } from "./errors";
 import { spawn } from "./spawn";
@@ -193,8 +193,8 @@ function ask(socket: string, installing: () => void, timeoutMs: number): Promise
         else if (line.startsWith("error ")) return finish(REASONS.get(line.slice("error ".length)) ?? AGAIN);
       }
     });
-    conn.on("error", () => finish("DougBot isn't running on this computer right now. Try again in a minute."));
-    conn.on("close", () => finish("DougBot stopped before it opened. Try again in a minute."));
+    conn.on("error", () => finish("TALOS isn't running on this computer right now. Try again in a minute."));
+    conn.on("close", () => finish("TALOS stopped before it opened. Try again in a minute."));
   });
 }
 

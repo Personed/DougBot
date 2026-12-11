@@ -14,8 +14,8 @@ import {
   type VoiceOut,
   VoiceOutError,
   WalletRelayError,
-} from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
 import { openSecret, sealSecret } from "./crypto";
 import { ValidationError } from "./errors";
 import type { DougWallet } from "./wallet/doug-wallet";
@@ -23,7 +23,7 @@ import type { DougWallet } from "./wallet/doug-wallet";
 const { instanceSecrets } = schema;
 
 /**
- * Which engines turn voice into text on this server (ADR 0100). The environment sets them on DougBot's servers
+ * Which engines turn voice into text on this server (ADR 0100). The environment sets them on TALOS's servers
  * and may on any other; there, the installation's owner can also pick a provider and paste its key in Settings, kept
  * like the Jev key (ADR 0073): sealed, tried before it is kept, never returned. Read again behind a call once a minute
  * old, so a second replica sees a change, as the GIF key does.
@@ -59,7 +59,7 @@ export interface SpeechSettings {
   remove(): Promise<SpeechKeyView>;
   /**
    * The OpenAI key the owner saved here for voice messages, also good for GPT-Live calls (ADR doug-0006): one key
-   * for both. Null with another provider, no saved key, or on DougBot's servers (the environment's key is ours).
+   * for both. Null with another provider, no saved key, or on TALOS's servers (the environment's key is ours).
    */
   openaiKey(): Promise<{ key: string; hint: string } | null>;
 }
@@ -91,7 +91,7 @@ export function createSpeechSettings(deps: {
   keyWrapper: KeyWrapper;
   keyWrappers: KeyWrapper[];
   envEngines: SpeechEngine[];
-  /** DougBot's own servers read only the environment. */
+  /** TALOS's own servers read only the environment. */
   envOnly?: boolean;
   /** The wallet's engine (`createWalletSpeechEngine`), last in the chain; absent: none (a `direct` server, or no wallet). */
   walletEngine?: SpeechEngine | null;
@@ -274,7 +274,7 @@ interface RelayWords {
 
 /**
  * Speech paid by the workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.6), on a server that reaches the
- * wallet through DougBot's relay: one more engine, last in the chain, sending the recording to the relay, which
+ * wallet through TALOS's relay: one more engine, last in the chain, sending the recording to the relay, which
  * transcribes it with its own engines and charges the wallet by the length it measures. Its price and model are the
  * relay's hints (`GET services`), so what a recording cost is recorded as with any engine. A workspace whose wallet
  * isn't ready (no credits, speech switched off, the relay away) has no such engine: `availableFor` says so before, and
@@ -353,7 +353,7 @@ export const WALLET_SPEECH_MAX_TERMS = 100;
 
 /**
  * The WhatsApp agent's voice notes paid by the workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.6), on a
- * server with no ElevenLabs key of its own that reaches the wallet through DougBot's relay: `POST speech/speak` makes
+ * server with no ElevenLabs key of its own that reaches the wallet through TALOS's relay: `POST speech/speak` makes
  * the note with the relay's key and charges the wallet by its characters. It speaks only for a workspace whose wallet
  * is ready for `tts` (`availableFor`); its one voice is the default, since the voices are the relay's account's.
  */

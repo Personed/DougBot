@@ -1,5 +1,5 @@
-import { useAuthConfig } from "@dougbot/client/boot";
-import { APP_SERVICE_NAMES, passwordLinkCommands } from "@dougbot/client/lib/text";
+import { useAuthConfig } from "@talos/client/boot";
+import { APP_SERVICE_NAMES, passwordLinkCommands } from "@talos/client/lib/text";
 import { useTranslation } from "react-i18next";
 import { CommandBlock } from "@/components/command-block";
 

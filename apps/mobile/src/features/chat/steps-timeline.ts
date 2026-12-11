@@ -1,4 +1,4 @@
-import type { ToolItem, ToolLine } from "@dougbot/client/lib/work";
+import type { ToolItem, ToolLine } from "@talos/client/lib/work";
 
 /** One step on the steps sheet's line (rule 12 of the redesign): its words, a quiet line under them, where it stands. */
 export interface TimelineStep {

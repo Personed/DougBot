@@ -1,6 +1,6 @@
-import type { Config } from "@dougbot/config";
-import { DOUGBOT_FEED_PUBLIC_KEY } from "@dougbot/engine/marketplace/feed";
-import type { MarketplaceFeedSource } from "@dougbot/engine/marketplace/feed-client";
+import type { Config } from "@talos/config";
+import { TALOS_FEED_PUBLIC_KEY } from "@talos/engine/marketplace/feed";
+import type { MarketplaceFeedSource } from "@talos/engine/marketplace/feed-client";
 
 /**
  * Where this server's Marketplace feed comes from (docs/adr/doug-0151-marketplace-feed.md): its own database where it
@@ -25,7 +25,7 @@ export function marketplaceFeedSourceOf(
   return {
     kind: "remote",
     url: config.MARKETPLACE_FEED_URL,
-    publicKey: config.MARKETPLACE_FEED_PUBLIC_KEY ?? DOUGBOT_FEED_PUBLIC_KEY,
+    publicKey: config.MARKETPLACE_FEED_PUBLIC_KEY ?? TALOS_FEED_PUBLIC_KEY,
     publicUrl: config.PUBLIC_URL,
     ...(fetchImpl ? { fetch: fetchImpl } : {}),
   };

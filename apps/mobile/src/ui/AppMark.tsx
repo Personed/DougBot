@@ -1,10 +1,10 @@
-import { bodyTones } from "@dougbot/ui/agent/engine";
+import { bodyTones } from "@talos/ui/agent/engine";
 import { useId } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 /**
- * An integration app's mark (ADR 0251), as the web's and DougBot's `RoleMark`: the app's color in glass on a
+ * An integration app's mark (ADR 0251), as the web's and TALOS's `RoleMark`: the app's color in glass on a
  * person's tile shape (rounded square corner 30% of the side, never a role's circle), its initial in white.
  * Decorative: the app's name is always beside it.
  */

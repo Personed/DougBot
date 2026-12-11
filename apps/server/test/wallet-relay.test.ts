@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createZimMediaOver, WalletRelayError, type ZimMedia, ZimMediaError } from "@dougbot/adapters";
-import { loadConfig, testConfig } from "@dougbot/config";
-import { schema } from "@dougbot/db";
-import { createWalletCharges, relayWalletKey, setWalletRelayBlocked, WALLET_RELAY_LIMITS } from "@dougbot/engine";
+import { createZimMediaOver, WalletRelayError, type ZimMedia, ZimMediaError } from "@talos/adapters";
+import { loadConfig, testConfig } from "@talos/config";
+import { schema } from "@talos/db";
+import { createWalletCharges, relayWalletKey, setWalletRelayBlocked, WALLET_RELAY_LIMITS } from "@talos/engine";
 import { walletModeOf } from "../src/start";
 import { createWalletRelayPair, INSTALLATION_URL, type WalletRelayPair } from "./wallet-relay-harness";
 
-// DougBot's wallet relay end to end (docs/adr/doug-0135-doug-wallet.md §5): an installation registers on its own,
+// TALOS's wallet relay end to end (docs/adr/doug-0135-doug-wallet.md §5): an installation registers on its own,
 // reaches only its own workspaces' wallets, and its wallet through the relay answers what the direct one does.
 
 let pair: WalletRelayPair | null = null;
@@ -18,7 +18,7 @@ afterEach(async () => {
 const ORG = "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b";
 const OTHER_ORG = "0c0c0c0c-0c0c-4c0c-8c0c-0c0c0c0c0c0c";
 
-// A real installation, which reaches DougBot's relay without being told to.
+// A real installation, which reaches TALOS's relay without being told to.
 const installed = (env: Record<string, string> = {}) =>
   testConfig({ NODE_ENV: "production", PUBLIC_URL: "https://self.example", ...env });
 
@@ -30,16 +30,16 @@ describe("walletModeOf", () => {
     );
     expect(walletModeOf(config({}))).toBe("relay");
     expect(walletModeOf(config({ WALLET_RELAY_URL: "off" }))).toBe("off");
-    expect(walletModeOf(config({ PUBLIC_URL: "https://dougbot.app" }))).toBe("off");
+    expect(walletModeOf(config({ PUBLIC_URL: "https://talos.app" }))).toBe("off");
     expect(walletModeOf(config({ WALLET_RELAY_URL: "https://relay.example/api/wallet-relay/v1" }))).toBe("relay");
   });
 });
 
-// Test and development servers on this machine had registered themselves on DougBot's production relay
+// Test and development servers on this machine had registered themselves on TALOS's production relay
 // (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-05).
 describe("the relay's default by mode", () => {
-  const RELAY = "https://dougbot.app/api/wallet-relay/v1";
-  const env = { DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db", DOUGBOT_SECRET: "dev-secret-".padEnd(48, "x") };
+  const RELAY = "https://talos.app/api/wallet-relay/v1";
+  const env = { DATABASE_URL: "sqlite:////tmp/talos-config-test.db", TALOS_SECRET: "dev-secret-".padEnd(48, "x") };
 
   test("a test, a harness or `bun run dev` that doesn't ask for it reaches no relay: nothing registers", () => {
     for (const config of [
@@ -63,7 +63,7 @@ describe("the relay's default by mode", () => {
       expect(walletModeOf(config)).toBe("relay");
   });
 
-  test("a real installation reaches DougBot's relay without a word, one for this machine only too", () => {
+  test("a real installation reaches TALOS's relay without a word, one for this machine only too", () => {
     for (const PUBLIC_URL of ["https://chat.acme.com", "http://localhost:3000"]) {
       const config = loadConfig({ ...env, NODE_ENV: "production", PUBLIC_URL });
       expect(config.WALLET_RELAY_URL).toBe(RELAY);
@@ -117,7 +117,7 @@ describe("the relay's identity", () => {
     const [row] = await relay.db.select().from(schema.walletRelayInstallations);
     // Someone without its secret can't move it.
     const stranger = await relay.app.request("/services", {
-      headers: { authorization: `Bearer ${row?.id}.wrong`, "x-dougbot-public-url": "https://evil.example" },
+      headers: { authorization: `Bearer ${row?.id}.wrong`, "x-talos-public-url": "https://evil.example" },
     });
     expect(stranger.status).toBe(401);
     const [after] = await relay.db.select().from(schema.walletRelayInstallations);
@@ -182,7 +182,7 @@ describe("the relay's identity", () => {
     expect(again.known).toBe(false);
     expect(Object.keys(again).sort()).toEqual(["id", "known", "secret"]);
     const services = await relay.app.request("/services", {
-      headers: { authorization: `Bearer ${again.id}.${again.secret}`, "x-dougbot-public-url": INSTALLATION_URL },
+      headers: { authorization: `Bearer ${again.id}.${again.secret}`, "x-talos-public-url": INSTALLATION_URL },
     });
     expect(((await services.json()) as { known?: boolean }).known).toBeUndefined();
   });

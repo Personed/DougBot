@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { type AgentScope, DESKTOP_SIZE } from "@dougbot/adapters/machine-protocol";
+import { type AgentScope, DESKTOP_SIZE } from "@talos/adapters/machine-protocol";
 import BROWSER_BASE64 from "./assets/desktop-browser.png.b64" with { type: "text" };
 import FILES_BASE64 from "./assets/desktop-files.png.b64" with { type: "text" };
 import MARK_BASE64 from "./assets/desktop-mark.png.b64" with { type: "text" };
@@ -13,7 +13,7 @@ import { shQuote } from "./install-script";
 import { xmlEscape, xmlUnescape } from "./xml";
 
 /**
- * The agents' desktops' own look (ADR 0058 §15), in the DougBot identity: its wallpaper (the stage, the team behind
+ * The agents' desktops' own look (ADR 0058 §15), in the TALOS identity: its wallpaper (the stage, the team behind
  * the glass counter, the signature) and a dock of dark glass floating at the bottom center (the Doug, which opens the
  * apps menu, then Browser, Files and Terminal with the look's own icons; Browser with Chrome's own where Chrome is
  * installed, since it opens the agent's Chrome; then T3 Code on a programmer's desktop, ADR 0058 §15 addendum
@@ -486,9 +486,9 @@ const terminal = (home: string, bash: string | null) => `<?xml version="1.0" enc
   <property name="color-background" type="string" value="#0a0a0a"/>
   <property name="color-foreground" type="string" value="#ededed"/>
   <property name="color-cursor-use-default" type="bool" value="false"/>
-  <property name="color-cursor" type="string" value="#9cfa05"/>
+  <property name="color-cursor" type="string" value="#d97706"/>
   <property name="color-bold-use-default" type="bool" value="true"/>
-  <property name="color-palette" type="string" value="#1a1a1a;#f2555a;#9cfa05;#facc15;#60a5fa;#a78bfa;#22d3ee;#cfcfcf;#6b6b6b;#f6888c;#c5ff52;#fcdb5b;#90c0fc;#c1aefc;#64e0f3;#ededed"/>
+  <property name="color-palette" type="string" value="#1a1a1a;#f2555a;#d97706;#facc15;#60a5fa;#a78bfa;#22d3ee;#cfcfcf;#6b6b6b;#f6888c;#f59e0b;#fcdb5b;#90c0fc;#c1aefc;#64e0f3;#ededed"/>
 ${
   bash
     ? `  <property name="run-custom-command" type="bool" value="true"/>
@@ -531,7 +531,7 @@ const keeperAutostart = (home: string) =>
   [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=DougBot",
+    "Name=TALOS",
     "Comment=Lists the windows open on this desktop, to open them again after its computer restarted or moved",
     `Exec=python3 -I ${execArg(`${home}/${KEEPER_FILE}`)} ${execArg(`${home}/${KEEPER_SETTINGS}`)}`,
     "NoDisplay=true",

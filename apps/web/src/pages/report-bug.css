@@ -18,8 +18,8 @@
   --t3-sidebar: #fafafa;
   --t3-code: color-mix(in srgb, var(--t3-card) 90%, var(--t3-bg));
   --t3-radius: 0.5rem;
-  --t3-font: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
-  --t3-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --t3-font: -apple-system, BlinkMacSystemFont, "Geist Variable", Geist, "Segoe UI", system-ui, sans-serif;
+  --t3-mono: var(--font-mono);
 
   display: grid;
   grid-template-columns: 18rem minmax(0, 1fr) 17.5rem;

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
-import type { Config } from "@dougbot/config";
-import type { ServerBrowser } from "@dougbot/engine/web-task";
+import type { Config } from "@talos/config";
+import type { ServerBrowser } from "@talos/engine/web-task";
 import { createServerBrowser, findAgentBrowser } from "./driver";
 import { type BrowserProxyOptions, startBrowserProxy } from "./proxy";
 

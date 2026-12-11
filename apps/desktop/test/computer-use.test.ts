@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { COMPUTER_USE_STOP_PROTOCOL, type ComputerUseAgent } from "@dougbot/adapters/machine-protocol";
-import type { ControlAppUse, ControlBrowser } from "@dougbot/adapters/runner-control";
+import { COMPUTER_USE_STOP_PROTOCOL, type ComputerUseAgent } from "@talos/adapters/machine-protocol";
+import type { ControlAppUse, ControlBrowser } from "@talos/adapters/runner-control";
 import { computerUseView, sameComputerUse, speaksComputerUse } from "../src/control/computer-use";
 import type { Home } from "../src/control/store";
 

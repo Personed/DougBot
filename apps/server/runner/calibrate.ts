@@ -10,7 +10,7 @@ import {
   type CalibrationRun,
   isCalibrationArea,
   isCalibrationMode,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import AREAS from "./calibrate/dados/areas.json" with { type: "text" };
 import CALIBRATION from "./calibrate/dados/calibracao.json" with { type: "text" };
 import REFERENCES from "./calibrate/dados/referencias.json" with { type: "text" };

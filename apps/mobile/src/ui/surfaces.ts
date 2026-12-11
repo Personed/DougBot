@@ -3,7 +3,7 @@ import type { GlassRim } from "./glass-look";
 import type { Scheme } from "./palette";
 
 /**
- * The site's surfaces on the phone (dougbot.app's `doug.css`, round 3.1): pure, so they are unit-tested.
+ * The site's surfaces on the phone (talos.app's `doug.css`, round 3.1): pure, so they are unit-tested.
  *
  * - `panel`: a card that holds rows or a figure, one step above the stage, with its 1 px directional specular rim
  *   (the site's `.ac-card`).
@@ -66,22 +66,22 @@ const LIGHT_PILL: Surface = {
 
 const DARK_CHOSEN: Surface = {
   backgroundColor: "#141615",
-  borderColor: "rgba(156, 250, 5, 0.32)",
+  borderColor: "rgba(217, 119, 6, 0.32)",
   rim: {
-    borderTopColor: "rgba(184, 255, 51, 0.5)",
-    borderLeftColor: "rgba(156, 250, 5, 0.34)",
-    borderRightColor: "rgba(156, 250, 5, 0.22)",
-    borderBottomColor: "rgba(156, 250, 5, 0.18)",
+    borderTopColor: "rgba(255, 190, 51, 0.5)",
+    borderLeftColor: "rgba(217, 119, 6, 0.34)",
+    borderRightColor: "rgba(217, 119, 6, 0.22)",
+    borderBottomColor: "rgba(217, 119, 6, 0.18)",
   },
 };
 const LIGHT_CHOSEN: Surface = {
   backgroundColor: "#FFFFFF",
-  borderColor: "rgba(62, 107, 0, 0.35)",
+  borderColor: "rgba(107, 81, 0, 0.35)",
   rim: {
-    borderTopColor: "rgba(124, 200, 4, 0.55)",
-    borderLeftColor: "rgba(90, 160, 0, 0.34)",
-    borderRightColor: "rgba(62, 107, 0, 0.28)",
-    borderBottomColor: "rgba(62, 107, 0, 0.36)",
+    borderTopColor: "rgba(217, 119, 6, 0.55)",
+    borderLeftColor: "rgba(160, 123, 0, 0.34)",
+    borderRightColor: "rgba(107, 81, 0, 0.28)",
+    borderBottomColor: "rgba(107, 81, 0, 0.36)",
   },
 };
 
@@ -98,8 +98,8 @@ export const chosenBorder = (scheme: Scheme, radius: number): ViewStyle => surfa
 /** The lime's wash over a chosen card, from its top left corner (the site's radial light, as a gradient). */
 export const chosenWash = (scheme: Scheme): readonly [string, string] =>
   scheme === "dark"
-    ? ["rgba(156, 250, 5, 0.16)", "rgba(156, 250, 5, 0)"]
-    : ["rgba(124, 200, 4, 0.14)", "rgba(124, 200, 4, 0)"];
+    ? ["rgba(217, 119, 6, 0.16)", "rgba(217, 119, 6, 0)"]
+    : ["rgba(217, 119, 6, 0.14)", "rgba(217, 119, 6, 0)"];
 
 /** A panel's corner: rows and figures 24, small cards 20 (the site's `--db-r-4` and up). */
 export const PANEL_RADIUS = 24;

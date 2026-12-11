@@ -5,7 +5,7 @@ import {
   type DayEntry,
   dayEntries,
   sameDay,
-} from "@dougbot/client/lib/calendar";
+} from "@talos/client/lib/calendar";
 
 /**
  * Agenda on the phone (the redesign's Ferramentas tile and its "Agenda de hoje" widget, docs/adr/doug-0057-redesign-vidro-celular.md):

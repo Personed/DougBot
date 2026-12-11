@@ -1,13 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   approveFeedSubmission,
   buildFeedBody,
   checkFeedContent,
   createAgent,
   createOrganization,
-  DOUGBOT_FEED_PUBLIC_KEY,
   FeedError,
   feedSubmissionStatus,
   getAgent,
@@ -26,6 +25,7 @@ import {
   setFeedItemState,
   signFeed,
   submitListingToFeed,
+  TALOS_FEED_PUBLIC_KEY,
   updateAgent,
   ValidationError,
 } from "../src";
@@ -76,7 +76,7 @@ describe("the feed's signature", () => {
 
     const other = keyPair();
     expect(() => openFeed(signed, other.publicKey)).toThrow(FeedError);
-    expect(() => openFeed(signed, DOUGBOT_FEED_PUBLIC_KEY)).toThrow(FeedError);
+    expect(() => openFeed(signed, TALOS_FEED_PUBLIC_KEY)).toThrow(FeedError);
 
     const tampered = JSON.parse(Buffer.from(signed.body, "base64").toString("utf8"));
     tampered.items.push({ id: crypto.randomUUID() });
@@ -97,7 +97,7 @@ describe("the feed's signature", () => {
     expect(() => checkFeedContent(content, { secrets: true })).toThrow(ValidationError);
     const reserved = {
       ...content,
-      authorName: "DougBot",
+      authorName: "TALOS",
       payload: { slug: "fine", description: "", body: "Be kind." },
     };
     await expect(receiveFeedSubmission(f.db, { key: "k".repeat(40), content: reserved })).rejects.toThrow("reserved");

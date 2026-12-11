@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeErrorReporter } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { ProviderError, systemText } from "@dougbot/providers";
+import { createFakeErrorReporter } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { ProviderError, systemText } from "@talos/providers";
 import {
   addChannelMember,
   addRunStep,

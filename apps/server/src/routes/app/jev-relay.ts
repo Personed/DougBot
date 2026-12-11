@@ -1,7 +1,7 @@
-import { eq, schema } from "@dougbot/db";
-import { ConflictError, NotFoundError, ValidationError } from "@dougbot/engine/errors";
-import { grantJevTrial, JEV_TRIAL_DAYS, jevTrialOf } from "@dougbot/engine/jev-relay";
 import { createRoute, z } from "@hono/zod-openapi";
+import { eq, schema } from "@talos/db";
+import { ConflictError, NotFoundError, ValidationError } from "@talos/engine/errors";
+import { grantJevTrial, JEV_TRIAL_DAYS, jevTrialOf } from "@talos/engine/jev-relay";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, requireSession, security } from "./context";
 
@@ -47,8 +47,8 @@ const Granted = z
 const notServed = "404 where this server doesn't run the Jev relay (`JEV_RELAY_SERVE` with a Jev key of its own).";
 
 /**
- * The consent page's side of Jev's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), on DougBot's own site: a
- * signed-in DougBot account reads its week and starts it for the installation that sent it here.
+ * The consent page's side of Jev's courtesy week (docs/adr/doug-0105-jev-courtesy-relay.md), on TALOS's own site: a
+ * signed-in TALOS account reads its week and starts it for the installation that sent it here.
  */
 export function jevRelayAppRoutes(deps: AppDeps) {
   const { db, config } = deps;
@@ -83,7 +83,7 @@ export function jevRelayAppRoutes(deps: AppDeps) {
       path: "/jev-relay/grant",
       tags,
       summary: "Start this account's courtesy week of Jev for an installation, or hand it the one running",
-      description: `${notServed} Once per DougBot account and address: 409 \`jev_trial_ended\` after its 7 days, 409 \`email_not_verified\` before the address is confirmed. The installation that redeems the ticket becomes the only one calling with the week.`,
+      description: `${notServed} Once per TALOS account and address: 409 \`jev_trial_ended\` after its 7 days, 409 \`email_not_verified\` before the address is confirmed. The installation that redeems the ticket becomes the only one calling with the week.`,
       security,
       request: { body: body(Grant) },
       responses: {

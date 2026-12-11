@@ -7,15 +7,15 @@ import {
   useSettings,
   useSetWorkspaceApprovalsLevel,
   useUndoWhenAsks,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   APPROVALS_LEVELS,
   approvalsLevelOf,
   changesWhenAsks,
   ownApprovalsCount,
-} from "@dougbot/client/lib/approvals-level";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Checkbox, cx, Dialog, DialogBody, Field, InfoHint, OptionList, Textarea } from "@dougbot/ui";
+} from "@talos/client/lib/approvals-level";
+import { can } from "@talos/client/lib/permissions";
+import { Button, Checkbox, cx, Dialog, DialogBody, Field, InfoHint, OptionList, Textarea } from "@talos/ui";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

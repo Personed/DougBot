@@ -7,8 +7,8 @@
 // Logos: DOUG_LOGOS, by default the `logos` folder beside the clone.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createPostgresBlobStore } from "@dougbot/adapters";
-import { and, createDatabase, eq, schema } from "@dougbot/db";
+import { createPostgresBlobStore } from "@talos/adapters";
+import { and, createDatabase, eq, schema } from "@talos/db";
 import {
   createAgent,
   createChannel,
@@ -17,10 +17,10 @@ import {
   openPersonAgentDm,
   setAvatar,
   setChannelIcon,
-} from "@dougbot/engine";
+} from "@talos/engine";
 
 /**
- * The DougBot team (identidade/dougbot-identidade, §7) and a few free bots, with the trades that pick their forms, and
+ * The TALOS team (identidade/talos-identidade, §7) and a few free bots, with the trades that pick their forms, and
  * the states the shots show: run again, it adds who is missing and sets the roles. Without an AI in this pilot an
  * agent with nothing going on reads offline (asleep); background work (`agent_works` live, no run) reads at work, and
  * a run waiting on an approval reads as asking.

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Channel, OrgRole, OrgRoles, Person } from "@dougbot/client";
-import { audiencePatch } from "@dougbot/client/lib/audience";
-import { COMPUTERS_ROW, giveRole, newRoleInput, roleLock } from "@dougbot/client/lib/roles";
+import type { Channel, OrgRole, OrgRoles, Person } from "@talos/client";
+import { audiencePatch } from "@talos/client/lib/audience";
+import { COMPUTERS_ROW, giveRole, newRoleInput, roleLock } from "@talos/client/lib/roles";
 import { memberActions, withAddresses } from "../../src/features/members/logic";
 import {
   ADVANCED,

@@ -6,7 +6,7 @@ import {
   type BlockPipelineStepView,
   useBlockPipelineExecute,
   useBlockPipelinePlan,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   type BlockOpen,
   buildPipelineSteps,
@@ -14,7 +14,7 @@ import {
   type PipelineWords,
   pipelineWords,
   readPipelineState,
-} from "@dougbot/ui/blocks/spec";
+} from "@talos/ui/blocks/spec";
 import { randomUUID } from "expo-crypto";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

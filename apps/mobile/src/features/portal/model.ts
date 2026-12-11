@@ -15,8 +15,8 @@ import type {
   PortalStatus,
   PortalType,
   PortalWeek,
-} from "@dougbot/client";
-import { previewKindOfName } from "@dougbot/client/lib/files";
+} from "@talos/client";
+import { previewKindOfName } from "@talos/client/lib/files";
 import {
   isPortalProject,
   PORTAL_BOARD_COLUMNS,
@@ -31,13 +31,13 @@ import {
   portalTimeOf,
   portalWallIn,
   zoneToday,
-} from "@dougbot/client/lib/portal";
+} from "@talos/client/lib/portal";
 import type { IconName } from "@/ui/Icon";
 import type { PortalWords } from "./words";
 
 /**
  * The phone's approval portal (ADR 9001), pure: what each screen lists and in what order. The web's rules live in
- * `@dougbot/client/lib/portal`; this only shapes them for the phone's lists.
+ * `@talos/client/lib/portal`; this only shapes them for the phone's lists.
  */
 
 /** A client as a route segment: the portal's slug, never anything that could leave the path. */
@@ -358,13 +358,13 @@ export function boardPaint(dark: boolean): {
   slot: string;
 } {
   return {
-    board: dark ? "#C9CEC2" : "#E3E7DE",
-    list: "#141414",
-    card: "#212121",
-    edge: "#333333",
-    dot: "#55594F",
-    dotOn: "#0A0A0A",
-    hole: "rgba(10, 10, 10, 0.16)",
+    board: dark ? "#D4D4D8" : "#E4E4E7",
+    list: "#18181B",
+    card: "#27272A",
+    edge: "#3F3F46",
+    dot: "#71717A",
+    dotOn: "#09090B",
+    hole: "rgba(9, 9, 11, 0.16)",
     slot: "rgba(255, 255, 255, 0.08)",
   };
 }
@@ -380,35 +380,35 @@ export function glassBoardPaint(dark: boolean) {
   return dark
     ? {
         board: "transparent",
-        list: "#131415",
-        card: "#18191A",
-        cardTop: "#28292C",
+        list: "#18181B",
+        card: "#1F1F23",
+        cardTop: "#27272A",
         edge: "rgba(255, 255, 255, 0.07)",
         edgeTop: "rgba(255, 255, 255, 0.13)",
-        dot: "rgba(242, 243, 239, 0.22)",
-        dotOn: "#F2F3EF",
+        dot: "rgba(250, 250, 250, 0.22)",
+        dotOn: "#FAFAFA",
         hole: "rgba(255, 255, 255, 0.03)",
         holeEdge: "rgba(255, 255, 255, 0.14)",
         slot: "rgba(255, 255, 255, 0.04)",
         due: "rgba(255, 255, 255, 0.07)",
-        dueSoon: "#9CFA05",
+        dueSoon: "#F59E0B",
         count: "rgba(255, 255, 255, 0.07)",
       }
     : {
         board: "transparent",
-        list: "#F7F8F6",
+        list: "#F4F4F5",
         card: "#FFFFFF",
         cardTop: "#FFFFFF",
-        edge: "rgba(13, 14, 12, 0.08)",
-        edgeTop: "rgba(13, 14, 12, 0.05)",
-        dot: "rgba(13, 14, 12, 0.18)",
-        dotOn: "#0D0E0C",
-        hole: "rgba(13, 14, 12, 0.03)",
-        holeEdge: "rgba(13, 14, 12, 0.12)",
-        slot: "rgba(13, 14, 12, 0.04)",
-        due: "rgba(13, 14, 12, 0.06)",
-        dueSoon: "#B6F23A",
-        count: "rgba(13, 14, 12, 0.07)",
+        edge: "rgba(9, 9, 11, 0.08)",
+        edgeTop: "rgba(9, 9, 11, 0.05)",
+        dot: "rgba(9, 9, 11, 0.18)",
+        dotOn: "#09090B",
+        hole: "rgba(9, 9, 11, 0.03)",
+        holeEdge: "rgba(9, 9, 11, 0.12)",
+        slot: "rgba(9, 9, 11, 0.04)",
+        due: "rgba(9, 9, 11, 0.06)",
+        dueSoon: "#f2b33a",
+        count: "rgba(9, 9, 11, 0.07)",
       };
 }
 
@@ -418,22 +418,22 @@ export function glassBoardPaint(dark: boolean) {
  * The stage's word is always beside it, so the dot only adds.
  */
 const STAGE_DOT_DARK: Record<PortalColumn, string> = {
-  todo: "#6B6F6A",
+  todo: "#52525B",
   doing: "#C9CED3",
-  approval: "#C5FF52",
+  approval: "#F59E0B",
   adjusting: "#FFFFFF",
-  approved: "#9CFA05",
-  scheduled: "#84E407",
-  posted: "#4F7D10",
+  approved: "#D97706",
+  scheduled: "#B45309",
+  posted: "#7d6210",
 };
 const STAGE_DOT_LIGHT: Record<PortalColumn, string> = {
   ...STAGE_DOT_DARK,
-  doing: "#8D949C",
-  approval: "#9CFA05",
+  doing: "#71717A",
+  approval: "#D97706",
   adjusting: "#0D0E0C",
-  approved: "#7FD800",
-  scheduled: "#5FA800",
-  posted: "#3F6B00",
+  approved: "#d8a100",
+  scheduled: "#a88100",
+  posted: "#6b5000",
 };
 export const stageDot = (stage: PortalColumn, dark: boolean) => (dark ? STAGE_DOT_DARK : STAGE_DOT_LIGHT)[stage];
 
@@ -454,8 +454,8 @@ export function listSpan(cards: readonly { postOn: string | null }[]): { from: s
   return from && to ? { from, to } : null;
 }
 
-/** The date a card carried to another week takes: the web's and the phone's one rule (`@dougbot/client/lib/portal-week`). */
-export { weekMoveOf } from "@dougbot/client/lib/portal-week";
+/** The date a card carried to another week takes: the web's and the phone's one rule (`@talos/client/lib/portal-week`). */
+export { weekMoveOf } from "@talos/client/lib/portal-week";
 
 /** A day (`YYYY-MM-DD`, or with its time) as the card's badge says it: "3 dez", "3 Dec", with no dot or year. */
 export function shortDay(locale: string, date: string): string {
@@ -655,7 +655,7 @@ export function cardBadges(card: Pick<PlanCard, "checklist" | "comments" | "file
 /** A label's color, the web's (`[data-color]` in the portal's styles), the same in both themes. */
 export const LABEL_COLOR: Record<PortalLabelColor, string> = {
   // The brand's lime (the mockups' "Impulsionar"); the others are the team's own choices.
-  green: "#9CFA05",
+  green: "#D97706",
   mint: "#2bb39a",
   olive: "#7c8a2a",
   yellow: "#d9a406",
@@ -683,7 +683,7 @@ export const LABEL_INK: Record<PortalLabelColor, string> = {
 
 /** A card's kind as its first tag (the mockups' board): a reel on the lime, the rest in silver. */
 export const typeTag = (type: PortalType) =>
-  type === "reel" ? { fill: "#9CFA05", ink: "#0A0A0A" } : { fill: "#C9CED3", ink: "#0A0A0A" };
+  type === "reel" ? { fill: "#D97706", ink: "#0A0A0A" } : { fill: "#C9CED3", ink: "#0A0A0A" };
 
 /** A card's labels as the board names them, in the card's order; a label the board no longer has is left out. */
 export function cardLabels(card: Pick<PlanCard, "labels">, labels: readonly PortalLabel[]): PortalLabel[] {

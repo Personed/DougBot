@@ -10,7 +10,7 @@ The product already runs as one process in the small installation. Its concurren
 
 ## Decision
 
-Application storage is embedded SQLite, opened through `bun:sqlite` as one serialized connection and stored in the installation's unified data directory (`/app/data/dougbot.db` in the container). Platform files use `/app/data/files` when no object store is configured. The compose file mounts `/app/data` as the persistent volume.
+Application storage is embedded SQLite, opened through `bun:sqlite` as one serialized connection and stored in the installation's unified data directory (`/app/data/talos.db` in the container). Platform files use `/app/data/files` when no object store is configured. The compose file mounts `/app/data` as the persistent volume.
 
 Drizzle remains the data-access layer. PostgreSQL-shaped schema and raw SQL are kept where practical so the engine's data logic does not fork; the storage package translates the PostgreSQL constructs the application uses into SQLite and provides the small set of PostgreSQL functions those statements expect. New data-migration replay tied to the old PostgreSQL migration history is outside this storage build.
 

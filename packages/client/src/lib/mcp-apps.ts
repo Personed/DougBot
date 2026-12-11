@@ -5,7 +5,7 @@ import {
   MCP_APP_PROTOCOL,
   type McpAppInfo,
   type McpAppToolResult,
-} from "@dougbot/ui/mcp-apps";
+} from "@talos/ui/mcp-apps";
 import { BLOCK_VIEWPORT } from "./blocks";
 import { isolatedPage } from "./isolated-page";
 import { MCP_APP_SHIM } from "./mcp-app-shim";
@@ -244,7 +244,7 @@ export function createMcpAppBridge(app: McpAppInfo, host: () => McpAppHost, now:
       send: [
         result(id, {
           protocolVersion: MCP_APP_PROTOCOL,
-          hostInfo: { name: "DougBot", version: "1" },
+          hostInfo: { name: "TALOS", version: "1" },
           hostCapabilities: { openLinks: {}, message: { text: {} } },
           hostContext: {
             theme: seen.theme,

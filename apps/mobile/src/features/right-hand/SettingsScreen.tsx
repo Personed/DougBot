@@ -14,16 +14,16 @@ import {
   useUpdateAgent,
   useUpdateSettings,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { agentsReach, audienceOf, audiencePatch } from "@dougbot/client/lib/audience";
-import { modelRows } from "@dougbot/client/lib/brain-picker";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { brainPlan } from "@dougbot/client/lib/plans";
-import { AUTO } from "@dougbot/client/lib/providers";
-import { mineStatus, RIGHT_HAND_POWERS, rightHandNoComputer, rightHandOf } from "@dougbot/client/lib/right-hand";
-import { type LodiPrefsPatch, type LodiSwitch, teamWeekOn } from "@dougbot/client/lib/right-hand-prefs";
-import { dayText, hourText } from "@dougbot/client/lib/team-week";
+} from "@talos/client";
+import { agentsReach, audienceOf, audiencePatch } from "@talos/client/lib/audience";
+import { modelRows } from "@talos/client/lib/brain-picker";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
+import { brainPlan } from "@talos/client/lib/plans";
+import { AUTO } from "@talos/client/lib/providers";
+import { mineStatus, RIGHT_HAND_POWERS, rightHandNoComputer, rightHandOf } from "@talos/client/lib/right-hand";
+import { type LodiPrefsPatch, type LodiSwitch, teamWeekOn } from "@talos/client/lib/right-hand-prefs";
+import { dayText, hourText } from "@talos/client/lib/team-week";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useState } from "react";

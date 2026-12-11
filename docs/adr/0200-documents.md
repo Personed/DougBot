@@ -5,7 +5,7 @@
 - Extends: 0196 (live files), 0198 (Office files open in the apps)
 - Amends: 0019 (a document is no longer Markdown saved whole as a new version), 0198 ("Edit as document" makes a live
   document)
-- Code: `packages/live/src/document/*` (`@dougbot/live/document`: `DOC_SCHEMA_SPEC`, `DocBlock`,
+- Code: `packages/live/src/document/*` (`@talos/live/document`: `DOC_SCHEMA_SPEC`, `DocBlock`,
   `readDocument`/`writeDocument`, `blockElement`/`readBlocks`, `insertBlocks`, `replaceBlocks`, `deleteBlocks`,
   `replaceText`, `rewriteDocument`, `ensureBlockIds`, `markdownToBlocks`, `documentToMarkdown`, `documentPreview`,
   `documentText`, `validateDocument`, `replaceDocument`, `setDocumentSource`), `limits.ts` (`LIVE_LIMITS.document`),

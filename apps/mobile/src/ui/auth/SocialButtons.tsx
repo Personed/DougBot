@@ -1,5 +1,5 @@
-import { type SignInProvider, useAuthConfig } from "@dougbot/client";
-import { jwtEmail } from "@dougbot/client/lib/text";
+import { type SignInProvider, useAuthConfig } from "@talos/client";
+import { jwtEmail } from "@talos/client/lib/text";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -96,7 +96,7 @@ export function SocialButtons({
   const { t } = useTranslation();
   const config = useAuthConfig().data;
   const emails = config?.passwordReset === true;
-  // Google through DougBot's relay where the server has no Google client of its own (doug-0061, addendum 2026-12-07).
+  // Google through TALOS's relay where the server has no Google client of its own (doug-0061, addendum 2026-12-07).
   const relay = googleThroughRelay(config);
   const requests = earlyAccessRequests(earlyAccess);
   const { scheme } = useTheme();

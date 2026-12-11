@@ -1,6 +1,6 @@
-import type { AgentAction, Message } from "@dougbot/client";
-import { ApiError, useApi } from "@dougbot/client";
-import { actionCardOf } from "@dougbot/client/lib/action-cards";
+import type { AgentAction, Message } from "@talos/client";
+import { ApiError, useApi } from "@talos/client";
+import { actionCardOf } from "@talos/client/lib/action-cards";
 import {
   actionErrorKey,
   hookToCopy,
@@ -11,13 +11,13 @@ import {
   receiptRows,
   receiptTip,
   receiptUnder,
-} from "@dougbot/client/lib/actions";
-import { managesRoutinesOf } from "@dougbot/client/lib/audience";
-import { relativeTime, toYmd } from "@dougbot/client/lib/format";
-import { handedTasksOf } from "@dougbot/client/lib/issues";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { cx, HOVERLESS, Icon, type IconName, Popover, useMatchMedia } from "@dougbot/ui";
+} from "@talos/client/lib/actions";
+import { managesRoutinesOf } from "@talos/client/lib/audience";
+import { relativeTime, toYmd } from "@talos/client/lib/format";
+import { handedTasksOf } from "@talos/client/lib/issues";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { cx, HOVERLESS, Icon, type IconName, Popover, useMatchMedia } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type KeyboardEvent, type ReactNode, useState } from "react";

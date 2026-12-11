@@ -42,8 +42,8 @@ jobs:
     # closed without merging). Of the comments: only one that signs or asks for a recheck, so the others leave
     # no runs behind. `contains` and not `==`, since the action itself accepts the sentence with a full stop or
     # a line break after it.
-    # DougBot: Codari's CLA is for agentes.chat's own repositories; DougBot's contributors sign off their commits
-    # instead (dco.yml, docs/adr/doug-0044-dougbot-official-repo.md).
+    # TALOS: Codari's CLA is for agentes.chat's own repositories; TALOS's contributors sign off their commits
+    # instead (dco.yml, docs/adr/doug-0044-talos-official-repo.md).
     if: >-
       github.repository == 'agentes-chat/agentes-chat' && (
       (github.event_name == 'pull_request_target'

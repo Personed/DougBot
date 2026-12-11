@@ -1,4 +1,4 @@
-/* DougBot — component styles. Every value comes from tokens.css. */
+/* TALOS — component styles. Every value comes from tokens.css. */
 body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 22px; color: var(--ink); background: var(--surface); }
 .ac-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ac-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4); }
@@ -74,8 +74,8 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .ac-approval--done { gap: var(--space-2); }
 .ac-approval--done .ac-approval__title { font-weight: 400; color: var(--ink-muted); }
 
-/* Logo: the agent mark + the wordmark set in Onest */
-.ac-logo { display: inline-flex; align-items: center; gap: 0.16em; font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.025em; color: var(--ink); line-height: 1; font-size: 24px; }
+/* Logo: the agent mark + the TALOS wordmark set in Space Grotesk */
+.ac-logo { display: inline-flex; align-items: center; gap: 0.16em; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em; color: var(--ink); line-height: 1; font-size: 24px; }
 .ac-logo__mark { width: 1.25em; height: 1.25em; flex: none; }
 .ac-logo__body { fill: var(--agent); }
 .ac-logo__eyes { fill: var(--on-agent); }
@@ -83,7 +83,7 @@ body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 2
 .ac-logo--mono .ac-logo__body { fill: currentColor; }
 .ac-logo--mono .ac-logo__eyes { fill: var(--surface); }
 
-/* Logo expanded: mark + "agentes" + a small "chat" bubble (cut corner = the bubble's tail) */
+/* Logo wordmark: the mark and TALOS together (cut corner = the agent's signature) */
 .ac-logo__word { display: inline-flex; align-items: flex-start; gap: 0.12em; }
 .ac-logo__chat { font-size: 0.36em; font-weight: 700; letter-spacing: 0; line-height: 1; padding: 0.28em 0.5em 0.34em; margin-top: 0.12em; border-radius: 0.6em; border-bottom-left-radius: 0.12em; background: var(--agent); color: var(--on-agent); }
 .ac-logo--mono .ac-logo__chat { background: var(--ink); color: var(--surface); }

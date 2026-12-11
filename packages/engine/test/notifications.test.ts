@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { type RealtimeEvent, userTopic } from "@dougbot/adapters";
-import { and, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { type RealtimeEvent, userTopic } from "@talos/adapters";
+import { and, eq, rowsOf, schema, sql } from "@talos/db";
 import {
   addAgentReaction,
   addChannelMember,

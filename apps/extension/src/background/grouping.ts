@@ -9,19 +9,19 @@ import {
 import { recordEvent } from "./diagnostics";
 
 /**
- * Manages Chrome tab groups owned by DougBot agents:
- * - Configurable mode: `shared` ("DougBot · N"), `agent` ("DougBot · <Nome>"), or `none`.
+ * Manages Chrome tab groups owned by TALOS agents:
+ * - Configurable mode: `shared` ("TALOS · N"), `agent` ("TALOS · <Nome>"), or `none`.
  * - Keeps agent groups right after pinned tabs at the start of the tab strip.
  * - Auto-collapses agent groups when the user focuses another tab (unless `collapseMode === "off"`
  *   or a tab in the group is waiting for user approval).
  * - Always expands the group when a handoff / approval needs the user's attention.
  */
 
-const STORAGE_KEY = "dougbotAgentGroups";
-/** The brand's green, so the tabs an agent holds read as DougBot's at a glance. */
+const STORAGE_KEY = "talosAgentGroups";
+/** The brand's green, so the tabs an agent holds read as TALOS's at a glance. */
 const GROUP_COLOR = "green";
 /** The person's own tabs an agent moved into its group, put back loose when it lets them go. */
-const LENT_KEY = "dougbotLentGrouped";
+const LENT_KEY = "talosLentGrouped";
 const groups = new Set<number>();
 const agentGroups = new Map<string, number>();
 let sharedGroupId: number | undefined;
@@ -126,7 +126,7 @@ async function refreshSharedTitle(groupId: number) {
 }
 
 /**
- * Places `tabId` into the appropriate DougBot tab group according to user settings.
+ * Places `tabId` into the appropriate TALOS tab group according to user settings.
  * Returns the assigned groupId or `TAB_GROUP_ID_NONE` when grouping is `"none"`.
  */
 export async function groupAgentTab(
@@ -250,7 +250,7 @@ async function lentGrouped(): Promise<number[]> {
 }
 
 /**
- * A tab of the person's that an agent starts using goes into the DougBot group of its window, so the tab strip shows
+ * A tab of the person's that an agent starts using goes into the TALOS group of its window, so the tab strip shows
  * which tabs the agent holds. A tab already in one of the person's own groups stays where they put it.
  */
 export async function groupLentTab(tabId: number, agent: { id: string; name: string }): Promise<void> {
@@ -266,7 +266,7 @@ export async function groupLentTab(tabId: number, agent: { id: string; name: str
   }
 }
 
-/** Puts the person's tabs back out of the DougBot group once the agent lets them go (one tab, or all of them). */
+/** Puts the person's tabs back out of the TALOS group once the agent lets them go (one tab, or all of them). */
 export async function ungroupLentTabs(tabId?: number): Promise<void> {
   const list = await lentGrouped();
   const going = tabId === undefined ? list : list.filter((id) => id === tabId);

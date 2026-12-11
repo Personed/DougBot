@@ -4,8 +4,8 @@ import {
   type KanbanFieldInput,
   type KanbanFieldType,
   useUpdateKanbanBoard,
-} from "@dougbot/client";
-import { Button, Checkbox, Dialog, DialogBody, DialogFooter, EmptyState, Field, Input, Select } from "@dougbot/ui";
+} from "@talos/client";
+import { Button, Checkbox, Dialog, DialogBody, DialogFooter, EmptyState, Field, Input, Select } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

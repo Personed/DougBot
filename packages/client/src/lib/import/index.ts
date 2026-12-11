@@ -1,4 +1,4 @@
-import { isSecretFile } from "@dougbot/tokens/names";
+import { isSecretFile } from "@talos/tokens/names";
 import type { MigrationBundle } from "../../api/types";
 import { MAX_IMPORT_FILE_BYTES } from "../files";
 import { excerpt } from "../text";
@@ -80,7 +80,7 @@ export const SOURCE_NAME: Record<ImportSource, string> = {
   openclaw: "OpenClaw",
   paperclip: "Paperclip",
   openbot: "OpenBot",
-  agenteschat: "DougBot",
+  agenteschat: "TALOS",
 };
 const ARCHIVES = ".zip,.tar.gz,.tgz,.tar,application/zip,application/gzip,application/x-tar";
 /** What the file picker offers for each source. */
@@ -355,7 +355,7 @@ function finish(d: Draft, app: ImportSource, files: ImportFile[]): { bundle: Mig
   const used = files.filter((f) => d.used.has(f.name));
   const seen = new Set<string>();
   const bundle: MigrationBundle = {
-    format: "dougbot.bundle" as MigrationBundle["format"],
+    format: "talos.bundle" as MigrationBundle["format"],
     version: 1,
     source: {
       app,

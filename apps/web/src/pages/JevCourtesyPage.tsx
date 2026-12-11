@@ -1,8 +1,8 @@
-import { useGrantJevCourtesy, useJevCourtesy } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatFullDate } from "@dougbot/client/lib/format";
-import { courtesyAskOf } from "@dougbot/client/lib/jev-courtesy";
-import { Alert, Button, Card, EmptyState, Locked, ProviderLogo } from "@dougbot/ui";
+import { useGrantJevCourtesy, useJevCourtesy } from "@talos/client";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { formatFullDate } from "@talos/client/lib/format";
+import { courtesyAskOf } from "@talos/client/lib/jev-courtesy";
+import { Alert, Button, Card, EmptyState, Locked, ProviderLogo } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,8 +11,8 @@ import { LoadingLine } from "@/components/Loading";
 import "@/components/ai-apps.css";
 
 /**
- * `/jev-cortesia` on DougBot's own site (docs/adr/doug-0105-jev-courtesy-relay.md): a self-hosted server's owner,
- * signed in with a DougBot account, starts that account's one courtesy week of Jev for the server that sent them, or
+ * `/jev-cortesia` on TALOS's own site (docs/adr/doug-0105-jev-courtesy-relay.md): a self-hosted server's owner,
+ * signed in with a TALOS account, starts that account's one courtesy week of Jev for the server that sent them, or
  * hands the running week to it. The browser then goes back to that server, which keeps the week.
  */
 export function JevCourtesyPage({ search }: { search: Record<string, unknown> }) {

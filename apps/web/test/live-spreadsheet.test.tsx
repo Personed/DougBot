@@ -1,11 +1,11 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Artifact } from "@dougbot/client";
-import { closeAllLiveRooms, type LiveRoom, useLivePeers } from "@dougbot/client/live";
-import { agentClientId, LOCAL } from "@dougbot/live";
+import type { Artifact } from "@talos/client";
+import { closeAllLiveRooms, type LiveRoom, useLivePeers } from "@talos/client/live";
+import { agentClientId, LOCAL } from "@talos/live";
 import {
   colIds,
   getCell,
@@ -15,8 +15,8 @@ import {
   sheetIds,
   sheetLocale,
   sheetName,
-} from "@dougbot/live/spreadsheet";
-import { isApple, PIXEL_ART } from "@dougbot/ui";
+} from "@talos/live/spreadsheet";
+import { isApple, PIXEL_ART } from "@talos/ui";
 import { act, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import type * as Y from "yjs";

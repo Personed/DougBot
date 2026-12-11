@@ -75,7 +75,7 @@ test("the build checks its pages last, after the stylesheet split", () => {
     .map((p) => (p && typeof p === "object" && "name" in p ? (p as { name: string }).name : null));
   const integrity = names.indexOf("doug:html-integrity");
   expect(integrity).toBe(names.length - 1);
-  expect(integrity).toBeGreaterThan(names.indexOf("dougbot:split-css"));
+  expect(integrity).toBeGreaterThan(names.indexOf("talos:split-css"));
 });
 
 test("screen-shared captures pure helpers shared with /screen.html ahead of app-initial and org-shell", () => {

@@ -1,6 +1,6 @@
-import { useOverview } from "@dougbot/client";
-import { upperFirst } from "@dougbot/client/lib/format";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import { useOverview } from "@talos/client";
+import { upperFirst } from "@talos/client/lib/format";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import { useTranslation } from "react-i18next";
 import { Alert, Text as RNText, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

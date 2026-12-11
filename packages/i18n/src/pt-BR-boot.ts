@@ -2,9 +2,9 @@ import type { LocaleStrings } from "./plurals";
 
 export const ptBRBoot = {
   app: {
-    name: "DougBot",
+    name: "TALOS",
     /** The browser tab's title on every screen that doesn't set its own. */
-    tabTitle: "DougBot · Seu time e seus agentes, na mesma conversa",
+    tabTitle: "TALOS · Seu time e seus agentes, na mesma conversa",
   },
   common: {
     close: "Fechar",
@@ -36,7 +36,7 @@ export const ptBRBoot = {
     /** A server error (a 5xx of its own): nothing the person did, and nothing they can fix. */
     ourSide: "Algo deu errado do nosso lado. Tente de novo daqui a pouco.",
     signedOut: "Sua sessão terminou. Entre de novo para continuar.",
-    newVersion: "Tem uma versão nova do DougBot.",
+    newVersion: "Tem uma versão nova do TALOS.",
     reload: "Recarregar",
     /** A file the desktop app downloaded: the folder it went to (the file's name goes under it). */
     downloadedIn: "Salvo em {{folder}}",
@@ -46,12 +46,12 @@ export const ptBRBoot = {
     updateShowAll: "Mostrar todas as {{count}}",
     updateShowLess: "Mostrar menos",
     updateLater: "Depois",
-    appUpdateTitle: "DougBot {{version}} chegou",
+    appUpdateTitle: "TALOS {{version}} chegou",
     appUpdateBody: "Atualiza em segundos e reabre onde você estava.",
     appUpdateNow: "Atualizar agora",
     appUpdateProgress: "Baixando · {{percent}}%",
     appUpdateProgressSize: "Baixando · {{size}} MB",
-    appUpdateReopening: "Reabrindo o DougBot…",
+    appUpdateReopening: "Reabrindo o TALOS…",
     appUpdateFailed: "A atualização não baixou. Confira a internet e tente de novo.",
     copy: "Copiar",
     copied: "Copiado",
@@ -84,7 +84,7 @@ export const ptBRBoot = {
     tooMany: "Muitas tentativas. Tente de novo mais tarde.",
     /** A request with no answer at all (`errorText`): the browser offline, or the server out of reach. */
     offline: "Você está sem internet. Confira a conexão e tente de novo.",
-    unreachable: "Sem conexão com o DougBot agora. Tente de novo em instantes.",
+    unreachable: "Sem conexão com o TALOS agora. Tente de novo em instantes.",
   },
   auth: {
     email: "E-mail",
@@ -156,26 +156,26 @@ export const ptBRBoot = {
       newPassword: "Agora uma senha.",
       newPasswordNamed: "Boa, {{name}}. Agora uma senha.",
       closed: "Não achei esse e-mail aqui.",
-      closedLead: "Peça um convite a quem já usa o DougBot com você.",
-      /** The same in the desktop app, which can change servers: `server` is the host it looked on (dougbot.app). */
+      closedLead: "Peça um convite a quem já usa o TALOS com você.",
+      /** The same in the desktop app, which can change servers: `server` is the host it looked on (talos.app). */
       closedOn: "Não achei esse e-mail em {{server}}.",
       /** The same when the server is the one the desktop app runs on this computer. */
-      closedOnDevice: "Não achei esse e-mail no DougBot deste {{device}}.",
+      closedOnDevice: "Não achei esse e-mail no TALOS deste {{device}}.",
       closedOnLead:
-        "Se o seu DougBot fica em outro endereço, entre por lá. Se não, peça um convite a quem já usa com você.",
+        "Se o seu TALOS fica em outro endereço, entre por lá. Se não, peça um convite a quem já usa com você.",
       /** Opens the app's choice of servers. */
-      otherServer: "Meu DougBot fica em outro endereço",
+      otherServer: "Meu TALOS fica em outro endereço",
       fixEmail: "Corrigir o e-mail",
-      /** Under the e-mail's question where the app only signs in: DougBot's own server. */
+      /** Under the e-mail's question where the app only signs in: TALOS's own server. */
       emailLeadSignIn: "Para entrar na sua conta em {{server}}.",
-      /** An e-mail with no account on DougBot's own server, as its sign-up is (by invitation, or open). */
-      closedInvite: "O cadastro no {{server}} é só por convite. No seu próprio servidor, o DougBot é grátis.",
-      closedNoSignUp: "Este app não cria contas no {{server}}. No seu próprio servidor, o DougBot é grátis.",
+      /** An e-mail with no account on TALOS's own server, as its sign-up is (by invitation, or open). */
+      closedInvite: "O cadastro no {{server}} é só por convite. No seu próprio servidor, o TALOS é grátis.",
+      closedNoSignUp: "Este app não cria contas no {{server}}. No seu próprio servidor, o TALOS é grátis.",
       /** The ways on from there: sign in on one's own server, or learn to install one. */
       ownServer: "Entrar no meu servidor",
       getServer: "Instalar o meu, grátis",
       /** A sign-in (a provider's, or a sign-up) refused because this e-mail has no account and sign-up is closed. */
-      closedRefused: "Esse e-mail ainda não tem conta aqui. Peça um convite a quem já usa o DougBot com você.",
+      closedRefused: "Esse e-mail ainda não tem conta aqui. Peça um convite a quem já usa o TALOS com você.",
       expired: "Este convite expirou.",
       expiredLead: "Peça um novo em {{email}}.",
       expiredLeadAsk: "Peça um novo a quem convidou você.",
@@ -189,13 +189,13 @@ export const ptBRBoot = {
       openMail: "Abrir o {{app}}",
       ownerWaits: "Este servidor espera o seu dono.",
       ownerWaitsLead: "Abra o link de dono deste servidor (termina em /owner#claim=…), neste computador ou no celular.",
-      noPassword: "Esta conta entra pelo app do DougBot.",
+      noPassword: "Esta conta entra pelo app do TALOS.",
       noPasswordLead:
         "No computador onde este servidor roda, abra o app e escolha Adicionar uma senha em Configurações\u00a0›\u00a0Sua conta.",
       backToSignIn: "Voltar para entrar",
       /** Under the sign-in opened by "Add account": back to the account still signed in. */
       backToAccount: "Voltar para {{name}}",
-      toAuthorizeApp: "Para conectar um app ao DougBot.",
+      toAuthorizeApp: "Para conectar um app ao TALOS.",
     },
     desktop: {
       browser: "Continue no navegador",
@@ -206,11 +206,11 @@ export const ptBRBoot = {
       otherServer: "Usar outro servidor",
       opening: "Abrindo {{provider}}…",
       confirm: "É o seu app?",
-      confirmLead: "Este código tem que ser o mesmo que aparece no app DougBot no seu computador.",
+      confirmLead: "Este código tem que ser o mesmo que aparece no app TALOS no seu computador.",
       confirmYes: "Sim, entrar no app",
       confirmNo: "Não fui eu",
       done: "Tudo certo.",
-      doneLead: "Você entrou no app DougBot. Pode fechar esta aba.",
+      doneLead: "Você entrou no app TALOS. Pode fechar esta aba.",
       expired: "Esse pedido expirou.",
       expiredLead: "Volte ao app e escolha {{provider}} de novo.",
       handover: "Entrando com a sua conta do outro aparelho…",
@@ -220,8 +220,8 @@ export const ptBRBoot = {
       /** A sign-in for the app that the provider or the server refused, in the browser. */
       refused: "O login não terminou.",
       refusedLead: "Volte ao app para tentar de novo.",
-      /** The expired page's way back: opens the app (`dougbot://open`), on its window. */
-      backToApp: "Voltar ao app DougBot",
+      /** The expired page's way back: opens the app (`talos://open`), on its window. */
+      backToApp: "Voltar ao app TALOS",
     },
     /** A provider's sign-in that didn't finish (`/login?error=`, Better Auth's code), by what the person can do. */
     refused: {
@@ -234,29 +234,29 @@ export const ptBRBoot = {
     },
     desktopOwner: {
       continue: "Continuar neste {{device}}",
-      text: "Você instalou o DougBot neste {{device}}: não precisa de senha.",
+      text: "Você instalou o TALOS neste {{device}}: não precisa de senha.",
       gone: "O dono deste servidor apagou a conta, então Continuar neste {{device}} não consegue entrar com ninguém. Entre com o seu próprio e-mail.",
-      none: "Não sobrou nenhuma conta no DougBot deste {{device}}. Crie o novo dono na janela que abriu.",
+      none: "Não sobrou nenhuma conta no TALOS deste {{device}}. Crie o novo dono na janela que abriu.",
     },
     /** The line over the sign-in in the desktop app: which server it signs in to (ADR 0158). */
     server: {
       into: "Entrando em <b>{{server}}</b>",
-      intoHere: "Entrando no DougBot <b>deste {{device}}</b>",
-      intoCloud: "Entrando no <b>DougBot</b>",
+      intoHere: "Entrando no TALOS <b>deste {{device}}</b>",
+      intoCloud: "Entrando no <b>TALOS</b>",
       /** Trocar's name for screen readers: the e-mail's Trocar sits on the same screen. */
       change: "Trocar de servidor",
     },
     /** "Forgot password" on a server that sends no email (ADR 0158). */
     forgotHere: {
       ownerTitle: "Aqui você não precisa de senha.",
-      ownerLead: "Você instalou o DougBot neste {{device}}. Entre por aqui e crie uma senha nova em seguida.",
+      ownerLead: "Você instalou o TALOS neste {{device}}. Entre por aqui e crie uma senha nova em seguida.",
       notOwner: "Não é a conta de quem instalou? Peça a um dono do seu workspace um link de senha nova.",
       title: "Este servidor não manda e-mail.",
       lead: "Peça a um dono do seu workspace um link de senha nova. Ele gera em Membros, e o link vale por 1 hora.",
       server: "É o dono do servidor? Nele, na pasta da instalação, rode:",
       sudo: "Se ele responder “permission denied”, comece o comando com sudo.",
       which:
-        "Use o comando com o nome que está no seu docker-compose.yml: {{current}} nas instalações atuais, {{old}} nas de antes do nome DougBot.",
+        "Use o comando com o nome que está no seu docker-compose.yml: {{current}} nas instalações atuais, {{old}} nas de antes do nome TALOS.",
       back: "Voltar para a senha",
     },
     reset: {
@@ -293,7 +293,7 @@ export const ptBRBoot = {
     },
   },
   shell: {
-    /** The person's own card on the workspace's full-screen menu (DougBot). */
+    /** The person's own card on the workspace's full-screen menu (TALOS). */
     you: "Você",
     otherChannels: "Outros grupos",
     otherChannelsPersonal: "Outras conversas em grupo",
@@ -418,7 +418,7 @@ export const ptBRBoot = {
     addAccountHint: "Outra conta, sem sair desta",
     yourServer: "Seu servidor",
     /** A server's line in "Your workspaces" in the desktop app: the one on this computer, and its state (ADR 0158). */
-    serverHere: "O DougBot neste {{device}}",
+    serverHere: "O TALOS neste {{device}}",
     serverStopped: "parado",
     serverOffline: "fora do ar desde {{time}}",
     serverSignedOut: "sem login",
@@ -863,7 +863,7 @@ export const ptBRBoot = {
     },
     unreadDivider: "Novas",
     offline: "Sem conexão. O que você mandar sai sozinho quando voltar.",
-    serverReconnecting: "Reconectando ao DougBot. O que você mandar sai sozinho quando voltar.",
+    serverReconnecting: "Reconectando ao TALOS. O que você mandar sai sozinho quando voltar.",
     backOnline: "Conectado de novo",
     sendingOffline: "sai quando a conexão voltar",
     endOfReply: "Fim da resposta",
@@ -872,7 +872,7 @@ export const ptBRBoot = {
   /** A request in the conversation (approval, secret, question, help in the agent's screen, proposal): one card for all. */
   home: {
     apps: {
-      title: "Use o DougBot no Mac, no Windows e no iPhone",
+      title: "Use o TALOS no Mac, no Windows e no iPhone",
       action: "Ver os apps",
     },
     greeting: {
@@ -1137,7 +1137,7 @@ export const ptBRBoot = {
     crashText: "Recarregue a página para continuar.",
     crashCode: "Se pedir ajuda, informe o código {{id}}.",
     /** A request that got no answer, or only the proxy's: the page opens again by itself (ErrorScreen). */
-    unreachableTitle: "Sem conexão com o DougBot",
+    unreachableTitle: "Sem conexão com o TALOS",
     unreachableText: "Ele pode estar reiniciando. Esta página abre sozinha assim que ele voltar.",
     offlineTitle: "Você está sem internet",
     offlineText: "Esta página abre sozinha quando a internet voltar.",

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ApiError } from "@dougbot/client";
+import { ApiError } from "@talos/client";
 import type { TFunction } from "i18next";
 import { uploadFailureDetail } from "../../src/features/chat/upload-failure";
 

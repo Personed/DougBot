@@ -3,8 +3,8 @@ import {
   COMPUTER_USE_STOP_MS,
   COMPUTER_USE_STOPPED,
   type ComputerUseAgent,
-} from "@dougbot/adapters/machine-protocol";
-import type { ControlJob } from "@dougbot/adapters/runner-control";
+} from "@talos/adapters/machine-protocol";
+import type { ControlJob } from "@talos/adapters/runner-control";
 import { RunnerError } from "./errors";
 import { requestUseOf } from "./tool-use";
 

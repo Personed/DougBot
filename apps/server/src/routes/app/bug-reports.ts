@@ -1,3 +1,4 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   androidApkUpdatedAt,
   bugDeskNow,
@@ -8,11 +9,10 @@ import {
   enterBugDesk,
   openBugReport,
   touchBugReporter,
-} from "@dougbot/engine/bug-reports";
-import { ForbiddenError, NotFoundError, TooManyError } from "@dougbot/engine/errors";
-import { getMembership } from "@dougbot/engine/organizations";
-import { voiceOn } from "@dougbot/engine/voice";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/bug-reports";
+import { ForbiddenError, NotFoundError, TooManyError } from "@talos/engine/errors";
+import { getMembership } from "@talos/engine/organizations";
+import { voiceOn } from "@talos/engine/voice";
 import { errorResponse } from "../../http/errors";
 import { type AppDeps, createAppRouter, errors, json, requireSession, security } from "./context";
 

@@ -1,5 +1,5 @@
-import { useChannels } from "@dougbot/client";
-import { channelOptions } from "@dougbot/client/lib/channel-refs";
+import { useChannels } from "@talos/client";
+import { channelOptions } from "@talos/client/lib/channel-refs";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";

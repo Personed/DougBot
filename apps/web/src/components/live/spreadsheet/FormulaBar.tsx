@@ -1,4 +1,4 @@
-import { Icon } from "@dougbot/ui";
+import { Icon } from "@talos/ui";
 import { type KeyboardEvent, type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type ColoredSpan, FormulaInput } from "./FormulaInput";

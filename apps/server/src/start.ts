@@ -41,74 +41,74 @@ import {
   MAIL_PRESETS,
   type MailAdapters,
   type WebPushSender,
-} from "@dougbot/adapters";
-import { type Config, ConfigError, composioAuthConfigs, loadConfig, redactConfig } from "@dougbot/config";
+} from "@talos/adapters";
+import { type Config, ConfigError, composioAuthConfigs, loadConfig, redactConfig } from "@talos/config";
 import {
   createDatabase,
   type Database,
   type DatabaseHandle,
   ensureMessagePartitions,
   MigrationMismatchError,
-} from "@dougbot/db";
-import { enableAccountContacts } from "@dougbot/engine/account-contacts";
-import { fileTwinLoopIncidents } from "@dougbot/engine/ai-governance/twin-loop";
-import { createEmbeddedApprovalPortal } from "@dougbot/engine/approval-portal-embedded";
-import { portalHere } from "@dougbot/engine/approval-portal-tasks";
-import { setPortalCardFiles, surfaceRoomFiles } from "@dougbot/engine/artifacts";
-import { annotateTwinLoop, chainEveryBackfill, createWebhookCheckpointSink } from "@dougbot/engine/audit-chain";
-import { enableAccountStandIns } from "@dougbot/engine/brains/select";
-import { enableCaches, shareCacheInvalidations } from "@dougbot/engine/cache";
-import { activeRunCount, drainLocalRuns, holdRunsForRestart } from "@dougbot/engine/cancel";
-import { setCliSessionDefault } from "@dougbot/engine/cli-session/default";
-import { setLabPathServerDefault } from "@dougbot/engine/cli-session/lab-path";
-import { composioRelayCredentials } from "@dougbot/engine/composio-relay-client";
-import { composioUsageHook } from "@dougbot/engine/connector-usage";
-import { meterComposio } from "@dougbot/engine/connectors/composio";
-import { backfillMemoryTrust, widenDmHowTos } from "@dougbot/engine/context/backfill";
-import { createLocalKeyWrapper } from "@dougbot/engine/crypto";
-import { noticeLendingComputers } from "@dougbot/engine/devices";
-import { houseKeyStore } from "@dougbot/engine/doug-team/house-key";
-import { protectHouseMaterial } from "@dougbot/engine/doug-team/protected";
-import { setDougTeamTexts, setDougTeamTrouble } from "@dougbot/engine/doug-team/texts";
-import { dougTeamTextsSource, loadDougTeamTexts, SealedTextsNeedKeyError } from "@dougbot/engine/doug-team/texts-load";
-import { defaultEmailFrom, emailArtFor } from "@dougbot/engine/email";
-import { EMAIL_PICTURES } from "@dougbot/engine/email/layout";
-import { allowsPrivateEndpoints } from "@dougbot/engine/endpoints";
-import { createGifKey, type GifKey } from "@dougbot/engine/gif-key";
-import { retireHostTokens } from "@dougbot/engine/host-computer";
-import { cappedPlatformCredentials, setPlatformCapDefault } from "@dougbot/engine/limits";
-import { enableSvgRasterizer } from "@dougbot/engine/live/svg-raster";
-import { serverLending, setServerLending, setWorkspaceComputers } from "@dougbot/engine/machines";
-import { createAgentMailAdapter } from "@dougbot/engine/mail/agent-mailbox";
-import { retireMillionSendMailboxes } from "@dougbot/engine/mail/retire-millionsend";
-import { pollDueMeetingSessions } from "@dougbot/engine/meetings";
-import { autoJoinDueMeetings } from "@dougbot/engine/meetings-hub";
-import { setMessageLinkBase } from "@dougbot/engine/message-links";
-import { allowPrivateOutbound, isBlockedAddress, publicHttpsFetch, resolveHostDns } from "@dougbot/engine/net-guard";
-import { adoptRestoredOperatorEvents, enableOperatorEvents } from "@dougbot/engine/operator-events";
-import { APP_JOB_KINDS, memoryBudget } from "@dougbot/engine/outbox";
-import { relayCredentials } from "@dougbot/engine/push-relay-client";
-import { archiveReviewsWithRemovedFiles } from "@dougbot/engine/review-files";
-import { ensureRightHands } from "@dougbot/engine/right-hand";
-import { queueEmbeddingBackfill } from "@dougbot/engine/search";
-import { setRestrictionNotices } from "@dougbot/engine/standing";
-import { moveIssueComments } from "@dougbot/engine/task-conversation";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
-import { walletRelayCredentials } from "@dougbot/engine/wallet/relay-credentials";
-import { vapidKeys, vapidSubject } from "@dougbot/engine/web-push";
-import { reconcileWhatsAppGatewaySessions } from "@dougbot/engine/whatsapp/accounts";
+} from "@talos/db";
+import { enableAccountContacts } from "@talos/engine/account-contacts";
+import { fileTwinLoopIncidents } from "@talos/engine/ai-governance/twin-loop";
+import { createEmbeddedApprovalPortal } from "@talos/engine/approval-portal-embedded";
+import { portalHere } from "@talos/engine/approval-portal-tasks";
+import { setPortalCardFiles, surfaceRoomFiles } from "@talos/engine/artifacts";
+import { annotateTwinLoop, chainEveryBackfill, createWebhookCheckpointSink } from "@talos/engine/audit-chain";
+import { enableAccountStandIns } from "@talos/engine/brains/select";
+import { enableCaches, shareCacheInvalidations } from "@talos/engine/cache";
+import { activeRunCount, drainLocalRuns, holdRunsForRestart } from "@talos/engine/cancel";
+import { setCliSessionDefault } from "@talos/engine/cli-session/default";
+import { setLabPathServerDefault } from "@talos/engine/cli-session/lab-path";
+import { composioRelayCredentials } from "@talos/engine/composio-relay-client";
+import { composioUsageHook } from "@talos/engine/connector-usage";
+import { meterComposio } from "@talos/engine/connectors/composio";
+import { backfillMemoryTrust, widenDmHowTos } from "@talos/engine/context/backfill";
+import { createLocalKeyWrapper } from "@talos/engine/crypto";
+import { noticeLendingComputers } from "@talos/engine/devices";
+import { houseKeyStore } from "@talos/engine/doug-team/house-key";
+import { protectHouseMaterial } from "@talos/engine/doug-team/protected";
+import { setDougTeamTexts, setDougTeamTrouble } from "@talos/engine/doug-team/texts";
+import { dougTeamTextsSource, loadDougTeamTexts, SealedTextsNeedKeyError } from "@talos/engine/doug-team/texts-load";
+import { defaultEmailFrom, emailArtFor } from "@talos/engine/email";
+import { EMAIL_PICTURES } from "@talos/engine/email/layout";
+import { allowsPrivateEndpoints } from "@talos/engine/endpoints";
+import { createGifKey, type GifKey } from "@talos/engine/gif-key";
+import { retireHostTokens } from "@talos/engine/host-computer";
+import { cappedPlatformCredentials, setPlatformCapDefault } from "@talos/engine/limits";
+import { enableSvgRasterizer } from "@talos/engine/live/svg-raster";
+import { serverLending, setServerLending, setWorkspaceComputers } from "@talos/engine/machines";
+import { createAgentMailAdapter } from "@talos/engine/mail/agent-mailbox";
+import { retireMillionSendMailboxes } from "@talos/engine/mail/retire-millionsend";
+import { pollDueMeetingSessions } from "@talos/engine/meetings";
+import { autoJoinDueMeetings } from "@talos/engine/meetings-hub";
+import { setMessageLinkBase } from "@talos/engine/message-links";
+import { allowPrivateOutbound, isBlockedAddress, publicHttpsFetch, resolveHostDns } from "@talos/engine/net-guard";
+import { adoptRestoredOperatorEvents, enableOperatorEvents } from "@talos/engine/operator-events";
+import { APP_JOB_KINDS, memoryBudget } from "@talos/engine/outbox";
+import { relayCredentials } from "@talos/engine/push-relay-client";
+import { archiveReviewsWithRemovedFiles } from "@talos/engine/review-files";
+import { ensureRightHands } from "@talos/engine/right-hand";
+import { queueEmbeddingBackfill } from "@talos/engine/search";
+import { setRestrictionNotices } from "@talos/engine/standing";
+import { moveIssueComments } from "@talos/engine/task-conversation";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import { walletRelayCredentials } from "@talos/engine/wallet/relay-credentials";
+import { vapidKeys, vapidSubject } from "@talos/engine/web-push";
+import { reconcileWhatsAppGatewaySessions } from "@talos/engine/whatsapp/accounts";
 import {
   ClientConfigError,
   type ClientOverrides,
-  type DougBotModule,
   type Edition,
   loadClient,
   locateClient,
   type ModuleContext,
   overridesOf,
   resolveAdapters,
-} from "@dougbot/modules";
-import { createModelProviders, enableOpenRouterModels } from "@dougbot/providers";
+  type TALOSModule,
+} from "@talos/modules";
+import { createModelProviders, enableOpenRouterModels } from "@talos/providers";
 import { createApp } from "./app";
 import { createAuth } from "./auth";
 import { clientVitals } from "./client-vitals";
@@ -156,7 +156,7 @@ const EXIT_FLUSH_MS = 2_000;
 
 export interface StartOptions {
   edition: Edition;
-  modules?: DougBotModule[];
+  modules?: TALOSModule[];
   /**
    * Answer only requests addressed to this server's own names (`127.0.0.1:<PORT>`, `localhost:<PORT>`
    * and `PUBLIC_URL`'s host), with a 421 for any other: native mode listens on loopback, where a web
@@ -185,7 +185,7 @@ export function applyBootSwitches(config: Config) {
 }
 
 /**
- * Boots a DougBot server: config → database → migrations → adapters
+ * Boots a TALOS server: config → database → migrations → adapters
  * (core defaults, then module overrides) → HTTP + WebSocket → workers.
  * Shared by the self-hosted entrypoint (`src/main.ts`) and any entrypoint
  * that adds public modules (ADR 0002); only `modules` differ.
@@ -303,7 +303,7 @@ export async function startServer(options: StartOptions) {
 async function clientCustomizations(
   config: Config,
   log: Logger,
-): Promise<{ client: ClientOverrides | null; module: DougBotModule | null }> {
+): Promise<{ client: ClientOverrides | null; module: TALOSModule | null }> {
   try {
     const place = locateClient(config.DOUG_CLIENT_CODE);
     if (place?.kind === "no-folder") {
@@ -341,7 +341,7 @@ export async function installationKeyWrappers(o: {
   config: Config;
   db: Database;
   edition: Edition;
-  modules?: DougBotModule[];
+  modules?: TALOSModule[];
   log: Logger;
 }): Promise<KeyWrapper[]> {
   const customized = await clientCustomizations(o.config, o.log);
@@ -371,7 +371,7 @@ async function boot(
   const customized = await clientCustomizations(config, log);
   const client = customized.client;
   if (customized.module) modules = [...modules, customized.module];
-  log.info("starting DougBot", { version: release, edition, config: redactConfig(config) });
+  log.info("starting TALOS", { version: release, edition, config: redactConfig(config) });
   log.info(
     "error reports",
     config.SENTRY_DSN
@@ -549,7 +549,7 @@ async function boot(
         ? createHttpMeetingBridge({ workerUrls: config.MEETING_BRIDGE_URL, apiKey: config.MEETING_BRIDGE_KEY })
         : null,
     // Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): the credit wallet signed straight with the Zim Mídia service's
-    // address and secret (`direct`), else the same calls through DougBot's wallet relay (`relay`), else none.
+    // address and secret (`direct`), else the same calls through TALOS's wallet relay (`relay`), else none.
     zimMedia:
       walletMode === "direct"
         ? createZimMedia({ url: config.ZIM_MEDIA_URL as string, secret: config.ZIM_MEDIA_SECRET as string })
@@ -579,13 +579,13 @@ async function boot(
   log.info("platform file storage", { kind: defaults.platformBlobs.kind });
   log.info("transactional email", { sender: defaults.email.id });
   log.info("mail for agents", {
-    composio: config.COMPOSIO_API_KEY ? "own key" : defaults.mail?.composio ? "DougBot's connector relay" : "off",
+    composio: config.COMPOSIO_API_KEY ? "own key" : defaults.mail?.composio ? "TALOS's connector relay" : "off",
     imap: Boolean(defaults.mail?.imap),
   });
   if (composioRelayOn(config)) {
     // Said at every boot, so whoever runs the server knows what leaves it and how to stop it.
     log.info(
-      "Apps through Composio (Instagram, Gmail, Drive, Slack…) go through DougBot's connector relay: their sign-ins are held in DougBot's Composio project and each call's arguments and answer pass through it, which keeps only counts. COMPOSIO_RELAY_URL=off turns it off; COMPOSIO_API_KEY uses a Composio project of your own.",
+      "Apps through Composio (Instagram, Gmail, Drive, Slack…) go through TALOS's connector relay: their sign-ins are held in TALOS's Composio project and each call's arguments and answer pass through it, which keeps only counts. COMPOSIO_RELAY_URL=off turns it off; COMPOSIO_API_KEY uses a Composio project of your own.",
       { relay: new URL(config.COMPOSIO_RELAY_URL).host },
     );
   }
@@ -593,7 +593,7 @@ async function boot(
   if (walletMode === "relay") {
     // Said at every boot, so whoever runs the server knows what leaves it and how to stop it (doug-0135 §7, §10).
     log.info(
-      "Doug Wallet goes through DougBot's wallet relay: each workspace's credits, top-ups and the paid services that aren't an agent's brain (images and videos, the fixed IP and the house services) pass through DougBot's site, which keeps only what each call cost. Registering sends this server's PUBLIC_URL and version. WALLET_RELAY_URL=off turns it off.",
+      "Doug Wallet goes through TALOS's wallet relay: each workspace's credits, top-ups and the paid services that aren't an agent's brain (images and videos, the fixed IP and the house services) pass through TALOS's site, which keeps only what each call cost. Registering sends this server's PUBLIC_URL and version. WALLET_RELAY_URL=off turns it off.",
       { relay: new URL(config.WALLET_RELAY_URL).host },
     );
   }
@@ -926,7 +926,7 @@ async function boot(
     if (routes.length > 0) log.info("http route timings", { minutes: 10, routes });
   }, ROUTE_TIMINGS_EVERY_MS);
   routeTimingsTimer.unref?.();
-  // Whether a newer DougBot server is out, once a day (docs/adr/doug-0071-outdated-server-notice.md).
+  // Whether a newer TALOS server is out, once a day (docs/adr/doug-0071-outdated-server-notice.md).
   const serverCheck = worker ? null : startServerUpdateCheck({ db: database.db, config, log });
 
   const auth = createAuth({
@@ -1294,11 +1294,11 @@ function emailSender(config: Config, log: Logger): EmailSender {
   return createLogEmailSender((line, data) => log.info(line, data));
 }
 
-/** Our bucket (S3_*) when configured, else a folder on this server (`FILES_DIR`, or `.dougbot-files`). */
+/** Our bucket (S3_*) when configured, else a folder on this server (`FILES_DIR`, or `.talos-files`). */
 export function platformBlobStore(config: Config, _db: Database) {
   const { S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = config;
   if (!S3_ENDPOINT || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
-    return createDiskBlobStore(config.FILES_DIR ?? ".dougbot-files");
+    return createDiskBlobStore(config.FILES_DIR ?? ".talos-files");
   }
   return createS3BlobStore({
     endpoint: S3_ENDPOINT,
@@ -1348,7 +1348,7 @@ function webPushSender(config: Config, db: Database, wrappers: () => KeyWrapper[
 }
 
 /**
- * GIF search (ADR 0091): on DougBot's own servers GIPHY only with `GIPHY_API_KEY`; elsewhere a provider that
+ * GIF search (ADR 0091): on TALOS's own servers GIPHY only with `GIPHY_API_KEY`; elsewhere a provider that
  * follows the installation's key (`GIPHY_API_KEY`, or the one its owner adds in Settings), there while it has one.
  */
 function gifProvider(config: Config, key: () => string | null): GifProvider | null {
@@ -1357,8 +1357,8 @@ function gifProvider(config: Config, key: () => string | null): GifProvider | nu
 }
 
 /**
- * Whether this server reaches Composio's apps through DougBot's connector relay: no key of its own, the relay not
- * turned off, and the relay not this server itself (docs/adr/doug-0072-connectors-via-dougbot.md).
+ * Whether this server reaches Composio's apps through TALOS's connector relay: no key of its own, the relay not
+ * turned off, and the relay not this server itself (docs/adr/doug-0072-connectors-via-talos.md).
  */
 export function composioRelayOn(
   config: Pick<Config, "COMPOSIO_API_KEY" | "COMPOSIO_RELAY_URL" | "PUBLIC_URL">,
@@ -1373,7 +1373,7 @@ export function composioRelayOn(
 
 /**
  * How this server reaches Doug Wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct` with the wallet service's
- * address and secret; else `relay` through DougBot's wallet relay, unless it is turned off or is this server itself;
+ * address and secret; else `relay` through TALOS's wallet relay, unless it is turned off or is this server itself;
  * else `off`.
  */
 export function walletModeOf(
@@ -1411,8 +1411,8 @@ function mailAdapters(
         beforeToolCall,
       })
     : composioRelayOn(config)
-      ? // No key of its own: the same apps through DougBot's connector relay
-        // (docs/adr/doug-0072-connectors-via-dougbot.md), behind the same client.
+      ? // No key of its own: the same apps through TALOS's connector relay
+        // (docs/adr/doug-0072-connectors-via-talos.md), behind the same client.
         createComposioRelayClient({
           url: config.COMPOSIO_RELAY_URL,
           credentials: composioRelayCredentials(db, keyWrappers, config.COMPOSIO_RELAY_URL),
@@ -1435,19 +1435,19 @@ function mailAdapters(
       ? {
           connector: {
             open: async (account) => {
-              const imap = await import("@dougbot/adapters/imap");
+              const imap = await import("@talos/adapters/imap");
               return imap.createImapMailConnector(imapOptions).open(account);
             },
           },
           poller: {
             newMessages: async (account, folder, state, options) => {
-              const imap = await import("@dougbot/adapters/imap");
+              const imap = await import("@talos/adapters/imap");
               return imap.createImapPoller(imapOptions).newMessages(account, folder, state, options);
             },
           },
           tester: {
             test: async (account) => {
-              const imap = await import("@dougbot/adapters/imap");
+              const imap = await import("@talos/adapters/imap");
               return imap.createImapConnectionTester(imapOptions).test(account);
             },
           },

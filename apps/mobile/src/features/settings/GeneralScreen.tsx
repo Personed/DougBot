@@ -1,4 +1,4 @@
-import type { OrgSettings } from "@dougbot/client";
+import type { OrgSettings } from "@talos/client";
 import {
   keys,
   type Memory,
@@ -11,12 +11,12 @@ import {
   useSettings,
   useTeamMemories,
   useUpdateSettings,
-} from "@dougbot/client";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { can } from "@dougbot/client/lib/permissions";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client";
+import { settingsFrozen } from "@talos/client/lib/deletion";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { can } from "@talos/client/lib/permissions";
+import { memoryLine } from "@talos/client/lib/proposals";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -629,7 +629,7 @@ function TeamMemoryList() {
 
 /**
  * The usage report's switch (ADR 0060 §5) and "Ver o que é enviado". Only the installation's owner gets it (the API
- * answers null to everyone else, and on DougBot itself).
+ * answers null to everyone else, and on TALOS itself).
  */
 function UsageStatistics() {
   const { t } = useTranslation();

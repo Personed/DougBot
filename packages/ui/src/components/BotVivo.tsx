@@ -1,5 +1,5 @@
 /**
- * BotVivo: a DougBot of the avatar kit (dougbot-avatares.js) as a React component. Written to sit next to
+ * BotVivo: a TALOS of the avatar kit (talos-avatares.js) as a React component. Written to sit next to
  * BotFace.tsx in packages/ui/src/components: the same box (`.ac-bot`) and the same `bot` it already receives.
  *
  * BotFace draws the identity's SVG: still, any size, no WebGL. BotVivo mounts the kit on the same box: the body has
@@ -8,7 +8,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FIGURA_DA_FORMA, opcoesDoBot } from "../brand/bot-kit";
-import type { DougBotOpcoes } from "../brand/dougbot-avatar.js";
+import type { TALOSOpcoes } from "../brand/talos-avatar.js";
 import {
   type AvatarVivo,
   type EstadoDoKit,
@@ -16,7 +16,7 @@ import {
   type MaterialDoKit,
   montarAvatar,
   type OpcoesDoAvatar,
-} from "../brand/dougbot-avatares.js";
+} from "../brand/talos-avatares.js";
 import { cx } from "../cx";
 import { onSight, type Sight, sight } from "../sight";
 import { BotFace } from "./BotFace";
@@ -123,8 +123,8 @@ export function botVivoPaused(estado: EstadoDoKit, currentSight: Sight): boolean
 }
 
 export interface BotVivoProps {
-  /** Who it is: `botDoAgente(...)` from brand/dougbot-time.ts, the same value BotFace takes. */
-  bot: DougBotOpcoes;
+  /** Who it is: `botDoAgente(...)` from brand/talos-time.ts, the same value BotFace takes. */
+  bot: TALOSOpcoes;
   estado?: EstadoDoKit;
   material?: MaterialDoKit;
   /** The form the bot had in the SVG drawer, instead of its figure. */

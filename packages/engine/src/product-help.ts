@@ -1,7 +1,7 @@
-import { brandName, brandText } from "@dougbot/i18n/brand";
-import { BRAND_SITE, docsUrl } from "@dougbot/i18n/docs";
-import { HELP, HELP_PAGES, type HelpBlock, type HelpDocument, type HelpSlug } from "@dougbot/i18n/help";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import { brandName, brandText } from "@talos/i18n/brand";
+import { BRAND_SITE, docsUrl } from "@talos/i18n/docs";
+import { HELP, HELP_PAGES, type HelpBlock, type HelpDocument, type HelpSlug } from "@talos/i18n/help";
+import type { AppLocale } from "@talos/i18n/locale";
 import { lineLocale } from "./requester";
 import type { ToolDefinition, ToolSource } from "./tools/types";
 
@@ -12,10 +12,10 @@ const MAX_SECTIONS = 3;
 
 /**
  * Blocks and addresses specific to the upstream project (mirror of `apps/web/src/docs/doug-docs.ts`):
- * - `THEIRS`: npm setup package (`@dougbot/`) or upstream registry image that DougBot does not publish;
+ * - `THEIRS`: npm setup package (`@talos/`) or upstream registry image that TALOS does not publish;
  * - `INSTALL`: upstream installer URL replaced by this brand's `/install`.
  */
-const THEIRS = /@dougbot\/|ghcr\.io\/agentes-chat\//;
+const THEIRS = /@talos\/|ghcr\.io\/agentes-chat\//;
 const INSTALL = /https:\/\/agentes\.chat\/install/g;
 
 const ours = (b: HelpBlock) => !THEIRS.test(typeof b === "string" ? b : "code" in b ? b.code : b.list.join("\n"));

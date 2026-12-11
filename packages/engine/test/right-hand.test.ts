@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { and, eq, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   AI_PLAN_ANSWER,
   addChannelMember,
@@ -218,7 +218,7 @@ test("its prompt says what the person may do, and shows only the agents they may
   expect(owner).toContain("You are Doug (@doug)");
   expect(owner).toContain("an owner of this workspace");
   expect(owner).toContain(AI_PLAN_ANSWER);
-  expect(AI_PLAN_ANSWER).toContain("DougBot supports signing the agents in with a person's own plan");
+  expect(AI_PLAN_ANSWER).toContain("TALOS supports signing the agents in with a person's own plan");
   expect(AI_PLAN_ANSWER).not.toContain("agentes.chat");
   expect(AI_PLAN_ANSWER).toContain("never say their use is or isn't allowed");
   // The facts on plans and sign-ins live on the help page, never copied here.

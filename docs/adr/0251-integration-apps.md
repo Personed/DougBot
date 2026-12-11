@@ -1,7 +1,7 @@
 # 0251. Integration apps post as themselves, never as a person
 
 - Status: Accepted
-- Date: 2026-11-26 (adapted for DougBot)
+- Date: 2026-11-26 (adapted for TALOS)
 - Builds on: ADR 0250 (whose words count: an app's message is nobody's, so it teaches and grants nothing), ADR 0119
   (the `/mcp` endpoint, its fenced results and rate limits), ADR 0117 (outside content), ADR 0053 (who is behind a
   run), ADR 0009 (partitioned `messages`), ADR 0201 (workspace reset)
@@ -12,7 +12,7 @@
   row), `authority.ts` (`MessageRoot` `app`, `UnattendedReason` `app`), `dispatch.ts` (`mayJoin`), `router.ts`,
   `jobs.ts` (`message.posted`), `context.ts` (prompt line); server `routes/integration-api.ts` (`/api/v1/*`),
   `routes/app/integration-apps.ts` (Settings), `routes/oauth.ts` (`/mcp` with an `agi_` bearer), `engine.ts` (delivery
-  job); `@dougbot/client`, `@dougbot/ui` (`AppMark` via `colorFace`), `@dougbot/i18n` (DougBot branding, help page
+  job); `@talos/client`, `@talos/ui` (`AppMark` via `colorFace`), `@talos/i18n` (TALOS branding, help page
   `integration-apps`), `apps/web` (`IntegrationAppsSection`, `AppAuthorTags` in `ChatNotices.tsx`), `apps/mobile`
   (`IntegrationsScreen`, glass `AppMark`, `MessageRow.tsx`)
 
@@ -45,7 +45,7 @@ no person behind it, and explicit channel permissions configured by workspace ad
 
 - `messages.author_type = 'app'`, no user and no agent, `origin = 'integration'`, and `meta.app = { id, name, color,
   sender?, key? }` (`sender`: outside display name truncated to 80 chars with control characters stripped).
-- Web (`@dougbot/ui` `AppMark` using `colorFace`) and mobile (`apps/mobile/src/ui/AppMark.tsx` using `LinearGradient`)
+- Web (`@talos/ui` `AppMark` using `colorFace`) and mobile (`apps/mobile/src/ui/AppMark.tsx` using `LinearGradient`)
   render the app's glass tile, name, **App** badge, and `from <sender>` tooltip—with no person card or presence.
 
 ### 3. Agents answer it as a separate principal, with nobody behind it
@@ -59,7 +59,7 @@ no person behind it, and explicit channel permissions configured by workspace ad
 - Its root is `{ kind: "app", appId }` and its run is unattended with reason `app`. A person steering into an app run
   never transfers their authority (`steeredBy` is ignored for app roots).
 - Nothing it posts passes `ownTyped` (ADR 0250), and `meta.readOutside` marks it untrusted; the prompt identifies it as
-  an integration app connected to DougBot passing external words along and warns that replies leave DougBot via the app.
+  an integration app connected to TALOS passing external words along and warns that replies leave TALOS via the app.
 
 ### 4. The app's own calls & webhooks
 
@@ -79,4 +79,4 @@ no person behind it, and explicit channel permissions configured by workspace ad
 ## Consequences
 
 - Support bots, forms, and monitors connect as isolated app principals instead of borrowing a human token, and all user-facing
-  text and help documentation follow DougBot branding (`packages/i18n/test/brand.test.ts`).
+  text and help documentation follow TALOS branding (`packages/i18n/test/brand.test.ts`).

@@ -1,5 +1,5 @@
-import type { AgentAudience } from "@dougbot/client";
-import type { Level, LevelState } from "@dougbot/client/lib/access-levels";
+import type { AgentAudience } from "@talos/client";
+import type { Level, LevelState } from "@talos/client/lib/access-levels";
 import {
   type AgentSection,
   type AgentTab,
@@ -9,13 +9,13 @@ import {
   sameBrain,
   sameEditors,
   sameList,
-} from "@dougbot/client/lib/agent-edit";
-import type { EditorsValue } from "@dougbot/client/lib/audience";
-import { handleAfterRename } from "@dougbot/client/lib/new-agent";
-import { type RepoChoice, sameRepoChoice } from "@dougbot/client/lib/repos";
-import type { AgentFullLook } from "@dougbot/ui";
+} from "@talos/client/lib/agent-edit";
+import type { EditorsValue } from "@talos/client/lib/audience";
+import { handleAfterRename } from "@talos/client/lib/new-agent";
+import { type RepoChoice, sameRepoChoice } from "@talos/client/lib/repos";
+import type { AgentFullLook } from "@talos/ui";
 
-export * from "@dougbot/client/lib/agent-edit";
+export * from "@talos/client/lib/agent-edit";
 
 /*
  * The agent page: one draft over

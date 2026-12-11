@@ -2,11 +2,11 @@ import type { EventEmitter } from "node:events";
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { CommandProfile } from "@dougbot/adapters/command-policy";
-import type { AgentScope, BrainSteerReply, CliMcpTurnPolicy } from "@dougbot/adapters/machine-protocol";
-import { isAccountId } from "@dougbot/adapters/machine-protocol";
-import { redactSecrets } from "@dougbot/adapters/secret-box";
-import { OPENCODE_DEFAULT_MODEL, OPENCODE_KEY_PROVIDERS, opencodeKeyReaches } from "@dougbot/providers/plans";
+import type { CommandProfile } from "@talos/adapters/command-policy";
+import type { AgentScope, BrainSteerReply, CliMcpTurnPolicy } from "@talos/adapters/machine-protocol";
+import { isAccountId } from "@talos/adapters/machine-protocol";
+import { redactSecrets } from "@talos/adapters/secret-box";
+import { OPENCODE_DEFAULT_MODEL, OPENCODE_KEY_PROVIDERS, opencodeKeyReaches } from "@talos/providers/plans";
 import { ACCOUNT_MISSING_MESSAGE, accountEnv, opencodeKeyOf, withoutSignIns } from "./accounts";
 import { ACP_METHOD_NOT_FOUND, ACP_PROTOCOL_VERSION, AcpConnection, AcpError } from "./acp";
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { MachineTask, Mission } from "@dougbot/client";
+import type { MachineTask, Mission } from "@talos/client";
 import {
   appendOutputLine,
   cellsFromCounts,
@@ -37,7 +37,7 @@ import {
   viaText,
   waitingParts,
   waitingText,
-} from "@dougbot/client/lib/missions";
+} from "@talos/client/lib/missions";
 
 import type { TFunction } from "i18next";
 import { executorOptions } from "@/components/missions/MissionBits";

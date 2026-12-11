@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe("route guards", () => {
   test("signed out: / shows the landing page only where LANDING_PAGE is on, sign-in elsewhere, sign-up on first run", async () => {
-    // The fake server is on the Cloud by default (`instance.cloud`): DougBot's own site (`landingPage`) shows the
+    // The fake server is on the Cloud by default (`instance.cloud`): TALOS's own site (`landingPage`) shows the
     // landing page; a company's own server opens sign-in.
     const signedOut = (authConfig: { firstRun?: boolean; landingPage?: boolean }, cloud = false) =>
       createFakeApi(seedState({ me: null, authConfig: { landingPage: true, ...authConfig }, instance: { cloud } }));
@@ -36,7 +36,7 @@ describe("route guards", () => {
     const own = await renderApp("/", { api: signedOut({ landingPage: false }) });
     expect(own.router.state.location.pathname).toBe("/login");
     cleanup();
-    // The Cloud's public site (dougbot.app) shows it too when its server says so; another Cloud server, sign-in.
+    // The Cloud's public site (talos.app) shows it too when its server says so; another Cloud server, sign-in.
     const site = await renderApp("/", { api: signedOut({}, true) });
     expect(site.router.state.location.pathname).toBe("/");
     const cloud = await renderApp("/", { api: signedOut({ landingPage: false }, true) });
@@ -84,7 +84,7 @@ describe("route guards", () => {
     const { router } = await renderApp("/", { api: createFakeApi() });
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/home`);
     // Início keeps its greeting in the glass (docs/adr/doug-0055-redesign-vidro.md, addendum 2026-11-23).
-    expect(screen().getByRole("heading", { level: 1 }).textContent).toMatch(/^(Bom dia|Boa tarde|Boa noite), Walter$/);
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("TALOS Command Center");
     expect(screen().getByRole("navigation", { name: "Navegação do workspace" })).toBeTruthy();
   });
 
@@ -162,7 +162,7 @@ describe("route guards", () => {
     expect(light.checked).toBe(false);
     await act(async () => fireEvent.click(screen().getByText("Acender a luz")));
     expect(light.checked).toBe(true);
-    expect(document.querySelector(".nf__word")?.textContent).toBe("DougBot");
+    expect(document.querySelector(".nf__word")?.textContent).toBe("TALOS");
     expect(screen().getByRole("link", { name: "Voltar ao início" }).getAttribute("href")).toBe("/");
   });
 
@@ -171,7 +171,7 @@ describe("route guards", () => {
     state.instance = { cloud: false };
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
     await settle();
-    // DougBot's head is the person, whose button opens the workspace's menu: where it lives is said there.
+    // TALOS's head is the person, whose button opens the workspace's menu: where it lives is said there.
     await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Conta: / })));
     await settle(3);
     expect(document.querySelector(".sidebar__org-where")?.textContent).toBe("Seu servidor");
@@ -206,7 +206,7 @@ describe("route guards", () => {
   test("under the person's name only their status line: no budget bar (ADR 0084)", async () => {
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi() });
     await settle();
-    // DougBot: the person is on top (the head), the workspace under the name; no budget bar there either.
+    // TALOS: the person is on top (the head), the workspace under the name; no budget bar there either.
     const me = document.querySelector(".sidebar__org-button--me");
     expect(me).not.toBeNull();
     expect(me?.querySelector(".sidebar__usage")).toBeNull();

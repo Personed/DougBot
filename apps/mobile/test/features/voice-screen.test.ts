@@ -37,7 +37,7 @@ describe("the live voice's state", () => {
       expect(speaking.wave).not.toEqual(listening.wave);
       expect(speaking.ring).not.toBe(listening.ring);
     }
-    expect(orbLook("speaking", "dark").glow).toBe("156, 250, 5");
+    expect(orbLook("speaking", "dark").glow).toBe("217, 119, 6");
     // Quiet states don't swell or react to the voice.
     for (const s of ["muted", "connecting", "failed"] as const) {
       expect(orbLook(s, "dark").swell).toBe(0);

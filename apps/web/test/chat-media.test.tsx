@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { previewBody } from "@dougbot/client/lib/message-body";
+import { previewBody } from "@talos/client/lib/message-body";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { fromPlus } from "./composer-plus";
@@ -82,7 +82,7 @@ describe("the composer's picker: Emojis, GIFs and Figurinhas (ADR 0091)", () => 
     expect(posted(state)).toEqual([
       expect.objectContaining({ body: "", media: { kind: "sticker", agentId: ADA_ID, mood: "celebrate" } }),
     ]);
-    // DougBot draws a sticker as the agent's bot in its mood (no pixel canvas).
+    // TALOS draws a sticker as the agent's bot in its mood (no pixel canvas).
     const sticker = screen().getByRole("img", { name: "Figurinha da Ada: comemorando" });
     expect(sticker.classList.contains("ac-sticker--bot")).toBe(true);
     expect(sticker.dataset.mood).toBe("celebrate");

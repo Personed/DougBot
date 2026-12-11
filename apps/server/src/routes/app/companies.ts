@@ -1,3 +1,4 @@
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   COMPANY_COMPANY_MAX,
   COMPANY_INTERESTS,
@@ -19,11 +20,10 @@ import {
   setCompanyClientCode,
   setCompanyNotes,
   setCompanyStatus,
-} from "@dougbot/engine/company-requests";
-import { EARLY_ACCESS_OUTCOMES } from "@dougbot/engine/early-access";
-import { pinnedOwner } from "@dougbot/engine/organizations";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/company-requests";
+import { EARLY_ACCESS_OUTCOMES } from "@talos/engine/early-access";
+import { pinnedOwner } from "@talos/engine/organizations";
+import { isAgentesCloud } from "@talos/engine/telemetry";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";
 import { humanCheckRefusal } from "../../http/human-check";
@@ -102,9 +102,9 @@ const join = createRoute({
   method: "post",
   path: "/companies",
   tags: ["Public"],
-  summary: "Ask for DougBot on a company's behalf",
+  summary: "Ask for TALOS on a company's behalf",
   description:
-    "Public, from this server's own page (`/empresas`, JSON only). Writes a company's request, or asks the address to confirm what a second form changes. The request is `unconfirmed` until the link in its email is opened, so the installation's owner never hears of it before; a consent is required (LGPD), and without `consent: true` nothing is kept. Answers 202 whether it was new or an update, so the list can't be probed. Guarded by the bot check when this server has one. Not served on DougBot's own servers (404).",
+    "Public, from this server's own page (`/empresas`, JSON only). Writes a company's request, or asks the address to confirm what a second form changes. The request is `unconfirmed` until the link in its email is opened, so the installation's owner never hears of it before; a consent is required (LGPD), and without `consent: true` nothing is kept. Answers 202 whether it was new or an update, so the list can't be probed. Guarded by the bot check when this server has one. Not served on TALOS's own servers (404).",
   request: {
     body: {
       required: true,
@@ -136,7 +136,7 @@ const join = createRoute({
     403: errorResponse(
       "Not from our origin (`bad_origin`), or the bot check refused (`human_check`, `human_check_blocked`)",
     ),
-    404: errorResponse("DougBot's own servers (`not_found`): the form is self-hosting's."),
+    404: errorResponse("TALOS's own servers (`not_found`): the form is self-hosting's."),
     429: errorResponse("Too many attempts (`rate_limited`)"),
   },
 });
@@ -147,7 +147,7 @@ const confirm = createRoute({
   tags: ["Public"],
   summary: "Confirm a company's request",
   description:
-    "Public, from the page the confirmation link opens (POST, so mail scanners that only fetch the URL don't confirm). Confirms the address, and only then is the installation's owner told; a confirmed request's second form is applied, and a `discarded` one comes back to `new`. Not served on DougBot's own servers (404).",
+    "Public, from the page the confirmation link opens (POST, so mail scanners that only fetch the URL don't confirm). Confirms the address, and only then is the installation's owner told; a confirmed request's second form is applied, and a `discarded` one comes back to `new`. Not served on TALOS's own servers (404).",
   request: {
     body: {
       required: true,
@@ -161,7 +161,7 @@ const confirm = createRoute({
     },
     400: errorResponse("Unknown or expired link (`invalid_token`) or bad body (`invalid_request`)"),
     403: errorResponse("Not from our origin (`bad_origin`)"),
-    404: errorResponse("DougBot's own servers (`not_found`): the form is self-hosting's."),
+    404: errorResponse("TALOS's own servers (`not_found`): the form is self-hosting's."),
     429: errorResponse("Too many attempts (`rate_limited`)"),
   },
 });
@@ -172,7 +172,7 @@ const erase = createRoute({
   tags: ["Public"],
   summary: "Erase a company's request from its own delete link",
   description:
-    "Public, from the page the delete link in the confirmation email opens (POST, so a mail scanner that only fetches the link deletes nothing). The link is the person's own token, good for longer than the confirmation's and spent once: it erases the request and everything it holds, the consent included, and every notice about it. An unknown or expired link (`invalid_token`) erases nothing. Not served on DougBot's own servers (404).",
+    "Public, from the page the delete link in the confirmation email opens (POST, so a mail scanner that only fetches the link deletes nothing). The link is the person's own token, good for longer than the confirmation's and spent once: it erases the request and everything it holds, the consent included, and every notice about it. An unknown or expired link (`invalid_token`) erases nothing. Not served on TALOS's own servers (404).",
   request: {
     body: {
       required: true,
@@ -186,7 +186,7 @@ const erase = createRoute({
     },
     400: errorResponse("Unknown or expired link (`invalid_token`) or bad body (`invalid_request`)"),
     403: errorResponse("Not from our origin (`bad_origin`)"),
-    404: errorResponse("DougBot's own servers (`not_found`): the form is self-hosting's."),
+    404: errorResponse("TALOS's own servers (`not_found`): the form is self-hosting's."),
     429: errorResponse("Too many attempts (`rate_limited`)"),
   },
 });
@@ -196,13 +196,13 @@ const erase = createRoute({
  * the installation's list of requests: `GET /api/app/companies` and one by id, with the team's moves (its step, its
  * notes, its client's code), the Delete that erases it and the Invite that sends it the early-access link.
  *
- * The public part is self-hosting's alone: DougBot's own servers register no route and serve no page, so a
+ * The public part is self-hosting's alone: TALOS's own servers register no route and serve no page, so a
  * company that asks there finds nothing (`registerCompanyRequests` answers nothing when `isAgentesCloud`).
  */
 /**
  * Whether `/` is the landing page with its company form (`LANDING_PAGE`). Unset, it is on only where this server is
- * the Google relay, which only DougBot's public site serves. Set, it decides, also on a server read as the Cloud: the
- * public site is on `dougbot.app` and shows its landing there.
+ * the Google relay, which only TALOS's public site serves. Set, it decides, also on a server read as the Cloud: the
+ * public site is on `talos.app` and shows its landing there.
  */
 export function landingPageOn(config: AppDeps["config"]): boolean {
   return config.LANDING_PAGE ?? config.GOOGLE_RELAY_SERVE === "on";
@@ -210,7 +210,7 @@ export function landingPageOn(config: AppDeps["config"]): boolean {
 
 export function registerCompanyRequests(api: OpenAPIHono, deps: AppDeps) {
   const { config } = deps;
-  // DougBot's own servers offer the form nowhere (no route, no page), except the one that shows the landing.
+  // TALOS's own servers offer the form nowhere (no route, no page), except the one that shows the landing.
   if (isAgentesCloud(config.PUBLIC_URL) && !landingPageOn(config)) return;
   const { rateLimiter, humanCheck } = deps.adapters;
 
@@ -285,7 +285,7 @@ const Count = z.number().int().min(0);
  * The team's list of company requests, in Settings ("Empresas"), for the installation's pinned owner (ADR doug-0033):
  * the requests, filtered and searched, each moved through its step, given notes and its client's code, deleted, and
  * invited through early access. A server without email refuses the Invite. The routes answer 404 to everyone else and
- * on DougBot itself, and live under `/api/app/companies`; the public form alone is `/api/companies`.
+ * on TALOS itself, and live under `/api/app/companies`; the public form alone is `/api/companies`.
  */
 export function companyRequestRoutes(deps: AppDeps) {
   const { db, config } = deps;
@@ -308,7 +308,7 @@ export function companyRequestRoutes(deps: AppDeps) {
       path: "/companies",
       tags,
       summary: "The company requests, newest first",
-      description: "404 for everyone but the installation's pinned owner, and on DougBot itself.",
+      description: "404 for everyone but the installation's pinned owner, and on TALOS itself.",
       security,
       request: {
         query: z.object({
@@ -356,7 +356,7 @@ export function companyRequestRoutes(deps: AppDeps) {
       path: "/companies/{requestId}",
       tags,
       summary: "One company request",
-      description: "404 for everyone but the installation's pinned owner, and on DougBot itself.",
+      description: "404 for everyone but the installation's pinned owner, and on TALOS itself.",
       security,
       request: { params: IdParams },
       responses: { 200: json(CompanyRequest), ...errors, 404: errors[404] },
@@ -374,7 +374,7 @@ export function companyRequestRoutes(deps: AppDeps) {
       tags,
       summary: "Delete a company request",
       description:
-        "Erases the request and everything it holds, the consent included (the LGPD's right to erasure). 404 for everyone but the installation's owner, and on DougBot itself.",
+        "Erases the request and everything it holds, the consent included (the LGPD's right to erasure). 404 for everyone but the installation's owner, and on TALOS itself.",
       security,
       request: { params: IdParams },
       responses: {
@@ -401,7 +401,7 @@ export function companyRequestRoutes(deps: AppDeps) {
       tags,
       summary: "Move a request to another step",
       description:
-        "The team's own step: `new`, `talking`, `invited`, `deployed` (the company is a client) or `discarded`. Moving it resolves its notice in the owner's inbox. 404 for everyone but the installation's owner, and on DougBot itself.",
+        "The team's own step: `new`, `talking`, `invited`, `deployed` (the company is a client) or `discarded`. Moving it resolves its notice in the owner's inbox. 404 for everyone but the installation's owner, and on TALOS itself.",
       security,
       request: { params: IdParams, body: body(z.object({ status: z.enum(COMPANY_STATUSES) })) },
       responses: { 200: json(CompanyRequest), ...errors, 404: errors[404], 429: errorResponse("`rate_limited`") },
@@ -424,7 +424,7 @@ export function companyRequestRoutes(deps: AppDeps) {
       path: "/companies/{requestId}/notes",
       tags,
       summary: "Save the team's notes about a request",
-      description: "404 for everyone but the installation's owner, and on DougBot itself.",
+      description: "404 for everyone but the installation's owner, and on TALOS itself.",
       security,
       request: { params: IdParams, body: body(z.object({ notes: z.string().max(4000) })) },
       responses: { 200: json(CompanyRequest), ...errors, 404: errors[404], 429: errorResponse("`rate_limited`") },
@@ -448,7 +448,7 @@ export function companyRequestRoutes(deps: AppDeps) {
       tags,
       summary: "Keep the company's client code, once it is one",
       description:
-        "Three digits (`064`), which the company's deployment reads. Every company has its own. 400 `invalid_client_code` or 409 `client_code_taken`; 404 for everyone but the installation's owner, and on DougBot itself.",
+        "Three digits (`064`), which the company's deployment reads. Every company has its own. 400 `invalid_client_code` or 409 `client_code_taken`; 404 for everyone but the installation's owner, and on TALOS itself.",
       security,
       request: {
         params: IdParams,
@@ -480,7 +480,7 @@ export function companyRequestRoutes(deps: AppDeps) {
       tags,
       summary: "Send the company its invitation",
       description:
-        "Sends the early-access link to the company's address, in its own language, through the same mechanism every invitation goes by, and moves it to `invited`. An address with an account is allowed instead so it may make a workspace (`allowed`). 409 `early_access.no_email` on a server that sends no email; 404 for everyone but the installation's owner, and on DougBot itself.",
+        "Sends the early-access link to the company's address, in its own language, through the same mechanism every invitation goes by, and moves it to `invited`. An address with an account is allowed instead so it may make a workspace (`allowed`). 409 `early_access.no_email` on a server that sends no email; 404 for everyone but the installation's owner, and on TALOS itself.",
       security,
       request: { params: IdParams },
       responses: {

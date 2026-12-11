@@ -1,6 +1,6 @@
-import type { AgentGroup, Channel, Member, TeamAgent } from "@dougbot/client";
-import { agentSections } from "@dougbot/client/lib/agent-groups";
-import { type ChartNode, chartByPerson, mapColumns } from "@dougbot/client/lib/team-views";
+import type { AgentGroup, Channel, Member, TeamAgent } from "@talos/client";
+import { agentSections } from "@talos/client/lib/agent-groups";
+import { type ChartNode, chartByPerson, mapColumns } from "@talos/client/lib/team-views";
 
 export type TeamView = "list" | "chart" | "map";
 

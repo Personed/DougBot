@@ -1,7 +1,7 @@
-import type { PlanUsage } from "@dougbot/adapters";
-import { and, type Executor, eq, inArray, isNull, ne, or, schema, sql } from "@dougbot/db";
-import { isAutoModel } from "@dougbot/providers";
-import { autoPlanModel, claudeCodeModel, NEXT_ACCOUNT_KINDS, planOf } from "@dougbot/providers/plans";
+import type { PlanUsage } from "@talos/adapters";
+import { and, type Executor, eq, inArray, isNull, ne, or, schema, sql } from "@talos/db";
+import { isAutoModel } from "@talos/providers";
+import { autoPlanModel, claudeCodeModel, NEXT_ACCOUNT_KINDS, planOf } from "@talos/providers/plans";
 import type { Agent } from "./agents";
 import {
   accountFailureKey,

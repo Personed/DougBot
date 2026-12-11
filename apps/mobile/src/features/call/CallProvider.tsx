@@ -1,6 +1,6 @@
-import { keys, type LiveVoiceRoom, useApi, useMe } from "@dougbot/client";
-import type { FloorAgent } from "@dougbot/client/lib/live-floor";
-import { playSound } from "@dougbot/client/lib/sounds";
+import { keys, type LiveVoiceRoom, useApi, useMe } from "@talos/client";
+import type { FloorAgent } from "@talos/client/lib/live-floor";
+import { playSound } from "@talos/client/lib/sounds";
 import { useQueryClient } from "@tanstack/react-query";
 import { BlurView } from "expo-blur";
 import { usePathname } from "expo-router";
@@ -407,8 +407,8 @@ const styles = StyleSheet.create({
   barBackText: { fontWeight: "600" },
   down: { transform: [{ rotate: "135deg" }] },
   dotBox: { width: 14, height: 14, alignItems: "center", justifyContent: "center" },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#9CFA05" },
-  dotHalo: { position: "absolute", width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(156, 250, 5, 0.35)" },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#D97706" },
+  dotHalo: { position: "absolute", width: 14, height: 14, borderRadius: 7, backgroundColor: "rgba(217, 119, 6, 0.35)" },
   ring: {
     position: "absolute",
     left: 12,

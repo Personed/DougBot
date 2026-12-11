@@ -4,7 +4,7 @@ Status: accepted (2026-12-09). This instance's own.
 
 ## Context
 
-Every deploy of DougBot's own server posted a message in the workspace's #general with the commits it brought
+Every deploy of TALOS's own server posted a message in the workspace's #general with the commits it brought
 ("fix(opencode-go): …"). It was posted through the owner's session, so it read as the owner writing to their own team,
 and it listed commit subjects that say nothing to the people who use the app.
 

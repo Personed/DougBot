@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, isNull, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, inArray, isNull, rowsOf, schema, sql } from "@talos/db";
 import { caches, rulesPresenceKey } from "../cache";
 import { isAgentOnlyDm } from "../dms";
 import { ownTypedSql } from "../message-origin";

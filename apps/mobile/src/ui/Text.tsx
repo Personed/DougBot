@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Platform, Text as RNText, type TextProps as RNTextProps, StyleSheet, type TextStyle } from "react-native";
-import { DB_FONTES, interDoPeso, manropeDoPeso } from "../brand/tokens";
+import { DB_FONTES, geistDoPeso, spaceGroteskDoPeso } from "../brand/tokens";
 import { useTextScale } from "./text-scale";
 import { useTheme } from "./theme";
 import {
@@ -52,25 +52,25 @@ const DEFAULT_TONE: Record<TextVariant, TextTone> = {
 
 export const os: OS = Platform.OS === "android" ? "android" : "ios";
 
-/** A system-font style from the native scale (for raw `RNText`/`TextInput` in the design system). */
+/** A Geist style from the product's scale (for raw `RNText`/`TextInput` in the design system). */
 export function systemText(style: TypeStyle, fontWeight?: Weight): TextStyle {
   const m = typeStyle(os, style, fontWeight);
-  return { ...m, fontFamily: interDoPeso(m.fontWeight) };
+  return { ...m, fontFamily: geistDoPeso(m.fontWeight) };
 }
 
-/** Manrope families: titles, names. A style in one of them keeps Manrope when its weight changes. */
-const MANROPE = new Set<string>([DB_FONTES.titulo800, DB_FONTES.titulo700, DB_FONTES.titulo500]);
-const INTER = new Set<string>([DB_FONTES.texto400, DB_FONTES.texto500, DB_FONTES.texto600, DB_FONTES.texto700]);
+/** Space Grotesk families: titles, names. A style in one of them keeps Space Grotesk when its weight changes. */
+const DISPLAY_FAMILIES = new Set<string>([DB_FONTES.titulo800, DB_FONTES.titulo700, DB_FONTES.titulo500]);
+const TEXT_FAMILIES = new Set<string>([DB_FONTES.texto400, DB_FONTES.texto500, DB_FONTES.texto600, DB_FONTES.texto700]);
 
 /**
  * The family for a flattened style: React Native picks no weight inside a family loaded from files, so a style that
- * asks for another weight over Inter or Manrope gets that weight's own file. Any other family (mono, a mark) stays.
+ * asks for another weight over Geist or Space Grotesk gets that weight's own file. Any other family (mono, a mark) stays.
  */
 export function familyFor(style: TextStyle | undefined): string | undefined {
   const family = style?.fontFamily;
   const weight = style?.fontWeight;
-  if (family && MANROPE.has(family)) return weight ? manropeDoPeso(weight) : family;
-  if (!family || INTER.has(family)) return interDoPeso(weight ?? 400);
+  if (family && DISPLAY_FAMILIES.has(family)) return weight ? spaceGroteskDoPeso(weight) : family;
+  if (!family || TEXT_FAMILIES.has(family)) return geistDoPeso(weight ?? 400);
   return family;
 }
 
@@ -100,7 +100,7 @@ export function useFieldText(style: TypeStyle, fontWeight?: Weight): TextStyle {
 }
 
 /** Where each variant sits on the native scale. */
-/** DougBot's titles: Manrope 800 on both platforms, tracking −0,035em (IDENTIDADE.md §5). */
+/** TALOS's titles: Space Grotesk on both platforms, tracking −0,035em (IDENTIDADE.md §5). */
 const TITLE_WEIGHT = weights.extrabold;
 
 const VARIANT_STYLE: Record<TextVariant, [TypeStyle, Weight?]> = {
@@ -120,9 +120,9 @@ const VARIANT_STYLE: Record<TextVariant, [TypeStyle, Weight?]> = {
 
 /**
  * Variants, the redesign's sizes (docs/adr/doug-0057-redesign-vidro-celular.md): display 22 (a page's title), display2
- * 18 (a sheet's title, a heading inside a screen) and title2 16 (a conversation's name) in Manrope 800 drawn tight; title
+ * 18 (a sheet's title, a heading inside a screen) and title2 16 (a conversation's name) in Space Grotesk drawn tight; title
  * 15 semibold (a row's name), body 14.5/21, callout 15.5/24 (a conversation's words), subhead/small 13.5/19, footnote
- * 12.5/17, label 12.5 semibold, caption 12/16 in Inter; eyebrow the mockups' section label: 10.5, spaced capitals.
+ * 12.5/17, label 12.5 semibold, caption 12/16 in Geist; eyebrow the mockups' section label: 10.5, spaced capitals.
  */
 export function variantStyle(variant: TextVariant): TextStyle {
   const [style, weight] = VARIANT_STYLE[variant];

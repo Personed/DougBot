@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, AgentAction, Message, MissionPlan } from "@dougbot/client";
-import { AGENT_ACTION_KINDS, keys } from "@dougbot/client";
-import { en, ptBR } from "@dougbot/i18n";
+import type { Agent, AgentAction, Message, MissionPlan } from "@talos/client";
+import { AGENT_ACTION_KINDS, keys } from "@talos/client";
+import { en, ptBR } from "@talos/i18n";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { RECEIPT_ICONS } from "@/components/AgentActions";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, type FakeState, ORG_ID, seedDm, seedState } from "./fake-api";
@@ -587,7 +587,7 @@ describe("receipts this build doesn't expect", () => {
       );
       expect(screen().getAllByText("Esta mensagem não pôde ser exibida")).toHaveLength(1);
       expect(article().className).not.toContain("ac-msg--grouped");
-      // DougBot draws the chat as bubbles by default: the header is the bubble's own.
+      // TALOS draws the chat as bubbles by default: the header is the bubble's own.
       expect(article().querySelector(".ac-msg__head, .ac-msg__bubble-head")?.textContent).toContain("Ada");
     } finally {
       logged.mockRestore();

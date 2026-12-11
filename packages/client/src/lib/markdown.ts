@@ -1,1 +1,1 @@
-export * from "@dougbot/ui/markdown";
+export * from "@talos/ui/markdown";

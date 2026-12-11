@@ -138,7 +138,7 @@ export interface MarketplaceSkillView {
   createdAt: string | null;
 }
 
-/** Where a listing stands on its way to every DougBot server, through the feed's review. */
+/** Where a listing stands on its way to every TALOS server, through the feed's review. */
 export interface MarketplaceFeedSubmission {
   state: "pending" | "approved" | "rejected" | "superseded";
   /** The listing's version that was sent. */

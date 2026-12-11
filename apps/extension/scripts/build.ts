@@ -1,6 +1,6 @@
 /**
  * Builds the extension into `dist/` (load it unpacked at chrome://extensions), and with `--zip` packs
- * `dist/dougbot-extension-<version>.zip` for the Chrome Web Store (docs/adr/doug-0078-browser-extension.md).
+ * `dist/talos-extension-<version>.zip` for the Chrome Web Store (docs/adr/doug-0078-browser-extension.md).
  * The version is this package's; every script is bundled in, since Manifest V3 runs no code from elsewhere.
  */
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
@@ -129,21 +129,22 @@ if (!pageStatus.success) {
   process.exit(1);
 }
 await cp(join(here, "static"), dist, { recursive: true });
-// DougBot's identity tokens and faces, from the packages the app uses (no remote stylesheet in Manifest V3).
-await cp(join(here, "../../packages/ui/src/styles/dougbot-tokens.css"), join(dist, "tokens.css"));
+// TALOS's identity tokens and faces, from the packages the app uses (no remote stylesheet in Manifest V3).
+await cp(join(here, "../../packages/ui/src/styles/talos-tokens.css"), join(dist, "tokens.css"));
 // The glass's fine grain (docs/adr/doug-0055-redesign-vidro.md), the same tile the app lays over its gradients.
 await cp(join(here, "../../packages/ui/src/styles/vidro-grain.png"), join(dist, "vidro-grain.png"));
 await mkdir(join(dist, "fonts"), { recursive: true });
 const faces = join(here, "../web/node_modules/@fontsource-variable");
 for (const [pkg, file] of <[string, string][]>[
-  ["inter", "inter-latin-wght-normal.woff2"],
-  ["inter", "inter-latin-ext-wght-normal.woff2"],
-  ["manrope", "manrope-latin-wght-normal.woff2"],
+  ["geist", "geist-latin-wght-normal.woff2"],
+  ["geist", "geist-latin-ext-wght-normal.woff2"],
+  ["space-grotesk", "space-grotesk-latin-wght-normal.woff2"],
+  ["space-grotesk", "space-grotesk-latin-ext-wght-normal.woff2"],
 ]) {
   await cp(join(faces, pkg, "files", file), join(dist, "fonts", file));
 }
 // The faces' own license (SIL Open Font License), which travels with them.
-for (const pkg of ["inter", "manrope"])
+for (const pkg of ["geist", "space-grotesk"])
   await cp(join(faces, pkg, "LICENSE"), join(dist, "fonts", `${pkg}-LICENSE.txt`));
 const manifest = (await Bun.file(join(dist, "manifest.json")).json()) as Record<string, unknown>;
 manifest.version = pkg.version;
@@ -161,7 +162,7 @@ if (process.argv.includes("--zip")) {
       data: f.name === "manifest.json" ? storeManifestBytes : new Uint8Array(await Bun.file(f.full).arrayBuffer()),
     })),
   );
-  const zip = `dougbot-extension-${pkg.version}.zip`;
+  const zip = `talos-extension-${pkg.version}.zip`;
   await Bun.write(join(dist, zip), buildZipArchive(entries));
   console.log(`dist/${zip}`);
 } else console.log("dist/");

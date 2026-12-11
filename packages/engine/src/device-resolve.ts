@@ -1,5 +1,5 @@
-import type { PhoneReason, PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gt, inArray, isNull, rowsOf, schema, sql } from "@dougbot/db";
+import type { PhoneReason, PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, gt, inArray, isNull, rowsOf, schema, sql } from "@talos/db";
 import { getAgentCached } from "./agents";
 import { accountablePerson, runAuthorityById } from "./authority";
 import { caches, cachesEnabled } from "./cache";

@@ -21,10 +21,10 @@
     "value": "Microphone off"
   },
   "carplay.notice.signedOut": {
-    "value": "DougBot is signed out"
+    "value": "TALOS is signed out"
   },
   "carplay.notice.noMic": {
-    "value": "DougBot has no microphone access"
+    "value": "TALOS has no microphone access"
   },
   "carplay.notice.voiceOff": {
     "value": "Voice is not available in this workspace"
@@ -156,13 +156,13 @@
     "value": "Action Button"
   },
   "shortcuts.ios.controlSteps": {
-    "value": "In the iPhone's Settings, open Action Button, choose Controls and pick Dictate to DougBot. Press it once to record and again to send. iOS 18 or later."
+    "value": "In the iPhone's Settings, open Action Button, choose Controls and pick Dictate to TALOS. Press it once to record and again to send. iOS 18 or later."
   },
   "shortcuts.ios.action": {
     "value": "Action Button with a shortcut"
   },
   "shortcuts.ios.actionSteps": {
-    "value": "In the iPhone's Settings, open Action Button, choose Shortcut and pick Dictate to DougBot or Talk to DougBot."
+    "value": "In the iPhone's Settings, open Action Button, choose Shortcut and pick Dictate to TALOS or Talk to TALOS."
   },
   "shortcuts.ios.lock": {
     "value": "Lock Screen button"
@@ -174,7 +174,7 @@
     "value": "With Siri"
   },
   "shortcuts.ios.siriSteps": {
-    "value": "Say: Talk to my agent in DougBot. Or: Dictate to my agent in DougBot."
+    "value": "Say: Talk to my agent in TALOS. Or: Dictate to my agent in TALOS."
   },
   "shortcuts.ios.backTap": {
     "value": "Back of the iPhone"
@@ -2798,8 +2798,8 @@
   },
   "activity.kind.company_request": {
     "value": {
-      "one": "{{names}} asked for DougBot for a company",
-      "other": "{{names}} asked for DougBot for a company"
+      "one": "{{names}} asked for TALOS for a company",
+      "other": "{{names}} asked for TALOS for a company"
     }
   },
   "activity.kind.change_request": {
@@ -3069,7 +3069,7 @@
     "value": "No notifications on this device"
   },
   "me.pushNoneHow": {
-    "value": "This app can't receive notifications on this device. Use DougBot in a browser or the computer app."
+    "value": "This app can't receive notifications on this device. Use TALOS in a browser or the computer app."
   },
   "me.language": {
     "value": "Language"
@@ -3228,7 +3228,7 @@
     "value": "Activity keeps everything. This applies to this workspace, on all your devices."
   },
   "me.version": {
-    "value": "DougBot · version {{version}}"
+    "value": "TALOS · version {{version}}"
   },
   "me.edit": {
     "value": "Edit"
@@ -3288,7 +3288,7 @@
     "value": "Create a new workspace"
   },
   "me.addWorkspaceCreateSub": {
-    "value": "On DougBot"
+    "value": "On TALOS"
   },
   "me.addWorkspaceTeam": {
     "value": "Join your team's server"
@@ -3300,7 +3300,7 @@
     "value": "Team server"
   },
   "me.teamServerLead": {
-    "value": "Your team's DougBot address, the same one shown in the browser."
+    "value": "Your team's TALOS address, the same one shown in the browser."
   },
   "me.teamServerFoot": {
     "value": "You don't leave any workspace: your team's server joins your list, with your account there."
@@ -3459,7 +3459,7 @@
     "value": "Add a password on the website"
   },
   "delete.onThisComputer": {
-    "value": "Delete it in the DougBot app on the computer that runs this server."
+    "value": "Delete it in the TALOS app on the computer that runs this server."
   },
   "delete.otherAccount": {
     "value": "You signed in to another account. Nothing was deleted."
@@ -5727,10 +5727,10 @@
     "value": "Install the app on it"
   },
   "devices.connect.appNote": {
-    "value": "On a Mac or a PC you use, the DougBot desktop app connects it too."
+    "value": "On a Mac or a PC you use, the TALOS desktop app connects it too."
   },
   "devices.connect.appStep1": {
-    "value": "Get the DougBot app on it"
+    "value": "Get the TALOS app on it"
   },
   "devices.connect.appStep2": {
     "value": "Open it and sign in as yourself"
@@ -5793,7 +5793,7 @@
     "value": "This phone works through a computer of yours. Connect one first."
   },
   "devices.android.hostOffline": {
-    "value": "{{host}} is offline. Turn it on and open DougBot there."
+    "value": "{{host}} is offline. Turn it on and open TALOS there."
   },
   "devices.android.step1": {
     "value": "Turn on Developer options"
@@ -5862,13 +5862,13 @@
     "value": "From Wireless debugging › Pair device with QR code. Don't use the camera: it reads the code as a Wi-Fi network and takes the phone off your Wi-Fi."
   },
   "devices.android.wifi2Hint": {
-    "value": "In DougBot on a computer, open Connect a device › Android phone › Over Wi-Fi and pick {{host}}."
+    "value": "In TALOS on a computer, open Connect a device › Android phone › Over Wi-Fi and pick {{host}}."
   },
   "devices.android.codeHead": {
     "value": "Pair with a pairing code"
   },
   "devices.android.codeNote": {
-    "value": "From Wireless debugging › Pair device with pairing code. Open Settings and DougBot side by side so the code stays on screen."
+    "value": "From Wireless debugging › Pair device with pairing code. Open Settings and TALOS side by side so the code stays on screen."
   },
   "devices.android.wifiNote": {
     "value": "Wi-Fi can drop after a restart. A cable is more reliable."
@@ -6012,7 +6012,7 @@
     "value": "Turned it on and it restarted? The alert with Turn On shows once this iPhone is unlocked."
   },
   "devices.iphone.devMode.outdated": {
-    "value": "The DougBot app on {{host}} is out of date. Update it on that Mac."
+    "value": "The TALOS app on {{host}} is out of date. Update it on that Mac."
   },
   "devices.notice.kind": {
     "value": "Devices"
@@ -6274,7 +6274,7 @@
     "value": "Connect a service"
   },
   "connectors.githubApp.useApp": {
-    "value": "Use the DougBot app"
+    "value": "Use the TALOS app"
   },
   "connectors.githubApp.useAccount": {
     "value": "Use a GitHub account"
@@ -6496,7 +6496,7 @@
     "value": "What's the new workspace for?"
   },
   "onb.anotherLead": {
-    "value": "On DougBot. You stay in {{org}} and can switch any time."
+    "value": "On TALOS. You stay in {{org}} and can switch any time."
   },
   "onb.suggested": {
     "value": "From your {{domain}} e-mail, I suggested {{org}}."
@@ -6508,7 +6508,7 @@
     "value": "Go to the workspace"
   },
   "onb.shareMessage": {
-    "value": "Join {{org}} on DougBot: {{url}}"
+    "value": "Join {{org}} on TALOS: {{url}}"
   },
   "onb.failed": {
     "value": "Couldn't save. Try again."
@@ -9099,7 +9099,7 @@
     "value": "Upload photo"
   },
   "photo.useBot": {
-    "value": "Use the DougBot avatar"
+    "value": "Use the TALOS avatar"
   },
   "photo.fromLibrary": {
     "value": "Choose from library"
@@ -9117,10 +9117,10 @@
     "value": "Your photo shows to the people in your workspaces."
   },
   "brand.basedOn": {
-    "value": "Based on DougBot by Codari Global, LLC · AGPL-3.0"
+    "value": "Based on TALOS by Codari Global, LLC · AGPL-3.0"
   },
   "brand.source": {
-    "value": "DougBot source code"
+    "value": "TALOS source code"
   },
   "live.status.opening": {
     "value": "Opening…"
@@ -9642,7 +9642,7 @@
     "value": "App icon"
   },
   "talkAndroid.longPressSteps": {
-    "value": "Hold the DougBot icon and choose Talk or Dictate. Drag one out to keep it on the home screen."
+    "value": "Hold the TALOS icon and choose Talk or Dictate. Drag one out to keep it on the home screen."
   },
   "talkAndroid.tile": {
     "value": "Quick Settings"
@@ -9663,7 +9663,7 @@
     "value": "Tap to add Talk and Dictate to the home screen."
   },
   "talkAndroid.widgetSteps": {
-    "value": "Hold an empty spot on the home screen, tap Widgets and choose DougBot."
+    "value": "Hold an empty spot on the home screen, tap Widgets and choose TALOS."
   },
   "talkAndroid.keys": {
     "value": "Phone keys"
@@ -9675,25 +9675,25 @@
     "value": "For keys and gestures that open an app. It opens the talk screen and waits for one tap, because any app could open it."
   },
   "talkAndroid.iconSamsung": {
-    "value": "For the side button: turn this on, then open Settings, Advanced features, Side button, Double press, Open app, and choose DougBot Talk. It waits for one tap, because any app could open it."
+    "value": "For the side button: turn this on, then open Settings, Advanced features, Side button, Double press, Open app, and choose TALOS Talk. It waits for one tap, because any app could open it."
   },
   "talkAndroid.routines": {
     "value": "Modes and Routines"
   },
   "talkAndroid.routinesSteps": {
-    "value": "Create a routine, choose Open an app or do an app action, then DougBot and Talk. This one starts by itself."
+    "value": "Create a routine, choose Open an app or do an app action, then TALOS and Talk. This one starts by itself."
   },
   "talkAndroid.gesture": {
     "value": "Tap on the back of the phone"
   },
   "talkAndroid.gestureSteps": {
-    "value": "On a Pixel: Settings, System, Gestures, Quick Tap, Open app. In DougBot's settings there, choose Talk, if it is offered."
+    "value": "On a Pixel: Settings, System, Gestures, Quick Tap, Open app. In TALOS's settings there, choose Talk, if it is offered."
   },
   "talkAndroid.assistant": {
     "value": "Use as the phone's assistant"
   },
   "talkAndroid.assistantSub": {
-    "value": "Lets you choose DougBot in place of the phone's assistant, which then stops answering its own key. It also answers a headset's voice button. It waits for one tap."
+    "value": "Lets you choose TALOS in place of the phone's assistant, which then stops answering its own key. It also answers a headset's voice button. It waits for one tap."
   },
   "talkAndroid.choose": {
     "value": "Choose the assistant"
@@ -10242,7 +10242,7 @@
     "value": "Live voice isn't on yet"
   },
   "vidro.chat.voiceOffOwner": {
-    "value": "Turn it on in Settings › Voice, on DougBot on your computer. Then talk to your agents out loud here."
+    "value": "Turn it on in Settings › Voice, on TALOS on your computer. Then talk to your agents out loud here."
   },
   "vidro.chat.voiceOffAsk": {
     "value": "Ask whoever runs this workspace to turn live voice on."

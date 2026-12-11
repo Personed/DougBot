@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "DougBot",
-    "tabTitle": "DougBot · Ekibin ve ajanların aynı sohbette"
+    "name": "TALOS",
+    "tabTitle": "TALOS · Ekibin ve ajanların aynı sohbette"
   },
   "common": {
     "close": "Kapat",
@@ -29,7 +29,7 @@
     "overLimit": "Metin {{length}} karakter, sınır ise {{max}}. Kısalt.",
     "ourSide": "Bizim tarafımızda bir şeyler ters gitti. Birazdan tekrar deneyin.",
     "signedOut": "Oturumunuz sona erdi. Devam etmek için tekrar giriş yapın.",
-    "newVersion": "DougBot'in yeni bir sürümü çıktı.",
+    "newVersion": "TALOS'in yeni bir sürümü çıktı.",
     "reload": "Yeniden yükle",
     "downloadedIn": "{{folder}} klasörüne kaydedildi",
     "showInFolder": "Klasörde göster",
@@ -38,12 +38,12 @@
     "updateShowAll": "Tümünü göster ({{count}})",
     "updateShowLess": "Daha az göster",
     "updateLater": "Sonra",
-    "appUpdateTitle": "DougBot {{version}} geldi",
+    "appUpdateTitle": "TALOS {{version}} geldi",
     "appUpdateBody": "Saniyeler içinde güncellenir ve kaldığınız yerde yeniden açılır.",
     "appUpdateNow": "Şimdi güncelle",
     "appUpdateProgress": "İndiriliyor · %{{percent}}",
     "appUpdateProgressSize": "İndiriliyor · {{size}} MB",
-    "appUpdateReopening": "DougBot yeniden açılıyor…",
+    "appUpdateReopening": "TALOS yeniden açılıyor…",
     "appUpdateFailed": "Güncelleme indirilemedi. İnternetinizi kontrol edip tekrar deneyin.",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
@@ -71,7 +71,7 @@
     "notAllowed": "Bunun için izniniz yok.",
     "tooMany": "Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
     "offline": "Çevrimdışısınız. Bağlantınızı kontrol edip tekrar deneyin.",
-    "unreachable": "DougBot'e şu anda ulaşılamıyor. Birazdan tekrar deneyin."
+    "unreachable": "TALOS'e şu anda ulaşılamıyor. Birazdan tekrar deneyin."
   },
   "auth": {
     "email": "E-posta",
@@ -144,18 +144,18 @@
       "newPassword": "Şimdi bir şifre.",
       "newPasswordNamed": "Harika, {{name}}. Şimdi bir şifre.",
       "closed": "Bu e-postayı burada bulamadım.",
-      "closedLead": "DougBot’u seninle zaten kullanan birinden davet iste.",
+      "closedLead": "TALOS’u seninle zaten kullanan birinden davet iste.",
       "closedOn": "Bu e-postayı {{server}} üzerinde bulamadım.",
-      "closedOnDevice": "Bu e-postayı bu {{device}} üzerindeki DougBot’ta bulamadım.",
-      "closedOnLead": "DougBot’un başka bir adresteyse oradan giriş yap. Değilse, onu seninle zaten kullanan birinden davet iste.",
-      "otherServer": "DougBot’um başka bir adreste",
+      "closedOnDevice": "Bu e-postayı bu {{device}} üzerindeki TALOS’ta bulamadım.",
+      "closedOnLead": "TALOS’un başka bir adresteyse oradan giriş yap. Değilse, onu seninle zaten kullanan birinden davet iste.",
+      "otherServer": "TALOS’um başka bir adreste",
       "fixEmail": "E-postayı düzelt",
       "emailLeadSignIn": "{{server}} üzerindeki hesabınıza giriş yapmak için.",
-      "closedInvite": "{{server}} üzerinde kayıt yalnızca davetle yapılır. Kendi sunucunuzda DougBot ücretsizdir.",
-      "closedNoSignUp": "Bu uygulama {{server}} üzerinde hesap açmaz. Kendi sunucunuzda DougBot ücretsizdir.",
+      "closedInvite": "{{server}} üzerinde kayıt yalnızca davetle yapılır. Kendi sunucunuzda TALOS ücretsizdir.",
+      "closedNoSignUp": "Bu uygulama {{server}} üzerinde hesap açmaz. Kendi sunucunuzda TALOS ücretsizdir.",
       "ownServer": "Sunucuma giriş yap",
       "getServer": "Kendiminkini ücretsiz kur",
-      "closedRefused": "Bu e-postanın burada henüz hesabı yok. DougBot’u seninle zaten kullanan birinden davet iste.",
+      "closedRefused": "Bu e-postanın burada henüz hesabı yok. TALOS’u seninle zaten kullanan birinden davet iste.",
       "expired": "Bu davetin süresi doldu.",
       "expiredLead": "{{email}} adresinden yenisini isteyin.",
       "expiredLeadAsk": "Sizi davet eden kişiden yenisini isteyin.",
@@ -169,11 +169,11 @@
       "openMail": "{{app}} aç",
       "ownerWaits": "Bu sunucu sahibini bekliyor.",
       "ownerWaitsLead": "Bu sunucunun sahip bağlantısını (/owner#claim=… ile biter) bu bilgisayarda veya telefonunuzda açın.",
-      "noPassword": "Bu hesap DougBot uygulamasından giriş yapar.",
+      "noPassword": "Bu hesap TALOS uygulamasından giriş yapar.",
       "noPasswordLead": "Bu sunucuyu çalıştıran bilgisayarda uygulamayı açın ve Ayarlar › Hesabınız bölümünde Şifre ekle'yi seçin.",
       "backToSignIn": "Girişe dön",
       "backToAccount": "{{name}} hesabına dön",
-      "toAuthorizeApp": "DougBot'e bir uygulama bağlamak için."
+      "toAuthorizeApp": "TALOS'e bir uygulama bağlamak için."
     },
     "desktop": {
       "browser": "Tarayıcınızda devam edin",
@@ -184,11 +184,11 @@
       "otherServer": "Başka bir sunucu kullan",
       "opening": "{{provider}} açılıyor…",
       "confirm": "Bu sizin uygulamanız mı?",
-      "confirmLead": "Bu kod, bilgisayarınızdaki DougBot uygulamasının gösterdiği kodla aynı olmalı.",
+      "confirmLead": "Bu kod, bilgisayarınızdaki TALOS uygulamasının gösterdiği kodla aynı olmalı.",
       "confirmYes": "Evet, uygulamada giriş yap",
       "confirmNo": "Bu ben değildim",
       "done": "Her şey hazır.",
-      "doneLead": "DougBot uygulamasında giriş yaptınız. Bu sekmeyi kapatabilirsiniz.",
+      "doneLead": "TALOS uygulamasında giriş yaptınız. Bu sekmeyi kapatabilirsiniz.",
       "expired": "Bu isteğin süresi doldu.",
       "expiredLead": "Uygulamaya dönüp yeniden {{provider}} seçin.",
       "handover": "Diğer cihazdaki hesabınızla giriş yapılıyor…",
@@ -197,7 +197,7 @@
       "connecting": "Bağlantı tamamlanıyor…",
       "refused": "Giriş tamamlanmadı.",
       "refusedLead": "Tekrar denemek için uygulamaya dönün.",
-      "backToApp": "DougBot uygulamasına dön"
+      "backToApp": "TALOS uygulamasına dön"
     },
     "refused": {
       "cancelled": "Giriş iptal edildi.",
@@ -209,25 +209,25 @@
     },
     "desktopOwner": {
       "continue": "Bu {{device}} üzerinde devam et",
-      "text": "DougBot'i bu {{device}} üzerinde kurdunuz: şifre gerekmez.",
+      "text": "TALOS'i bu {{device}} üzerinde kurdunuz: şifre gerekmez.",
       "gone": "Bu sunucunun sahibi hesabını sildi, bu yüzden Bu {{device}} üzerinde devam et kimsenin girişini yapamaz. Bunun yerine kendi e-postanızla giriş yapın.",
-      "none": "Bu {{device}} üzerindeki DougBot'te hiç hesap kalmadı. Yeni sahibini açılan pencerede oluşturun."
+      "none": "Bu {{device}} üzerindeki TALOS'te hiç hesap kalmadı. Yeni sahibini açılan pencerede oluşturun."
     },
     "server": {
       "into": "<b>{{server}}</b> sunucusuna giriş",
-      "intoHere": "Bu {{device}} üzerindeki <b>DougBot</b>'e giriş",
-      "intoCloud": "<b>DougBot</b> hesabına giriliyor",
+      "intoHere": "Bu {{device}} üzerindeki <b>TALOS</b>'e giriş",
+      "intoCloud": "<b>TALOS</b> hesabına giriliyor",
       "change": "Sunucuyu değiştir"
     },
     "forgotHere": {
       "ownerTitle": "Burada şifreye ihtiyacın yok.",
-      "ownerLead": "DougBot'i bu {{device}} üzerine sen kurdun. Buradan gir, ardından yeni bir şifre oluştur.",
+      "ownerLead": "TALOS'i bu {{device}} üzerine sen kurdun. Buradan gir, ardından yeni bir şifre oluştur.",
       "notOwner": "Kuran kişinin hesabı değil mi? Çalışma alanının bir sahibinden yeni şifre bağlantısı iste.",
       "title": "Bu sunucu e-posta göndermiyor.",
       "lead": "Çalışma alanının bir sahibinden yeni şifre bağlantısı iste. Üyeler bölümünde oluşturur ve bağlantı 1 saat geçerlidir.",
       "server": "Bu sunucunun sahibi sen misin? Sunucuda, kurulum klasöründe şunu çalıştır:",
       "sudo": "“permission denied” yanıtı gelirse komutun başına sudo ekle.",
-      "which": "docker-compose.yml dosyanızdaki adı taşıyan komutu kullanın: bugünkü kurulumlarda {{current}}, DougBot adından önceki kurulumlarda {{old}}.",
+      "which": "docker-compose.yml dosyanızdaki adı taşıyan komutu kullanın: bugünkü kurulumlarda {{current}}, TALOS adından önceki kurulumlarda {{old}}.",
       "back": "Şifreye dön"
     },
     "reset": {
@@ -376,7 +376,7 @@
     "addAccount": "Hesap ekle",
     "addAccountHint": "Bundan çıkmadan başka bir hesap",
     "yourServer": "Sunucunuz",
-    "serverHere": "Bu {{device}} üzerindeki DougBot",
+    "serverHere": "Bu {{device}} üzerindeki TALOS",
     "serverStopped": "durduruldu",
     "serverOffline": "{{time}} saatinden beri çevrim dışı",
     "serverSignedOut": "giriş yapılmadı",
@@ -809,7 +809,7 @@
     },
     "unreadDivider": "Yeni",
     "offline": "Bağlantı yok. Gönderdikleriniz bağlantı gelince kendiliğinden gider.",
-    "serverReconnecting": "DougBot'a yeniden bağlanılıyor. Gönderdiklerin bağlantı dönünce kendiliğinden gider.",
+    "serverReconnecting": "TALOS'a yeniden bağlanılıyor. Gönderdiklerin bağlantı dönünce kendiliğinden gider.",
     "backOnline": "Yeniden bağlandı",
     "sendingOffline": "bağlantı gelince gönderilir",
     "endOfReply": "Yanıtın sonu",
@@ -817,7 +817,7 @@
   },
   "home": {
     "apps": {
-      "title": "DougBot'u Mac, Windows PC ve iPhone'da kullanın",
+      "title": "TALOS'u Mac, Windows PC ve iPhone'da kullanın",
       "action": "Uygulamaları gör"
     },
     "greeting": {
@@ -1090,7 +1090,7 @@
     "crashTitle": "Bir şeyler ters gitti",
     "crashText": "Devam etmek için sayfayı yeniden yükleyin.",
     "crashCode": "Yardım isterseniz {{id}} kodunu verin.",
-    "unreachableTitle": "DougBot'e ulaşılamıyor",
+    "unreachableTitle": "TALOS'e ulaşılamıyor",
     "unreachableText": "Yeniden başlatılıyor olabilir. Geri döner dönmez bu sayfa kendiliğinden açılır.",
     "offlineTitle": "Çevrimdışısınız",
     "offlineText": "Yeniden çevrimiçi olduğunuzda bu sayfa kendiliğinden açılır."
@@ -1583,14 +1583,14 @@
       "antigravity": "Gemini",
       "opencode": "OpenCode",
       "needs": {
-        "keys": "Plan anahtarı kullanmak için bilgisayardaki DougBot uygulamasını güncelleyin"
+        "keys": "Plan anahtarı kullanmak için bilgisayardaki TALOS uygulamasını güncelleyin"
       },
       "noComputer": "Hesaplar bağlı bir bilgisayarda kalır. Önce kendi bilgisayarlarınızdan birini bağlayın.",
       "addComputer": "Bilgisayar bağla",
       "needsCloud": {
         "online": "{{computer}} yeniden başlıyor ya da yeniden bağlanıyor. Geri döndüğünde bu kendiliğinden değişir.",
         "installing": "{{program}}, {{computer}} üzerine kuruluyor. Bittiğinde bu kendiliğinden değişir.",
-        "runnerOld": "{{computer}} üzerindeki DougBot programı eski ve güncelleme yolda. Bittiğinde bu kendiliğinden değişir.",
+        "runnerOld": "{{computer}} üzerindeki TALOS programı eski ve güncelleme yolda. Bittiğinde bu kendiliğinden değişir.",
         "execOff": "{{computer}} henüz {{program}} çalıştıramıyor. İlgileniyoruz, bu kendiliğinden değişir.",
         "toolOff": "{{program}}, {{computer}} üzerinde henüz izinli değil. Bu bizim tarafımızda: daha sonra yeniden dene.",
         "preparing": "{{computer}} hazırlanıyor. Bittiğinde bu kendiliğinden değişir.",
@@ -1604,7 +1604,7 @@
     },
     "page": {
       "title": "Planlarınız",
-      "hint": "Her plan bağlandığı bilgisayarda kalır ve o bilgisayarı kullanan kişi ona erişebilir. DougBot yalnızca adını, e-postasını ve kullanımını saklar.",
+      "hint": "Her plan bağlandığı bilgisayarda kalır ve o bilgisayarı kullanan kişi ona erişebilir. TALOS yalnızca adını, e-postasını ve kullanımını saklar.",
       "emptyTitle": "Zaten ödediğiniz yapay zeka planını kullanın",
       "emptyViewer": "Çalışma alanının yapay zekasıyla ilgilenen kişi bir plan bağlar ve burada görünür.",
       "connect": "Yapay zeka bağla",
@@ -2548,7 +2548,7 @@
       "qwenCredits": "Bu çalışma alanının kredileriyle ödenir: dakikada {{perMinute}} kredi, saniye bazında. Bakiye: {{balance}} kredi, yaklaşık {{minutes}} dk.",
       "qwenNoWallet": "Kredilerle ödenir, ama bu sunucu onları şu an okuyamıyor.",
       "addCredits": "Kredi satın al",
-      "houseReady": "DougBot'un dahili hattıyla aramaya hazır.",
+      "houseReady": "TALOS'un dahili hattıyla aramaya hazır.",
       "useOwn": "Kendi hattımı kullan",
       "ownLineHint": "Aramaları kendi operatörünüz üzerinden mi ücretlendirmek istiyorsunuz? Arama hizmetinizi bağlayın.",
       "callerIdTitle": "Kendi numaranızdan arayın",
@@ -3028,7 +3028,7 @@
       "title": "Misyon dosyaları",
       "folder": "klasör",
       "tabs": "Dosya",
-      "missionSub": "Plan ve kurallar · DougBot günceller",
+      "missionSub": "Plan ve kurallar · TALOS günceller",
       "decisionsSub": "Onaylanan kararlar",
       "notesSub": "{{executor}} notları",
       "synced": "eşitlendi: {{when}}",
@@ -3103,7 +3103,7 @@
       "title": "Yeni misyon",
       "text": "Bir ajan için uzun bir proje. Ajan bir plan önerir, kendi bilgisayarında çalışır ve ileti dizisinde karar ve inceleme ister.",
       "goal": "Hedef",
-      "goalPlaceholder": "Örn. mevcut web uygulamasını temel alarak Expo ile DougBot mobil uygulamasını geliştir.",
+      "goalPlaceholder": "Örn. mevcut web uygulamasını temel alarak Expo ile TALOS mobil uygulamasını geliştir.",
       "agent": "Ajan",
       "computer": "Bilgisayar",
       "noMachine": "Bağlı bilgisayar yok",
@@ -3820,7 +3820,7 @@
       "plans_not_yours": "Buradaki {{plan}} yalnızca {{owner}} için. Kendininkini bağla, yanıt vereyim.",
       "plan_unattended": "{{name}} yanıt vermedi: istek bir kişiden gelmedi ve çalışma alanının planı yalnızca sahibine yanıt verir.",
       "runner_outdated": "{{name}} şu an yanıt veremiyor: planın bilgisayarındaki programın güncellenmesi gerekiyor.",
-      "plan_tools": "{{name}} yanıt vermeden durdu: o bilgisayardaki planın yapay zekâsı DougBot araçlarıyla sınırlı kalmadı.",
+      "plan_tools": "{{name}} yanıt vermeden durdu: o bilgisayardaki planın yapay zekâsı TALOS araçlarıyla sınırlı kalmadı.",
       "model_limit": "{{name}} şu an yanıt veremiyor: {{model}} plandaki kendi sınırına ulaştı. Planın diğer modelleri çalışmaya devam ediyor.",
       "model_region": "{{name}} yanıt veremiyor: {{model}} için OpenCode'da Global bölgesinin açık olması gerekiyor (Settings › Privacy).",
       "model_off": "{{name}} yanıt veremiyor: OpenCode bu anahtarla {{model}} modelini reddetti. Modeli ya da hesabı OpenCode'da açın veya başka bir model seçin.",
@@ -3834,16 +3834,16 @@
     "kept": {
       "title": "Mesajını sakladım",
       "wait": {
-        "payment": "Çalışma alanının DougBot planı olunca burada yanıtlayacağım.",
-        "unpaid": "DougBot planının ödemesi geçince burada yanıtlayacağım.",
-        "ended": "Çalışma alanı DougBot'e yeniden abone olunca burada yanıtlayacağım."
+        "payment": "Çalışma alanının TALOS planı olunca burada yanıtlayacağım.",
+        "unpaid": "TALOS planının ödemesi geçince burada yanıtlayacağım.",
+        "ended": "Çalışma alanı TALOS'e yeniden abone olunca burada yanıtlayacağım."
       },
-      "askAdmin": "Bir yönetici DougBot planını çözünce burada yanıtlayacağım.",
+      "askAdmin": "Bir yönetici TALOS planını çözünce burada yanıtlayacağım.",
       "plan": "Plan, ajanların her zaman açık bilgisayarını getirir. Yapay zeka zaten ödediğindir: Claude, ChatGPT ve diğerleri ya da bir API anahtarı.",
       "activeTitle": "Plan etkin",
       "activeLine": "Bir yapay zeka bağla, {{name}} burada yanıtlasın.",
       "receipt": "Saklandı",
-      "channel": "Saklandı. Çalışma alanının DougBot planı olunca ajanlar yanıtlar."
+      "channel": "Saklandı. Çalışma alanının TALOS planı olunca ajanlar yanıtlar."
     },
     "notYours": {
       "receipt": "Kimse yanıt vermeyecek: {{plan}} yalnızca {{owner}} için"
@@ -4279,7 +4279,7 @@
       "adminAskWebhook": "<b>{{name}}</b>, rutinler için {{service}} webhook'unu kurmanızı istiyor",
       "adminAskConnector": "<b>{{name}}</b> {{service}} bağlamanızı istiyor",
       "invitationAccepted": "<b>{{name}}</b> davetinizi kabul etti ve {{org}} çalışma alanına katıldı",
-      "companyRequest": "<b>{{company}}</b> DougBot istedi: <b>{{name}}</b> tarafından bir talep",
+      "companyRequest": "<b>{{company}}</b> TALOS istedi: <b>{{name}}</b> tarafından bir talep",
       "invitationAcceptedAny": "<b>{{name}}</b> davetinizi kabul etti",
       "reaction_one": "<b>{{names}}</b> mesajınıza tepki verdi",
       "reaction_other": "<b>{{names}}</b> mesajınıza tepki verdi",
@@ -4409,7 +4409,7 @@
       "start": "Genel",
       "developer": "Geliştirici",
       "account": "Hesabınız",
-      "download": "DougBot uygulamaları",
+      "download": "TALOS uygulamaları",
       "general": "Genel",
       "right_hand": "Sağ kol",
       "members": "Üyeler",
@@ -4434,7 +4434,7 @@
       "portal": "Portal müşterileri",
       "companies": "Şirket talepleri",
       "support": "Destek",
-      "about": "DougBot hakkında",
+      "about": "TALOS hakkında",
       "generalPersonal": "Hakkınızda",
       "keysPersonal": "Yapay zeka ve uygulamalar",
       "membersPersonal": "Kişiler",
@@ -4476,7 +4476,7 @@
       "apps": "Claude, Cursor ve diğer uygulamalardan ajanlara görev verin.",
       "approvals": "Bir ajan onayınızı istediğinde sizin yerinize kimin karar verdiği.",
       "portal": "Gönderilerini onaylayan müşteriler ve her birinin açtığı bağlantı.",
-      "companies": "Sayfadan DougBot isteyen şirketler.",
+      "companies": "Sayfadan TALOS isteyen şirketler.",
       "support": "Bu kurulumu yönetenler ve onlara nasıl ulaşılır.",
       "about": "Kimin yaptığı, lisansı ve kaynak kodunun yeri.",
       "generalPersonal": "Ajanlarınızın sizin hakkınızda bildikleri ve bu çalışma alanının nasıl işlediği.",
@@ -4485,7 +4485,7 @@
       "membersPersonal": "Burada sizinle kimler var.",
       "rolesPersonal": "Buradaki her kişinin neler yapabileceği. Sahip her şeyi yapabilir.",
       "governance": "Ajanların ne yapabileceği, onları durduran bir düğme ve neyi denedikleri.",
-      "mcps": "Her CLI'ın bilgisayarda yüklediği MCP sunucuları ve nereden geldikleri. Burada kapatmak yalnızca DougBot turlarında geçerlidir."
+      "mcps": "Her CLI'ın bilgisayarda yüklediği MCP sunucuları ve nereden geldikleri. Burada kapatmak yalnızca TALOS turlarında geçerlidir."
     },
     "support": {
       "title": "Desteğe ulaş",
@@ -4611,11 +4611,11 @@
     },
     "telemetry": {
       "title": "Kullanım istatistikleri",
-      "label": "DougBot'e anonim kullanım istatistikleri gönder",
+      "label": "TALOS'e anonim kullanım istatistikleri gönder",
       "help": "Kişi ve ajan sayısı, makine boyutları, kullanılan yapay zeka token'ları ve ajanların tarayıcılarının ne kadar veri gönderip aldığı gibi sayılar. Asla mesajlar, dosyalar, adlar ya da siteler değil.",
       "envOff": "Bu sunucunun ayarlarında kapatıldı (TELEMETRY=off).",
-      "envOffDesktop": "Bu sunucunun bilgisayarındaki DougBot uygulamasında kapatıldı (Tercihler › Sunucular).",
-      "envOffHere": "Bu bilgisayardaki DougBot uygulamasında kapatıldı.",
+      "envOffDesktop": "Bu sunucunun bilgisayarındaki TALOS uygulamasında kapatıldı (Tercihler › Sunucular).",
+      "envOffHere": "Bu bilgisayardaki TALOS uygulamasında kapatıldı.",
       "see": "Neyin gönderildiğini gör",
       "dialogTitle": "Ne gönderiliyor",
       "dialogText": "Günde bir kez. Bir sonraki rapor tam olarak bu."
@@ -4773,21 +4773,21 @@
       "row": "Doug Ekibi'nden, şu an kullanılamıyor",
       "reply": "Bu sunucunun şu anda açamadığı kurum malzemesi olmadan yanıtlandı.",
       "opening": "Bu sunucu ekibi açarken Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor.",
-      "relayUnreachable": "Bu sunucu dougbot.app adresine ulaşamadığı için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor. Denemeye devam ediyor.",
-      "relayRefused": "dougbot.app ekibi bu sunucuya açmadığı için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor. Nedeni sunucu günlüğünde.",
-      "relayRefusedRetrying": "dougbot.app ekibi bu sunucuya açmadığı için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor. Denemeye devam ediyor.",
-      "relayOff": "Bu sunucuda dougbot.app bağlantısı kapalı olduğu için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor.",
+      "relayUnreachable": "Bu sunucu talos.app adresine ulaşamadığı için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor. Denemeye devam ediyor.",
+      "relayRefused": "talos.app ekibi bu sunucuya açmadığı için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor. Nedeni sunucu günlüğünde.",
+      "relayRefusedRetrying": "talos.app ekibi bu sunucuya açmadığı için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor. Denemeye devam ediyor.",
+      "relayOff": "Bu sunucuda talos.app bağlantısı kapalı olduğu için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor.",
       "unreadable": "Bu sunucu ekibin metinlerini okuyamadığı için Doug Ekibi kurum talimatları ve becerileri olmadan çalışıyor. Nedeni sunucu günlüğünde."
     },
     "unavailable": {
       "title": "Doug ekibi şu anda kullanılamıyor",
       "waiting": "Doug Ekibi henüz gelmedi",
-      "relayRefusedRetrying": "dougbot.app ekibi bu sunucuya açmadı. Sunucu denemeye devam ediyor.",
+      "relayRefusedRetrying": "talos.app ekibi bu sunucuya açmadı. Sunucu denemeye devam ediyor.",
       "basic": "Temel sürüm, Doug Ekibi olmadan",
       "opening": "Bu sunucu ekibi hâlâ açıyor. Denemeye devam ediyor.",
-      "relayUnreachable": "Bu sunucu dougbot.app adresine ulaşamadı. Denemeye devam ediyor.",
-      "relayRefused": "dougbot.app ekibi bu sunucuya açmadı. Nedeni sunucunun günlüğünde.",
-      "relayOff": "Ekibin dougbot.app'e ihtiyacı var ve bu sunucuda o bağlantı kapalı.",
+      "relayUnreachable": "Bu sunucu talos.app adresine ulaşamadı. Denemeye devam ediyor.",
+      "relayRefused": "talos.app ekibi bu sunucuya açmadı. Nedeni sunucunun günlüğünde.",
+      "relayOff": "Ekibin talos.app'e ihtiyacı var ve bu sunucuda o bağlantı kapalı.",
       "unreadable": "Bu sunucu ekibin metinlerini okuyamadı. Nedeni sunucunun günlüğünde."
     },
     "name": "Doug Ekibi",
@@ -5140,7 +5140,7 @@
     "title": "Doug Wallet",
     "unreached": {
       "title": "Cüzdan henüz kullanılamıyor",
-      "text": "Bu sunucu dougbot.app'e ulaşamadı. Denemeye devam ediyor."
+      "text": "Bu sunucu talos.app'e ulaşamadı. Denemeye devam ediyor."
     },
     "available": "Kullanılabilir bakiye",
     "credits_one": "kredi",
@@ -5166,7 +5166,7 @@
       "priceValue": "maliyet + %{{percent}}"
     },
     "empty": {
-      "lead": "DougBot ile gelenleri açmak için kredi ekle.",
+      "lead": "TALOS ile gelenleri açmak için kredi ekle.",
       "text": "{{list}}, hiçbir anahtar yapıştırmadan.",
       "textNone": "Hiçbir anahtar yapıştırmadan."
     },
@@ -5334,11 +5334,11 @@
     }
   },
   "standing": {
-    "updating": "DougBot güncelleniyor. Yeni istekler bir iki dakika içinde başlar ve hiçbir şey kaybolmaz.",
+    "updating": "TALOS güncelleniyor. Yeni istekler bir iki dakika içinde başlar ve hiçbir şey kaybolmaz.",
     "paused": "Bu çalışma alanındaki ajanlar inceleme için duraklatıldı.",
     "suspended": "Bu çalışma alanı şimdilik kullanılamıyor.",
     "createRefused": "Şu anda çalışma alanı oluşturamazsınız.",
-    "createUnpaid": "DougBot planı bekleyen bir çalışma alanınız zaten var. Başka bir tane oluşturmadan önce onun planını seçin.",
+    "createUnpaid": "TALOS planı bekleyen bir çalışma alanınız zaten var. Başka bir tane oluşturmadan önce onun planını seçin.",
     "createUnpaidOpen": "{{name}} çalışma alanını aç",
     "createInactive": "Henüz etkin olmayan bir çalışma alanınız zaten var, bu yüzden şimdilik başka bir tane oluşturamazsınız.",
     "agentPaused": "Bu ajan şimdilik duraklatıldı.",
@@ -5359,25 +5359,25 @@
       "active": "Çalışma alanı yeniden çalışıyor",
       "agentHold": "{{name}} duraklatıldı",
       "billing": {
-        "payment": "Çalışma alanının bir DougBot planına ihtiyacı var",
-        "unpaid": "DougBot planının ödemesi gerçekleşmedi",
-        "ended": "Çalışma alanının DougBot planı sona erdi"
+        "payment": "Çalışma alanının bir TALOS planına ihtiyacı var",
+        "unpaid": "TALOS planının ödemesi gerçekleşmedi",
+        "ended": "Çalışma alanının TALOS planı sona erdi"
       }
     },
     "billing": {
-      "payment": "Bu çalışma alanının henüz bir DougBot planı yok. Plan olunca ajanları çalışmaya başlar.",
-      "unpaid": "Bu çalışma alanının DougBot planının ödemesi gerçekleşmedi ve ajanları durdu.",
-      "ended": "Bu çalışma alanının DougBot planı sona erdi ve ajanları durdu. Konuşmaları ve dosyaları okumak ve indirmek için hâlâ burada.",
-      "sub": "Burada yine okuyup yazabilirsiniz. DougBot planı düzene girince ajanlar geri gelir.",
+      "payment": "Bu çalışma alanının henüz bir TALOS planı yok. Plan olunca ajanları çalışmaya başlar.",
+      "unpaid": "Bu çalışma alanının TALOS planının ödemesi gerçekleşmedi ve ajanları durdu.",
+      "ended": "Bu çalışma alanının TALOS planı sona erdi ve ajanları durdu. Konuşmaları ve dosyaları okumak ve indirmek için hâlâ burada.",
+      "sub": "Burada yine okuyup yazabilirsiniz. TALOS planı düzene girince ajanlar geri gelir.",
       "cta": {
-        "payment": "DougBot planlarını gör",
+        "payment": "TALOS planlarını gör",
         "unpaid": "Ödemeyi güncelle",
         "ended": "Yeniden abone ol"
       },
       "askAdmin": "Bu çalışma alanını yöneten kişi bunu çözebilir.",
-      "paid": "Ödeme alındı. DougBot planı birazdan başlıyor.",
-      "teamReady": "Ekibin hazır. Başlamak için bir DougBot planı gerekiyor.",
-      "invites": "Davetler DougBot planıyla açılır."
+      "paid": "Ödeme alındı. TALOS planı birazdan başlıyor.",
+      "teamReady": "Ekibin hazır. Başlamak için bir TALOS planı gerekiyor.",
+      "invites": "Davetler TALOS planıyla açılır."
     },
     "cloud": {
       "review": "Ekibimiz inceleyene kadar güvenlik incelemesi için duraklatıldı. Otomatik kontrollerimiz Koşullarımızı (bölüm 5) ihlal edebilecek bir etkinlik saptadı. İtiraz etmek için {{email}} adresine yazın.",
@@ -5920,8 +5920,8 @@
       "greetingPersonal": "Merhaba, ben {{name}}. Ajanlarını seninle birlikte kuruyorum.",
       "lead": "Ajanları oluşturur, uygulamaları bağlar ve kişileri davet ederim. Sen istemeden hiçbir şey değişmez ve yalnızca senin yapabildiklerini yaparım.",
       "leadPersonal": "Ajanlarını oluşturur, uygulamalarını bağlarım. Sen istemeden hiçbir şey değişmez.",
-      "heldLead": "İşletmenin ne yaptığını seç, ekip burada belirsin. Çalışma alanının DougBot planı olunca ajanlar çalışmaya başlar.",
-      "heldLeadPersonal": "Neyle ilgili yardım istediğini seç, ajanların burada belirsin. DougBot planın olunca çalışmaya başlarlar.",
+      "heldLead": "İşletmenin ne yaptığını seç, ekip burada belirsin. Çalışma alanının TALOS planı olunca ajanlar çalışmaya başlar.",
+      "heldLeadPersonal": "Neyle ilgili yardım istediğini seç, ajanların burada belirsin. TALOS planın olunca çalışmaya başlarlar.",
       "connect": {
         "title": "Ekip için bir yapay zeka bağla",
         "titlePersonal": "Ajanların için bir yapay zeka bağla",
@@ -6664,7 +6664,7 @@
   },
   "companies": {
     "page": {
-      "title": "DougBot’u şirketine getir",
+      "title": "TALOS’u şirketine getir",
       "lead": "Şirketini ve neyi otomatikleştirmek istediğini anlat. Ekip her talebi okur ve her şirketle WhatsApp üzerinden konuşur.",
       "formTitle": "Şirketin",
       "name": "Adın",
@@ -6684,7 +6684,7 @@
       "messageTooLong": "Bu, formun kabul ettiğinden uzun. Kısaltın.",
       "invalidField": "Formun bu bölümünü kontrol edip yeniden deneyin.",
       "invalidEmail": "ana@sirket.com gibi bir e-posta yazın.",
-      "consent": "DougBot’un benimle iletişim kurmak için bu yanıtları saklamasını kabul ediyorum, <link>Gizlilik Politikası</link>nda açıklandığı gibi.",
+      "consent": "TALOS’un benimle iletişim kurmak için bu yanıtları saklamasını kabul ediyorum, <link>Gizlilik Politikası</link>nda açıklandığı gibi.",
       "consentRequired": "Devam etmek için Gizlilik Politikasını kabul et.",
       "submit": "Talep gönder",
       "sending": "Gönderiliyor…",
@@ -6708,8 +6708,8 @@
       "terms": "Kullanım Koşulları"
     },
     "landing": {
-      "docTitle": "DougBot · Sağ kolun ve yapay zeka ekibi",
-      "home": "DougBot ana sayfa",
+      "docTitle": "TALOS · Sağ kolun ve yapay zeka ekibi",
+      "home": "TALOS ana sayfa",
       "navLabel": "Sayfa bölümleri",
       "nav": {
         "difference": "Fark",
@@ -6721,10 +6721,10 @@
         "connections": "Bağlantılar",
         "install": "Kur"
       },
-      "github": "GitHub'da DougBot (yeni sekmede açılır)",
+      "github": "GitHub'da TALOS (yeni sekmede açılır)",
       "appStore": {
         "small": "İndirin",
-        "label": "iPhone için DougBot’u App Store’dan indirin (yeni sekmede açılır)"
+        "label": "iPhone için TALOS’u App Store’dan indirin (yeni sekmede açılır)"
       },
       "self": {
         "title": "Kendi sunucunuzu mu tercih edersiniz?",
@@ -6789,14 +6789,14 @@
         "eyebrow": "Bağlantılar",
         "title": "Zaten kullandığın araçlara bağlı.",
         "lead": "Çalışma alanı her uygulamayı bir kez bağlar ve her ajan yalnızca ihtiyacı olanı alır. Herhangi bir MCP sunucusu da çalışır.",
-        "label": "DougBot'un bağlandığı uygulamalar",
+        "label": "TALOS'un bağlandığı uygulamalar",
         "more": "Herhangi bir MCP sunucusu",
         "models": "Zaten ödediğin yapay zekayla, bir plan ya da API anahtarı üzerinden:"
       },
       "start": {
         "eyebrow": "Açık kaynak",
         "title": "Kendin kur, ücretsiz.",
-        "lead": "DougBot açık kaynaklıdır (AGPL-3.0). Kendi sunucunda, kendi verilerinle çalıştır ve uygulamayı her bilgisayara kur.",
+        "lead": "TALOS açık kaynaklıdır (AGPL-3.0). Kendi sunucunda, kendi verilerinle çalıştır ve uygulamayı her bilgisayara kur.",
         "label": "Nereye kurulacak",
         "server": "Sunucu",
         "serverTitle": "Kendi sunucunda ya da VPS'inde",
@@ -6808,7 +6808,7 @@
       "compare": {
         "eyebrow": "Fark",
         "title": "Kiralık bir bot mu, kendi ekibin mi?",
-        "lead": "Grok Bot ve diğerleri kendi bulutlarında katalog botları kiralar. DougBot senin işine göre kurulur.",
+        "lead": "Grok Bot ve diğerleri kendi bulutlarında katalog botları kiralar. TALOS senin işine göre kurulur.",
         "them": "Grok Bot",
         "themNote": "ve diğer bulut botları",
         "rows": {
@@ -6853,7 +6853,7 @@
         }
       },
       "why": {
-        "eyebrow": "Neden DougBot",
+        "eyebrow": "Neden TALOS",
         "title": "Bir işletmenin ihtiyacı olan her şey, tek ekipte."
       },
       "scenes": {
@@ -7011,12 +7011,12 @@
       },
       "join": {
         "eyebrow": "Kurulum hizmeti",
-        "title": "DougBot'u şirketine ekibimiz kursun mu?",
-        "lead": "DougBot bir SaaS değil. Ekibimiz onu yalnızca şirketine ait bir sunucuya kurar, ajanları işine göre ayarlar ve yanında olur. E-postanı bırak, seninle iletişime geçelim.",
+        "title": "TALOS'u şirketine ekibimiz kursun mu?",
+        "lead": "TALOS bir SaaS değil. Ekibimiz onu yalnızca şirketine ait bir sunucuya kurar, ajanları işine göre ayarlar ve yanında olur. E-postanı bırak, seninle iletişime geçelim.",
         "points": {
           "one": "Yalnızca şirketine ait bir sunucuda",
           "two": "İşine göre ayarlanmış ajanlar",
-          "three": "DougBot ekibinden destek"
+          "three": "TALOS ekibinden destek"
         },
         "emailLabel": "E-postan",
         "submit": "Kurulum istiyorum",
@@ -7051,7 +7051,7 @@
     },
     "list": {
       "title": "Şirket talepleri",
-      "lead": "Sayfadan DougBot isteyen şirketler.",
+      "lead": "Sayfadan TALOS isteyen şirketler.",
       "empty": "Henüz talep yok.",
       "search": "Şirket, kişi veya e-posta ara",
       "none": "Talep bulunamadı.",
@@ -7099,7 +7099,7 @@
       "notesTooLong": "Notlar buraya sığandan uzun. Kısaltın."
     },
     "notice": {
-      "title": "{{company}} DougBot istedi",
+      "title": "{{company}} TALOS istedi",
       "text": "{{name}} sayfadan bir talep gönderdi."
     }
   },
@@ -7281,7 +7281,7 @@
       "aiTitle": "Planını bağla.",
       "aiLead": "Bir kez giriş yap. Ajanların senin planını kullanır.",
       "next": "İleri",
-      "opening": "DougBot açılıyor…"
+      "opening": "TALOS açılıyor…"
     },
     "stepsLabel": "Başlangıç adımları",
     "deleteLink": "Bu çalışma alanını sil",
@@ -7380,7 +7380,7 @@
         "edit": "Avatarı düzenle",
         "upload": "Fotoğraf yükle",
         "area": "Ne iş yapıyorsun?",
-        "areaHint": "İsteğe bağlı. Sadece DougBot'i kimlerin kullandığını anlamak için."
+        "areaHint": "İsteğe bağlı. Sadece TALOS'i kimlerin kullandığını anlamak için."
       },
       "area": {
         "options": {
@@ -7512,7 +7512,7 @@
         "asleep": "Plana kadar uykuda",
         "price": "<b>{{name}} planı</b> · ayda {{price}}",
         "name": "<b>{{name}} planı</b>",
-        "generic": "Bir DougBot planı",
+        "generic": "Bir TALOS planı",
         "cancel": "İstediğin zaman iptal et",
         "cta": "Ekibi başlat",
         "all": "Tüm planları gör",
@@ -7571,7 +7571,7 @@
     },
     "yourCompany": "şirketiniz",
     "purpose": {
-      "title": "DougBot'i ne için kullanacaksınız?",
+      "title": "TALOS'i ne için kullanacaksınız?",
       "lead": "Bunu sonra değiştirebilirsiniz, hiçbir şey kaybolmaz.",
       "personal": "Kendim için",
       "personalText": "Gününü düzenleyen ajanlar.",
@@ -7654,7 +7654,7 @@
         "leadDots": "MCP, dot'unuzun ChatGPT'de eklediğiniz bir eklenti üzerinden bu çalışma alanına erişmesini sağlar, böylece ajanları burada kendisi oluşturur.",
         "howTo": "Uygulama uygulama nasıl bağlanır",
         "paste": "Bu isteği uygulamaya yapıştırın:",
-        "prompt": "Az önce bağladığın DougBot MCP sunucusunu ({{url}}) kullanarak sahip olduklarını DougBot'e taşı. Önce orada zaten ne olduğunu görmek ve hiçbir şeyi çoğaltmamak için import_summary'yi çağır. Sonra sahip olduğun her ajan, talimat, beceri ve rutin için create_agent, create_skill ve create_routine ile karşılığını oluştur ve her ajanın hatırlaması gerekenleri add_memory ile kaydet.",
+        "prompt": "Az önce bağladığın TALOS MCP sunucusunu ({{url}}) kullanarak sahip olduklarını TALOS'e taşı. Önce orada zaten ne olduğunu görmek ve hiçbir şeyi çoğaltmamak için import_summary'yi çağır. Sonra sahip olduğun her ajan, talimat, beceri ve rutin için create_agent, create_skill ve create_routine ile karşılığını oluştur ve her ajanın hatırlaması gerekenleri add_memory ile kaydet.",
         "promptLabel": "Yapay zeka uygulamanız için istek",
         "copy": "İsteği kopyala",
         "copied": "Şimdi yapay zeka uygulamanıza yapıştırın.",
@@ -7667,7 +7667,7 @@
         "paused": "Bu çalışma alanı duraklatıldığı sürece MCP ile bağlan kapalı. Şimdilik ajanları bu yolla getirin."
       },
       "otherName": "Başka bir uygulama",
-      "agenteschatName": "DougBot",
+      "agenteschatName": "TALOS",
       "where": {
         "openbotrun": "openbot-import.json (OpenBot'un Migrator aracından) veya openbot-transfer.json (örnek aktarımından) dosyasını ya da geldiği .zip dosyasını bırakın.",
         "openmausbot": "OpenMausBot'ta: ekibe sağ tıklayın → Ekibi paylaş… → Dosyayı kaydet.",
@@ -7929,8 +7929,8 @@
     "keyStep": {
       "title": "Hangi yapay zekayı kullanacaklar?",
       "lead": "Yapay zeka planınızla giriş yapın: API anahtarı gerekmez.",
-      "paid": "DougBot planınız etkin. Bilgisayarları yolda.",
-      "confirming": "Bu çalışma alanının DougBot planı için ödeme onaylanıyor.",
+      "paid": "TALOS planınız etkin. Bilgisayarları yolda.",
+      "confirming": "Bu çalışma alanının TALOS planı için ödeme onaylanıyor.",
       "leadNoComputer": "Ajanlarınız bir API anahtarıyla ya da bağladığınız bir bilgisayarda yapay zeka planınızla düşünür."
     },
     "jev": {
@@ -7941,7 +7941,7 @@
       "title": "Ajan başına harcama sınırı",
       "label": "Ajan başına aylık sınır, dolar olarak",
       "perMonth": "/ay",
-      "noteKey": "Yalnızca API kullanımı için, DougBot değil anahtarın sağlayıcısı ücretlendirir. Bir ajan sınıra ulaşınca durur ve size haber verir. Planlar burada sayılmaz.",
+      "noteKey": "Yalnızca API kullanımı için, TALOS değil anahtarın sağlayıcısı ücretlendirir. Bir ajan sınıra ulaşınca durur ve size haber verir. Planlar burada sayılmaz.",
       "notePlatform": "Yalnızca API kullanımı için. Bir ajan sınıra ulaşınca durur ve size haber verir."
     },
     "keySite": "Anahtarı {{site}} üzerinde oluşturun.",
@@ -7997,7 +7997,7 @@
     },
     "team": {
       "title": "Sizinle başka kim çalışıyor?",
-      "payment": "Bir DougBot planı seçtiğinizde ekibinizi davet edebilirsiniz.",
+      "payment": "Bir TALOS planı seçtiğinizde ekibinizi davet edebilirsiniz.",
       "lead": "E-postayla davet edin ya da bağlantıyı paylaşın.",
       "leadLink": "Davet bağlantısını onlarla paylaşın.",
       "emails": "E-postalar",
@@ -8058,8 +8058,8 @@
     "copied": "Kopyalandı. Terminale yapıştırın.",
     "mac": {
       "why": "<b>Uygulama beta aşamasında.</b> Bu yüzden ilk seferde Mac'iniz onay ister:",
-      "drag": "DougBot'i Uygulamalar'a sürükleyin.",
-      "dragLong": "İndirilen dosyayı açın ve DougBot'i Uygulamalar'a sürükleyin.",
+      "drag": "TALOS'i Uygulamalar'a sürükleyin.",
+      "dragLong": "İndirilen dosyayı açın ve TALOS'i Uygulamalar'a sürükleyin.",
       "blocked": "Uygulamayı açın ve Bitti'ye tıklayın.",
       "blockedSub": "Çöp Sepeti'ne Taşı'ya tıklamayın.",
       "settings": "Ayarlar › Gizlilik ve Güvenlik bölümünde Yine de Aç'a tıklayın.",
@@ -8076,8 +8076,8 @@
       "oldText": "En yeni sürüm macOS 13 veya üstünü gerektirir. Bu, macOS 11 ve 12'de açılan son sürümdür.",
       "oldDownload": "{{version}} sürümünü indir",
       "whyChecked": "<b>Apple tarafından imzalandı ve denetlendi.</b> İlk seferinde Mac'iniz indirilen bir dosya için her zamanki soruyu sorar:",
-      "open": "DougBot'u açın ve Aç'a tıklayın.",
-      "openLong": "DougBot'u Uygulamalar'dan açın. Mac'iniz internetten indirildiğini bildirdiğinde Aç'a tıklayın."
+      "open": "TALOS'u açın ve Aç'a tıklayın.",
+      "openLong": "TALOS'u Uygulamalar'dan açın. Mac'iniz internetten indirildiğini bildirdiğinde Aç'a tıklayın."
     },
     "windows": {
       "why": "<b>Uygulama beta aşamasında.</b> Bu yüzden ilk seferde Windows onay ister:",
@@ -8093,17 +8093,17 @@
       "why": "Ubuntu, Debian ve benzeri sistemler için (x64). Linux fazladan bir şey sormaz:",
       "apt": ".deb dosyasını çift tıklayarak ya da terminalden kurun.",
       "aptLong": "İndirilen dosyaya çift tıklayıp Yükle'ye tıklayın ya da bunu terminale yapıştırın:",
-      "open": "DougBot'i uygulamalarınızdan açın.",
+      "open": "TALOS'i uygulamalarınızdan açın.",
       "otherTitle": "Arch, Fedora veya .deb kabul etmeyen başka bir sistem mi kullanıyorsunuz?",
       "otherText": "AppImage'ı indirin: her dağıtımda çalışır ve kendini günceller. Ardından bunu, kaydettiğiniz klasörde terminale yapıştırın:",
       "appImage": "AppImage'ı indir"
     },
     "page": {
-      "docTitle": "Uygulamayı indirin · DougBot",
-      "title": "DougBot uygulamasını indirin",
+      "docTitle": "Uygulamayı indirin · TALOS",
+      "title": "TALOS uygulamasını indirin",
       "beta": "Beta",
       "text": "Workspace'iniz kendi penceresinde, sisteminizin bildirimleriyle. Tek tıkla ajanlar bu bilgisayarda, kendilerine ait klasörlerde çalışır.",
-      "open": "DougBot'i aç",
+      "open": "TALOS'i aç",
       "version": "Sürüm {{version}}",
       "versionSize": "Sürüm {{version}} · {{size}}",
       "soon": "{{system}} için henüz bir sürüm yok.",
@@ -8111,23 +8111,23 @@
       "useX64": "x64 sürümünü indir",
       "unavailable": "Uygulama şu anda buradan indirilemiyor. Birazdan tekrar deneyin.",
       "installOn": "{{system}} için kur",
-      "phoneTitle": "Telefonunuzda DougBot",
+      "phoneTitle": "Telefonunuzda TALOS",
       "phoneText": "Workspace'iniz cebinizde, bildirimlerle birlikte.",
       "phoneApkHow": "İndirme bitince dosyayı açın ve tarayıcınızın yüklemesine izin verin.",
       "phoneTestflightHow": "Apple'ın beta sürümler için uygulaması TestFlight'ı App Store'dan yükleyin. Ardından daveti açın ya da {{code}} kodunu oraya yazın.",
-      "phoneNoAndroid": "Bu sunucu henüz Android uygulaması sunmuyor. DougBot'u burada, tarayıcınızda kullanın.",
-      "phoneNoIos": "Bu sunucu henüz iPhone uygulaması sunmuyor. DougBot'u burada, tarayıcınızda kullanın.",
-      "phoneServer": "Sonra DougBot'u açın, “Kendi sunucum var” seçeneğine dokunun ve <0>{{host}}</0> yazın.",
+      "phoneNoAndroid": "Bu sunucu henüz Android uygulaması sunmuyor. TALOS'u burada, tarayıcınızda kullanın.",
+      "phoneNoIos": "Bu sunucu henüz iPhone uygulaması sunmuyor. TALOS'u burada, tarayıcınızda kullanın.",
+      "phoneServer": "Sonra TALOS'u açın, “Kendi sunucum var” seçeneğine dokunun ve <0>{{host}}</0> yazın.",
       "phoneNeedsHttps": "Telefon uygulaması yalnızca HTTPS üzerinden bağlanır ve bu sunucunun henüz bir HTTPS adresi yok. Sunucuyu yöneten kişiden kurulum aracını yeniden çalıştırıp Tailscale veya bir alan adı seçmesini isteyin.",
       "phoneBrowser": "Tarayıcıda kullan",
       "phoneComputer": "Bilgisayar uygulamasını mı arıyorsunuz? Bu sayfayı bilgisayarınızda açın.",
       "system": "Sistem",
       "whyTitle": "Bilgisayarım neden onay istiyor?",
-      "whyText": "DougBot beta aşamasında: Mac sürümü henüz Apple tarafından onaylanmadı (notarize edilmedi) ve Windows yükleyicisi henüz bir Microsoft sertifikası taşımıyor. Bunlar olmadan bilgisayarınız, internetten indirilen bir uygulamayı açmadan önce bir kez sorar. Sonrasında doğrudan açılır ve kendini günceller. Beta bitmeden bu adım kalkacak.",
+      "whyText": "TALOS beta aşamasında: Mac sürümü henüz Apple tarafından onaylanmadı (notarize edilmedi) ve Windows yükleyicisi henüz bir Microsoft sertifikası taşımıyor. Bunlar olmadan bilgisayarınız, internetten indirilen bir uygulamayı açmadan önce bir kez sorar. Sonrasında doğrudan açılır ve kendini günceller. Beta bitmeden bu adım kalkacak.",
       "openSource": "Açık kaynak",
       "onlyHere": "Yalnızca burada yayımlanır",
       "signedUpdates": "İmzalı güncellemeler",
-      "whyTextChecked": "Mac uygulaması Apple tarafından imzalanmış ve onaylanmıştır: Mac'iniz yalnızca indirilen bir dosyayı açmak istediğinizi doğrulamanızı ister. DougBot beta aşamasında ve Windows yükleyicisinin henüz Microsoft sertifikası yok, bu yüzden Windows bir kez onay ister. Sonrasında doğrudan açılır ve kendini günceller."
+      "whyTextChecked": "Mac uygulaması Apple tarafından imzalanmış ve onaylanmıştır: Mac'iniz yalnızca indirilen bir dosyayı açmak istediğinizi doğrulamanızı ister. TALOS beta aşamasında ve Windows yükleyicisinin henüz Microsoft sertifikası yok, bu yüzden Windows bir kez onay ister. Sonrasında doğrudan açılır ve kendini günceller."
     },
     "scene": {
       "finder": "Finder",
@@ -8173,7 +8173,7 @@
       "runAnyway": "Yine de çalıştır",
       "activities": "Etkinlikler",
       "readingLists": "Paket listeleri okunuyor... Bitti",
-      "settingUp": "dougbot ({{version}}) ayarlanıyor ...",
+      "settingUp": "talos ({{version}}) ayarlanıyor ...",
       "openTitle": "“{{app}}” açılsın mı?",
       "openText": "İnternetten indirildi. Apple kötü amaçlı yazılım denetimi yaptı ve bir şey bulmadı.",
       "open": "Aç",
@@ -8292,17 +8292,17 @@
   },
   "serverUpdate": {
     "label": "Güncelle",
-    "title": "DougBot'u güncelle",
+    "title": "TALOS'u güncelle",
     "from": "{{from}} sürümünden {{to}} sürümüne",
     "to": "Yeni sürüm: {{to}}",
     "what": "Önce veritabanını yedekler ve ajanların bulundukları adımı bitirmesini bekler.",
     "changes": "Neler değişti",
     "now": "Şimdi güncelle",
     "requested": "İstendi. Sunucu bir dakika içinde başlar.",
-    "updating": "Güncelleniyor. DougBot birkaç dakika içinde döner.",
-    "done": "DougBot güncel.",
+    "updating": "Güncelleniyor. TALOS birkaç dakika içinde döner.",
+    "done": "TALOS güncel.",
     "failed": "Güncelleme açılmadı ve sunucu önceki sürüme döndü.",
-    "setup": "Buradan güncellemek için sunucudaki DougBot klasöründe bunu bir kez çalıştırın:"
+    "setup": "Buradan güncellemek için sunucudaki TALOS klasöründe bunu bir kez çalıştırın:"
   },
   "agentGroups": {
     "group": "Departman",
@@ -8340,8 +8340,8 @@
     "iphone": "iPhone",
     "iphoneText": "Apple'ın beta sürümler için uygulaması TestFlight ile.",
     "stepTestflight": "App Store'dan <0>TestFlight</0>'ı yükleyin.",
-    "stepInvite": "Daveti iPhone'da açın veya TestFlight'a <0>{{code}}</0> kodunu yazın ve DougBot'u yükleyin.",
-    "stepServer": "DougBot'ta Değiştir'e dokunun, Kendi sunucunuzda'yı seçin ve <0>{{host}}</0> yazın.",
+    "stepInvite": "Daveti iPhone'da açın veya TestFlight'a <0>{{code}}</0> kodunu yazın ve TALOS'u yükleyin.",
+    "stepServer": "TALOS'ta Değiştir'e dokunun, Kendi sunucunuzda'yı seçin ve <0>{{host}}</0> yazın.",
     "openInvite": "Daveti aç",
     "android": "Android",
     "androidText": "Doğrudan APK dosyasından kurulur.",
@@ -8349,10 +8349,10 @@
     "apkLink": "Android için indir (APK)"
   },
   "openOnPhone": {
-    "qr": "DougBot uygulamasına giriş yapmak için QR kodu",
+    "qr": "TALOS uygulamasına giriş yapmak için QR kodu",
     "making": "Kod oluşturuluyor…",
-    "stepApp": "DougBot uygulamasını telefonunuza yükleyin.",
-    "stepAppTestflight": "iPhone'da DougBot'u TestFlight ile yükleyin (kod {{code}}).",
+    "stepApp": "TALOS uygulamasını telefonunuza yükleyin.",
+    "stepAppTestflight": "iPhone'da TALOS'u TestFlight ile yükleyin (kod {{code}}).",
     "stepAndroidApk": "Android’de telefonun tarayıcısında <0>{{page}}</0> adresini açın ve APK dosyasını yükleyin.",
     "stepIphoneSoon": "iPhone’da uygulama henüz yok.",
     "stepAndroidSoon": "Android’de uygulama henüz yok.",
@@ -8364,10 +8364,10 @@
     "private": "Bu kodu tarayan herkes sizin adınıza giriş yapar.",
     "failed": "Kod oluşturulamadı.",
     "localOnly": "Bu sunucu yalnızca çalıştığı bilgisayarda açılıyor, bu yüzden telefonunuz ona ulaşamıyor.",
-    "localOnlyHow": "Bir sunucuya mı kuruldu? Kurulum aracını yeniden çalıştırın ve Tailscale ya da bir alan adı seçin. DougBot uygulamasının içinde mi çalışıyor? Tercihler › Sunucular'dan telefon ve ekip erişimini açın. Sonra buraya dönün.",
+    "localOnlyHow": "Bir sunucuya mı kuruldu? Kurulum aracını yeniden çalıştırın ve Tailscale ya da bir alan adı seçin. TALOS uygulamasının içinde mi çalışıyor? Tercihler › Sunucular'dan telefon ve ekip erişimini açın. Sonra buraya dönün.",
     "localOnlyHere": "Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün.",
     "needsHttps": "Telefonunuz bir HTTPS adresine ihtiyaç duyuyor ve bu sunucu HTTPS olmadan {{host}} adresinde çalışıyor.",
-    "needsHttpsHow": "Sunucuda kurulum aracını yeniden çalıştırın ve Tailscale'i (özel, alan adı gerekmez) veya kendi alan adınızı seçin. Ardından DougBot'u yeni adreste açın ve buraya dönün."
+    "needsHttpsHow": "Sunucuda kurulum aracını yeniden çalıştırın ve Tailscale'i (özel, alan adı gerekmez) veya kendi alan adınızı seçin. Ardından TALOS'u yeni adreste açın ve buraya dönün."
   },
   "team": {
     "title": "Ekip",
@@ -8678,7 +8678,7 @@
       "gitMissing": "{{program}}, {{computer}} üzerinde Git for Windows gerektirir.",
       "getGit": "Git for Windows'u indir",
       "cantStart": "{{program}}, {{computer}} üzerinde var ama açılmıyor: {{message}}",
-      "outdated": "Buradan kurmak için {{computer}} üzerindeki DougBot uygulamasını güncelleyin.",
+      "outdated": "Buradan kurmak için {{computer}} üzerindeki TALOS uygulamasını güncelleyin.",
       "asked": "İstek gönderildi. {{name}} kurmak için bir düğme alır."
     },
     "titleFor": "{{name}} için bir yapay zeka bağlayın",
@@ -8745,8 +8745,8 @@
         "unshare": "Yalnızca ben"
       }
     },
-    "billing": "Plan, çalışma alanının bilgisayarında oturum açar ve bilgisayar etkin bir DougBot planıyla gelir.",
-    "billingWeb": "Web'de, DougBot'te bir plan seç.",
+    "billing": "Plan, çalışma alanının bilgisayarında oturum açar ve bilgisayar etkin bir TALOS planıyla gelir.",
+    "billingWeb": "Web'de, TALOS'te bir plan seç.",
     "orPayGo": "Ya da kullandıkça ödeyin",
     "pay": {
       "label": "Nasıl ödersiniz?",
@@ -8817,7 +8817,7 @@
       "untested": "{{name}} modellerinden hiçbiri henüz testi geçmedi.",
       "testModels": "Modelleri test et",
       "savedUnchecked": "Kaydedildi, ama {{provider}} yanıt vermedi, bu yüzden anahtar kontrol edilemedi. Başarısız olursa nedenini sohbet söyler.",
-      "closed": "API anahtarları çalışma alanının DougBot planıyla açılır.",
+      "closed": "API anahtarları çalışma alanının TALOS planıyla açılır.",
       "notPlan": "Bir kodlama planının anahtarı yukarıdaki kendi seçeneğine girilir.",
       "billing": "Anahtarın projesi için faturalandırmayı açın. Faturalandırma olmadan Google, ajanlarınızın gönderdiklerini kullanabilir.",
       "privacy": "{{provider}}, ajanlarınızın gönderdiklerini modeli yapan veya barındıran şirkete iletir. Bu, {{provider}} gizlilik koşullarına ve ayarlarına göre olur."
@@ -9970,7 +9970,7 @@
       "removeText_other": "{{count}} öğesi Vault'tan çıkar ve ajanlarınız onları kullanmayı bırakır. {{name}} içinde hiçbir şey değişmez.",
       "removed": "{{name}} bağlantısı kesildi",
       "listOf": "{{name}} bağlantıları",
-      "note": "Ajanlarınız ihtiyaç duyduklarında oradakileri okur. DougBot'e adlar ve adresler dışında hiçbir şey kopyalanmaz.",
+      "note": "Ajanlarınız ihtiyaç duyduklarında oradakileri okur. TALOS'e adlar ve adresler dışında hiçbir şey kopyalanmaz.",
       "error": {
         "auth_failed": "Giriş reddedildi",
         "locked": "Yanlış şifre",
@@ -10468,7 +10468,7 @@
       "eyebrow": "Onay isteği",
       "close": "Kapat",
       "exact": "Tam olarak yapılacak işlem",
-      "builtIn": "DougBot aracı",
+      "builtIn": "TALOS aracı",
       "orgConnector": "Çalışma alanınızın bağlayıcısı",
       "bound": "Yalnızca bu değerler için: her değişiklik yeni bir onay gerektirir.",
       "why": "Neden",
@@ -10938,11 +10938,11 @@
       "steps": {
         "title": "Bir adım kaldı, {{computer}} bilgisayarının kendisinde",
         "waiting": "Bekleniyor",
-        "one": "Saatin yanındaki DougBot simgesine tıklayın",
+        "one": "Saatin yanındaki TALOS simgesine tıklayın",
         "two": "Tercihler",
         "three": "Tarayıcıyı açın",
         "done": "Hepsi bu. Bu sayfa bunu kendisi fark eder, yenilemeye gerek yok.",
-        "menuOpen": "DougBot'i aç",
+        "menuOpen": "TALOS'i aç",
         "menuPrefs": "Tercihler…",
         "menuPause": "Duraklat",
         "menuQuit": "Çık",
@@ -11128,7 +11128,7 @@
       "setAll": "Tümünü değiştir",
       "connectors": "{{org}} bağlayıcıları",
       "connectorsPersonal": "Bağlayıcılarınız",
-      "builtin": "DougBot içinde yerleşik",
+      "builtin": "TALOS içinde yerleşik",
       "noMatch": "“{{q}}” ile eşleşen bir şey yok",
       "noneHere": "Bu filtrede bir şey yok",
       "library": "Beceri kütüphanesi",
@@ -11663,10 +11663,10 @@
       "afterPlanNext": "Plandan sonraki adım bu.",
       "plan": {
         "todo": "Ekibi başlat.",
-        "todoDesc": "Bir DougBot planıyla ajanlar çalışmaya başlar.",
+        "todoDesc": "Bir TALOS planıyla ajanlar çalışmaya başlar.",
         "action": "Planları gör",
         "todoPersonal": "Ajanlarını başlat.",
-        "todoDescPersonal": "Bir DougBot planıyla ajanların çalışmaya başlar."
+        "todoDescPersonal": "Bir TALOS planıyla ajanların çalışmaya başlar."
       },
       "about": {
         "action": "Anlat",
@@ -13953,7 +13953,7 @@
         "open": "Frame.io'da Settings › Webhooks sayfasını açın ve Create Webhook'a tıklayın (hesap sahibi veya içerik yöneticisi).",
         "openLink": "Frame.io'da aç",
         "url": "Webhook URL",
-        "events": "Adını DougBot yapın, müşterilerinizin yüklediği workspace'i seçin, comment.created ve file.upload.completed seçeneklerini işaretleyin, sonra Save'e tıklayın.",
+        "events": "Adını TALOS yapın, müşterilerinizin yüklediği workspace'i seçin, comment.created ve file.upload.completed seçeneklerini işaretleyin, sonra Save'e tıklayın.",
         "secret": "Webhook'un signing secret değeri (Frame.io gösteriyorsa)",
         "secretPlaceholder": "Signing secret'i yapıştırın",
         "secretSaved": "Kaydedildi. Değiştirmek için yenisini yapıştır",
@@ -14361,7 +14361,7 @@
         "pr_opened": "GitHub'da PR açıldı"
       },
       "issue": {
-        "created": "DougBot'ta görev oluşturuldu",
+        "created": "TALOS'ta görev oluşturuldu",
         "status_changed": "Görev durumu değişti",
         "assigned": "Görev atandı",
         "overdue": "Görevin süresi geçti"
@@ -15223,7 +15223,7 @@
   },
   "jev": {
     "title": "Jev",
-    "about": "TypeSafe'in hızlı kararlar için yaptığı hızlı bir model. DougBot ona kimin yanıt vereceği gibi küçük sorular sorar. Ücreti doğrudan TypeSafe'e ya da aynı fiyatla OpenRouter üzerinden ödersiniz.",
+    "about": "TypeSafe'in hızlı kararlar için yaptığı hızlı bir model. TALOS ona kimin yanıt vereceği gibi küçük sorular sorar. Ücreti doğrudan TypeSafe'e ya da aynı fiyatla OpenRouter üzerinden ödersiniz.",
     "lead": "Ajanlarınızın ekip olarak çalışmasına yardım eder.",
     "how": "Jev nasıl çalışır",
     "why": {
@@ -15295,10 +15295,10 @@
       "text": "Ajanlar onsuz da çalışmaya devam eder."
     },
     "courtesy": {
-      "offer": "DougBot'un Jev'ini 7 gün ücretsiz deneyin",
-      "offerText": "DougBot hesabınızla giriş yapın. Hafta bitmeden kendi anahtarınızı bağlayın.",
+      "offer": "TALOS'un Jev'ini 7 gün ücretsiz deneyin",
+      "offerText": "TALOS hesabınızla giriş yapın. Hafta bitmeden kendi anahtarınızı bağlayın.",
       "start": "7 gün ücretsiz kullan",
-      "keyName": "DougBot'un Jev'i, deneme haftası",
+      "keyName": "TALOS'un Jev'i, deneme haftası",
       "account": "Hesap {{email}}",
       "daysLeft_one": "{{count}} gün kaldı",
       "daysLeft_other": "{{count}} gün kaldı",
@@ -15311,21 +15311,21 @@
       "failed": "Deneme haftası başlamadı. Tekrar deneyin.",
       "banner": {
         "label": "Jev deneme haftası",
-        "title_one": "DougBot'un Jev'inde {{count}} gün kaldı",
-        "title_other": "DougBot'un Jev'inde {{count}} gün kaldı",
-        "today": "DougBot'un Jev'i bugün bitiyor",
+        "title_one": "TALOS'un Jev'inde {{count}} gün kaldı",
+        "title_other": "TALOS'un Jev'inde {{count}} gün kaldı",
+        "today": "TALOS'un Jev'i bugün bitiyor",
         "sub": "Ajanlarınız ekip olarak çalışmaya devam etsin diye kendi Jev anahtarınızı bağlayın.",
-        "endedTitle": "DougBot'un Jev'i bitti",
+        "endedTitle": "TALOS'un Jev'i bitti",
         "endedSub": "Jev burada kapalı. Yeniden açmak için anahtarınızı bağlayın.",
         "connect": "Jev'i bağla",
         "hide": "Yarına kadar gizle"
       }
     },
     "consent": {
-      "title": "DougBot'un Jev'ini 7 gün kullanın",
+      "title": "TALOS'un Jev'ini 7 gün kullanın",
       "for": "{{origin}} adresindeki sunucu için",
       "text": "Jev, her mesaja hangi ajanın yanıt vereceğini seçer. Hesap başına bir kez, 7 gün ücretsizdir. Sonrasında o sunucuda kendi anahtarınızı bağlayın.",
-      "privacy": "Hafta boyunca Jev'in okuduğu mesajlar DougBot üzerinden geçer. Hiçbir şey saklanmaz.",
+      "privacy": "Hafta boyunca Jev'in okuduğu mesajlar TALOS üzerinden geçer. Hiçbir şey saklanmaz.",
       "confirm": "7 günü başlat",
       "useHere": "Bu sunucuda kullan",
       "running": "Haftanız {{date}} tarihinde bitiyor.",
@@ -15772,9 +15772,9 @@
     "reasons": {
       "no_computer": "Kullanmak için Bilgisayar bölümünden bağlı bir bilgisayar seçin.",
       "exec_off": "Bilgisayar, program çalıştırma izni olmadan bağlandı.",
-      "runner_old": "Kullanmak için bilgisayardaki DougBot programını güncelleyin.",
-      "tool_off": "{{program}}, {{computer}} üzerinde kapalı. Orada, DougBot uygulamasında açın: Tercihler → Araçlar.",
-      "tool_offLinux": "{{program}}, {{computer}} üzerinde kapalı. Orada, DougBot uygulamasında ya da {{command}} ile açın.",
+      "runner_old": "Kullanmak için bilgisayardaki TALOS programını güncelleyin.",
+      "tool_off": "{{program}}, {{computer}} üzerinde kapalı. Orada, TALOS uygulamasında açın: Tercihler → Araçlar.",
+      "tool_offLinux": "{{program}}, {{computer}} üzerinde kapalı. Orada, TALOS uygulamasında ya da {{command}} ile açın.",
       "tool_offOne": "{{program}}, {{computer}} üzerinde kapalı.",
       "not_installed": "{{program}}, {{computer}} üzerinde yüklü değil.",
       "cant_start": "{{program}}, {{computer}} üzerinde var ama açılmıyor.",
@@ -16270,7 +16270,7 @@
   "storage": {
     "title": "Depolama",
     "options": "Dosyalar nerede saklansın",
-    "agentes": "DougBot depolama alanı",
+    "agentes": "TALOS depolama alanı",
     "agentesText": "Dosyalarınız, her çalışma alanı için ayrı tutularak bizim depolama alanımızda kalır.",
     "server": "Bu sunucu",
     "serverText": {
@@ -16281,7 +16281,7 @@
     },
     "showFolder": "Klasörü göster",
     "place": {
-      "agentes": "DougBot depolama alanı",
+      "agentes": "TALOS depolama alanı",
       "server": "bu sunucu"
     },
     "s3": "Kendi depolama alanınız",
@@ -16399,7 +16399,7 @@
       "step": {
         "bucketTitle": "Bir bucket oluşturun",
         "keyTitle": "Erişim anahtarını oluşturun",
-        "userTitle": "Sadece DougBot için bir kullanıcı oluşturun",
+        "userTitle": "Sadece TALOS için bir kullanıcı oluşturun",
         "r2Bucket": "Cloudflare panelinde <b>R2</b> bölümünü açın ve <b>Create bucket</b> düğmesine tıklayın. Herhangi bir ad olur.",
         "r2Key": "R2 sayfasında, <b>API Tokens</b> altında <b>Manage</b>, ardından <b>Create API Token</b> düğmesine tıklayın. <b>Object Read & Write</b> iznini ve bucket'ınızı seçin. Sonunda Cloudflare aşağıdaki üç değeri yalnızca bir kez gösterir.",
         "s3Bucket": "AWS konsolunda <b>S3</b> hizmetini açın ve <b>Create bucket</b> düğmesine tıklayın. Seçtiğiniz bölgeyi not edin.",
@@ -16477,11 +16477,11 @@
   },
   "githubApp": {
     "title": "GitHub depoları",
-    "text": "DougBot uygulamasının yüklü olduğu yerlerde ajanlar çekme isteklerini, sorun kayıtlarını, yorumları ve commit'leri uygulama olarak açar, ajanın adı ve isteyen kişiyle birlikte.",
-    "install": "DougBot uygulamasını yükle",
+    "text": "TALOS uygulamasının yüklü olduğu yerlerde ajanlar çekme isteklerini, sorun kayıtlarını, yorumları ve commit'leri uygulama olarak açar, ajanın adı ve isteyen kişiyle birlikte.",
+    "install": "TALOS uygulamasını yükle",
     "installMore": "Başka bir hesaba yükle",
     "none": "Henüz GitHub hesabı yok.",
-    "usingAccount": "Şu anda ajanlar GitHub'da {{account}} olarak görünüyor. Uygulamayı yükleyin, ajanlar DougBot uygulaması olarak görünsün.",
+    "usingAccount": "Şu anda ajanlar GitHub'da {{account}} olarak görünüyor. Uygulamayı yükleyin, ajanlar TALOS uygulaması olarak görünsün.",
     "allRepos": "Tüm depolar",
     "someRepos": "Seçilen depolar",
     "suspended": "GitHub'da askıya alındı",
@@ -16490,27 +16490,27 @@
     "remove": "Kaldır",
     "removeName": "Kaldır: {{account}}",
     "removeTitle": "Uygulama {{account}} hesabından kaldırılsın mı?",
-    "removeText": "DougBot uygulaması GitHub'da {{account}} hesabından kaldırılır ve ajanlar bu hesabın depolarını onun üzerinden kullanmayı bırakır.",
+    "removeText": "TALOS uygulaması GitHub'da {{account}} hesabından kaldırılır ve ajanlar bu hesabın depolarını onun üzerinden kullanmayı bırakır.",
     "removeLast": "Bu sonuncusu, bu yüzden biri uygulamayı yükleyene ya da bir hesap bağlayana kadar ajanlar GitHub'ı kullanamaz.",
     "removed": "Uygulama {{account}} hesabından kaldırıldı ve GitHub'da da kaldırıldı.",
     "notUninstalled": "Uygulama burada kaldırıldı ama GitHub, {{account}} hesabından kaldırmayı onaylamadı. Oradan kaldırın.",
     "openPage": "Aç",
-    "installed": "DougBot uygulaması yüklendi.",
+    "installed": "TALOS uygulaması yüklendi.",
     "requested": "Uygulamayı yalnızca GitHub hesabının sahibi yükleyebilir. Bu çalışma alanında Bağlayıcılar › GitHub bölümünden yüklemesini isteyin.",
     "notVisible": "GitHub hesabınız o kurulumu göremiyor. Ona erişimi olan bir hesapla yükleyin.",
     "otherWorkspace": "Bu GitHub hesabı zaten başka bir çalışma alanına bağlı. Buraya yüklemeden önce uygulamayı oradan kaldırın.",
-    "installedOutside": "Uygulama bu GitHub hesabına DougBot dışında yüklendi. GitHub'da kaldırın ve Bağlayıcılar › GitHub bölümünden yeniden yükleyin.",
+    "installedOutside": "Uygulama bu GitHub hesabına TALOS dışında yüklendi. GitHub'da kaldırın ve Bağlayıcılar › GitHub bölümünden yeniden yükleyin.",
     "ownerUnknown": "GitHub bu kuruluşun sahibinin kim olduğunu söylemedi. Sunucuyu yöneten kişinin GitHub uygulamasına Members (salt okunur) kuruluş iznini eklemesi gerekiyor, ardından uygulamayı yeniden yükleyin.",
     "misconfigured": "Sunucudaki GitHub uygulamasının gizli anahtarı yanlış, bu yüzden yükleme tamamlanamıyor. Sunucuyu yöneten kişinin anahtarı uygulamanın ayarlarında değiştirmesi gerekiyor.",
     "connectAccount": "GitHub hesabı bağla",
     "ownerHint": "Bu sunucunun sahibi GitHub uygulamasını burada, Bağlayıcılar bölümünde oluşturabilir.",
-    "viaApp": "{{accounts}} üzerindeki DougBot uygulamasıyla",
-    "disconnectApp": "DougBot uygulaması GitHub'da {{accounts}} hesaplarından da kaldırılır.",
-    "disconnectKeepsApp": "Ajanlar {{accounts}} üzerindeki DougBot uygulamasıyla GitHub'da kalır.",
-    "keptApp": "GitHub hesabının bağlantısı kesildi. Ajanlar DougBot uygulamasıyla GitHub'da kalır.",
+    "viaApp": "{{accounts}} üzerindeki TALOS uygulamasıyla",
+    "disconnectApp": "TALOS uygulaması GitHub'da {{accounts}} hesaplarından da kaldırılır.",
+    "disconnectKeepsApp": "Ajanlar {{accounts}} üzerindeki TALOS uygulamasıyla GitHub'da kalır.",
+    "keptApp": "GitHub hesabının bağlantısı kesildi. Ajanlar TALOS uygulamasıyla GitHub'da kalır.",
     "signature": {
-      "forPerson": "{{agent}}, DougBot üzerinde {{person}} için çalışan ajan",
-      "alone": "{{agent}}, DougBot üzerinde bir ajan"
+      "forPerson": "{{agent}}, TALOS üzerinde {{person}} için çalışan ajan",
+      "alone": "{{agent}}, TALOS üzerinde bir ajan"
     },
     "manifestPage": {
       "title": "GitHub uygulaması oluşturuluyor",
@@ -16709,7 +16709,7 @@
       "activePill": "Yerleşik olarak aktif · 0 kredi",
       "tileAria": "{{name}}, yerleşik ve ücretsiz",
       "detailCan": "Yerleşik olarak neler dahil",
-      "detail": "DougBot içinde 0 kredi ve API anahtarı gerektirmeden yerleşik olarak aktiftir. Temiz Markdown okuma (`web_fetch`), site URL haritalama (`web_map`), çok sayfalı doküman tarama (`web_crawl`), JavaScript işleme ve yerel PDF ile Office ayrıştırma içerir.",
+      "detail": "TALOS içinde 0 kredi ve API anahtarı gerektirmeden yerleşik olarak aktiftir. Temiz Markdown okuma (`web_fetch`), site URL haritalama (`web_map`), çok sayfalı doküman tarama (`web_crawl`), JavaScript işleme ve yerel PDF ile Office ayrıştırma içerir.",
       "tip": "Sohbete herhangi bir bağlantı yapıştırın veya Doug’dan bir siteyi okumasını, haritalamasını ya da taramasını isteyin. Kurulum gerekmez."
     },
     "xReplies": {
@@ -16718,21 +16718,21 @@
       "howTitle": "Nasıl çalışır",
       "how": {
         "1": "X’te yanıtlayın. Herhangi bir gönderiyi @{{handle}} ile ve istediğinizle yanıtlayın, örneğin “@{{handle}} bunu özetle”.",
-        "2": "Uzantı gönderir. Chrome için DougBot gönderiyi ve üstündekileri okuyup X ajanına yollar. X yanıtınızı her zamanki gibi paylaşır.",
-        "3": "Ajan işi yapar. Cevap, DougBot’un yan panelinde X ajanının sohbetinde bekler. X’te DougBot’tan hiçbir şey görünmez."
+        "2": "Uzantı gönderir. Chrome için TALOS gönderiyi ve üstündekileri okuyup X ajanına yollar. X yanıtınızı her zamanki gibi paylaşır.",
+        "3": "Ajan işi yapar. Cevap, TALOS’un yan panelinde X ajanının sohbetinde bekler. X’te TALOS’tan hiçbir şey görünmez."
       },
-      "after": "DougBot’un Chrome uzantısı olan ve DougBot’ta oturum açmış herkes için çalışır. Hiçbir X hesabı bağlanmaz.",
-      "step1Title": "DougBot’u Chrome’a ekleyin",
+      "after": "TALOS’un Chrome uzantısı olan ve TALOS’ta oturum açmış herkes için çalışır. Hiçbir X hesabı bağlanmaz.",
+      "step1Title": "TALOS’u Chrome’a ekleyin",
       "step1Lead": "Uzantı, @{{handle}} ile yanıtladığınızda X’teki gönderiyi okur ve X ajanınıza gönderir.",
       "step1": {
-        "1": "Chrome Web Mağazası’ndaki DougBot sayfasını açın",
+        "1": "Chrome Web Mağazası’ndaki TALOS sayfasını açın",
         "2": "Chrome’a Ekle’ye tıklayın",
-        "3": "DougBot’un yan panelini açın, oturum açın ve istediğinde X’e izin verin"
+        "3": "TALOS’un yan panelini açın, oturum açın ve istediğinde X’e izin verin"
       },
       "getExtension": "Uzantıyı edinin",
       "next": "İleri",
       "step2Title": "X ajanını ekleyin",
-      "step2Lead": "X, ona X’ten gönderdiğiniz gönderileri alır. DougBot onu bu çalışma alanına ekler.",
+      "step2Lead": "X, ona X’ten gönderdiğiniz gönderileri alır. TALOS onu bu çalışma alanına ekler.",
       "agentLine": "@{{handle}} içeren bir X yanıtında istediğinizi yapar",
       "check": {
         "1": "X’te @{{handle}} ile yanıtladığınız her gönderiyi alır",
@@ -16774,7 +16774,7 @@
       "key": "API anahtarı gerekir",
       "appPassword": "Uygulama şifresi gerekir",
       "addressPassword": "Veritabanı adresi ve şifre gerekir",
-      "extension": "DougBot’un Chrome uzantısı ile",
+      "extension": "TALOS’un Chrome uzantısı ile",
       "composio": "Composio üzerinden: onun sayfasında giriş yaparsınız"
     },
     "can": {
@@ -18415,7 +18415,7 @@
     },
     "github": {
       "how": "Ajanlar GitHub'a nasıl erişir",
-      "app": "DougBot uygulaması",
+      "app": "TALOS uygulaması",
       "recommended": "Önerilen",
       "appText": "Ajanlar uygulama olarak görünür ve depoları GitHub'da siz seçersiniz.",
       "account": "Bir GitHub hesabı",
@@ -18437,7 +18437,7 @@
     "or": "veya",
     "withKey": "API anahtarıyla bağla",
     "needsKey": "Bu sunucu OAuth desteklemiyor. API anahtarıyla bağlayın.",
-    "notApproved": "{{name}} yalnızca onayladığı uygulamaların giriş yapmasına izin veriyor ve DougBot henüz onaylanmadı. Size bir API anahtarı veriyorsa onunla bağlanabilirsiniz.",
+    "notApproved": "{{name}} yalnızca onayladığı uygulamaların giriş yapmasına izin veriyor ve TALOS henüz onaylanmadı. Size bir API anahtarı veriyorsa onunla bağlanabilirsiniz.",
     "serverSaid": "Sunucunun yanıtı: {{detail}}",
     "headers": {
       "title": "İstek başlıkları",
@@ -19024,7 +19024,7 @@
       "generalKept": "#general silinemez.",
       "generalStays": "Herkes #general kanalında kalır.",
       "mcpUnreachable": "MCP sunucusuna bağlanılamadı. Adresini kontrol edip tekrar deneyin.",
-      "notApproved": "Bu hizmet henüz DougBot için onay vermedi.",
+      "notApproved": "Bu hizmet henüz TALOS için onay vermedi.",
       "alreadyInvited": "Bu kişinin zaten bir daveti var.",
       "alreadyAsked": "Bu kişi için zaten biri istekte bulundu.",
       "mailboxConnected": "Bu posta kutusu zaten bağlı.",
@@ -19276,7 +19276,7 @@
       "fromNotAllowed": "Bu ajan o adresten gönderemez."
     },
     "mail": {
-      "relayUnreachable": "DougBot'un bağlayıcı hizmeti yanıt vermedi, bu yüzden bu uygulama şu an bağlanamıyor. Birkaç dakika sonra tekrar deneyin.",
+      "relayUnreachable": "TALOS'un bağlayıcı hizmeti yanıt vermedi, bu yüzden bu uygulama şu an bağlanamıyor. Birkaç dakika sonra tekrar deneyin.",
       "addressMismatch": "Bu Google hesabının adresi bu posta kutusundan farklı. Doğru hesapla giriş yapın.",
       "googleDisabled": "Gmail'i doğrudan bağlamak burada ayarlı değil.",
       "googleScopeMissing": "Önce Google Workspace'i yeniden bağlayın ve Gmail erişimine izin verin.",
@@ -19331,7 +19331,7 @@
       "noComputer": "Bu ajanın henüz misyonlar için bir bilgisayarı yok.",
       "computerOffline": "Ajanın bilgisayarı çevrimdışı.",
       "execDisabled": "O bilgisayarda komutlar kapalı.",
-      "runnerOutdated": "Bilgisayardaki program misyonlar için çok eski: oradaki DougBot uygulamasını güncelleyin ya da kurulum komutunu yeniden çalıştırın.",
+      "runnerOutdated": "Bilgisayardaki program misyonlar için çok eski: oradaki TALOS uygulamasını güncelleyin ya da kurulum komutunu yeniden çalıştırın.",
       "exists": "Bu ileti dizisinin zaten bir misyonu var.",
       "closed": "Bu misyon kapandı.",
       "wrongStatus": "Misyon buna izin veren bir durumda değil.",
@@ -19497,7 +19497,7 @@
       "notOwner": "Bu bilgisayarın araçlarını yalnızca onu bağlayan kişi açar. O kişiden isteyin.",
       "askSelf": "Bu sizin bilgisayarınız: düğmeyle açın.",
       "adminAskSelf": "Bunu burada kendiniz yapabilirsiniz.",
-      "accountMethodUnsupported": "Bu bilgisayar Claude'u henüz bu şekilde bağlayamıyor. Üzerindeki DougBot programını güncelleyin ya da bir API anahtarı kullanın.",
+      "accountMethodUnsupported": "Bu bilgisayar Claude'u henüz bu şekilde bağlayamıyor. Üzerindeki TALOS programını güncelleyin ya da bir API anahtarı kullanın.",
       "offline": "{{name}} şu an çevrimdışı. Geri geldiğinde tekrar deneyin.",
       "paused": "{{name}} duraklatıldı: devam ettirilene kadar üzerinde yeni bir şey başlamaz.",
       "timeout": "Bilgisayar zamanında yanıt vermedi. Tekrar deneyin.",
@@ -19666,7 +19666,7 @@
       "ask": "{{name}} kişisinden iste",
       "asked": "İstendi. {{name}} açmak için bir düğme alır.",
       "done": "{{machine}} üzerinde açık.",
-      "outdated": "Buradan açmak için {{machine}} üzerindeki DougBot uygulamasını güncelleyin.",
+      "outdated": "Buradan açmak için {{machine}} üzerindeki TALOS uygulamasını güncelleyin.",
       "offline": "{{machine}} çevrimdışı. Geri geldiğinde düğme {{tool}} açar."
     },
     "remotePause": {
@@ -19680,7 +19680,7 @@
       "byYouUntil": "Senin tarafından {{time}} saatine kadar duraklatıldı.",
       "byName": "{{name}} tarafından duraklatıldı.",
       "byNameUntil": "{{name}} tarafından {{time}} saatine kadar duraklatıldı.",
-      "outdated": "Buradan duraklatmak için bu bilgisayardaki DougBot uygulamasını güncelle.",
+      "outdated": "Buradan duraklatmak için bu bilgisayardaki TALOS uygulamasını güncelle.",
       "paused": "{{name}} duraklatıldı",
       "resumed": "{{name}} yeniden çalışıyor"
     },
@@ -19738,9 +19738,9 @@
     },
     "host": {
       "label": "Bu sunucunun bilgisayarı",
-      "desc": "DougBot'in kurulu olduğu yer.",
-      "descUsers": "DougBot'in kurulu olduğu yer, her ajan için bir kullanıcı.",
-      "descShared": "DougBot'in kurulu olduğu bilgisayar. Ajanlar onu kuran kişi olarak çalışır.",
+      "desc": "TALOS'in kurulu olduğu yer.",
+      "descUsers": "TALOS'in kurulu olduğu yer, her ajan için bir kullanıcı.",
+      "descShared": "TALOS'in kurulu olduğu bilgisayar. Ajanlar onu kuran kişi olarak çalışır.",
       "stop": "Bu çalışma alanında kullanmayı bırak",
       "stopTitle": "Bu sunucunun bilgisayarını kullanmayı bırakalım mı?",
       "stopText": "Bu çalışma alanının ajanları bu bilgisayarı artık kullanmaz. İstediğiniz zaman tekrar kullanabilirsiniz.",
@@ -19751,7 +19751,7 @@
     },
     "download": {
       "title": "Başka bir bilgisayar bağla",
-      "text": "DougBot uygulamasını bilgisayara kurun.",
+      "text": "TALOS uygulamasını bilgisayara kurun.",
       "mac": "{{system}} için uygulamayı indir",
       "version": "Sürüm {{version}}",
       "versionSize": "Sürüm {{version}} · {{size}}",
@@ -19762,7 +19762,7 @@
       "unavailable": "Uygulama henüz kullanılamıyor.",
       "unavailableCommand": "Uygulama henüz kullanılamıyor. Şimdilik aşağıdaki komutu kullanın.",
       "firstTime": "İlk seferde",
-      "step1": "İndirilen dosyayı açın ve DougBot'i Uygulamalar klasörüne sürükleyin.",
+      "step1": "İndirilen dosyayı açın ve TALOS'i Uygulamalar klasörüne sürükleyin.",
       "step1Install": "Kurmak için indirilen dosyayı açın.",
       "otherText": "Bunu bilgisayarın terminalinde çalıştırın, sonra gösterdiği kodu onaylayın.",
       "waiting": "Bilgisayarın bağlanması bekleniyor…"
@@ -19793,7 +19793,7 @@
       "ownFolder": "Her ajanın klasörü",
       "ownFolderText": "Her zaman. Bir ajan başkasınınkini görmez.",
       "noFolders": "Ek klasör yok. Her ajan yalnızca kendi klasörünü kullanır.",
-      "noReport": "Bu bilgisayar neye izin verdiğini henüz bildirmedi. Üzerindeki DougBot'i güncelleyin.",
+      "noReport": "Bu bilgisayar neye izin verdiğini henüz bildirmedi. Üzerindeki TALOS'i güncelleyin.",
       "hidden": "Bu bilgisayarın klasörlerini ve araçlarını yalnızca yöneticiler ve onu bağlayan kişi görür.",
       "nobody": "Henüz hiçbir ajan kullanmıyor",
       "usedBy": "{{folder}} klasörünü kim kullanıyor",
@@ -19838,7 +19838,7 @@
       "disableText": "Ajanlar bu bilgisayarda {{tool}} kullanmayı bırakır. Yeniden açmak için: bilgisayarın kendisinde, ya da burada onu bağlayan kişi tarafından.",
       "disabled": "{{tool}} kapatıldı.",
       "grantTitle": "Daha fazlasına izin vermek için",
-      "grantText": "İzin vermek bilgisayarın kendisinde yapılır: oradaki DougBot uygulamasını açın (Tercihler → Klasörler).",
+      "grantText": "İzin vermek bilgisayarın kendisinde yapılır: oradaki TALOS uygulamasını açın (Tercihler → Klasörler).",
       "grantTextTerminal": "İzin vermek bilgisayarın kendisinde, Terminal'inde yapılır:",
       "grantTextAdmin": "İzin vermek bilgisayarın kendisinde, Terminal'inde, yöneticisi olarak yapılır:",
       "grantTerminal": "Uygulama yok mu? Bilgisayarın terminalinde:",
@@ -19851,7 +19851,7 @@
   "devices": {
     "permission": {
       "title": "{{computer}} üzerinde {{permission}} izni bekleniyor",
-      "next": "O bilgisayardaki DougBot uygulamasında izin verin.",
+      "next": "O bilgisayardaki TALOS uygulamasında izin verin.",
       "askedBy": "{{agent}}, {{trigger}} komutunu çalıştırmak için istedi",
       "asked": "{{trigger}} komutunu çalıştırmak için gerekli",
       "names": {
@@ -19968,7 +19968,7 @@
       "forbidden": "Bu ekranı göremezsiniz",
       "forbiddenText": "{{name}} cihazını kimin kullanabileceğini sahibi seçer.",
       "outdated": "{{host}} üzerindeki uygulama bunun için çok eski",
-      "outdatedText": "{{host}} üzerinde DougBot'i güncelleyin, sonra tekrar deneyin.",
+      "outdatedText": "{{host}} üzerinde TALOS'i güncelleyin, sonra tekrar deneyin.",
       "unavailable": "Bu ekran gösterilemiyor",
       "unavailableText": "{{host}} üzerinde adb veya Xcode kurulu mu kontrol edin, sonra tekrar deneyin.",
       "needsHelper": "Gereken test yardımcısını eklemek için Mac'te iPhone kurulumunu tamamlayın.",
@@ -20130,7 +20130,7 @@
       "thisMac": "Bu Mac",
       "thisPc": "Bu PC",
       "thisComputer": "Bu bilgisayar",
-      "thisLine": "DougBot uygulamasıyla",
+      "thisLine": "TALOS uygulamasıyla",
       "openApp": "Uygulamayı aç",
       "server": "Bir sunucu ya da VPS",
       "serverLine": "Terminaline yapıştırılacak tek satır",
@@ -20145,7 +20145,7 @@
     },
     "computer": {
       "title": "Başka bir bilgisayar bağlayın",
-      "step1": "DougBot uygulamasını ona yükleyin:",
+      "step1": "TALOS uygulamasını ona yükleyin:",
       "step2": "Açın ve kendi hesabınızla oturum açın.",
       "step3": "{{org}} ajanlarının onu kullanıp kullanamayacağını sorduğunda İzin ver'e tıklayın.",
       "shows": "Burada kendiliğinden görünür, paylaşana kadar yalnızca sizin içindir.",
@@ -20155,11 +20155,11 @@
       "noApp": "Uygulamayı ona yükleyemiyor musunuz? Terminalde bir satır kullanın"
     },
     "thisApp": {
-      "text": "DougBot uygulaması onu tek tıkla bağlar ve önce size sorar.",
-      "open": "DougBot uygulamasını aç",
+      "text": "TALOS uygulaması onu tek tıkla bağlar ve önce size sorar.",
+      "open": "TALOS uygulamasını aç",
       "browserAsks": "Tarayıcınız açmak için izin ister: Aç'ı seçin, sunarsa Her zaman izin ver'i de seçin.",
       "noApp": "Uygulama sizde yok mu?",
-      "afterInstall": "Yükledikten sonra DougBot uygulamasını aç düğmesine yeniden basın. Bağlantı bir kez, 10 dakika boyunca çalışır.",
+      "afterInstall": "Yükledikten sonra TALOS uygulamasını aç düğmesine yeniden basın. Bağlantı bir kez, 10 dakika boyunca çalışır.",
       "waiting": "Bu bilgisayardaki uygulama bekleniyor…",
       "expired": "Bu bağlantının süresi doldu.",
       "again": "Yeni bağlantı oluştur",
@@ -20236,7 +20236,7 @@
       },
       "qrLabel": "Bu adımları telefonda açan QR kodu",
       "qrLine": "Telefonunuzdan yapın",
-      "qrCaption": "Bu adımları, her ayar için düğmeleriyle DougBot uygulamasında açmak için tarayın.",
+      "qrCaption": "Bu adımları, her ayar için düğmeleriyle TALOS uygulamasında açmak için tarayın.",
       "buildNumber": "Derleme numarası",
       "buildNumberSub": "BP2A.250605.031",
       "usbRow": "USB hata ayıklama",
@@ -20280,23 +20280,23 @@
       "qrCaption": "Kamera agentes-… adlı bir Wi-Fi ağı önerir, ama böyle bir ağ yok. Telefonu bilgisayarın Wi-Fi ağında tutun.",
       "fail": {
         "mdns_off": "{{computer}}, Wi-Fi ağında telefon arayamıyor. Orada Android platform-tools'u güncelleyin ya da kablo kullanın.",
-        "mdns_offMac": "{{computer}}, Wi-Fi ağında telefon arayamıyor. O Mac'te Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünden DougBot'i açıp tekrar deneyin.",
+        "mdns_offMac": "{{computer}}, Wi-Fi ağında telefon arayamıyor. O Mac'te Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünden TALOS'i açıp tekrar deneyin.",
         "same_wifi": "Telefona ulaşılamadı. {{computer}} ile aynı ağda değil. Onu aynı Wi-Fi ağına bağlayıp tekrar deneyin.",
-        "same_wifiMac": "Telefona ulaşılamadı. Onu {{computer}} ile aynı Wi-Fi ağına bağlayın. O Mac'te Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünden DougBot'i de açın.",
+        "same_wifiMac": "Telefona ulaşılamadı. Onu {{computer}} ile aynı Wi-Fi ağına bağlayın. O Mac'te Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünden TALOS'i de açın.",
         "refused": "Telefon eşlemeyi durdurdu. Eşleme ekranını açık tutup tekrar deneyin.",
         "refusedCode": "Telefon bu kodu kabul etmedi. Kodu ve adresi kontrol edip yeniden eşleyin.",
         "timed_out": "2 dakika içinde hiçbir telefon eşlenmedi. Kodu kamera taradıysa ya da telefon Wi-Fi ağından çıktıysa, onu {{computer}} ile aynı Wi-Fi ağına bağlayın ve Kablosuz hata ayıklama ekranından tarayın.",
-        "timed_outMac": "2 dakika içinde hiçbir telefon eşlenmedi. Kodu kamera taradıysa ya da telefon Wi-Fi ağından çıktıysa, onu {{computer}} ile aynı Wi-Fi ağına bağlayın ve Kablosuz hata ayıklama ekranından tarayın. O Mac'te Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünden DougBot'i de açın.",
+        "timed_outMac": "2 dakika içinde hiçbir telefon eşlenmedi. Kodu kamera taradıysa ya da telefon Wi-Fi ağından çıktıysa, onu {{computer}} ile aynı Wi-Fi ağına bağlayın ve Kablosuz hata ayıklama ekranından tarayın. O Mac'te Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünden TALOS'i de açın.",
         "outdated": "Wi-Fi ile eşleme için Mayıs 2026 güvenlik güncellemesine sahip Android 14 veya üstü gerekir. Telefonu güncelleyin ya da kablo kullanın.",
         "adb_missing": "{{computer}} üzerinde Android platform-tools yok. Oraya Android Studio'yu kurup tekrar deneyin.",
-        "update": "Wi-Fi ile eşleme için {{computer}} üzerinde daha yeni bir DougBot gerekir. Güncelleyip tekrar deneyin.",
+        "update": "Wi-Fi ile eşleme için {{computer}} üzerinde daha yeni bir TALOS gerekir. Güncelleyip tekrar deneyin.",
         "canceled": "Eşleme durdu. Tekrar deneyin.",
         "failed": "Eşleme olmadı. Tekrar deneyin ya da kablo kullanın."
       }
     },
     "iphone": {
       "title": "iPhone bağlayın",
-      "lead": "iPhone'lar bir Mac üzerinden bağlanır, kurulumu oradaki DougBot uygulaması yapar.",
+      "lead": "iPhone'lar bir Mac üzerinden bağlanır, kurulumu oradaki TALOS uygulaması yapar.",
       "mac": "Mac",
       "noMac": "Ajanlar bir iPhone'u yalnızca bir Mac üzerinden kullanabilir ve henüz bağlı Mac yok.",
       "noMacNote": "Mac'iniz yok mu? Bir ekip arkadaşınızdan kendi Mac'ini bağlamasını isteyin.",
@@ -20335,9 +20335,9 @@
         "failedAny": "{{mac}} üzerinde düzeltilemedi.",
         "stillCommandLineTools": "Düzeltme tamamlandı ama Mac hâlâ Command Line Tools'u kullanıyor. Yeniden deneyin ya da bunu Terminal'de çalıştırın, Mac'in parolasını soracak.",
         "stillLicense": "Düzeltme tamamlandı ama {{mac}} üzerindeki Xcode hâlâ lisansının kabul edilmesini bekliyor. Yeniden deneyin ya da bunu Terminal'de çalıştırın, Mac'in parolasını soracak.",
-        "outdated": "Tek tıkla düzeltmek için {{mac}} üzerindeki DougBot uygulamasını güncelleyin. Ya da bunu onun Terminal'inde çalıştırın, Mac'in parolasını ister.",
+        "outdated": "Tek tıkla düzeltmek için {{mac}} üzerindeki TALOS uygulamasını güncelleyin. Ya da bunu onun Terminal'inde çalıştırın, Mac'in parolasını ister.",
         "follows": "Mac bitirdiğinde bu pencere kendiliğinden devam eder.",
-        "window": "DougBot, iPhone'ları bağlamak için Xcode'u kullanıma almak istiyor.",
+        "window": "TALOS, iPhone'ları bağlamak için Xcode'u kullanıma almak istiyor.",
         "ok": "Tamam"
       },
       "getXcode": "Xcode'u edinin",
@@ -20363,7 +20363,7 @@
         "openXcode": "Xcode'u aç",
         "opened": "Xcode {{mac}} üzerinde açıldı. iPhone'un Ayarlar'ına yeniden bakın, sonra Xcode'u kapatın.",
         "unlock": "Açtınız ve iPhone yeniden başladı mı? Kilidini açın. Aç düğmeli uyarı ancak bundan sonra çıkar.",
-        "outdated": "{{mac}} üzerindeki DougBot uygulaması eski. Uygulamayı güncelleyin ya da oradan kurduysanız bunu Terminal'de çalıştırın."
+        "outdated": "{{mac}} üzerindeki TALOS uygulaması eski. Uygulamayı güncelleyin ya da oradan kurduysanız bunu Terminal'de çalıştırın."
       },
       "uiAutomationText": "Yeniden başladıktan sonra Ayarlar › Geliştirici bölümünde.",
       "helperText": "Mac onu her 7 günde bir oluşturur ve yeniler. Xcode'da ücretsiz bir Apple Account yeterlidir.",
@@ -20510,14 +20510,14 @@
     "reconnectDoneText": "{{name}}, {{org}} çalışma alanına geri döndü.",
     "deniedTitle": "Bağlanmadı",
     "denied": "Bilgisayar bağlanmadı. Onu açan siz değilseniz kimse erişim almadı.",
-    "home": "DougBot'a git"
+    "home": "TALOS'a git"
   },
   "integrations": {
     "badge": "Uygulama",
     "unknownApp": "Bir uygulama",
     "appTip": "{{name}}, bu çalışma alanına bağlı bir uygulamadır. Bir kişi olarak değil, kendisi olarak paylaşır.",
     "sender": "Gönderen: {{sender}}",
-    "senderTip": "{{sender}} tarafından DougBot dışında yazıldı. {{name}} iletti.",
+    "senderTip": "{{sender}} tarafından TALOS dışında yazıldı. {{name}} iletti.",
     "connect": "Uygulama bağla",
     "emptyTitle": "Henüz uygulama yok",
     "empty": "Bir destek botu, bir form veya bir izleme aracı burada kendi tokeniyle, kendisi olarak paylaşır.",
@@ -20611,7 +20611,7 @@
     "useIn": {
       "row": "Claude veya Gemini’de kullan",
       "title": "{{name}} ajanını Claude veya Gemini’de kullan",
-      "text": "DougBot’u yapay zekâ uygulamana bir kez bağla. Sonra oradan @{{handle}} ajanına görev ver, yanıt sana geri gelsin.",
+      "text": "TALOS’u yapay zekâ uygulamana bir kez bağla. Sonra oradan @{{handle}} ajanına görev ver, yanıt sana geri gelsin.",
       "all": "Tüm yapay zekâ uygulamaları"
     },
     "view": {
@@ -20680,13 +20680,13 @@
       "featured": "Önerilen",
       "starter": {
         "title": "Bağlandıktan sonra şunu iste:",
-        "prompt": "DougBot ile @{{handle}} ajanından devam eden işlerin özetini iste ve yanıtı bekle.",
-        "anyAgent": "DougBot ile ajanlarımı listele ve en uygun olandan devam eden işlerin özetini iste."
+        "prompt": "TALOS ile @{{handle}} ajanından devam eden işlerin özetini iste ve yanıtı bekle.",
+        "anyAgent": "TALOS ile ajanlarımı listele ve en uygun olandan devam eden işlerin özetini iste."
       },
       "claude": {
         "lead": "claude.ai, Claude Desktop ve telefon: tek bağlayıcı her yerde çalışır.",
         "step1": "claude.ai veya Claude Desktop'ta Customize › Connectors bölümünü açın.",
-        "step2": "+ Add'e, ardından Add custom connector'a tıklayın, adını DougBot koyun, adresi yapıştırın ve Continue'ya tıklayın.",
+        "step2": "+ Add'e, ardından Add custom connector'a tıklayın, adını TALOS koyun, adresi yapıştırın ve Continue'ya tıklayın.",
         "step3": "Sign in now'ı seçin, Add'e tıklayın ve açılan sayfada yetki verin.",
         "phone": "Bilgisayarda eklendikten sonra telefonunuzda da görünür.",
         "team": "Team ve Enterprise planlarında bağlayıcıyı Claude organizasyonunun Owner'ı Organization settings › Connectors bölümünden ekler. Ardından her kişi Customize › Connectors bölümünde Connect'e tıklar.",
@@ -20722,9 +20722,9 @@
         "open": "{{place}} bölümünü açın.",
         "click": "{{button}} düğmesine tıklayın.",
         "clickThen": "{{button}} düğmesine, ardından {{next}} düğmesine tıklayın.",
-        "name": "Adını DougBot koyup adresi yapıştırın.",
-        "nameDescribe": "Adını DougBot koyup bir açıklama yazın.",
-        "nameConnect": "Adını DougBot koyup {{button}} düğmesine tıklayın.",
+        "name": "Adını TALOS koyup adresi yapıştırın.",
+        "nameDescribe": "Adını TALOS koyup bir açıklama yazın.",
+        "nameConnect": "Adını TALOS koyup {{button}} düğmesine tıklayın.",
         "paste": "Adresi yapıştırın.",
         "pasteIn": "Adresi {{field}} alanına yapıştırın.",
         "choosePaste": "{{option}} seçeneğini seçip adresi yapıştırın.",
@@ -20745,8 +20745,8 @@
         "reload": "Sonra sohbete <code>{{command}}</code> yazın.",
         "loginRun": "Giriş yapmak için <code>{{command}}</code> komutunu çalıştırın.",
         "loginType": "Giriş yapmak için uygulamada <code>{{command}}</code> yazın.",
-        "signIn": "Açılan sayfada DougBot hesabınızla giriş yapın.",
-        "signInManage": "Açılan sayfada DougBot hesabınızla giriş yapın ve {{access}} seçeneğini seçin.",
+        "signIn": "Açılan sayfada TALOS hesabınızla giriş yapın.",
+        "signInManage": "Açılan sayfada TALOS hesabınızla giriş yapın ve {{access}} seçeneğini seçin.",
         "mention": "Sohbette <code>@</code> yazın ve <code>{{name}}</code> seçeneğini seçin.",
         "signInFirst": "Uygulama, ilk kullandığınızda giriş yapmanızı ister.",
         "token": "Kişisel bir token oluşturup {{placeholder}} yerine koyun.",
@@ -20799,7 +20799,7 @@
       "canRead": "Yanıtları ve ajanların ne yaptığını okuma.",
       "canManage": "Sizin adınıza ajan, rutin ve beceri oluşturma ve düzenleme. Oluşturduğu her şey için bildirim alırsınız.",
       "never": "Asla",
-      "neverApprove": "Ajanların işlemlerini onaylamaz. Onaylar DougBot içinde kişilerde kalır.",
+      "neverApprove": "Ajanların işlemlerini onaylamaz. Onaylar TALOS içinde kişilerde kalır.",
       "neverSettings": "Ayarları, üyeleri veya izinleri değiştirmez.",
       "neverHidden": "Sizin göremediğinizi göremez.",
       "loopbackWarning": "Bu bilgisayardaki herhangi bir program bu erişimi alabilir. Yalnızca bunu az önce bu bilgisayarda Claude Code'da veya başka bir uygulamada başlattıysanız devam edin.",
@@ -20813,7 +20813,7 @@
       "done": "{{app}} uygulamasına geri dönebilirsiniz.",
       "cancelledTitle": "Bağlantı iptal edildi",
       "cancelled": "Hiçbir şey paylaşılmadı.",
-      "goHome": "DougBot'a git",
+      "goHome": "TALOS'a git",
       "language": "Dil",
       "error": {
         "app_desconhecido": "Bu uygulamayı tanımıyoruz",
@@ -21438,7 +21438,7 @@
   },
   "gallery": {
     "title": "Bileşen galerisi",
-    "subtitle": "Yalnızca geliştirme için: @dougbot/ui bileşenleri."
+    "subtitle": "Yalnızca geliştirme için: @talos/ui bileşenleri."
   },
   "builtinTools": {
     "ask_user": {
@@ -21475,7 +21475,7 @@
     },
     "product_help": {
       "label": "Yardım sayfalarını oku",
-      "description": "Uygulamayla ilgili soruları yanıtlamak için DougBot'un nasıl çalıştığına yardım sayfalarından bakar."
+      "description": "Uygulamayla ilgili soruları yanıtlamak için TALOS'un nasıl çalıştığına yardım sayfalarından bakar."
     },
     "remember": {
       "label": "Hatırla",
@@ -21962,7 +21962,7 @@
     "machine": {
       "ready": "Hazır",
       "off": "Kapalı",
-      "offHelp": "Bilgisayarı bağlayan kişi burada ya da oradaki DougBot uygulamasında açar: Tercihler → Araçlar.",
+      "offHelp": "Bilgisayarı bağlayan kişi burada ya da oradaki TALOS uygulamasında açar: Tercihler → Araçlar.",
       "needsCommand": "Bir komut gerekiyor",
       "notReady": "Henüz hazır değil",
       "turnOff": "Kapat",
@@ -22315,7 +22315,7 @@
     "open": "Plan ve faturalandırmayı aç",
     "opening": "Açılıyor…",
     "failed": "Şu anda açılamadı. Birazdan tekrar deneyin.",
-    "adminsOnly": "Çalışma alanının DougBot planını yalnızca sahipleri ve yöneticileri yönetir.",
+    "adminsOnly": "Çalışma alanının TALOS planını yalnızca sahipleri ve yöneticileri yönetir.",
     "seeOptions": "Seçenekleri gör",
     "people": "Kişiler",
     "files": "Dosyalar",
@@ -22420,7 +22420,7 @@
       "screensOff": "{{computer}} üzerinde ekranlar kapalı. Oradan açın:",
       "screensOffOne": "Ekranlar {{computer}} üzerinde kapalı.",
       "screensMissing": "{{computer}} henüz ekran gösteremiyor. İlgileniyoruz:",
-      "outdated": "{{name}} ajanının ekranını görmek için {{computer}} üzerindeki DougBot uygulamasını güncelleyin.",
+      "outdated": "{{name}} ajanının ekranını görmek için {{computer}} üzerindeki TALOS uygulamasını güncelleyin.",
       "noScreen": "{{name}} ajanının burada gösterilecek bir ekranı yok",
       "noScreenHelp": "Araçlar ve erişim bölümünden ekrana veya tarayıcıya izin verin.",
       "noComputer": "{{name}} için bir bilgisayar seçin.",
@@ -22554,7 +22554,7 @@
       "browser": "Tarayıcı",
       "screen": "Bilgisayar ekranı",
       "terminal": "Terminal",
-      "agentes": "DougBot",
+      "agentes": "TALOS",
       "thinking": "Düşünüyor",
       "inside": "{{program}} · {{detail}}"
     },
@@ -22747,7 +22747,7 @@
     },
     "action": {
       "signIn": "Giriş yap",
-      "open": "DougBot'i aç",
+      "open": "TALOS'i aç",
       "latest": "En yeni sürümü aç",
       "file": "Dosyayı aç",
       "retry": "Yeniden dene"
@@ -23049,7 +23049,7 @@
     },
     "inviteChecking": "Davetiniz doğrulanıyor…",
     "inviteOnlyTitle": "Yalnızca davetle erişim",
-    "inviteOnlyText": "Bu sayfa davet edilen iş ortağı geliştiriciler içindir. DougBot'u yöneten kişiden bir davet bağlantısı isteyin.",
+    "inviteOnlyText": "Bu sayfa davet edilen iş ortağı geliştiriciler içindir. TALOS'u yöneten kişiden bir davet bağlantısı isteyin.",
     "inviteUsed": "Bu davet zaten kullanıldı",
     "inviteInvalid": "Bu davet artık geçerli değil",
     "signedInAs": "{{email}} olarak giriş yaptınız.",
@@ -23070,10 +23070,10 @@
       "step": "Adım {{n}} / {{total}}",
       "welcome": {
         "title": "Ekibe hoş geldin, iş ortağı geliştirici",
-        "text": "Burada DougBot'taki bir sorunu anlatıyorsun. Programlama ajanı {{name}} sen izlerken resmi depoda düzeltiyor.",
+        "text": "Burada TALOS'taki bir sorunu anlatıyorsun. Programlama ajanı {{name}} sen izlerken resmi depoda düzeltiyor.",
         "p1": "Bir dal açar, düzeltir, testleri çalıştırır ve pull request'i senin adınla açar.",
         "p2": "Hiçbir şeyi klonlaman veya koda erişimin olması gerekmez.",
-        "p3": "Birleştirme, incelemeden sonra DougBot'un sahibinde kalır."
+        "p3": "Birleştirme, incelemeden sonra TALOS'un sahibinde kalır."
       },
       "tell": {
         "title": "En hızlı yoldan anlat",
@@ -23109,7 +23109,7 @@
     "mark": "Beta",
     "open": "Geri bildirim gönder",
     "ask": "Ne eksikti, ne bozuldu ya da ne rahatsız etti?",
-    "goesCloud": "Yazdıklarınız e-postayla DougBot ekibine gider.",
+    "goesCloud": "Yazdıklarınız e-postayla TALOS ekibine gider.",
     "goesServer": "Yazdıklarınız e-postayla bu sunucuyu yöneten kişiye gider.",
     "placeholder": "İçinizden geldiği gibi yazın",
     "report": "Burada bir sorun bildir",
@@ -23137,14 +23137,14 @@
     "offer": {
       "group": "Uygulama hakkında bildirim",
       "ready": "<b>Bildirim hazır</b>: {{summary}}",
-      "goesCloud": "Adınıza DougBot ekibine gider",
+      "goesCloud": "Adınıza TALOS ekibine gider",
       "goesServer": "Adınıza bu sunucuyu yöneten kişiye gider",
       "see": "Bildirimi gör",
       "hide": "Bildirimi kapat",
       "send": "Gönder",
       "notNow": "Şimdi değil",
       "answer": "Yanıt e-posta adresinize gelir.",
-      "sentCloud": "DougBot ekibine <b>bildirim gönderildi</b>",
+      "sentCloud": "TALOS ekibine <b>bildirim gönderildi</b>",
       "sentServer": "Bu sunucuyu yöneten kişiye <b>bildirim gönderildi</b>",
       "sentAuto": "<b>Bildirim sormadan gönderildi</b>: {{summary}}",
       "view": "Gör",
@@ -23155,8 +23155,8 @@
   },
   "mediaGen": {
     "unreached": {
-      "title": "dougbot.app ile iletişim kuramadık",
-      "text": "Görsel ve video üretimi dougbot.app üzerinden yapılır. Bu sunucunun https://dougbot.app adresine (443 numaralı port) erişimini kontrol edip tekrar deneyin."
+      "title": "talos.app ile iletişim kuramadık",
+      "text": "Görsel ve video üretimi talos.app üzerinden yapılır. Bu sunucunun https://talos.app adresine (443 numaralı port) erişimini kontrol edip tekrar deneyin."
     },
     "off": {
       "title": "Medya burada kurulu değil",
@@ -25468,7 +25468,7 @@
   "meetings": {
     "join": {
       "title": "Harici bir toplantıya katılın",
-      "description": "DougBot Notes görünür şekilde katılır ve yalnızca dinler. Yazıya dökmeden önce bunu <code>notes stop</code> ile aramanın sohbetinde duyurur ve sonunda tutanağı ve tam dökümü Drive’a koyar.",
+      "description": "TALOS Notes görünür şekilde katılır ve yalnızca dinler. Yazıya dökmeden önce bunu <code>notes stop</code> ile aramanın sohbetinde duyurur ve sonunda tutanağı ve tam dökümü Drive’a koyar.",
       "url": "Toplantı bağlantısı (Google Meet veya Microsoft Teams)",
       "name": "Toplantı başlığı (isteğe bağlı)",
       "namePlaceholder": "Örn. ürün eşgüdümü",
@@ -25525,8 +25525,8 @@
       "join": "Bir toplantıya katılın",
       "displayName": "Toplantıda görünen ad",
       "displayNameHint": "Teams ile çalışması için parantezsiz.",
-      "logo": "Kamerada resmi DougBot logosu (1 FPS)",
-      "logoHint": "Misafir olarak katılsa bile aramanın kutusunda resmi DougBot simgesini gösterir.",
+      "logo": "Kamerada resmi TALOS logosu (1 FPS)",
+      "logoHint": "Misafir olarak katılsa bile aramanın kutusunda resmi TALOS simgesini gösterir.",
       "on": "Açık",
       "off": "Kapalı",
       "speech": "Yazıya dökme (STT)",
@@ -25559,7 +25559,7 @@
       "due": "Son tarih: {{when}}",
       "today": "Bugün",
       "tomorrow": "Yarın",
-      "internalCalendar": "DougBot Takvimi",
+      "internalCalendar": "TALOS Takvimi",
       "autoJoinMode": {
         "manual": "Yalnızca ben istediğimde",
         "ask_before": "Önce sor",
@@ -25765,7 +25765,7 @@
     "clearsAt": "{{time}} saatinde temizlenir",
     "clearsOn": "{{when}} temizlenir",
     "help": {
-      "auto": "DougBot açıkken çevrimiçi.",
+      "auto": "TALOS açıkken çevrimiçi.",
       "away": "Bir süreliğine dışarıdasınız: kişiler yanıtların gecikebileceğini bilir.",
       "busy": "Herkes şu anda rahatsız etmemenin daha iyi olduğunu görür.",
       "out": "İşten uzakta (tatil, izin günü): durumun kaybolana kadar herkes görür.",
@@ -26548,7 +26548,7 @@
         "comment": "{{who}}, GitHub'da bir PR'a yorum yaptı: #{{number}} ({{repo}})",
         "commentIssue": "{{who}}, GitHub'da bir sorun kaydına yorum yaptı: #{{number}} ({{repo}})",
         "commentDiscussion": "{{who}}, GitHub'da bir tartışmaya yorum yaptı: #{{number}} ({{repo}})",
-        "opened": "{{who}}, GitHub'da DougBot uygulamasını çağırdı: #{{number}} ({{repo}})",
+        "opened": "{{who}}, GitHub'da TALOS uygulamasını çağırdı: #{{number}} ({{repo}})",
         "reviewed": "{{who}}, GitHub'da bir PR'ı inceledi: #{{number}} ({{repo}})",
         "approved": "{{who}}, GitHub'da bir PR'ı onayladı: #{{number}} ({{repo}})",
         "changes": "{{who}}, GitHub'da bir PR'da değişiklik istedi: #{{number}} ({{repo}})",
@@ -27062,7 +27062,7 @@
       "no_ai_plans_not_yours": "Buradaki {{plan}} yalnızca {{owner}} için. Kendininkini bağla, yanıt vereyim.",
       "no_ai_plan_unattended": "Yanıt vermedim: istek bir kişiden gelmedi ve çalışma alanının planı yalnızca sahibine yanıt verir.",
       "no_ai_runner_outdated": "Şu an yanıt veremiyorum: planımın bilgisayarındaki programın güncellenmesi gerekiyor.",
-      "no_ai_plan_tools": "Yanıt vermeden durdum: o bilgisayardaki planımın yapay zekâsı DougBot araçlarıyla sınırlı kalmadı.",
+      "no_ai_plan_tools": "Yanıt vermeden durdum: o bilgisayardaki planımın yapay zekâsı TALOS araçlarıyla sınırlı kalmadı.",
       "no_ai_model_limit": "Şu an yanıt veremiyorum: {{model}} planımdaki kendi sınırına ulaştı.",
       "no_ai_model_region": "Yanıt veremiyorum: {{model}} için OpenCode'da Global bölgesinin açık olması gerekiyor (Settings › Privacy).",
       "no_ai_model_off": "Yanıt veremiyorum: OpenCode benim anahtarımla {{model}} modelini reddetti. Modeli ya da hesabı OpenCode'da açın veya modelimi değiştirin.",
@@ -27072,7 +27072,7 @@
       "no_ai_plan_inactive": "Yanıt veremiyorum: OpenCode Go benim anahtarımın OpenCode hesabında etkin değil. Go aboneliğini OpenCode'da kontrol edin veya Go'su olan hesabın anahtarını bağlayın.",
       "no_ai_commands_off": "Şu an yanıt veremiyorum: planımın bilgisayarında komutlar kapalı.",
       "no_ai_cli_missing": "Henüz yanıt veremiyorum: yapay zekamın programı bilgisayarımda kurulu değil.",
-      "no_ai_plan_hold": "Mesajını sakladım. Çalışma alanının DougBot planı ve bağlı bir yapay zekası olunca burada yanıtlayacağım.",
+      "no_ai_plan_hold": "Mesajını sakladım. Çalışma alanının TALOS planı ve bağlı bir yapay zekası olunca burada yanıtlayacağım.",
       "no_ai_no_computer": "Henüz yanıt veremiyorum: yapay zekamın bir bilgisayara ihtiyacı var ve hiç bilgisayarım yok.",
       "redacted": "[kaldırıldı: bir oturum açma bilgisi ya da anahtar gibi görünüyordu]",
       "action_connect_ai": "Yapay zeka bağla",
@@ -27151,7 +27151,7 @@
     "reload": "Yeniden yükle",
     "search": "Arayın veya sorun…",
     "look": "Sağ tık",
-    "lookOurs": "DougBot",
+    "lookOurs": "TALOS",
     "lookSystem": "Sistem",
     "markRead": "Okundu olarak işaretle",
     "muteChannel": "Kanalı sessize al",
@@ -27407,7 +27407,7 @@
       "address": "Sunucu adresi",
       "connect": "Bağlan",
       "invalid": "Bu bir adres değil. Tarayıcıdaki gibi yazın, örneğin agentes.example.com.",
-      "unreachable": "{{host}} adresinde DougBot bulunamadı. Adresi ve sunucunun açık olduğunu kontrol edin.",
+      "unreachable": "{{host}} adresinde TALOS bulunamadı. Adresi ve sunucunun açık olduğunu kontrol edin.",
       "none": "Henüz yok mu?",
       "noneLink": "Nasıl ücretsiz edineceğinizi görün"
     },
@@ -27529,21 +27529,21 @@
   },
   "serverOutdated": {
     "label": "Yeni sunucu sürümü",
-    "title": "Bu sunucu için DougBot'un yeni bir sürümü var: {{version}}.",
+    "title": "Bu sunucu için TALOS'un yeni bir sürümü var: {{version}}.",
     "sub": "Yeniliklerden yararlanmak için güncelleyin.",
     "howTo": "Nasıl güncellenir",
     "hide": "Şimdilik gizle",
     "dialogTitle": "Bu sunucuyu güncelle",
     "fromTo": "{{from}} sürümünden {{to}} sürümüne",
-    "run": "Sunucuda, DougBot klasöründe (docker-compose.yml ve .env dosyalarının olduğu) aşağıdaki komutu çalıştırın. “permission denied” yanıtı gelirse her `docker compose` komutunun başına `sudo` ekleyin.",
-    "runPinned": "Bu sunucu bir sürüme sabitlenmiş (.env içindeki `DOUGBOT_IMAGE`). “permission denied” yanıtı gelirse `sed` ve her `docker compose` komutunun başına `sudo` ekleyin. DougBot klasöründe bu komut o satırı kaldırıp günceller:",
+    "run": "Sunucuda, TALOS klasöründe (docker-compose.yml ve .env dosyalarının olduğu) aşağıdaki komutu çalıştırın. “permission denied” yanıtı gelirse her `docker compose` komutunun başına `sudo` ekleyin.",
+    "runPinned": "Bu sunucu bir sürüme sabitlenmiş (.env içindeki `TALOS_IMAGE`). “permission denied” yanıtı gelirse `sed` ve her `docker compose` komutunun başına `sudo` ekleyin. TALOS klasöründe bu komut o satırı kaldırıp günceller:",
     "kept": "Ayarlarınız .env içinde kalır, hiçbir şey kaybolmaz.",
     "news": "Yenilikler",
     "guide": "Tam rehber"
   },
   "macAppOutdated": {
-    "label": "Yeni DougBot uygulaması",
-    "title": "Mac'iniz için yeni bir DougBot uygulaması var: {{version}}.",
+    "label": "Yeni TALOS uygulaması",
+    "title": "Mac'iniz için yeni bir TALOS uygulaması var: {{version}}.",
     "sub": "macOS 13 veya üstünü gerektirir. Bu uygulama Mac'inizde olduğu gibi çalışmaya devam eder.",
     "download": "İndirmeyi gör",
     "hide": "Şimdilik gizle"
@@ -27654,7 +27654,7 @@
     "noInstructions_female": "{{name}} için henüz talimat yok. Nasıl çalışması gerektiğini yazın.",
     "houseInstructions": "Doug ekibinin korunan talimatlarıyla çalışır. Buraya yazdıkların onlara eklenir.",
     "savedToast": "{{name}} için yapılan değişiklikler kaydedildi.",
-    "builtinName": "DougBot",
+    "builtinName": "TALOS",
     "builtinNote": "yerleşik izinler",
     "connectHint": "Hizmetleri bağla",
     "subtitle": "{{role}} · sahibi <b>{{owner}}</b> · {{model}} {{key}}",
@@ -27768,7 +27768,7 @@
       "limit": "Bu ayın sınırına ulaşıldı."
     },
     "unavailable": "Yedek yapay zekâ burada kullanılamıyor.",
-    "via": "DougBot yedek yapay zekâsı"
+    "via": "TALOS yedek yapay zekâsı"
   },
   "reactions": {
     "react": "Tepki ver",
@@ -27781,12 +27781,12 @@
   "photo": {
     "agent": {
       "title": "Fotoğraf",
-      "help": "Çizilmiş bot yerine gerçek bir fotoğraf. Fotoğraf yoksa DougBot avatarı kalır.",
+      "help": "Çizilmiş bot yerine gerçek bir fotoğraf. Fotoğraf yoksa TALOS avatarı kalır.",
       "dialogTitle": "Ajanın fotoğrafı",
       "send": "Fotoğraf yükle",
-      "useBot": "DougBot avatarını kullan",
+      "useBot": "TALOS avatarını kullan",
       "saved": "Ajanın fotoğrafı güncellendi.",
-      "removed": "Ajan DougBot avatarına döndü."
+      "removed": "Ajan TALOS avatarına döndü."
     },
     "label": "Fotoğraf",
     "change": "Fotoğrafı değiştir",
@@ -27830,8 +27830,8 @@
   "limits": {
     "members": {
       "full": "Bu çalışma alanında {{limit}} kişiden {{members}} kişi var.",
-      "fullOne": "Bu çalışma alanının DougBot planı 1 kişiliktir.",
-      "fullAdmin": "Daha fazla kişi eklemek için DougBot planının seçeneklerine bakın.",
+      "fullOne": "Bu çalışma alanının TALOS planı 1 kişiliktir.",
+      "fullAdmin": "Daha fazla kişi eklemek için TALOS planının seçeneklerine bakın.",
       "fullMember": "Yer açması için çalışma alanını yöneten kişiye sorun.",
       "fullAddSeat": "Ücreti ödenmiş tüm yerler dolu. Plan ve faturalandırma bölümünden bir yer ekleyin.",
       "fullTop": "Bu plan daha fazla kişi alamıyor. Plan ve faturalandırma bölümünden planı değiştirin.",
@@ -27847,7 +27847,7 @@
       "meter": "{{limit}} alanın {{used}} kadarını kullandınız.",
       "near": "{{limit}} alanın {{used}} kadarını kullandınız. Sınıra gelince yüklemeler durur, hiçbir şey silinmez.",
       "full": "Yüklemeler {{limit}} sınırında durdu. Hiçbir şey silinmedi.",
-      "fullAdmin": "DougBot planını değiştirin, artık kullanmadığınız dosyaları silin ya da kendi bucket'ınızı bağlayın.",
+      "fullAdmin": "TALOS planını değiştirin, artık kullanmadığınız dosyaları silin ya da kendi bucket'ınızı bağlayın.",
       "dailyFull": "Bugünkü yüklemeler {{limit}} sınırına ulaştı. Birkaç saat sonra tekrar yükleyebilirsiniz.",
       "connectBucket": "Bucket bağla"
     }
@@ -27892,7 +27892,7 @@
     "beta": {
       "word": "BETA",
       "title": "Erken geldiniz. Çok sevindik.",
-      "text": "DougBot beta aşamasında: onunla şimdiden gerçek iş yapabilirsiniz, biz de hâlâ cilalıyoruz.",
+      "text": "TALOS beta aşamasında: onunla şimdiden gerçek iş yapabilirsiniz, biz de hâlâ cilalıyoruz.",
       "weekly": {
         "title": "Her hafta daha iyi oluyor",
         "text": "Yenilikler ve düzeltmeler sürekli çıkıyor."
@@ -27943,8 +27943,8 @@
       "computer": "Bu bilgisayardan",
       "project": "Projeden",
       "empty": "{{file}} içinde sunucu yok.",
-      "builtIn": "DougBot'tan",
-      "builtInNote": "Kendi araçları, tarayıcı ve bilgisayar her DougBot turuna dosyasız katılır."
+      "builtIn": "TALOS'tan",
+      "builtInNote": "Kendi araçları, tarayıcı ve bilgisayar her TALOS turuna dosyasız katılır."
     },
     "status": {
       "connected": "Bağlı",
@@ -27956,14 +27956,14 @@
     },
     "signIn": "Giriş yap",
     "seeError": "Hatayı gör",
-    "toggle": "{{name}} sunucusunu DougBot turlarında kullan",
+    "toggle": "{{name}} sunucusunu TALOS turlarında kullan",
     "onOwnerOnly": "Yeniden yalnızca bu bilgisayarı bağlayan kişi açabilir.",
     "state": {
       "none": "Bu çalışma alanına henüz bağlı bilgisayar yok.",
       "connect": "Bilgisayarları gör",
       "offline": "{{name}} çevrimdışı. Bu, gönderdiği son liste.",
       "offlineEmpty": "{{name}} çevrimdışı. Döndüğünde listesi burada görünür.",
-      "outdated": "CLI sunucularını görmek için {{name}} üzerindeki DougBot uygulamasını güncelle.",
+      "outdated": "CLI sunucularını görmek için {{name}} üzerindeki TALOS uygulamasını güncelle.",
       "systemMode": "{{name}} her ajanı ayrı bir kullanıcı olarak çalıştırır, bu yüzden her ajanın CLI sunucuları bilgisayarda kalır.",
       "error": "{{name}} listesinin okunamadı.",
       "readOnly": "Sunucuları yalnızca {{name}} bilgisayarını bağlayan kişi ekler veya kaldırır.",
@@ -28016,7 +28016,7 @@
     },
     "removeDialog": {
       "title": "{{name}} kaldırılsın mı?",
-      "description": "{{computer}} üzerinde seçilen her CLI'ın dosyasından çıkar. CLI onu yalnızca DougBot'ta değil, her yerde yüklemeyi bırakır.",
+      "description": "{{computer}} üzerinde seçilen her CLI'ın dosyasından çıkar. CLI onu yalnızca TALOS'ta değil, her yerde yüklemeyi bırakır.",
       "engines": "Kaldırılacağı yer",
       "removing": "Kaldırılıyor…",
       "someFailed": "Her yerden kaldırılmadı. Aşağıda her CLI'a bak.",
@@ -28048,7 +28048,7 @@
       "valueGroup": "{{name}}: sürüm {{group}}",
       "argsGroup": "Gizli argümanlar: sürüm {{group}}",
       "queryGroup": "Adres parametreleri: sürüm {{group}}",
-      "turnMixed": "DougBot turlarında: {{on}} içinde açık, {{off}} içinde kapalı.",
+      "turnMixed": "TALOS turlarında: {{on}} içinde açık, {{off}} içinde kapalı.",
       "copyFrom": "Yapılandırmayı şuradan al",
       "localOnly": "Gizli bilgiler doğrudan {{computer}} üzerinde kopyalanır, sunucudan hiç geçmez.",
       "sync": "Diğer CLI’larla eşitle",
@@ -28059,7 +28059,7 @@
       "failed": "Eşitlenemedi"
     },
     "fromComputer": "CLI'ların MCP sunucuları",
-    "fromComputerSub": "Kod CLI'larının yükledikleri ve DougBot'un kullandıkları"
+    "fromComputerSub": "Kod CLI'larının yükledikleri ve TALOS'un kullandıkları"
   },
   "aiGov": {
     "errors": {

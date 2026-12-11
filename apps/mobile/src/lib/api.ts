@@ -1,4 +1,4 @@
-import { type ApiClient, createHttpApi } from "@dougbot/client";
+import { type ApiClient, createHttpApi } from "@talos/client";
 import { appHeaders, readCookie } from "./auth";
 import { serverOf } from "./server-choice";
 

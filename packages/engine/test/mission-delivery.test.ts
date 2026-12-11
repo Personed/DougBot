@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { userTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { userTopic } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   acceptDelivery,
   addChannelMember,

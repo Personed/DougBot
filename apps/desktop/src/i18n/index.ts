@@ -1,6 +1,6 @@
-import { resources as shared } from "@dougbot/i18n";
-import { isAppLocale } from "@dougbot/i18n/locale";
-import { fillPluralGaps } from "@dougbot/i18n/plurals";
+import { resources as shared } from "@talos/i18n";
+import { isAppLocale } from "@talos/i18n/locale";
+import { fillPluralGaps } from "@talos/i18n/plurals";
 import i18next, { type i18n as I18n } from "i18next";
 import { initReactI18next } from "react-i18next";
 import type { Platform } from "../control/platform";

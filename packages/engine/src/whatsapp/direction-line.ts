@@ -1,4 +1,4 @@
-import { and, type Database, eq, schema } from "@dougbot/db";
+import { and, type Database, eq, schema } from "@talos/db";
 
 /**
  * What an agent that answers WhatsApp numbers reads in its own block (docs/adr/doug-0004-whatsapp-bridge.md, addendum

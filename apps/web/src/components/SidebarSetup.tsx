@@ -1,5 +1,5 @@
-import type { SidebarItem, SidebarPlace, SidebarSection } from "@dougbot/client";
-import { useSetSidebarItem, useSetSidebarToolOrder, useSidebarItems, useSidebarToolOrder } from "@dougbot/client";
+import type { SidebarItem, SidebarPlace, SidebarSection } from "@talos/client";
+import { useSetSidebarItem, useSetSidebarToolOrder, useSidebarItems, useSidebarToolOrder } from "@talos/client";
 import {
   moveSection,
   moveShownTool,
@@ -9,9 +9,9 @@ import {
   sidebarItemOrder,
   sidebarPlace,
   sidebarSections,
-} from "@dougbot/client/lib/sidebar-items";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, Dialog, DialogBody, DialogFooter, Icon, Segmented, type SegmentedOption } from "@dougbot/ui";
+} from "@talos/client/lib/sidebar-items";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, Segmented, type SegmentedOption } from "@talos/ui";
 import {
   cloneElement,
   type DragEvent,
@@ -86,7 +86,7 @@ export function ToolList({
 }: {
   items: SidebarItem[];
   row: (id: SidebarItem) => ReactElement;
-  /** A row of another kind (DougBot's Revisão) right after this tool, or at the list's end when it isn't shown. */
+  /** A row of another kind (TALOS's Revisão) right after this tool, or at the list's end when it isn't shown. */
   after?: { id: SidebarItem; node: ReactNode };
 }) {
   const { t } = useTranslation();

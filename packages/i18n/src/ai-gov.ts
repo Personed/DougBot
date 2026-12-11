@@ -32,7 +32,7 @@ export const aiGovEn = {
     reasonPlaceholder: "Example: it only drafts posts a person publishes",
     save: "Save and never ask",
   },
-  /** The inbox's `ai_governance` notices, by `latest.reason` (`aiGovernanceNotice` in @dougbot/client). */
+  /** The inbox's `ai_governance` notices, by `latest.reason` (`aiGovernanceNotice` in @talos/client). */
   notice: {
     assessmentNew: "{{name}} has no impact assessment yet",
     assessmentNewMany: "Agents without an impact assessment: {{count}}",

@@ -7,7 +7,7 @@ name: Windows runner
 #     in a home with that name (apps/server/scripts/windows-e2e/installer-utf8.ts): the launcher, the start script
 #     and the Startup folder's .cmd must write and read it back letter for letter.
 # On demand (Actions → Windows runner → Run workflow) and on a push to a branch named qa/windows-*. It writes nothing
-# and reads no secret. The older QA run (workflow windows-qa in zimcontent/dougbot, branch qa/windows-ci) also compiled
+# and reads no secret. The older QA run (workflow windows-qa in zimcontent/talos, branch qa/windows-ci) also compiled
 # the runner for win32-x64, ran `cargo check` on the desktop app and the console-window e2e
 # (apps/server/scripts/windows-e2e/console-e2e.ts <compiled runner.exe>): add those steps here to repeat them.
 on:

@@ -17,8 +17,8 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createMemoryPubSub, createPostgresBlobStore, singleStoreResolver } from "@dougbot/adapters";
-import { and, createDatabase, eq, inArray, schema, sql } from "@dougbot/db";
+import { createMemoryPubSub, createPostgresBlobStore, singleStoreResolver } from "@talos/adapters";
+import { and, createDatabase, eq, inArray, schema, sql } from "@talos/db";
 import {
   APPROVAL_DETAIL_CHARS,
   APPROVALS_CARD,
@@ -58,8 +58,8 @@ import {
   syncPortalTasks,
   type ToolContext,
   upsertPortalClient,
-} from "@dougbot/engine";
-import { type SheetCellData, SYSTEM, spreadsheetFromData } from "@dougbot/live";
+} from "@talos/engine";
+import { type SheetCellData, SYSTEM, spreadsheetFromData } from "@talos/live";
 import { hashPassword } from "better-auth/crypto";
 
 /** The demo database's workspace; a fresh database gets a new one (`baseWorkspace`), found again by its name. */

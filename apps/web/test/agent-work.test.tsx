@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AgentStatus, AgentWork, Message, ThreadInfo } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
+import type { AgentStatus, AgentWork, Message, ThreadInfo } from "@talos/client";
+import { formatTime } from "@talos/client/lib/format";
 import { act, cleanup, within } from "@testing-library/react";
 import { DESKTOP_QUERY } from "@/components/NavDrawer";
 import {

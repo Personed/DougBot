@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, isNull, or, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, inArray, isNull, or, schema, sql } from "@talos/db";
 import { CONNECTOR_CATALOG, fillTitle } from "./connectors/catalog";
 import { type ConnectorConnection, toolPrefixOfConnection } from "./connectors/connections";
 import { COMPOSIO_ANY_ACTION, COMPOSIO_EXECUTOR, isCustom } from "./connectors/custom";

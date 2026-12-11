@@ -1,5 +1,5 @@
-import { type SoundName, setSoundPlayer } from "@dougbot/client/lib/sounds";
-import { DEFAULT_SOUND_STYLE, isSoundStyle, renderSound, SAMPLE_RATE, type SoundStyle } from "@dougbot/ui/sfx";
+import { type SoundName, setSoundPlayer } from "@talos/client/lib/sounds";
+import { DEFAULT_SOUND_STYLE, isSoundStyle, renderSound, SAMPLE_RATE, type SoundStyle } from "@talos/ui/sfx";
 import { STORAGE_KEYS, sessionStore, storage } from "./storage";
 
 /**

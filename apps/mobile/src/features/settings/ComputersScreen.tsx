@@ -1,4 +1,4 @@
-import type { OrgSummary } from "@dougbot/client";
+import type { OrgSummary } from "@talos/client";
 import {
   useAgents,
   useAuthConfig,
@@ -7,14 +7,14 @@ import {
   useHostComputerOn,
   useMachines,
   useSetComputerTarget,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { type NoComputer, setupView } from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerState, machineTitle } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { helpUrl } from "@dougbot/client/lib/server";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { type NoComputer, setupView } from "@talos/client/lib/computer";
+import { errorText } from "@talos/client/lib/errors";
+import { computerState, machineTitle } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { helpUrl } from "@talos/client/lib/server";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import type { TFunction } from "i18next";
 import { Trans, useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet } from "react-native";

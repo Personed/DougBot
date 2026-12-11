@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { searchHitText } from "@dougbot/client/lib/message-body";
+import { searchHitText } from "@talos/client/lib/message-body";
 import { translator } from "./fixtures";
 
 const SEARCH = join(import.meta.dir, "../../src/features/search");

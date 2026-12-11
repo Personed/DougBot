@@ -1,4 +1,4 @@
-import { OutboundAddressError } from "@dougbot/adapters";
+import { OutboundAddressError } from "@talos/adapters";
 import { sniffModelImage } from "../avatars";
 import { ValidationError } from "../errors";
 import { imageSize } from "../image-size";
@@ -35,7 +35,7 @@ export interface WebPicture {
   url: string;
 }
 
-const USER_AGENT = "Mozilla/5.0 (compatible; DougBot; +https://dougbot.app)";
+const USER_AGENT = "Mozilla/5.0 (compatible; TALOS; +https://talos.app)";
 const ACCEPT = "image/webp,image/png,image/jpeg,image/gif,image/svg+xml;q=0.9,image/*;q=0.5";
 
 const refuse = (message: string, code = "live.web_picture") => new ValidationError(message, code);

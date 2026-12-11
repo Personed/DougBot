@@ -1,8 +1,8 @@
-import { LOCKED_BRAIN_PROTOCOL } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schema, sql } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
-import { serverText } from "@dougbot/i18n/server";
-import { AUTO_MODEL } from "@dougbot/providers";
+import { LOCKED_BRAIN_PROTOCOL } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schema, sql } from "@talos/db";
+import { appLocale } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
+import { AUTO_MODEL } from "@talos/providers";
 import type { Agent } from "./agents";
 import { recordAudit } from "./audit";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthorityById } from "./authority";
@@ -42,7 +42,7 @@ export const isRightHand = (a: { builtin?: string | null } | null | undefined) =
 
 /** What it starts with. The name is the same in every language; admins may rename it and change its look. */
 export const RIGHT_HAND_DEFAULTS = {
-  // DougBot: the right hand is the Doug, the team's chief (drawn by code as the Doug, apps/web's DougBot identity).
+  // TALOS: the right hand is the Doug, the team's chief (drawn by code as the Doug, apps/web's TALOS identity).
   name: "Doug",
   handle: "doug",
   model: AUTO_MODEL,
@@ -344,7 +344,7 @@ export async function rightHandAwayRun(db: Executor, run: { orgId: string; agent
 export const RIGHT_HAND_TURN = { mode: "chat" } as const;
 
 /**
- * Whether a computer turn is locked to DougBot's tools (`RIGHT_HAND_TURN`): the right hand's, and one of a run an
+ * Whether a computer turn is locked to TALOS's tools (`RIGHT_HAND_TURN`): the right hand's, and one of a run an
  * integration app's message started (ADR 0252), where the CLI's own shell and files would read the computer, unasked,
  * for someone outside.
  */
@@ -595,7 +595,7 @@ async function keyLabel(db: Executor, agent: Pick<Agent, "orgId" | "credentialId
       ),
     )
     .limit(1);
-  const { PROVIDERS, isKnownProvider } = await import("@dougbot/providers");
+  const { PROVIDERS, isKnownProvider } = await import("@talos/providers");
   return key?.label ?? (isKnownProvider(provider) ? PROVIDERS[provider].label : "Claude");
 }
 

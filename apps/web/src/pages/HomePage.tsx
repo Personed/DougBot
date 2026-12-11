@@ -1,4 +1,4 @@
-import type { AppNotification, Mission, PortalItem, Routine } from "@dougbot/client";
+import type { AppNotification, Mission, PortalItem, Routine } from "@talos/client";
 import {
   useAiStatus,
   useChannels,
@@ -11,11 +11,11 @@ import {
   useSetChatPrefs,
   useSetStart,
   useWorkingRuns,
-} from "@dougbot/client";
-import { canTalk, listsAgent } from "@dougbot/client/lib/audience";
-import { HOME_SECTIONS, type HomeSection } from "@dougbot/client/lib/chat-look";
-import { firstName, relativeTime, upcomingAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@talos/client";
+import { canTalk, listsAgent } from "@talos/client/lib/audience";
+import { HOME_SECTIONS, type HomeSection } from "@talos/client/lib/chat-look";
+import { relativeTime, upcomingAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   HOME_ROWS,
   homeDone,
@@ -23,21 +23,21 @@ import {
   homeWaiting,
   homeWidgetFailures,
   upcomingRoutines,
-} from "@dougbot/client/lib/home";
-import { latestText } from "@dougbot/client/lib/message-body";
-import { waitingParts, waitingText } from "@dougbot/client/lib/missions";
-import { allItems, waitingCardOf, widgetNoticeOf } from "@dougbot/client/lib/notifications";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName } from "@dougbot/client/lib/portal";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { dayPart } from "@dougbot/client/lib/welcome";
-import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@dougbot/client/lib/working";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, EmptyState, GroupHeading, Icon, Menu, MenuCheckboxItem, PageHeader, Select } from "@dougbot/ui";
+} from "@talos/client/lib/home";
+import { latestText } from "@talos/client/lib/message-body";
+import { waitingParts, waitingText } from "@talos/client/lib/missions";
+import { allItems, waitingCardOf, widgetNoticeOf } from "@talos/client/lib/notifications";
+import { can } from "@talos/client/lib/permissions";
+import { portalClientName } from "@talos/client/lib/portal";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@talos/client/lib/working";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, EmptyState, GroupHeading, Icon, Menu, MenuCheckboxItem, PageHeader, Select } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { CommandCenterNav } from "@/components/CommandCenterNav";
 import { ErrorState, LoadingCards } from "@/components/Loading";
 import { useMissionsWaitingYou } from "@/components/missions/MissionWaiting";
 import { useNotificationOpener } from "@/components/NotificationOpen";
@@ -148,8 +148,8 @@ export function HomePage() {
   return (
     <div className="page page--list home">
       <PageHeader
-        title={t(`home.greeting.${dayPart(new Date(now).getHours())}`, { name: firstName(me.user.name) })}
-        meta={loaded && summary}
+        title={t("brand.commandCenter.title", { defaultValue: "TALOS Command Center" })}
+        meta={t("brand.commandCenter.slogan", { defaultValue: "Forged for autonomy" })}
         actions={
           <span className="home-head__acts">
             <HomeCustomize hidden={hidden} />
@@ -157,6 +157,8 @@ export function HomePage() {
           </span>
         }
       />
+
+      <CommandCenterNav orgId={org.id} summary={loaded ? summary : undefined} />
 
       <HomeWidgets />
 
@@ -200,7 +202,7 @@ export function HomePage() {
             </Link>
           )}
 
-          {/* Once per person on this browser: DougBot on their computer and iPhone (doug-0055). */}
+          {/* Once per person on this browser: TALOS on their computer and iPhone (doug-0055). */}
           <Suspense fallback={null}>
             <LazyAppsNudge orgId={org.id} userId={me.user.id} />
           </Suspense>

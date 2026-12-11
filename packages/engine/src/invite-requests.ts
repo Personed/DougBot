@@ -1,4 +1,4 @@
-import type { PubSub, RateLimiter } from "@dougbot/adapters";
+import type { PubSub, RateLimiter } from "@talos/adapters";
 import {
   and,
   asc,
@@ -17,7 +17,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { inviteLinkToken, safeEqual, sha256 } from "./crypto";

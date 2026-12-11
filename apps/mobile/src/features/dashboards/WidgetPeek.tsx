@@ -1,4 +1,4 @@
-import { useBuildOnceAi, useRefreshWidget, useRemoveWidget, type Widget, widgetNeedsAi } from "@dougbot/client";
+import { useBuildOnceAi, useRefreshWidget, useRemoveWidget, type Widget, widgetNeedsAi } from "@talos/client";
 import { Link } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Alert, Platform, StyleSheet, useWindowDimensions, View } from "react-native";

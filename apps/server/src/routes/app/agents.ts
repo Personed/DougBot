@@ -1,11 +1,12 @@
-import { deleteAgent } from "@dougbot/engine/agent-deletion";
+import { createRoute, z } from "@hono/zod-openapi";
+import { deleteAgent } from "@talos/engine/agent-deletion";
 import {
   createAgentGroup,
   deleteAgentGroup,
   listAgentGroups,
   moveAgentToGroup,
   updateAgentGroup,
-} from "@dougbot/engine/agent-groups";
+} from "@talos/engine/agent-groups";
 import {
   askAgentProposal,
   createAgentFromProposal,
@@ -13,9 +14,9 @@ import {
   createProposedRoutine,
   denyAgentProposal,
   getAgentProposal,
-} from "@dougbot/engine/agent-proposals";
-import { applyAgentSetup, getNewAgentSetup, SETUP_AGENTS_MAX } from "@dougbot/engine/agent-setup";
-import { agentStatuses } from "@dougbot/engine/agent-status";
+} from "@talos/engine/agent-proposals";
+import { applyAgentSetup, getNewAgentSetup, SETUP_AGENTS_MAX } from "@talos/engine/agent-setup";
+import { agentStatuses } from "@talos/engine/agent-status";
 import {
   type Agent as AgentRow,
   agentView,
@@ -29,8 +30,8 @@ import {
   oldHandlesByAgent,
   requireAgentManager,
   unarchiveAgent,
-} from "@dougbot/engine/agents";
-import { orgAiStatus, orgRouting } from "@dougbot/engine/ai-status";
+} from "@talos/engine/agents";
+import { orgAiStatus, orgRouting } from "@talos/engine/ai-status";
 import {
   AGENT_PHOTO_LIMITS,
   agentPhotoFile,
@@ -38,7 +39,7 @@ import {
   setAgentCallNotes,
   setAgentPhoto,
   setAgentVoice,
-} from "@dougbot/engine/appearance";
+} from "@talos/engine/appearance";
 import {
   agentRights,
   audienceMailLoss,
@@ -48,18 +49,18 @@ import {
   listsAgentTo,
   seesAgentDetails,
   speakerOf,
-} from "@dougbot/engine/audience";
-import { agentBrainLines } from "@dougbot/engine/auto-model";
+} from "@talos/engine/audience";
+import { agentBrainLines } from "@talos/engine/auto-model";
 import {
   type AgentBrainSummary,
   getAgentBrain,
   newAgentBrainMachines,
   setAgentBrain,
-} from "@dougbot/engine/brain-settings";
-import { decideCostlyProposal } from "@dougbot/engine/brakes";
-import { pauseDuplicateRoutines, reviewAgentMemory } from "@dougbot/engine/cli-session/cleanup";
-import { getCliSessionDefault, setCliSessionDefaultFor } from "@dougbot/engine/cli-session/default";
-import { undoInstructionsEdit } from "@dougbot/engine/cli-session/instructions";
+} from "@talos/engine/brain-settings";
+import { decideCostlyProposal } from "@talos/engine/brakes";
+import { pauseDuplicateRoutines, reviewAgentMemory } from "@talos/engine/cli-session/cleanup";
+import { getCliSessionDefault, setCliSessionDefaultFor } from "@talos/engine/cli-session/default";
+import { undoInstructionsEdit } from "@talos/engine/cli-session/instructions";
 import {
   applyLabPath,
   getLabPath,
@@ -67,10 +68,10 @@ import {
   LAB_REFUSALS,
   setLabPath,
   setLabPathSetting,
-} from "@dougbot/engine/cli-session/lab-path";
-import { getCliSession, setCliSession } from "@dougbot/engine/cli-session/switch";
-import { GROUP_INSTRUCTIONS_MAX } from "@dougbot/engine/common-instructions";
-import { summaryModelReady } from "@dougbot/engine/context/summaries";
+} from "@talos/engine/cli-session/lab-path";
+import { getCliSession, setCliSession } from "@talos/engine/cli-session/switch";
+import { GROUP_INSTRUCTIONS_MAX } from "@talos/engine/common-instructions";
+import { summaryModelReady } from "@talos/engine/context/summaries";
 import {
   checkCredential,
   createCredential,
@@ -80,19 +81,19 @@ import {
   refreshModelLists,
   removeCredentialCopies,
   revokeCredential,
-} from "@dougbot/engine/credentials";
-import { rightHandWidgetsReady } from "@dougbot/engine/dashboards/refresh-fire";
-import { BRAND_TONES, getBrand, saveBrand } from "@dougbot/engine/doug-team/brand";
-import { dougTemplateView, useDougTeam } from "@dougbot/engine/doug-team/create";
-import { DOUG_QGS, DOUG_TEMPLATE } from "@dougbot/engine/doug-team/index";
-import { BUSINESSES } from "@dougbot/engine/doug-team/picks";
+} from "@talos/engine/credentials";
+import { rightHandWidgetsReady } from "@talos/engine/dashboards/refresh-fire";
+import { BRAND_TONES, getBrand, saveBrand } from "@talos/engine/doug-team/brand";
+import { dougTemplateView, useDougTeam } from "@talos/engine/doug-team/create";
+import { DOUG_QGS, DOUG_TEMPLATE } from "@talos/engine/doug-team/index";
+import { BUSINESSES } from "@talos/engine/doug-team/picks";
 import {
   DOUG_TEAM_TROUBLES,
   dougTeamTextsLoaded,
   dougTeamTrouble,
   dougTextsState,
   retryDougTeam,
-} from "@dougbot/engine/doug-team/texts";
+} from "@talos/engine/doug-team/texts";
 import {
   allowsPrivateEndpoints,
   checkEndpoint,
@@ -101,28 +102,27 @@ import {
   listEndpoint,
   pickerEndpoint,
   updateEndpointModels,
-} from "@dougbot/engine/endpoints";
-import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
-import { publishAgentsChanged } from "@dougbot/engine/events";
-import { publishMachineAgentsChanged } from "@dougbot/engine/machines";
-import { marketplaceOriginForAgent, marketplaceOriginForAgents } from "@dougbot/engine/marketplace/origin";
-import type { MarketplaceOriginView } from "@dougbot/engine/marketplace/types";
-import { getMembership, type Membership, requirePermission } from "@dougbot/engine/organizations";
-import { setReportsTo } from "@dougbot/engine/reporting";
-import { getRonda, PROACTIVITY_LEVELS, RONDA_SCHEDULES, setRonda } from "@dougbot/engine/ronda";
-import { routineTimezone } from "@dougbot/engine/routines";
-import { closeSetup, confirmSetupStep } from "@dougbot/engine/setup-checklist";
-import { getTeam } from "@dougbot/engine/team";
-import { proposeChannelMove } from "@dougbot/engine/team-map";
-import { adjustTeamAgent, createTeam, denyTeam, undoTeam } from "@dougbot/engine/team-proposals";
-import { listTeamTemplates, TEAM_TEMPLATES, useTeamTemplate } from "@dougbot/engine/team-templates";
-import { CLI_ACCESS_LEVELS } from "@dougbot/engine/tools/run-policy";
-import { agentBudgetsThisMonth, budgetPercent, canViewCost, usageSummary } from "@dougbot/engine/usage";
-import { cancelUsageQueue, usageQueue } from "@dougbot/engine/usage-queue";
-import { isPersonalWorkspace } from "@dougbot/engine/workspace-mode";
-import { contextWindowOf, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@dougbot/providers";
-import { learnedPlanModels } from "@dougbot/providers/plans";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/endpoints";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { publishAgentsChanged } from "@talos/engine/events";
+import { publishMachineAgentsChanged } from "@talos/engine/machines";
+import { marketplaceOriginForAgent, marketplaceOriginForAgents } from "@talos/engine/marketplace/origin";
+import type { MarketplaceOriginView } from "@talos/engine/marketplace/types";
+import { getMembership, type Membership, requirePermission } from "@talos/engine/organizations";
+import { setReportsTo } from "@talos/engine/reporting";
+import { getRonda, PROACTIVITY_LEVELS, RONDA_SCHEDULES, setRonda } from "@talos/engine/ronda";
+import { routineTimezone } from "@talos/engine/routines";
+import { closeSetup, confirmSetupStep } from "@talos/engine/setup-checklist";
+import { getTeam } from "@talos/engine/team";
+import { proposeChannelMove } from "@talos/engine/team-map";
+import { adjustTeamAgent, createTeam, denyTeam, undoTeam } from "@talos/engine/team-proposals";
+import { listTeamTemplates, TEAM_TEMPLATES, useTeamTemplate } from "@talos/engine/team-templates";
+import { CLI_ACCESS_LEVELS } from "@talos/engine/tools/run-policy";
+import { agentBudgetsThisMonth, budgetPercent, canViewCost, usageSummary } from "@talos/engine/usage";
+import { cancelUsageQueue, usageQueue } from "@talos/engine/usage-queue";
+import { isPersonalWorkspace } from "@talos/engine/workspace-mode";
+import { contextWindowOf, nanoUsdToUsd, pricesAt, usdToNanoUsd } from "@talos/providers";
+import { learnedPlanModels } from "@talos/providers/plans";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";
@@ -610,7 +610,7 @@ export function agentRoutes(deps: AppDeps) {
             defaultModel: z.string().openapi({ description: "What a new agent gets when no model is chosen: `auto`." }),
             planModels: z.record(z.string(), z.array(PlanModelOut)).openapi({
               description:
-                "The coding plans whose makers' public lists this server has read, by plan id: their models now. A plan not here goes by the table in `@dougbot/providers/plans`.",
+                "The coding plans whose makers' public lists this server has read, by plan id: their models now. A plan not here goes by the table in `@talos/providers/plans`.",
             }),
           }),
         ),
@@ -736,7 +736,7 @@ export function agentRoutes(deps: AppDeps) {
       security,
       summary: "What a workspace's own endpoint lists (ADR 0146), before it is saved (admins)",
       description:
-        "Reads `GET {baseURL}/models` (Chat Completions) or `GET {baseURL}/v1/models` (Anthropic) with the key, which is not stored. On DougBot Cloud only public https addresses are reached (`url.https_required`, `url.internal`). A list the endpoint doesn't give comes back empty with `error`: the admin types ids instead.",
+        "Reads `GET {baseURL}/models` (Chat Completions) or `GET {baseURL}/v1/models` (Anthropic) with the key, which is not stored. On TALOS Cloud only public https addresses are reached (`url.https_required`, `url.internal`). A list the endpoint doesn't give comes back empty with `error`: the admin types ids instead.",
       request: {
         params: OrgParams,
         body: body(
@@ -2883,7 +2883,7 @@ export function agentRoutes(deps: AppDeps) {
             brain: BrainKind.optional(),
             model: z.string().max(80).nullable().optional().openapi({
               description:
-                "Claude Code: `fable`, `opus`, `sonnet`, `haiku`, a Claude model id or one of a coding plan's models by id (`@dougbot/providers/plans`; another account runs `sonnet` for it); Codex: a model name; `auto` (each run picks the tier). Null = the brain's default; omitted = keep (reset when the brain changes).",
+                "Claude Code: `fable`, `opus`, `sonnet`, `haiku`, a Claude model id or one of a coding plan's models by id (`@talos/providers/plans`; another account runs `sonnet` for it); Codex: a model name; `auto` (each run picks the tier). Null = the brain's default; omitted = keep (reset when the brain changes).",
             }),
             fallback: z.boolean().optional().openapi({
               deprecated: true,

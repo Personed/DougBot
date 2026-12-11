@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -18,7 +18,7 @@ afterEach(() => {
   URL.createObjectURL = originalCreateObjectUrl;
   const win = domWindow();
   if (originalWindowOpen) win.open = originalWindowOpen;
-  delete (win as unknown as { __dougbotLocalApp?: unknown }).__dougbotLocalApp;
+  delete (win as unknown as { __talosLocalApp?: unknown }).__talosLocalApp;
   delete (win as unknown as { __agentesDesktop?: unknown }).__agentesDesktop;
 });
 
@@ -49,7 +49,7 @@ const pickMenu = async (scope: HTMLElement, triggerName: string | RegExp, itemNa
 };
 
 describe("mini-apps words & brand", () => {
-  test("provides pt-BR and en copy with DougBot brand and no semicolons", () => {
+  test("provides pt-BR and en copy with TALOS brand and no semicolons", () => {
     expect(localAppsWords("pt-BR").saveAsApp).toBe("Salvar como app");
     expect(localAppsWords("en").saveAsApp).toBe("Save as app");
     expect(localAppsWords("de").saveAsApp).toBe("Save as app");
@@ -270,7 +270,7 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
 
     const installed = new Map<string, { desktopPath: string | null }>();
     const desktopCalls: string[] = [];
-    (window as { __dougbotLocalApp?: unknown }).__dougbotLocalApp = {
+    (window as { __talosLocalApp?: unknown }).__talosLocalApp = {
       openChat: async (p: { orgId: string; channelId: string }) => {
         desktopCalls.push(`openChat:${p.orgId}:${p.channelId}`);
       },
@@ -283,7 +283,7 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
           launcherPath: `/tmp/${p.appId}.desktop`,
           iconPath: null,
           desktopPath: null,
-          bundleId: "com.dougbot.test",
+          bundleId: "com.talos.test",
           installedAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -304,7 +304,7 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
           launcherPath: `/tmp/${p.appId}.desktop`,
           iconPath: null,
           desktopPath: `/tmp/Desktop/${p.name}.desktop`,
-          bundleId: "com.dougbot.test",
+          bundleId: "com.talos.test",
           installedAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -321,7 +321,7 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
           launcherPath: `/tmp/${p.appId}.desktop`,
           iconPath: null,
           desktopPath: null,
-          bundleId: "com.dougbot.test",
+          bundleId: "com.talos.test",
           installedAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -334,7 +334,7 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
           launcherPath: `/tmp/${id}.desktop`,
           iconPath: null,
           desktopPath: v.desktopPath,
-          bundleId: "com.dougbot.test",
+          bundleId: "com.talos.test",
           installedAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         }));
@@ -372,18 +372,18 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
       window.dispatchEvent(
         new MessageEvent("message", {
           source: mockFrameWin as unknown as Window,
-          data: { dougbotApp: 1, token, type: "ready" },
+          data: { talosApp: 1, token, type: "ready" },
         }),
       );
       window.dispatchEvent(
         new MessageEvent("message", {
           source: mockFrameWin as unknown as Window,
           data: {
-            dougbotApp: 1,
+            talosApp: 1,
             token,
             type: "rpc",
             id: "rpc_1",
-            method: "dougbot/state/set",
+            method: "talos/state/set",
             params: { key: "filter", value: "active" },
             engaged: true,
           },
@@ -393,7 +393,7 @@ describe("LocalAppView runtime & Electron desktop bridge", () => {
     await settle(6);
 
     expect(postedToFrame).toContainEqual({
-      dougbotAppHost: 1,
+      talosAppHost: 1,
       token,
       type: "rpc:res",
       id: "rpc_1",

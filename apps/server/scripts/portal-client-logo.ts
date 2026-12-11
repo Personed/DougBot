@@ -7,9 +7,9 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import { parseArgs } from "node:util";
-import { loadConfig } from "@dougbot/config";
-import { createDatabase } from "@dougbot/db";
-import { portalClientNaming, portalWorkspaceOf, setPortalClientLogo } from "@dougbot/engine";
+import { loadConfig } from "@talos/config";
+import { createDatabase } from "@talos/db";
+import { portalClientNaming, portalWorkspaceOf, setPortalClientLogo } from "@talos/engine";
 import { createLogger } from "../src/logger";
 import { approvalPortalAdapters, platformBlobStore } from "../src/start";
 import { matchPortalClient } from "./portal-client-match";

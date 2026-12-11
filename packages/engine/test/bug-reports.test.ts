@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   bugDeskNow,
   bugReportDesk,
@@ -154,19 +154,19 @@ describe('the reporter\'s pull requests, and which reached production (addendum 
         body,
         createdAt: new Date(at),
       });
-    await say("Abri a PR #7: https://github.com/DougBotAPP/dougbot/pull/7", "2026-11-20T10:00:00Z");
+    await say("Abri a PR #7: https://github.com/TALOSAPP/talos/pull/7", "2026-11-20T10:00:00Z");
     await say(
-      "Atualizei a https://github.com/DougBotAPP/dougbot/pull/7 e abri https://github.com/DougBotAPP/dougbot/pull/9",
+      "Atualizei a https://github.com/TALOSAPP/talos/pull/7 e abri https://github.com/TALOSAPP/talos/pull/9",
       "2026-11-21T10:00:00Z",
     );
-    await say("E a https://github.com/DougBotAPP/dougbot/pull/12", "2026-11-22T10:00:00Z");
+    await say("E a https://github.com/TALOSAPP/talos/pull/12", "2026-11-22T10:00:00Z");
     await say("Outro repositório: https://github.com/someone/else/pull/3", "2026-11-22T11:00:00Z");
     // A link the person pasted is not the agent's work.
-    await say("Vi a https://github.com/DougBotAPP/dougbot/pull/40", "2026-11-22T12:00:00Z", "person");
+    await say("Vi a https://github.com/TALOSAPP/talos/pull/40", "2026-11-22T12:00:00Z", "person");
 
     const asked: string[] = [];
     const github = async (input: string | URL | Request) => {
-      const path = String(input).replace("https://api.github.com/repos/DougBotAPP/dougbot", "");
+      const path = String(input).replace("https://api.github.com/repos/TALOSAPP/talos", "");
       asked.push(path);
       const body: Record<string, unknown> = {
         "/pulls/7": {
@@ -193,7 +193,7 @@ describe('the reporter\'s pull requests, and which reached production (addendum 
       [9, "merged", false, "Menu no celular"],
       [7, "merged", true, "Login no Safari"],
     ]);
-    expect(pulls[0]?.url).toBe("https://github.com/DougBotAPP/dougbot/pull/12");
+    expect(pulls[0]?.url).toBe("https://github.com/TALOSAPP/talos/pull/12");
 
     // Asked again within the cache's time: GitHub isn't.
     const before = asked.length;
@@ -301,7 +301,7 @@ describe('partner developers by invitation (addendum "by invitation")', () => {
       channelId,
       authorType: "agent",
       authorAgentId: f.agent.id,
-      body: "Abri a PR #5: https://github.com/DougBotAPP/dougbot/pull/5",
+      body: "Abri a PR #5: https://github.com/TALOSAPP/talos/pull/5",
     });
     list = await listBugInvites({ db: f.db, fetch: noGitHub }, desk, null);
     expect(byLabel("Zeca")).toMatchObject({ state: "producing", pulls: { opened: 1 } });

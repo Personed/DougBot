@@ -64,7 +64,7 @@ export const extraIcons = {
   ] as IconShape[],
   /**
    * The Doug (the right hand) as a line: his head with its curl, from the identity's own path (`CABECA` in
-   * dougbot-avatar.js) on this grid, and his two eyes. Where a glyph stands for the Doug himself; `agent` stays every
+   * talos-avatar.js) on this grid, and his two eyes. Where a glyph stands for the Doug himself; `agent` stays every
    * other agent's.
    */
   doug: [

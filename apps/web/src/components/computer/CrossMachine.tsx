@@ -1,9 +1,9 @@
-import type { AccountMachine, MachineLink } from "@dougbot/client";
-import { useAccountMachines, useLinkMachine, useMachineLinks } from "@dougbot/client";
-import { agentComputer, type ChannelComputer, spansComputers } from "@dougbot/client/lib/channel-machines";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { Button, ComputerPortrait, GroupHeading, List } from "@dougbot/ui";
+import type { AccountMachine, MachineLink } from "@talos/client";
+import { useAccountMachines, useLinkMachine, useMachineLinks } from "@talos/client";
+import { agentComputer, type ChannelComputer, spansComputers } from "@talos/client/lib/channel-machines";
+import { errorText } from "@talos/client/lib/errors";
+import { computerKind } from "@talos/client/lib/machines";
+import { Button, ComputerPortrait, GroupHeading, List } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

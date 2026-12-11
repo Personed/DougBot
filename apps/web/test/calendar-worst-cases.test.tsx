@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, CalendarEvent, CalendarRange, Member } from "@dougbot/client";
-import { addDays, mondayOf } from "@dougbot/client/lib/calendar";
-import { toYmd } from "@dougbot/client/lib/format";
+import type { Agent, CalendarEvent, CalendarRange, Member } from "@talos/client";
+import { addDays, mondayOf } from "@talos/client/lib/calendar";
+import { toYmd } from "@talos/client/lib/format";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { pinFileClock } from "./clock";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";

@@ -1,4 +1,4 @@
-import type { LocaleStrings } from "@dougbot/i18n/plurals";
+import type { LocaleStrings } from "@talos/i18n/plurals";
 import { boardPtBR } from "./vidro/board";
 import { chatPtBR } from "./vidro/chat";
 import { homePtBR } from "./vidro/home";
@@ -28,8 +28,8 @@ export const featureKeysPtBR = {
       muted: "Microfone desligado",
     },
     notice: {
-      signedOut: "DougBot sem conta aberta",
-      noMic: "DougBot sem acesso ao microfone",
+      signedOut: "TALOS sem conta aberta",
+      noMic: "TALOS sem acesso ao microfone",
       voiceOff: "A voz não está disponível neste workspace",
       noCredits: "Os créditos de voz acabaram",
       offline: "Sem conexão agora",
@@ -81,15 +81,15 @@ export const featureKeysPtBR = {
       title: "Neste iPhone",
       control: "Botão de Ação",
       controlSteps:
-        "Nos Ajustes do iPhone, abra Botão de Ação, escolha Controles e toque em Ditar para DougBot. Aperte uma vez para gravar e de novo para enviar. iOS 18 ou mais novo.",
+        "Nos Ajustes do iPhone, abra Botão de Ação, escolha Controles e toque em Ditar para TALOS. Aperte uma vez para gravar e de novo para enviar. iOS 18 ou mais novo.",
       action: "Botão de Ação com um atalho",
       actionSteps:
-        "Nos Ajustes do iPhone, abra Botão de Ação, escolha Atalho e toque em Ditar para DougBot ou Falar com DougBot.",
+        "Nos Ajustes do iPhone, abra Botão de Ação, escolha Atalho e toque em Ditar para TALOS ou Falar com TALOS.",
       lock: "Botão da tela bloqueada",
       lockSteps:
         "Segure a tela bloqueada, toque em Personalizar, tire um dos botões de baixo, toque em + e escolha Atalho. iOS 18 ou mais novo.",
       siri: "Com a Siri",
-      siriSteps: "Diga: Falar com meu agente no DougBot. Ou: Ditar para meu agente no DougBot.",
+      siriSteps: "Diga: Falar com meu agente no TALOS. Ou: Ditar para meu agente no TALOS.",
       backTap: "Traseira do iPhone",
       backTapSteps: "Nos Ajustes do iPhone, abra Acessibilidade, Toque, Tocar Atrás e escolha o atalho.",
       openApp: "Abrir o app Atalhos",
@@ -1218,8 +1218,8 @@ export const featureKeysPtBR = {
       invitation_accepted_other: "{{names}} aceitaram seu convite",
       composio_limit_one: "As chamadas da Composio deste mês acabaram",
       composio_limit_other: "As chamadas da Composio deste mês acabaram",
-      company_request_one: "{{names}} pediu o DougBot para uma empresa",
-      company_request_other: "{{names}} pediram o DougBot para uma empresa",
+      company_request_one: "{{names}} pediu o TALOS para uma empresa",
+      company_request_other: "{{names}} pediram o TALOS para uma empresa",
       change_request_one: "{{names}} pede uma mudança no time",
       change_request_other: "{{names}} pedem uma mudança no time",
       usage_limit_warning: "Você usou {{percent}}% do seu limite deste mês",
@@ -1331,7 +1331,7 @@ export const featureKeysPtBR = {
     pushOff: "Notificações desligadas",
     pushOffSub: "Ligue nos Ajustes do celular para receber avisos.",
     pushNone: "Sem notificações neste aparelho",
-    pushNoneHow: "Este app não recebe notificações neste aparelho. Use o DougBot no navegador ou no app do computador.",
+    pushNoneHow: "Este app não recebe notificações neste aparelho. Use o TALOS no navegador ou no app do computador.",
     language: "Idioma",
     start: "Ao abrir o app",
     startHome: "Conversas",
@@ -1387,7 +1387,7 @@ export const featureKeysPtBR = {
     notificationsOnHint: "Também chegam no navegador e no app do computador, se estiverem ligadas lá.",
     notificationsOffHint: "Ligue para receber avisos aqui. Os tipos abaixo valem para todos os seus aparelhos.",
     notificationsKindsHint: "A Atividade guarda tudo. Vale para este workspace, em todos os seus aparelhos.",
-    version: "DougBot · versão {{version}}",
+    version: "TALOS · versão {{version}}",
     edit: "Editar",
     status: "Status",
     workspace: "Workspace",
@@ -1407,11 +1407,11 @@ export const featureKeysPtBR = {
     workspacesUnreachable: "Sem resposta agora",
     addWorkspace: "Adicionar workspace",
     addWorkspaceCreate: "Criar um workspace novo",
-    addWorkspaceCreateSub: "No DougBot",
+    addWorkspaceCreateSub: "No TALOS",
     addWorkspaceTeam: "Entrar no servidor da sua equipe",
     addWorkspaceTeamSub: "Pelo endereço ou pelo QR code que aparece no computador",
     teamServer: "Servidor da equipe",
-    teamServerLead: "O endereço do DougBot da sua equipe, o mesmo que aparece no navegador.",
+    teamServerLead: "O endereço do TALOS da sua equipe, o mesmo que aparece no navegador.",
     teamServerFoot: "Você não sai de nenhum workspace: o servidor da sua equipe entra na lista, com a sua conta de lá.",
     /** The sheet from holding the workspace's mark in the bar, and its shorter words (ADR 0154). */
     workspacesHoldHint: "Segure para trocar de workspace",
@@ -1478,7 +1478,7 @@ export const featureKeysPtBR = {
       "Você é a única pessoa dona de {{names}}. No site, em Pessoas, torne outra pessoa dona e depois volte aqui.",
     addPasswordFirst: "Adicione uma senha à sua conta no site antes, e digite ela aqui.",
     addPasswordWeb: "Adicionar senha no site",
-    onThisComputer: "Apague pelo app do DougBot no computador onde este servidor roda.",
+    onThisComputer: "Apague pelo app do TALOS no computador onde este servidor roda.",
     otherAccount: "Você entrou em outra conta. Nada foi apagado.",
     hold: "Segure para apagar",
   },
@@ -2370,8 +2370,8 @@ export const featureKeysPtBR = {
       serverText: "Uma linha para colar no terminal dele",
       computer: "Outro computador",
       computerText: "Instale o app nele",
-      appNote: "Num Mac ou PC que você usa, o app de desktop do DougBot também conecta.",
-      appStep1: "Instale o app do DougBot nele",
+      appNote: "Num Mac ou PC que você usa, o app de desktop do TALOS também conecta.",
+      appStep1: "Instale o app do TALOS nele",
       appStep2: "Abra e entre com a sua conta",
       appStep3: "Clique em Permitir quando ele perguntar se os agentes de {{org}} podem usá-lo",
       appShows: "Ele aparece aqui sozinho, só para você até você compartilhar.",
@@ -2394,7 +2394,7 @@ export const featureKeysPtBR = {
       connecting: "Conectando ao {{host}}",
       computer: "Computador",
       noHost: "Este celular funciona por um computador seu. Conecte um primeiro.",
-      hostOffline: "O {{host}} está desligado. Ligue e abra o DougBot nele.",
+      hostOffline: "O {{host}} está desligado. Ligue e abra o TALOS nele.",
       step1: "Ative as Opções do desenvolvedor",
       step1Text:
         "Toque em Número da versão 7 vezes e digite seu PIN. Num Samsung: Informações do software\u00a0›\u00a0Número de compilação.",
@@ -2422,10 +2422,10 @@ export const featureKeysPtBR = {
       wifi2Text:
         "Em Depuração por Wi-Fi\u00a0›\u00a0Parear o dispositivo com um código QR. Não use a câmera: ela lê o código como uma rede Wi-Fi e tira o celular do seu Wi-Fi.",
       wifi2Hint:
-        "No DougBot num computador, abra Conectar um dispositivo\u00a0›\u00a0Celular Android\u00a0›\u00a0Por Wi-Fi e escolha {{host}}.",
+        "No TALOS num computador, abra Conectar um dispositivo\u00a0›\u00a0Celular Android\u00a0›\u00a0Por Wi-Fi e escolha {{host}}.",
       codeHead: "Parear com um código de pareamento",
       codeNote:
-        "Em Depuração por Wi-Fi\u00a0›\u00a0Parear o dispositivo com um código de pareamento. Abra as Configurações e o DougBot lado a lado para o código continuar na tela.",
+        "Em Depuração por Wi-Fi\u00a0›\u00a0Parear o dispositivo com um código de pareamento. Abra as Configurações e o TALOS lado a lado para o código continuar na tela.",
       wifiNote: "O Wi-Fi pode cair depois de reiniciar. Um cabo é mais confiável.",
       done: "{{name}} está conectado",
       openFailed: "Este celular não abriu essa tela. Procure em Configurações.",
@@ -2485,7 +2485,7 @@ export const featureKeysPtBR = {
         openXcode: "Abrir o Xcode",
         opened: "O Xcode abriu no {{host}}. Veja de novo nos Ajustes e feche o Xcode lá depois.",
         unlock: "Já ativou e ele reiniciou? O aviso com Ativar aparece quando este iPhone está desbloqueado.",
-        outdated: "O app DougBot no {{host}} está desatualizado. Atualize nesse Mac.",
+        outdated: "O app TALOS no {{host}} está desatualizado. Atualize nesse Mac.",
       },
     },
     notice: {
@@ -2584,9 +2584,9 @@ export const featureKeysPtBR = {
     usedBy_one: "{{names}} usa",
     usedBy_other: "{{names}} usam",
     fromAgent: "Conectar um serviço",
-    /** O GitHub com o app DougBot (ADR 0156): o app primeiro, uma conta como o outro jeito. */
+    /** O GitHub com o app TALOS (ADR 0156): o app primeiro, uma conta como o outro jeito. */
     githubApp: {
-      useApp: "Usar o app DougBot",
+      useApp: "Usar o app TALOS",
       useAccount: "Usar uma conta do GitHub",
       /** O dono do servidor cria o app na web (o fluxo de manifesto do GitHub precisa da sessão do navegador). */
       createInBrowser: "Criar no navegador",
@@ -2693,13 +2693,13 @@ export const featureKeysPtBR = {
     /** A second workspace from Adicionar workspace (ADR 0154): where it lives, and that nothing is left. */
     anotherTitle: "Como se chama o workspace novo?",
     anotherPurpose: "Para que é o workspace novo?",
-    anotherLead: "No DougBot. Você continua na {{org}} e pode trocar a qualquer hora.",
+    anotherLead: "No TALOS. Você continua na {{org}} e pode trocar a qualquer hora.",
     /** O nome do primeiro uso, sugerido pelo domínio de um e-mail de trabalho. */
     suggested: "Pelo seu e-mail da {{domain}}, sugeri {{org}}.",
     create: "Criar",
     /** O passo do plano no celular, que não vende o plano: entra no workspace, o time dormindo. */
     enter: "Entrar no workspace",
-    shareMessage: "Entre na {{org}} no DougBot: {{url}}",
+    shareMessage: "Entre na {{org}} no TALOS: {{url}}",
     failed: "Não deu para salvar. Tente de novo.",
   },
   /** As telas do Time Doug no primeiro uso do celular (docs/adr/doug-0030-time-doug.md): como começar, quem entra, a marca. */
@@ -3775,21 +3775,21 @@ export const featureKeysPtBR = {
       },
     },
   },
-  /** DougBot: a foto do agente ou da pessoa, no lugar do bot desenhado. */
+  /** TALOS: a foto do agente ou da pessoa, no lugar do bot desenhado. */
   photo: {
     section: "Foto",
     upload: "Enviar foto",
-    useBot: "Usar avatar do DougBot",
+    useBot: "Usar avatar do TALOS",
     fromLibrary: "Escolher da galeria",
     fromCamera: "Tirar foto",
     failed: "Não deu para enviar a foto. Tente de novo.",
     agentHint: "A foto aparece no lugar do bot desenhado, para todo o time.",
     meHint: "Sua foto aparece para quem está nos seus times.",
   },
-  /** DougBot: o crédito do fork no Sobre (AGPL-3.0). */
+  /** TALOS: o crédito do fork no Sobre (AGPL-3.0). */
   brand: {
-    basedOn: "Baseado no DougBot da Codari Global, LLC · AGPL-3.0",
-    source: "Código-fonte do DougBot",
+    basedOn: "Baseado no TALOS da Codari Global, LLC · AGPL-3.0",
+    source: "Código-fonte do TALOS",
   },
   /** Live files on the phone (ADR 0196): their bar, who is here, the spreadsheet. */
   live: {
@@ -4015,29 +4015,29 @@ export const featureKeysPtBR = {
   talkAndroid: {
     title: "Botões deste celular",
     longPress: "Ícone do app",
-    longPressSteps: "Segure o ícone do DougBot e escolha Falar ou Ditar. Arraste um deles para deixar na tela inicial.",
+    longPressSteps: "Segure o ícone do TALOS e escolha Falar ou Ditar. Arraste um deles para deixar na tela inicial.",
     tile: "Configurações rápidas",
     tileAdd: "Toque para pôr o bloco Falar no painel que você puxa do topo da tela.",
     tileThere: "O bloco Falar já está no painel.",
     tileSteps: "Puxe o topo da tela duas vezes, toque no lápis e arraste Falar com o agente.",
     widget: "Widget da tela inicial",
     widgetAdd: "Toque para pôr Falar e Ditar na tela inicial.",
-    widgetSteps: "Segure um espaço vazio da tela inicial, toque em Widgets e escolha DougBot.",
+    widgetSteps: "Segure um espaço vazio da tela inicial, toque em Widgets e escolha TALOS.",
     keys: "Teclas do celular",
     icon: "Ícone Falar na lista de apps",
     iconSub:
       "Para teclas e gestos que abrem um app. Abre a tela de falar e espera um toque, porque qualquer app poderia abri-la.",
     iconSamsung:
-      "Para a tecla lateral: ligue aqui e vá em Configurações, Recursos avançados, Tecla lateral, Pressionar duas vezes, Abrir aplicativo, e escolha DougBot Falar. Espera um toque, porque qualquer app poderia abri-la.",
+      "Para a tecla lateral: ligue aqui e vá em Configurações, Recursos avançados, Tecla lateral, Pressionar duas vezes, Abrir aplicativo, e escolha TALOS Falar. Espera um toque, porque qualquer app poderia abri-la.",
     routines: "Modos e Rotinas",
     routinesSteps:
-      "Crie uma rotina, escolha Abrir um app ou realizar uma ação de app, depois DougBot e Falar. Esta começa sozinha.",
+      "Crie uma rotina, escolha Abrir um app ou realizar uma ação de app, depois TALOS e Falar. Esta começa sozinha.",
     gesture: "Toque na traseira do celular",
     gestureSteps:
-      "No Pixel: Configurações, Sistema, Gestos, Toque rápido, Abrir app. Nas opções do DougBot ali, escolha Falar, se aparecer.",
+      "No Pixel: Configurações, Sistema, Gestos, Toque rápido, Abrir app. Nas opções do TALOS ali, escolha Falar, se aparecer.",
     assistant: "Usar como assistente do celular",
     assistantSub:
-      "Deixa escolher o DougBot no lugar do assistente do celular, que para de atender na tecla dele. Também atende o botão de voz do fone. Espera um toque.",
+      "Deixa escolher o TALOS no lugar do assistente do celular, que para de atender na tecla dele. Também atende o botão de voz do fone. Espera um toque.",
     choose: "Escolher o assistente",
     locked: "Com o celular bloqueado, você desbloqueia primeiro. Nenhuma conversa aparece na tela bloqueada.",
   },

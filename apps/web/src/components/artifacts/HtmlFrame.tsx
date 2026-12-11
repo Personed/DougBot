@@ -1,4 +1,4 @@
-import { isolatedPage, PAGE_SANDBOX } from "@dougbot/client/lib/isolated-page";
+import { isolatedPage, PAGE_SANDBOX } from "@talos/client/lib/isolated-page";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { HELP_PAGES, helpDocument, helpInline } from "@dougbot/i18n/help";
-import { readyLocales } from "@dougbot/i18n/locale";
+import { HELP_PAGES, helpDocument, helpInline } from "@talos/i18n/help";
+import { readyLocales } from "@talos/i18n/locale";
 import {
   ABOUT_SLUG,
   brandCode,
@@ -56,8 +56,8 @@ test("the installer's address is this server's, and a link between pages stays i
 test("the other project's package and image are in no page", () => {
   for (const { code } of readyLocales()) {
     const blocks = docPage("install-on-a-server", code).sections.flatMap((s) => s.blocks);
-    // The package (`@dougbot/…`), not the team's address (`dev@dougbot.app`).
-    expect(JSON.stringify(blocks)).not.toMatch(/@dougbot\/|agentes-chat/);
+    // The package (`@talos/…`), not the team's address (`dev@talos.app`).
+    expect(JSON.stringify(blocks)).not.toMatch(/@talos\/|agentes-chat/);
     expect(blocks.some((b) => typeof b !== "string" && "code" in b && b.code.includes("/install | sh"))).toBe(true);
   }
 });
@@ -70,18 +70,18 @@ test("the install guide opens on a server of one's own and the team's help, in e
     expect({ code, id: first?.id, command }).toEqual({
       code,
       id: "install",
-      command: { code: "curl -fsSL https://dougbot.app/install | sh" },
+      command: { code: "curl -fsSL https://talos.app/install | sh" },
     });
     const links = (second?.blocks ?? []).flatMap((b) =>
       typeof b === "string" ? helpInline(b).flatMap((p) => (p.kind === "link" ? [p.href] : [])) : [],
     );
-    expect({ code, id: second?.id, links }).toEqual({ code, id: "team", links: ["mailto:dev@dougbot.app"] });
+    expect({ code, id: second?.id, links }).toEqual({ code, id: "team", links: ["mailto:dev@talos.app"] });
     // "Cloudflare" is the backups' store, not the product.
     expect(JSON.stringify(docPage("install-on-a-server", code))).not.toMatch(/Cloud(?!flare)/);
   }
 });
 
-/* A paragraph naming something DougBot doesn't publish is left out whole, so one that also introduced a command left
+/* A paragraph naming something TALOS doesn't publish is left out whole, so one that also introduced a command left
    that command on the page with no explanation. */
 test("the install guide shows every block it holds, in every language: no command loses the words before it", () => {
   for (const { code } of readyLocales()) {
@@ -102,8 +102,8 @@ test("the install guide shows every block it holds, in every language: no comman
 test("the docs' menu puts a server of one's own before the Cloud, which says it is by invitation", () => {
   const order = DOC_GROUPS.map((g) => g.id);
   expect(order.indexOf("selfhost")).toBeLessThan(order.indexOf("cloud"));
-  expect(docsWords("pt-BR").groups.cloud).toBe("DougBot Cloud (só por convite)");
-  expect(docsWords("en").groups.cloud).toBe("DougBot Cloud (invitation only)");
+  expect(docsWords("pt-BR").groups.cloud).toBe("TALOS Cloud (só por convite)");
+  expect(docsWords("en").groups.cloud).toBe("TALOS Cloud (invitation only)");
 });
 
 test("the open source page names where the work comes from", () => {

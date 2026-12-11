@@ -54,7 +54,7 @@ body limits (`apps/server/src/http/body-limit.ts`) remain unchanged.
   `chrome.tabs.captureVisibleTab` and `chrome.scripting.executeScript`. `apps/extension/static/manifest.json` is
   unchanged.
 - **Isolated Shadow DOM overlay (`apps/extension/src/annotate-script.ts`):** injected on demand in `world: "ISOLATED"`
-  into `#__dougbot_annotate_root__` (`all: initial; position: fixed; inset: 0; z-index: 2147483647`). Highlights
+  into `#__talos_annotate_root__` (`all: initial; position: fixed; inset: 0; z-index: 2147483647`). Highlights
   elements on hover, intercepts page clicks (`preventDefault`/`stopImmediatePropagation`), tracks scroll/resize with
   rAF-throttled repositioned pins `#1..#10`, offers an inline note popover, and exits cleanly on `Esc`.
 - **Read-only framework micro-probe (`apps/extension/src/framework-probe.ts`):** injected on each pin click in

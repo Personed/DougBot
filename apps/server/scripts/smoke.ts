@@ -29,9 +29,9 @@ import {
   createPostgresBlobStore,
   createPostgresSearchResolver,
   envPlatformCredentials,
-} from "@dougbot/adapters";
-import { loadConfig } from "@dougbot/config";
-import { createDatabase, type Database, ensureMessagePartitions, eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { loadConfig } from "@talos/config";
+import { createDatabase, type Database, ensureMessagePartitions, eq, schema } from "@talos/db";
 import {
   APP_SCOPES,
   addChannelMember,
@@ -44,8 +44,8 @@ import {
   drainOutbox,
   enableCaches,
   postPersonMessage,
-} from "@dougbot/engine";
-import { createAnthropicProvider } from "@dougbot/providers";
+} from "@talos/engine";
+import { createAnthropicProvider } from "@talos/providers";
 import { createAuth } from "../src/auth";
 import { buildEngine } from "../src/engine";
 import { createLogger } from "../src/logger";
@@ -106,7 +106,7 @@ async function modelSmoke(db: Database) {
   await db.insert(schema.users).values({ id: userId, name: "Smoke", email: `${userId}@smoke.invalid` });
   const { organization, general } = await createOrganization(db, userId, {
     name: `smoke ${new Date().toISOString()}`,
-    context: "This is an automated smoke test of DougBot.",
+    context: "This is an automated smoke test of TALOS.",
   });
   orgId = organization.id;
   const credential = orgKey

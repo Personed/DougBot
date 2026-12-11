@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
-import { createFakeErrorReporter } from "@dougbot/adapters";
+import { createFakeErrorReporter } from "@talos/adapters";
 import { createLogger } from "../src/logger";
 
 describe("logger", () => {

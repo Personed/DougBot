@@ -1,7 +1,7 @@
-import type { ArtifactContent, ArtifactDetail } from "@dougbot/client";
-import { documentStart, parseDelimited, patchCounts } from "@dougbot/client/lib/artifacts";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@dougbot/client/lib/preview-wait";
+import type { ArtifactContent, ArtifactDetail } from "@talos/client";
+import { documentStart, parseDelimited, patchCounts } from "@talos/client/lib/artifacts";
+import { formatBytes } from "@talos/client/lib/files";
+import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@talos/client/lib/preview-wait";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import type { TFunction } from "i18next";

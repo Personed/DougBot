@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
+import { resources } from "@talos/i18n";
 import i18next, { type TFunction } from "i18next";
 import type { Message } from "../src/api/types";
 import { applyReceiptEvent, quotaText, type ReceiptsState, receiptView, seedReceipt } from "../src/realtime/receipts";

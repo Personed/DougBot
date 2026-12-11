@@ -8,7 +8,7 @@
       "node": "24.11.0",
       "bun": "1.4.4",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://dougbot.app"
+        "EXPO_PUBLIC_API_URL": "https://talos.app"
       }
     },
     "development": {
@@ -27,7 +27,7 @@
       },
       "ios": {
         "env": {
-          "DOUGBOT_APPLE_TARGETS": "1"
+          "TALOS_APPLE_TARGETS": "1"
         }
       },
       "android": {
@@ -54,7 +54,7 @@
       },
       "ios": {
         "env": {
-          "DOUGBOT_APPLE_TARGETS": "1"
+          "TALOS_APPLE_TARGETS": "1"
         }
       },
       "android": {
@@ -81,9 +81,9 @@
     "production": {
       "ios": {
         "ascAppId": "6834280635",
-        "appName": "DougBot",
+        "appName": "TALOS",
         "language": "pt-BR",
-        "sku": "app.dougbot"
+        "sku": "app.talos"
       },
       "android": {
         "track": "internal",

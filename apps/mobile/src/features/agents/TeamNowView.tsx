@@ -1,4 +1,4 @@
-import type { BotKitState } from "@dougbot/client/lib/bot-state";
+import type { BotKitState } from "@talos/client/lib/bot-state";
 import type { ReactNode } from "react";
 import { Pressable, Text as RNText, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

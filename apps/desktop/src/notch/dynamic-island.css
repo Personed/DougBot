@@ -18,70 +18,70 @@ body[data-window="notch"] #root {
 
 .dynamic-island-surface,
 .dynamic-island-surface[data-theme] {
-  --font-sans: var(--db-f-texto, "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
-  --font-mono: var(--db-f-codigo, "JetBrains Mono", "Martian Mono Variable", ui-monospace, SFMono-Regular, monospace);
-  --dougbot-bg-notch: #000000;
-  --dougbot-border: rgba(255, 255, 255, 0.08);
-  --dougbot-border-strong: rgba(255, 255, 255, 0.14);
-  --dougbot-border-focus: rgba(255, 255, 255, 0.42);
-  --dougbot-text-primary: #ffffff;
-  --dougbot-text-secondary: #e2e4ec;
-  --dougbot-text-muted: #9ca3b4;
-  --dougbot-text-dim: #8b92a5;
-  --dougbot-text-placeholder: #9ca3b4;
-  --dougbot-island-identity-name: #ffffff;
-  --dougbot-accent: #38bdf8;
-  --dougbot-accent-text: #7dd3fc;
-  --dougbot-accent-soft: rgba(56, 189, 248, 0.16);
-  --dougbot-success: #4ade80;
-  --dougbot-success-text: #4ade80;
-  --dougbot-success-soft: rgba(74, 222, 128, 0.14);
-  --dougbot-warning: #fbbf24;
-  --dougbot-warning-text: #fbbf24;
-  --dougbot-approval-badge-soft: rgba(251, 191, 36, 0.15);
-  --dougbot-question-badge-text: #67e8f9;
-  --dougbot-question-badge-soft: rgba(103, 232, 249, 0.14);
-  --dougbot-message-badge-text: #93c5fd;
-  --dougbot-message-badge-soft: rgba(96, 165, 250, 0.14);
-  --dougbot-danger: #f87171;
-  --dougbot-danger-text: #fda4af;
-  --dougbot-danger-soft: rgba(248, 113, 113, 0.16);
-  --dougbot-shadow-dynamic-island: rgba(0, 0, 0, 0.65);
-  --dougbot-shadow-ring: rgba(255, 255, 255, 0.08);
-  --dougbot-hover: rgba(255, 255, 255, 0.068);
-  --dougbot-font-sans: var(--font-sans);
-  --dougbot-font-mono: var(--font-mono);
-  --dougbot-text-sm: 13px;
-  --dougbot-text-xl: 16px;
-  --dougbot-leading-sm: 18px;
-  --dougbot-weight-regular: 400;
-  --dougbot-weight-medium: 500;
-  --dougbot-weight-semibold: 560;
-  --dougbot-space-1: 4px;
-  --dougbot-space-1-5: 6px;
-  --dougbot-space-2: 8px;
-  --dougbot-space-3: 12px;
-  --dougbot-space-4: 16px;
-  --dougbot-space-6: 24px;
-  --dougbot-radius-xs: 4px;
-  --dougbot-radius-sm: 6px;
-  --dougbot-radius-md: 8px;
-  --dougbot-radius-pill: 999px;
-  --dougbot-control-xs: 26px;
-  --dougbot-control-sm: 28px;
-  --dougbot-control-md: 34px;
-  --dougbot-icon-stroke: 2;
-  --dougbot-icon-xs: 12px;
-  --dougbot-icon-sm: 14px;
-  --dougbot-icon-md: 16px;
-  --dougbot-duration-fast: 120ms;
-  --dougbot-duration-normal: 160ms;
-  --dougbot-duration-slow: 200ms;
-  --dougbot-duration-island-content: 340ms;
-  --dougbot-duration-island-content-exit: 220ms;
-  --dougbot-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --dougbot-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --dougbot-focus-ring: 0 0 0 1px var(--dougbot-border-focus);
+  --font-sans: var(--db-f-texto, "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, sans-serif);
+  --font-mono: var(--db-f-codigo, "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace);
+  --talos-bg-notch: #000000;
+  --talos-border: rgba(255, 255, 255, 0.08);
+  --talos-border-strong: rgba(255, 255, 255, 0.14);
+  --talos-border-focus: rgba(255, 255, 255, 0.42);
+  --talos-text-primary: #ffffff;
+  --talos-text-secondary: #e2e4ec;
+  --talos-text-muted: #9ca3b4;
+  --talos-text-dim: #8b92a5;
+  --talos-text-placeholder: #9ca3b4;
+  --talos-island-identity-name: #ffffff;
+  --talos-accent: #d97706;
+  --talos-accent-text: #f59e0b;
+  --talos-accent-soft: rgba(56, 189, 248, 0.16);
+  --talos-success: #4ade80;
+  --talos-success-text: #4ade80;
+  --talos-success-soft: rgba(74, 222, 128, 0.14);
+  --talos-warning: #fbbf24;
+  --talos-warning-text: #fbbf24;
+  --talos-approval-badge-soft: rgba(251, 191, 36, 0.15);
+  --talos-question-badge-text: #f59e0b;
+  --talos-question-badge-soft: rgba(103, 232, 249, 0.14);
+  --talos-message-badge-text: #a1a1aa;
+  --talos-message-badge-soft: rgba(96, 165, 250, 0.14);
+  --talos-danger: #f87171;
+  --talos-danger-text: #fda4af;
+  --talos-danger-soft: rgba(248, 113, 113, 0.16);
+  --talos-shadow-dynamic-island: rgba(0, 0, 0, 0.65);
+  --talos-shadow-ring: rgba(255, 255, 255, 0.08);
+  --talos-hover: rgba(255, 255, 255, 0.068);
+  --talos-font-sans: var(--font-sans);
+  --talos-font-mono: var(--font-mono);
+  --talos-text-sm: 13px;
+  --talos-text-xl: 16px;
+  --talos-leading-sm: 18px;
+  --talos-weight-regular: 400;
+  --talos-weight-medium: 500;
+  --talos-weight-semibold: 560;
+  --talos-space-1: 4px;
+  --talos-space-1-5: 6px;
+  --talos-space-2: 8px;
+  --talos-space-3: 12px;
+  --talos-space-4: 16px;
+  --talos-space-6: 24px;
+  --talos-radius-xs: 4px;
+  --talos-radius-sm: 6px;
+  --talos-radius-md: 8px;
+  --talos-radius-pill: 999px;
+  --talos-control-xs: 26px;
+  --talos-control-sm: 28px;
+  --talos-control-md: 34px;
+  --talos-icon-stroke: 2;
+  --talos-icon-xs: 12px;
+  --talos-icon-sm: 14px;
+  --talos-icon-md: 16px;
+  --talos-duration-fast: 120ms;
+  --talos-duration-normal: 160ms;
+  --talos-duration-slow: 200ms;
+  --talos-duration-island-content: 340ms;
+  --talos-duration-island-content-exit: 220ms;
+  --talos-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --talos-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --talos-focus-ring: 0 0 0 1px var(--talos-border-focus);
   --text-swap-dur: 150ms;
   --text-swap-translate-y: 4px;
   --text-swap-blur: 2px;
@@ -107,8 +107,8 @@ body[data-window="notch"] #root {
   display: flex;
   justify-content: center;
   background: transparent;
-  color: var(--dougbot-text-primary);
-  font-family: var(--dougbot-font-sans);
+  color: var(--talos-text-primary);
+  font-family: var(--talos-font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-synthesis-weight: none;
@@ -139,13 +139,13 @@ body[data-window="notch"] #root {
   --dynamic-island-shared-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   display: flex;
-  width: min(var(--dynamic-island-expanded-width), calc(100vw - var(--dougbot-space-6)));
+  width: min(var(--dynamic-island-expanded-width), calc(100vw - var(--talos-space-6)));
   height: fit-content;
   align-items: flex-start;
   justify-content: center;
   border: 0;
   background: transparent;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
   pointer-events: none;
 }
 
@@ -176,7 +176,7 @@ body[data-window="notch"] #root {
 .dynamic-island-size-target {
   position: relative;
   left: 50%;
-  width: min(var(--dynamic-island-compact-width), calc(100vw - var(--dougbot-space-6)));
+  width: min(var(--dynamic-island-compact-width), calc(100vw - var(--talos-space-6)));
   min-height: var(--dynamic-island-notch-height);
   transform: translateX(-50%);
 }
@@ -184,13 +184,13 @@ body[data-window="notch"] #root {
 .dynamic-island[data-layout-state="compact"][data-hovered="true"] .dynamic-island-size-target {
   width: min(
     calc(var(--dynamic-island-compact-width) + var(--dynamic-island-hover-width-growth)),
-    calc(100vw - var(--dougbot-space-6))
+    calc(100vw - var(--talos-space-6))
   );
   min-height: calc(var(--dynamic-island-notch-height) + var(--dynamic-island-hover-height-growth));
 }
 
 .dynamic-island[data-layout-state="expanded"] .dynamic-island-size-target {
-  width: min(var(--dynamic-island-expanded-width), calc(100vw - var(--dougbot-space-6)));
+  width: min(var(--dynamic-island-expanded-width), calc(100vw - var(--talos-space-6)));
   padding-top: var(--dynamic-island-notch-height);
 }
 
@@ -209,8 +209,8 @@ body[data-window="notch"] #root {
   background: var(--notch-glass-top);
   box-shadow: none;
   transition:
-    background 320ms var(--dougbot-ease-out),
-    box-shadow var(--dougbot-duration-normal) var(--dougbot-ease-out);
+    background 320ms var(--talos-ease-out),
+    box-shadow var(--talos-duration-normal) var(--talos-ease-out);
 }
 
 .dynamic-island[data-layout-state="expanded"] .dynamic-island-silhouette-body {
@@ -245,7 +245,7 @@ body[data-window="notch"] #root {
   -webkit-mask-image: linear-gradient(180deg, transparent 0px, transparent 22px, #000 50px, #000 100%);
   mask-image: linear-gradient(180deg, transparent 0px, transparent 22px, #000 50px, #000 100%);
   opacity: 0;
-  transition: opacity 280ms var(--dougbot-ease-out);
+  transition: opacity 280ms var(--talos-ease-out);
 }
 
 .dynamic-island[data-layout-state="expanded"] .dynamic-island-silhouette-body::before {
@@ -278,8 +278,8 @@ body[data-window="notch"] #root {
   );
   opacity: 0.65;
   transition:
-    opacity 240ms var(--dougbot-ease-out),
-    box-shadow var(--dougbot-duration-normal) var(--dougbot-ease-out);
+    opacity 240ms var(--talos-ease-out),
+    box-shadow var(--talos-duration-normal) var(--talos-ease-out);
 }
 
 .dynamic-island[data-layout-state="expanded"] .dynamic-island-silhouette-body::after {
@@ -305,7 +305,7 @@ body[data-window="notch"] #root {
 }
 
 .dynamic-island-shoulder path {
-  fill: var(--dougbot-bg-notch);
+  fill: var(--talos-bg-notch);
 }
 
 .dynamic-island-shoulder-leading {
@@ -321,7 +321,7 @@ body[data-window="notch"] #root {
   z-index: 2;
   top: 0;
   left: 50%;
-  width: min(var(--dynamic-island-compact-width), calc(100vw - var(--dougbot-space-6)));
+  width: min(var(--dynamic-island-compact-width), calc(100vw - var(--talos-space-6)));
   height: var(--dynamic-island-notch-height);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -357,18 +357,18 @@ body[data-window="notch"] #root {
   height: 100%;
   display: flex;
   align-items: center;
-  color: var(--dougbot-text-secondary);
-  transition: color var(--dougbot-duration-normal) var(--dougbot-ease-out);
+  color: var(--talos-text-secondary);
+  transition: color var(--talos-duration-normal) var(--talos-ease-out);
 }
 
 .dynamic-island-ear-leading {
   justify-content: flex-end;
-  padding-right: var(--dougbot-space-2);
+  padding-right: var(--talos-space-2);
 }
 
 .dynamic-island-ear-trailing {
   justify-content: flex-start;
-  padding-left: var(--dougbot-space-2);
+  padding-left: var(--talos-space-2);
 }
 
 .dynamic-island:not(.dynamic-island-external):not(.dynamic-island-status) .dynamic-island-ear-leading {
@@ -384,10 +384,10 @@ body[data-window="notch"] #root {
   transform: translate3d(0, 0, 0) scale(1);
   transform-origin: center;
   transition:
-    color var(--dougbot-duration-normal) var(--dougbot-ease-out),
-    filter var(--dougbot-duration-slow) var(--dougbot-ease-out),
-    opacity var(--dougbot-duration-island-content) cubic-bezier(0.22, 1.08, 0.36, 1),
-    transform var(--dougbot-duration-island-content) cubic-bezier(0.22, 1.08, 0.36, 1);
+    color var(--talos-duration-normal) var(--talos-ease-out),
+    filter var(--talos-duration-slow) var(--talos-ease-out),
+    opacity var(--talos-duration-island-content) cubic-bezier(0.22, 1.08, 0.36, 1),
+    transform var(--talos-duration-island-content) cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
 .dynamic-island-shell[data-compact-resize] .dynamic-island-ear-content {
@@ -408,12 +408,12 @@ body[data-window="notch"] #root {
 
 .dynamic-island-toggle:hover .dynamic-island-ear,
 .dynamic-island-toggle:focus-visible .dynamic-island-ear {
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .dynamic-island-trailing-content {
-  width: var(--dougbot-icon-sm);
-  height: var(--dougbot-icon-sm);
+  width: var(--talos-icon-sm);
+  height: var(--talos-icon-sm);
   justify-content: center;
 }
 
@@ -426,8 +426,8 @@ body[data-window="notch"] #root {
   filter: blur(0);
   transform: translateY(0) scale(1);
   transition:
-    opacity var(--dougbot-duration-island-content) cubic-bezier(0.22, 1.08, 0.36, 1),
-    transform var(--dougbot-duration-island-content) cubic-bezier(0.22, 1.08, 0.36, 1);
+    opacity var(--talos-duration-island-content) cubic-bezier(0.22, 1.08, 0.36, 1),
+    transform var(--talos-duration-island-content) cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
 .dynamic-island-status .dynamic-island-trailing-compact {
@@ -442,7 +442,7 @@ body[data-window="notch"] #root {
   opacity: 0;
   filter: none;
   transform: scale(0.92);
-  transition-duration: var(--dougbot-duration-island-content-exit);
+  transition-duration: var(--talos-duration-island-content-exit);
   transition-timing-function: var(--dynamic-island-shared-ease);
 }
 
@@ -451,14 +451,14 @@ body[data-window="notch"] #root {
   z-index: 1;
   width: 100%;
   box-sizing: border-box;
-  padding: var(--dougbot-space-2) var(--dougbot-space-4) var(--dougbot-space-4);
+  padding: var(--talos-space-2) var(--talos-space-4) var(--talos-space-4);
 }
 
 .dynamic-island-panel[data-phase="leaving"] {
   position: absolute;
   top: var(--dynamic-island-notch-height);
   left: 50%;
-  width: min(var(--dynamic-island-expanded-width), calc(100vw - var(--dougbot-space-6)));
+  width: min(var(--dynamic-island-expanded-width), calc(100vw - var(--talos-space-6)));
   transform: translateX(-50%);
 }
 
@@ -478,8 +478,8 @@ body[data-window="notch"] #root {
   opacity: 1;
   filter: none;
   transition:
-    color var(--dougbot-duration-normal) var(--dougbot-ease-out),
-    opacity var(--dougbot-duration-island-content-exit) var(--dynamic-island-shared-ease);
+    color var(--talos-duration-normal) var(--talos-ease-out),
+    opacity var(--talos-duration-island-content-exit) var(--dynamic-island-shared-ease);
 }
 
 .dynamic-island[data-shared-leading="true"][data-layout-state="expanded"]
@@ -495,10 +495,9 @@ body[data-window="notch"] #root {
   filter: none;
   transform: scale(0.92);
   transition-duration:
-    var(--dougbot-duration-normal), var(--dougbot-duration-island-content-exit),
-    var(--dougbot-duration-island-content-exit);
+    var(--talos-duration-normal), var(--talos-duration-island-content-exit), var(--talos-duration-island-content-exit);
   transition-timing-function:
-    var(--dougbot-ease-out), var(--dynamic-island-shared-ease), var(--dynamic-island-shared-ease);
+    var(--talos-ease-out), var(--dynamic-island-shared-ease), var(--dynamic-island-shared-ease);
 }
 
 .dynamic-island[data-layout-state="expanded"] .dynamic-island-ear-trailing .dynamic-island-ear-content {
@@ -509,7 +508,7 @@ body[data-window="notch"] #root {
 
 .dynamic-island-status .dynamic-island-trailing-compact {
   transform: scale(1);
-  transition: opacity var(--dougbot-duration-island-content) var(--dynamic-island-shared-ease);
+  transition: opacity var(--talos-duration-island-content) var(--dynamic-island-shared-ease);
 }
 
 .dynamic-island-status[data-layout-state="expanded"] .dynamic-island-trailing-compact {
@@ -532,19 +531,19 @@ body[data-window="notch"] #root {
 }
 
 .dynamic-island-idle .dynamic-island-ear-trailing {
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
   transition: none;
 }
 
 .dynamic-island.dynamic-island-idle:not(.dynamic-island-external) .dynamic-island-ear-leading {
   justify-content: flex-start;
   padding-right: 0;
-  padding-left: var(--dougbot-space-4);
+  padding-left: var(--talos-space-4);
 }
 
 .dynamic-island.dynamic-island-idle:not(.dynamic-island-external) .dynamic-island-ear-trailing {
   justify-content: flex-end;
-  padding-right: var(--dougbot-space-4);
+  padding-right: var(--talos-space-4);
   padding-left: 0;
 }
 
@@ -553,7 +552,7 @@ body[data-window="notch"] #root {
   top: calc(-1 * var(--dynamic-island-hover-hit-top));
   left: 50%;
   display: none;
-  width: min(var(--dynamic-island-compact-width), calc(100vw - var(--dougbot-space-6)));
+  width: min(var(--dynamic-island-compact-width), calc(100vw - var(--talos-space-6)));
   height: calc(
     var(--dynamic-island-notch-height) +
     var(--dynamic-island-hover-hit-top) +
@@ -574,7 +573,7 @@ body[data-window="notch"] #root {
       var(--dynamic-island-hover-width-growth) +
       var(--dynamic-island-hover-retention-inline-growth)
     ),
-    calc(100vw - var(--dougbot-space-6))
+    calc(100vw - var(--talos-space-6))
   );
   height: calc(
     var(--dynamic-island-notch-height) +
@@ -607,20 +606,20 @@ body[data-window="notch"] #root {
   transform-origin: right center;
 }
 
-.dougbot-dynamic-island[data-layout-state="expanded"] .dynamic-island-panel,
-.dougbot-dynamic-island .dynamic-island-panel[data-phase="exiting"],
-.dougbot-dynamic-island .dynamic-island-panel[data-phase="leaving"] {
+.talos-dynamic-island[data-layout-state="expanded"] .dynamic-island-panel,
+.talos-dynamic-island .dynamic-island-panel[data-phase="exiting"],
+.talos-dynamic-island .dynamic-island-panel[data-phase="leaving"] {
   padding: 4px calc(var(--dynamic-island-expanded-shoulder-size) + 14px) 0;
 }
 
 .dynamic-island-shell:has(.dynamic-island-toggle:focus-visible) .dynamic-island-silhouette-body::after {
-  box-shadow: inset var(--dougbot-focus-ring);
+  box-shadow: inset var(--talos-focus-ring);
   opacity: 1;
 }
 
 /* ---------- Surface & Mode Swap (`dynamic-island-surface.css`) ---------- */
 
-.dougbot-dynamic-island-transition-root {
+.talos-dynamic-island-transition-root {
   display: contents;
 }
 
@@ -669,30 +668,30 @@ body[data-window="notch"] #root {
   inset: 0;
 }
 
-.dougbot-dynamic-island-transition-root[data-mode-transitioning="true"] .dynamic-island-mode-layer {
+.talos-dynamic-island-transition-root[data-mode-transitioning="true"] .dynamic-island-mode-layer {
   will-change: opacity, transform;
 }
 
-.dougbot-dynamic-island-transition-root[data-mode-transitioning="true"]
+.talos-dynamic-island-transition-root[data-mode-transitioning="true"]
   .dynamic-island-mode-layer[data-island-mode-layer="incoming"] {
   opacity: 0;
   transform: none;
 }
 
-.dougbot-dynamic-island-transition-root[data-mode-transitioning="true"]
+.talos-dynamic-island-transition-root[data-mode-transitioning="true"]
   .dynamic-island-mode-swap[data-island-mode-slot="expanded"]
   > .dynamic-island-mode-layer[data-island-mode-layer="incoming"] {
   transform: scale(0.965);
 }
 
-.dougbot-dynamic-island-transition-root[data-mode-transitioning="true"]
+.talos-dynamic-island-transition-root[data-mode-transitioning="true"]
   .dynamic-island[data-layout-state="expanded"]
   .dynamic-island-mode-swap[data-island-mode-slot="compact-leading"]
   > .dynamic-island-mode-layer[data-island-mode-layer="incoming"] {
   transform: none;
 }
 
-.dougbot-dynamic-island-transition-root[data-mode-transitioning="true"]
+.talos-dynamic-island-transition-root[data-mode-transitioning="true"]
   .dynamic-island-mode-layer[data-island-mode-layer="incoming"]
   [data-island-motion-content] {
   filter: blur(4px);
@@ -713,11 +712,11 @@ body[data-window="notch"] #root {
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  border-radius: var(--dougbot-radius-xs);
+  border-radius: var(--talos-radius-xs);
   transition:
-    border-radius var(--dougbot-duration-slow) var(--dougbot-ease-out),
-    filter var(--dougbot-duration-slow) var(--dougbot-ease-out),
-    scale var(--dougbot-duration-slow) var(--dougbot-ease-out);
+    border-radius var(--talos-duration-slow) var(--talos-ease-out),
+    filter var(--talos-duration-slow) var(--talos-ease-out),
+    scale var(--talos-duration-slow) var(--talos-ease-out);
 }
 
 .dynamic-island-shell[data-compact-resize] .dynamic-island-surface-logo {
@@ -726,7 +725,7 @@ body[data-window="notch"] #root {
 }
 
 .dynamic-island-shell[data-compact-motion="large"] .dynamic-island-surface-logo {
-  border-radius: var(--dougbot-radius-sm);
+  border-radius: var(--talos-radius-sm);
 }
 
 .dynamic-island-surface-leading-anchor {
@@ -748,22 +747,22 @@ body[data-window="notch"] #root {
 }
 
 .dynamic-island-idle .dynamic-island-trailing-content {
-  width: var(--dougbot-icon-md);
-  height: var(--dougbot-icon-md);
+  width: var(--talos-icon-md);
+  height: var(--talos-icon-md);
 }
 
 .dynamic-island-surface-idle-greeting {
   position: relative;
-  width: var(--dougbot-icon-md);
-  height: var(--dougbot-icon-md);
+  width: var(--talos-icon-md);
+  height: var(--talos-icon-md);
   display: block;
   flex: 0 0 auto;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  font-size: var(--dougbot-text-xl);
+  font-size: var(--talos-text-xl);
   line-height: 1;
   transition:
-    opacity var(--dougbot-duration-slow) var(--dougbot-ease-out),
-    scale var(--dougbot-duration-slow) var(--dougbot-ease-out);
+    opacity var(--talos-duration-slow) var(--talos-ease-out),
+    scale var(--talos-duration-slow) var(--talos-ease-out);
 }
 
 .dynamic-island-shell[data-compact-resize] .dynamic-island-surface-idle-greeting {
@@ -826,9 +825,9 @@ body[data-window="notch"] #root {
   opacity: 0;
   perspective: 60px;
   transition:
-    opacity 600ms var(--dougbot-ease-in-out),
-    scale 650ms var(--dougbot-ease-in-out),
-    filter 600ms var(--dougbot-ease-in-out);
+    opacity 600ms var(--talos-ease-in-out),
+    scale 650ms var(--talos-ease-in-out),
+    filter 600ms var(--talos-ease-in-out);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -905,7 +904,7 @@ body[data-window="notch"] #root {
   transform: translate3d(0, 0, 0);
   transform-origin: center;
   transition:
-    opacity var(--dougbot-duration-fast) var(--dougbot-ease-out),
+    opacity var(--talos-duration-fast) var(--talos-ease-out),
     transform 450ms var(--dynamic-island-shared-ease);
 }
 
@@ -918,8 +917,8 @@ body[data-window="notch"] #root {
 .dynamic-island-surface-leading-anchor > .ac-avatar {
   width: 20px;
   height: 20px;
-  border-radius: var(--dougbot-radius-pill);
-  box-shadow: 0 0 0 1px var(--dougbot-bg-notch);
+  border-radius: var(--talos-radius-pill);
+  box-shadow: 0 0 0 1px var(--talos-bg-notch);
 }
 
 .dynamic-island-surface-compact-identity {
@@ -929,18 +928,18 @@ body[data-window="notch"] #root {
 .dynamic-island-surface-compact-name {
   position: absolute;
   top: 50%;
-  left: calc(100% + var(--dougbot-space-1-5));
+  left: calc(100% + var(--talos-space-1-5));
   width: max-content;
   max-width: 72px;
   overflow: hidden;
-  color: var(--dougbot-text-primary);
-  font-size: var(--dougbot-text-sm);
-  font-weight: var(--dougbot-weight-semibold);
-  line-height: var(--dougbot-leading-sm);
+  color: var(--talos-text-primary);
+  font-size: var(--talos-text-sm);
+  font-weight: var(--talos-weight-semibold);
+  line-height: var(--talos-leading-sm);
   text-align: left;
   text-overflow: ellipsis;
   transform: translateY(-50%);
-  transition: opacity var(--dougbot-duration-fast) var(--dougbot-ease-out);
+  transition: opacity var(--talos-duration-fast) var(--talos-ease-out);
 }
 
 .dynamic-island[data-layout-state="expanded"] .dynamic-island-surface-compact-name {
@@ -955,9 +954,9 @@ body[data-window="notch"] #root {
   gap: 5px;
   padding: 2px 9px;
   border: 1px solid transparent;
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   font-size: 12px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.005em;
   line-height: 16px;
@@ -974,55 +973,55 @@ body[data-window="notch"] #root {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--dougbot-icon-xs);
-  height: var(--dougbot-icon-xs);
+  width: var(--talos-icon-xs);
+  height: var(--talos-icon-xs);
   flex: none;
-  stroke-width: var(--dougbot-icon-stroke);
+  stroke-width: var(--talos-icon-stroke);
 }
 
 .dynamic-island-surface-working-badge {
   border-color: rgba(74, 222, 128, 0.28);
-  background: var(--dougbot-success-soft);
-  color: var(--dougbot-success-text);
+  background: var(--talos-success-soft);
+  color: var(--talos-success-text);
 }
 
 .dynamic-island-surface-working-badge .dk-spin {
-  border-color: var(--dougbot-success-soft);
+  border-color: var(--talos-success-soft);
   border-top-color: currentColor;
 }
 
 .dynamic-island-surface-message-badge {
   border-color: rgba(96, 165, 250, 0.28);
-  background: var(--dougbot-message-badge-soft);
-  color: var(--dougbot-message-badge-text);
+  background: var(--talos-message-badge-soft);
+  color: var(--talos-message-badge-text);
 }
 
 .dynamic-island-surface-question-badge {
   border-color: rgba(103, 232, 249, 0.28);
-  background: var(--dougbot-question-badge-soft);
-  color: var(--dougbot-question-badge-text);
+  background: var(--talos-question-badge-soft);
+  color: var(--talos-question-badge-text);
 }
 
 .dynamic-island-surface-approval-badge {
   border-color: rgba(251, 191, 36, 0.3);
-  background: var(--dougbot-approval-badge-soft);
-  color: var(--dougbot-warning);
+  background: var(--talos-approval-badge-soft);
+  color: var(--talos-warning);
 }
 
 .dynamic-island-surface-takeover-badge {
   border-color: rgba(56, 189, 248, 0.32);
-  background: var(--dougbot-accent-soft);
-  color: var(--dougbot-accent-text);
+  background: var(--talos-accent-soft);
+  color: var(--talos-accent-text);
 }
 
 .dynamic-island-surface-failed-badge {
   border-color: rgba(248, 113, 113, 0.32);
-  background: var(--dougbot-danger-soft);
-  color: var(--dougbot-danger-text);
+  background: var(--talos-danger-soft);
+  color: var(--talos-danger-text);
 }
 
 .dynamic-island-working[data-state="expanded"] .dynamic-island-surface-avatar-stack > * {
-  transition-duration: var(--dougbot-duration-fast), var(--dynamic-island-shared-duration);
+  transition-duration: var(--talos-duration-fast), var(--dynamic-island-shared-duration);
 }
 
 .dynamic-island-working[data-state="expanded"] .dynamic-island-surface-avatar-stack > :nth-child(2) {
@@ -1035,7 +1034,7 @@ body[data-window="notch"] #root {
 
 @media (prefers-reduced-motion: reduce) {
   .dynamic-island-surface-avatar-stack > * {
-    transition-duration: var(--dougbot-duration-hover, 0ms);
+    transition-duration: var(--talos-duration-hover, 0ms);
   }
 }
 
@@ -1086,7 +1085,7 @@ body[data-window="notch"] #root {
   white-space: nowrap;
   color: rgba(255, 255, 255, 0.56);
   font-size: 11.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
 }
 
 .notch-header-controls {
@@ -1104,12 +1103,12 @@ body[data-window="notch"] #root {
   gap: 5px;
   padding: 0 9px;
   border: 1px solid var(--notch-pill-border);
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   background: rgba(255, 255, 255, 0.065);
   color: rgba(255, 255, 255, 0.9);
   font-family: inherit;
   font-size: 11px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
@@ -1126,9 +1125,9 @@ button.notch-pill {
   cursor: pointer;
   outline: none;
   transition:
-    background-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    border-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    transform var(--dougbot-duration-fast) var(--dougbot-ease-out);
+    background-color var(--talos-duration-fast) var(--talos-ease-out),
+    border-color var(--talos-duration-fast) var(--talos-ease-out),
+    transform var(--talos-duration-fast) var(--talos-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1143,7 +1142,7 @@ button.notch-pill:active {
 }
 
 button.notch-pill:focus-visible {
-  box-shadow: 0 0 0 2px var(--dougbot-border-focus);
+  box-shadow: 0 0 0 2px var(--talos-border-focus);
 }
 
 .notch-icon-btn {
@@ -1155,23 +1154,23 @@ button.notch-pill:focus-visible {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--notch-pill-border);
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   background: var(--notch-pill-bg);
   color: rgba(255, 255, 255, 0.65);
   cursor: pointer;
   outline: none;
   transition:
-    background-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    border-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    transform var(--dougbot-duration-fast) var(--dougbot-ease-out);
+    background-color var(--talos-duration-fast) var(--talos-ease-out),
+    border-color var(--talos-duration-fast) var(--talos-ease-out),
+    color var(--talos-duration-fast) var(--talos-ease-out),
+    transform var(--talos-duration-fast) var(--talos-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .notch-icon-btn:hover {
     background: var(--notch-pill-bg-hover);
     border-color: rgba(255, 255, 255, 0.26);
-    color: var(--dougbot-text-primary);
+    color: var(--talos-text-primary);
   }
 }
 
@@ -1180,13 +1179,13 @@ button.notch-pill:focus-visible {
 }
 
 .notch-icon-btn:focus-visible {
-  box-shadow: 0 0 0 2px var(--dougbot-border-focus);
+  box-shadow: 0 0 0 2px var(--talos-border-focus);
 }
 
 .notch-icon-btn[data-active="true"] {
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.36);
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .notch-tabs {
@@ -1210,21 +1209,21 @@ button.notch-pill:focus-visible {
   gap: 6px;
   padding: 0 10px;
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   background: rgba(8, 9, 13, 0.72);
   color: rgba(255, 255, 255, 0.62);
   font-family: inherit;
   font-size: 11px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   outline: none;
   transition:
-    background-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    border-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    transform var(--dougbot-duration-fast) var(--dougbot-ease-out);
+    background-color var(--talos-duration-fast) var(--talos-ease-out),
+    border-color var(--talos-duration-fast) var(--talos-ease-out),
+    color var(--talos-duration-fast) var(--talos-ease-out),
+    transform var(--talos-duration-fast) var(--talos-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1239,7 +1238,7 @@ button.notch-pill:focus-visible {
 }
 
 .notch-tab:focus-visible {
-  box-shadow: 0 0 0 2px var(--dougbot-border-focus);
+  box-shadow: 0 0 0 2px var(--talos-border-focus);
 }
 
 .notch-tab[data-active="true"] {
@@ -1256,7 +1255,7 @@ button.notch-pill:focus-visible {
   align-items: center;
   justify-content: center;
   font-size: 8.5px;
-  font-weight: var(--dougbot-weight-semibold);
+  font-weight: var(--talos-weight-semibold);
   color: rgba(255, 255, 255, 0.78);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1291,7 +1290,7 @@ button.notch-pill:focus-visible {
 
 .notch-section-title {
   font-size: 10.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   color: rgba(255, 255, 255, 0.56);
 }
 
@@ -1300,7 +1299,7 @@ button.notch-pill:focus-visible {
   align-items: center;
   gap: 2px;
   padding: 2px;
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   background: rgba(255, 255, 255, 0.055);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -1309,27 +1308,27 @@ button.notch-pill:focus-visible {
   height: 19px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   background: transparent;
   color: rgba(255, 255, 255, 0.56);
   font-family: inherit;
   font-size: 10.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   line-height: 1;
   cursor: pointer;
   outline: none;
   transition:
-    background-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    color var(--dougbot-duration-fast) var(--dougbot-ease-out);
+    background-color var(--talos-duration-fast) var(--talos-ease-out),
+    color var(--talos-duration-fast) var(--talos-ease-out);
 }
 
 .notch-seg-btn:hover {
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .notch-seg-btn[data-active="true"] {
   background: rgba(255, 255, 255, 0.16);
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 /* The list scrolls by wheel and trackpad with no scrollbar of the browser's: this window has none of the kit's
@@ -1375,13 +1374,13 @@ button.notch-pill:focus-visible {
   gap: 6px;
   min-width: 0;
   font-size: 10.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   color: rgba(255, 255, 255, 0.54);
 }
 
 .notch-kpi-right {
   font-size: 10.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.52);
   white-space: nowrap;
@@ -1407,19 +1406,19 @@ button.notch-pill:focus-visible {
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
   letter-spacing: -0.035em;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .notch-kpi-unit {
   font-size: 11px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   color: rgba(255, 255, 255, 0.54);
 }
 
 .notch-kpi-label {
   font-size: 12px;
-  font-weight: var(--dougbot-weight-medium);
-  color: var(--dougbot-text-secondary);
+  font-weight: var(--talos-weight-medium);
+  color: var(--talos-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1447,7 +1446,7 @@ button.notch-pill:focus-visible {
 
 .notch-submetric-label {
   font-size: 10px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   color: rgba(255, 255, 255, 0.45);
   white-space: nowrap;
   overflow: hidden;
@@ -1456,11 +1455,11 @@ button.notch-pill:focus-visible {
 
 .notch-submetric-val {
   font-size: 14px;
-  font-weight: var(--dougbot-weight-semibold);
+  font-weight: var(--talos-weight-semibold);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .notch-env-card-top {
@@ -1470,9 +1469,9 @@ button.notch-pill:focus-visible {
 
 .notch-env-title {
   font-size: 13px;
-  font-weight: var(--dougbot-weight-semibold);
+  font-weight: var(--talos-weight-semibold);
   letter-spacing: -0.015em;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1489,9 +1488,9 @@ button.notch-pill:focus-visible {
 
 .notch-env-stat strong {
   font-size: 11.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   font-variant-numeric: tabular-nums;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .notch-env-chip-row {
@@ -1538,9 +1537,9 @@ button.notch-pill:focus-visible {
 
 .notch-env-chip-val {
   font-size: 12px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   font-variant-numeric: tabular-nums;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .notch-rhythm-card {
@@ -1562,11 +1561,11 @@ button.notch-pill:focus-visible {
 
 .notch-rhythm-val {
   font-size: 16px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .notch-spark-bars {
@@ -1584,7 +1583,7 @@ button.notch-pill:focus-visible {
   min-height: 4px;
   border-radius: 2px 2px 0 0;
   background: rgba(255, 255, 255, 0.16);
-  transition: height 260ms var(--dougbot-ease-out);
+  transition: height 260ms var(--talos-ease-out);
 }
 
 .notch-spark-bar--mid {
@@ -1625,8 +1624,8 @@ button.notch-pill:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11.5px;
-  font-weight: var(--dougbot-weight-medium);
-  color: var(--dougbot-text-primary);
+  font-weight: var(--talos-weight-medium);
+  color: var(--talos-text-primary);
 }
 
 .notch-heat-cells {
@@ -1665,28 +1664,28 @@ button.notch-pill:focus-visible {
 
 .notch-pulse-dot--working,
 .notch-pulse-dot--done {
-  background: var(--dougbot-success);
+  background: var(--talos-success);
 }
 
 .notch-pulse-dot--message {
-  background: var(--dougbot-message-badge-text);
+  background: var(--talos-message-badge-text);
 }
 
 .notch-pulse-dot--question {
-  background: var(--dougbot-question-badge-text);
+  background: var(--talos-question-badge-text);
 }
 
 .notch-pulse-dot--approval,
 .notch-pulse-dot--paused {
-  background: var(--dougbot-warning);
+  background: var(--talos-warning);
 }
 
 .notch-pulse-dot--takeover {
-  background: var(--dougbot-accent);
+  background: var(--talos-accent);
 }
 
 .notch-pulse-dot--failed {
-  background: var(--dougbot-danger);
+  background: var(--talos-danger);
 }
 
 .notch-pulse-dot--idle {
@@ -1707,7 +1706,7 @@ button.notch-pill:focus-visible {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
-  transition: width 320ms var(--dougbot-ease-out);
+  transition: width 320ms var(--talos-ease-out);
 }
 
 .notch-bar-fill--paused {
@@ -1745,7 +1744,7 @@ button.notch-pill:focus-visible {
   align-items: baseline;
   gap: 5px;
   font-size: 13px;
-  font-weight: var(--dougbot-weight-semibold);
+  font-weight: var(--talos-weight-semibold);
   letter-spacing: -0.015em;
   line-height: 18px;
 }
@@ -1762,7 +1761,7 @@ button.notch-pill:focus-visible {
   flex: 0 0 auto;
   color: rgba(255, 255, 255, 0.48);
   font-size: 12.5px;
-  font-weight: var(--dougbot-weight-regular);
+  font-weight: var(--talos-weight-regular);
   letter-spacing: -0.005em;
 }
 
@@ -1786,7 +1785,7 @@ button.notch-pill:focus-visible {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.78);
   font-size: 12.5px;
-  font-weight: var(--dougbot-weight-regular);
+  font-weight: var(--talos-weight-regular);
   line-height: 1.55;
   letter-spacing: -0.005em;
   overflow-wrap: anywhere;
@@ -1824,8 +1823,8 @@ button.notch-pill:focus-visible {
   outline: none;
   text-align: start;
   transition:
-    background-color var(--dougbot-duration-normal) var(--dougbot-ease-out),
-    transform var(--dougbot-duration-normal) var(--dougbot-ease-out);
+    background-color var(--talos-duration-normal) var(--talos-ease-out),
+    transform var(--talos-duration-normal) var(--talos-ease-out);
 }
 
 .notch-task-row-wrap:has(.notch-task-stop) .notch-task-row {
@@ -1844,7 +1843,7 @@ button.notch-pill:focus-visible {
 
 .notch-task-row:focus-visible {
   background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px var(--dougbot-border-focus);
+  box-shadow: inset 0 0 0 1px var(--talos-border-focus);
 }
 
 .notch-task-avatar {
@@ -1882,14 +1881,14 @@ button.notch-pill:focus-visible {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.48);
   font-size: 11px;
-  font-weight: var(--dougbot-weight-regular);
+  font-weight: var(--talos-weight-regular);
   line-height: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .notch-task-clock {
-  font-family: var(--dougbot-font-sans);
+  font-family: var(--talos-font-sans);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.44);
@@ -1915,18 +1914,18 @@ button.notch-pill:focus-visible {
   width: 100%;
   height: 34px;
   border: 1px solid rgba(255, 255, 255, 0.085);
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   background: rgba(7, 8, 12, 0.84);
   padding-inline-end: 36px;
   padding-inline-start: 13px;
   font-family: inherit;
   font-size: 12px;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
   outline: none;
   user-select: text;
   transition:
-    border-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    background-color var(--dougbot-duration-fast) var(--dougbot-ease-out);
+    border-color var(--talos-duration-fast) var(--talos-ease-out),
+    background-color var(--talos-duration-fast) var(--talos-ease-out);
 }
 
 .notch-reply-input::placeholder {
@@ -1960,7 +1959,7 @@ button.notch-pill:focus-visible {
   margin: 0 auto 0 0;
   flex: 1 1 auto;
   align-self: center;
-  color: var(--dougbot-danger-text);
+  color: var(--talos-danger-text);
   font-size: 11.5px;
   line-height: 16px;
 }
@@ -1969,11 +1968,11 @@ button.notch-pill:focus-visible {
   margin: 0;
   font-size: 11.5px;
   line-height: 16px;
-  color: var(--dougbot-warning-text);
+  color: var(--talos-warning-text);
 }
 
 .notch-note--ok {
-  color: var(--dougbot-success-text);
+  color: var(--talos-success-text);
 }
 
 .notch-idle-brand {
@@ -2004,10 +2003,10 @@ button.notch-pill:focus-visible {
 .notch-idle-title {
   display: block;
   font-size: 13px;
-  font-weight: var(--dougbot-weight-semibold);
+  font-weight: var(--talos-weight-semibold);
   letter-spacing: -0.015em;
   line-height: 18px;
-  color: var(--dougbot-text-primary);
+  color: var(--talos-text-primary);
 }
 
 .notch-footer {
@@ -2049,12 +2048,12 @@ button.notch-pill:focus-visible {
   box-sizing: border-box;
   height: 24px;
   padding: 0 11px;
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 10.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
@@ -2073,28 +2072,28 @@ button.notch-pill:focus-visible {
   height: 8px;
   border-radius: 999px;
   flex: none;
-  border: 1.5px solid var(--dougbot-success);
+  border: 1.5px solid var(--talos-success);
 }
 
 .notch-float-ring--message {
-  border-color: var(--dougbot-message-badge-text);
+  border-color: var(--talos-message-badge-text);
 }
 
 .notch-float-ring--question {
-  border-color: var(--dougbot-question-badge-text);
+  border-color: var(--talos-question-badge-text);
 }
 
 .notch-float-ring--approval,
 .notch-float-ring--paused {
-  border-color: var(--dougbot-warning);
+  border-color: var(--talos-warning);
 }
 
 .notch-float-ring--takeover {
-  border-color: var(--dougbot-accent);
+  border-color: var(--talos-accent);
 }
 
 .notch-float-ring--failed {
-  border-color: var(--dougbot-danger);
+  border-color: var(--talos-danger);
 }
 
 .notch-float-ring--idle {
@@ -2107,18 +2106,18 @@ button.notch-pill:focus-visible {
   padding: 0 11px;
   gap: 5px;
   font-size: 11.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   letter-spacing: -0.005em;
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.84);
   box-shadow: none;
   transition:
-    background-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    border-color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    color var(--dougbot-duration-fast) var(--dougbot-ease-out),
-    transform var(--dougbot-duration-fast) var(--dougbot-ease-out);
+    background-color var(--talos-duration-fast) var(--talos-ease-out),
+    border-color var(--talos-duration-fast) var(--talos-ease-out),
+    color var(--talos-duration-fast) var(--talos-ease-out),
+    transform var(--talos-duration-fast) var(--talos-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2182,7 +2181,7 @@ button.notch-pill:focus-visible {
 .dynamic-island-surface .ac-btn--danger {
   background: rgba(248, 113, 113, 0.14);
   border-color: rgba(248, 113, 113, 0.34);
-  color: var(--dougbot-danger-text);
+  color: var(--talos-danger-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2195,13 +2194,13 @@ button.notch-pill:focus-visible {
 .dynamic-island-surface .ac-btn--ghost.ac-btn--danger {
   background: transparent;
   border-color: transparent;
-  color: var(--dougbot-text-muted);
+  color: var(--talos-text-muted);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .dynamic-island-surface .ac-btn--ghost.ac-btn--danger:hover:not(:disabled) {
     background: rgba(248, 113, 113, 0.16);
-    color: var(--dougbot-danger-text);
+    color: var(--talos-danger-text);
   }
 }
 
@@ -2222,7 +2221,7 @@ button.notch-pill:focus-visible {
   height: 24px;
   min-height: 24px;
   padding: 0;
-  border-radius: var(--dougbot-radius-pill);
+  border-radius: var(--talos-radius-pill);
 }
 
 .dynamic-island-surface .ac-btn.notch-reply-send:active:not(:disabled) {
@@ -2233,7 +2232,7 @@ button.notch-pill:focus-visible {
   height: 19px;
   padding: 0 7px;
   font-size: 10.5px;
-  font-weight: var(--dougbot-weight-medium);
+  font-weight: var(--talos-weight-medium);
   letter-spacing: 0.005em;
   line-height: 1;
 }
@@ -2269,7 +2268,7 @@ button.notch-pill:focus-visible {
 }
 
 .dynamic-island-surface-animated-row {
-  animation: dynamic-island-surface-row-in var(--dougbot-duration-slow) var(--dougbot-ease-out) both;
+  animation: dynamic-island-surface-row-in var(--talos-duration-slow) var(--talos-ease-out) both;
 }
 
 .dynamic-island-surface-row-group:nth-child(2) .dynamic-island-surface-animated-row {

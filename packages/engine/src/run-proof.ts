@@ -1,4 +1,4 @@
-import { and, asc, type Executor, eq, gt, inArray, isNull, or, schema } from "@dougbot/db";
+import { and, asc, type Executor, eq, gt, inArray, isNull, or, schema } from "@talos/db";
 import { shownTarget } from "./team-actions";
 import { HARNESS_PREFIX } from "./tools/directory";
 

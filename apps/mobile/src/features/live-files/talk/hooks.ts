@@ -16,10 +16,10 @@ import {
   type StreamsState,
   useApi,
   useThreadMessages,
-} from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused, useNavigation } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

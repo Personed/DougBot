@@ -1,7 +1,7 @@
-import { type ArtifactContent, type ArtifactLiveContent, isLiveFileKind } from "@dougbot/client";
-import { type CanvasPreview, type NoteColor, strokePath } from "@dougbot/live/canvas";
-import { blockText, type DocBlock, type DocumentPreview, markdownToBlocks } from "@dougbot/live/document";
-import { richText } from "@dougbot/live/rich";
+import { type ArtifactContent, type ArtifactLiveContent, isLiveFileKind } from "@talos/client";
+import { type CanvasPreview, type NoteColor, strokePath } from "@talos/live/canvas";
+import { blockText, type DocBlock, type DocumentPreview, markdownToBlocks } from "@talos/live/document";
+import { richText } from "@talos/live/rich";
 import {
   type ElementView,
   SLIDE_H,
@@ -12,8 +12,8 @@ import {
   type ThemeId,
   textLook,
   themeOf,
-} from "@dougbot/live/slides";
-import type { SheetPreview } from "@dougbot/live/spreadsheet";
+} from "@talos/live/slides";
+import type { SheetPreview } from "@talos/live/spreadsheet";
 import { Image } from "expo-image";
 import { memo } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";

@@ -1,4 +1,4 @@
-import { useSetChatPrefs } from "@dougbot/client";
+import { useSetChatPrefs } from "@talos/client";
 import {
   CHAT_RHYTHM,
   CHAT_TEXT_SIZES,
@@ -13,9 +13,9 @@ import {
   mineOnRight,
   openAtOf,
   textSizeOf,
-} from "@dougbot/client/lib/chat-look";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
+} from "@talos/client/lib/chat-look";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import type { AgentColorName } from "@talos/ui/agent/engine";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

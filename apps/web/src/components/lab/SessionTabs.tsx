@@ -6,10 +6,10 @@
  * goes back to the one before it (a reopen of the latest earlier one: nothing is deleted, the closed one stays listed
  * while it has anything; an empty one is left out of the list). A server without sessions shows none of it.
  */
-import { useMessages, useReopenSession, useSessions, useStartSession } from "@dougbot/client";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { sessionFresh } from "@dougbot/client/lib/session-fresh";
-import { Icon, Menu, MenuItem } from "@dougbot/ui";
+import { useMessages, useReopenSession, useSessions, useStartSession } from "@talos/client";
+import { formatShortDate } from "@talos/client/lib/format";
+import { sessionFresh } from "@talos/client/lib/session-fresh";
+import { Icon, Menu, MenuItem } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { useOrg } from "../org-context";

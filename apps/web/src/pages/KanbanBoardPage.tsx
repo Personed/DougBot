@@ -17,7 +17,7 @@ import {
   useUpdateKanbanBoard,
   useUpdateKanbanCard,
   useUpdateKanbanList,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   Button,
   Chip,
@@ -37,7 +37,7 @@ import {
   SearchField,
   Segmented,
   Select,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
