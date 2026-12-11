@@ -242,7 +242,7 @@ jobs:
           bun run check:migrations
       - name: Deploy and backup scripts
         if: success() || failure()
-        run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts
+        run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts ./deploy/vertra-template.test.ts
       # GitHub's log storage sometimes loses logs; keep the errors as an artifact and in the summary.
       - name: Keep errors
         if: always()
