@@ -118,6 +118,7 @@ import {
   dougTextsWithoutSource,
   unlockDougTextsThroughRelay,
 } from "./doug-texts-unlock";
+import { startEmbeddedWhatsmeowGateway } from "./embedded-whatsmeow";
 import { buildEngine } from "./engine";
 import { startFirecrawlLocal } from "./firecrawl-local";
 import { startFreezeWatch } from "./freeze-watch";
@@ -436,6 +437,7 @@ async function boot(
       retired > 0 && log.info("this server's computer: tokens of an earlier HOST_COMPUTER_TOKEN retired", { retired }),
     (error: unknown) => log.warn("couldn't check this server's computer's tokens", { error: String(error) }),
   );
+  const embeddedWhatsApp = await startEmbeddedWhatsmeowGateway(config, log);
 
   // Browser push's VAPID key is sealed with the installation's key wrappers, read once modules had their
   // say (`resolved`, ADR 0071).
@@ -1198,6 +1200,9 @@ async function boot(
     // The Doug's Chromes close with the server; their profiles stay for the next one.
     await serverBrowser?.close().catch(() => undefined);
     await firecrawlLocal?.close().catch(() => undefined);
+    await embeddedWhatsApp
+      ?.close()
+      .catch((error: unknown) => log.warn("embedded whatsmeow gateway didn't stop cleanly", { error: String(error) }));
     await adapters.pubsub.close?.();
     await database.close();
     await log.flush(EXIT_FLUSH_MS);

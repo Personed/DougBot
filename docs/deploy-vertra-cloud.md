@@ -2,12 +2,12 @@
 
 Este guia cobre o compose de produção validado localmente e o deploy nativo na Vertra Cloud.
 
-A stack tem apenas dois serviços:
+Em um host Docker a stack tem apenas dois containers:
 
 - `talos`: app TALOS em Bun, com SQLite em `/app/data/talos.db` e arquivos em `/app/data/files`.
 - `whatsmeow`: gateway WhatsApp em Go, com sessão em `/app/data/whatsapp.db`.
 
-Não há PostgreSQL, Redis, Evolution API, worker Python de áudio, sidecar de backup, updater, serviço de embeddings, meeting bot nem proxy obrigatório.
+Na Vertra Cloud os dois processos rodam dentro de um único serviço `talos`, compartilhando `/app/data` e comunicando-se por loopback. Não há PostgreSQL, Redis, Evolution API, worker Python de áudio, sidecar de backup, updater, serviço de embeddings, meeting bot nem proxy obrigatório.
 
 ## Validação local executada
 
@@ -29,7 +29,7 @@ Resultado em 2026-12-11, após boot completo em volume novo e uma recriação se
 | Banco SQLite | `/app/data/talos.db` criado; 290 tabelas |
 | Banco do WhatsApp | `/app/data/whatsapp.db` criado |
 | Persistência | após `down` + `up` sem `-v`, `talos.db` e `whatsapp.db` continuaram presentes; `/api/health` e `/status` responderam 200 |
-| Memória total (`VmRSS` dos processos app+gateway) | 202.739.712 bytes (188,8 MiB; 138.059.776 bytes/131,7 MiB anônimos) após recriação |
+| Memória total (`VmRSS` dos processos app+gateway) | 202.739.712 bytes (193,3 MiB; 138.059.776 bytes/131,7 MiB anônimos) após recriação |
 | Memória exibida por `docker stats` após recriação | 128,6 MiB app + 6,3 MiB gateway = 134,9 MiB |
 
 A medida de RSS total e a leitura de `docker stats` ficaram abaixo da meta de 200 MiB. O boot foi testado com os dois containers rodando como UID/GID `1000:1000`, root filesystem read-only, `no-new-privileges` e capabilities removidas.
@@ -77,55 +77,80 @@ docker compose -f docker-compose.prod.yml --env-file .env down -v
 
 ## Deploy nativo na Vertra Cloud
 
-A Vertra Cloud não executa `docker-compose.yml` como um stack. O arquivo `vertracloud.template.yaml` desta branch é o manifesto nativo (decisão em `docs/adr/9008-vertra-cloud-template.md`): ele cria os dois serviços como apps Vertra, cada um rodando como UID 1000, sem root, com `/app` como único disco persistente e os bancos em `/app/data`.
+A Vertra Cloud não executa `docker-compose.yml` como um stack nem compartilha um volume entre apps independentes. O arquivo `vertracloud.template.yaml` desta branch é o manifesto nativo (decisão em `docs/adr/9010-vertra-unified-service.md`): ele cria **um único serviço `talos`** como app Vertra, rodando como UID 1000, sem root, com `/app` como disco persistente e os dados em `/app/data`.
 
 Decisões do manifesto:
 
-- O app é um serviço Bun compilado para `talos-server` no build, não uma imagem Docker customizada. Isso evita a regra da Vertra que recusa `VOLUME` em `/app` em Dockerfiles e mantém o runtime próximo ao medido no compose.
-- O gateway é um serviço Go compilado de `gateway/whatsmeow`.
-- Os dois serviços escutam na porta 80 porque a Vertra exige essa porta para apps web; `PORT`, `HOST` e `NODE_ENV` não são declarados em `env` porque a plataforma reserva esses nomes.
-- `TALOS_SECRET` e `WHATSAPP_GATEWAY_KEY` são gerados uma vez pela plataforma e compartilhados apenas entre os dois serviços.
-- O gateway fica publicado na web porque a comunicação app-para-app da Vertra usa URL pública. As rotas de sessão/envio exigem `apikey`; `/health` é o único endpoint público sem segredo. Tokens de instância e segredos de webhook não aparecem em paths porque o Analytics da Vertra mostra rotas: as rotas de instância usam o hash SHA-256 do token e o webhook usa path fixo com credencial derivada da chave em header.
-- Cada serviço publicado precisa de no mínimo 512 MB reservados na Vertra. O valor recomendado do app no template é 3584 MB para que até um deploy aceito com os padrões do painel termine a primeira compilação; depois do boot ele é reduzido para 512 MB, e a stack reserva 1024 MB no total embora o consumo real medido seja ~142 MiB.
-- A primeira compilação do front-end é mais alta que o runtime: `vite build --mode vertra` teve pico de 3.150.088 KiB e passou em um cgroup de 3584 MB com 3 vCPUs. Por isso o deploy inicial abaixo usa 3584 MB para `talos` e 512 MB para `whatsmeow`; depois do boot o app é reduzido para 512 MB. O build também gera o runner e o instalador de computadores servidos pelo app.
-- O app e o gateway têm discos `/app` separados. Isso é suficiente: mídia enviada ao WhatsApp trafega por multipart HTTP; o compartilhamento de filesystem do compose é apenas uma otimização local.
+- O serviço é um runtime Bun nativo (`source.type: code`), não uma imagem Docker customizada. Isso evita depender de `VOLUME` em Dockerfile, que a Vertra ignora, e mantém o runtime próximo ao medido no compose.
+- O build compila o servidor TALOS como `/app/talos-server` e o gateway whatsmeow como `/app/whatsmeow-gateway`. O binário Go é estático e usa SQLite em Go puro.
+- Em runtime, apenas o servidor TALOS é publicado. Ele escuta na porta 80 porque a Vertra exige essa porta para apps web; `PORT=80` é definido no próprio comando `start`.
+- O servidor inicia e supervisiona o gateway como processo filho porque `WHATSAPP_GATEWAY_EXECUTABLE=/app/whatsmeow-gateway`. O gateway escuta somente em `127.0.0.1:8080`; não existe um segundo app Vertra nem uma URL pública do gateway.
+- Core e gateway compartilham o mesmo `/app/data`: `talos.db`, `whatsapp.db` e `files/` ficam no mesmo filesystem persistente. O manifesto não precisa declarar volume: `/app/data` é uma pasta dentro de `/app`, que é o disco persistente documentado da plataforma.
+- `WHATSAPP_GATEWAY_URL=http://127.0.0.1:8080` e `WHATSAPP_HOOK_URL=http://127.0.0.1:80` mantêm a comunicação interna em loopback. O gateway nunca depende da URL pública para devolver eventos ao core.
+- `PORT`, `HOST`, `NODE_ENV`, `HOME`, `USER` e `PATH` não são declarados em `env` porque a plataforma controla esses nomes. O gateway recebe apenas as variáveis necessárias no ambiente explícito criado pelo supervisor.
+- `zero_downtime` fica travado em `off`: duas cópias simultâneas poderiam abrir duas sessões do mesmo número de WhatsApp e dois escritores sobre os mesmos SQLite. `rollback.with_data: required` faz o rollback restaurar código e `/app` juntos, evitando código antigo sobre um schema SQLite mais novo.
 
-### Primeira criação do template
+### Validação do serviço unificado executada
 
-Instale a CLI e autentique-se com uma API key da Vertra com escopos `templates:read`, `templates:write`, `templates:deploy` e `apps:write` (este último para reduzir a RAM depois do build). A conta precisa de um plano que permita criar templates privados (Pro ou superior, segundo a regra atual da Vertra); usar um template já criado não exige recriá-lo:
+O mesmo caminho do template foi executado localmente com os binários compilados por `scripts/vertra-build.sh`, usando um diretório temporário no lugar de `/app/data` e portas loopback altas:
+
+| Verificação | Resultado |
+| --- | --- |
+| Build completo | exit 0; `talos-server` 123 MB e `whatsmeow-gateway` 19 MB |
+| Build sem Go no `PATH` | toolchain Go 1.27.5 baixado, SHA-256 verificado e build completo exit 0 |
+| Boot inicial | migrations SQLite aplicadas; servidor e gateway embutido entraram em execução |
+| `GET /api/health` do core | HTTP 200, `database: ok` |
+| `GET /health` do gateway loopback | HTTP 200 |
+| `GET /status` com `apikey` | HTTP 200, `state: disconnected` |
+| `GET /qr` com `apikey` | HTTP 200 |
+| Stop do core | gateway filho também encerrou; nenhum processo ficou escutando |
+| Restart no mesmo diretório | `talos.db` e `whatsapp.db` continuaram presentes; core, `/status` e `/qr` voltaram com HTTP 200 |
+| Memória após restart | 191.942.656 bytes de RSS total (183,1 MiB; 135.700.480 bytes/129,4 MiB anônimos) |
+
+### Variáveis obrigatórias
+
+| Variável | Como é definida | Uso |
+| --- | --- | --- |
+| `TALOS_SECRET` | Segredo `talos_secret` gerado pela plataforma | Segredo mestre do TALOS. Nunca commitar um valor literal. |
+| `WHATSAPP_GATEWAY_KEY` | Segredo `whatsapp_gateway_key` gerado pela plataforma | Chave compartilhada entre core e gateway dentro do serviço. |
+| `PORT` | Não declarada no template; o `start` usa `PORT=80 ./talos-server` | Porta pública exigida pela Vertra. Nome reservado pela plataforma. |
+
+As demais variáveis do serviço já vêm no manifesto. `PUBLIC_URL` usa `{{app.url}}`; `DATABASE_URL`, `FILES_DIR`, `WHATSAPP_GATEWAY_URL`, `WHATSAPP_HOOK_URL` e `WHATSAPP_GATEWAY_DATA_DIR` apontam para os caminhos internos corretos.
+
+### Passo a passo no painel da Vertra
+
+Pré-requisitos: conta com permissão para criar templates privados (plano que inclua imagens Docker personalizadas, conforme a regra atual da Vertra), o GitHub App da Vertra instalado com acesso ao repositório `Personed/TALOS` e pelo menos 3584 MB de memória livre para o primeiro build.
+
+1. Na área **Templates** do painel, crie um template privado a partir do repositório `Personed/TALOS` ou vincule esse repositório a um template já criado. O manifesto está na raiz como `vertracloud.template.yaml`; use a branch `main` depois que este PR for mergeado.
+2. Confirme que a versão exibida é `1.1.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes, publique/adicione uma nova versão antes de fazer deploy.
+3. Clique em usar/fazer deploy do template e nomeie a instalação, por exemplo `talos`.
+4. No serviço `talos`, mantenha **3584 MB** de RAM no primeiro deploy. Esse valor é só para o build inicial do front-end; o runtime medido é muito menor.
+5. Deixe `talos_secret` e `whatsapp_gateway_key` serem gerados pela plataforma. Se o painel pedir valores, gere segredos novos e longos; não reutilize senhas nem cole esses valores no código.
+6. Confirme o deploy e acompanhe os eventos até o serviço ficar verde. O build baixa/compila dependências, compila o gateway Go, gera os assets web e compila `talos-server`.
+7. Quando o primeiro boot terminar com sucesso, abra a configuração do app `talos` e reduza a RAM para **512 MB**, o mínimo da Vertra para um app publicado. Em uma atualização futura que troque código, aumente para 3584 MB antes do build e reduza novamente depois.
+8. Abra a URL pública do serviço `talos` exibida nos outputs/painel, crie a primeira conta e conecte o número em **Canais → WhatsApp**. O QR Code, status e logout aparecem na própria interface; como o gateway é loopback-only, não há endpoint público separado de `/status` ou `/qr` na Vertra.
+
+Validação externa mínima depois do deploy:
 
 ```sh
-curl -fsSL https://cli.vertracloud.app/install | sh
-export VERTRA_API_KEY='cole-sua-api-key-aqui'
+curl -i https://<endereco-do-app>/api/health
 ```
 
-Na raiz desta branch/repositório:
+O resultado deve ser HTTP 200. O status do WhatsApp deve ser verificado autenticado na interface do TALOS, não por uma URL pública do gateway.
+
+### Comando exato de deploy pela API
+
+O painel é o caminho recomendado. Para automação, depois que o template `talos-whatsapp` existir na conta:
 
 ```sh
-vertra template validate .
-vertra template create . --changelog "TALOS SQLite + whatsmeow"
-```
-
-Depois, para atualizações do mesmo template:
-
-```sh
-vertra template create . --template talos-talos --changelog "Atualização do TALOS"
-```
-
-### Comando exato de deploy
-
-Depois que o template existir na conta:
-
-```sh
-curl -X POST "https://api.vertracloud.app/v1/templates/talos-talos/deploy" \
+curl -X POST "https://api.vertracloud.app/v1/templates/talos-whatsapp/deploy" \
   -H "Authorization: Bearer $VERTRA_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{
     "name": "talos",
     "services": {
-      "talos": { "ram": 3584 },
-      "whatsmeow": { "ram": 512 }
+      "talos": { "ram": 3584 }
     }
   }'
 ```
@@ -138,7 +163,7 @@ curl -N "https://api.vertracloud.app/v1/template-deploys/<job-id>/events" \
   -H "Accept: text/event-stream"
 ```
 
-Quando o job terminar com `succeeded`, reduza o app de volta ao envelope de runtime. O build já foi concluído; 512 MB é o mínimo da Vertra para um app publicado na web:
+Quando o job terminar com `succeeded`, reduza o app para o envelope de runtime. O build já foi concluído; 512 MB é o mínimo da Vertra para um app publicado na web:
 
 ```sh
 curl -fsSL "https://api.vertracloud.app/v1/template-deploys/<job-id>" \
@@ -150,12 +175,32 @@ curl -X PATCH "https://api.vertracloud.app/v1/apps/$APP_ID/config" \
   -d '{"ram":512}'
 ```
 
-Sem `jq`, copie o `resource_id` do recurso `service_id=talos` no painel ou na resposta do job. O deploy inicial com 3584+512 MB precisa de 4096 MB livres no momento do build; depois dessa redução a stack reserva 1024 MB. Em uma atualização futura que troque o código, aumente `talos` novamente para 3584 MB antes do deploy e reduza para 512 MB depois.
+Sem `jq`, copie o `resource_id` do recurso `service_id=talos` no painel ou na resposta do job. O deploy inicial precisa de 3584 MB livres no momento do build; depois da redução a instalação reserva 512 MB. Em uma atualização futura que troque o código, aumente `talos` novamente para 3584 MB antes do deploy e reduza para 512 MB depois.
 
-Abra a URL de `talos` mostrada nos outputs/painel, crie a primeira conta e conecte o WhatsApp em **Canais → WhatsApp**. O QR Code e o status aparecem na própria interface; o botão **Desconectar WhatsApp** usa a rota de logout do gateway.
+### Criar ou atualizar o template pela CLI
+
+Como alternativa ao painel, instale a CLI e autentique-se com uma API key da Vertra com escopos `templates:read`, `templates:write`, `templates:deploy` e `apps:write` (este último para reduzir a RAM depois do build):
+
+```sh
+curl -fsSL https://cli.vertracloud.app/install | sh
+export VERTRA_API_KEY='cole-sua-api-key-aqui'
+```
+
+Na raiz desta branch/repositório:
+
+```sh
+vertra template validate .
+vertra template create . --changelog "TALOS SQLite + whatsmeow unificado"
+```
+
+Depois, para atualizações do mesmo template:
+
+```sh
+vertra template create . --template talos-whatsapp --changelog "Atualização do TALOS"
+```
 
 ## Limites conhecidos desta validação
 
 - O boot compose foi validado de ponta a ponta nesta branch.
-- O manifesto Vertra foi validado contra o JSON Schema oficial (`/templates/schema/v1.json`), e o build web passou em cgroup local de 3584 MB/3 vCPUs, mas o template não foi deployado em uma conta Vertra real nesta sessão.
-- O Dockerfile principal continua sendo o caminho do compose/host Docker. O deploy nativo Vertra usa os runtimes Bun/Go do template, não esse Dockerfile.
+- O manifesto Vertra foi validado contra o JSON Schema oficial (`/templates/schema/v1.json`), e o build web já passou em cgroup local de 3584 MB/3 vCPUs, mas o template não foi deployado em uma conta Vertra real nesta sessão.
+- O Dockerfile principal continua sendo o caminho do compose/host Docker. O deploy nativo Vertra usa o runtime Bun do template e o toolchain Go temporário do build, não esse Dockerfile.

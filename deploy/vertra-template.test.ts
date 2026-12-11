@@ -1,0 +1,52 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve(import.meta.dir, "..");
+const template = readFileSync(resolve(root, "vertracloud.template.yaml"), "utf8");
+const serviceNames = [...template.matchAll(/^ {2}([a-z0-9-]+):\n {4}source:/gm)].map(([, name]) => name);
+
+describe("Vertra unified-service template", () => {
+  test("keeps /app/data writable by uid 1000 in the Docker runtime", () => {
+    const dockerfile = readFileSync(resolve(root, "Dockerfile"), "utf8");
+    const dataDir = dockerfile.indexOf("RUN install -d -o bun -g bun /app/data /app/data/files");
+    const user = dockerfile.indexOf("USER bun");
+    expect(dataDir).toBeGreaterThanOrEqual(0);
+    expect(user).toBeGreaterThan(dataDir);
+    expect(dockerfile).toContain('VOLUME ["/app/data"]');
+  });
+
+  test("is one Bun service with the embedded gateway sharing /app/data over loopback", () => {
+    expect(serviceNames).toEqual(["talos"]);
+    expect(template).toContain("source: { type: code, path: . }");
+    expect(template).toContain("language: bun");
+    expect(template).toContain("web: required");
+    for (const line of [
+      "DATABASE_URL: sqlite:////app/data/talos.db",
+      "FILES_DIR: /app/data/files",
+      "WHATSAPP_GATEWAY_URL: http://127.0.0.1:8080",
+      "WHATSAPP_HOOK_URL: http://127.0.0.1:80",
+      "WHATSAPP_GATEWAY_EXECUTABLE: /app/whatsmeow-gateway",
+      "WHATSAPP_GATEWAY_DATA_DIR: /app/data",
+      'WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"',
+    ]) {
+      expect(template).toContain(line);
+    }
+    expect(template).toContain("secrets: [talos_secret, whatsapp_gateway_key]");
+  });
+
+  test("leaves Vertra-owned runtime variables to the platform and binds only the published service", () => {
+    const env = template.split("    env:\n")[1]?.split("\n    healthcheck:")[0] ?? "";
+    expect(env).not.toMatch(/^ {6}(PORT|HOST|NODE_ENV|HOME|USER|PATH):/m);
+    expect(template).toContain("start: PORT=80 ./talos-server");
+    expect(template).toContain("build: sh scripts/vertra-build.sh");
+  });
+
+  test("builds the gateway where the service starts it and verifies the fallback Go toolchain", () => {
+    const build = readFileSync(resolve(root, "scripts/vertra-build.sh"), "utf8");
+    expect(build).toContain("gateway_out=$" + "{2:-/app/whatsmeow-gateway}");
+    expect(build).toContain("go_version=1.27.5");
+    expect(build).toContain("sha256sum -c -");
+    expect(build).toContain("CGO_ENABLED=0");
+  });
+});

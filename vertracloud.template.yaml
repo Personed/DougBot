@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=https://docs.vertracloud.app/templates/schema/v1.json
 id: talos-whatsapp
-version: 1.0.0
+version: 1.1.0
 name:
   pt-br: TALOS + WhatsApp
   en: TALOS + WhatsApp
   es: TALOS + WhatsApp
 description:
-  pt-br: Workspace de agentes com SQLite embarcado e gateway WhatsApp whatsmeow, sem PostgreSQL, Redis ou Evolution API.
-  en: Agent workspace with embedded SQLite and the whatsmeow WhatsApp gateway, without PostgreSQL, Redis or Evolution API.
-  es: Workspace de agentes con SQLite embebido y gateway WhatsApp whatsmeow, sin PostgreSQL, Redis ni Evolution API.
+  pt-br: Workspace de agentes com SQLite e gateway WhatsApp whatsmeow no mesmo serviço, sem PostgreSQL, Redis ou Evolution API.
+  en: Agent workspace with embedded SQLite and the whatsmeow gateway in one service, without PostgreSQL, Redis or Evolution API.
+  es: Workspace de agentes con SQLite y gateway whatsmeow en un servicio, sin PostgreSQL, Redis ni Evolution API.
 category: ai-agents
 tags: [ai-agents, whatsapp, sqlite, bun, go]
 links:
@@ -35,30 +35,17 @@ services:
       RUN_MIGRATIONS_ON_BOOT: "true"
       TALOS_SECRET: "{{secrets.talos_secret}}"
       PUBLIC_URL: "{{app.url}}"
-      WHATSAPP_GATEWAY_URL: "{{services.whatsmeow.url}}"
-      WHATSAPP_HOOK_URL: "{{app.url}}"
+      WHATSAPP_GATEWAY_URL: http://127.0.0.1:8080
+      WHATSAPP_HOOK_URL: http://127.0.0.1:80
       WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"
+      WHATSAPP_GATEWAY_EXECUTABLE: /app/whatsmeow-gateway
+      WHATSAPP_GATEWAY_DATA_DIR: /app/data
       BUN_JSC_useJIT: "0"
     healthcheck: { path: /api/health, timeout: 300 }
-
-  whatsmeow:
-    source: { type: code, path: gateway/whatsmeow }
-    language: go
-    runtime_version: recommended
-    main: main.go
-    build: go build -trimpath -ldflags='-s -w' -o whatsmeow-gateway .
-    start: ./whatsmeow-gateway
-    ram: { min: 512, recommended: 512, max: 512 }
-    web: required
-    env:
-      DATA_DIR: /app/data
-      WHATSAPP_DB: /app/data/whatsapp.db
-      WHATSAPP_MEDIA_ROOT: /app/data/files
-      WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"
-      LISTEN_ADDR: ":80"
-      GOGC: "20"
-      GOMEMLIMIT: 180MiB
-    healthcheck: { path: /health, timeout: 120 }
+    deploy:
+      zero_downtime: { default: "off", locked: true }
+      auto_rollback: { default: true }
+      rollback: { with_data: required }
 
 outputs:
   - label:
@@ -67,7 +54,10 @@ outputs:
       es: Dirección de TALOS
     value: "{{services.talos.url}}"
   - label:
-      pt-br: Gateway WhatsApp (protegido por chave)
-      en: WhatsApp gateway (key protected)
-      es: Gateway WhatsApp (protegido por clave)
-    value: "{{services.whatsmeow.url}}"
+      pt-br: WhatsApp
+      en: WhatsApp
+      es: WhatsApp
+    value:
+      pt-br: "O gateway whatsmeow roda dentro do mesmo serviço e não é publicado; conecte o número em Canais → WhatsApp."
+      en: "The whatsmeow gateway runs inside the same service and is not published; connect the number in Channels → WhatsApp."
+      es: "El gateway whatsmeow se ejecuta dentro del mismo servicio y no se publica; conecte el número en Canales → WhatsApp."
