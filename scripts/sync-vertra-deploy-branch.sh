@@ -78,6 +78,19 @@ fi
 find "$worktree" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf -- {} +
 tar -xf "$tmp/source.tar" -C "$worktree"
 
+# The source manifest cannot know the commit's asset name before CI runs. The workflow passes the commit-pinned
+# download URL, so each generated deployment branch keeps installing the binaries built from exactly that source commit.
+if [ -z "${TALOS_PREBUILT_URL:-}" ]; then
+  echo "TALOS_PREBUILT_URL must name the verified release asset built from this commit" >&2
+  exit 1
+fi
+escaped_prebuilt_url=$(printf '%s' "$TALOS_PREBUILT_URL" | sed 's/[\\&|]/\\&/g')
+if ! grep -q '^      TALOS_PREBUILT_URL:' "$worktree/vertracloud.template.yaml"; then
+  echo "vertracloud.template.yaml does not declare TALOS_PREBUILT_URL" >&2
+  exit 1
+fi
+sed -i "s|^      TALOS_PREBUILT_URL:.*$|      TALOS_PREBUILT_URL: $escaped_prebuilt_url|" "$worktree/vertracloud.template.yaml"
+
 for required in \
   package.json \
   bun.lock \

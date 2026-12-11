@@ -35,6 +35,7 @@ describe("Vertra unified-service template", () => {
       "WHATSAPP_GATEWAY_EXECUTABLE: /app/whatsmeow-gateway",
       "WHATSAPP_GATEWAY_DATA_DIR: /app/data",
       'WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"',
+      "TALOS_PREBUILT_URL: https://github.com/Personed/TALOS/releases/download/vertra-latest/talos-vertra-prebuilt-linux-x64.tar.gz",
     ]) {
       expect(template).toContain(line);
     }
@@ -46,12 +47,19 @@ describe("Vertra unified-service template", () => {
     expect(env).not.toMatch(/^ {6}(PORT|HOST|NODE_ENV|HOME|USER|PATH):/m);
     expect(template).toContain("start: PORT=80 ./talos-server");
     expect(template).toContain("build: sh scripts/vertra-build.sh");
+    expect(template).toContain("version: 1.4.0");
+    expect(template).toContain("ram: { min: 512, recommended: 1024, max: 2048 }");
   });
 
-  test("builds the gateway where the service starts it and verifies the fallback Go toolchain", () => {
+  test("installs a verified prebuilt before the local compile path, keeping the fallback toolchain pinned", () => {
     const build = readFileSync(resolve(root, "scripts/vertra-build.sh"), "utf8");
     expect(build).toContain("gateway_out=$" + "{2:-/app/whatsmeow-gateway}");
+    expect(build.indexOf("TALOS_PREBUILT_URL")).toBeLessThan(build.indexOf("go_bin=$(command -v go || true)"));
+    expect(build).toContain("$TALOS_PREBUILT_URL.sha256");
+    expect(build).toContain('sha256sum "$archive"');
+    expect(build).toContain("exit 0");
     expect(build).toContain("go_version=1.27.5");
+    expect(build).toContain("host_go_minor");
     expect(build).toContain("sha256sum -c -");
     expect(build).toContain("CGO_ENABLED=0");
   });
@@ -59,12 +67,30 @@ describe("Vertra unified-service template", () => {
   test("keeps deploy/vertra generation wired to main without force-pushing the artifact", () => {
     const workflow = readFileSync(resolve(root, ".github/workflows/vertra-deploy.yml"), "utf8");
     expect(workflow).toContain("branches: [main]");
-    expect(workflow).toContain("scripts/sync-vertra-deploy-branch.sh deploy/vertra origin");
+    expect(workflow).toContain(
+      'TALOS_PREBUILT_URL="$VERTRA_PREBUILT_URL" scripts/sync-vertra-deploy-branch.sh deploy/vertra origin',
+    );
     expect(workflow).toContain("contents: write");
     expect(workflow).toContain("cancel-in-progress: false");
+    expect(workflow).toContain("needs: [build]");
+    expect(workflow).toContain("talos-vertra-prebuilt-$" + "{{ github.sha }}-linux-x64.tar.gz");
+    expect(workflow).toContain(
+      "VERTRA_PREBUILT_URL: https://github.com/$" + "{{ github.repository }}/releases/download/vertra-latest/",
+    );
+    expect(workflow).toContain('sha256sum "$VERTRA_PREBUILT_ASSET"');
+    expect(workflow).toContain('gh release upload "$VERTRA_PREBUILT_TAG"');
+    expect(workflow).toContain("Verify the published asset URL and checksum");
+    expect(workflow).toContain("Prune superseded prebuilt assets");
+    expect(workflow).toContain("keep=5");
+    expect(workflow).toContain("--clobber");
+
+    const ci = readFileSync(resolve(root, ".github/workflows/ci.yml"), "utf8");
+    expect(ci).toContain('tags: ["v[0-9]*"]');
 
     const sync = readFileSync(resolve(root, "scripts/sync-vertra-deploy-branch.sh"), "utf8");
     expect(sync).toContain("--exclude-from=.vertraignore");
+    expect(sync).toContain("TALOS_PREBUILT_URL");
+    expect(sync).toContain("escaped_prebuilt_url");
     expect(sync).toContain("95000000");
     expect(sync).not.toContain("push --force");
     expect(sync).not.toContain("--force-with-lease");

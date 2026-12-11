@@ -16,8 +16,15 @@ test("sync-vertra-deploy-branch publishes only the lean archive tree and is idem
     const bare = join(temp, "remote.git");
     runGit(["init", "--bare", bare], temp);
     const script = resolve(root, "scripts/sync-vertra-deploy-branch.sh");
+    const prebuiltUrl =
+      "https://github.com/Personed/TALOS/releases/download/vertra-latest/talos-vertra-prebuilt-testsha-linux-x64.tar.gz";
     const runSync = () =>
-      execFileSync(script, ["deploy/vertra-test", bare], { cwd: root, encoding: "utf8", timeout: 60_000 });
+      execFileSync(script, ["deploy/vertra-test", bare], {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 60_000,
+        env: { ...process.env, TALOS_PREBUILT_URL: prebuiltUrl },
+      });
 
     expect(runSync()).toContain("deploy/vertra-test synced from");
     expect(runSync()).toContain("deploy/vertra-test already matches");
@@ -56,6 +63,9 @@ test("sync-vertra-deploy-branch publishes only the lean archive tree and is idem
       temp,
     ).trim();
     expect(finalLine.split(/\s+/)).toHaveLength(2);
+
+    const generatedTemplate = runGit(["--git-dir", bare, "show", "deploy/vertra-test:vertracloud.template.yaml"], temp);
+    expect(generatedTemplate).toContain(`TALOS_PREBUILT_URL: ${prebuiltUrl}`);
 
     const listing = runGit(["--git-dir", bare, "ls-tree", "-r", "--name-only", "deploy/vertra-test"], temp);
     const files = new Set(listing.split("\n").filter(Boolean));

@@ -1,7 +1,7 @@
 name: CI
 
 # All verification runs here: on every pull request (when it opens and on each push to it, drafts included),
-# every push to main, every `v*` release tag, and on demand (`gh workflow run CI --ref <branch>` or "Run
+# every push to main, every numeric `v*` release tag, and on demand (`gh workflow run CI --ref <branch>` or "Run
 # workflow" in Actions). The pull request's run gives it the "CI result" check main requires. A branch with
 # no pull request starts nothing by itself.
 #
@@ -24,7 +24,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["v[0-9]*"]
   workflow_dispatch:
     inputs:
       scope:
@@ -242,7 +242,7 @@ jobs:
           bun run check:migrations
       - name: Deploy and backup scripts
         if: success() || failure()
-        run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts ./deploy/vertra-template.test.ts ./deploy/vertra-deploy-branch.test.ts
+        run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts ./deploy/vertra-template.test.ts ./deploy/vertra-deploy-branch.test.ts ./deploy/vertra-prebuilt.test.ts
       # GitHub's log storage sometimes loses logs; keep the errors as an artifact and in the summary.
       - name: Keep errors
         if: always()

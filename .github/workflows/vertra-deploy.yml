@@ -3,7 +3,8 @@ name: Vertra deploy branch
 # Vertra's GitHub-linked template path downloads the repository branch archive before applying packaging ignores.
 # Keep deploy/vertra as a generated lean branch whose tree is already the service archive; main keeps the full
 # monorepo, tests and development apps. The sync never force-pushes: each generated commit has the previous deploy
-# commit as its parent when that branch already exists.
+# commit as its parent when that branch already exists. Vertra Starter instances are too small for the Bun/Go compile,
+# so the heavy binaries and web assets are built here first and the service build only downloads their verified tarball.
 on:
   push:
     branches: [main]
@@ -16,9 +17,98 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  VERTRA_PREBUILT_TAG: vertra-latest
+  VERTRA_PREBUILT_ASSET: talos-vertra-prebuilt-${{ github.sha }}-linux-x64.tar.gz
+  VERTRA_PREBUILT_URL: https://github.com/${{ github.repository }}/releases/download/vertra-latest/talos-vertra-prebuilt-${{ github.sha }}-linux-x64.tar.gz
+
 jobs:
+  build:
+    name: Build precompiled Vertra assets
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Compile the server, gateway and web assets
+        run: |
+          mkdir -p "$RUNNER_TEMP/vertra-bin"
+          sh scripts/vertra-build.sh "$RUNNER_TEMP/vertra-bin/talos-server" "$RUNNER_TEMP/vertra-bin/whatsmeow-gateway"
+      - name: Package and checksum the prebuilt tarball
+        run: |
+          payload="$RUNNER_TEMP/vertra-prebuilt-payload"
+          package="$RUNNER_TEMP/vertra-prebuilt-package"
+          rm -rf "$payload" "$package"
+          mkdir -p "$payload/apps/web" "$package"
+          cp "$RUNNER_TEMP/vertra-bin/talos-server" "$payload/talos-server"
+          cp "$RUNNER_TEMP/vertra-bin/whatsmeow-gateway" "$payload/whatsmeow-gateway"
+          cp -a apps/web/dist "$payload/apps/web/dist"
+          tar -czf "$package/$VERTRA_PREBUILT_ASSET" -C "$payload" .
+          cd "$package"
+          sha256sum "$VERTRA_PREBUILT_ASSET" > "$VERTRA_PREBUILT_ASSET.sha256"
+          ls -lh "$VERTRA_PREBUILT_ASSET" "$VERTRA_PREBUILT_ASSET.sha256"
+      - name: Publish the commit-pinned prebuilt release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$VERTRA_PREBUILT_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$VERTRA_PREBUILT_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "TALOS Vertra prebuilt binaries" \
+              --notes "Commit-pinned linux-x64 build assets used by the Vertra deployment template. Each asset name contains the source commit, so a generated deploy branch keeps pointing at the binaries built from that commit."
+          fi
+          gh release upload "$VERTRA_PREBUILT_TAG" \
+            "$RUNNER_TEMP/vertra-prebuilt-package/$VERTRA_PREBUILT_ASSET" \
+            "$RUNNER_TEMP/vertra-prebuilt-package/$VERTRA_PREBUILT_ASSET.sha256" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Verify the published asset URL and checksum
+        run: |
+          verify="$RUNNER_TEMP/vertra-prebuilt-verify"
+          rm -rf "$verify"
+          mkdir -p "$verify"
+          for attempt in 1 2 3 4 5; do
+            if curl -fsSL -o "$verify/$VERTRA_PREBUILT_ASSET" "$VERTRA_PREBUILT_URL" &&
+              curl -fsSL -o "$verify/$VERTRA_PREBUILT_ASSET.sha256" "$VERTRA_PREBUILT_URL.sha256"; then
+              expected=$(awk 'NR == 1 { print $1 }' "$verify/$VERTRA_PREBUILT_ASSET.sha256")
+              actual=$(sha256sum "$verify/$VERTRA_PREBUILT_ASSET" | awk '{ print $1 }')
+              if [ "$actual" = "$expected" ]; then
+                echo "published asset verified at $VERTRA_PREBUILT_URL"
+                exit 0
+              fi
+            fi
+            if [ "$attempt" -lt 5 ]; then sleep 5; fi
+          done
+          echo "the published prebuilt asset URL or checksum is not valid" >&2
+          exit 1
+      # Every asset carries a 100 MB-class Bun runtime. Keep the current commit and four rollback candidates;
+      # older pairs are pruned so the rolling release does not grow without bound.
+      - name: Prune superseded prebuilt assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          keep=5
+          count=0
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERTRA_PREBUILT_TAG" \
+            --jq '.assets | sort_by(.created_at) | reverse | .[].name' |
+            while IFS= read -r name; do
+              case "$name" in
+                talos-vertra-prebuilt-*linux-x64.tar.gz) ;;
+                *) continue ;;
+              esac
+              count=$((count + 1))
+              if [ "$count" -le "$keep" ]; then continue; fi
+              echo "pruning old prebuilt asset pair: $name"
+              gh release delete-asset "$VERTRA_PREBUILT_TAG" "$name" --repo "$GITHUB_REPOSITORY" --yes </dev/null ||
+                echo "::warning::could not delete old prebuilt asset $name"
+              gh release delete-asset "$VERTRA_PREBUILT_TAG" "$name.sha256" --repo "$GITHUB_REPOSITORY" --yes </dev/null || true
+            done
+
   sync:
     name: Sync deploy/vertra
+    needs: [build]
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
@@ -26,4 +116,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Generate and push the lean deployment branch
-        run: scripts/sync-vertra-deploy-branch.sh deploy/vertra origin
+        run: TALOS_PREBUILT_URL="$VERTRA_PREBUILT_URL" scripts/sync-vertra-deploy-branch.sh deploy/vertra origin
