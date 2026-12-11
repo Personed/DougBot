@@ -1,0 +1,29 @@
+name: Vertra deploy branch
+
+# Vertra's GitHub-linked template path downloads the repository branch archive before applying packaging ignores.
+# Keep deploy/vertra as a generated lean branch whose tree is already the service archive; main keeps the full
+# monorepo, tests and development apps. The sync never force-pushes: each generated commit has the previous deploy
+# commit as its parent when that branch already exists.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vertra-deploy-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync deploy/vertra
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Generate and push the lean deployment branch
+        run: scripts/sync-vertra-deploy-branch.sh deploy/vertra origin

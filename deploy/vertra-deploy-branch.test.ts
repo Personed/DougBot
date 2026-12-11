@@ -1,0 +1,52 @@
+import { expect, test } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const root = resolve(import.meta.dir, "..");
+
+function runGit(args: string[], cwd: string): string {
+  return execFileSync("git", args, { cwd, encoding: "utf8", timeout: 60_000 });
+}
+
+test("sync-vertra-deploy-branch publishes only the lean archive tree and is idempotent", () => {
+  const temp = mkdtempSync(join(tmpdir(), "vertra-deploy-branch-test-"));
+  try {
+    const bare = join(temp, "remote.git");
+    runGit(["init", "--bare", bare], temp);
+    const script = resolve(root, "scripts/sync-vertra-deploy-branch.sh");
+    const runSync = () =>
+      execFileSync(script, ["deploy/vertra-test", bare], { cwd: root, encoding: "utf8", timeout: 60_000 });
+
+    expect(runSync()).toContain("deploy/vertra-test synced from");
+    expect(runSync()).toContain("deploy/vertra-test already matches");
+
+    const listing = runGit(["--git-dir", bare, "ls-tree", "-r", "--name-only", "deploy/vertra-test"], temp);
+    const files = new Set(listing.split("\n").filter(Boolean));
+    expect(files.size).toBeGreaterThan(4000);
+    for (const required of [
+      "package.json",
+      "bun.lock",
+      "vertracloud.template.yaml",
+      "scripts/vertra-build.sh",
+      "gateway/whatsmeow/main.go",
+      "apps/server/src/main.ts",
+      "docs/legal/terms.en.md",
+    ]) {
+      expect(files.has(required)).toBe(true);
+    }
+    for (const excluded of [
+      ".github/workflows/ci.yml",
+      "apps/mobile/package.json",
+      "apps/desktop/package.json",
+      "apps/extension/package.json",
+      "apps/server/test/harness.ts",
+      "packages/db/migrations/0000_init.sql",
+    ]) {
+      expect(files.has(excluded)).toBe(false);
+    }
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}, 120_000);
