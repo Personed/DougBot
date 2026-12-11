@@ -1,10 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dir, "..");
 const template = readFileSync(resolve(root, "vertracloud.template.yaml"), "utf8");
 const serviceNames = [...template.matchAll(/^ {2}([a-z0-9-]+):\n {4}source:/gm)].map(([, name]) => name);
+
+function gitFiles(args: string[]): string[] {
+  const listed = Bun.spawnSync(["git", "ls-files", "-z", ...args], { cwd: root, stdout: "pipe", stderr: "pipe" });
+  if (!listed.success) throw new Error(`git ls-files failed: ${listed.stderr.toString()}`);
+  return new TextDecoder().decode(listed.stdout).split("\0").filter(Boolean);
+}
 
 describe("Vertra unified-service template", () => {
   test("keeps /app/data writable by uid 1000 in the Docker runtime", () => {
@@ -48,5 +54,40 @@ describe("Vertra unified-service template", () => {
     expect(build).toContain("go_version=1.27.5");
     expect(build).toContain("sha256sum -c -");
     expect(build).toContain("CGO_ENABLED=0");
+  });
+
+  test("keeps the uncompressed code-service archive below Vertra's 100 MB ceiling", () => {
+    expect(existsSync(resolve(root, ".vertraignore"))).toBe(true);
+    const tracked = gitFiles([]);
+    const ignored = new Set(gitFiles(["-c", "-i", "--exclude-from=.vertraignore"]));
+    for (const path of [
+      "apps/desktop/package.json",
+      "apps/extension/package.json",
+      "apps/mobile/package.json",
+      "apps/server/test/harness.ts",
+      "packages/db/migrations/0000_init.sql",
+      "packages/i18n/src/locales/es.source.json",
+    ]) {
+      expect(ignored.has(path)).toBe(true);
+    }
+
+    const included = tracked.filter((path) => !ignored.has(path));
+    if (!included.includes(".vertraignore")) included.push(".vertraignore");
+    for (const path of [
+      "package.json",
+      "bun.lock",
+      "scripts/vertra-build.sh",
+      "gateway/whatsmeow/main.go",
+      "apps/server/src/main.ts",
+      "apps/web/src/legal/text.ts",
+      "docs/legal/terms.en.md",
+      "packages/db/migrations-sqlite/0000_sqlite_baseline.sql",
+      "packages/i18n/src/locales/es.json",
+    ]) {
+      expect(included).toContain(path);
+    }
+
+    const bytes = included.reduce((total, path) => total + statSync(resolve(root, path)).size, 0);
+    expect(bytes).toBeLessThan(95_000_000);
   });
 });
