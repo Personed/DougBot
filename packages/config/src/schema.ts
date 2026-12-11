@@ -1183,6 +1183,20 @@ export const envVars = {
     section: "Chat",
     secret: true,
   },
+  WHATSAPP_GATEWAY_EXECUTABLE: {
+    schema: z.string().regex(/^\//, "must be an absolute path").optional(),
+    description:
+      "Absolute path of a whatsmeow gateway binary this server starts and supervises itself, for one-container deployments. Use it with `WHATSAPP_GATEWAY_URL` on a high loopback port such as `http://127.0.0.1:8080`; without it the gateway is a separate service.",
+    section: "Chat",
+    example: "/app/whatsmeow-gateway",
+  },
+  WHATSAPP_GATEWAY_DATA_DIR: {
+    schema: z.string().regex(/^\//, "must be an absolute path").optional(),
+    description:
+      "Directory the embedded whatsmeow gateway uses for `whatsapp.db`, its media root and temporary files. Only read with `WHATSAPP_GATEWAY_EXECUTABLE`; unset means `/app/data`.",
+    section: "Chat",
+    example: "/app/data",
+  },
   WHATSAPP_HOOK_URL: {
     schema: z.url().optional(),
     description:

@@ -1,6 +1,8 @@
 # 9008. Vertra Cloud template for the small installation
 
-Status: accepted
+Status: superseded by [ADR 9010](9010-vertra-unified-service.md)
+
+This record remains for the platform constraints it identified. Its two-service networking decision is obsolete: the Vertra template now uses one service so the core and gateway share `/app/data` and communicate over loopback.
 
 ## Context
 
