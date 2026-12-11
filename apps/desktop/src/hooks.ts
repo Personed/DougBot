@@ -276,6 +276,13 @@ export function useOpenPrefs() {
 export function usePending<K extends string>() {
   const [pending, setPending] = useState<K | null>(null);
   const running = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const run = useCallback(async (key: K, action: () => Promise<unknown>) => {
     if (running.current) return;
     running.current = true;
@@ -284,7 +291,7 @@ export function usePending<K extends string>() {
       await action();
     } finally {
       running.current = false;
-      setPending(null);
+      if (mounted.current) setPending(null);
     }
   }, []);
   return [pending, run] as const;
