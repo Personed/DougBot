@@ -37,7 +37,7 @@ if [ -z "$go_bin" ]; then
     rm -rf "$go_root" "$archive"
     mkdir -p "$go_root"
     echo "downloading Go $go_version for the whatsmeow gateway build" >&2
-    bun -e 'const [url, out] = process.argv.slice(1); const res = await fetch(url); if (!res.ok) throw new Error(`download failed: ${res.status}`); await Bun.write(out, new Uint8Array(await res.arrayBuffer()))' "$url" "$archive"
+    bun -e 'const [url, out] = process.argv.slice(1); const res = await fetch(url); if (!res.ok) throw new Error("download failed"); await Bun.write(out, new Uint8Array(await res.arrayBuffer()))' "$url" "$archive"
     printf '%s  %s\n' "$go_sha" "$archive" | sha256sum -c -
     tar -C "$go_root" -xzf "$archive"
     rm -f "$archive"
