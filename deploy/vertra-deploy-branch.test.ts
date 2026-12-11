@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -28,9 +28,39 @@ test("sync-vertra-deploy-branch publishes only the lean archive tree and is idem
     ).trim();
     expect(firstLine.split(/\s+/)).toHaveLength(1);
 
+    const clone = join(temp, "artifact-clone");
+    runGit(["clone", "--branch", "deploy/vertra-test", bare, clone], temp);
+    writeFileSync(join(clone, "artifact-marker.txt"), "external");
+    runGit(["-C", clone, "add", "artifact-marker.txt"], temp);
+    runGit(
+      [
+        "-C",
+        clone,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.com",
+        "commit",
+        "-q",
+        "-m",
+        "external artifact change",
+      ],
+      temp,
+    );
+    runGit(["-C", clone, "push", "-q", "origin", "HEAD:deploy/vertra-test"], temp);
+    expect(runSync()).toContain("deploy/vertra-test synced from");
+
+    expect(Number(runGit(["--git-dir", bare, "rev-list", "--count", "deploy/vertra-test"], temp).trim())).toBe(3);
+    const finalLine = runGit(
+      ["--git-dir", bare, "rev-list", "--parents", "-n", "1", "deploy/vertra-test"],
+      temp,
+    ).trim();
+    expect(finalLine.split(/\s+/)).toHaveLength(2);
+
     const listing = runGit(["--git-dir", bare, "ls-tree", "-r", "--name-only", "deploy/vertra-test"], temp);
     const files = new Set(listing.split("\n").filter(Boolean));
     expect(files.size).toBeGreaterThan(4000);
+    expect(files.has("artifact-marker.txt")).toBe(false);
     for (const required of [
       "package.json",
       "bun.lock",
