@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -87,6 +87,27 @@ describe("Vertra prebuilt build path", () => {
       const result = runPrebuilt(`file://${archive}`, run, join(temp, "server"), join(temp, "gateway"));
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("unsafe path");
+    } finally {
+      rmSync(temp, { recursive: true, force: true });
+    }
+  });
+
+  test("refuses a checksummed tarball that contains a symlink", () => {
+    const temp = mkdtempSync(join(tmpdir(), "talos-vertra-prebuilt-link-"));
+    try {
+      const payload = join(temp, "payload");
+      mkdirSync(payload);
+      symlinkSync("/tmp", join(payload, "link"));
+      const archive = join(temp, "linked.tar.gz");
+      execFileSync("tar", ["-czf", archive, "-C", payload, "link"]);
+      const sha256 = execFileSync("sha256sum", [archive], { encoding: "utf8" }).split(/\s+/)[0];
+      writeFileSync(`${archive}.sha256`, `${sha256}  linked.tar.gz\n`);
+      const run = join(temp, "run");
+      mkdirSync(run);
+
+      const result = runPrebuilt(`file://${archive}`, run, join(temp, "server"), join(temp, "gateway"));
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("link or special file");
     } finally {
       rmSync(temp, { recursive: true, force: true });
     }

@@ -84,6 +84,11 @@ if [ -z "${TALOS_PREBUILT_URL:-}" ]; then
   echo "TALOS_PREBUILT_URL must name the verified release asset built from this commit" >&2
   exit 1
 fi
+unsafe_prebuilt_chars="[[:space:]']"
+if [[ ! "$TALOS_PREBUILT_URL" =~ ^https:// ]] || [[ "$TALOS_PREBUILT_URL" =~ $unsafe_prebuilt_chars ]]; then
+  echo "TALOS_PREBUILT_URL must be a whitespace-free https URL without single quotes" >&2
+  exit 1
+fi
 escaped_prebuilt_url=$(printf '%s' "$TALOS_PREBUILT_URL" | sed 's/[\\&|]/\\&/g')
 if ! grep -q '^      TALOS_PREBUILT_URL:' "$worktree/vertracloud.template.yaml"; then
   echo "vertracloud.template.yaml does not declare TALOS_PREBUILT_URL" >&2
@@ -96,7 +101,7 @@ if ! grep -q '^    build: sh scripts/vertra-build.sh$' "$worktree/vertracloud.te
   echo "vertracloud.template.yaml does not use the expected Vertra build command" >&2
   exit 1
 fi
-sed -i "s|^    build: sh scripts/vertra-build.sh$|    build: TALOS_PREBUILT_URL=$escaped_prebuilt_url sh scripts/vertra-build.sh|" "$worktree/vertracloud.template.yaml"
+sed -i "s|^    build: sh scripts/vertra-build.sh$|    build: TALOS_PREBUILT_URL='$escaped_prebuilt_url' sh scripts/vertra-build.sh|" "$worktree/vertracloud.template.yaml"
 
 for required in \
   package.json \

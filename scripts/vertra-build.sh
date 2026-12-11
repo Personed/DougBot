@@ -47,6 +47,10 @@ if [ -n "${TALOS_PREBUILT_URL:-}" ]; then
     echo "the Vertra prebuilt tarball contains an unsafe path" >&2
     exit 1
   fi
+  if [ -n "$(tar -tvzf "$archive" | awk '$1 !~ /^[d-]/ { print; exit }')" ]; then
+    echo "the Vertra prebuilt tarball contains a link or special file" >&2
+    exit 1
+  fi
 
   mkdir "$prebuilt_tmp/root"
   tar -xzf "$archive" -C "$prebuilt_tmp/root"

@@ -32,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Compile the server, gateway and web assets
@@ -56,7 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "$VERTRA_PREBUILT_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release create "$VERTRA_PREBUILT_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            gh release create "$VERTRA_PREBUILT_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
               --title "TALOS Vertra prebuilt binaries" \
               --notes "Commit-pinned linux-x64 build assets used by the Vertra deployment template. Each asset name contains the source commit, so a generated deploy branch keeps pointing at the binaries built from that commit."
           fi

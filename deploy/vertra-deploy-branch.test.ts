@@ -66,7 +66,7 @@ test("sync-vertra-deploy-branch publishes only the lean archive tree and is idem
 
     const generatedTemplate = runGit(["--git-dir", bare, "show", "deploy/vertra-test:vertracloud.template.yaml"], temp);
     expect(generatedTemplate).toContain(`TALOS_PREBUILT_URL: ${prebuiltUrl}`);
-    expect(generatedTemplate).toContain(`build: TALOS_PREBUILT_URL=${prebuiltUrl} sh scripts/vertra-build.sh`);
+    expect(generatedTemplate).toContain(`build: TALOS_PREBUILT_URL='${prebuiltUrl}' sh scripts/vertra-build.sh`);
 
     const listing = runGit(["--git-dir", bare, "ls-tree", "-r", "--name-only", "deploy/vertra-test"], temp);
     const files = new Set(listing.split("\n").filter(Boolean));
