@@ -12,7 +12,7 @@ import type {
   RoutineRun,
   RoutineTarget,
   RoutineTargetInput,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   ROUTINE_HOOK_METHODS,
   useAgentBrain,
@@ -33,14 +33,14 @@ import {
   useRuleParse,
   useScheduleParse,
   useSetRoutineBrain,
-} from "@dougbot/client";
-import { approvalTitle, ownActionName, routineVaultKey, splitOwnActions } from "@dougbot/client/lib/approval-words";
-import { createsRoutinesFor, managesAgent } from "@dougbot/client/lib/audience";
-import { agentThinks } from "@dougbot/client/lib/brain";
-import type { RunStatus } from "@dougbot/client/lib/calendar";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { formatBytes } from "@dougbot/client/lib/files";
+} from "@talos/client";
+import { approvalTitle, ownActionName, routineVaultKey, splitOwnActions } from "@talos/client/lib/approval-words";
+import { createsRoutinesFor, managesAgent } from "@talos/client/lib/audience";
+import { agentThinks } from "@talos/client/lib/brain";
+import type { RunStatus } from "@talos/client/lib/calendar";
+import { errorText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { formatBytes } from "@talos/client/lib/files";
 import {
   capitalize,
   clockHour,
@@ -52,10 +52,10 @@ import {
   relativeTime,
   toYmd,
   whenAt,
-} from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { blankLeft, ownWords, type RoutineTemplateOption, templateRule } from "@dougbot/client/lib/routine-templates";
+} from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
+import { blankLeft, ownWords, type RoutineTemplateOption, templateRule } from "@talos/client/lib/routine-templates";
 import {
   busyOnComputer,
   eventWebhook,
@@ -77,7 +77,7 @@ import {
   usageParts,
   type Words,
   whereItRuns,
-} from "@dougbot/client/lib/routine-view";
+} from "@talos/client/lib/routine-view";
 import {
   browserTimezone,
   hookCurl,
@@ -87,8 +87,8 @@ import {
   routineHookUrl,
   routineKindOf,
   timezoneName,
-} from "@dougbot/client/lib/routines";
-import { shownNamesIn } from "@dougbot/client/lib/shown-name";
+} from "@talos/client/lib/routines";
+import { shownNamesIn } from "@talos/client/lib/shown-name";
 import {
   Button,
   CheckboxPill,
@@ -133,7 +133,7 @@ import {
   Toolbar,
   useAutoGrow,
   zonedInstant,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

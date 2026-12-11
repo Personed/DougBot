@@ -1,6 +1,6 @@
-import { type AgentBrakes, BRAKES_DEFAULTS, useAgents, useUpdateAgent } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { Button, Card, CheckboxPill, Input, Segmented, Select, SettingNote, SettingRow, Switch } from "@dougbot/ui";
+import { type AgentBrakes, BRAKES_DEFAULTS, useAgents, useUpdateAgent } from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { Button, Card, CheckboxPill, Input, Segmented, Select, SettingNote, SettingRow, Switch } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

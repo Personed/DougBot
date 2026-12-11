@@ -14,9 +14,9 @@ import {
   PASTE_MAX_BYTES,
   pasteBytes,
   pasteEvents,
-} from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { openRefusalKey } from "@dougbot/client/lib/sites";
+} from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { openRefusalKey } from "@talos/client/lib/sites";
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

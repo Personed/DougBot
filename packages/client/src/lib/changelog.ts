@@ -1,5 +1,5 @@
 /**
- * Novidades: what changed in DougBot, in the words of the people who use it (docs/adr/doug-0166-novidades.md). Shown
+ * Novidades: what changed in TALOS, in the words of the people who use it (docs/adr/doug-0166-novidades.md). Shown
  * by the rail's "…" › Novidades on the web, never as a chat message: a deploy that posted its commits into a channel
  * spoke as the owner, in commit words. Each entry is written by hand when a change reaches people; a commit's subject,
  * a pull request's number or a hash never goes here (`packages/client/test/changelog.test.ts` holds it).

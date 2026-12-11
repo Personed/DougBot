@@ -8,7 +8,7 @@
 import { emitTo } from "./windows";
 
 /** Where the update feed is; the files `electron-updater` asks for are named after it (`latest-mac.yml`…). */
-export const FEED_URL = "https://dougbot.app/api/desktop/electron-update";
+export const FEED_URL = "https://talos.app/api/desktop/electron-update";
 /** The check gets this long to answer: a download of any length is fine while it keeps moving. */
 const CHECK_WAIT_MS = 30_000;
 export const PROGRESS_EVENT = "update://progress";

@@ -29,7 +29,7 @@ import {
 
 let root = "";
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "dougbot-misc-"));
+  root = mkdtempSync(join(tmpdir(), "talos-misc-"));
 });
 afterEach(() => {
   configurePaths(null);
@@ -42,23 +42,23 @@ describe("links the app opens from", () => {
 
   test("only our links", () => {
     expect(d.accept(u("agenteschat://connect?server=https%3A%2F%2Fagentes.tail1234.ts.net"))).toBe(true);
-    expect(d.accept(u("dougbot://connect?server=x"))).toBe(true);
+    expect(d.accept(u("talos://connect?server=x"))).toBe(true);
     expect(d.accept(u("https://app.agentes.chat/connect"))).toBe(false);
     expect(d.accept(u(`agenteschat://connect?server=x&pad=${"a".repeat(2048)}`))).toBe(false);
     expect(d.inArgs(["/usr/bin/agentes", "agenteschat://connect?server=x"])).toBe(true);
-    expect(d.inArgs(["/usr/bin/agentes", "dougbot://pair?server=x"])).toBe(true);
+    expect(d.inArgs(["/usr/bin/agentes", "talos://pair?server=x"])).toBe(true);
     expect(d.inArgs(["/usr/bin/agentes", "--autostart"])).toBe(false);
-    expect(d.urlsIn(["x", "dougbot://open", "--y"])).toEqual(["dougbot://open"]);
-    expect(d.isOpenApp(u("dougbot://open"))).toBe(true);
-    expect(d.isOpenApp(u("dougbot://open/x"))).toBe(false);
-    expect(d.isOpenApp(u("dougbot://pair?server=x"))).toBe(false);
+    expect(d.urlsIn(["x", "talos://open", "--y"])).toEqual(["talos://open"]);
+    expect(d.isOpenApp(u("talos://open"))).toBe(true);
+    expect(d.isOpenApp(u("talos://open/x"))).toBe(false);
+    expect(d.isOpenApp(u("talos://pair?server=x"))).toBe(false);
   });
 
   test("pair links", () => {
     const pair = (s: string) => d.pairLink(u(s));
     const ok = { server: "https://app.agentes.chat", code: "ABCDEFGH" };
     expect(pair("agenteschat://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH")).toEqual(ok);
-    expect(pair("dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH")).toEqual(ok);
+    expect(pair("talos://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH")).toEqual(ok);
     expect(pair("agenteschat://pair/?link=abcdefgh&server=https://app.agentes.chat/&utm=x")).toEqual(ok);
     expect(pair("agenteschat://pair?server=http%3A%2F%2F127.0.0.1%3A4310&link=ABCD-EFGH")?.server).toBe(
       "http://127.0.0.1:4310",
@@ -80,7 +80,7 @@ describe("links the app opens from", () => {
       expect({ bad, pair: pair(bad) }).toEqual({ bad, pair: null });
     }
     // The window gets only the two fields, as the server stores the code.
-    expect(d.pairUrl(ok)).toBe("dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCDEFGH");
+    expect(d.pairUrl(ok)).toBe("talos://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCDEFGH");
   });
 
   test("the live link's answer", () => {
@@ -131,24 +131,24 @@ describe("links the app opens from", () => {
     const shown: string[] = [];
     const presented: string[] = [];
     registerHooks({
-      mainPageUrl: () => "https://dougbot.app/org/o-1",
+      mainPageUrl: () => "https://talos.app/org/o-1",
       showUrl: (url) => void shown.push(url),
       present: (name) => void presented.push(name),
     });
     await d.receive(["https://example.com/x"]);
     expect(d.takeLink()).toBeNull();
-    await d.receive(["dougbot://desktop/connectors/oauth?org=o1&state=s&code=c"]);
-    expect(shown).toEqual(["https://dougbot.app/desktop/connector?org=o1&state=s&code=c"]);
+    await d.receive(["talos://desktop/connectors/oauth?org=o1&state=s&code=c"]);
+    expect(shown).toEqual(["https://talos.app/desktop/connector?org=o1&state=s&code=c"]);
     expect(presented).toEqual([]);
-    await d.receive(["dougbot://connect?server=https%3A%2F%2Fx.example.com"]);
-    expect(d.takeLink()).toBe("dougbot://connect?server=https%3A%2F%2Fx.example.com");
+    await d.receive(["talos://connect?server=https%3A%2F%2Fx.example.com"]);
+    expect(d.takeLink()).toBe("talos://connect?server=https%3A%2F%2Fx.example.com");
     expect(d.takeLink()).toBeNull();
     expect(presented).toEqual(["welcome"]);
     // A pair link for a server on this computer is left out.
-    await d.receive(["dougbot://pair?server=http%3A%2F%2F127.0.0.1%3A4310&link=ABCD-EFGH"]);
+    await d.receive(["talos://pair?server=http%3A%2F%2F127.0.0.1%3A4310&link=ABCD-EFGH"]);
     expect(d.takeLink()).toBeNull();
-    await d.receive(["dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH"]);
-    expect(d.takeLink()).toBe("dougbot://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCDEFGH");
+    await d.receive(["talos://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCD-EFGH"]);
+    expect(d.takeLink()).toBe("talos://pair?server=https%3A%2F%2Fapp.agentes.chat&link=ABCDEFGH");
   });
 });
 
@@ -156,13 +156,13 @@ describe("what opens in the browser", () => {
   test("the providers' sign-in, the app's own downloads and the help pages", () => {
     expect(isSignInUrl("https://claude.ai/oauth/authorize?client_id=x")).toBe(true);
     expect(isSignInUrl("https://claude.ai.evil.com/oauth/authorize?")).toBe(false);
-    expect(isAppDownload("https://dougbot.app/api/desktop/download/0.6.0/DougBot_0.6.0_universal.dmg")).toBe(true);
-    expect(isAppDownload("https://dougbot.app.evil.com/api/desktop/download/x")).toBe(false);
+    expect(isAppDownload("https://talos.app/api/desktop/download/0.6.0/TALOS_0.6.0_universal.dmg")).toBe(true);
+    expect(isAppDownload("https://talos.app.evil.com/api/desktop/download/x")).toBe(false);
     expect(isAppDownload("https://app.agentes.chat/api/desktop/download/0.6.0/agentes_0.6.0_universal.dmg")).toBe(
       false,
     );
-    expect(isHelpPage("https://dougbot.app/docs/run-on-your-computer#who")).toBe(true);
-    expect(isHelpPage("https://dougbot.app.evil.com/docs/x")).toBe(false);
+    expect(isHelpPage("https://talos.app/docs/run-on-your-computer#who")).toBe(true);
+    expect(isHelpPage("https://talos.app.evil.com/docs/x")).toBe(false);
     expect(isHelpPage("https://agentes.chat/docs/run-on-your-computer#who")).toBe(true);
     expect(isHelpPage("https://agentes.chat/pt/docs/computers#folders")).toBe(true);
     for (const bad of [
@@ -174,23 +174,23 @@ describe("what opens in the browser", () => {
     ]) {
       expect(isHelpPage(bad)).toBe(false);
     }
-    expect(isSourceArchive("https://dougbot.app/source/dougbot-source-abcdef1.tar.gz", [])).toBe(true);
+    expect(isSourceArchive("https://talos.app/source/talos-source-abcdef1.tar.gz", [])).toBe(true);
     expect(
-      isSourceArchive("https://srv.example.com/source/dougbot-source-abcdef1.tar.gz", ["https://srv.example.com"]),
+      isSourceArchive("https://srv.example.com/source/talos-source-abcdef1.tar.gz", ["https://srv.example.com"]),
     ).toBe(true);
     for (const bad of [
-      "https://dougbot.app.evil.com/source/dougbot-source-abcdef1.tar.gz",
-      "https://unknown.example.com/source/dougbot-source-abcdef1.tar.gz",
-      "https://dougbot.app/docs/source",
-      "ftp://dougbot.app/source/dougbot-source-abcdef1.tar.gz",
+      "https://talos.app.evil.com/source/talos-source-abcdef1.tar.gz",
+      "https://unknown.example.com/source/talos-source-abcdef1.tar.gz",
+      "https://talos.app/docs/source",
+      "ftp://talos.app/source/talos-source-abcdef1.tar.gz",
       "not a url",
     ]) {
       expect(isSourceArchive(bad, ["https://srv.example.com"])).toBe(false);
     }
     expect(isAboutUrl("https://www.gnu.org/licenses/agpl-3.0.html")).toBe(true);
     expect(isAboutUrl("https://agentes.chat")).toBe(true);
-    expect(isAboutUrl("https://github.com/DougBotAPP/dougbot")).toBe(true);
-    expect(isAboutUrl("https://github.com/DougBotAPP/dougbot/issues")).toBe(false);
+    expect(isAboutUrl("https://github.com/TALOSAPP/talos")).toBe(true);
+    expect(isAboutUrl("https://github.com/TALOSAPP/talos/issues")).toBe(false);
   });
 
   test("anything else goes to the main window, and what is no link opens nothing", async () => {
@@ -437,8 +437,8 @@ describe("links that arrive while the app starts", () => {
         presented.push(`${name}:${d.takeLink()}`);
       },
     });
-    const a = "dougbot://connect?server=https%3A%2F%2Fa.example";
-    const b = "dougbot://connect?server=https%3A%2F%2Fb.example";
+    const a = "talos://connect?server=https%3A%2F%2Fa.example";
+    const b = "talos://connect?server=https%3A%2F%2Fb.example";
     await d.receiveWhenReady([a]);
     expect(presented).toEqual([]);
     await d.markReady([b]);

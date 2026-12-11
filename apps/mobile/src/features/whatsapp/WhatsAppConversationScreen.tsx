@@ -23,9 +23,9 @@ import {
   type WhatsAppQuote,
   whatsappFileUrl,
   whatsappPhotoUrl,
-} from "@dougbot/client";
-import { formatClock } from "@dougbot/client/lib/format";
-import { mediaKindOf } from "@dougbot/client/lib/whatsapp-media-kind";
+} from "@talos/client";
+import { formatClock } from "@talos/client/lib/format";
+import { mediaKindOf } from "@talos/client/lib/whatsapp-media-kind";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import * as DocumentPicker from "expo-document-picker";
@@ -138,7 +138,7 @@ const KIND_ICONS: Record<string, IconName> = {
 
 /**
  * One WhatsApp conversation (docs/adr/doug-0001-whatsapp-numbers.md; addendum of docs/adr/doug-0034-whatsapp-files.md,
- * 2026-11-21) laid out and behaving as WhatsApp's own, in DougBot's colors: its bar with the contact's photo and name,
+ * 2026-11-21) laid out and behaving as WhatsApp's own, in TALOS's colors: its bar with the contact's photo and name,
  * the wall, the day between days, theirs on the left and ours on the right with the tail on the first of each run,
  * the time and ticks inside, quotes, reactions, photos at their own shape, albums, videos that play here or full
  * screen, voice messages. Drag a bubble right to reply; hold it for reactions, copy, forward and delete. Files go
@@ -1069,7 +1069,7 @@ const Bubble = memo(function Bubble({
   const album = row.type === "album";
   const shape = album ? "album" : gone ? "row" : mediaKindOf(m) === "video" && m.file ? "video" : fileShape(m);
   const { colors, scheme } = useTheme();
-  // The redesign's glass: mine #232524 with its rim in dark, pale green glass in light; theirs the neutral glass.
+  // The redesign's glass: mine #232524 with its rim in dark, pale bronze glass in light; theirs the neutral glass.
   const glass = bubbleGlass(scheme, mine);
   const meta = (mine ? glass.stamp : null) ?? colors.muted;
   // Who wrote it in the app, when it wasn't the person reading: the agent by its name, or a colleague.
@@ -1137,7 +1137,7 @@ const Bubble = memo(function Bubble({
   const whiteStamp = (
     <View style={styles.stamp}>
       <RNText style={[styles.clock, { color: "#FFFFFF" }]}>{clock}</RNText>
-      {mine ? <WaTicks status={m.status} color="#FFFFFF" read="#9CFA05" failed="#FFFFFF" /> : null}
+      {mine ? <WaTicks status={m.status} color="#FFFFFF" read="#D97706" failed="#FFFFFF" /> : null}
     </View>
   );
   return (

@@ -1,8 +1,8 @@
-import { opensDetails } from "@dougbot/client/lib/audience";
-import { type BotKitState, resolveBotState } from "@dougbot/client/lib/bot-state";
-import { isOutOfOffice } from "@dougbot/client/lib/presence";
-import { splitAtNames } from "@dougbot/client/lib/text";
-import type { Expression } from "@dougbot/ui/agent/engine";
+import { opensDetails } from "@talos/client/lib/audience";
+import { type BotKitState, resolveBotState } from "@talos/client/lib/bot-state";
+import { isOutOfOffice } from "@talos/client/lib/presence";
+import { splitAtNames } from "@talos/client/lib/text";
+import type { Expression } from "@talos/ui/agent/engine";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text as RNText, StyleSheet, View } from "react-native";

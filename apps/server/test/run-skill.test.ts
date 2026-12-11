@@ -1,6 +1,6 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { addRunStep, insertMessage } from "@dougbot/engine";
+import { schema } from "@talos/db";
+import { addRunStep, insertMessage } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 setDefaultTimeout(30_000);

@@ -1,4 +1,4 @@
-import type { Agent } from "@dougbot/client";
+import type { Agent } from "@talos/client";
 import {
   addDm,
   useAgentAccess,
@@ -11,19 +11,19 @@ import {
   useProposals,
   useRuns,
   useTeam,
-} from "@dougbot/client";
-import { levelsOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { workLine } from "@dougbot/client/lib/agent-work";
-import { canTalk, managesAgent, opensDm, seesDetails } from "@dougbot/client/lib/audience";
-import { formatPercent, formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { usageShown } from "@dougbot/client/lib/plan-usage";
-import { agentFaceWord, agentStatusText } from "@dougbot/client/lib/presence";
-import { pendingOnAgent } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { exactAi, showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { supervisorOf } from "@dougbot/client/lib/team-views";
-import { excerpt } from "@dougbot/client/lib/text";
+} from "@talos/client";
+import { levelsOf, resourcesOf } from "@talos/client/lib/access-levels";
+import { workLine } from "@talos/client/lib/agent-work";
+import { canTalk, managesAgent, opensDm, seesDetails } from "@talos/client/lib/audience";
+import { formatPercent, formatTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { usageShown } from "@talos/client/lib/plan-usage";
+import { agentFaceWord, agentStatusText } from "@talos/client/lib/presence";
+import { pendingOnAgent } from "@talos/client/lib/proposals";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { exactAi, showsAdvanced } from "@talos/client/lib/simple-mode";
+import { supervisorOf } from "@talos/client/lib/team-views";
+import { excerpt } from "@talos/client/lib/text";
 import {
   BrainIcon,
   Button,
@@ -36,8 +36,8 @@ import {
   MenuItem,
   Meter,
   ProviderLogo,
-} from "@dougbot/ui";
-import { planState } from "@dougbot/ui/plan-state";
+} from "@talos/ui";
+import { planState } from "@talos/ui/plan-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";

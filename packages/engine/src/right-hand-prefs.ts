@@ -1,4 +1,4 @@
-import { and, type Executor, eq, rowsOf, type SQL, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, rowsOf, type SQL, schema, sql } from "@talos/db";
 import { NotFoundError } from "./errors";
 import { stringsOf, wholeIn } from "./format";
 import { maySql } from "./permissions";

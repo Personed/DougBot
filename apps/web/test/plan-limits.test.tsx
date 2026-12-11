@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { join } from "node:path";
-import type { AiAccounts, AiComputer, PlanUsage } from "@dougbot/client";
+import type { AiAccounts, AiComputer, PlanUsage } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { declarations, topLevel } from "./built-css";
 import { ADA_ID, ATLAS_ID, createFakeApi, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle, withCollapsedSidebar } from "./render";
 
-// DougBot: the full sidebar has the person on top, opening the workspace's full-screen menu; the account's own menu
+// TALOS: the full sidebar has the person on top, opening the workspace's full-screen menu; the account's own menu
 // (this file's) is the collapsed sidebar's, at its foot.
 withCollapsedSidebar();
 

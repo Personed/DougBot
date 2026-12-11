@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Message } from "@dougbot/client";
+import type { Message } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { messageLink } from "@/components/MessageMore";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, NOW, ORG_ID, seedState, withChatPrefs } from "./fake-api";

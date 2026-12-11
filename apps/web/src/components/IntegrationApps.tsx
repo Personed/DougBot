@@ -1,8 +1,8 @@
-import type { IntegrationApp, IntegrationAppSecrets } from "@dougbot/client";
-import { useChannels, useIntegrationAppActions, useIntegrationApps } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { INTEGRATION_NAME_MAX, integrationAddresses, integrationFacts } from "@dougbot/client/lib/integrations";
-import { PROJECT_COLORS } from "@dougbot/client/lib/issue-projects";
+import type { IntegrationApp, IntegrationAppSecrets } from "@talos/client";
+import { useChannels, useIntegrationAppActions, useIntegrationApps } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { INTEGRATION_NAME_MAX, integrationAddresses, integrationFacts } from "@talos/client/lib/integrations";
+import { PROJECT_COLORS } from "@talos/client/lib/issue-projects";
 import {
   Alert,
   AppMark,
@@ -21,7 +21,7 @@ import {
   MenuItem,
   Select,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HelpLink } from "@/components/HelpLink";
@@ -288,7 +288,7 @@ function AppDialog({
               <Input
                 type="url"
                 value={webhook}
-                placeholder="https://relay.example.com/dougbot"
+                placeholder="https://relay.example.com/talos"
                 maxLength={2048}
                 onChange={(e) => setWebhook(e.target.value)}
               />

@@ -1,5 +1,5 @@
-import { useMembers } from "@dougbot/client/core-queries";
-import { cx, initialsOf, LogoMark } from "@dougbot/ui/boot";
+import { useMembers } from "@talos/client/core-queries";
+import { cx, initialsOf, LogoMark } from "@talos/ui/boot";
 import { type CSSProperties, type HTMLAttributes, useEffect, useState } from "react";
 import { useOrg } from "@/components/org-context";
 
@@ -19,7 +19,7 @@ const markAvatarLoaded = (img: HTMLImageElement | null) => {
 
 const onAvatarLoad = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAttribute("data-loaded", "");
 
-/** Lightweight person avatar matching `.ac-avatar` without pulling `BotFace`, `engine`, or `@dougbot/ui` barrel. */
+/** Lightweight person avatar matching `.ac-avatar` without pulling `BotFace`, `engine`, or `@talos/ui` barrel. */
 export function PersonAvatar({
   name,
   initials,

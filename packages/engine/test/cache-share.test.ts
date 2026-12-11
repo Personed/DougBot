@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createMemoryPubSub, listenResumedTopic } from "@dougbot/adapters";
+import { createMemoryPubSub, listenResumedTopic } from "@talos/adapters";
 import { CACHE_TOPIC, caches, enableCaches, shareCacheInvalidations } from "../src";
 
 afterEach(() => enableCaches(false));

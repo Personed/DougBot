@@ -1,6 +1,6 @@
-import type { WidgetSchedule } from "@dougbot/client";
-import { useDashboards, useHomeDashboard, usePinWidget } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { WidgetSchedule } from "@talos/client";
+import { useDashboards, useHomeDashboard, usePinWidget } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   Alert,
   Button,
@@ -13,8 +13,8 @@ import {
   Select,
   Switch,
   WidgetCard,
-} from "@dougbot/ui";
-import { chartBlockToWidgetSpec, defaultSize, sizeToLayout } from "@dougbot/ui/widgets/spec";
+} from "@talos/ui";
+import { chartBlockToWidgetSpec, defaultSize, sizeToLayout } from "@talos/ui/widgets/spec";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

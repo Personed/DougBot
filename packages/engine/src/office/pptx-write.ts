@@ -9,7 +9,7 @@ import {
   type TextLook,
   textLook,
   themeOf,
-} from "@dougbot/live";
+} from "@talos/live";
 import { imageSize } from "../image-size";
 import { zip } from "../zip";
 import { type ChartMark, chartMarks } from "./chart-draw";
@@ -594,7 +594,7 @@ export async function writePptx(deck: DeckView, media: DeckMediaReader): Promise
     ],
     [
       "docProps/app.xml",
-      `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>DougBot</Application><Slides>${slides.length}</Slides></Properties>`,
+      `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>TALOS</Application><Slides>${slides.length}</Slides></Properties>`,
     ],
     [
       "ppt/presentation.xml",
@@ -610,8 +610,8 @@ export async function writePptx(deck: DeckView, media: DeckMediaReader): Promise
       `${XML_HEAD}<p:viewPr ${ROOT_NS}><p:normalViewPr><p:restoredLeft sz="15620"/><p:restoredTop sz="94660"/></p:normalViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`,
     ],
     ["ppt/tableStyles.xml", `${XML_HEAD}<a:tblStyleLst xmlns:a="${NS_A}" def="${TABLE_STYLE}"/>`],
-    ["ppt/theme/theme1.xml", themeXml(w.theme, "DougBot")],
-    ["ppt/theme/theme2.xml", themeXml(w.theme, "DougBot notes")],
+    ["ppt/theme/theme1.xml", themeXml(w.theme, "TALOS")],
+    ["ppt/theme/theme2.xml", themeXml(w.theme, "TALOS notes")],
     ["ppt/slideMasters/slideMaster1.xml", masterXml(w)],
     [
       "ppt/slideMasters/_rels/slideMaster1.xml.rels",

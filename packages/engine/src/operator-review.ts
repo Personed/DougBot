@@ -1,5 +1,5 @@
-import { redactCommon } from "@dougbot/adapters";
-import { and, asc, type Database, eq, inArray, schema, sql } from "@dougbot/db";
+import { redactCommon } from "@talos/adapters";
+import { and, asc, type Database, eq, inArray, schema, sql } from "@talos/db";
 import { getMessage, type Message } from "./messages";
 import { recordContentViewed } from "./operator-events";
 import { runErrorDetail } from "./runs";

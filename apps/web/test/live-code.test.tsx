@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Run, RunStep } from "@dougbot/client";
-import { appendOutput, applyChannelEvent, emptyStreams, runsInChannel } from "@dougbot/client";
-import { workFromSteps } from "@dougbot/client/lib/work";
+import type { Run, RunStep } from "@talos/client";
+import { appendOutput, applyChannelEvent, emptyStreams, runsInChannel } from "@talos/client";
+import { workFromSteps } from "@talos/client/lib/work";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { tokenizeCode } from "@/components/LiveCode";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";

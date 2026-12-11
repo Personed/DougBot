@@ -4,10 +4,10 @@
  * the keys into words).
  */
 
-import { isFeminineName } from "@dougbot/client/lib/grammar";
-import { plainLine } from "@dougbot/client/lib/markdown";
-import { AGENT_FIGURES, AGENT_MATERIALS, type AgentFigure, type AgentMaterial } from "@dougbot/tokens/look";
-import { type AgentColorName, isHexColor } from "@dougbot/ui/agent/engine";
+import { isFeminineName } from "@talos/client/lib/grammar";
+import { plainLine } from "@talos/client/lib/markdown";
+import { AGENT_FIGURES, AGENT_MATERIALS, type AgentFigure, type AgentMaterial } from "@talos/tokens/look";
+import { type AgentColorName, isHexColor } from "@talos/ui/agent/engine";
 
 /** The preset colors; a custom "#rrggbb" ("Personalizar") is a color too. */
 export const AGENT_COLORS = ["sky", "indigo", "violet", "rose", "amber", "green", "teal", "graphite"] as const;
@@ -28,21 +28,21 @@ export const AGENT_ACCESSORIES = [
   "flower",
   "scarf",
 ] as const;
-/** What only the DougBot draws (the web's `AGENT_BOT_ACCESSORIES`): allowed beside the pixel ones. */
+/** What only the TALOS draws (the web's `AGENT_BOT_ACCESSORIES`): allowed beside the pixel ones. */
 export const AGENT_BOT_ACCESSORIES = ["tie", "keys"] as const;
 export type AgentAccessory = (typeof AGENT_ACCESSORIES)[number] | (typeof AGENT_BOT_ACCESSORIES)[number];
 export const ALL_ACCESSORIES: readonly AgentAccessory[] = [...AGENT_ACCESSORIES, ...AGENT_BOT_ACCESSORIES];
-/** The DougBot's forms (the web's `AGENT_SHAPES`): a look with one draws as picked. */
+/** The TALOS's forms (the web's `AGENT_SHAPES`): a look with one draws as picked. */
 export const AGENT_SHAPES = ["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"] as const;
 export type AgentShape = (typeof AGENT_SHAPES)[number];
-/** The kit's free figures and the body's materials: one list for every app (`@dougbot/tokens/look`). */
+/** The kit's free figures and the body's materials: one list for every app (`@talos/tokens/look`). */
 export { AGENT_FIGURES, AGENT_MATERIALS, type AgentFigure, type AgentMaterial };
 
 export interface AgentLook {
   color: AgentColor;
   eyes: AgentEyes;
   accessory?: AgentAccessory;
-  /** Who it is (its DougBot is drawn from its name, handle and role) and its real photo, when the agent is known. */
+  /** Who it is (its TALOS is drawn from its name, handle and role) and its real photo, when the agent is known. */
   id?: string;
   name?: string;
   handle?: string;
@@ -155,7 +155,7 @@ export function greetingKey(now = new Date()): "morning" | "afternoon" | "evenin
   return "evening";
 }
 
-export { firstName } from "@dougbot/client/lib/format";
+export { firstName } from "@talos/client/lib/format";
 
 /** Ids that are safe to put in a route. */
 export const isSafeId = (id: unknown): id is string => typeof id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(id);

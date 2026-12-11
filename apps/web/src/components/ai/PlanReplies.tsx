@@ -1,5 +1,5 @@
-import { type CodingPlan, planReplies } from "@dougbot/client/lib/plans";
-import { InfoHint, Switch } from "@dougbot/ui";
+import { type CodingPlan, planReplies } from "@talos/client/lib/plans";
+import { InfoHint, Switch } from "@talos/ui";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { usePersonalView } from "@/hooks/usePersonalView";

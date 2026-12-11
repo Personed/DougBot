@@ -1,4 +1,4 @@
-import { type Database, rowsOf, schema, sql } from "@dougbot/db";
+import { type Database, rowsOf, schema, sql } from "@talos/db";
 import { anchorsSql } from "./agent-work";
 import { replyExcerpt } from "./messages";
 import { requirePermission } from "./organizations";

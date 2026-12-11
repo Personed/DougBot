@@ -1,22 +1,22 @@
-import { type Adapters, createElevenLabsVoiceOut, createMetaCloudGateway, type VoiceOut } from "@dougbot/adapters";
-import { type Config, connectorOAuthApps } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import type { AiStatusDeps } from "@dougbot/engine/ai-status";
-import type { ArtifactDeps } from "@dougbot/engine/artifacts";
-import { requireAgentDetails } from "@dougbot/engine/audience";
-import { asPersonRequest } from "@dougbot/engine/audit-chain";
-import type { ConnectorTriggerDeps } from "@dougbot/engine/connector-triggers";
-import { composioConnectorsOf, withComposio } from "@dougbot/engine/connectors/composio";
-import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
-import { ForbiddenError, MisconfiguredError } from "@dougbot/engine/errors";
-import { getMembership } from "@dougbot/engine/organizations";
-import type { RoutineHookConfig, RoutineHookDeps } from "@dougbot/engine/routine-hooks";
-import { createWalletVoiceOut } from "@dougbot/engine/speech-settings";
-import { closedRefusal, OrgDeletingError, orgStanding } from "@dougbot/engine/standing";
-import type { DougWallet } from "@dougbot/engine/wallet/doug-wallet";
-import type { WhatsAppHearDeps } from "@dougbot/engine/whatsapp/transcribe";
-import type { ClientOverrides } from "@dougbot/modules";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
+import { type Adapters, createElevenLabsVoiceOut, createMetaCloudGateway, type VoiceOut } from "@talos/adapters";
+import { type Config, connectorOAuthApps } from "@talos/config";
+import type { Database } from "@talos/db";
+import type { AiStatusDeps } from "@talos/engine/ai-status";
+import type { ArtifactDeps } from "@talos/engine/artifacts";
+import { requireAgentDetails } from "@talos/engine/audience";
+import { asPersonRequest } from "@talos/engine/audit-chain";
+import type { ConnectorTriggerDeps } from "@talos/engine/connector-triggers";
+import { composioConnectorsOf, withComposio } from "@talos/engine/connectors/composio";
+import { connectOverHttp } from "@talos/engine/connectors/mcp";
+import { ForbiddenError, MisconfiguredError } from "@talos/engine/errors";
+import { getMembership } from "@talos/engine/organizations";
+import type { RoutineHookConfig, RoutineHookDeps } from "@talos/engine/routine-hooks";
+import { createWalletVoiceOut } from "@talos/engine/speech-settings";
+import { closedRefusal, OrgDeletingError, orgStanding } from "@talos/engine/standing";
+import type { DougWallet } from "@talos/engine/wallet/doug-wallet";
+import type { WhatsAppHearDeps } from "@talos/engine/whatsapp/transcribe";
+import type { ClientOverrides } from "@talos/modules";
 import { createMiddleware } from "hono/factory";
 import { type Auth, type SessionUser, sessionUser, signInPageUrl } from "../../auth";
 import { apiError, errorResponse, validationHook } from "../../http/errors";
@@ -91,7 +91,7 @@ const walletVoices = new WeakMap<DougWallet, VoiceOut>();
 /**
  * The agents' voice notes on WhatsApp (docs/adr/doug-0004-whatsapp-bridge.md, addendum 2026-11-15): ElevenLabs with the
  * key that already hears voice messages; one per process, so its list of voices is kept between requests. Without a
- * key, on a server that reaches Doug Wallet through DougBot's relay, the relay's voice paid by each workspace's wallet
+ * key, on a server that reaches Doug Wallet through TALOS's relay, the relay's voice paid by each workspace's wallet
  * (docs/adr/doug-0135-doug-wallet.md §8.6).
  */
 export function whatsappVoiceOut(key: string | undefined, wallet?: DougWallet | null): VoiceOut | null {

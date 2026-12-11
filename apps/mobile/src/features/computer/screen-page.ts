@@ -1,6 +1,6 @@
-import type { DesktopMode, DesktopViewState } from "@dougbot/client";
-import type { Seat } from "@dougbot/client/lib/seat";
-import { originOf } from "@dougbot/client/lib/server";
+import type { DesktopMode, DesktopViewState } from "@talos/client";
+import type { Seat } from "@talos/client/lib/seat";
+import { originOf } from "@talos/client/lib/server";
 
 /*
  * The agent's screen on the phone (ADR 0098): the app's side of the server's `/screen.html`, in a WebView. The page

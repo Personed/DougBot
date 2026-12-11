@@ -8,9 +8,9 @@ import {
   useBlockPipelineApprove,
   useBlockPipelineExecute,
   useBlockPipelinePlan,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Checkbox, Field, Icon, Input, Select, type SelectOption, Spinner } from "@dougbot/ui";
+} from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { Button, Checkbox, Field, Icon, Input, Select, type SelectOption, Spinner } from "@talos/ui";
 import {
   type BlockOpen,
   type BlockSpec,
@@ -23,7 +23,7 @@ import {
   type PipelineWords,
   pipelineWords,
   readPipelineState,
-} from "@dougbot/ui/blocks/spec";
+} from "@talos/ui/blocks/spec";
 import { type ReactNode, useCallback, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

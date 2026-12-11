@@ -1,5 +1,5 @@
-import { DEFAULT_APP_ICON } from "@dougbot/client/lib/app-icons";
-import { exampleSenders } from "@dougbot/client/lib/push-offer";
+import { DEFAULT_APP_ICON } from "@talos/client/lib/app-icons";
+import { exampleSenders } from "@talos/client/lib/push-offer";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, View } from "react-native";
@@ -24,7 +24,7 @@ const EXAMPLES = [
 ] as const;
 
 /**
- * Our notifications sheet, before the system's prompt (Conversas opens it: `@dougbot/client/lib/push-offer`): three
+ * Our notifications sheet, before the system's prompt (Conversas opens it: `@talos/client/lib/push-offer`): three
  * notifications as they will arrive, from the workspace's own agents (a request to approve, work done, being
  * called), what they are for, "Ativar avisos" (the system's prompt) and "Agora não".
  */

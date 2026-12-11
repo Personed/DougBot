@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
-import { LOCALE_CODES } from "@dougbot/i18n/locale";
+import { resources } from "@talos/i18n";
+import { LOCALE_CODES } from "@talos/i18n/locale";
 import { QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import i18next from "i18next";

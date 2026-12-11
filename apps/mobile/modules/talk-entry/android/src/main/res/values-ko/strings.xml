@@ -3,7 +3,7 @@
   <string name="doug_talk_dictate">받아쓰기</string>
   <string name="doug_talk_talk_long">에이전트와 말하기</string>
   <string name="doug_talk_dictate_long">에이전트에게 받아쓰기</string>
-  <string name="doug_talk_icon_label">DougBot 말하기</string>
+  <string name="doug_talk_icon_label">TALOS 말하기</string>
   <string name="doug_talk_widget_about">한 번의 탭으로 에이전트와 말하거나 받아쓰기를 하세요.</string>
   <string name="doug_talk_unlock">말하려면 잠금을 해제하세요</string>
 </resources>

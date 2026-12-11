@@ -1,8 +1,8 @@
-import { ApiError } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { withHumanCheck } from "@dougbot/client/lib/human-check";
-import { isStrictEmail } from "@dougbot/client/lib/text";
-import { Button, Input, Locked, Spinner } from "@dougbot/ui";
+import { ApiError } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { withHumanCheck } from "@talos/client/lib/human-check";
+import { isStrictEmail } from "@talos/client/lib/text";
+import { Button, Input, Locked, Spinner } from "@talos/ui";
 import { Link, useSearch } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";

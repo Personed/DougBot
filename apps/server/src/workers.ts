@@ -5,60 +5,60 @@ import type {
   LiveActivitySender,
   PubSub,
   SandboxLauncher,
-} from "@dougbot/adapters";
-import { autovacuum, type Database, ensureMessagePartitions, schema } from "@dougbot/db";
-import { enqueueAccountContacts } from "@dougbot/engine/account-contacts";
-import { expireAgentProposalAsks } from "@dougbot/engine/agent-proposals";
-import { autoLinkTwins, syncAllTwins } from "@dougbot/engine/agent-twins";
-import { aiGovernanceTick } from "@dougbot/engine/ai-governance/index";
-import { backfillPortalTaskStatusesOnce, portalTasksTick } from "@dougbot/engine/approval-portal-tasks";
-import { expireApprovals } from "@dougbot/engine/approvals";
-import { purgeApps } from "@dougbot/engine/apps/grants";
-import { purgeMcpSessions } from "@dougbot/engine/apps/mcp-sessions";
-import { type ArtifactDeps, purgeDeletedArtifacts, trashExpiredDrafts } from "@dougbot/engine/artifacts";
+} from "@talos/adapters";
+import { autovacuum, type Database, ensureMessagePartitions, schema } from "@talos/db";
+import { enqueueAccountContacts } from "@talos/engine/account-contacts";
+import { expireAgentProposalAsks } from "@talos/engine/agent-proposals";
+import { autoLinkTwins, syncAllTwins } from "@talos/engine/agent-twins";
+import { aiGovernanceTick } from "@talos/engine/ai-governance/index";
+import { backfillPortalTaskStatusesOnce, portalTasksTick } from "@talos/engine/approval-portal-tasks";
+import { expireApprovals } from "@talos/engine/approvals";
+import { purgeApps } from "@talos/engine/apps/grants";
+import { purgeMcpSessions } from "@talos/engine/apps/mcp-sessions";
+import { type ArtifactDeps, purgeDeletedArtifacts, trashExpiredDrafts } from "@talos/engine/artifacts";
 import {
   type AuditCause,
   type AuditCheckpointSink,
   runAutomatically,
   signCheckpoints,
-} from "@dougbot/engine/audit-chain";
-import { enqueueAutonomyReport } from "@dougbot/engine/autonomy-report";
-import { postAutonomyDigests } from "@dougbot/engine/brakes";
-import { expireBrowserHandoffs } from "@dougbot/engine/browser/handoff";
-import type { BrowserLive } from "@dougbot/engine/browser/live";
-import { listenForRunCancels } from "@dougbot/engine/cancel";
-import type { CarryDeps } from "@dougbot/engine/carry";
-import { unloadIdleSessions } from "@dougbot/engine/cli-session/bindings";
-import { sweepCompanyRequests } from "@dougbot/engine/company-requests";
-import { reconcileComposioConnectors } from "@dougbot/engine/connectors/composio";
-import { type ConnectorDeps, refreshNativeTokens } from "@dougbot/engine/connectors/connections";
-import { createMcpEventManager } from "@dougbot/engine/connectors/mcp-events";
-import { pollTelegramBots } from "@dougbot/engine/connectors/native/index";
-import { purgeTelegramUpdates } from "@dougbot/engine/connectors/native/telegram";
-import { expireConsultations } from "@dougbot/engine/consultations";
-import { consolidateRunAt, enqueueIdleReflections } from "@dougbot/engine/context/consolidate";
-import { enqueueIdleMemoryReviews } from "@dougbot/engine/context/memory-review";
-import type { ContextDeps } from "@dougbot/engine/context/summaries";
-import { sweepWidgetDrafts } from "@dougbot/engine/dashboards/service";
-import type { DesktopControl } from "@dougbot/engine/desktop";
-import { claimStuckPhoneSetups } from "@dougbot/engine/devices";
-import { queueApprovalDigests } from "@dougbot/engine/email";
-import { pruneEmailChanges } from "@dougbot/engine/email-change";
-import { type FeedbackFileDeps, sweepFeedbackFiles } from "@dougbot/engine/feedback";
-import { type HouseAi, settleHouseAiCharges } from "@dougbot/engine/house-ai";
-import { sweepInstinctCheckIns } from "@dougbot/engine/instinct-check-in";
-import { pruneJoinRequests } from "@dougbot/engine/invite-requests";
-import { labelRoutingOutcomes, purgeJudgments } from "@dougbot/engine/jev-outcomes";
-import { labelJudgmentTruths, refreshTunedBars, tuneThresholds } from "@dougbot/engine/jev-tuning";
-import { purgeLiveActivities, syncLiveActivities } from "@dougbot/engine/live-activities";
-import { recheckStuckPlans } from "@dougbot/engine/machine-accounts";
-import type { MachineCaller } from "@dougbot/engine/machine-hub";
-import type { MailDeps } from "@dougbot/engine/mail/accounts";
-import { pollMailWatches, reconcileComposioAccounts, renewGoogleMailWatches } from "@dougbot/engine/mail/inbound";
-import { type MarketplaceFeedSource, refreshMarketplaceFeed } from "@dougbot/engine/marketplace/feed-client";
-import { pruneMessageClientIds } from "@dougbot/engine/messages";
-import { wakeSnoozedNotifications } from "@dougbot/engine/notifications";
-import { pruneOperatorEvents } from "@dougbot/engine/operator-events";
+} from "@talos/engine/audit-chain";
+import { enqueueAutonomyReport } from "@talos/engine/autonomy-report";
+import { postAutonomyDigests } from "@talos/engine/brakes";
+import { expireBrowserHandoffs } from "@talos/engine/browser/handoff";
+import type { BrowserLive } from "@talos/engine/browser/live";
+import { listenForRunCancels } from "@talos/engine/cancel";
+import type { CarryDeps } from "@talos/engine/carry";
+import { unloadIdleSessions } from "@talos/engine/cli-session/bindings";
+import { sweepCompanyRequests } from "@talos/engine/company-requests";
+import { reconcileComposioConnectors } from "@talos/engine/connectors/composio";
+import { type ConnectorDeps, refreshNativeTokens } from "@talos/engine/connectors/connections";
+import { createMcpEventManager } from "@talos/engine/connectors/mcp-events";
+import { pollTelegramBots } from "@talos/engine/connectors/native/index";
+import { purgeTelegramUpdates } from "@talos/engine/connectors/native/telegram";
+import { expireConsultations } from "@talos/engine/consultations";
+import { consolidateRunAt, enqueueIdleReflections } from "@talos/engine/context/consolidate";
+import { enqueueIdleMemoryReviews } from "@talos/engine/context/memory-review";
+import type { ContextDeps } from "@talos/engine/context/summaries";
+import { sweepWidgetDrafts } from "@talos/engine/dashboards/service";
+import type { DesktopControl } from "@talos/engine/desktop";
+import { claimStuckPhoneSetups } from "@talos/engine/devices";
+import { queueApprovalDigests } from "@talos/engine/email";
+import { pruneEmailChanges } from "@talos/engine/email-change";
+import { type FeedbackFileDeps, sweepFeedbackFiles } from "@talos/engine/feedback";
+import { type HouseAi, settleHouseAiCharges } from "@talos/engine/house-ai";
+import { sweepInstinctCheckIns } from "@talos/engine/instinct-check-in";
+import { pruneJoinRequests } from "@talos/engine/invite-requests";
+import { labelRoutingOutcomes, purgeJudgments } from "@talos/engine/jev-outcomes";
+import { labelJudgmentTruths, refreshTunedBars, tuneThresholds } from "@talos/engine/jev-tuning";
+import { purgeLiveActivities, syncLiveActivities } from "@talos/engine/live-activities";
+import { recheckStuckPlans } from "@talos/engine/machine-accounts";
+import type { MachineCaller } from "@talos/engine/machine-hub";
+import type { MailDeps } from "@talos/engine/mail/accounts";
+import { pollMailWatches, reconcileComposioAccounts, renewGoogleMailWatches } from "@talos/engine/mail/inbound";
+import { type MarketplaceFeedSource, refreshMarketplaceFeed } from "@talos/engine/marketplace/feed-client";
+import { pruneMessageClientIds } from "@talos/engine/messages";
+import { wakeSnoozedNotifications } from "@talos/engine/notifications";
+import { pruneOperatorEvents } from "@talos/engine/operator-events";
 import {
   clearOldOutboxPayloads,
   createOutboxPump,
@@ -72,39 +72,39 @@ import {
   LOOP_LATE_MS,
   type OutboxJob,
   releaseJobs,
-} from "@dougbot/engine/outbox";
-import { refreshPlanModels } from "@dougbot/engine/plan-models";
-import { sendForgottenMarks } from "@dougbot/engine/portal-client-page";
-import { backfillListWeeks } from "@dougbot/engine/portal-list-weeks";
-import { sweepProactiveRoutineEvents } from "@dougbot/engine/proactive-events";
-import { expireQuestions } from "@dougbot/engine/questions";
-import { recoverStaleRuns } from "@dougbot/engine/recovery";
-import { ensureRightHandSkills } from "@dougbot/engine/right-hand-defaults";
-import { enqueueRightHandChecks } from "@dougbot/engine/right-hand-lanes";
-import { ensureRightHandRondas } from "@dougbot/engine/ronda";
-import { startCooledRoutineRuns } from "@dougbot/engine/routine-events";
-import { pruneRoutineHookCalls } from "@dougbot/engine/routine-hooks";
-import { reapRoutineRuns } from "@dougbot/engine/routine-ledger";
-import { fireDueRoutines } from "@dougbot/engine/routines";
-import { sweepEndedInboxes } from "@dougbot/engine/run-inbox";
-import { expireSecretRequests } from "@dougbot/engine/secrets";
-import { provisionServerSandboxes } from "@dougbot/engine/server-sandbox";
-import { enqueueSkillUpdates } from "@dougbot/engine/skill-updates";
-import { sweepStalledRuns } from "@dougbot/engine/team-incidents";
-import { enqueueVaultSyncs } from "@dougbot/engine/vault/sync";
-import { sweepExpiredVoice, type VoiceDeps } from "@dougbot/engine/voice";
-import { enqueueWaitlistContacts } from "@dougbot/engine/waitlist";
-import type { WalletCharges } from "@dougbot/engine/wallet/charges";
-import { forgetUnusedWalletRelayRegistrations } from "@dougbot/engine/wallet/relay";
-import { purgeDeletedWikiPages } from "@dougbot/engine/wiki";
-import { revisitOpenWork } from "@dougbot/engine/work-recovery";
-import { reconcileWorks } from "@dougbot/engine/works";
+} from "@talos/engine/outbox";
+import { refreshPlanModels } from "@talos/engine/plan-models";
+import { sendForgottenMarks } from "@talos/engine/portal-client-page";
+import { backfillListWeeks } from "@talos/engine/portal-list-weeks";
+import { sweepProactiveRoutineEvents } from "@talos/engine/proactive-events";
+import { expireQuestions } from "@talos/engine/questions";
+import { recoverStaleRuns } from "@talos/engine/recovery";
+import { ensureRightHandSkills } from "@talos/engine/right-hand-defaults";
+import { enqueueRightHandChecks } from "@talos/engine/right-hand-lanes";
+import { ensureRightHandRondas } from "@talos/engine/ronda";
+import { startCooledRoutineRuns } from "@talos/engine/routine-events";
+import { pruneRoutineHookCalls } from "@talos/engine/routine-hooks";
+import { reapRoutineRuns } from "@talos/engine/routine-ledger";
+import { fireDueRoutines } from "@talos/engine/routines";
+import { sweepEndedInboxes } from "@talos/engine/run-inbox";
+import { expireSecretRequests } from "@talos/engine/secrets";
+import { provisionServerSandboxes } from "@talos/engine/server-sandbox";
+import { enqueueSkillUpdates } from "@talos/engine/skill-updates";
+import { sweepStalledRuns } from "@talos/engine/team-incidents";
+import { enqueueVaultSyncs } from "@talos/engine/vault/sync";
+import { sweepExpiredVoice, type VoiceDeps } from "@talos/engine/voice";
+import { enqueueWaitlistContacts } from "@talos/engine/waitlist";
+import type { WalletCharges } from "@talos/engine/wallet/charges";
+import { forgetUnusedWalletRelayRegistrations } from "@talos/engine/wallet/relay";
+import { purgeDeletedWikiPages } from "@talos/engine/wiki";
+import { revisitOpenWork } from "@talos/engine/work-recovery";
+import { reconcileWorks } from "@talos/engine/works";
 import {
   enqueueOverdueAccountDeletions,
   enqueueOverdueDeletions,
   pruneDeletionCodes,
-} from "@dougbot/engine/workspace-deletion";
-import { enqueueWaitingResets } from "@dougbot/engine/workspace-reset";
+} from "@talos/engine/workspace-deletion";
+import { enqueueWaitingResets } from "@talos/engine/workspace-reset";
 import { isExpectedError } from "./http/errors";
 import type { Logger } from "./logger";
 

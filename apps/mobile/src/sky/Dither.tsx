@@ -18,7 +18,7 @@ const effects = new Map<DitherKind, SkRuntimeEffect | null>();
 
 /**
  * The compiled shader for a drawing (compiled once; null if the device refuses it). Kept for the launch splash,
- * which still reads it; nothing in the DougBot identity draws in dither any more.
+ * which still reads it; nothing in the TALOS identity draws in dither any more.
  */
 export function effectOf(kind: DitherKind): SkRuntimeEffect | null {
   if (!effects.has(kind)) {
@@ -54,7 +54,7 @@ export interface DitherProps {
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
 
 /**
- * What used to be a dither drawing. The DougBot identity has no pixel art and no decorative skies: the skies
+ * What used to be a dither drawing. The TALOS identity has no pixel art and no decorative skies: the skies
  * (`sky`, `workspace`, `computer`, `horizon`, `sweep`, `pill`) are an empty box with the same style, so no layout
  * moves; the two drawings that meant something (`fuse`: time left, `bar`: a share used) are a plain `LineBar`.
  */
@@ -70,7 +70,7 @@ export function Dither({ kind, extra, style }: DitherProps) {
 export const BAR_HEIGHT = 4;
 
 /**
- * A plain bar (DougBot): a `colors.line` rail and a `value` share (0..1) filled in `fill` (default the neutral
+ * A plain bar (TALOS): a `colors.line` rail and a `value` share (0..1) filled in `fill` (default the neutral
  * `colors.ink2`; the warning and error tones only where the bar means an alert). The rail is `thickness` points
  * high, centered in the box the caller gives (whose height stays the caller's), with round ends (half its height:
  * the natural end of a stroke, not a pill).

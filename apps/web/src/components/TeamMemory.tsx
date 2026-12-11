@@ -1,8 +1,8 @@
-import { useMemoryAction, useTeamMemories } from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { can } from "@dougbot/client/lib/permissions";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { Button, Card, CardHeader, Field, Locked, overLimit, Textarea } from "@dougbot/ui";
+import { useMemoryAction, useTeamMemories } from "@talos/client";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { can } from "@talos/client/lib/permissions";
+import { memoryLine } from "@talos/client/lib/proposals";
+import { Button, Card, CardHeader, Field, Locked, overLimit, Textarea } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingLine } from "@/components/Loading";

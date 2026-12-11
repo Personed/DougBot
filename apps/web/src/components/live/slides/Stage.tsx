@@ -1,6 +1,6 @@
-import type { LiveRoom } from "@dougbot/client/live";
-import type { Box, Guide, Point } from "@dougbot/live";
-import type { Peer, PeerUser } from "@dougbot/live/awareness";
+import type { LiveRoom } from "@talos/client/live";
+import type { Box, Guide, Point } from "@talos/live";
+import type { Peer, PeerUser } from "@talos/live/awareness";
 import {
   type DeckView,
   type ElementPatch,
@@ -9,8 +9,8 @@ import {
   type SlideTable,
   type SlideTheme,
   type SlideView,
-} from "@dougbot/live/slides";
-import { cx } from "@dougbot/ui";
+} from "@talos/live/slides";
+import { cx } from "@talos/ui";
 import {
   type ClipboardEvent,
   type CSSProperties,

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -239,7 +239,7 @@ describe("typing keeps the browser's menu", () => {
 });
 
 describe("the sidebar's sections, in my order", () => {
-  // DougBot's team sidebar keeps the places on top: the sections that move are Clientes or Grupos (the groups) and Time (agents
+  // TALOS's team sidebar keeps the places on top: the sections that move are Clientes or Grupos (the groups) and Time (agents
   // and people's DMs together, docs/adr/doug-0055-redesign-vidro.md).
   const blocks = () => [...nav().querySelectorAll<HTMLElement>(".sidebar__block")].map((b) => b.dataset.section);
 
@@ -328,7 +328,7 @@ describe("dragging in the sidebar", () => {
     // A workspace with no client rooms calls the part Grupos (Clientes holds only clients' rooms).
     expect(images[0]?.textContent).toContain("Grupos");
     await act(async () => fireEvent.dragEnd(grip, { dataTransfer }));
-    // The tools sit on top, under Ir para…, in DougBot's team sidebar: no grip moves them.
+    // The tools sit on top, under Ir para…, in TALOS's team sidebar: no grip moves them.
     expect(
       within(nav()).queryByRole("button", {
         name: "Arraste para mover a seção Ferramentas ou clique para ver as opções",

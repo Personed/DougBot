@@ -1,7 +1,7 @@
-import type { Actor, CalendarEvent, CalendarEventPatch } from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { toYmd } from "@dougbot/client/lib/format";
-import { browserTimezone } from "@dougbot/client/lib/routines";
+import type { Actor, CalendarEvent, CalendarEventPatch } from "@talos/client";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { toYmd } from "@talos/client/lib/format";
+import { browserTimezone } from "@talos/client/lib/routines";
 import {
   Button,
   DatePicker,
@@ -18,7 +18,7 @@ import {
   Textarea,
   TimeSelect,
   weekdayOfYmd,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";

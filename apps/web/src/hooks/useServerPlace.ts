@@ -1,5 +1,5 @@
-import { instanceQuery } from "@dougbot/client";
-import { type ServerPlace, serverPlace } from "@dougbot/client/lib/server";
+import { instanceQuery } from "@talos/client";
+import { type ServerPlace, serverPlace } from "@talos/client/lib/server";
 import { useQuery } from "@tanstack/react-query";
 import { useApi } from "@/api/context";
 import { inDesktopApp, thisMac } from "@/lib/desktop";

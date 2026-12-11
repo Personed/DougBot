@@ -1,5 +1,5 @@
-import { bareJid, WHATSAPP_POLL_OPTIONS_MAX, type WhatsAppMessage } from "@dougbot/adapters";
-import { and, desc, eq, inArray, isNotNull, lt, ne, or, schema, sql } from "@dougbot/db";
+import { bareJid, WHATSAPP_POLL_OPTIONS_MAX, type WhatsAppMessage } from "@talos/adapters";
+import { and, desc, eq, inArray, isNotNull, lt, ne, or, schema, sql } from "@talos/db";
 import { getAgent } from "../agents";
 import { type ArtifactDeps, createFileArtifact, fileForModel } from "../artifacts";
 import { runPerson } from "../authority";

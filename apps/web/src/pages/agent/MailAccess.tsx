@@ -1,8 +1,8 @@
-import type { AgentMailbox, MailAccount, MailPolicy } from "@dougbot/client";
-import { ApiError, useAgentMail, useMailAccounts, useSetAgentMail } from "@dougbot/client";
-import { LEVELS, type Level } from "@dougbot/client/lib/access-levels";
-import { canTalk } from "@dougbot/client/lib/audience";
-import { forbiddenText, knownErrorText } from "@dougbot/client/lib/errors";
+import type { AgentMailbox, MailAccount, MailPolicy } from "@talos/client";
+import { ApiError, useAgentMail, useMailAccounts, useSetAgentMail } from "@talos/client";
+import { LEVELS, type Level } from "@talos/client/lib/access-levels";
+import { canTalk } from "@talos/client/lib/audience";
+import { forbiddenText, knownErrorText } from "@talos/client/lib/errors";
 import {
   choiceOf,
   defaultPolicy,
@@ -13,8 +13,8 @@ import {
   normalizePolicy,
   onlyForOwner,
   toMailLevel,
-} from "@dougbot/client/lib/mail";
-import { Alert, Button, Card, Chip, InfoHint, Switch } from "@dougbot/ui";
+} from "@talos/client/lib/mail";
+import { Alert, Button, Card, Chip, InfoHint, Switch } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";

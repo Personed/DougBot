@@ -9,7 +9,7 @@ import { BREATH_MS, stopBreath } from "./orbit";
 import { Spinner } from "./PixelOrbit";
 
 /**
- * The step marks next to the agent's work, drawn as clean vectors (DougBot: no pixels): the neutral turning ring
+ * The step marks next to the agent's work, drawn as clean vectors (TALOS: no pixels): the neutral turning ring
  * ("enviando", "lê na próxima pausa"), a finished step's check, a failed step's exclamation, a stopped step's dim
  * square and the composer's rounded stop square. Nothing moves with reduced motion.
  */

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Sets up agents' mailboxes for a DougBot server (docs/adr/doug-0134-agent-mailbox.md): publishes the Cloudflare
+# Sets up agents' mailboxes for a TALOS server (docs/adr/doug-0134-agent-mailbox.md): publishes the Cloudflare
 # Email Worker in this folder, makes its bucket for messages the server couldn't take yet, gives it the shared secret,
 # turns Email Routing on for the domain and points its catch-all at the Worker. Then prints the two lines the server's
 # .env needs.
 #
-#   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… ./install.sh --domain agents.example.com --server https://dougbot.example.com
+#   CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… ./install.sh --domain agents.example.com --server https://talos.example.com
 #
 # The token needs: Workers Scripts (edit), Workers R2 Storage (edit), Email Routing Rules (edit), Email Routing
 # Addresses (edit), Zone Settings (edit) and DNS (edit) on the domain's zone, and Zone (read). The domain must be a
@@ -14,8 +14,8 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 domain=""
 server=""
-name="dougbot-agent-mail"
-bucket="dougbot-agent-mail-pending"
+name="talos-agent-mail"
+bucket="talos-agent-mail-pending"
 secret="${AGENT_MAIL_SECRET:-}"
 # A secret passed in is never printed back: the summary names it instead.
 secret_given=0
@@ -84,8 +84,8 @@ echo "    zone $zone_name ($zone_id)"
 echo "2/5 Publishing the Worker $name"
 cd "$here"
 npx --yes wrangler@4 r2 bucket create "$bucket" >/dev/null 2>&1 || true
-npx --yes wrangler@4 deploy --name "$name" --var "DOUGBOT_URL:$server" >/dev/null
-printf '%s' "$secret" | npx --yes wrangler@4 secret put DOUGBOT_SECRET --name "$name" >/dev/null
+npx --yes wrangler@4 deploy --name "$name" --var "TALOS_URL:$server" >/dev/null
+printf '%s' "$secret" | npx --yes wrangler@4 secret put TALOS_SECRET --name "$name" >/dev/null
 
 echo "3/5 Turning Email Routing on"
 if [ "$domain" = "$zone_name" ]; then
@@ -102,7 +102,7 @@ if [ -n "$goes" ] && [ "$goes" != "worker:$name" ] && [ "$force" != 1 ]; then
   die "the zone's catch-all already goes to $goes; run again with --force to send it to the Worker"
 fi
 cf PUT "/zones/$zone_id/email/routing/rules/catch_all" \
-  "{\"enabled\":true,\"name\":\"DougBot agents\",\"matchers\":[{\"type\":\"all\"}],\"actions\":[{\"type\":\"worker\",\"value\":[\"$name\"]}]}" >/dev/null
+  "{\"enabled\":true,\"name\":\"TALOS agents\",\"matchers\":[{\"type\":\"all\"}],\"actions\":[{\"type\":\"worker\",\"value\":[\"$name\"]}]}" >/dev/null
 
 echo "5/5 Checking the server"
 code="$(curl -s -o /dev/null -w '%{http_code}' -X POST "$server/api/webhooks/agent-mail" -H 'content-type: message/rfc822' --data 'x' || true)"
@@ -114,7 +114,7 @@ esac
 
 cat <<EOF
 
-Done. Add to the DougBot server's .env and restart it:
+Done. Add to the TALOS server's .env and restart it:
 
 AGENT_MAIL_DOMAIN=$domain
 AGENT_MAIL_SECRET=$([ "$secret_given" = 1 ] && echo "(the AGENT_MAIL_SECRET you passed)" || echo "$secret")

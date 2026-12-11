@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { archiveAgent, createAgent, NEW_AGENT_DEFAULTS } from "../src/agents";
 import { getXReplies, setUpXReplies, turnOffXReplies, X_AGENT } from "../src/x-replies";
 import { addMember, everyoneWithout, type Fixture, setup } from "./fixtures";
 
-/** Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
+/** Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the workspace's X agent. */
 
 let f: Fixture;
 afterEach(async () => {
@@ -19,7 +19,7 @@ describe("replies on X", () => {
     const member = await addMember(f.db, f.org.id, "member", "Ana");
     expect(await getXReplies(f.db, member.id, f.org.id)).toEqual({
       agent: null,
-      handles: ["dougbotapp"],
+      handles: ["talosapp"],
       canSetUp: true,
     });
 

@@ -1,5 +1,5 @@
-import { useAiStatus } from "@dougbot/client";
-import { teamThinks } from "@dougbot/client/lib/no-ai";
+import { useAiStatus } from "@talos/client";
+import { teamThinks } from "@talos/client/lib/no-ai";
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useConnectAi, useMayConnectAi } from "@/components/ConnectAi";
 import { useOrg } from "@/components/org-context";

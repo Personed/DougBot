@@ -1,4 +1,4 @@
-import type { OrgPlanUsage, PlanAccountUsage, PlanServes, PlanUseKind } from "@dougbot/client";
+import type { OrgPlanUsage, PlanAccountUsage, PlanServes, PlanUseKind } from "@talos/client";
 import {
   keys,
   useAiAccounts,
@@ -9,11 +9,11 @@ import {
   useUpdateSettings,
   useUsageReport,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { composioUsageText, showsComposioUsage } from "@dougbot/client/lib/composio";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { formatPercent, formatShortDate, formatUsd, upperFirst } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { composioUsageText, showsComposioUsage } from "@talos/client/lib/composio";
+import { computerNameOf } from "@talos/client/lib/computer";
+import { formatPercent, formatShortDate, formatUsd, upperFirst } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
 import {
   accountKinds,
   accountName,
@@ -27,12 +27,12 @@ import {
   servesTerms,
   servesText,
   splitUsage,
-} from "@dougbot/client/lib/plan-usage";
-import { planName } from "@dougbot/client/lib/plans";
-import { parseAmount } from "@dougbot/client/lib/text";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { gradientOf } from "@dougbot/ui/agent/engine";
-import { PLAN_ALMOST, planLevel, planLine } from "@dougbot/ui/plan-state";
+} from "@talos/client/lib/plan-usage";
+import { planName } from "@talos/client/lib/plans";
+import { parseAmount } from "@talos/client/lib/text";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { gradientOf } from "@talos/ui/agent/engine";
+import { PLAN_ALMOST, planLevel, planLine } from "@talos/ui/plan-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -623,7 +623,7 @@ function DefaultBudgetCard() {
           editable={editable && saved !== undefined}
           accessibilityLabel={t("settings.defaultBudget")}
           keyboardAppearance={scheme}
-          selectionColor={scheme === "dark" ? "#C5FF52" : "#336B00"}
+          selectionColor={scheme === "dark" ? "#F59E0B" : "#92400e"}
           style={[styles.input, { color: c.ink }, field]}
         />
         <Text variant="small" tone={invalid ? "danger" : "muted"}>

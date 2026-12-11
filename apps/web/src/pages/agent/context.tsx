@@ -1,10 +1,10 @@
-import type { Agent, AgentAudience } from "@dougbot/client";
-import type { AccessResource, Level, LevelState } from "@dougbot/client/lib/access-levels";
-import type { EditorsValue } from "@dougbot/client/lib/audience";
-import type { agentGrammar } from "@dougbot/client/lib/grammar";
-import type { RepoChoice } from "@dougbot/client/lib/repos";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, CardHeader, Icon, type IconName } from "@dougbot/ui";
+import type { Agent, AgentAudience } from "@talos/client";
+import type { AccessResource, Level, LevelState } from "@talos/client/lib/access-levels";
+import type { EditorsValue } from "@talos/client/lib/audience";
+import type { agentGrammar } from "@talos/client/lib/grammar";
+import type { RepoChoice } from "@talos/client/lib/repos";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, CardHeader, Icon, type IconName } from "@talos/ui";
 import { createContext, type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

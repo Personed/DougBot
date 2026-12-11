@@ -1,4 +1,4 @@
-import { type Database, type Executor, eq, schema } from "@dougbot/db";
+import { type Database, type Executor, eq, schema } from "@talos/db";
 import {
   endpointModelId,
   isAutoModel,
@@ -7,7 +7,7 @@ import {
   modelForTier,
   modelInfo,
   parseCustomModel,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import type { Agent } from "./agents";
 import { agentBrainSummaries, brainOf, CLAUDE_CODE_MODELS } from "./brain-settings";
 import type { BrainPlan } from "./brains/select";

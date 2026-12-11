@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -12,7 +12,7 @@ import {
   type VideoReviewNoteInput,
   type VideoTemplateView,
   type VideoTimelineProject,
-} from "@dougbot/client";
+} from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { noteKindOf } from "@/components/video-review/TimelineStudio";
 import { barsOf } from "@/components/video-review/WaveformCanvas";

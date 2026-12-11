@@ -151,7 +151,7 @@ Bun.serve({
     }
     // A voice message's audio (WhatsApp's and the app's): a short tone, made once by ffmpeg in the system's temp.
     if (req.method === "GET" && VOICE_AUDIO.some((p) => p.test(path))) {
-      const file = join(tmpdir(), "dougbot-harness-voice.m4a");
+      const file = join(tmpdir(), "talos-harness-voice.m4a");
       if (!existsSync(file)) {
         Bun.spawnSync([
           "ffmpeg",

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { ensurePulseNullSink, SpeakerAudioCapturer } from "./audio";
-import { ensureDougBotLogoY4m } from "./avatar";
+import { ensureTALOSLogoY4m } from "./avatar";
 import { SessionBuffer } from "./buffer";
 import { type BrowserHandle, launchMeetingBrowser } from "./chrome";
 import { googleMeetDriver } from "./drivers/google-meet";
@@ -21,7 +21,7 @@ const BOOT_ID = randomUUID();
 const PROXY_URL = process.env.MEETING_EGRESS_PROXY_URL || "http://meeting-egress:8091";
 const SERVER_ABSENT_LEAVE_MS = 10 * 60_000;
 const MEMORY_RELOAD_MB = Number(process.env.MEETING_MEMORY_RELOAD_MB || 1700);
-const LOGO_Y4M_PATH = process.env.MEETING_LOGO_Y4M || join("/tmp", "dougbot-notes-logo.y4m");
+const LOGO_Y4M_PATH = process.env.MEETING_LOGO_Y4M || join("/tmp", "talos-notes-logo.y4m");
 
 const DRIVERS: Record<string, MeetingPlatformDriver> = {
   google_meet: googleMeetDriver,
@@ -75,8 +75,8 @@ async function runSession(
     return;
   }
 
-  const sinkMonitor = await ensurePulseNullSink("dougbot_meeting");
-  const logoPath = req.useLogoCamera !== false ? await ensureDougBotLogoY4m(LOGO_Y4M_PATH) : null;
+  const sinkMonitor = await ensurePulseNullSink("talos_meeting");
+  const logoPath = req.useLogoCamera !== false ? await ensureTALOSLogoY4m(LOGO_Y4M_PATH) : null;
   const displayNum = 90 + Math.floor(Math.random() * 60);
   const debugPort = 19200 + Math.floor(Math.random() * 500);
 
@@ -92,7 +92,7 @@ async function runSession(
       proxyPass: req.proxyPass,
       displayNum,
       debugPort,
-      pulseSink: sinkMonitor ? "dougbot_meeting" : undefined,
+      pulseSink: sinkMonitor ? "talos_meeting" : undefined,
       logoY4mPath: logoPath,
     });
 

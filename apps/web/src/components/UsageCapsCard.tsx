@@ -9,11 +9,11 @@ import {
   useSetUsageCaps,
   useUsageCaps,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { upcomingAt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { usageShown } from "@dougbot/client/lib/plan-usage";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { upcomingAt } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { usageShown } from "@talos/client/lib/plan-usage";
 import {
   CAP_FIELDS,
   capFormFromLimits,
@@ -26,8 +26,8 @@ import {
   parseCapForm,
   sameCapForm,
   type UsageCapFormValues,
-} from "@dougbot/client/lib/usage-caps";
-import { Alert, Button, Card, CardFooter, CardHeader, Field, Input, Locked, Meter, Segmented } from "@dougbot/ui";
+} from "@talos/client/lib/usage-caps";
+import { Alert, Button, Card, CardFooter, CardHeader, Field, Input, Locked, Meter, Segmented } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";

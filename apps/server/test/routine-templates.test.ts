@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { ROUTINE_TEMPLATES, templateRule } from "@dougbot/client/lib/routine-templates";
-import { eventWebhook } from "@dougbot/client/lib/routine-view";
+import { ROUTINE_TEMPLATES, templateRule } from "@talos/client/lib/routine-templates";
+import { eventWebhook } from "@talos/client/lib/routine-view";
 import {
   type ConnectorListingEntry,
   connectorListing,
@@ -9,7 +9,7 @@ import {
   ROUTINE_EVENTS,
   ruleToCron,
   type ScheduleRule,
-} from "@dougbot/engine";
+} from "@talos/engine";
 
 const catalog = connectorListing({ oauthApps: {}, composio: {} as never }) as ConnectorListingEntry[];
 

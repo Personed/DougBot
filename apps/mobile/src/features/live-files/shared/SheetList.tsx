@@ -1,4 +1,4 @@
-import { type SheetPreview, type SheetTone, sheetList } from "@dougbot/live/spreadsheet";
+import { type SheetPreview, type SheetTone, sheetList } from "@talos/live/spreadsheet";
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

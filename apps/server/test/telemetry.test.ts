@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { LOAD_SAMPLE_MS } from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { type Database, eq, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { setTelemetryEnabled, telemetryState } from "@dougbot/engine";
+import { LOAD_SAMPLE_MS } from "@talos/adapters";
+import { testConfig } from "@talos/config";
+import { type Database, eq, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
+import { setTelemetryEnabled, telemetryState } from "@talos/engine";
 import { createLogger } from "../src/logger";
 import {
   FIRST_REPORT_MS,
@@ -112,7 +112,7 @@ describe("sending", () => {
     expect(http.calls).toHaveLength(1);
     const [call] = http.calls;
     expect(call?.url).toBe(config.TELEMETRY_URL);
-    expect(call?.url).toBe("https://painel.dougbot.app/v1/report");
+    expect(call?.url).toBe("https://painel.talos.app/v1/report");
     expect(call?.init.method).toBe("POST");
     expect(call?.init.signal).toBeInstanceOf(AbortSignal);
     expect(Object.keys(call?.body ?? {})).toEqual([
@@ -279,7 +279,7 @@ test("agentes telemetry prints exactly the next report, on or off, and sends not
   expect(JSON.parse(out.join("")).computers).toEqual([
     expect.objectContaining({ count: 1, browserTraffic: { upMb: 5, downMb: 81, hours: 1.5, computers: 1 } }),
   ]);
-  expect(err.join("")).toContain("On: sent once a day to https://painel.dougbot.app/v1/report");
+  expect(err.join("")).toContain("On: sent once a day to https://painel.talos.app/v1/report");
 
   await setTelemetryEnabled(db, false);
   out.length = 0;

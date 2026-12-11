@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -64,7 +64,7 @@ describe("the card", () => {
       </I18nextProvider>,
     );
     const card = within(container.querySelector(".ac-appup") as HTMLElement);
-    expect(card.getByText("DougBot 0.8.34 chegou")).toBeTruthy();
+    expect(card.getByText("TALOS 0.8.34 chegou")).toBeTruthy();
     expect(card.getByText("Atualiza em segundos e reabre onde você estava.")).toBeTruthy();
     expect(card.getByText("Aviso de versão nova")).toBeTruthy();
     expect(card.getByRole("button", { name: "Atualizar agora" })).toBeTruthy();
@@ -90,7 +90,7 @@ describe("the card", () => {
     expect(card.getByText("Baixando · 7 MB")).toBeTruthy();
     expect(card.getByRole("progressbar").hasAttribute("data-known")).toBe(false);
     await act(async () => finish({ installing: true }));
-    expect(card.getByText("Reabrindo o DougBot…")).toBeTruthy();
+    expect(card.getByText("Reabrindo o TALOS…")).toBeTruthy();
   });
 
   test("a failed download says so and offers it again; Cancel in Preferences puts the offer back", async () => {

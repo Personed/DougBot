@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { insertMessage } from "../src";
 import { createPurchaseToolSource, itemKeyOf, paymentStepOf, setPurchaseLimit } from "../src/purchases";
 import type { ToolContext, ToolSource } from "../src/tools/types";

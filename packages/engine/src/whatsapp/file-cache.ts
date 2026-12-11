@@ -30,7 +30,7 @@ export const WHATSAPP_FILE_CACHE_BYTES = 4 * 1024 * 1024 * 1024;
 const safe = (key: string) => key.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
 
 export function createWhatsAppFileCache(options: { dir?: string; maxBytes?: number } = {}): WhatsAppFileCache {
-  const dir = options.dir ?? join(tmpdir(), "dougbot-whatsapp-files");
+  const dir = options.dir ?? join(tmpdir(), "talos-whatsapp-files");
   const maxBytes = options.maxBytes ?? WHATSAPP_FILE_CACHE_BYTES;
   const making = new Map<string, Promise<{ path: string; size: number } | null>>();
   let ready: Promise<unknown> | null = null;

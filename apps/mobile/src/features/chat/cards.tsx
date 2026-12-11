@@ -8,15 +8,9 @@ import {
   useCardApprovals,
   useDecideApproval,
   useDecideApprovals,
-} from "@dougbot/client";
-import { choiceLetter, questionParts, questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import {
-  threadWorkState,
-  threadWorkTone,
-  threadWorkWord,
-  WORK_TICK_MS,
-  workTime,
-} from "@dougbot/client/lib/agent-work";
+} from "@talos/client";
+import { choiceLetter, questionParts, questionWaitsOn } from "@talos/client/lib/agent-questions";
+import { threadWorkState, threadWorkTone, threadWorkWord, WORK_TICK_MS, workTime } from "@talos/client/lib/agent-work";
 import {
   approvalCardItems,
   approvalLine,
@@ -28,25 +22,25 @@ import {
   itemOwnWords,
   type LinePlace,
   runKeys,
-} from "@dougbot/client/lib/approval-card";
-import { editableOf } from "@dougbot/client/lib/approval-draft";
-import { aheadPhase, approvalEndedAt } from "@dougbot/client/lib/approval-kind";
-import { approvalLeadRest } from "@dougbot/client/lib/approval-lead";
-import { approvalWhy } from "@dougbot/client/lib/approval-origin";
-import { approvalChange } from "@dougbot/client/lib/approval-review";
+} from "@talos/client/lib/approval-card";
+import { editableOf } from "@talos/client/lib/approval-draft";
+import { aheadPhase, approvalEndedAt } from "@talos/client/lib/approval-kind";
+import { approvalLeadRest } from "@talos/client/lib/approval-lead";
+import { approvalWhy } from "@talos/client/lib/approval-origin";
+import { approvalChange } from "@talos/client/lib/approval-review";
 import {
   alwaysRoutineName,
   approvalAskLine,
   approvalGroupWaitsFor,
   approvalWaitsFor,
   decisionOutcome,
-} from "@dougbot/client/lib/approval-words";
-import { joinNames, nextLabel, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { MAX_MESSAGE_LENGTH } from "@dougbot/client/lib/message-length";
-import { postDraftsOf } from "@dougbot/client/lib/post-drafts";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import { importantApproval } from "@dougbot/ui/motion/micro";
+} from "@talos/client/lib/approval-words";
+import { joinNames, nextLabel, whenAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { MAX_MESSAGE_LENGTH } from "@talos/client/lib/message-length";
+import { postDraftsOf } from "@talos/client/lib/post-drafts";
+import { calmChat } from "@talos/client/lib/simple-mode";
+import { importantApproval } from "@talos/ui/motion/micro";
 import { type ComponentRef, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";

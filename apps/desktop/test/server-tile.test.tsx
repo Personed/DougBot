@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -106,7 +106,7 @@ test("Preferences › Servers: the server on the Tailscale network by Tailscale'
       ]);
       expect(rows).toEqual([
         ["agentes.tail1234.ts.net", "dk-tailscale"],
-        ["DougBot", "ac-icon"],
+        ["TALOS", "ac-icon"],
       ]);
       // Jev's key is a server's own: nothing about it for one this app only opens.
       expect(el.textContent).not.toContain("Jev");
@@ -181,7 +181,7 @@ test("Sign in by address: what it finds on the Tailscale network by Tailscale's 
       row.querySelector(".dk-logo--lg svg")?.getAttribute("class"),
     ]);
     expect(rows).toEqual([
-      ["DougBot is running here", "ac-icon"],
+      ["TALOS is running here", "ac-icon"],
       ["On your team's network", "dk-tailscale"],
     ]);
   } finally {

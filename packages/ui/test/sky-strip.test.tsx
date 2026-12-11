@@ -9,7 +9,7 @@ import { SkyStrip } from "../src";
 afterEach(() => cleanup());
 
 describe("the agent's sky strip", () => {
-  // DougBot draws it as a line of green glass (doug.css), no canvas of pixels in the agent's colors.
+  // TALOS draws it as a line of green glass (doug.css), no canvas of pixels in the agent's colors.
   test("a quiet line, its light running only while the agent works and never in a person's control", () => {
     const { container, rerender } = render(<SkyStrip color="sky" moving />);
     const strip = container.querySelector(".ac-sky-strip");

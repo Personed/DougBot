@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { FeedbackInput } from "@dougbot/client";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import type { FeedbackInput } from "@talos/client";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -88,7 +88,7 @@ describe("the arrival, right after the onboarding", () => {
 });
 
 /**
- * DougBot has no "Enviar feedback · Beta" row at the sidebar's foot (it went to the upstream project's team): the form
+ * TALOS has no "Enviar feedback · Beta" row at the sidebar's foot (it went to the upstream project's team): the form
  * opens from a right click's "Reportar um problema aqui" and from `openFeedback`, which these tests call.
  */
 const openForm = async () => {
@@ -126,7 +126,7 @@ describe("feedback", () => {
 describe("feedback device details", () => {
   test("the device facts go only when the box is ticked, and it starts unticked", async () => {
     const { state } = await open(seedState({ authConfig: { feedback: true } }));
-    // DougBot has no sidebar row for it: the form opens from a right-click report, as here.
+    // TALOS has no sidebar row for it: the form opens from a right-click report, as here.
     await act(async () => openFeedback());
     const form = screen().getByRole("dialog", { name: "O que faltou, quebrou ou incomodou?" });
     const box = within(form).getByRole("checkbox", { name: "Incluir dados do dispositivo" });
@@ -224,11 +224,11 @@ describe("feedback about what was clicked", () => {
     expect(sent.files).toHaveLength(1);
   });
 
-  test("where it goes to the DougBot team, the form says so and takes photos only", async () => {
+  test("where it goes to the TALOS team, the form says so and takes photos only", async () => {
     const { state } = await open(seedState({ authConfig: { feedback: true, feedbackRelay: true } }));
     await openForm();
     const form = screen().getByRole("dialog", { name: "O que faltou, quebrou ou incomodou?" });
-    expect(within(form).getByText("O que você escrever vai por e-mail para o time do DougBot.")).toBeTruthy();
+    expect(within(form).getByText("O que você escrever vai por e-mail para o time do TALOS.")).toBeTruthy();
     expect(within(form).getByRole("button", { name: "Anexar foto" })).toBeTruthy();
     expect(within(form).getByText("Até 3 fotos de 5 MB.")).toBeTruthy();
     const picker = form.querySelector('input[type="file"]') as HTMLInputElement;

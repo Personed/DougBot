@@ -1,5 +1,5 @@
-import type { Channel, ChannelBrowserMode, ChannelInput, ChannelLeadMode } from "@dougbot/client";
-import { Field, InfoHint, Select, Switch } from "@dougbot/ui";
+import type { Channel, ChannelBrowserMode, ChannelInput, ChannelLeadMode } from "@talos/client";
+import { Field, InfoHint, Select, Switch } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 

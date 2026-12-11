@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { ACCOUNTS_PROTOCOL, createFakeZimMedia, MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { ACCOUNTS_PROTOCOL, createFakeZimMedia, MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   type Brain,
   createJobHandlers,

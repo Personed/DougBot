@@ -9,7 +9,7 @@ export type WebWalletService = "web-search" | "web-scrape" | "places";
  * `place_search` ask when the workspace has no way of its own for that service, before the free way (§1). The relay
  * answers in the provider's own shape, so the tools read it with the parsers they use for their own key.
  *
- * Only on a server that reaches the wallet through DougBot's relay: on a server with the house keys those keys are the
+ * Only on a server that reaches the wallet through TALOS's relay: on a server with the house keys those keys are the
  * operator's, used as they always were (`billed_to` `platform`).
  */
 export interface WebWallet {

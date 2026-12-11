@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, rowsOf, schema, sql } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { ConflictError, NotFoundError, ValidationError } from "./errors";

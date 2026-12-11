@@ -1,18 +1,18 @@
-# Self-hosting DougBot
+# Self-hosting TALOS
 
 Self-hosting is free and always will be: AGPL-3.0, no license key. If you'd rather not run it
-yourself, the DougBot team implements it in your company: join the list at
-[dougbot.app](https://dougbot.app/#lista). Changing it without publishing your changes, or reselling it under your own brand,
+yourself, the TALOS team implements it in your company: join the list at
+[talos.app](https://talos.app/#lista). Changing it without publishing your changes, or reselling it under your own brand,
 takes a [commercial license](COMMERCIAL.md).
 
-DougBot runs as one app container: a Bun process that serves the web app, the API and the
+TALOS runs as one app container: a Bun process that serves the web app, the API and the
 WebSockets, runs the background workers, and opens its embedded SQLite database. On Tailscale, a
 second container puts it on your private network with HTTPS. Migrations run when the app starts.
 Everything persistent — the database, uploaded files and messaging state — lives in the unified
 `/app/data` volume.
 
 `PUBLIC_URL` must be the exact address people open, scheme, host and port included
-(`https://dougbot.tail1234.ts.net`, `https://chat.example.com`, or `http://localhost:3000` on your
+(`https://talos.tail1234.ts.net`, `https://chat.example.com`, or `http://localhost:3000` on your
 own machine). The setup writes it for you. Sign-in cookies, the only browser origin allowed to change
 anything, and every link the app sends come from it. Opened at any other address, sign-in fails with
 "Invalid origin" and saving fails with `bad_origin`. To reach the same instance at more than one
@@ -20,7 +20,7 @@ address (the machine's LAN IP and a tunnel hostname, say), list the others in
 `EXTRA_TRUSTED_ORIGINS`, comma-separated; `PUBLIC_URL` stays trusted either way.
 
 The server needs no model key of its own. Each organization adds its own keys (Claude, OpenAI,
-Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in **Settings → AI and usage**. Keys are stored encrypted with a key derived from `DOUGBOT_SECRET` and are
+Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in **Settings → AI and usage**. Keys are stored encrypted with a key derived from `TALOS_SECRET` and are
 never sent to browsers.
 
 **Requirements**
@@ -38,19 +38,19 @@ never sent to browsers.
   dependencies), and the `/app/data` volume grows with use.
 - To reach it from your phone and your team, a Tailscale account (signing up is free): private HTTPS,
   no domain and no open port. Or, for a public instance, a domain whose DNS points at the server, and
-  ports 80 and 443 open. With neither, the setup's default keeps DougBot on this machine only, opened
+  ports 80 and 443 open. With neither, the setup's default keeps TALOS on this machine only, opened
   from your computer through an SSH tunnel (This machine only, and by hand).
 - Outbound HTTPS to the model providers your organizations use, and to any service you turn on below.
 
 <details open>
 <summary><b>Quick start (about 10 minutes)</b></summary>
 
-You end up with DougBot on your Tailscale network (your tailnet), at
-`https://dougbot.<your-tailnet>.ts.net` with a real certificate. Only devices signed in to your
+You end up with TALOS on your Tailscale network (your tailnet), at
+`https://talos.<your-tailnet>.ts.net` with a real certificate. Only devices signed in to your
 tailnet can open it: no domain, no open port, nothing on the public internet.
 
 Only trying it, with no account anywhere? Run the command of step 2 and press Enter at every
-question: DougBot comes up on this machine only, at http://localhost:3000, and the setup prints the
+question: TALOS comes up on this machine only, at http://localhost:3000, and the setup prints the
 SSH tunnel that opens it from your computer. Running it again and choosing Tailscale or a domain
 later lets your phone and your team in.
 
@@ -60,14 +60,14 @@ later lets your phone and your team in.
 2. **Install.** On the server:
 
    ```sh
-   curl -fsSL https://dougbot.app/install | sh
+   curl -fsSL https://talos.app/install | sh
    ```
 
    It speaks Brazilian Portuguese or English, by this computer's locale (`LC_ALL`, `LC_MESSAGES`,
    `LANG`), and Portuguese when the locale names no language (`C`, `C.UTF-8`). To choose:
-   `curl -fsSL https://dougbot.app/install | sh -s -- --lang en` (or `pt`), or `DOUGBOT_LANG`.
+   `curl -fsSL https://talos.app/install | sh -s -- --lang en` (or `pt`), or `TALOS_LANG`.
 
-   It installs what's missing, then runs the setup in `/opt/dougbot` (`~/dougbot` for a user who
+   It installs what's missing, then runs the setup in `/opt/talos` (`~/talos` for a user who
    can already use Docker). At the first question, how people will reach it, choose **Tailscale**
    (press 1, then Enter; Enter alone takes **This machine only**), then press Enter at the auth key
    question: it shows a link and a QR code to sign in to Tailscale and add this server. Enter also
@@ -83,7 +83,7 @@ later lets your phone and your team in.
    open https://console.tailscale.com/admin/dns, click **Enable MagicDNS** if you see it, then,
    under **HTTPS Certificates**, **Enable HTTPS** and confirm. The server's name and your tailnet's
    go into a public certificate log; the setup's `--hostname` names the server something other than
-   `dougbot`.
+   `talos`.
 
    An auth key works instead of the link, and without a terminal it is needed: on
    https://console.tailscale.com/admin/settings/keys click **Generate auth key** (leave Reusable and
@@ -91,7 +91,7 @@ later lets your phone and your team in.
    as `--tailscale-key`. It's shown once and works once.
 
    If Tailscale doesn't come up (nobody signs in with the link within 15 minutes, the key is refused,
-   the approval or the certificate never comes), the setup takes its containers away, brings DougBot
+   the approval or the certificate never comes), the setup takes its containers away, brings TALOS
    up on this machine only with the agents' computer (or by the way in from before), and ends saying
    what failed and how to try again. `.env` says Tailscale only once the server is on your tailnet,
    and a server that was already on it is left as it is.
@@ -99,16 +99,16 @@ later lets your phone and your team in.
    Done when it prints:
 
    ```
-   ◇  On your tailnet as dougbot.tail1234.ts.net
-   ◇  .env: PUBLIC_URL=https://dougbot.tail1234.ts.net
+   ◇  On your tailnet as talos.tail1234.ts.net
+   ◇  .env: PUBLIC_URL=https://talos.tail1234.ts.net
    ◇  HTTPS certificate ready
-   ◇  DougBot <version> is up
+   ◇  TALOS <version> is up
    ◇  Agents' computer: this machine
    │
-   ●  DougBot is up
-   │    https://dougbot.tail1234.ts.net
+   ●  TALOS is up
+   │    https://talos.tail1234.ts.net
    │
-   │    App:  dougbot://connect?server=https%3A%2F%2Fdougbot.tail1234.ts.net
+   │    App:  talos://connect?server=https%3A%2F%2Ftalos.tail1234.ts.net
    ```
 
    then that link's QR code for your phone, what to do next (with the iPhone and Android apps and
@@ -139,7 +139,7 @@ it runs itself again with `sudo` before anything else when it has no access to D
 nothing. To read it before it runs:
 
 ```sh
-curl -fsSLo install.sh https://dougbot.app/install
+curl -fsSLo install.sh https://talos.app/install
 less install.sh
 sh install.sh
 ```
@@ -149,7 +149,7 @@ nothing, `--yes` installs Docker without asking, `--dir <folder>` installs elsew
 option of the setup passes through (`--network local`, `--email skip`):
 
 ```sh
-curl -fsSL https://dougbot.app/install | sh -s -- --plan
+curl -fsSL https://talos.app/install | sh -s -- --plan
 ```
 
 That's the installer's own plan: it runs nothing, not even the setup, so it can't show what the setup
@@ -164,7 +164,7 @@ which means Tailscale), a new install is on this machine only.
 Without the installer, the same setup runs from the app's image, on the current directory:
 
 ```sh
-docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup
+docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/talosapp/talos:latest setup
 ```
 
 Inside a container it can't start the others, so it ends with the commands to run. With
@@ -181,7 +181,7 @@ keeps `.env` and fills in only what's missing, asking with your current answers 
 one's container (Caddy or Tailscale), which `docker compose up` alone would leave running.
 
 `docker compose ps` shows the app as `healthy` once it answers `/api/health`, and
-`docker compose logs -f dougbot` shows what it is doing.
+`docker compose logs -f talos` shows what it is doing.
 
 </details>
 
@@ -198,7 +198,7 @@ If it answers "permission denied" (an install made with sudo keeps `.env` to the
 each `docker compose`.
 
 Your settings stay in `.env` and the database in its volume, so nothing is lost. Once a day the server asks
-`https://dougbot.app/api/server/latest` which version is the newest (the request carries only this server's commit,
+`https://talos.app/api/server/latest` which version is the newest (the request carries only this server's commit,
 so the answer lists what changed since). While yours is older, every workspace owner and administrator sees a line at
 the top of the app, with **How to update**, and a row in **You** on the phone. Closing the line hides it until the page
 loads again: it comes back until the server is updated. `SERVER_UPDATE_CHECK=off` in `.env` turns the check and the
@@ -207,13 +207,13 @@ notice off (docs/adr/doug-0071-outdated-server-notice.md).
 <details>
 <summary><b>Updates from the app</b></summary>
 
-The server looks for a newer published image (`UPDATE_IMAGE`, DougBot's `ghcr.io/dougbotapp/dougbot:latest` by
+The server looks for a newer published image (`UPDATE_IMAGE`, TALOS's `ghcr.io/talosapp/talos:latest` by
 default) at most every 3 hours while the owner has the app open. When there is one, the installation's owner sees an arrow at the foot of the sidebar: it
 opens what changed and **Update now**. The server can't replace its own container, so a small updater on the machine
 does it, run every minute by a systemd timer. Turn it on once, in the folder with `docker-compose.yml` and `.env`:
 
 ```sh
-sudo curl -fsSL https://dougbot.app/install/doug-update.sh -o doug-update.sh
+sudo curl -fsSL https://talos.app/install/doug-update.sh -o doug-update.sh
 sudo sh doug-update.sh install
 ```
 
@@ -233,20 +233,20 @@ the registry and GitHub's public list of changes (docs/adr/doug-0063-update-from
 1. Install the Tailscale app (https://tailscale.com/download/ios or
    https://tailscale.com/download/android) and sign in to the same tailnet. Done when it says
    **Connected**.
-2. Install the DougBot app.
+2. Install the TALOS app.
 3. Point the phone's camera at a QR code for your instance. The setup prints one at the end; in the
    web app, **Open on your phone** (**Abrir no celular** in Portuguese) in **Settings › Your account**
    shows one that also signs you in. Or, on the app's sign-in screen, tap the server line
-   (**Server: DougBot · Change**, or **Servidor: DougBot · Trocar**), then
+   (**Server: TALOS · Change**, or **Servidor: TALOS · Trocar**), then
    **Scan QR code** (**Escanear QR code**), or type the address and tap **Use this server**
    (**Usar este servidor**).
 4. The app shows your server's address. Confirm, then sign in (the web app's code signs you in by
    itself).
 
 If the app can't reach the server, open the Tailscale app, check that it's connected, and try again.
-**Back to DougBot**, on the screen **Change** opens, goes back to dougbot.app.
+**Back to TALOS**, on the screen **Change** opens, goes back to talos.app.
 
-The QR code is a link, `dougbot://connect?server=<the address, URL-encoded>`, the one the setup
+The QR code is a link, `talos://connect?server=<the address, URL-encoded>`, the one the setup
 prints as **App**. The web app's adds `&token=<a one-time sign-in>`, which works once, within 3
 minutes, for whoever scans it: show it to your own phone only.
 
@@ -259,19 +259,19 @@ Agents run commands and code, drive a browser, and can think with Claude Code or
 you connect (Agent computers, below). A computer must reach the instance, so on Tailscale, install
 Tailscale on it and sign in to the same tailnet first.
 
-The DougBot desktop app (macOS, Windows and Linux) opens your instance in a window of its own.
+The TALOS desktop app (macOS, Windows and Linux) opens your instance in a window of its own.
 Download it from `/download` on your instance. It's in beta: the Mac app is signed and notarized by
 Apple, so it opens after the usual question about a download (**Open**), and the Windows installer isn't
 signed, so the first open asks once (Windows: **More info ›
 Run anyway**). `/download` shows each step with pictures. Then:
 
-1. On its first screen, under **Sign in to DougBot**, click **Use your own server**, then
+1. On its first screen, under **Sign in to TALOS**, click **Use your own server**, then
    **Connect to my server**.
-2. Type your address (`https://dougbot.<your-tailnet>.ts.net`), or click **Use** next to one the app
+2. Type your address (`https://talos.<your-tailnet>.ts.net`), or click **Use** next to one the app
    found: it looks on this computer and, when Tailscale is connected, on your tailnet. Plain http works
    only for an instance on the same computer (`http://127.0.0.1:…`), which the app then opens at the
    address it gives itself (`PUBLIC_URL`, such as `http://localhost:3000`): it accepts sign-ins only there.
-3. Sign in, as in the browser. The link the setup prints at the end (`dougbot://connect?…`) does
+3. Sign in, as in the browser. The link the setup prints at the end (`talos://connect?…`) does
    steps 1 and 2 for you; the app shows the address in large type and asks before it connects.
 
 **Servers** in the app's Preferences (and its menus) switches between instances; each keeps its own
@@ -283,17 +283,17 @@ sign-in.
   Claude Code or Codex when the computer has them, and no folders of yours. Commands are on by
   default. Turn them off in the app's **Preferences › Tools**, where each workspace on the computer
   has its own switch. Folders are added in **Preferences › Folders**. The app pairs a computer
-  with dougbot.app the same way. Until you pair it,
+  with talos.app the same way. Until you pair it,
   nothing of the computer is used. The app never offers the computer that runs the instance: its agents
   work there through the instance itself (This server as the agents' computer, below).
 - **Linux, a server or a VM:** **Settings › Devices › Connect a device** shows the command, and
   Agent computers below explains it.
 
 Unless it has builds of its own (`DESKTOP_RELEASES_TOKEN`), the page that offers the app (Settings ›
-Devices, and onboarding's computer step) asks DougBot for its newest version as it opens, from
+Devices, and onboarding's computer step) asks TALOS for its newest version as it opens, from
 your browser or the app's window: the request names the system and, like any request a page makes to
 another site, carries this instance's address (its `Origin` header) and the browser's IP. The app asks
-DougBot for its own updates when it starts and every 6 hours, naming its system and processor (its
+TALOS for its own updates when it starts and every 6 hours, naming its system and processor (its
 version too, when it installs one). On Linux the AppImage updates itself; a deb downloads the new deb.
 
 </details>
@@ -338,12 +338,12 @@ nothing from this.
 **Good to know.**
 
 - The lent bytes pass through your server, between the two computers' connections to it; nothing goes to
-  DougBot. Both computers must reach the same server process (one replica, or sticky connections).
+  TALOS. Both computers must reach the same server process (one replica, or sticky connections).
 - The proxy settings are cooperative: a program that ignores them goes out its usual way. They are not a security
   boundary. On a computer where agents run as the computer's own user, any local program can use the runner's
   proxy (only for public web addresses, through this workspace's lending computer); where each agent is its own
   user, only that workspace's agents reach it.
-- A computer needs an app new enough: a lending one the DougBot desktop app or runner from the version that
+- A computer needs an app new enough: a lending one the TALOS desktop app or runner from the version that
   lends, a borrowing one from the version that borrows; older ones keep their usual way.
 - To stop it, turn the switch off on every computer that lends.
 - A server with `MACHINE_PROVISIONING=external` (a provisioner makes the workspaces' computers) lends only to each
@@ -354,7 +354,7 @@ nothing from this.
 <details>
 <summary><b>A fixed Brazilian IP</b></summary>
 
-With Doug Wallet (Configuration, below: on out of the box through DougBot, or a wallet service of your own with
+With Doug Wallet (Configuration, below: on out of the box through TALOS, or a wallet service of your own with
 `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`), owners and admins find **IP fixo
 brasileiro** in Settings › Usage (and on the phone's Usage screen): a residential address in Brazil, R$ 5 a month
 paid from the workspace's Doug Wallet credits. When nobody's computer lends its internet, the workspace's own
@@ -381,7 +381,7 @@ Agents use a phone through a computer you connected (Connect a computer, above):
   on **Developer options › Wireless debugging**, then scan the QR the computer shows from **Pair device
   with QR code** there, or type what **Pair device with pairing code** shows. Not with the camera: it
   reads the QR as a Wi-Fi network named `agentes-…`, which doesn't exist, and takes the phone off the
-  computer's Wi-Fi, where it must stay. On a Mac, the DougBot app needs **System
+  computer's Wi-Fi, where it must stay. On a Mac, the TALOS app needs **System
   Settings › Privacy & Security › Local Network**, or the computer never hears the phone. Wireless
   debugging turns off when the phone restarts.
 - **iPhone through a Mac:** an iPhone on iOS 17 or newer, and Xcode from the App Store with an Apple
@@ -390,7 +390,7 @@ Agents use a phone through a computer you connected (Connect a computer, above):
   Mac, and turn on Developer Mode and UI Automation. A newer iOS needs an Xcode that knows it: update
   Xcode when the iPhone updates.
 
-Android's pairing QR aside, the steps show no QR code: one that opens them in the DougBot phone
+Android's pairing QR aside, the steps show no QR code: one that opens them in the TALOS phone
 app waits until the app is in the App Store and Google Play, since until then it would only open the
 web page in the phone's browser.
 
@@ -399,7 +399,7 @@ web page in the phone's browser.
 <details>
 <summary><b>For AI agents</b></summary>
 
-A runbook for an AI agent, or a script, installing DougBot on a server where it can run
+A runbook for an AI agent, or a script, installing TALOS on a server where it can run
 commands.
 
 **What needs a person.** In the Tailscale admin console, once per tailnet: MagicDNS and HTTPS on
@@ -407,18 +407,18 @@ commands.
 (step 3), or an OAuth client secret, created once, which installs with nobody at the console:
 
 1. On https://console.tailscale.com/admin/acls, add the tag under `"tagOwners"` and save:
-   `"tag:dougbot": ["autogroup:admin"]`.
+   `"tag:talos": ["autogroup:admin"]`.
 2. On https://console.tailscale.com/admin/settings/trust-credentials, click **Credential**, choose
-   **OAuth**, give **Auth Keys** Write access with the tag `tag:dougbot`, and click
+   **OAuth**, give **Auth Keys** Write access with the tag `tag:talos`, and click
    **Generate credential**. The secret starts with `tskey-client-`.
 
-A server added with it joins as `tag:dougbot`, approved, with a key that never expires. If your
-tailnet policy file limits who reaches what, let your people reach `tag:dougbot` on port 443.
+A server added with it joins as `tag:talos`, approved, with a key that never expires. If your
+tailnet policy file limits who reaches what, let your people reach `tag:talos` on port 443.
 
 **The command**, on the server:
 
 ```sh
-curl -fsSL https://dougbot.app/install | DOUGBOT_SETUP_TAILSCALE_KEY='tskey-client-…' sh -s -- --yes --network tailscale --email skip --json
+curl -fsSL https://talos.app/install | TALOS_SETUP_TAILSCALE_KEY='tskey-client-…' sh -s -- --yes --network tailscale --email skip --json
 ```
 
 The installer gets what's missing, Docker included (which needs root, and without a terminal is
@@ -428,7 +428,7 @@ Its `--plan` (`--dry-run` too) prints the installer's plan and runs nothing, not
 setup's plan as JSON comes from the setup itself: on a server the installer set up, run the setup
 command it printed with `--dry-run --json`.
 
-- Every answer is a flag or an `DOUGBOT_SETUP_<OPTION>` variable; `--help` lists them, and a flag
+- Every answer is a flag or an `TALOS_SETUP_<OPTION>` variable; `--help` lists them, and a flag
   wins over a variable. With `--json` nothing is asked: a missing answer is a failed check, and the
   two yes/no questions take their defaults. The server becomes its agents' computer where it can be
   (on Linux as root, with systemd built with `BPF_FRAMEWORK`, apt-get and 4 GB of memory or more, in simple
@@ -443,10 +443,10 @@ command it printed with `--dry-run --json`.
   `--dry-run` is the installer's own plan).
 - After a failure, do what `fix` says and run the same command again: it keeps what's done.
 - Tailscale that doesn't come up on a server that wasn't on it yet isn't a dead end: the exit code
-  is 1 and `check` is the `tailscale.*` one, but DougBot is up without it, on this machine only or by
+  is 1 and `check` is the `tailscale.*` one, but TALOS is up without it, on this machine only or by
   the way in from before, with the agents' computer; `network` and `url` say which, and `fix` how to
   try again. A missing key stops the run before anything starts.
-- An OAuth client with another tag: `--tailscale-tag tag:<name>` (default `tag:dougbot`).
+- An OAuth client with another tag: `--tailscale-tag tag:<name>` (default `tag:talos`).
 - Without `--json` and without a terminal, answers are read from stdin, one per line; an empty line
   or the end of the input takes the default.
 - Setting it up for someone else (docs/adr/doug-0055-plug-and-play-install.md):
@@ -465,20 +465,20 @@ Done:
 {
   "ok": true,
   "network": "tailscale",
-  "url": "https://dougbot.tail1234.ts.net",
+  "url": "https://talos.tail1234.ts.net",
   "health": { "status": "ok", "version": "…", "edition": "selfhost" },
   "ownerExists": false,
-  "appLink": "dougbot://connect?server=https%3A%2F%2Fdougbot.tail1234.ts.net",
-  "phoneLink": "dougbot://connect?server=https%3A%2F%2Fdougbot.tail1234.ts.net",
-  "desktopDownload": "https://dougbot.app/download",
+  "appLink": "talos://connect?server=https%3A%2F%2Ftalos.tail1234.ts.net",
+  "phoneLink": "talos://connect?server=https%3A%2F%2Ftalos.tail1234.ts.net",
+  "desktopDownload": "https://talos.app/download",
   "testflight": { "url": "https://testflight.apple.com/join/AEMk4kub", "code": "AEMk4kub" },
   "computer": "on",
   "telemetry": "on",
-  "nextSteps": ["On a computer or phone signed in to your tailnet, open https://dougbot.tail1234.ts.net and create your account: the first one owns this instance.", "…"]
+  "nextSteps": ["On a computer or phone signed in to your tailnet, open https://talos.tail1234.ts.net and create your account: the first one owns this instance.", "…"]
 }
 ```
 
-Give the person `url`, `appLink` (it opens the DougBot phone or desktop app on this server;
+Give the person `url`, `appLink` (it opens the TALOS phone or desktop app on this server;
 `null` for an http address, which the phone app doesn't open), `desktopDownload` (the Mac and Windows
 app), `testflight` (the iPhone app before the App Store lists it, `IOS_TESTFLIGHT_URL`; `null` when
 `off`) and `nextSteps`: the first account,
@@ -501,31 +501,31 @@ A failure names the check, what happened and the fix:
 | --- | --- | --- |
 | Docker | `docker compose version --short` | `2.23.1` or newer |
 | On the tailnet | `docker compose exec -T tailscale tailscale status --json` | `"BackendState": "Running"`, and the address under `"CertDomains"` |
-| HTTPS proxy | `docker compose exec -T tailscale tailscale serve status` | `https://dougbot.<tailnet>.ts.net`, with `/` proxied to `http://dougbot:3000` |
-| Address | `grep '^PUBLIC_URL=' .env` | `PUBLIC_URL=https://dougbot.<tailnet>.ts.net` |
+| HTTPS proxy | `docker compose exec -T tailscale tailscale serve status` | `https://talos.<tailnet>.ts.net`, with `/` proxied to `http://talos:3000` |
+| Address | `grep '^PUBLIC_URL=' .env` | `PUBLIC_URL=https://talos.<tailnet>.ts.net` |
 | App | `curl -fsS http://127.0.0.1:3000/api/health` | `{"status":"ok",…}` |
-| End to end, from a device in the tailnet | `curl -fsS https://dougbot.<tailnet>.ts.net/api/health` | the same |
-| Containers | `docker compose ps` | `dougbot` and `tailscale` up and `healthy` |
+| End to end, from a device in the tailnet | `curl -fsS https://talos.<tailnet>.ts.net/api/health` | the same |
+| Containers | `docker compose ps` | `talos` and `tailscale` up and `healthy` |
 
 **Troubleshooting.** `check` names what failed:
 
 | `check` | What happened | Fix |
 | --- | --- | --- |
-| `docker`, `docker.compose` | Docker, or Compose v2 2.23.1 or newer, is missing | Linux: the installer installs both (`curl -fsSL https://dougbot.app/install \| sh -s -- --yes`). Mac and Windows: Docker Desktop. |
+| `docker`, `docker.compose` | Docker, or Compose v2 2.23.1 or newer, is missing | Linux: the installer installs both (`curl -fsSL https://talos.app/install \| sh -s -- --yes`). Mac and Windows: Docker Desktop. |
 | `docker.daemon`, `docker.permission` | Docker isn't running, or this user can't use it | `sudo systemctl start docker`; `sudo usermod -aG docker $USER`, then log in again. |
 | `tailscale.key` | No key, or Tailscale refused it: expired, revoked, or a one-off key already used | A new auth key, or the OAuth client secret, with `--network tailscale`. Or `--network local`, without Tailscale. |
-| `tailscale.login` | Tailscale gave no sign-in link, or nobody signed in with it within 15 minutes (or `--timeout`, if longer) | The setup again, choosing Tailscale, or a key. DougBot is up without it meanwhile. |
+| `tailscale.login` | Tailscale gave no sign-in link, or nobody signed in with it within 15 minutes (or `--timeout`, if longer) | The setup again, choosing Tailscale, or a key. TALOS is up without it meanwhile. |
 | `tailscale.approval` | The server waits for device approval | Machines page: the server marked **Needs approval**, its **⋯** menu, **Approve**. A pre-approved key or an OAuth client secret skips this. |
 | `tailscale.magicdns`, `tailscale.https` | MagicDNS or HTTPS certificates are off in the tailnet | Quick start, step 3. |
 | `tailscale.tag` | Tailscale refused the OAuth client secret's tag | The tag under `tagOwners`, the one the OAuth client has, passed with `--tailscale-tag`. |
 | `tailscale.serve`, `tailscale.cert` | The HTTPS proxy or its certificate didn't come up | `docker compose logs tailscale`. After many tries, Let's Encrypt makes one name wait. |
-| `domain.dns`, `domain.ports`, `domain.elsewhere`, `domain.ratelimit`, `domain.refused`, `domain.caa`, `domain.https` | A public domain's certificate didn't come: its DNS record, ports 80 and 443, another server answering for it, Let's Encrypt's rate limit, a name it won't certify, a CAA record, or no answer in time. DougBot goes back to the way in from before (this machine alone, over the SSH tunnel, where there was none) | What `fix` says, then the same command again; or `--network local` until the domain is ready. |
+| `domain.dns`, `domain.ports`, `domain.elsewhere`, `domain.ratelimit`, `domain.refused`, `domain.caa`, `domain.https` | A public domain's certificate didn't come: its DNS record, ports 80 and 443, another server answering for it, Let's Encrypt's rate limit, a name it won't certify, a CAA record, or no answer in time. TALOS goes back to the way in from before (this machine alone, over the SSH tunnel, where there was none) | What `fix` says, then the same command again; or `--network local` until the domain is ready. |
 | `email.smtp.host`, `.connect`, `.useTls`, `.useStarttls`, `.noStarttls`, `.certificate`, `.auth`, `.refused` | The SMTP server given didn't answer or didn't take the sign-in (the setup connects and signs in before writing `SMTP_URL`; nothing is sent) | The SMTP URL as `fix` says, or `--email skip` and `SMTP_URL` in `.env` later. |
 | `port` | Another program uses the app's port, or 80 and 443 for a public domain | `HOST_PORT=3001` in `.env`, or stop that program. |
 | `app.config` | The app refused a value in `.env` | The values `error` names. |
-| `app.health`, `tailscale.timeout` | Something didn't answer in time (`--timeout`, 300 s by default) | `docker compose logs dougbot`, or `tailscale`. |
-| `computer` | `--computer yes` on a machine that can't be the agents' computer, said before Docker or any question: sign-up is open, a provisioner gives workspaces their computers, no root or no systemd on Linux, or it's already connected as a computer. Or one of the first two was turned on after a yes, and DougBot won't start with the token | What `fix` says, or `--computer no`. |
-| `computer.install`, `computer.off`, `computer.token` | The agents' computer didn't install or wasn't accepted (DougBot itself is up, and the result still has `url` and `appLink`) | What `fix` says, then the same command again. Its log shows its state: `journalctl -u agentes-runner` in system mode (`journalctl --user -u dougbot-runner` as the agents' user in simple mode), `~/.agentes-runner/runner.log` on a Mac. On any computer you connected, `dougbot-runner doctor` lists what it gives agents (connections, agent apps, toolchains, phones) and what needs you, and waits there until each is fixed. |
+| `app.health`, `tailscale.timeout` | Something didn't answer in time (`--timeout`, 300 s by default) | `docker compose logs talos`, or `tailscale`. |
+| `computer` | `--computer yes` on a machine that can't be the agents' computer, said before Docker or any question: sign-up is open, a provisioner gives workspaces their computers, no root or no systemd on Linux, or it's already connected as a computer. Or one of the first two was turned on after a yes, and TALOS won't start with the token | What `fix` says, or `--computer no`. |
+| `computer.install`, `computer.off`, `computer.token` | The agents' computer didn't install or wasn't accepted (TALOS itself is up, and the result still has `url` and `appLink`) | What `fix` says, then the same command again. Its log shows its state: `journalctl -u agentes-runner` in system mode (`journalctl --user -u talos-runner` as the agents' user in simple mode), `~/.agentes-runner/runner.log` on a Mac. On any computer you connected, `talos-runner doctor` lists what it gives agents (connections, agent apps, toolchains, phones) and what needs you, and waits there until each is fixed. |
 
 </details>
 
@@ -655,12 +655,12 @@ the right past every trusted hop, and the first other address is the client.
 <details>
 <summary><b>This machine only, and by hand</b></summary>
 
-The setup's **This machine only** choice runs DougBot at http://localhost:3000, to try it on a
+The setup's **This machine only** choice runs TALOS at http://localhost:3000, to try it on a
 laptop. By hand, in an empty directory:
 
 ```sh
-curl -fsSLO https://dougbot.app/install/docker-compose.yml
-(umask 077 && printf 'DOUGBOT_SECRET=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" > .env)
+curl -fsSLO https://talos.app/install/docker-compose.yml
+(umask 077 && printf 'TALOS_SECRET=%s\nPUBLIC_URL=http://localhost:3000\n' "$(openssl rand -base64 48)" > .env)
 docker compose up -d
 ```
 
@@ -669,7 +669,7 @@ open http://localhost:3000 and create the owner account.
 
 `.env` holds two values:
 
-- `DOUGBOT_SECRET` signs sessions and encrypts every key organizations store (model providers,
+- `TALOS_SECRET` signs sessions and encrypts every key organizations store (model providers,
   connectors, mailboxes, databases). Back it up apart from the database: a database restored without
   it has all of those keys unreadable.
 - `PUBLIC_URL`, as above.
@@ -695,13 +695,13 @@ port past the host's firewall.
 <details>
 <summary><b>On this computer, without Docker</b></summary>
 
-DougBot also runs as one program with its database built in, with nothing else to install: no
-Docker and no database server. The desktop app's **Run DougBot on this computer** does it with no
+TALOS also runs as one program with its database built in, with nothing else to install: no
+Docker and no database server. The desktop app's **Run TALOS on this computer** does it with no
 terminal. `install.sh` can't do it without Docker yet.
 
 - **The database is embedded SQLite:** one local file opened with Bun's native SQLite driver. The
   same database format is used by the Docker image and by the native program.
-- **Everything lives in one folder,** `~/.agentes`: the database in `data/dougbot.db`, uploaded
+- **Everything lives in one folder,** `~/.agentes`: the database in `data/talos.db`, uploaded
   files in `files/`, the settings in `.env`, the log in `logs/server.log`. Jobs already live in the
   database, and live updates run in memory.
 - **Its limits:** one process, for a person or a small team, while that computer is on. The process
@@ -715,29 +715,29 @@ from your phone or a teammate's computer, put it on your tailnet with `tailscale
 The desktop app does both with one switch.
 
 **Backing up.** Stop it (Ctrl-C, or `agentes-server service uninstall`), copy the whole folder
-(`~/.agentes`, with the master secret in its `.env`, `DOUGBOT_SECRET` or, where the desktop app wrote
+(`~/.agentes`, with the master secret in its `.env`, `TALOS_SECRET` or, where the desktop app wrote
 it, `AGENTES_SECRET`), then start it again (`service install`). To restore, put the folder back.
 `agentes-server db dump` makes a binary copy of the SQLite database alone; it does not include
 `files/` or `.env`.
 
 - **Erase and start over…** in the desktop app stops the server, moves `~/.agentes` whole to
-  `~/DougBot erased <YYYY-MM-DD>`, deletes its agents' homes in `~/.agentes-runner/orgs`, forgets its
+  `~/TALOS erased <YYYY-MM-DD>`, deletes its agents' homes in `~/.agentes-runner/orgs`, forgets its
   addresses and their sign-ins, and opens the welcome window for a new setup. To bring it back, quit
   the app, move a newer `~/.agentes` out of the way, rename the erased folder to `~/.agentes`, and set
   it up on this computer again.
 - **The Trash removes nothing.** The server, runners and desktop settings live outside the app, so
   trashing the app leaves every folder and doesn't stop a running server. To remove it entirely, turn
-  off **Open at login** (**Preferences › General**), quit the app (**Quit DougBot**), delete the app,
+  off **Open at login** (**Preferences › General**), quit the app (**Quit TALOS**), delete the app,
   stop a terminal-installed server with its own `agentes-server service uninstall`, then delete
-  `~/.agentes`, every `~/DougBot erased …`, `~/.agentes-runner` and the desktop app's own data:
-  `app.dougbot.desktop` under the system's application-data folders and, on a Mac,
-  `~/Library/LaunchAgents/DougBot.plist`.
+  `~/.agentes`, every `~/TALOS erased …`, `~/.agentes-runner` and the desktop app's own data:
+  `app.talos.desktop` under the system's application-data folders and, on a Mac,
+  `~/Library/LaunchAgents/TALOS.plist`.
 
 **Upgrading** is extracting the new version beside the old one, then running its `service install`
 once, so the service starts the new version on the same folder. SQLite migrations run when it starts.
 
 **Moving to Docker.** Because both modes use the same SQLite file, stop the native server, copy
-`~/.agentes/data/dougbot.db` into the Docker installation's `/app/data` volume as `dougbot.db`, copy
+`~/.agentes/data/talos.db` into the Docker installation's `/app/data` volume as `talos.db`, copy
 `~/.agentes/files` into `/app/data/files`, and keep the same master secret in the Docker install's
 `.env`. Then start the container.
 
@@ -812,12 +812,12 @@ account must exist first.
 1. On https://console.tailscale.com/admin/acls, expand the **Funnel** section and click
    **Add Funnel to policy**. It covers your members' devices. A server added with an OAuth client
    secret is tagged: add its tag to the rule's `"target"`, as in
-   `{ "target": ["autogroup:member", "tag:dougbot"], "attr": ["funnel"] }`.
+   `{ "target": ["autogroup:member", "tag:talos"], "attr": ["funnel"] }`.
 2. Set `TAILSCALE_FUNNEL=true` in `.env` (exactly `true` or `false`: Compose refuses any other
    value) and run `docker compose up -d`.
 
 Check it from outside the tailnet, a phone on mobile data with Tailscale off for example:
-`https://dougbot.<your-tailnet>.ts.net/api/health` answers `{"status":"ok",…}`. Public DNS for the
+`https://talos.<your-tailnet>.ts.net/api/health` answers `{"status":"ok",…}`. Public DNS for the
 address can take up to 10 minutes. Without the policy rule, the address stays private with no error
 anywhere, so that check is the one to trust. `TAILSCALE_FUNNEL=false` and `docker compose up -d`
 make it private again.
@@ -835,42 +835,42 @@ ones a self-hosted instance usually touches:
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `PUBLIC_URL` | `http://localhost:3000` | The exact address people open. |
-| `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://dougbot.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
-| `DOUGBOT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the DougBot name has it as `AGENTES_SECRET`, which is still read: keep that line as it is. |
-| `DOUGBOT_IMAGE` | `ghcr.io/dougbotapp/dougbot:latest` | The image to run. A version tag or a digest holds a version. |
+| `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://talos.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
+| `TALOS_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. An install from before the TALOS name has it as `AGENTES_SECRET`, which is still read: keep that line as it is. |
+| `TALOS_IMAGE` | `ghcr.io/talosapp/talos:latest` | The image to run. A version tag or a digest holds a version. |
 | `AUTO_UPDATE`, `AUTO_UPDATE_EVERY` | `on`, `5` | The updater service brings each new version on its own, looking every so many minutes (Upgrades). `off` turns it off. |
 | `BIND_ADDRESS`, `HOST_PORT` | `127.0.0.1`, `3000` | Where the compose file publishes the app. |
-| `DOUGBOT_MEMORY` | `8g` | The most memory the app's container may take, swap included. Over it, the kernel stops the app alone and Docker restarts it, instead of the machine swapping until something else is killed. On a machine with less than 10 GiB of memory, the setup writes three quarters of it here instead: a limit above the machine's memory never fires. Optional services have their own limits where they run. |
+| `TALOS_MEMORY` | `8g` | The most memory the app's container may take, swap included. Over it, the kernel stops the app alone and Docker restarts it, instead of the machine swapping until something else is killed. On a machine with less than 10 GiB of memory, the setup writes three quarters of it here instead: a limit above the machine's memory never fires. Optional services have their own limits where they run. |
 | `COMPOSE_PROFILES` | | How people reach it: `tailscale`, `https` (Caddy for `DOMAIN`), or neither (this machine only, the setup's default). Comma-separated, with other optional services: `backup` (Backups and restore), `embeddings` (Search across languages), `whatsapp` (WhatsApp numbers). |
 | `DOMAIN` | | The public domain Caddy gets a certificate for. |
 | `TS_AUTHKEY` | | The auth key or OAuth client secret the server joins your tailnet with, read only until it has joined. The setup empties it then. |
-| `TS_HOSTNAME` | `dougbot` | The server's name in your tailnet: `https://<TS_HOSTNAME>.<tailnet>.ts.net`. After changing it, run the setup again to update `PUBLIC_URL`. |
+| `TS_HOSTNAME` | `talos` | The server's name in your tailnet: `https://<TS_HOSTNAME>.<tailnet>.ts.net`. After changing it, run the setup again to update `PUBLIC_URL`. |
 | `TS_EXTRA_ARGS` | | More `tailscale up` flags. The setup puts `--advertise-tags` here for an OAuth client secret. |
 | `TAILSCALE_FUNNEL` | `false` | `true` opens the instance to the internet at the same address (What needs a public URL). Only `true` or `false`. |
 | `ALLOW_SIGNUP` | `false` | `true` lets anyone create an account. |
 | `OWNER_CLAIM_SHA256` | | While no account exists, only the owner link made with it creates the first one (Sign-up, below). `OWNER_KEY_SHA256` is the desktop app's. |
 | `TRUSTED_PROXIES` | | Proxies in front of your proxy (see nginx above). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | | "Sign in with Google", redirect URI `{PUBLIC_URL}/api/auth/callback/google`. `GITHUB_*` and `APPLE_*` work the same way. |
-| `GOOGLE_RELAY_URL` | `https://dougbot.app` | Without a Google client of your own and with an https `PUBLIC_URL`, the web's "Continue with Google" goes through DougBot's site, which then learns which Google account signs in to this server's address and keeps it a few minutes at most (docs/adr/doug-0061-google-relay.md). `off` turns it off. |
+| `GOOGLE_RELAY_URL` | `https://talos.app` | Without a Google client of your own and with an https `PUBLIC_URL`, the web's "Continue with Google" goes through TALOS's site, which then learns which Google account signs in to this server's address and keeps it a few minutes at most (docs/adr/doug-0061-google-relay.md). `off` turns it off. |
 | `APPLE_TEAM_ID` + `APPLE_APP_BUNDLE_ID`, `ANDROID_APP_PACKAGE` + `ANDROID_APP_CERT_SHA256` | | For a phone app you build yourself with `EXPO_PUBLIC_API_URL` set to this server: links to its pages (a conversation, a message, a thread, an agent, a task, a routine, an approval, the inbox, settings, invitations, password resets) open in the app instead of the browser. The server then publishes `/.well-known/apple-app-site-association` (also at `/apple-app-site-association`) and `/.well-known/assetlinks.json`; your proxy must pass them through as they are, with no redirect. Several bundle ids or packages are comma-separated. The fingerprints are the SHA-256 of Google Play's app signing key and of your upload key. Without them, links open the website, as before. |
 | `TERMS_URL`, `PRIVACY_URL` | | Your terms and privacy policy, linked on the sign-in and sign-up screens when both are set. `/terms` and `/privacy` on this server go to them, or say it has none. |
-| `LANDING_URL` | | The DougBot landing page's address, which turns on its waiting list. Leave it unset. |
+| `LANDING_URL` | | The TALOS landing page's address, which turns on its waiting list. Leave it unset. |
 | `SMTP_URL` | | Email through your SMTP server: `smtps://user:password@smtp.example.com:465`, or `smtp://` for STARTTLS on 587, which is then required (`?requireTLS=false` at the end allows a relay without TLS on a trusted network). |
 | `MILLIONSEND_API_KEY`, `MILLIONSEND_API_URL` | `https://api.millionsend.com` for the URL | Email through a Resend-compatible API instead: MillionSend, your own MillionSend, or Resend (`https://api.resend.com`). |
-| `EMAIL_FROM`, `EMAIL_REPLY_TO` | `DougBot <ping@HOST>`, HOST being the host of `PUBLIC_URL` | Sender of the app's emails. Its domain must be verified with your email provider. |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO` | `TALOS <ping@HOST>`, HOST being the host of `PUBLIC_URL` | Sender of the app's emails. Its domain must be verified with your email provider. |
 | `EMAIL_ART` | `auto` | Where emails get their pictures (the logo, agents' faces): from this server's `/email/` when its address is public, else attached to each message. `attach` always attaches them, for a public address people outside still can't open (an access proxy, a VPN, an IP allowlist). |
 | `FILES_DIR` | `/data/files`, set by the compose file | Folder for uploaded files, on the `files` volume. |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | | Files in an S3-compatible bucket instead, when all four are set. `S3_REGION` (default `auto`); `S3_PATH_STYLE=true` for MinIO and Garage. |
-| `RUN_MIGRATIONS_ON_BOOT` | `true` | `false` only if you run `docker compose run --rm dougbot migrate` yourself before each start. |
+| `RUN_MIGRATIONS_ON_BOOT` | `true` | `false` only if you run `docker compose run --rm talos migrate` yourself before each start. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 | `LOG_FORMAT` | `json` | `gcp` for Google Cloud Logging (`severity` and `message`). |
 | `TELEMETRY` | `on` | `off` stops the anonymous usage report (Optional services and what they receive). |
-| `FEEDBACK_RELAY` | `true` | The apps' feedback form sends what a person writes to the DougBot team. `false`: no form (Optional services and what they receive). |
+| `FEEDBACK_RELAY` | `true` | The apps' feedback form sends what a person writes to the TALOS team. `false`: no form (Optional services and what they receive). |
 | `TYPESAFE_API_KEY` | | Your TypeSafe key for Jev, or an OpenRouter key (`sk-or-…`) to call the same Jev through OpenRouter (AI: plans and keys). Wins over the key added in Settings → AI and usage. |
-| `JEV_RELAY_URL` | `https://dougbot.app` | Jev's courtesy week: 7 days of DougBot's Jev, once per DougBot account, while the owner connects their own key. `off` hides the offer. |
-| `COMPOSIO_API_KEY`, `COMPOSIO_WEBHOOK_SECRET` | | Your Composio project: Gmail and Outlook mailboxes and the services connected through Composio (below). Without it they go through DougBot's connector relay. |
-| `COMPOSIO_RELAY_URL` | `https://dougbot.app/api/composio-relay/v1` | DougBot's connector relay, used when `COMPOSIO_API_KEY` is unset; `off` turns it off. |
-| `WALLET_RELAY_URL` | `https://dougbot.app/api/wallet-relay/v1` | DougBot's wallet relay: Doug Wallet and the paid services that aren't an agent's brain (below), used when `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET` are unset; `off` turns it off. |
+| `JEV_RELAY_URL` | `https://talos.app` | Jev's courtesy week: 7 days of TALOS's Jev, once per TALOS account, while the owner connects their own key. `off` hides the offer. |
+| `COMPOSIO_API_KEY`, `COMPOSIO_WEBHOOK_SECRET` | | Your Composio project: Gmail and Outlook mailboxes and the services connected through Composio (below). Without it they go through TALOS's connector relay. |
+| `COMPOSIO_RELAY_URL` | `https://talos.app/api/composio-relay/v1` | TALOS's connector relay, used when `COMPOSIO_API_KEY` is unset; `off` turns it off. |
+| `WALLET_RELAY_URL` | `https://talos.app/api/wallet-relay/v1` | TALOS's wallet relay: Doug Wallet and the paid services that aren't an agent's brain (below), used when `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET` are unset; `off` turns it off. |
 | `COMPOSIO_AUTH_CONFIGS`, `COMPOSIO_CALLS_PER_MONTH` | `0` for the cap (none) | Auth configs of your own per toolkit (`googledrive=ac_…`), and the Composio calls a workspace may make per month. |
 | `CONNECTOR_GOOGLE_CLIENT_ID`, `CONNECTOR_GOOGLE_CLIENT_SECRET` | | Direct Google Workspace OAuth app (Gmail, Google Calendar and Google Drive), redirect URI `{PUBLIC_URL}/api/app/connectors/oauth/callback`. Works without Composio or `GOOGLE_RELAY`. |
 | `CONNECTOR_GOOGLE_BUNDLES` | `calendar,drive,gmail` | Comma-separated bundles users may request (`calendar`, `drive`, `drive_file`, `gmail`). Use `drive_file` instead of `drive` to limit access to created/opened files. |
@@ -885,7 +885,7 @@ address as that API's SDK takes it (`http://localhost:11434/v1` for Ollama), a k
 fetch or type its models and, if you like, their prices: each model gets one test call that checks it can use
 tools. A model without prices costs nothing in budgets (its tokens are still counted). Private addresses and
 `http://` are allowed on a self-hosted server, unless `ALLOW_SIGNUP=true` lets anyone in; set
-`MODEL_ENDPOINTS_PRIVATE` to choose (`false` allows only public https ones, what dougbot.app does).
+`MODEL_ENDPOINTS_PRIVATE` to choose (`false` allows only public https ones, what talos.app does).
 
 **Sign-up.** The first account is allowed unless an owner link or the desktop app's owner key holds
 it (below). After it, with `ALLOW_SIGNUP=false` (the default), only invited people get in: invited by
@@ -910,7 +910,7 @@ The link works once, so treat it like a password until you've used it. `OWNER_KE
 same for the desktop app that runs the server on its own computer.
 
 **Email.** Without `SMTP_URL` or `MILLIONSEND_API_KEY`, the app writes each email to its log instead
-of sending it (`docker compose logs dougbot | grep 'email (not sent'`), so an invitation link can
+of sending it (`docker compose logs talos | grep 'email (not sent'`), so an invitation link can
 still be copied from there; email verification and password reset by email stay off (see below). With either set, it
 sends invitations, codes for asking to join through a link, email verification, password reset
 links, and budget and approval alerts. `MILLIONSEND_API_KEY` wins when both are set.
@@ -922,15 +922,15 @@ sign-in page then emails a link to the web app's reset page (`/reset-password`).
 - the owner of the server, who has nobody above to ask, makes it on the server, in the installation's folder:
 
   ```sh
-  docker compose run --rm dougbot password-link you@example.com
+  docker compose run --rm talos password-link you@example.com
   ```
 
   On a Linux server set up as the administrator (the one-line installer), `.env` belongs to root: start it with `sudo`
-  (without it Compose answers `open /opt/dougbot/.env: permission denied`).
+  (without it Compose answers `open /opt/talos/.env: permission denied`).
 
   It prints the link, which works once, for an hour. It works for any account on the server. The app shows this
   command under "Forgot my password", with the service name the compose file gives it (`DOUG_COMPOSE_SERVICE`, set by
-  `docker-compose.yml`; an install from before the DougBot name calls the service `agentes`). With a compose file that
+  `docker-compose.yml`; an install from before the TALOS name calls the service `agentes`). With a compose file that
   doesn't say it, the app shows both: run the one whose name your compose file has. If you renamed the service, set
   `DOUG_COMPOSE_SERVICE` to your name under its `environment`.
 
@@ -974,17 +974,17 @@ organization can also keep its files in a bucket of its own (**Settings → Stor
 app you register with the vendor, their variables set as `docs/social-apps-checklist.md` says, step by step; without
 them the service doesn't show as connectable.
 
-**Apps through Composio: on out of the box, through DougBot.** Google Drive, Google Calendar, Sheets
+**Apps through Composio: on out of the box, through TALOS.** Google Drive, Google Calendar, Sheets
 and Docs, Slack, Microsoft Teams, OneDrive, HubSpot, Salesforce, Zendesk, Instagram, Facebook Pages,
 LinkedIn, YouTube, Pinterest, Reddit and WhatsApp Business have no server that connects to us directly;
 Asana, Figma, Intercom, Dropbox and Square have one that doesn't let us in yet; Gmail and Outlook
 mailboxes for agents go the same way. They all connect through Composio, and with nothing set up your
-server reaches them through DougBot's connector relay on dougbot.app
-(docs/adr/doug-0072-connectors-via-dougbot.md): it registers there on first use, no account needed,
-and DougBot's Composio project pays for the calls. People sign in on Composio's page with Composio's own
+server reaches them through TALOS's connector relay on talos.app
+(docs/adr/doug-0072-connectors-via-talos.md): it registers there on first use, no account needed,
+and TALOS's Composio project pays for the calls. People sign in on Composio's page with Composio's own
 app (in English, and the service's consent screen says "Composio"), with no key to paste, and come back
 to your server. **Privacy:** through the relay, those apps' sign-ins (their OAuth tokens) are held in
-DougBot's Composio project, and each tool call's arguments and answer pass through dougbot.app and
+TALOS's Composio project, and each tool call's arguments and answer pass through talos.app and
 Composio; the relay keeps only counts. Each installation may make up to 20,000 calls a month through
 it (2,000 an hour, 60 new connections an hour). Composio's events for your accounts (new mail for
 routines, an expired account) are forwarded to `{PUBLIC_URL}/api/webhooks/composio`, signed, when your
@@ -992,8 +992,8 @@ server is reachable from the internet. `COMPOSIO_RELAY_URL=off` turns the relay 
 unavailable, and the agents say so and why).
 
 **Your own Composio project (optional).** With `COMPOSIO_API_KEY` set to the key of a project of yours
-at https://composio.dev, the same apps connect through your project instead of DougBot's, with no
-monthly limit of ours and nothing passing through dougbot.app. Accounts connected through the relay
+at https://composio.dev, the same apps connect through your project instead of TALOS's, with no
+monthly limit of ours and nothing passing through talos.app. Accounts connected through the relay
 don't move to your project: reconnect them once. Composio bills your project per tool call; `COMPOSIO_CALLS_PER_MONTH` caps
 each workspace (0, the default, for none), and **Settings → Usage** shows each workspace its calls this
 month. To use an OAuth app of your own instead of Composio's, add it to your Composio project as an auth
@@ -1005,7 +1005,7 @@ creator accounts only, and WhatsApp a WhatsApp Business account, whose id Compos
 Composio's own LinkedIn and YouTube apps share their rate limits and daily quota with all of Composio's
 customers: with heavy use, give them OAuth apps of your own in `COMPOSIO_AUTH_CONFIGS`.
 
-**Doug Wallet: on out of the box, through DougBot.** The only AI you plug in is your agents' brains
+**Doug Wallet: on out of the box, through TALOS.** The only AI you plug in is your agents' brains
 (docs/adr/doug-0135-doug-wallet.md). Everything else is paid from Doug Wallet, a prepaid wallet of credits per
 workspace: calls, voice rooms, Ouvir and voice samples, on the house voice or on GPT-Live; Jev, which picks who
 answers, judges and reads agents' screens; voice messages, dictation, audio and video files, meetings and WhatsApp
@@ -1013,10 +1013,10 @@ voice notes turned into text, and the WhatsApp agent's own voice notes; web and 
 read can't open and `web_map`/`web_crawl` on Firecrawl, and place search on Google; the reserve AI the Doug and the
 WhatsApp agent answer with when every AI of the workspace fails (once the workspace turns it on); the planner of the
 Doug's `web_task`; images and videos (the Mídia page, `generate_image`, `generate_video`); and the fixed Brazilian IP
-(above). With nothing set up, your server reaches all of it through DougBot's wallet relay on dougbot.app: it
-registers there on first use, no account needed, and DougBot's own keys answer. A workspace pays in credits (what the
+(above). With nothing set up, your server reaches all of it through TALOS's wallet relay on talos.app: it
+registers there on first use, no account needed, and TALOS's own keys answer. A workspace pays in credits (what the
 provider charged plus 15%; 1,000 credits are US$ 1), which whoever manages its billing buys in **Doug Wallet**
-through Mercado Pago's checkout. Two things the relay doesn't serve for now: the house voice (DougBot's site keeps it
+through Mercado Pago's checkout. Two things the relay doesn't serve for now: the house voice (TALOS's site keeps it
 off for other installations until the cost of a long call was measured, so calls go out on GPT-Live paid by the
 wallet, or on a key of your own), and PDFs through the wallet's page reader (a page read costs one credit by
 construction; a Firecrawl key or Firecrawl Local of your own reads them, and so does the plain read of a PDF's
@@ -1025,7 +1025,7 @@ search, the plain read of a page, Nominatim for places, a small model for Jev's 
 speech engine and no calls without a GPT-Live key.
 
 **A key of your own always wins**, service by service, and nothing of that service then touches the wallet or
-dougbot.app: for GPT-Live, the workspace's GPT-Live key or the owner's OpenAI speech key; for Jev, `TYPESAFE_API_KEY`,
+talos.app: for GPT-Live, the workspace's GPT-Live key or the owner's OpenAI speech key; for Jev, `TYPESAFE_API_KEY`,
 the key saved in **Settings → AI and usage**, or Jev's courtesy week; for speech, an engine in the environment
 (`SPEECH_ENGINES` with a provider's key, or `LOCAL_SPEECH_URL`) or the speech key saved in Settings; for the WhatsApp
 agent's voice notes, `ELEVENLABS_API_KEY`; for search, `BRAVE_SEARCH_API_KEY` or `SEARXNG_URL`; for pages, Firecrawl
@@ -1034,7 +1034,7 @@ navigator, `NAVIGATOR_OPENROUTER_KEY` or the workspace's OpenRouter key. The hou
 videos and the fixed IP have no key of your own: they are the wallet's. Every service is on by default, and whoever
 may configure a workspace switches each one off in **Doug Wallet**; the house voice and the reserve AI keep their
 monthly limits, and agents their media allowances. **Privacy:** through the relay, what a wallet-paid service needs
-passes through dougbot.app to its provider, and dougbot.app keeps nothing of it, only what each call cost per
+passes through talos.app to its provider, and talos.app keeps nothing of it, only what each call cost per
 workspace: a generation's request, references and finished file, and the top-up's checkout; a call's audio, and for
 GPT-Live the agent's instructions and the session's setup; Jev's questions; recordings to transcribe and the text of
 the agent's voice notes; search terms, page addresses and place searches; the reserve AI's and the navigator's
@@ -1048,23 +1048,23 @@ backup that carries the database and `.env` carries both; restore them together.
 identity it still holds, and when the relay refuses the one it has it says so in its log and reads the wallet as
 unavailable. If the identity is lost, or a backup from before the first registration is restored, the server
 registers a new one and its log says that the workspaces' earlier credits are under another identity. To get them
-back, write to DougBot with the server's address and the Mercado Pago payment id of a top-up: once that is checked
-you receive `<id>.<secret>`, which you store with `docker compose run --rm dougbot wallet-relay-attach
+back, write to TALOS with the server's address and the Mercado Pago payment id of a top-up: once that is checked
+you receive `<id>.<secret>`, which you store with `docker compose run --rm talos wallet-relay-attach
 <id>.<secret>` (the same command moves a server to another relay address on purpose).
 
 **On the phone.** The phone app shows Doug Wallet wherever the server has one. On Android, credits are added through
 Mercado Pago's checkout in the app's own browser, from the wallet's screen and from Mídia, with no purchase inside the
 app. The iPhone app shows the balance alone: credits are added on the website, mobile Safari included.
 
-**Until the relay answers.** A server that never reached DougBot's wallet relay shows no wallet at all (no balance, no
+**Until the relay answers.** A server that never reached TALOS's wallet relay shows no wallet at all (no balance, no
 page, no Mídia): nothing is promised that isn't there. The wallet appears by itself once the relay answers the
 server's first registration; from then on its page stays, and says so when the relay is away.
 
 **Your own wallet service (optional).** A server that runs a wallet service of its own sets `ZIM_MEDIA_URL` and
 `ZIM_MEDIA_SECRET` instead and reaches no relay: its house services are the keys in its own environment
 (`EMPIRIO_API_KEY` for the house voice, `LIVE_VOICE_OPENAI_KEY` for GPT-Live paid by the wallet,
-`HOUSE_AI_DEEPSEEK_KEY` for the reserve AI, and the keys above for the rest), as on DougBot's own site (the ADR's
-section 8 says who pays what there). `WALLET_RELAY_SERVE=on` is DougBot's own site's alone: it makes that server the
+`HOUSE_AI_DEEPSEEK_KEY` for the reserve AI, and the keys above for the rest), as on TALOS's own site (the ADR's
+section 8 says who pays what there). `WALLET_RELAY_SERVE=on` is TALOS's own site's alone: it makes that server the
 relay other installations reach.
 
 **Direct Google Workspace (optional).** To connect Gmail, Google Calendar and Google Drive directly without Composio
@@ -1126,7 +1126,7 @@ instance. Off unless `OPERATOR_API_TOKEN` is set (at least 32 characters, `opens
 then a second listener on `OPERATOR_API_PORT` (3001) serves `/api/operator/v1`, called with
 `Authorization: Bearer <token>`, and its OpenAPI document is at `/api/operator/v1/openapi.json`. That
 port reaches every workspace, so never publish it or put it behind your proxy: the compose file
-doesn't publish it, and containers on the same Docker network reach it as `http://dougbot:3001`.
+doesn't publish it, and containers on the same Docker network reach it as `http://talos:3001`.
 For a caller that only looks things up, set `OPERATOR_API_READ_TOKEN` too (a different value, same
 length): it is accepted for `GET` requests alone and never for `GET /review/...`, and anything else
 it asks for is refused (403). It still reads names, emails and IP addresses, so keep it as private.
@@ -1175,7 +1175,7 @@ type and who pays, with what they would cost through the API, per workspace or p
 from a provisioner you run: it lists the workspaces still waiting (`GET /machine-requests`), says how
 far each one is, and asks for a single-use code that the computer connects with
 (`POST /orgs/{orgId}/machines`): write it to a file only the runner's user can read and run
-`dougbot-runner pair --server <url> --enroll-file <file>` there (or pass `--enroll-file` to the installer),
+`talos-runner pair --server <url> --enroll-file <file>` there (or pass `--enroll-file` to the installer),
 which removes the file as soon as it is read. Leave it `off` and people connect their own computers.
 
 **Stall-and-noise report (optional).** With `OPS_REPORT_EMAIL` set (one address, or several separated by
@@ -1185,7 +1185,7 @@ could only read, work an agent said it would do and didn't, a hand-off or a pers
 limit, a background task that failed at its start) and where they acted for nothing (runs that ended without a
 word, answered only a thanks, or were woken with nothing to do, with their tokens and cost), against the daily
 average of the 7 days before. Workspace names and counts only, never what anyone wrote.
-`docker compose exec dougbot bun run report:autonomy` prints the same table at any time (`--day 2026-10-30`
+`docker compose exec talos bun run report:autonomy` prints the same table at any time (`--day 2026-10-30`
 for another day, `--org <workspace id>` for one workspace).
 
 </details>
@@ -1193,12 +1193,12 @@ for another day, `--org <workspace id>` for one workspace).
 <details>
 <summary><b>Optional services and what they receive</b></summary>
 
-**The usage report.** The instance sends DougBot anonymous usage statistics: counts such as people,
+**The usage report.** The instance sends TALOS anonymous usage statistics: counts such as people,
 agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive, never
 messages, files, names or sites. The first goes about an hour after the server first starts, then one a
 day at that time, restarts or not (one that came due while the server was off goes about 10 minutes
-after it starts again), as JSON in a POST to `TELEMETRY_URL` (`https://painel.dougbot.app/v1/report`).
-It passes through Cloudflare, which sits in front of DougBot and decrypts it on the way.
+after it starts again), as JSON in a POST to `TELEMETRY_URL` (`https://painel.talos.app/v1/report`).
+It passes through Cloudflare, which sits in front of TALOS and decrypts it on the way.
 A send that fails is tried again three times within about 2.5 hours, then dropped: the next day's
 report replaces it. These are all its fields:
 
@@ -1217,11 +1217,11 @@ report replaces it. These are all its fields:
 | `computers` | The computers connected to the server and seen in the last 30 days, with agents or not (this server's own, once for all the workspaces it serves, plus the ones people connected and one given by a provisioner), one line for each `kind` (`host`, `connected`, `managed`), `os`, `arch` and `size` (as above, or `null` when their runner is too old to say), with how many computers are alike (`count`), how many `agents` use them, their last day's `load` (as above, their averages averaged and the highest peaks, or `null` when none said how busy it got in the last day), and `browserTraffic`: what the agents' browsers on them sent and received over the last day, as their Chrome counts each request's headers and body (`upMb`, `downMb`, in MB), the `hours` counted and how many of the line's computers said (`computers`), `null` when none did. Only the agents' browsers are counted, never the rest of the computer. The 50 lines with the most computers. |
 | `lastDay.runs`, `lastDay.toolCalls` | Agent runs started, and tool calls they made, in the last 24 hours. |
 | `lastDay.desktopMinutes`, `lastDay.terminalMinutes` | Minutes people watched or controlled agents' desktops, and had terminals open, in the last 24 hours. |
-| `lastDay.models` | For each AI provider and model used in the last 24 hours (the 50 most used): `provider`, `model`, `calls`, `inputTokens` (cached ones included) and `outputTokens`. A model that isn't in DougBot's model list (a name someone typed, a deployment, a fine-tune) goes as `other`. |
+| `lastDay.models` | For each AI provider and model used in the last 24 hours (the 50 most used): `provider`, `model`, `calls`, `inputTokens` (cached ones included) and `outputTokens`. A model that isn't in TALOS's model list (a name someone typed, a deployment, a fine-tune) goes as `other`. |
 
 It never holds messages, files, names, emails, hostnames, paths, prompts, IP addresses, the sites agents'
 browsers visit, or ids of workspaces, people or computers (the request itself comes from your server's
-address, as any request does). `docker compose run --rm dougbot telemetry` (without Docker,
+address, as any request does). `docker compose run --rm talos telemetry` (without Docker,
 `agentes-server telemetry`) prints exactly the next report, whether it is on or off, and sends nothing.
 In the app, **Settings → General → Usage statistics → See what is sent** shows the same. Turn it off
 either way:
@@ -1233,38 +1233,38 @@ either way:
 
 **Feedback.** The apps have a feedback form (**Send feedback**, at the bottom of the sidebar), and an
 agent can send one when a person asks it to or agrees to its offer. Each one
-goes to the DougBot team, who make the app, and the form says so before the person sends it.
+goes to the TALOS team, who make the app, and the form says so before the person sends it.
 Nothing goes by itself: only when someone presses **Send**, and only that message, as JSON in a POST to
-`FEEDBACK_URL` (`https://dougbot.app/api/feedback/inbox`), through Cloudflare like the usage
+`FEEDBACK_URL` (`https://talos.app/api/feedback/inbox`), through Cloudflare like the usage
 report. It holds what the person wrote; their name and email address, to answer them; the workspace's
 name and their role in it; the thing they reported and its words, when they right-clicked one and left
 it in; the screen they were on (its path, with its ids), the agent open and what it thinks with, the
 language, the browser, the window, the app's build and its last errors; the server's version; and up
 to three pictures they added (a video isn't offered). Never a conversation, and nothing that says which
-server it came from beyond the request's own address. DougBot mails it to its team and keeps no
+server it came from beyond the request's own address. TALOS mails it to its team and keeps no
 copy on the server that received it. To turn it off, set `FEEDBACK_RELAY=false` in `.env` and start the
 server again: the apps show no form and agents can't send any.
 
-**Downloads and updates.** Installing and updating fetch files from DougBot, and those requests
+**Downloads and updates.** Installing and updating fetch files from TALOS, and those requests
 carry nothing about the instance beyond what any download does: the installer
-(`curl -fsSL https://dougbot.app/install`), the compose file the setup fetches into a folder that has
-none (`https://dougbot.app/install/docker-compose.yml`), the packages that run it without Docker
-(`https://dougbot.app/api/native/latest` names them, `/api/native/download/…` serves them), and
+(`curl -fsSL https://talos.app/install`), the compose file the setup fetches into a folder that has
+none (`https://talos.app/install/docker-compose.yml`), the packages that run it without Docker
+(`https://talos.app/api/native/latest` names them, `/api/native/download/…` serves them), and
 the desktop app's own updates: a check at start and every 6 hours
-(`https://dougbot.app/api/desktop/latest`, naming its system and processor) and, when it installs
-one, `https://dougbot.app/api/desktop/update` (its version and package type too) and
+(`https://talos.app/api/desktop/latest`, naming its system and processor) and, when it installs
+one, `https://talos.app/api/desktop/update` (its version and package type too) and
 `/api/desktop/download/…`. The page that offers the app asks
 for its newest version from the browser (Connect a computer, above, says what that request carries).
-With `SERVER_UPDATE_CHECK` on (the default) the instance asks DougBot once a day which server version is the newest
-(`https://dougbot.app/api/server/latest?from=<its commit>`), carrying nothing else about it.
-Beyond that, the instance itself downloads nothing from DougBot. With `UPDATES` on (the default) it reads, at most every 3 hours while the owner has the app
-open, the newest image's description from its registry (`https://ghcr.io/v2/dougbotapp/dougbot/…`, without an account) and,
+With `SERVER_UPDATE_CHECK` on (the default) the instance asks TALOS once a day which server version is the newest
+(`https://talos.app/api/server/latest?from=<its commit>`), carrying nothing else about it.
+Beyond that, the instance itself downloads nothing from TALOS. With `UPDATES` on (the default) it reads, at most every 3 hours while the owner has the app
+open, the newest image's description from its registry (`https://ghcr.io/v2/talosapp/talos/…`, without an account) and,
 when the owner opens the update, the list of changes from GitHub's public API
-(`https://api.github.com/repos/DougBotAPP/dougbot/compare/…`). Neither request carries anything about the instance
+(`https://api.github.com/repos/TALOSAPP/talos/compare/…`). Neither request carries anything about the instance
 beyond what any download does.
 
 **Help pages.** The app's help links ("How computers work", "About this computer") open the public docs at
-`https://dougbot.app/docs`, in the reader's language (`/pt/docs`, `/zh/docs`, `/fr/docs`…), the same pages for
+`https://talos.app/docs`, in the reader's language (`/pt/docs`, `/zh/docs`, `/fr/docs`…), the same pages for
 every server. They open in a new tab with no referrer and carry only the page, the language and the section, never
 your server's address. An old link to `/help/<page>` on your server answers 301 to that page on the docs site
 (`?lang=`, else the browser's language, else English), and the browser keeps the `#section`.
@@ -1283,20 +1283,20 @@ party only when you turn that service on:
 | Another provider (OpenAI- or Anthropic-compatible) | An organization's endpoint (Settings → AI and usage → Other provider) | What the other model providers receive, sent to the address the organization typed. When it is saved, the server also reads that address's model list and makes one small test call per model. |
 | OpenRouter | An organization's key | What the other model providers receive, passed on by OpenRouter to the model's own provider (the organization's OpenRouter privacy settings decide which may keep it). While a workspace has an OpenRouter key, the server also reads OpenRouter's public model list, with no key: about once an hour, and up to once a minute while agents' runs ask for a model the list lacks. |
 | OpenCode | Always on | Nothing of yours: the server reads OpenCode Go's public model list, with no key, at boot and about once an hour, so that plan's model picker stays current. If the list is out of reach, the picker uses the list built into this version. |
-| TypeSafe Jev | `TYPESAFE_API_KEY`, or the key the owner adds in **Settings → AI and usage** (the variable wins). Either way it is your own key, so TypeSafe bills your account; with an OpenRouter key (`sk-or-…`) the same requests go through OpenRouter, which passes them on to TypeSafe and bills your OpenRouter account. During Jev's courtesy week (no key yet, started by the owner), the same requests go through dougbot.app, which passes them on to TypeSafe on DougBot's key and keeps only a count. With neither, a workspace with Doug Wallet credits sends them through DougBot's wallet relay (below). | To pick which agent answers a message nobody @mentioned: the channel's name and topic, the message (up to 4,000 characters), recent messages (up to 800 each), and the name, role, description and tools of the channel's agents. To pick an agent's model or the tools it loads: its name, role and instructions (up to 1,500 characters), the message (up to 2,000) and recent messages (up to 400 each). Also the messages and memory items it is asked to judge (a request to stop, a hand-off, a permission change, whether to archive a memory), a long run's task and latest words with the tool calls and the start of the results it may set aside, a mission's commands it is asked to rate with the mission's goal and current step, the names and descriptions of a connector's tools, and, when a message meets no AI connected, that message (up to 4,000 characters), to tell whether it asks to connect one. On agents' computers, what is on the screen it is asked to look at: the page's address, its text and a screenshot. Without it, a small model on one of the organization's API keys picks and judges instead, each person's own plan picks for their own messages, and simple rules do the rest. Some memory and tool decisions go back to what they did before Jev, nothing guesses what to connect, and nothing is read from images. |
+| TypeSafe Jev | `TYPESAFE_API_KEY`, or the key the owner adds in **Settings → AI and usage** (the variable wins). Either way it is your own key, so TypeSafe bills your account; with an OpenRouter key (`sk-or-…`) the same requests go through OpenRouter, which passes them on to TypeSafe and bills your OpenRouter account. During Jev's courtesy week (no key yet, started by the owner), the same requests go through talos.app, which passes them on to TypeSafe on TALOS's key and keeps only a count. With neither, a workspace with Doug Wallet credits sends them through TALOS's wallet relay (below). | To pick which agent answers a message nobody @mentioned: the channel's name and topic, the message (up to 4,000 characters), recent messages (up to 800 each), and the name, role, description and tools of the channel's agents. To pick an agent's model or the tools it loads: its name, role and instructions (up to 1,500 characters), the message (up to 2,000) and recent messages (up to 400 each). Also the messages and memory items it is asked to judge (a request to stop, a hand-off, a permission change, whether to archive a memory), a long run's task and latest words with the tool calls and the start of the results it may set aside, a mission's commands it is asked to rate with the mission's goal and current step, the names and descriptions of a connector's tools, and, when a message meets no AI connected, that message (up to 4,000 characters), to tell whether it asks to connect one. On agents' computers, what is on the screen it is asked to look at: the page's address, its text and a screenshot. Without it, a small model on one of the organization's API keys picks and judges instead, each person's own plan picks for their own messages, and simple rules do the rest. Some memory and tool decisions go back to what they did before Jev, nothing guesses what to connect, and nothing is read from images. |
 | Voyage AI, DeepInfra, OpenAI or another embeddings server | `EMBEDDINGS_PROVIDER=voyage` with `VOYAGE_API_KEY`, or `EMBEDDINGS_PROVIDER=openai` with `EMBEDDINGS_URL` | The text of what `EMBEDDINGS_KINDS` lists (memory items by default) as it is indexed, up to 8,000 characters each, and search queries. The `embeddings` profile keeps them on this machine. Without one, search is full-text only. |
-| Web search for agents | Always on: DuckDuckGo's HTML page with no key, unless `BRAVE_SEARCH_API_KEY` (Brave Search) or `SEARXNG_URL` (your own SearXNG) is set, or a workspace's Doug Wallet pays for Brave through DougBot's wallet relay (below); an agent with a browser on its computer searches there instead (Google, then Bing or DuckDuckGo) | The words an agent searches for (`web_search`). `web_fetch` opens the public pages an agent asks for, from this server: never an internal or private address. |
-| Reading, mapping and crawling pages (Firecrawl) | `FIRECRAWL_API_KEY` (hosted Firecrawl) or `FIRECRAWL_URL` (your own); off by default (docs/adr/doug-0068-firecrawl.md). Firecrawl Local, which the image ships (off by default; turn on with `FIRECRAWL_LOCAL=on`, docs/adr/doug-0113-firecrawl-local.md), runs on this server and talks to no third party unless `FIRECRAWL_LOCAL_CLOUD` says so. With none of these, a workspace's Doug Wallet pays for the hosted Firecrawl through DougBot's wallet relay (below) | The address of a page `web_fetch` couldn't read itself (blocked, failed or empty), or of a site `web_map` or `web_crawl` couldn't reach from here. Pages this server read are never sent. With `FIRECRAWL_LOCAL_CLOUD=auto`, also the address of a page Firecrawl Local can't load. |
-| Composio | `COMPOSIO_API_KEY`, or through DougBot's connector relay (below) | Gmail and Outlook mailboxes for agents, and the services connected through it (Google Drive, Calendar, Sheets and Docs, Slack, Microsoft Teams, OneDrive, HubSpot, Salesforce, Zendesk, Asana, Figma, Intercom, Dropbox, Square, Instagram, Facebook, LinkedIn, YouTube, Pinterest, Reddit and WhatsApp Business): Composio holds those connections, and what agents read or write there passes through it, files included. IMAP mailboxes and the other connectors connect directly. |
-| DougBot connector relay | No `COMPOSIO_API_KEY`, unless `COMPOSIO_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then everything the server would send Composio (above): which app a person connects and the address their sign-in comes back to, and each tool call's arguments and answer (a post's caption and media links, an email's text), which the relay passes to DougBot's Composio project without keeping them. The apps' sign-ins are held in that project. The relay counts calls, connections and events per installation. |
-| DougBot wallet relay | No `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`, unless `WALLET_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then, with the workspace's id on each call, a workspace's balance, usage and top-ups (the pack, and the address Mercado Pago's checkout comes back to), and, for each service a workspace pays with credits and has no key of its own for: images and videos (the request, its reference files and the finished file, passed to the wallet service); the fixed IP's address and credentials (the websites themselves go through the proxy, never dougbot.app); a call's audio on the house voice; on GPT-Live, the session's setup (the agent's instructions, the browser's connection offer, a hashed id of the person) and its control messages; Jev's questions (as for TypeSafe Jev, above); recordings to transcribe, with their type, language and the workspace's names to listen for, and the text of the WhatsApp agent's voice notes; search terms, page addresses, crawls and place searches; and the reserve AI's and the navigator's requests (the conversation it answers, a page's task and what it saw). The relay passes each on to the wallet service or to the provider (Empirio Labs, OpenAI, TypeSafe, the speech engines, ElevenLabs, Brave, Firecrawl, Google, DeepSeek, OpenRouter) on DougBot's key without keeping it, and keeps only what each call cost, per workspace. |
+| Web search for agents | Always on: DuckDuckGo's HTML page with no key, unless `BRAVE_SEARCH_API_KEY` (Brave Search) or `SEARXNG_URL` (your own SearXNG) is set, or a workspace's Doug Wallet pays for Brave through TALOS's wallet relay (below); an agent with a browser on its computer searches there instead (Google, then Bing or DuckDuckGo) | The words an agent searches for (`web_search`). `web_fetch` opens the public pages an agent asks for, from this server: never an internal or private address. |
+| Reading, mapping and crawling pages (Firecrawl) | `FIRECRAWL_API_KEY` (hosted Firecrawl) or `FIRECRAWL_URL` (your own); off by default (docs/adr/doug-0068-firecrawl.md). Firecrawl Local, which the image ships (off by default; turn on with `FIRECRAWL_LOCAL=on`, docs/adr/doug-0113-firecrawl-local.md), runs on this server and talks to no third party unless `FIRECRAWL_LOCAL_CLOUD` says so. With none of these, a workspace's Doug Wallet pays for the hosted Firecrawl through TALOS's wallet relay (below) | The address of a page `web_fetch` couldn't read itself (blocked, failed or empty), or of a site `web_map` or `web_crawl` couldn't reach from here. Pages this server read are never sent. With `FIRECRAWL_LOCAL_CLOUD=auto`, also the address of a page Firecrawl Local can't load. |
+| Composio | `COMPOSIO_API_KEY`, or through TALOS's connector relay (below) | Gmail and Outlook mailboxes for agents, and the services connected through it (Google Drive, Calendar, Sheets and Docs, Slack, Microsoft Teams, OneDrive, HubSpot, Salesforce, Zendesk, Asana, Figma, Intercom, Dropbox, Square, Instagram, Facebook, LinkedIn, YouTube, Pinterest, Reddit and WhatsApp Business): Composio holds those connections, and what agents read or write there passes through it, files included. IMAP mailboxes and the other connectors connect directly. |
+| TALOS connector relay | No `COMPOSIO_API_KEY`, unless `COMPOSIO_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then everything the server would send Composio (above): which app a person connects and the address their sign-in comes back to, and each tool call's arguments and answer (a post's caption and media links, an email's text), which the relay passes to TALOS's Composio project without keeping them. The apps' sign-ins are held in that project. The relay counts calls, connections and events per installation. |
+| TALOS wallet relay | No `ZIM_MEDIA_URL` and `ZIM_MEDIA_SECRET`, unless `WALLET_RELAY_URL=off` | Once, to register the instance: its `PUBLIC_URL` and version. Then, with the workspace's id on each call, a workspace's balance, usage and top-ups (the pack, and the address Mercado Pago's checkout comes back to), and, for each service a workspace pays with credits and has no key of its own for: images and videos (the request, its reference files and the finished file, passed to the wallet service); the fixed IP's address and credentials (the websites themselves go through the proxy, never talos.app); a call's audio on the house voice; on GPT-Live, the session's setup (the agent's instructions, the browser's connection offer, a hashed id of the person) and its control messages; Jev's questions (as for TypeSafe Jev, above); recordings to transcribe, with their type, language and the workspace's names to listen for, and the text of the WhatsApp agent's voice notes; search terms, page addresses, crawls and place searches; and the reserve AI's and the navigator's requests (the conversation it answers, a page's task and what it saw). The relay passes each on to the wallet service or to the provider (Empirio Labs, OpenAI, TypeSafe, the speech engines, ElevenLabs, Brave, Firecrawl, Google, DeepSeek, OpenRouter) on TALOS's key without keeping it, and keeps only what each call cost, per workspace. |
 | MillionSend or Resend | `MILLIONSEND_API_KEY` | Each email the app sends: recipients, subject and body, links included. `SMTP_URL` uses your own mail server instead. |
-| DougBot push relay | A phone signed in to the instance: an Android phone unless `FIREBASE_SERVICE_ACCOUNT` is set, an iPhone unless `APNS_KEY` is, neither when `PUSH_SENDER` is `direct` or `off` | Once, to register the instance: its version. Then, for each push to that phone: its push token (FCM's or Apple's; for an iPhone also the app's bundle id), a title (up to 80 characters), a line of text (up to 180) and what the notification opens (ids of the workspace, conversation or request), which the relay passes to Firebase Cloud Messaging or to Apple without keeping them. |
+| TALOS push relay | A phone signed in to the instance: an Android phone unless `FIREBASE_SERVICE_ACCOUNT` is set, an iPhone unless `APNS_KEY` is, neither when `PUSH_SENDER` is `direct` or `off` | Once, to register the instance: its version. Then, for each push to that phone: its push token (FCM's or Apple's; for an iPhone also the app's bundle id), a title (up to 80 characters), a line of text (up to 180) and what the notification opens (ids of the workspace, conversation or request), which the relay passes to Firebase Cloud Messaging or to Apple without keeping them. |
 | Firebase Cloud Messaging (Google) | An Android phone signed in to the instance (through the relay above, or directly with `FIREBASE_SERVICE_ACCOUNT`) | For each push to that phone: its FCM token, the title, the line of text and what the notification opens. Directly, also a request signed with the service account's key, for an access token. |
 | Apple Push Notification service | An iPhone signed in to the instance (through the relay above, or directly with `APNS_KEY`) | For each push to that iPhone: its device token, the app's bundle id, the title, the line of text and what the notification opens. Directly, each request also carries a token signed with the APNs key, and a Live Activity's updates carry what it shows: the agent's name, role and line, the steps of its plan, its question and answers, and what it delivered (never through the relay). |
-| Your browser's push service (Google, Mozilla, Apple, Microsoft) | Someone turns on **Notifications in this browser** (`WEB_PUSH=off` hides it) | For each push to that browser: the notification encrypted to that browser (RFC 8291), which the push service can't read, the instance's public key, and a contact for the instance: `PUBLIC_URL` when it is a public https address, else the `EMAIL_FROM` address, else DougBot's site. |
+| Your browser's push service (Google, Mozilla, Apple, Microsoft) | Someone turns on **Notifications in this browser** (`WEB_PUSH=off` hides it) | For each push to that browser: the notification encrypted to that browser (RFC 8291), which the push service can't read, the instance's public key, and a contact for the instance: `PUBLIC_URL` when it is a public https address, else the `EMAIL_FROM` address, else TALOS's site. |
 | A Sentry-compatible server you choose | `SENTRY_DSN`, `SENTRY_WEB_DSN`, `SENTRY_MOBILE_DSN` | Error reports, below. |
-| This server's public address | The setup, when a public domain is chosen | One request to `https://dougbot.app/install/ip`, which answers the address it came from, to show what to point the domain at. Out of reach, the setup reads the machine's own addresses. |
+| This server's public address | The setup, when a public domain is chosen | One request to `https://talos.app/install/ip`, which answers the address it came from, to show what to point the domain at. Out of reach, the setup reads the machine's own addresses. |
 | Tailscale | `COMPOSE_PROFILES=tailscale`, or the desktop app's **Reach it from your phone and teammates** | Its coordination server keeps the server's name, tailnet addresses and public keys, as for any device in your tailnet. Connections are encrypted end to end (WireGuard), through Tailscale's relays when no direct path exists; with Funnel, visitors' connections pass through Tailscale's servers, still encrypted to this server. The HTTPS certificate comes from Let's Encrypt, which publishes the server's name in the public Certificate Transparency log. |
 
 **Error reports (optional).** With `SENTRY_DSN` (a project's DSN on a Sentry-compatible server), the
@@ -1334,7 +1334,7 @@ body ends with one line naming the agent and the person it works for, and commit
 used, as before.
 
 Every commit an agent makes, through GitHub or with git on its computer, ends with its own line too:
-`Co-authored-by: <agent's name> <noreply@dougbot.app>`, next to the coding CLI's own (`Co-Authored-By: Claude …`)
+`Co-authored-by: <agent's name> <noreply@talos.app>`, next to the coding CLI's own (`Co-Authored-By: Claude …`)
 and the person's, never twice. It is on by default; to turn it off for the whole workspace, ask any agent ("stop
 adding your co-author line to commits"), and ask again to turn it back on. On a computer the runner adds it with git
 hooks of its own, handed only to the agents' processes through their environment: your own git, outside them, is
@@ -1347,7 +1347,7 @@ There are two ways to set the app up:
 - **From Settings.** The server's owner opens **Settings → Connectors** and, on the card **This server's GitHub
   app**, chooses **Create the app on GitHub**. GitHub creates the app under their GitHub account with everything
   filled in, and sends them back; the app's keys are kept sealed in the database (they open only with this
-  `DOUGBOT_SECRET`). To own it under a GitHub organization, transfer it on GitHub afterwards. Only the server's
+  `TALOS_SECRET`). To own it under a GitHub organization, transfer it on GitHub afterwards. Only the server's
   owner sees the card. The phone app's **Create in the browser** opens it on the web.
 - **With environment variables** (they win when set): register a GitHub App by hand and set `GITHUB_APP_ID`,
   `GITHUB_APP_PRIVATE_KEY` (the PEM, raw or base64), `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID`,
@@ -1366,7 +1366,7 @@ There are two ways to set the app up:
     permissions: Members read, Projects read and write. Installable by any account.
 
 Then an admin of each workspace installs it on the repositories its agents may use: connecting GitHub offers
-**The DougBot app** first, and **GitHub repositories** in **Settings → Connectors** has **Install the DougBot
+**The TALOS app** first, and **GitHub repositories** in **Settings → Connectors** has **Install the TALOS
 app** (on the web and the phone). Each account it's installed on has **Manage on GitHub**, GitHub's page where that
 account's repositories are picked, and **Remove**, which also uninstalls the app from that GitHub account. Without a
 GitHub account connected, the app alone is the workspace's GitHub (**Connect a GitHub account** adds one). GitHub
@@ -1409,16 +1409,16 @@ makes; each agent reads only the repositories GitHub let it fetch, through an AC
 agent's checkout of it is left.
 On Tailscale, install Tailscale on it and sign in to the same tailnet first. The runner runs on
 Bun 1.3.5 or newer: the computer's own, or one the installer downloads into
-`~/.dougbot-runner/runtime` on Linux (`~/.agentes-runner` on a Mac, and on a computer whose runner was installed
+`~/.talos-runner/runtime` on Linux (`~/.agentes-runner` on a Mac, and on a computer whose runner was installed
 there before) and checks against the SHA-256 in the script before running it (Linux
 and macOS, x64 and arm64). Where it can't (another system, or no `unzip` or `python3` to unpack it),
 it falls back to Node.js 22 or newer and says what that runner lacks: the agents' desktops and the
 terminal. The installer prints a code and a link; open it signed in, confirm, and the computer joins
 your organization. Then it installs a background service
 (a systemd user unit or a launchd agent) where it can; otherwise run
-`~/.dougbot-runner/bin/dougbot-runner start` (on a Mac, `~/.agentes-runner/bin/dougbot-runner start`) and keep it
+`~/.talos-runner/bin/talos-runner start` (on a Mac, `~/.agentes-runner/bin/talos-runner start`) and keep it
 running. Options go after `sh -s --`:
-`--dir <folder>` (where agents work, default `~/dougbot`), `--name <name>`, `--no-exec` (files only,
+`--dir <folder>` (where agents work, default `~/talos`), `--name <name>`, `--no-exec` (files only,
 no commands) and `--no-service`.
 
 That computer runs the commands agents execute, the browser they drive (the computer's own Google
@@ -1459,21 +1459,21 @@ network (10/8, 172.16/12, 192.168/16, the Tailscale and cloud-metadata ranges ar
 server's address reachable, and its coding CLIs then run without their own sandboxes, so a turn can `curl`, `git clone`
 or install a package. It needs `bubblewrap`, `passt` and `nftables` (`sudo apt install bubblewrap passt nftables`, or
 `--requirements box` in the installer, which the setup offers) and a kernel that lets a user make namespaces; the check
-runs at every start, and where it fails the runner starts as before and logs why. `dougbot-runner box status` says
-whether it is on, `box off` or `DOUGBOT_RUNNER_BOX=off` turns it off, `box allow <folder>` shows a folder to it, and
+runs at every start, and where it fails the runner starts as before and logs why. `talos-runner box status` says
+whether it is on, `box off` or `TALOS_RUNNER_BOX=off` turns it off, `box allow <folder>` shows a folder to it, and
 `box exec <command>` runs a command in it as the agents have it. System mode (`--system`), a Mac and Windows keep the CLIs'
 own sandboxes.
 On Ubuntu 23.10 or newer (24.04 included), AppArmor lets only the programs a profile names make a user namespace, and
 Ubuntu 24.04 brings none for `pasta`, which makes the box's. `--requirements box` (run as root, and by the setup) adds
-one profile for it, `/etc/apparmor.d/dougbot-pasta`; the system's restriction
+one profile for it, `/etc/apparmor.d/talos-pasta`; the system's restriction
 (`kernel.apparmor_restrict_unprivileged_userns`) stays on. Any user of that computer who runs `pasta` gets the same
-allowance, as with Ubuntu's own profiles of this kind; `sudo apparmor_parser -R /etc/apparmor.d/dougbot-pasta && sudo rm
-/etc/apparmor.d/dougbot-pasta` takes it back, and the box with it. On the server's own computer the setup ends by saying
+allowance, as with Ubuntu's own profiles of this kind; `sudo apparmor_parser -R /etc/apparmor.d/talos-pasta && sudo rm
+/etc/apparmor.d/talos-pasta` takes it back, and the box with it. On the server's own computer the setup ends by saying
 what the box's check really found: on, or why it stayed off and the command to type.
 Commands run as the user that runs the runner, so give it a dedicated user or a VM.
-On a computer connected before the DougBot name, the `dougbot-runner` command is `agentes-runner`.
-`dougbot-runner tools disable commands` (or `claude`, `codex`, `cursor`, `opencode`, `grok` or `antigravity`) turns a capability off on that
-computer, and `dougbot-runner folders allow <path>` shares a folder besides the agents' own.
+On a computer connected before the TALOS name, the `talos-runner` command is `agentes-runner`.
+`talos-runner tools disable commands` (or `claude`, `codex`, `cursor`, `opencode`, `grok` or `antigravity`) turns a capability off on that
+computer, and `talos-runner folders allow <path>` shares a folder besides the agents' own.
 
 On a Linux server, the installer's `--system` option (below) installs Google Chrome from Google's apt
 repository (its signing key checked against its fingerprint) when the computer has none, with a
@@ -1481,7 +1481,7 @@ systemd timer (`agentes-chrome-update.timer`) that upgrades it, and nothing else
 above, install Google Chrome yourself (on Debian and Ubuntu, the `.deb` from google.com/chrome adds
 Google's repository). Computers that ran Chrome for Testing for their agents move to Google Chrome when
 the installer runs again (or the runner updates, outside `--system`), and the agents stay signed in.
-Without root nothing installs Chrome for you: `dougbot-runner update` and the installer say so, with
+Without root nothing installs Chrome for you: `talos-runner update` and the installer say so, with
 where to get it, and when a computer's runner connects without a Chrome, whoever connected it gets a
 notification once (with the browser switched on there).
 
@@ -1499,17 +1499,17 @@ and Ubuntu names); then turn both on at that computer:
 sudo apt install --no-install-recommends tigervnc-standalone-server xauth dbus-x11 xfce4-session \
   xfwm4 xfce4-panel xfdesktop4 xfce4-settings thunar xfce4-terminal adwaita-icon-theme \
   elementary-xfce-icon-theme fonts-noto-core fonts-noto-cjk
-dougbot-runner tools enable desktop terminal
+talos-runner tools enable desktop terminal
 ```
 
 Keep `--no-install-recommends`: without it every desktop gets a screen locker nobody can unlock, more
-background services, and a set of empty folders in each agent's home. `dougbot-runner status` says
+background services, and a set of empty folders in each agent's home. `talos-runner status` says
 whether each of the two can run there and, when one can't, what is missing. `fonts-noto-cjk` is for
 Chinese, Japanese and Korean, which the agent's browser and apps otherwise show as empty boxes; it takes
 about 91 MB on Debian 13 and on Ubuntu 24.04 (a download of 57 MB and 61 MB), and `--system --desktop`
 installs it where apt has it.
 
-`dougbot-runner desktop-check --agent <handle>` starts that agent's desktop, logs in to it and opens a
+`talos-runner desktop-check --agent <handle>` starts that agent's desktop, logs in to it and opens a
 terminal, then stops what it started (stop the runner first). Agents use their desktop with the
 **Use its desktop** permission, which new agents have. A desktop takes about 0.2 GB of memory, 0.8 GB
 with the agent's browser on it. It starts the first time the agent, or someone watching, needs it, and
@@ -1518,7 +1518,7 @@ of memory (under 1.5 GB free) or of displays (50) does it close the desktops nob
 least used first; each starts again at its next use. An agent's desktop stops when the agent leaves the
 computer (archived, or moved to another one).
 
-Each agent's desktop has the DougBot look: its wallpaper and a dock at the bottom center (the Doug,
+Each agent's desktop has the TALOS look: its wallpaper and a dock at the bottom center (the Doug,
 which opens the apps menu, then Browser, Files and Terminal), one workspace and no desktop icons; its
 terminal's prompt shows the agent's name. Browser opens the agent's own browser on its desktop, the one
 it browses with, so a person who signs in to a site there signs the agent in (the first time, unless
@@ -1590,12 +1590,12 @@ processes open (any port, port 0 included, on 127.0.0.1, ::1 or the computer's o
 nobody else's: another agent's listeners refuse it at once, so two agents can run dev servers, test
 databases or Gradle on the same computer without seeing each other. The computer's own services refuse
 agents too, except DNS: a database, an Ollama or a proxy you run there for them takes
-`sudo dougbot-runner services allow tcp/11434` (also `list` and `remove`; it applies within 2 seconds).
+`sudo talos-runner services allow tcp/11434` (also `list` and `remove`; it applies within 2 seconds).
 The address the runner connects to, when it is this computer's loopback (`http://127.0.0.1:3000`), the
 proxies the runner itself runs behind, and ports Docker publishes on the computer's other addresses
-(Caddy's 80 and 443) stay open. DougBot reached through something running natively on this
+(Caddy's 80 and 443) stay open. TALOS reached through something running natively on this
 computer (`tailscale serve`, an nginx or a Caddy outside Docker) takes
-`sudo dougbot-runner services allow tcp/443` too, or agents can't push to its git. Container and VM
+`sudo talos-runner services allow tcp/443` too, or agents can't push to its git. Container and VM
 networks on the computer are closed to agents, except ports published on an address other than
 loopback. Each agent also has its own `/tmp`, `/dev/shm` and `/run/lock`, in memory as the computer's
 are (a tmpfs of its own, which counts in the agents' memory), and its own `/var/tmp` on disk (in
@@ -1633,7 +1633,7 @@ after the next boot (until then it keeps the `/tmp` it has). The agents' `/tmp` 
 their own, made anew at every boot in `/var/cache/agentes-runner-tmp` with half of what the system disk
 has free, so they can't fill that disk or take its inodes. It needs loop devices and `mkfs.ext4`
 (e2fsprogs), which an unprivileged container doesn't have.
-`dougbot-runner computer`, which any agent (or you) can run, prints what the computer has, what is free
+`talos-runner computer`, which any agent (or you) can run, prints what the computer has, what is free
 for new work and which agents use the most; agents are told to run it before something heavy, to tell
 the person when another agent's work leaves no room, and to stop what a finished build left running.
 Gradle's and Kotlin's daemons exit after 5 idle minutes anyway (`GRADLE_OPTS` in each agent's environment).
@@ -1676,7 +1676,7 @@ free space on the disk, and the workspace's admins get a notification when that 
 
 Mac and Windows computers get no agents' desktops: the agent's browser runs headless, and its card
 shows it live. A Mac connected with the command above opens terminals
-(`dougbot-runner tools enable terminal`); the desktop app doesn't have them yet.
+(`talos-runner tools enable terminal`); the desktop app doesn't have them yet.
 
 Use HTTPS with a certificate from a public authority (Tailscale and the Caddy profile get one). Over
 plain http the computer's token travels unencrypted, and the runner's background service doesn't
@@ -1696,15 +1696,15 @@ runs anything as the agent, so it needs:
   sudo apt install --no-install-recommends python3 python3-gi python3-xlib xdotool scrot at-spi2-core
   ```
 
-- the desktop and commands turned on at that computer (`dougbot-runner tools enable desktop`, then
-  `dougbot-runner tools enable commands`);
+- the desktop and commands turned on at that computer (`talos-runner tools enable desktop`, then
+  `talos-runner tools enable commands`);
 - the agent's **Use its desktop** and **Run code** permissions, and the organization's code environment on.
 
 The agents' desktops start with `ACCESSIBILITY_ENABLED=1` and `QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1`, so
 GTK, Chromium and Electron apps show their buttons and fields; Qt apps, games and canvases are found on
 the screenshot only. The computer's page in the app (**Apps on the agents' desktops**) says whether
 agents can use their desktops there and, if not, what is missing and the command to run;
-`dougbot-runner desktop-check --agent <handle>` (with the runner stopped) times a look, an action, a
+`talos-runner desktop-check --agent <handle>` (with the runner stopped) times a look, an action, a
 screenshot and a close-up on that agent's desktop.
 
 With Jev (**Settings → AI and usage**, or `TYPESAFE_API_KEY`), agents name targets in words, small ones
@@ -1716,21 +1716,21 @@ aren't isolated from each other: code the agent runs there can see its screen an
 type passwords into desktop apps; a person signs in with take control, and the sign-in stays in the
 agent's home. Mac and Windows computers have no desktop use.
 
-**This server as the agents' computer.** The machine DougBot runs on can be a computer too, for
+**This server as the agents' computer.** The machine TALOS runs on can be a computer too, for
 the organizations the installation's first account made and is an owner or an admin of. The setup
 does it by default, after asking: on Linux each agent gets a user of its own with a screen (as root,
 with systemd built with `BPF_FRAMEWORK`: yes by default with apt-get and 4 GB of memory or more, no by
 default otherwise, saying why; where systemd lacks `BPF_FRAMEWORK`, as on Ubuntu, it offers **simple
-mode** instead: every agent works as one user, `dougbot` (`agentes` on a server set up before the
-DougBot name), made without sudo, so they see each other's
+mode** instead: every agent works as one user, `talos` (`agentes` on a server set up before the
+TALOS name), made without sudo, so they see each other's
 folders but not yours or the server's; its service is a user unit kept running with
-`loginctl enable-linger`, with its own copy of the token in `/home/dougbot/host-computer-token`),
+`loginctl enable-linger`, with its own copy of the token in `/home/talos/host-computer-token`),
 and on a Mac agents work as you, in folders of their own, with a browser, Claude Code and Codex, and
 commands on unless you say no. It writes `HOST_COMPUTER_TOKEN` to `.env` and to
 `host-computer-token` beside it (readable by you only), installs what runs the agents there from the
 address the app is published on (`BIND_ADDRESS` and `HOST_PORT`), and waits for it to answer, up to
 90 seconds. Running the setup again leaves it running while it answers and is up to date, and sets it
-up again when DougBot brings a newer version. Answering no leaves `HOST_COMPUTER_TOKEN=` empty,
+up again when TALOS brings a newer version. Answering no leaves `HOST_COMPUTER_TOKEN=` empty,
 so the setup doesn't ask again; `--computer yes` on a later run turns it on, and `--computer no`
 after a yes empties the token, removes `host-computer-token` and prints the command that removes the
 service. It's skipped, saying why and what to do instead, while sign-up is open (`ALLOW_SIGNUP=true`) or a provisioner gives
@@ -1769,8 +1769,8 @@ without a computer start using it; admins stop it per organization there. `HOST_
 be set with `ALLOW_SIGNUP=true`, and a new token retires the old one's connections when the server
 restarts. Its agents reach the app at the address the runner connects to and the ports Docker publishes
 on public addresses (Caddy's 80 and 443), never the containers' internal network; a service you run
-natively on this machine for them takes `sudo dougbot-runner services allow tcp/<port>` (`tcp/443` for
-DougBot behind a `tailscale serve`, an nginx or a Caddy outside Docker). The Kotlin compile daemon
+natively on this machine for them takes `sudo talos-runner services allow tcp/<port>` (`tcp/443` for
+TALOS behind a `tailscale serve`, an nginx or a Caddy outside Docker). The Kotlin compile daemon
 doesn't run there: the computer keeps the default uid range, and Kotlin compiles inside Gradle.
 
 The agent browser opens an offline new tab in its responsible person's language, with no outside request.
@@ -1784,10 +1784,10 @@ A computer on your server never measures or reports its public address: only a w
 <summary><b>AI: plans and keys</b></summary>
 
 **API keys.** Each organization adds its own provider keys in **Settings → AI and usage**. They are
-stored encrypted with a key derived from `DOUGBOT_SECRET`, never sent back to a browser, and every
+stored encrypted with a key derived from `TALOS_SECRET`, never sent back to a browser, and every
 model call goes through the server, which records its usage and cost per agent.
 
-**Jev (optional).** Jev is a fast model by TypeSafe that DougBot asks small questions: who should
+**Jev (optional).** Jev is a fast model by TypeSafe that TALOS asks small questions: who should
 answer a message nobody @mentioned, how a new memory relates to the old ones, where a button is on an
 agent's screen. With it, unmentioned messages are routed even when agents think only with plans,
 memory spots repeats said in other words, and agents find buttons from a description and on
@@ -1797,17 +1797,17 @@ provider keys and never sent back to a browser. TypeSafe bills your account: US$
 tokens read, about US$ 0.0001 per routed message. An OpenRouter key (`sk-or-…`) works too: the same
 Jev, called and billed through OpenRouter at the same price, and the open workspace's OpenRouter key
 can turn it on with one press. Without it, a workspace with Doug Wallet credits gets Jev from the wallet (Doug Wallet,
-above); else see https://dougbot.app/docs/jev#without.
+above); else see https://talos.app/docs/jev#without.
 
 **Jev's courtesy week.** With no Jev key yet, the owner can press **Use 7 days free** on Jev's card:
-the browser goes to dougbot.app, where they sign in with a DougBot account (its email confirmed) and
-consent, and the server then calls Jev through DougBot's relay, on DougBot's key, for 7 days counted
-from that moment. Once per DougBot account and email address, never again after it ends. A line on
+the browser goes to talos.app, where they sign in with a TALOS account (its email confirmed) and
+consent, and the server then calls Jev through TALOS's relay, on TALOS's key, for 7 days counted
+from that moment. Once per TALOS account and email address, never again after it ends. A line on
 top of the app reminds the owner every day to connect their own key, and on day 8 Jev turns off here
 until they do, except for a workspace whose Doug Wallet pays it (routing goes on with the next step: a small model, a
 plan, the rules). A key of your
 own always wins over the week. **Privacy:** during the week, what Jev reads (see the table of what
-leaves the server) passes through dougbot.app to TypeSafe, and dougbot.app keeps only a count of
+leaves the server) passes through talos.app to TypeSafe, and talos.app keeps only a count of
 calls. `JEV_RELAY_URL=off` hides the offer (docs/adr/doug-0105-jev-courtesy-relay.md).
 
 **Plans.** An agent can think with a Claude or ChatGPT subscription instead of a key, on a connected
@@ -1866,38 +1866,38 @@ published it downloads the compose file again, migrates, lets agents stop at the
 app and goes back to the version before if the new one isn't healthy
 ([doug-0077](docs/adr/doug-0077-self-host-updates.md)). `docker compose logs updater` shows what it did;
 `AUTO_UPDATE=off` in `.env` turns it off, `AUTO_UPDATE_EVERY` sets how many minutes between looks (5),
-and a version tag or digest in `DOUGBOT_IMAGE` holds that version. It works wherever Docker runs
-DougBot: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows (Docker Desktop, from WSL 2 or
+and a version tag or digest in `TALOS_IMAGE` holds that version. It works wherever Docker runs
+TALOS: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows (Docker Desktop, from WSL 2 or
 PowerShell). A server installed before the updater existed gets it with one upgrade by hand, below.
 The server the desktop app runs on a Mac or a PC updates with the app, at night.
 
 By hand: download the compose file again with each release, since a release can change it, then pull and
 restart. Take it from the release's tag (here `v1.2.3`, the newest on the
-[releases page](https://github.com/DougBotAPP/dougbot/releases)), so it matches the image:
+[releases page](https://github.com/TALOSAPP/talos/releases)), so it matches the image:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/DougBotAPP/dougbot/v1.2.3/docker-compose.yml
+curl -fsSLO https://raw.githubusercontent.com/TALOSAPP/talos/v1.2.3/docker-compose.yml
 docker compose pull
 docker compose up -d
 ```
 
-`https://dougbot.app/install/docker-compose.yml`, the one the setup downloads, is the file of the
-build DougBot runs, which follows `main` and can be ahead of the latest release.
+`https://talos.app/install/docker-compose.yml`, the one the setup downloads, is the file of the
+build TALOS runs, which follows `main` and can be ahead of the latest release.
 
 Keep your settings in `.env` and never edit `docker-compose.yml`, so replacing it loses nothing.
 Anything a variable can't set goes in a `docker-compose.override.yml` beside it, which Compose merges
 on its own.
 
 Migrations run when the new version starts, so that is the whole upgrade for a small instance. The
-compose file runs `ghcr.io/dougbotapp/dougbot:latest`, the latest release, for amd64 and arm64;
+compose file runs `ghcr.io/talosapp/talos:latest`, the latest release, for amd64 and arm64;
 `:1.2.3` and `:1.2` tags exist alongside it, and `:edge` is built from every push to `main` that
-passes CI. To hold a version, set `DOUGBOT_IMAGE` in `.env` to a version tag or a digest
-(`ghcr.io/dougbotapp/dougbot@sha256:…`), and keep that version's compose file. To get new versions again,
-remove the `DOUGBOT_IMAGE` line and run `docker compose pull && docker compose up -d` (the app's notice of a
+passes CI. To hold a version, set `TALOS_IMAGE` in `.env` to a version tag or a digest
+(`ghcr.io/talosapp/talos@sha256:…`), and keep that version's compose file. To get new versions again,
+remove the `TALOS_IMAGE` line and run `docker compose pull && docker compose up -d` (the app's notice of a
 newer server gives that command). This prints the digest you have:
 
 ```sh
-docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/dougbotapp/dougbot:latest
+docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/talosapp/talos:latest
 ```
 
 For a big jump, migrate first from a throwaway container. If a migration fails, the running version
@@ -1905,7 +1905,7 @@ keeps serving instead of a new one that won't start:
 
 ```sh
 docker compose pull
-docker compose run --rm dougbot migrate
+docker compose run --rm talos migrate
 docker compose up -d
 ```
 
@@ -1928,7 +1928,7 @@ A reboot stops every container at once. Stop the app first: runs get up to 20 s 
 the rest are saved and go on when it starts again.
 
 ```sh
-docker compose stop dougbot
+docker compose stop talos
 sudo reboot
 ```
 
@@ -1967,13 +1967,13 @@ setup from a checkout. You need Git, Docker and [Bun](https://bun.sh) (`packageM
 package.json names the version):
 
 ```sh
-git clone https://github.com/DougBotAPP/dougbot.git
-cd dougbot
+git clone https://github.com/TALOSAPP/talos.git
+cd talos
 bun install
-bun run --filter '@dougbot/setup' build
-docker build -t ghcr.io/dougbotapp/dougbot:latest .
-mkdir -p ~/dougbot && cp docker-compose.yml ~/dougbot/
-AGENTES_INSTALL_SETUP=$PWD/packages/setup/dist/index.js sh install.sh --dir ~/dougbot
+bun run --filter '@talos/setup' build
+docker build -t ghcr.io/talosapp/talos:latest .
+mkdir -p ~/talos && cp docker-compose.yml ~/talos/
+AGENTES_INSTALL_SETUP=$PWD/packages/setup/dist/index.js sh install.sh --dir ~/talos
 ```
 
 An image built from a checkout carries the Doug team only when the bundle prepared for the public image
@@ -1988,7 +1988,7 @@ install.sh run your build of the setup with its pinned Bun instead of the publis
 Docker needs root on Linux, run that line as `sudo env AGENTES_INSTALL_SETUP=… sh install.sh …`:
 sudo drops the variable otherwise.
 To upgrade, `git pull`, build the image again, copy `docker-compose.yml` again, then
-`docker compose up -d` in `~/dougbot`. Skip `docker compose pull` with a local image: it replaces it
+`docker compose up -d` in `~/talos`. Skip `docker compose pull` with a local image: it replaces it
 with the registry's (or fails while nothing is published). The build installs every workspace's dependencies and builds the web app,
 so it needs more memory than running the image. The image keeps the checkout's file permissions and
 runs as an unprivileged user, so on a host whose umask is stricter than 022, clone and pull under
@@ -1999,8 +1999,8 @@ runs as an unprivileged user, so on a host whose umask is stricter than 022, clo
 <details>
 <summary><b>Backups and restore</b></summary>
 
-An instance is two things: the unified `/app/data` volume and `DOUGBOT_SECRET`. The volume holds
-`dougbot.db` (the embedded SQLite database), uploaded files under `files/`, and messaging state.
+An instance is two things: the unified `/app/data` volume and `TALOS_SECRET`. The volume holds
+`talos.db` (the embedded SQLite database), uploaded files under `files/`, and messaging state.
 Keep the secret apart from the data copy: a database restored without it has every stored key
 (model providers, connectors, mailboxes, databases) unreadable, and anyone who holds both can read
 those keys.
@@ -2008,12 +2008,12 @@ those keys.
 **By hand, consistent and simple.** Stop the app, archive the whole volume, then start it again:
 
 ```sh
-docker compose stop dougbot
+docker compose stop talos
 (
   umask 077
-  docker compose run --rm --no-deps -T --entrypoint tar dougbot czf - -C /app/data . > dougbot-data-$(date +%F).tar.gz
+  docker compose run --rm --no-deps -T --entrypoint tar talos czf - -C /app/data . > talos-data-$(date +%F).tar.gz
 )
-docker compose start dougbot
+docker compose start talos
 ```
 
 The `umask` makes the archive readable by you alone: it holds every message and file. Copy it off
@@ -2023,12 +2023,12 @@ consistent state.
 **Restore** into an empty or replaceable installation, with the app stopped:
 
 ```sh
-docker compose stop dougbot
-docker compose run --rm --no-deps -T --entrypoint tar dougbot xzf - -C /app/data < dougbot-data-2026-10-20.tar.gz
-docker compose start dougbot
+docker compose stop talos
+docker compose run --rm --no-deps -T --entrypoint tar talos xzf - -C /app/data < talos-data-2026-10-20.tar.gz
+docker compose start talos
 ```
 
-On a new server, copy the old `.env` beside the compose file first so `DOUGBOT_SECRET` is the same,
+On a new server, copy the old `.env` beside the compose file first so `TALOS_SECRET` is the same,
 then restore the archive and run `docker compose up -d`. Restore into the version that took the
 backup or a newer one; migrations run when the app starts.
 
@@ -2059,15 +2059,15 @@ doesn't pass the upgrade. It needs the `Upgrade` and `Connection` headers for `/
 for the agents' desktops and terminals), HTTP/1.1 to the app, and a read timeout of at least 60 s
 (see the nginx section). A 403 "Cross-origin WebSocket refused" is the `PUBLIC_URL` mismatch above.
 
-**An agent's desktop or terminal "isn't available on this computer".** Run `dougbot-runner status` on
+**An agent's desktop or terminal "isn't available on this computer".** Run `talos-runner status` on
 that computer: its `Desktops` and `Terminal` lines say what is missing (the runner on Bun 1.3.5 or
 newer, the packages, or the switch), as in Agent computers above.
 
 **The setup says the agents' computer's box stayed off, or the runner's log says `box: not used`.** The reason and the
-command are on that line. On the server's own computer, `sudo -iu dougbot /home/dougbot/.dougbot-runner/bin/dougbot-runner
+command are on that line. On the server's own computer, `sudo -iu talos /home/talos/.talos-runner/bin/talos-runner
 box status` runs the check again. "AppArmor" (Ubuntu 23.10 or newer; the log of a runner from before 2026-12-05 says
 `Couldn't configure user mappings`): `curl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s --
---requirements box && sudo systemctl --user -M dougbot@ restart dougbot-runner`, or run the setup again. DougBot and the
+--requirements box && sudo systemctl --user -M talos@ restart talos-runner`, or run the setup again. TALOS and the
 agents work without the box; their coding CLIs keep their own sandboxes.
 
 **An agent says "Google Chrome isn't installed on this computer".** Install Google Chrome there

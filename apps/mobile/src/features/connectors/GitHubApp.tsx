@@ -8,17 +8,17 @@ import {
   useRemoveGitHubApp,
   useRemoveGitHubAppSettings,
   useStartGitHubAppManifest,
-} from "@dougbot/client";
-import { GITHUB_APP_AUTH } from "@dougbot/client/lib/connected";
-import { knownErrorText, oauthReturnText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { GITHUB_APP_AUTH } from "@talos/client/lib/connected";
+import { knownErrorText, oauthReturnText } from "@talos/client/lib/errors";
 import {
   githubAppPanel,
   installationReach,
   missingEventsText,
   removedText,
   removeInstallationText,
-} from "@dougbot/client/lib/github-app";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/github-app";
+import { can } from "@talos/client/lib/permissions";
 import * as WebBrowser from "expo-web-browser";
 import { useTranslation } from "react-i18next";
 import { openLink } from "@/lib/open-link";
@@ -30,7 +30,7 @@ import { errorHaptic, successHaptic } from "../shared/parts";
 import { APP_RETURN_URL, authAnswerOf, doneFinishing, markFinishing, stateOf } from "./logic";
 
 /**
- * Installing the DougBot GitHub app from the phone (ADR 0156): GitHub's page in the browser, back to the app with
+ * Installing the TALOS GitHub app from the phone (ADR 0156): GitHub's page in the browser, back to the app with
  * what GitHub sent, finished with the app's own session. `run` says whether it installed, and why not when that was a
  * failure (`error` null: the page was closed, or the account's owner was asked to install, which a toast says).
  */

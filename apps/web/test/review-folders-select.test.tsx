@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, VideoReviewSummary } from "@dougbot/client";
+import type { ApiClient, VideoReviewSummary } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -60,7 +60,7 @@ test("by client, the pieces go into one folder per client and a folder closes", 
   await settle(2);
   expect(main.querySelectorAll(".vr-folder").length).toBe(0);
   expect(main.querySelectorAll(".vr-row").length).toBe(3);
-  expect(localStorage.getItem("dougbot.review.folders")).toBe("off");
+  expect(localStorage.getItem("talos.review.folders")).toBe("off");
 });
 
 test("Selecionar ticks several pieces and approves only those", async () => {

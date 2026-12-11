@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { GitHubRepositories, Run } from "@dougbot/client";
+import type { GitHubRepositories, Run } from "@talos/client";
 import {
   ALL_REPOS,
   applyPick,
@@ -14,7 +14,7 @@ import {
   repoListOf,
   sameRepoChoice,
   toggleRepo,
-} from "@dougbot/client/lib/repos";
+} from "@talos/client/lib/repos";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";

@@ -1,4 +1,4 @@
-import type { ApprovalPortal, PortalItem, PortalType } from "@dougbot/adapters";
+import type { ApprovalPortal, PortalItem, PortalType } from "@talos/adapters";
 
 /** Video extensions accepted as media for a reel. */
 export const PORTAL_VIDEO_NAME = /\.(mp4|m4v|mov|webm|mkv)$/i;

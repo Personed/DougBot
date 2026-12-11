@@ -1,8 +1,8 @@
-import { useAuthConfig, usePeople, useRoles, useSuggestPerson } from "@dougbot/client";
-import { errorCode, knownErrorText } from "@dougbot/client/lib/errors";
-import { namesText } from "@dougbot/client/lib/format";
-import { JOIN_NOTE_MAX, sendsEmail } from "@dougbot/client/lib/join-requests";
-import { isEmail } from "@dougbot/client/lib/text";
+import { useAuthConfig, usePeople, useRoles, useSuggestPerson } from "@talos/client";
+import { errorCode, knownErrorText } from "@talos/client/lib/errors";
+import { namesText } from "@talos/client/lib/format";
+import { JOIN_NOTE_MAX, sendsEmail } from "@talos/client/lib/join-requests";
+import { isEmail } from "@talos/client/lib/text";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, View } from "react-native";

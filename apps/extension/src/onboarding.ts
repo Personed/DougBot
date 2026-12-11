@@ -12,7 +12,7 @@ import { brandHeader, createStatusRelay, openSidePanelFromCurrentWindow } from "
 
 const root = document.getElementById("root") as HTMLElement;
 document.documentElement.lang = chrome.i18n.getUILanguage();
-document.title = `DougBot — ${t("onboardingPage")}`;
+document.title = `TALOS — ${t("onboardingPage")}`;
 await loadLanguage();
 reloadOnLanguageChange();
 followTheme();
@@ -67,8 +67,8 @@ function renderServerForm(current: string | null): HTMLElement {
   const input = el("input", {
     type: "url",
     className: "text-input",
-    value: current ?? "https://dougbot.app",
-    placeholder: "https://dougbot.app",
+    value: current ?? "https://talos.app",
+    placeholder: "https://talos.app",
     spellcheck: false,
   });
   const note = el("p", { className: "note" }, serverNote);

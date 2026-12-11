@@ -8,15 +8,15 @@ import {
   useApi,
   useReactions,
   useSteerState,
-} from "@dougbot/client";
-import { listNames } from "@dougbot/client/lib/activity";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { failedRunFix, filesTextOnlyOf, runFailureLine } from "@dougbot/client/lib/errors";
-import { sentAtLine } from "@dougbot/client/lib/format";
-import { mayConnectAi, plansNotYoursOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { deciderOf, everyoneLineOf } from "@dougbot/client/lib/routing";
-import { helpUrl } from "@dougbot/client/lib/server";
+} from "@talos/client";
+import { listNames } from "@talos/client/lib/activity";
+import { managesAgent } from "@talos/client/lib/audience";
+import { failedRunFix, filesTextOnlyOf, runFailureLine } from "@talos/client/lib/errors";
+import { sentAtLine } from "@talos/client/lib/format";
+import { mayConnectAi, plansNotYoursOf } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { deciderOf, everyoneLineOf } from "@talos/client/lib/routing";
+import { helpUrl } from "@talos/client/lib/server";
 import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";

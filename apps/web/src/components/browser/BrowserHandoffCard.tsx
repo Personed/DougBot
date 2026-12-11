@@ -1,4 +1,4 @@
-import type { BrowserHandoff } from "@dougbot/client";
+import type { BrowserHandoff } from "@talos/client";
 import {
   drivesOnDesktop,
   HANDOFF_OVER,
@@ -9,10 +9,10 @@ import {
   useApi,
   useBrowserHandoffMutations,
   useDesktopStatus,
-} from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { Button, Icon } from "@dougbot/ui";
+} from "@talos/client";
+import { formatTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { Button, Icon } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

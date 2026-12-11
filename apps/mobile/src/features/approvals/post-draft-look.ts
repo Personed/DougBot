@@ -1,5 +1,5 @@
-import type { PostDraft } from "@dougbot/client";
-import type { PostDraftState } from "@dougbot/client/lib/post-drafts";
+import type { PostDraft } from "@talos/client";
+import type { PostDraftState } from "@talos/client/lib/post-drafts";
 
 /**
  * How the phone lays out an agent's post and message drafts (docs/adr/doug-0140-post-draft-cards.md): a sideways row

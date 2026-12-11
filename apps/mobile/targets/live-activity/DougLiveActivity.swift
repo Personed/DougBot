@@ -91,8 +91,8 @@ private func isOpen(_ phase: String) -> Bool { phase == "work" || phase == "wait
 /// The conversation of the work in front, through the app's own `/link` (it switches to the workspace first).
 private func link(_ context: ActivityViewContext<DougActivityAttributes>) -> URL? {
   let s = context.state
-  guard !s.channelId.isEmpty else { return URL(string: "dougbot://link?org=\(context.attributes.orgId)") }
-  var url = "dougbot://link?org=\(context.attributes.orgId)&to=%2Fchat%2F\(s.channelId)"
+  guard !s.channelId.isEmpty else { return URL(string: "talos://link?org=\(context.attributes.orgId)") }
+  var url = "talos://link?org=\(context.attributes.orgId)&to=%2Fchat%2F\(s.channelId)"
   if !s.threadId.isEmpty { url += "&thread=\(s.threadId)" }
   return URL(string: url)
 }

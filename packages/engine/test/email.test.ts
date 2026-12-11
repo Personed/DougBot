@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { createFakeEmailSender, EmailError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeEmailSender, EmailError } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   createJobHandlers,
   defaultEmailFrom,
@@ -258,7 +258,7 @@ describe("the look", () => {
     expect(html).toContain('<meta name="color-scheme" content="light only">');
     expect(html).toContain('<meta name="supported-color-schemes" content="light dark">');
     expect(html).toContain(":root{color-scheme:light dark;");
-    expect(html).toContain("@media (prefers-color-scheme:dark){.bg{background:#0a0a0a!important}");
+    expect(html).toContain("@media (prefers-color-scheme:dark){.bg{background:#050505!important}");
     expect(html).toContain("[data-ogsb] .logo-ink{display:none!important}");
     expect(html).toContain('<!--[if !mso]><!--><img class="logo-bone"');
   });
@@ -266,23 +266,23 @@ describe("the look", () => {
   test("the button is the app's primary at its large size, in layers a client can drop one by one", () => {
     const { html } = renderEmail(EMAIL_SAMPLES["join_request.en"] as EmailTemplate, art);
     const lift =
-      "inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(63,102,0,.22),0 1px 2px rgba(10,10,10,.14),0 8px 18px -8px rgba(63,102,0,.55)";
+      "inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(180,83,9,.28),0 1px 2px rgba(9,9,11,.14),0 8px 18px -8px rgba(217,119,6,.45)";
     // The flat green and the lift inline; the gradient only where a client reads the colour scheme.
-    expect(html).toContain(`background-color:#9cfa05;border:1px solid #9cfa05;border-radius:14px;box-shadow:${lift}`);
+    expect(html).toContain(`background-color:#d97706;border:1px solid #d97706;border-radius:6px;box-shadow:${lift}`);
     expect(html).toContain(
-      "@media (prefers-color-scheme:light){.btn{background-image:linear-gradient(180deg,#c5ff52 0%,#9cfa05 55%,#84e407 100%)!important}}",
+      "@media (prefers-color-scheme:light){.btn{background-image:linear-gradient(180deg,#f59e0b 0%,#d97706 55%,#b45309 100%)!important}}",
     );
     expect(html).not.toMatch(/style="[^"]*background-image/);
     expect(html).toContain("font-size:15px;line-height:20px;font-weight:600;text-decoration:none;padding:13px 15px");
     // Dark: the same green wherever our dark applies, and its gradient in a block of its own after Outlook's hooks.
-    expect(html).toContain(".btn{background:#9cfa05!important;color:#0a0a0a!important;border-color:#9cfa05!important}");
+    expect(html).toContain(".btn{background:#d97706!important;color:#050505!important;border-color:#d97706!important}");
     const gradient =
-      "<style>\n@media (prefers-color-scheme:dark){.btn{background-image:linear-gradient(180deg,#c5ff52 0%,#9cfa05 55%,#84e407 100%)!important}}\n</style>";
+      "<style>\n@media (prefers-color-scheme:dark){.btn{background-image:linear-gradient(180deg,#f59e0b 0%,#d97706 55%,#b45309 100%)!important}}\n</style>";
     expect(html.indexOf(gradient)).toBeGreaterThan(html.lastIndexOf("[data-ogsb] "));
     // Classic Outlook: its spacers in em at the 15 px label, both labels raised alike, no exact line height on a link.
     expect(html).toContain('<i style="mso-font-width:107%;mso-text-raise:187%" hidden>&emsp;</i>');
     expect(html).toContain('<i style="mso-font-width:107%" hidden>&emsp;&#8203;</i>');
-    expect(html).toContain('<span style="mso-text-raise:93%;color:#0a0a0a">Approve</span>');
+    expect(html).toContain('<span style="mso-text-raise:93%;color:#050505">Approve</span>');
     expect(html).toContain('<span style="mso-text-raise:93%">Deny</span>');
     expect(html).not.toMatch(/<a [^>]*mso-line-height-rule:exactly/);
     // Deny 16 px after the button, as the app spaces its actions. Four spaces where the width is ignored.
@@ -294,9 +294,9 @@ describe("the look", () => {
   test("the app's primary button is still the one the emails copy", () => {
     const styles = resolve(import.meta.dir, "../../ui/src/styles");
     // The identity's green button: its three greens, and the ink on it.
-    const identity = readFileSync(`${styles}/dougbot-tokens.css`, "utf8");
-    expect(identity).toContain("--db-verde-botao: linear-gradient(180deg, #c5ff52, #9cfa05 55%, #84e407);");
-    expect(identity).toContain("--db-verde-tinta: #0a0a0a;");
+    const identity = readFileSync(`${styles}/talos-tokens.css`, "utf8");
+    expect(identity).toContain("--db-verde-botao: linear-gradient(180deg, #f59e0b, #d97706 55%, #b45309);");
+    expect(identity).toContain("--db-verde-tinta: #050505;");
     const css = readFileSync(`${styles}/doug.css`, "utf8");
     // The kit's styles sit in the web's `base` layer, so the identity's rule wins at no weight of its own (`:where`).
     const at = css.indexOf(":where([data-theme] .ac-btn--primary) {");
@@ -305,39 +305,39 @@ describe("the look", () => {
     expect(primary).toContain("background: var(--db-verde-botao);");
     expect(primary).toContain("color: var(--db-verde-tinta);");
     const tokens = readFileSync(`${styles}/tokens.css`, "utf8");
-    for (const lg of ["--control-h-lg: 48px", "--control-r-lg: 14px", "--control-px-lg: 16px", "--control-fs-lg: 15px"])
+    for (const lg of ["--control-h-lg: 48px", "--control-r-lg: 6px", "--control-px-lg: 16px", "--control-fs-lg: 15px"])
       expect(tokens).toContain(lg);
   });
 
   test("the colours are the identity's, light and dark", () => {
-    const identity = readFileSync(resolve(import.meta.dir, "../../ui/src/styles/dougbot-tokens.css"), "utf8");
+    const identity = readFileSync(resolve(import.meta.dir, "../../ui/src/styles/talos-tokens.css"), "utf8");
     const [darkStage, lightStage = ""] = identity.split('[data-theme="light"]');
     const { html } = renderEmail(verify, art);
     // Light, inline: the page, the card, its edge, the words.
     for (const [token, used] of [
-      ["--db-palco: #f4f6f2;", `<body class="body bg" style="margin:0;padding:0;width:100%;background:#f4f6f2;`],
-      ["--db-palco-2: #ffffff;", `<td class="card" style="background:#ffffff;border:1px solid #dde0d8;`],
-      ["--db-linha: #dde0d8;", "border:1px solid #dde0d8;"],
-      ["--db-texto: #0a0a0a;", "font-weight:700;letter-spacing:-0.02em;color:#0a0a0a"],
-      ["--db-texto-2: #565a52;", "color:#565a52"],
-      ["--db-texto-leve: #62665e;", "color:#62665e"],
+      ["--db-palco: #fafafa;", `<body class="body bg" style="margin:0;padding:0;width:100%;background:#fafafa;`],
+      ["--db-palco-2: #ffffff;", `<td class="card" style="background:#ffffff;border:1px solid #e4e4e7;`],
+      ["--db-linha: #e4e4e7;", "border:1px solid #e4e4e7;"],
+      ["--db-texto: #09090b;", "font-weight:700;letter-spacing:-0.02em;color:#09090b"],
+      ["--db-texto-2: #52525b;", "color:#52525b"],
+      ["--db-texto-3: #71717a;", "color:#71717a"],
     ] as const) {
       expect(lightStage).toContain(token);
       expect(html).toContain(used);
     }
     // Dark, by class.
     for (const [token, used] of [
-      ["--db-palco: #0a0a0a;", ".bg{background:#0a0a0a!important}"],
-      ["--db-palco-2: #121212;", ".card{background:#121212!important;border-color:#262626!important}"],
-      ["--db-texto: #ededed;", ".ink{color:#ededed!important}"],
-      ["--db-texto-2: #999999;", ".mu{color:#999999!important}"],
-      ["--db-texto-leve: #8a8a8a;", ".fa{color:#8a8a8a!important}"],
+      ["--db-palco: var(--background);", ".bg{background:#050505!important}"],
+      ["--db-palco-2: var(--surface);", ".card{background:#18181b!important;border-color:#27272a!important}"],
+      ["--db-texto: var(--foreground);", ".ink{color:#fafafa!important}"],
+      ["--db-texto-2: var(--muted);", ".mu{color:#a1a1aa!important}"],
+      ["--db-texto-3: #71717a;", ".fa{color:#71717a!important}"],
     ] as const) {
       expect(darkStage).toContain(token);
       expect(html).toContain(used);
     }
     // The headline in the identity's title face, the words in its text face.
-    expect(html).toContain("<h1 class=\"h1 ink\" style=\"margin:0 0 16px;font-family:'Manrope','Inter',");
+    expect(html).toContain("<h1 class=\"h1 ink\" style=\"margin:0 0 16px;font-family:'Space Grotesk','Geist',");
     // Nothing of the look this one replaced.
     expect(html).not.toMatch(/sky-band|logo-ink-tile|Source Sans|alt="agentes\.chat"|Sent by agentes/);
   });
@@ -406,14 +406,14 @@ describe("the look", () => {
   test("the join code: first in the subject, large in a well, alone on its line, and no button", () => {
     const sample = EMAIL_SAMPLES["join_code.en"] as Extract<EmailTemplate, { kind: "join_code" }>;
     for (const [locale, subject, body] of [
-      ["en", "482913 is your DougBot code", "Type this code on the page to ask to join"],
-      ["pt-BR", "482913 é seu código do DougBot", "Digite este código na página para pedir para entrar na"],
+      ["en", "482913 is your TALOS code", "Type this code on the page to ask to join"],
+      ["pt-BR", "482913 é seu código do TALOS", "Digite este código na página para pedir para entrar na"],
     ] as const) {
       const e = renderEmail({ ...sample, locale, orgName: "Acme evil.com" }, art);
       expect(e.subject).toBe(subject);
       expect(e.text).toContain(`\n\n${body} Acme evil.${BREAK}com.\n\n482913\n\n`);
       expect(e.html).toContain(
-        'letter-spacing:8px;font-variant-numeric:tabular-nums;color:#0a0a0a;text-align:center">482913</td>',
+        `letter-spacing:8px;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:#09090b;text-align:center">482913</td>`,
       );
       expect(e.html).toContain('<table width="100%" class="well"');
       expect(e.html).not.toContain('class="btn"');
@@ -421,41 +421,41 @@ describe("the look", () => {
     }
   });
 
-  test("without EMAIL_FROM, the sender is DougBot at this server's host", () => {
-    expect(defaultEmailFrom("https://dougbot.app")).toBe("DougBot <ping@dougbot.app>");
-    expect(defaultEmailFrom("https://chat.acme.com:8443/")).toBe("DougBot <ping@chat.acme.com>");
+  test("without EMAIL_FROM, the sender is TALOS at this server's host", () => {
+    expect(defaultEmailFrom("https://talos.app")).toBe("TALOS <ping@talos.app>");
+    expect(defaultEmailFrom("https://chat.acme.com:8443/")).toBe("TALOS <ping@chat.acme.com>");
   });
 
-  test("the footer says who sent it: DougBot, or a self-hosted server by its host", () => {
-    expect(renderEmail(verify, emailArtAt("https://agentes.chat")).text).toContain("\nSent by DougBot.\n");
+  test("the footer says who sent it: TALOS, or a self-hosted server by its host", () => {
+    expect(renderEmail(verify, emailArtAt("https://agentes.chat")).text).toContain("\nSent by TALOS.\n");
     expect(renderEmail(verify, emailArtAt("https://chat.acme.com/")).text).toContain(
-      "\nSent by the DougBot server at chat.acme.com.\n",
+      "\nSent by the TALOS server at chat.acme.com.\n",
     );
     expect(renderEmail({ ...verify, locale: "pt-BR" }, emailArtAt("https://chat.acme.com")).text).toContain(
-      "Enviado pelo servidor do DougBot em chat.acme.com.",
+      "Enviado pelo servidor do TALOS em chat.acme.com.",
     );
   });
 
   test("on a narrow screen the host moves to the next line whole, with the word before it, never split at a hyphen", () => {
     const box = emailArtAt("https://192-0-2-10.sslip.io");
     expect(renderEmail(verify, box).html).toContain(
-      'Sent by the DougBot server <span style="display:inline-block">at 192-0-2-10.sslip.io.</span></p>',
+      'Sent by the TALOS server <span style="display:inline-block">at 192-0-2-10.sslip.io.</span></p>',
     );
     expect(renderEmail({ ...verify, locale: "pt-BR" }, box).html).toContain(
-      'Enviado pelo servidor do DougBot <span style="display:inline-block">em 192-0-2-10.sslip.io.</span></p>',
+      'Enviado pelo servidor do TALOS <span style="display:inline-block">em 192-0-2-10.sslip.io.</span></p>',
     );
-    expect(renderEmail(verify, box).text).toContain("\nSent by the DougBot server at 192-0-2-10.sslip.io.\n");
+    expect(renderEmail(verify, box).text).toContain("\nSent by the TALOS server at 192-0-2-10.sslip.io.\n");
     // Too long to share a 320 px line with the word before it, which would split it again or leave the word alone on
     // a line: it moves down alone.
     for (const host of ["ec2-203-0-113-25.compute-1.amazonaws.com", "agentes.consultoriaempresarialpaulista.com.br"]) {
       const far = emailArtAt(`https://${host}`);
       expect(renderEmail(verify, far).html).toContain(
-        `Sent by the DougBot server at <span style="display:inline-block">${host}.</span></p>`,
+        `Sent by the TALOS server at <span style="display:inline-block">${host}.</span></p>`,
       );
       expect(renderEmail({ ...verify, locale: "pt-BR" }, far).html).toContain(
-        `Enviado pelo servidor do DougBot em <span style="display:inline-block">${host}.</span></p>`,
+        `Enviado pelo servidor do TALOS em <span style="display:inline-block">${host}.</span></p>`,
       );
-      expect(renderEmail(verify, far).text).toContain(`\nSent by the DougBot server at ${host}.\n`);
+      expect(renderEmail(verify, far).text).toContain(`\nSent by the TALOS server at ${host}.\n`);
     }
   });
 
@@ -480,10 +480,10 @@ describe("the look", () => {
     const html = (id: string) => renderEmail(EMAIL_SAMPLES[id] as EmailTemplate, art).html;
     expect(html("verify_email.pt-BR")).toContain(`pode ignorar ${nobr}este e-mail.</span></p>`);
     expect(html("join_request.pt-BR")).toContain(`e pediu ${nobr}para entrar.</span></p>`);
-    expect(html("join_code.en")).toContain(`Souza Bakery ${nobr}on DougBot.</span></p>`);
+    expect(html("join_code.en")).toContain(`Souza Bakery ${nobr}on TALOS.</span></p>`);
     // A name in bold moves down with its period, still bold.
     expect(html("join_code.en")).toContain(
-      `to ask to join ${nobr}<b class="ink" style="font-weight:600;color:#0a0a0a">Souza Bakery</b>.</span></p>`,
+      `to ask to join ${nobr}<b class="ink" style="font-weight:600;color:#09090b">Souza Bakery</b>.</span></p>`,
     );
     expect(html("computer_ready-ai.pt-BR")).toContain(`dos seus agentes ${nobr}está pronto</span></h1>`);
     // Headlines and paragraphs of every kind, the fallback's words before its address (which breaks anywhere); the
@@ -697,7 +697,12 @@ describe("where the pictures come from", () => {
       for (const [, file = ""] of renderEmail(sample, art).html.matchAll(/src="https:\/\/x\.test\/email\/([^"]+)"/g))
         expect(EMAIL_PICTURES).toContain(file);
     // The fonts and the browser notification's picture, served from the same folder.
-    for (const file of ["inter-latin.woff2", "manrope-latin.woff2", "doug-mark-2.png"])
+    for (const file of [
+      "geist-latin.woff2",
+      "space-grotesk-latin.woff2",
+      "jetbrains-mono-latin.woff2",
+      "doug-mark-2.png",
+    ])
       expect({ file, there: existsSync(join(WEB_DIR, "email", file)) }).toEqual({ file, there: true });
     expect(readFileSync(join(WEB_DIR, "sw.js"), "utf8")).toContain('const ICON = "/email/doug-mark-2.png";');
   });
@@ -710,7 +715,7 @@ describe("where the pictures come from", () => {
       { ...ready, crew: [rosa, rosa, { name: "Doug" }, { name: "Mark" }] },
       attached,
     );
-    expect(html).toContain('src="cid:bot-rosa-1@dougbot.app"');
+    expect(html).toContain('src="cid:bot-rosa-1@talos.app"');
     expect(html).not.toContain('src="http');
     expect(inline.map((p) => p.filename)).toEqual([
       "doug-logo-ink-2.png",
@@ -724,9 +729,9 @@ describe("where the pictures come from", () => {
   test("linked from this server's /email/, with the web font", () => {
     const { html, inline } = renderEmail(EMAIL_SAMPLES["verify_email.en"] as EmailTemplate, art);
     expect(html).toContain('src="https://x.test/email/doug-logo-ink-2.png"');
-    expect(html).toContain('alt="DougBot"');
-    expect(html).toContain("src:url('https://x.test/email/inter-latin.woff2')");
-    expect(html).toContain("src:url('https://x.test/email/manrope-latin.woff2')");
+    expect(html).toContain('alt="TALOS"');
+    expect(html).toContain("src:url('https://x.test/email/geist-latin.woff2')");
+    expect(html).toContain("src:url('https://x.test/email/space-grotesk-latin.woff2')");
     expect(html).toContain('<a href="https://x.test" target="_blank"');
     expect(inline).toEqual([]);
   });
@@ -743,8 +748,9 @@ describe("where the pictures come from", () => {
       expect(faces).toEqual(
         from
           ? [
-              `@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('${from}/email/inter-latin.woff2') format('woff2')}`,
-              `@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('${from}/email/manrope-latin.woff2') format('woff2')}`,
+              `@font-face{font-family:'Geist';font-style:normal;font-weight:100 900;font-display:swap;src:url('${from}/email/geist-latin.woff2') format('woff2')}`,
+              `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url('${from}/email/space-grotesk-latin.woff2') format('woff2')}`,
+              `@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url('${from}/email/jetbrains-mono-latin.woff2') format('woff2')}`,
             ]
           : [],
       );
@@ -757,7 +763,7 @@ describe("where the pictures come from", () => {
       // classic Outlook is told its own.
       if (from) expect(html).toContain(`<!--[if !mso]><!--><style>${faces.join("")}</style><!--<![endif]-->`);
       expect(html).toContain(
-        "font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,'Hiragino Sans','PingFang SC','Microsoft YaHei','Apple SD Gothic Neo','Malgun Gothic',sans-serif",
+        "font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,'Hiragino Sans','PingFang SC','Microsoft YaHei','Apple SD Gothic Neo','Malgun Gothic',sans-serif",
       );
       expect(html).toContain("<!--[if mso]>");
       expect(html).toMatch(/<!--\[if mso\]>.*font-family:'Segoe UI',Arial,sans-serif!important.*<!\[endif\]-->/);
@@ -777,9 +783,9 @@ describe("where the pictures come from", () => {
       },
       attached,
     );
-    expect(html).toContain('src="cid:doug-logo-ink-2@dougbot.app"');
+    expect(html).toContain('src="cid:doug-logo-ink-2@talos.app"');
     expect(inline.map((p) => p.filename)).toEqual(["doug-logo-ink-2.png", "doug-logo-bone-2.png", "bot-rosa-1.png"]);
-    expect(inline[0]).toMatchObject({ cid: "doug-logo-ink-2@dougbot.app", contentType: "image/png" });
+    expect(inline[0]).toMatchObject({ cid: "doug-logo-ink-2@talos.app", contentType: "image/png" });
     expect([...(inline[0]?.content ?? []).slice(1, 4)].map((c) => String.fromCharCode(c)).join("")).toBe("PNG");
   });
 
@@ -816,7 +822,7 @@ describe("where the pictures come from", () => {
 describe("jobs queued before this look", () => {
   test("old payloads, with no language or new fields, still render (in English, every language's fallback)", () => {
     const e = renderEmail({ kind: "verify_email", url: "u" });
-    expect(e.subject).toBe("Confirm your email for DougBot");
+    expect(e.subject).toBe("Confirm your email for TALOS");
     expect(e.html).toContain('<html lang="en"');
     const old: EmailTemplate[] = [
       { kind: "invitation", orgName: "Acme", inviterName: "", url: "https://x/invite/t", role: "member" },
@@ -875,8 +881,8 @@ describe("outbox delivery", () => {
     const attached: EmailArt = await emailArtFor("http://localhost:3000", WEB_DIR, "attach");
     await sendQueuedEmail(sender, { key: "k", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, attached);
     expect(sender.sent[0]?.inline?.map((p) => p.cid)).toEqual([
-      "doug-logo-ink-2@dougbot.app",
-      "doug-logo-bone-2@dougbot.app",
+      "doug-logo-ink-2@talos.app",
+      "doug-logo-bone-2@talos.app",
     ]);
     await sendQueuedEmail(sender, { key: "k2", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, art);
     expect(sender.sent[1]).not.toHaveProperty("inline");

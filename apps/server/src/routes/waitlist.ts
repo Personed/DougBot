@@ -1,11 +1,11 @@
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   joinPartnerWaitlist,
   PARTNER_ANSWER_MAX_CHARS,
   PARTNER_ANSWER_MAX_PICKS,
-} from "@dougbot/engine/partner-waitlist";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
-import { confirmWaitlist, joinWaitlist, WAITLIST_LOCALES } from "@dougbot/engine/waitlist";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/partner-waitlist";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import { confirmWaitlist, joinWaitlist, WAITLIST_LOCALES } from "@talos/engine/waitlist";
 import { cors } from "hono/cors";
 import { requestLimitIp } from "../http/client-ip";
 import { apiError, errorResponse } from "../http/errors";
@@ -124,7 +124,7 @@ const partners = createRoute({
  * `POST /api/waitlist`, `/api/waitlist/confirm` and `/api/partners/waitlist`: the landing
  * page's calls to action. With `LANDING_URL` the landing page is its own site, so these
  * routes, and only these, answer it through CORS: JSON only, no cookies. Without it, a
- * server that shows its own landing (`/` and `/empresas`: everywhere but DougBot's own
+ * server that shows its own landing (`/` and `/empresas`: everywhere but TALOS's own
  * servers, and the one of those with `landingPageOn`) takes the product's list from that
  * page's email field, its confirmation link opening `/empresas?lista=`; the partner list
  * stays the landing site's.

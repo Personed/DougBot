@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import type { WalletRelayClient } from "@dougbot/adapters";
+import type { WalletRelayClient } from "@talos/adapters";
 import {
   BRAVE_SEARCH_NANO_USD,
   createPlaceToolSource,

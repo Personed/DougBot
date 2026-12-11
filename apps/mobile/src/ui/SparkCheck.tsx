@@ -1,3 +1,4 @@
+import { Canvas, Group, Path, Skia, usePathValue } from "@shopify/react-native-skia";
 import {
   CHECK_DRAW_MS,
   CONFETTI_COLORS,
@@ -5,8 +6,7 @@ import {
   CONFETTI_PIECES,
   checkDrawn,
   confettiPiece,
-} from "@dougbot/ui/motion/micro";
-import { Canvas, Group, Path, Skia, usePathValue } from "@shopify/react-native-skia";
+} from "@talos/ui/motion/micro";
 import { useEffect, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Easing, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";

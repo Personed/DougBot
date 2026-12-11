@@ -1,7 +1,7 @@
 import { type CSSProperties, type HTMLAttributes, lazy, type ReactNode, Suspense, useSyncExternalStore } from "react";
 import { BRAND_NAME, brandName, subscribeBrand } from "../brand/doug";
 import { DOUG_LOGO_SVG } from "../brand/doug-logo.gen";
-import type { DougBotEstado } from "../brand/dougbot-avatar.js";
+import type { TALOSEstado } from "../brand/talos-avatar.js";
 import { cx } from "../cx";
 
 const LazyBotFace = lazy(() => import("./BotFace").then((m) => ({ default: m.BotFace })));
@@ -58,7 +58,7 @@ export function DougMark({
   className?: string;
   label?: string;
   /** His state (§2): at work while something loads. */
-  estado?: DougBotEstado;
+  estado?: TALOSEstado;
 } & Omit<HTMLAttributes<HTMLSpanElement>, "children">) {
   const shared = {
     ...rest,
@@ -99,17 +99,13 @@ export interface LogoProps {
 }
 
 /**
- * A name in the signature's two weights. The build's own is the identity's markup, word for word: `<b>Doug</b>Bot`,
- * "Doug" 800 and "Bot" 500. A client's name (ADR doug-0032) only keeps that split at its first space, so "Padaria
- * Aurora" reads "Padaria" 800 + "Aurora" 500, and a name of one word is all 800.
+ * A name in the signature's weight. The build's own is the identity's markup, word for word: `<b>TALOS</b>`.
+ * A client's name (ADR doug-0032) only keeps its split at its first space, so "Padaria Aurora" reads "Padaria" 800
+ * + "Aurora" 500, and a name of one word is all 800.
  */
 const SignatureName = ({ name }: { name: string }) => {
   if (name === BRAND_NAME) {
-    return (
-      <>
-        <b>Doug</b>Bot
-      </>
-    );
+    return <b>TALOS</b>;
   }
   const at = name.indexOf(" ");
   return at < 0 ? (
@@ -136,8 +132,8 @@ export function LogoWord({ className, ...rest }: Omit<HTMLAttributes<HTMLSpanEle
 }
 
 /**
- * The signature (IDENTIDADE.md §3): the Doug close up and the name, side by side, live text in Manrope ("Doug" 800,
- * "Bot" 500, one color). No box, no seal, no shadow. Its accessible name is the brand's: the client's, on a server
+ * The signature (IDENTIDADE.md §3): the Doug close up and the name, side by side, live text in Space Grotesk
+ * (TALOS 700, one color). No box, no seal, no shadow. Its accessible name is the brand's: the client's, on a server
  * deployed for one (ADR doug-0032), which it follows on its own (`subscribeBrand`) wherever it is drawn, since the
  * name arrives after the first paint.
  */

@@ -1,5 +1,5 @@
-import { parseAddressList } from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import { parseAddressList } from "@talos/adapters";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
 import { type ConnectorDeps, connectionHeaders, noteRefusedSignIn } from "./connectors/connections";
 import { customScope } from "./connectors/custom";
 import { connectOverHttp, type McpConnect, type McpSession } from "./connectors/mcp";

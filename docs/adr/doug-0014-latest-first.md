@@ -11,7 +11,7 @@ on top. Day one pins every agent the person made, and the first pin or unpin sav
 So an agent that wrote yesterday sat above one that wrote an hour ago, with no reason the person could see.
 
 The phone's Início also started with a header that said little: the workspace's logo with the person's photo on it, the
-DougBot signature (the logo again), a magnifier and "+", the large title "Início", a greeting ("Boa noite, Ana"),
+TALOS signature (the logo again), a magnifier and "+", the large title "Início", a greeting ("Boa noite, Ana"),
 then a field to message the right hand. The useful parts (the tools, what waits on the person, the conversations) came
 below the fold.
 
@@ -30,7 +30,7 @@ below the fold.
    (up to four, after the right hand); past those, and in a setor, its row stays in its place with the pin's mark. A
    pinned person keeps their place in Mensagens diretas, marked. The phone's long press and swipe offer a pin only on a
    channel. Channels keep their pins and their arranged order: those lists are arranged by hand on purpose.
-4. **Início on the phone has no header of its own.** The bar of every tab holds the DougBot signature alone: no
+4. **Início on the phone has no header of its own.** The bar of every tab holds the TALOS signature alone: no
    workspace logo, no photo, no "+" (Ajustes opens the workspaces). Início has no large title, no greeting and no
    field for the right hand. The right hand is one of Agentes' rows, by its latest message, and before its first
    conversation a row to start one at the list's end. First come the tools: WhatsApp, Mídia, Buscar, Tarefas, and

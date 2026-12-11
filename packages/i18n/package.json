@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/i18n",
+  "name": "@talos/i18n",
   "version": "0.0.0",
   "private": true,
   "type": "module",

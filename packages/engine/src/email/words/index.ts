@@ -1,5 +1,5 @@
-import type { AppLocale } from "@dougbot/i18n/locale";
-import { deepMerge } from "@dougbot/i18n/tree";
+import type { AppLocale } from "@talos/i18n/locale";
+import { deepMerge } from "@talos/i18n/tree";
 import { words as de } from "./de";
 import { en, type Words } from "./en";
 import { words as es } from "./es";

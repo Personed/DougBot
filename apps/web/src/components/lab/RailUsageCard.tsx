@@ -1,5 +1,5 @@
-import type { PlanUsage } from "@dougbot/client";
-import { Icon, type PlanLevel, ProviderLogo, planWindows } from "@dougbot/ui";
+import type { PlanUsage } from "@talos/client";
+import { Icon, type PlanLevel, ProviderLogo, planWindows } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { planMeterText } from "@/lib/plan-usage";

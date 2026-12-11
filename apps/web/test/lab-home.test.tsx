@@ -1,17 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type {
-  ApiClient,
-  Routine,
-  TaskQueueMove,
-  TeamAgenda,
-  TeamAgendaTask,
-  VideoReviewSummary,
-} from "@dougbot/client";
-import { localDay } from "@dougbot/client/lib/team-agenda";
+import type { ApiClient, Routine, TaskQueueMove, TeamAgenda, TeamAgendaTask, VideoReviewSummary } from "@talos/client";
+import { localDay } from "@talos/client/lib/team-agenda";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,
@@ -160,6 +153,17 @@ describe("LabHome (Meu Mural Clean)", () => {
 
     await renderApp(`/org/${ORG_ID}/home`, { api });
     await settle(8);
+
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("TALOS Command Center");
+    expect(screen().getByText("Forged for autonomy")).toBeTruthy();
+    expect([...document.querySelectorAll(".command-center__item > span")].map((item) => item.textContent)).toEqual([
+      "Operational Overview",
+      "Agents",
+      "Tasks",
+      "Runtime",
+      "Activity",
+      "Settings",
+    ]);
 
     const hero = screen().getByRole("region", { name: "Agenda da equipe" });
     expect(within(hero).getByRole("radio", { name: /^Hoje/ }).getAttribute("aria-checked")).toBe("true");

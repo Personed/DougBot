@@ -1,3 +1,4 @@
+import { Canvas, Fill, Shader, Skia } from "@shopify/react-native-skia";
 import {
   askControlWords,
   type DesktopMode,
@@ -13,14 +14,13 @@ import {
   screenSteps,
   useApi,
   useBrowserHandoffActions,
-} from "@dougbot/client";
-import { liveSubLine } from "@dougbot/client/lib/agent-computer";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { computerName } from "@dougbot/client/lib/computer";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { type AgentColorName, bodyTones } from "@dougbot/ui/agent/engine";
-import { Canvas, Fill, Shader, Skia } from "@shopify/react-native-skia";
+} from "@talos/client";
+import { liveSubLine } from "@talos/client/lib/agent-computer";
+import { managesAgent } from "@talos/client/lib/audience";
+import { computerName } from "@talos/client/lib/computer";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { type AgentColorName, bodyTones } from "@talos/ui/agent/engine";
 import * as Clipboard from "expo-clipboard";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -456,7 +456,7 @@ export function AgentScreen({
   ) : null;
 
   // The screen's accents (its opening sky, the finger's spot and ring sideways, the trail) in the brand's lime, never
-  // the agent's own color: the agent shows in its face, the tools are DougBot's (rule 7).
+  // the agent's own color: the agent shows in its face, the tools are TALOS's (rule 7).
   const color: AgentColorName = CORES_BOTS.verde;
   const tones = bodyTones(color);
   const opening = <Cover fill sky spinner color={color} text={t("agentComputer.state.opening", g)} />;
@@ -1167,7 +1167,7 @@ function Trackpad({
         look.rim,
         { borderWidth: look.rimWidth },
         // Holding to drag: the rim takes the lime.
-        holding ? { borderColor: scheme === "dark" ? "rgba(156, 250, 5, 0.55)" : "rgba(63, 133, 0, 0.5)" } : null,
+        holding ? { borderColor: scheme === "dark" ? "rgba(217, 119, 6, 0.55)" : "rgba(217, 119, 6, 0.5)" } : null,
       ]}
     >
       <GlassFill look={look} />

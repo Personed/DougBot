@@ -1,10 +1,10 @@
-import { reviewLinksIn } from "@dougbot/client";
-import { splitChannelRefs } from "@dougbot/client/lib/channel-refs";
-import { loneIdRef, splitIdRefs } from "@dougbot/client/lib/id-refs";
-import { linkPill } from "@dougbot/client/lib/link-pills";
-import { headingId, INLINE, MENTION, parseMarkdown, parseWikiToken, SAFE_URL } from "@dougbot/client/lib/markdown";
-import { parseFileLink, parseMessageLink } from "@dougbot/client/lib/message-links";
-import type { AnswerDirective } from "@dougbot/ui/answer/cards";
+import { reviewLinksIn } from "@talos/client";
+import { splitChannelRefs } from "@talos/client/lib/channel-refs";
+import { loneIdRef, splitIdRefs } from "@talos/client/lib/id-refs";
+import { linkPill } from "@talos/client/lib/link-pills";
+import { headingId, INLINE, MENTION, parseMarkdown, parseWikiToken, SAFE_URL } from "@talos/client/lib/markdown";
+import { parseFileLink, parseMessageLink } from "@talos/client/lib/message-links";
+import type { AnswerDirective } from "@talos/ui/answer/cards";
 import { Link, useRouter } from "@tanstack/react-router";
 import { type CSSProperties, Fragment, lazy, type ReactNode, Suspense, useMemo } from "react";
 import { FileRef } from "@/chat/FileRef";
@@ -22,12 +22,12 @@ const LazyChartOrCode = lazy(() => import("@/components/ChartBlock").then((m) =>
 
 /**
  * A small, safe Markdown renderer for chat messages and artifact documents
- * (the parser is shared: `@dougbot/client/lib/markdown`). It builds React
+ * (the parser is shared: `@talos/client/lib/markdown`). It builds React
  * elements only: raw HTML in the source is shown as text, never interpreted.
  * Links allow http(s), mailto and a message's path in this app. In messages, line breaks are kept and
  * @mentions become our mention chips.
  */
-export * from "@dougbot/client/lib/markdown";
+export * from "@talos/client/lib/markdown";
 
 export type MentionRenderer = (handle: string, key: string) => ReactNode;
 /** `#name` (lower case): a channel link, or the text as written (`#Name`) when it means no channel. */

@@ -1,4 +1,4 @@
-import DougBot from "./dougbot-avatar.js";
+import TALOS from "./talos-avatar.js";
 
 /**
  * The Doug's head as a line: the identity's own path (`CABECA`, the head with its curl) flattened to points, so a
@@ -11,7 +11,7 @@ export type OutlinePoint = readonly [number, number];
 export const DOUG_OUTLINE_BOX = { x: 24, y: 21, w: 72, h: 81 } as const;
 
 /** The head's path, as the identity draws it (closed). */
-export const DOUG_OUTLINE_PATH: string = DougBot.CABECA;
+export const DOUG_OUTLINE_PATH: string = TALOS.CABECA;
 
 /** Segments per curve: the curl's tight turns stay round at 32 px. */
 const STEPS = 10;

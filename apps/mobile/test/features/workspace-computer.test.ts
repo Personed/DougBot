@@ -1,15 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import {
-  accountOutOfReach,
-  deletedByText,
-  deletingText,
-  restorable,
-  settingsFrozen,
-} from "@dougbot/client/lib/deletion";
-import { suspendedText } from "@dougbot/client/lib/errors";
-import { type OutageTargetLike, targetOptions } from "@dougbot/client/lib/machine-outages";
-import { quickReply } from "@dougbot/client/lib/notifications";
+import { accountOutOfReach, deletedByText, deletingText, restorable, settingsFrozen } from "@talos/client/lib/deletion";
+import { suspendedText } from "@talos/client/lib/errors";
+import { type OutageTargetLike, targetOptions } from "@talos/client/lib/machine-outages";
+import { quickReply } from "@talos/client/lib/notifications";
 import { computerIcon, type MachineOutage, targetText } from "../../src/features/outages/logic";
 import { suspendedOf } from "../../src/lib/org-choice";
 import { notification, translator } from "./fixtures";
@@ -229,7 +223,7 @@ describe("a suspended organization on the phone", () => {
     expect(suspendedText(t, suspendedOf(orgs, "a"))).toBe("Este workspace está suspenso: uso fora dos termos");
     const cloud = [{ id: "e", name: "Eco", standing: { state: "suspended", reason: "Termos 5: spam", cloud: true } }];
     expect(suspendedText(t, suspendedOf(cloud, "e"))).toBe(
-      "Este workspace está suspenso: Termos 5: spam. Para contestar, escreva para legal@dougbot.app.",
+      "Este workspace está suspenso: Termos 5: spam. Para contestar, escreva para legal@talos.app.",
     );
     expect(suspendedText(t, suspendedOf(orgs, "d"))).toBe(
       "As conversas e os agentes dele estão fechados por enquanto.",

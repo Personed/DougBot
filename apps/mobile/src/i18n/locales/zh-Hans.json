@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} 不是 agentes.chat 服务器。请检查地址。",
       "needsHttps": "{{host}} 没有 HTTPS，而手机应用需要它。请在服务器上重新运行安装程序，并选择 Tailscale 或域名。",
       "serverTooOld": "{{host}} 需要更新才能配合此应用使用。",
-      "appTooOld": "请更新 DougBot 应用以使用 {{host}}。",
+      "appTooOld": "请更新 TALOS 应用以使用 {{host}}。",
       "down": {
         "line": "{{host}} 没有响应。",
         "text": "它可能已停机，或不在你的网络中。恢复后应用会自动打开。",
@@ -84,31 +84,31 @@
       "settings": "打开设置"
     },
     "qr": {
-      "title": "已经在电脑上使用 DougBot？",
+      "title": "已经在电脑上使用 TALOS？",
       "scan": "扫描二维码",
       "where": "在电脑上：你的头像 › {{settings}} › {{pair}}",
       "email": "用邮箱登录"
     },
     "where": {
-      "title": "你好。你的 DougBot 在哪里？",
+      "title": "你好。你的 TALOS 在哪里？",
       "lead": "之后可以更改。",
       "own": "我的服务器",
       "ownText": "你公司的服务器，或你自己安装的服务器。",
       "tagline": "人与 AI 智能体一起工作的地方。",
       "ownContinue": "在 {{host}} 继续",
       "ownOther": "其他服务器",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "仅限受邀用户。",
-      "cloudSignIn": "登录 DougBot Cloud",
+      "cloudSignIn": "登录 TALOS Cloud",
       "neither": "两个都没有？",
-      "cloudFor": "适用于受邀的人，以及由 DougBot 团队部署的公司。",
-      "cloudOnly": "如果你的公司没有经过 DougBot 团队的部署，你也没有收到邀请，你的邮箱在这里无法使用。",
+      "cloudFor": "适用于受邀的人，以及由 TALOS 团队部署的公司。",
+      "cloudOnly": "如果你的公司没有经过 TALOS 团队的部署，你也没有收到邀请，你的邮箱在这里无法使用。",
       "findQr": "二维码在哪里？"
     }
   },
   "org": {
     "noneTitle": "你还没有加入工作区",
-    "noneSubtitle": "请团队成员邀请你，或在你自己的服务器上运行 DougBot。",
+    "noneSubtitle": "请团队成员邀请你，或在你自己的服务器上运行 TALOS。",
     "openSite": "打开网站",
     "signOut": "退出登录"
   },

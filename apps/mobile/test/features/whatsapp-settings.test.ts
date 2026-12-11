@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { WhatsAppAccount, WhatsAppBrain } from "@dougbot/client";
+import type { WhatsAppAccount, WhatsAppBrain } from "@talos/client";
 import {
   accountsOf,
   changed,

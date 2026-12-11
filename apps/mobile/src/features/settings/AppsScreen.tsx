@@ -1,8 +1,8 @@
-import type { ConnectedApp, PersonalToken } from "@dougbot/client";
-import { useAppActions, useApps } from "@dougbot/client";
-import { appFacts, appMark, isAppsEmpty, tokenFacts } from "@dougbot/client/lib/apps";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { ConnectedApp, PersonalToken } from "@talos/client";
+import { useAppActions, useApps } from "@talos/client";
+import { appFacts, appMark, isAppsEmpty, tokenFacts } from "@talos/client/lib/apps";
+import { settingsFrozen } from "@talos/client/lib/deletion";
+import { errorText } from "@talos/client/lib/errors";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

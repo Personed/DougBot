@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { generateSecretKeyPair, sealSecret, secretAad, type VaultSource, VaultSourceError } from "@dougbot/adapters";
-import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@dougbot/adapters/machine-protocol";
-import { eq, schema } from "@dougbot/db";
+import { generateSecretKeyPair, sealSecret, secretAad, type VaultSource, VaultSourceError } from "@talos/adapters";
+import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@talos/adapters/machine-protocol";
+import { eq, schema } from "@talos/db";
 import {
   type Browser,
   browser,

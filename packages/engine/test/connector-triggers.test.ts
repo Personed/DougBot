@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createMemoryRateLimiter } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   type ConnectorTriggerDeps,
   createdId,

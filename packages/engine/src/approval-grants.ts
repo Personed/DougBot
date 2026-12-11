@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, gt, inArray, lt, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, gt, inArray, lt, schema } from "@talos/db";
 import { COMMAND_RULE_TOOL, decidesAgentApprovals, type RememberedKind, rememberedKindOf } from "./approval-rules";
 import { decideApprovals } from "./approvals";
 import { ownWords } from "./context/learn";

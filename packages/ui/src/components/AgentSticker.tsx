@@ -2,8 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { addLiveSticker, drawLiveSticker, type LiveSticker, stickerNow } from "../agent/sticker-live";
 import { type StickerMood, stickerSeed } from "../agent/stickers";
 import { PIXEL_ART } from "../brand/doug";
-import type { DougBotEstado } from "../brand/dougbot-avatar.js";
-import { type AgenteParaBot, botDoAgente } from "../brand/dougbot-time";
+import type { TALOSEstado } from "../brand/talos-avatar.js";
+import { type AgenteParaBot, botDoAgente } from "../brand/talos-time";
 import { cx } from "../cx";
 import type { AgentAppearance } from "./AgentLook";
 import { BotFace } from "./BotFace";
@@ -21,7 +21,7 @@ export interface AgentStickerProps {
   /** The accessible name ("Figurinha do Dev: comemorando"); without it the sticker is decorative. */
   label?: string;
   className?: string;
-  /** Who the agent is, for its DougBot (`brand/dougbot-time.ts`); left out, the Doug. */
+  /** Who the agent is, for its TALOS (`brand/talos-time.ts`); left out, the Doug. */
   who?: AgenteParaBot;
 }
 
@@ -32,7 +32,7 @@ const DOUG: AgenteParaBot = { name: "Doug", builtin: "right_hand" };
  * A mood as the bot's face says it (IDENTIDADE.md §7): it has no arms, so a mood is its eyes plus a small motion of
  * its own (`.ac-sticker--bot[data-mood]` in doug.css).
  */
-const MOOD_ESTADO: Record<StickerMood, DougBotEstado> = {
+const MOOD_ESTADO: Record<StickerMood, TALOSEstado> = {
   celebrate: "terminou",
   love: "terminou",
   deal: "ok",
@@ -43,7 +43,7 @@ const MOOD_ESTADO: Record<StickerMood, DougBotEstado> = {
 };
 
 /**
- * One of an agent's stickers (ADR 0091). In Doug (`PIXEL_ART` off) it is the agent's DougBot, drawn by the
+ * One of an agent's stickers (ADR 0091). In Doug (`PIXEL_ART` off) it is the agent's TALOS, drawn by the
  * identity's code, in its mood's face and motion; with the pixel art on, the pixel agent from the agent engine.
  */
 export function AgentSticker(props: AgentStickerProps) {

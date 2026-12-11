@@ -390,8 +390,18 @@ span.team-now[data-waiting] {
 }
 .team-map__hint {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
+}
+.team-map__hint > .ac-icon {
+  flex: none;
+  /* Browsers without the lh unit: the app's 22px line. */
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .team-map__hint > .ac-icon {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
 }
 .team-map__canvas {
   position: relative;

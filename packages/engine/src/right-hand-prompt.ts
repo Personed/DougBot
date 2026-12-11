@@ -1,5 +1,5 @@
-import { and, type Database, eq, inArray, isNotNull, isNull, or, schema } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { and, type Database, eq, inArray, isNotNull, isNull, or, schema } from "@talos/db";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { type AiStatusDeps, agentAiStates, orgHasAi } from "./ai-status";
 import { portalDigest, portalZone } from "./approval-portal-watch";
 import { seesAgentDetails } from "./audience";

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /** "Tentar novamente" and "Tentar em outro modelo" on a failed turn, over HTTP. */

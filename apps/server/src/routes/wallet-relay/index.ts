@@ -1,4 +1,4 @@
-import { ZimMediaError, type ZimMediaTransport, zimMediaHmacTransport } from "@dougbot/adapters";
+import { ZimMediaError, type ZimMediaTransport, zimMediaHmacTransport } from "@talos/adapters";
 import {
   authenticateWalletRelay,
   isUuid,
@@ -6,8 +6,8 @@ import {
   relayPassthrough,
   WALLET_RELAY_LIMITS,
   walletRelayRequestAllowed,
-} from "@dougbot/engine/wallet/relay";
-import { WALLET_SERVICES } from "@dougbot/engine/wallet/services";
+} from "@talos/engine/wallet/relay";
+import { WALLET_SERVICES } from "@talos/engine/wallet/services";
 import type { Context } from "hono";
 import { requestLimitIp } from "../../http/client-ip";
 import { walletRelayAiHints, walletRelayAiRoutes } from "./ai";
@@ -25,10 +25,10 @@ export type { WalletRelayDeps } from "./kit";
 const SLOW_MS = 300_000;
 
 /**
- * DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §5), mounted at `/api/wallet-relay/v1` only with
+ * TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §5), mounted at `/api/wallet-relay/v1` only with
  * `WALLET_RELAY_SERVE=on` on a server that reaches the wallet service itself. Server to server, no session or CSRF:
  * installations register on their own and then call with `Authorization: Bearer <id>.<secret>`; where a workspace pays,
- * `x-dougbot-org` names it. `wallet/v1/…` is the wallet service's own routes through an allowlist, with the
+ * `x-talos-org` names it. `wallet/v1/…` is the wallet service's own routes through an allowlist, with the
  * workspace's relayed key in place of its id; the metered services are one router each (`jev.ts`, `voice.ts`, `ai.ts`,
  * `speech.ts`, `web.ts`), and the house craft's unlock is `craft.ts`. Nothing of a request or an answer is logged or
  * stored.
@@ -64,14 +64,14 @@ export function walletRelayRoutes(deps: WalletRelayDeps) {
     const who = await authenticateWalletRelay(
       db,
       c.req.header("authorization") ?? c.req.header("x-api-key"),
-      c.req.header("x-dougbot-public-url"),
+      c.req.header("x-talos-public-url"),
       new Date(),
       // Only a call for one of its workspaces makes a registration used (addendum 2026-12-05).
-      isUuid(c.req.header("x-dougbot-org")),
+      isUuid(c.req.header("x-talos-org")),
     );
     if (who === "unauthorized") return relayError(c, 401, "unauthorized", "Unknown installation or wrong secret");
     if (who === "blocked")
-      return relayError(c, 403, "blocked", "This installation is cut off from DougBot's wallet relay");
+      return relayError(c, 403, "blocked", "This installation is cut off from TALOS's wallet relay");
     const allowed = await walletRelayRequestAllowed(rateLimiter, who.id);
     if (!allowed.allowed) return limited(c, allowed.resetAt);
     c.set("installation", who);
@@ -293,7 +293,7 @@ function balanceIn(answer: ArrayBuffer): number | null {
 
 /**
  * A top-up's checkout comes back to the installation's own address (§5, §8.1): the one it registered with, moved
- * only by its own authenticated calls (`x-dougbot-public-url`, kept by `authenticateWalletRelay`). This protects the
+ * only by its own authenticated calls (`x-talos-public-url`, kept by `authenticateWalletRelay`). This protects the
  * buyer from a mistyped return address, not the relay from the installation, which chooses its own address and may
  * send its buyers wherever it likes.
  */

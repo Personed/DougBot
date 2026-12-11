@@ -1,18 +1,18 @@
 {
   "name": {
-    "message": "DougBot"
+    "message": "TALOS"
   },
   "description": {
     "message": "Converse com os agentes da sua equipe no painel lateral do Chrome, sobre a página em que você está."
   },
   "actionTitle": {
-    "message": "Abrir o DougBot ao lado desta página"
+    "message": "Abrir o TALOS ao lado desta página"
   },
   "setupTitle": {
-    "message": "Conectar ao DougBot"
+    "message": "Conectar ao TALOS"
   },
   "setupLead": {
-    "message": "O endereço em que você abre o DougBot. O Chrome pede uma vez para a extensão poder acessá-lo."
+    "message": "O endereço em que você abre o TALOS. O Chrome pede uma vez para a extensão poder acessá-lo."
   },
   "setupField": {
     "message": "Endereço do servidor"
@@ -21,13 +21,13 @@
     "message": "Conectar"
   },
   "setupBadAddress": {
-    "message": "Digite um endereço como https://dougbot.app."
+    "message": "Digite um endereço como https://talos.app."
   },
   "setupDenied": {
-    "message": "Sem essa permissão a extensão não consegue abrir o DougBot. Tente de novo e escolha Permitir."
+    "message": "Sem essa permissão a extensão não consegue abrir o TALOS. Tente de novo e escolha Permitir."
   },
   "signInTitle": {
-    "message": "Entre no DougBot"
+    "message": "Entre no TALOS"
   },
   "signInLead": {
     "message": "Entre numa aba: este painel abre suas conversas assim que você entrar."
@@ -53,7 +53,7 @@
     "message": "Tentar de novo"
   },
   "allowRead": {
-    "message": "Deixar o DougBot ler as páginas de $HOST$?",
+    "message": "Deixar o TALOS ler as páginas de $HOST$?",
     "placeholders": {
       "host": {
         "content": "$1"
@@ -157,7 +157,7 @@
     "message": "Configurações"
   },
   "onboardingTitle": {
-    "message": "Configure o DougBot no Chrome"
+    "message": "Configure o TALOS no Chrome"
   },
   "onboardingSubtitle": {
     "message": "Conecte seu servidor uma vez e use seus agentes ao lado de qualquer página."
@@ -186,7 +186,7 @@
     "message": "Sessão ativa neste navegador"
   },
   "onboardingReadyLead": {
-    "message": "Tudo pronto. Clique no ícone do DougBot na barra do Chrome ou abra o painel agora:"
+    "message": "Tudo pronto. Clique no ícone do TALOS na barra do Chrome ou abra o painel agora:"
   },
   "onboardingOpenPanel": {
     "message": "Abrir painel lateral"
@@ -412,7 +412,7 @@
     "message": "Não foi. Tente de novo."
   },
   "panelOpenApp": {
-    "message": "Abrir no DougBot"
+    "message": "Abrir no TALOS"
   },
   "panelWorkspace": {
     "message": "Espaço de trabalho"
@@ -433,7 +433,7 @@
     "message": "Nenhum agente pode conversar com você neste espaço."
   },
   "panelNoOrg": {
-    "message": "Você ainda não está em nenhum espaço de trabalho. Crie um no DougBot e volte."
+    "message": "Você ainda não está em nenhum espaço de trabalho. Crie um no TALOS e volte."
   },
   "panelTabGone": {
     "message": "A aba deste painel fechou."
@@ -552,7 +552,7 @@
     "message": "Link do post:"
   },
   "xAllowAsk": {
-    "message": "Deixar o DougBot ver suas respostas no X que mencionam $HANDLE$?",
+    "message": "Deixar o TALOS ver suas respostas no X que mencionam $HANDLE$?",
     "placeholders": {
       "handle": {
         "content": "$1"
@@ -563,7 +563,7 @@
     "message": "Permitir"
   },
   "xNotSetUp": {
-    "message": "Sua resposta subiu no X, mas este workspace ainda não tem o agente X. Configure no DougBot: Configurações › Conectores › Respostas no X."
+    "message": "Sua resposta subiu no X, mas este workspace ainda não tem o agente X. Configure no TALOS: Configurações › Conectores › Respostas no X."
   },
   "xFailed": {
     "message": "Sua resposta subiu no X, mas não chegou ao agente X. Veja se este painel está conectado e tente de novo."

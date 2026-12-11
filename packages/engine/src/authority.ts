@@ -1,4 +1,4 @@
-import { and, type Executor, eq, gte, inArray, schema, sql } from "@dougbot/db";
+import { and, type Executor, eq, gte, inArray, schema, sql } from "@talos/db";
 import { caches, cachesEnabled } from "./cache";
 import { ownTyped } from "./message-origin";
 import { getMembership } from "./organizations";
@@ -32,7 +32,7 @@ const { agentRuns, messages, routineRuns } = schema;
  * notice's run, the run on a task's or a folder request's line) are followed, within the workspace.
  */
 export type RunAuthority =
-  /** `relayed`: the person's message it roots in wasn't typed in DougBot's apps (`ownTyped`): theirs to answer, not to teach. */
+  /** `relayed`: the person's message it roots in wasn't typed in TALOS's apps (`ownTyped`): theirs to answer, not to teach. */
   | { kind: "person"; personId: string; relayed?: true }
   | { kind: "routine"; personId: null; brief: RoutineBrief | null }
   /**
@@ -50,7 +50,7 @@ export type UnattendedReason = "routine_report" | "routine" | "agent" | "app";
 
 /** What a message's chain roots in. */
 export type MessageRoot =
-  /** `relayed`: that person's message wasn't typed in DougBot's apps (`ownTyped`, ADR 0250). */
+  /** `relayed`: that person's message wasn't typed in TALOS's apps (`ownTyped`, ADR 0250). */
   | { kind: "person"; personId: string; relayed?: true }
   /** `briefMessageId`: the routine's brief the chain started from, when known. */
   | { kind: "routine"; briefMessageId: string | null }
@@ -326,7 +326,7 @@ export const steeredByOf = (transcript: Record<string, unknown> | null | undefin
   typeof transcript?.steeredBy === "string" ? transcript.steeredBy : null;
 
 /**
- * The person behind a run they wrote into (`steeredBy`), `relayed` when what they wrote wasn't typed in DougBot's apps
+ * The person behind a run they wrote into (`steeredBy`), `relayed` when what they wrote wasn't typed in TALOS's apps
  * (`Transcript.steeredRelayed`, ADR 0250): a token's or a bridge's words steered in teach and grant nothing either.
  * When `transcript` wasn't loaded in full (`!Array.isArray(transcript?.messages)`), read `steeredRelayed` alone.
  */

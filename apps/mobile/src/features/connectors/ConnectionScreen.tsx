@@ -4,7 +4,7 @@ import {
   useCustomServerAction,
   useCustomServers,
   useRenameConnection,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   accountUnchecked,
   type ConnectedItem,
@@ -12,11 +12,11 @@ import {
   connectionActs,
   itemName,
   reconnectAddsText,
-} from "@dougbot/client/lib/connected";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { appAccountsText } from "@dougbot/client/lib/github-app";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorBrand } from "@dougbot/client/lib/scopes";
+} from "@talos/client/lib/connected";
+import { knownErrorText } from "@talos/client/lib/errors";
+import { appAccountsText } from "@talos/client/lib/github-app";
+import { can } from "@talos/client/lib/permissions";
+import { connectorBrand } from "@talos/client/lib/scopes";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -60,7 +60,7 @@ export const openConnection = (id: string) => router.push(`/connectors/${id}`);
  * tools as one row (what waits on you under it, in amber; a screen of their own); the account (which, Reconectar,
  * another account of an MCP server, each in a sheet, and under them the request headers a server by address also
  * sends, by name); and Desconectar, alone in red, behind the system's confirmation. GitHub also lists its
- * repositories through the DougBot app, under who uses it. Connecting a new service stays in its sheet.
+ * repositories through the TALOS app, under who uses it. Connecting a new service stays in its sheet.
  */
 export function ConnectionScreen({ id }: { id: string }) {
   return (

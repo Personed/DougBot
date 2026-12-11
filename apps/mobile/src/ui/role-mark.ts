@@ -1,4 +1,4 @@
-import { bodyTones, toneAt } from "@dougbot/ui/agent/engine";
+import { bodyTones, toneAt } from "@talos/ui/agent/engine";
 import { ICON_NAMES, type IconName } from "./icons.data";
 
 /**

@@ -1,4 +1,4 @@
-import { type Executor, lt, rowsOf, schema, sql } from "@dougbot/db";
+import { type Executor, lt, rowsOf, schema, sql } from "@talos/db";
 import type { Judge, JudgeAnswer } from "./judge";
 
 /**

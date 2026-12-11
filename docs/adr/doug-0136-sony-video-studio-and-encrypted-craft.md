@@ -9,7 +9,7 @@ ADR 0113 (live blocks)
 The house's editors (the Doug team's video agents and their skills) are the craft the product sells: how a cut is
 chosen on the waveform, how lettering, camera moves, speed ramps and sound are laid over it. doug-0063 keeps that
 material out of people's reach inside the app, and its addendum of 2026-12-03 accepted that the published image carries
-the texts **readable**: anyone who pulls the image can open `/usr/local/share/dougbot/doug-team-texts.json`. Two things
+the texts **readable**: anyone who pulls the image can open `/usr/local/share/talos/doug-team-texts.json`. Two things
 change that balance:
 
 1. The editors' skills now come with reference documents (style sheets, worked examples, checklists) that are worth more
@@ -57,7 +57,7 @@ verdict, with the line to say instead, to anything about to write text out where
 
 The build (`doug-team-image.ts`) takes, in this order:
 
-- `.doug-texts/texts.enc`, already sealed: copied to `/usr/local/share/dougbot/doug-team-texts.enc` without being
+- `.doug-texts/texts.enc`, already sealed: copied to `/usr/local/share/talos/doug-team-texts.enc` without being
   opened (the build never holds the key). A file there that isn't sealed is refused and the image goes without the team.
 - `.doug-texts/texts.json`, the cleaned bundle of doug-0063's addendum, under the same rules. With
   `DOUG_TEAM_SEAL_KEY` set for the build it is sealed into `doug-team-texts.enc` and never written readable; without
@@ -73,12 +73,12 @@ from an `https://` address or a file the same way, and opens it in memory with:
 
 1. `DOUG_TEAM_TEXTS_KEY`, when the operator has it; on the relay's own server, the key it hands out
    (`DOUG_CRAFT_RELAY_KEY`) opens its own image.
-2. Else, on a server reaching Doug Wallet through DougBot's relay, the key the relay hands it. The boot doesn't wait:
+2. Else, on a server reaching Doug Wallet through TALOS's relay, the key the relay hands it. The boot doesn't wait:
    the server starts without the team and asks `POST /api/wallet-relay/v1/craft/unlock` behind it
    (`unlockDougTextsThroughRelay` in `apps/server/src/start.ts`), once a minute while the relay is away, at most ten
    times, and never again after a refusal. Once the texts are in memory, the rows made before the material was kept by
    reference are turned into references (`protectHouseMaterial`), as the boot does for readable texts.
-   It asks for one of its workspaces (the oldest, `x-dougbot-org`), and waits while it has none: the relay unlocks
+   It asks for one of its workspaces (the oldest, `x-talos-org`), and waits while it has none: the relay unlocks
    only for an installation with a workspace, a limited number of times an hour, and counts each unlock for its
    operator (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-05).
 3. Else the team is not offered, and the log says the bundle needs `DOUG_TEAM_TEXTS_KEY` or a relay unlock key.
@@ -136,7 +136,7 @@ word, and gave up asking after ten tries until the next restart.
 
 ## Addendum 2026-12-05 (second): an outage neither loses the team nor passes unsaid
 
-A second self-hosted test showed that a server that had made the team and restarted with dougbot.app out of reach ran
+A second self-hosted test showed that a server that had made the team and restarted with talos.app out of reach ran
 its agents without their instructions and house skills, said nothing on their pages, and let one agent open another
 skill and call it the missing one.
 

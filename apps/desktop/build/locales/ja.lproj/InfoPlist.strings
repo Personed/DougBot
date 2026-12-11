@@ -1,5 +1,5 @@
-"NSMicrophoneUsageDescription" = "DougBotはボイスメッセージの録音と音声通話にマイクを使用します。";
-"NSSpeechRecognitionUsageDescription" = "DougBotは、メッセージを音声入力するときに、話した内容をテキストにするため音声認識を使用します。";
+"NSMicrophoneUsageDescription" = "TALOSはボイスメッセージの録音と音声通話にマイクを使用します。";
+"NSSpeechRecognitionUsageDescription" = "TALOSは、メッセージを音声入力するときに、話した内容をテキストにするため音声認識を使用します。";
 "NSDesktopFolderUsageDescription" = "このMacで作業するエージェントが、デスクトップのファイルを開けるようにします。";
 "NSDocumentsFolderUsageDescription" = "このMacで作業するエージェントが、「書類」フォルダのファイルを開けるようにします。";
 "NSDownloadsFolderUsageDescription" = "このMacで作業するエージェントが、「ダウンロード」フォルダのファイルを開けるようにします。";

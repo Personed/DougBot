@@ -1,4 +1,4 @@
-import type { DocRun } from "@dougbot/live/document";
+import type { DocRun } from "@talos/live/document";
 import * as Y from "yjs";
 
 /**

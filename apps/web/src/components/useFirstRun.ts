@@ -1,15 +1,10 @@
-import type { Agent } from "@dougbot/client";
-import { useAiStatus, useConnections, useInvitations, useMembers, useSettings } from "@dougbot/client";
-import { emailName } from "@dougbot/client/lib/format";
-import { emailNotOut } from "@dougbot/client/lib/join-requests";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import {
-  type FirstRunFacts,
-  type FirstRunStep,
-  firstRunDone,
-  firstRunSteps,
-} from "@dougbot/client/lib/setup-checklist";
+import type { Agent } from "@talos/client";
+import { useAiStatus, useConnections, useInvitations, useMembers, useSettings } from "@talos/client";
+import { emailName } from "@talos/client/lib/format";
+import { emailNotOut } from "@talos/client/lib/join-requests";
+import { aiStateOf } from "@talos/client/lib/no-ai";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { type FirstRunFacts, type FirstRunStep, firstRunDone, firstRunSteps } from "@talos/client/lib/setup-checklist";
 import { usePlanHold } from "@/components/ai/plan-hold";
 import { useOrg } from "@/components/org-context";
 import { useFirstRunPowers } from "@/components/Standing";

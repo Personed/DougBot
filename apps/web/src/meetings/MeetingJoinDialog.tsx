@@ -1,13 +1,13 @@
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@dougbot/ui";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 
 /**
- * Dialog opened from a conversation's menu or Settings › Voice to send `DougBot Notes`
+ * Dialog opened from a conversation's menu or Settings › Voice to send `TALOS Notes`
  * directly into a Google Meet or Microsoft Teams call (docs/adr/doug-0126-meeting-bot.md).
  */
 export function MeetingJoinDialog({ channelId, onClose }: { channelId?: string; onClose: () => void }) {

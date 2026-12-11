@@ -6,8 +6,8 @@ import {
   type WebPushKeys,
   type WebPushResult,
   type WebPushSender,
-} from "@dougbot/adapters";
-import { and, asc, type Database, eq, gt, inArray, isNull, lte, notInArray, or, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, eq, gt, inArray, isNull, lte, notInArray, or, schema } from "@talos/db";
 import type { ArtifactDeps } from "./artifacts";
 import { earlierSessionOf } from "./conversation-sessions";
 import { errorNumber } from "./errors";
@@ -93,7 +93,7 @@ export {
   APNS_PUSH_TOKEN,
   apnsAppIdValid,
   FCM_PUSH_TOKEN,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 
 type NotificationRow = typeof notifications.$inferSelect;
 

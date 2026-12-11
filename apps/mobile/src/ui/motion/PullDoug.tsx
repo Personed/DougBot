@@ -1,15 +1,3 @@
-import type { DougFaceName } from "@dougbot/ui/motion/doug-face";
-import {
-  HOP_MS,
-  holdsOpen,
-  PULL_DONE_MS,
-  PULL_FADE,
-  PULL_HEAD,
-  type PullPhase,
-  pullHeadTop,
-  pullPhase,
-  pullPose,
-} from "@dougbot/ui/motion/pull";
 import {
   Canvas,
   type CanvasRef,
@@ -28,6 +16,18 @@ import {
   usePathValue,
   vec,
 } from "@shopify/react-native-skia";
+import type { DougFaceName } from "@talos/ui/motion/doug-face";
+import {
+  HOP_MS,
+  holdsOpen,
+  PULL_DONE_MS,
+  PULL_FADE,
+  PULL_HEAD,
+  type PullPhase,
+  pullHeadTop,
+  pullPhase,
+  pullPose,
+} from "@talos/ui/motion/pull";
 import { cloneElement, type ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import { PixelRatio, Platform, type RefreshControlProps, StyleSheet, useWindowDimensions } from "react-native";
 import {
@@ -49,7 +49,7 @@ import { getVidroEffect } from "./vidro-skia";
 export const PULL_WITH_DOUG = Platform.OS === "ios";
 
 /** The lime the system's wheel takes where it stays (Android), on the stage's dark glass. */
-const WHEEL = { dark: { tint: "#C5FF52", disc: "#1A1C1A" }, light: { tint: "#336B00", disc: "#FFFFFF" } };
+const WHEEL = { dark: { tint: "#F59E0B", disc: "#1A1C1A" }, light: { tint: "#92400e", disc: "#FFFFFF" } };
 
 /**
  * A screen's refresh control with the Doug in it: on iOS the wheel goes clear (he stands in for it) and the list stays
@@ -284,8 +284,8 @@ function PullDougCanvas({ y, top, refreshing, done, image, dark }: PullDougProps
 
   const pullDropEffect = getVidroEffect("pull-drop", PULL_DROP_SHADER);
   const dropColors = dark
-    ? ["rgba(226, 255, 152, 0.34)", "rgba(156, 250, 5, 0.24)", "rgba(156, 250, 5, 0)"]
-    : ["rgba(203, 255, 88, 0.42)", "rgba(93, 190, 0, 0.22)", "rgba(93, 190, 0, 0)"];
+    ? ["rgba(255, 215, 152, 0.34)", "rgba(217, 119, 6, 0.24)", "rgba(217, 119, 6, 0)"]
+    : ["rgba(255, 196, 88, 0.42)", "rgba(190, 160, 0, 0.22)", "rgba(190, 160, 0, 0)"];
   const dropUniforms = useDerivedValue(() => ({
     uSize: [Math.max(1, winW.value), CANVAS_H] as [number, number],
     uHeadCenter: [winW.value * 0.5, headTopY.value + PULL_HEAD * 0.5] as [number, number],
@@ -323,7 +323,7 @@ function PullDougCanvas({ y, top, refreshing, done, image, dark }: PullDougProps
                 r={catchRingR}
                 style="stroke"
                 strokeWidth={1.6}
-                color={dark ? "#CEFF63" : "#5DBE00"}
+                color={dark ? "#F59E0B" : "#B45309"}
                 opacity={catchRingOpacity}
               />
             </>

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 

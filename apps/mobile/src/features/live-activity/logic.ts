@@ -1,4 +1,4 @@
-import type { LiveActivityState } from "@dougbot/client";
+import type { LiveActivityState } from "@talos/client";
 
 /**
  * Live Activities (docs/adr/doug-0021-lock-screen.md, addendum 2026-12-04), the pure part: when a sent message starts
@@ -19,7 +19,7 @@ export function startsLiveActivity(input: {
 
 /** The agent's color as the widget reads it: `#rrggbb`, else the identity's green. */
 export function liveColor(color: string | null | undefined): string {
-  return color && /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : "#9cfa05";
+  return color && /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : "#d97706";
 }
 
 /**

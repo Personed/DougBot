@@ -1,5 +1,5 @@
-import { LEGAL_SERVICES, legalFacts } from "@dougbot/engine/legal";
 import { createRoute, z } from "@hono/zod-openapi";
+import { LEGAL_SERVICES, legalFacts } from "@talos/engine/legal";
 import { type AppDeps, createAppRouter } from "./context";
 
 const tags = ["System"];

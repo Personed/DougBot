@@ -7,19 +7,19 @@
  * (`docker compose run --rm agentes telemetry`) prints the next usage report
  * and sends nothing.
  */
-import { loadConfig } from "@dougbot/config";
-import { createDatabase, eq, or, schema } from "@dougbot/db";
-import { adminMachineKey } from "@dougbot/engine/admin-commands";
-import { bugInviteUrl, bugReportDesk, createBugInvites, revokeBugInvites } from "@dougbot/engine/bug-reports";
-import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@dougbot/engine/password-link";
-import { reattachWalletRelay } from "@dougbot/engine/wallet/relay";
-import { walletRelayCredentials } from "@dougbot/engine/wallet/relay-credentials";
+import { loadConfig } from "@talos/config";
+import { createDatabase, eq, or, schema } from "@talos/db";
+import { adminMachineKey } from "@talos/engine/admin-commands";
+import { bugInviteUrl, bugReportDesk, createBugInvites, revokeBugInvites } from "@talos/engine/bug-reports";
+import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@talos/engine/password-link";
+import { reattachWalletRelay } from "@talos/engine/wallet/relay";
+import { walletRelayCredentials } from "@talos/engine/wallet/relay-credentials";
 import { createLogger } from "./logger";
 import { installationKeyWrappers, prepareDatabase, startServer } from "./start";
 import { printTelemetry } from "./telemetry";
 
 if (process.argv[2] === "setup") {
-  const { main } = await import("@dougbot/setup/src/cli");
+  const { main } = await import("@talos/setup/src/cli");
   const code = await main(process.argv.slice(3), { image: true });
   // Once stdout has drained: a piped `--json` result arrives whole.
   await new Promise((resolve) => process.stdout.write("", resolve));
@@ -34,7 +34,7 @@ if (process.argv[2] === "migrate") {
   process.exit(0);
 }
 
-// `main.ts password-link <email>` (`docker compose run --rm dougbot password-link ana@example.com`, ADR 0158): a
+// `main.ts password-link <email>` (`docker compose run --rm talos password-link ana@example.com`, ADR 0158): a
 // new-password link for that account, for a server that sends no email. The sign-in screen shows this command to
 // its owner, who has nobody to ask.
 if (process.argv[2] === "password-link") {
@@ -89,7 +89,7 @@ if (process.argv[2] === "bug-invites") {
 }
 
 // `main.ts admin-key <workspace or computer id>` (docs/adr/doug-0064-admin-commands.md): the lines of
-// /etc/dougbot/admin.key for those computers, derived from `ADMIN_COMMAND_KEY`; each line opts one computer in.
+// /etc/talos/admin.key for those computers, derived from `ADMIN_COMMAND_KEY`; each line opts one computer in.
 if (process.argv[2] === "admin-key") {
   const id = process.argv[3] ?? "";
   const config = loadConfig();
@@ -117,7 +117,7 @@ if (process.argv[2] === "admin-key") {
   process.exit(0);
 }
 
-// Doug Wallet's identity at DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §5, "Identity"). On DougBot's
+// Doug Wallet's identity at TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §5, "Identity"). On TALOS's
 // site, `main.ts wallet-relay-reattach <installation id> <its registered address>` gives that installation a new secret
 // and prints `<id>.<secret>` once, after what the operator must have checked; on the installation,
 // `main.ts wallet-relay-attach <id>.<secret>` stores it sealed in place of whatever was stored, with the key wrappers
@@ -174,9 +174,7 @@ if (process.argv[2] === "wallet-relay-attach") {
   const dot = given.indexOf(".");
   const config = loadConfig();
   if (dot <= 0 || config.WALLET_RELAY_URL === "off") {
-    process.stderr.write(
-      "Give <id>.<secret> as DougBot's operator printed it, on a server with the wallet relay on.\n",
-    );
+    process.stderr.write("Give <id>.<secret> as TALOS's operator printed it, on a server with the wallet relay on.\n");
     process.exit(1);
   }
   const log = createLogger(config.LOG_LEVEL, undefined, config.LOG_FORMAT);

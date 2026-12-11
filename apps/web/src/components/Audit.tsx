@@ -1,5 +1,5 @@
-import { type AuditRow, useApi, useAudit, useAuditIntegrity } from "@dougbot/client";
-import { auditUnasked } from "@dougbot/client/lib/approvals-level";
+import { type AuditRow, useApi, useAudit, useAuditIntegrity } from "@talos/client";
+import { auditUnasked } from "@talos/client/lib/approvals-level";
 import {
   AUDIT_HIDDEN,
   AUDIT_RANGES,
@@ -33,9 +33,9 @@ import {
   auditValueText,
   auditWhere,
   TOOL_CALL,
-} from "@dougbot/client/lib/audit";
-import { humanize } from "@dougbot/client/lib/custom-tools";
-import { dayLabel, formatTime, whenAt } from "@dougbot/client/lib/format";
+} from "@talos/client/lib/audit";
+import { humanize } from "@talos/client/lib/custom-tools";
+import { dayLabel, formatTime, whenAt } from "@talos/client/lib/format";
 import {
   Button,
   Chip,
@@ -49,7 +49,7 @@ import {
   Segmented,
   Select,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -68,7 +68,7 @@ import "./audit.css";
 
 /**
  * Configurações › Auditoria: the org's audit log as one list by day, a sentence per row (who, what, how it
- * ended; words in `@dougbot/client/lib/audit`), shortcuts on top; a row opens the same panel as a thread
+ * ended; words in `@talos/client/lib/audit`), shortcuts on top; a row opens the same panel as a thread
  * in the chat, with what was sent (secrets masked), why it was refused, the approval and the secret. A search, a
  * period and an export of what is on screen (docs/adr/doug-0136-guardrails-and-governance.md).
  */

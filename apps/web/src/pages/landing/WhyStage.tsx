@@ -1,13 +1,13 @@
-import { Avatar, BotFace, type DougBotOpcoes, Icon } from "@dougbot/ui";
+import { Avatar, BotFace, Icon, type TALOSOpcoes } from "@talos/ui";
 import { type CSSProperties, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WhatsAppMark } from "@/components/whatsapp/WhatsAppMark";
 import { clamp01, mix, prefersLessMotion, smooth, useScrollFrame } from "./motion";
 
-const DOUG: DougBotOpcoes = { bot: "doug" };
-const ROSA: DougBotOpcoes = { bot: "rosa" };
-const MARK: DougBotOpcoes = { bot: "mark" };
-const SONY: DougBotOpcoes = { bot: "sony" };
+const DOUG: TALOSOpcoes = { bot: "doug" };
+const ROSA: TALOSOpcoes = { bot: "rosa" };
+const MARK: TALOSOpcoes = { bot: "mark" };
+const SONY: TALOSOpcoes = { bot: "sony" };
 
 /**
  * The four things the team does, in the order the camera visits them (each with its key in
@@ -29,7 +29,7 @@ const PLACES: Record<Step, { x: number; y: number; z: number; ry: number }> = {
 };
 
 /**
- * "Por que o DougBot": a tall section whose stage stays pinned while the page scrolls through it. The scroll drives a
+ * "Por que o TALOS": a tall section whose stage stays pinned while the page scrolls through it. The scroll drives a
  * camera across a 3D world of four glass scenes (the business's board, the agency's video review, WhatsApp, the
  * client's approval link): it rests on each one, and between two it cranes back and swings, the way a film camera moves from
  * one set to the next. The words beside it follow the scene in view. With less motion the camera still follows the
@@ -224,7 +224,7 @@ function VideoScene() {
 }
 
 /** The board's cards: which column, which business, who is on it. */
-const CARDS: { key: string; col: "todo" | "doing" | "done"; bot: DougBotOpcoes }[] = [
+const CARDS: { key: string; col: "todo" | "doing" | "done"; bot: TALOSOpcoes }[] = [
   { key: "t1", col: "todo", bot: { bot: "kiara" } },
   { key: "t3", col: "todo", bot: { bot: "mark" } },
   { key: "t2", col: "doing", bot: ROSA },

@@ -1,4 +1,4 @@
-import { checkServer } from "@dougbot/client/lib/server";
+import { checkServer } from "@talos/client/lib/server";
 import type { Candidate } from "../control/first-run";
 import type {
   KeepRunning,
@@ -42,14 +42,14 @@ interface ElectronBridge {
 }
 
 const bridge = (): ElectronBridge | undefined =>
-  typeof window === "undefined" ? undefined : (window as { __dougbotElectron?: ElectronBridge }).__dougbotElectron;
+  typeof window === "undefined" ? undefined : (window as { __talosElectron?: ElectronBridge }).__talosElectron;
 
 /** Running inside the Electron shell (not a plain browser). */
 export const inElectron = () => bridge() !== undefined;
 
 export function createElectronHost(): Host {
   const shell = bridge();
-  if (!shell) throw new Error("not inside the DougBot app");
+  if (!shell) throw new Error("not inside the TALOS app");
   const invoke = <T = unknown>(cmd: string, args?: Record<string, unknown>) => shell.invoke<T>(cmd, args);
   /** The shell's `on` already answers with a plain unsubscribe. */
   const subscribe = <T>(event: string, cb: (payload: T) => void): (() => void) =>

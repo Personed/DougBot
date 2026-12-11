@@ -1,4 +1,4 @@
-import type { SignInProvider } from "@dougbot/client";
+import type { SignInProvider } from "@talos/client";
 import Svg, { Path } from "react-native-svg";
 
 /** The sign-in providers' marks, the web's (`SocialButtons.tsx`): Google in its colors, GitHub and Apple in the text's. */

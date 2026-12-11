@@ -1,7 +1,7 @@
-import { decodeEntities, htmlToText } from "@dougbot/adapters";
-import { bytesToBase64, type ToolImage } from "@dougbot/providers";
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
-import { siteOf } from "@dougbot/ui/answer/cards";
+import { decodeEntities, htmlToText } from "@talos/adapters";
+import { bytesToBase64, type ToolImage } from "@talos/providers";
+import type { AnswerCard } from "@talos/ui/answer/cards";
+import { siteOf } from "@talos/ui/answer/cards";
 import { nextAnswerIds } from "./answer-cards";
 import { MODEL_IMAGE_BYTES } from "./avatars";
 import { cutMarked, cutText, stringsOf } from "./format";
@@ -117,7 +117,7 @@ export interface WebToolDeps {
    */
   lent?: (orgId: string) => Promise<Fetch | null>;
   /**
-   * Doug Wallet through DougBot's relay (docs/adr/doug-0135-doug-wallet.md §8.7): Brave for a search with no Brave key
+   * Doug Wallet through TALOS's relay (docs/adr/doug-0135-doug-wallet.md §8.7): Brave for a search with no Brave key
    * or SearXNG of one's own, and the hosted Firecrawl for a page with no Firecrawl of one's own, paid by the workspace,
    * before the free way. `web_map` and `web_crawl` are offered while it pays.
    */
@@ -144,7 +144,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_MARKDOWN_CHARS = 200_000;
 const MAX_PAGE_CHARS = 20_000;
 const MAX_REDIRECTS = 5;
-const USER_AGENT = "Mozilla/5.0 (compatible; DougBot; +https://dougbot.app)";
+const USER_AGENT = "Mozilla/5.0 (compatible; TALOS; +https://talos.app)";
 /** Firecrawl renders the page in a browser of its own: slower than one GET. */
 const FIRECRAWL_TIMEOUT_MS = 45_000;
 const FIRECRAWL_API = "https://api.firecrawl.dev";
@@ -726,7 +726,7 @@ export function createWebToolSource(deps: WebToolDeps = {}): ToolSource {
   }
 
   /**
-   * The hosted Firecrawl: a key or server of one's own, else the one Doug Wallet pays through DougBot's relay while it
+   * The hosted Firecrawl: a key or server of one's own, else the one Doug Wallet pays through TALOS's relay while it
    * can (docs/adr/doug-0135-doug-wallet.md §8.7), else none.
    */
   async function hostedFirecrawl(ctx: Pick<ToolContext, "orgId">): Promise<Firecrawl | null> {
@@ -1325,7 +1325,7 @@ interface Firecrawl {
   base: string;
   key?: string | null;
   nanoUsd: number;
-  /** The hosted one through DougBot's relay, paid by this workspace's Doug Wallet. */
+  /** The hosted one through TALOS's relay, paid by this workspace's Doug Wallet. */
   wallet?: { orgId: string };
 }
 
@@ -1375,7 +1375,7 @@ function scrapedPage(
 }
 
 /**
- * A file Firecrawl handed back as it is rather than as text: a PDF scraped with its parsers off (as DougBot's wallet
+ * A file Firecrawl handed back as it is rather than as text: a PDF scraped with its parsers off (as TALOS's wallet
  * relay asks, so a page costs one credit: docs/adr/doug-0135-doug-wallet.md §8.7) comes back base64-encoded. Never
  * shown to an agent as the page: the next way of reading it is tried instead.
  */

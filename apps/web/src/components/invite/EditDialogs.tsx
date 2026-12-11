@@ -1,8 +1,8 @@
-import type { Agent, InvitationWithStatus, InviteLink, InviteLinkTtl } from "@dougbot/client";
-import { useChannels, useEditInviteLink, useUpdateInvitation } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate, timeLeft } from "@dougbot/client/lib/format";
-import { Button, Dialog, DialogBody, DialogFooter, Field, FormStack, Input, Locked, SwapLabel } from "@dougbot/ui";
+import type { Agent, InvitationWithStatus, InviteLink, InviteLinkTtl } from "@talos/client";
+import { useChannels, useEditInviteLink, useUpdateInvitation } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate, timeLeft } from "@talos/client/lib/format";
+import { Button, Dialog, DialogBody, DialogFooter, Field, FormStack, Input, Locked, SwapLabel } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

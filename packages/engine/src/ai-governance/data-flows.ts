@@ -5,7 +5,7 @@
  * data of the agents that used the provider, not a reading of what their calls held.
  */
 
-import { and, type Database, eq, gte, isNotNull, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gte, isNotNull, schema, sql } from "@talos/db";
 import { requireGovernanceReader } from "./access";
 import { type DataClass, sortedClasses } from "./data-classes";
 import { loadAgentReach } from "./inventory";

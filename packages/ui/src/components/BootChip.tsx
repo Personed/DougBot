@@ -15,7 +15,7 @@ export interface BootChipProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
 }
 
-/** Lightweight `Chip` for `@dougbot/ui/boot` using `BootIcon` so the full `extra.ts` icon atlas stays lazy. */
+/** Lightweight `Chip` for `@talos/ui/boot` using `BootIcon` so the full `extra.ts` icon atlas stays lazy. */
 export function BootChip({ icon, lead, tone = "neutral", className, children, ...rest }: BootChipProps) {
   return (
     <span className={cx("ac-chip", tone !== "neutral" && `ac-chip--${tone}`, className)} {...rest}>

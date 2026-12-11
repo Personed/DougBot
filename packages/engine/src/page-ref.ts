@@ -462,12 +462,12 @@ export function pageRefLine(meta: Record<string, unknown> | null | undefined): s
 }
 
 /**
- * A message typed in the DougBot panel of the person's own Chrome (`meta.fromBrowser`, docs/adr/doug-0079-person-browser.md,
+ * A message typed in the TALOS panel of the person's own Chrome (`meta.fromBrowser`, docs/adr/doug-0079-person-browser.md,
  * addendum 2026-12-07): this turn's web work happens in that browser, where they watch it, never in the agent's own
  * browser on its computer or the server's. As OpenDoug's extension says it, on the message itself.
  */
 export const FROM_BROWSER_NOTE =
-  "(The person sent this from the DougBot panel in their own Chrome, beside the tab they are looking at. For any web work this asks — opening a site, reading or checking a page, filling a form, clicking, signing up, booking — use THEIR browser: person_browser_task does a whole task there in one call (the default), person_browser_do and person_browser_read act step by step on that tab, where they watch every step. person_browser_devtools reads that tab's console and requests (with what the API answered) when the question is about what happens behind the page. Don't use browser_do, browser_open, browser_read or web_task for it, and don't say you can't reach the web. If person_browser_do isn't among your tools, their panel just closed: tell them in one line to open it again (the DougBot button in Chrome's toolbar).)";
+  "(The person sent this from the TALOS panel in their own Chrome, beside the tab they are looking at. For any web work this asks — opening a site, reading or checking a page, filling a form, clicking, signing up, booking — use THEIR browser: person_browser_task does a whole task there in one call (the default), person_browser_do and person_browser_read act step by step on that tab, where they watch every step. person_browser_devtools reads that tab's console and requests (with what the API answered) when the question is about what happens behind the page. Don't use browser_do, browser_open, browser_read or web_task for it, and don't say you can't reach the web. If person_browser_do isn't among your tools, their panel just closed: tell them in one line to open it again (the TALOS button in Chrome's toolbar).)";
 
 export function fromBrowserLine(meta: Record<string, unknown> | null | undefined): string {
   return meta?.fromBrowser === true ? `\n${FROM_BROWSER_NOTE}` : "";

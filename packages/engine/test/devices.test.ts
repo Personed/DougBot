@@ -9,8 +9,8 @@ import {
   type RunnerPhone,
   STREAM_CLOSE,
   XCODE_FIX_PROTOCOL,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   authorizePhoneStream,
   cancelWifiPairing,

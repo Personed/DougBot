@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeApprovalPortal, type PortalItem } from "@dougbot/adapters";
-import { and, eq, rowsOf, schema, sql, tracingLogger } from "@dougbot/db";
+import { createFakeApprovalPortal, type PortalItem } from "@talos/adapters";
+import { and, eq, rowsOf, schema, sql, tracingLogger } from "@talos/db";
 import {
   announcePortalStages,
   assigneesOfIssue,

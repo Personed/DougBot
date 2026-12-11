@@ -1,4 +1,4 @@
-import type { Agent, AgentAudience, AgentDetail, AgentInput, AgentSkill } from "@dougbot/client";
+import type { Agent, AgentAudience, AgentDetail, AgentInput, AgentSkill } from "@talos/client";
 import {
   keys,
   useAgentAccess,
@@ -12,9 +12,9 @@ import {
   useRuns,
   useSettings,
   useUpdateAgent,
-} from "@dougbot/client";
-import { type Level, levelsOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { groupOf, NO_GROUP } from "@dougbot/client/lib/agent-groups";
+} from "@talos/client";
+import { type Level, levelsOf, resourcesOf } from "@talos/client/lib/access-levels";
+import { groupOf, NO_GROUP } from "@talos/client/lib/agent-groups";
 import {
   audienceOf,
   audiencePatch,
@@ -25,20 +25,20 @@ import {
   editsAgent,
   managesAgent,
   seesDetails,
-} from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { overLimitText, tooLongToSend } from "@dougbot/client/lib/message-length";
-import { can } from "@dougbot/client/lib/permissions";
-import { pendingOnAgent } from "@dougbot/client/lib/proposals";
-import { isAuto } from "@dougbot/client/lib/providers";
-import { type RepoChoice, repoChoiceOf, repoListOf, reposText } from "@dougbot/client/lib/repos";
-import { isRightHand, tellsNameStory } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { joinNames } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { overLimitText, tooLongToSend } from "@talos/client/lib/message-length";
+import { can } from "@talos/client/lib/permissions";
+import { pendingOnAgent } from "@talos/client/lib/proposals";
+import { isAuto } from "@talos/client/lib/providers";
+import { type RepoChoice, repoChoiceOf, repoListOf, reposText } from "@talos/client/lib/repos";
+import { isRightHand, tellsNameStory } from "@talos/client/lib/right-hand";
+import { shownName } from "@talos/client/lib/shown-name";
+import { showsAdvanced } from "@talos/client/lib/simple-mode";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   Button,
   colorKey,
@@ -54,7 +54,7 @@ import {
   PageHeader,
   TabPanel,
   Tabs,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

@@ -1,5 +1,5 @@
-import type { Message, ComputerQueue as Queue, QueueWhere } from "@dougbot/client";
-import { receiptView, useAiAccounts, useChannels, useDms, useMachineQueue } from "@dougbot/client";
+import type { Message, ComputerQueue as Queue, QueueWhere } from "@talos/client";
+import { receiptView, useAiAccounts, useChannels, useDms, useMachineQueue } from "@talos/client";
 import {
   type ConversationWait,
   conversationWaits,
@@ -26,10 +26,10 @@ import {
   queueView,
   queueWhereText,
   waitingFor,
-} from "@dougbot/client/lib/computer-queue";
-import { spillDeviceText } from "@dougbot/client/lib/devices";
-import { devicePlanName } from "@dougbot/client/lib/no-ai";
-import { badgeCount } from "@dougbot/client/lib/unread";
+} from "@talos/client/lib/computer-queue";
+import { spillDeviceText } from "@talos/client/lib/devices";
+import { devicePlanName } from "@talos/client/lib/no-ai";
+import { badgeCount } from "@talos/client/lib/unread";
 import {
   Button,
   Chip,
@@ -41,7 +41,7 @@ import {
   Message as MessageRow,
   Switch,
   useNow,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

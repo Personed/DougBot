@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ServerUpdate, ServerUpdateNotice } from "@dougbot/client";
+import type { ServerUpdate, ServerUpdateNotice } from "@talos/client";
 import { MAKER_WORDS } from "../../../../packages/i18n/test/maker-words";
 import {
   dismissUpdateHero,
@@ -22,7 +22,7 @@ const makeNotice = (over: Partial<ServerUpdateNotice> = {}): ServerUpdateNotice 
   current: { version: "1.4.15", commit: "1111111" },
   latest: { version: "1.4.16", commit: "2222222", date: "2026-12-03T12:00:00.000Z" },
   notes: ["Settings -> Credits shows credit packs clearly.", "Faster curtain launch"],
-  howTo: { guideUrl: "https://docs.dougbot.com/update", command: "docker compose pull && docker compose up -d" },
+  howTo: { guideUrl: "https://docs.talos.com/update", command: "docker compose pull && docker compose up -d" },
   ...over,
 });
 
@@ -77,9 +77,9 @@ describe("UpdateHero model & release date resolution", () => {
     expect(model?.notes[23]).toBe("Feature 24");
 
     expect(hasUpdateChangelog({ notes: ["Item"], howTo: { guideUrl: null, command: null } })).toBe(true);
-    expect(
-      hasUpdateChangelog({ notes: [], howTo: { guideUrl: "https://docs.dougbot.com/update", command: null } }),
-    ).toBe(true);
+    expect(hasUpdateChangelog({ notes: [], howTo: { guideUrl: "https://docs.talos.com/update", command: null } })).toBe(
+      true,
+    );
     expect(hasUpdateChangelog({ notes: [], howTo: { guideUrl: "  ", command: null } })).toBe(false);
     expect(hasUpdateChangelog({ notes: [], howTo: { guideUrl: null, command: null } })).toBe(false);
 
@@ -208,7 +208,7 @@ describe("giant rocking & blinking eye worklet math", () => {
 describe("UpdateHero copy & structural guards", () => {
   test("provides crisp pt and en strings without semicolons, em dashes, or disallowed maker words", () => {
     const pt = updateHeroWords("pt-BR");
-    expect(pt.title("1.4.16")).toBe("DougBot 1.4.16 chegou");
+    expect(pt.title("1.4.16")).toBe("TALOS 1.4.16 chegou");
     expect(pt.subtitleDefault).toBe("Seu servidor ainda não está nela. Atualize para receber as novidades.");
     expect(pt.update).toBe("Atualizar");
     expect(pt.later).toBe("Depois");

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { laidOut, type ModelRequest, systemText } from "@dougbot/providers";
+import { laidOut, type ModelRequest, systemText } from "@talos/providers";
 import { drainOutbox, grantScopes, postPersonMessage, SYSTEM_RULES_MAX_CHARS } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

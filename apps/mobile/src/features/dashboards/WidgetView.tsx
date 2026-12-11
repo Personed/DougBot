@@ -1,3 +1,4 @@
+import { Canvas, Circle, Path, Skia, LinearGradient as SkiaLinearGradient, vec } from "@shopify/react-native-skia";
 import type {
   BarsWidgetSpec,
   GoalWidgetSpec,
@@ -10,12 +11,11 @@ import type {
   WidgetSpec,
   WidgetStatus,
   WidgetWait,
-} from "@dougbot/client";
-import { widgetCardStatus } from "@dougbot/client";
-import type { ChartSpec } from "@dougbot/client/lib/chart";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
-import { smoothPath } from "@dougbot/ui/sky/chart";
-import { Canvas, Circle, Path, Skia, LinearGradient as SkiaLinearGradient, vec } from "@shopify/react-native-skia";
+} from "@talos/client";
+import { widgetCardStatus } from "@talos/client";
+import type { ChartSpec } from "@talos/client/lib/chart";
+import type { AgentColorName } from "@talos/ui/agent/engine";
+import { smoothPath } from "@talos/ui/sky/chart";
 import { type ComponentRef, memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type LayoutChangeEvent, StyleSheet, View } from "react-native";

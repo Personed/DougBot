@@ -1,4 +1,4 @@
-import { elapsedClock } from "@dougbot/client";
+import { elapsedClock } from "@talos/client";
 import {
   type ActivityEntry,
   activityVerb,
@@ -10,9 +10,9 @@ import {
   markedPieces,
   markInk,
   peopleGroups,
-} from "@dougbot/client/lib/activity";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { Avatar, DougFace, Icon, Popover } from "@dougbot/ui";
+} from "@talos/client/lib/activity";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { Avatar, DougFace, Icon, Popover } from "@talos/ui";
 import { Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, AgentWho } from "@/components/AgentAvatar";

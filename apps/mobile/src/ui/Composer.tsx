@@ -1,6 +1,6 @@
-import { joinDrafts, tooLongText, tooLongToSend } from "@dougbot/client/lib/message-length";
-import { applyFormat, FORMAT_KINDS, type FormatKind } from "@dougbot/ui/format";
 import { Canvas, Circle, Group, Path, Skia, vec } from "@shopify/react-native-skia";
+import { joinDrafts, tooLongText, tooLongToSend } from "@talos/client/lib/message-length";
+import { applyFormat, FORMAT_KINDS, type FormatKind } from "@talos/ui/format";
 import { GlassView } from "expo-glass-effect";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -182,7 +182,7 @@ export interface ComposerProps {
 }
 
 /**
- * DougBot's conversation field, as the phone's board draws it (docs/adr/doug-0016-doug-pinned.md): a compact round
+ * TALOS's conversation field, as the phone's board draws it (docs/adr/doug-0016-doug-pinned.md): a compact round
  * glass pill 50 tall, its round buttons 36 at 7 from every edge ("+", the microphone and live voice / send), 8 apart,
  * concentric with the capsule ends. On iOS 26 the pill is the system's Liquid Glass, as the bar's own buttons; a blur
  * under the theme's glass before it.
@@ -961,7 +961,7 @@ function SendButton({
                   style="stroke"
                   strokeWidth={5.5}
                   strokeCap="round"
-                  color={scheme === "dark" ? "rgba(156, 250, 5, 0.30)" : "rgba(93, 190, 0, 0.25)"}
+                  color={scheme === "dark" ? "rgba(217, 119, 6, 0.30)" : "rgba(190, 160, 0, 0.25)"}
                   start={0}
                   end={ring}
                   opacity={trackOpacity}
@@ -979,7 +979,7 @@ function SendButton({
                   cx={tipX}
                   cy={tipY}
                   r={3}
-                  color={scheme === "dark" ? "#E2FF98" : "#5DBE00"}
+                  color={scheme === "dark" ? "#FBBF24" : "#B45309"}
                   opacity={tipOpacity}
                 />
               </Group>

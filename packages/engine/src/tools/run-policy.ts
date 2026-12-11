@@ -1,4 +1,4 @@
-import { and, type Executor, eq, schema } from "@dougbot/db";
+import { and, type Executor, eq, schema } from "@talos/db";
 import { decidesAgentApprovals } from "../approval-rules";
 import { fedByRoutine, fromApp, type RunAuthority } from "../authority";
 import { directoryRole } from "./directory";

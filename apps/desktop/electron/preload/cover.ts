@@ -15,4 +15,4 @@ async function invoke(cmd: unknown, args?: unknown): Promise<unknown> {
   throw answer && typeof answer.error === "string" ? answer.error : "failed";
 }
 
-contextBridge.exposeInMainWorld("__dougbotCover", Object.freeze({ invoke }));
+contextBridge.exposeInMainWorld("__talosCover", Object.freeze({ invoke }));

@@ -11,7 +11,7 @@ import { pressTalk, talkHref } from "@/features/shortcuts/pending";
  * Every URL the system opens the app with (a universal link / App Link to the website, or `agenteschat://`), before
  * expo-router reads it: the website's address becomes the app's screen (`appLinkFromUrl`), and a page the app has no
  * screen for opens in the browser, the app staying where it was (on its start at launch). What another app shared
- * through the system's share sheet opens "Compartilhar com…". `dougbot://talk` is "Falar com o agente"
+ * through the system's share sheet opens "Compartilhar com…". `talos://talk` is "Falar com o agente"
  * (docs/adr/doug-0126-talk-from-the-button.md): any site can open that link, so only one with a proof made on this
  * phone starts by itself; any other opens the same screen waiting for a tap.
  */

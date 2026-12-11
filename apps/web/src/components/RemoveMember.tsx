@@ -1,4 +1,4 @@
-import type { Person } from "@dougbot/client";
+import type { Person } from "@talos/client";
 import { createContext, lazy, type ReactNode, Suspense, useContext, useEffect, useMemo, useState } from "react";
 
 const LazyRemoveMemberDialog = lazy(() =>

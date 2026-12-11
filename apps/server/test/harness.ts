@@ -30,10 +30,10 @@ import {
   whatsmeowWebhookAuthorization,
   type ZimMedia,
   type ZimMediaTransport,
-} from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { eq, isNotNull, like, rowsOf, schema, sql, tracingLogger } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+} from "@talos/adapters";
+import { testConfig } from "@talos/config";
+import { eq, isNotNull, like, rowsOf, schema, sql, tracingLogger } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   createEmbeddedApprovalPortal,
   createFakeJudge,
@@ -48,10 +48,10 @@ import {
   type MeetingHubDeps,
   type ResolveHost,
   type ToolSource,
-} from "@dougbot/engine";
-import type { ClientOverrides } from "@dougbot/modules";
-import { PROVIDER_IDS } from "@dougbot/providers";
-import { createFakeEmbeddings, createFakeProvider } from "@dougbot/providers/testing";
+} from "@talos/engine";
+import type { ClientOverrides } from "@talos/modules";
+import { PROVIDER_IDS } from "@talos/providers";
+import { createFakeEmbeddings, createFakeProvider } from "@talos/providers/testing";
 import { createApp } from "../src/app";
 import { type AppleTokenRevoker, createAuth } from "../src/auth";
 import { buildEngine } from "../src/engine";
@@ -140,7 +140,7 @@ export async function createTestServer(
     approvalPortalEmbedded?: boolean;
     /** The Zim Mídia service (ADR doug-0011); absent = no media generation. */
     zimMedia?: ZimMedia | null;
-    /** DougBot's wallet relay as an installation reaches it (docs/adr/doug-0135-doug-wallet.md); absent = none. */
+    /** TALOS's wallet relay as an installation reaches it (docs/adr/doug-0135-doug-wallet.md); absent = none. */
     walletRelay?: WalletRelayClient | null;
     /** The wallet service as this server's wallet relay reaches it (`WALLET_RELAY_SERVE`); absent = signed with `ZIM_MEDIA_*`. */
     walletRelayTransport?: ZimMediaTransport;
@@ -151,7 +151,7 @@ export async function createTestServer(
     /** GIF search (ADR 0091); absent = the fake provider (`createFakeGifs`), null = none, as without its key. */
     gifs?: GifProvider | null;
     /**
-     * A fake GIPHY: GIFs then come, as on a server that isn't DougBot's own, from the provider that follows the
+     * A fake GIPHY: GIFs then come, as on a server that isn't TALOS's own, from the provider that follows the
      * installation's key (`GIPHY_API_KEY` or the one saved in Settings), and it answers a key's check before a save.
      * Absent: `gifs` serves them, and a saved key is kept unchecked (tests never reach the network).
      */
@@ -192,7 +192,7 @@ export async function createTestServer(
   const config = testConfig({
     PUBLIC_URL: ORIGIN,
     AGENT_MAX_OUTPUT_TOKENS: "1000",
-    // Off unless a test asks: feedback would otherwise go to the DougBot team's inbox, over the network.
+    // Off unless a test asks: feedback would otherwise go to the TALOS team's inbox, over the network.
     FEEDBACK_RELAY: "false",
     ...(options.whatsapp ? { WHATSAPP_GATEWAY_KEY: TEST_WHATSAPP_GATEWAY_KEY } : {}),
     ...options.env,
@@ -204,7 +204,7 @@ export async function createTestServer(
   const platformBlobs = createMemoryBlobStore({ kind: options.platformKind, sign: options.signedBlobs });
   const keyWrapper = createLocalKeyWrapper(config.AGENTES_SECRET);
   const { giphyFetch } = options;
-  // The installation's GIPHY key, as `start.ts` makes it off DougBot (ADR 0091, amended 2026-10-31).
+  // The installation's GIPHY key, as `start.ts` makes it off TALOS (ADR 0091, amended 2026-10-31).
   const gifKey = createGifKey({
     db,
     keyWrapper,
@@ -429,8 +429,8 @@ export async function planOfLast(t: TestServer, table: string, read: () => Promi
   }
   const [statement = "", params = []] = seen.filter(([query]) => query.includes(`from "${table}"`)).at(-1) ?? [];
   const sqliteExplain = (
-    t.db as unknown as { __dougbotSqliteExplain?: (q: string, p: unknown[]) => { detail: string }[] }
-  ).__dougbotSqliteExplain;
+    t.db as unknown as { __talosSqliteExplain?: (q: string, p: unknown[]) => { detail: string }[] }
+  ).__talosSqliteExplain;
   if (sqliteExplain)
     return sqliteExplain(statement, params)
       .map((row) => row.detail)

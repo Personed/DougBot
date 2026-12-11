@@ -4,15 +4,15 @@
  * Preferences, the first run and the iPhone setup. Directional specular `border-box` bevels (explicit dark and `#ffffff`
  * light specular tokens), tactile lime highlights and generous inner clearance.
  *
- * The kit's components here still read the glass tokens (`--vd-*`, @dougbot/ui/vidro.css, imported by styles.css):
+ * The kit's components here still read the glass tokens (`--vd-*`, @talos/ui/vidro.css, imported by styles.css):
  * they are mapped below so controls across every native window match web and mobile.
  */
 
 /* ── Tokens ── */
 :root,
 [data-theme="dark"] {
-  --dk-ground: #070809;
-  --dk-sheet: #121416;
+  --dk-ground: #050505;
+  --dk-sheet: #18181b;
   --dk-glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.075) 0%, rgba(18, 20, 22, 0.96) 100%);
   --dk-glass-rim: linear-gradient(
     142deg,
@@ -21,7 +21,7 @@
     rgba(255, 255, 255, 0.035) 60%,
     rgba(255, 255, 255, 0.14) 100%
   );
-  --dk-card-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)), #17191c;
+  --dk-card-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)), #18181b;
   --dk-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 20px -14px rgba(0, 0, 0, 0.65);
   --dk-lens-bg: linear-gradient(
     160deg,
@@ -38,7 +38,7 @@
   --dk-hover: rgba(255, 255, 255, 0.065);
   --dk-chosen: rgba(255, 255, 255, 0.1);
   --dk-plate: rgba(255, 255, 255, 0.055);
-  --dk-now: var(--db-verde-acento, #9cfa05);
+  --dk-now: var(--db-verde-acento, #d97706);
 
   --vd-ground: var(--dk-ground);
   --vd-base: var(--dk-sheet);
@@ -48,16 +48,16 @@
   --vd-pill: rgba(255, 255, 255, 0.06);
   --vd-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --vd-chosen: var(--dk-chosen);
-  --vd-green: linear-gradient(160deg, #d8ff72 0%, #a8ff1e 50%, #86e604 100%);
-  --vd-on-green: #0c1c00;
+  --vd-green: linear-gradient(160deg, #f59e0b 0%, #d97706 52%, #b45309 100%);
+  --vd-on-green: #050505;
   --vd-green-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
   --vd-card: var(--dk-sheet);
   --vd-ground-art: linear-gradient(transparent, transparent);
 }
 [data-theme="light"] {
-  --dk-ground: #dfe5ea;
-  --dk-sheet: #f7f9fb;
+  --dk-ground: #fafafa;
+  --dk-sheet: #ffffff;
   --dk-glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 252, 0.92) 100%);
   --dk-glass-rim: linear-gradient(
     142deg,
@@ -66,28 +66,28 @@
     rgba(174, 188, 202, 0.52) 56%,
     #ffffff 100%
   );
-  --dk-card-bg: linear-gradient(180deg, #ffffff, #fafcfe);
-  --dk-card-shadow: inset 0 1.5px 0 #ffffff, 0 8px 20px -14px rgba(24, 36, 48, 0.16);
-  --dk-lens-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(242, 247, 252, 0.85) 58%, #ffffff);
+  --dk-card-bg: linear-gradient(180deg, #ffffff, #fafafa);
+  --dk-card-shadow: inset 0 1.5px 0 #ffffff, 0 8px 20px -14px rgba(9, 9, 11, 0.16);
+  --dk-lens-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(244, 244, 245, 0.85) 58%, #ffffff);
   --dk-lens-shadow:
-    inset 0 1.5px 0 #ffffff, inset 0 0 0 1px rgba(15, 24, 34, 0.085), 0 8px 18px -10px rgba(24, 36, 48, 0.22);
-  --dk-ring: 0 0 0 1px rgba(15, 24, 34, 0.1);
-  --dk-lift: inset 0 1.5px 0 #ffffff, 0 10px 24px -10px rgba(24, 36, 48, 0.2), 0 2px 6px -2px rgba(24, 36, 48, 0.1);
-  --dk-hover: rgba(15, 24, 34, 0.048);
+    inset 0 1.5px 0 #ffffff, inset 0 0 0 1px rgba(9, 9, 11, 0.085), 0 8px 18px -10px rgba(9, 9, 11, 0.22);
+  --dk-ring: 0 0 0 1px rgba(9, 9, 11, 0.1);
+  --dk-lift: inset 0 1.5px 0 #ffffff, 0 10px 24px -10px rgba(9, 9, 11, 0.2), 0 2px 6px -2px rgba(9, 9, 11, 0.1);
+  --dk-hover: rgba(9, 9, 11, 0.048);
   --dk-chosen: rgba(255, 255, 255, 0.88);
   --dk-plate: rgba(184, 198, 212, 0.22);
 
   --vd-glass: var(--dk-glass-bg);
   --vd-rim: var(--dk-glass-rim);
-  --vd-shadow: 0 10px 24px -10px rgba(24, 36, 48, 0.2), 0 2px 6px -2px rgba(24, 36, 48, 0.1);
+  --vd-shadow: 0 10px 24px -10px rgba(9, 9, 11, 0.2), 0 2px 6px -2px rgba(9, 9, 11, 0.1);
   --vd-pill: rgba(255, 255, 255, 0.72);
-  --vd-pill-shadow: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(15, 24, 34, 0.09);
+  --vd-pill-shadow: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(9, 9, 11, 0.09);
   --vd-chosen: var(--dk-chosen);
-  --vd-green: linear-gradient(160deg, #d8ff72 0%, #aef92c 52%, #92e808 100%);
-  --vd-on-green: #153100;
+  --vd-green: linear-gradient(160deg, #f59e0b 0%, #d97706 52%, #b45309 100%);
+  --vd-on-green: #050505;
   --vd-green-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(48, 96, 0, 0.22),
-    inset 0 0 0 1px rgba(56, 110, 0, 0.22), 0 4px 12px -6px rgba(24, 48, 0, 0.22);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(96, 80, 0, 0.22),
+    inset 0 0 0 1px rgba(110, 91, 0, 0.22), 0 4px 12px -6px rgba(48, 40, 0, 0.22);
   --vd-ground-art: linear-gradient(transparent, transparent);
 }
 
@@ -344,7 +344,7 @@ body {
   margin: 12px 12px 12px 0;
   padding: 24px;
   border: 1px solid transparent;
-  border-radius: 18px;
+  border-radius: var(--radius-section);
   background:
     var(--dk-glass-bg) padding-box,
     var(--dk-glass-rim) border-box;
@@ -571,13 +571,13 @@ body[data-window="popover"] .dk-dev {
 /* What waits on the person counts in the lime; other counts stay quiet. */
 .ac-countchip--strong,
 .dk-pcap .ac-countchip {
-  background: var(--db-verde-acento, #9cfa05);
-  color: #0a0a0a;
+  background: var(--db-verde-acento, #d97706);
+  color: #050505;
   box-shadow: none;
   font-weight: 700;
 }
 [data-theme="light"] :is(.ac-countchip--strong, .dk-pcap .ac-countchip) {
-  background: #9cfa05;
+  background: #d97706;
 }
 
 /* The pairing code and the toast: sheets too. */

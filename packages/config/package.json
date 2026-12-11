@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/config",
+  "name": "@talos/config",
   "version": "0.0.0",
   "private": true,
   "type": "module",

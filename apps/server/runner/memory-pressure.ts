@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { meminfoBytes, vmStatAvailable } from "@dougbot/adapters/host-stats";
+import { meminfoBytes, vmStatAvailable } from "@talos/adapters/host-stats";
 import { AGENTS_CGROUP } from "./service";
 import { execFile } from "./spawn";
 

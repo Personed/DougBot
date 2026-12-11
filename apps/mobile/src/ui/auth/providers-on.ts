@@ -1,4 +1,4 @@
-import type { SignInProvider } from "@dougbot/client";
+import type { SignInProvider } from "@talos/client";
 
 const ORDER: SignInProvider[] = ["apple", "google", "github"];
 
@@ -21,7 +21,7 @@ export function socialProvidersOn(
 type ProvidersConfig = { socialProviders?: Partial<Record<SignInProvider, boolean>>; googleRelay?: boolean };
 
 /**
- * Whether this server's Google sign-in goes through DougBot's relay: no Google client of its own, the relay on
+ * Whether this server's Google sign-in goes through TALOS's relay: no Google client of its own, the relay on
  * (docs/adr/doug-0061-google-relay.md, addendum 2026-12-07). Google is then offered on every server, Cloud or one's own.
  */
 export const googleThroughRelay = (config: ProvidersConfig | undefined): boolean =>

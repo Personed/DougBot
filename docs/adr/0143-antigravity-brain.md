@@ -163,7 +163,7 @@ isn't read). Every turn's config marks the run's tools so (`BrainTurnRequest.mcp
 ## Addendum 2026-12-07: the computer's own sign-in thinks, through a copy
 
 - *2026-12-07:* a person who already uses the Antigravity CLI on their computer had to sign in to Google again for
-  DougBot, and on macOS that second sign-in failed `not_kept`: `agy` 1.5.23 kept it in the keychain, not in the account's
+  TALOS, and on macOS that second sign-in failed `not_kept`: `agy` 1.5.23 kept it in the keychain, not in the account's
   file, so the runner signed it out (§ addendum 2026-11-27). Meanwhile the computer's own sign-in, which `agy models`
   already used to list models every few minutes, never thought for anyone: a turn with no account was refused. Codex's
   own sign-in did think, but the apps listed it only after a turn had read its usage.

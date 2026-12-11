@@ -1,4 +1,4 @@
-import { type CellStyle, colName, type SheetData, type WorkbookData } from "@dougbot/live";
+import { type CellStyle, colName, type SheetData, type WorkbookData } from "@talos/live";
 import { zip } from "../zip";
 import { addFunctionPrefixes } from "./formulas";
 import { BUILTIN_NUMBER_FORMATS } from "./xlsx-read";
@@ -342,7 +342,7 @@ export function writeXlsx(data: WorkbookData): Uint8Array {
     ],
     [
       "docProps/app.xml",
-      `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>DougBot</Application></Properties>`,
+      `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>TALOS</Application></Properties>`,
     ],
     [
       "xl/workbook.xml",

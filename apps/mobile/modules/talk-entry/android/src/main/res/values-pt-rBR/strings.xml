@@ -3,7 +3,7 @@
   <string name="doug_talk_dictate">Ditar</string>
   <string name="doug_talk_talk_long">Falar com o agente</string>
   <string name="doug_talk_dictate_long">Ditar para o agente</string>
-  <string name="doug_talk_icon_label">DougBot Falar</string>
+  <string name="doug_talk_icon_label">TALOS Falar</string>
   <string name="doug_talk_widget_about">Fale ou dite para o seu agente com um toque.</string>
   <string name="doug_talk_unlock">Desbloqueie para falar</string>
 </resources>

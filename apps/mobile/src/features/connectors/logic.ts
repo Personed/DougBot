@@ -1,8 +1,8 @@
-import type { ConnectorCategory, ConnectorDef, CustomConnectStart } from "@dougbot/client";
-import { hiddenWithoutComposio } from "@dougbot/client/lib/composio";
-import { CONNECTOR_MARK, type ConnectedItem, OWN_MARK, SERVER_ICON } from "@dougbot/client/lib/connected";
-import { heldWhole, joinNames } from "@dougbot/client/lib/format";
-import { mixHex } from "@dougbot/ui/agent/engine";
+import type { ConnectorCategory, ConnectorDef, CustomConnectStart } from "@talos/client";
+import { hiddenWithoutComposio } from "@talos/client/lib/composio";
+import { CONNECTOR_MARK, type ConnectedItem, OWN_MARK, SERVER_ICON } from "@talos/client/lib/connected";
+import { heldWhole, joinNames } from "@talos/client/lib/format";
+import { mixHex } from "@talos/ui/agent/engine";
 import type { TFunction } from "i18next";
 
 /**
@@ -37,7 +37,7 @@ export function connectionOf(def: ConnectorDef, items: ConnectedItem[]): Connect
 
 /**
  * What an admin does with a connected account on its screen: rename it and sign it in again; an MCP server also
- * takes another account (a catalog connector has one). GitHub through the DougBot app alone has no sign-in to
+ * takes another account (a catalog connector has one). GitHub through the TALOS app alone has no sign-in to
  * renew: its accounts are the app's installations.
  */
 export function accountActions(
@@ -70,7 +70,7 @@ export const shownMailboxes = <T extends { status: string }>(accounts: T[]) =>
 
 /**
  * The gallery's tiles: the ones that open first, "Em breve" last (as on the web). A connected one opens its
- * connection, even one connected by its address whose vendor hasn't approved DougBot yet (`soon`); a `soon`
+ * connection, even one connected by its address whose vendor hasn't approved TALOS yet (`soon`); a `soon`
  * one not connected gets a lock and opens nothing. One that connects only through Composio, on a server without it,
  * isn't shown unless connected.
  */
@@ -167,7 +167,7 @@ export const APP_RETURN_URL = "agenteschat://connectors/oauth";
 
 /**
  * What the browser brought back to the app (`agenteschat://connectors/oauth?state=…&code=…` or `?error=…`); the
- * DougBot GitHub app's install adds the installation (`installation_id`), finished with `…/github-app/complete`.
+ * TALOS GitHub app's install adds the installation (`installation_id`), finished with `…/github-app/complete`.
  */
 export type AuthAnswer =
   | { kind: "code"; state: string; code: string; installationId?: number }
@@ -189,7 +189,7 @@ export function authAnswerOf(url: string): AuthAnswer | null {
   return installationId ? { kind: "code", state, code, installationId } : { kind: "code", state, code };
 }
 
-/** The DougBot GitHub app's installation an answer carries (`installation_id`), when it is one. */
+/** The TALOS GitHub app's installation an answer carries (`installation_id`), when it is one. */
 export function installationIdOf(value: string | null | undefined): number | undefined {
   const id = Number(value);
   return Number.isSafeInteger(id) && id > 0 ? id : undefined;

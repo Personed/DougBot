@@ -1,6 +1,6 @@
-import type { Artifact, LiveSelection } from "@dougbot/client";
-import type { LiveRoom } from "@dougbot/client/live";
-import type { Peer } from "@dougbot/live/awareness";
+import type { Artifact, LiveSelection } from "@talos/client";
+import type { LiveRoom } from "@talos/client/live";
+import type { Peer } from "@talos/live/awareness";
 
 /**
  * The selection as words and as data (the client's type, `meta.liveRef.selection`): the words go over the file's

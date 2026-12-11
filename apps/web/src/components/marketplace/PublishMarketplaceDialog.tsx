@@ -11,9 +11,9 @@ import {
   usePublishMarketplaceSkill,
   useSendMarketplaceToFeed,
   useSkills,
-} from "@dougbot/client";
-import { seesDetails } from "@dougbot/client/lib/audience";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { seesDetails } from "@talos/client/lib/audience";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   Alert,
   Button,
@@ -31,7 +31,7 @@ import {
   TabPanel,
   Tabs,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -52,7 +52,7 @@ interface Draft {
   description: string;
   category: MarketplaceCategory;
   tags: string;
-  /** `everywhere`: public here and sent to DougBot's shared Marketplace, on every server (doug-0151). */
+  /** `everywhere`: public here and sent to TALOS's shared Marketplace, on every server (doug-0151). */
   visibility: "org" | "public" | "everywhere";
   /** The signature people read under it; blank: the server signs with the publisher's name. */
   authorName: string;

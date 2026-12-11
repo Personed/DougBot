@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNotNull, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNotNull, isNull, schema, sql } from "@talos/db";
 import { listsAgentSql, listsAllAgents, managesAgent, REACH_COLUMNS } from "./audience";
 import { caches } from "./cache";
 import { GROUP_INSTRUCTIONS_MAX, normalizeInstructions } from "./common-instructions";

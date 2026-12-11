@@ -1,4 +1,4 @@
-import { useNotifications, usePortalOverview } from "@dougbot/client";
+import { useNotifications, usePortalOverview } from "@talos/client";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { usePortalOn } from "../portal/hooks";

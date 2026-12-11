@@ -1,4 +1,4 @@
-import { siteName } from "@dougbot/client/lib/sites";
+import { siteName } from "@talos/client/lib/sites";
 import { Image as SiteImage } from "expo-image";
 import { useState } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";

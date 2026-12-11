@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { CLAUDE_SHARED_PROTOCOL, channelTopic } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { CLAUDE_SHARED_PROTOCOL, channelTopic } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   addChannelMember,
   agentsByHandle,

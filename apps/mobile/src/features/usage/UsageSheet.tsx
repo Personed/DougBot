@@ -1,5 +1,5 @@
-import { useAiAccounts, useAiLimits, usePlanUsage } from "@dougbot/client";
-import { namesText, upperFirst } from "@dougbot/client/lib/format";
+import { useAiAccounts, useAiLimits, usePlanUsage } from "@talos/client";
+import { namesText, upperFirst } from "@talos/client/lib/format";
 import {
   accountName,
   accountOwner,
@@ -7,9 +7,9 @@ import {
   groupUsageAccounts,
   planMeterText,
   servesText,
-} from "@dougbot/client/lib/plan-usage";
-import { planName } from "@dougbot/client/lib/plans";
-import { PLAN_ALMOST, planLevel, planLine, planState, planWindows } from "@dougbot/ui/plan-state";
+} from "@talos/client/lib/plan-usage";
+import { planName } from "@talos/client/lib/plans";
+import { PLAN_ALMOST, planLevel, planLine, planState, planWindows } from "@talos/ui/plan-state";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

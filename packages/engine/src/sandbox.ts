@@ -1,5 +1,5 @@
-import { AGENT_FOLDERS_PROTOCOL, type PubSub, type SandboxProvider } from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
+import { AGENT_FOLDERS_PROTOCOL, type PubSub, type SandboxProvider } from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
 import { getAgent, getAgentCached } from "./agents";
 import { managesAgent } from "./audience";
 import { recordAudit } from "./audit";

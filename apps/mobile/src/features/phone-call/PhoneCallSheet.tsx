@@ -5,9 +5,9 @@ import {
   usePhoneLine,
   useRequestPhoneCall,
   useSavePhoneLine,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ type Mode = CallForm["mode"];
  * (the person's own number, asked once and kept on their account) or "Ligar para alguém" (a number, a name, what it
  * is for). The server says first whether the Doug here can call (`GET …/phone-calls/ready`): only owners and
  * administrators ask, and with no line an owner gets the one-tap setup, everyone else a lay line. The request is the
- * server's (`POST …/phone-calls`, through `@dougbot/client`); its card shows in the conversation it names. A server
+ * server's (`POST …/phone-calls`, through `@talos/client`); its card shows in the conversation it names. A server
  * with no call route at all gets the same request as a message to Doug, who places the call with his own
  * `phone_call` tool after the person's approval.
  */
@@ -300,7 +300,7 @@ function Field({
           multiline={multiline}
           keyboardAppearance={scheme}
           placeholderTextColor={ink.ink3}
-          selectionColor={scheme === "dark" ? "#C5FF52" : "#336B00"}
+          selectionColor={scheme === "dark" ? "#F59E0B" : "#92400e"}
           style={[styles.input, multiline ? styles.inputTall : null, { color: ink.ink }]}
         />
       </GlassCard>

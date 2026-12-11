@@ -1,47 +1,47 @@
 /*
  * The extension's own screens (docs/adr/doug-0078-browser-extension.md): connect, sign in, and the bar over the app.
- * DougBot's identity tokens (`tokens.css`, copied from packages/ui at build) and its faces (Inter for words, Manrope for
- * titles, packed in the extension: Manifest V3 loads nothing from outside), in both themes; the kit's numbers: 40 px
+ * TALOS's identity tokens (`tokens.css`, copied from packages/ui at build) and its faces (Geist for words, Space Grotesk
+ * for titles, packed in the extension: Manifest V3 loads nothing from outside), in both themes; the kit's numbers: 40 px
  * controls (30% radius), a label 4 from its field, fields 16 apart, 16 from the panel's sides.
  */
 @font-face {
-  font-family: "Inter Variable";
+  font-family: "Geist Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  src: url("fonts/geist-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Inter Variable";
+  font-family: "Geist Variable";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  src: url("fonts/geist-latin-ext-wght-normal.woff2") format("woff2-variations");
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
     U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: "Manrope Variable";
+  font-family: "Space Grotesk Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url("fonts/manrope-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 300 700;
+  src: url("fonts/space-grotesk-latin-wght-normal.woff2") format("woff2-variations");
 }
-/* The glass of the app (docs/adr/doug-0055-redesign-vidro.md, vidro.css), its dark values: the panel is DougBot's own
+/* The glass of the app (docs/adr/doug-0055-redesign-vidro.md, vidro.css), its dark values: the panel is TALOS's own
  * look in the person's theme, laid out as a chat app's (docs/adr/doug-0079-person-browser.md, addendum 2026-12-09). */
 :root {
   color-scheme: dark;
-  --vd-ground: #070807;
-  --vd-base: #0c0d0c;
-  --vd-ink: #f2f3ef;
-  --vd-ink-2: rgba(242, 243, 239, 0.7);
-  --vd-ink-3: rgba(242, 243, 239, 0.56);
+  --vd-ground: #050505;
+  --vd-base: #18181b;
+  --vd-ink: #fafafa;
+  --vd-ink-2: rgba(250, 250, 250, 0.7);
+  --vd-ink-3: rgba(250, 250, 250, 0.56);
   --vd-hair: rgba(255, 255, 255, 0.07);
-  --vd-accent: #c5ff52;
+  --vd-accent: #d97706;
   --vd-glass: linear-gradient(
     160deg,
     rgba(232, 236, 240, 0.1),
@@ -61,32 +61,32 @@
   --vd-pill: rgba(255, 255, 255, 0.06);
   --vd-pill-hover: rgba(255, 255, 255, 0.1);
   --vd-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --vd-green: linear-gradient(135deg, #e2ff8f, #c5ff52 35%, #9cfa05 70%, #84e407);
-  --vd-on-green: #0a0a0a;
-  --vd-green-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 24px -10px rgba(156, 250, 5, 0.6);
-  --vd-mine: #232524;
-  --vd-on-mine: #f2f3ef;
+  --vd-green: linear-gradient(135deg, #fbbf24, #f59e0b 35%, #d97706 70%, #b45309);
+  --vd-on-green: #050505;
+  --vd-green-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 24px -10px rgba(217, 119, 6, 0.6);
+  --vd-mine: #27272a;
+  --vd-on-mine: #fafafa;
   --vd-hair-2: rgba(255, 255, 255, 0.16);
   --vd-bubble: linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.035) 100%);
   --vd-bubble-edge: inset 0 1px 0 rgba(255, 255, 255, 0.11), inset 0 0 0 1px rgba(255, 255, 255, 0.085);
   --vd-ground-art:
-    radial-gradient(600px 400px at 0 0, rgba(156, 250, 5, 0.035), transparent 70%),
+    radial-gradient(600px 400px at 0 0, rgba(217, 119, 6, 0.035), transparent 70%),
     radial-gradient(500px 400px at 100% 55%, rgba(200, 206, 214, 0.1), transparent 70%),
     radial-gradient(500px 300px at 40% 110%, rgba(170, 176, 184, 0.08), transparent 70%);
   --control-h: 40px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-/* The app's light glass (vidro.css's `[data-theme="light"]`): ice ground, white glass, the deep lime for small words. */
+/* The app's light glass (vidro.css's `[data-theme="light"]`): paper ground, white glass, deep bronze for small words. */
 [data-theme="light"] {
   color-scheme: light;
-  --vd-ground: #eef0ec;
-  --vd-base: #f6f7f4;
-  --vd-ink: #0d0e0c;
-  --vd-ink-2: rgba(13, 14, 12, 0.74);
-  --vd-ink-3: rgba(13, 14, 12, 0.62);
-  --vd-hair: rgba(13, 14, 12, 0.08);
-  --vd-hair-2: rgba(13, 14, 12, 0.16);
-  --vd-accent: #367300;
+  --vd-ground: #fafafa;
+  --vd-base: #ffffff;
+  --vd-ink: #09090b;
+  --vd-ink-2: rgba(9, 9, 11, 0.74);
+  --vd-ink-3: rgba(9, 9, 11, 0.62);
+  --vd-hair: rgba(9, 9, 11, 0.08);
+  --vd-hair-2: rgba(9, 9, 11, 0.16);
+  --vd-accent: #d97706;
   --vd-glass: linear-gradient(
     160deg,
     rgba(255, 255, 255, 0.92),
@@ -107,28 +107,28 @@
   --vd-pill-hover: linear-gradient(160deg, #fff, rgba(255, 255, 255, 0.7));
   --vd-pill-shadow:
     inset 0 1.5px 0 #fff, inset 0 0 0 1.5px rgba(255, 255, 255, 0.95), inset 0 0 10px rgba(255, 255, 255, 0.55),
-    0 0 0 0.5px rgba(13, 14, 12, 0.12), 0 8px 16px -10px rgba(13, 14, 12, 0.3);
-  --vd-green: linear-gradient(160deg, rgba(214, 255, 110, 0.85), rgba(156, 250, 5, 0.55) 55%, rgba(190, 255, 70, 0.75));
-  --vd-on-green: #173a00;
+    0 0 0 0.5px rgba(9, 9, 11, 0.12), 0 8px 16px -10px rgba(9, 9, 11, 0.3);
+  --vd-green: linear-gradient(160deg, rgba(251, 191, 36, 0.85), rgba(217, 119, 6, 0.55) 55%, rgba(251, 191, 36, 0.75));
+  --vd-on-green: #050505;
   --vd-green-shadow:
     inset 0 1.5px 0 #fff, inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), inset 0 0 12px rgba(255, 255, 255, 0.5),
-    0 0 0 0.5px rgba(80, 150, 0, 0.35), 0 10px 22px -12px rgba(110, 200, 0, 0.6);
-  --vd-mine: linear-gradient(160deg, rgba(214, 255, 120, 0.5), rgba(156, 250, 5, 0.2) 60%, rgba(200, 255, 110, 0.38));
-  --vd-on-mine: #0d0e0c;
-  --vd-bubble: linear-gradient(180deg, #fff, #fbfcfa);
-  --vd-bubble-edge: inset 0 0 0 1px rgba(13, 14, 12, 0.1);
+    0 0 0 0.5px rgba(180, 83, 9, 0.35), 0 10px 22px -12px rgba(217, 119, 6, 0.6);
+  --vd-mine: linear-gradient(160deg, rgba(251, 191, 36, 0.5), rgba(217, 119, 6, 0.2) 60%, rgba(251, 191, 36, 0.38));
+  --vd-on-mine: #050505;
+  --vd-bubble: linear-gradient(180deg, #fff, #fafafa);
+  --vd-bubble-edge: inset 0 0 0 1px rgba(9, 9, 11, 0.1);
   --vd-ground-art:
-    radial-gradient(600px 400px at 0 0, rgba(156, 250, 5, 0.07), transparent 70%),
+    radial-gradient(600px 400px at 0 0, rgba(217, 119, 6, 0.07), transparent 70%),
     radial-gradient(500px 400px at 100% 55%, rgba(210, 214, 220, 0.45), transparent 70%),
     radial-gradient(500px 300px at 40% 110%, rgba(200, 206, 214, 0.45), transparent 70%);
 }
 [data-theme="light"] .marks {
-  background: rgba(156, 250, 5, 0.16);
+  background: rgba(217, 119, 6, 0.16);
   box-shadow: inset 0 0 0 1px rgba(54, 115, 0, 0.25);
 }
 [data-theme="light"] .tool[data-on="1"],
 [data-theme="light"] .tool[data-on="1"]:hover {
-  background: rgba(156, 250, 5, 0.18);
+  background: rgba(217, 119, 6, 0.18);
   box-shadow: inset 0 0 0 1px rgba(54, 115, 0, 0.35);
 }
 [data-theme="light"] .bar[data-tone] .bar__dot {
@@ -191,7 +191,7 @@ iframe {
   margin-bottom: 24px;
   border-radius: 30%;
   background: url("icons/icon-128.png") center / cover;
-  box-shadow: 0 12px 32px -10px rgba(156, 250, 5, 0.55);
+  box-shadow: 0 12px 32px -10px rgba(217, 119, 6, 0.55);
 }
 h1 {
   margin: 0 0 8px;
@@ -224,7 +224,7 @@ input:focus {
   outline: none;
   box-shadow:
     var(--vd-pill-shadow),
-    0 0 0 3px rgba(197, 255, 82, 0.18);
+    0 0 0 3px rgba(245, 158, 11, 0.18);
 }
 .note {
   margin: 4px 0 0;
@@ -312,7 +312,7 @@ select:focus-visible {
   padding: 0 12px 0 16px;
   flex: none;
 }
-/* The app's conversation head: the face, then the name (Manrope 800) over the AI it thinks with, no pills. */
+/* The app's conversation head: the face, then the name (Space Grotesk 700) over the AI it thinks with, no pills. */
 .head__face {
   position: relative;
   display: inline-flex;
@@ -373,7 +373,7 @@ select:focus-visible {
 }
 /* An agent's face: its photo, the Doug's mark, else its initial on its color. */
 .face {
-  --face: #5f6670;
+  --face: #71717a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -572,7 +572,7 @@ select:focus-visible {
   animation: db-rise 0.4s var(--ease);
 }
 .empty .face--l {
-  box-shadow: 0 14px 36px -12px rgba(156, 250, 5, 0.55);
+  box-shadow: 0 14px 36px -12px rgba(217, 119, 6, 0.55);
 }
 .empty__title {
   margin: 20px 0 8px;
@@ -951,12 +951,12 @@ select:focus-visible {
 }
 .bar[data-tone="working"] .bar__dot {
   background: var(--vd-accent);
-  box-shadow: 0 0 0 3px rgba(197, 255, 82, 0.2);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
   animation: db-breathe 1.4s ease-in-out infinite;
 }
 .bar[data-tone="waiting"] .bar__dot {
   background: var(--vd-accent);
-  box-shadow: 0 0 0 3px rgba(197, 255, 82, 0.2);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
 }
 .bar[data-tone="neutral"] .bar__dot {
   background: var(--vd-ink-2);
@@ -1036,8 +1036,8 @@ button.icon-btn:hover {
   gap: 8px;
   padding: 8px 8px 8px 14px;
   border-radius: 12px;
-  background: rgba(197, 255, 82, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(197, 255, 82, 0.22);
+  background: rgba(245, 158, 11, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.22);
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
@@ -1069,7 +1069,7 @@ button.icon-btn:hover {
 .box:focus-within {
   box-shadow:
     var(--vd-shadow),
-    0 0 0 3px rgba(197, 255, 82, 0.14);
+    0 0 0 3px rgba(245, 158, 11, 0.14);
 }
 .row {
   display: flex;
@@ -1140,8 +1140,8 @@ button.icon-btn:hover {
 }
 .tool[data-on="1"],
 .tool[data-on="1"]:hover {
-  background: rgba(197, 255, 82, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(197, 255, 82, 0.35);
+  background: rgba(245, 158, 11, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
   color: var(--vd-accent);
 }
 /* Send: the app's round green button. */
@@ -1547,10 +1547,10 @@ button.icon-btn:hover {
 @keyframes connecting-glow {
   0%,
   100% {
-    box-shadow: 0 8px 24px rgba(197, 255, 82, 0.12);
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12);
   }
   50% {
-    box-shadow: 0 14px 36px rgba(197, 255, 82, 0.38);
+    box-shadow: 0 14px 36px rgba(245, 158, 11, 0.38);
   }
 }
 @keyframes connecting-dot {

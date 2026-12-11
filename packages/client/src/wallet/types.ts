@@ -34,7 +34,7 @@ export interface WalletServiceView {
 
 /** `GET …/wallet` (docs/adr/doug-0135-doug-wallet.md §9). */
 export interface WalletView {
-  /** `direct`: this server reaches the wallet itself; `relay`: through DougBot's wallet relay. */
+  /** `direct`: this server reaches the wallet itself; `relay`: through TALOS's wallet relay. */
   mode: "direct" | "relay";
   /** The wallet answered now. */
   available: boolean;

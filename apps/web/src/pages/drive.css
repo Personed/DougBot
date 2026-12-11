@@ -677,8 +677,8 @@ html:not([data-pointer]) .drive-row:has(.drive-hit:focus-visible) {
   --fold-ground: #141615;
   --fold-hair: rgba(255, 255, 255, 0.09);
   --fold-sky: linear-gradient(160deg, #1d201e, #0e100f);
-  --fold-lime: rgba(197, 255, 82, 0.62);
-  --fold-lime-2: rgba(132, 228, 7, 0.5);
+  --fold-lime: rgba(245, 158, 11, 0.62);
+  --fold-lime-2: rgba(180, 83, 9, 0.5);
   --fold-silver: rgba(200, 206, 214, 0.46);
   --fold-graphite: rgba(98, 104, 100, 0.7);
   --fold-vignette: linear-gradient(to top, rgba(0, 0, 0, 0.42), transparent 60%);
@@ -704,11 +704,11 @@ html:not([data-pointer]) .drive-row:has(.drive-hit:focus-visible) {
     box-shadow 0.2s var(--out);
 }
 [data-theme="light"] .drive-folder {
-  --fold-ground: #fbfcfa;
+  --fold-ground: #fafafa;
   --fold-hair: rgba(13, 14, 12, 0.1);
   --fold-sky: linear-gradient(160deg, #f1f4ee, #dde2da);
-  --fold-lime: rgba(156, 250, 5, 0.55);
-  --fold-lime-2: rgba(190, 255, 70, 0.62);
+  --fold-lime: rgba(217, 119, 6, 0.55);
+  --fold-lime-2: rgba(251, 191, 36, 0.62);
   --fold-silver: rgba(255, 255, 255, 0.95);
   --fold-graphite: rgba(122, 128, 122, 0.42);
   --fold-vignette: linear-gradient(to top, rgba(13, 14, 12, 0.12), transparent 60%);

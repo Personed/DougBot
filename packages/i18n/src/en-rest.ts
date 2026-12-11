@@ -10,13 +10,13 @@ export const enRest = {
       reply: "Answered without the house material, which this server can't open right now.",
       opening: "The Doug Team is without the house instructions and skills while this server opens the team.",
       relayUnreachable:
-        "The Doug Team is without the house instructions and skills because this server can't reach dougbot.app. It keeps trying.",
+        "The Doug Team is without the house instructions and skills because this server can't reach talos.app. It keeps trying.",
       relayRefused:
-        "The Doug Team is without the house instructions and skills because dougbot.app didn't release the team to this server. The reason is in the server's log.",
+        "The Doug Team is without the house instructions and skills because talos.app didn't release the team to this server. The reason is in the server's log.",
       relayRefusedRetrying:
-        "The Doug Team is without the house instructions and skills because dougbot.app didn't release the team to this server. It keeps trying.",
+        "The Doug Team is without the house instructions and skills because talos.app didn't release the team to this server. It keeps trying.",
       relayOff:
-        "The Doug Team is without the house instructions and skills because the connection to dougbot.app is turned off on this server.",
+        "The Doug Team is without the house instructions and skills because the connection to talos.app is turned off on this server.",
       unreadable:
         "The Doug Team is without the house instructions and skills because this server couldn't read the team's texts. The reason is in the server's log.",
     },
@@ -24,12 +24,12 @@ export const enRest = {
     unavailable: {
       title: "The Doug team is unavailable right now",
       waiting: "The Doug team hasn't arrived yet",
-      relayRefusedRetrying: "dougbot.app didn't release the team to this server. It keeps trying.",
+      relayRefusedRetrying: "talos.app didn't release the team to this server. It keeps trying.",
       basic: "Basic version, without the Doug team",
       opening: "This server is still opening the team. It keeps trying.",
-      relayUnreachable: "This server couldn't reach dougbot.app. It keeps trying.",
-      relayRefused: "dougbot.app didn't release the team to this server. The reason is in the server's log.",
-      relayOff: "The team needs dougbot.app, and that connection is turned off on this server.",
+      relayUnreachable: "This server couldn't reach talos.app. It keeps trying.",
+      relayRefused: "talos.app didn't release the team to this server. The reason is in the server's log.",
+      relayOff: "The team needs talos.app, and that connection is turned off on this server.",
       unreadable: "This server couldn't read the team's texts. The reason is in the server's log.",
     },
     name: "Doug Team",
@@ -219,8 +219,7 @@ export const enRest = {
       plan_unattended:
         "{{name}} didn't answer: the request didn't come from a person, and the workspace's plan serves only its owner.",
       runner_outdated: "{{name}} can't answer now: the program on the plan's computer needs an update.",
-      plan_tools:
-        "{{name}} stopped before answering: the plan's AI on that computer didn't stay within DougBot's tools.",
+      plan_tools: "{{name}} stopped before answering: the plan's AI on that computer didn't stay within TALOS's tools.",
       /** `model`: the model whose own limit it is (not the plan's); the plan's other models still work. */
       model_limit:
         "{{name}} can't answer now: {{model}} reached its own limit on the plan. The plan's other models still work.",
@@ -249,12 +248,12 @@ export const enRest = {
       title: "I kept your message",
       /** The card's one sentence, by the hold's code. */
       wait: {
-        payment: "I'll answer here once the workspace has a DougBot plan.",
-        unpaid: "I'll answer here once the DougBot plan's payment goes through.",
-        ended: "I'll answer here once the workspace subscribes to DougBot again.",
+        payment: "I'll answer here once the workspace has a TALOS plan.",
+        unpaid: "I'll answer here once the TALOS plan's payment goes through.",
+        ended: "I'll answer here once the workspace subscribes to TALOS again.",
       },
       /** The same for whoever can't pay. */
-      askAdmin: "I'll answer here once an admin sorts out the DougBot plan.",
+      askAdmin: "I'll answer here once an admin sorts out the TALOS plan.",
       /** Behind the card's ⓘ on a first plan. */
       plan: "The plan brings the agents' computer, always on. The AI is the one you already pay for: Claude, ChatGPT and more, or an API key.",
       /** The hold lifted: the plan is paid, an AI is what's left. */
@@ -263,7 +262,7 @@ export const enRest = {
       /** A second message's receipt, where it would say no AI. */
       receipt: "Kept",
       /** The receipt of a channel message nobody mentioned. */
-      channel: "Kept. The agents answer once the workspace has a DougBot plan.",
+      channel: "Kept. The agents answer once the workspace has a TALOS plan.",
     },
     notYours: { receipt: "Nobody will answer: the {{plan}} is only {{owner}}'s" },
     chip: "No AI",
@@ -447,7 +446,7 @@ export const enRest = {
     control: {
       notice: "Programs on {{name}}'s computer can see the screen and what you type or paste.",
     },
-    /** The ⓘ beside the control line, on DougBot Cloud only (ADR 0076). */
+    /** The ⓘ beside the control line, on TALOS Cloud only (ADR 0076). */
     session: {
       check: "Safety checks",
       screening:
@@ -513,7 +512,7 @@ export const enRest = {
     title: "Doug Wallet",
     unreached: {
       title: "The wallet isn't available yet",
-      text: "This server hasn't reached dougbot.app. It keeps trying.",
+      text: "This server hasn't reached talos.app. It keeps trying.",
     },
     available: "Available balance",
     credits_one: "credit",
@@ -539,7 +538,7 @@ export const enRest = {
       priceValue: "cost + {{percent}}%",
     },
     empty: {
-      lead: "Add credits to turn on what comes with DougBot.",
+      lead: "Add credits to turn on what comes with TALOS.",
       /** `{{list}}`: only what this server serves (`wallet.offers`). */
       text: "{{list}}, with no key to paste.",
       textNone: "No key to paste.",
@@ -673,11 +672,11 @@ export const enRest = {
   },
   standing: {
     /** While the server holds new work for an update (`/api/health` `restart`). */
-    updating: "DougBot is updating. New requests start in a minute or two, and nothing is lost.",
+    updating: "TALOS is updating. New requests start in a minute or two, and nothing is lost.",
     paused: "Agents in this workspace are paused for review.",
     suspended: "This workspace is unavailable for now.",
     createRefused: "You can't create a workspace right now.",
-    createUnpaid: "You already have a workspace waiting for a DougBot plan. Choose its plan before creating another.",
+    createUnpaid: "You already have a workspace waiting for a TALOS plan. Choose its plan before creating another.",
     /** The button under it: into the workspace they already have. */
     createUnpaidOpen: "Open {{name}}",
     /** The same refusal with no call to pay, for the phone app: the stores allow paying only in their own flow. */
@@ -703,32 +702,32 @@ export const enRest = {
       agentHold: "{{name}} is paused",
       /** A hold the billing service set (ADR 0079): its code, never shown as it comes. */
       billing: {
-        payment: "The workspace needs a DougBot plan",
-        unpaid: "The DougBot plan payment didn't go through",
-        ended: "The workspace's DougBot plan ended",
+        payment: "The workspace needs a TALOS plan",
+        unpaid: "The TALOS plan payment didn't go through",
+        ended: "The workspace's TALOS plan ended",
       },
     },
     /** A hold the billing service set (ADR 0079), said in place of its code. */
     billing: {
-      payment: "This workspace doesn't have a DougBot plan yet. Its agents start working once it does.",
-      unpaid: "This workspace's DougBot plan payment didn't go through, and its agents stopped.",
+      payment: "This workspace doesn't have a TALOS plan yet. Its agents start working once it does.",
+      unpaid: "This workspace's TALOS plan payment didn't go through, and its agents stopped.",
       ended:
-        "This workspace's DougBot plan ended, and its agents stopped. Its conversations and files are still here to read and download.",
-      sub: "You can still read and write here. The agents come back once the DougBot plan is in order.",
+        "This workspace's TALOS plan ended, and its agents stopped. Its conversations and files are still here to read and download.",
+      sub: "You can still read and write here. The agents come back once the TALOS plan is in order.",
       cta: {
-        payment: "See DougBot plans",
+        payment: "See TALOS plans",
         unpaid: "Update payment",
         ended: "Subscribe again",
       },
       askAdmin: "Whoever runs this workspace can sort this out.",
       /** In place of the hold's words, back from paying until the billing service lifts it. */
-      paid: "Payment received. The DougBot plan starts in a moment.",
+      paid: "Payment received. The TALOS plan starts in a moment.",
       /** The banner's one line on a `payment` hold once there is a team. */
-      teamReady: "Your team is ready. It needs a DougBot plan to start.",
+      teamReady: "Your team is ready. It needs a TALOS plan to start.",
       /** In place of the invite form. */
-      invites: "Invitations open with the DougBot plan.",
+      invites: "Invitations open with the TALOS plan.",
     },
-    /** DougBot Cloud only: what the restriction is, the Terms section and how to contest it (`restrictionLine`). */
+    /** TALOS Cloud only: what the restriction is, the Terms section and how to contest it (`restrictionLine`). */
     cloud: {
       review:
         "Paused for a safety review, until our team looks at it. Our automated checks flagged activity that may break our Terms (section 5). To contest it, write to {{email}}.",
@@ -1522,9 +1521,9 @@ export const enRest = {
       leadPersonal: "I create your agents and connect your apps. Nothing changes unless you ask.",
       /** In place of `lead` on a billing hold: the team costs no model call, and the plan is said up front. */
       heldLead:
-        "Pick what your business does and the team shows up here. The agents start working once the workspace has a DougBot plan.",
+        "Pick what your business does and the team shows up here. The agents start working once the workspace has a TALOS plan.",
       heldLeadPersonal:
-        "Pick what you want help with and your agents show up here. They start working once you have a DougBot plan.",
+        "Pick what you want help with and your agents show up here. They start working once you have a TALOS plan.",
       connect: {
         title: "Connect an AI for the team",
         titlePersonal: "Connect an AI for your agents",
@@ -2322,9 +2321,9 @@ export const enRest = {
     },
   },
   companies: {
-    /** The public form's page ("Quero o DougBot na minha empresa"). */
+    /** The public form's page ("Quero o TALOS na minha empresa"). */
     page: {
-      title: "Bring DougBot to your company",
+      title: "Bring TALOS to your company",
       lead: "Tell us about your company and what you want to automate. The team reads every request and gets in touch on WhatsApp.",
       formTitle: "Your company",
       name: "Your name",
@@ -2345,7 +2344,7 @@ export const enRest = {
       invalidField: "Check this part of the form and try again.",
       invalidEmail: "Type an email like ana@company.com.",
       consent:
-        "I agree that DougBot may keep these answers to get in touch, as described in the <link>Privacy Policy</link>.",
+        "I agree that TALOS may keep these answers to get in touch, as described in the <link>Privacy Policy</link>.",
       consentRequired: "Accept the Privacy Policy to continue.",
       submit: "Send request",
       sending: "Sending…",
@@ -2369,10 +2368,10 @@ export const enRest = {
       privacy: "Privacy Policy",
       terms: "Terms of Use",
     },
-    /** The landing around the form: how DougBot differs from cloud bot services, and the waiting list (ADR doug-0033). */
+    /** The landing around the form: how TALOS differs from cloud bot services, and the waiting list (ADR doug-0033). */
     landing: {
-      docTitle: "DougBot · Your right hand, with an AI team",
-      home: "DougBot home",
+      docTitle: "TALOS · Your right hand, with an AI team",
+      home: "TALOS home",
       navLabel: "Page sections",
       nav: {
         difference: "The difference",
@@ -2385,11 +2384,11 @@ export const enRest = {
         install: "Install",
       },
       /** The GitHub button's name: the official repository, in a new tab. */
-      github: "DougBot on GitHub (opens in a new tab)",
+      github: "TALOS on GitHub (opens in a new tab)",
       /** The App Store badge: its small line over the store's name (as Apple's own badge says it), and its name for screen readers. */
       appStore: {
         small: "Download on the",
-        label: "Download DougBot for iPhone on the App Store (opens in a new tab)",
+        label: "Download TALOS for iPhone on the App Store (opens in a new tab)",
       },
       self: {
         title: "Prefer your own server?",
@@ -2421,7 +2420,7 @@ export const enRest = {
       },
       /** The app's real screens, a tab each (the README's set). */
       screens: {
-        eyebrow: "Inside DougBot",
+        eyebrow: "Inside TALOS",
         title: "The real app, not a mockup.",
         lead: "Groups, tasks, reviews and approvals in one place, on the web, on the computer and on the phone.",
         label: "Screens of the app",
@@ -2448,7 +2447,7 @@ export const enRest = {
         eyebrow: "Connections",
         title: "Connected to the tools you already use.",
         lead: "The workspace connects each app once, and each agent gets only what it needs. Any MCP server works too.",
-        label: "Apps DougBot connects to",
+        label: "Apps TALOS connects to",
         more: "Any MCP server",
         models: "With the AI you already pay for, on a plan or an API key:",
       },
@@ -2456,7 +2455,7 @@ export const enRest = {
       start: {
         eyebrow: "Open source",
         title: "Install it yourself, free.",
-        lead: "DougBot is open source (AGPL-3.0). Run it on your own server, with your data, and put the app on every computer.",
+        lead: "TALOS is open source (AGPL-3.0). Run it on your own server, with your data, and put the app on every computer.",
         label: "Where to install",
         server: "Server",
         serverTitle: "On your server or VPS",
@@ -2469,7 +2468,7 @@ export const enRest = {
       compare: {
         eyebrow: "The difference",
         title: "A rented bot, or a team of your own?",
-        lead: "Grok Bot and others rent catalog bots in their cloud. DougBot is set up for your business.",
+        lead: "Grok Bot and others rent catalog bots in their cloud. TALOS is set up for your business.",
         them: "Grok Bot",
         themNote: "and other cloud bots",
         rows: {
@@ -2495,7 +2494,7 @@ export const enRest = {
         portal: { title: "Clients approve by link", text: "No account needed. They only see what your team approved." },
       },
       why: {
-        eyebrow: "Why DougBot",
+        eyebrow: "Why TALOS",
         title: "Everything a business needs, in one team.",
       },
       scenes: {
@@ -2614,11 +2613,11 @@ export const enRest = {
       join: {
         eyebrow: "Implementation",
         title: "Want our team to implement it in your company?",
-        lead: "DougBot isn't a SaaS. Our team installs it on a server that is your company's alone, sets up the agents for your business and stays with you. Leave your email and we'll get in touch.",
+        lead: "TALOS isn't a SaaS. Our team installs it on a server that is your company's alone, sets up the agents for your business and stays with you. Leave your email and we'll get in touch.",
         points: {
           one: "On a server that is your company's alone",
           two: "Agents set up for your business",
-          three: "Support from the DougBot team",
+          three: "Support from the TALOS team",
         },
         emailLabel: "Your email",
         submit: "I want it implemented",
@@ -2654,7 +2653,7 @@ export const enRest = {
     /** The team's list, in Settings ("Empresas"), for the installation's owner. */
     list: {
       title: "Company requests",
-      lead: "Companies that asked for DougBot on the page.",
+      lead: "Companies that asked for TALOS on the page.",
       empty: "No request yet.",
       search: "Search company, person or email",
       none: "No request found.",
@@ -2706,7 +2705,7 @@ export const enRest = {
     },
     /** The inbox row and the push of a new request. */
     notice: {
-      title: "{{company}} asked for DougBot",
+      title: "{{company}} asked for TALOS",
       text: "{{name}} sent a request from the page.",
     },
   },
@@ -2873,7 +2872,7 @@ export const enRest = {
     },
   },
   onboarding: {
-    /** The first run (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): DougBot's desktop first run on the web. */
+    /** The first run (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): TALOS's desktop first run on the web. */
     first: {
       title: "Build your AI team.",
       lead: "Who is this space for?",
@@ -2904,7 +2903,7 @@ export const enRest = {
       aiTitle: "Connect your plan.",
       aiLead: "Sign in once. Your agents use your plan.",
       next: "Next",
-      opening: "Opening DougBot…",
+      opening: "Opening TALOS…",
     },
     stepsLabel: "Steps to get started",
     deleteLink: "Delete this workspace",
@@ -3038,7 +3037,7 @@ export const enRest = {
         edit: "Edit avatar",
         upload: "Upload a photo",
         area: "What do you work on?",
-        areaHint: "Optional. Just so we know who uses DougBot.",
+        areaHint: "Optional. Just so we know who uses TALOS.",
       },
       area: {
         options: {
@@ -3224,7 +3223,7 @@ export const enRest = {
         asleep: "Asleep until the plan",
         price: "<b>{{name}} plan</b> · {{price}} a month",
         name: "<b>{{name}} plan</b>",
-        generic: "A DougBot plan",
+        generic: "A TALOS plan",
         cancel: "Cancel anytime",
         cta: "Turn the team on",
         all: "See all plans",
@@ -3303,7 +3302,7 @@ export const enRest = {
     yourCompany: "your company",
     /** The first question (ADR 0159): who the workspace is for. "For me" makes a personal one at once. */
     purpose: {
-      title: "What will you use DougBot for?",
+      title: "What will you use TALOS for?",
       lead: "You can change this later, nothing is lost.",
       personal: "For me",
       personalText: "Agents that look after your day.",
@@ -3387,7 +3386,7 @@ export const enRest = {
         howTo: "How to connect, app by app",
         paste: "Paste this request into the app:",
         prompt:
-          "Use the DougBot MCP server you just connected ({{url}}) to move what you have to DougBot. First call import_summary to see what is already there, so nothing is duplicated. Then, for every agent, instruction, skill and recurring task you have, create the equivalent with create_agent, create_skill and create_routine, and save what each agent should remember with add_memory.",
+          "Use the TALOS MCP server you just connected ({{url}}) to move what you have to TALOS. First call import_summary to see what is already there, so nothing is duplicated. Then, for every agent, instruction, skill and recurring task you have, create the equivalent with create_agent, create_skill and create_routine, and save what each agent should remember with add_memory.",
         promptLabel: "Request for your AI app",
         copy: "Copy the request",
         copied: "Now paste it into your AI app.",
@@ -3404,7 +3403,7 @@ export const enRest = {
         paused: "Connecting from your AI app is off while this workspace is paused. Bring the agents this way for now.",
       },
       otherName: "Another app",
-      agenteschatName: "DougBot",
+      agenteschatName: "TALOS",
       where: {
         openbotrun:
           "Drop openbot-import.json (from Migrator by OpenBot) or openbot-transfer.json (from the instance transfer), or the .zip it came in.",
@@ -3671,9 +3670,9 @@ export const enRest = {
     keyStep: {
       title: "Which AI will they use?",
       lead: "Sign in with your AI plan: no\u00a0API\u00a0key needed.",
-      paid: "Your DougBot plan is active. Their computer is on its way.",
+      paid: "Your TALOS plan is active. Their computer is on its way.",
       /** Back from paying, for a minute at most, until the billing service lifts the workspace's hold (ADR 0079). */
-      confirming: "Confirming the payment for this workspace's DougBot plan.",
+      confirming: "Confirming the payment for this workspace's TALOS plan.",
       leadNoComputer: "Your agents think with an API\u00a0key, or with your AI plan on a computer you connect.",
     },
     jev: {
@@ -3685,7 +3684,7 @@ export const enRest = {
       label: "Monthly limit per agent, in dollars",
       perMonth: "/month",
       noteKey:
-        "Only for API usage, charged by the key's provider, not by DougBot. When an agent reaches it, it stops and tells you. Plans don't count here.",
+        "Only for API usage, charged by the key's provider, not by TALOS. When an agent reaches it, it stops and tells you. Plans don't count here.",
       notePlatform: "Only for API usage. When an agent reaches it, it stops and tells you.",
     },
     keySite: "Create the key at {{site}}.",
@@ -3744,7 +3743,7 @@ export const enRest = {
     },
     team: {
       title: "Who else works with you?",
-      payment: "You can invite your team once you choose a DougBot plan.",
+      payment: "You can invite your team once you choose a TALOS plan.",
       lead: "Invite them by email, or share the link.",
       leadLink: "Share the invitation link with them.",
       emails: "Emails",
@@ -3806,8 +3805,8 @@ export const enRest = {
     copied: "Copied. Paste it in the terminal.",
     mac: {
       why: "<b>The app is in beta.</b> So the first time, your Mac asks you to confirm:",
-      drag: "Drag DougBot to Applications.",
-      dragLong: "Open the downloaded file and drag DougBot to Applications.",
+      drag: "Drag TALOS to Applications.",
+      dragLong: "Open the downloaded file and drag TALOS to Applications.",
       blocked: "Open the app and click Done.",
       blockedSub: "Don't click Move to Trash.",
       settings: "In Settings\u00a0›\u00a0Privacy & Security, click Open Anyway.",
@@ -3828,8 +3827,8 @@ export const enRest = {
       oldDownload: "Download {{version}}",
       whyChecked:
         "<b>Signed and checked by Apple.</b> The first time, your Mac asks the usual question about a download:",
-      open: "Open DougBot and click Open.",
-      openLong: "Open DougBot from Applications. When your Mac says it was downloaded from the internet, click Open.",
+      open: "Open TALOS and click Open.",
+      openLong: "Open TALOS from Applications. When your Mac says it was downloaded from the internet, click Open.",
     },
     windows: {
       why: "<b>The app is in beta.</b> So the first time, Windows asks you to confirm:",
@@ -3846,7 +3845,7 @@ export const enRest = {
       why: "For Ubuntu, Debian and similar systems (x64). Linux doesn't ask for anything extra:",
       apt: "Install the .deb with a double-click, or from the terminal.",
       aptLong: "Double-click the downloaded file and click Install, or paste this in the terminal:",
-      open: "Open DougBot from your apps.",
+      open: "Open TALOS from your apps.",
       /** Under the steps: the AppImage, for a distribution without .deb packages. */
       otherTitle: "On Arch, Fedora or another system that doesn't take a .deb?",
       otherText:
@@ -3854,11 +3853,11 @@ export const enRest = {
       appImage: "Download the AppImage",
     },
     page: {
-      docTitle: "Download the app · DougBot",
-      title: "Download the DougBot app",
+      docTitle: "Download the app · TALOS",
+      title: "Download the TALOS app",
       beta: "Beta",
       text: "Your workspace in a window of its own, with your system's notifications. With one click, agents work on this computer, in folders of their own.",
-      open: "Open DougBot",
+      open: "Open TALOS",
       version: "Version {{version}}",
       versionSize: "Version {{version}} · {{size}}",
       soon: "Coming soon for {{system}}.",
@@ -3867,15 +3866,15 @@ export const enRest = {
       unavailable: "The app can't be downloaded from here right now. Try again in a moment.",
       installOn: "Install on {{system}}",
       /** `/download` on a phone: the app this device takes, then what to type in it. */
-      phoneTitle: "DougBot on your phone",
+      phoneTitle: "TALOS on your phone",
       phoneText: "Your workspace in your pocket, with notifications.",
       phoneApkHow: "When the download ends, open the file and allow your browser to install it.",
       phoneTestflightHow:
         "Install TestFlight, Apple's app for betas, from the App Store. Then open the invitation, or type the code {{code}} there.",
-      phoneNoAndroid: "This server offers no Android app yet. Use DougBot here in your browser.",
-      phoneNoIos: "This server offers no iPhone app yet. Use DougBot here in your browser.",
+      phoneNoAndroid: "This server offers no Android app yet. Use TALOS here in your browser.",
+      phoneNoIos: "This server offers no iPhone app yet. Use TALOS here in your browser.",
       /** "I have my own server" is the phone app's first screen's button (`mobile.auth.where.own`). */
-      phoneServer: "Then open DougBot, tap “I have my own server” and type <0>{{host}}</0>.",
+      phoneServer: "Then open TALOS, tap “I have my own server” and type <0>{{host}}</0>.",
       phoneNeedsHttps:
         "The phone app only connects over HTTPS, and this server has no HTTPS address yet. Ask whoever runs it to run the installer again and choose Tailscale or a domain.",
       phoneBrowser: "Use it in the browser",
@@ -3883,12 +3882,12 @@ export const enRest = {
       system: "System",
       whyTitle: "Why does my computer ask to confirm?",
       whyText:
-        "DougBot is in beta: the Mac version isn't notarized by Apple yet, and the Windows installer doesn't carry a Microsoft certificate yet. Without them, your computer asks once before it opens an app downloaded from the internet. After that, it opens straight away and updates itself. Before the beta ends, this step goes away.",
+        "TALOS is in beta: the Mac version isn't notarized by Apple yet, and the Windows installer doesn't carry a Microsoft certificate yet. Without them, your computer asks once before it opens an app downloaded from the internet. After that, it opens straight away and updates itself. Before the beta ends, this step goes away.",
       openSource: "Open source",
       onlyHere: "Published only here",
       signedUpdates: "Signed updates",
       whyTextChecked:
-        "The Mac app is signed and notarized by Apple: your Mac only asks you to confirm that you want to open a download. DougBot is in beta, and the Windows installer doesn't carry a Microsoft certificate yet, so Windows asks you to confirm once. After that, it opens straight away and updates itself.",
+        "The Mac app is signed and notarized by Apple: your Mac only asks you to confirm that you want to open a download. TALOS is in beta, and the Windows installer doesn't carry a Microsoft certificate yet, so Windows asks you to confirm once. After that, it opens straight away and updates itself.",
     },
     /** The system's own words in the drawings: as the system shows them in this language. */
     scene: {
@@ -3937,7 +3936,7 @@ export const enRest = {
       runAnyway: "Run anyway",
       activities: "Activities",
       readingLists: "Reading package lists... Done",
-      settingUp: "Setting up dougbot ({{version}}) ...",
+      settingUp: "Setting up talos ({{version}}) ...",
       openTitle: "Open “{{app}}”?",
       openText: "It was downloaded from the internet. Apple checked it for malicious software and found none.",
       open: "Open",
@@ -3965,7 +3964,7 @@ export const enRest = {
     use: "Use this icon",
     /** The same button when the icon shown is the one in use. */
     inUse: "In use",
-    /** The made icon's parts (DougBot: the Doug on a ground, in a color, with a face; docs/adr/doug-0010). */
+    /** The made icon's parts (TALOS: the Doug on a ground, in a color, with a face; docs/adr/doug-0010). */
     ground: "Background",
     /** By day his black head on a piece of glass of the color; by night his head in that glass on a dark stage. */
     grounds: { day: "Day", night: "Night" },
@@ -4069,17 +4068,17 @@ export const enRest = {
   },
   serverUpdate: {
     label: "Update",
-    title: "Update DougBot",
+    title: "Update TALOS",
     from: "From version {{from}} to {{to}}",
     to: "New version: {{to}}",
     what: "It backs up the database first and waits for the agents to finish the step they're on.",
     changes: "What changed",
     now: "Update now",
     requested: "Asked. The server starts within a minute.",
-    updating: "Updating. DougBot is back in a few minutes.",
-    done: "DougBot is up to date.",
+    updating: "Updating. TALOS is back in a few minutes.",
+    done: "TALOS is up to date.",
     failed: "The update didn't come up, and the server went back to the previous version.",
-    setup: "To update from here, run this once in DougBot's folder on the server:",
+    setup: "To update from here, run this once in TALOS's folder on the server:",
   },
   agentGroups: {
     group: "Department",
@@ -4105,7 +4104,7 @@ export const enRest = {
     instructionsPlaceholder: "Optional rules shared by every agent in this department.",
     instructionsEmpty: "No standing instructions for this department yet.",
   },
-  /** Settings › DougBot apps (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
+  /** Settings › TALOS apps (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
   appsDownload: {
     computer: "Computer",
     computerText: "Your workspace in a window of its own, with the system's notifications.",
@@ -4122,9 +4121,8 @@ export const enRest = {
     iphone: "iPhone",
     iphoneText: "Through TestFlight, Apple's app for betas.",
     stepTestflight: "Install <0>TestFlight</0> from the App Store.",
-    stepInvite:
-      "Open the invitation on the iPhone, or type the code <0>{{code}}</0> in TestFlight, and install DougBot.",
-    stepServer: "In DougBot, tap Change, choose On your own server and type <0>{{host}}</0>.",
+    stepInvite: "Open the invitation on the iPhone, or type the code <0>{{code}}</0> in TestFlight, and install TALOS.",
+    stepServer: "In TALOS, tap Change, choose On your own server and type <0>{{host}}</0>.",
     openInvite: "Open the invitation",
     android: "Android",
     androidText: "Installed straight from the APK file.",
@@ -4132,12 +4130,12 @@ export const enRest = {
     apkLink: "Download for Android (APK)",
   },
   openOnPhone: {
-    qr: "QR code to sign in to the DougBot app",
+    qr: "QR code to sign in to the TALOS app",
     making: "Making the code…",
     /** Followed by the App Store and Google Play, each marked Soon until the app is in it. */
-    stepApp: "Install the DougBot app on your phone.",
+    stepApp: "Install the TALOS app on your phone.",
     /** The iPhone app through TestFlight (doug-0055): its invitation's code beside the link that opens it. */
-    stepAppTestflight: "On an iPhone, install DougBot through TestFlight (code {{code}}).",
+    stepAppTestflight: "On an iPhone, install TALOS through TestFlight (code {{code}}).",
     /** The Android app as an APK file: the page the phone's browser opens to get it (the server's /download). */
     stepAndroidApk: "On Android, open <0>{{page}}</0> in the phone's browser and install the APK file.",
     /** Said in its system's place while the server offers the other system's app only. */
@@ -4154,12 +4152,12 @@ export const enRest = {
     /** The desktop app's server with access from other devices off: no phone reaches it. */
     localOnly: "This server only opens on the computer it runs on, so your phone can't reach it.",
     localOnlyHow:
-      "Installed on a server? Run the installer again and choose Tailscale or a domain. Running inside the DougBot app? Turn on access from the phone and the team in Preferences › Servers. Then come back here.",
+      "Installed on a server? Run the installer again and choose Tailscale or a domain. Running inside the TALOS app? Turn on access from the phone and the team in Preferences › Servers. Then come back here.",
     localOnlyHere: "Turn on Reach it from your phone and teammates. Then come back here.",
     /** A self-hosted server at a plain http address, or only on its own computer: the app takes https only. */
     needsHttps: "Your phone needs an HTTPS address, and this server is at {{host}} without one.",
     needsHttpsHow:
-      "On the server, run the installer again and choose Tailscale (private, no domain needed) or your own domain. Then open DougBot at the new address and come back here.",
+      "On the server, run the installer again and choose Tailscale (private, no domain needed) or your own domain. Then open TALOS at the new address and come back here.",
   },
   team: {
     title: "Team",
@@ -4504,7 +4502,7 @@ export const enRest = {
       getGit: "Download Git for Windows",
       /** It is there and its own check of its version fails: `message` is its error. */
       cantStart: "{{program}} is on {{computer}}, but it won't start: {{message}}",
-      outdated: "Update the DougBot app on {{computer}} to install from here.",
+      outdated: "Update the TALOS app on {{computer}} to install from here.",
       asked: "Request sent. {{name}} gets a button to install it.",
     },
     titleFor: "Connect an AI for {{name}}",
@@ -4587,9 +4585,9 @@ export const enRest = {
       },
     },
     /** The Cloud's workspace on a billing hold, where a plan would sign in. */
-    billing: "A plan signs in on the workspace's computer, and the computer comes with an active DougBot plan.",
+    billing: "A plan signs in on the workspace's computer, and the computer comes with an active TALOS plan.",
     /** After `billing`, on the phone, where paying isn't offered. */
-    billingWeb: "Choose one on the web, at DougBot.",
+    billingWeb: "Choose one on the web, at TALOS.",
     orPayGo: "Or pay as you go",
     /** The two ways to pay, on a control the width of a phone: keep them short. */
     pay: {
@@ -4651,7 +4649,7 @@ export const enRest = {
       savedUnchecked:
         "Saved, but {{provider}} didn't answer, so the key couldn't be checked. If it fails, the chat says why.",
       /** On a billing hold, in place of any way to add a key. */
-      closed: "API keys open with the workspace's DougBot plan.",
+      closed: "API keys open with the workspace's TALOS plan.",
       notPlan: "A coding plan's key goes in its own option above.",
       billing: "Turn on billing for the key's project. Without billing, Google may use what your agents send.",
       /** Under the key field or in the step's ⓘ, for a provider that passes calls on (OpenRouter, Command Code). */
@@ -5919,7 +5917,7 @@ export const enRest = {
         "Its {{count}} items leave Passwords and access and your agents stop using them. Nothing changes in {{name}}.",
       removed: "{{name}} disconnected",
       listOf: "Connections to {{name}}",
-      note: "Your agents read what is there when they need it. Nothing is copied into DougBot but names and addresses.",
+      note: "Your agents read what is there when they need it. Nothing is copied into TALOS but names and addresses.",
       error: {
         auth_failed: "Sign-in refused",
         locked: "Wrong password",
@@ -6512,8 +6510,8 @@ export const enRest = {
       /** An agent waits for the app to be connected to go on with a task (`request_connection`). */
       adminAskConnector: "<b>{{name}}</b> asks you to connect {{service}}",
       invitationAccepted: "<b>{{name}}</b> accepted your invitation and joined {{org}}",
-      /** A company asked for DougBot on the page (`company_request`): the company and the person. */
-      companyRequest: "<b>{{company}}</b> asked for DougBot: a request from <b>{{name}}</b>",
+      /** A company asked for TALOS on the page (`company_request`): the company and the person. */
+      companyRequest: "<b>{{company}}</b> asked for TALOS: a request from <b>{{name}}</b>",
       invitationAcceptedAny: "<b>{{name}}</b> accepted your invitation",
       reaction_one: "<b>{{names}}</b> reacted to your message",
       reaction_other: "<b>{{names}}</b> reacted to your message",
@@ -6767,7 +6765,7 @@ export const enRest = {
       eyebrow: "Approval request",
       close: "Close",
       exact: "The exact action",
-      builtIn: "DougBot tool",
+      builtIn: "TALOS tool",
       orgConnector: "Your workspace's connected app",
       bound: "Only for these values: any change needs a new approval.",
       why: "Why",
@@ -7280,11 +7278,11 @@ export const enRest = {
       steps: {
         title: "One step left, on {{computer}} itself",
         waiting: "Waiting",
-        one: "Click the DougBot icon by the clock",
+        one: "Click the TALOS icon by the clock",
         two: "Preferences",
         three: "Turn on Browser",
         done: "That's it. This page notices on its own, no reload needed.",
-        menuOpen: "Open DougBot",
+        menuOpen: "Open TALOS",
         menuPrefs: "Preferences…",
         menuPause: "Pause",
         menuQuit: "Quit",
@@ -7476,7 +7474,7 @@ export const enRest = {
       setAll: "Change all",
       connectors: "{{org}}'s connected apps",
       connectorsPersonal: "Your connected apps",
-      builtin: "Built into DougBot",
+      builtin: "Built into TALOS",
       noMatch: "Nothing matching “{{q}}”",
       noneHere: "Nothing in this filter",
       library: "Skills library",
@@ -8026,10 +8024,10 @@ export const enRest = {
       /** The first row while the workspace waits for its first plan (ADR 0162), its button opening the billing page. */
       plan: {
         todo: "Turn the team on.",
-        todoDesc: "With a DougBot plan, the agents start working.",
+        todoDesc: "With a TALOS plan, the agents start working.",
         action: "See plans",
         todoPersonal: "Turn your agents on.",
-        todoDescPersonal: "With a DougBot plan, your agents start working.",
+        todoDescPersonal: "With a TALOS plan, your agents start working.",
       },
       about: {
         /** A personal workspace's row 1, its button (ADR 0159). */
@@ -10275,7 +10273,7 @@ export const enRest = {
         openLink: "Open in Frame.io",
         url: "Webhook URL",
         events:
-          "Name it DougBot, pick the workspace your clients upload to, tick comment.created and file.upload.completed, then Save.",
+          "Name it TALOS, pick the workspace your clients upload to, tick comment.created and file.upload.completed, then Save.",
         secret: "The webhook's signing secret (if Frame.io shows one)",
         secretPlaceholder: "Paste the signing secret",
         secretSaved: "Saved. Paste a new one to replace it",
@@ -10694,7 +10692,7 @@ export const enRest = {
     event: {
       "sentry.issue_created": "New Sentry error",
       "github.pr_opened": "PR opened on GitHub",
-      "issue.created": "Task created in DougBot",
+      "issue.created": "Task created in TALOS",
       "issue.status_changed": "Task status changed",
       "issue.assigned": "Task assigned",
       "issue.overdue": "Task became overdue",
@@ -11385,7 +11383,7 @@ export const enRest = {
       title: "Mission files",
       folder: "folder",
       tabs: "File",
-      missionSub: "Plan and rules · updated by DougBot",
+      missionSub: "Plan and rules · updated by TALOS",
       decisionsSub: "Approved decisions",
       notesSub: "{{executor}}'s notes",
       synced: "synced {{when}}",
@@ -11456,7 +11454,7 @@ export const enRest = {
       title: "New mission",
       text: "A long project for an agent. It proposes a plan, works on its computer and asks for decisions and reviews in the thread.",
       goal: "Goal",
-      goalPlaceholder: "E.g. build the DougBot mobile app in Expo, based on the current web app.",
+      goalPlaceholder: "E.g. build the TALOS mobile app in Expo, based on the current web app.",
       agent: "Agent",
       computer: "Computer",
       noMachine: "None connected",
@@ -12165,7 +12163,7 @@ export const enRest = {
   jev: {
     title: "Jev",
     about:
-      "A fast model by TypeSafe, made for quick decisions. DougBot asks it small questions, like who should answer. You pay TypeSafe directly, or through OpenRouter at the same price.",
+      "A fast model by TypeSafe, made for quick decisions. TALOS asks it small questions, like who should answer. You pay TypeSafe directly, or through OpenRouter at the same price.",
     lead: "Helps your agents work as a team.",
     how: "How Jev works",
     why: {
@@ -12241,10 +12239,10 @@ export const enRest = {
       text: "Agents keep working without it.",
     },
     courtesy: {
-      offer: "Try DougBot's Jev free for 7 days",
-      offerText: "Sign in with your DougBot account. Connect your own key before the week ends.",
+      offer: "Try TALOS's Jev free for 7 days",
+      offerText: "Sign in with your TALOS account. Connect your own key before the week ends.",
       start: "Use 7 days free",
-      keyName: "DougBot's Jev, courtesy week",
+      keyName: "TALOS's Jev, courtesy week",
       account: "Account {{email}}",
       daysLeft_one: "{{count}} day left",
       daysLeft_other: "{{count}} days left",
@@ -12257,21 +12255,21 @@ export const enRest = {
       failed: "The courtesy week didn't start. Try again.",
       banner: {
         label: "Jev courtesy week",
-        title_one: "{{count}} day left of DougBot's Jev",
-        title_other: "{{count}} days left of DougBot's Jev",
-        today: "DougBot's Jev ends today",
+        title_one: "{{count}} day left of TALOS's Jev",
+        title_other: "{{count}} days left of TALOS's Jev",
+        today: "TALOS's Jev ends today",
         sub: "Connect your own Jev key so your agents keep working as a team.",
-        endedTitle: "DougBot's Jev ended",
+        endedTitle: "TALOS's Jev ended",
         endedSub: "Jev is off here. Connect your key to turn it back on.",
         connect: "Connect Jev",
         hide: "Hide until tomorrow",
       },
     },
     consent: {
-      title: "Use DougBot's Jev for 7 days",
+      title: "Use TALOS's Jev for 7 days",
       for: "For the server at {{origin}}",
       text: "Jev picks which agent answers each message. It's free for 7 days, once per account. After that, connect your own key on that server.",
-      privacy: "During the week, the messages Jev reads pass through DougBot. Nothing is stored.",
+      privacy: "During the week, the messages Jev reads pass through TALOS. Nothing is stored.",
       confirm: "Start the 7 days",
       useHere: "Use on this server",
       running: "Your week ends on {{date}}.",
@@ -12341,7 +12339,7 @@ export const enRest = {
       antigravity: "Gemini",
       opencode: "OpenCode",
       needs: {
-        keys: "Update DougBot on the computer to use a plan's key",
+        keys: "Update TALOS on the computer to use a plan's key",
       },
       noComputer: "AIs stay on the agent's computer. Connect one of yours first.",
       addComputer: "Connect a computer",
@@ -12353,7 +12351,7 @@ export const enRest = {
         online: "{{computer}} is restarting or reconnecting. This changes by itself once it's back.",
         installing: "{{program}} is being installed on {{computer}}. This changes by itself when it's done.",
         runnerOld:
-          "The DougBot program on {{computer}} is out of date and an update is on its way. This changes by itself when it's done.",
+          "The TALOS program on {{computer}} is out of date and an update is on its way. This changes by itself when it's done.",
         execOff: "{{computer}} can't run {{program}} yet. We're on it, and this changes by itself.",
         toolOff: "{{program}} isn't allowed on {{computer}} yet. That's on our side: try again later.",
         preparing: "{{computer}} is getting ready. This changes by itself when it's done.",
@@ -12369,7 +12367,7 @@ export const enRest = {
     },
     page: {
       title: "Your plans",
-      hint: "Each plan stays on the computer it was connected on, and whoever runs that computer can reach it. DougBot keeps only its name, email and usage.",
+      hint: "Each plan stays on the computer it was connected on, and whoever runs that computer can reach it. TALOS keeps only its name, email and usage.",
       emptyTitle: "Use the AI plan you already pay for",
       emptyViewer: "Whoever looks after the workspace's AI connects a plan, and it shows up here.",
       connect: "Connect an AI",
@@ -12805,7 +12803,7 @@ export const enRest = {
         "Paid from this workspace's credits: {{perMinute}} credits a minute, by the second. Balance: {{balance}} credits, about {{minutes}} min.",
       qwenNoWallet: "Paid in credits, whose balance can't be read right now.",
       addCredits: "Add credits",
-      houseReady: "Ready to call with DougBot's built-in line.",
+      houseReady: "Ready to call with TALOS's built-in line.",
       useOwn: "Use my own line",
       ownLineHint: "Want to bill calls on your own carrier? Connect your calling service.",
       callerIdTitle: "Call from your number",
@@ -13632,11 +13630,11 @@ export const enRest = {
     reasons: {
       no_computer: "Choose the agent's computer under Computer to use it.",
       exec_off: "The computer was connected without permission to run programs.",
-      runner_old: "Update the DougBot program on the computer to use it.",
+      runner_old: "Update the TALOS program on the computer to use it.",
       /** `program`: "Claude Code" or "Codex" (`brain.card`). */
-      tool_off: "{{program}} is turned off on {{computer}}. Turn it on there, in the DougBot app: Preferences → Tools.",
+      tool_off: "{{program}} is turned off on {{computer}}. Turn it on there, in the TALOS app: Preferences → Tools.",
       tool_offLinux:
-        "{{program}} is turned off on {{computer}}. Turn it on there, in the DougBot app or with {{command}}.",
+        "{{program}} is turned off on {{computer}}. Turn it on there, in the TALOS app or with {{command}}.",
       /** The button that turns it on follows. */
       tool_offOne: "{{program}} is turned off on {{computer}}.",
       not_installed: "{{program}} isn't installed on {{computer}}.",
@@ -14156,7 +14154,7 @@ export const enRest = {
   storage: {
     title: "Storage",
     options: "Where to keep files",
-    agentes: "DougBot storage",
+    agentes: "TALOS storage",
     agentesText: "Your files stay in our storage, kept apart per workspace.",
     server: "This server",
     serverText: {
@@ -14167,7 +14165,7 @@ export const enRest = {
     },
     showFolder: "Show the folder",
     place: {
-      agentes: "DougBot storage",
+      agentes: "TALOS storage",
       server: "this server",
     },
     s3: "Your own storage",
@@ -14288,7 +14286,7 @@ export const enRest = {
       step: {
         bucketTitle: "Create a bucket",
         keyTitle: "Create the access key",
-        userTitle: "Create a user just for DougBot",
+        userTitle: "Create a user just for TALOS",
         r2Bucket: "In Cloudflare's dashboard, open <b>R2</b> and click <b>Create bucket</b>. Any name works.",
         r2Key:
           "On the R2 page, under <b>API Tokens</b>, click <b>Manage</b> and then <b>Create API Token</b>. Pick the <b>Object Read & Write</b> permission and your bucket. At the end, Cloudflare shows the three values below only once.",
@@ -14319,7 +14317,7 @@ export const enRest = {
       },
       inUse: "{{provider}} · {{bucket}}",
       inUseAt: "{{bucket}} at {{host}}",
-      /** A failed test step by its code (`stepErrorText` in `@dougbot/client/lib/storage`). */
+      /** A failed test step by its code (`stepErrorText` in `@talos/client/lib/storage`). */
       stepError: {
         auth: "The access key or the secret wasn't accepted.",
         permission: "The key isn't allowed to do this step.",
@@ -14374,12 +14372,12 @@ export const enRest = {
   },
   githubApp: {
     title: "GitHub repositories",
-    text: "Where the DougBot app is installed, agents open pull requests, issues, comments and commits as the app, with the agent's name and who asked.",
-    install: "Install the DougBot app",
+    text: "Where the TALOS app is installed, agents open pull requests, issues, comments and commits as the app, with the agent's name and who asked.",
+    install: "Install the TALOS app",
     installMore: "Install on another account",
     none: "No GitHub account yet.",
     /** Nothing installed yet, and agents use the workspace's GitHub account: who they show up as today. */
-    usingAccount: "Today agents show up on GitHub as {{account}}. Install the app so they show up as the DougBot app.",
+    usingAccount: "Today agents show up on GitHub as {{account}}. Install the app so they show up as the TALOS app.",
     allRepos: "All repositories",
     someRepos: "Selected repositories",
     suspended: "Suspended on GitHub",
@@ -14390,7 +14388,7 @@ export const enRest = {
     removeName: "Remove {{account}}",
     removeTitle: "Remove the app from {{account}}?",
     removeText:
-      "The DougBot app is uninstalled from {{account}} on GitHub, and agents stop using that account's repositories through it.",
+      "The TALOS app is uninstalled from {{account}} on GitHub, and agents stop using that account's repositories through it.",
     /** After removeText when it's the app's last account and no GitHub account is connected. */
     removeLast: "It's the last one, so agents lose GitHub until someone installs the app or connects an account.",
     removed: "App removed from {{account}} and uninstalled on GitHub.",
@@ -14398,16 +14396,16 @@ export const enRest = {
     notUninstalled: "App removed here, but GitHub didn't confirm the uninstall from {{account}}. Uninstall it there.",
     /** That toast's button, short enough to leave its words room beside it on a phone. */
     openPage: "Open",
-    installed: "DougBot app installed.",
-    /** An installation approved on GitHub never links here: the account's owner installs it from DougBot. */
+    installed: "TALOS app installed.",
+    /** An installation approved on GitHub never links here: the account's owner installs it from TALOS. */
     requested:
       "Only the GitHub account's owner can install the app. Ask them to install it from Connected apps › GitHub in this workspace.",
     notVisible: "Your GitHub account can't see that installation. Install it with an account that has access to it.",
     otherWorkspace:
       "That GitHub account is already linked to another workspace. Remove the app there before installing it here.",
-    /** The app was installed on GitHub itself, not from DougBot (`github_app_error=installed_outside`). */
+    /** The app was installed on GitHub itself, not from TALOS (`github_app_error=installed_outside`). */
     installedOutside:
-      "The app was installed on that GitHub account outside DougBot. Remove it on GitHub and install it again from Connected apps › GitHub.",
+      "The app was installed on that GitHub account outside TALOS. Remove it on GitHub and install it again from Connected apps › GitHub.",
     /**
      * GitHub refused to say whether the person owns the organization (`github_app_error=owner_unknown`, a 403): most
      * likely this server's own GitHub App was made without the organization permission Members, which only whoever
@@ -14423,24 +14421,24 @@ export const enRest = {
       "The GitHub app has the wrong secret key on the server, so the install can't finish. Whoever runs the server needs to replace the key in the app's settings.",
     /** GitHub is the app alone: an account too (agents use it where the app isn't installed, and for a person's own GitHub Projects). */
     connectAccount: "Connect a GitHub account",
-    /** For admins who aren't the server's owner, on a server without the app (never on DougBot). */
+    /** For admins who aren't the server's owner, on a server without the app (never on TALOS). */
     ownerHint: "This server's owner can create its GitHub app here in Connected apps.",
     /** A connected row of GitHub through the app alone: the accounts it is installed on. */
-    viaApp: "Through the DougBot app on {{accounts}}",
-    disconnectApp: "The DougBot app is also uninstalled from {{accounts}} on GitHub.",
-    disconnectKeepsApp: "Agents stay on GitHub through the DougBot app on {{accounts}}.",
-    keptApp: "GitHub account disconnected. Agents stay on GitHub through the DougBot app.",
+    viaApp: "Through the TALOS app on {{accounts}}",
+    disconnectApp: "The TALOS app is also uninstalled from {{accounts}} on GitHub.",
+    disconnectKeepsApp: "Agents stay on GitHub through the TALOS app on {{accounts}}.",
+    keptApp: "GitHub account disconnected. Agents stay on GitHub through the TALOS app.",
     /** The line under what an agent writes on GitHub (pull requests, issues, comments), in the workspace's language. */
     signature: {
-      forPerson: "{{agent}}, agent for {{person}} on DougBot",
-      alone: "{{agent}}, an agent on DougBot",
+      forPerson: "{{agent}}, agent for {{person}} on TALOS",
+      alone: "{{agent}}, an agent on TALOS",
     },
     /** The server's page that sends its owner to GitHub to create the app (it goes on by itself). */
     manifestPage: {
       title: "Creating the GitHub app",
       continue: "Continue on GitHub",
     },
-    /** Settings › Connectors for the server's owner (never on DougBot): the app every workspace here installs. */
+    /** Settings › Connectors for the server's owner (never on TALOS): the app every workspace here installs. */
     server: {
       title: "This server's GitHub app",
       lead: "With it, agents show up on GitHub as the app, not as someone's account.",
@@ -14649,7 +14647,7 @@ export const enRest = {
       tileAria: "{{name}}, built-in and free",
       detailCan: "What's included natively",
       detail:
-        "Already active natively in DougBot with 0 credits and no API key required. Clean Markdown reading (`web_fetch`), site URL mapping (`web_map`), multi-page docs crawling (`web_crawl`), JavaScript rendering and local PDF/Office parsing run locally.",
+        "Already active natively in TALOS with 0 credits and no API key required. Clean Markdown reading (`web_fetch`), site URL mapping (`web_map`), multi-page docs crawling (`web_crawl`), JavaScript rendering and local PDF/Office parsing run locally.",
       tip: "Just paste any link in chat or ask Doug to read, map or crawl a site. No installation needed.",
     },
     xReplies: {
@@ -14658,21 +14656,21 @@ export const enRest = {
       howTitle: "How it works",
       how: {
         "1": "Reply on X. Reply to any post mentioning @{{handle}} with what you want, like “@{{handle}} summarize this”.",
-        "2": "The extension sends it. DougBot for Chrome reads the post and the posts above it and sends them to the X agent. X posts your reply as usual.",
-        "3": "The agent does the work. The answer waits in the X agent's chat, in DougBot's side panel. Nothing from DougBot shows on X.",
+        "2": "The extension sends it. TALOS for Chrome reads the post and the posts above it and sends them to the X agent. X posts your reply as usual.",
+        "3": "The agent does the work. The answer waits in the X agent's chat, in TALOS's side panel. Nothing from TALOS shows on X.",
       },
-      after: "Works for whoever has DougBot's Chrome extension, signed in to DougBot. No X account is connected.",
-      step1Title: "Add DougBot to Chrome",
+      after: "Works for whoever has TALOS's Chrome extension, signed in to TALOS. No X account is connected.",
+      step1Title: "Add TALOS to Chrome",
       step1Lead: "The extension reads a post on X when you reply with @{{handle}} and sends it to your X agent.",
       step1: {
-        "1": "Open DougBot's page on the Chrome Web Store",
+        "1": "Open TALOS's page on the Chrome Web Store",
         "2": "Click Add to Chrome",
-        "3": "Open DougBot's side panel, sign in and allow X when it asks",
+        "3": "Open TALOS's side panel, sign in and allow X when it asks",
       },
       getExtension: "Get the extension",
       next: "Next",
       step2Title: "Add the X agent",
-      step2Lead: "X gets the posts you send it from X. DougBot adds it to this workspace.",
+      step2Lead: "X gets the posts you send it from X. TALOS adds it to this workspace.",
       agentLine: "Does what you ask in a reply on X that mentions @{{handle}}",
       check: {
         "1": "Gets each post you answer on X with @{{handle}}",
@@ -14714,7 +14712,7 @@ export const enRest = {
       key: "Needs an API key",
       appPassword: "Needs an app password",
       addressPassword: "Needs the database address and a password",
-      extension: "Through DougBot's Chrome extension",
+      extension: "Through TALOS's Chrome extension",
       composio: "Through Composio: you sign in on its page",
     },
     can: {
@@ -15924,7 +15922,7 @@ export const enRest = {
       left_click: "Click",
       mouse_move: "Move the mouse",
       screenshot: "Take a screenshot",
-      // DougBot's own tools
+      // TALOS's own tools
       send_dm: "Send direct message",
       read_conversation: "Read conversation",
       add_agent_to_channel: "Add agent to a channel",
@@ -16198,10 +16196,10 @@ export const enRest = {
       },
     },
     /** On Reconnect GitHub: its sign-in asks about organizations only the first time. */
-    /** Connecting GitHub where the server has the DougBot app: the app first, an account second. */
+    /** Connecting GitHub where the server has the TALOS app: the app first, an account second. */
     github: {
       how: "How agents reach GitHub",
-      app: "The DougBot app",
+      app: "The TALOS app",
       recommended: "Recommended",
       appText: "Agents show up as the app, and you pick the repositories on GitHub.",
       account: "A GitHub account",
@@ -16226,7 +16224,7 @@ export const enRest = {
     withKey: "Connect with an API key",
     needsKey: "This server doesn't support OAuth. Connect with an API key.",
     notApproved:
-      "{{name}} only lets apps it approved sign in, and DougBot isn't approved yet. If it gives you an API key, you can connect with that.",
+      "{{name}} only lets apps it approved sign in, and TALOS isn't approved yet. If it gives you an API key, you can connect with that.",
     serverSaid: "The server answered: {{detail}}",
     /**
      * A server by address: HTTP request headers an admin types once (a name and a value each), sent with every request
@@ -16801,7 +16799,7 @@ export const enRest = {
       generalKept: "#general can't be deleted.",
       generalStays: "Everyone stays in #general.",
       mcpUnreachable: "Couldn't connect to the MCP server. Check its address and try again.",
-      notApproved: "This service hasn't approved DougBot yet.",
+      notApproved: "This service hasn't approved TALOS yet.",
       alreadyInvited: "This person already has an invitation.",
       alreadyAsked: "Someone already asked for this person.",
       mailboxConnected: "This mailbox is already connected.",
@@ -17086,7 +17084,7 @@ export const enRest = {
     },
     mail: {
       relayUnreachable:
-        "DougBot's connector service didn't answer, so this app can't be connected now. Try again in a few minutes.",
+        "TALOS's connector service didn't answer, so this app can't be connected now. Try again in a few minutes.",
       addressMismatch: "That Google account has a different address than this mailbox. Sign in with the right one.",
       googleDisabled: "Connecting Gmail directly isn't set up here.",
       googleScopeMissing: "Reconnect Google Workspace and allow access to Gmail first.",
@@ -17148,7 +17146,7 @@ export const enRest = {
       computerOffline: "The agent's computer is offline.",
       execDisabled: "Commands are turned off on that computer.",
       runnerOutdated:
-        "The program on the computer is too old for missions: update the DougBot app there, or run its install command again.",
+        "The program on the computer is too old for missions: update the TALOS app there, or run its install command again.",
       exists: "This thread already has a mission.",
       closed: "This mission is closed.",
       wrongStatus: "The mission isn't in a state that allows this.",
@@ -17327,7 +17325,7 @@ export const enRest = {
       /** "Pedir a um admin" from someone who may do it themselves. */
       adminAskSelf: "You can do this here yourself.",
       accountMethodUnsupported:
-        "This computer can't connect Claude this way yet. Update the DougBot program on it, or use an API key.",
+        "This computer can't connect Claude this way yet. Update the TALOS program on it, or use an API key.",
       offline: "{{name}} is offline right now. Try again once it's back.",
       paused: "{{name}} is paused: nothing new starts on it until it's resumed.",
       timeout: "The computer didn't answer in time. Try again.",
@@ -17514,7 +17512,7 @@ export const enRest = {
       ask: "Ask {{name}}",
       asked: "Asked. {{name}} gets a button to turn it on.",
       done: "On at {{machine}}.",
-      outdated: "Update the DougBot app on {{machine}} to turn it on from here.",
+      outdated: "Update the TALOS app on {{machine}} to turn it on from here.",
       /** Its computer is offline: the button turns it on once the computer is back, and waits until then. */
       offline: "{{machine}} is offline. Once it's back, the button turns on {{tool}}.",
     },
@@ -17529,7 +17527,7 @@ export const enRest = {
       byYouUntil: "Paused by you until {{time}}.",
       byName: "Paused by {{name}}.",
       byNameUntil: "Paused by {{name}} until {{time}}.",
-      outdated: "Update the DougBot app on this computer to pause it from here.",
+      outdated: "Update the TALOS app on this computer to pause it from here.",
       paused: "{{name}} is paused",
       resumed: "{{name}} is back to work",
     },
@@ -17578,12 +17576,12 @@ export const enRest = {
       noReport: "This {{device}} hasn't reported what it allows yet. Update the app.",
       update: "Update the app",
     },
-    // The server's own computer (`HOST_COMPUTER_TOKEN`): the machine DougBot is installed on.
+    // The server's own computer (`HOST_COMPUTER_TOKEN`): the machine TALOS is installed on.
     host: {
       label: "This server's computer",
-      desc: "Where DougBot is installed.",
-      descUsers: "Where DougBot is installed, one user per agent.",
-      descShared: "The computer DougBot is installed on. Agents work as the person who installed it.",
+      desc: "Where TALOS is installed.",
+      descUsers: "Where TALOS is installed, one user per agent.",
+      descShared: "The computer TALOS is installed on. Agents work as the person who installed it.",
       stop: "Stop using it in this workspace",
       stopTitle: "Stop using this server's computer?",
       stopText: "This workspace's agents stop using this computer now. You can use it again whenever you want.",
@@ -17594,7 +17592,7 @@ export const enRest = {
     },
     download: {
       title: "Connect another computer",
-      text: "Install the DougBot app on the computer.",
+      text: "Install the TALOS app on the computer.",
       mac: "Download the app for {{system}}",
       version: "Version {{version}}",
       versionSize: "Version {{version}} · {{size}}",
@@ -17605,7 +17603,7 @@ export const enRest = {
       unavailable: "The app isn't available yet.",
       unavailableCommand: "The app isn't available yet. For now, use the command below.",
       firstTime: "The first time",
-      step1: "Open the downloaded file and drag DougBot to Applications.",
+      step1: "Open the downloaded file and drag TALOS to Applications.",
       step1Install: "Open the downloaded file to install it.",
       otherText: "Run this in the computer's terminal, then confirm the code it shows.",
       waiting: "Waiting for the computer to connect…",
@@ -17637,7 +17635,7 @@ export const enRest = {
       ownFolder: "Each agent's folder",
       ownFolderText: "Always. An agent doesn't see another's.",
       noFolders: "No extra folders. Each agent only uses its own folder.",
-      noReport: "This computer hasn't said what it allows yet. Update DougBot on it.",
+      noReport: "This computer hasn't said what it allows yet. Update TALOS on it.",
       hidden: "Only admins and whoever connected it see this computer's folders and tools.",
       nobody: "No agent uses it yet",
       usedBy: "Who uses {{folder}}",
@@ -17683,7 +17681,7 @@ export const enRest = {
         "Agents stop using {{tool}} on this computer. To turn it back on: on the computer itself, or here by whoever connected it.",
       disabled: "{{tool}} turned off.",
       grantTitle: "To allow more",
-      grantText: "Allowing happens on the computer itself: open the DougBot app there (Preferences → Folders).",
+      grantText: "Allowing happens on the computer itself: open the TALOS app there (Preferences → Folders).",
       grantTextTerminal: "Allowing happens on the computer itself, in its Terminal:",
       grantTextAdmin: "Allowing happens on the computer itself, in its Terminal, as its administrator:",
       grantTerminal: "No app? In the computer's terminal:",
@@ -17698,7 +17696,7 @@ export const enRest = {
   devices: {
     permission: {
       title: "Waiting for {{permission}} on {{computer}}",
-      next: "Allow it in the DougBot app there.",
+      next: "Allow it in the TALOS app there.",
       askedBy: "Asked by {{agent}} to run {{trigger}}",
       asked: "Needed to run {{trigger}}",
       names: {
@@ -17808,7 +17806,7 @@ export const enRest = {
       forbidden: "You can't see this screen",
       forbiddenText: "Its owner chooses who can use {{name}}.",
       outdated: "The app on {{host}} is too old for this",
-      outdatedText: "Update DougBot on {{host}}, then try again.",
+      outdatedText: "Update TALOS on {{host}}, then try again.",
       unavailable: "This screen can't be shown",
       unavailableText: "Check that {{host}} has adb or Xcode installed, then try again.",
       needsHelper: "Finish the iPhone setup on the Mac to add the test helper it needs.",
@@ -17978,7 +17976,7 @@ export const enRest = {
       thisMac: "This Mac",
       thisPc: "This PC",
       thisComputer: "This computer",
-      thisLine: "Through the DougBot app",
+      thisLine: "Through the TALOS app",
       openApp: "Open the app",
       server: "A server or VPS",
       serverLine: "One line to paste in its terminal",
@@ -17994,7 +17992,7 @@ export const enRest = {
     },
     computer: {
       title: "Connect another computer",
-      step1: "Get the DougBot app on it:",
+      step1: "Get the TALOS app on it:",
       step2: "Open it and sign in as yourself.",
       step3: "Click Allow when it asks to let {{org}}'s agents use it.",
       shows: "It shows up here by itself, only for you until you share it.",
@@ -18005,11 +18003,11 @@ export const enRest = {
     },
     /** This computer, from a browser: the desktop app on it opens a link, asks the person, then asks to join. */
     thisApp: {
-      text: "The DougBot app connects it in one click, and asks you first.",
-      open: "Open the DougBot app",
+      text: "The TALOS app connects it in one click, and asks you first.",
+      open: "Open the TALOS app",
       browserAsks: "Your browser asks to open it: choose Open, and Always allow if it offers.",
       noApp: "Don't have the app?",
-      afterInstall: "After installing, press Open the DougBot app again. The link works once, for 10 minutes.",
+      afterInstall: "After installing, press Open the TALOS app again. The link works once, for 10 minutes.",
       waiting: "Waiting for the app on this computer…",
       expired: "This link expired.",
       again: "Make a new link",
@@ -18093,7 +18091,7 @@ export const enRest = {
       },
       qrLabel: "QR code that opens these steps on the phone",
       qrLine: "Do it from your phone",
-      qrCaption: "Scan to open these steps in the DougBot app, with buttons for each setting.",
+      qrCaption: "Scan to open these steps in the TALOS app, with buttons for each setting.",
       /** Android's own words for these settings rows, as the phone shows them in this language. */
       buildNumber: "Build number",
       buildNumberSub: "BP2A.250605.031",
@@ -18145,30 +18143,30 @@ export const enRest = {
           "{{computer}} can't look for phones on the Wi-Fi. Update Android platform-tools there, or use a cable.",
         /** On a Mac: macOS's own names for its Local Network privacy setting, as System Settings shows them in this language. */
         mdns_offMac:
-          "{{computer}} can't look for phones on the Wi-Fi. On that Mac, turn on DougBot in System Settings\u00a0›\u00a0Privacy & Security\u00a0›\u00a0Local Network, then try again.",
+          "{{computer}} can't look for phones on the Wi-Fi. On that Mac, turn on TALOS in System Settings\u00a0›\u00a0Privacy & Security\u00a0›\u00a0Local Network, then try again.",
         same_wifi:
           "Couldn't reach the phone. It's not on the same network as {{computer}}. Put it on the same Wi-Fi and try again.",
         /** On a Mac: macOS's own names for its Local Network privacy setting, as System Settings shows them in this language. */
         same_wifiMac:
-          "Couldn't reach the phone. Put it on the same Wi-Fi as {{computer}}. On that Mac, also turn on DougBot in System Settings\u00a0›\u00a0Privacy & Security\u00a0›\u00a0Local Network.",
+          "Couldn't reach the phone. Put it on the same Wi-Fi as {{computer}}. On that Mac, also turn on TALOS in System Settings\u00a0›\u00a0Privacy & Security\u00a0›\u00a0Local Network.",
         refused: "The phone stopped the pairing. Keep its pairing screen open and try again.",
         refusedCode: "The phone didn't take that code. Check the code and the address, then pair again.",
         timed_out:
           "No phone paired in 2 minutes. If the camera scanned the code or the phone left the Wi-Fi, put it on the same Wi-Fi as {{computer}} and scan from Wireless debugging.",
         /** On a Mac: macOS's own names for its Local Network privacy setting, as System Settings shows them in this language. */
         timed_outMac:
-          "No phone paired in 2 minutes. If the camera scanned the code or the phone left the Wi-Fi, put it on the same Wi-Fi as {{computer}} and scan from Wireless debugging. On that Mac, also turn on DougBot in System Settings\u00a0›\u00a0Privacy & Security\u00a0›\u00a0Local Network.",
+          "No phone paired in 2 minutes. If the camera scanned the code or the phone left the Wi-Fi, put it on the same Wi-Fi as {{computer}} and scan from Wireless debugging. On that Mac, also turn on TALOS in System Settings\u00a0›\u00a0Privacy & Security\u00a0›\u00a0Local Network.",
         outdated:
           "Wi-Fi pairing needs Android 14 or newer with the May 2026 security update. Update the phone, or use a cable.",
         adb_missing: "{{computer}} has no Android platform-tools. Install Android Studio there, then try again.",
-        update: "Wi-Fi pairing needs a newer DougBot on {{computer}}. Update it, then try again.",
+        update: "Wi-Fi pairing needs a newer TALOS on {{computer}}. Update it, then try again.",
         canceled: "The pairing stopped. Try again.",
         failed: "The pairing didn't work. Try again, or use a cable.",
       },
     },
     iphone: {
       title: "Connect an iPhone",
-      lead: "iPhones connect through a Mac, where the DougBot app does the setup.",
+      lead: "iPhones connect through a Mac, where the TALOS app does the setup.",
       mac: "Mac",
       noMac: "Agents can use an iPhone only through a Mac, and none is connected yet.",
       noMacNote: "No Mac? Ask a teammate to connect theirs.",
@@ -18221,10 +18219,10 @@ export const enRest = {
         stillLicense:
           "The fix ran, but Xcode on {{mac}} still waits for its license to be accepted. Try again, or run this in Terminal, it asks for the Mac's password.",
         outdated:
-          "Update the DougBot app on {{mac}} to fix it with one click. Or run this in its Terminal, it asks for the Mac's password.",
+          "Update the TALOS app on {{mac}} to fix it with one click. Or run this in its Terminal, it asks for the Mac's password.",
         follows: "This window moves on by itself once the Mac is done.",
         /** The line macOS's password window shows on the Mac (the runner's own prompt), in its picture here. */
-        window: "DougBot wants to put Xcode in use to connect iPhones.",
+        window: "TALOS wants to put Xcode in use to connect iPhones.",
         /** macOS's default button in that window. */
         ok: "OK",
       },
@@ -18262,7 +18260,7 @@ export const enRest = {
         unlock: "Turned it on and the iPhone restarted? Unlock it. The alert with Turn On shows only after that.",
         /** A Terminal command (`agentes-runner update`) shows under it. */
         outdated:
-          "The DougBot app on {{mac}} is out of date. Update the app, or run this in Terminal if you installed it there.",
+          "The TALOS app on {{mac}} is out of date. Update the app, or run this in Terminal if you installed it there.",
       },
       uiAutomationText: "In Settings\u00a0›\u00a0Developer, after the restart.",
       helperText: "Built and renewed by the Mac every 7 days. A free Apple Account in Xcode is enough.",
@@ -18432,7 +18430,7 @@ export const enRest = {
     reconnectDoneText: "{{name}} is back in {{org}}.",
     deniedTitle: "Not connected",
     denied: "The computer wasn't connected. If it wasn't you who opened it, nobody got access.",
-    home: "Go to DougBot",
+    home: "Go to TALOS",
   },
   /** Integration apps (ADR 0251): programs an admin connects that post in channels as themselves, never as a person. */
   integrations: {
@@ -18442,7 +18440,7 @@ export const enRest = {
     appTip: "{{name}} is an app connected to this workspace. It posts as itself, never as a person.",
     /** The outside person an app passed a message on for (a customer on Discord, say). */
     sender: "from {{sender}}",
-    senderTip: "Written by {{sender}} outside DougBot. {{name}} passed it on.",
+    senderTip: "Written by {{sender}} outside TALOS. {{name}} passed it on.",
     connect: "Connect an app",
     emptyTitle: "No apps yet",
     empty: "A support bot, a form or a monitor posts here as itself, with its own token.",
@@ -18534,7 +18532,7 @@ export const enRest = {
     useIn: {
       row: "Use in Claude or Gemini",
       title: "Use {{name}} in Claude or Gemini",
-      text: "Connect DougBot to your AI app once. Then ask @{{handle}} for tasks from there, and the reply comes back to you.",
+      text: "Connect TALOS to your AI app once. Then ask @{{handle}} for tasks from there, and the reply comes back to you.",
       all: "All AI apps",
     },
     view: {
@@ -18603,13 +18601,13 @@ export const enRest = {
       featured: "Recommended",
       starter: {
         title: "Once connected, try asking:",
-        prompt: "Use DougBot to ask @{{handle}} for a summary of what's in progress, and wait for the reply.",
-        anyAgent: "Use DougBot to list my agents and ask the right one for a summary of what's in progress.",
+        prompt: "Use TALOS to ask @{{handle}} for a summary of what's in progress, and wait for the reply.",
+        anyAgent: "Use TALOS to list my agents and ask the right one for a summary of what's in progress.",
       },
       claude: {
         lead: "claude.ai, Claude Desktop and phone: one connector works everywhere.",
         step1: "Open Customize\u00a0›\u00a0Connectors on claude.ai or Claude Desktop.",
-        step2: "Click + Add, then Add custom connector, name it DougBot, paste the address and click Continue.",
+        step2: "Click + Add, then Add custom connector, name it TALOS, paste the address and click Continue.",
         step3: "Choose Sign in now, click Add and authorize on the page that opens.",
         phone: "It shows on your phone once added on the computer.",
         team: "On Team and Enterprise plans, the Claude organization's Owner adds the connector in Organization settings\u00a0›\u00a0Connectors. Then each person clicks Connect in Customize\u00a0›\u00a0Connectors.",
@@ -18651,9 +18649,9 @@ export const enRest = {
         open: "Open {{place}}.",
         click: "Click {{button}}.",
         clickThen: "Click {{button}}, then {{next}}.",
-        name: "Name it DougBot and paste the address.",
-        nameDescribe: "Name it DougBot and add a description.",
-        nameConnect: "Name it DougBot and click {{button}}.",
+        name: "Name it TALOS and paste the address.",
+        nameDescribe: "Name it TALOS and add a description.",
+        nameConnect: "Name it TALOS and click {{button}}.",
         paste: "Paste the address.",
         pasteIn: "Paste the address into {{field}}.",
         choosePaste: "Choose {{option}} and paste the address.",
@@ -18677,9 +18675,9 @@ export const enRest = {
         reload: "Then type <code>{{command}}</code> in the chat.",
         loginRun: "To sign in, run <code>{{command}}</code>.",
         loginType: "To sign in, type <code>{{command}}</code> in the app.",
-        signIn: "Sign in with your DougBot account on the page that opens.",
+        signIn: "Sign in with your TALOS account on the page that opens.",
         /** {{access}}: the consent page's option, as it reads there. */
-        signInManage: "Sign in with your DougBot account on the page that opens, and pick {{access}}.",
+        signInManage: "Sign in with your TALOS account on the page that opens, and pick {{access}}.",
         /** Grok Bot uses a connected server only once it is attached to the message. */
         mention: "In the chat, type <code>@</code> and pick <code>{{name}}</code>.",
         signInFirst: "The app asks you to sign in the first time you use it.",
@@ -18738,7 +18736,7 @@ export const enRest = {
       canRead: "Read the replies and what agents are doing.",
       canManage: "Create and edit agents, recurring tasks and skills as you. You get a notice of what it creates.",
       never: "Never",
-      neverApprove: "Approve agents' actions. Only people in DougBot give permission.",
+      neverApprove: "Approve agents' actions. Only people in TALOS give permission.",
       neverSettings: "Change settings, members or permissions.",
       neverHidden: "See what you can't see.",
       loopbackWarning:
@@ -18753,7 +18751,7 @@ export const enRest = {
       done: "You can go back to {{app}}.",
       cancelledTitle: "Connection cancelled",
       cancelled: "Nothing was shared.",
-      goHome: "Go to DougBot",
+      goHome: "Go to TALOS",
       language: "Language",
       error: {
         app_desconhecido: "We don't recognize this app",
@@ -19094,7 +19092,7 @@ export const enRest = {
       start: "General",
       developer: "Developer",
       account: "Your account",
-      download: "DougBot apps",
+      download: "TALOS apps",
       general: "General",
       right_hand: "Right hand",
       members: "Members",
@@ -19120,7 +19118,7 @@ export const enRest = {
       portal: "Portal clients",
       companies: "Company requests",
       support: "Support",
-      about: "About DougBot",
+      about: "About TALOS",
       // A personal workspace's names (ADR 0159): General and Members in their own words.
       generalPersonal: "About you",
       /** The phone's AI accounts screen. */
@@ -19161,7 +19159,7 @@ export const enRest = {
       apps: "Ask the agents for tasks from Claude, Cursor and other apps.",
       approvals: "Who decides for you when an agent asks for your approval.",
       portal: "The clients who approve your posts, and the link each one opens.",
-      companies: "Companies that asked for DougBot on the page.",
+      companies: "Companies that asked for TALOS on the page.",
       support: "Who runs this installation, and how to reach them.",
       about: "Who makes it, its license and where its source code is.",
       generalPersonal: "What your agents know about you, and how this workspace works.",
@@ -19170,11 +19168,11 @@ export const enRest = {
       membersPersonal: "Who's here with you.",
       rolesPersonal: "What each person here can do. The owner can do everything.",
       governance: "What agents may do, one switch to stop them, and what they tried.",
-      mcps: "The MCP servers each CLI loads on a computer, and where they come from. Turning one off here counts only in DougBot's turns.",
+      mcps: "The MCP servers each CLI loads on a computer, and where they come from. Turning one off here counts only in TALOS's turns.",
     },
     /**
      * The license's required attribution (AGPL-3.0 section 7(b), see NOTICE): translate it, but keep
-     * "DougBot" and "Codari Global, LLC" and its meaning.
+     * "TALOS" and "Codari Global, LLC" and its meaning.
      */
     support: {
       title: "Reach support",
@@ -19322,11 +19320,11 @@ export const enRest = {
     },
     telemetry: {
       title: "Usage statistics",
-      label: "Send anonymous usage statistics to DougBot",
+      label: "Send anonymous usage statistics to TALOS",
       help: "Counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites.",
       envOff: "Turned off in this server's settings (TELEMETRY=off).",
-      envOffDesktop: "Turned off in the DougBot app on this server's computer (Preferences\u00a0›\u00a0Servers).",
-      envOffHere: "Turned off in the DougBot app on this computer.",
+      envOffDesktop: "Turned off in the TALOS app on this server's computer (Preferences\u00a0›\u00a0Servers).",
+      envOffHere: "Turned off in the TALOS app on this computer.",
       see: "See what is sent",
       dialogTitle: "What is sent",
       dialogText: "Once a day. This is the next report, exactly.",
@@ -19773,7 +19771,7 @@ export const enRest = {
   },
   gallery: {
     title: "Component gallery",
-    subtitle: "Development only: the @dougbot/ui components.",
+    subtitle: "Development only: the @talos/ui components.",
   },
   builtinTools: {
     ask_user: {
@@ -19810,7 +19808,7 @@ export const enRest = {
     },
     product_help: {
       label: "Read the help pages",
-      description: "Looks up how DougBot works in its help pages, to answer questions about the app.",
+      description: "Looks up how TALOS works in its help pages, to answer questions about the app.",
     },
     remember: {
       label: "Remember",
@@ -20307,7 +20305,7 @@ export const enRest = {
     machine: {
       ready: "Ready",
       off: "Off",
-      offHelp: "Whoever connected the computer turns it on here or in the DougBot app on it: Preferences → Tools.",
+      offHelp: "Whoever connected the computer turns it on here or in the TALOS app on it: Preferences → Tools.",
       needsCommand: "Needs a command",
       notReady: "Not ready yet",
       turnOff: "Turn off",
@@ -20687,7 +20685,7 @@ export const enRest = {
     open: "Open plan and billing",
     opening: "Opening…",
     failed: "Couldn't open it now. Try again in a moment.",
-    adminsOnly: "Only the workspace's owners and admins manage its DougBot plan.",
+    adminsOnly: "Only the workspace's owners and admins manage its TALOS plan.",
     seeOptions: "See options",
     people: "People",
     files: "Files",
@@ -20799,7 +20797,7 @@ export const enRest = {
       /** The buttons that turn them on follow. */
       screensOffOne: "Screens are off on {{computer}}.",
       screensMissing: "{{computer}} can't show screens yet. On it:",
-      outdated: "Update DougBot on {{computer}} to see {{name}}'s screen.",
+      outdated: "Update TALOS on {{computer}} to see {{name}}'s screen.",
       noScreen: "{{name}} has no screen to show here",
       noScreenHelp: "Allow the screen or the browser in Tools and access.",
       noComputer: "Choose a computer for {{name}}.",
@@ -20945,7 +20943,7 @@ export const enRest = {
       browser: "Browser",
       screen: "Computer screen",
       terminal: "Terminal",
-      agentes: "DougBot",
+      agentes: "TALOS",
       thinking: "Thinking",
       inside: "{{program}} · {{detail}}",
     },
@@ -21388,7 +21386,7 @@ export const enRest = {
     },
     action: {
       signIn: "Sign in",
-      open: "Open DougBot",
+      open: "Open TALOS",
       latest: "Open the latest version",
       file: "Open the file",
       retry: "Try again",
@@ -21706,7 +21704,7 @@ export const enRest = {
     },
     inviteChecking: "Checking your invitation…",
     inviteOnlyTitle: "By invitation only",
-    inviteOnlyText: "This page is for invited partner developers. Ask whoever runs DougBot for an invitation link.",
+    inviteOnlyText: "This page is for invited partner developers. Ask whoever runs TALOS for an invitation link.",
     inviteUsed: "This invitation was already used",
     inviteInvalid: "This invitation is no longer valid",
     signedInAs: "You signed in as {{email}}.",
@@ -21727,10 +21725,10 @@ export const enRest = {
       step: "Step {{n}} of {{total}}",
       welcome: {
         title: "Welcome to the team, partner developer",
-        text: "Here you tell a DougBot problem and {{name}}, a coding agent, fixes it in the official repository while you watch.",
+        text: "Here you tell a TALOS problem and {{name}}, a coding agent, fixes it in the official repository while you watch.",
         p1: "It makes a branch, fixes it, runs the tests and opens the pull request in your name.",
         p2: "You don't need to clone anything or have access to the code.",
-        p3: "Merging stays with DougBot's owner, after a review.",
+        p3: "Merging stays with TALOS's owner, after a review.",
       },
       tell: {
         title: "Tell it the fastest way",
@@ -21767,7 +21765,7 @@ export const enRest = {
     mark: "Beta",
     open: "Send feedback",
     ask: "What was missing, broke or got in your way?",
-    goesCloud: "What you write goes by email to the DougBot team.",
+    goesCloud: "What you write goes by email to the TALOS team.",
     goesServer: "What you write goes by email to whoever runs this server.",
     placeholder: "Write it your way",
     /** The last entry of a right-click menu: it opens this form about what was clicked. */
@@ -21805,7 +21803,7 @@ export const enRest = {
       /** The row's name for screen readers. */
       group: "Report about the app",
       ready: "<b>Report ready</b>: {{summary}}",
-      goesCloud: "Goes in your name to the DougBot team",
+      goesCloud: "Goes in your name to the TALOS team",
       goesServer: "Goes in your name to whoever runs this server",
       see: "See the report",
       hide: "Close the report",
@@ -21813,7 +21811,7 @@ export const enRest = {
       notNow: "Not now",
       /** Under the opened report. */
       answer: "The answer comes to your email.",
-      sentCloud: "<b>Report sent</b> to the DougBot team",
+      sentCloud: "<b>Report sent</b> to the TALOS team",
       sentServer: "<b>Report sent</b> to whoever runs this server",
       /** It went with the reply: the person chose Always send. */
       sentAuto: "<b>Report sent without asking</b>: {{summary}}",
@@ -21825,10 +21823,10 @@ export const enRest = {
   },
   /** The approval portal (ADR 9001): the board where a team follows what its clients approve. */
   mediaGen: {
-    /** Its media goes through dougbot.app, which this server couldn't reach. */
+    /** Its media goes through talos.app, which this server couldn't reach. */
     unreached: {
-      title: "We couldn't talk to dougbot.app",
-      text: "Making images and videos goes through dougbot.app. Check this server's access to https://dougbot.app (port 443) and try again.",
+      title: "We couldn't talk to talos.app",
+      text: "Making images and videos goes through talos.app. Check this server's access to https://talos.app (port 443) and try again.",
     },
     off: {
       title: "Media isn't set up here",
@@ -24738,7 +24736,7 @@ export const enRest = {
     join: {
       title: "Join an outside meeting",
       description:
-        "DougBot Notes joins in plain sight and only listens. It says so in the call's chat, with <code>notes stop</code>, before transcribing, and puts the minutes and the full transcript in the Drive at the end.",
+        "TALOS Notes joins in plain sight and only listens. It says so in the call's chat, with <code>notes stop</code>, before transcribing, and puts the minutes and the full transcript in the Drive at the end.",
       url: "Meeting link (Google Meet or Microsoft Teams)",
       name: "Meeting title (optional)",
       namePlaceholder: "E.g. Product sync",
@@ -24796,8 +24794,8 @@ export const enRest = {
       join: "Join a meeting",
       displayName: "Name shown in the meeting",
       displayNameHint: "No parentheses, so it works with Teams.",
-      logo: "DougBot's official logo on camera (1 FPS)",
-      logoHint: "Shows DougBot's official icon on the call's tile, even when it joins as a guest.",
+      logo: "TALOS's official logo on camera (1 FPS)",
+      logoHint: "Shows TALOS's official icon on the call's tile, even when it joins as a guest.",
       on: "On",
       off: "Off",
       speech: "Transcription (STT)",
@@ -24827,7 +24825,7 @@ export const enRest = {
       due: "Due: {{when}}",
       today: "Today",
       tomorrow: "Tomorrow",
-      internalCalendar: "DougBot Calendar",
+      internalCalendar: "TALOS Calendar",
       autoJoinMode: {
         manual: "Only when I ask",
         ask_before: "Ask first",
@@ -25029,7 +25027,7 @@ export const enRest = {
     clearsAt: "Clears at {{time}}",
     clearsOn: "Clears {{when}}",
     help: {
-      auto: "Online while DougBot is open.",
+      auto: "Online while TALOS is open.",
       away: "Out for a while: people know answers may take time.",
       busy: "Everyone sees it's better not to interrupt right now.",
       out: "Away from work (vacation, a day off): everyone sees it until your status clears.",
@@ -25871,7 +25869,7 @@ export const enRest = {
         commentIssue: "{{who}} commented on issue #{{number}} ({{repo}}) on GitHub",
         commentDiscussion: "{{who}} commented on discussion #{{number}} ({{repo}}) on GitHub",
         /** A new pull request, issue or discussion that names the app. */
-        opened: "{{who}} called the DougBot app in #{{number}} ({{repo}}) on GitHub",
+        opened: "{{who}} called the TALOS app in #{{number}} ({{repo}}) on GitHub",
         reviewed: "{{who}} reviewed PR #{{number}} ({{repo}}) on GitHub",
         approved: "{{who}} approved PR #{{number}} ({{repo}}) on GitHub",
         changes: "{{who}} asked for changes on PR #{{number}} ({{repo}}) on GitHub",
@@ -26451,7 +26449,7 @@ export const enRest = {
       no_ai_plan_unattended:
         "I didn't answer: the request didn't come from a person, and the workspace's plan serves only its owner.",
       no_ai_runner_outdated: "I can't answer now: the program on my plan's computer needs an update.",
-      no_ai_plan_tools: "I stopped before answering: my plan's AI on that computer didn't stay within DougBot's tools.",
+      no_ai_plan_tools: "I stopped before answering: my plan's AI on that computer didn't stay within TALOS's tools.",
       no_ai_model_limit: "I can't answer now: {{model}} reached its own limit on my plan.",
       no_ai_model_region:
         "I can't answer: {{model}} needs the Global region on in OpenCode (Settings\u00a0›\u00a0Privacy).",
@@ -26466,8 +26464,7 @@ export const enRest = {
         "I can't answer: OpenCode Go isn't active on my key's OpenCode account. Check the Go subscription in OpenCode, or connect a key from the account that has it.",
       no_ai_commands_off: "I can't answer now: commands are turned off on my plan's computer.",
       no_ai_cli_missing: "I can't answer yet: my AI's program isn't installed on my computer.",
-      no_ai_plan_hold:
-        "I kept your message. I'll answer here once the workspace has a DougBot plan and an AI connected.",
+      no_ai_plan_hold: "I kept your message. I'll answer here once the workspace has a TALOS plan and an AI connected.",
       no_ai_no_computer: "I can't answer yet: my AI needs a computer and I have none.",
       /** Where the server took a sign-in or a key out of the team's right hand's reply, in place of it. */
       redacted: "[removed: it looked like a sign-in or a key]",
@@ -26556,7 +26553,7 @@ export const enRest = {
     reload: "Reload",
     search: "Search or ask…",
     look: "Right click",
-    lookOurs: "DougBot",
+    lookOurs: "TALOS",
     lookSystem: "System",
     markRead: "Mark as read",
     muteChannel: "Mute group",
@@ -26803,13 +26800,13 @@ export const enRest = {
   hosting: {
     title: "Where does your workspace live?",
     recommended: "Recommended",
-    /** The quiet way to sign in on DougBot's own server, for who has an account there: never a sign-up. */
+    /** The quiet way to sign in on TALOS's own server, for who has an account there: never a sign-up. */
     haveAccount: "I already have an account on {{host}}",
     own: {
       address: "Server address",
       connect: "Connect",
       invalid: "That isn't an address. Write it as in the browser, for example agentes.example.com.",
-      unreachable: "We didn't find DougBot at {{host}}. Check the address and that the server is on.",
+      unreachable: "We didn't find TALOS at {{host}}. Check the address and that the server is on.",
       none: "Don't have one yet?",
       noneLink: "See how to get yours, free",
     },
@@ -26914,24 +26911,24 @@ export const enRest = {
   },
   serverOutdated: {
     label: "New server version",
-    title: "There's a new version of DougBot for this server: {{version}}.",
+    title: "There's a new version of TALOS for this server: {{version}}.",
     sub: "Update it to get what's new.",
     howTo: "How to update",
     hide: "Hide for now",
     dialogTitle: "Update this server",
     fromTo: "From {{from}} to {{to}}",
-    run: 'On the server, in DougBot\'s folder (the one with docker-compose.yml and .env), run the command below. If it answers "permission denied", put `sudo` before each `docker compose`.',
-    /** A server held on a version by DOUGBOT_IMAGE: the command takes that line out of .env before updating. */
+    run: 'On the server, in TALOS\'s folder (the one with docker-compose.yml and .env), run the command below. If it answers "permission denied", put `sudo` before each `docker compose`.',
+    /** A server held on a version by TALOS_IMAGE: the command takes that line out of .env before updating. */
     runPinned:
-      'This server is held on a version (`DOUGBOT_IMAGE` in .env). If it answers "permission denied", put `sudo` before the `sed` and before each `docker compose`. In DougBot\'s folder, this takes that line out and updates:',
+      'This server is held on a version (`TALOS_IMAGE` in .env). If it answers "permission denied", put `sudo` before the `sed` and before each `docker compose`. In TALOS\'s folder, this takes that line out and updates:',
     kept: "Your settings stay in .env, and nothing is lost.",
     news: "What's new",
     guide: "Full guide",
   },
   /** Only inside the older (Tauri) desktop app on a Mac: the new app is out, and it needs macOS 13 (doug-0104). */
   macAppOutdated: {
-    label: "New DougBot app",
-    title: "There's a new DougBot app for your Mac: {{version}}.",
+    label: "New TALOS app",
+    title: "There's a new TALOS app for your Mac: {{version}}.",
     sub: "It needs macOS 13 or later. This one keeps working on your Mac as it is.",
     download: "See the download",
     hide: "Hide for now",
@@ -27060,7 +27057,7 @@ export const enRest = {
     houseInstructions:
       "Runs with the Doug team's instructions, which stay protected. What you write here is added to them.",
     savedToast: "{{name}}'s changes saved.",
-    builtinName: "DougBot",
+    builtinName: "TALOS",
     builtinNote: "built-in permissions",
     connectHint: "Connect services",
     subtitle: "{{role}} · owned by <b>{{owner}}</b> · {{model}} {{key}}",
@@ -27186,7 +27183,7 @@ export const enRest = {
     },
     unavailable: "The reserve AI isn't available here.",
     /** What answered, in the "Answered with …" line under the reply (`standInVia`). */
-    via: "DougBot's reserve AI",
+    via: "TALOS's reserve AI",
   },
   reactions: {
     react: "React",
@@ -27199,12 +27196,12 @@ export const enRest = {
   photo: {
     agent: {
       title: "Photo",
-      help: "A real photo in place of the drawn bot. With no photo, the DougBot avatar stays.",
+      help: "A real photo in place of the drawn bot. With no photo, the TALOS avatar stays.",
       dialogTitle: "Agent's photo",
       send: "Upload photo",
-      useBot: "Use the DougBot avatar",
+      useBot: "Use the TALOS avatar",
       saved: "Agent's photo updated.",
-      removed: "The agent is back to the DougBot avatar.",
+      removed: "The agent is back to the TALOS avatar.",
     },
     label: "Photo",
     change: "Change photo",
@@ -27257,8 +27254,8 @@ export const enRest = {
   limits: {
     members: {
       full: "This workspace has {{members}} of {{limit}} people.",
-      fullOne: "This workspace's DougBot plan fits 1 person.",
-      fullAdmin: "To bring more people in, see the DougBot plan's options.",
+      fullOne: "This workspace's TALOS plan fits 1 person.",
+      fullAdmin: "To bring more people in, see the TALOS plan's options.",
       fullMember: "Ask whoever runs the workspace to make room.",
       /** To whoever manages billing, below the plan's top. "Plan and billing" is the section in Settings. */
       fullAddSeat: "Every paid seat is taken. Add a seat in Plan and billing.",
@@ -27281,7 +27278,7 @@ export const enRest = {
       meter: "You've used {{used}} of {{limit}}.",
       near: "You've used {{used}} of {{limit}}. Uploads pause at the limit, and nothing is deleted.",
       full: "Uploads paused at {{limit}}. Nothing was deleted.",
-      fullAdmin: "Change the DougBot plan, delete files you no longer use, or connect your own bucket.",
+      fullAdmin: "Change the TALOS plan, delete files you no longer use, or connect your own bucket.",
       dailyFull: "Today's uploads reached {{limit}}. You can upload again in a few hours.",
       connectBucket: "Connect a bucket",
     },
@@ -27328,7 +27325,7 @@ export const enRest = {
       /** Drawn large over the sky: the word itself, in capitals. */
       word: "BETA",
       title: "You're early. We're glad.",
-      text: "DougBot is in beta: you can already do real work with it, and we're still polishing.",
+      text: "TALOS is in beta: you can already do real work with it, and we're still polishing.",
       weekly: {
         title: "It gets better every week",
         text: "New things and fixes come out all the time.",
@@ -27383,8 +27380,8 @@ export const enRest = {
       computer: "From this computer",
       project: "From the project",
       empty: "No server in {{file}}.",
-      builtIn: "From DougBot",
-      builtInNote: "Its own tools, the browser and the computer join every DougBot turn, with no file.",
+      builtIn: "From TALOS",
+      builtInNote: "Its own tools, the browser and the computer join every TALOS turn, with no file.",
     },
     status: {
       connected: "Connected",
@@ -27396,14 +27393,14 @@ export const enRest = {
     },
     signIn: "Sign in",
     seeError: "See the error",
-    toggle: "Use {{name}} in DougBot's turns",
+    toggle: "Use {{name}} in TALOS's turns",
     onOwnerOnly: "Only whoever connected this computer turns it back on.",
     state: {
       none: "No computer is connected to this workspace yet.",
       connect: "See the computers",
       offline: "{{name}} is offline. This is the last list it sent.",
       offlineEmpty: "{{name}} is offline. Its list shows here once it's back.",
-      outdated: "Update the DougBot app on {{name}} to see its CLIs' servers.",
+      outdated: "Update the TALOS app on {{name}} to see its CLIs' servers.",
       systemMode: "{{name}} runs each agent as a user of its own, so each agent's CLI servers stay on the computer.",
       error: "Couldn't read the list from {{name}}.",
       readOnly: "Only whoever connected {{name}} adds or removes its servers.",
@@ -27458,7 +27455,7 @@ export const enRest = {
     removeDialog: {
       title: "Remove {{name}}?",
       description:
-        "It leaves the file of each chosen CLI on {{computer}}. The CLI stops loading it everywhere, not only in DougBot.",
+        "It leaves the file of each chosen CLI on {{computer}}. The CLI stops loading it everywhere, not only in TALOS.",
       engines: "Remove from",
       removing: "Removing…",
       someFailed: "Not removed everywhere. See each CLI below.",
@@ -27490,7 +27487,7 @@ export const enRest = {
       valueGroup: "{{name}}: version {{group}}",
       argsGroup: "Hidden arguments: version {{group}}",
       queryGroup: "Address parameters: version {{group}}",
-      turnMixed: "In DougBot turns: on in {{on}}, off in {{off}}.",
+      turnMixed: "In TALOS turns: on in {{on}}, off in {{off}}.",
       copyFrom: "Use config from",
       localOnly: "Secrets are copied directly on {{computer}} and never pass through the server.",
       sync: "Match the other CLIs",
@@ -27501,7 +27498,7 @@ export const enRest = {
       failed: "Not matched",
     },
     fromComputer: "CLI MCP servers",
-    fromComputerSub: "What its coding CLIs load, and which DougBot uses",
+    fromComputerSub: "What its coding CLIs load, and which TALOS uses",
   },
   /** AI governance (docs/adr/doug-0152-auditable-ai-governance.md, part 2): Inventário, Revisões, Incidentes. Loosely typed: see `ai-gov.ts`. */
   aiGov: aiGovEn as unknown as LooseWords,

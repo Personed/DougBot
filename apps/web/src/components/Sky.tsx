@@ -1,6 +1,6 @@
-import type { Agent, Message } from "@dougbot/client";
-import { useOverview } from "@dougbot/client";
-import { joinNames, whenAt } from "@dougbot/client/lib/format";
+import type { Agent, Message } from "@talos/client";
+import { useOverview } from "@talos/client";
+import { joinNames, whenAt } from "@talos/client/lib/format";
 import {
   type AgentColor,
   agentGradient,
@@ -30,7 +30,7 @@ import {
   starAt,
   workspaceInk,
   workspaceTones,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -72,7 +72,7 @@ export const botColorOf = (
     ),
   ) as AgentColor;
 
-/** A chart's color (`ChartAccent`): the agent's tones with the pixel art, its bot's own color in DougBot. */
+/** A chart's color (`ChartAccent`): the agent's tones with the pixel art, its bot's own color in TALOS. */
 export const chartColorOf = (agent: Parameters<typeof botColorOf>[0]): AgentColor =>
   PIXEL_ART ? colorOf(agent) : botColorOf(agent);
 
@@ -433,7 +433,7 @@ export function ImageSky({ color }: { color: AgentColor }) {
 
 /**
  * The top of a card where an agent waits on a person (question, approval): a light drift in its color with the pixel
- * art, a soft lime light falling from the card's top in DougBot (`data-glow`, components.css; no pixels, the owner,
+ * art, a soft lime light falling from the card's top in TALOS (`data-glow`, components.css; no pixels, the owner,
  * 27 November 2026).
  */
 export function CardSky({ color }: { color: AgentColor }) {
@@ -591,7 +591,7 @@ const WORKSPACE_SKY_PX = 4;
 /**
  * The workspace's sky behind its header (the sidebar's top) and, in the Mac app, the title bar above it as one
  * sky: the Cloud's is day with pixel clouds drifting by, a server of one's own the same sky at dusk with a few
- * stars (`@dougbot/ui` sky/workspace). Both parts read one field over their joint height and the same clouds
+ * stars (`@talos/ui` sky/workspace). Both parts read one field over their joint height and the same clouds
  * and stars (from the clock), so they meet without a seam.
  */
 export function WorkspaceSky({ part, rail = false }: { part: "bar" | "side"; rail?: boolean }) {

@@ -1,3 +1,4 @@
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   bugInviteUrl,
   bugReportDesk,
@@ -5,8 +6,7 @@ import {
   listBugInvites,
   listDeskPulls,
   revokeBugInvite,
-} from "@dougbot/engine/bug-reports";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/bug-reports";
 import { apiError, errorResponse } from "../http/errors";
 import { body, json } from "../routes/app/context";
 import type { OperatorDeps } from "./app";

@@ -1,7 +1,11 @@
-import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { afterAll, afterEach, describe, expect, setSystemTime, test } from "bun:test";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
+
+// Exactly one hour old stays "há 1 h": a run just after midnight must not turn it into yesterday.
+setSystemTime(new Date("2026-06-15T12:00:00Z"));
+afterAll(() => setSystemTime());
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, fakePortalOf, ORG_ID, seedState } from "./fake-api";

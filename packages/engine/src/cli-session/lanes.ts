@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, rowsOf, schema, sql } from "@talos/db";
 import { enqueue } from "../outbox";
 import { addRunStep } from "../runs";
 

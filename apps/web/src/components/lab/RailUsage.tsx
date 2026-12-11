@@ -6,11 +6,11 @@
  * is left, its pace and when it renews; an AI that tells no windows says so) and Doug Wallet's credits where the
  * server has the wallet (the Mídia credits on a server from before it); a click opens Configurações › Uso. Nothing shows while nothing is connected.
  */
-import type { Credential, PlanUsage } from "@dougbot/client";
-import { useAiAccounts, useCredentials, useMediaOverview, useWallet } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { providerLabel } from "@dougbot/client/lib/providers";
-import { Icon, type PlanLevel, Popover, planState, planWindows, useHoverCard } from "@dougbot/ui";
+import type { Credential, PlanUsage } from "@talos/client";
+import { useAiAccounts, useCredentials, useMediaOverview, useWallet } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { providerLabel } from "@talos/client/lib/providers";
+import { Icon, type PlanLevel, Popover, planState, planWindows, useHoverCard } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -53,7 +53,7 @@ export interface AiRow {
 const leftOf = (used: number) => Math.max(0, Math.round(100 - used));
 
 /**
- * As the lab draws it (dougbot-079 `usageTone`): the arc is what is left of a window, so a fresh plan is a full green
+ * As the lab draws it (talos-079 `usageTone`): the arc is what is left of a window, so a fresh plan is a full green
  * ring; amber under 30% left, red under 10% left or at the limit.
  */
 function ringLevel(used: number, limited = false): PlanLevel {

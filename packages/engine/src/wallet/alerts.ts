@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, or, schema } from "@dougbot/db";
+import { and, eq, isNotNull, isNull, or, schema } from "@talos/db";
 import { adminsOf } from "../notification-producers";
 import { type NotificationDeps, notify, resolveNotifications } from "../notifications";
 

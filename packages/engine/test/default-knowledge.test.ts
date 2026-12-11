@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import { schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
+import { systemText } from "@talos/providers";
 import {
   createJobHandlers,
   DEFAULT_KNOWLEDGE,
@@ -182,7 +182,7 @@ describe("the skill tools", () => {
     const [loaded, file, update] = await toolResults();
     expect(loaded).toMatchObject({ name: "load_skill", isError: false });
     expect(loaded?.content).toContain('Built-in knowledge "web-scraping" loaded.');
-    expect(loaded?.content).toContain("## Integração com o DougBot");
+    expect(loaded?.content).toContain("## Integração com o TALOS");
     // The model reads the whole guide, its last part included.
     const sent = f.provider.calls
       .flatMap((c) => c.request.messages.flatMap((m) => (typeof m.content === "string" ? [] : m.content)))

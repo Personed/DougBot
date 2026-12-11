@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, lt, ne, rowsOf, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, lt, ne, rowsOf, schema, sql } from "@talos/db";
 import { queueReviewIfDue } from "./review";
 
 export type AgentCliSession = typeof schema.agentCliSessions.$inferSelect;

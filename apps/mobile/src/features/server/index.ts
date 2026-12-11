@@ -1,4 +1,4 @@
-import { isTailnet, needsHttps, type ServerProblem } from "@dougbot/client/lib/server";
+import { isTailnet, needsHttps, type ServerProblem } from "@talos/client/lib/server";
 import type { TFunction } from "i18next";
 import { signOutOf } from "@/features/account";
 import { signInOneTime } from "@/lib/auth";

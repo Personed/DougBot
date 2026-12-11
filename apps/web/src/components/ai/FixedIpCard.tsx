@@ -1,7 +1,7 @@
-import type { FixedIp } from "@dougbot/client";
-import { useFixedIp, useSetFixedIp } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Card, CardFooter, CardHeader, List, Switch } from "@dougbot/ui";
+import type { FixedIp } from "@talos/client";
+import { useFixedIp, useSetFixedIp } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Card, CardFooter, CardHeader, List, Switch } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

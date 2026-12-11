@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, schema } from "@dougbot/db";
+import { and, type Executor, eq, inArray, schema } from "@talos/db";
 import { taskRequester } from "./machine-tasks";
 import { getMessage } from "./messages";
 import { onceInListing } from "./tools/listing-memo";

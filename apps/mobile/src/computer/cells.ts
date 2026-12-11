@@ -4,10 +4,10 @@ import {
   type ComputerState,
   drawComputer,
   type PortraitKind,
-} from "@dougbot/ui/computer/portrait";
+} from "@talos/ui/computer/portrait";
 
 /**
- * A computer portrait (the shared engine, `@dougbot/ui/computer/portrait`) recorded as pixel cells so
+ * A computer portrait (the shared engine, `@talos/ui/computer/portrait`) recorded as pixel cells so
  * a Skia canvas can replay it (./ComputerPortrait.tsx). Pure TypeScript: no React Native, no Skia, so it
  * runs in `bun test`.
  *

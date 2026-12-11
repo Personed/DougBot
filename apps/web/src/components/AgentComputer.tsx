@@ -1,5 +1,5 @@
-import type { Agent, ComputerTarget, Machine } from "@dougbot/client";
-import { useAgents, useComputer, useComputerSetup, useMachines, useSetComputerTarget } from "@dougbot/client";
+import type { Agent, ComputerTarget, Machine } from "@talos/client";
+import { useAgents, useComputer, useComputerSetup, useMachines, useSetComputerTarget } from "@talos/client";
 import {
   type NoComputer,
   noComputerChoice,
@@ -8,12 +8,12 @@ import {
   setupPortrait,
   setupView,
   WORKSPACE_COMPUTER_KIND,
-} from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { computerKind, computerState, folderName, foldersOfAgent, machineTitle } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/computer";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { computerKind, computerState, folderName, foldersOfAgent, machineTitle } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Card,
   CardHeader,
@@ -24,7 +24,7 @@ import {
   List,
   Select,
   type SelectOption,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

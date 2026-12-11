@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeApprovalPortal } from "@dougbot/adapters";
+import { createFakeApprovalPortal } from "@talos/adapters";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 // A client's production board and its private finance (ADR 9001 §21): the finance lists and their cards reach an

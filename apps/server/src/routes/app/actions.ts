@@ -1,7 +1,7 @@
-import { agentWorkForViewer } from "@dougbot/engine/agent-for-you";
-import { redoAgentAction, undoAgentAction, undoMessageActions } from "@dougbot/engine/agent-undo";
-import { askWorkspaceAction, decideWorkspaceAction, getWorkspaceActionCard } from "@dougbot/engine/workspace-actions";
 import { createRoute, z } from "@hono/zod-openapi";
+import { agentWorkForViewer } from "@talos/engine/agent-for-you";
+import { redoAgentAction, undoAgentAction, undoMessageActions } from "@talos/engine/agent-undo";
+import { askWorkspaceAction, decideWorkspaceAction, getWorkspaceActionCard } from "@talos/engine/workspace-actions";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 import { AgentAction } from "./schemas";
 

@@ -1,7 +1,7 @@
-import { stepPermissions } from "@dougbot/client/lib/home";
-import { mayConnectAi } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { stepPermissions } from "@talos/client/lib/home";
+import { mayConnectAi } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 

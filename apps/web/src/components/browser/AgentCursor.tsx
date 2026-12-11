@@ -8,8 +8,8 @@ import {
   glidePoint,
   glideStart,
   pointerAtRest,
-} from "@dougbot/client";
-import { gradientOf } from "@dougbot/ui";
+} from "@talos/client";
+import { gradientOf } from "@talos/ui";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -24,7 +24,7 @@ interface AgentCursorProps {
 }
 
 /**
- * The agent's cursor over the picture of its page (ADR 0040 §7.2): a clean arrow in the agent's color (DougBot: no pixel art) carrying
+ * The agent's cursor over the picture of its page (ADR 0040 §7.2): a clean arrow in the agent's color (TALOS: no pixel art) carrying
  * its avatar and name, going to each point the computer says as the gesture starts, dimmed where it rests after a
  * quiet while (a gesture already over when shown is placed there at once). The page has no pointer of
  * its own (the agent's input goes straight to it), so this is drawn here, the same size whatever the picture's

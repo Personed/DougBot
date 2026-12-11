@@ -1,4 +1,4 @@
-import { Button, Logo } from "@dougbot/ui";
+import { Button, Logo } from "@talos/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { portalActions, portalFiles, readPortal } from "./client-portal/api";
 import { ClientPortalApp } from "./client-portal/ClientPortalApp";

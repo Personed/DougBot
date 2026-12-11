@@ -1,5 +1,5 @@
-import { type BillingFrom, useApi } from "@dougbot/client";
-import { Button, type ButtonProps } from "@dougbot/ui";
+import { type BillingFrom, useApi } from "@talos/client";
+import { Button, type ButtonProps } from "@talos/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";

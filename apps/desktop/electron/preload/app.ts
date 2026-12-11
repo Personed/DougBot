@@ -41,5 +41,5 @@ if (label && Object.hasOwn(WINDOW_COMMANDS, label)) {
     if (typeof width === "number" && typeof height === "number") ipcRenderer.send(CHANNELS.resize, width, height);
   };
 
-  contextBridge.exposeInMainWorld("__dougbotElectron", Object.freeze({ window: label, invoke, on, resize }));
+  contextBridge.exposeInMainWorld("__talosElectron", Object.freeze({ window: label, invoke, on, resize }));
 }

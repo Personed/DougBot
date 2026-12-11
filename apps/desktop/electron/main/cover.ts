@@ -47,9 +47,9 @@ export const FADE_MS = 260;
 export const FADE_LONG_MS = 600;
 /** A workspace switch's words count for the page load that follows them within this. */
 export const NOTE_FRESH_MS = 10_000;
-/** The DougBot ground (`--db-palco`, packages/ui dougbot-tokens.css), before the cover's page paints. */
+/** The TALOS ground (`--db-palco`, packages/ui talos-tokens.css), before the cover's page paints. */
 export const SKY = "#0a0a0a";
-/** The person's theme in DougBot ("light", "dark" or "system"), as the site said it the last time it painted (`page_ready`): the window's ground and the cover follow it from the next opening, not only the system's. */
+/** The person's theme in TALOS ("light", "dark" or "system"), as the site said it the last time it painted (`page_ready`): the window's ground and the cover follow it from the next opening, not only the system's. */
 export const THEME_FILE = "theme";
 export { PENDING_FILE };
 
@@ -103,7 +103,7 @@ export function rememberTheme(theme: unknown, dir: string = appConfigDir()): voi
 }
 
 /** The window's ground before a page paints: the site's own background, never the web view's white. */
-export const backdrop = (dark: boolean): string => (dark ? "#0a0a09" : "#f8f8f6");
+export const backdrop = (dark: boolean): string => (dark ? "#050505" : "#FAFAFA");
 
 /** The ground for the person's theme, else the system's. */
 export function ground(systemDark: boolean, dir?: string): string {

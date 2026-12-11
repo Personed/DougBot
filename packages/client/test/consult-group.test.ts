@@ -533,7 +533,7 @@ describe("a consulted agent's words its asker passes on (relayedAnswers)", () =>
     expect(relayOf(rows)).toEqual({ relayed: ["a1", "a2"], relays: [], standIns: [["a1", "q1"]] });
   });
 
-  test("what the consulted run posts for the person stays: a request, a file, or DougBot cards", () => {
+  test("what the consulted run posts for the person stays: a request, a file, or TALOS cards", () => {
     const kept = [
       row("q", "atlas", "atlas-run", { question: { id: "aq" } }),
       row("ap", "atlas", "atlas-run", { approvalId: "ap1" }),

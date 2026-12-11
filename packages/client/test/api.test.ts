@@ -445,18 +445,18 @@ describe("HTTP client: drive, storage, issues, routines, calendar, custom MCP, i
   test("the desktop app's newest build: the server's own, else the cloud server's, asked without the cookie", async () => {
     const release = {
       version: "0.6.0",
-      url: "https://dougbot.app/api/desktop/download/0.6.0/agentes_0.6.0_x64-setup.exe",
+      url: "https://talos.app/api/desktop/download/0.6.0/agentes_0.6.0_x64-setup.exe",
       sha256: "ab",
       publishedAt: "t",
     };
     const { fetch, calls } = fakeFetch({
-      "GET https://dougbot.app/api/desktop/latest?target=windows&arch=x64": { status: 200, body: release },
+      "GET https://talos.app/api/desktop/latest?target=windows&arch=x64": { status: 200, body: release },
     });
     const api = createHttpApi({ fetch });
     expect(await api.machines.desktopLatest("windows", "x64")).toEqual(release);
     expect(calls.map((c) => [c.url, c.init.credentials])).toEqual([
       ["/api/desktop/latest?target=windows&arch=x64", "same-origin"],
-      ["https://dougbot.app/api/desktop/latest?target=windows&arch=x64", "omit"],
+      ["https://talos.app/api/desktop/latest?target=windows&arch=x64", "omit"],
     ]);
   });
 

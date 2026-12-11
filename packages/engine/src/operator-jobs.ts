@@ -1,4 +1,4 @@
-import { and, asc, count, type Database, desc, eq, gte, lt, or, type SQL, schema, sql } from "@dougbot/db";
+import { and, asc, count, type Database, desc, eq, gte, lt, or, type SQL, schema, sql } from "@talos/db";
 import { decodeCursor, encodeCursor } from "./cursor";
 import { ValidationError } from "./errors";
 import {

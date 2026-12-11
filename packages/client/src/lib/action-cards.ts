@@ -289,7 +289,7 @@ export function meetingCardOf(meta: Record<string, unknown> | null | undefined):
     platform: raw.platform === "microsoft_teams" ? "microsoft_teams" : "google_meet",
     urlLabel: raw.urlLabel,
     title: typeof raw.title === "string" ? raw.title : null,
-    displayName: typeof raw.displayName === "string" ? raw.displayName : "DougBot Notes",
+    displayName: typeof raw.displayName === "string" ? raw.displayName : "TALOS Notes",
   };
 }
 

@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@talos/adapters";
 import { getAgentCached } from "../agents";
 import { CONTACT_STEP_PROPS, MAX_PLAN_STEPS, wrapPage } from "../browser/tools";
 import { BROWSER_SCOPE } from "../browser/types";
@@ -125,7 +125,7 @@ const NO_JUDGE: Judge = {
 
 /** What every description says: whose browser it is, and what that asks of the agent. */
 const WHOSE =
-  "The browser of the person you work for in this run, in their own Chrome beside their DougBot panel, signed in to their accounts. They see every step and can stop you at any time. When their message came from that panel, or they ask you to do something in their browser or on a site where they are signed in, this is the browser for the web work: open the site here (an `open` step navigates the tab beside their panel), read it, fill it, click it. Your own browser is only for background reading nobody asked to watch. Never pay, send something to other people, delete or publish there without their clear yes in this conversation first. Passwords are never typed: they sign in themselves. At a sign-in, a code, a captcha or anything only they can do, hand them the tab with person_browser_hand_over and go on when they tap Continuar.";
+  "The browser of the person you work for in this run, in their own Chrome beside their TALOS panel, signed in to their accounts. They see every step and can stop you at any time. When their message came from that panel, or they ask you to do something in their browser or on a site where they are signed in, this is the browser for the web work: open the site here (an `open` step navigates the tab beside their panel), read it, fill it, click it. Your own browser is only for background reading nobody asked to watch. Never pay, send something to other people, delete or publish there without their clear yes in this conversation first. Passwords are never typed: they sign in themselves. At a sign-in, a code, a captcha or anything only they can do, hand them the tab with person_browser_hand_over and go on when they tap Continuar.";
 
 const MODE_APPROVE =
   "The person's panel is in \"Aprovar envios\": the step that can't be undone (a form's submit, send, pay, buy, delete, publish, Enter that sends a form) waits for their Aprovar in the panel, up to about three minutes. Plan the whole task anyway; if they say no, that step fails and says so: don't try it again, ask them in the chat.";
@@ -135,7 +135,7 @@ const MODE_AUTO =
 /**
  * The person's own browser as tools (docs/adr/doug-0079-person-browser.md): `person_browser_read` and
  * `person_browser_do` (plans on the screen layer, ADR 0054), under `browser:use`. Offered only in a run a person is
- * behind, and only while that person's DougBot panel is open in their Chrome (`tabLinkOf`); the first call asks them
+ * behind, and only while that person's TALOS panel is open in their Chrome (`tabLinkOf`); the first call asks them
  * there ("Ana quer usar suas abas"), and Parar ends it. The page reaches the model only as untrusted content.
  */
 export function createPersonBrowserToolSource(deps: PersonBrowserDeps): ToolSource {
@@ -167,7 +167,7 @@ export function createPersonBrowserToolSource(deps: PersonBrowserDeps): ToolSour
     if (!link) {
       return {
         ok: false,
-        text: "The person's DougBot panel isn't open in their Chrome now. Use your own browser, or ask them to open the panel (the DougBot button in Chrome's toolbar).",
+        text: "The person's TALOS panel isn't open in their Chrome now. Use your own browser, or ask them to open the panel (the TALOS button in Chrome's toolbar).",
       };
     }
     const agent = await getAgentCached(ctx.db, ctx.orgId, ctx.agentId);
@@ -185,7 +185,7 @@ export function createPersonBrowserToolSource(deps: PersonBrowserDeps): ToolSour
         if (error instanceof TabLinkError && error.code === "timeout") {
           return {
             ok: false,
-            text: "You asked to use the person's browser and they didn't answer in two minutes. Say in the chat what you'd do there, and ask them to tap Permitir in the DougBot panel.",
+            text: "You asked to use the person's browser and they didn't answer in two minutes. Say in the chat what you'd do there, and ask them to tap Permitir in the TALOS panel.",
           };
         }
         return {
@@ -431,7 +431,7 @@ export function createPersonBrowserToolSource(deps: PersonBrowserDeps): ToolSour
         }
         if (!reply.devtools) {
           return {
-            content: "The person's DougBot panel is older and can't read the tab's DevTools: ask them to update it.",
+            content: "The person's TALOS panel is older and can't read the tab's DevTools: ask them to update it.",
             isError: true,
           };
         }

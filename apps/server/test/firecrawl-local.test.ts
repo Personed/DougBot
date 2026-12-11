@@ -106,7 +106,7 @@ test("a program that ends at once, or a port already taken: null, not a crash", 
 test("it serves on loopback, on a port of its own, and sees nothing of this server's environment", async () => {
   const secrets = {
     DATABASE_URL: "postgres://secret@db/x",
-    DOUGBOT_SECRET: "s3cret",
+    TALOS_SECRET: "s3cret",
     FIRECRAWL_API_KEY: "fc-secret",
     ANTHROPIC_API_KEY: "sk-secret",
   };
@@ -131,7 +131,7 @@ test("it serves on loopback, on a port of its own, and sees nothing of this serv
   expect(start?.args).toEqual(["serve", "--host", "127.0.0.1", "--port", new URL(local.url).port]);
   expect(start?.env).toEqual({
     PATH: process.env.PATH as string,
-    HOME: "/tmp/dougbot-firecrawl-local",
+    HOME: "/tmp/talos-firecrawl-local",
     TMPDIR: "/tmp",
     FIRECRAWL_CLOUD: "search",
     FIRECRAWL_CHROME_PATH: fake.bin,

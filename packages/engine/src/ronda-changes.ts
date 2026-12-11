@@ -1,4 +1,4 @@
-import { and, asc, type Database, eq, gte, inArray, isNull, lt, lte, or, rowsOf, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, eq, gte, inArray, isNull, lt, lte, or, rowsOf, schema, sql } from "@talos/db";
 import { listApprovals } from "./approvals";
 import { seesAgentDetails } from "./audience";
 import { readsOrMayJoin } from "./channels";

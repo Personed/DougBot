@@ -1,7 +1,7 @@
-import { ForbiddenError, ValidationError } from "@dougbot/engine/errors";
-import type { FixedIpView } from "@dougbot/engine/fixed-ip";
-import { getMembership } from "@dougbot/engine/organizations";
 import { createRoute, z } from "@hono/zod-openapi";
+import { ForbiddenError, ValidationError } from "@talos/engine/errors";
+import type { FixedIpView } from "@talos/engine/fixed-ip";
+import { getMembership } from "@talos/engine/organizations";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Fixed IP"];

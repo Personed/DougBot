@@ -1,9 +1,9 @@
-import type { Message } from "@dougbot/client";
-import { useApprovals, useWebPushKey } from "@dougbot/client";
-import { billingHoldOf } from "@dougbot/client/lib/billing";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { MAX_PUSH_OFFERS, type PushPermissionLike, pushAskAt, pushOffersFrom } from "@dougbot/client/lib/push-offer";
-import { Button, Icon } from "@dougbot/ui";
+import type { Message } from "@talos/client";
+import { useApprovals, useWebPushKey } from "@talos/client";
+import { billingHoldOf } from "@talos/client/lib/billing";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { MAX_PUSH_OFFERS, type PushPermissionLike, pushAskAt, pushOffersFrom } from "@talos/client/lib/push-offer";
+import { Button, Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

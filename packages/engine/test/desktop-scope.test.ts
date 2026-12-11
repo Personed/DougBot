@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { DESKTOP_PROTOCOL, type MachineRequest } from "@dougbot/adapters";
-import { and, eq, inArray, schema, sql } from "@dougbot/db";
+import { DESKTOP_PROTOCOL, type MachineRequest } from "@talos/adapters";
+import { and, eq, inArray, schema, sql } from "@talos/db";
 import {
   ALL_TOOLS,
   BUILTIN_SCOPES,

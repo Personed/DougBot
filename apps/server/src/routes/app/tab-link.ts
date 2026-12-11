@@ -1,4 +1,5 @@
-import { getMembership } from "@dougbot/engine/organizations";
+import { createRoute, z } from "@hono/zod-openapi";
+import { getMembership } from "@talos/engine/organizations";
 import {
   answerTabCall,
   dropTabLink,
@@ -6,9 +7,8 @@ import {
   TAB_LINK_BEAT_MS,
   TAB_LINK_MS,
   tabCallFor,
-} from "@dougbot/engine/person-browser/link";
-import { readRefusal } from "@dougbot/engine/standing";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/person-browser/link";
+import { readRefusal } from "@talos/engine/standing";
 import { apiError } from "../../http/errors";
 import {
   type AppDeps,
@@ -27,7 +27,7 @@ const LinkId = z.string().regex(/^[\w-]{8,64}$/);
 const CallParams = OrgParams.extend({ callId: z.uuid().openapi({ param: { name: "callId", in: "path" } }) });
 
 /**
- * The person's own browser for their agents (docs/adr/doug-0079-person-browser.md): the app inside the DougBot
+ * The person's own browser for their agents (docs/adr/doug-0079-person-browser.md): the app inside the TALOS
  * extension's side panel says the panel is open (and whether agents may act there), reads the calls agents send it
  * and posts the panel's answers. Every route is the signed-in person's own: a link and a call belong to one person.
  */
@@ -48,7 +48,7 @@ export function tabLinkRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/tab-link",
       tags,
       security,
-      summary: "The DougBot panel is open in this person's browser",
+      summary: "The TALOS panel is open in this person's browser",
       description: `Sent by the app in the browser extension's panel every ${TAB_LINK_BEAT_MS / 1000} seconds while it is open; a link lives ${TAB_LINK_MS / 1000} seconds after its last beat. \`allowed\`: the person lets agents act in that window now.`,
       request: {
         params: OrgParams,
@@ -79,7 +79,7 @@ export function tabLinkRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/tab-link",
       tags,
       security,
-      summary: "The DougBot panel closed",
+      summary: "The TALOS panel closed",
       request: { params: OrgParams, body: body(z.object({ linkId: LinkId })) },
       responses: { ...noContent, ...errors },
     }),

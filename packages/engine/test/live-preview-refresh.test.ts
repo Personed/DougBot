@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { SYSTEM } from "@dougbot/live";
-import { addShape } from "@dougbot/live/canvas";
+import { eq, schema } from "@talos/db";
+import { SYSTEM } from "@talos/live";
+import { addShape } from "@talos/live/canvas";
 import { getArtifact, type LiveDocs } from "../src";
 import { type Fixture, setup } from "./fixtures";
 import { liveDocsFor, makeLiveFile, personActor, setCell } from "./live-fixtures";

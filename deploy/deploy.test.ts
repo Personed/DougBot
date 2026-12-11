@@ -63,7 +63,7 @@ describe("deploy/deploy.sh", () => {
     commits.third = commit(work, "third");
     git(work, "push", "--quiet", "origin", "HEAD:main");
 
-    // `compose config` answers as for an .env with DOUGBOT_IMAGE=agentes:current and no backup profile, or with the
+    // `compose config` answers as for an .env with TALOS_IMAGE=agentes:current and no backup profile, or with the
     // services in the checkout's `services`, else the state's. A file in the state makes the app's health check fail.
     stub(
       bin,
@@ -71,7 +71,7 @@ describe("deploy/deploy.sh", () => {
       `#!/usr/bin/env bash
 set -euo pipefail
 state=$STUB_STATE
-printf '%s\\n' "\${DOUGBOT_IMAGE:+DOUGBOT_IMAGE=$DOUGBOT_IMAGE }docker $*" >>"$state/calls"
+printf '%s\\n' "\${TALOS_IMAGE:+TALOS_IMAGE=$TALOS_IMAGE }docker $*" >>"$state/calls"
 id_of() { awk -v tag="$1" '$1 == tag { id = $2 } END { if (id == "") exit 1; print id }' "$state/tags"; }
 tag() { { grep -v "^$1 " "$state/tags" || true; echo "$1 $2"; } >"$state/tags.new" && mv "$state/tags.new" "$state/tags"; }
 case "$*" in
@@ -122,7 +122,7 @@ esac
   }
 
   const cloud = [
-    "DOUGBOT_IMAGE=agentes:current",
+    "TALOS_IMAGE=agentes:current",
     "RUN_MIGRATIONS_ON_BOOT=false",
     "MACHINE_PROVISIONING=external",
     "S3_ENDPOINT=https://account.r2.cloudflarestorage.com",
@@ -143,7 +143,7 @@ esac
     expect(readFileSync(join(at.state, "exported"), "utf8").trim()).toBe(commits.second);
     const steps = [
       "docker build --tag agentes:next --build-arg DOUG_COMMIT=",
-      "DOUGBOT_IMAGE=agentes:next docker compose run --rm dougbot migrate",
+      "TALOS_IMAGE=agentes:next docker compose run --rm talos migrate",
       "docker tag agentes:next agentes:current",
       "docker compose up --detach --remove-orphans --wait --wait-timeout ",
     ].map((step) => calls.findIndex((call) => call.startsWith(step)));
@@ -181,12 +181,12 @@ esac
     const test = cloud.filter((line) => !line.startsWith("S3_")).concat("FILES_ON_DISK=accepted");
     expect(server(commits.first, `${test.join("\n")}\n`).deploy([commits.second]).code).toBe(0);
     // A self-hosted server keeps its files where it likes (FILES_DIR or Postgres).
-    const selfHosted = server(commits.first, "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n");
+    const selfHosted = server(commits.first, "TALOS_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n");
     expect(selfHosted.deploy([commits.second]).code).toBe(0);
   });
 
   test("a version as the second argument goes into the image as APP_VERSION, through the commit's own script", () => {
-    const env = "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
+    const env = "TALOS_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
     const at = server(commits.first, env);
     const { code, out, calls } = at.deploy([commits.second, "2026.10.31.4"]);
     expect({ code, out }).toMatchObject({ code: 0 });
@@ -194,7 +194,7 @@ esac
     const steps = [
       "docker build --tag agentes:next --build-arg DOUG_COMMIT=",
       "docker build --quiet --tag agentes:next -",
-      "DOUGBOT_IMAGE=agentes:next docker compose run --rm dougbot migrate",
+      "TALOS_IMAGE=agentes:next docker compose run --rm talos migrate",
     ].map((step) => calls.findIndex((call) => call.startsWith(step)));
     expect(steps.filter((index) => index < 0)).toEqual([]);
     expect(steps).toEqual([...steps].sort((a, b) => a - b));
@@ -215,7 +215,7 @@ esac
   });
 
   test("a rollback brings up the previous version's own services, never ones only the new compose file has", () => {
-    const at = server(commits.second, "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n");
+    const at = server(commits.second, "TALOS_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n");
     writeFileSync(join(at.state, "unhealthy"), "");
     const run = at.deploy([commits.third]);
     expect(run.code).toBe(1);
@@ -227,7 +227,7 @@ esac
   });
 
   test("a dump in progress holds every table: the migration waits for it to end, and one that outlasts the wait stops the deploy", () => {
-    const env = "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
+    const env = "TALOS_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
     const looks = (calls: string[]) =>
       calls.flatMap((call) =>
         call.startsWith("docker compose exec -T postgres psql") ? ["look"] : call.startsWith("sleep ") ? [call] : [],
@@ -315,12 +315,12 @@ describe("deploy/backup/backup.sh", () => {
       "rclone",
       `#!/bin/sh\nprintf '%s\\n' "$*" >>"$STUB_STATE/rclone"\ncase "$1" in copyto) cat "$2" >"$STUB_STATE/uploaded" ;; esac\n`,
     );
-    writeFileSync(join(state, "dougbot.db"), "sqlite");
+    writeFileSync(join(state, "talos.db"), "sqlite");
     const run = Bun.spawnSync(["sh", join(dir, "backup.sh"), "now"], {
       env: {
         PATH: `${own}:${process.env.PATH}`,
         STUB_STATE: state,
-        SQLITE_DB: join(state, "dougbot.db"),
+        SQLITE_DB: join(state, "talos.db"),
         S3_BACKUP_BUCKET: "backups",
         ...(recipient === undefined ? {} : { BACKUP_AGE_RECIPIENT: recipient }),
       },

@@ -1,6 +1,6 @@
-import type { BlobStoreResolver, PubSub } from "@dougbot/adapters";
-import { and, asc, count, type Database, desc, eq, inArray, isNull, or, schema, sql } from "@dougbot/db";
-import { isIdHandle } from "@dougbot/ui/names";
+import type { BlobStoreResolver, PubSub } from "@talos/adapters";
+import { and, asc, count, type Database, desc, eq, inArray, isNull, or, schema, sql } from "@talos/db";
+import { isIdHandle } from "@talos/ui/names";
 import { createAgent, freeHandle, HANDLE_PATTERN, NEW_AGENT_DEFAULTS, takenHandles } from "../agents";
 import { editsAgent, isPlaybook, seesAgentDetails } from "../audience";
 import { recordAudit } from "../audit";
@@ -1404,7 +1404,7 @@ export async function importMarketplaceSkill(
 
 export function validatePublishAuthor(rawAuthor: string | undefined): string | undefined {
   const clean = rawAuthor?.trim();
-  if (clean && /^dougbot$/i.test(clean)) {
+  if (clean && /^talos$/i.test(clean)) {
     throw new ValidationError("That author name is reserved for the curated catalog", "marketplace.reserved_author");
   }
   return clean || undefined;

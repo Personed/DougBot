@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -23,7 +23,7 @@ describe("the docs say their language on the document", () => {
     fireEvent.click(screen().getByRole("combobox", { name: "Idioma" }));
     fireEvent.click(await screen().findByRole("option", { name: "English" }));
     await settle(6);
-    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Install DougBot on a server");
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Install TALOS on a server");
     expect(document.documentElement.lang).toBe("en");
     cleanup();
     expect(document.documentElement.lang).not.toBe("en");

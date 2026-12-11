@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { browser, createTestServer, pairComputer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

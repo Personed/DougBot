@@ -5,8 +5,8 @@
  * by default (`access_from_connection`). A source's refusal comes out as its `VaultSourceError`, for the route to say
  * in the person's language.
  */
-import { VaultSourceError } from "@dougbot/adapters";
-import { and, count, type Executor, eq, schema } from "@dougbot/db";
+import { VaultSourceError } from "@talos/adapters";
+import { and, count, type Executor, eq, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { UUID } from "../authority";

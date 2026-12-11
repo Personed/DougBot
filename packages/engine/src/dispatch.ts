@@ -13,7 +13,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { audienceSql } from "./audience";
 import { messageRoot, personOfMessage, routinePostRun, runAuthorityById } from "./authority";
 import { effectiveBusyMessageModeInTx } from "./busy-mode";

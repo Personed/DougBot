@@ -2,10 +2,10 @@
  * Takes the Doug team's sealed texts out of the published image, for a build without Docker (the desktop app's own
  * server and the native packages, docs/adr/doug-0063-protected-house-material.md, addendum 2026-12-06):
  *
- *   bun scripts/doug-texts-from-image.ts [--image ghcr.io/dougbotapp/dougbot:latest] [--out .doug-texts/texts.enc]
+ *   bun scripts/doug-texts-from-image.ts [--image ghcr.io/talosapp/talos:latest] [--out .doug-texts/texts.enc]
  *
  * The image is public, so it is read from its registry with an anonymous pull token, without Docker: the layer that
- * holds `/usr/local/share/dougbot/doug-team-texts.enc` (the Dockerfile's last stage) is small and near the end, so the
+ * holds `/usr/local/share/talos/doug-team-texts.enc` (the Dockerfile's last stage) is small and near the end, so the
  * layers are read from the last one back, the large ones skipped. Only a sealed bundle is written; the image's plain
  * `.json`, when an image has one, is left where it is. Exits 1 with the reason when the image carries no sealed texts.
  */
@@ -18,7 +18,7 @@ import { isSealedBundle } from "../packages/engine/src/doug-team/sealed-bundle";
 const ROOT = resolve(import.meta.dir, "..");
 
 /** Where the image keeps them (`BUNDLED_DOUG_TEAM_TEXTS_ENC`), as a path inside a layer. */
-export const IN_LAYER = "usr/local/share/dougbot/doug-team-texts.enc";
+export const IN_LAYER = "usr/local/share/talos/doug-team-texts.enc";
 
 /** Layers above this are the system's and the server's, never the texts' (a few MB). */
 export const LARGEST_LAYER = 64 * 1024 * 1024;
@@ -111,7 +111,7 @@ if (import.meta.main) {
     args: Bun.argv.slice(2),
     options: { image: { type: "string" }, out: { type: "string" } },
   });
-  const image = values.image ?? "ghcr.io/dougbotapp/dougbot:latest";
+  const image = values.image ?? "ghcr.io/talosapp/talos:latest";
   const out = resolve(values.out ?? join(ROOT, ".doug-texts/texts.enc"));
   const bytes = await sealedTextsOf(image);
   if (!bytes) {

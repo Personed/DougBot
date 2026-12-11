@@ -1,5 +1,5 @@
-import { type AppIconId, DEFAULT_APP_ICON, isAppIcon } from "@dougbot/client/lib/app-icons";
-import { normalizeAppearance } from "@dougbot/ui/agent/look";
+import { type AppIconId, DEFAULT_APP_ICON, isAppIcon } from "@talos/client/lib/app-icons";
+import { normalizeAppearance } from "@talos/ui/agent/look";
 import type { AgentIcon } from "./agent-app-icon";
 import { desktopPicksAppIcon, inDesktopApp, thisMac } from "./desktop-env";
 import { STORAGE_KEYS, storage } from "./storage";
@@ -55,7 +55,7 @@ let current: AppIconPick = inDesktopApp() ? DEFAULT_APP_ICON : parsePick(storage
 
 /** The icon's picture in the picker (apps/mobile/scripts/app-icons.ts writes them, from the Doug). */
 export const appIconPicture = (id: AppIconId) => `/app-icons/${id}.png`;
-/** The tab's icon: the shipped one is the Doug (DougBot's mark, the same as index.html's), the others their own. */
+/** The tab's icon: the shipped one is the Doug (TALOS's mark, the same as index.html's), the others their own. */
 export const faviconOf = (id: AppIconId) => (id === DEFAULT_APP_ICON ? "/favicon.svg" : `/app-icons/${id}.ico`);
 
 /** Whether this device can change its icon here (a browser, or a desktop app that keeps one). */

@@ -1,5 +1,5 @@
-import type { PortalMadeAs } from "@dougbot/client";
-import { useAuthConfig, useMakePortalClient } from "@dougbot/client";
+import type { PortalMadeAs } from "@talos/client";
+import { useAuthConfig, useMakePortalClient } from "@talos/client";
 import { useTranslation } from "react-i18next";
 import { GroupedList, GroupedRow } from "@/ui";
 import { useOrgId } from "../shared/hooks";

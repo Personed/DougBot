@@ -1,6 +1,6 @@
-import type { TeamAgendaTask } from "@dougbot/client";
-import { useMoveInQueue, useTeamAgenda } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+import type { TeamAgendaTask } from "@talos/client";
+import { useMoveInQueue, useTeamAgenda } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
 import {
   type AgendaItem,
   type AgendaPerson,
@@ -13,8 +13,8 @@ import {
   queueMoveFor,
   TEAM_AGENDA_DAYS,
   tasksByDay,
-} from "@dougbot/client/lib/team-agenda";
-import { Button, Chip, GroupHeading, Segmented, Select } from "@dougbot/ui";
+} from "@talos/client/lib/team-agenda";
+import { Button, Chip, GroupHeading, Segmented, Select } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type KeyboardEvent, useRef, useState } from "react";

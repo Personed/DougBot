@@ -1,4 +1,4 @@
-# DougBot's WhatsApp gateway: one static Go binary over whatsmeow, with its session store in SQLite under /app/data.
+# TALOS's WhatsApp gateway: one static Go binary over whatsmeow, with its session store in SQLite under /app/data.
 # Build from the repository root: docker build -f gateway/whatsmeow/Dockerfile .
 FROM golang:1.26.10-alpine AS build
 WORKDIR /src

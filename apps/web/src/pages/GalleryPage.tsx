@@ -48,8 +48,8 @@ import {
   Toolbar,
   UsageRing,
   WidgetCard,
-} from "@dougbot/ui";
-import type { WidgetSpec, WidgetStatus } from "@dougbot/ui/widgets/spec";
+} from "@talos/ui";
+import type { WidgetSpec, WidgetStatus } from "@talos/ui/widgets/spec";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -175,7 +175,7 @@ export function GalleryPage() {
         </div>
       </Section>
 
-      <Section title="DougBot">
+      <Section title="TALOS">
         {/* The identity's bots (IDENTIDADE.md §7), drawn by code: each one in its five states, the Doug in his two cuts. */}
         <div className="db-galeria">
           {(["ok", "trabalhando", "pedindo", "terminou", "dormindo"] as const).map((estado) => (
@@ -503,7 +503,7 @@ Semana ${Math.round(used / 2)}% · renova sex às 10:00`}
           }
           statusLabel="Aguardando você"
           title="Fazer merge do PR #42 em main"
-          detail="github.merge · dougbot/app · PR 42 · testes passando · expira em 23 h"
+          detail="github.merge · talos/app · PR 42 · testes passando · expira em 23 h"
           actions={
             <>
               <Button variant="primary" size="sm">

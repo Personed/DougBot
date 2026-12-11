@@ -3,7 +3,7 @@
  * (docs/adr/doug-0087-browser-annotation-mode.md).
  *
  * Completely self-contained (no outer runtime references) so Chrome can serialize `installAnnotator.toString()`
- * directly. Renders everything inside a Shadow DOM (`#__dougbot_annotate_root__`) with `all: initial` to avoid
+ * directly. Renders everything inside a Shadow DOM (`#__talos_annotate_root__`) with `all: initial` to avoid
  * colliding with the host page's CSS. Never collects `.value` of password or sensitive inputs.
  */
 export interface AnnotatorLabels {
@@ -40,13 +40,13 @@ export interface RawAnnotationPin {
 }
 
 export function installAnnotator(opts: AnnotatorOptions): { ok: true } {
-  const HOST_ID = "__dougbot_annotate_root__";
-  const MSG_TAG = "__dougbotAnnotate";
+  const HOST_ID = "__talos_annotate_root__";
+  const MSG_TAG = "__talosAnnotate";
   const win = window as unknown as {
-    __dougbotAnnotator?: { destroy: () => void };
+    __talosAnnotator?: { destroy: () => void };
   };
-  if (win.__dougbotAnnotator) {
-    win.__dougbotAnnotator.destroy();
+  if (win.__talosAnnotator) {
+    win.__talosAnnotator.destroy();
   }
 
   const maxPins = Math.min(10, Math.max(1, opts.maxPins || 10));
@@ -874,10 +874,10 @@ export function installAnnotator(opts: AnnotatorOptions): { ok: true } {
     chrome.runtime.onMessage.removeListener(onRuntimeMessage);
     host.remove();
     vignette.remove();
-    if (win.__dougbotAnnotator?.destroy === destroy) delete win.__dougbotAnnotator;
+    if (win.__talosAnnotator?.destroy === destroy) delete win.__talosAnnotator;
   }
 
-  win.__dougbotAnnotator = { destroy };
+  win.__talosAnnotator = { destroy };
   updateHud();
   return { ok: true };
 }

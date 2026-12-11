@@ -1,10 +1,10 @@
-import { usePortalOverview, useTasksUnread, useVideoReviews, useWhatsApp } from "@dougbot/client";
-import { type PLACE_PATHS, PLACES, type Place, placeOfPath } from "@dougbot/client/lib/places";
-import { portalTotals } from "@dougbot/client/lib/portal";
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { badgeCount } from "@dougbot/client/lib/unread";
-import { whatsappShown, whatsappWaiting } from "@dougbot/client/lib/whatsapp-shown";
-import { Icon, type IconName } from "@dougbot/ui";
+import { usePortalOverview, useTasksUnread, useVideoReviews, useWhatsApp } from "@talos/client";
+import { type PLACE_PATHS, PLACES, type Place, placeOfPath } from "@talos/client/lib/places";
+import { portalTotals } from "@talos/client/lib/portal";
+import { labShape } from "@talos/client/lib/simple-mode";
+import { badgeCount } from "@talos/client/lib/unread";
+import { whatsappShown, whatsappWaiting } from "@talos/client/lib/whatsapp-shown";
+import { Icon, type IconName } from "@talos/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useNavDrawer } from "./NavDrawer";

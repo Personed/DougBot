@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ACCOUNTS_PROTOCOL, BRAIN_PROTOCOL } from "@dougbot/adapters";
+import { ACCOUNTS_PROTOCOL, BRAIN_PROTOCOL } from "@talos/adapters";
 import { accountUnavailable, claudeCodeAvailability } from "../src/brains/claude-code";
 import type { MachineStatus } from "../src/machine-hub";
 import { RunnerOutdatedError } from "../src/machine-tasks";
@@ -29,7 +29,7 @@ describe("a computer too old for something says how it gets its update", () => {
       new RunnerOutdatedError("Workspace", true, managed).message,
     ]) {
       expect(line).toContain("It updates by itself, so try again later.");
-      expect(line).not.toContain("dougbot-runner update");
+      expect(line).not.toContain("talos-runner update");
     }
   });
 
@@ -37,14 +37,14 @@ describe("a computer too old for something says how it gets its update", () => {
     for (const s of [status({ executors: { mode: "system" } }), status({ kind: "host" })]) {
       const line = said(claudeCodeAvailability(s));
       expect(line).toContain("running the install command again, as root");
-      expect(line).not.toContain("dougbot-runner update");
+      expect(line).not.toContain("talos-runner update");
     }
   });
 
   test("a connected computer: its owner runs the update command", () => {
     expect(said(claudeCodeAvailability(status({ kind: "connected" })))).toContain(
-      "Its owner updates the DougBot app there, or runs `dougbot-runner update`.",
+      "Its owner updates the TALOS app there, or runs `talos-runner update`.",
     );
-    expect(new RunnerOutdatedError("MacBook", false, null).message).toContain("`dougbot-runner update`");
+    expect(new RunnerOutdatedError("MacBook", false, null).message).toContain("`talos-runner update`");
   });
 });

@@ -1,7 +1,8 @@
-import { PLAN_WINDOW_KINDS } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
-import { NO_AI_CARD_REASONS } from "@dougbot/engine/no-ai";
-import { OPERATOR_JOB_ERROR_MAX } from "@dougbot/engine/operator-jobs";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { PLAN_WINDOW_KINDS } from "@talos/adapters";
+import { schema } from "@talos/db";
+import { NO_AI_CARD_REASONS } from "@talos/engine/no-ai";
+import { OPERATOR_JOB_ERROR_MAX } from "@talos/engine/operator-jobs";
 import {
   OPERATOR_ERROR_CLASSES,
   OPERATOR_EXPLAIN_AGENTS,
@@ -30,11 +31,10 @@ import {
   operatorToolCalls,
   operatorUnanswered,
   operatorUnansweredCounts,
-} from "@dougbot/engine/operator-runs";
-import { RELEASE_REASONS } from "@dougbot/engine/run-inbox";
-import { STOPPED_BY, SYSTEM_STOP_REASONS } from "@dougbot/engine/runs";
-import { BILLING_HOLDS } from "@dougbot/engine/standing";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/operator-runs";
+import { RELEASE_REASONS } from "@talos/engine/run-inbox";
+import { STOPPED_BY, SYSTEM_STOP_REASONS } from "@talos/engine/runs";
+import { BILLING_HOLDS } from "@talos/engine/standing";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json, OrgParams } from "../routes/app/context";
 import type { OperatorDeps } from "./app";

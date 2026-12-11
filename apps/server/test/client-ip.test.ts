@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { limitIp } from "@dougbot/adapters";
-import { loadConfig } from "@dougbot/config";
+import { limitIp } from "@talos/adapters";
+import { loadConfig } from "@talos/config";
 import { clientIp } from "../src/http/client-ip";
 
 test("a public client behind a proxy that appends its own internal hop", () => {
@@ -25,7 +25,7 @@ test("without x-forwarded-for, the x-real-ip a proxy sets", () => {
 
 test("TRUSTED_PROXIES: a public proxy in front (Cloudflare's) is walked past, never taken for the client", () => {
   const { TRUSTED_PROXIES } = loadConfig({
-    DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db",
+    DATABASE_URL: "sqlite:////tmp/talos-config-test.db",
     AGENTES_SECRET: "x".repeat(48),
     TRUSTED_PROXIES: "173.245.48.0/20, 2400:cb00::/32",
   });

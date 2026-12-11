@@ -1,4 +1,4 @@
-import type { Agent, AgentBrain, AiAccounts } from "@dougbot/client";
+import type { Agent, AgentBrain, AiAccounts } from "@talos/client";
 import {
   keys,
   useAgentBrain,
@@ -8,8 +8,8 @@ import {
   useModels,
   usePlatformKey,
   useRefreshModels,
-} from "@dougbot/client";
-import { breakableEmail } from "@dougbot/client/lib/ai-accounts";
+} from "@talos/client";
+import { breakableEmail } from "@talos/client/lib/ai-accounts";
 import {
   accountCardTitle,
   agentModelChip,
@@ -27,14 +27,14 @@ import {
   standInFor,
   standInOrderWith,
   standingOf,
-} from "@dougbot/client/lib/ai-panel";
-import { mayPickModel, modelPickerSave, modelPickerUndo, type PickerBefore } from "@dougbot/client/lib/brain-picker";
-import { contextSize } from "@dougbot/client/lib/context-limits";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { mayConnectAi } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { modelChoices, providerLabel } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@talos/client/lib/ai-panel";
+import { mayPickModel, modelPickerSave, modelPickerUndo, type PickerBefore } from "@talos/client/lib/brain-picker";
+import { contextSize } from "@talos/client/lib/context-limits";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { mayConnectAi } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { modelChoices, providerLabel } from "@talos/client/lib/providers";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

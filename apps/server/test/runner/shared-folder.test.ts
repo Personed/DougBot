@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { ACCESS_LIMITS, parseAccess, type RunnerAccess } from "@dougbot/adapters/machine-protocol";
+import { ACCESS_LIMITS, parseAccess, type RunnerAccess } from "@talos/adapters/machine-protocol";
 import { allowedFor, foldersFor } from "../../runner/access";
 import { lookFiles } from "../../runner/desktop-look";
 import type { RunCommand } from "../../runner/service";

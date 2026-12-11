@@ -5,10 +5,10 @@ import {
   type ManagedTask,
   type PendingReturn,
   useCancelFollowUp,
-} from "@dougbot/client";
-import { returnClock, returnWhen } from "@dougbot/client/lib/agent-work";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatLineTime } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { returnClock, returnWhen } from "@talos/client/lib/agent-work";
+import { errorText } from "@talos/client/lib/errors";
+import { formatLineTime } from "@talos/client/lib/format";
 import {
   agentSummary,
   causeWords,
@@ -24,7 +24,7 @@ import {
   taskTime,
   taskTitle,
   type WaitCause,
-} from "@dougbot/client/lib/task-manager";
+} from "@talos/client/lib/task-manager";
 import { memo, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, View } from "react-native";
@@ -350,7 +350,7 @@ function Overview({
   return (
     <View style={styles.tiles}>
       <StatTile
-        mark={<PixelOrbit color="#9CFA05" size={14} />}
+        mark={<PixelOrbit color="#D97706" size={14} />}
         value={working}
         label={t("mobile.taskManager.stat.working")}
         dim={working === 0}

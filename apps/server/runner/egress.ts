@@ -1,6 +1,6 @@
 import { BlockList, isIP } from "node:net";
 import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
-import type { MachineEgress } from "@dougbot/adapters/machine-protocol";
+import type { MachineEgress } from "@talos/adapters/machine-protocol";
 import { type AgentUser, systemLauncher } from "./agent-users";
 import { execFile } from "./spawn";
 

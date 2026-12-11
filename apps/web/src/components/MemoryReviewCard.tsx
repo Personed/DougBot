@@ -1,11 +1,6 @@
-import {
-  type MemoryReviewInterval,
-  type SkillLearningMode,
-  useMemoryReview,
-  useSetMemoryReview,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Card, CardHeader, Field, Segmented, SettingNote } from "@dougbot/ui";
+import { type MemoryReviewInterval, type SkillLearningMode, useMemoryReview, useSetMemoryReview } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { Card, CardHeader, Field, Segmented, SettingNote } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";

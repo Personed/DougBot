@@ -1,4 +1,4 @@
-import { type Executor, rowsOf, schema, sql } from "@dougbot/db";
+import { type Executor, rowsOf, schema, sql } from "@talos/db";
 import { OUTCOME_HORIZON_MS, OUTCOME_WINDOW_MS } from "./jev-outcomes";
 
 /**

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { orgTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { orgTopic } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   AGENT_AWAY_AFTER_MS,
   AGENT_HEARTBEAT_FRESH_MS,

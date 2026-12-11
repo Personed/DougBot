@@ -1,8 +1,8 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bareJid, DEFAULT_VOICE_OUT, VOICE_OUT_MAX_CHARS, type WhatsAppMessage } from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
+import { bareJid, DEFAULT_VOICE_OUT, VOICE_OUT_MAX_CHARS, type WhatsAppMessage } from "@talos/adapters";
+import { and, desc, eq, schema } from "@talos/db";
 import {
   accountToken,
   gatewayForAccount,

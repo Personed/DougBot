@@ -1,5 +1,5 @@
 [Unit]
-Description=DougBot SWAS: atualiza todos os clientes para a imagem que a instância principal roda
+Description=TALOS SWAS: atualiza todos os clientes para a imagem que a instância principal roda
 # Só a ordem de subida. Que a atualização da instância principal não esteja rodando agora, o script confere sozinho
 # (`systemctl is-active doug-atualizar.service`): After= não impede duas execuções ao mesmo tempo.
 After=docker.service network-online.target

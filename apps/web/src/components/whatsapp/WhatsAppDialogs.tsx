@@ -21,9 +21,9 @@ import {
   type WhatsAppAgentMode,
   type WhatsAppPace,
   whatsappVoicePreviewUrl,
-} from "@dougbot/client";
-import { agentThinks } from "@dougbot/client/lib/brain";
-import { freeHandle, handleForName } from "@dougbot/client/lib/new-agent";
+} from "@talos/client";
+import { agentThinks } from "@talos/client/lib/brain";
+import { freeHandle, handleForName } from "@talos/client/lib/new-agent";
 import {
   AccessDialog,
   type AccessSubject,
@@ -44,7 +44,7 @@ import {
   Spinner,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type BrainTarget, ModelPickerButton } from "@/components/ai/ModelPicker";

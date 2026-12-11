@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { WikiPageSummary } from "@dougbot/client";
+import type { WikiPageSummary } from "@talos/client";
 import {
   continueReading,
   docBlocks,

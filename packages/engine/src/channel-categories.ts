@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { managesChannel } from "./channels";
 import { ConflictError, ForbiddenError, isUniqueViolation, NotFoundError, ValidationError } from "./errors";
 import { publishOrgEvent } from "./events";

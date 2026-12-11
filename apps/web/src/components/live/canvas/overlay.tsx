@@ -1,5 +1,5 @@
-import type { Peer } from "@dougbot/live/awareness";
-import { type Box, type Guide, type Point, rectsIntersect, type ShapeView } from "@dougbot/live/canvas";
+import type { Peer } from "@talos/live/awareness";
+import { type Box, type Guide, type Point, rectsIntersect, type ShapeView } from "@talos/live/canvas";
 import { type CSSProperties, type KeyboardEvent, memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PeerCursors } from "../PeerCursor";

@@ -3,7 +3,7 @@
  * a dark page), the fill a 2px Bayer dither in its light tone. CSS reads them as variables, so bars, a goal's fill,
  * the building sweep and the dashboards' thumbnails share one tile.
  *
- * DougBot (`PIXEL_ART` off) draws no dither: the fill is glass in the bot's own color (IDENTIDADE.md §4, a bot's color
+ * TALOS (`PIXEL_ART` off) draws no dither: the fill is glass in the bot's own color (IDENTIDADE.md §4, a bot's color
  * shows where it is), which the apps give as a hex, and the tile is that color as a flat wash.
  */
 import type { CSSProperties } from "react";
@@ -27,7 +27,7 @@ export function widgetTones(color: string, dark: boolean): { stroke: string; fil
 }
 
 /**
- * DougBot's slices of a pie (or a chart's extra lines) in one bot's color: the color itself, then lighter and deeper
+ * TALOS's slices of a pie (or a chart's extra lines) in one bot's color: the color itself, then lighter and deeper
  * tones of it, never another hue (IDENTIDADE.md §4, a bot's color shows where it is).
  */
 export function glassSlices(color: string, dark: boolean): string[] {
@@ -65,7 +65,7 @@ export function ditherTile(color: string, density = 0.55): string {
   return url;
 }
 
-/** DougBot's tile: `color` as a flat wash of glass, an image like the dither's so the same CSS draws it. */
+/** TALOS's tile: `color` as a flat wash of glass, an image like the dither's so the same CSS draws it. */
 export function glassTile(color: string): string {
   const wash = `color-mix(in srgb, ${color} 30%, transparent)`;
   return `linear-gradient(${wash}, ${wash})`;
@@ -73,7 +73,7 @@ export function glassTile(color: string): string {
 
 /**
  * CSS variables for a widget in an agent's tones: `--wg-s` the stroke (and `--wg-c`, the update's flash), `--wg-f`
- * the fill, `--wg-tile` the dither tile (`background: var(--wg-tile) 0 0 / 8px 8px`), a wash of glass in DougBot.
+ * the fill, `--wg-tile` the dither tile (`background: var(--wg-tile) 0 0 / 8px 8px`), a wash of glass in TALOS.
  */
 export function widgetTileVars(color: string, dark: boolean): CSSProperties {
   const { stroke, fill } = widgetTones(color, dark);

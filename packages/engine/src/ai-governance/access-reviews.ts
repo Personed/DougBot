@@ -5,7 +5,7 @@
  * the permission deciding needs; every decision is an audit row with the person as actor.
  */
 
-import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { ACCESS_COLUMNS, listsAgentTo, managesAgent } from "../audience";
 import { recordAudit } from "../audit";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";

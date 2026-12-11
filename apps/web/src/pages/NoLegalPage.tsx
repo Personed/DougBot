@@ -1,4 +1,4 @@
-import { Logo } from "@dougbot/ui";
+import { Logo } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { SupportLine } from "@/components/Standing";

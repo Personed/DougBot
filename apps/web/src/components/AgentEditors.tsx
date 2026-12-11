@@ -1,8 +1,8 @@
-import type { AgentEditors } from "@dougbot/client";
-import { useRoles } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { AccessDialog, type AccessSubject, Avatar, Icon, RoleMark } from "@dougbot/ui";
+import type { AgentEditors } from "@talos/client";
+import { useRoles } from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { AccessDialog, type AccessSubject, Avatar, Icon, RoleMark } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, SHARED_COMPUTER_PROTOCOL } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION, SHARED_COMPUTER_PROTOCOL } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   type AgentRun,
   addChannelMember,

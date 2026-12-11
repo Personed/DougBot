@@ -1,6 +1,6 @@
-import type { PlanUsage } from "@dougbot/client";
-import { planWord as planStateWord } from "@dougbot/client/lib/plan-usage";
-import { planState } from "@dougbot/ui";
+import type { PlanUsage } from "@talos/client";
+import { planWord as planStateWord } from "@talos/client/lib/plan-usage";
+import { planState } from "@talos/ui";
 import type { TFunction } from "i18next";
 
 // The words of the usage views live in the client, shared with the phone (ADR 0063).
@@ -26,9 +26,9 @@ export {
   usageSourceName,
   usageSourcePart,
   workspaceUsesApi,
-} from "@dougbot/client/lib/plan-usage";
+} from "@talos/client/lib/plan-usage";
 // At the limit, the owner's other accounts that could think instead: shared with the phone.
-export { limitOffers } from "@dougbot/ui";
+export { limitOffers } from "@talos/ui";
 
 /** The plan's state in a few words, for a line that has no room for the meter; null when it is fine. */
 export const planWord = (t: TFunction, locale: string, usage: PlanUsage | null | undefined, now = new Date()) =>

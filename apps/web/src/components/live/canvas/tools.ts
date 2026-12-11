@@ -1,5 +1,5 @@
-import type { ArrowHeads, ArrowRoute, CanvasShapeKind, DrawTool, ShapeView } from "@dougbot/live/canvas";
-import type { IconName } from "@dougbot/ui";
+import type { ArrowHeads, ArrowRoute, CanvasShapeKind, DrawTool, ShapeView } from "@talos/live/canvas";
+import type { IconName } from "@talos/ui";
 import type { TFunction } from "i18next";
 
 /**

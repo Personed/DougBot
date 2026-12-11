@@ -1,4 +1,4 @@
-import type { WhatsAppChat, WhatsAppQuickReply } from "@dougbot/client";
+import type { WhatsAppChat, WhatsAppQuickReply } from "@talos/client";
 
 /* What the composer reads of what is typed, kept apart from React so each rule is tested on its own. */
 

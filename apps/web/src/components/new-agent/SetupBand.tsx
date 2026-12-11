@@ -1,8 +1,8 @@
-import type { Agent } from "@dougbot/client";
-import { useCatalog } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { type AgentColor, Icon, PixelSky, ProviderLogo, playAgentReaction, prefersReducedMotion } from "@dougbot/ui";
+import type { Agent } from "@talos/client";
+import { useCatalog } from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { connectorName } from "@talos/client/lib/scopes";
+import { type AgentColor, Icon, PixelSky, ProviderLogo, playAgentReaction, prefersReducedMotion } from "@talos/ui";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -105,7 +105,7 @@ export function SetupBand({
       // Not `data-day`: that marks the conversation's day dividers, which its floating date reads as a date.
       data-lit={thinks || undefined}
       // The trails in the brand's lime, never the agent's own color (docs/adr/doug-0055-redesign-vidro.md).
-      style={{ "--trail": thinks ? "var(--vd-accent, #c5ff52)" : "#fff" } as CSSProperties}
+      style={{ "--trail": thinks ? "var(--vd-accent, #f59e0b)" : "#fff" } as CSSProperties}
       role="img"
       aria-label={thinks ? t("newAgentCard.band.label", agentGrammar(agent.name)) : t("newAgentCard.band.asleep")}
     >

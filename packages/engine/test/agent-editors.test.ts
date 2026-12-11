@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { orgTopic, type RealtimeEvent } from "@dougbot/adapters";
-import { and, asc, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { orgTopic, type RealtimeEvent } from "@talos/adapters";
+import { and, asc, eq, rowsOf, schema, sql } from "@talos/db";
 import {
   type AgentInput,
   agentEditorIds,

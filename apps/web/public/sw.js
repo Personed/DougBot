@@ -1,4 +1,4 @@
-// DougBot service worker: notifications in this browser (Web Push, ADR 0071), nothing else.
+// TALOS service worker: notifications in this browser (Web Push, ADR 0071), nothing else.
 // It has no fetch handler and caches nothing, so the app loads exactly as it does without it. The page
 // registers it only when the person turns notifications on (apps/web/src/lib/web-push.ts).
 
@@ -6,7 +6,7 @@
 const OPEN_MESSAGE = "agentes.push.open";
 const ICON = "/email/doug-mark-2.png";
 const BADGE = "/push-badge.png";
-const ASSETS_CACHE = "dougbot-assets-v1";
+const ASSETS_CACHE = "talos-assets-v1";
 const IMMUTABLE_ASSET = /^\/assets\/.+-[A-Za-z0-9_-]{6,}\.(js|css|woff2|woff|svg|png|webp)$/;
 
 // A new version takes over at once and clears superseded asset caches.
@@ -19,7 +19,7 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k.startsWith("dougbot-assets-") && k !== ASSETS_CACHE).map((k) => caches.delete(k)),
+          keys.filter((k) => k.startsWith("talos-assets-") && k !== ASSETS_CACHE).map((k) => caches.delete(k)),
         ),
       )
       .catch(() => {})
@@ -95,7 +95,7 @@ function readPayload(event) {
     if (!data || typeof data !== "object") return null;
     const open = readOpenData(data.data);
     return {
-      title: typeof data.title === "string" && data.title ? data.title : "DougBot",
+      title: typeof data.title === "string" && data.title ? data.title : "TALOS",
       body: typeof data.body === "string" ? data.body : "",
       tag: typeof data.tag === "string" && data.tag ? data.tag : undefined,
       url: openUrl(data.url, open),

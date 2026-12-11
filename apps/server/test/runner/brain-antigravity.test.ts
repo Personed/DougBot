@@ -2,10 +2,10 @@ import { afterEach, expect, test } from "bun:test";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { accountCodeAad } from "@dougbot/adapters/machine-protocol";
-import { cutAtWord } from "@dougbot/adapters/redact";
-import { sealSecret } from "@dougbot/adapters/secret-box";
-import { planState } from "@dougbot/ui/plan-state";
+import { accountCodeAad } from "@talos/adapters/machine-protocol";
+import { cutAtWord } from "@talos/adapters/redact";
+import { sealSecret } from "@talos/adapters/secret-box";
+import { planState } from "@talos/ui/plan-state";
 import {
   ACCOUNT_SIGNED_OUT,
   type AccountFolders,
@@ -1420,7 +1420,7 @@ test.skipIf(!posix)(
     // 1st turn (`session/new`): no reload notice
     const t1 = await run(ctx, turn({ runId: RUN.replace(/1$/, "1"), prompt: "BRIDGE_ONLY first turn" }));
     expect(t1.at(-1)).toMatchObject({ type: "done" });
-    expect(promptsOf(log)[0]).not.toContain("<dougbot_session_reload>");
+    expect(promptsOf(log)[0]).not.toContain("<talos_session_reload>");
 
     // 2nd turn (`session/resume` after clean end): carries reload notice
     const t2 = await run(ctx, turn({ runId: RUN.replace(/1$/, "2"), prompt: "BRIDGE_ONLY second turn" }));
@@ -1455,7 +1455,7 @@ test.skipIf(!posix)(
     rmSync(path.join(accountDir, ".gemini", "antigravity-cli", "fake-conversations.json"), { force: true });
     const t7 = await run(ctx, turn({ runId: RUN.replace(/1$/, "7"), prompt: "BRIDGE_ONLY fresh again" }));
     expect(t7.at(-1)).toMatchObject({ type: "done" });
-    expect(promptsOf(log)[6]).not.toContain("<dougbot_session_reload>");
+    expect(promptsOf(log)[6]).not.toContain("<talos_session_reload>");
     expect(promptsOf(log)[6]).toContain("You are Dev, the team's developer.");
   },
   25_000,

@@ -1,4 +1,4 @@
-import { keys } from "@dougbot/client";
+import { keys } from "@talos/client";
 import {
   Avatar,
   Button,
@@ -23,7 +23,7 @@ import {
   Segmented,
   TabPanel,
   Tabs,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

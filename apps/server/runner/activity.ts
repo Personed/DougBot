@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { redactCommon } from "@dougbot/adapters/redact";
-import type { ActivityEntry, ActivitySaid } from "@dougbot/adapters/runner-control";
+import { redactCommon } from "@talos/adapters/redact";
+import type { ActivityEntry, ActivitySaid } from "@talos/adapters/runner-control";
 import { ROTATE_BYTES, ROTATE_KEEP, RotatingFile } from "./logfile";
 
 /**

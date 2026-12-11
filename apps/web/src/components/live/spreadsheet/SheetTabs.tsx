@@ -1,4 +1,4 @@
-import { Button, cx, Popover } from "@dougbot/ui";
+import { Button, cx, Popover } from "@talos/ui";
 import {
   type KeyboardEvent,
   type ReactNode,

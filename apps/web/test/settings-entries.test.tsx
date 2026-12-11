@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -96,7 +96,7 @@ describe("every old address opens its new home", () => {
     ["storage", "IA e plano", "Armazenamento"],
     ["import", "Pessoas e agentes", "Importar e exportar"],
     ["audit", "Desenvolvedor", undefined],
-    ["about", "Sua conta", "Sobre o DougBot"],
+    ["about", "Sua conta", "Sobre o TALOS"],
   ];
   for (const [section, entry, tab] of homes)
     test(`/settings/${section} → ${entry}${tab ? ` › ${tab}` : ""}`, async () => {
@@ -109,7 +109,7 @@ describe("every old address opens its new home", () => {
   test("the tabs of an entry are its sections, and a tab opens that section's address", async () => {
     const { router } = await go("settings/account");
     // Sobre is a part of Sua conta on a self-hosted server (docs/adr/doug-0055-redesign-vidro.md).
-    expect(tabs()).toEqual(["Perfil", "Notificações", "Apps do DougBot", "Sobre o DougBot"]);
+    expect(tabs()).toEqual(["Perfil", "Notificações", "Apps do TALOS", "Sobre o TALOS"]);
     await act(async () => fireEvent.mouseDown(screen().getByRole("tab", { name: "Notificações" }), { button: 0 }));
     await settle(6);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings/notifications`);

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import {
   AGENT_CONDUCT_POLICY,
   applyMemoryCleanup,
@@ -16,8 +16,8 @@ import {
   runMemoryReviewJob,
   SYSTEM_RULES_MAX_CHARS,
   setAgentAudience,
-} from "@dougbot/engine";
-import { systemText } from "@dougbot/providers";
+} from "@talos/engine";
+import { systemText } from "@talos/providers";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

@@ -11,10 +11,10 @@ const { withAndroidManifest, withDangerousMod } = require("expo/config-plugins")
 
 const LAUNCHER = "android.intent.category.LAUNCHER";
 const META = "android.app.shortcuts";
-const ACTIVITY = "app.dougbot.talkentry.TalkActivity";
+const ACTIVITY = "app.talos.talkentry.TalkActivity";
 const SHORTCUTS = [
-  { id: "talk", icon: "mic", action: "app.dougbot.talkentry.VOICE" },
-  { id: "dictate", icon: "pen", action: "app.dougbot.talkentry.DICTATE" },
+  { id: "talk", icon: "mic", action: "app.talos.talkentry.VOICE" },
+  { id: "dictate", icon: "pen", action: "app.talos.talkentry.DICTATE" },
 ];
 
 const isLauncher = (a) =>

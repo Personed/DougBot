@@ -1,8 +1,8 @@
-import type { WikiPageSummary } from "@dougbot/client";
-import { keys, useWikiPage, useWikiReads, useWikiTrash, useWikiTree } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isImportedPage, outlineOf, type WikiFolder, wikiSlug, wikiTree } from "@dougbot/client/lib/wiki";
+import type { WikiPageSummary } from "@talos/client";
+import { keys, useWikiPage, useWikiReads, useWikiTrash, useWikiTree } from "@talos/client";
+import { relativeTime } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { isImportedPage, outlineOf, type WikiFolder, wikiSlug, wikiTree } from "@talos/client/lib/wiki";
 import {
   Button,
   Checkbox,
@@ -14,7 +14,7 @@ import {
   MenuItem,
   PageHeader,
   SearchField,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

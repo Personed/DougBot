@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { BlobStore, PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import type { BlobStore, PubSub } from "@talos/adapters";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
 import {
   GEMINI_VOICES,
   HOUSE_VOICES,
@@ -8,7 +8,7 @@ import {
   isHouseVoice,
   isLiveVoice,
   LIVE_VOICES,
-} from "@dougbot/providers/live-voice";
+} from "@talos/providers/live-voice";
 import { type Agent, getAgent } from "./agents";
 import { ownsOrManagesAgent } from "./audience";
 import { recordAudit } from "./audit";
@@ -40,11 +40,11 @@ export const AGENT_LOOK = {
     "party",
     "flower",
     "scarf",
-    // Drawn only by the DougBot (IDENTIDADE.md §6): a tie and keys.
+    // Drawn only by the TALOS (IDENTIDADE.md §6): a tie and keys.
     "tie",
     "keys",
   ],
-  // The DougBot's forms: a look with a shape was picked for the bot and draws as picked (packages/tokens/src/look.ts).
+  // The TALOS's forms: a look with a shape was picked for the bot and draws as picked (packages/tokens/src/look.ts).
   shapes: ["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"],
   // The avatar kit's free figures and the body's materials (packages/tokens/src/look.ts, `AGENT_FIGURES`,
   // `AGENT_MATERIALS`): a figure draws instead of the shape, a material holds for any look.

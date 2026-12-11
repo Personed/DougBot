@@ -4,15 +4,15 @@ import {
   type GovernanceStats,
   useSetAgentPause,
   useSetWorkspacePause,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
 import {
   activeGuardrailPoliciesCount,
   isWorkspacePaused,
   neverAskAgentsCount,
   overrideAgentsCount,
-} from "@dougbot/client/lib/governance";
+} from "@talos/client/lib/governance";
 import {
   Alert,
   Button,
@@ -30,7 +30,7 @@ import {
   SettingNote,
   SettingRow,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

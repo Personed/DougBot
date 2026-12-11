@@ -1,4 +1,4 @@
-import type { Agent, LiveKind, LiveRef, LiveSelection } from "@dougbot/client";
+import type { Agent, LiveKind, LiveRef, LiveSelection } from "@talos/client";
 import type { TFunction } from "i18next";
 import { createContext, useContext } from "react";
 import type { LiveAskRequest } from "./editor";

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   answerWhatsAppChat,
   checkOutboundPolicy,
@@ -52,7 +52,7 @@ async function number() {
     gateway,
     keyWrappers: [f.keyWrapper],
     pubsub: f.pubsub,
-    hookBase: "http://dougbot:3000",
+    hookBase: "http://talos:3000",
     models: f.gateway,
     machines: null,
     sleep: async () => {},

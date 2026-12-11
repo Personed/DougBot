@@ -5,7 +5,7 @@ import React
 import Security
 import UIKit
 
-/// The app on the car's screen (docs/adr/doug-0130-carplay-voice.md), only in a build made with `DOUGBOT_CARPLAY=1`.
+/// The app on the car's screen (docs/adr/doug-0130-carplay-voice.md), only in a build made with `TALOS_CARPLAY=1`.
 /// The car may open the app with the phone locked and no window at all: React Native then starts with no surface, and
 /// the phone's own scene adds its own when it connects. Links, shares and notifications stay the phone scene's.
 class DougCarSceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
@@ -105,7 +105,7 @@ final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
     center.addObserver(
       self, selector: #selector(interruption(_:)), name: AVAudioSession.interruptionNotification, object: nil)
     // A root at once, as CarPlay asks for, before JavaScript has a word to show.
-    root(template([state("connecting", ["DougBot"])]))
+    root(template([state("connecting", ["TALOS"])]))
   }
 
   func disconnect() {
@@ -153,7 +153,7 @@ final class DougCarScreen: NSObject, CPInterfaceControllerDelegate {
 
   func showNotice(_ view: [String: Any], done: @escaping (Bool) -> Void) {
     voice = nil
-    let made = state("notice", view["titles"] as? [String] ?? ["DougBot"])
+    let made = state("notice", view["titles"] as? [String] ?? ["TALOS"])
     let shown: CPVoiceControlTemplate
     if #available(iOS 26.4, *) {
       if let talk = view["talk"] as? String { made.actionButtons = [button("mic.fill", talk, "talk")] }

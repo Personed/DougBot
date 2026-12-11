@@ -1,9 +1,9 @@
-import { useAuthConfig, useIssues, useMe, useOverview } from "@dougbot/client";
-import { showsAbout } from "@dougbot/client/lib/about";
-import { howToAlert, latestLabel } from "@dougbot/client/lib/server-outdated";
-import { setSupportCameFrom, supportContactOf } from "@dougbot/client/lib/support";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import { isAppLocale, localeInfo, readyLocales } from "@dougbot/i18n/locale";
+import { useAuthConfig, useIssues, useMe, useOverview } from "@talos/client";
+import { showsAbout } from "@talos/client/lib/about";
+import { howToAlert, latestLabel } from "@talos/client/lib/server-outdated";
+import { setSupportCameFrom, supportContactOf } from "@talos/client/lib/support";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
+import { isAppLocale, localeInfo, readyLocales } from "@talos/i18n/locale";
 import Constants from "expo-constants";
 import { usePathname } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -361,7 +361,7 @@ export function MeScreen({ tab = false }: { tab?: boolean }) {
               chevron
               onPress={() => open("/settings")}
             />
-            {/* A newer DougBot server is out (docs/adr/doug-0071-outdated-server-notice.md): the server tells only who
+            {/* A newer TALOS server is out (docs/adr/doug-0071-outdated-server-notice.md): the server tells only who
                 owns or configures a workspace, and the row stays until it is updated. */}
             {outdated ? (
               <GroupedRow

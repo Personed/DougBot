@@ -6,7 +6,7 @@
  * `<in>/commit.tar` is `git archive --format=tar <commit>`, made where git is, before the image's build: the build's
  * context has no `.git`, and packing the context's files would take whatever sits untracked in that checkout. Git's
  * archive holds the commit's own files and names the commit in its first header. Here the forbidden paths are left
- * out, what stays is searched for keys, house texts and denied names (a finding fails the build), and the result is `dougbot-source-<commit>.tar.gz`
+ * out, what stays is searched for keys, house texts and denied names (a finding fails the build), and the result is `talos-source-<commit>.tar.gz`
  * with its SHA-256 and `source-offer.json`, which the server reads. With no export, `<out>` stays empty.
  *
  * Runs in the build stage of the Dockerfile with nothing installed: Node's modules, GNU tar and gzip only.
@@ -220,7 +220,7 @@ export function readExportHeader(tar: string): { commit: string; time: number } 
   return { commit, time: Number.parseInt(head.toString("latin1", 136, 147), 8) };
 }
 
-export const archiveName = (commit: string) => `dougbot-source-${commit.slice(0, 12)}.tar.gz`;
+export const archiveName = (commit: string) => `talos-source-${commit.slice(0, 12)}.tar.gz`;
 
 function run(command: string[]) {
   const done = Bun.spawnSync(command, { stdout: "pipe", stderr: "pipe" });
@@ -238,7 +238,7 @@ function* filesUnder(root: string, prefix = ""): Generator<{ path: string; regul
 
 const rebuildNotes = (commit: string, date: string) => `# Source of this server
 
-DougBot, licensed AGPL-3.0-only (LICENSE, with the term in NOTICE). This is the source of the commit the server that
+TALOS, licensed AGPL-3.0-only (LICENSE, with the term in NOTICE). This is the source of the commit the server that
 offered it was built from.
 
 commit: ${commit}
@@ -247,8 +247,8 @@ date: ${date}
 ## Build it
 
     bun install --frozen-lockfile
-    bun run --filter '@dougbot/web' build
-    docker build --build-arg DOUG_COMMIT=${commit} -t dougbot .
+    bun run --filter '@talos/web' build
+    docker build --build-arg DOUG_COMMIT=${commit} -t talos .
 
 Self-hosting: SELF_HOSTING.md. To offer your modified version's source, commit your changes in a git repository of
 yours and export that commit before the build (docs/adr/doug-0125-source-offer.md).

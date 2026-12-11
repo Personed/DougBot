@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { type Executor, eq, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { type Executor, eq, schema } from "@talos/db";
 import { caches } from "./cache";
 import { publishOrgEvent } from "./events";
 

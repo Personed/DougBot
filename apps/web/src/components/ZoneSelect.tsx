@@ -1,6 +1,6 @@
-import { useSettings } from "@dougbot/client";
-import { browserTimezone, zoneDisplayName } from "@dougbot/client/lib/routines";
-import { TimezoneSelect } from "@dougbot/ui";
+import { useSettings } from "@talos/client";
+import { browserTimezone, zoneDisplayName } from "@talos/client/lib/routines";
+import { TimezoneSelect } from "@talos/ui";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

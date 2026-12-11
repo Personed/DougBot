@@ -19,7 +19,7 @@ hold then a move by a fixed offset, the finger still down for the photo; `shoot.
 ```sh
 cd apps/mobile
 # The mockups at the same frame (the switcher's two screens live in their own approved file):
-node harness/shoot-all.mjs --render-mocks /path/to/dougbot-redesign-mocks/phone.html --out mocks
+node harness/shoot-all.mjs --render-mocks /path/to/talos-redesign-mocks/phone.html --out mocks
 node harness/shoot-all.mjs --render-mocks /path/to/phone-ws.html --keys wslista,wssheet --out mocks
 # Every screen in dark and light, and the SSIM of each against its mockup (shots/ssim.json):
 node harness/shoot-all.mjs --out shots --mocks mocks
@@ -30,14 +30,14 @@ SSIM (`ssim.py`, numpy and Pillow) is a guide, not the score: the sample's words
 mockups' in places, so the rubric (layout 30, components 20, color and glass 20, type 15, spacing 15) is read from the
 side-by-side photos.
 
-- **Not in the app.** Only `DOUGBOT_HARNESS=1` on the web turns it on (`metro.config.js`): expo-router's
+- **Not in the app.** Only `TALOS_HARNESS=1` on the web turns it on (`metro.config.js`): expo-router's
   `renderRootComponent` becomes `entry.tsx`, which loads Skia's CanvasKit before any screen module runs and draws the
   phone's status bar and home bar; the native-only modules become the stand-ins in `web/` (SecureStore over
   `localStorage`, the browser's WebRTC, the iPhone's safe-area insets, and a call with an agent already live, 42
   seconds in and listening, `web/phone-agent-call.ts`, for the `voz` mockup). A build never sets it. The stack's own
   bar on the web is drawn at the iPhone's 44 under the status bar (`PushedHeader`), not the web's 64.
 - **The data** is `fixtures.ts`: the mockups' fictional studio (Estúdio Farol, Ana, Doug, Rosa, Sony, Kiara, Junin,
-  Café Aurora, Vento Sul, Ipê). `server.ts` answers every route `@dougbot/client` calls: what `fixtures.ts` names,
+  Café Aurora, Vento Sul, Ipê). `server.ts` answers every route `@talos/client` calls: what `fixtures.ts` names,
   completed from the client's own types (`shapes.ts`), and every other route with an empty answer of the right shape
   (`defaults.ts`), so a screen nobody filled draws as an empty workspace, never as an error. Unknown routes are logged
   as `MISSING`.
@@ -49,8 +49,8 @@ side-by-side photos.
 - **No portal here**: `HARNESS_PORTAL=elsewhere apps/mobile/harness/up.sh server` makes the server's approval portal
   another workspace's (`portal: false` in `GET /me`, the portal's routes 404 `portal.off`): Portal says "Em breve".
 - **Signed out**: `HARNESS_SIGNED_OUT=1 apps/mobile/harness/up.sh server` answers no session, so the app opens on
-  Entrar (its first question: the QR code, then DougBot Cloud). With `HARNESS_CLOUD=1` too, the server says it is
-  DougBot Cloud, as the app's default server does.
+  Entrar (its first question: the QR code, then TALOS Cloud). With `HARNESS_CLOUD=1` too, the server says it is
+  TALOS Cloud, as the app's default server does.
 - **No file watching**: Metro runs in CI mode (a busy machine runs out of inotify instances). Run `up.sh` again after
   editing the app; its transform cache keeps that to seconds.
 - **The frame**: 390×844 at 3×, insets of the mockups' frame (52 on top, 34 at the bottom; `?top=47` for an iPhone

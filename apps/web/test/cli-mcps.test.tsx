@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Machine, MachineMcpsView } from "@dougbot/client";
-import { parseCommandLine, parsePairs, serverVisual, validateAddMcpForm } from "@dougbot/client/lib/cli-mcps";
+import type { Machine, MachineMcpsView } from "@talos/client";
+import { parseCommandLine, parsePairs, serverVisual, validateAddMcpForm } from "@talos/client/lib/cli-mcps";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { pickComputer } from "@/components/cli-mcps/CliMcpsSection";
 import { createFakeApi, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
@@ -111,7 +111,7 @@ describe("the section", () => {
     expect(page.getByText("De plugins")).toBeTruthy();
     expect(page.getAllByText("Deste Mac").length).toBeGreaterThan(0);
     expect(page.getAllByText("~/.claude.json").length).toBeGreaterThan(0);
-    expect(page.getAllByText("Do DougBot").length).toBeGreaterThan(0);
+    expect(page.getAllByText("Do TALOS").length).toBeGreaterThan(0);
     expect(page.getAllByText("Conectado").length).toBeGreaterThan(0);
     expect(page.getAllByText("Pede entrar").length).toBeGreaterThan(0);
     expect(page.getByText("Não conectou")).toBeTruthy();
@@ -148,11 +148,11 @@ describe("the section", () => {
 
   test("a switch turns a server off for the workspace's turns, and the row says so", async () => {
     const { state, machine } = await open();
-    const toggle = screen().getByRole("switch", { name: "Usar fs nos turnos do DougBot" });
+    const toggle = screen().getByRole("switch", { name: "Usar fs nos turnos do TALOS" });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     await click(toggle);
     expect(state.machineMcps?.[machine.id]?.disabled).toEqual({ claude: ["fs"] });
-    expect(screen().getByRole("switch", { name: "Usar fs nos turnos do DougBot" }).getAttribute("aria-checked")).toBe(
+    expect(screen().getByRole("switch", { name: "Usar fs nos turnos do TALOS" }).getAttribute("aria-checked")).toBe(
       "false",
     );
     expect(screen().getAllByText("Desligado aqui").length).toBeGreaterThan(0);
@@ -166,16 +166,16 @@ describe("the section", () => {
     }));
     expect(screen().queryByRole("button", { name: "Adicionar MCP" })).toBeNull();
     expect(screen().getByText("Só quem conectou este computador religa.")).toBeTruthy();
-    const off = screen().getByRole("switch", { name: "Usar fs nos turnos do DougBot" });
+    const off = screen().getByRole("switch", { name: "Usar fs nos turnos do TALOS" });
     expect(off.getAttribute("aria-checked")).toBe("false");
     expect(off.hasAttribute("disabled") || off.getAttribute("aria-disabled") === "true").toBe(true);
-    const on = screen().getByRole("switch", { name: "Usar Linear nos turnos do DougBot" });
+    const on = screen().getByRole("switch", { name: "Usar Linear nos turnos do TALOS" });
     expect(on.hasAttribute("disabled") || on.getAttribute("aria-disabled") === "true").toBe(false);
   });
 
   test("an older app and an offline computer say why, the last list kept", async () => {
     await open(() => ({ state: "outdated", snapshot: null }));
-    expect(screen().getByText("Atualize o app do DougBot em Mac da Bia para ver os servidores das CLIs.")).toBeTruthy();
+    expect(screen().getByText("Atualize o app do TALOS em Mac da Bia para ver os servidores das CLIs.")).toBeTruthy();
     cleanup();
     await open(() => ({ state: "offline" }));
     expect(screen().getByText("Mac da Bia está offline. Esta é a última lista que ele mandou.")).toBeTruthy();

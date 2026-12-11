@@ -23,7 +23,7 @@ import {
   type SheetData,
   type SheetEngine,
   type SheetLocale,
-} from "@dougbot/live/spreadsheet";
+} from "@talos/live/spreadsheet";
 import type * as Y from "yjs";
 import { Axis, type GridRange, inRange, MergeIndex } from "./model";
 

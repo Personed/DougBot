@@ -1,7 +1,7 @@
-import type { DashboardSummary } from "@dougbot/client";
-import { dashboardGroups, useDashboards, useMembers } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { Button, EmptyState, GroupHeading, Icon, PageHeader } from "@dougbot/ui";
+import type { DashboardSummary } from "@talos/client";
+import { dashboardGroups, useDashboards, useMembers } from "@talos/client";
+import { relativeTime } from "@talos/client/lib/format";
+import { Button, EmptyState, GroupHeading, Icon, PageHeader } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -2305,12 +2305,12 @@ html:not([data-pointer]) .ac-chip--button:focus-visible {
   white-space: nowrap;
 }
 
-/* Logo: the agent mark + the wordmark set in Onest */
+/* Logo: the agent mark + the wordmark set in the brand display face */
 .ac-logo {
   display: inline-flex;
   align-items: center;
   gap: 0.16em;
-  /* Funnel Display light (the landing's headings); the app falls back to its sans. */
+  /* Space Grotesk display in TALOS; other surfaces may choose their own brand fallback. */
   font-family: var(--font-brand, var(--font-display, var(--font-sans)));
   font-weight: 300;
   letter-spacing: -0.02em;
@@ -6013,10 +6013,8 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   color: var(--ink);
 }
 /*
- * Counts: the text face (Onest) with tabular figures, so a number that
+ * Counts: the interface face with tabular figures, so a number that
  * changes never shifts its row. Screens put `ac-num` on their own count spans.
- * Doto (dot matrix) is kept for rare special moments only (the wordmark's
- * ".chat", the landing, a big hero number), never for ordinary counts.
  */
 .ac-num,
 .ac-count,
@@ -11762,9 +11760,18 @@ html:not([data-pointer]) .ac-optrow[data-state="checked"]:focus-visible {
 .ac-optrow__lead {
   display: inline-flex;
   flex: none;
+  align-self: flex-start;
+  line-height: inherit;
+  /* Browsers without the lh unit: the app's 22px line. */
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
   transition:
     opacity 0.2s var(--out),
     filter 0.2s var(--out);
+}
+@supports (top: 1lh) {
+  .ac-optrow__lead {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
 }
 .ac-optrow--lead[data-state="unchecked"] .ac-optrow__lead {
   opacity: 0.5;
@@ -11936,7 +11943,7 @@ html:not([data-pointer]) .ac-effort:focus-visible .ac-effort__ramp {
   --effortbar-track: color-mix(in srgb, var(--ink) 7%, transparent);
   --effortbar-fill: #6fd14f;
   --effortbar-dot: var(--faint);
-  --effortbar-brain: #a6ec5a;
+  --effortbar-brain: #ecd15a;
   --effortbar-brain-ink: #1f5212;
   display: flex;
   flex-direction: column;
@@ -11946,11 +11953,11 @@ html:not([data-pointer]) .ac-effort:focus-visible .ac-effort__ramp {
 }
 html[data-theme="dark"] .ac-effortbar {
   --effortbar-fill: #5fbf42;
-  --effortbar-brain: #b8f34a;
+  --effortbar-brain: #f3bd4a;
   --effortbar-brain-ink: #12300a;
 }
 .ac-effortbar--galaxy {
-  --effortbar-brain: #d9ff8a;
+  --effortbar-brain: #ffd78a;
   --effortbar-brain-ink: #1f5212;
 }
 .ac-effortbar__head {
@@ -11970,7 +11977,7 @@ html[data-theme="dark"] .ac-effortbar {
   color: #3f8f1f;
 }
 html[data-theme="dark"] .ac-effortbar--galaxy .ac-effortbar__value {
-  color: #c7f59a;
+  color: #f5e69a;
 }
 .ac-effortbar[data-unset] .ac-effortbar__value {
   color: var(--muted);
@@ -12026,7 +12033,7 @@ html:not([data-pointer]) .ac-effortbar__track:focus-visible {
   transition: filter 0.4s;
 }
 .ac-effortbar--galaxy .ac-effortbar__brain {
-  filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #b8f34a);
+  filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #f3bd4a);
 }
 .ac-effortbar__lobes {
   fill: var(--effortbar-brain);
@@ -12073,7 +12080,7 @@ html:not([data-pointer]) .ac-effortbar__track:focus-visible {
   }
   /* At the top step its name shimmers in green and silver. */
   .ac-effortbar--galaxy .ac-effortbar__value {
-    background: linear-gradient(90deg, #4fae2a, #b8f34a, #c9cec6, #4fae2a) 0 0 / 200% 100%;
+    background: linear-gradient(90deg, #4fae2a, #f3bd4a, #c9cec6, #4fae2a) 0 0 / 200% 100%;
     background-clip: text;
     -webkit-background-clip: text;
     color: transparent;

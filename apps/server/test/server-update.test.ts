@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resetServerUpdateCache, UPDATE_FOLDER } from "@dougbot/engine";
+import { resetServerUpdateCache, UPDATE_FOLDER } from "@talos/engine";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 const NEW = "2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -83,14 +83,14 @@ test("the answer says how to update by hand, taking out the pin of a server held
     ((await (await as("/api/app/server-update")).json()) as { howTo: unknown }).howTo;
   expect(await howTo(owner)).toEqual({
     command: "docker compose pull && docker compose up -d",
-    guideUrl: "https://dougbot.app/docs/install-on-a-server#upgrades",
+    guideUrl: "https://talos.app/docs/install-on-a-server#upgrades",
   });
   await t?.close();
   t = undefined;
 
-  const held = await server({ DOUGBOT_IMAGE: "ghcr.io/dougbotapp/dougbot:1.2.3" });
+  const held = await server({ TALOS_IMAGE: "ghcr.io/talosapp/talos:1.2.3" });
   expect(await howTo(held.owner)).toMatchObject({
-    command: "sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && docker compose pull && docker compose up -d",
+    command: "sed -i.bak '/^TALOS_IMAGE=/d' .env && docker compose pull && docker compose up -d",
     pinned: true,
   });
 });

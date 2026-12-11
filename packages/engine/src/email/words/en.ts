@@ -1,4 +1,4 @@
-import { plural } from "@dougbot/i18n/format";
+import { plural } from "@talos/i18n/format";
 import type { Inline, Text } from "../layout";
 
 /**
@@ -26,33 +26,33 @@ export const atHost = (lead: string, word: string, host: string): Text =>
   host.length > 36 ? [`${lead} ${word} `, { nobr: `${host}.` }] : [`${lead} `, { nobr: `${word} ${host}.` }];
 
 export const en = {
-  /** Who sent it: DougBot, or a self-hosted server named by its host. */
-  sentBy: (host: string | null): Text => (host ? atHost("Sent by the DougBot server", "at", host) : "Sent by DougBot."),
+  /** Who sent it: TALOS, or a self-hosted server named by its host. */
+  sentBy: (host: string | null): Text => (host ? atHost("Sent by the TALOS server", "at", host) : "Sent by TALOS."),
   fallback: "Button not working? Copy this address into your browser:",
   role: { owner: "an owner", member: "a member" } as Record<string, string>,
   anAgent: "An agent",
   someone: "Someone",
   verify: {
-    subject: "Confirm your email for DougBot",
+    subject: "Confirm your email for TALOS",
     preheader: "One click to confirm this address. The link works for an hour.",
     headline: "Confirm your email",
     body: "One step left: confirm that this address is yours.",
     button: "Confirm email",
     small: "The link works for an hour. If you didn't sign up, you can ignore this email.",
-    why: "You got this email because this address was used to sign up for DougBot.",
+    why: "You got this email because this address was used to sign up for TALOS.",
   },
   reset: {
-    subject: "Reset your DougBot password",
+    subject: "Reset your TALOS password",
     preheader: "Choose a new password. The link works for an hour.",
     headline: "Choose a new password",
     body: "We got a request to reset the password for this address.",
     button: "Choose a new password",
     note: "Didn't ask for this? Ignore this email. Your password stays the same.",
     small: "The link works for an hour.",
-    why: "You got this email because someone asked to reset the password for this address on DougBot.",
+    why: "You got this email because someone asked to reset the password for this address on TALOS.",
   },
   invitation: {
-    subject: "You're invited to a workspace on DougBot",
+    subject: "You're invited to a workspace on TALOS",
     preheader: "Accept within 7 days, with this email address.",
     headline: "You're invited to a workspace",
     body: (inviter: string, email: string | null, org: string, role: string): Text =>
@@ -68,7 +68,7 @@ export const en = {
       sentences(channels && ["You'll start in ", ...channels, "."], agents && ["You'll work with ", ...agents, "."]),
     /** The last place of a list cut short: how many more it holds (always 2 or more). */
     more: (n: number) => `${n} more`,
-    what: "DougBot is where people and AI agents work together.",
+    what: "TALOS is where people and AI agents work together.",
     noteFrom: (inviter: string, note: string): Text => [{ b: inviter ? `${inviter}: ` : "Their note: " }, `“${note}”`],
     button: "Accept invitation",
     small: "The invitation works for 7 days. Accept it with this email address.",
@@ -78,8 +78,8 @@ export const en = {
     personal: {
       body: (inviter: string, email: string | null): Text =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} invited you to their personal workspace on DougBot.`]
-          : "You're invited to a personal workspace on DougBot.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} invited you to their personal workspace on TALOS.`]
+          : "You're invited to a personal workspace on TALOS.",
       why: () =>
         "You got this email because someone invited this address to their personal workspace. If you don't know them, ignore it. Nothing happens until you accept.",
     },
@@ -116,56 +116,56 @@ export const en = {
     },
   },
   waitlist: {
-    subject: "Confirm your spot on the DougBot waiting list",
+    subject: "Confirm your spot on the TALOS waiting list",
     preheader: "One click and your spot is saved.",
     headline: "Confirm your spot on the list",
     body: (email: string | null): Text =>
       email
-        ? ["We got a request to put ", { b: email }, " on the DougBot waiting list."]
-        : "We got a request to put this address on the DougBot waiting list.",
+        ? ["We got a request to put ", { b: email }, " on the TALOS waiting list."]
+        : "We got a request to put this address on the TALOS waiting list.",
     approve: "Here, nothing important happens without a person approving it. That goes for this request too.",
     button: "Confirm my email",
     small:
       "The link works for 48 hours. Wasn't you? Ignore this email. Without the click, the address never joins the list.",
-    why: "You got this email because this address was entered on the DougBot waiting list.",
+    why: "You got this email because this address was entered on the TALOS waiting list.",
   },
   earlyAccess: {
-    subject: "Your invitation to DougBot is here",
+    subject: "Your invitation to TALOS is here",
     preheader: (days: number) => `Create your account within ${days} days, with this email address.`,
     headline: "Your access is ready",
-    body: (email: string): Text => [{ b: email }, " can now create an account and a workspace on DougBot."],
-    what: "DougBot is where people and AI agents work together.",
+    body: (email: string): Text => [{ b: email }, " can now create an account and a workspace on TALOS."],
+    what: "TALOS is where people and AI agents work together.",
     button: "Create my account",
     small: (days: number) =>
       `The link works for ${days} days, for this address only. Sign up with a password, or with Google, GitHub or Apple on this same address.`,
-    why: "You got this email because this address is on the DougBot waiting list, or was invited to DougBot. Nothing happens until you sign up.",
+    why: "You got this email because this address is on the TALOS waiting list, or was invited to TALOS. Nothing happens until you sign up.",
   },
   earlyAccessAllowed: {
     subject: "You can now create your own workspace",
     preheader: "Sign in with the account you already have and set it up.",
     headline: "Create your own workspace",
     body: (email: string): Text => [
-      "You can now create your own workspace on DougBot with ",
+      "You can now create your own workspace on TALOS with ",
       { b: email },
       ", the account you already have.",
     ],
     button: "Create my workspace",
-    why: "You got this email because this account was given early access to DougBot.",
+    why: "You got this email because this account was given early access to TALOS.",
   },
   companyRequestConfirm: {
-    subject: (company: string) => `Confirm your request for DougBot at ${company}`,
+    subject: (company: string) => `Confirm your request for TALOS at ${company}`,
     preheader: "One click confirms your email and the request reaches the team.",
     headline: "Confirm your email",
-    body: (company: string): Text => ["We got the request to bring ", { b: company }, " onto DougBot."],
+    body: (company: string): Text => ["We got the request to bring ", { b: company }, " onto TALOS."],
     button: "Confirm my request",
     delete: "Delete my request",
     next: "Once you confirm, someone from the team reads the request and talks to the company on WhatsApp.",
     deleteLead: "Changed your mind? Delete it and everything it holds. The page asks before anything goes.",
     small: "You got this email because this address was left on the request form.",
-    why: "You got this email because this address was entered on the form that asks for DougBot for a company. Nothing happens until you confirm.",
+    why: "You got this email because this address was entered on the form that asks for TALOS for a company. Nothing happens until you confirm.",
   },
   companyRequestResend: {
-    subject: (company: string) => `Confirm the changes to your DougBot request for ${company}`,
+    subject: (company: string) => `Confirm the changes to your TALOS request for ${company}`,
     preheader: "One click applies the new details to your request.",
     headline: "Confirm what changed",
     body: (company: string): Text => [
@@ -176,12 +176,12 @@ export const en = {
     button: "Confirm the changes",
     next: "Until you confirm, the team keeps seeing the request as it was.",
     small: "You got this email because this address was entered on the request form.",
-    why: "You got this email because this address was entered again on the form that asks for DougBot for a company. Nothing changes until you confirm.",
+    why: "You got this email because this address was entered again on the form that asks for TALOS for a company. Nothing changes until you confirm.",
   },
   companyRequestOwner: {
-    subject: (company: string) => `${company} asked for DougBot`,
+    subject: (company: string) => `${company} asked for TALOS`,
     preheader: "Read the request and talk to the company on WhatsApp.",
-    headline: "A company asked for DougBot",
+    headline: "A company asked for TALOS",
     facts: {
       company: "Company",
       person: "Person",
@@ -191,7 +191,7 @@ export const en = {
       interests: "What they want to automate",
     },
     button: "Open the list",
-    why: "You got this email because you run this DougBot server and asked to hear about new requests.",
+    why: "You got this email because you run this TALOS server and asked to hear about new requests.",
   },
   budget: {
     subject: {
@@ -280,7 +280,7 @@ export const en = {
     },
     button: { ai: "Connect your AI", task: "Give a first task", create: "Create an agent" },
     why: (org: string) =>
-      `You got this email because you own ${org} on DougBot. It's the only email about this computer.`,
+      `You got this email because you own ${org} on TALOS. It's the only email about this computer.`,
     /** A personal workspace's (ADR 0159): the person's computer for their agents, who they talk to directly. */
     personal: {
       body: (): Text =>
@@ -289,7 +289,7 @@ export const en = {
         task: ["Give a first task.", "Open a conversation with one of your agents and say what you need."] as Step,
       },
       why: () =>
-        "You got this email because this workspace on DougBot is yours. It's the only email about this computer.",
+        "You got this email because this workspace on TALOS is yours. It's the only email about this computer.",
     },
   },
   joinRequest: {
@@ -338,7 +338,7 @@ export const en = {
       reason: (reason: string): Text => [{ b: "Their note: " }, `“${reason}”`],
       small: "If you think it's a mistake, ask someone there to invite you by email.",
     },
-    why: (org: string) => `You got this email because this address asked to join ${org} on DougBot.`,
+    why: (org: string) => `You got this email because this address asked to join ${org} on TALOS.`,
     /** Joining someone's personal workspace (ADR 0159): the person who answered, not a company. */
     personal: {
       joined: { body: (who: string): Text => `${who} approved your request. You're in their workspace now.` },
@@ -348,20 +348,19 @@ export const en = {
         body: (): Text => "The person you asked looked at your request and didn't approve it.",
         small: "If you think it's a mistake, ask them to invite you by email.",
       },
-      why: () => "You got this email because this address asked to join a personal workspace on DougBot.",
+      why: () => "You got this email because this address asked to join a personal workspace on TALOS.",
     },
   },
   joinCode: {
-    subject: (code: string) => `${code} is your DougBot code`,
+    subject: (code: string) => `${code} is your TALOS code`,
     preheader: "Type it on the page to ask to join. It works for 10 minutes.",
     headline: "Your code",
     body: (org: string): Text => ["Type this code on the page to ask to join ", { b: org }, "."],
     small: ["It works for 10 minutes. If you didn't ask, ", { nobr: "ignore this email." }] as Text,
-    why: (org: string) => `You got this email because someone typed this address to ask to join ${org} on DougBot.`,
+    why: (org: string) => `You got this email because someone typed this address to ask to join ${org} on TALOS.`,
     personal: {
       body: (): Text => "Type this code on the page to ask to join this workspace.",
-      why: () =>
-        "You got this email because someone typed this address to ask to join a personal workspace on DougBot.",
+      why: () => "You got this email because someone typed this address to ask to join a personal workspace on TALOS.",
     },
   },
   deletionCode: {
@@ -373,8 +372,8 @@ export const en = {
       { b: org },
       ". Its agents, conversations, files and memory are erased at once, for good, and it starts over like a new one.",
     ],
-    whyReset: (org: string) => `You got this email because your account asked to reset ${org} on DougBot.`,
-    preheader: "Type it in DougBot to confirm. It works for 10 minutes.",
+    whyReset: (org: string) => `You got this email because your account asked to reset ${org} on TALOS.`,
+    preheader: "Type it in TALOS to confirm. It works for 10 minutes.",
     headline: "Your code",
     workspace: (org: string): Text => [
       "Type this code to delete the workspace ",
@@ -393,8 +392,8 @@ export const en = {
     ],
     noSupport:
       "It works for 10 minutes, and nothing is deleted without it. If it wasn't you, don't share it and tell the people who run this server." as Text,
-    whyWorkspace: (org: string) => `You got this email because your account asked to delete ${org} on DougBot.`,
-    whyAccount: "You got this email because your account asked to be deleted on DougBot.",
+    whyWorkspace: (org: string) => `You got this email because your account asked to delete ${org} on TALOS.`,
+    whyAccount: "You got this email because your account asked to be deleted on TALOS.",
     personal: {
       workspace: (org: string): Text => [
         "Type this code to delete your workspace ",
@@ -406,7 +405,7 @@ export const en = {
   emailChange: {
     code: {
       subject: (code: string) => `${code} is your code to change your email`,
-      preheader: "Type it in DougBot to confirm. It works for 10 minutes.",
+      preheader: "Type it in TALOS to confirm. It works for 10 minutes.",
       headline: "Your code",
       body: (email: string, newEmail: string): Text => [
         "Type this code to change the email of the account ",
@@ -422,19 +421,19 @@ export const en = {
       ],
       noSupport:
         "It works for 10 minutes, and your email stays the same without it. If it wasn't you, don't share it and tell the people who run this server." as Text,
-      why: "You got this email because your account asked to change its email on DougBot.",
+      why: "You got this email because your account asked to change its email on TALOS.",
     },
     link: {
-      subject: "Confirm your new email for DougBot",
+      subject: "Confirm your new email for TALOS",
       preheader: "One click to sign in with this address from now on. The link works for an hour.",
       headline: "Confirm your new email",
       body: "One step left: confirm that this address is yours. Your account signs in with it from then on.",
       button: "Confirm new email",
       small: "The link works for an hour. If you didn't ask for this, you can ignore this email.",
-      why: "You got this email because someone asked to use this address for a DougBot account.",
+      why: "You got this email because someone asked to use this address for a TALOS account.",
     },
     changed: {
-      subject: "Your DougBot email changed",
+      subject: "Your TALOS email changed",
       preheader: "If it wasn't you, you can put this address back for 7 days.",
       headline: "Your email changed",
       body: (email: string, newEmail: string): Text => [
@@ -448,7 +447,7 @@ export const en = {
         "Wasn't you? Press the button within 7 days. This address comes back, every session is signed out, the AI apps are disconnected and ways to sign in added since then stop working. The password is cleared too, and “Forgot my password” sets the next one." as Text,
       button: "This wasn't me",
       small: "If it was you, there's nothing to do.",
-      why: "You got this email because this address was the email of a DougBot account.",
+      why: "You got this email because this address was the email of a TALOS account.",
     },
   },
   deleting: {
@@ -464,10 +463,10 @@ export const en = {
     owner: "Changed your mind? Restore it before then.",
     button: "Restore the workspace",
     member: "If it's a mistake, ask an owner to restore it." as Text,
-    why: (org: string) => `You got this email because you're in ${org} on DougBot.`,
+    why: (org: string) => `You got this email because you're in ${org} on TALOS.`,
     personal: {
       member: "If it's a mistake, ask whoever deleted it to restore it." as Text,
-      why: () => "You got this email because you're in this workspace on DougBot.",
+      why: () => "You got this email because you're in this workspace on TALOS.",
     },
   },
   restored: {
@@ -476,27 +475,26 @@ export const en = {
     headline: "The workspace is back",
     body: (by: string, org: string): Text => [{ b: by }, " restored ", { b: org }, ". It works again."],
     button: "Open the workspace",
-    why: (org: string) => `You got this email because you're in ${org} on DougBot.`,
+    why: (org: string) => `You got this email because you're in ${org} on TALOS.`,
     personal: {
-      why: () => "You got this email because you're in this workspace on DougBot.",
+      why: () => "You got this email because you're in this workspace on TALOS.",
     },
   },
   appConnected: {
-    subject: "An app was connected to your DougBot account",
+    subject: "An app was connected to your TALOS account",
     preheader: "It can read and send tasks to agents as you in one workspace.",
     headline: "An app was connected",
     body: (app: string, org: string): Text => [{ b: app }, " now has access to your account in ", { b: org }, "."],
     note: "Didn't connect it? Disconnect it now and change your password.",
     button: "See connected apps",
-    why: (org: string) => `You got this email because an app was connected to your account in ${org} on DougBot.`,
+    why: (org: string) => `You got this email because an app was connected to your account in ${org} on TALOS.`,
     personal: {
       body: (app: string): Text => [{ b: app }, " now has access to your account in your personal workspace."],
-      why: () =>
-        "You got this email because an app was connected to your account in your personal workspace on DougBot.",
+      why: () => "You got this email because an app was connected to your account in your personal workspace on TALOS.",
     },
   },
   accountDeleting: {
-    subject: (day: string) => `Your DougBot account will be deleted on ${day}`,
+    subject: (day: string) => `Your TALOS account will be deleted on ${day}`,
     preheader: "You have 7 days to change your mind.",
     headline: "Your account is being deleted",
     body: (email: string, day: string, time: string): Text => [
@@ -514,10 +512,10 @@ export const en = {
     ],
     undo: "Changed your mind? Sign in before that date and press Restore.",
     button: "Sign in to restore",
-    why: "You got this email because this address has an account on DougBot.",
+    why: "You got this email because this address has an account on TALOS.",
   },
   accountDeleted: {
-    subject: "Your DougBot account was deleted",
+    subject: "Your TALOS account was deleted",
     preheader: "It's signed out everywhere and can't sign in again.",
     headline: "Your account was deleted",
     body: (email: string): Text => ["We deleted the account ", { b: email }, "."],
@@ -531,7 +529,7 @@ export const en = {
     ],
     support: (address: string): Text => ["If it wasn't you, write to ", { mail: address }, "."],
     noSupport: "If it wasn't you, tell the people who run this server." as Text,
-    why: "You got this email because this address had an account on DougBot.",
+    why: "You got this email because this address had an account on TALOS.",
   },
   supportRequest: {
     subject: "A support request from an agent",
@@ -641,16 +639,16 @@ export const en = {
   },
   planWaiting: {
     subject: "Your team is waiting",
-    preheader: "Your workspace is ready. It needs a DougBot plan to start.",
+    preheader: "Your workspace is ready. It needs a TALOS plan to start.",
     headline: "Your team is waiting",
     body: (agents: number, channels: number, routines: number): Text => {
       const a = plural("en", agents, { one: "1 agent", other: `${agents} agents` });
       const c = plural("en", channels, { one: "1 group", other: `${channels} groups` });
       const r = plural("en", routines, { one: "1 recurring task", other: `${routines} recurring tasks` });
-      return `${routines > 0 ? `${a}, ${c} and ${r}` : `${a} and ${c}`} are ready. They need a DougBot plan to start.`;
+      return `${routines > 0 ? `${a}, ${c} and ${r}` : `${a} and ${c}`} are ready. They need a TALOS plan to start.`;
     },
-    button: "See DougBot plans",
-    why: (org: string) => `You got this email because you run ${org} on DougBot. We send two of these, then stop.`,
+    button: "See TALOS plans",
+    why: (org: string) => `You got this email because you run ${org} on TALOS. We send two of these, then stop.`,
     /** A personal workspace's (ADR 0159): the person's agents and routines, no team nor channels. */
     personal: {
       subject: "Your agents are waiting",
@@ -658,9 +656,9 @@ export const en = {
       body: (agents: number, _channels: number, routines: number): Text => {
         const a = plural("en", agents, { one: "1 agent", other: `${agents} agents` });
         const r = plural("en", routines, { one: "1 recurring task", other: `${routines} recurring tasks` });
-        return `Ready to go: ${routines > 0 ? `${a} and ${r}` : a}. All that's missing is a DougBot plan.`;
+        return `Ready to go: ${routines > 0 ? `${a} and ${r}` : a}. All that's missing is a TALOS plan.`;
       },
-      why: () => "You got this email because this workspace on DougBot is yours. We send two of these, then stop.",
+      why: () => "You got this email because this workspace on TALOS is yours. We send two of these, then stop.",
     },
   },
 };

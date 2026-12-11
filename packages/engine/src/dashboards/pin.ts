@@ -1,11 +1,11 @@
-import { and, desc, eq, gte, isNotNull, isNull, like, schema } from "@dougbot/db";
+import { and, desc, eq, gte, isNotNull, isNull, like, schema } from "@talos/db";
 import {
   chartBlocksOf,
   chartBlockToWidgetSpec,
   clipText,
   isWidgetSchedule,
   isWidgetSize,
-} from "@dougbot/ui/widgets/spec";
+} from "@talos/ui/widgets/spec";
 import { getAgent } from "../agents";
 import { canTalkTo, speakerOf } from "../audience";
 import { requireChannelAccess } from "../channels";

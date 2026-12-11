@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ArtifactDetail } from "@dougbot/client";
-import { filesShown, MESSAGE_VIDEOS_SHOWN } from "@dougbot/client/lib/artifacts";
-import { pictureRatio } from "@dougbot/client/lib/files";
+import type { ArtifactDetail } from "@talos/client";
+import { filesShown, MESSAGE_VIDEOS_SHOWN } from "@talos/client/lib/artifacts";
+import { pictureRatio } from "@talos/client/lib/files";
 import {
   decodeFileList,
   driveWebUrl,

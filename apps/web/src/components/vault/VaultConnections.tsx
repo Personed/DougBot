@@ -1,8 +1,8 @@
-import type { VaultConnectField, VaultConnection, VaultOverview, VaultScope, VaultSourceInfo } from "@dougbot/client";
-import { vaultConnectRefusal } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { vaultNoAgents } from "@dougbot/client/lib/vault";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import type { VaultConnectField, VaultConnection, VaultOverview, VaultScope, VaultSourceInfo } from "@talos/client";
+import { vaultConnectRefusal } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
+import { vaultNoAgents } from "@talos/client/lib/vault";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -23,7 +23,7 @@ import {
   Segmented,
   Select,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

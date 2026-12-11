@@ -1,4 +1,4 @@
-import { and, type Executor, eq, isNull, schema } from "@dougbot/db";
+import { and, type Executor, eq, isNull, schema } from "@talos/db";
 import { decidesAgentApprovals, MAX_OWN_ACTIONS } from "./approval-rules";
 import { UUID } from "./authority";
 import { approvalsLevelOf } from "./tools/run-policy";

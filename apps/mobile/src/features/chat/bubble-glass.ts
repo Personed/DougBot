@@ -3,7 +3,7 @@ import type { Scheme } from "@/ui/palette";
 
 /**
  * A conversation bubble in the redesign's glass (docs/adr/doug-0057-redesign-vidro-celular.md, rules 10 and 12), pure so it is
- * unit-tested: mine is neutral glass in dark and pale green glass in light, someone else's the neutral glass. The fill
+ * unit-tested: mine is neutral glass in dark and pale bronze glass in light, someone else's the neutral glass. The fill
  * is solid (`base`, what the glass reads as over the stage), so a long message's fade (`ClippedMessage`) has one color
  * to fade into; the glass is its rim, a per-side border. No gradient sheen (docs/adr/doug-0070-native-chrome.md), never
  * a blur and never a box shadow: a bubble repeats down the whole conversation.
@@ -29,10 +29,10 @@ const DARK_THEIRS_RIM = {
 };
 
 const DARK_OWN_RIM = {
-  borderTopColor: "rgba(208, 248, 124, 0.22)",
-  borderLeftColor: "rgba(197, 255, 82, 0.14)",
-  borderRightColor: "rgba(197, 255, 82, 0.08)",
-  borderBottomColor: "rgba(197, 255, 82, 0.05)",
+  borderTopColor: "rgba(248, 205, 124, 0.22)",
+  borderLeftColor: "rgba(245, 158, 11, 0.14)",
+  borderRightColor: "rgba(245, 158, 11, 0.08)",
+  borderBottomColor: "rgba(245, 158, 11, 0.05)",
 };
 
 const LIGHT_THEIRS_RIM = {
@@ -44,9 +44,9 @@ const LIGHT_THEIRS_RIM = {
 
 const LIGHT_OWN_RIM = {
   borderTopColor: "#FFFFFF",
-  borderLeftColor: "rgba(80, 150, 0, 0.18)",
-  borderRightColor: "rgba(80, 150, 0, 0.24)",
-  borderBottomColor: "rgba(80, 150, 0, 0.3)",
+  borderLeftColor: "rgba(150, 120, 0, 0.18)",
+  borderRightColor: "rgba(150, 120, 0, 0.24)",
+  borderBottomColor: "rgba(150, 120, 0, 0.3)",
 };
 
 export function bubbleGlass(scheme: Scheme, mine: boolean): BubbleGlass {

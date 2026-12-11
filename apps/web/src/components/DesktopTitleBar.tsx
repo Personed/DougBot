@@ -1,4 +1,4 @@
-import { Button, brandName, Icon, Kbd, subscribeBrand, Tip } from "@dougbot/ui";
+import { Button, brandName, Icon, Kbd, subscribeBrand, Tip } from "@talos/ui";
 import { useRouter } from "@tanstack/react-router";
 import { type ReactElement, useEffect, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

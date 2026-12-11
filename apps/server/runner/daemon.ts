@@ -1,7 +1,7 @@
 import { mkdirSync, realpathSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { GROK_ACCOUNT_HOMES } from "@dougbot/adapters/command-policy";
+import { GROK_ACCOUNT_HOMES } from "@talos/adapters/command-policy";
 import {
   cgroupCounters,
   diskFigures,
@@ -10,7 +10,7 @@ import {
   machineSize,
   sampleLoad,
   TrafficWindow,
-} from "@dougbot/adapters/host-stats";
+} from "@talos/adapters/host-stats";
 import {
   type AccountKind,
   type AgentScope,
@@ -33,8 +33,8 @@ import {
   type RunnerPause,
   type RunnerToolchains,
   type RunnerTools,
-} from "@dougbot/adapters/machine-protocol";
-import { redactCommon } from "@dougbot/adapters/redact";
+} from "@talos/adapters/machine-protocol";
+import { redactCommon } from "@talos/adapters/redact";
 import {
   type ActivityEntry,
   type ActivitySaid,
@@ -46,7 +46,7 @@ import {
   type ControlJob,
   type ControlReplies,
   type ControlStatus,
-} from "@dougbot/adapters/runner-control";
+} from "@talos/adapters/runner-control";
 import {
   AccessRequests,
   addFolder,
@@ -854,7 +854,7 @@ export class RunnerDaemon implements RequestObserver {
   async openBrowser(agent: AgentScope, installing: () => void): Promise<void> {
     const session = this.session;
     if (!session) {
-      throw new RunnerError("internal", "This computer isn't connected to DougBot right now. Try again in a minute.");
+      throw new RunnerError("internal", "This computer isn't connected to TALOS right now. Try again in a minute.");
     }
     const { tools } = this.access();
     if (tools.browser !== true || tools.desktop !== true) {
@@ -3227,7 +3227,7 @@ export class RunnerDaemon implements RequestObserver {
       const byName = (typeof req.byName === "string" ? req.byName : "").slice(0, 80);
       this.emit({ kind: "access.allowed", tool, byName });
       this.opts.print?.(
-        `${byName || "Its owner"} turned on ${tool} from DougBot. To turn it off: ${RUNNER_COMMAND} tools disable ${tool}`,
+        `${byName || "Its owner"} turned on ${tool} from TALOS. To turn it off: ${RUNNER_COMMAND} tools disable ${tool}`,
       );
     }
     return { access: this.access() };

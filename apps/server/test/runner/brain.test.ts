@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { INLINE_CODE_DENY_RULES, PUSH_ASK_RULES } from "@dougbot/adapters/command-policy";
+import { INLINE_CODE_DENY_RULES, PUSH_ASK_RULES } from "@talos/adapters/command-policy";
 import {
   BRAIN_PROFILES_PROTOCOL,
   BRAIN_PROTOCOL,
@@ -31,8 +31,8 @@ import {
   STEER_POLICY_PROTOCOL,
   STEER_PROTOCOL,
   type WireBrainEvent,
-} from "@dougbot/adapters/machine-protocol";
-import { ownSignInPrint as engineOwnSignInPrint, isCodingAgent } from "@dougbot/engine";
+} from "@talos/adapters/machine-protocol";
+import { ownSignInPrint as engineOwnSignInPrint, isCodingAgent } from "@talos/engine";
 import { accountSettingsEnv } from "../../runner/accounts";
 import {
   BRAIN_BUILTIN_TOOLS,

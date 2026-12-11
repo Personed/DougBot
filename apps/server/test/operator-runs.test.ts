@@ -1,12 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { eq, schema, tracingLogger } from "@dougbot/db";
-import {
-  addRunStep,
-  DEFAULT_AGENT_BUDGET_NANO_USD,
-  grantScopes,
-  monthStartUtc,
-  type ToolSource,
-} from "@dougbot/engine";
+import { eq, schema, tracingLogger } from "@talos/db";
+import { addRunStep, DEFAULT_AGENT_BUDGET_NANO_USD, grantScopes, monthStartUtc, type ToolSource } from "@talos/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
 import {

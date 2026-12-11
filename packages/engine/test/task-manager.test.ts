@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { countQueries, eq, schema, sql } from "@dougbot/db";
+import { countQueries, eq, schema, sql } from "@talos/db";
 import {
   ACCESS_COLUMNS,
   addChannelMember,

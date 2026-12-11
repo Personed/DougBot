@@ -23,12 +23,12 @@ import {
   whatsappFileUrl,
   whatsappPhotoUrl,
   whatsappThumbUrl,
-} from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { clockAt, dayLabel, formatTime } from "@dougbot/client/lib/format";
-import { linkParts } from "@dougbot/client/lib/text-links";
-import { documentAsMedia, mediaKindOf } from "@dougbot/client/lib/whatsapp-media-kind";
-import { whatsappSender } from "@dougbot/client/lib/whatsapp-runs";
+} from "@talos/client";
+import { formatBytes } from "@talos/client/lib/files";
+import { clockAt, dayLabel, formatTime } from "@talos/client/lib/format";
+import { linkParts } from "@talos/client/lib/text-links";
+import { documentAsMedia, mediaKindOf } from "@talos/client/lib/whatsapp-media-kind";
+import { whatsappSender } from "@talos/client/lib/whatsapp-runs";
 import {
   Avatar,
   Button,
@@ -53,7 +53,7 @@ import {
   Spinner,
   SwapLabel,
   type VoiceNotice,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type DragEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { WhatsAppCrmPanel } from "@/components/kanban/WhatsAppCrmPanel";
@@ -1396,7 +1396,7 @@ function Conversation({
   );
 }
 
-const DOSSIER_STORAGE_KEY = "dougbot.wa.dossier";
+const DOSSIER_STORAGE_KEY = "talos.wa.dossier";
 const CHAT_FILTERS: readonly WhatsAppChatFilter[] = [
   "all",
   "suggestions",

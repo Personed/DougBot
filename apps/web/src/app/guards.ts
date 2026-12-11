@@ -1,5 +1,5 @@
-import { authConfigQuery, instanceQuery, type Me, meQuery } from "@dougbot/client/boot";
-import { landingFor, settingUp } from "@dougbot/client/lib/guards";
+import { authConfigQuery, instanceQuery, type Me, meQuery } from "@talos/client/boot";
+import { landingFor, settingUp } from "@talos/client/lib/guards";
 import { redirect } from "@tanstack/react-router";
 import type { RouterContext } from "./router-context";
 
@@ -72,11 +72,11 @@ export async function showsCompanyRequests(context: RouterContext): Promise<bool
 }
 
 /**
- * `/terms`, `/privacy`, `/termos` and `/privacidade`: always DougBot's own documents (`own`), never another project's.
- * On DougBot's own servers (`instance.cloud`, dougbot.app) the default addresses `/terms` and `/privacy` are them, the
+ * `/terms`, `/privacy`, `/termos` and `/privacidade`: always TALOS's own documents (`own`), never another project's.
+ * On TALOS's own servers (`instance.cloud`, talos.app) the default addresses `/terms` and `/privacy` are them, the
  * English ones, and the sign-in links pick the language (`legalLinkFor`). Any other server sends each to its own page
  * when `TERMS_URL` / `PRIVACY_URL` name one elsewhere; when the setting is this server's own `/termos` or
- * `/privacidade` (the default for a server that names its company, `LEGAL_COMPANY_NAME`) they are DougBot's documents
+ * `/privacidade` (the default for a server that names its company, `LEGAL_COMPANY_NAME`) they are TALOS's documents
  * too; and with no page set, there is none (`none`), as before.
  */
 export async function legalPage(context: RouterContext, kind: "terms" | "privacy"): Promise<"own" | "none"> {
@@ -88,9 +88,9 @@ export async function legalPage(context: RouterContext, kind: "terms" | "privacy
   if (!own) return instance.cloud ? "own" : "none";
   const address = new URL(own, window.location.href);
   if (address.origin !== window.location.origin) throw redirect({ href: own });
-  // DougBot's own servers serve their documents at the default addresses of both languages.
+  // TALOS's own servers serve their documents at the default addresses of both languages.
   if (instance.cloud) return "own";
-  // This server's own address: DougBot's page where it is the default one (`/termos`, `/privacidade`). Any other path
+  // This server's own address: TALOS's page where it is the default one (`/termos`, `/privacidade`). Any other path
   // here is this app's `/terms` or `/privacy` again, which would land back here, and is no page, as it always was.
   return address.pathname === (kind === "terms" ? "/termos" : "/privacidade") ? "own" : "none";
 }

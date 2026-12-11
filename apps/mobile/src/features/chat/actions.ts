@@ -1,4 +1,4 @@
-import type { AgentAction, AgentActionKind, AgentActionTarget } from "@dougbot/client";
+import type { AgentAction, AgentActionKind, AgentActionTarget } from "@talos/client";
 import type { IconName } from "@/ui";
 import { type AppHref, chatHref, routineHref } from "../links/logic";
 import { isSafeId } from "../shared/logic";
@@ -70,4 +70,4 @@ export function groupStart(list: readonly AgentAction[]): string | null {
   return first;
 }
 
-export { boldRuns } from "@dougbot/client/lib/actions";
+export { boldRuns } from "@talos/client/lib/actions";

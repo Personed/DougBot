@@ -4,6 +4,6 @@
     "modules": ["DeviceFilesModule"]
   },
   "android": {
-    "modules": ["app.dougbot.devicefiles.DeviceFilesModule"]
+    "modules": ["app.talos.devicefiles.DeviceFilesModule"]
   }
 }

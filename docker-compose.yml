@@ -1,5 +1,5 @@
-# DougBot: the app with its embedded SQLite database. To set it up, in an empty directory:
-#   curl -fsSL https://dougbot.app/install | sh
+# TALOS: the app with its embedded SQLite database. To set it up, in an empty directory:
+#   curl -fsSL https://talos.app/install | sh
 # By hand, and everything else: SELF_HOSTING.md.
 #
 # How people reach it, by COMPOSE_PROFILES in .env:
@@ -9,9 +9,9 @@
 #   neither    http://localhost:3000 on this machine only (the setup's default)
 #
 # Upgrades come on their own: the updater service below brings each new version a few minutes after
-# dougbot.app runs it (AUTO_UPDATE=off in .env turns that off). By hand, as follows.
+# talos.app runs it (AUTO_UPDATE=off in .env turns that off). By hand, as follows.
 # Upgrade: download this file again (settings live in .env, never here), then docker compose pull
-# && docker compose up -d --remove-orphans (migrations run on boot). To hold a version, set DOUGBOT_IMAGE in .env
+# && docker compose up -d --remove-orphans (migrations run on boot). To hold a version, set TALOS_IMAGE in .env
 # to a version tag or an @sha256 digest. Running the installer again does all of this, and keeps the names an older
 # install chose (TS_HOSTNAME in .env).
 services:
@@ -19,10 +19,10 @@ services:
     # A consistent copy of the SQLite database a day (or every BACKUP_INTERVAL_HOURS) to an S3-compatible
     # bucket, and the restore: SELF_HOSTING.md, Backups. On with backup in COMPOSE_PROFILES and
     # S3_BACKUP_BUCKET with the S3_* credentials in .env.
-    image: "${DOUGBOT_BACKUP_IMAGE:-ghcr.io/dougbotapp/backup:latest}"
+    image: "${TALOS_BACKUP_IMAGE:-${DOUGBOT_BACKUP_IMAGE:-ghcr.io/talosapp/backup:latest}}"
     profiles: ["backup"]
     environment:
-      SQLITE_DB: /data/dougbot.db
+      SQLITE_DB: /data/talos.db
       S3_ENDPOINT: "${S3_ENDPOINT:-}"
       S3_REGION: "${S3_REGION:-}"
       S3_PROVIDER: "${S3_PROVIDER:-}"
@@ -33,7 +33,7 @@ services:
       BACKUP_INTERVAL_HOURS: "${BACKUP_INTERVAL_HOURS:-}"
       BACKUP_AGE_RECIPIENT: "${BACKUP_AGE_RECIPIENT:-}"
     volumes:
-      - dougbot-data:/data
+      - talos-data:/data
     restart: unless-stopped
     mem_limit: 128m
     memswap_limit: 128m
@@ -46,16 +46,16 @@ services:
     tmpfs:
       - /tmp
 
-  dougbot:
-    image: "${DOUGBOT_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}"
+  talos:
+    image: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"
     env_file: .env
     environment:
-      DATABASE_URL: "sqlite:////app/data/dougbot.db"
+      DATABASE_URL: "sqlite:////app/data/talos.db"
       FILES_DIR: /app/data/files
       # This service's name, for the commands the apps show to be run here (a new-password link, ADR 0158).
-      DOUG_COMPOSE_SERVICE: dougbot
+      DOUG_COMPOSE_SERVICE: talos
     volumes:
-      - dougbot-data:/app/data
+      - talos-data:/app/data
     ports:
       # Loopback by default: Docker publishes ports through iptables, past any host firewall.
       - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3000}:3000"
@@ -63,8 +63,8 @@ services:
     restart: unless-stopped
     # What the app may take from the machine it shares with its optional services. Over it, the kernel
     # stops this container alone and it restarts, instead of the machine swapping until something else is killed.
-    mem_limit: "${DOUGBOT_MEMORY:-1g}"
-    memswap_limit: "${DOUGBOT_MEMORY:-1g}"
+    mem_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-1g}}"
+    memswap_limit: "${TALOS_MEMORY:-${DOUGBOT_MEMORY:-1g}}"
     # Above the 20 s that runs in progress get to finish on SIGTERM (RUN_DRAIN_MS, apps/server/src/start.ts).
     stop_grace_period: 40s
     init: true
@@ -77,21 +77,21 @@ services:
       - /tmp
 
   updater:
-    # Keeps this server on DougBot's latest version (docs/adr/doug-0077-self-host-updates.md): every
+    # Keeps this server on TALOS's latest version (docs/adr/doug-0077-self-host-updates.md): every
     # AUTO_UPDATE_EVERY minutes it looks for a new image, and with one it downloads this file again, migrates,
     # announces the restart so agents stop at their next step, swaps the app and goes back to the version
     # before when the new one isn't healthy. Its log: docker compose logs updater. AUTO_UPDATE=off in .env
-    # turns it off; DOUGBOT_IMAGE set to a version tag or a digest holds that version. It drives Docker
+    # turns it off; TALOS_IMAGE set to a version tag or a digest holds that version. It drives Docker
     # through its socket, so it publishes no port and reaches only the registry, this file's address and the app.
     image: docker:29.9.2-cli@sha256:5e6baf67325a79f64ed3bed6863954d5e05d0f3d4e57cbdb14809346814bbfdb
     entrypoint: ["sh", "/updater/update.sh"]
     environment:
       AUTO_UPDATE: "${AUTO_UPDATE:-on}"
       AUTO_UPDATE_EVERY: "${AUTO_UPDATE_EVERY:-5}"
-      AUTO_UPDATE_COMPOSE_URL: "${AUTO_UPDATE_COMPOSE_URL:-https://dougbot.app/install/docker-compose.yml}"
-      # The app's image as the dougbot service above reads it.
-      UPDATER_IMAGE: "${DOUGBOT_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}"
-      UPDATER_WHATSAPP_IMAGE: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}"
+      AUTO_UPDATE_COMPOSE_URL: "${AUTO_UPDATE_COMPOSE_URL:-https://talos.app/install/docker-compose.yml}"
+      # The app's image as the talos service above reads it.
+      UPDATER_IMAGE: "${TALOS_IMAGE:-${DOUGBOT_IMAGE:-ghcr.io/talosapp/talos:latest}}"
+      UPDATER_WHATSAPP_IMAGE: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"
     configs:
       - source: updater-script
         target: /updater/update.sh
@@ -111,7 +111,7 @@ services:
   embeddings:
     # Search's vectors on this machine (ADR 0167), so a request finds a memory written in another language or other
     # words: Hugging Face's text-embeddings-inference on the CPU, with EMBEDDING_MODEL (Qwen3-Embedding-0.6B, as on
-    # DougBot's own servers, by default). On with embeddings in COMPOSE_PROFILES, EMBEDDINGS_PROVIDER=openai and
+    # TALOS's own servers, by default). On with embeddings in COMPOSE_PROFILES, EMBEDDINGS_PROVIDER=openai and
     # EMBEDDINGS_URL=http://embeddings:8080/v1: SELF_HOSTING.md, Search across languages. Its first start downloads
     # the model from Hugging Face into its volume, so its network reaches the internet. Nothing waits for it: while it
     # starts, or if it is down, search goes on with words alone.
@@ -156,7 +156,7 @@ services:
     # Isolated egress proxy and control gateway for external meetings (docs/adr/doug-0126-meeting-bot.md).
     # Keeps `meeting-bot` off the app's and database's networks and never exposes fixed-IP credentials to Chromium.
     # On with `meetings` in COMPOSE_PROFILES, MEETING_BRIDGE_URL=http://meeting-egress:8090 and MEETING_BRIDGE_KEY.
-    image: "${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/dougbotapp/meeting-egress:latest}"
+    image: "${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}}"
     profiles: ["meetings"]
     environment:
       MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-}"
@@ -179,9 +179,9 @@ services:
 
   meeting-bot:
     # Single-session listen-only browser worker for Google Meet & Microsoft Teams (docs/adr/doug-0126-meeting-bot.md).
-    # Lives on `meeting-media` (`internal: true`) alone: reaches neither `dougbot` nor raw UDP.
-    # Holds zero provider API keys; buffers WebM/Opus in tmpfs (<= 64 MiB) for unidirectional pull by `dougbot`.
-    image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/dougbotapp/meeting-bot:latest}"
+    # Lives on `meeting-media` (`internal: true`) alone: reaches neither `talos` nor raw UDP.
+    # Holds zero provider API keys; buffers WebM/Opus in tmpfs (<= 64 MiB) for unidirectional pull by `talos`.
+    image: "${TALOS_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}}"
     profiles: ["meetings"]
     environment:
       PORT: "8092"
@@ -209,7 +209,7 @@ services:
     # process, no database service. Its whatsmeow session store is SQLite in the same /app/data volume as the app,
     # so restarts and updates keep paired numbers. On with `whatsapp` in COMPOSE_PROFILES, plus WHATSAPP_GATEWAY_URL
     # and WHATSAPP_GATEWAY_KEY in .env.
-    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}"
+    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"
     profiles: ["whatsapp"]
     environment:
       DATA_DIR: /app/data
@@ -219,7 +219,7 @@ services:
       GOGC: "${WHATSAPP_GOGC:-20}"
       GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"
     volumes:
-      - dougbot-data:/app/data
+      - talos-data:/app/data
     networks: [default]
     restart: unless-stopped
     mem_limit: "${WHATSAPP_MEMORY:-256m}"
@@ -241,7 +241,7 @@ services:
     # /dev/net/tun, no NET_ADMIN, nothing published on this machine.
     environment:
       TS_AUTHKEY: "${TS_AUTHKEY:-}"
-      TS_HOSTNAME: "${TS_HOSTNAME:-dougbot}"
+      TS_HOSTNAME: "${TS_HOSTNAME:-talos}"
       TS_EXTRA_ARGS: "${TS_EXTRA_ARGS:-}"
       TS_STATE_DIR: /var/lib/tailscale
       # The key logs in once; after that the node logs in from its state in the volume.
@@ -302,31 +302,31 @@ configs:
     content: |
       {
         "TCP": { "443": { "HTTPS": true } },
-        "Web": { "$${TS_CERT_DOMAIN}:443": { "Handlers": { "/": { "Proxy": "http://dougbot:3000" } } } }
+        "Web": { "$${TS_CERT_DOMAIN}:443": { "Handlers": { "/": { "Proxy": "http://talos:3000" } } } }
       }
   tailscale-serve-true:
     content: |
       {
         "TCP": { "443": { "HTTPS": true } },
-        "Web": { "$${TS_CERT_DOMAIN}:443": { "Handlers": { "/": { "Proxy": "http://dougbot:3000" } } } },
+        "Web": { "$${TS_CERT_DOMAIN}:443": { "Handlers": { "/": { "Proxy": "http://talos:3000" } } } },
         "AllowFunnel": { "$${TS_CERT_DOMAIN}:443": true }
       }
   # Caddy's, for DOMAIN (the image runs /etc/caddy/Caddyfile). Compose fills in DOMAIN.
   caddyfile:
     content: |
       ${DOMAIN:-localhost} {
-      	request_body /mcp* {
-      		max_size 128KiB
-      	}
-      	reverse_proxy dougbot:3000
-      	handle_errors 502 503 504 {
-      		root * /etc/caddy/errors
-      		rewrite * /unavailable.html
-      		header Cache-Control no-store
-      		file_server {
-      			status 503
-      		}
-      	}
+        request_body /mcp* {
+          max_size 128KiB
+        }
+        reverse_proxy talos:3000
+        handle_errors 502 503 504 {
+          root * /etc/caddy/errors
+          rewrite * /unavailable.html
+          header Cache-Control no-store
+          file_server {
+            status 503
+          }
+        }
       }
   # apps/web/public/unavailable.html, byte for byte (this file is downloaded alone): `bun run sync:unavailable`
   # writes it here after every change to the page. It has no $, which Compose would read as a variable.
@@ -338,13 +338,13 @@ configs:
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
       <meta name="robots" content="noindex">
-      <title>DougBot will be right back</title>
+      <title>TALOS will be right back</title>
       <noscript><meta http-equiv="refresh" content="30"></noscript>
-      <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20overflow%3D%22visible%22%20role%3D%22img%22%20aria-label%3D%22DougBot%22%3E%3Ctitle%3EDougBot%3C%2Ftitle%3E%3Cpath%20d%3D%22M38%2010H82C101%2010%20110%2019%20110%2038V82C110%20101%20101%20110%2082%20110H38C19%20110%2010%20101%2010%2082V38C10%2019%2019%2010%2038%2010Z%22%20fill%3D%22%239CFA05%22%2F%3E%3Cg%20transform%3D%22translate(2.4%201.36)%20scale(0.96)%22%3E%3Cpath%20d%3D%22M24%2074C24%2092%2034%20102%2052%20102H68C86%20102%2096%2092%2096%2074V52C96%2034%2086%2021.5%2070%2021C59%2020.6%2050.5%2024.2%2045.6%2030.2C43.2%2033.2%2044.6%2037.6%2048.6%2037.8C51.2%2037.9%2052.9%2036.7%2054.5%2036.3C56.1%2035.9%2056.9%2036.9%2056.4%2038.4C55%2042%2050.4%2044.1%2043.6%2044.9C31.8%2046.6%2024%2054.5%2024%2066Z%22%20fill%3D%22%230A0A0A%22%2F%3E%3Crect%20x%3D%2241.1%22%20y%3D%2259.2%22%20width%3D%2211%22%20height%3D%2220.8%22%20rx%3D%225.5%22%20fill%3D%22%23fff%22%20transform%3D%22rotate(-5%2046.6%2069.6)%22%2F%3E%3Crect%20x%3D%2267.7%22%20y%3D%2259.2%22%20width%3D%2211%22%20height%3D%2220.8%22%20rx%3D%225.5%22%20fill%3D%22%23fff%22%20transform%3D%22rotate(-5%2073.2%2069.6)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+      <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20overflow%3D%22visible%22%20role%3D%22img%22%20aria-label%3D%22TALOS%22%3E%3Ctitle%3ETALOS%3C%2Ftitle%3E%3Cpath%20d%3D%22M38%2010H82C101%2010%20110%2019%20110%2038V82C110%20101%20101%20110%2082%20110H38C19%20110%2010%20101%2010%2082V38C10%2019%2019%2010%2038%2010Z%22%20fill%3D%22%23D97706%22%2F%3E%3Cg%20transform%3D%22translate(2.4%201.36)%20scale(0.96)%22%3E%3Cpath%20d%3D%22M24%2074C24%2092%2034%20102%2052%20102H68C86%20102%2096%2092%2096%2074V52C96%2034%2086%2021.5%2070%2021C59%2020.6%2050.5%2024.2%2045.6%2030.2C43.2%2033.2%2044.6%2037.6%2048.6%2037.8C51.2%2037.9%2052.9%2036.7%2054.5%2036.3C56.1%2035.9%2056.9%2036.9%2056.4%2038.4C55%2042%2050.4%2044.1%2043.6%2044.9C31.8%2046.6%2024%2054.5%2024%2066Z%22%20fill%3D%22%230A0A0A%22%2F%3E%3Crect%20x%3D%2241.1%22%20y%3D%2259.2%22%20width%3D%2211%22%20height%3D%2220.8%22%20rx%3D%225.5%22%20fill%3D%22%23fff%22%20transform%3D%22rotate(-5%2046.6%2069.6)%22%2F%3E%3Crect%20x%3D%2267.7%22%20y%3D%2259.2%22%20width%3D%2211%22%20height%3D%2220.8%22%20rx%3D%225.5%22%20fill%3D%22%23fff%22%20transform%3D%22rotate(-5%2073.2%2069.6)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
       <style>
-      :root{color-scheme:dark;--db-palco:#0a0a0a;--db-palco-2:#121212;--db-texto:#ededed;--db-texto-2:#999999;--db-verde:#9cfa05;--db-verde-tinta:#0a0a0a;--db-verde-botao:linear-gradient(180deg, #c5ff52, #9cfa05 55%, #84e407);--db-verde-acento:#9cfa05;--font-sans:Onest, "Segoe UI", system-ui, sans-serif}
-      [data-theme=light]{color-scheme:light;--db-palco:#f4f6f2;--db-palco-2:#ffffff;--db-texto:#0a0a0a;--db-texto-2:#565a52;--db-verde-acento:#3f6600}
-      @media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--db-palco:#f4f6f2;--db-palco-2:#ffffff;--db-texto:#0a0a0a;--db-texto-2:#565a52;--db-verde-acento:#3f6600}}
+      :root{color-scheme:dark;--background:#050505;--surface:#18181b;--primary:#d97706;--primary-hover:#f59e0b;--foreground:#fafafa;--muted:#a1a1aa;--db-palco:var(--background);--db-palco-2:var(--surface);--db-texto:var(--foreground);--db-texto-2:var(--muted);--db-verde:var(--primary);--db-verde-tinta:#050505;--db-verde-botao:linear-gradient(180deg, #f59e0b, #d97706 55%, #b45309);--db-verde-acento:var(--primary-hover);--font-sans:"Geist Variable", Geist, "Segoe UI", system-ui, sans-serif}
+      [data-theme=light]{color-scheme:light;--background:#fafafa;--surface:#ffffff;--foreground:#09090b;--muted:#52525b;--db-palco:#fafafa;--db-palco-2:#ffffff;--db-texto:#09090b;--db-texto-2:#52525b;--db-verde-acento:#b45309}
+      @media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--background:#fafafa;--surface:#ffffff;--foreground:#09090b;--muted:#52525b;--db-palco:#fafafa;--db-palco-2:#ffffff;--db-texto:#09090b;--db-texto-2:#52525b;--db-verde-acento:#b45309}}
       *{box-sizing:border-box}
       body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:48px 20px;background:radial-gradient(60% 45% at 50% 42%,color-mix(in srgb,var(--db-verde-acento) 10%,transparent),transparent 70%),var(--db-palco);color:var(--db-texto);font:15px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
       main{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(100%,440px);text-align:center}
@@ -352,7 +352,7 @@ configs:
       @keyframes breathe{50%{transform:translateY(-5px)}}
       h1{margin:0;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.03em;text-wrap:balance}
       p{margin:0;color:var(--db-texto-2);text-wrap:pretty}
-      .btn{display:inline-flex;align-items:center;height:40px;margin-top:8px;padding:0 16px;border-radius:12px;background:var(--db-verde-botao);color:var(--db-verde-tinta);font-size:14px;font-weight:600;line-height:normal;text-decoration:none;box-shadow:0 6px 22px color-mix(in srgb,var(--db-verde) 22%,transparent)}
+      .btn{display:inline-flex;align-items:center;height:40px;margin-top:8px;padding:0 16px;border-radius:6px;background:var(--db-verde-botao);color:var(--db-verde-tinta);font-size:14px;font-weight:600;line-height:normal;text-decoration:none;box-shadow:0 6px 22px color-mix(in srgb,var(--db-verde) 22%,transparent)}
       .btn:hover{filter:brightness(1.06)}
       .btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--db-palco),0 0 0 4px var(--db-verde-acento)}
       .strip{display:none;position:fixed;top:0;left:0;right:0;height:40px}
@@ -400,8 +400,8 @@ configs:
       </head>
       <body>
       <main>
-      <svg class="doug" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" overflow="visible" aria-hidden="true" focusable="false"><defs><filter id="dbuf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"/></filter><filter id="dbug" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="dbub" gradientUnits="userSpaceOnUse" cx="38" cy="22" r="62"><stop offset="0" stop-color="#fff" stop-opacity="0.06"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="dbuc" gradientUnits="userSpaceOnUse" x1="18" y1="10" x2="102" y2="112"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset=".28" stop-color="#fff" stop-opacity=".2"/><stop offset=".62" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0.14"/></linearGradient></defs><defs><linearGradient id="dbuka" gradientUnits="userSpaceOnUse" x1="30" y1="8" x2="92" y2="116"><stop offset="0" stop-color="#75aa25"/><stop offset=".4" stop-color="#6ea61a"/><stop offset="1" stop-color="#4d7412"/></linearGradient><linearGradient id="dbukk" gradientUnits="userSpaceOnUse" x1="28" y1="22" x2="98" y2="112"><stop offset="0" stop-color="#c5dba3" stop-opacity="0"/><stop offset=".52" stop-color="#c5dba3" stop-opacity="0"/><stop offset="1" stop-color="#c5dba3" stop-opacity="0.14"/></linearGradient><clipPath id="dbukd"><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z"/></clipPath></defs><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="url(#dbuka)"/><g clip-path="url(#dbukd)"><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="url(#dbub)"/><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="none" stroke="url(#dbukk)" stroke-width="13" filter="url(#dbuf)"/><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="none" stroke="url(#dbuc)" stroke-width="3.4"/></g><g clip-path="url(#dbukd)"><g transform="translate(11.64 9.03) scale(0.806)"><defs><linearGradient id="dbuhp" gradientUnits="userSpaceOnUse" x1="0" y1="21" x2="0" y2="102"><stop offset="0" stop-color="#121315"/><stop offset="1" stop-color="#08080A"/></linearGradient><clipPath id="dbuhc"><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z"/></clipPath></defs><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="url(#dbuhp)"/><rect x="37.6" y="67.5" width="18" height="6.8" rx="3.4" fill="#6ea61a"/><rect x="64.2" y="67.5" width="18" height="6.8" rx="3.4" fill="#6ea61a"/></g></g><g clip-path="url(#dbukd)"><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="none" stroke="url(#dbuc)" stroke-width="3.4"/></g></svg>
-      <h1><span id="title">DougBot will be right back</span></h1>
+      <svg class="doug" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" overflow="visible" aria-hidden="true" focusable="false"><defs><filter id="dbuf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"/></filter><filter id="dbug" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="dbub" gradientUnits="userSpaceOnUse" cx="38" cy="22" r="62"><stop offset="0" stop-color="#fff" stop-opacity="0.06"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="dbuc" gradientUnits="userSpaceOnUse" x1="18" y1="10" x2="102" y2="112"><stop offset="0" stop-color="#fff" stop-opacity="0.3"/><stop offset=".28" stop-color="#fff" stop-opacity=".2"/><stop offset=".62" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0.14"/></linearGradient></defs><defs><linearGradient id="dbuka" gradientUnits="userSpaceOnUse" x1="30" y1="8" x2="92" y2="116"><stop offset="0" stop-color="#976225"/><stop offset=".4" stop-color="#915a1a"/><stop offset="1" stop-color="#663f12"/></linearGradient><linearGradient id="dbukk" gradientUnits="userSpaceOnUse" x1="28" y1="22" x2="98" y2="112"><stop offset="0" stop-color="#d3bda3" stop-opacity="0"/><stop offset=".52" stop-color="#d3bda3" stop-opacity="0"/><stop offset="1" stop-color="#d3bda3" stop-opacity="0.14"/></linearGradient><clipPath id="dbukd"><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z"/></clipPath></defs><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="url(#dbuka)"/><g clip-path="url(#dbukd)"><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="url(#dbub)"/><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="none" stroke="url(#dbukk)" stroke-width="13" filter="url(#dbuf)"/><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="none" stroke="url(#dbuc)" stroke-width="3.4"/></g><g clip-path="url(#dbukd)"><g transform="translate(11.64 9.03) scale(0.806)"><defs><linearGradient id="dbuhp" gradientUnits="userSpaceOnUse" x1="0" y1="21" x2="0" y2="102"><stop offset="0" stop-color="#121315"/><stop offset="1" stop-color="#08080A"/></linearGradient><clipPath id="dbuhc"><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z"/></clipPath></defs><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="url(#dbuhp)"/><rect x="37.6" y="67.5" width="18" height="6.8" rx="3.4" fill="#915a1a"/><rect x="64.2" y="67.5" width="18" height="6.8" rx="3.4" fill="#915a1a"/></g></g><g clip-path="url(#dbukd)"><path d="M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z" fill="none" stroke="url(#dbuc)" stroke-width="3.4"/></g></svg>
+      <h1><span id="title">TALOS will be right back</span></h1>
       <p id="text">The server isn't answering right now. This page opens by itself as soon as it's back.</p>
       <p id="paid" hidden>If you just paid, there's no need to pay again.</p>
       <a id="retry" class="btn" href="">Try now</a>
@@ -416,19 +416,19 @@ configs:
       (() => {
         // title, text, paid, retry. The markup is the English.
         const WORDS = {
-          "pt-BR": ["O DougBot já volta", "O servidor não está respondendo agora. Esta página abre sozinha assim que ele voltar.", "Se você acabou de pagar, não precisa pagar de novo.", "Tentar agora"],
-          es: ["DougBot vuelve enseguida", "El servidor no responde ahora. Esta página se abre sola en cuanto vuelva.", "Si acabas de pagar, no hace falta pagar de nuevo.", "Intentar ahora"],
-          fr: ["DougBot revient tout de suite", "Le serveur ne répond pas pour le moment. Cette page s'ouvre d'elle-même dès qu'il revient.", "Si vous venez de payer, inutile de payer à nouveau.", "Réessayer"],
-          de: ["DougBot ist gleich wieder da", "Der Server antwortet gerade nicht. Diese Seite öffnet sich von selbst, sobald er wieder da ist.", "Wenn du gerade bezahlt hast, musst du nicht noch einmal bezahlen.", "Jetzt versuchen"],
-          it: ["DougBot torna subito", "Il server non risponde in questo momento. Questa pagina si apre da sola appena torna.", "Se hai appena pagato, non serve pagare di nuovo.", "Riprova ora"],
-          nl: ["DougBot is zo terug", "De server reageert nu niet. Deze pagina opent vanzelf zodra hij terug is.", "Heb je net betaald? Dan hoef je niet opnieuw te betalen.", "Nu proberen"],
-          ja: ["DougBot はまもなく戻ります", "サーバーが現在応答していません。復旧するとこのページは自動で開きます。", "お支払いが済んでいれば、もう一度支払う必要はありません。", "今すぐ試す"],
-          ko: ["DougBot이 곧 돌아와요", "지금 서버가 응답하지 않아요. 서버가 돌아오면 이 페이지가 자동으로 열려요.", "방금 결제했다면 다시 결제할 필요 없어요.", "지금 시도"],
-          "zh-Hans": ["DougBot 马上回来", "服务器暂时没有响应。服务器恢复后，此页面会自动打开。", "如果你刚刚付过款，无需再次付款。", "立即重试"],
-          id: ["DougBot segera kembali", "Server sedang tidak merespons. Halaman ini akan terbuka sendiri begitu server kembali.", "Kalau kamu baru saja membayar, tidak perlu membayar lagi.", "Coba sekarang"],
-          tr: ["DougBot birazdan geri dönecek", "Sunucu şu anda yanıt vermiyor. Bu sayfa, sunucu geri döner dönmez kendiliğinden açılır.", "Ödemeyi az önce yaptıysanız tekrar ödemenize gerek yok.", "Şimdi dene"],
-          pl: ["DougBot zaraz wróci", "Serwer teraz nie odpowiada. Ta strona otworzy się sama, gdy tylko wróci.", "Jeśli płatność właśnie została zrealizowana, nie trzeba płacić ponownie.", "Spróbuj teraz"],
-          ru: ["DougBot скоро вернётся", "Сервер сейчас не отвечает. Эта страница откроется сама, как только он вернётся.", "Если вы только что оплатили, платить ещё раз не нужно.", "Попробовать сейчас"],
+          "pt-BR": ["O TALOS já volta", "O servidor não está respondendo agora. Esta página abre sozinha assim que ele voltar.", "Se você acabou de pagar, não precisa pagar de novo.", "Tentar agora"],
+          es: ["TALOS vuelve enseguida", "El servidor no responde ahora. Esta página se abre sola en cuanto vuelva.", "Si acabas de pagar, no hace falta pagar de nuevo.", "Intentar ahora"],
+          fr: ["TALOS revient tout de suite", "Le serveur ne répond pas pour le moment. Cette page s'ouvre d'elle-même dès qu'il revient.", "Si vous venez de payer, inutile de payer à nouveau.", "Réessayer"],
+          de: ["TALOS ist gleich wieder da", "Der Server antwortet gerade nicht. Diese Seite öffnet sich von selbst, sobald er wieder da ist.", "Wenn du gerade bezahlt hast, musst du nicht noch einmal bezahlen.", "Jetzt versuchen"],
+          it: ["TALOS torna subito", "Il server non risponde in questo momento. Questa pagina si apre da sola appena torna.", "Se hai appena pagato, non serve pagare di nuovo.", "Riprova ora"],
+          nl: ["TALOS is zo terug", "De server reageert nu niet. Deze pagina opent vanzelf zodra hij terug is.", "Heb je net betaald? Dan hoef je niet opnieuw te betalen.", "Nu proberen"],
+          ja: ["TALOS はまもなく戻ります", "サーバーが現在応答していません。復旧するとこのページは自動で開きます。", "お支払いが済んでいれば、もう一度支払う必要はありません。", "今すぐ試す"],
+          ko: ["TALOS이 곧 돌아와요", "지금 서버가 응답하지 않아요. 서버가 돌아오면 이 페이지가 자동으로 열려요.", "방금 결제했다면 다시 결제할 필요 없어요.", "지금 시도"],
+          "zh-Hans": ["TALOS 马上回来", "服务器暂时没有响应。服务器恢复后，此页面会自动打开。", "如果你刚刚付过款，无需再次付款。", "立即重试"],
+          id: ["TALOS segera kembali", "Server sedang tidak merespons. Halaman ini akan terbuka sendiri begitu server kembali.", "Kalau kamu baru saja membayar, tidak perlu membayar lagi.", "Coba sekarang"],
+          tr: ["TALOS birazdan geri dönecek", "Sunucu şu anda yanıt vermiyor. Bu sayfa, sunucu geri döner dönmez kendiliğinden açılır.", "Ödemeyi az önce yaptıysanız tekrar ödemenize gerek yok.", "Şimdi dene"],
+          pl: ["TALOS zaraz wróci", "Serwer teraz nie odpowiada. Ta strona otworzy się sama, gdy tylko wróci.", "Jeśli płatność właśnie została zrealizowana, nie trzeba płacić ponownie.", "Spróbuj teraz"],
+          ru: ["TALOS скоро вернётся", "Сервер сейчас не отвечает. Эта страница откроется сама, как только он вернётся.", "Если вы только что оплатили, платить ещё раз не нужно.", "Попробовать сейчас"],
         };
         const MISS = [502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530];
         const byId = (id) => document.getElementById(id);
@@ -484,25 +484,25 @@ configs:
   updater-script:
     content: |
       #!/bin/sh
-      # DougBot's updater (docs/adr/doug-0077-self-host-updates.md): the compose file's `updater` service, keeping a
-      # self-hosted server on the version dougbot.app runs. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
+      # TALOS's updater (docs/adr/doug-0077-self-host-updates.md): the compose file's `updater` service, keeping a
+      # self-hosted server on the version talos.app runs. Every AUTO_UPDATE_EVERY minutes it pulls the app's image; when
       # that brings a new one it downloads the compose file again, migrates while the running version still serves,
       # announces the restart (SIGUSR2, docs/adr/doug-0005: agents stop at their next step), swaps the app once nothing long
       # runs and goes back to the version before when the new one isn't healthy, never trying that one again.
       #
       # This file travels inside docker-compose.yml (the `updater-script` config, which people download alone):
       # `bun run sync:updater` copies it there after every change. POSIX sh and busybox: it runs in the docker:cli image.
-      # The same on every machine Docker runs DougBot on: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows
+      # The same on every machine Docker runs TALOS on: Linux, a Mac (Docker Desktop, OrbStack, Colima) and Windows
       # (Docker Desktop, from WSL 2 or from PowerShell).
       set -u
 
       EVERY=$${AUTO_UPDATE_EVERY:-5}
-      COMPOSE_URL=$${AUTO_UPDATE_COMPOSE_URL:-https://dougbot.app/install/docker-compose.yml}
-      REF=$${UPDATER_IMAGE:-ghcr.io/dougbotapp/dougbot:latest}
-      WHATSAPP_REF=$${UPDATER_WHATSAPP_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}
+      COMPOSE_URL=$${AUTO_UPDATE_COMPOSE_URL:-https://talos.app/install/docker-compose.yml}
+      REF=$${UPDATER_IMAGE:-ghcr.io/talosapp/talos:latest}
+      WHATSAPP_REF=$${UPDATER_WHATSAPP_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
       STATE=$${UPDATER_STATE:-/state}
       MOUNT=$${UPDATER_PROJECT:-/project}
-      APP=$${UPDATER_APP_URL:-http://dougbot:3000}
+      APP=$${UPDATER_APP_URL:-http://talos:3000}
       # The server lets go of a hold nobody followed with a restart after 30 minutes (RESTART_HOLD_MAX_MS).
       HOLD_MAX=$${UPDATER_HOLD_MAX:-1800}
       TICK=$${UPDATER_TICK:-10}
@@ -554,7 +554,7 @@ configs:
       # Every core service except this one and the meeting sidecars (updated in their own idle-only pass, doug-0126).
       services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress'; }
 
-      # Meeting sidecars update in a separate non-blocking pass only when idle (0 active calls), never rolling back `dougbot`.
+      # Meeting sidecars update in a separate non-blocking pass only when idle (0 active calls), never rolling back `talos`.
       update_meetings() {
         meeting_svcs=$$(docker compose config --services | grep -xE 'meeting-bot|meeting-egress' || true)
         if [ -z "$$meeting_svcs" ]; then return 0; fi
@@ -651,7 +651,7 @@ configs:
           return
         fi
         # Before the swap, so a migration that fails leaves the running version serving.
-        if ! docker compose run --rm --no-deps -T dougbot migrate; then
+        if ! docker compose run --rm --no-deps -T talos migrate; then
           cp "$$STATE/compose.previous" "$$main_file"
           printf '%s\n' "$$new" >"$$STATE/skip"
           say "the migration failed: this server stays on $$(short "$$running") and won't try $$(short "$$new") again"
@@ -668,22 +668,22 @@ configs:
           if ! cmp -s "$$STATE/compose.previous" "$$main_file"; then swap_self; fi
           return
         fi
-        docker compose logs --no-color --tail 50 dougbot || true
+        docker compose logs --no-color --tail 50 talos || true
         say "$$(short "$$new") is not healthy, going back to $$(short "$$running")"
         cp "$$STATE/compose.previous" "$$main_file"
         printf '%s\n' "$$new" >"$$STATE/skip"
         # shellcheck disable=SC2046 # one word per service
         if [ -n "$$whatsapp_running" ]; then
-          DOUGBOT_IMAGE=$$running WHATSAPP_GATEWAY_IMAGE=$$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(services) ||
+          TALOS_IMAGE=$$running WHATSAPP_GATEWAY_IMAGE=$$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(services) ||
             say "the version before is not healthy either"
         else
-          DOUGBOT_IMAGE=$$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(services) ||
+          TALOS_IMAGE=$$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(services) ||
             say "the version before is not healthy either"
         fi
       }
 
       # A digest, a version tag or an image of this machine holds that version (SELF_HOSTING.md, Upgrades); the app's
-      # notice reads DOUGBOT_IMAGE the same way (heldImage, packages/engine/src/server-latest.ts).
+      # notice reads TALOS_IMAGE the same way (heldImage, packages/engine/src/server-latest.ts).
       held() {
         case $$REF in
         *@*) return 0 ;;
@@ -714,7 +714,7 @@ configs:
       check() {
         if [ "$$(lower "$${AUTO_UPDATE:-on}")" = off ]; then return; fi
         if held; then return; fi
-        container=$$(docker compose ps --quiet dougbot 2>/dev/null)
+        container=$$(docker compose ps --quiet talos 2>/dev/null)
         if [ -z "$$container" ]; then return; fi
         running=$$(docker inspect --format '{{.Image}}' "$$container") || return
         if ! docker pull --quiet "$$REF" >/dev/null; then
@@ -737,7 +737,7 @@ configs:
       if [ "$$(lower "$${AUTO_UPDATE:-on}")" = off ]; then
         say "off (AUTO_UPDATE=off in .env)"
       elif held; then
-        say "not updating: DOUGBOT_IMAGE holds this server on $$REF. For new versions again, remove the DOUGBOT_IMAGE line from .env and run docker compose pull && docker compose up -d"
+        say "not updating: TALOS_IMAGE holds this server on $$REF. For new versions again, remove the TALOS_IMAGE line from .env and run docker compose pull && docker compose up -d"
       else
         say "on: looking for a new version of $$REF every $$EVERY minutes"
       fi
@@ -755,7 +755,7 @@ networks:
   # The embeddings service's: the app reaches it there, and it reaches the internet for its model.
   embeddings:
   # Meeting bot three-network isolation (docs/adr/doug-0126-meeting-bot.md):
-  # `dougbot` reaches `meeting-egress` over `meeting-control` (internal), `meeting-egress` reaches `meeting-bot` over
+  # `talos` reaches `meeting-egress` over `meeting-control` (internal), `meeting-egress` reaches `meeting-bot` over
   # `meeting-media` (internal), and only `meeting-egress` reaches the internet over `meeting-egress-net`.
   meeting-control:
     internal: true
@@ -764,7 +764,7 @@ networks:
   meeting-egress-net:
 
 volumes:
-  dougbot-data:
+  talos-data:
   embeddings-models:
   caddy-data:
   tailscale-state:

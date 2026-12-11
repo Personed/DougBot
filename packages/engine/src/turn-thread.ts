@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { type Database, type Executor, eq, rowsOf, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { type Database, type Executor, eq, rowsOf, schema, sql } from "@talos/db";
 import { publishChannelEvent } from "./events";
 import { FOLLOW_UP_JOB } from "./follow-through";
 import { inChannelRun } from "./run-scope";

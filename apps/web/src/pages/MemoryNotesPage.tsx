@@ -5,12 +5,12 @@
  * agents reading them); each agent's learned memories read as one more note, "O que a Rosa aprendeu", whose words link
  * to the notes they name. Nothing new on the server: the wiki and the memories' own calls.
  */
-import type { Memory, WikiPageSummary } from "@dougbot/client";
-import { useOrgMemories, useWikiAction, useWikiPage, useWikiTree } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
-import { resolveWikiLink } from "@dougbot/client/lib/wiki";
-import { Button, EmptyState, Input, SearchField, Textarea } from "@dougbot/ui";
+import type { Memory, WikiPageSummary } from "@talos/client";
+import { useOrgMemories, useWikiAction, useWikiPage, useWikiTree } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { can } from "@talos/client/lib/permissions";
+import { resolveWikiLink } from "@talos/client/lib/wiki";
+import { Button, EmptyState, Input, SearchField, Textarea } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

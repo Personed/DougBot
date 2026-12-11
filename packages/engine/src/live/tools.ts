@@ -1,12 +1,12 @@
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n/server";
-import { LIVE_LIMITS, type LiveOrigin } from "@dougbot/live";
-import type { PeerState, SheetSel } from "@dougbot/live/awareness";
-import * as cv from "@dougbot/live/canvas";
-import { type RichDoc, richToMarkdown } from "@dougbot/live/rich";
-import * as sl from "@dougbot/live/slides";
-import * as ss from "@dougbot/live/spreadsheet";
-import type { ToolImage } from "@dougbot/providers";
+import { and, type Database, eq, inArray, schema } from "@talos/db";
+import { serverText } from "@talos/i18n/server";
+import { LIVE_LIMITS, type LiveOrigin } from "@talos/live";
+import type { PeerState, SheetSel } from "@talos/live/awareness";
+import * as cv from "@talos/live/canvas";
+import { type RichDoc, richToMarkdown } from "@talos/live/rich";
+import * as sl from "@talos/live/slides";
+import * as ss from "@talos/live/spreadsheet";
+import type { ToolImage } from "@talos/providers";
 import * as Y from "yjs";
 import { DRAFT_INPUT, FOLDER_INPUT, fileLanded, SHARED_DRIVE_INPUT } from "../artifact-tools";
 import {

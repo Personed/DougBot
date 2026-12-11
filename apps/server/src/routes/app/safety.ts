@@ -1,3 +1,4 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   blockPerson,
   listBlocked,
@@ -6,8 +7,7 @@ import {
   REPORTS_PER_HOUR,
   reportMessage,
   unblockPerson,
-} from "@dougbot/engine/safety";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/safety";
 import { bodyLimit } from "hono/body-limit";
 import { apiError } from "../../http/errors";
 import { version } from "../../version";

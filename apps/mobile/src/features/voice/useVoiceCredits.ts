@@ -1,4 +1,4 @@
-import { useSettings, useWallet } from "@dougbot/client";
+import { useSettings, useWallet } from "@talos/client";
 import { useTranslation } from "react-i18next";
 import { useOrgId } from "../shared/hooks";
 import { useOpenCredits, useWalletOn } from "../wallet/hooks";

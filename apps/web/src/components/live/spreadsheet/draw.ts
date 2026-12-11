@@ -4,7 +4,7 @@
  * selection, other people's and agents' ranges, a formula's references while it is typed, and the fill handle. Only
  * what is on screen is read and drawn, so a sheet of 100,000 cells scrolls as fast as an empty one.
  */
-import { colName } from "@dougbot/live/spreadsheet";
+import { colName } from "@talos/live/spreadsheet";
 import {
   type Axis,
   type CellPos,

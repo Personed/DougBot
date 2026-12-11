@@ -1,7 +1,7 @@
-import type { Agent, Artifact, LiveSelection, Message } from "@dougbot/client";
-import { fileCommentOf, keys, messageLiveRef, useApi, useThreadMessages } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Textarea } from "@dougbot/ui";
+import type { Agent, Artifact, LiveSelection, Message } from "@talos/client";
+import { fileCommentOf, keys, messageLiveRef, useApi, useThreadMessages } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Textarea } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

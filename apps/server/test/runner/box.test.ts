@@ -15,7 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { parseBoxStatus } from "@dougbot/setup/src/box";
+import { parseBoxStatus } from "@talos/setup/src/box";
 import {
   allowedBefore,
   allowFolder,
@@ -175,8 +175,8 @@ describe("the owner's switches and what the box remembers", () => {
   test("the server and the workspace a box was made for are pinned, and a new connection forgets them", () => {
     const home = tmp();
     expect(readPins(home)).toEqual({});
-    writePins(home, { server: "http://127.0.0.1:3310", workspace: "/home/ana/dougbot" });
-    expect(readPins(home)).toEqual({ server: "http://127.0.0.1:3310", workspace: "/home/ana/dougbot" });
+    writePins(home, { server: "http://127.0.0.1:3310", workspace: "/home/ana/talos" });
+    expect(readPins(home)).toEqual({ server: "http://127.0.0.1:3310", workspace: "/home/ana/talos" });
     forgetPins(home);
     expect(readPins(home)).toEqual({});
   });
@@ -423,7 +423,7 @@ describe.skipIf(!linux)("making ready", () => {
       control: true,
     });
     expect(f.holder).toBe(process.pid);
-    expect(f.workBases).toEqual([path.join(user, "dougbot")]);
+    expect(f.workBases).toEqual([path.join(user, "talos")]);
     // Everything in the sign-in's folder that runs code is there, made empty where it wasn't, and read-only.
     expect(f.own).toEqual([
       {
@@ -568,9 +568,9 @@ describe("what the box asks of the computer before it is used", () => {
 
   test("a network that lets programs out only through a proxy gets no box", async () => {
     // Nothing of REACH_TARGETS can be reached without a network: only the proxy verdict is held here, offline or not.
-    const proxy = await probePlanFor("https://dougbot.example", { HTTPS_PROXY: "http://proxy:3128" }, tmp(), null);
-    const direct = await probePlanFor("https://dougbot.example/", {}, tmp(), null);
-    if ("plan" in direct) expect(direct.plan.server).toBe("https://dougbot.example");
+    const proxy = await probePlanFor("https://talos.example", { HTTPS_PROXY: "http://proxy:3128" }, tmp(), null);
+    const direct = await probePlanFor("https://talos.example/", {}, tmp(), null);
+    if ("plan" in direct) expect(direct.plan.server).toBe("https://talos.example");
     if ("refuse" in proxy) expect(proxy.refuse).toContain("proxy");
     else expect(proxy.plan.reach.length).toBeGreaterThan(0);
   });

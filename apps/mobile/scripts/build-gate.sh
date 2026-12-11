@@ -39,7 +39,7 @@ step "typecheck" bun run typecheck
 step "native packages match the Expo SDK" env CI=1 bun x expo install --check
 
 if [ "${1:-}" = "--bundle" ]; then
-  out="$(mktemp -d "${TMPDIR:-/tmp}/dougbot-bundle.XXXXXX")"
+  out="$(mktemp -d "${TMPDIR:-/tmp}/talos-bundle.XXXXXX")"
   step "iOS bundle compiled to Hermes" env CI=1 APP_VARIANT=production bun x expo export --platform ios --output-dir "$out"
   ls -la "$out"/_expo/static/js/ios/*.hbc
   rm -rf "$out"

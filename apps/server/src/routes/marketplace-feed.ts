@@ -1,13 +1,13 @@
-import type { RateLimiter } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
-import { TooManyError, ValidationError } from "@dougbot/engine/errors";
-import { FEED_LIMITS, type SignedMarketplaceFeed, signFeed } from "@dougbot/engine/marketplace/feed";
+import type { RateLimiter } from "@talos/adapters";
+import type { Database } from "@talos/db";
+import { TooManyError, ValidationError } from "@talos/engine/errors";
+import { FEED_LIMITS, type SignedMarketplaceFeed, signFeed } from "@talos/engine/marketplace/feed";
 import {
   buildFeedBody,
   type FeedReview,
   feedSubmissionStatus,
   receiveFeedSubmission,
-} from "@dougbot/engine/marketplace/feed-serve";
+} from "@talos/engine/marketplace/feed-serve";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestLimitIp } from "../http/client-ip";
@@ -35,7 +35,7 @@ export interface MarketplaceFeedRouteDeps {
 
 /**
  * The Marketplace feed for every other server (docs/adr/doug-0151-marketplace-feed.md), mounted at
- * `/api/marketplace-feed/v1` only with `MARKETPLACE_FEED_SERVE=on`: DougBot's own site. Public, JSON, no session:
+ * `/api/marketplace-feed/v1` only with `MARKETPLACE_FEED_SERVE=on`: TALOS's own site. Public, JSON, no session:
  *
  * - `GET feed`: the approved items, signed (`{body, signature, keyId}`; the signature covers the body's bytes).
  * - `POST submissions {key, content, fromUrl?}`: a listing into the feed (live at once with `review: "auto"`) or the

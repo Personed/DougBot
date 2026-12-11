@@ -19,13 +19,13 @@ import {
   useTaskConversation,
   useThreadMessages,
   useWhatsAppChatAgent,
-} from "@dougbot/client";
-import { approvalCardItems } from "@dougbot/client/lib/approval-card";
-import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@dougbot/client/lib/approval-lead";
-import { approvalOriginWords } from "@dougbot/client/lib/approval-origin";
-import { approvalTitle } from "@dougbot/client/lib/approval-words";
-import { appCreatedLine } from "@dougbot/client/lib/apps";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
+} from "@talos/client";
+import { approvalCardItems } from "@talos/client/lib/approval-card";
+import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@talos/client/lib/approval-lead";
+import { approvalOriginWords } from "@talos/client/lib/approval-origin";
+import { approvalTitle } from "@talos/client/lib/approval-words";
+import { appCreatedLine } from "@talos/client/lib/apps";
+import { channelTitle } from "@talos/client/lib/channel-name";
 import {
   approvalAsks,
   type DecisionFilter,
@@ -33,14 +33,14 @@ import {
   inDecisionFilter,
   matchesQuery,
   notificationTexts,
-} from "@dougbot/client/lib/decisions";
-import { deviceNoticeOf } from "@dougbot/client/lib/devices";
-import { errorText, restrictionLine } from "@dougbot/client/lib/errors";
-import { daysBetween, formatShortDate, formatTime, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar, isFeminineName } from "@dougbot/client/lib/grammar";
-import { plainLine } from "@dougbot/client/lib/markdown";
-import { mediaKindOf, mediaWord, messageMediaOf, textOrMedia } from "@dougbot/client/lib/media";
-import { latestText } from "@dougbot/client/lib/message-body";
+} from "@talos/client/lib/decisions";
+import { deviceNoticeOf } from "@talos/client/lib/devices";
+import { errorText, restrictionLine } from "@talos/client/lib/errors";
+import { daysBetween, formatShortDate, formatTime, namesText } from "@talos/client/lib/format";
+import { agentGrammar, isFeminineName } from "@talos/client/lib/grammar";
+import { plainLine } from "@talos/client/lib/markdown";
+import { mediaKindOf, mediaWord, messageMediaOf, textOrMedia } from "@talos/client/lib/media";
+import { latestText } from "@talos/client/lib/message-body";
 import {
   allItems,
   askersOf,
@@ -62,12 +62,12 @@ import {
   WIDGET_NOTICES,
   widgetNoticeOf,
   workspaceHeadline,
-} from "@dougbot/client/lib/notifications";
-import { usageLimitLine } from "@dougbot/client/lib/person-usage";
-import { routineNotificationWords } from "@dougbot/client/lib/routine-view";
-import { secretNoticeLine } from "@dougbot/client/lib/secret-requests";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { usageCapNoticeLine } from "@dougbot/client/lib/usage-caps";
+} from "@talos/client/lib/notifications";
+import { usageLimitLine } from "@talos/client/lib/person-usage";
+import { routineNotificationWords } from "@talos/client/lib/routine-view";
+import { secretNoticeLine } from "@talos/client/lib/secret-requests";
+import { shownName } from "@talos/client/lib/shown-name";
+import { usageCapNoticeLine } from "@talos/client/lib/usage-caps";
 import {
   Button,
   Chip,
@@ -89,7 +89,7 @@ import {
   prefersReducedMotion,
   Segmented,
   Spinner,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import {

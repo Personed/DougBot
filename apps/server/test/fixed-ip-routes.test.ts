@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeZimMediaProxy, type ZimMedia } from "@dougbot/adapters";
+import { createFakeZimMediaProxy, type ZimMedia } from "@talos/adapters";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 // The fixed Brazilian IP's settings (docs/adr/doug-0075-ip-fixo.md): only where the server has the credit wallet,

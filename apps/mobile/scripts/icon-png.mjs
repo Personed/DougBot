@@ -1,4 +1,4 @@
-// SVG to the icon files' PNG and ICO (ADR 0179; DougBot's icons, docs/adr/doug-0010-doug-app-icons.md), with resvg.
+// SVG to the icon files' PNG and ICO (ADR 0179; TALOS's icons, docs/adr/doug-0010-doug-app-icons.md), with resvg.
 // Plain ESM so the phone's build plugin runs it under Node (scripts/made-icons.mjs) and Bun runs it from the
 // committed files' scripts (scripts/app-icons.ts, scripts/brand-assets.ts).
 import { deflateSync } from "node:zlib";

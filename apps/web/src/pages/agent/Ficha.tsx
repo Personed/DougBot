@@ -1,9 +1,9 @@
-import type { Agent, Routine } from "@dougbot/client";
-import { useAgentDetail, useAgentSkills, useRoutines, useUpdateAgent, useUsage } from "@dougbot/client";
-import { audienceSummary, editorsMode, editorsOf, editorsSummary, modeOf } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatMonth, formatPercent, formatUsd, whenAt } from "@dougbot/client/lib/format";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import type { Agent, Routine } from "@talos/client";
+import { useAgentDetail, useAgentSkills, useRoutines, useUpdateAgent, useUsage } from "@talos/client";
+import { audienceSummary, editorsMode, editorsOf, editorsSummary, modeOf } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { formatMonth, formatPercent, formatUsd, whenAt } from "@talos/client/lib/format";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   Avatar,
   Button,
@@ -16,7 +16,7 @@ import {
   Meter,
   PlanMeter,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

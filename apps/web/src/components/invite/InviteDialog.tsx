@@ -1,5 +1,5 @@
-import { can } from "@dougbot/client/lib/permissions";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { can } from "@talos/client/lib/permissions";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   createContext,
   lazy,

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ACCESSORIES, AGENT_ACCESSORIES, Avatar, normalizeAppearance, PIXEL_ART, randomAppearance } from "@dougbot/ui";
+import { ACCESSORIES, AGENT_ACCESSORIES, Avatar, normalizeAppearance, PIXEL_ART, randomAppearance } from "@talos/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -48,7 +48,7 @@ describe("the agent's look", () => {
     const a = container.querySelector(".ac-avatar") as HTMLElement;
     expect(a.className).toContain("ac-avatar--thinking");
     if (!PIXEL_ART) {
-      // DougBot (IDENTIDADE.md §7): the agent is its bot, drawn by code; with no shape picked it comes from its trade.
+      // TALOS (IDENTIDADE.md §7): the agent is its bot, drawn by code; with no shape picked it comes from its trade.
       expect(a.querySelector(".ac-bot")).not.toBeNull();
       return;
     }
@@ -60,7 +60,7 @@ describe("the agent's look", () => {
     expect(a.querySelector("canvas.ac-avatar__canvas")).not.toBeNull();
   });
 
-  test("Configurações: the bot's picker (shape, color, eyes, accessory) and a photo (Enviar foto, Usar avatar do DougBot)", async () => {
+  test("Configurações: the bot's picker (shape, color, eyes, accessory) and a photo (Enviar foto, Usar avatar do TALOS)", async () => {
     const state = seedState();
     seedDm(state, { type: "agent", id: ADA_ID });
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=settings`, { api: createFakeApi(state) });
@@ -72,7 +72,7 @@ describe("the agent's look", () => {
     expect(block).not.toBeNull();
     expect(within(block).getByRole("button", { name: /Enviar foto/ })).toBeTruthy();
     // No photo yet: going back to the bot has nothing to undo.
-    expect((within(block).getByRole("button", { name: /Usar avatar do DougBot/ }) as HTMLButtonElement).disabled).toBe(
+    expect((within(block).getByRole("button", { name: /Usar avatar do TALOS/ }) as HTMLButtonElement).disabled).toBe(
       true,
     );
     expect(block.querySelector(".ac-avatar--bot .ac-bot > svg")).not.toBeNull();

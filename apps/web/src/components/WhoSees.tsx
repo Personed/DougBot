@@ -1,7 +1,7 @@
-import type { Issue } from "@dougbot/client";
-import { useIssueAction } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+import type { Issue } from "@talos/client";
+import { useIssueAction } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { can } from "@talos/client/lib/permissions";
 import {
   type AudienceChoice,
   type AudienceKind,
@@ -9,20 +9,9 @@ import {
   audienceOfKind,
   pickedOf,
   whoSeesLabel,
-} from "@dougbot/client/lib/who-sees";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import {
-  Avatar,
-  Button,
-  Checkbox,
-  Dialog,
-  DialogBody,
-  DialogFooter,
-  Icon,
-  Input,
-  Locked,
-  OptionCard,
-} from "@dougbot/ui";
+} from "@talos/client/lib/who-sees";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Avatar, Button, Checkbox, Dialog, DialogBody, DialogFooter, Icon, Input, Locked, OptionCard } from "@talos/ui";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

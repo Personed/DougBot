@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ArtifactDetail, Message } from "@dougbot/client";
-import { PAGE_SANDBOX } from "@dougbot/client/lib/isolated-page";
+import type { ArtifactDetail, Message } from "@talos/client";
+import { PAGE_SANDBOX } from "@talos/client/lib/isolated-page";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { ATLAS_ID, createFakeApi, ENG_ID, NOW, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -159,7 +159,7 @@ describe("a connected app's view in a conversation", () => {
     }
     const frame = frameOf("Quadro alfa");
     await from(frame, rpc("ui/initialize", {}, 1));
-    expect(posted.get(frame)).toMatchObject([{ id: 1, result: { hostInfo: { name: "DougBot" } } }]);
+    expect(posted.get(frame)).toMatchObject([{ id: 1, result: { hostInfo: { name: "TALOS" } } }]);
     await from(frame, rpc("ui/notifications/initialized", {}));
     expect(posted.get(frame)).toMatchObject([
       { id: 1 },

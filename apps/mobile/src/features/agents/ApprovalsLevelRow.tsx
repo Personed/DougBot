@@ -1,5 +1,5 @@
-import { useAgents, useSettings, useSetWorkspaceApprovalsLevel } from "@dougbot/client";
-import { APPROVALS_LEVELS, ownApprovalsCount } from "@dougbot/client/lib/approvals-level";
+import { useAgents, useSettings, useSetWorkspaceApprovalsLevel } from "@talos/client";
+import { APPROVALS_LEVELS, ownApprovalsCount } from "@talos/client/lib/approvals-level";
 import { useTranslation } from "react-i18next";
 import { GroupedList, GroupedRow } from "@/ui";
 import { askNeverAskReason, needsNeverAskReason } from "../approvals/NeverAskReason";

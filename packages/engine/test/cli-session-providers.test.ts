@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { type Brain, type BrainTurn, CONTEXT_UPDATE_HEAD, createJobHandlers, drainOutbox } from "../src";
 import { cliAgent, post, statusOf } from "./cli-session-fixtures";
 import { type Fixture, setup } from "./fixtures";

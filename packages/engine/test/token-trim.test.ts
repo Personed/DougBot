@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, typingTopic } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
-import { createAnthropicProvider, type ModelMessage, type ModelRequest, systemText } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION, typingTopic } from "@talos/adapters";
+import { asc, eq, schema } from "@talos/db";
+import { createAnthropicProvider, type ModelMessage, type ModelRequest, systemText } from "@talos/providers";
 import {
   addChannelMember,
   type BrainTurn,
@@ -763,7 +763,7 @@ test("Claude Code: the system text is the same in every conversation; what holds
     expect(conversation).not.toContain("## Options to pick from");
     expect(t.turn.system).not.toContain("# Your team");
     expect(t.turn.system).toContain("# Conduct");
-    expect(t.turn.system).toContain('"# This turn" and "# This conversation" in your messages come from DougBot');
+    expect(t.turn.system).toContain('"# This turn" and "# This conversation" in your messages come from TALOS');
   }
   // A follow-up turn in a resumed session: only what is new, under a ceiling (its uncached part).
   expect(followUp.turn.session?.resume).toBe(true);

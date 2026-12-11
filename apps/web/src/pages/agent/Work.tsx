@@ -1,4 +1,4 @@
-import type { BrainKind, Machine } from "@dougbot/client";
+import type { BrainKind, Machine } from "@talos/client";
 import {
   DESKTOP_TOOL_SCOPE,
   profilesApply,
@@ -11,12 +11,12 @@ import {
   useModels,
   useSetComputerTarget,
   useUpdateAgentBrowserSettings,
-} from "@dougbot/client";
-import { saveLevels } from "@dougbot/client/lib/access-levels";
-import type { BrainScreen } from "@dougbot/client/lib/agent-edit";
-import { ownSignInName } from "@dougbot/client/lib/ai-accounts";
-import { effortOf } from "@dougbot/client/lib/brain-advanced";
-import { computerNameOf, setupPortrait, WORKSPACE_COMPUTER_KIND } from "@dougbot/client/lib/computer";
+} from "@talos/client";
+import { saveLevels } from "@talos/client/lib/access-levels";
+import type { BrainScreen } from "@talos/client/lib/agent-edit";
+import { ownSignInName } from "@talos/client/lib/ai-accounts";
+import { effortOf } from "@talos/client/lib/brain-advanced";
+import { computerNameOf, setupPortrait, WORKSPACE_COMPUTER_KIND } from "@talos/client/lib/computer";
 import {
   allowsInApp,
   commandInReason,
@@ -24,13 +24,13 @@ import {
   computerState,
   machineReasonText,
   toolOnCommand,
-} from "@dougbot/client/lib/machines";
-import { type AiChoice, aiChoiceOf, aiStateOf, planLabel, planMark, planOfAccount } from "@dougbot/client/lib/no-ai";
-import { can as canDo } from "@dougbot/client/lib/permissions";
-import { brainModelChoice, brainModelChoices, isPlanId, planOf } from "@dougbot/client/lib/plans";
-import { apiProviderOf, isAuto } from "@dougbot/client/lib/providers";
-import { cleanSite, SITE } from "@dougbot/client/lib/sites";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/machines";
+import { type AiChoice, aiChoiceOf, aiStateOf, planLabel, planMark, planOfAccount } from "@talos/client/lib/no-ai";
+import { can as canDo } from "@talos/client/lib/permissions";
+import { brainModelChoice, brainModelChoices, isPlanId, planOf } from "@talos/client/lib/plans";
+import { apiProviderOf, isAuto } from "@talos/client/lib/providers";
+import { cleanSite, SITE } from "@talos/client/lib/sites";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Button,
   ComputerPortrait,
@@ -46,7 +46,7 @@ import {
   OptionList,
   ProviderLogo,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

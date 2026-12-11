@@ -1,4 +1,4 @@
-import { type EmojiCategoryId, type EmojiPickerLabels, EmojiPickerPopover } from "@dougbot/ui";
+import { type EmojiCategoryId, type EmojiPickerLabels, EmojiPickerPopover } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";

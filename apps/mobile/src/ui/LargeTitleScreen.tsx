@@ -55,7 +55,7 @@ export interface LargeTitleScreenProps {
    */
   collapsed?: boolean;
   /**
-   * DougBot's signature at the top of the screen (the tab roots): the island rests as it, out of the camera or the
+   * TALOS's signature at the top of the screen (the tab roots): the island rests as it, out of the camera or the
    * notch, on frosted glass (`NoticeIsland`), and the bar's middle stays empty under it. The brand stays in sight on
    * every tab, and the large title under it names the screen.
    */
@@ -68,7 +68,7 @@ export interface LargeTitleScreenProps {
 }
 
 /**
- * A tab's root screen (Conversas, Agentes, Atividade): the large title in Funnel Display is part of the
+ * A tab's root screen (Conversas, Agentes, Atividade): the large title in Space Grotesk is part of the
  * content and scrolls away with it; the bar's own title fades in as it goes (like Mail's). We draw it
  * rather than using the native large title: on iOS 26 inside the system tabs the native one stayed
  * expanded while the list scrolled under it. The bar is clear over the large title and

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { RunnerAccountInfo } from "@dougbot/adapters/machine-protocol";
-import type { ControlRequest } from "@dougbot/adapters/runner-control";
+import type { RunnerAccountInfo } from "@talos/adapters/machine-protocol";
+import type { ControlRequest } from "@talos/adapters/runner-control";
 import {
   type AccountsRequest,
   accountsOf,

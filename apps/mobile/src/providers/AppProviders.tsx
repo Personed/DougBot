@@ -1,5 +1,5 @@
-import { ApiProvider, createSnapshot, outbox } from "@dougbot/client";
-import { textSizeOf } from "@dougbot/client/lib/chat-look";
+import { ApiProvider, createSnapshot, outbox } from "@talos/client";
+import { textSizeOf } from "@talos/client/lib/chat-look";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo } from "react";
 import { I18nextProvider } from "react-i18next";

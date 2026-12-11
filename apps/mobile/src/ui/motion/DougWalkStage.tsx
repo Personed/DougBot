@@ -1,5 +1,3 @@
-import { eyeShape, eyeStroke, SOLTA } from "@dougbot/ui/motion/doug-face";
-import { type DougPose, WALK, type WalkFrame } from "@dougbot/ui/motion/doug-walk";
 import {
   BlurMask,
   Canvas,
@@ -14,6 +12,8 @@ import {
   type SkMatrix,
   usePathValue,
 } from "@shopify/react-native-skia";
+import { eyeShape, eyeStroke, SOLTA } from "@talos/ui/motion/doug-face";
+import { type DougPose, WALK, type WalkFrame } from "@talos/ui/motion/doug-walk";
 import { useMemo } from "react";
 import { PixelRatio, StyleSheet } from "react-native";
 import { type SharedValue, useDerivedValue } from "react-native-reanimated";
@@ -21,7 +21,7 @@ import { headArt, logoGround } from "./doug-art";
 
 /**
  * The Doug walking into his tile on the phone (docs/adr/doug-0060-animations.md, addendum 2026-11-29): the frames of
- * `@dougbot/ui/motion/doug-walk` (worklets) drawn by one Skia canvas on the UI thread, the same frames the web's
+ * `@talos/ui/motion/doug-walk` (worklets) drawn by one Skia canvas on the UI thread, the same frames the web's
  * `DougStage` draws. The tile is the square `tile` (points); everything is drawn in its units, so he walks and jumps
  * around it. Outside the tile he is the green glass head; the part of him over the tile is black (clipped by it). The
  * art is the identity's, rasterized once per size (as `PullDoug`'s head): the logo's ground and his head without eyes,
@@ -191,10 +191,10 @@ export function DougWalkStage({
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
       <Group matrix={allMatrix}>
         {/* The light on the floor under him while he walks outside, and the tile's lime glow. */}
-        <Oval rect={floorRect} color="#9CFA05" opacity={floorOpacity}>
+        <Oval rect={floorRect} color="#D97706" opacity={floorOpacity}>
           <BlurMask blur={0.045} style="normal" />
         </Oval>
-        <RoundedRect x={0} y={0} width={1} height={1} r={CORNER} color="#9CFA05" opacity={glow}>
+        <RoundedRect x={0} y={0} width={1} height={1} r={CORNER} color="#D97706" opacity={glow}>
           <BlurMask blur={0.13} style="normal" />
         </RoundedRect>
         <Group matrix={tileMatrix} opacity={tileOpacity} clip={unit}>

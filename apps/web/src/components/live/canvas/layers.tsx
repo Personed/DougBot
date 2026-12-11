@@ -1,6 +1,6 @@
-import { compareStack } from "@dougbot/live";
-import type { ShapeView } from "@dougbot/live/canvas";
-import { Button, cx, Icon, type IconName } from "@dougbot/ui";
+import { compareStack } from "@talos/live";
+import type { ShapeView } from "@talos/live/canvas";
+import { Button, cx, Icon, type IconName } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { type CSSProperties, type MouseEvent, memo } from "react";
 import { useTranslation } from "react-i18next";

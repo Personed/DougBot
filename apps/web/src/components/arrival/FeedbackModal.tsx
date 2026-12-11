@@ -1,8 +1,8 @@
-import { ApiError, newClientId, useAiStatus, useApi, useAuthConfig } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { aiStateOf } from "@dougbot/client/lib/no-ai";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { ApiError, newClientId, useAiStatus, useApi, useAuthConfig } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatBytes } from "@talos/client/lib/files";
+import { aiStateOf } from "@talos/client/lib/no-ai";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import {
   Button,
   Checkbox,
@@ -16,7 +16,7 @@ import {
   overLimit,
   PixelSpinner,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -94,7 +94,7 @@ export function FeedbackModal({ reported, onClose }: { reported: Reported | null
   const status = useAiStatus(org.id);
   const connection = useConnectionStatus();
   const config = useAuthConfig().data;
-  // Read by the DougBot team: on its own servers, and from one whose operator gave no address (pictures only).
+  // Read by the TALOS team: on its own servers, and from one whose operator gave no address (pictures only).
   const relay = config?.feedbackRelay === true;
   const team = config?.cloud === true || relay;
   const where = useRouterState({ select: (s) => s.location.pathname });

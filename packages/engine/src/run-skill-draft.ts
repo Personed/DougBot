@@ -4,7 +4,7 @@
  * licensed under the Apache License, Version 2.0.
  */
 
-import { PERMISSION_TOOL } from "@dougbot/adapters";
+import { PERMISSION_TOOL } from "@talos/adapters";
 import { ValidationError } from "./errors";
 import { promptAnswer, promptPoll, redactCredentials, scrubSignIns } from "./tool-detail";
 
@@ -103,7 +103,7 @@ interface AppInfo {
   readOnly?: boolean;
 }
 
-/** Known app prefixes to display labels (OpenMausBot apps table + DougBot connectors). */
+/** Known app prefixes to display labels (OpenMausBot apps table + TALOS connectors). */
 export const APP_META: Readonly<Record<string, AppInfo>> = {
   github: { label: "GitHub" },
   linear: { label: "Linear" },

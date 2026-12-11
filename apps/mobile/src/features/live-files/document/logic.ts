@@ -1,5 +1,5 @@
-import type { LiveSelection } from "@dougbot/client";
-import { blockText, type DocBlock, type DocParagraph, runsText } from "@dougbot/live/document";
+import type { LiveSelection } from "@talos/client";
+import { blockText, type DocBlock, type DocParagraph, runsText } from "@talos/live/document";
 
 /**
  * A document on the phone (ADR 0200), the pure part: which blocks the phone edits, a block's style changed (text,

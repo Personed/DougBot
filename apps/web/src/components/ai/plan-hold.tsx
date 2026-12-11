@@ -1,9 +1,9 @@
-import { useAuthConfig, useComputerSetup } from "@dougbot/client";
-import type { BillingHold } from "@dougbot/client/lib/billing";
-import { computerEdition } from "@dougbot/client/lib/computer";
-import { planHoldOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { SettingNote } from "@dougbot/ui";
+import { useAuthConfig, useComputerSetup } from "@talos/client";
+import type { BillingHold } from "@talos/client/lib/billing";
+import { computerEdition } from "@talos/client/lib/computer";
+import { planHoldOf } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { SettingNote } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { useOrg } from "@/components/org-context";
@@ -15,7 +15,7 @@ export function usePlanHold() {
 }
 
 /**
- * A plan a workspace with no DougBot plan in force can't use, in place of its steps: why, and the way to that
+ * A plan a workspace with no TALOS plan in force can't use, in place of its steps: why, and the way to that
  * plan for whoever pays (anyone else reads who can). A hold stops the Model Gateway for keys too, so no key is offered
  * as a way around it.
  */

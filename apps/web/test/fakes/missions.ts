@@ -20,8 +20,8 @@ import type {
   MissionPlanVersion,
   MissionReview,
   MissionSettings,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+} from "@talos/client";
+import { ApiError } from "@talos/client";
 import { clone, type MockContext, mockId, perOrg } from "./context";
 
 interface Store {

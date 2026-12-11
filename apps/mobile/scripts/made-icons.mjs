@@ -1,4 +1,4 @@
-// The files of the icons a person makes on their phone (ADR 0179; DougBot's, docs/adr/doug-0010-doug-app-icons.md):
+// The files of the icons a person makes on their phone (ADR 0179; TALOS's, docs/adr/doug-0010-doug-app-icons.md):
 // `node scripts/made-icons.mjs <dir>`. Never committed (320 icons): the phone's plugin (plugins/with-app-icons.js) runs
 // this when the app is built and keeps the result while the drawing stays the same. Drawn from the identity's code
 // (src/brand/doug-icons.js) with resvg, in a few threads.

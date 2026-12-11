@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { buildAudioBankIndex, inferCategory, inferGainDb, readWav } from "../scripts/audio-bank-build";
 import {
   type AudioBankIndex,

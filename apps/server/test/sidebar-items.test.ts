@@ -11,7 +11,7 @@ import {
   sidebarPlaceAllowed,
   sidebarToolOrderOf,
   sidebarViewOf,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import {
   SIDEBAR_COUNTED as APP_COUNTED,
   SIDEBAR_ITEMS as APP_ITEMS,

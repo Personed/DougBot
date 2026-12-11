@@ -12,7 +12,7 @@ export interface EffortStep<V extends string> {
 }
 
 /**
- * Draws one frame (exported for tests and prototypes), DougBot's way (no pixel art): one rounded bar per step,
+ * Draws one frame (exported for tests and prototypes), TALOS's way (no pixel art): one rounded bar per step,
  * climbing left to right, a gap between them. Bars up to `pos` (in steps, 0..steps) fill in the agent's tone, the
  * bar being reached fills as far as `pos` goes; the rest stays in the faint tone. `t` breathes the reached bar's top
  * a little (0 stands still).

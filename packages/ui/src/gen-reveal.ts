@@ -16,8 +16,8 @@ export type GenPaint = (tone: GenTone, x: number, y: number, w: number, h: numbe
 /** The tones as CSS colors, on the card's dark ground (the card is dark in both themes). */
 export const GEN_TONES: Record<GenTone, string> = {
   halo: "rgba(223,229,234,0.32)",
-  lime: "#9cfa05",
-  limeDim: "rgba(156,250,5,0.22)",
+  lime: "#d97706",
+  limeDim: "rgba(217,119,6,0.22)",
   head: "#0d0d0f",
   eye: "#ffffff",
   words: "rgba(223,229,234,0.92)",

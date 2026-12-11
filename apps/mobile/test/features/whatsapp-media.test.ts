@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type WhatsAppMessage, whatsappFileUrl, whatsappThumbUrl } from "@dougbot/client";
+import { type WhatsAppMessage, whatsappFileUrl, whatsappThumbUrl } from "@talos/client";
 import { LOAD_WAIT_MS, loadOutcome } from "../../src/features/voice/playback-rules";
 import {
   ALBUM_MIN,
@@ -321,7 +321,7 @@ describe("voice messages always play", () => {
   });
 });
 
-describe("DougBot's look, WhatsApp's behavior", () => {
+describe("TALOS's look, WhatsApp's behavior", () => {
   test("the conversation is the app's own: its stage, glass bubbles without tails, plain day lines, a glass field", () => {
     const screen = readFileSync(
       join(import.meta.dir, "../../src/features/whatsapp/WhatsAppConversationScreen.tsx"),

@@ -1,6 +1,6 @@
-import { brandTree } from "@dougbot/i18n/brand";
-import type { LocaleStrings } from "@dougbot/i18n/plurals";
-import { deepMerge } from "@dougbot/i18n/tree";
+import { brandTree } from "@talos/i18n/brand";
+import type { LocaleStrings } from "@talos/i18n/plurals";
+import { deepMerge } from "@talos/i18n/tree";
 import type { Platform } from "../control/platform";
 import { type DesktopTranslations, desktopEn } from "./keys.en";
 import { desktopPtBR } from "./keys.pt-BR";
@@ -23,7 +23,7 @@ export { DEFAULT_LOCALE, detectedLocale, LOCALE_PREF, pickLocale, systemLocale }
 
 // ponytail: the desktop's own strings (about 25 KB a language) are all in the bundle, for the cover page to read
 // synchronously; the shared ones (about 500 KB a language) load one language at a time (`loadDesktopI18n`).
-// DougBot: the app's own strings leave under this instance's name too (`brandTree`), as the shared ones do.
+// TALOS: the app's own strings leave under this instance's name too (`brandTree`), as the shared ones do.
 export const DESKTOP_STRINGS: Record<AppLocale, LocaleStrings> = brandTree({
   en: desktopEn,
   "pt-BR": desktopPtBR,

@@ -1,4 +1,6 @@
-import { ComposioRelayUnreachableError } from "@dougbot/adapters";
+import type { Hook } from "@hono/zod-openapi";
+import { z } from "@hono/zod-openapi";
+import { ComposioRelayUnreachableError } from "@talos/adapters";
 import {
   BudgetExceededError,
   ConflictError,
@@ -10,13 +12,11 @@ import {
   UnauthorizedError,
   UsageCapExceededError,
   ValidationError,
-} from "@dougbot/engine/errors";
-import { MachineRequestError } from "@dougbot/engine/machine-hub";
-import { MachineOfflineError, MachinePausedError } from "@dougbot/engine/machines";
-import { runErrorDetail } from "@dougbot/engine/runs";
-import { ProviderError, providerCause } from "@dougbot/providers";
-import type { Hook } from "@hono/zod-openapi";
-import { z } from "@hono/zod-openapi";
+} from "@talos/engine/errors";
+import { MachineRequestError } from "@talos/engine/machine-hub";
+import { MachineOfflineError, MachinePausedError } from "@talos/engine/machines";
+import { runErrorDetail } from "@talos/engine/runs";
+import { ProviderError, providerCause } from "@talos/providers";
 import type { Context, Env } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { matchedRoutes, routePath } from "hono/route";
@@ -85,7 +85,7 @@ export function validationHook<E extends Env>(): Hook<unknown, E, string, unknow
 }
 
 /**
- * The HTTP answer of a domain error from `@dougbot/engine`, or of a request Hono refused: [status, code, message,
+ * The HTTP answer of a domain error from `@talos/engine`, or of a request Hono refused: [status, code, message,
  * params], or null for another.
  */
 function domainError(error: unknown): [ContentfulStatusCode, string, string, Record<string, unknown>?] | null {
@@ -123,7 +123,7 @@ function domainError(error: unknown): [ContentfulStatusCode, string, string, Rec
       { ...(error.provider ? { provider: error.provider } : {}), ...(cause ? { cause } : {}) },
     ];
   }
-  // An app that connects through DougBot's relay, when the relay gives no answer. A 503, as above.
+  // An app that connects through TALOS's relay, when the relay gives no answer. A 503, as above.
   if (error instanceof ComposioRelayUnreachableError) return [503, "composio.relay_unreachable", error.message];
   if (error instanceof MissingCredentialError) {
     // `provider`: the one whose key is missing, when the message names it (the app says it in the person's words).
@@ -142,7 +142,7 @@ function domainError(error: unknown): [ContentfulStatusCode, string, string, Rec
   return null;
 }
 
-/** Maps domain errors from `@dougbot/engine` to HTTP responses. Returns null for unknown errors. */
+/** Maps domain errors from `@talos/engine` to HTTP responses. Returns null for unknown errors. */
 export function domainErrorResponse(error: unknown, c: Context) {
   const known = domainError(error);
   return known ? apiError(c, ...known) : null;

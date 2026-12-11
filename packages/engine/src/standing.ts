@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, isNotNull, ne, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, isNotNull, ne, schema, sql } from "@talos/db";
 import { enqueueAccountContact } from "./account-contacts";
 import { recordAudit } from "./audit";
 import { profileIdOfKey } from "./browser/profiles";

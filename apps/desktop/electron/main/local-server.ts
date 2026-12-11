@@ -1,5 +1,5 @@
 /**
- * The server here ("Run DougBot on this computer"): DougBot's native server (one program with its database built in)
+ * The server here ("Run TALOS on this computer"): TALOS's native server (one program with its database built in)
  * as a child of the app, in `~/.agentes`. The app carries the server's files (`server/` and `web/` among its
  * resources) and runs them with its own runner binary acting as Bun (`BUN_BE_BUN=1`), so nothing downloads and the
  * server moves with the app's updates: on the first start of each version its files are copied into
@@ -1267,7 +1267,7 @@ async function watch(child: ChildProcess, generation: number, port: number, f: F
 
 /**
  * The folder's database was migrated by another build (agentes.chat keeps its server in `~/.agentes` too): it says so
- * like any start that fails, and the welcome window asks whether DougBot starts with a new database or the other app
+ * like any start that fails, and the welcome window asks whether TALOS starts with a new database or the other app
  * keeps this one (`settleOtherBuild`). A setup under way asks on its own screen.
  */
 async function otherBuildFound(): Promise<void> {
@@ -1275,7 +1275,7 @@ async function otherBuildFound(): Promise<void> {
   inner.failed = 0;
   // Its previous copy can't open it either: never back to it, now or at the next start.
   setUpdateFrom(null);
-  note("another build (such as agentes.chat) migrated this folder's database: DougBot asks what to do with it");
+  note("another build (such as agentes.chat) migrated this folder's database: TALOS asks what to do with it");
   failedToStart();
   if (settingUp()) return;
   setWelcomeMode("owner");
@@ -2040,7 +2040,7 @@ async function restore(file: string): Promise<void> {
   const at = unixStamp();
   const unpacked = join(f.backups(), `restore-${at}.tmp`);
   makePrivateDir(unpacked);
-  if (!(await tar(["-xzf", file, "-C", unpacked])) || !existsSync(join(unpacked, "data", "dougbot.db"))) {
+  if (!(await tar(["-xzf", file, "-C", unpacked])) || !existsSync(join(unpacked, "data", "talos.db"))) {
     rmSync(unpacked, { recursive: true, force: true });
     throw "unreadable";
   }
@@ -2105,7 +2105,7 @@ export function diagnostics(): string {
   const shown = s.phase.charAt(0).toUpperCase() + s.phase.slice(1);
   const summary = formatLifecycleSummary(s.phase, inner.lastExit, inner.restarts);
   return (
-    `DougBot app ${appVersion()} (${osName()} ${archName()})\n` +
+    `TALOS app ${appVersion()} (${osName()} ${archName()})\n` +
     `server here: ${shown}, installed package version ${s.installedVersion ?? "unknown"}, ` +
     `internal server version ${s.serverVersion ?? "unknown"}, at ${s.publicUrl ?? ""}, ` +
     `reach ${s.reach ? "on" : "off"}, usage statistics ${s.usage ? "on" : "off"}\n` +
@@ -2315,7 +2315,7 @@ export const otherBuild = (): boolean => inner.otherBuild;
 /**
  * What to do with a database another build migrated. `fresh`: it stops, the folder's `db` is renamed beside it
  * (`db-other-app-<date>`, kept whole, `otherAppFolder`), and the next setup makes a new database and a new owner;
- * resolves with where it went. `keep`: the other app keeps it, and DougBot no longer runs a server there (its
+ * resolves with where it went. `keep`: the other app keeps it, and TALOS no longer runs a server there (its
  * addresses leave the list); resolves with null. Nothing is deleted either way. Rejects with `none` (no such
  * database), `starting` (a setup or a start is under way), `running` (it started again meanwhile), `held` (another
  * server has the folder) or `move` (the rename failed: the database stays where it was).

@@ -1,6 +1,6 @@
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Skeleton } from "@dougbot/ui";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Skeleton } from "@talos/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

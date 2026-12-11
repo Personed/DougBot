@@ -1,6 +1,6 @@
-import type { listCredentials } from "@dougbot/engine/credentials";
-import { endpointPricesFromUsd, endpointPricesToUsd } from "@dougbot/engine/endpoints";
 import type { z } from "@hono/zod-openapi";
+import type { listCredentials } from "@talos/engine/credentials";
+import { endpointPricesFromUsd, endpointPricesToUsd } from "@talos/engine/endpoints";
 import { iso } from "./context";
 import type { EndpointModel } from "./schemas";
 

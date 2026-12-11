@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type MachineRequest, PLAN_IMAGE_PROTOCOL } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, type MachineRequest, PLAN_IMAGE_PROTOCOL } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   createMediaGenerationToolSource,
   GENERATE_IMAGE_TOOL,

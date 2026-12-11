@@ -6,22 +6,22 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
   which opens `https://developer.apple.com/contact/carplay/`. It asks to sign in, so its exact fields were not visible
   when this was written (2026-12-03): the answers below cover what the CarPlay Developer Guide (October 2026,
   "Entitlements") says it asks for, and the rest is there in case a field asks.
-- **Who:** the Account Holder of the team that owns `app.dougbot`. The form includes agreeing to the CarPlay Entitlement
+- **Who:** the Account Holder of the team that owns `app.talos`. The form includes agreeing to the CarPlay Entitlement
   Addendum: read it before accepting.
-- **After approval:** Certificates, IDs & Profiles › Identifiers › `app.dougbot` › enable the CarPlay voice-based
-  conversational capability › save › make a new provisioning profile. Then build with `DOUGBOT_CARPLAY=1`. Publishing
+- **After approval:** Certificates, IDs & Profiles › Identifiers › `app.talos` › enable the CarPlay voice-based
+  conversational capability › save › make a new provisioning profile. Then build with `TALOS_CARPLAY=1`. Publishing
   that build shows the icon in everyone's car: Apple has no way to show it to some people only.
 
 ## Fields
 
 | Field | Answer |
 | --- | --- |
-| App name | DougBot |
-| Bundle ID | app.dougbot |
+| App name | TALOS |
+| Bundle ID | app.talos |
 | Apple ID of the app (App Store Connect) | 6834280635 |
 | Team / company | `{{legal name of the account}}`, Team ID `{{team id}}` |
 | Contact | `{{name, email, phone}}` |
-| Website | https://dougbot.app |
+| Website | https://talos.app |
 | CarPlay app category | **Voice-based conversational** |
 | Entitlement | `com.apple.developer.carplay-voice-based-conversation` |
 | Minimum iOS | 26.4 for CarPlay (the app itself supports earlier versions) |
@@ -30,13 +30,13 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 
 ## App description
 
-> DougBot is a conversational AI assistant that does real work. People talk to their assistant by voice, it understands
+> TALOS is a conversational AI assistant that does real work. People talk to their assistant by voice, it understands
 > the request, carries it out with the tools and accounts the person has connected (messages, calendar, tasks, documents,
 > the web) and answers by voice. On iPhone the same assistant is available by voice and by text.
 
 ## How the app will be used in CarPlay
 
-> In CarPlay, DougBot is a voice assistant and nothing else. Opening it from the CarPlay Home Screen starts a spoken
+> In CarPlay, TALOS is a voice assistant and nothing else. Opening it from the CarPlay Home Screen starts a spoken
 > conversation with the person's assistant. They can ask a question ("what's my first meeting tomorrow?") or ask for
 > something to be done ("tell the team I'm running ten minutes late", "add this to my tasks") and hear the answer.
 >
@@ -71,8 +71,8 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 ## Privacy
 
 > Audio is streamed to the voice provider only during the conversation. What was asked becomes a message in the person's
-> own private conversation with the assistant in DougBot. No advertising, no tracking. Privacy policy:
-> https://dougbot.app/privacy
+> own private conversation with the assistant in TALOS. No advertising, no tracking. Privacy policy:
+> https://talos.app/privacy
 
 ## Test account for review
 
@@ -82,7 +82,7 @@ For the owner of the Apple Developer account. Nothing here has been sent to Appl
 
 Taken from the CarPlay window, 800 × 480 or larger, in English, light and dark:
 
-1. The CarPlay Home Screen with the DougBot icon.
+1. The CarPlay Home Screen with the TALOS icon.
 2. The conversation: "listening".
 3. "Working on it".
 4. "Speaking".

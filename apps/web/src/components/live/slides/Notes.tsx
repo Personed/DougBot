@@ -1,7 +1,7 @@
-import type { LiveRoom } from "@dougbot/client/live";
-import { LIVE_LIMITS, LOCAL } from "@dougbot/live";
-import { setNotes, slideNotes } from "@dougbot/live/slides";
-import { Icon } from "@dougbot/ui";
+import type { LiveRoom } from "@talos/client/live";
+import { LIVE_LIMITS, LOCAL } from "@talos/live";
+import { setNotes, slideNotes } from "@talos/live/slides";
+import { Icon } from "@talos/ui";
 import { type KeyboardEvent, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type * as Y from "yjs";

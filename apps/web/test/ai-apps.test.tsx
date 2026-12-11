@@ -1,10 +1,10 @@
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AuditRow, Message } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+import type { AuditRow, Message } from "@talos/client";
+import { ApiError } from "@talos/client";
 import {
   APP_CLIENTS,
   claudeCodeCommand,
@@ -23,7 +23,7 @@ import {
   vscodeInstallLink,
   warpConfig,
   zedConfig,
-} from "@dougbot/client/lib/app-clients";
+} from "@talos/client/lib/app-clients";
 import {
   appFacts,
   appMark,
@@ -32,11 +32,11 @@ import {
   consentErrorOf,
   consentErrorParam,
   tokenFacts,
-} from "@dougbot/client/lib/apps";
-import { auditPhrase } from "@dougbot/client/lib/audit";
-import { signInFor } from "@dougbot/client/lib/guards";
-import { visibleText } from "@dougbot/client/lib/text";
-import { appVia } from "@dougbot/client/lib/via";
+} from "@talos/client/lib/apps";
+import { auditPhrase } from "@talos/client/lib/audit";
+import { signInFor } from "@talos/client/lib/guards";
+import { visibleText } from "@talos/client/lib/text";
+import { appVia } from "@talos/client/lib/via";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { ADA_ID, createFakeApi, ENG_ID, type FakeState, fakeAppsOf, meWithRole, ORG_ID, seedState } from "./fake-api";
@@ -110,7 +110,7 @@ describe("the client facts: one command, link or file per app, with this server'
       mcpServers: { agentes: { command: "npx", args: ["-y", "mcp-remote", url] } },
     });
     expect(starterPrompt(t, "@dev")).toBe(
-      "Use o DougBot para pedir a @dev um resumo do que está em andamento e espere a resposta.",
+      "Use o TALOS para pedir a @dev um resumo do que está em andamento e espere a resposta.",
     );
     expect(starterPrompt(t, null)).toContain("listar meus agentes");
   });
@@ -368,7 +368,7 @@ describe("Configurações › Apps de IA (ADR 0119)", () => {
   test("every guide has this workspace's address to copy and its way to sign in", async () => {
     await go();
     await click(section().getAllByRole("button", { name: "Conectar um app" })[0] as HTMLElement);
-    const SIGN_IN = "Entre com sua conta do DougBot na página que abrir.";
+    const SIGN_IN = "Entre com sua conta do TALOS na página que abrir.";
     const FIRST = "O app pede para você entrar na primeira vez que usar.";
     const TOKEN = "Crie um token pessoal e coloque no lugar de <token>.";
     // How each app signs in: OAuth through this server's page, or a personal token where the app documents no OAuth.

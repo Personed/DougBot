@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   aiLimitAlertsFor,
   type Brain,

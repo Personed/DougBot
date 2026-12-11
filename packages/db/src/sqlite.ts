@@ -4,8 +4,8 @@
 import { Database as SQLiteDatabase } from "bun:sqlite";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
-import { lstatSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import { sql } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { SQLiteSelectQueryBuilderBase } from "drizzle-orm/sqlite-core/query-builders/select";
@@ -317,6 +317,18 @@ for (const table of Object.values(schema)) {
   }
 }
 
+/** Moves an install's pre-rebrand database beside the new name once, WAL files included, before SQLite creates an empty one. */
+function adoptLegacyDatabase(file: string) {
+  if (file === ":memory:" || basename(file) !== "talos.db" || existsSync(file)) return;
+  const legacy = join(dirname(file), "dougbot.db");
+  if (!existsSync(legacy)) return;
+  for (const suffix of ["-wal", "-shm"]) {
+    if (existsSync(legacy + suffix)) renameSync(legacy + suffix, file + suffix);
+  }
+  renameSync(legacy, file);
+  console.warn("[talos] moved the existing dougbot.db database to talos.db");
+}
+
 /**
  * Opens the embedded database. All statements share one SQLite connection. A transaction holds
  * the connection's mutex from BEGIN to COMMIT; statements outside it wait, while statements in
@@ -324,7 +336,10 @@ for (const table of Object.values(schema)) {
  * bun:sqlite's otherwise synchronous transaction primitive.
  */
 export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
-  if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
+  if (file !== ":memory:") {
+    mkdirSync(dirname(file), { recursive: true });
+    adoptLegacyDatabase(file);
+  }
   const sqlite = new SQLiteDatabase(file, { create: true, readwrite: true });
   sqlite.exec("pragma journal_mode = wal");
   sqlite.exec("pragma foreign_keys = on");
@@ -872,8 +887,8 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
   };
 
   installSelectDistinctOn(db);
-  (db as any).__dougbotSqlite = true;
-  Object.defineProperty(db, "__dougbotSqliteExplain", {
+  (db as any).__talosSqlite = true;
+  Object.defineProperty(db, "__talosSqliteExplain", {
     value: (text: string, params: unknown[]) => {
       const translated = translateCached(text);
       const normalized = params.map(normalizeParam);
@@ -896,11 +911,11 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
     // Raw statements share the root implementation, which the async context keeps on this same connection.
     tx.execute ??= db.execute;
     installSelectDistinctOn(tx);
-    if (!tx.__dougbotNestedExecute && typeof tx.transaction === "function") {
+    if (!tx.__talosNestedExecute && typeof tx.transaction === "function") {
       const nested = tx.transaction.bind(tx);
       tx.transaction = async (runNested: (nestedTx: unknown) => Promise<unknown>, nestedConfig?: unknown) =>
         nested((nestedTx: any) => runNested(prepareTransaction(nestedTx)), nestedConfig);
-      Object.defineProperty(tx, "__dougbotNestedExecute", { value: true });
+      Object.defineProperty(tx, "__talosNestedExecute", { value: true });
     }
     return tx;
   };

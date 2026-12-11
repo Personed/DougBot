@@ -1,9 +1,9 @@
-import type { ThreadActor, ThreadInfo } from "@dougbot/client";
-import { useChannels, useThreadList } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { STATUS_ICON } from "@dougbot/client/lib/issues";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { threadStatus, threadTitle } from "@dougbot/client/lib/threads";
+import type { ThreadActor, ThreadInfo } from "@talos/client";
+import { useChannels, useThreadList } from "@talos/client";
+import { relativeTime } from "@talos/client/lib/format";
+import { STATUS_ICON } from "@talos/client/lib/issues";
+import { previewBody } from "@talos/client/lib/message-body";
+import { threadStatus, threadTitle } from "@talos/client/lib/threads";
 import {
   AvatarStack,
   Button,
@@ -23,7 +23,7 @@ import {
   SearchField,
   Segmented,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

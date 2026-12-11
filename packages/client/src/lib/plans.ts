@@ -8,13 +8,13 @@ import {
   planModel,
   planModelValue,
   planOf,
-} from "@dougbot/providers/plans";
+} from "@talos/providers/plans";
 import type { TFunction } from "i18next";
 import type { AgentBrain } from "../api/types";
 import { agentGrammar } from "./grammar";
 import { isAuto } from "./providers";
 
-export * from "@dougbot/providers/plans";
+export * from "@talos/providers/plans";
 
 export interface BrainModelChoice extends Pick<PlanModel, "label" | "tag" | "needs" | "free" | "maker" | "images"> {
   value: string;

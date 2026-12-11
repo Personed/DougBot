@@ -33,7 +33,7 @@ describe("createPrecompressedStatic", () => {
   let dir: string;
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "dougbot-static-assets-"));
+    dir = mkdtempSync(join(tmpdir(), "talos-static-assets-"));
     mkdirSync(join(dir, "assets"), { recursive: true });
   });
 

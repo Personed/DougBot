@@ -25,7 +25,7 @@ A user should not have to learn the concepts of "background work", "task", or "t
    - Because `agent_questions` now record `threadId = work.homeThreadId`, normal message replies in the origin chat answer `ask_user` directly (`answered` CTE in `packages/engine/src/messages.ts`) and resume the paused work run.
 
 2. **Quiet inline status line and optional discreet `#N` link.**
-   - `@dougbot/client` (`workChatLine` in `packages/client/src/lib/long-work.ts`) provides a single-line representation with no `"Em segundo plano"` or `"próximo update"` text, showing the current active step (or concise waiting/completion state), an optional compact time indicator, expandable `Passos`, `Parar`, `Ver resultado`, and a discreet `#N` task link (`work.chat.*` keys across all 14 locales).
+   - `@talos/client` (`workChatLine` in `packages/client/src/lib/long-work.ts`) provides a single-line representation with no `"Em segundo plano"` or `"próximo update"` text, showing the current active step (or concise waiting/completion state), an optional compact time indicator, expandable `Passos`, `Parar`, `Ver resultado`, and a discreet `#N` task link (`work.chat.*` keys across all 14 locales).
    - Web (`apps/web/src/components/BackgroundWork.tsx`, `.work-chat-line`) opens `#N` as `IssueDialog` in place over the chat (`useInPlace()`), never navigating away or opening the thread side panel. Mobile (`apps/mobile/src/features/chat/WorkLine.tsx`) opens `/issues/N`.
    - Legacy anchor threads that already received human replies (`replyCount > 0`) retain a discreet `"N respostas"` fallback link to open that thread.
    - Task cards (`IssueWorkBlock` on web, `IssueWorkLine` on mobile) use `"Ver no chat"` to navigate directly back to the origin conversation (`homeThreadId`).

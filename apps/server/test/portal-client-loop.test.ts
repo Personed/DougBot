@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { sendForgottenMarks } from "@dougbot/engine";
+import { sendForgottenMarks } from "@talos/engine";
 import { type Browser, browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 // The client's page in the team portal's structure (docs/adr/doug-0105-client-portal-loop.md §4): a post opened,

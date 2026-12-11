@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, schema, sql } from "@dougbot/db";
+import { and, desc, eq, gte, isNull, schema, sql } from "@talos/db";
 import { recordAudit } from "../../../audit";
 import { cutText } from "../../../format";
 import {
@@ -175,7 +175,7 @@ export function buildMimeBase64Url(input: {
     return Buffer.from(`${headers.join("\r\n")}\r\n\r\n${input.body}`, "utf8").toString("base64url");
   }
 
-  const boundary = `dougbot_${crypto.randomUUID().replace(/-/g, "")}`;
+  const boundary = `talos_${crypto.randomUUID().replace(/-/g, "")}`;
   headers.push(`Content-Type: multipart/mixed; boundary="${boundary}"`);
   const parts: string[] = [
     `--${boundary}\r\nContent-Type: text/plain; charset="UTF-8"\r\nContent-Transfer-Encoding: 8bit\r\n\r\n${input.body}`,
@@ -539,7 +539,7 @@ export const gmailTools: Record<string, NativeTool> = {
   },
 
   gmail_get_attachment: {
-    description: "Download a Gmail message attachment into DougBot Drive and return its file id and text preview.",
+    description: "Download a Gmail message attachment into TALOS Drive and return its file id and text preview.",
     external: true,
     requiredOAuthScopes: requiredReadModify,
     input: {
@@ -567,8 +567,7 @@ export const gmailTools: Record<string, NativeTool> = {
         `${GMAIL_API}/messages/${encodeURIComponent(str(input.message_id))}/attachments/${encodeURIComponent(attId)}`,
       );
       if (!att.data) throw new NativeError("connector.refused", "Gmail returned an empty attachment.");
-      if (!call.saveFile)
-        throw new NativeError("connector.failed", "DougBot Drive isn't available to save attachments.");
+      if (!call.saveFile) throw new NativeError("connector.failed", "TALOS Drive isn't available to save attachments.");
       const bytes = decodeBase64Url(att.data);
       const filename = str(input.filename).trim() || meta?.filename || "attachment";
       const contentType = str(input.content_type).trim() || meta?.contentType || "application/octet-stream";

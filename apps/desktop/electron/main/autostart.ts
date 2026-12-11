@@ -11,13 +11,13 @@ import { homeDir, isLinux, isMac } from "./paths";
 export const AUTOSTART_ARG = "--autostart";
 
 const linuxEntry = (): string =>
-  join(process.env.XDG_CONFIG_HOME || join(homeDir(), ".config"), "autostart", "app.dougbot.desktop.desktop");
+  join(process.env.XDG_CONFIG_HOME || join(homeDir(), ".config"), "autostart", "app.talos.desktop.desktop");
 
 /** The program the login item starts: the AppImage itself where there is one, else the app. */
 const launcher = (): string => process.env.APPIMAGE || process.execPath;
 
 const desktopFile = (): string =>
-  `[Desktop Entry]\nType=Application\nName=DougBot\nExec="${launcher()}" ${AUTOSTART_ARG}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`;
+  `[Desktop Entry]\nType=Application\nName=TALOS\nExec="${launcher()}" ${AUTOSTART_ARG}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`;
 
 /** Whether the app starts at login. */
 export async function autostartEnabled(): Promise<boolean> {
@@ -55,7 +55,7 @@ export const startedAtLogin = (args: readonly string[], reopened: boolean): bool
 export async function migrateLoginItem(): Promise<void> {
   if (!isMac()) return;
   let was = false;
-  for (const name of ["agentes.plist", "DougBot.plist"]) {
+  for (const name of ["agentes.plist", "TALOS.plist"]) {
     const old = join(homeDir(), "Library", "LaunchAgents", name);
     if (!existsSync(old)) continue;
     try {

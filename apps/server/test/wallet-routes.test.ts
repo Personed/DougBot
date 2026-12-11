@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeZimMedia, createZimMediaOver, type FakeZimMedia, type ZimMedia } from "@dougbot/adapters";
-import { forgetMediaCatalog } from "@dougbot/engine";
+import { createFakeZimMedia, createZimMediaOver, type FakeZimMedia, type ZimMedia } from "@talos/adapters";
+import { forgetMediaCatalog } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 // Doug Wallet's routes in the app (docs/adr/doug-0135-doug-wallet.md §9): the page any member reads, the switches of
@@ -114,7 +114,7 @@ test("a server that never reached its relay has no wallet to show; one that did 
   let known = false;
   const relayed = createZimMediaOver(fake.transport(), { mode: "relay", available: () => false, known: () => known });
   const { owner } = await start(relayed);
-  // A new installation while DougBot's relay is off: no wallet anywhere in the apps, no Mídia.
+  // A new installation while TALOS's relay is off: no wallet anywhere in the apps, no Mídia.
   expect(await authConfig(owner)).toMatchObject({ zimMedia: false, wallet: null });
   // It registered once: the wallet's page is there, and says so itself when the relay doesn't answer.
   known = true;

@@ -8,9 +8,9 @@ import {
   type CustomServer,
   type GitHubAppInfo,
   type GitHubAppInstallation,
-} from "@dougbot/client";
-import { connectedItems, isMcpItem, itemName } from "@dougbot/client/lib/connected";
-import { knownErrorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { connectedItems, isMcpItem, itemName } from "@talos/client/lib/connected";
+import { knownErrorText } from "@talos/client/lib/errors";
 import {
   appAccountsText,
   githubAppPanel,
@@ -19,7 +19,7 @@ import {
   missingEventsText,
   removedText,
   removeInstallationText,
-} from "@dougbot/client/lib/github-app";
+} from "@talos/client/lib/github-app";
 import type { TFunction } from "i18next";
 import {
   accountActions,
@@ -160,17 +160,17 @@ describe("connectors gallery", () => {
   test("a server whose OAuth only lets in apps it approved says so; one with no sign-in just asks for a key", async () => {
     const pt = await translator("pt-BR");
     expect(needsKeyText(pt, { status: "needs_key", reason: "not_approved" }, "Asana")).toBe(
-      "Asana só deixa entrar apps que aprovou, e o DougBot ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.",
+      "Asana só deixa entrar apps que aprovou, e o TALOS ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.",
     );
     expect(needsKeyText(pt, { status: "needs_key" }, "Asana")).toBe("Esse servidor pede uma chave.");
     const en = await translator("en");
     expect(needsKeyText(en, { status: "needs_key", reason: "not_approved" }, "Asana")).toBe(
-      "Asana only lets apps it approved sign in, and DougBot isn't approved yet. If it gives you an API key, you can connect with that.",
+      "Asana only lets apps it approved sign in, and TALOS isn't approved yet. If it gives you an API key, you can connect with that.",
     );
     // The server's own words under ours: which one refused and why.
     const said = { status: "needs_key", reason: "not_approved", detail: "invalid_redirect_uri: not allowed" } as const;
     expect(needsKeyText(pt, said, "Asana")).toBe(
-      "Asana só deixa entrar apps que aprovou, e o DougBot ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.\nO servidor respondeu: invalid_redirect_uri: not allowed",
+      "Asana só deixa entrar apps que aprovou, e o TALOS ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.\nO servidor respondeu: invalid_redirect_uri: not allowed",
     );
     expect(needsKeyText(en, said, "Asana").split("\n")[1]).toBe(
       "The server answered: invalid_redirect_uri: not allowed",
@@ -441,30 +441,30 @@ describe("GitHub through the agentes.chat app (ADR 0156), as the web shows it", 
           ? {
               reach: ["Todos os repositórios", "Repositórios escolhidos", "Suspenso no GitHub"],
               remove:
-                "O app DougBot é desinstalado de acme no GitHub, e os agentes deixam de usar os repositórios dessa conta por ele.",
-              last: "O app DougBot é desinstalado de acme no GitHub, e os agentes deixam de usar os repositórios dessa conta por ele. É a última, então os agentes ficam sem GitHub até alguém instalar o app ou conectar uma conta.",
+                "O app TALOS é desinstalado de acme no GitHub, e os agentes deixam de usar os repositórios dessa conta por ele.",
+              last: "O app TALOS é desinstalado de acme no GitHub, e os agentes deixam de usar os repositórios dessa conta por ele. É a última, então os agentes ficam sem GitHub até alguém instalar o app ou conectar uma conta.",
               removed: [
                 "App removido de acme e desinstalado no GitHub.",
                 "App removido daqui, mas o GitHub não confirmou a desinstalação de acme. Desinstale lá.",
               ],
-              row: ["Pelo app DougBot em acme", "Pelo app DougBot em org-0, org-1 e mais 10"],
-              appAlone: "O app DougBot também é desinstalado de acme no GitHub.",
-              account: "Os agentes continuam no GitHub pelo app DougBot em acme e octo-labs.",
+              row: ["Pelo app TALOS em acme", "Pelo app TALOS em org-0, org-1 e mais 10"],
+              appAlone: "O app TALOS também é desinstalado de acme no GitHub.",
+              account: "Os agentes continuam no GitHub pelo app TALOS em acme e octo-labs.",
               none: null,
               other: null,
             }
           : {
               reach: ["All repositories", "Selected repositories", "Suspended on GitHub"],
               remove:
-                "The DougBot app is uninstalled from acme on GitHub, and agents stop using that account's repositories through it.",
-              last: "The DougBot app is uninstalled from acme on GitHub, and agents stop using that account's repositories through it. It's the last one, so agents lose GitHub until someone installs the app or connects an account.",
+                "The TALOS app is uninstalled from acme on GitHub, and agents stop using that account's repositories through it.",
+              last: "The TALOS app is uninstalled from acme on GitHub, and agents stop using that account's repositories through it. It's the last one, so agents lose GitHub until someone installs the app or connects an account.",
               removed: [
                 "App removed from acme and uninstalled on GitHub.",
                 "App removed here, but GitHub didn't confirm the uninstall from acme. Uninstall it there.",
               ],
-              row: ["Through the DougBot app on acme", "Through the DougBot app on org-0, org-1, and 10 more"],
-              appAlone: "The DougBot app is also uninstalled from acme on GitHub.",
-              account: "Agents stay on GitHub through the DougBot app on acme and octo-labs.",
+              row: ["Through the TALOS app on acme", "Through the TALOS app on org-0, org-1, and 10 more"],
+              appAlone: "The TALOS app is also uninstalled from acme on GitHub.",
+              account: "Agents stay on GitHub through the TALOS app on acme and octo-labs.",
               none: null,
               other: null,
             },

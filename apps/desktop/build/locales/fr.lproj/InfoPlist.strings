@@ -1,5 +1,5 @@
-"NSMicrophoneUsageDescription" = "DougBot utilise le microphone pour les messages vocaux et les appels vocaux.";
-"NSSpeechRecognitionUsageDescription" = "DougBot utilise la reconnaissance vocale pour transformer ce que vous dites en texte quand vous dictez un message.";
+"NSMicrophoneUsageDescription" = "TALOS utilise le microphone pour les messages vocaux et les appels vocaux.";
+"NSSpeechRecognitionUsageDescription" = "TALOS utilise la reconnaissance vocale pour transformer ce que vous dites en texte quand vous dictez un message.";
 "NSDesktopFolderUsageDescription" = "Permet aux agents qui travaillent sur ce Mac d'ouvrir des fichiers de votre Bureau.";
 "NSDocumentsFolderUsageDescription" = "Permet aux agents qui travaillent sur ce Mac d'ouvrir des fichiers de votre dossier Documents.";
 "NSDownloadsFolderUsageDescription" = "Permet aux agents qui travaillent sur ce Mac d'ouvrir des fichiers de votre dossier Téléchargements.";

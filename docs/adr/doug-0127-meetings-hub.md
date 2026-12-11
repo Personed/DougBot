@@ -6,7 +6,7 @@ Status: accepted (2026-12-04), phases 1, 2 and 3 built · This instance's own ·
 
 The meeting bot (doug-0126) joins a Google Meet or Teams call when someone pastes its link, and leaves a transcript
 and minutes in the Drive. People asked for one place for their calls: what is coming up and whether the Doug will be
-there, a way to schedule and invite without leaving DougBot, and the transcripts of past calls in one list. Calendar
+there, a way to schedule and invite without leaving TALOS, and the transcripts of past calls in one list. Calendar
 data and meeting text come from outside the workspace, and a meeting link (a Teams link carries its passcode) is a
 secret: whoever has it walks in.
 
@@ -17,7 +17,7 @@ they are (Tarefas and Quadros, docs/adr/doug-0050-boards.md); the hub links to t
 
 ### Phase 1 (this change)
 
-1. **Agenda.** `meeting_scheduled_events` holds each person's upcoming meetings for 14 days, read from DougBot's own
+1. **Agenda.** `meeting_scheduled_events` holds each person's upcoming meetings for 14 days, read from TALOS's own
    calendar (`calendar_events`, always there) and the person's connected calendars: the native Google Workspace
    connection (ADR 0170) with the Calendar scope, theirs or a team one they set up or that they manage connectors for.
    Microsoft Teams (Composio, ADR 0107) and Composio's Google Calendar show as connected but are not read here yet.
@@ -29,7 +29,7 @@ they are (Tarefas and Quadros, docs/adr/doug-0050-boards.md); the hub links to t
    `meeting-event-url|<org>|<owner>|<provider>|<event>`). Stored descriptions keep only the redacted label, and
    passcodes become dots (`redactMeetingText`). The link is opened only to send the bot in.
 3. **Schedule, move, cancel.** From the hub or an agent: on Google Calendar (with `conferenceDataVersion=1`, so Google
-   makes the Meet link, and `sendUpdates=all`) or on DougBot's calendar (members invited as attendees, outside emails
+   makes the Meet link, and `sendUpdates=all`) or on TALOS's calendar (members invited as attendees, outside emails
    kept on the hub's row, a pasted Meet or Teams link as the location). Every change is in `audit_log` without the link.
 4. **Auto-join.** Each person's rule (`meeting_calendar_rules`: `manual` by default, `ask_before`, `auto_external`,
    `auto_all`; skip private events, skip 1:1s, lead minutes, where the card goes) and each event's override
@@ -115,7 +115,7 @@ Insights tab (`apps/web/src/meetings/InsightsTab.tsx`).
 
 ## Consequences
 
-- No new dependency: Google Calendar through the existing native connection, DougBot's calendar through
+- No new dependency: Google Calendar through the existing native connection, TALOS's calendar through
   `calendar.ts`, the bot through doug-0126.
 - Teams calendars are visible but not read until Microsoft's calendar API is connected natively.
 - A person's agenda is theirs: other members never read their rows, even for the same event.
@@ -125,7 +125,7 @@ Insights tab (`apps/web/src/meetings/InsightsTab.tsx`).
 A workspace whose Google Calendar is connected through Composio (ADR 0107, the `google-calendar` preset) showed the
 calendar as connected but never read it, so a meeting an agent made there with the connection's own
 `create_event` tool reached Google and its guests but never the Meetings page, and "Nova reunião" could only use
-DougBot's calendar, where outside guests get no invitation.
+TALOS's calendar, where outside guests get no invitation.
 
 1. **The hub reads and writes it.** `composioCalendarClient` in `meetings-hub.ts` opens the connection's session (the
    engine's `connect`, which goes through Composio for a toolkit's address) and uses the preset's own actions:

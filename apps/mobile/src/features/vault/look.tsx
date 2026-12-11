@@ -1,4 +1,4 @@
-import type { VaultItem } from "@dougbot/client";
+import type { VaultItem } from "@talos/client";
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";
@@ -27,20 +27,20 @@ const DARK = {
   /** The pill's and the search's rim: none on the night (its faint plate is enough). */
   pillRim: "transparent",
   pillInk: "#B4B8B0",
-  ink: "#F2F3EF",
+  ink: "#FAFAFA",
   sub: "#A3A79F",
   card: "#151614",
   sep: "#252723",
   sheet: "#171816",
   field: "#20221F",
   fieldSep: "#2C2E2A",
-  label: "#C5FF52",
-  link: "#9CFA05",
+  label: "#F59E0B",
+  link: "#D97706",
   chip: "#20221F",
   face: "#3A3D37",
 };
 const LIGHT: typeof DARK = {
-  bg: "#EEF0EC",
+  bg: "#F4F4F5",
   // Clear glass: white with a bright rim, never a gray well.
   pill: "rgba(255, 255, 255, 0.62)",
   pillRim: "rgba(255, 255, 255, 0.95)",
@@ -49,11 +49,11 @@ const LIGHT: typeof DARK = {
   sub: "#5A5E57",
   card: "#FFFFFF",
   sep: "#E2E5DF",
-  sheet: "#EEF0EC",
+  sheet: "#F4F4F5",
   field: "#FFFFFF",
   fieldSep: "#E2E5DF",
-  label: "#336B00",
-  link: "#336B00",
+  label: "#92400e",
+  link: "#92400e",
   chip: "#FFFFFF",
   face: "#D6DAD2",
 };

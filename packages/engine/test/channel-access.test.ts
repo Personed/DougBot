@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, countQueries, type Database, eq, rowsOf, schema, sql } from "@dougbot/db";
+import { and, countQueries, type Database, eq, rowsOf, schema, sql } from "@talos/db";
 import {
   createChannel,
   createIssue,

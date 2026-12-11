@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://docs.vertracloud.app/templates/schema/v1.json
-id: talos-dougbot
+id: talos-whatsapp
 version: 1.0.0
 name:
-  pt-br: TALOS (DougBot + WhatsApp)
-  en: TALOS (DougBot + WhatsApp)
-  es: TALOS (DougBot + WhatsApp)
+  pt-br: TALOS + WhatsApp
+  en: TALOS + WhatsApp
+  es: TALOS + WhatsApp
 description:
   pt-br: Workspace de agentes com SQLite embarcado e gateway WhatsApp whatsmeow, sem PostgreSQL, Redis ou Evolution API.
   en: Agent workspace with embedded SQLite and the whatsmeow WhatsApp gateway, without PostgreSQL, Redis or Evolution API.
@@ -12,28 +12,28 @@ description:
 category: ai-agents
 tags: [ai-agents, whatsapp, sqlite, bun, go]
 links:
-  source: https://github.com/Personed/DougBot
-  license: https://github.com/Personed/DougBot/blob/main/LICENSE
+  source: https://github.com/Personed/TALOS
+  license: https://github.com/Personed/TALOS/blob/main/LICENSE
 byok: true
 
-secrets: [dougbot_secret, whatsapp_gateway_key]
+secrets: [talos_secret, whatsapp_gateway_key]
 
 services:
-  dougbot:
+  talos:
     source: { type: code, path: . }
     language: bun
     runtime_version: recommended
     main: apps/server/src/main.ts
     build: sh scripts/vertra-build.sh
-    start: PORT=80 ./dougbot-server
+    start: PORT=80 ./talos-server
     ram: { min: 512, recommended: 3584, max: 3584 }
     web: required
     env:
-      DATABASE_URL: sqlite:////app/data/dougbot.db
+      DATABASE_URL: sqlite:////app/data/talos.db
       FILES_DIR: /app/data/files
       WEB_DIR: /app/apps/web/dist
       RUN_MIGRATIONS_ON_BOOT: "true"
-      DOUGBOT_SECRET: "{{secrets.dougbot_secret}}"
+      TALOS_SECRET: "{{secrets.talos_secret}}"
       PUBLIC_URL: "{{app.url}}"
       WHATSAPP_GATEWAY_URL: "{{services.whatsmeow.url}}"
       WHATSAPP_HOOK_URL: "{{app.url}}"
@@ -65,7 +65,7 @@ outputs:
       pt-br: Endereço do TALOS
       en: TALOS address
       es: Dirección de TALOS
-    value: "{{services.dougbot.url}}"
+    value: "{{services.talos.url}}"
   - label:
       pt-br: Gateway WhatsApp (protegido por chave)
       en: WhatsApp gateway (key protected)

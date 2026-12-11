@@ -1,10 +1,10 @@
-import type { AppNotification } from "@dougbot/client";
-import { aiGovernanceLine } from "@dougbot/client/lib/ai-governance-notice";
-import { appCreatedLine } from "@dougbot/client/lib/apps";
-import { formatUsd } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { restrictionOf, workspaceHeadline } from "@dougbot/client/lib/notifications";
-import { teamWatchLine } from "@dougbot/client/lib/team-watch";
+import type { AppNotification } from "@talos/client";
+import { aiGovernanceLine } from "@talos/client/lib/ai-governance-notice";
+import { appCreatedLine } from "@talos/client/lib/apps";
+import { formatUsd } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { restrictionOf, workspaceHeadline } from "@talos/client/lib/notifications";
+import { teamWatchLine } from "@talos/client/lib/team-watch";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import { isDashboardNotice } from "../dashboards/logic";

@@ -1,8 +1,8 @@
-import { type Agent, type Me, type OrgSummary, useComputerSetup } from "@dougbot/client";
-import { type AiChoice, gateDims, planLabel, planMark } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { Button, Icon, ProviderLogo } from "@dougbot/ui";
+import { type Agent, type Me, type OrgSummary, useComputerSetup } from "@talos/client";
+import { type AiChoice, gateDims, planLabel, planMark } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { Button, Icon, ProviderLogo } from "@talos/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { usePlanGates } from "@/components/ai/ConnectAiSteps";

@@ -7,12 +7,12 @@ import {
   useRoles,
   useTurnOffInviteLink,
   useUpdateInvitation,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { changedLists, inviteRefusal, inviteRefusalText, type RefusedPick } from "@dougbot/client/lib/invite-start";
-import { sendingNews, sendsEmail } from "@dougbot/client/lib/join-requests";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
+import { changedLists, inviteRefusal, inviteRefusalText, type RefusedPick } from "@talos/client/lib/invite-start";
+import { sendingNews, sendsEmail } from "@talos/client/lib/join-requests";
+import { can } from "@talos/client/lib/permissions";
 import { useLocalSearchParams, usePreventRemove } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

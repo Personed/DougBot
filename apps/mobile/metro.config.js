@@ -1,7 +1,7 @@
 /**
  * Metro for a Bun workspace (apps/*, packages/*).
  *
- * - Watches the repo root so the workspace packages (`@dougbot/client`, `i18n`, `tokens`, `ui`) are
+ * - Watches the repo root so the workspace packages (`@talos/client`, `i18n`, `tokens`, `ui`) are
  *   bundled from their TypeScript sources (Bun links them into node_modules; Metro follows the links).
  * - Looks for modules in this app's node_modules first, then the root's.
  * - Hierarchical lookup stays ON: Bun's hoisted layout nests conflicting versions under the package that
@@ -53,10 +53,10 @@ const fromApp = path.join(projectRoot, "package.json");
 
 /**
  * The screen harness (`bun run mobile:harness`, harness/README.md): the real app on the web against a fixture server,
- * for looking at the screens without a phone. Only with `DOUGBOT_HARNESS=1` and only on the web; a build never sets
+ * for looking at the screens without a phone. Only with `TALOS_HARNESS=1` and only on the web; a build never sets
  * it, so nothing under harness/ reaches the app.
  */
-const harness = process.env.DOUGBOT_HARNESS === "1";
+const harness = process.env.TALOS_HARNESS === "1";
 const HARNESS_WEB = {
   // expo-router's entry calls this to mount the app: the harness loads Skia's CanvasKit first.
   "expo-router/build/renderRootComponent": "harness/entry.tsx",

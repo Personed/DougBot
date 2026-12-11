@@ -1,6 +1,6 @@
-import type { DougTeamUnavailable } from "@dougbot/client";
-import { dougUnavailableKey, dougUnavailableTitleKey } from "@dougbot/client/lib/team-plan";
-import { Button, DougMark } from "@dougbot/ui";
+import type { DougTeamUnavailable } from "@talos/client";
+import { dougUnavailableKey, dougUnavailableTitleKey } from "@talos/client/lib/team-plan";
+import { Button, DougMark } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 
 /**

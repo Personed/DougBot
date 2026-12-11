@@ -1,4 +1,4 @@
-import { keys, useApi } from "@dougbot/client";
+import { keys, useApi } from "@talos/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet, View } from "react-native";

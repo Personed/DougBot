@@ -1,8 +1,8 @@
-import type { Agent, LiveRun } from "@dougbot/client";
-import { ApiError, useAgentBrain } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button } from "@dougbot/ui";
+import type { Agent, LiveRun } from "@talos/client";
+import { ApiError, useAgentBrain } from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { Button } from "@talos/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

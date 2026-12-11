@@ -21,7 +21,7 @@ export interface MapTileDeps {
 const CACHE_BYTES = 128 * 1024 * 1024;
 const TILE_BYTES = 1024 * 1024;
 const TIMEOUT_MS = 8_000;
-const USER_AGENT = "DougBot/1.0 (+https://dougbot.app)";
+const USER_AGENT = "TALOS/1.0 (+https://talos.app)";
 
 const cache = new Map<string, MapTile>();
 let cachedBytes = 0;

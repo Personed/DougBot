@@ -1,6 +1,6 @@
-import { keys, type SecretRequest, type SecretToVaultInput, useApi, useSaveSecretToVault } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
-import { secretAad } from "@dougbot/client/lib/secret-box";
+import { keys, type SecretRequest, type SecretToVaultInput, useApi, useSaveSecretToVault } from "@talos/client";
+import { formatTime } from "@talos/client/lib/format";
+import { secretAad } from "@talos/client/lib/secret-box";
 import {
   secretClosedBy,
   secretLabel,
@@ -8,8 +8,8 @@ import {
   secretRefusalKey,
   secretValueProblem,
   siteHost,
-} from "@dougbot/client/lib/secret-requests";
-import { secretEndedAt, secretOutcome } from "@dougbot/client/lib/secret-words";
+} from "@talos/client/lib/secret-requests";
+import { secretEndedAt, secretOutcome } from "@talos/client/lib/secret-words";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

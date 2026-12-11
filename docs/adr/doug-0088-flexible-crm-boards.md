@@ -12,7 +12,7 @@
 
 ## Context
 
-`doug-0050-boards.md` gave every workspace free-form Trello-like boards inside Quadros, intentionally deferring typed fields, per-board privacy, tabular filtering/metrics, CSV exchange, CRM entities, and notifications. Workspaces using DougBot for commercial pipelines, customer onboarding, and internal support need structured deal/ticket tracking, shared contact/company records linked to WhatsApp conversations, and stale/WIP visibility — without bloating the workspace shell (`doug-0045-simple-mode.md`, keeping `LAB_OUT` unchanged).
+`doug-0050-boards.md` gave every workspace free-form Trello-like boards inside Quadros, intentionally deferring typed fields, per-board privacy, tabular filtering/metrics, CSV exchange, CRM entities, and notifications. Workspaces using TALOS for commercial pipelines, customer onboarding, and internal support need structured deal/ticket tracking, shared contact/company records linked to WhatsApp conversations, and stale/WIP visibility — without bloating the workspace shell (`doug-0045-simple-mode.md`, keeping `LAB_OUT` unchanged).
 
 ## Decision
 

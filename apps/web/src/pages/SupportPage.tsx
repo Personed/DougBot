@@ -1,8 +1,8 @@
-import { useAuthConfig } from "@dougbot/client";
-import { LEGAL_EMAIL } from "@dougbot/client/lib/errors";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { supportContactOf, whatsAppHref } from "@dougbot/client/lib/support";
-import { Logo } from "@dougbot/ui";
+import { useAuthConfig } from "@talos/client";
+import { LEGAL_EMAIL } from "@talos/client/lib/errors";
+import { legalLinkFor } from "@talos/client/lib/legal-links";
+import { supportContactOf, whatsAppHref } from "@talos/client/lib/support";
+import { Logo } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { BRAND } from "@/docs/doug-docs";
@@ -24,11 +24,11 @@ type Words = {
   privacy: string;
 };
 
-/** The page's own words, in the two languages DougBot's documents are written in; any other language reads English. */
+/** The page's own words, in the two languages TALOS's documents are written in; any other language reads English. */
 const WORDS: Record<"en" | "pt", Words> = {
   en: {
     title: "Support",
-    lead: "DougBot is a workspace where people and AI agents work together. If something does not work, or you have a question about your account, write to us.",
+    lead: "TALOS is a workspace where people and AI agents work together. If something does not work, or you have a question about your account, write to us.",
     writeTo: "Write to",
     whatsapp: "WhatsApp",
     include: "To help us answer faster, tell us:",
@@ -47,7 +47,7 @@ const WORDS: Record<"en" | "pt", Words> = {
   },
   pt: {
     title: "Suporte",
-    lead: "O DougBot é um espaço de trabalho onde pessoas e agentes de IA trabalham juntos. Se algo não funciona, ou se você tem uma dúvida sobre a sua conta, escreva para nós.",
+    lead: "O TALOS é um espaço de trabalho onde pessoas e agentes de IA trabalham juntos. Se algo não funciona, ou se você tem uma dúvida sobre a sua conta, escreva para nós.",
     writeTo: "Escreva para",
     whatsapp: "WhatsApp",
     include: "Para responder mais rápido, conte:",
@@ -67,7 +67,7 @@ const WORDS: Record<"en" | "pt", Words> = {
 };
 
 /**
- * `/support` (and `/suporte`): DougBot's public support page, for the stores' listings and for anyone with no account.
+ * `/support` (and `/suporte`): TALOS's public support page, for the stores' listings and for anyone with no account.
  * It names whoever runs this server (`SUPPORT_EMAIL`, `SUPPORT_WHATSAPP`, else the legal address), how to ask, how to
  * delete an account, and links the Terms and the Privacy Policy in the reader's language. Public, no sign-in.
  */

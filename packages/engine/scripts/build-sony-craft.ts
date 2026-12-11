@@ -198,7 +198,7 @@ const MANUAL_REFERENCES: Readonly<Record<string, SonySkill[]>> = {
   "erros-que-nao-voltam.md": ["direcao-de-video", "melhoria-continua-edicao", "versoes-e-entrega"],
   "ferramentas-de-terceiros.md": ["direcao-de-video"],
   "ferramentas-e-ambiente.md": ["render-nuvem-modal"],
-  "fluxo-no-dougbot.md": ["versoes-e-entrega", "timeline-e-filmcraft"],
+  "fluxo-no-talos.md": ["versoes-e-entrega", "timeline-e-filmcraft"],
   "capas-e-thumbnails.md": ["versoes-e-entrega"],
   "motion-e-promo.md": ["filme-de-lancamento", "animacao-explicativa", "motion-editorial-papel"],
   "motion-e-promo-receitas.md": ["filme-de-lancamento", "animacao-explicativa", "motion-premium-kinetic-type"],
@@ -266,7 +266,7 @@ const SFX_INDEX = "3-acervo/sfx-biblioteca/sfx_index.json";
 const STANDING = "1-agente/instrucoes-permanentes.md";
 
 /**
- * The product's rules for every video the SONY makes, set by DougBot (docs/adr/doug-0136): written here because no
+ * The product's rules for every video the SONY makes, set by TALOS (docs/adr/doug-0136): written here because no
  * archive says them, and put at the very top of the agent's text and of the skills that make the picture and the sound.
  * They are what the product promises, not the house's method.
  */
@@ -314,7 +314,7 @@ const BODY_SOURCES: Readonly<Record<SonySkill, string[]>> = {
     "lib:3-acervo/ferramentas-nuvem/LEIA-ME.md",
     "ref:regras/infra-e-render.md",
   ],
-  "timeline-e-filmcraft": ["ref:motion-e-promo-render.md", "ref:fluxo-no-dougbot.md"],
+  "timeline-e-filmcraft": ["ref:motion-e-promo-render.md", "ref:fluxo-no-talos.md"],
   "melhoria-continua-edicao": ["skill:licoes-das-revisoes", "ref:erros-que-nao-voltam.md"],
   "recorte-de-pessoa": [],
   "edit-falando": ["skill:falando-premium-emocional"],
@@ -342,7 +342,7 @@ const SKIPPED_DIRS =
 /** The largest code file kept, and what one recipe's code may add up to. */
 const CODE_MAX = 100_000;
 const CODE_BUDGET = 700_000;
-/** A skill's body, and each file's part: DougBot reads reference texts up to 40,000 characters. */
+/** A skill's body, and each file's part: TALOS reads reference texts up to 40,000 characters. */
 export const BODY_MAX = 38_000;
 export const FILE_PART_MAX = 38_000;
 const ARCHIVE_TEXT_MAX = 600_000;
@@ -372,7 +372,7 @@ const PUBLIC_NAMES = new Set(
     "mavic arri cineon oklab gaussian hermite laplaciano kanade lucas lubezki deakins " +
     "english portuguese spanish chinese japanese korean latin brasil brazil europa america " +
     "linux windows mac macos ubuntu ios android webgl webgpu opencv numpy pillow optix cuda nvidia intel ryzen amd " +
-    "sam florence grounding dino lut doug dougbot sony revisor drive rec mbps popen principled roughness coat mesh " +
+    "sam florence grounding dino lut doug talos sony revisor drive rec mbps popen principled roughness coat mesh " +
     "traceback lanczos euler vulkan dolby haar segoe apache cine buffer boolean plosive remapping tritone splice " +
     "abreviacoes recomendo fricativas fricativa observacoes equivalencias consistencia estabilizador estabilizar " +
     "transcritor ortografia dicas contencao monotono autocritica avancado variedade timbres mixando normalizando " +
@@ -414,7 +414,7 @@ function readFolderInto(dir: string, prefix: string, tree: Tree) {
   }
 }
 
-/** The archive's texts, its single root folder dropped so paths read `1-agente/…`, `2-skills-dougbot/…`. */
+/** The archive's texts, its single root folder dropped so paths read `1-agente/…`, `2-skills-talos/…`. */
 export function readArchive(from: { zip?: string; src?: string }): Tree {
   const raw: Tree = new Map();
   if (from.zip) readZipInto(readFileSync(from.zip), "", raw, 0);
@@ -453,7 +453,7 @@ interface FoundSkill {
 export function archiveSkills(tree: Tree): FoundSkill[] {
   const found: FoundSkill[] = [];
   for (const [path, text] of tree) {
-    if (!path.endsWith("/SKILL.md") || !path.startsWith("2-skills-dougbot/")) continue;
+    if (!path.endsWith("/SKILL.md") || !path.startsWith("2-skills-talos/")) continue;
     const name = String(splitFrontmatter(text).meta.name ?? "").trim();
     if (!name) continue;
     const dir = dirname(path);
@@ -698,7 +698,7 @@ export class Cleaner {
   }
 }
 
-/** A path into the archive's client notes: in DougBot what is known of a client is the workspace's memory. */
+/** A path into the archive's client notes: in TALOS what is known of a client is the workspace's memory. */
 const CLIENT_PATH = /`[^`\n]*(?:clientes|notas-de-cliente|memorias|historico-de-feedback)[^`\n]*`/gi;
 
 /** A name inside parentheses goes with the words that lead to it ("(≥ 1,40x no padrão [nome])" → "(≥ 1,40x)"). */
@@ -864,7 +864,7 @@ function upTo(text: string, max: number): string {
   return cut.slice(0, at > max / 2 ? at : max).trimEnd();
 }
 
-/** A long text as parts that fit DougBot's reference limit, each cut at a heading or a blank line. */
+/** A long text as parts that fit TALOS's reference limit, each cut at a heading or a blank line. */
 function parts(path: string, text: string): [string, string][] {
   if (text.length <= FILE_PART_MAX) return [[path, text]];
   const out: [string, string][] = [];

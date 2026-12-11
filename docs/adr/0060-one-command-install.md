@@ -176,7 +176,7 @@ The terminal and the card stay short, and the full explanation lives in one publ
 - On Linux, the server's computer runs agents' commands on the host. Their isolation is the system mode's OS users, not a container.
 - The server's computer holds the agents of every organization it serves, and so of different people, on one machine. Fixed browser debugging and stream ports are guarded before any worker starts. Other local listeners are still discovered every 2 seconds; their startup and stale-port windows mean arbitrary local ports are not a hard boundary between agents.
 - The first install is longer: the agent browser and the command-line tools come with the computer.
-- The installer needs `@dougbot/setup` on npm; until then, `AGENTES_INSTALL_SETUP` and locally built images are how it's tested.
+- The installer needs `@talos/setup` on npm; until then, `AGENTES_INSTALL_SETUP` and locally built images are how it's tested.
 - The wizard's compose download needs agentes.chat to run a release that serves `/install/docker-compose.yml`, so the wizard ships after agentes.chat does.
 
 ## Alternatives considered
@@ -196,16 +196,16 @@ The terminal and the card stay short, and the full explanation lives in one publ
   reason is read from Caddy's log.
 - **The mail server is tried** (connect, STARTTLS, sign-in; nothing sent) before `SMTP_URL` is written. One already in
   `.env` that fails is only said.
-- **The server's public address** shown for a domain's DNS record comes from `GET /install/ip` on dougbot.app, which
+- **The server's public address** shown for a domain's DNS record comes from `GET /install/ip` on talos.app, which
   answers the caller's own address and keeps nothing; out of reach, from the machine's interfaces.
 
 ## Addendum (2026-12-06): a database another build migrated
 
-- **Its own exit code.** `~/.agentes` is also where agentes.chat keeps its server, so DougBot's can meet a database
+- **Its own exit code.** `~/.agentes` is also where agentes.chat keeps its server, so TALOS's can meet a database
   whose migrations share a prefix with its own and then go another way. The migration guard names that case
   (`other_build`, `migrationMismatch` in `packages/db/src/migration-guard.ts`), and `agentes-server` exits 6 for it
   before migrating anything (`EXIT_OTHER_BUILD` in `apps/server/src/start.ts`); a service isn't started again after it.
 - **The desktop app asks.** After a 6 it doesn't try again or go back to a previous copy, since no version of this
-  build opens that database. The welcome window asks instead: start DougBot with a new database (the folder's `db`
+  build opens that database. The welcome window asks instead: start TALOS with a new database (the folder's `db`
   is renamed `db-other-app-<date>` beside it, kept whole, and the setup makes a new owner on a fresh one), or keep
-  using the other app (DougBot stops running a server there). Nothing is deleted either way.
+  using the other app (TALOS stops running a server there). Nothing is deleted either way.

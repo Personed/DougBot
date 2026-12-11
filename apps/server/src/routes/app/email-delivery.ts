@@ -1,4 +1,6 @@
 /** What became of invitation emails, as the app's invitation routes answer it (packages/engine email/delivery.ts). */
+
+import { z } from "@hono/zod-openapi";
 import {
   type EmailDelivery,
   emailDeliveries,
@@ -6,8 +8,7 @@ import {
   type QueuedEmail,
   settledEmailDeliveries,
   settledInvitationDeliveries,
-} from "@dougbot/engine/email/delivery";
-import { z } from "@hono/zod-openapi";
+} from "@talos/engine/email/delivery";
 import type { AppDeps } from "./context";
 
 export const InvitationEmail = z.enum(["sending", "sent", "retrying", "failed"]).openapi("InvitationEmailState", {

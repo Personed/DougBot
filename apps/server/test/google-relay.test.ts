@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createHash, randomBytes } from "node:crypto";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { type Database, eq, like, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { createMemoryRateLimiter } from "@talos/adapters";
+import { type Database, eq, like, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import { desktopChallenge } from "../src/desktop-sign-in";
 import {
   type GoogleClaims,
@@ -14,12 +14,12 @@ import {
 import { browser, createTestServer, type TestServer } from "./harness";
 
 /**
- * Google sign-in through DougBot's site (docs/adr/doug-0061-google-relay.md): the site's relay (start, Google's
+ * Google sign-in through TALOS's site (docs/adr/doug-0061-google-relay.md): the site's relay (start, Google's
  * return, the ticket traded once) and a server signing in through it under its own sign-up rules.
  */
 
 const CLIENT_ID = "relay-client.apps.googleusercontent.com";
-const BROKER = "https://dougbot.app";
+const BROKER = "https://talos.app";
 const SERVER = "https://acme.example";
 const RETURN = `${SERVER}${RELAY_CALLBACK_PATH}`;
 const key = () => randomBytes(32).toString("base64url");
@@ -94,7 +94,7 @@ const redeem = (app: Broker, body: Record<string, unknown>, origin = SERVER) =>
     body: JSON.stringify(body),
   });
 
-describe("the relay on DougBot's site", () => {
+describe("the relay on TALOS's site", () => {
   let db: Database;
   let close: () => Promise<void>;
   beforeEach(async () => {
@@ -388,7 +388,7 @@ describe("the phone app signing in through the relay", () => {
     await current?.close();
   });
 
-  const APP = "dougbot:///";
+  const APP = "talos:///";
   const PHONE = { origin: null, headers: { "x-agentes-client": "mobile" } };
 
   async function phoneServer(who?: (nonce: string) => GoogleClaims | null) {

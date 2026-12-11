@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, or, type SQL, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, or, type SQL, schema, sql } from "@talos/db";
 import { recordAudit } from "./audit";
 import { notifyRoutinePaused } from "./notification-producers";
 import { channelMaySql } from "./permissions";

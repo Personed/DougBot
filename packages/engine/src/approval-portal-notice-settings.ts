@@ -1,5 +1,5 @@
-import type { Database } from "@dougbot/db";
-import { and, eq, schema } from "@dougbot/db";
+import type { Database } from "@talos/db";
+import { and, eq, schema } from "@talos/db";
 import { NotFoundError } from "./errors";
 import { can, getMembership } from "./organizations";
 

@@ -1,4 +1,4 @@
-import type { Agent, LiveRun } from "@dougbot/client";
+import type { Agent, LiveRun } from "@talos/client";
 import {
   ApiError,
   agentStateOfRun,
@@ -12,11 +12,11 @@ import {
   useDesktopStatus,
   useMachines,
   usesScreen,
-} from "@dougbot/client";
-import { type AgentComputerFacts, entryState } from "@dougbot/client/lib/agent-computer";
-import { computerEdition, setupView } from "@dougbot/client/lib/computer";
-import { can } from "@dougbot/client/lib/permissions";
-import { useSeat } from "@dougbot/client/lib/seat-context";
+} from "@talos/client";
+import { type AgentComputerFacts, entryState } from "@talos/client/lib/agent-computer";
+import { computerEdition, setupView } from "@talos/client/lib/computer";
+import { can } from "@talos/client/lib/permissions";
+import { useSeat } from "@talos/client/lib/seat-context";
 import { useQuery } from "@tanstack/react-query";
 import { useOrg } from "@/components/org-context";
 import { useStreams } from "@/realtime/context";

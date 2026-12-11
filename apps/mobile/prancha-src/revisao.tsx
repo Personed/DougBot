@@ -4,7 +4,7 @@ import {
   type VideoReview,
   type VideoReviewNote,
   type VideoReviewSummary,
-} from "@dougbot/client";
+} from "@talos/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { type ReactNode, useState } from "react";
@@ -182,7 +182,7 @@ const DESIGN: VideoReview = {
   ...DESIGN_SUMMARY,
   brief:
     "Carrossel de apresentação da Casa Ipê, 4 lâminas, identidade Café Aurora. Copy aprovada em inglês pela Mariana.",
-  links: [{ label: "Post no portal", url: "https://dougbot.app/portal" }],
+  links: [{ label: "Post no portal", url: "https://talos.app/portal" }],
   versions: [
     {
       version: 1,
@@ -306,7 +306,7 @@ export function RevisaoVideo() {
 
 function Mensagem() {
   const { colors: c } = useTheme();
-  const body = `Pergunta 2 (estúdio) está no Revisor, com QA OK: https://dougbot.app/org/${ORG}/review/${R1} . Ela só vai para o Frame.io depois do Aprovar de uma pessoa.`;
+  const body = `Pergunta 2 (estúdio) está no Revisor, com QA OK: https://talos.app/org/${ORG}/review/${R1} . Ela só vai para o Frame.io depois do Aprovar de uma pessoa.`;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={styles.chat}>
       <Text variant="callout">Editor Aurora</Text>
@@ -347,7 +347,7 @@ export function RevisaoDesignEditor() {
 
 function MensagemDesign() {
   const { colors: c } = useTheme();
-  const body = `Arte pronta para revisão: https://dougbot.app/org/${ORG}/review/${DESIGN_ID}`;
+  const body = `Arte pronta para revisão: https://talos.app/org/${ORG}/review/${DESIGN_ID}`;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={styles.chat}>
       <Text variant="callout">ROSA</Text>

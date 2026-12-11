@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { everyoneSuggestion, isEveryoneMention, mentionsReader, offersEveryone } from "@dougbot/client/lib/everyone";
+import { everyoneSuggestion, isEveryoneMention, mentionsReader, offersEveryone } from "@talos/client/lib/everyone";
 import { parseBlocks } from "../../src/features/chat/logic";
 import { insertMention, mentionQuery } from "../../src/features/chat/mentions";
 

@@ -1,6 +1,6 @@
-import type { PlanUsage, PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, type SQL, schema, sql } from "@dougbot/db";
-import { extraUsageLeft, PLAN_PAUSE, planBinding, planState } from "@dougbot/ui/plan-state";
+import type { PlanUsage, PubSub } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, type SQL, schema, sql } from "@talos/db";
+import { extraUsageLeft, PLAN_PAUSE, planBinding, planState } from "@talos/ui/plan-state";
 import { ACCESS_COLUMNS, type AgentAccessFields, managesRoutinesOf, REACH_COLUMNS } from "./audience";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

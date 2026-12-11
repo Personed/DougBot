@@ -1,5 +1,5 @@
-import { DOC_MAX_HEADING, DOC_SCHEMA_SPEC } from "@dougbot/live/document";
-import { isRichColor, isRichHref, RICH_MAX_LEVEL, type RichAlign, type RichList } from "@dougbot/live/rich";
+import { DOC_MAX_HEADING, DOC_SCHEMA_SPEC } from "@talos/live/document";
+import { isRichColor, isRichHref, RICH_MAX_LEVEL, type RichAlign, type RichList } from "@talos/live/rich";
 import {
   type DOMOutputSpec,
   type Mark,
@@ -13,7 +13,7 @@ import { cssColorHex } from "../rich/schema";
 
 /**
  * The document schema as ProseMirror's (ADR 0200): node and mark names and attributes come from `DOC_SCHEMA_SPEC` of
- * `@dougbot/live` (what is stored, read and written the same way by the phone and the server); only how they
+ * `@talos/live` (what is stored, read and written the same way by the phone and the server); only how they
  * look on the page and how pasted HTML maps onto them is added here. A block's `id` never goes to the page nor comes
  * back from a paste: pasted blocks are new blocks and get their own (`blockIds`). What a document says is checked again
  * on the way to the page (a color that isn't a hex color, a link that isn't https, http or mailto never reach the DOM),

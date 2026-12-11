@@ -33,14 +33,14 @@ describe("which language", () => {
     expect(localeLang({ LANG: "pt_BR.UTF-8", LC_MESSAGES: "en_US.UTF-8", LC_ALL: "pt_BR" })).toBe("pt");
   });
 
-  test("asked for by name, --lang wins over DOUGBOT_SETUP_LANG, DOUGBOT_LANG and the locale", () => {
+  test("asked for by name, --lang wins over TALOS_SETUP_LANG, TALOS_LANG and the locale", () => {
     const en = { LANG: "en_US.UTF-8" };
-    expect(detectLang(["--lang", "pt"], { ...en, DOUGBOT_LANG: "en" })).toBe("pt");
+    expect(detectLang(["--lang", "pt"], { ...en, TALOS_LANG: "en" })).toBe("pt");
     expect(detectLang(["--lang=en"], { LANG: "pt_BR.UTF-8" })).toBe("en");
     expect(detectLang(["--lang", "en", "--lang", "pt-BR"], en)).toBe("pt");
-    expect(detectLang([], { ...en, DOUGBOT_LANG: "pt" })).toBe("pt");
-    expect(detectLang([], { ...en, DOUGBOT_SETUP_LANG: "pt", DOUGBOT_LANG: "en" })).toBe("pt");
-    expect(detectLang([], { LANG: "pt_BR.UTF-8", DOUGBOT_LANG: " EN_us " })).toBe("en");
+    expect(detectLang([], { ...en, TALOS_LANG: "pt" })).toBe("pt");
+    expect(detectLang([], { ...en, TALOS_SETUP_LANG: "pt", TALOS_LANG: "en" })).toBe("pt");
+    expect(detectLang([], { LANG: "pt_BR.UTF-8", TALOS_LANG: " EN_us " })).toBe("en");
     // Not a language it speaks: refused by parseOptions, in the locale's.
     expect(detectLang(["--lang", "fr"], en)).toBe("en");
     expect(parseLang("portuguese")).toBeNull();
@@ -48,9 +48,9 @@ describe("which language", () => {
 
   test("--lang is an option, checked like the others and said in the run's language", () => {
     expect(parseOptions(["--lang", "pt-BR"], {})).toMatchObject({ options: { lang: "pt" } });
-    expect(parseOptions([], { DOUGBOT_SETUP_LANG: "en" })).toMatchObject({ options: { lang: "en" } });
+    expect(parseOptions([], { TALOS_SETUP_LANG: "en" })).toMatchObject({ options: { lang: "en" } });
     expect(parseOptions(["--lang", "fr"], {})).toEqual({ error: "--lang is pt or en." });
-    expect(parseOptions([], { DOUGBOT_LANG: "fr" })).toEqual({ error: "DOUGBOT_LANG is pt or en." });
+    expect(parseOptions([], { TALOS_LANG: "fr" })).toEqual({ error: "TALOS_LANG is pt or en." });
     setLang("pt");
     expect(parseOptions(["--network", "vpn"], {})).toEqual({ error: "--network é tailscale, domain ou local." });
     expect(parseOptions(["--frobnicate"], {})).toEqual({
@@ -116,7 +116,7 @@ describe("the words", () => {
     expect(COMPUTER_PROBLEMS.off.fix).toStartWith("Rode docker compose up -d");
     expect(tailscaleKeyProblem("abc")).toStartWith("isso não é uma chave do Tailscale");
     expect(diskProblem(1536, 6144, "linux").error).toBe(
-      "Falta espaço em disco: o Docker tem 1,5 GB livres, e baixar o DougBot precisa de uns 6,0 GB.",
+      "Falta espaço em disco: o Docker tem 1,5 GB livres, e baixar o TALOS precisa de uns 6,0 GB.",
     );
     expect(envHeader()).toContain(GUIDE_URL);
     const machine = { platform: "linux", arch: "x64", root: true, systemd: true, bpf: true, apt: true };
@@ -143,11 +143,11 @@ describe("the words", () => {
       docker: null,
       questions: [],
       envExists: false,
-      newSecrets: ["DOUGBOT_SECRET"],
+      newSecrets: ["TALOS_SECRET"],
       network: "local",
       publicUrl: { now: null, next: "http://localhost:3000" },
       stop: null,
-      hostname: "dougbot",
+      hostname: "talos",
       tailscale: "missing",
       domain: null,
       email: "skip",
@@ -160,13 +160,13 @@ describe("the words", () => {
       image: false,
     };
     expect(planSteps(plan)).toEqual([
-      ".env: criar, legível só por você, com DOUGBOT_SECRET gerado",
+      ".env: criar, legível só por você, com TALOS_SECRET gerado",
       "rede: só nesta máquina, http://localhost",
       "PUBLIC_URL: http://localhost:3000",
       "e-mail: nenhum por enquanto (configure SMTP_URL ou MILLIONSEND_API_KEY depois)",
       "computador dos agentes: não é esta máquina (ligue um depois em Configurações › Dispositivos)",
-      "estatísticas de uso: enviadas ao DougBot (TELEMETRY=on)",
-      "compose: baixar o docker-compose.yml de https://dougbot.app/install/docker-compose.yml",
+      "estatísticas de uso: enviadas ao TALOS (TELEMETRY=on)",
+      "compose: baixar o docker-compose.yml de https://talos.app/install/docker-compose.yml",
       "ligar: docker compose up -d e esperar o /api/health",
       "fim: o endereço e o que fazer depois",
     ]);

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { SignInOptions } from "@dougbot/client";
+import type { SignInOptions } from "@talos/client";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { setNavigateAway } from "@/lib/navigate";
 import { createFakeApi, seedState } from "./fake-api";
@@ -83,7 +83,7 @@ describe("in the Mac app's window", () => {
     }
   });
 
-  test("Google through DougBot's relay is offered too, and opens in the browser, never in the window", async () => {
+  test("Google through TALOS's relay is offered too, and opens in the browser, never in the window", async () => {
     app().__agentesDesktop = { version: "0.6.0" };
     const assign = recordAssign();
     const left: string[] = [];
@@ -214,7 +214,7 @@ describe("in the browser, for the app", () => {
     });
   });
 
-  test("on a server with no Google client of its own, Google goes through DougBot's relay and back here", async () => {
+  test("on a server with no Google client of its own, Google goes through TALOS's relay and back here", async () => {
     const left: string[] = [];
     setNavigateAway((url) => left.push(url));
     try {

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { PHONE_STORES } from "@dougbot/client/lib/phone-stores";
-import { connectLink } from "@dougbot/client/lib/server";
+import { PHONE_STORES } from "@talos/client/lib/phone-stores";
+import { connectLink } from "@talos/client/lib/server";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { encode } from "uqr";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 const click = (el: Element) => act(async () => fireEvent.click(el));
-const APP_STEP = "Instale o app DougBot no celular.App StoreEm breveGoogle PlayEm breve";
+const APP_STEP = "Instale o app TALOS no celular.App StoreEm breveGoogle PlayEm breve";
 
 /** Configurações › Sua conta → Abrir no celular. */
 async function openPhoneDialog(state: ReturnType<typeof seedState>) {
@@ -33,7 +33,7 @@ describe("Abrir no celular", () => {
     const dialog = await openPhoneDialog(state);
     expect(state.calls.filter((c) => c.method === "account.phoneSignIn")).toHaveLength(1);
 
-    const qr = within(dialog).getByRole("img", { name: "QR code para entrar no app DougBot" });
+    const qr = within(dialog).getByRole("img", { name: "QR code para entrar no app TALOS" });
     const expected = encode(connectLink("https://app.agentes.chat", { token: "tok-1" }), { ecc: "M", border: 2 });
     expect(qr.getAttribute("viewBox")).toBe(`0 0 ${expected.size} ${expected.size}`);
     const modules = qr.querySelector("path")?.getAttribute("d")?.match(/M/g)?.length;
@@ -94,7 +94,7 @@ describe("Abrir no celular", () => {
     const state = seedState();
     state.phoneServer = "http://127.0.0.1:4310";
     const dialog = await openPhoneDialog(state);
-    expect(within(dialog).queryByRole("img", { name: "QR code para entrar no app DougBot" })).toBeNull();
+    expect(within(dialog).queryByRole("img", { name: "QR code para entrar no app TALOS" })).toBeNull();
     // In a browser, the same words as any address without HTTPS; the desktop app's switch is said inside it, below.
     expect(dialog.textContent).toContain("O celular precisa de um endereço HTTPS");
     expect(within(dialog).queryByRole("button", { name: "Abrir Servidores" })).toBeNull();
@@ -159,7 +159,7 @@ describe("the iPhone app through TestFlight", () => {
     state.instance = { testflight: TESTFLIGHT };
     const dialog = await openPhoneDialog(state);
     const app = within(dialog).getAllByRole("listitem")[0] as HTMLElement;
-    expect(app.textContent).toContain("No iPhone, instale o DougBot pelo TestFlight (código AEMk4kub).");
+    expect(app.textContent).toContain("No iPhone, instale o TALOS pelo TestFlight (código AEMk4kub).");
     expect(
       within(app)
         .getByRole("link", { name: /Abrir o convite/ })
@@ -176,7 +176,7 @@ describe("the iPhone app through TestFlight", () => {
     state.phoneServer = "https://time.example.com";
     const dialog = await openPhoneDialog(state);
     const app = within(dialog).getAllByRole("listitem")[0] as HTMLElement;
-    expect(app.textContent).toContain("No iPhone, instale o DougBot pelo TestFlight (código AEMk4kub).");
+    expect(app.textContent).toContain("No iPhone, instale o TALOS pelo TestFlight (código AEMk4kub).");
     expect(app.textContent).toContain(
       "No Android, abra time.example.com/download no navegador do celular e instale o arquivo APK.",
     );
@@ -221,7 +221,7 @@ describe("the iPhone app through TestFlight", () => {
     expect(steps[1]).toContain("servidor-da-padaria-do-bairro.tail1234.ts.net/download");
   });
 
-  test("Apps do DougBot: the iPhone card, its three steps in the app's words, and the pairing QR code", async () =>
+  test("Apps do TALOS: the iPhone card, its three steps in the app's words, and the pairing QR code", async () =>
     withoutAppStore(async () => {
       const state = seedState();
       state.instance = { testflight: TESTFLIGHT, cloud: false, url: "https://time.example.com" };
@@ -234,8 +234,8 @@ describe("the iPhone app through TestFlight", () => {
           .map((li) => li.textContent),
       ).toEqual([
         "Instale o TestFlight pela App Store.",
-        "Abra o convite no iPhone, ou digite o código AEMk4kub no TestFlight, e instale o DougBot.",
-        "No DougBot, toque em Trocar, escolha No seu servidor e digite time.example.com.",
+        "Abra o convite no iPhone, ou digite o código AEMk4kub no TestFlight, e instale o TALOS.",
+        "No TALOS, toque em Trocar, escolha No seu servidor e digite time.example.com.",
       ]);
       expect(
         within(card)
@@ -275,7 +275,7 @@ describe("the iPhone app through TestFlight", () => {
       expect(within(screen().getByRole("region", { name: "iPhone" })).getAllByRole("listitem")).toHaveLength(2);
     }));
 
-  test("Apps do DougBot: live App Store link hides the TestFlight card and shows the phone stores card", async () => {
+  test("Apps do TALOS: live App Store link hides the TestFlight card and shows the phone stores card", async () => {
     const state = seedState();
     state.instance = { testflight: TESTFLIGHT };
     await renderApp(`/org/${ORG_ID}/settings/download`, { api: createFakeApi(state) });
@@ -295,15 +295,15 @@ describe("the iPhone app through TestFlight", () => {
     const state = seedState();
     await renderApp(`/org/${ORG_ID}/dashboards/home`, { api: createFakeApi(state) });
     await settle(6);
-    const line = screen().getByRole("region", { name: "Use o DougBot no Mac, no Windows e no iPhone" });
+    const line = screen().getByRole("region", { name: "Use o TALOS no Mac, no Windows e no iPhone" });
     expect(within(line).getByRole("link", { name: "Ver os apps" }).getAttribute("href")).toBe(
       `/org/${ORG_ID}/settings/download`,
     );
     await click(within(line).getByRole("button", { name: "Fechar" }));
-    expect(screen().queryByRole("region", { name: "Use o DougBot no Mac, no Windows e no iPhone" })).toBeNull();
+    expect(screen().queryByRole("region", { name: "Use o TALOS no Mac, no Windows e no iPhone" })).toBeNull();
     cleanup();
     await renderApp(`/org/${ORG_ID}/dashboards/home`, { api: createFakeApi(state) });
     await settle(6);
-    expect(screen().queryByRole("region", { name: "Use o DougBot no Mac, no Windows e no iPhone" })).toBeNull();
+    expect(screen().queryByRole("region", { name: "Use o TALOS no Mac, no Windows e no iPhone" })).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
 import { z } from "@hono/zod-openapi";
+import { eq, schema } from "@talos/db";
 import { issueParams } from "../src/http/errors";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -24,7 +24,7 @@ describe("sign-up policy (self-host)", () => {
   });
 
   test("auth-config: no legal links or support address unless configured; password reset when email goes out", async () => {
-    // The test server's fake email sender delivers; people connect their own computers. DougBot's own Terms and Privacy
+    // The test server's fake email sender delivers; people connect their own computers. TALOS's own Terms and Privacy
     // Policy (`docs/legal/`) are linked only on a server that names its company (`LEGAL_COMPANY_NAME`).
     expect(await (await browser(t)("/api/app/auth-config")).json()).toMatchObject({
       termsUrl: null,
@@ -68,7 +68,7 @@ describe("sign-up policy (self-host)", () => {
     expect(await service()).toBe("agentes");
     await t.close();
     // It goes into a command people paste: nothing but a service's name.
-    await expect(createTestServer({ env: { DOUG_COMPOSE_SERVICE: "dougbot; rm -rf /" } })).rejects.toThrow(
+    await expect(createTestServer({ env: { DOUG_COMPOSE_SERVICE: "talos; rm -rf /" } })).rejects.toThrow(
       "DOUG_COMPOSE_SERVICE",
     );
     t = await createTestServer();

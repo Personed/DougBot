@@ -1,4 +1,5 @@
-import { ValidationError } from "@dougbot/engine/errors";
+import { createRoute, z } from "@hono/zod-openapi";
+import { ValidationError } from "@talos/engine/errors";
 import {
   addCardComment,
   createBoard,
@@ -25,9 +26,8 @@ import {
   updateBoard,
   updateCard,
   updateList,
-} from "@dougbot/engine/kanban";
-import { KANBAN_AUDIENCE_MAX, KANBAN_AUDIENCE_MODES, type KanbanActor } from "@dougbot/engine/kanban-access";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/kanban";
+import { KANBAN_AUDIENCE_MAX, KANBAN_AUDIENCE_MODES, type KanbanActor } from "@talos/engine/kanban-access";
 import {
   type AppDeps,
   body,

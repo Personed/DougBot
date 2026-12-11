@@ -1,6 +1,6 @@
-import type { ServerUpdate, ServerUpdateNotice, UpdateHowTo } from "@dougbot/client";
-import { howToUpdate, latestLabel } from "@dougbot/client/lib/server-outdated";
-import type { DougFaceName } from "@dougbot/ui/motion/doug-face";
+import type { ServerUpdate, ServerUpdateNotice, UpdateHowTo } from "@talos/client";
+import { howToUpdate, latestLabel } from "@talos/client/lib/server-outdated";
+import type { DougFaceName } from "@talos/ui/motion/doug-face";
 
 /**
  * Pure logic, localized copy, changelog section parsing, session dismissal store, and UI-thread motion math for
@@ -31,7 +31,7 @@ export interface UpdateHeroWords {
 const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
   pt: {
     badge: "Nova versão",
-    title: (version) => (version ? `DougBot ${version} chegou` : "Nova versão do DougBot"),
+    title: (version) => (version ? `TALOS ${version} chegou` : "Nova versão do TALOS"),
     subtitleDefault: "Seu servidor ainda não está nela. Atualize para receber as novidades.",
     subtitlePinned: "Seu servidor está preso numa versão anterior e não muda sozinho.",
     subtitleUpdating: "Atualizando seu servidor agora",
@@ -41,7 +41,7 @@ const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
     later: "Depois",
     whatsNew: "Novidades",
     hideNotes: "Ocultar",
-    changelogTitle: (version) => (version ? `DougBot ${version}` : "DougBot"),
+    changelogTitle: (version) => (version ? `TALOS ${version}` : "TALOS"),
     sectionNew: "Novo",
     sectionChanged: "Alterado",
     sectionFixed: "Corrigido",
@@ -50,7 +50,7 @@ const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
   },
   en: {
     badge: "New release",
-    title: (version) => (version ? `DougBot ${version} is here` : "New DougBot release"),
+    title: (version) => (version ? `TALOS ${version} is here` : "New TALOS release"),
     subtitleDefault: "Your server doesn't run it yet. Update to get what's new.",
     subtitlePinned: "Your server is held on an earlier version and won't change by itself.",
     subtitleUpdating: "Updating your server now",
@@ -60,7 +60,7 @@ const WORDS: Record<"pt" | "en", UpdateHeroWords> = {
     later: "Later",
     whatsNew: "What's new",
     hideNotes: "Hide",
-    changelogTitle: (version) => (version ? `DougBot ${version}` : "DougBot"),
+    changelogTitle: (version) => (version ? `TALOS ${version}` : "TALOS"),
     sectionNew: "New",
     sectionChanged: "Changed",
     sectionFixed: "Fixed",
@@ -287,7 +287,7 @@ export function parseChangelogSections(notes: readonly string[], lang: string | 
     .map((key) => ({ key, title: categoryTitle(key, words), items: buckets[key] }));
 }
 
-const scrimAt = (alpha: number) => `rgba(7, 10, 4, ${alpha})`;
+const scrimAt = (alpha: number) => `rgba(10, 9, 4, ${alpha})`;
 /** How far under the header's controls the dark scrim takes to leave. */
 const SCRIM_TAIL = 68;
 

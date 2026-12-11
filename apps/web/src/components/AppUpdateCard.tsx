@@ -1,4 +1,4 @@
-import { Button, codeAndBold, DougSide } from "@dougbot/ui";
+import { Button, codeAndBold, DougSide } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { type AppUpdateStore, appUpdate, progressOf, useAppUpdate } from "@/lib/app-update";
 

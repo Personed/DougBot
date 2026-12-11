@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { APP_TOOL_NAMES, APP_WRITE_TOOL_NAMES } from "@dougbot/engine";
+import { and, eq, schema } from "@talos/db";
+import { APP_TOOL_NAMES, APP_WRITE_TOOL_NAMES } from "@talos/engine";
 import { callTool, connectApp, mcp } from "./ai-apps";
 import { browser, createTestServer, joinByInvitation, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -271,8 +271,8 @@ describe("resources and prompts", () => {
     const { b, orgId, channelId } = await setup();
     const app = await connectApp(t, b, orgId);
     const listed = (await rpc(app.access, "resources/list")).result.resources as { uri: string }[];
-    expect(listed.map((r) => r.uri).sort()).toEqual(["dougbot://agents", "dougbot://channels"]);
-    const agents = (await rpc(app.access, "resources/read", { uri: "dougbot://agents" })).result.contents as {
+    expect(listed.map((r) => r.uri).sort()).toEqual(["talos://agents", "talos://channels"]);
+    const agents = (await rpc(app.access, "resources/read", { uri: "talos://agents" })).result.contents as {
       text: string;
       mimeType: string;
     }[];
@@ -287,7 +287,7 @@ describe("resources and prompts", () => {
       ["dev", true],
     ]);
     expect(typeof a.agents[0]?.name.untrusted_text).toBe("string");
-    const channels = (await rpc(app.access, "resources/read", { uri: "dougbot://channels" })).result.contents as {
+    const channels = (await rpc(app.access, "resources/read", { uri: "talos://channels" })).result.contents as {
       text: string;
     }[];
     const c = JSON.parse(channels[0]?.text ?? "{}") as { channels: { id: string; is_member: boolean }[] };

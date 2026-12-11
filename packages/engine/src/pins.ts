@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, count, type Database, desc, eq, gte, lt, or, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, count, type Database, desc, eq, gte, lt, or, schema } from "@talos/db";
 import { requireChannelAccess } from "./channels";
 import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent } from "./events";

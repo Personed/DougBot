@@ -1,13 +1,14 @@
-import { AGENT_STYLES } from "@dougbot/engine/agent-style";
-import { agentView } from "@dougbot/engine/agents";
-import { agentRights, audienceOf, canTalkTo, editorsOf, seesAgentDetails, speakerOf } from "@dougbot/engine/audience";
-import { setWorkspaceBusyMessageMode } from "@dougbot/engine/busy-mode";
-import { cancelRun } from "@dougbot/engine/cancel";
-import { continueRun } from "@dougbot/engine/continue-run";
-import { availableProviders, makeDefaultCredential, pickerModels, rotateCredential } from "@dougbot/engine/credentials";
-import { queueInvitationEmail } from "@dougbot/engine/email";
-import { pickerEndpoint } from "@dougbot/engine/endpoints";
-import { INVITE_CHOICES_MAX } from "@dougbot/engine/invite-choices";
+import { createRoute, z } from "@hono/zod-openapi";
+import { AGENT_STYLES } from "@talos/engine/agent-style";
+import { agentView } from "@talos/engine/agents";
+import { agentRights, audienceOf, canTalkTo, editorsOf, seesAgentDetails, speakerOf } from "@talos/engine/audience";
+import { setWorkspaceBusyMessageMode } from "@talos/engine/busy-mode";
+import { cancelRun } from "@talos/engine/cancel";
+import { continueRun } from "@talos/engine/continue-run";
+import { availableProviders, makeDefaultCredential, pickerModels, rotateCredential } from "@talos/engine/credentials";
+import { queueInvitationEmail } from "@talos/engine/email";
+import { pickerEndpoint } from "@talos/engine/endpoints";
+import { INVITE_CHOICES_MAX } from "@talos/engine/invite-choices";
 import {
   ISSUE_COLUMN_WIDTHS,
   type ISSUE_LIST_COLUMNS,
@@ -24,7 +25,7 @@ import {
   ISSUES_VIEW_PRIORITIES,
   myIssuesView,
   setMyIssuesView,
-} from "@dougbot/engine/issues-view";
+} from "@talos/engine/issues-view";
 import {
   agentDetail,
   getOrgSettings,
@@ -35,9 +36,9 @@ import {
   setAgentChannels,
   updateOrgSettings,
   usageReport,
-} from "@dougbot/engine/management";
-import { marketplaceOriginForAgent } from "@dougbot/engine/marketplace/origin";
-import { AGENT_MEDIA_LEVELS, GIF_RATINGS } from "@dougbot/engine/media";
+} from "@talos/engine/management";
+import { marketplaceOriginForAgent } from "@talos/engine/marketplace/origin";
+import { AGENT_MEDIA_LEVELS, GIF_RATINGS } from "@talos/engine/media";
 import {
   availabilityNow,
   memberPresence,
@@ -45,7 +46,7 @@ import {
   STATUS_EMOJI_MAX,
   STATUS_TEXT_MAX,
   setMyStatus,
-} from "@dougbot/engine/member-status";
+} from "@talos/engine/member-status";
 import {
   announceMembers,
   can,
@@ -64,10 +65,10 @@ import {
   setStartPage,
   updateInvitation,
   updateMyProfile,
-} from "@dougbot/engine/organizations";
-import { retryRun } from "@dougbot/engine/retry-run";
-import { STOP_REASON_MAX, setStopReason } from "@dougbot/engine/run-stopped";
-import { runErrorDetail } from "@dougbot/engine/runs";
+} from "@talos/engine/organizations";
+import { retryRun } from "@talos/engine/retry-run";
+import { STOP_REASON_MAX, setStopReason } from "@talos/engine/run-stopped";
+import { runErrorDetail } from "@talos/engine/runs";
 import {
   AGENT_SORTS,
   LEGACY_AGENT_SORT,
@@ -92,14 +93,13 @@ import {
   setMySidebarView,
   sidebarPlaceAllowed,
   WORKSPACE_TOOLS,
-} from "@dougbot/engine/sidebar-items";
-import { taskManager, taskSteps } from "@dougbot/engine/task-manager";
-import { canViewCost } from "@dougbot/engine/usage";
-import { continuePausedRuns } from "@dougbot/engine/usage-pause";
-import { setWorkspaceApprovalsLevel } from "@dougbot/engine/workspace-approvals";
-import { publishWorkspaceMode, WORKSPACE_MODES } from "@dougbot/engine/workspace-mode";
-import { contextWindowOf, nanoUsdToUsd, PROVIDERS, pricesAt, usdToNanoUsd } from "@dougbot/providers";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/sidebar-items";
+import { taskManager, taskSteps } from "@talos/engine/task-manager";
+import { canViewCost } from "@talos/engine/usage";
+import { continuePausedRuns } from "@talos/engine/usage-pause";
+import { setWorkspaceApprovalsLevel } from "@talos/engine/workspace-approvals";
+import { publishWorkspaceMode, WORKSPACE_MODES } from "@talos/engine/workspace-mode";
+import { contextWindowOf, nanoUsdToUsd, PROVIDERS, pricesAt, usdToNanoUsd } from "@talos/providers";
 import {
   type AppDeps,
   body,

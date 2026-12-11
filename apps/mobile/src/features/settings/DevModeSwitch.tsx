@@ -1,5 +1,5 @@
-import { useSetChatPrefs } from "@dougbot/client";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
+import { useSetChatPrefs } from "@talos/client";
+import { showsAdvanced } from "@talos/client/lib/simple-mode";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import { GroupedFooter, GroupedList, GroupedRow, useToast } from "@/ui";

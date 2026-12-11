@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, isNull, schema, sql } from "@talos/db";
 import { recordAudit } from "./audit";
 import { connectionWaitId, queueConnectionCheck } from "./connection-check";
 import {
@@ -186,7 +186,7 @@ export function createConnectionRequestToolSource(deps: { pubsub?: PubSub; catal
 export const APPS_CATALOG_TOOL = "apps_catalog";
 
 /**
- * `apps_catalog` (docs/adr/doug-0072-connectors-via-dougbot.md, §5): every app DougBot connects, what each does, which
+ * `apps_catalog` (docs/adr/doug-0072-connectors-via-talos.md, §5): every app TALOS connects, what each does, which
  * this workspace has and how to get one, read in code. A tool instead of the list in every prompt: about 100 apps
  * would cost every run thousands of tokens for a question few runs have; the prompts carry one line that points here.
  */
@@ -194,7 +194,7 @@ function appsCatalogTool(catalog: ServerCatalog | undefined): ToolDefinition {
   return {
     name: APPS_CATALOG_TOOL,
     description:
-      "Every app DougBot connects (Instagram, Gmail, Google Drive, Slack, HubSpot…), what each can do, which this workspace has connected and how to get one. Check here before telling anyone an app is missing, off or unavailable. With `app`, that app in full.",
+      "Every app TALOS connects (Instagram, Gmail, Google Drive, Slack, HubSpot…), what each can do, which this workspace has connected and how to get one. Check here before telling anyone an app is missing, off or unavailable. With `app`, that app in full.",
     scope: "",
     inputSchema: {
       type: "object",
@@ -203,7 +203,7 @@ function appsCatalogTool(catalog: ServerCatalog | undefined): ToolDefinition {
       },
       additionalProperties: false,
     },
-    describe: (input) => ({ title: str(input.app) ? `Look up ${str(input.app)}` : "List the apps DougBot connects" }),
+    describe: (input) => ({ title: str(input.app) ? `Look up ${str(input.app)}` : "List the apps TALOS connects" }),
     async execute(input, ctx) {
       if (!catalog) return { content: "The app catalog isn't available here.", isError: true };
       const apps = await appsCatalog(ctx.db, ctx.orgId, catalog, await personBehindCall(ctx).catch(() => null));
@@ -244,7 +244,7 @@ async function requestConnection(
   if (!found.available) {
     return {
       content: found.soon
-        ? `${found.label} doesn't let DougBot connect in one click yet. If it gives an API key, ask the person for its MCP server's https address and offer it with offer_connect_app; else use its web version in your browser.`
+        ? `${found.label} doesn't let TALOS connect in one click yet. If it gives an API key, ask the person for its MCP server's https address and offer it with offer_connect_app; else use its web version in your browser.`
         : unavailableWhy(found.label, connectsViaComposio(found.id, deps.catalog)),
       isError: true,
     };

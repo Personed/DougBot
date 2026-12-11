@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { FILE_PULL_PROTOCOL, MAX_INLINE_FILE_BYTES } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { FILE_PULL_PROTOCOL, MAX_INLINE_FILE_BYTES } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   ARTIFACT_LIMITS,
   type ArtifactActor,
@@ -615,7 +615,7 @@ describe("upload_file", () => {
     expect(out).toMatchObject({
       isError: true,
       content:
-        "Failed: The computer Build box needs an update to receive files over 5 MB. Its owner updates the DougBot app there, or runs `dougbot-runner update`.",
+        "Failed: The computer Build box needs an update to receive files over 5 MB. Its owner updates the TALOS app there, or runs `talos-runner update`.",
     });
     expect(await pulls()).toEqual([]);
   });

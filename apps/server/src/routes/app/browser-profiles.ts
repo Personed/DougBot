@@ -1,3 +1,4 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   browserProfileView,
   createBrowserProfile,
@@ -10,9 +11,8 @@ import {
   setAgentBrowserProfile,
   setBrowserProfileAgents,
   startProfileControl,
-} from "@dougbot/engine/browser/profiles";
-import { ValidationError } from "@dougbot/engine/errors";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/browser/profiles";
+import { ValidationError } from "@talos/engine/errors";
 import { PageTarget, pageTarget } from "./browser";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

@@ -1,4 +1,4 @@
-import type { Agent, DatabaseConnection, MailAccount } from "@dougbot/client";
+import type { Agent, DatabaseConnection, MailAccount } from "@talos/client";
 import {
   keys,
   useAgents,
@@ -17,9 +17,9 @@ import {
   useRenameConnection,
   useTakeConnectionOffAgent,
   useXReplies,
-} from "@dougbot/client";
-import { levelIn } from "@dougbot/client/lib/access-levels";
-import { composioUsageText, nearComposioLimit } from "@dougbot/client/lib/composio";
+} from "@talos/client";
+import { levelIn } from "@talos/client/lib/access-levels";
+import { composioUsageText, nearComposioLimit } from "@talos/client/lib/composio";
 import {
   type ConnectedItem,
   connectedIds,
@@ -31,16 +31,16 @@ import {
   outcomeText,
   personalAllowed,
   reconnectAddsText,
-} from "@dougbot/client/lib/connected";
-import { sameServer } from "@dougbot/client/lib/custom-tools";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { appAccountsText, githubDisconnectNote } from "@dougbot/client/lib/github-app";
-import { choiceOf, mailboxName, newestAccount } from "@dougbot/client/lib/mail";
-import { ownerScopeOf } from "@dougbot/client/lib/owner-split";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorBrand } from "@dougbot/client/lib/scopes";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/connected";
+import { sameServer } from "@talos/client/lib/custom-tools";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
+import { appAccountsText, githubDisconnectNote } from "@talos/client/lib/github-app";
+import { choiceOf, mailboxName, newestAccount } from "@talos/client/lib/mail";
+import { ownerScopeOf } from "@talos/client/lib/owner-split";
+import { can } from "@talos/client/lib/permissions";
+import { connectorBrand } from "@talos/client/lib/scopes";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -59,7 +59,7 @@ import {
   Menu,
   MenuItem,
   MenuSeparator,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -519,7 +519,7 @@ export function ConnectorsSection({
           onPick={(def) => {
             setAdding(false);
             // Connected already: a server by address takes another account, a catalog connector a new sign-in. GitHub
-            // through the DougBot app alone has no sign-in: it offers the app on another account, or an account.
+            // through the TALOS app alone has no sign-in: it offers the app on another account, or an account.
             const item = items.find((i) => i.def?.id === def.id);
             setFlow(
               item && !item.viaGithubApp
@@ -828,7 +828,7 @@ function DisconnectDialog({
   const { disconnect: customDisconnect } = useCustomServerAction(org.id);
   const pending = catalogDisconnect.isPending || customDisconnect.isPending;
   const name = item ? itemName(t, item) : "";
-  // GitHub and the DougBot app: the app alone is uninstalled with it, an account goes and the app stays.
+  // GitHub and the TALOS app: the app alone is uninstalled with it, an account goes and the app stays.
   const installations = useGitHubApp(org.id, item?.def?.id === "github").data?.installations ?? [];
   const githubNote = item ? githubDisconnectNote(t, item, installations) : null;
   return (

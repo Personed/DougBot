@@ -1,4 +1,5 @@
-import { attachmentDisposition } from "@dougbot/engine/artifacts";
+import { createRoute, z } from "@hono/zod-openapi";
+import { attachmentDisposition } from "@talos/engine/artifacts";
 import {
   getPersonLimits,
   type PersonLimits,
@@ -6,10 +7,9 @@ import {
   refuseMoreUsage,
   requestMoreUsage,
   setPersonLimits,
-} from "@dougbot/engine/person-usage";
-import { peopleUsage, peopleUsageCsv, personUsageDetail } from "@dougbot/engine/person-usage-report";
-import { nanoUsdToUsd, usdToNanoUsd } from "@dougbot/providers";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/person-usage";
+import { peopleUsage, peopleUsageCsv, personUsageDetail } from "@talos/engine/person-usage-report";
+import { nanoUsdToUsd, usdToNanoUsd } from "@talos/providers";
 import {
   type AppDeps,
   body,

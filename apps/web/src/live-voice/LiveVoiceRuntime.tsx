@@ -1,12 +1,12 @@
-import type { Agent, Message } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import type { FloorAgent } from "@dougbot/client/lib/live-floor";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { playSound } from "@dougbot/client/lib/sounds";
-import { Avatar, Button, Checkbox, Dialog, DialogBody, DialogFooter, Icon, Textarea } from "@dougbot/ui";
+import type { Agent, Message } from "@talos/client";
+import { useApi } from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import type { FloorAgent } from "@talos/client/lib/live-floor";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { playSound } from "@talos/client/lib/sounds";
+import { Avatar, Button, Checkbox, Dialog, DialogBody, DialogFooter, Icon, Textarea } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -1021,7 +1021,7 @@ function AgentCallBar({ call, agentId, onClose }: { call: AgentCall; agentId: st
   const state = useSyncExternalStore(call.subscribe, call.getState);
   const ref = useGlow(call, "agent:call");
   const now = useNow();
-  const float = useFloatDrag<HTMLElement>("dougbot.callbar.offset");
+  const float = useFloatDrag<HTMLElement>("talos.callbar.offset");
   const agent = dir.agentById.get(agentId);
   const name = agent?.name ?? "";
   useEffect(() => {

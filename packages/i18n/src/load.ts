@@ -2,7 +2,7 @@ import { brandTree } from "./brand";
 import type { AppLocale } from "./locale";
 import { fillPluralGaps, type LocaleStrings } from "./plurals";
 
-/** DougBot: each language leaves under this instance's name (`brandTree`), as `STRINGS` does. */
+/** TALOS: each language leaves under this instance's name (`brandTree`), as `STRINGS` does. */
 const json = (code: AppLocale, load: () => Promise<{ default: LocaleStrings }>) => () =>
   load().then((m) => brandTree(fillPluralGaps(code, m.default)));
 

@@ -1,4 +1,4 @@
-import { Button } from "@dougbot/ui";
+import { Button } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

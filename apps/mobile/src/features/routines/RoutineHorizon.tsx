@@ -1,6 +1,6 @@
-import { type Routine, useCalendar } from "@dougbot/client";
-import { clockHour, whenAt } from "@dougbot/client/lib/format";
-import { runPixels } from "@dougbot/client/lib/routine-view";
+import { type Routine, useCalendar } from "@talos/client";
+import { clockHour, whenAt } from "@talos/client/lib/format";
+import { runPixels } from "@talos/client/lib/routine-view";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -193,8 +193,8 @@ function NowLine({ left, height, label }: { left: number; height: number; label:
 }
 
 const NOW_TAG = {
-  dark: { line: "#C5FF52", fill: "rgba(156, 250, 5, 0.12)", rim: "rgba(156, 250, 5, 0.3)", ink: "#C5FF52" },
-  light: { line: "#336B00", fill: "rgba(156, 250, 5, 0.32)", rim: "rgba(255, 255, 255, 0.85)", ink: "#1F4A00" },
+  dark: { line: "#F59E0B", fill: "rgba(217, 119, 6, 0.12)", rim: "rgba(217, 119, 6, 0.3)", ink: "#F59E0B" },
+  light: { line: "#92400e", fill: "rgba(217, 119, 6, 0.32)", rim: "rgba(255, 255, 255, 0.85)", ink: "#92400e" },
 } as const;
 
 const styles = StyleSheet.create({

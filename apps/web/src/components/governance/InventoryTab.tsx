@@ -12,11 +12,11 @@ import {
   useAiQuestionnaire,
   useAiSystem,
   useAssessAgent,
-} from "@dougbot/client/lib/ai-governance";
-import { auditSentence } from "@dougbot/client/lib/audit";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { providerLabel } from "@dougbot/client/lib/providers";
+} from "@talos/client/lib/ai-governance";
+import { auditSentence } from "@talos/client/lib/audit";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
+import { providerLabel } from "@talos/client/lib/providers";
 import {
   Button,
   Card,
@@ -28,7 +28,7 @@ import {
   DialogBody,
   DialogFooter,
   EmptyState,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";

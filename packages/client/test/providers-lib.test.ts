@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MODEL_CATALOG, PROVIDER_IDS } from "@dougbot/providers";
+import { MODEL_CATALOG, PROVIDER_IDS } from "@talos/providers";
 import type { TFunction } from "i18next";
 import {
   apiModelName,

@@ -9,8 +9,8 @@ import {
   VAULT_PASSWORD_PROTOCOL,
   VAULT_PROTOCOL,
   vaultAad,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   ASK_PERSON_TOOL,
   cancelSecretRequests,
@@ -495,7 +495,7 @@ test("a login is refused before its value goes out: not shared, another site, an
   v.computer.s.protocol = VAULT_PROTOCOL - 1;
   const old = await v.call(ana, "browser_type_secret", { target: "e2", login: v.items.login.id });
   expect(old.isError).toBe(true);
-  expect(old.content).toContain("dougbot-runner update");
+  expect(old.content).toContain("talos-runner update");
   expect(keysAsked()).toBe(0);
   expect((await usesOf(v.items.login.id)).filter((u) => u.action === "fill")).toHaveLength(0);
 });
@@ -573,7 +573,7 @@ test("a code split in boxes is typed one character per box, only by a runner of 
   v.computer.s.protocol = VAULT_PROTOCOL - 1;
   const old = await v.call(ana, "browser_type_secret", { targets: boxes, secret: "ACME_CODE" });
   expect(old.isError).toBe(true);
-  expect(old.content).toContain("dougbot-runner update");
+  expect(old.content).toContain("talos-runner update");
 
   // A login goes into one field; a step names a secret or a login, not both.
   v.computer.s.protocol = VAULT_PROTOCOL;
@@ -695,7 +695,7 @@ test("run_code refuses keys it can't give: unknown, reserved, someone else's, an
   v.computer.s.protocol = VAULT_PROTOCOL - 1;
   const old = await v.call(ana, "run_code", { language: "bash", code: "env", keys: ["ACME_API_KEY"] });
   expect(old.isError).toBe(true);
-  expect(old.content).toContain("dougbot-runner update");
+  expect(old.content).toContain("talos-runner update");
   expect(execs()).toBe(0);
   expect(v.computer.opened).toEqual([]);
 });
@@ -851,7 +851,7 @@ test("in a shared browser profile, a login is typed only when every agent grante
   v.computer.s.kind = "managed";
   const waits = await v.call(ana, "browser_type_secret", { target: "e2", login: v.items.login.id });
   expect(waits.content).toContain("It updates by itself");
-  expect(waits.content).not.toContain("dougbot-runner update");
+  expect(waits.content).not.toContain("talos-runner update");
   v.computer.s.protocol = VAULT_PROTOCOL;
   v.computer.s.kind = undefined;
   // Back in its own browser, the personal login is typed.

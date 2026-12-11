@@ -40,7 +40,7 @@ enum DougTalk {
   /// The link a widget opens. `k` proves that it came from this phone: a site can open the link, never with it.
   static func url(mode: String?) -> URL? {
     var parts = URLComponents()
-    parts.scheme = "dougbot"
+    parts.scheme = "talos"
     parts.host = "talk"
     var items = [URLQueryItem]()
     if let mode { items.append(URLQueryItem(name: "mode", value: mode)) }

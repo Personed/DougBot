@@ -1,5 +1,5 @@
 /**
- * Where the island lives at the top of the screen, and the box of DougBot's signature resting there (pure: the
+ * Where the island lives at the top of the screen, and the box of TALOS's signature resting there (pure: the
  * numbers `NoticeIsland` draws and the board shows).
  */
 
@@ -49,7 +49,7 @@ export interface IslandBox {
 }
 
 /**
- * DougBot's signature at rest: glass grown out of the camera's island (wrapping it, the name under it), hanging from
+ * TALOS's signature at rest: glass grown out of the camera's island (wrapping it, the name under it), hanging from
  * the notch (its top flush with the screen's edge), or a small glass pill centered in the bar (`barHeight`).
  */
 export function brandBox(kind: TopKind, insetTop: number, barHeight = 44): IslandBox {
@@ -90,7 +90,7 @@ export function noticeClear(kind: TopKind, insetTop: number) {
   return kind === "camera" ? CAMERA.height : kind === "notch" ? notchHeight(insetTop) : 0;
 }
 
-/** The island's shapes: gone, DougBot's signature at rest, a notice's pill, a waiting request's small island, open. */
+/** The island's shapes: gone, TALOS's signature at rest, a notice's pill, a waiting request's small island, open. */
 export type IslandShape = "none" | "brand" | "pill" | "small" | "open";
 
 /**

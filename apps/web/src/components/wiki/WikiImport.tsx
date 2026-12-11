@@ -1,8 +1,8 @@
-import { keys, useCatalog, useWikiTree, type WikiImportNote, type WikiImportSource } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { hiddenRepoOf, hiddenRepoText } from "@dougbot/client/lib/skills";
+import { keys, useCatalog, useWikiTree, type WikiImportNote, type WikiImportSource } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { hiddenRepoOf, hiddenRepoText } from "@talos/client/lib/skills";
 import {
   Alert,
   Button,
@@ -16,7 +16,7 @@ import {
   Input,
   OptionCard,
   Segmented,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

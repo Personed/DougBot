@@ -1,4 +1,4 @@
-import { useAnswerChoices, useArtifact, useChoices } from "@dougbot/client";
+import { useAnswerChoices, useArtifact, useChoices } from "@talos/client";
 import {
   answeredFirst,
   type ChoiceDraft,
@@ -8,8 +8,8 @@ import {
   moveStep,
   otherChoice,
   pickChoice,
-} from "@dougbot/client/lib/choices";
-import { MAX_MESSAGE_LENGTH, tooLongRefusal } from "@dougbot/client/lib/message-length";
+} from "@talos/client/lib/choices";
+import { MAX_MESSAGE_LENGTH, tooLongRefusal } from "@talos/client/lib/message-length";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";

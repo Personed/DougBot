@@ -4,8 +4,8 @@ import { LegalPage } from "@/pages/LegalPage";
 import { NoLegalPage } from "@/pages/NoLegalPage";
 
 /**
- * The Portuguese address of the Terms of Use: DougBot's own document (`docs/legal/termos.pt-BR.md`) on a server that
- * serves it (dougbot.app included), or a server's own address when `TERMS_URL` names one elsewhere.
+ * The Portuguese address of the Terms of Use: TALOS's own document (`docs/legal/termos.pt-BR.md`) on a server that
+ * serves it (talos.app included), or a server's own address when `TERMS_URL` names one elsewhere.
  */
 export const Route = createFileRoute("/termos")({
   loader: ({ context }) => legalPage(context, "terms"),

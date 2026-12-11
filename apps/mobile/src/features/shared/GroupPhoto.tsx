@@ -1,4 +1,4 @@
-import { GROUP_FACES } from "@dougbot/client/lib/group-faces";
+import { GROUP_FACES } from "@talos/client/lib/group-faces";
 import { useMemo, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { appHeaders, lastCookie } from "@/lib/auth";
@@ -65,7 +65,7 @@ export function FacePair({ faces, size }: { faces: readonly GroupFace[]; size: n
   const [first, second] = faces;
   if (!first || !second) return null;
   const each = Math.round(size * (2 / 3));
-  const ring = scheme === "dark" ? "#0B0C0A" : "#EEF0EC";
+  const ring = scheme === "dark" ? "#0B0C0A" : "#F4F4F5";
   return (
     <View
       style={{ width: size, height: size }}

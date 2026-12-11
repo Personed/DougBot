@@ -16,7 +16,7 @@ const WORDS_MAX_SCALE = BAR / (TITLE_LINE + STATUS_LINE);
 
 /**
  * A conversation's title in the native bar's title slot (docs/adr/doug-0070-native-chrome.md): the face, the name in
- * Manrope and one quiet line in green under it. While an agent works, its live face beside it says it (no three dots
+ * Space Grotesk and one quiet line in green under it. While an agent works, its live face beside it says it (no three dots
  * before the words, docs/adr/doug-0083-bot-alive.md), and its face keeps the lime ring. A tap opens who or where it
  * is; a hold (`onHold`) opens the conversation switcher.
  */
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   lead: { width: TITLE_LEAD, alignItems: "center", justifyContent: "center" },
   words: { flexShrink: 1, minWidth: 0 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 3, minWidth: 0 },
-  // The name in Manrope (DougBot's names and titles).
+  // The name in Space Grotesk (TALOS's names and titles).
   title: {
     fontFamily: DB_FONTES.titulo800,
     fontWeight: "800",

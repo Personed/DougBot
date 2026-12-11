@@ -1,4 +1,4 @@
-import type { Box, ShapeView } from "@dougbot/live/canvas";
+import type { Box, ShapeView } from "@talos/live/canvas";
 import { type CSSProperties, type PointerEvent, useRef } from "react";
 import { boxToScreen, type Camera } from "./camera";
 import { dragCrop, fullImageBox, HANDLES, type Handle } from "./edit-math";

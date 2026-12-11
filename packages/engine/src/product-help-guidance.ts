@@ -1,4 +1,4 @@
-import { brandName } from "@dougbot/i18n/brand";
+import { brandName } from "@talos/i18n/brand";
 
 /** How an agent is told to answer questions about the product itself. */
 export const productHelpGuidance = (openPage: boolean) =>

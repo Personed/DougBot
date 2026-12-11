@@ -1,11 +1,11 @@
-import { type Approval, useChangeWhenAsks, useUndoWhenAsks } from "@dougbot/client";
+import { type Approval, useChangeWhenAsks, useUndoWhenAsks } from "@talos/client";
 import {
   APPROVALS_LEVELS,
   approvalsLevelOf,
   changesWhenAsks,
   followsWorkspace,
-} from "@dougbot/client/lib/approvals-level";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/approvals-level";
+import { can } from "@talos/client/lib/permissions";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet } from "react-native";
 import { useOrg } from "@/providers/org";

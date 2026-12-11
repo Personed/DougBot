@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, MarketplaceOperationView } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+import type { Agent, MarketplaceOperationView } from "@talos/client";
+import { ApiError } from "@talos/client";
 import { cleanup, fireEvent, within } from "@testing-library/react";
 import { tagsOf } from "@/components/marketplace/PublishMarketplaceDialog";
 import { marketplaceWords } from "@/components/marketplace/words";
@@ -107,7 +107,7 @@ const PILOT: MarketplaceOperationView = {
   description: "Planeja, publica, mede e cuida do caixa.",
   category: "operations",
   tags: ["operação"],
-  authorName: "DougBot",
+  authorName: "TALOS",
   connectors: ["instagram"],
   members: [
     {
@@ -461,7 +461,7 @@ describe("publishing", () => {
     card("Maia");
   });
 
-  test("to every DougBot server in one step, signed with the name the person chose", async () => {
+  test("to every TALOS server in one step, signed with the name the person chose", async () => {
     const state = seedState();
     state.instance = { ...state.instance, marketplaceFeed: true };
     const { fake } = await open({ state });
@@ -766,7 +766,7 @@ describe("provenance and safe 3-way updates", () => {
       listingId: null,
       source: "builtin",
       sourceName: "Ops Mentor",
-      authorName: "DougBot",
+      authorName: "TALOS",
       visibility: "curated",
       installedVersion: 1,
       latestVersion: 2,

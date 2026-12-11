@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema, sql } from "@dougbot/db";
-import { EXTRA_COLUMNS } from "@dougbot/db/testing";
+import { and, eq, schema, sql } from "@talos/db";
+import { EXTRA_COLUMNS } from "@talos/db/testing";
 import {
   archiveAgent,
   askAgentToImplement,

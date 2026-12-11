@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { initLiveDoc, LOCAL } from "@dougbot/live";
+import { initLiveDoc, LOCAL } from "@talos/live";
 import {
   formatRange,
   type SheetData,
@@ -8,7 +8,7 @@ import {
   setValues,
   sheetIds,
   sheetLocale,
-} from "@dougbot/live/spreadsheet";
+} from "@talos/live/spreadsheet";
 import * as Y from "yjs";
 import {
   alignOf,

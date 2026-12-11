@@ -1,6 +1,6 @@
-import type { PlanAccountUsage } from "@dougbot/client";
-import { brandOf } from "@dougbot/client/lib/plan-usage";
-import { type PlanLevel, planLevel, planState, planWindows } from "@dougbot/ui/plan-state";
+import type { PlanAccountUsage } from "@talos/client";
+import { brandOf } from "@talos/client/lib/plan-usage";
+import { type PlanLevel, planLevel, planState, planWindows } from "@talos/ui/plan-state";
 import type { Scheme } from "@/ui/palette";
 import { tightestAccount } from "../usage/sheet-logic";
 
@@ -86,5 +86,5 @@ export function ringToneColor(level: PlanLevel, scheme: Scheme): string {
   const dark = scheme === "dark";
   if (level === "limited" || level === "critical") return dark ? "#FF5A5F" : "#DC2626";
   if (level === "almost") return dark ? "#F59E0B" : "#B45309";
-  return dark ? "#9CFA05" : "#4A8C00";
+  return dark ? "#D97706" : "#8c7100";
 }

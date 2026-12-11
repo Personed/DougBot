@@ -1,38 +1,38 @@
-import { plural } from "@dougbot/i18n/format";
+import { plural } from "@talos/i18n/format";
 import { atHost, sentences } from "./en";
 import type { EmailWords } from "./index";
 
 /**
  * The emails in es: whatever is here replaces English, word group by word group (`deepMerge`); write a count's
- * forms with `plural("es", n, { one, few, many, other })` from `@dougbot/i18n/format`.
+ * forms with `plural("es", n, { one, few, many, other })` from `@talos/i18n/format`.
  */
 export const words: EmailWords = {
-  sentBy: (host) => (host ? atHost("Enviado por el servidor de DougBot", "en", host) : "Enviado por DougBot."),
+  sentBy: (host) => (host ? atHost("Enviado por el servidor de TALOS", "en", host) : "Enviado por TALOS."),
   fallback: "¿El botón no funciona? Copia esta dirección en tu navegador:",
   role: { owner: "propietario", member: "miembro" },
   anAgent: "Un agente",
   someone: "Alguien",
   verify: {
-    subject: "Confirma tu correo en DougBot",
+    subject: "Confirma tu correo en TALOS",
     preheader: "Un clic para confirmar esta dirección. El enlace es válido por una hora.",
     headline: "Confirma tu correo",
     body: "Solo falta un paso: confirmar que esta dirección es tuya.",
     button: "Confirmar correo",
     small: "El enlace es válido por una hora. Si no te registraste, puedes ignorar este correo.",
-    why: "Recibiste este correo porque esta dirección se usó para registrarse en DougBot.",
+    why: "Recibiste este correo porque esta dirección se usó para registrarse en TALOS.",
   },
   reset: {
-    subject: "Restablece tu contraseña de DougBot",
+    subject: "Restablece tu contraseña de TALOS",
     preheader: "Elige una contraseña nueva. El enlace es válido por una hora.",
     headline: "Elige una contraseña nueva",
     body: "Recibimos una solicitud para restablecer la contraseña de esta dirección.",
     button: "Elegir una contraseña nueva",
     note: "¿No lo pediste? Ignora este correo. Tu contraseña sigue igual.",
     small: "El enlace es válido por una hora.",
-    why: "Recibiste este correo porque alguien pidió restablecer la contraseña de esta dirección en DougBot.",
+    why: "Recibiste este correo porque alguien pidió restablecer la contraseña de esta dirección en TALOS.",
   },
   invitation: {
-    subject: "Te invitaron a un espacio de trabajo en DougBot",
+    subject: "Te invitaron a un espacio de trabajo en TALOS",
     preheader: "Acepta en un plazo de 7 días, con esta dirección de correo.",
     headline: "Te invitaron a un espacio de trabajo",
     body: (inviter, email, org, role) =>
@@ -45,7 +45,7 @@ export const words: EmailWords = {
         agents && ["Vas a trabajar con ", ...agents, "."],
       ),
     more: (n) => `${n} más`,
-    what: "DougBot es donde personas y agentes de IA trabajan juntos.",
+    what: "TALOS es donde personas y agentes de IA trabajan juntos.",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}: ` : "Su nota: " }, `“${note}”`],
     button: "Aceptar invitación",
     small: "La invitación es válida por 7 días. Acéptala con esta dirección de correo.",
@@ -54,8 +54,8 @@ export const words: EmailWords = {
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} te invitó a su espacio de trabajo personal en DougBot.`]
-          : "Te invitaron a un espacio de trabajo personal en DougBot.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} te invitó a su espacio de trabajo personal en TALOS.`]
+          : "Te invitaron a un espacio de trabajo personal en TALOS.",
       why: () =>
         "Recibiste este correo porque alguien invitó a esta dirección a su espacio de trabajo personal. Si no sabes quién es, ignóralo. No pasa nada hasta que aceptes.",
     },
@@ -93,41 +93,41 @@ export const words: EmailWords = {
     },
   },
   waitlist: {
-    subject: "Confirma tu lugar en la lista de espera de DougBot",
+    subject: "Confirma tu lugar en la lista de espera de TALOS",
     preheader: "Un clic y tu lugar queda reservado.",
     headline: "Confirma tu lugar en la lista",
     body: (email) =>
       email
-        ? ["Recibimos una solicitud para agregar ", { b: email }, " a la lista de espera de DougBot."]
-        : "Recibimos una solicitud para agregar esta dirección a la lista de espera de DougBot.",
+        ? ["Recibimos una solicitud para agregar ", { b: email }, " a la lista de espera de TALOS."]
+        : "Recibimos una solicitud para agregar esta dirección a la lista de espera de TALOS.",
     approve: "Aquí no pasa nada importante sin que una persona lo apruebe. Eso también vale para esta solicitud.",
     button: "Confirmar mi correo",
     small:
       "El enlace es válido por 48 horas. ¿No fuiste tú? Ignora este correo. Sin el clic, la dirección nunca entra en la lista.",
-    why: "Recibiste este correo porque esta dirección se anotó en la lista de espera de DougBot.",
+    why: "Recibiste este correo porque esta dirección se anotó en la lista de espera de TALOS.",
   },
   earlyAccess: {
-    subject: "Llegó tu invitación a DougBot",
+    subject: "Llegó tu invitación a TALOS",
     preheader: (days) => `Crea tu cuenta en un plazo de ${days} días, con esta dirección de correo.`,
     headline: "Tu acceso está listo",
-    body: (email) => [{ b: email }, " ya puede crear una cuenta y un espacio de trabajo en DougBot."],
-    what: "DougBot es donde personas y agentes de IA trabajan juntos.",
+    body: (email) => [{ b: email }, " ya puede crear una cuenta y un espacio de trabajo en TALOS."],
+    what: "TALOS es donde personas y agentes de IA trabajan juntos.",
     button: "Crear mi cuenta",
     small: (days) =>
       `El enlace es válido por ${days} días, solo para esta dirección. Regístrate con una contraseña, o con Google, GitHub o Apple en esta misma dirección.`,
-    why: "Recibiste este correo porque esta dirección está en la lista de espera de DougBot, o recibió una invitación a DougBot. No pasa nada hasta que te registres.",
+    why: "Recibiste este correo porque esta dirección está en la lista de espera de TALOS, o recibió una invitación a TALOS. No pasa nada hasta que te registres.",
   },
   earlyAccessAllowed: {
     subject: "Ya puedes crear tu propio espacio de trabajo",
     preheader: "Inicia sesión con la cuenta que ya tienes y configúralo.",
     headline: "Crea tu propio espacio de trabajo",
     body: (email) => [
-      "Ya puedes crear tu propio espacio de trabajo en DougBot con ",
+      "Ya puedes crear tu propio espacio de trabajo en TALOS con ",
       { b: email },
       ", la cuenta que ya tienes.",
     ],
     button: "Crear mi espacio de trabajo",
-    why: "Recibiste este correo porque esta cuenta recibió acceso anticipado a DougBot.",
+    why: "Recibiste este correo porque esta cuenta recibió acceso anticipado a TALOS.",
   },
   budget: {
     subject: {
@@ -216,7 +216,7 @@ export const words: EmailWords = {
     },
     button: { ai: "Conectar tu IA", task: "Dar una primera tarea", create: "Crear un agente" },
     why: (org) =>
-      `Recibiste este correo porque eres propietario de ${org} en DougBot. Es el único correo sobre esta computadora.`,
+      `Recibiste este correo porque eres propietario de ${org} en TALOS. Es el único correo sobre esta computadora.`,
     personal: {
       body: () =>
         "Gracias por esperar. La computadora de tus agentes ya está encendida y configurada, con un usuario propio para cada agente. Queda encendida día y noche, para que tus agentes puedan trabajar a cualquier hora.",
@@ -224,7 +224,7 @@ export const words: EmailWords = {
         task: ["Da una primera tarea.", "Abre una conversación con uno de tus agentes y di lo que necesitas."],
       },
       why: () =>
-        "Recibiste este correo porque este espacio de trabajo en DougBot es tuyo. Es el único correo sobre esta computadora.",
+        "Recibiste este correo porque este espacio de trabajo en TALOS es tuyo. Es el único correo sobre esta computadora.",
     },
   },
   joinRequest: {
@@ -269,7 +269,7 @@ export const words: EmailWords = {
       reason: (reason) => [{ b: "Su nota: " }, `“${reason}”`],
       small: "Si crees que es un error, pídele a alguien de ahí que te invite por correo.",
     },
-    why: (org) => `Recibiste este correo porque esta dirección pidió unirse a ${org} en DougBot.`,
+    why: (org) => `Recibiste este correo porque esta dirección pidió unirse a ${org} en TALOS.`,
     personal: {
       joined: { body: (who) => `${who} aprobó tu solicitud. Ya estás en su espacio de trabajo.` },
       invited: { body: (who) => `${who} aprobó tu solicitud para unirte a su espacio de trabajo.` },
@@ -278,21 +278,20 @@ export const words: EmailWords = {
         body: () => "La persona a quien se lo pediste revisó tu solicitud y no la aprobó.",
         small: "Si crees que es un error, pídele que te invite por correo.",
       },
-      why: () =>
-        "Recibiste este correo porque esta dirección pidió unirse a un espacio de trabajo personal en DougBot.",
+      why: () => "Recibiste este correo porque esta dirección pidió unirse a un espacio de trabajo personal en TALOS.",
     },
   },
   joinCode: {
-    subject: (code) => `${code} es tu código de DougBot`,
+    subject: (code) => `${code} es tu código de TALOS`,
     preheader: "Escríbelo en la página para pedir unirte. Es válido por 10 minutos.",
     headline: "Tu código",
     body: (org) => ["Escribe este código en la página para pedir unirte a ", { b: org }, "."],
     small: ["Es válido por 10 minutos. Si no lo pediste, ", { nobr: "ignora este correo." }],
-    why: (org) => `Recibiste este correo porque alguien escribió esta dirección para pedir unirse a ${org} en DougBot.`,
+    why: (org) => `Recibiste este correo porque alguien escribió esta dirección para pedir unirse a ${org} en TALOS.`,
     personal: {
       body: () => "Escribe este código en la página para pedir unirte a este espacio de trabajo.",
       why: () =>
-        "Recibiste este correo porque alguien escribió esta dirección para pedir unirse a un espacio de trabajo personal en DougBot.",
+        "Recibiste este correo porque alguien escribió esta dirección para pedir unirse a un espacio de trabajo personal en TALOS.",
     },
   },
   deletionCode: {
@@ -304,8 +303,8 @@ export const words: EmailWords = {
       { b: org },
       ". Sus agentes, conversaciones, archivos y memoria se borran al instante y para siempre, y empieza de cero como uno nuevo.",
     ],
-    whyReset: (org) => `Recibiste este correo porque tu cuenta pidió reiniciar ${org} en DougBot.`,
-    preheader: "Escríbelo en DougBot para confirmar. Es válido por 10 minutos.",
+    whyReset: (org) => `Recibiste este correo porque tu cuenta pidió reiniciar ${org} en TALOS.`,
+    preheader: "Escríbelo en TALOS para confirmar. Es válido por 10 minutos.",
     headline: "Tu código",
     workspace: (org) => [
       "Escribe este código para eliminar el espacio de trabajo ",
@@ -324,8 +323,8 @@ export const words: EmailWords = {
     ],
     noSupport:
       "Es válido por 10 minutos, y no se elimina nada sin él. Si no fuiste tú, no lo compartas y avisa a quienes administran este servidor.",
-    whyWorkspace: (org) => `Recibiste este correo porque tu cuenta pidió eliminar ${org} en DougBot.`,
-    whyAccount: "Recibiste este correo porque tu cuenta pidió eliminarse de DougBot.",
+    whyWorkspace: (org) => `Recibiste este correo porque tu cuenta pidió eliminar ${org} en TALOS.`,
+    whyAccount: "Recibiste este correo porque tu cuenta pidió eliminarse de TALOS.",
     personal: {
       workspace: (org) => [
         "Escribe este código para eliminar tu espacio de trabajo ",
@@ -337,7 +336,7 @@ export const words: EmailWords = {
   emailChange: {
     code: {
       subject: (code) => `${code} es tu código para cambiar tu correo`,
-      preheader: "Escríbelo en DougBot para confirmar. Es válido por 10 minutos.",
+      preheader: "Escríbelo en TALOS para confirmar. Es válido por 10 minutos.",
       headline: "Tu código",
       body: (email, newEmail) => [
         "Escribe este código para cambiar el correo de la cuenta ",
@@ -353,19 +352,19 @@ export const words: EmailWords = {
       ],
       noSupport:
         "Es válido por 10 minutos, y tu correo no cambia sin él. Si no fuiste tú, no lo compartas y avisa a quienes administran este servidor.",
-      why: "Recibiste este correo porque tu cuenta pidió cambiar su correo en DougBot.",
+      why: "Recibiste este correo porque tu cuenta pidió cambiar su correo en TALOS.",
     },
     link: {
-      subject: "Confirma tu nuevo correo en DougBot",
+      subject: "Confirma tu nuevo correo en TALOS",
       preheader: "Un clic para entrar con esta dirección de ahora en adelante. El enlace es válido por una hora.",
       headline: "Confirma tu nuevo correo",
       body: "Falta un paso: confirmar que esta dirección es tuya. Desde entonces, tu cuenta entra con ella.",
       button: "Confirmar nuevo correo",
       small: "El enlace es válido por una hora. Si no lo pediste tú, puedes ignorar este correo.",
-      why: "Recibiste este correo porque alguien pidió usar esta dirección en una cuenta de DougBot.",
+      why: "Recibiste este correo porque alguien pidió usar esta dirección en una cuenta de TALOS.",
     },
     changed: {
-      subject: "Cambió el correo de tu cuenta de DougBot",
+      subject: "Cambió el correo de tu cuenta de TALOS",
       preheader: "Si no fuiste tú, puedes recuperar esta dirección durante 7 días.",
       headline: "Tu correo cambió",
       body: (email, newEmail) => ["La cuenta ", { b: email }, " ahora entra con ", { b: newEmail }, "."],
@@ -373,7 +372,7 @@ export const words: EmailWords = {
         "¿No fuiste tú? Pulsa el botón antes de que pasen 7 días. Esta dirección vuelve, se cierran todas las sesiones, se desconectan las apps de IA y las formas de iniciar sesión añadidas desde entonces dejan de funcionar. La contraseña también se borra, y “Olvidé mi contraseña” crea la siguiente.",
       button: "No fui yo",
       small: "Si fuiste tú, no tienes que hacer nada.",
-      why: "Recibiste este correo porque esta dirección era el correo de una cuenta de DougBot.",
+      why: "Recibiste este correo porque esta dirección era el correo de una cuenta de TALOS.",
     },
   },
   deleting: {
@@ -389,10 +388,10 @@ export const words: EmailWords = {
     owner: "¿Cambiaste de opinión? Restáuralo antes de esa fecha.",
     button: "Restaurar el espacio de trabajo",
     member: "Si es un error, pídele a un propietario que lo restaure.",
-    why: (org) => `Recibiste este correo porque formas parte de ${org} en DougBot.`,
+    why: (org) => `Recibiste este correo porque formas parte de ${org} en TALOS.`,
     personal: {
       member: "Si es un error, pídele a quien lo eliminó que lo restaure.",
-      why: () => "Recibiste este correo porque formas parte de este espacio de trabajo en DougBot.",
+      why: () => "Recibiste este correo porque formas parte de este espacio de trabajo en TALOS.",
     },
   },
   restored: {
@@ -401,27 +400,27 @@ export const words: EmailWords = {
     headline: "El espacio de trabajo volvió",
     body: (by, org) => [{ b: by }, " restauró ", { b: org }, ". Funciona de nuevo."],
     button: "Abrir el espacio de trabajo",
-    why: (org) => `Recibiste este correo porque formas parte de ${org} en DougBot.`,
+    why: (org) => `Recibiste este correo porque formas parte de ${org} en TALOS.`,
     personal: {
-      why: () => "Recibiste este correo porque formas parte de este espacio de trabajo en DougBot.",
+      why: () => "Recibiste este correo porque formas parte de este espacio de trabajo en TALOS.",
     },
   },
   appConnected: {
-    subject: "Se conectó una app a tu cuenta de DougBot",
+    subject: "Se conectó una app a tu cuenta de TALOS",
     preheader: "Puede leer y enviar tareas a los agentes en tu nombre en un espacio de trabajo.",
     headline: "Se conectó una app",
     body: (app, org) => [{ b: app }, " ahora tiene acceso a tu cuenta en ", { b: org }, "."],
     note: "¿No la conectaste tú? Desconéctala ahora y cambia tu contraseña.",
     button: "Ver apps conectadas",
-    why: (org) => `Recibiste este correo porque se conectó una app a tu cuenta en ${org} en DougBot.`,
+    why: (org) => `Recibiste este correo porque se conectó una app a tu cuenta en ${org} en TALOS.`,
     personal: {
       body: (app) => [{ b: app }, " ahora tiene acceso a tu cuenta en tu espacio de trabajo personal."],
       why: () =>
-        "Recibiste este correo porque se conectó una app a tu cuenta en tu espacio de trabajo personal en DougBot.",
+        "Recibiste este correo porque se conectó una app a tu cuenta en tu espacio de trabajo personal en TALOS.",
     },
   },
   accountDeleting: {
-    subject: (day) => `Tu cuenta de DougBot se eliminará el ${day}`,
+    subject: (day) => `Tu cuenta de TALOS se eliminará el ${day}`,
     preheader: "Tienes 7 días para cambiar de opinión.",
     headline: "Tu cuenta se está eliminando",
     body: (email, day, time) => [
@@ -439,10 +438,10 @@ export const words: EmailWords = {
     ],
     undo: "¿Cambiaste de opinión? Inicia sesión antes de esa fecha y pulsa Restaurar.",
     button: "Iniciar sesión para restaurar",
-    why: "Recibiste este correo porque esta dirección tiene una cuenta en DougBot.",
+    why: "Recibiste este correo porque esta dirección tiene una cuenta en TALOS.",
   },
   accountDeleted: {
-    subject: "Se eliminó tu cuenta de DougBot",
+    subject: "Se eliminó tu cuenta de TALOS",
     preheader: "Se cerró la sesión en todas partes y ya no se puede volver a iniciar sesión.",
     headline: "Se eliminó tu cuenta",
     body: (email) => ["Eliminamos la cuenta ", { b: email }, "."],
@@ -456,7 +455,7 @@ export const words: EmailWords = {
     ],
     support: (address) => ["Si no fuiste tú, escribe a ", { mail: address }, "."],
     noSupport: "Si no fuiste tú, avisa a quienes administran este servidor.",
-    why: "Recibiste este correo porque esta dirección tenía una cuenta en DougBot.",
+    why: "Recibiste este correo porque esta dirección tenía una cuenta en TALOS.",
   },
   autonomy: {
     subject: (day, stalls, noise) => `Agentes el ${day}: ${stalls} atascos, ${noise} ejecuciones inútiles`,
@@ -536,28 +535,28 @@ export const words: EmailWords = {
   },
   planWaiting: {
     subject: "Tu equipo está esperando",
-    preheader: "Tu espacio de trabajo está listo. Falta un plan de DougBot para empezar.",
+    preheader: "Tu espacio de trabajo está listo. Falta un plan de TALOS para empezar.",
     headline: "Tu equipo está esperando",
     body: (agents, channels, routines) => {
       const a = plural("es", agents, { one: `1 agente`, other: `${agents} agentes` });
       const c = plural("es", channels, { one: `1 canal`, other: `${channels} canales` });
       const r = plural("es", routines, { one: `1 rutina`, other: `${routines} rutinas` });
       return routines > 0
-        ? `${a}, ${c} y ${r} están listos. Falta un plan de DougBot para que empiecen.`
-        : `${a} y ${c} están listos. Falta un plan de DougBot para que empiecen.`;
+        ? `${a}, ${c} y ${r} están listos. Falta un plan de TALOS para que empiecen.`
+        : `${a} y ${c} están listos. Falta un plan de TALOS para que empiecen.`;
     },
-    button: "Ver planes de DougBot",
-    why: (org) => `Recibiste este correo porque administras ${org} en DougBot. Solo enviamos dos avisos como este.`,
+    button: "Ver planes de TALOS",
+    why: (org) => `Recibiste este correo porque administras ${org} en TALOS. Solo enviamos dos avisos como este.`,
     personal: {
       subject: "Tus agentes están esperando",
       headline: "Tus agentes están esperando",
       body: (agents, _channels, routines) => {
         const a = plural("es", agents, { one: `1 agente`, other: `${agents} agentes` });
         const r = plural("es", routines, { one: `1 rutina`, other: `${routines} rutinas` });
-        return `Todo listo: ${routines > 0 ? `${a} y ${r}` : a}. Solo falta un plan de DougBot.`;
+        return `Todo listo: ${routines > 0 ? `${a} y ${r}` : a}. Solo falta un plan de TALOS.`;
       },
       why: () =>
-        "Recibiste este correo porque este espacio de trabajo en DougBot es tuyo. Solo enviamos dos avisos como este.",
+        "Recibiste este correo porque este espacio de trabajo en TALOS es tuyo. Solo enviamos dos avisos como este.",
     },
   },
 };

@@ -27,7 +27,7 @@ const COUNTED = /^\(\d+\+?\) /;
 export const badgeCount = (n: number) => (n > 99 ? "99+" : String(n));
 
 /**
- * A title with the total in front, "(3) DougBot" (99+ past 99). `mine` is the prefix this put on last time:
+ * A title with the total in front, "(3) TALOS" (99+ past 99). `mine` is the prefix this put on last time:
  * only that comes off, so a title that arrives with its own count (the Notifications page's) keeps it, untouched.
  * `written`, the whole title this wrote last, tells ours apart from a page's own count that happens to read the same
  * ("(4) Notificações" after our "(4) "): the prefix comes off only while the title is still the one written.

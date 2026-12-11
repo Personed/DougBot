@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import type { Database } from "@talos/db";
 import { runPerson } from "../authority";
 import { ValidationError } from "../errors";
 import { can, getMembership } from "../organizations";

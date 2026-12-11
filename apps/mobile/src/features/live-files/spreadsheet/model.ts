@@ -25,7 +25,7 @@ import {
   sheetIds,
   sheetName,
   type WorkbookData,
-} from "@dougbot/live/spreadsheet";
+} from "@talos/live/spreadsheet";
 import type * as Y from "yjs";
 import { axisStarts, type GridBox, mergeAt } from "./grid-view";
 

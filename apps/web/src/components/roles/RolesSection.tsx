@@ -1,8 +1,8 @@
-import type { OrgRole, OrgRoles, Person } from "@dougbot/client";
-import { useChangeRole, usePeople, useReorderRoles, useRoles } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { can, type RolePermission } from "@dougbot/client/lib/permissions";
+import type { OrgRole, OrgRoles, Person } from "@talos/client";
+import { useChangeRole, usePeople, useReorderRoles, useRoles } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames } from "@talos/client/lib/format";
+import { can, type RolePermission } from "@talos/client/lib/permissions";
 import {
   everyoneOf,
   isEveryone,
@@ -18,7 +18,7 @@ import {
   roleName,
   roleTabs,
   sortRoles,
-} from "@dougbot/client/lib/roles";
+} from "@talos/client/lib/roles";
 import {
   Alert,
   Avatar,
@@ -45,7 +45,7 @@ import {
   Tabs,
   Tip,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type KeyboardEvent, type DragEvent as ReactDragEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useInviteDialog } from "@/components/invite/InviteDialog";

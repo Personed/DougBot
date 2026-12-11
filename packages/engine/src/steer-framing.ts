@@ -6,8 +6,8 @@ import type { BrainKind } from "./brains/types";
  * never leaks into UI summaries, sibling context, or "Continuar".
  */
 
-export const STEER_NOTE_START = "<dougbot_steer>";
-export const STEER_NOTE_END = "</dougbot_steer>";
+export const STEER_NOTE_START = "<talos_steer>";
+export const STEER_NOTE_END = "</talos_steer>";
 
 export const STEER_NOTE_BODY =
   "It adds to your current work and does not cancel it. If it asks a question, answer the question first in a short line. If it changes or corrects the work, apply the change from this point. Then continue the unfinished work; do not start it again. Stop the current work only when the message tells you to stop or to do different work.";
@@ -38,7 +38,7 @@ export function unansweredNote(count: number): string {
 }
 
 /**
- * Returns the `<dougbot_steer>` block to prepend to a mid-run message, or null when it should be omitted:
+ * Returns the `<talos_steer>` block to prepend to a mid-run message, or null when it should be omitted:
  * - Claude Code / Grok on live steer (native mid-turn framing),
  * - routines and system notices (`sender === "other"`),
  * - user slash commands (`/`).
@@ -63,9 +63,9 @@ export function steerFramedAsUser(name: string, body: string, attached = ""): st
   return `Your teammate ${name} sent you this message while you work:\n${body}${attached}`;
 }
 
-const STEER_NOTE_PATTERN = /<dougbot_steer>\r?\n[\s\S]*?\r?\n<\/dougbot_steer>\r?\n*/g;
+const STEER_NOTE_PATTERN = /<talos_steer>\r?\n[\s\S]*?\r?\n<\/talos_steer>\r?\n*/g;
 
-/** Removes any `<dougbot_steer>…</dougbot_steer>` framing blocks from a string. */
+/** Removes any `<talos_steer>…</talos_steer>` framing blocks from a string. */
 export function withoutSteerNote(text: string): string {
   return text.replace(STEER_NOTE_PATTERN, "").trim();
 }

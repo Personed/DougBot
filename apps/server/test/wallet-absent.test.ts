@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { createWalletRelayClient, createZimMediaOver, type WalletRelayIdentity } from "@dougbot/adapters";
-import { forgetMediaCatalog } from "@dougbot/engine";
+import { createWalletRelayClient, createZimMediaOver, type WalletRelayIdentity } from "@talos/adapters";
+import { forgetMediaCatalog } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 // A new installation whose wallet relay answers nothing but "not found" has no wallet (docs/adr/doug-0135-doug-wallet.md

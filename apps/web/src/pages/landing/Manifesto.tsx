@@ -1,10 +1,10 @@
-import { BotFace, type DougBotNome } from "@dougbot/ui";
+import { BotFace, type TALOSNome } from "@talos/ui";
 import { type CSSProperties, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useScrollFrame } from "./motion";
 
 /** The faces that drift past the words, each at its own depth (`z`): the nearer ones cross faster. */
-const DRIFT: { bot: DougBotNome; x: string; y: string; z: number; size: number }[] = [
+const DRIFT: { bot: TALOSNome; x: string; y: string; z: number; size: number }[] = [
   { bot: "rosa", x: "6%", y: "18%", z: 1.4, size: 56 },
   { bot: "sony", x: "86%", y: "12%", z: 0.8, size: 44 },
   { bot: "mark", x: "90%", y: "70%", z: 1.8, size: 64 },
@@ -45,7 +45,7 @@ export function Manifesto() {
               className="cl-manifesto__face"
               style={{ "--x": d.x, "--y": d.y, "--z": d.z, "--s": `${d.size}px` } as CSSProperties}
             >
-              <BotFace bot={FACES[d.bot] as { bot: DougBotNome }} guess={d.size} />
+              <BotFace bot={FACES[d.bot] as { bot: TALOSNome }} guess={d.size} />
             </span>
           ))}
         </span>

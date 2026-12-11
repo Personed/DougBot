@@ -1,4 +1,4 @@
-import { keys, useWhatsApp, useWhatsAppChats, type WhatsAppChat, whatsappPhotoUrl } from "@dougbot/client";
+import { keys, useWhatsApp, useWhatsAppChats, type WhatsAppChat, whatsappPhotoUrl } from "@talos/client";
 import { Stack } from "expo-router";
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -307,8 +307,8 @@ const ChatRow = memo(function ChatRow({
   w: WhatsAppWords;
 }) {
   const { colors, scheme } = useTheme();
-  const count = scheme === "dark" ? { backgroundColor: "#9CFA05" } : { backgroundColor: "rgba(156, 250, 5, 0.55)" };
-  const countInk = scheme === "dark" ? "#0A0A0A" : "#1F4A00";
+  const count = scheme === "dark" ? { backgroundColor: "#D97706" } : { backgroundColor: "rgba(217, 119, 6, 0.55)" };
+  const countInk = scheme === "dark" ? "#0A0A0A" : "#92400e";
   const orgId = useOrgId();
   const when = useWhen();
   const title = chatTitle(chat, w);
@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
   numberName: { fontFamily: WA_FONT.s, fontSize: 14.5, lineHeight: 17 },
   numberPhone: { fontFamily: WA_FONT.r, fontSize: 12, lineHeight: 15 },
   plus: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  // The redesign's page title (rule 5): small, Manrope 800.
+  // The redesign's page title (rule 5): small, Space Grotesk 700.
   title: {
     fontFamily: DB_FONTES.titulo800,
     fontSize: 22,
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
   time: { fontFamily: WA_FONT.r, fontSize: 13, fontVariant: ["tabular-nums"] },
   line2: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 3, minHeight: 21 },
   last: { flex: 1, fontFamily: WA_FONT.r, fontSize: 14.5, lineHeight: 19 },
-  // The app's unread pill: 19 tall, Inter 11/700 (lime in dark, green glass with deep green words in light).
+  // The app's unread pill: 19 tall, Geist 11/700 (lime in dark, green glass with deep green words in light).
   count: {
     minWidth: 19,
     height: 19,

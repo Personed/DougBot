@@ -6,7 +6,7 @@ import { type DougTeamTexts, textsOfBundle } from "./texts";
  * The Doug team's texts sealed (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): the bundle
  * (`{ agents, skills, skillFiles? }`) as JSON, gzipped and encrypted with AES-256-GCM, so the published image can carry
  * the house craft without carrying it readable. The server opens it in memory at boot with `DOUG_TEAM_TEXTS_KEY`, or
- * with the key DougBot's wallet relay hands a registered installation; nothing opened is written anywhere.
+ * with the key TALOS's wallet relay hands a registered installation; nothing opened is written anywhere.
  *
  *   [magic "DOUGCRAFT1", 10 bytes][version 0x01][iv, 12 bytes][GCM tag, 16 bytes][ciphertext]
  *
@@ -48,7 +48,7 @@ export function normalizeCraftKey(keyInput: string | Uint8Array): Buffer {
     if (keyInput.byteLength === 0) throw new SealedBundleError("The house craft key is empty");
     raw = Buffer.from(keyInput);
   }
-  return Buffer.from(hkdfSync("sha256", raw, "dougbot-craft-v1", "dougbot:house-material:v1", 32));
+  return Buffer.from(hkdfSync("sha256", raw, "talos-craft-v1", "talos:house-material:v1", 32));
 }
 
 /** Seals a bundle of the texts: checked first (`textsOfBundle`), so what is sealed is what a server can read. */

@@ -98,16 +98,16 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         heading: "Ricominciare o disinstallare",
         blocks: [
           "Tutto ciò che agentes.chat tiene su questo computer sta in cartelle della tua cartella personale, non dentro l’app. Quindi spostare l’app nel Cestino non ne elimina niente, e non ferma agentes.chat se è in funzione.",
-          "Per ricominciare, premi **Cancella e ricomincia da capo…** in **Preferenze\u00a0›\u00a0Server**. agentes.chat si ferma qui e tutto ciò che contiene viene spostato in una nuova cartella della tua cartella personale, chiamata `DougBot erased` con la data del giorno, dove resta finché non la elimini. Ciò che i suoi agenti tenevano su questo computer, come i loro browser e accessi, viene eliminato da `.agentes-runner`. I suoi spazi di lavoro spariscono per tutti quelli che li usano. Poi si apre la finestra di benvenuto e lo configuri di nuovo con un nuovo account proprietario. I file degli agenti, in `dougbot` o `agentes` nella tua cartella personale, restano dove sono.",
-          "Per riaverlo più tardi, esci dall’app, sposta altrove una cartella `.agentes` più recente, se c’è, rinomina la cartella `DougBot erased` in `.agentes`, poi apri l’app e configuralo di nuovo su questo computer. Riparte con i suoi spazi di lavoro e il suo proprietario com’erano. Ciò che i suoi agenti tenevano su questo computer non torna, quindi devono accedere di nuovo.",
+          "Per ricominciare, premi **Cancella e ricomincia da capo…** in **Preferenze\u00a0›\u00a0Server**. agentes.chat si ferma qui e tutto ciò che contiene viene spostato in una nuova cartella della tua cartella personale, chiamata `TALOS erased` con la data del giorno, dove resta finché non la elimini. Ciò che i suoi agenti tenevano su questo computer, come i loro browser e accessi, viene eliminato da `.agentes-runner`. I suoi spazi di lavoro spariscono per tutti quelli che li usano. Poi si apre la finestra di benvenuto e lo configuri di nuovo con un nuovo account proprietario. I file degli agenti, in `talos` o `agentes` nella tua cartella personale, restano dove sono.",
+          "Per riaverlo più tardi, esci dall’app, sposta altrove una cartella `.agentes` più recente, se c’è, rinomina la cartella `TALOS erased` in `.agentes`, poi apri l’app e configuralo di nuovo su questo computer. Riparte con i suoi spazi di lavoro e il suo proprietario com’erano. Ciò che i suoi agenti tenevano su questo computer non torna, quindi devono accedere di nuovo.",
           "Per togliere del tutto agentes.chat da questo computer:",
           {
             list: [
               "Disattiva **Apri all'accesso** in **Preferenze\u00a0›\u00a0Generali**.",
               "Esci dall’app. Chiudere la finestra non basta. Su un Mac, fai clic sulla sua icona nel Dock e scegli **Esci da agentes.chat** nel menu agentes.chat, in alto sullo schermo, oppure premi ⌘Q. Su Windows e Linux, fai clic sull’icona di agentes.chat vicino all’orologio e scegli **Esci da agentes.chat**. Se chiede **Uscire da agentes.chat?**, premi **Esci**.",
               "Elimina l’app. Su un Mac, spostala nel Cestino. Su Windows e Linux, disinstallala come qualsiasi altra app.",
-              "Elimina queste cartelle della tua cartella personale. Contengono i tuoi dati, e una volta eliminati non tornano, quindi tieni prima un backup altrove se potresti volerli: `.agentes` (messaggi, file, account, impostazioni e backup), ogni cartella `DougBot erased`, `.agentes-runner` (ciò che gli agenti tengono su questo computer, come i loro browser e accessi) e `dougbot` o `agentes` (i file degli agenti). Le cartelle il cui nome inizia con un punto sono nascoste. Su un Mac, apri la tua cartella personale nel Finder e premi ⇧⌘. (Maiuscole, Comando e il tasto del punto) per mostrarle.",
-              "Elimina le cartelle dell’app stessa. Contengono solo le sue impostazioni, gli accessi della sua finestra e i suoi log. Su un Mac: tutto ciò il cui nome inizia con `app.dougbot.desktop` nelle cartelle Application Support, Caches, HTTPStorages, Logs, Preferences e WebKit di `~/Library`, e `DougBot.plist` in `~/Library/LaunchAgents`. Su Windows: `%APPDATA%\\app.dougbot.desktop` e `%LOCALAPPDATA%\\app.dougbot.desktop`. Su Linux: `~/.config/app.dougbot.desktop` e `~/.local/share/app.dougbot.desktop`. Su un Mac, per aprire una di queste cartelle, premi ⇧⌘G nel Finder e scrivi il suo percorso, per esempio `~/Library/Caches`.",
+              "Elimina queste cartelle della tua cartella personale. Contengono i tuoi dati, e una volta eliminati non tornano, quindi tieni prima un backup altrove se potresti volerli: `.agentes` (messaggi, file, account, impostazioni e backup), ogni cartella `TALOS erased`, `.agentes-runner` (ciò che gli agenti tengono su questo computer, come i loro browser e accessi) e `talos` o `agentes` (i file degli agenti). Le cartelle il cui nome inizia con un punto sono nascoste. Su un Mac, apri la tua cartella personale nel Finder e premi ⇧⌘. (Maiuscole, Comando e il tasto del punto) per mostrarle.",
+              "Elimina le cartelle dell’app stessa. Contengono solo le sue impostazioni, gli accessi della sua finestra e i suoi log. Su un Mac: tutto ciò il cui nome inizia con `app.talos.desktop` nelle cartelle Application Support, Caches, HTTPStorages, Logs, Preferences e WebKit di `~/Library`, e `TALOS.plist` in `~/Library/LaunchAgents`. Su Windows: `%APPDATA%\\app.talos.desktop` e `%LOCALAPPDATA%\\app.talos.desktop`. Su Linux: `~/.config/app.talos.desktop` e `~/.local/share/app.talos.desktop`. Su un Mac, per aprire una di queste cartelle, premi ⇧⌘G nel Finder e scrivi il suo percorso, per esempio `~/Library/Caches`.",
             ],
           },
         ],
@@ -127,12 +127,12 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
             list: ["Chiudi l’app, poi esporta il database con la copia del server che l’app ha con sé. Su un Mac:"],
           },
           {
-            code: 'BUN_BE_BUN=1 "$(find /Applications/DougBot.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
+            code: 'BUN_BE_BUN=1 "$(find /Applications/TALOS.app/Contents -type f -name agentes-runner)" \\\n  ~/.agentes/app/current/server/native.js db dump --data ~/.agentes --out agentes.sql',
           },
           {
             list: [
-              "[Installa agentes.chat su un server](/help/install-on-a-server) senza avviarlo ancora: `curl -fsSL https://dougbot.app/install | sh -s -- --no-start`. Nel suo `.env` metti in `DOUGBOT_SECRET` il valore di `AGENTES_SECRET` di `~/.agentes/.env`, al posto di quello creato dalla configurazione, poi avvia solo il database: `docker compose up -d postgres`.",
-              "Carica il dump: `docker compose exec -T postgres psql -U dougbot -d dougbot -v ON_ERROR_STOP=1 < agentes.sql`.",
+              "[Installa agentes.chat su un server](/help/install-on-a-server) senza avviarlo ancora: `curl -fsSL https://talos.app/install | sh -s -- --no-start`. Nel suo `.env` metti in `TALOS_SECRET` il valore di `AGENTES_SECRET` di `~/.agentes/.env`, al posto di quello creato dalla configurazione, poi avvia solo il database: `docker compose up -d postgres`.",
+              "Carica il dump: `docker compose exec -T postgres psql -U talos -d talos -v ON_ERROR_STOP=1 < agentes.sql`.",
               "Avvialo con `docker compose up -d`, copiaci dentro `~/.agentes/files` come mostra la guida completa, e accedi come prima.",
             ],
           },
@@ -257,7 +257,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "folders",
         heading: "Cartelle",
         blocks: [
-          "Ogni agente ha sempre una cartella sua, in `~/dougbot/<workspace>`. Altre cartelle si autorizzano sul computer stesso, mai dal sito: nell’app, in **Preferenze › Cartelle**, oppure con `dougbot-runner folders allow` su un server. Ogni spazio di lavoro autorizza le sue cartelle: quello che autorizzi per uno vale solo per i suoi agenti. Rimuovere una cartella non elimina nulla. Toglie solo l’accesso.",
+          "Ogni agente ha sempre una cartella sua, in `~/talos/<workspace>`. Altre cartelle si autorizzano sul computer stesso, mai dal sito: nell’app, in **Preferenze › Cartelle**, oppure con `talos-runner folders allow` su un server. Ogni spazio di lavoro autorizza le sue cartelle: quello che autorizzi per uno vale solo per i suoi agenti. Rimuovere una cartella non elimina nulla. Toglie solo l’accesso.",
         ],
       },
       {
@@ -274,7 +274,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
             ],
           },
           "agentes.chat rifiuta i comandi che nominano le sue chiavi, i token e gli accessi salvati, ma è una regola, non un muro. I **Comandi** sono attivi fin dall’inizio. Disattivali nella domanda dell’app prima di premere **Consenti**, o più tardi in **Preferenze\u00a0›\u00a0Strumenti**, dove ogni spazio di lavoro ha il suo interruttore (app 0.8.1 e successive) e l’app chiede conferma prima di riattivarne uno. Claude Code e Codex eseguono i propri comandi nella cartella dell’agente, con le proprie regole, anche con i comandi disattivati.",
-          "Per un vero muro, usa un server Linux. Su Debian 13, installato con `--system`, ogni agente è un utente a sé. Su Ubuntu, gli agenti condividono un solo utente, `dougbot`: vedono le cartelle degli altri, non le tue né quelle del server. Oppure dai agli agenti un computer tutto loro.",
+          "Per un vero muro, usa un server Linux. Su Debian 13, installato con `--system`, ogni agente è un utente a sé. Su Ubuntu, gli agenti condividono un solo utente, `talos`: vedono le cartelle degli altri, non le tue né quelle del server. Oppure dai agli agenti un computer tutto loro.",
         ],
       },
     ],
@@ -663,7 +663,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
               "`read_file`: il testo di un file del Drive: un documento, una tabella, un report.",
             ],
           },
-          "Mentre l’agente lavora, la risposta dice cosa sta facendo ora: lo strumento in uso, quanti passi ha già fatto e quante approvazioni e domande aspettano qualcuno. L’app legge anche due risorse, `dougbot://agents` e `dougbot://channels`, e offre due richieste pronte: `ask_bot` (manda un’istruzione a un agente) e `daily_briefing` (un riepilogo della giornata degli agenti).",
+          "Mentre l’agente lavora, la risposta dice cosa sta facendo ora: lo strumento in uso, quanti passi ha già fatto e quante approvazioni e domande aspettano qualcuno. L’app legge anche due risorse, `talos://agents` e `talos://channels`, e offre due richieste pronte: `ask_bot` (manda un’istruzione a un agente) e `daily_briefing` (un riepilogo della giornata degli agenti).",
           "L’app agisce a nome tuo e vede solo quello che vedi tu. Non approva mai le azioni degli agenti: quando un agente si ferma per chiedere un’approvazione, la risposta lo dice con un link, e una persona decide in agentes.chat. Non cambia nemmeno impostazioni, membri o permessi.",
         ],
       },
@@ -728,13 +728,13 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           "Sul server, esegui:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh",
+            code: "curl -fsSL https://talos.app/install | sh",
           },
-          "Installa ciò che manca e poi fa qualche domanda: come ci arrivano le persone, l'email, se questo server è anche il computer dei tuoi agenti e se inviare statistiche d'uso anonime. Invio accetta la risposta suggerita. Si installa in `/opt/dougbot` (`~/dougbot` per un utente che può già usare Docker) e la prima volta scarica circa 2 GB.",
+          "Installa ciò che manca e poi fa qualche domanda: come ci arrivano le persone, l'email, se questo server è anche il computer dei tuoi agenti e se inviare statistiche d'uso anonime. Invio accetta la risposta suggerita. Si installa in `/opt/talos` (`~/talos` per un utente che può già usare Docker) e la prima volta scarica circa 2 GB.",
           "Alla fine mostra l'indirizzo del tuo server e un codice QR per il telefono. Eseguirlo di nuovo non rompe niente: tiene le tue impostazioni e completa solo ciò che manca.",
           "Senza l'installer, la stessa configurazione gira dall'immagine dell'app, nella cartella corrente, e finisce con i comandi che avviano il resto:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/dougbotapp/dougbot:latest setup',
+            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/talosapp/talos:latest setup',
           },
         ],
       },
@@ -742,7 +742,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "team",
         heading: "Installazione a cura del team",
         blocks: [
-          "Preferisci che ce ne occupiamo noi? Il team di DougBot lo installa nella tua azienda. Scrivi a [dev@dougbot.app](mailto:dev@dougbot.app).",
+          "Preferisci che ce ne occupiamo noi? Il team di TALOS lo installa nella tua azienda. Scrivi a [dev@talos.app](mailto:dev@talos.app).",
         ],
       },
       {
@@ -777,7 +777,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           {
             list: [
-              "**Tailscale**: HTTPS privato su `https://dougbot.<la-tua-tailnet>.ts.net`, solo per i dispositivi della tua rete Tailscale. Prima di installare, attiva MagicDNS e HTTPS su https://console.tailscale.com/admin/dns. La configurazione mostra poi un link e un codice QR per accedere a Tailscale e aggiungere il server.",
+              "**Tailscale**: HTTPS privato su `https://talos.<la-tua-tailnet>.ts.net`, solo per i dispositivi della tua rete Tailscale. Prima di installare, attiva MagicDNS e HTTPS su https://console.tailscale.com/admin/dns. La configurazione mostra poi un link e un codice QR per accedere a Tailscale e aggiungere il server.",
               "**Un dominio pubblico**: chiunque su internet può aprirlo, per esempio su `https://chat.example.com`. Punta il dominio al server e apri le porte 80 e 443. La configurazione ottiene il certificato e lo rinnova, e ti fa creare il tuo account prima che il dominio vada online.",
               "**Solo questa macchina**, la scelta predefinita: `http://localhost:3000`, per provarlo sul tuo computer, o su un server attraverso un tunnel SSH.",
             ],
@@ -800,7 +800,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           "Senza email, agentes.chat scrive ogni email nel suo log invece di inviarla, così puoi copiare da lì un link di invito. Il ripristino della password resta spento, e una nuova email per un account cambia subito, senza codice né link.",
           {
-            code: "docker compose logs dougbot | grep 'email (not sent'",
+            code: "docker compose logs talos | grep 'email (not sent'",
           },
           "La configurazione accetta il tuo server di posta (SMTP) o la chiave di un'API compatibile con Resend, come MillionSend o Resend. Le email partono da `ping@<dominio del tuo server>`, a meno che tu non scelga un altro mittente, e quel dominio deve essere verificato presso il tuo provider di email. Per configurarla più tardi, esegui di nuovo l'installazione.",
         ],
@@ -822,9 +822,9 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "computers",
         heading: "I computer dei tuoi agenti",
         blocks: [
-          "La configurazione può rendere questo server anche il computer dei tuoi agenti, dove eseguono comandi, usano un browser e tengono i loro file. Te lo chiede, e suggerisce sì dove il server può farlo bene. Su Debian 13 ogni agente ha un utente tutto suo, con uno schermo. Su Ubuntu, gli agenti condividono un solo utente, `dougbot`. Se hai detto no, esegui di nuovo l'installazione con `--computer yes`:",
+          "La configurazione può rendere questo server anche il computer dei tuoi agenti, dove eseguono comandi, usano un browser e tengono i loro file. Te lo chiede, e suggerisce sì dove il server può farlo bene. Su Debian 13 ogni agente ha un utente tutto suo, con uno schermo. Su Ubuntu, gli agenti condividono un solo utente, `talos`. Se hai detto no, esegui di nuovo l'installazione con `--computer yes`:",
           {
-            code: "curl -fsSL https://dougbot.app/install | sh -s -- --computer yes",
+            code: "curl -fsSL https://talos.app/install | sh -s -- --computer yes",
           },
           "Altri computer, come un Mac con l'app agentes.chat o un altro server, si collegano da **Impostazioni\u00a0›\u00a0Dispositivi**, come in [I tuoi computer e telefoni](/help/computers). Su Tailscale, prima entrano nella tua tailnet.",
         ],
@@ -833,15 +833,15 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "backups",
         heading: "Backup e ripristino",
         blocks: [
-          "Il tuo server è fatto di tre cose: il database, i file caricati e `DOUGBOT_SECRET` in `.env`. Tieni una copia di `.env` in un posto sicuro, separata dai backup: senza il segreto, le chiavi salvate in un database ripristinato non si possono leggere.",
+          "Il tuo server è fatto di tre cose: il database, i file caricati e `TALOS_SECRET` in `.env`. Tieni una copia di `.env` in un posto sicuro, separata dai backup: senza il segreto, le chiavi salvate in un database ripristinato non si possono leggere.",
           "Per un backup ogni giorno, crea un bucket privato su Cloudflare R2 o un altro servizio compatibile con S3, e una chiave che possa leggere, scrivere e cancellare lì. Aggiungili a `.env`, con `backup` in `COMPOSE_PROFILES` (`https,backup` con un dominio pubblico):",
           {
-            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=dougbot-backups\nCOMPOSE_PROFILES=tailscale,backup",
+            code: "S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com\nS3_ACCESS_KEY_ID=…\nS3_SECRET_ACCESS_KEY=…\nS3_BACKUP_BUCKET=talos-backups\nCOMPOSE_PROFILES=tailscale,backup",
           },
           "Poi esegui `docker compose up -d` nella cartella dell'installazione. Il database viene salvato alle 03:00 UTC e ogni backup resta 14 giorni. `docker compose run --rm backup now` ne fa uno subito, e `docker compose run --rm backup list` li elenca. I backup contengono solo il database: i file caricati, nel volume `files`, hanno bisogno di una copia a parte, e la guida completa, più sotto, ha i comandi.",
-          "Per ripristinare, scarica un backup con `docker compose run --rm -T backup fetch <nome> > dougbot.dump` e caricalo in un database vuoto, con l'app ferma:",
+          "Per ripristinare, scarica un backup con `docker compose run --rm -T backup fetch <nome> > talos.dump` e caricalo in un database vuoto, con l'app ferma:",
           {
-            code: "docker compose stop dougbot\ndocker compose exec -T postgres dropdb -U dougbot --force dougbot\ndocker compose exec -T postgres createdb -U dougbot dougbot\ndocker compose exec -T postgres pg_restore -U dougbot -d dougbot --exit-on-error < dougbot.dump\ndocker compose start dougbot",
+            code: "docker compose stop talos\ndocker compose exec -T postgres dropdb -U talos --force talos\ndocker compose exec -T postgres createdb -U talos talos\ndocker compose exec -T postgres pg_restore -U talos -d talos --exit-on-error < talos.dump\ndocker compose start talos",
           },
           "Ripristina nella versione che ha fatto il backup o in una più recente.",
         ],
@@ -852,7 +852,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         blocks: [
           "Nella cartella dell'installazione, esegui:",
           {
-            code: "curl -fsSLO https://dougbot.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+            code: "curl -fsSLO https://talos.app/install/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
           },
           "Se un comando risponde “permission denied” (un'installazione fatta da amministratore riserva `.env` a lui), metti `sudo` davanti a `curl` e a ogni `docker compose`, qui e nel resto di questa pagina.",
           "Il database si aggiorna da solo quando parte la nuova versione. Tieni le tue impostazioni in `.env` e non modificare mai `docker-compose.yml`, che ogni aggiornamento sostituisce. Fai un backup prima di un grande salto: un database aggiornato da una versione più recente non si apre in una più vecchia.",
@@ -862,7 +862,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "data",
         heading: "Cosa invia",
         blocks: [
-          "Una volta al giorno il server invia ad agentes.chat statistiche d'uso anonime: conteggi come persone, agenti, dimensioni delle macchine, token di IA usati e quanti dati inviano e ricevono i browser degli agenti. Mai messaggi, file, nomi o siti. `docker compose run --rm dougbot telemetry` mostra esattamente cosa invierebbe. Il proprietario le spegne in **Impostazioni\u00a0›\u00a0Generali**, oppure con `TELEMETRY=off` in `.env`.",
+          "Una volta al giorno il server invia ad agentes.chat statistiche d'uso anonime: conteggi come persone, agenti, dimensioni delle macchine, token di IA usati e quanti dati inviano e ricevono i browser degli agenti. Mai messaggi, file, nomi o siti. `docker compose run --rm talos telemetry` mostra esattamente cosa invierebbe. Il proprietario le spegne in **Impostazioni\u00a0›\u00a0Generali**, oppure con `TELEMETRY=off` in `.env`.",
           "I report degli errori non vanno da nessuna parte, a meno che tu non imposti `SENTRY_DSN` su un server compatibile con Sentry scelto da te. Un report contiene l'errore e dove è successo, mai messaggi, email, indirizzi IP, cookie o token.",
         ],
       },

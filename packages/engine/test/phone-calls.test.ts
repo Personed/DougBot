@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic, createMemoryBlobStore, userTopic, type ZimMedia } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { channelTopic, createMemoryBlobStore, userTopic, type ZimMedia } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   callerIdEligibility,
   clearHouseLineCache,
@@ -199,14 +199,14 @@ describe("the Doug's phone_call", () => {
     const bad = await tool?.execute({ to: "99999-0101", brief: "oi" }, ctx);
     expect(bad?.isError).toBe(true);
     const out = await tool?.execute(
-      { to: "+1 555 010 0199", name: "Sam", brief: "Explique como o DougBot vai funcionar." },
+      { to: "+1 555 010 0199", name: "Sam", brief: "Explique como o TALOS vai funcionar." },
       ctx,
     );
     expect(out?.isError).toBeFalsy();
     expect(fake.calls).toHaveLength(1);
     const sent = fake.calls[0] as { to: string; about: string; name: string; agent: { name: string }; report: string };
     expect(sent.to).toBe("+15550100199");
-    expect(sent.about).toBe("Explique como o DougBot vai funcionar.");
+    expect(sent.about).toBe("Explique como o TALOS vai funcionar.");
     expect(sent.name).toBe("Sam");
     const [call] = await f.db.select().from(schema.phoneCalls);
     expect(call).toMatchObject({ status: "calling", to: "+15550100199", agentId: doug, lineUserId: f.owner.id });

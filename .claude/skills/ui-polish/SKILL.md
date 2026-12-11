@@ -1,9 +1,9 @@
 ---
 name: ui-polish
-description: DougBot UI rules and routine. Use before any UI, CSS, layout, spacing, alignment, component, screen, page, dialog, card, chat, menu, toolbar, form, email or on-screen copy change in DougBot (apps/web, packages/ui, apps/mobile, apps/desktop), and for any design review or polish pass. Every rule is a number. The routine fixes the kit component, sweeps every sibling, keeps the CI geometry check green, shoots before and after at 1280 and 390, and runs break-ui and Impeccable's audit.
+description: TALOS UI rules and routine. Use before any UI, CSS, layout, spacing, alignment, component, screen, page, dialog, card, chat, menu, toolbar, form, email or on-screen copy change in TALOS (apps/web, packages/ui, apps/mobile, apps/desktop), and for any design review or polish pass. Every rule is a number. The routine fixes the kit component, sweeps every sibling, keeps the CI geometry check green, shoots before and after at 1280 and 390, and runs break-ui and Impeccable's audit.
 ---
 
-# UI polish for DougBot
+# UI polish for TALOS
 
 Measure, don't eyeball. Vision misses 1 to 2 px errors, source review can't see pixels, and a screenshot diff shows what changed, not what's wrong. Check the rendered screen.
 
@@ -14,7 +14,7 @@ Measure, don't eyeball. Vision misses 1 to 2 px errors, source review can't see 
 - Every page starts at `--page-top` (its title's line on the sidebar's workspace row, 20 on phones) and `--page-x` (24, 16 under 640). Header, toolbar and content 16 apart, list groups 24 (`.ac-groups`).
 - No raw px for padding, gaps or heights. Use the tokens.
 - Rounded inside rounded: inner radius is the outer radius minus the gap between them. For a box, derive it from what's inside: outer = inner + gap (the composer's 18 = 10 + 8). One exception to "pills only for labels you don't press": inside a fully round pill (the notice island), a face or button at its end is fully round and as far from the end as from the top, 4 when the pill leaves only 4 above it (`nest` in `scripts/geometry` checks it).
-- Fonts are fixed: Source Sans 3 (the app, titles too), JetBrains Mono (code), Funnel Display (brand), Doto (dot type), Onest and Martian Mono (the kit's defaults, the desktop app). Never swap or "improve" them, whatever a tool suggests. A new font gets `--cap-mid` and `--cap-top` measured again.
+- Fonts are fixed: Geist (the app), Space Grotesk (titles and brand) and JetBrains Mono (code, logs and terminals). Never swap or "improve" them, whatever a tool suggests. A new font gets `--cap-mid` and `--cap-top` measured again.
 
 ## Rules
 
@@ -68,7 +68,7 @@ Components
     new message. `apps/web/src/chat/timeline-window.ts`, held by `apps/web/test/timeline-window.test.ts`.
 29a. A control that saves as it is let go of holds what was chosen until its last save is read back. It never goes back to the old value first. Saves go one at a time and the last one wins (`useHeldStep` in packages/ui, `useBrainChoice` on the phone). An option that belongs to a choice (a model's effort) opens right under that choice, never at the foot of the list, and picking the choice doesn't close the card. Held by `packages/ui/test/effort-slider.test.tsx` and `apps/web/test/*model-picker.test.tsx`.
 30. Scrolling columns hide their thumb until hover.
-31. Emails carry the DougBot look in light and dark clients.
+31. Emails carry the TALOS look in light and dark clients.
 
 Discord-style layout
 32. Members column on the right, open by default on desktop, toggled from the header. Roles have configurable colours and their marks are full circles.
@@ -78,14 +78,14 @@ Discord-style layout
 
 The glass (docs/adr/doug-0055-redesign-vidro.md; the owner's QA of 24 November 2026, each rule from a real defect)
 36. Nothing covers a conversation on a wide window: a side pane opened beside it (a thread, search, an agent's page, its tasks) stands beside it as its own column from 1280 (`SidePanel` with `dock`), floating over a scrim only on narrower windows. One right column at a time: the DM's side and the members column step aside while a pane is docked.
-37. Words on a solid block (today's date, a step's number, a filled badge) read `var(--on-ink, var(--bg))`, never `var(--bg)`: `--bg` is see-through inside the glass panels and the words vanish. Today and the current step are lime glass in both themes. `apps/web/test/vidro-rules.test.ts` holds it.
+37. Words on a solid block (today's date, a step's number, a filled badge) read `var(--on-ink, var(--bg))`, never `var(--bg)`: `--bg` is see-through inside the glass panels and the words vanish. Today and the current step are bronze glass in both themes. `apps/web/test/vidro-rules.test.ts` holds it.
 38. A segmented control is sized through `--seg-h` and `--seg-in`, never a bare `height` or `padding` on its track: its chosen pill stands as far from the rim on every side and the words sit in its middle. Geometry rule `segpill` and the vidro rules test hold it.
 39. Every dropdown, select and right-click menu keeps rule 12 in the glass: 4 around the rows, 2 between, the corner the row's plus 4 (pill rows of 32 under a 20). A separator is a straight hairline between rows, never a border on a rounded row.
 40. A presence dot stands a little past its face's corner, in a 2 px ring of the ground, never over the face or the Doug's logo. Two faces standing for a group show no dot.
 41. A working line's ring is the size of the line's capitals (12, a 2 stroke), never a disc that outweighs the words.
 42. Fields are glass inside glass panels. A token computed from tokens a panel overrides (`--field-bg` from `--sunken`) is computed once at the root: re-declare it in the panel's scope too.
 43. One class names one thing. A button sharing its class with a dialog's body (`portal-send`) took the body's column and stacked its icon over its words.
-44. Only the brand's colours on a chart or a meter: lines silver, lime for now and today. An agent's own colour stays on its face.
+44. Only the brand's colours on a chart or a meter: lines silver, bronze for now and today. An agent's own colour stays on its face.
 45. Simple screens show no ids and no field names in another language: a request's values are labelled in the reader's words (`approvals.fields`), ids only with Modo Dev.
 46. A button floating over words ("Fim da resposta", the jump to the latest) is opaque, its hover too: built on `--vd-base`, never `--vd-pill`. `apps/web/test/vidro-rules.test.ts` holds it.
 47. One agent, one face: a still bot (`BotFace`, small sizes, the Mac at rest) is the figure the living one (`BotVivo`) has, never the old SVG form. `packages/ui/test/bot-still.test.ts` holds it.
@@ -95,7 +95,7 @@ The phone's Conversas (the owner's pass of 4 December 2026, docs/adr/doug-0045-s
 49. No card pushes the conversations down: over the title only "Hoje", one closed line of what stopped and what counts (`TodayStrip`), whose chevron opens what stopped as a row and the person's own widgets small; it remembers being open. No black fill on the light stage: the kit's glass, the system's Liquid Glass only on fixed bars (a list redraws it as it scrolls).
 50. A page's title never ends in "…" nor breaks inside a word at any text size: it grows at most twice, and a search beside it takes a row of its own when the title doesn't fit. A conversation's name wraps to a second line rather than ending in "…"; its preview is the one line that may.
 51. What waits on the person is a round glass button at the top of every tab root, beside their face, with its count on its corner (the bell, `NoticesButton`), opening its page pushed with a way back. Never a fifth place in the tab bar, which keeps four so iOS 26's round search fits beside it, and never a tab hidden from the bar (it opens alone, with no way out). Where there is no round search, a large page's search is a field under its title, never one more round button at the top: four cut the workspace's name at 375. The site at a phone's width the same (`PhoneNotices`), its top bar's name giving way before its chevron (a step smaller, then "…"). `apps/mobile/test/features/home-light.test.ts` and `apps/web/test/mobile-tab-bar.test.tsx` hold it.
-52. Usage in words people use: a share of a window ("semana 36%") or money, never "tokens"; an address by its start ("ana.ribeiro…"), never wrapped over three lines; what every row would repeat ("de Ana · Todos usam") said once over the list. A plan's bar on the phone is the lime while it has room (`usePlanTone`), never black on the light stage. A tool's app is where it happens ("Publicar no Instagram", `toolNames.on`), never a noun of it. `apps/mobile/test/features/usage-sheet.test.ts` and `packages/client/test/tool-review.test.ts` hold it.
+52. Usage in words people use: a share of a window ("semana 36%") or money, never "tokens"; an address by its start ("ana.ribeiro…"), never wrapped over three lines; what every row would repeat ("de Ana · Todos usam") said once over the list. A plan's bar on the phone is bronze while it has room (`usePlanTone`), never black on the light stage. A tool's app is where it happens ("Publicar no Instagram", `toolNames.on`), never a noun of it. `apps/mobile/test/features/usage-sheet.test.ts` and `packages/client/test/tool-review.test.ts` hold it.
 
 The phone's browser (a self-hosted test of 4 December 2026)
 54. A side panel's × covers nothing of the page under it: a head with controls of its own at the top right puts them on

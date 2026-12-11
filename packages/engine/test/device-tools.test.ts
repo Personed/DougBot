@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import type { MachineReplies, MachineRequest } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import type { MachineReplies, MachineRequest } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   afterDeviceAccessDecided,
   createDeviceToolSource,
@@ -288,11 +288,11 @@ describe("computer on someone else's device", () => {
     const mac = await call(ctx, "computer_status", { computer: "Sam's MacBook" });
     // Codex was never found there: nothing to turn on.
     expect(mac.content).toContain(
-      "\n  Off there: shell commands, Claude Code. Only the person at it can turn them on, in the DougBot app there (Preferences › Tools).\n",
+      "\n  Off there: shell commands, Claude Code. Only the person at it can turn them on, in the TALOS app there (Preferences › Tools).\n",
     );
     await f.db.update(schema.machines).set({ os: "linux" }).where(machine);
     expect((await call(ctx, "computer_status", {})).content).toContain(
-      "  Off there: shell commands, Claude Code. Only the person at it can turn them on, with `dougbot-runner tools enable commands` and `dougbot-runner tools enable claude` there.",
+      "  Off there: shell commands, Claude Code. Only the person at it can turn them on, with `talos-runner tools enable commands` and `talos-runner tools enable claude` there.",
     );
     await f.db
       .update(schema.machines)

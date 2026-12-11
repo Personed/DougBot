@@ -1,5 +1,5 @@
-import type { MarketplaceBotView, MarketplaceOperationView, MarketplaceSkillView } from "@dougbot/client";
-import { matchesWords } from "@dougbot/ui";
+import type { MarketplaceBotView, MarketplaceOperationView, MarketplaceSkillView } from "@talos/client";
+import { matchesWords } from "@talos/ui";
 
 /** What the search reads of an item, as the server's own search does. */
 type Item = MarketplaceBotView | MarketplaceSkillView | MarketplaceOperationView;

@@ -1,7 +1,7 @@
-import { type Routine, useRoutines } from "@dougbot/client";
-import { createsRoutinesFor } from "@dougbot/client/lib/audience";
-import { routineStateTime, routineStateWords } from "@dougbot/client/lib/routine-view";
-import { isOnceTask } from "@dougbot/client/lib/routines";
+import { type Routine, useRoutines } from "@talos/client";
+import { createsRoutinesFor } from "@talos/client/lib/audience";
+import { routineStateTime, routineStateWords } from "@talos/client/lib/routine-view";
+import { isOnceTask } from "@talos/client/lib/routines";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, RefreshControl, StyleSheet, View } from "react-native";

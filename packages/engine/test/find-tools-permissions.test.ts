@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeMailConnector, createFakeMailPoller, createFakeMailTester } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { createFakeMailConnector, createFakeMailPoller, createFakeMailTester } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import { turnsWorld } from "../eval/turns";
 import {
   CONNECTOR_ALL,
@@ -324,7 +324,7 @@ test("a search for an app the workspace hasn't connected says it exists and how 
   // The workspace's own Drive matches the word: Google Drive still closes the answer.
   expect(drive).toContain("- list_artifacts");
   expect(drive).toEndWith(
-    `\n\n${TO_GET}\n- Google Drive: Google Drive files and folders: search, read, create and share. Not available on this installation: whoever runs the server has to turn it on (apps through Composio: its own COMPOSIO_API_KEY, or DougBot's connector relay, COMPOSIO_RELAY_URL, on unless turned off). apps_catalog says exactly why.`,
+    `\n\n${TO_GET}\n- Google Drive: Google Drive files and folders: search, read, create and share. Not available on this installation: whoever runs the server has to turn it on (apps through Composio: its own COMPOSIO_API_KEY, or TALOS's connector relay, COMPOSIO_RELAY_URL, on unless turned off). apps_catalog says exactly why.`,
   );
   expect(await findTools(ctx, "set up github")).toContain(
     "- GitHub: Repositories, pull requests, issues and Actions. Not connected in this workspace: an admin connects it in Settings › Connected apps › Connect an app › GitHub",
@@ -392,7 +392,7 @@ test("an app this installation can't connect says whoever runs it turns it on; o
   const ctx = await nothingLoaded();
   // Nothing matches: the groups to search again still come first.
   expect(await findTools(ctx, "gmail")).toBe(
-    `No other tool matches "gmail". Try other words (Issues).\n\n${TO_GET}\n- Gmail: Read, organize and answer Gmail email. Not available on this installation: whoever runs the server has to turn it on (apps through Composio: its own COMPOSIO_API_KEY, or DougBot's connector relay, COMPOSIO_RELAY_URL, on unless turned off). apps_catalog says exactly why.`,
+    `No other tool matches "gmail". Try other words (Issues).\n\n${TO_GET}\n- Gmail: Read, organize and answer Gmail email. Not available on this installation: whoever runs the server has to turn it on (apps through Composio: its own COMPOSIO_API_KEY, or TALOS's connector relay, COMPOSIO_RELAY_URL, on unless turned off). apps_catalog says exactly why.`,
   );
   expect(await findTools(ctx, "icloud")).toEndWith(
     "\n- iCloud: iCloud email, custom domains included. Not connected in this workspace: an admin connects it in Settings › Connected apps › Connect an app › iCloud (in Portuguese, Configurações › Apps conectados › Conectar um app › iCloud).",
@@ -406,7 +406,7 @@ test("an app whose maker hasn't approved agentes.chat says so, and how an admin 
   f = await setup({ issueTools: true, catalog: { oauthApps: {} } });
   const ctx = await nothingLoaded();
   expect(await findTools(ctx, "figma")).toEndWith(
-    `\n\n${TO_GET}\n- Figma: Figma designs, components and variables. Not open to DougBot yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connected apps › Add MCP (in Portuguese, Configurações › Apps conectados › Adicionar MCP).`,
+    `\n\n${TO_GET}\n- Figma: Figma designs, components and variables. Not open to TALOS yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connected apps › Add MCP (in Portuguese, Configurações › Apps conectados › Adicionar MCP).`,
   );
 });
 

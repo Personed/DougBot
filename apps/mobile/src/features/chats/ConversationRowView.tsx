@@ -1,9 +1,9 @@
-import { useAiLimits, usePrefetchMessages } from "@dougbot/client";
-import { threadWorkState, threadWorkTone, threadWorkWord, workTime } from "@dougbot/client/lib/agent-work";
-import { formatInt } from "@dougbot/client/lib/format";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { agentFaceWord } from "@dougbot/client/lib/presence";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import { useAiLimits, usePrefetchMessages } from "@talos/client";
+import { threadWorkState, threadWorkTone, threadWorkWord, workTime } from "@talos/client/lib/agent-work";
+import { formatInt } from "@talos/client/lib/format";
+import { previewBody } from "@talos/client/lib/message-body";
+import { agentFaceWord } from "@talos/client/lib/presence";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import { LinearGradient } from "expo-linear-gradient";
 import { Link } from "expo-router";
 import { memo, type ReactNode } from "react";
@@ -702,7 +702,7 @@ const statusStyles = StyleSheet.create({
 });
 
 /**
- * How many are unread, the redesign's pill (`.n`): Inter 11 bold in a 19-point pill, the lime with near-black figures on
+ * How many are unread, the redesign's pill (`.n`): Geist 11 bold in a 19-point pill, the lime with near-black figures on
  * the dark stage, green glass with deep green figures on the light one; a mention keeps the red. Up to 99, then "99+".
  */
 export function UnreadPill({ value, mention }: { value: number; mention: boolean }) {
@@ -718,7 +718,7 @@ export function UnreadPill({ value, mention }: { value: number; mention: boolean
           ? { backgroundColor: TAB_BADGE.background }
           : light
             ? pillStyles.lightRim
-            : { backgroundColor: "#9CFA05" },
+            : { backgroundColor: "#D97706" },
       ]}
     >
       {light ? (
@@ -733,7 +733,7 @@ export function UnreadPill({ value, mention }: { value: number; mention: boolean
       ) : null}
       <RNText
         maxFontSizeMultiplier={CHROME_MAX_SCALE}
-        style={[pillStyles.figure, { color: mention ? TAB_BADGE.text : light ? "#1F4A00" : "#0A0A0A" }]}
+        style={[pillStyles.figure, { color: mention ? TAB_BADGE.text : light ? "#92400e" : "#0A0A0A" }]}
       >
         {label}
       </RNText>
@@ -742,7 +742,7 @@ export function UnreadPill({ value, mention }: { value: number; mention: boolean
 }
 
 /** The light pill's green glass (`body.light .n`). */
-const LIGHT_PILL = ["rgba(214, 255, 120, 0.62)", "rgba(156, 250, 5, 0.32)", "rgba(190, 255, 80, 0.5)"] as const;
+const LIGHT_PILL = ["rgba(251, 191, 36, 0.62)", "rgba(217, 119, 6, 0.32)", "rgba(255, 203, 80, 0.5)"] as const;
 
 const pillStyles = StyleSheet.create({
   pill: {

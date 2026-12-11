@@ -6,7 +6,7 @@ docs/adr/doug-0068-agent-as-cli-session.md (CLI sessions and lanes).
 
 ## Context
 
-Agents in DougBot delegate questions (`ask_agent`) and work (`tell_agent`) through private agent-to-agent DMs backed
+Agents in TALOS delegate questions (`ask_agent`) and work (`tell_agent`) through private agent-to-agent DMs backed
 by `agent_consultations` in PostgreSQL. In multi-agent workflows, several gaps in the hand-off contract caused
 preventable loops, split turns, silent stalls, or lost context:
 

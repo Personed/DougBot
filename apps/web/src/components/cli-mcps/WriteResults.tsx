@@ -1,6 +1,6 @@
-import type { CliMcpWriteView } from "@dougbot/client";
-import { CLI_MCP_ENGINE_NAMES } from "@dougbot/client/lib/cli-mcps";
-import { Chip } from "@dougbot/ui";
+import type { CliMcpWriteView } from "@talos/client";
+import { CLI_MCP_ENGINE_NAMES } from "@talos/client/lib/cli-mcps";
+import { Chip } from "@talos/ui";
 
 /** What a write did on each CLI: its name, done or not, and the computer's words when not. */
 export function WriteResults({

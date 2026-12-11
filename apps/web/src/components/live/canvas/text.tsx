@@ -1,5 +1,5 @@
-import type { PeerUser } from "@dougbot/live/awareness";
-import { type ShapeView, shapeTextFragment } from "@dougbot/live/canvas";
+import type { PeerUser } from "@talos/live/awareness";
+import { type ShapeView, shapeTextFragment } from "@talos/live/canvas";
 import { type CSSProperties, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { usePeerLooks } from "../peers";

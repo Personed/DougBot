@@ -1,5 +1,5 @@
-import type { ApprovalPortal, PortalCard, PortalCardInput } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, or, schema, sql } from "@dougbot/db";
+import type { ApprovalPortal, PortalCard, PortalCardInput } from "@talos/adapters";
+import { and, type Database, eq, inArray, or, schema, sql } from "@talos/db";
 
 const { artifacts, artifactVersions, issues, videoReviews, videoReviewVersions } = schema;
 

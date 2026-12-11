@@ -1,4 +1,4 @@
-import { endpointFailed } from "@dougbot/providers/catalog";
+import { endpointFailed } from "@talos/providers/catalog";
 import type { TFunction } from "i18next";
 import type { ApiClient } from "../api/client";
 import type {
@@ -198,7 +198,7 @@ export const RIGHT_HAND_DEFAULT = {
   appearance: { color: "teal", eyes: "happy", accessory: "headset" },
 } as const;
 
-/** Who the Doug is (DougBot: the team's CEO) is told only while it keeps that name: a renamed one has another story. */
+/** Who the Doug is (TALOS: the team's CEO) is told only while it keeps that name: a renamed one has another story. */
 export const tellsNameStory = (agent: Pick<Agent, "builtin" | "name"> | null | undefined) =>
   isRightHand(agent) && agent?.name === RIGHT_HAND_DEFAULT.name;
 
@@ -228,7 +228,7 @@ export async function finishOnboarding(api: ApiClient, orgId: string, holdBrand 
 
 /**
  * Whether its first-run card leads with the plan for this person (the card's plan row, `firstRunSteps`, ADR 0162):
- * the card still up, the workspace waiting for its first DougBot plan, and an owner who may pay. Here, apart from
+ * the card still up, the workspace waiting for its first TALOS plan, and an owner who may pay. Here, apart from
  * the card's rows, for the hold's banner, which every page loads.
  */
 export const leadsWithPlan = (

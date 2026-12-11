@@ -1,5 +1,5 @@
-import { and, asc, type Database, type Executor, eq, inArray, isNull, schema } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, schema } from "@talos/db";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { getAgent } from "./agents";
 import { managesAgent, REACH_COLUMNS } from "./audience";
 import { recordAudit } from "./audit";

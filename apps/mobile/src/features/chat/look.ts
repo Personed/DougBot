@@ -5,8 +5,8 @@ import {
   chatLookOf,
   facesShown,
   textSizeOf,
-} from "@dougbot/client/lib/chat-look";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/chat-look";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { type LayoutChangeEvent, StyleSheet, useWindowDimensions } from "react-native";
 import { useOrg } from "@/providers/org";

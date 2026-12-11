@@ -1,10 +1,11 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
 import {
   abandonComposioOAuth,
   composioConnectorsOf,
   composioUsageOf,
   withComposio,
-} from "@dougbot/engine/connectors/composio";
+} from "@talos/engine/connectors/composio";
 import {
   type ConnectorDeps,
   completeOAuth,
@@ -19,10 +20,10 @@ import {
   revokeAtProvider,
   revokeConnection,
   startOAuth,
-} from "@dougbot/engine/connectors/connections";
-import { acceptCustomSuggestion, isCustom, syncCustomTools } from "@dougbot/engine/connectors/custom";
-import { connectorListing } from "@dougbot/engine/connectors/listing";
-import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
+} from "@talos/engine/connectors/connections";
+import { acceptCustomSuggestion, isCustom, syncCustomTools } from "@talos/engine/connectors/custom";
+import { connectorListing } from "@talos/engine/connectors/listing";
+import { connectOverHttp } from "@talos/engine/connectors/mcp";
 import {
   appOAuthRedirect,
   desktopOAuthRedirect,
@@ -31,20 +32,19 @@ import {
   isDesktopReturn,
   isPasteReturn,
   pasteReturnPath,
-} from "@dougbot/engine/connectors/oauth-return";
+} from "@talos/engine/connectors/oauth-return";
 import {
   agentScopesFor,
   connectionFor,
   personalAgents,
   takeConnectionOffAgent,
-} from "@dougbot/engine/connectors/personal";
-import { presetForServer } from "@dougbot/engine/connectors/presets";
-import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
-import { uninstallInstallation } from "@dougbot/engine/git/github-app";
-import { listGitHubAppInstallations } from "@dougbot/engine/git/github-app-installs";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
-import { BUILTIN_SCOPES, setAgentScopes } from "@dougbot/engine/tools/scopes";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/connectors/personal";
+import { presetForServer } from "@talos/engine/connectors/presets";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { uninstallInstallation } from "@talos/engine/git/github-app";
+import { listGitHubAppInstallations } from "@talos/engine/git/github-app-installs";
+import { isAgentesCloud } from "@talos/engine/telemetry";
+import { BUILTIN_SCOPES, setAgentScopes } from "@talos/engine/tools/scopes";
 import { sessionUser } from "../../auth";
 import { isExpectedError } from "../../http/errors";
 import { githubAccess } from "../github-app";
@@ -142,7 +142,7 @@ const CatalogEntry = z
       description: "Optional OAuth permission bundles enabled on this server (`google-workspace`).",
     }),
     soon: z.boolean().openapi({
-      description: "A one-click server whose vendor hasn't approved DougBot yet: listed, not connectable.",
+      description: "A one-click server whose vendor hasn't approved TALOS yet: listed, not connectable.",
     }),
     needsApp: z.boolean().optional().openapi({
       description:
@@ -203,8 +203,7 @@ export function connectorRoutes(deps: AppDeps) {
       path: "/connectors/catalog",
       tags,
       security,
-      summary:
-        "Connectors DougBot knows (ours and one-click MCP servers), their scopes and tools; plus built-in scopes",
+      summary: "Connectors TALOS knows (ours and one-click MCP servers), their scopes and tools; plus built-in scopes",
       responses: {
         200: json(z.object({ connectors: z.array(CatalogEntry), builtinScopes: z.array(ScopeInfo) })),
         401: errors[401],

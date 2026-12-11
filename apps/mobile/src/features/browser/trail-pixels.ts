@@ -1,10 +1,10 @@
-import type { BrowserTrailKind } from "@dougbot/client";
-import { type AgentColorName, bodyTones, gradientOf, mixHex } from "@dougbot/ui/agent/engine";
+import type { BrowserTrailKind } from "@talos/client";
+import { type AgentColorName, bodyTones, gradientOf, mixHex } from "@talos/ui/agent/engine";
 import type { CellRun } from "../../computer/cells";
 
 /**
  * The pixels of the card after an agent's run in its browser or on its desktop, the web's drawings
- * (`RunPixels.tsx` in `@dougbot/ui`: `BrowserStrip`, `BrowserMark`, `SkyStrip`, `PageSilhouette`) as cell
+ * (`RunPixels.tsx` in `@talos/ui`: `BrowserStrip`, `BrowserMark`, `SkyStrip`, `PageSilhouette`) as cell
  * lists a Skia canvas replays (./TrailPixels.tsx). Same grid, tones and Bayer order as the web, so both apps
  * draw the same picture. Pure TypeScript: no React Native, no Skia, so it runs in `bun test`.
  */

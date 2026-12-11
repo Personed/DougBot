@@ -1,4 +1,4 @@
-import { authConfigQuery, meQuery } from "@dougbot/client/boot";
+import { authConfigQuery, meQuery } from "@talos/client/boot";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { landingIn, showsCompanyRequests } from "@/app/guards";
 import { inDesktopApp } from "@/lib/desktop-env";

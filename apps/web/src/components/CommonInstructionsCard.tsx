@@ -1,6 +1,6 @@
-import { useCommonInstructions, useSetCommonInstructions } from "@dougbot/client";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { can } from "@dougbot/client/lib/permissions";
+import { useCommonInstructions, useSetCommonInstructions } from "@talos/client";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { can } from "@talos/client/lib/permissions";
 import {
   Button,
   Card,
@@ -13,7 +13,7 @@ import {
   overLimit,
   SettingNote,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

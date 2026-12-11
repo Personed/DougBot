@@ -9,14 +9,14 @@ import {
   usePeople,
   useRemoveMember,
   useRoles,
-} from "@dougbot/client";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { errorText, knownErrorText } from "@dougbot/client/lib/errors";
-import { namesText } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { removalLines } from "@dougbot/client/lib/removal";
-import { isBelow, leaves, removes } from "@dougbot/client/lib/roles";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client";
+import { settingsFrozen } from "@talos/client/lib/deletion";
+import { errorText, knownErrorText } from "@talos/client/lib/errors";
+import { namesText } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { removalLines } from "@talos/client/lib/removal";
+import { isBelow, leaves, removes } from "@talos/client/lib/roles";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, StyleSheet, View } from "react-native";

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createFakePushSender } from "@dougbot/adapters";
-import { loadConfig } from "@dougbot/config";
+import { createFakePushSender } from "@talos/adapters";
+import { loadConfig } from "@talos/config";
 import {
   apnsKeyGaps,
   apnsKeyOf,
@@ -10,7 +10,7 @@ import {
   relayServeSender,
 } from "../src/push-senders";
 
-const base = { DATABASE_URL: "sqlite:////tmp/dougbot-config-test.db", AGENTES_SECRET: "s".repeat(48) };
+const base = { DATABASE_URL: "sqlite:////tmp/talos-config-test.db", AGENTES_SECRET: "s".repeat(48) };
 const config = (env: Record<string, string> = {}) => loadConfig({ ...base, ...env });
 
 describe("phone push without the Apple key (ADR 0178)", () => {
@@ -35,7 +35,7 @@ describe("phone push without the Apple key (ADR 0178)", () => {
   });
 
   test("auto on the server that is the relay: a platform without credentials is off, never a call to itself", () => {
-    const c = config({ PUBLIC_URL: "https://dougbot.app" });
+    const c = config({ PUBLIC_URL: "https://talos.app" });
     expect(relayIsThisServer(c)).toBe(true);
     expect(phonePushMode(c, null)).toBe("off");
     expect(phonePushMode(c, createFakePushSender())).toBe("direct");

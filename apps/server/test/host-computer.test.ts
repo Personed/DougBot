@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { ConfigError, testConfig } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
-import { authenticateMachine, retireHostTokens } from "@dougbot/engine";
+import { ConfigError, testConfig } from "@talos/config";
+import { eq, schema } from "@talos/db";
+import { authenticateMachine, retireHostTokens } from "@talos/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 const TOKEN = "host-computer-token-".padEnd(48, "h");

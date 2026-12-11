@@ -1,13 +1,13 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 /**
- * DougBot's Expo config (the fork of agentes.chat by Codari Global, LLC, AGPL-3.0; identity in
- * identidade/dougbot-identidade). The app's Expo config. Builds: the "Android build" and "iOS build" workflows on GitHub Actions, or EAS (see
+ * TALOS's Expo config (the fork of agentes.chat by Codari Global, LLC, AGPL-3.0; identity in
+ * identidade/talos-identidade). The app's Expo config. Builds: the "Android build" and "iOS build" workflows on GitHub Actions, or EAS (see
  * README.md). The native projects are made from this file by `expo prebuild` and never committed.
- * - `EXPO_PUBLIC_API_URL`: the server the app talks to by default (production: https://dougbot.app); people
+ * - `EXPO_PUBLIC_API_URL`: the server the app talks to by default (production: https://talos.app); people
  *   can pick their own.
  * - `EAS_PROJECT_ID`: the EAS project (the iPhone's Expo push tokens need it). Not set here on purpose: `eas init`
- *   creates the owner's own project on expo.dev and writes its id below (`DOUGBOT_EAS_PROJECT_ID`), or the build's
+ *   creates the owner's own project on expo.dev and writes its id below (`TALOS_EAS_PROJECT_ID`), or the build's
  *   environment gives it. Never upstream's project.
  * - `APP_VARIANT`: "development" | "preview" | "production" (from eas.json or the workflow), so the three install
  *   side by side.
@@ -21,16 +21,16 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * (the SDK 58 config type no longer has it). Edge-to-edge on Android is likewise always on.
  */
 const variant = process.env.APP_VARIANT ?? "production";
-const prancha = process.env.DOUGBOT_PRANCHA === "1";
+const prancha = process.env.TALOS_PRANCHA === "1";
 const suffix = variant === "production" ? "" : `.${variant}`;
 // The lock screen's extensions (docs/adr/doug-0021-lock-screen.md): the Live Activity's widget and the notification service
 // extension. Off until their identifiers exist on the Apple team (see `plugins`), and `NSSupportsLiveActivities` is declared
 // only with them: an app that says it starts Live Activities but ships no widget for them is declaring what it can't do.
-const appleTargets = process.env.DOUGBOT_APPLE_TARGETS === "1";
+const appleTargets = process.env.TALOS_APPLE_TARGETS === "1";
 // The app in CarPlay (docs/adr/doug-0130-carplay-voice.md). Off until Apple gives the team the entitlement: with it on, a
 // device build asks for a provisioning profile that has it.
-const carPlay = process.env.DOUGBOT_CARPLAY === "1";
-const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "https://dougbot.app";
+const carPlay = process.env.TALOS_CARPLAY === "1";
+const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "https://talos.app";
 // Links to this host open the app (universal links / App Links); the server publishes the matching /.well-known
 // files (apps/server/src/app-links.ts).
 const linkHost = new URL(apiUrl).host;
@@ -175,14 +175,14 @@ export const APP_LINK_PATTERNS = [
   "/org/*/settings/computers/*",
   "/org/*/settings/devices/*",
 ];
-// DougBot's EAS project on expo.dev (not a secret: it only names the project). Empty until the owner runs `eas init`
+// TALOS's EAS project on expo.dev (not a secret: it only names the project). Empty until the owner runs `eas init`
 // (TESTFLIGHT.md), which fills it in; `EAS_PROJECT_ID` in the environment wins.
-const DOUGBOT_EAS_PROJECT_ID = "da14fac0-0136-48a5-a4ab-f59280bf25d6";
-const projectId = process.env.EAS_PROJECT_ID || DOUGBOT_EAS_PROJECT_ID || undefined;
+const TALOS_EAS_PROJECT_ID = "da14fac0-0136-48a5-a4ab-f59280bf25d6";
+const projectId = process.env.EAS_PROJECT_ID || TALOS_EAS_PROJECT_ID || undefined;
 /** The app's name on the home screen and in the stores. */
-const APP_NAME = "DougBot";
-// The bundle id / package: app.dougbot (the dougbot.app domain, reversed), with .preview and .development side by side.
-const BUNDLE_ID = `app.dougbot${suffix}`;
+const APP_NAME = "TALOS";
+// The bundle id / package: app.talos (the talos.app domain, reversed), with .preview and .development side by side.
+const BUNDLE_ID = `app.talos${suffix}`;
 // expo-image-picker and expo-camera both set iOS's camera text: one text for both uses (pt-BR and the other languages
 // in assets/locales/*.json win on phones in those languages).
 const CAMERA_USE = "To take pictures for your conversations and your agents' photos, and to scan QR codes.";
@@ -209,11 +209,11 @@ export const LEGACY_REDIRECTS = [
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: variant === "production" ? APP_NAME : `${APP_NAME} ${variant}`,
-  slug: "dougbot",
-  // `dougbot://` is the app's own; `agenteschat://` stays as a second scheme because the server trusts it for the app's
+  slug: "talos",
+  // `talos://` is the app's own; `agenteschat://` stays as a second scheme because the server trusts it for the app's
   // sign-in, OAuth returns and the "open on the phone" QR codes (apps/server/src/auth.ts `APP_SCHEME`,
   // packages/engine/src/connectors/oauth-return.ts, packages/client/src/lib/server.ts).
-  scheme: ["dougbot", "agenteschat"],
+  scheme: ["talos", "agenteschat"],
   // The store version: bumped past 1.0.0 after 1.0 was approved on the App Store. `runtimeVersion` follows it, so an update over the air only reaches
   // builds of the same version.
   version: "1.0.1",
@@ -245,7 +245,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Live Activities (docs/adr/doug-0021-lock-screen.md): an agent at work on the lock screen and in the Dynamic
     // Island, updated by the server through APNs; frequent updates, as a run moves every few seconds.
     infoPlist: {
-      // Dark icons stay legible against the bright #B8FA32 launch screen before JS mounts; <StatusBar> adapts afterwards.
+      // Dark icons stay legible against the bright #D97706 launch screen before JS mounts; <StatusBar> adapts afterwards.
       UIStatusBarStyle: "UIStatusBarStyleDarkContent",
       ITSAppUsesNonExemptEncryption: false,
       UIBackgroundModes: ["audio"],
@@ -270,7 +270,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundImage: "./assets/images/adaptive-icon-background.png",
       monochromeImage: "./assets/images/adaptive-icon-monochrome.png",
       // The glass's own green, under its picture.
-      backgroundColor: "#9CFA05",
+      backgroundColor: "#D97706",
     },
     predictiveBackGestureEnabled: false,
     // Never read the phone's photos or play in the background: the image picker is Android's photo picker, Salvar em
@@ -299,7 +299,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   },
   // Native permission texts (the OS shows them before the app's i18n runs). Only ready languages
-  // (@dougbot/i18n/locale), here and in `supportedLocales`: the stores list these as the app's languages.
+  // (@talos/i18n/locale), here and in `supportedLocales`: the stores list these as the app's languages.
   locales: {
     en: "./assets/locales/en.json",
     "pt-BR": "./assets/locales/pt-BR.json",
@@ -317,7 +317,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ru: "./assets/locales/ru.json",
   },
   plugins: [
-    // `DOUGBOT_PRANCHA=1 expo start --web`: the visual board (`prancha/`, the app's own components with sample data,
+    // `TALOS_PRANCHA=1 expo start --web`: the visual board (`prancha/`, the app's own components with sample data,
     // for the Q&A in a browser). Never in a build.
     ["expo-router", { redirects: LEGACY_REDIRECTS, ...(prancha ? { root: "./prancha" } : {}) }],
     ["expo-screen-orientation", { initialOrientation: "PORTRAIT_UP" }],
@@ -336,12 +336,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "expo-splash-screen",
       {
         // The first frame of the animated splash (src/features/launch/LaunchSplash.tsx): glossy black Doug head
-        // at `SPLASH_HEAD` (88 pt) on the Vidro Lima curtain (`#B8FA32`) in both themes, so the hand-over has zero cut.
+        // at `SPLASH_HEAD` (88 pt) on the Vidro Lima curtain (`#D97706`) in both themes, so the hand-over has zero cut.
         image: "./assets/images/splash-icon.png",
         imageWidth: 88,
         resizeMode: "contain",
-        backgroundColor: "#B8FA32",
-        dark: { image: "./assets/images/splash-icon.png", backgroundColor: "#B8FA32" },
+        backgroundColor: "#D97706",
+        dark: { image: "./assets/images/splash-icon.png", backgroundColor: "#D97706" },
       },
     ],
     [
@@ -352,7 +352,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "expo-notifications",
       {
         icon: "./assets/images/notification-icon.png",
-        color: "#9CFA05",
+        color: "#D97706",
       },
     ],
     // Android release builds signed with the upload key from the environment (the Android build workflow).
@@ -403,7 +403,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       // extension takes the app's name and shares its URL scheme; it reaches phones only with a new native build.
       "expo-share-intent",
       {
-        // "Doug", not the app's name: the extension's target is named from it, and two targets both called "DougBot"
+        // "Doug", not the app's name: the extension's target is named from it, and two targets both called "TALOS"
         // made EAS sign the app with the extension's provisioning profile.
         iosShareExtensionName: variant === "production" ? "Doug" : `Doug ${variant}`,
         iosActivationRules: {
@@ -421,10 +421,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // The lock screen (docs/adr/doug-0021-lock-screen.md): the Live Activity's widget extension (targets/live-activity)
     // and the notification service extension that registers a live block's buttons (targets/notification-service),
     // signed with the app's team and listed for EAS's credentials like the share extension. Their plugin,
-    // "@bacons/apple-targets", stays off until app.dougbot.notice and app.dougbot.live exist on the Apple team:
+    // "@bacons/apple-targets", stays off until app.talos.notice and app.talos.live exist on the Apple team:
     // the App Store Connect key can't register an identifier, and EAS stops the whole build on it. Turned on by
-    // `DOUGBOT_APPLE_TARGETS=1`, which also declares `NSSupportsLiveActivities`.
-    // CarPlay: the car's scene, its entitlement and its Swift, all of it only with `DOUGBOT_CARPLAY=1`.
+    // `TALOS_APPLE_TARGETS=1`, which also declares `NSSupportsLiveActivities`.
+    // CarPlay: the car's scene, its entitlement and its Swift, all of it only with `TALOS_CARPLAY=1`.
     ...(carPlay ? ["./plugins/with-carplay"] : []),
     ...(appleTargets ? ["@bacons/apple-targets" as const] : []),
     [

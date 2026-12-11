@@ -1,5 +1,5 @@
-import type { BlobStoreResolver, PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { BlobStoreResolver, PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
 import type { AgentDeletionDeps } from "./agent-deletion";
 import { ARTIFACT_TRASH_DAYS } from "./artifacts";
 import { recordAudit } from "./audit";

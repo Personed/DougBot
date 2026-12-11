@@ -1,16 +1,16 @@
-import type { AppNotification } from "@dougbot/client";
-import { useApprovals, useChannels, useNotificationAction, useNotificationReply } from "@dougbot/client";
-import { approvalTitle } from "@dougbot/client/lib/approval-words";
-import { type IslandItem, islandLead, noticeLine } from "@dougbot/client/lib/island";
-import { mediaWord } from "@dougbot/client/lib/media";
+import type { AppNotification } from "@talos/client";
+import { useApprovals, useChannels, useNotificationAction, useNotificationReply } from "@talos/client";
+import { approvalTitle } from "@talos/client/lib/approval-words";
+import { type IslandItem, islandLead, noticeLine } from "@talos/client/lib/island";
+import { mediaWord } from "@talos/client/lib/media";
 import {
   opensConnectAi,
   opensOnComputer,
   openTarget,
   quickReply,
   waitingCardOf,
-} from "@dougbot/client/lib/notifications";
-import { Button, CountBadge, cx, Icon, Kbd, Locked, prefersReducedMotion } from "@dougbot/ui";
+} from "@talos/client/lib/notifications";
+import { Button, CountBadge, cx, Icon, Kbd, Locked, prefersReducedMotion } from "@talos/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   type FormEvent,

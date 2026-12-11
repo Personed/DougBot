@@ -6,11 +6,11 @@ Pod::Spec.new do |s|
   s.summary        = 'An agent at work on the lock screen and in the Dynamic Island.'
   s.description    = s.summary
   s.license        = 'AGPL-3.0-only'
-  s.author         = 'DougBot'
-  s.homepage       = 'https://dougbot.app'
+  s.author         = 'TALOS'
+  s.homepage       = 'https://talos.app'
   s.platforms      = { :ios => '16.4' }
   s.swift_version  = '5.9'
-  s.source         = { git: 'https://github.com/DougBotAPP/dougbot.git' }
+  s.source         = { git: 'https://github.com/TALOSAPP/talos.git' }
   s.static_framework = true
   s.frameworks     = 'ActivityKit'
 

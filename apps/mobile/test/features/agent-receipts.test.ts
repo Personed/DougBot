@@ -8,8 +8,8 @@ import {
   type ReceiptsState,
   receiptView,
   seedReceipt,
-} from "@dougbot/client";
-import { deciderOf } from "@dougbot/client/lib/routing";
+} from "@talos/client";
+import { deciderOf } from "@talos/client/lib/routing";
 import {
   keepsLine,
   keptLine,

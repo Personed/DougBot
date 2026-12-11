@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { sectorFolders, sectorTab } from "@dougbot/client/lib/lab-list";
-import { movePin, pinnedOrder } from "@dougbot/client/lib/sidebar-view";
+import { sectorFolders, sectorTab } from "@talos/client/lib/lab-list";
+import { movePin, pinnedOrder } from "@talos/client/lib/sidebar-view";
 import { labHome, pinStep, withoutPinnedLab } from "../../src/features/chats/lab-list";
 import type { ConversationRow } from "../../src/features/chats/logic";
 import {

@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
-import type { RateLimiter } from "@dougbot/adapters";
-import { type Database, type Executor, eq, schema, sql } from "@dougbot/db";
+import type { RateLimiter } from "@talos/adapters";
+import { type Database, type Executor, eq, schema, sql } from "@talos/db";
 import { sha256 } from "./crypto";
 import { type EmailLocale, type EmailTemplate, emailLocale, queueEmail } from "./email";
 import { ConflictError, ForbiddenError, TooManyError, ValidationError } from "./errors";

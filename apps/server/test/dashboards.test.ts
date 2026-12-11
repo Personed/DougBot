@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { orgTopic, userTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { insertMessage, notify, proposeDashboardAudience } from "@dougbot/engine";
+import { orgTopic, userTopic } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { insertMessage, notify, proposeDashboardAudience } from "@talos/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** The boards and widgets routes (ADR 0135): who sees and changes what, and what each route answers. */

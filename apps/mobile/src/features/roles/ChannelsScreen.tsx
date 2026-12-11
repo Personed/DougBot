@@ -1,10 +1,10 @@
-import type { Channel, ChannelInput, OrgRole } from "@dougbot/client";
-import { channelMembersQuery, keys, useApi, useChannelCategories, useChannels } from "@dougbot/client";
-import { sameList } from "@dougbot/client/lib/agent-edit";
-import { accessOf } from "@dougbot/client/lib/channel-access";
-import { errorText } from "@dougbot/client/lib/errors";
-import { managesChannel } from "@dougbot/client/lib/permissions";
-import { channelLeavers, isEveryone, roleLock, roleName, sortRoles } from "@dougbot/client/lib/roles";
+import type { Channel, ChannelInput, OrgRole } from "@talos/client";
+import { channelMembersQuery, keys, useApi, useChannelCategories, useChannels } from "@talos/client";
+import { sameList } from "@talos/client/lib/agent-edit";
+import { accessOf } from "@talos/client/lib/channel-access";
+import { errorText } from "@talos/client/lib/errors";
+import { managesChannel } from "@talos/client/lib/permissions";
+import { channelLeavers, isEveryone, roleLock, roleName, sortRoles } from "@talos/client/lib/roles";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

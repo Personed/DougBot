@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
@@ -16,15 +16,15 @@ const scores = sqliteTable("compat_scores", {
 
 describe("embedded SQLite PostgreSQL compatibility", () => {
   test("database URLs round-trip POSIX and Windows file paths", () => {
-    expect(sqliteFolder(sqliteUrl("/tmp/dougbot.db"))).toBe("/tmp/dougbot.db");
-    expect(sqliteFolder(sqliteUrl("C:\\Users\\ana\\data\\dougbot.db"))).toBe("C:/Users/ana/data/dougbot.db");
+    expect(sqliteFolder(sqliteUrl("/tmp/talos.db"))).toBe("/tmp/talos.db");
+    expect(sqliteFolder(sqliteUrl("C:\\Users\\ana\\data\\talos.db"))).toBe("C:/Users/ana/data/talos.db");
   });
 
   test("a file database opens again after its compatibility catalog exists", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "dougbot-sqlite-reopen-"));
+    const dir = mkdtempSync(join(tmpdir(), "talos-sqlite-reopen-"));
     try {
       for (let open = 0; open < 2; open++) {
-        const handle = openSqliteDatabase(join(dir, "dougbot.db"));
+        const handle = openSqliteDatabase(join(dir, "talos.db"));
         await handle.close();
       }
     } finally {
@@ -32,10 +32,30 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
     }
   });
 
-  test("transaction ids reopen past stored operator events", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "dougbot-sqlite-xact-"));
+  test("an existing dougbot.db is adopted as talos.db before a new empty database is created", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "talos-sqlite-adopt-"));
     try {
-      const file = join(dir, "dougbot.db");
+      const legacyFile = join(dir, "dougbot.db");
+      const legacy = openSqliteDatabase(legacyFile);
+      legacy.sqlite.exec("create table kept (value text); insert into kept values ('still here')");
+      await legacy.close();
+
+      const adopted = openSqliteDatabase(join(dir, "talos.db"));
+      try {
+        expect(existsSync(legacyFile)).toBe(false);
+        expect(adopted.sqlite.query("select value from kept").get()).toEqual({ value: "still here" });
+      } finally {
+        await adopted.close();
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("transaction ids reopen past stored operator events", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "talos-sqlite-xact-"));
+    try {
+      const file = join(dir, "talos.db");
       let handle = openSqliteDatabase(file);
       handle.sqlite.exec("create table operator_events (xact_id integer)");
       handle.sqlite.exec("insert into operator_events values (10)");

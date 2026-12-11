@@ -1,9 +1,9 @@
-import { type ArtifactSharing, useArtifact, useRoles, useSetArtifactSharing } from "@dougbot/client";
-import { CONVERSATION_ONLY, livesInPrivate, toggledSharing } from "@dougbot/client/lib/drive";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames } from "@dougbot/client/lib/format";
-import { filePath } from "@dougbot/client/lib/message-links";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
+import { type ArtifactSharing, useArtifact, useRoles, useSetArtifactSharing } from "@talos/client";
+import { CONVERSATION_ONLY, livesInPrivate, toggledSharing } from "@talos/client/lib/drive";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames } from "@talos/client/lib/format";
+import { filePath } from "@talos/client/lib/message-links";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";

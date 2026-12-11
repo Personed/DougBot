@@ -1,6 +1,6 @@
-import { useInstinctMode, useSetInstinctMode } from "@dougbot/client";
-import { centsOf, reaisOf } from "@dougbot/client/lib/instinct";
-import { can } from "@dougbot/client/lib/permissions";
+import { useInstinctMode, useSetInstinctMode } from "@talos/client";
+import { centsOf, reaisOf } from "@talos/client/lib/instinct";
+import { can } from "@talos/client/lib/permissions";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput } from "react-native";

@@ -1,4 +1,4 @@
-import type { MeetingCalendarProvider, MeetingSummaryTemplateId, UpcomingMeetingItem } from "@dougbot/client";
+import type { MeetingCalendarProvider, MeetingSummaryTemplateId, UpcomingMeetingItem } from "@talos/client";
 import type { TFunction } from "i18next";
 
 /** Words and formats shared by the Meetings hub's tabs (docs/adr/doug-0127-meetings-hub.md). */

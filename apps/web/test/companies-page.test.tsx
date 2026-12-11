@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { isStrictEmail } from "@dougbot/client/lib/text";
+import { isStrictEmail } from "@talos/client/lib/text";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -105,20 +105,20 @@ describe("the landing and its waiting list", () => {
         expect(screen().getAllByText(name).length).toBeGreaterThan(0);
       // Whoever runs a server of their own finds the one-line install, the code on GitHub, the docs and the team.
       const own = document.querySelector("#instalar") as HTMLElement;
-      expect(own.querySelector("pre")?.textContent).toBe("curl -fsSL https://dougbot.app/install | sh");
+      expect(own.querySelector("pre")?.textContent).toBe("curl -fsSL https://talos.app/install | sh");
       expect([...own.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
-        "https://github.com/DougBotAPP/DougBot",
-        "https://apps.apple.com/us/app/dougbot/id6834280635",
+        "https://github.com/TALOSAPP/TALOS",
+        "https://apps.apple.com/us/app/talos/id6834280635",
         "/docs",
         "/docs/install-on-a-server",
-        "mailto:dev@dougbot.app",
+        "mailto:dev@talos.app",
       ]);
       // The hero leads to the implementation list and GitHub (no "Instalar grátis" CTA in hero, PR #443); nav links to #instalar.
       expect(screen().getByRole("link", { name: "Implementar na minha empresa" }).getAttribute("href")).toBe("#lista");
       expect(screen().queryByRole("link", { name: /Instalar grátis/ })).toBeNull();
       expect(screen().getByRole("link", { name: "Instalar" }).getAttribute("href")).toBe("#instalar");
-      for (const link of screen().getAllByRole("link", { name: "DougBot no GitHub (abre em outra aba)" })) {
-        expect(link.getAttribute("href")).toBe("https://github.com/DougBotAPP/DougBot");
+      for (const link of screen().getAllByRole("link", { name: "TALOS no GitHub (abre em outra aba)" })) {
+        expect(link.getAttribute("href")).toBe("https://github.com/TALOSAPP/TALOS");
         expect(link.getAttribute("target")).toBe("_blank");
       }
       await typeEmail("ana@aurora.com");

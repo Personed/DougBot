@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
 import type { BrainKind, SteerMessage, SteerReply } from "./brains/types";
 import { attachedLine, taskNotice } from "./context";
 import { publishChannelEvent } from "./events";
@@ -119,9 +119,9 @@ export function answerNoTurn(pubsub: PubSub, runId: string): () => void {
 /** A message taken from the inbox, as the run reads it. */
 export interface SteeredText {
   id: string;
-  /** Text sent to the model (may carry `<dougbot_steer>` framing or Claude teammate framing). */
+  /** Text sent to the model (may carry `<talos_steer>` framing or Claude teammate framing). */
   text: string;
-  /** Plain line without `<dougbot_steer>`, kept for `transcript.request` (`widenRequest`) and summaries. */
+  /** Plain line without `<talos_steer>`, kept for `transcript.request` (`widenRequest`) and summaries. */
   rawText: string;
   /** True for non-person messages (teammates, routines, notices): waits for running tools and never preempts. */
   waitsForRunningTools: boolean;
@@ -139,7 +139,7 @@ export const PASSED_ON_NOTE =
 /**
  * Messages people (or events) sent while the run worked, oldest first, as the
  * agent reads them: "[New message from Ada, while you were working]: …", or
- * the notice a task or event carries, framed with `<dougbot_steer>` where appropriate
+ * the notice a task or event carries, framed with `<talos_steer>` where appropriate
  * (docs/adr/doug-0091-steer-like-lab.md). Deleted ones are left out. `beforeStart`:
  * read before its first model call (the rest of a burst, `waitForBurst`), they
  * are plain conversation lines, "[Ada]: …", part of the same request. `workId`:
@@ -262,7 +262,7 @@ export interface LiveSteeringHooks {
   take(): Promise<string[]>;
   /** The background work the run is now (`renderSteered`): it may move there mid-turn. */
   workId?(): string | null;
-  /** The brain running the current turn (controls `<dougbot_steer>` and teammate framing). */
+  /** The brain running the current turn (controls `<talos_steer>` and teammate framing). */
   brain?(): BrainKind;
   /** Handed to the turn (not read yet): a "stop and send" for them has nothing more to do. */
   onHanded?(ids: string[]): void;

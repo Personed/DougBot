@@ -6,8 +6,8 @@ const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", pa
 
 /*
  * The iPhone QA of 6 December 2026: a PDF card read "Carregando" for minutes and a tap did nothing, and #general showed
- * Bia's initial "B" as its face. The rules are shared with the web (`@dougbot/client/lib/preview-wait`,
- * `@dougbot/client/lib/group-faces`, tested in packages/client); this holds the phone to them.
+ * Bia's initial "B" as its face. The rules are shared with the web (`@talos/client/lib/preview-wait`,
+ * `@talos/client/lib/group-faces`, tested in packages/client); this holds the phone to them.
  */
 describe("a file's preview gives way to the file's row", () => {
   test("a message's file tile: tappable while it loads, the file's row past the wait or on a failure", () => {

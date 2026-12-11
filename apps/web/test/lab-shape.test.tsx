@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AiAccounts, AppNotification, PlanUsage } from "@dougbot/client";
+import type { AiAccounts, AppNotification, PlanUsage } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";
 import {
@@ -113,7 +113,7 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
   };
 
   test("Novidades under …: a dot until opened, a side panel in people's words, never a chat message (doug-0166)", async () => {
-    localStorage.removeItem("dougbot.updates.seen");
+    localStorage.removeItem("talos.updates.seen");
     await go("home");
     const dot = () => document.querySelector("nav.lab-rail .lab-rail__button:not(a) .lab-rail__dot");
     expect(dot()).toBeTruthy();
@@ -135,7 +135,7 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
     await act(async () => scrim?.click());
     await settle(2);
     expect(screen().queryByRole("complementary", { name: "Novidades" })).toBeNull();
-    localStorage.removeItem("dougbot.updates.seen");
+    localStorage.removeItem("talos.updates.seen");
   });
 
   test("Personalizar a barra lateral: Drive on the bar, Marketplace under …, saved for the person", async () => {
@@ -565,7 +565,7 @@ describe("Home", () => {
   test("renders Meu Mural Clean with greeting, personalize menu, and Esperando você", async () => {
     await go("home");
     expect(document.querySelector(".lab-home")).toBeTruthy();
-    expect(screen().getByRole("heading", { level: 1, name: /^(Bom dia|Boa tarde|Boa noite), Walter$/ })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1, name: "TALOS Command Center" })).toBeTruthy();
     expect(screen().getByRole("button", { name: "Personalizar" })).toBeTruthy();
     expect(screen().getByRole("region", { name: "Esperando você" })).toBeTruthy();
   });

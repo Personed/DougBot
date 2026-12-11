@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ptBR } from "@dougbot/i18n";
+import { ptBR } from "@talos/i18n";
 import i18next from "i18next";
 import type { WorkView } from "../src/api/types";
 import { workCard, workLine } from "../src/lib/long-work";

@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/db",
+  "name": "@talos/db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "generate": "drizzle-kit generate --name"
   },
   "dependencies": {
-    "@dougbot/config": "workspace:*",
+    "@talos/config": "workspace:*",
     "drizzle-orm": "^0.45.3"
   },
   "devDependencies": {

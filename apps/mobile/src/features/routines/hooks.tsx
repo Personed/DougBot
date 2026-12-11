@@ -5,13 +5,13 @@ import {
   useDms,
   useMailAccounts,
   useRoutineAction,
-} from "@dougbot/client";
-import { cronSentence } from "@dougbot/client/lib/cron-words";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { relativeTime, toYmd, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { type RoutineFix, routineChannelOf, runPixels, type Words } from "@dougbot/client/lib/routine-view";
-import { browserTimezone, onceParts, routineHookUrl, timezoneName } from "@dougbot/client/lib/routines";
+} from "@talos/client";
+import { cronSentence } from "@talos/client/lib/cron-words";
+import { knownErrorText } from "@talos/client/lib/errors";
+import { relativeTime, toYmd, whenAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { type RoutineFix, routineChannelOf, runPixels, type Words } from "@talos/client/lib/routine-view";
+import { browserTimezone, onceParts, routineHookUrl, timezoneName } from "@talos/client/lib/routines";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActionSheetIOS, Alert, Platform } from "react-native";

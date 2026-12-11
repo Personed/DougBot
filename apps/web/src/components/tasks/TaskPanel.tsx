@@ -1,18 +1,11 @@
-import type { EndedTask, ManagedTask } from "@dougbot/client";
-import { TASK_MANAGER_POLL_MS, useTaskSteps } from "@dougbot/client";
-import { type Activity, activityVerb, toolActivity } from "@dougbot/client/lib/activity";
-import { capitalize } from "@dougbot/client/lib/format";
-import { stopLine, stopperOf } from "@dougbot/client/lib/notices";
-import {
-  delegationText,
-  endedState,
-  taskPlace,
-  taskState,
-  taskTime,
-  taskTitle,
-} from "@dougbot/client/lib/task-manager";
-import { formatDuration } from "@dougbot/client/lib/work";
-import { Button, Chip, GroupHeading, PixelStop } from "@dougbot/ui";
+import type { EndedTask, ManagedTask } from "@talos/client";
+import { TASK_MANAGER_POLL_MS, useTaskSteps } from "@talos/client";
+import { type Activity, activityVerb, toolActivity } from "@talos/client/lib/activity";
+import { capitalize } from "@talos/client/lib/format";
+import { stopLine, stopperOf } from "@talos/client/lib/notices";
+import { delegationText, endedState, taskPlace, taskState, taskTime, taskTitle } from "@talos/client/lib/task-manager";
+import { formatDuration } from "@talos/client/lib/work";
+import { Button, Chip, GroupHeading, PixelStop } from "@talos/ui";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, AgentSpinner } from "@/components/AgentAvatar";

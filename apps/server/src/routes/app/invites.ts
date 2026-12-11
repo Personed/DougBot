@@ -1,13 +1,14 @@
-import { nameIsPassword } from "@dougbot/client/lib/text";
-import { inviteLinkToken, randomToken, sha256 } from "@dougbot/engine/crypto";
-import type { QueuedEmail } from "@dougbot/engine/email/delivery";
-import { CODE_LENGTH } from "@dougbot/engine/email-codes";
+import { createRoute, z } from "@hono/zod-openapi";
+import { nameIsPassword } from "@talos/client/lib/text";
+import { inviteLinkToken, randomToken, sha256 } from "@talos/engine/crypto";
+import type { QueuedEmail } from "@talos/engine/email/delivery";
+import { CODE_LENGTH } from "@talos/engine/email-codes";
 import {
   INVITE_CHOICES_MAX,
   INVITE_LINK_MAX_USES,
   INVITE_LINK_TTL_KEYS,
   neverExpires,
-} from "@dougbot/engine/invite-choices";
+} from "@talos/engine/invite-choices";
 import {
   approveJoinRequest,
   askToJoin,
@@ -29,9 +30,8 @@ import {
   sendJoinCode,
   suggestPerson,
   turnOffInviteLink,
-} from "@dougbot/engine/invite-requests";
-import { inviteLink, requestLocale } from "@dougbot/engine/organizations";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/invite-requests";
+import { inviteLink, requestLocale } from "@talos/engine/organizations";
 import { hashPassword, mintUserSignIn, NAME_IS_PASSWORD, NAME_IS_PASSWORD_MESSAGE, sessionUser } from "../../auth";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";

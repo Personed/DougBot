@@ -1,7 +1,8 @@
-import { connectorOAuthApps } from "@dougbot/config";
-import { composioConnectorsOf, withComposio } from "@dougbot/engine/connectors/composio";
-import { connectOverHttp } from "@dougbot/engine/connectors/mcp";
-import { runLocalAppRpc } from "@dougbot/engine/local-apps/rpc";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
+import { composioConnectorsOf, withComposio } from "@talos/engine/connectors/composio";
+import { connectOverHttp } from "@talos/engine/connectors/mcp";
+import { runLocalAppRpc } from "@talos/engine/local-apps/rpc";
 import {
   getLocalApp,
   getLocalAppDocument,
@@ -10,9 +11,8 @@ import {
   restoreStarterLocalApp,
   saveLocalApp,
   updateLocalApp,
-} from "@dougbot/engine/local-apps/service";
-import { LOCAL_APP_NAME_MAX } from "@dougbot/engine/local-apps/types";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/local-apps/service";
+import { LOCAL_APP_NAME_MAX } from "@talos/engine/local-apps/types";
 import type { Context } from "hono";
 import { apiError } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

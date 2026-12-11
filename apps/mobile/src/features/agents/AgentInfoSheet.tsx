@@ -7,11 +7,11 @@ import {
   useModels,
   useRoutines,
   useUpdateAgent,
-} from "@dougbot/client";
-import { canEditAudience, editsAgent, managesAgent, seesDetails } from "@dougbot/client/lib/audience";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { exactAi } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client";
+import { canEditAudience, editsAgent, managesAgent, seesDetails } from "@talos/client/lib/audience";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { exactAi } from "@talos/client/lib/simple-mode";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, TextInput, View } from "react-native";

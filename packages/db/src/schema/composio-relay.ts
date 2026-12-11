@@ -2,10 +2,10 @@ import { sql } from "drizzle-orm";
 import { check, date, index, integer, pgTable, primaryKey, text, timestamp, uuid } from "../sqlite-core";
 
 /**
- * DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md). On the server that runs it
- * (`COMPOSIO_RELAY_SERVE`, dougbot.app): the self-hosted installations that reach Composio through it, the Composio
+ * TALOS's connector relay (docs/adr/doug-0072-connectors-via-talos.md). On the server that runs it
+ * (`COMPOSIO_RELAY_SERVE`, talos.app): the self-hosted installations that reach Composio through it, the Composio
  * accounts and triggers each one made (so one installation never reads, runs or deletes another's), and what each
- * used per day, which DougBot pays. On every other server: what this installation got from the relay. None of these
+ * used per day, which TALOS pays. On every other server: what this installation got from the relay. None of these
  * is a tenant's, so no `org_id`. Created by the SQLite baseline (`packages/db/src/client.ts`), not by a numbered migration.
  */
 
@@ -64,7 +64,7 @@ export const composioRelayTriggers = pgTable(
   (t) => [index().on(t.installationId)],
 );
 
-/** What an installation asked of DougBot's Composio project, per UTC day and toolkit: DougBot's cost of it. */
+/** What an installation asked of TALOS's Composio project, per UTC day and toolkit: TALOS's cost of it. */
 export const composioRelayUsageDays = pgTable(
   "composio_relay_usage_days",
   {

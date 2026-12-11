@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { helpDocument } from "@dougbot/i18n/help";
+import { helpDocument } from "@talos/i18n/help";
 import { APP_TOOL_NAMES } from "../src/apps/tools";
 
 describe("the AI apps help page (ADR 0119)", () => {

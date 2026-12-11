@@ -1,7 +1,7 @@
-import { isPhoneCallActive, useApi, useEndPhoneCall, usePhoneCall, useTakeOverPhoneCall } from "@dougbot/client";
-import type { PhoneCallCard } from "@dougbot/client/lib/action-cards";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Icon } from "@dougbot/ui";
+import { isPhoneCallActive, useApi, useEndPhoneCall, usePhoneCall, useTakeOverPhoneCall } from "@talos/client";
+import type { PhoneCallCard } from "@talos/client/lib/action-cards";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Icon } from "@talos/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { openPhoneTakeoverLeg, type PhoneTakeoverLeg } from "@/live-voice/phone-takeover";

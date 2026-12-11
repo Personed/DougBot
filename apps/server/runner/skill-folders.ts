@@ -9,7 +9,7 @@ import {
   type ComputerSkillFolder,
   isComputerSkillFolder,
   type MachineReplies,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { RunnerError } from "./errors";
 
 /**

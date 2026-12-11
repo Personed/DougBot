@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { CLOUD_SERVER } from "@dougbot/client/lib/server";
+import { CLOUD_SERVER } from "@talos/client/lib/server";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
@@ -110,21 +110,21 @@ const switches = (el: HTMLElement) =>
       return on ? [[title, on]] : [];
     }),
   );
-const pairLink = (code: string) => `dougbot://pair?server=${encodeURIComponent(FAKE_SERVER)}&link=${code}`;
+const pairLink = (code: string) => `talos://pair?server=${encodeURIComponent(FAKE_SERVER)}&link=${code}`;
 const pairedWith = (store: DesktopStore, orgId: string) =>
   pairedHomes(store.getSnapshot()).some((h) => h.status?.org?.id === orgId);
 
 describe("pairing from the app", () => {
   test("a pair link as Rust hands it over: the server and the stored code", () => {
     expect(parsePairLink(pairLink("ABCDEFGH"))).toEqual({ server: FAKE_SERVER, code: "ABCDEFGH" });
-    expect(parsePairLink("agenteschat://pair/?link=abcd-efgh&server=https://dougbot.app")).toEqual({
+    expect(parsePairLink("agenteschat://pair/?link=abcd-efgh&server=https://talos.app")).toEqual({
       server: CLOUD_SERVER,
       code: "ABCDEFGH",
     });
     for (const bad of [
-      "agenteschat://connect?server=https%3A%2F%2Fdougbot.app",
+      "agenteschat://connect?server=https%3A%2F%2Ftalos.app",
       "agenteschat://pair?server=http%3A%2F%2Fagentes.example.com&link=ABCDEFGH",
-      "agenteschat://pair?server=https%3A%2F%2Fdougbot.app&link=ABCDEFG",
+      "agenteschat://pair?server=https%3A%2F%2Ftalos.app&link=ABCDEFG",
     ])
       expect(parsePairLink(bad)).toBeNull();
   });
@@ -192,7 +192,7 @@ describe("pairing from the app", () => {
         "Only if you want this Mac to do agents' work too. With Not now you still use Estúdio Norte here as usual.",
       );
       expect(rowOf(el, "Who can use it")?.querySelector('[role="combobox"]')?.textContent).toBe("Only me");
-      expect(rowOf(el, "Keep it ready: open DougBot at login")?.querySelector('[role="checkbox"]')).toBeTruthy();
+      expect(rowOf(el, "Keep it ready: open TALOS at login")?.querySelector('[role="checkbox"]')).toBeTruthy();
       expect(el.textContent).toContain("What agents can do here");
       expect(el.textContent).toContain("No folders of yours yet. Add them later in Preferences\u00a0›\u00a0Folders.");
       // Commands on; Claude Code, Codex and the browser as the other workspaces here have them.
@@ -245,7 +245,7 @@ describe("pairing from the app", () => {
       // No prompt asks for Full Disk Access: its button is always System Settings, and the row says what to do there.
       expect(end("Full Disk Access")).toBe("Open Settings");
       expect(rowOf(el, "Full Disk Access")?.textContent).toContain(
-        "In Settings, turn on DougBot in the list, or add it with +.",
+        "In Settings, turn on TALOS in the list, or add it with +.",
       );
       const network = "Local network (phones over Wi-Fi)";
       expect(end(network)).toBe("Allow");
@@ -255,7 +255,7 @@ describe("pairing from the app", () => {
       // Screen Recording applies once the app opens again: asked, it says what macOS will ask, and its way out.
       await act(async () => button(rowOf(el, "Screen Recording"), "Allow")?.click());
       await until(() => end("Screen Recording") === "Open Settings");
-      expect(el.textContent).toContain("When macOS asks to Quit & Reopen, choose it. DougBot opens again right here.");
+      expect(el.textContent).toContain("When macOS asks to Quit & Reopen, choose it. TALOS opens again right here.");
       await act(async () => button(rowOf(el, "Screen Recording"), "Open Settings")?.click());
       expect(host.mac.panes).toEqual(["screen"]);
 
@@ -289,7 +289,7 @@ describe("pairing from the app", () => {
         await until(() => el.querySelector("h1")?.textContent === "Get this Mac ready");
         expect(el.textContent).toContain("Connected to Estúdio Norte.");
         await until(() => rowOf(el, "Screen Recording")?.querySelector(".ac-chip")?.textContent === "On");
-        expect(el.textContent).toContain("DougBot opened again with your changes.");
+        expect(el.textContent).toContain("TALOS opened again with your changes.");
         expect(el.textContent).not.toContain("When macOS asks to Quit & Reopen");
         await act(async () => button(el, "Continue")?.click());
         expect(host.mac.setup).toBeNull();
@@ -408,7 +408,7 @@ describe("pairing from the app", () => {
       await until(
         () => el.textContent?.includes("Permissions") && rowOf(el, "Screen Recording")?.querySelector("button"),
       );
-      expect(el.textContent).not.toContain("DougBot opened again");
+      expect(el.textContent).not.toContain("TALOS opened again");
       // In Preferences what each one does sits behind its ⓘ.
       expect(rowOf(el, "Screen Recording")?.querySelector("small")).toBeNull();
       expect(rowOf(el, "Screen Recording")?.querySelector(".dk-help")).toBeNull();
@@ -422,7 +422,7 @@ describe("pairing from the app", () => {
       "prefs",
       <General />,
       async (el, host) => {
-        await until(() => el.textContent?.includes("DougBot opened again with your changes."));
+        await until(() => el.textContent?.includes("TALOS opened again with your changes."));
         expect(host.mac.setup).toBeNull();
       },
       {
@@ -469,10 +469,10 @@ describe("pairing from the app", () => {
         expect(rowOf(el, norte)?.querySelector("small")?.textContent).toBe(
           "agentes.tail1234.ts.net · Its agents don't use this Mac",
         );
-        // DougBot's workspace too.
+        // TALOS's workspace too.
         expect(button(rowOf(el, "Oficina"), "Allow")).toBeTruthy();
         expect(rowOf(el, "Oficina")?.querySelector("small")?.textContent).toBe(
-          "DougBot Cloud · Its agents don't use this Mac",
+          "TALOS Cloud · Its agents don't use this Mac",
         );
         // Open at login, then Another workspace, close the card.
         const card = rowOf(el, norte)?.closest(".dk-card");

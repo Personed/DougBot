@@ -24,7 +24,7 @@ export interface Placement {
   inApplications: boolean;
   /** `process.execPath`. */
   execPath: string;
-  /** `DOUGBOT_MOVE_OFFER=off`: the release workflow's builds, opened from their output folder by its checks. */
+  /** `TALOS_MOVE_OFFER=off`: the release workflow's builds, opened from their output folder by its checks. */
   offerOff?: boolean;
 }
 
@@ -82,7 +82,7 @@ export async function offerMove(
     packaged: app.isPackaged,
     inApplications: app.isInApplicationsFolder(),
     execPath: process.execPath,
-    offerOff: process.env.DOUGBOT_MOVE_OFFER === "off",
+    offerOff: process.env.TALOS_MOVE_OFFER === "off",
   };
   if (!needsMove(placement)) {
     asked = true;
@@ -106,7 +106,7 @@ export async function offerMove(
     return "declined";
   }
   try {
-    // Moves the bundle, quits and opens it again from Applications; false when another DougBot there stays.
+    // Moves the bundle, quits and opens it again from Applications; false when another TALOS there stays.
     if (app.moveToApplicationsFolder()) return "moved";
   } catch (error) {
     logLine(`moving to Applications: ${error instanceof Error ? error.message : String(error)}`);

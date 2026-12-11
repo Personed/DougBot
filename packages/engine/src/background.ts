@@ -1,4 +1,4 @@
-import { and, type Executor, eq, schema } from "@dougbot/db";
+import { and, type Executor, eq, schema } from "@talos/db";
 import { type RoutineBrief, routineBriefOf } from "./routine-brief";
 import type { AgentRun } from "./runs";
 

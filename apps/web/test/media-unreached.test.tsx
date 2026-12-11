@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { MediaApi } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { ptBR } from "@dougbot/i18n";
+import type { MediaApi } from "@talos/client";
+import { ApiError } from "@talos/client";
+import { ptBR } from "@talos/i18n";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
-/** The Mídia page says whether this server has no media or only couldn't reach dougbot.app. */
+/** The Mídia page says whether this server has no media or only couldn't reach talos.app. */
 
 afterEach(() => cleanup());
 
@@ -31,12 +31,12 @@ const mediaPage = async (error: ApiError) => {
 const page = () => document.querySelector(".media-page")?.textContent ?? "";
 
 describe("the Mídia page without media", () => {
-  test("dougbot.app out of reach is said as that, with a way to try again", async () => {
+  test("talos.app out of reach is said as that, with a way to try again", async () => {
     const { asked } = await mediaPage(
-      new ApiError(404, "media.off", "This server couldn't reach DougBot's wallet relay", { reason: "unreached" }),
+      new ApiError(404, "media.off", "This server couldn't reach TALOS's wallet relay", { reason: "unreached" }),
     );
     expect(page()).toContain(ptBR.mediaGen.unreached.title);
-    expect(page()).toContain("https://dougbot.app (porta 443)");
+    expect(page()).toContain("https://talos.app (porta 443)");
     expect(page()).not.toContain(ptBR.mediaGen.off.title);
     const before = asked();
     await act(async () => fireEvent.click(screen().getByRole("button", { name: ptBR.common.retry })));

@@ -1,4 +1,4 @@
-import { and, asc, type Executor, eq, inArray, schema } from "@dougbot/db";
+import { and, asc, type Executor, eq, inArray, schema } from "@talos/db";
 import type { AgentsDmReads } from "../agents-dm-reads";
 import { UUID } from "../authority";
 import { promptPoll, redactCredentials, scrubSignIns, toolCommand, toolDetail } from "../tool-detail";

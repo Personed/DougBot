@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -17,7 +17,7 @@ const OLD = /agentes\.chat/;
 test("/docs lists the pages and /docs/<page> shows one, signed out", async () => {
   const api = createFakeApi(seedState({ me: null }));
   await renderApp("/docs", { api });
-  expect(await screen().findByRole("heading", { level: 1, name: "Documentação do DougBot" })).toBeTruthy();
+  expect(await screen().findByRole("heading", { level: 1, name: "Documentação do TALOS" })).toBeTruthy();
   expect(
     screen()
       .getByRole("link", { name: /Código aberto/ })

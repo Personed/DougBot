@@ -19,7 +19,7 @@ export interface FullLook {
   color: AgentColor;
   eyes: AgentEyes;
   accessory: AgentAccessory;
-  /** The DougBot form picked on the web: kept, so a save here doesn't undo it. */
+  /** The TALOS form picked on the web: kept, so a save here doesn't undo it. */
   shape?: AgentShape;
   /** A free figure of the kit, drawn instead of `shape`. */
   figure?: AgentFigure;

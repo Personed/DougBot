@@ -117,7 +117,7 @@ export function Tela({ tela }: { tela: string | undefined }) {
 
 function Indice() {
   return (
-    <Frame title="Prancha DougBot">
+    <Frame title="Prancha TALOS">
       {Object.keys(TELAS).map((k) => (
         <Text key={k} variant="body">
           /{k}
@@ -277,7 +277,7 @@ export function TabBar({ on }: { on: string }) {
   );
 }
 
-/** The tabs' bar: its middle empty, DougBot's signature resting in the island above it (`ilha.tsx`). */
+/** The tabs' bar: its middle empty, TALOS's signature resting in the island above it (`ilha.tsx`). */
 export function TabHeader() {
   return (
     <View style={styles.tabHeader}>
@@ -653,7 +653,7 @@ function Login() {
           Entrar
         </Text>
         <Text variant="subhead" tone="muted" style={[styles.center, { marginTop: 8 }]}>
-          dougbot.app
+          talos.app
         </Text>
         <View style={{ marginTop: 24, gap: 12 }}>
           <Field value={email} onChange={setEmail} label="E-mail" />
@@ -708,7 +708,7 @@ function Field({
 }
 
 function Servidor() {
-  const [url, setUrl] = useState("dougbot.app");
+  const [url, setUrl] = useState("talos.app");
   return (
     <Frame scroll={false}>
       <View style={styles.authHero}>
@@ -716,7 +716,7 @@ function Servidor() {
       </View>
       <View style={styles.pad}>
         <Text variant="display" style={styles.center}>
-          Onde fica o seu DougBot?
+          Onde fica o seu TALOS?
         </Text>
         <Text variant="subhead" tone="muted" style={[styles.center, { marginTop: 8 }]}>
           O endereço do servidor do seu time.
@@ -1088,10 +1088,10 @@ function Configuracoes() {
           <GroupedRow icon="globe" label="Idioma" value="Português (Brasil)" chevron onPress={() => {}} />
           <GroupedRow icon="sound" label="Sons" chevron onPress={() => {}} />
         </GroupedList>
-        <GroupedHeader>DougBot</GroupedHeader>
+        <GroupedHeader>TALOS</GroupedHeader>
         <GroupedList>
-          <GroupedRow icon="server" label="Servidor" value="dougbot.app" chevron onPress={() => {}} />
-          <GroupedRow icon="info" label="Sobre o DougBot" chevron onPress={() => {}} />
+          <GroupedRow icon="server" label="Servidor" value="talos.app" chevron onPress={() => {}} />
+          <GroupedRow icon="info" label="Sobre o TALOS" chevron onPress={() => {}} />
         </GroupedList>
       </View>
     </Frame>
@@ -1144,12 +1144,7 @@ function Sobre() {
       <View style={styles.pad}>
         <GroupedList>
           <GroupedRow label="Versão" value="0.1.0 (1)" />
-          <GroupedRow
-            label="Código-fonte do DougBot"
-            value="github.com/DougBotAPP/dougbot"
-            chevron
-            onPress={() => {}}
-          />
+          <GroupedRow label="Código-fonte do TALOS" value="github.com/TALOSAPP/talos" chevron onPress={() => {}} />
         </GroupedList>
         <GroupedFooter>
           {
@@ -1178,7 +1173,7 @@ function Agente() {
         <GroupedHeader>Foto</GroupedHeader>
         <GroupedList>
           <GroupedRow icon="image" label="Enviar foto" chevron onPress={() => {}} />
-          <GroupedRow icon="agent" label="Usar avatar do DougBot" onPress={() => {}} />
+          <GroupedRow icon="agent" label="Usar avatar do TALOS" onPress={() => {}} />
         </GroupedList>
         <GroupedFooter>A foto aparece no lugar do bot desenhado, para todo o time.</GroupedFooter>
         <GroupedHeader>Sem foto, o bot desenhado</GroupedHeader>

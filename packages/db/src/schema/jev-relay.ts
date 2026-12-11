@@ -3,13 +3,13 @@ import { check, integer, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { users } from "./auth";
 
 /**
- * Jev's courtesy week through DougBot (docs/adr/doug-0105-jev-courtesy-relay.md). On the server that runs the relay
- * (`JEV_RELAY_SERVE`, dougbot.app): one trial per DougBot account, its dates fixed when it starts, and the secret of
+ * Jev's courtesy week through TALOS (docs/adr/doug-0105-jev-courtesy-relay.md). On the server that runs the relay
+ * (`JEV_RELAY_SERVE`, talos.app): one trial per TALOS account, its dates fixed when it starts, and the secret of
  * the one installation using it now. On every other server: the trial this installation got. None of these is a
  * tenant's, so no `org_id`. Created by the SQLite baseline (`packages/db/src/client.ts`), not by a numbered migration.
  */
 
-/** A DougBot account's one courtesy week of Jev, kept after it ends so it never starts again. */
+/** A TALOS account's one courtesy week of Jev, kept after it ends so it never starts again. */
 export const jevRelayTrials = pgTable("jev_relay_trials", {
   id: uuid()
     .primaryKey()
@@ -44,7 +44,7 @@ export const instanceJevTrial = pgTable(
     relayUrl: text().notNull(),
     /** `<trialId>.<secret>`, sealed with the installation's key. */
     token: text().notNull(),
-    /** The DougBot account it is tied to, shown to the owner. */
+    /** The TALOS account it is tied to, shown to the owner. */
     email: text().notNull(),
     endsAt: timestamp({ withTimezone: true }).notNull(),
     updatedBy: text().references(() => users.id, { onDelete: "set null" }),

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, eq, inArray, isNull, lt, lte, ne, or, schema, sql } from "@dougbot/db";
+import { and, asc, eq, inArray, isNull, lt, lte, ne, or, schema, sql } from "@talos/db";
 import { isPlaybook } from "../audience";
 import { enqueue } from "../outbox";
 import {

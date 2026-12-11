@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import {
-  createFakeEmailSender,
-  createFakeWhatsAppGateway,
-  createMemoryBlobStore,
-  StorageError,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeEmailSender, createFakeWhatsAppGateway, createMemoryBlobStore, StorageError } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   announcePortalPost,
   createEmbeddedApprovalPortal,

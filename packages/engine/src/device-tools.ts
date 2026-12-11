@@ -5,10 +5,10 @@ import {
   PHONES_PROTOCOL,
   type PubSub,
   workspacePath,
-} from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, isNotNull, schema, sql } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
-import { serverText } from "@dougbot/i18n/server";
+} from "@talos/adapters";
+import { and, type Database, type Executor, eq, isNotNull, schema, sql } from "@talos/db";
+import { BRAND_NAME } from "@talos/i18n/brand";
+import { serverText } from "@talos/i18n/server";
 import { getAgentCached } from "./agents";
 import { type ArtifactDeps, cleanFileName, getArtifact, storedFileOfArtifact } from "./artifacts";
 import { MODEL_IMAGE_BYTES, sniffModelImage } from "./avatars";

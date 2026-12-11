@@ -1,8 +1,8 @@
-import { type ComputerDevice, useWifiIphones } from "@dougbot/client";
-import { lendingDevice, shareInternetText } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
+import { type ComputerDevice, useWifiIphones } from "@talos/client";
+import { lendingDevice, shareInternetText } from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
+import { computerKind } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import { Button, GroupedFooter, GroupedHeader, GroupedList, GroupedRow, useToast } from "@/ui";

@@ -1,4 +1,4 @@
-import type { PhoneTakeOverResult } from "@dougbot/client";
+import type { PhoneTakeOverResult } from "@talos/client";
 import { CAPTURE_WORKLET, echoSafe } from "./leg-house";
 import type { ReadSpectrum } from "./VoiceWave";
 import { foldBands } from "./voice-wave";
@@ -88,7 +88,7 @@ export async function openPhoneTakeoverLeg(
     const source = ctx.createMediaStreamSource(new MediaStream([track]));
     source.connect(meAnalyser);
 
-    const capture = new AudioWorkletNode(ctx, "dougbot-pcm", {
+    const capture = new AudioWorkletNode(ctx, "talos-pcm", {
       processorOptions: { rate: relay.sampleRate },
       numberOfInputs: 1,
       numberOfOutputs: 0,

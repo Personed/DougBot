@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { countQueries, eq, schema, sql } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { countQueries, eq, schema, sql } from "@talos/db";
+import { runMigration } from "@talos/db/testing";
 import { z } from "zod";
 import {
   acceptCustomSuggestion,
@@ -1056,7 +1056,7 @@ describe("custom MCP servers", () => {
     // The registered client is reused for the next server of the same issuer.
     await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
     expect(auth.seen.registrations).toBe(1);
-    expect(auth.seen.names).toEqual(["DougBot"]);
+    expect(auth.seen.names).toEqual(["TALOS"]);
     expect(auth.seen.authMethods).toEqual(["none"]);
     // The token is about to expire: refreshed at the issuer's token endpoint.
     const headers = await connectionHeaders(deps, connection);
@@ -1100,7 +1100,7 @@ describe("custom MCP servers", () => {
       client_id: "dcr-client-2",
       redirect_uri: "https://new.example.com/api/app/connectors/oauth/callback",
     });
-    expect(auth.seen.names).toEqual(["DougBot", "DougBot"]);
+    expect(auth.seen.names).toEqual(["TALOS", "TALOS"]);
     expect(auth.seen.redirects).toEqual([
       ["https://old.example.com/api/app/connectors/oauth/callback"],
       ["https://new.example.com/api/app/connectors/oauth/callback"],
@@ -1365,7 +1365,7 @@ describe("custom MCP servers", () => {
     const started = await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
     if (started.status !== "oauth") throw new Error(`expected oauth, got ${started.status}`);
     expect(new URL(started.authorizeUrl).searchParams.get("client_id")).toBe("calendly-client");
-    expect(auth.seen.names).toEqual(["DougBot"]);
+    expect(auth.seen.names).toEqual(["TALOS"]);
   });
 
   test("OAuth that only lets in apps it approved says so in its own words, not 'no OAuth' (an outage doesn't); a key still connects", async () => {
@@ -1433,7 +1433,7 @@ describe("custom MCP servers", () => {
       const started = await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
       expect(started).toEqual({ status: "needs_key", reason: "not_approved", ...(detail ? { detail } : {}) });
       // Nothing about the name: asked once.
-      expect(auth.seen.names).toEqual(["DougBot"]);
+      expect(auth.seen.names).toEqual(["TALOS"]);
     }
     // An outage at registration isn't a refusal: just a key, never "only apps it approved".
     const outages = [
@@ -1448,7 +1448,7 @@ describe("custom MCP servers", () => {
       expect(await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER })).toEqual({
         status: "needs_key",
       });
-      expect(auth.seen.names).toEqual(["DougBot"]);
+      expect(auth.seen.names).toEqual(["TALOS"]);
     }
     // No registration offered (an app registered with it, as HubSpot asks): not approved either.
     const closed = depsOf(f, { connect: mcp.connect, http: oauthServer({ registration: false }).http });

@@ -15,9 +15,9 @@ import type {
   VaultScope,
   VaultSourceInfo,
   VaultUse,
-} from "@dougbot/client";
-import { joinNames, namesText, relativeTime } from "@dougbot/client/lib/format";
-import { isReservedKeyName, VAULT_KEY_NAME } from "@dougbot/client/lib/vault";
+} from "@talos/client";
+import { joinNames, namesText, relativeTime } from "@talos/client/lib/format";
+import { isReservedKeyName, VAULT_KEY_NAME } from "@talos/client/lib/vault";
 import type { TFunction } from "i18next";
 import type { IconName } from "@/ui";
 

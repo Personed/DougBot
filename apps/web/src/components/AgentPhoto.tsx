@@ -1,5 +1,5 @@
-import { useRemoveAgentPhoto, useSetAgentPhoto } from "@dougbot/client";
-import { Button } from "@dougbot/ui";
+import { useRemoveAgentPhoto, useSetAgentPhoto } from "@talos/client";
+import { Button } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -29,7 +29,7 @@ export const photoUrlOf = (image: CroppedPhoto) =>
 
 /**
  * "Foto": an agent's real photo in place of its drawn bot (cut to the bot's shape, its state still shown), or back to
- * the DougBot avatar. A row (IDENTIDADE.md §6): the preview, then the two buttons.
+ * the TALOS avatar. A row (IDENTIDADE.md §6): the preview, then the two buttons.
  */
 export function AgentPhotoBlock({
   agent,

@@ -210,7 +210,7 @@ export interface MediaCharge {
 export interface ZimMedia {
   /**
    * How this server reaches the wallet (docs/adr/doug-0135-doug-wallet.md §2): `direct` signs its own calls, `relay`
-   * sends them through DougBot's wallet relay, which never lets it charge (`chargeCall`, `chargeAi`, `chargeUsage`).
+   * sends them through TALOS's wallet relay, which never lets it charge (`chargeCall`, `chargeAi`, `chargeUsage`).
    */
   readonly mode: "direct" | "relay";
   /** Relay servers: whether the relay answered lately (true until a call fails, true again after one succeeds). */
@@ -315,7 +315,7 @@ export class ZimMediaError extends Error {
   }
 }
 
-const CLIENT = "dougbot";
+const CLIENT = "talos";
 
 /** The service's request signature (its `src/auth.ts`): HMAC-SHA256 over time, method, path and the body's hash. */
 export function zimMediaAuthorization(
@@ -395,7 +395,7 @@ export function createZimMedia(options: { url: string; secret: string; fetch?: t
 const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
 /**
- * The wallet over any transport: signed straight to the service (`direct`) or through DougBot's wallet relay
+ * The wallet over any transport: signed straight to the service (`direct`) or through TALOS's wallet relay
  * (`relay`), where the same calls reach the same routes and charging is refused here without a request.
  */
 export function createZimMediaOver(
@@ -411,7 +411,7 @@ export function createZimMediaOver(
   /** Charging is the relay's own: a relay server never reports a cost (docs/adr/doug-0135-doug-wallet.md §3). */
   const noCharges = () =>
     Promise.reject(
-      new ZimMediaError("Charges go through DougBot's wallet relay, never from here.", 403, "relay_charges"),
+      new ZimMediaError("Charges go through TALOS's wallet relay, never from here.", 403, "relay_charges"),
     );
 
   return {

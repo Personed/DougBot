@@ -1,4 +1,4 @@
-import { type ShadowLayer, type ShadowName, type ThemeColors, shadows as tokenShadows } from "@dougbot/tokens";
+import { type ShadowLayer, type ShadowName, type ThemeColors, shadows as tokenShadows } from "@talos/tokens";
 import { CORES_BOTS, dbTokens } from "../brand/tokens";
 
 /**
@@ -12,12 +12,12 @@ export type Scheme = "light" | "dark";
 export interface AppColors extends ThemeColors {
   /** The grouped background (Settings-like screens, Atividade, sheets); white cards sit on it. */
   grouped: string;
-  /** My own message bubble: the lime's wash over the glass (the site's own bubble, `--own-bubble`). */
+  /** My own message bubble: the bronze's wash over the glass (the site's own bubble, `--own-bubble`). */
   bubble: string;
   /** Someone else's bubble: the glass's own step (the site's `.ac-msg__text`). */
   bubbleTheirs: string;
   /**
-   * A bubble's 1 px rim as a plain border color (mine in the lime, theirs in white), never a box shadow: a box shadow
+   * A bubble's 1 px rim as a plain border color (mine in the bronze, theirs in white), never a box shadow: a box shadow
    * on every row is an offscreen layer redrawn each frame on iOS (`surfaces.ts`).
    */
   bubbleEdge: string;
@@ -32,15 +32,15 @@ export interface AppColors extends ThemeColors {
   badge: string;
   /** A sheet's grabber where we draw it (Android; iOS draws its own), the system's tone for it. */
   grabber: string;
-  /** DougBot's green (#9CFA05): only the Doug and the screen's main action. */
+  /** TALOS's bronze (#D97706): only the Doug and the screen's main action. */
   green: string;
-  /** Ink on the green. */
+  /** Ink on the bronze. */
   greenInk: string;
-  /** The green as words, an icon or a thin edge: the dark variant in light, for AA. */
+  /** The bronze as words, an icon or a thin edge: the dark variant in light, for AA. */
   greenText: string;
-  /** A chosen item's fill: the green at 12% (`--db-verde-suave`). */
+  /** A chosen item's fill: the bronze at 12% (`--db-verde-suave`). */
   chosen: string;
-  /** An active field's edge: the green at 35% (`--db-verde-luz`). */
+  /** An active field's edge: the bronze at 35% (`--db-verde-luz`). */
   greenGlow: string;
   /** The glass's 1 px edge (`--db-vidro-borda`). */
   glassEdge: string;
@@ -51,15 +51,21 @@ export interface AppColors extends ThemeColors {
 }
 
 /**
- * DougBot (identidade/dougbot-identidade, `src/brand/tokens.ts`): the app's colors are the identity's palco, vidro,
- * texto and lines in both themes. Green (#9CFA05) is never a theme color here: only the Doug and the screen's main
- * action (Button primary, the composer's send) paint it, and a chosen item uses the soft green (`chosen`). The
+ * TALOS (identidade/talos-identidade, `src/brand/tokens.ts`): the app's colors are the identity's palco, vidro,
+ * texto and lines in both themes. Bronze (#D97706) is never a theme color here: only the Doug and the screen's main
+ * action (Button primary, the composer's send) paint it, and a chosen item uses the soft bronze (`chosen`). The
  * "agent" accent of the old theme (links, work in progress) is the ink: color comes from the bots.
  */
 function fromDoug(scheme: Scheme): AppColors {
   const t = dbTokens(scheme);
   const dark = scheme === "dark";
   return {
+    background: dark ? "#050505" : "#FAFAFA",
+    border: dark ? "#27272A" : "#E4E4E7",
+    primary: "#D97706",
+    primaryHover: "#F59E0B",
+    onPrimary: "#050505",
+    foreground: dark ? "#FAFAFA" : "#09090B",
     bg: t.palco,
     raised: t.palco2,
     raised2: t.palco3,
@@ -72,47 +78,47 @@ function fromDoug(scheme: Scheme): AppColors {
     line2: t.linha2,
     lineStrong: t.linha3,
     ink: t.texto,
-    ink2: dark ? "#D4D4D4" : "#1F211C",
+    ink2: dark ? "#D4D4D8" : "#18181B",
     muted: t.texto2,
-    // The quiet words at 4.6:1 on the dark stage (the site's `--db-texto-leve`); the identity's #6B6B6B stays for marks.
-    faint: dark ? "#8A8A8A" : t.texto3,
+    // The quiet words at 4.6:1 on the dark stage (the site's `--db-texto-leve`); the quiet zinc step stays for marks.
+    faint: dark ? "#8E8E99" : "#62626A",
     focusColor: t.verdeTexto,
     agent: t.texto,
     agent2: t.texto2,
-    agentSoft: dark ? "#1A1A1A" : "#ECEFE8",
+    agentSoft: dark ? "#18181B" : "#F4F4F5",
     onAgent: t.palco,
-    ok: dark ? "#D4D4D4" : "#1F211C",
+    ok: dark ? "#D4D4D8" : "#18181B",
     warn: t.atencao,
     warnSoft: dark ? "#33270F" : "#FBEED5",
     onWarn: t.verdeTinta,
     danger: t.erro,
     info: CORES_BOTS.azul,
-    plate: dark ? "rgba(255, 255, 255, 0.06)" : "rgba(10, 10, 10, 0.05)",
-    plateSoft: dark ? "rgba(255, 255, 255, 0.04)" : "rgba(10, 10, 10, 0.03)",
-    scrim: dark ? "rgba(0, 0, 0, 0.6)" : "rgba(10, 10, 10, 0.32)",
-    surface: t.palco,
+    plate: dark ? "rgba(255, 255, 255, 0.06)" : "rgba(9, 9, 11, 0.05)",
+    plateSoft: dark ? "rgba(255, 255, 255, 0.04)" : "rgba(9, 9, 11, 0.03)",
+    scrim: dark ? "rgba(0, 0, 0, 0.6)" : "rgba(9, 9, 11, 0.32)",
+    surface: t.palco2,
     surfaceRaised: t.palco2,
     surfaceSunken: t.palco3,
     inkMuted: t.texto2,
-    action: t.texto,
-    onAction: t.palco,
+    action: t.verde,
+    onAction: t.verdeTinta,
     attention: t.atencao,
     onAttention: t.verdeTinta,
     attentionSoft: dark ? "#33270F" : "#FBEED5",
     success: t.texto,
     grouped: t.palco,
-    // The person's own message: 14% of the lime over the glass's step, with a lime rim (dougbot.app's bubbles).
-    bubble: dark ? "#2C3917" : "#E4F3C8",
+    // The person's own message: 14% of the bronze over the glass's step, with a bronze rim (talos.app's bubbles).
+    bubble: dark ? "#352410" : "#F8E7C9",
     // Someone else's bubble: on the dark stage well past the glass's step (#1A1A1A read as the textured backdrop
     // itself, the conversation ran together). Its words, time and quiet words in it (`muted`) stay AA.
     bubbleTheirs: dark ? "#2A2A2A" : t.palco3,
-    bubbleEdge: dark ? "rgba(156, 250, 5, 0.22)" : "rgba(62, 107, 0, 0.2)",
-    bubbleTheirsEdge: dark ? "rgba(255, 255, 255, 0.11)" : "rgba(10, 10, 10, 0.07)",
+    bubbleEdge: dark ? "rgba(217, 119, 6, 0.28)" : "rgba(180, 83, 9, 0.24)",
+    bubbleTheirsEdge: dark ? "rgba(255, 255, 255, 0.11)" : "rgba(9, 9, 11, 0.07)",
     amber: t.atencao,
     amberInk: dark ? t.atencao : "#7A4700",
     chip: t.palco3,
     badge: t.erro,
-    grabber: dark ? "rgba(237, 237, 237, 0.3)" : "rgba(10, 10, 10, 0.25)",
+    grabber: dark ? "rgba(237, 237, 237, 0.3)" : "rgba(9, 9, 11, 0.25)",
     green: t.verde,
     greenInk: t.verdeTinta,
     greenText: t.verdeTexto,
@@ -125,88 +131,88 @@ function fromDoug(scheme: Scheme): AppColors {
 }
 
 /**
- * The redesign's stage, inks and lines (docs/adr/doug-0057-redesign-vidro-celular.md), the mockups' own: the near-black
- * (dark) and ice (light) stage, `--t` for words, `--t2` for quiet words, `--t3` for the quietest (taken to about 4.5:1,
+ * The redesign's stage, inks and lines (docs/adr/doug-0057-redesign-vidro-celular.md), the canonical identity: the obsidian
+ * (dark) and paper-zinc (light) stage, `--t` for words, `--t2` for quiet words, `--t3` for the quietest (taken to about 4.5:1,
  * so a time or a fact still reads), and the hairlines at 6–8%. Every screen that reads the theme takes them.
  */
 const GLASS_INKS: Record<Scheme, Partial<AppColors>> = {
   dark: {
-    bg: "#070807",
-    side: "#070807",
-    surface: "#070807",
-    grouped: "#070807",
-    ink: "#F2F3EF",
-    ink2: "#DADBD7",
-    muted: "#949592",
-    inkMuted: "#949592",
-    faint: "#898A87",
+    bg: "#050505",
+    side: "#050505",
+    surface: "#050505",
+    grouped: "#050505",
+    ink: "#FAFAFA",
+    ink2: "#D4D4D8",
+    muted: "#A1A1AA",
+    inkMuted: "#A1A1AA",
+    faint: "#8E8E99",
     line: "rgba(255, 255, 255, 0.07)",
     line2: "rgba(255, 255, 255, 0.1)",
     lineStrong: "rgba(255, 255, 255, 0.16)",
-    raised: "#121312",
-    pane: "#121312",
-    glassSolid: "#121312",
-    surfaceRaised: "#121312",
-    raised2: "#191A19",
-    sunken: "#0C0D0C",
-    surfaceSunken: "#0C0D0C",
-    agentSoft: "#161716",
+    raised: "#18181B",
+    pane: "#18181B",
+    glassSolid: "#18181B",
+    surfaceRaised: "#18181B",
+    raised2: "#27272A",
+    sunken: "#050505",
+    surfaceSunken: "#050505",
+    agentSoft: "#18181B",
     plate: "rgba(255, 255, 255, 0.06)",
     plateSoft: "rgba(255, 255, 255, 0.04)",
     chip: "rgba(255, 255, 255, 0.05)",
-    // What waits on you: the brand's lime as words (`--accT`), never amber (only the brand's colors, rule 7).
-    amber: "#BFF36A",
-    amberInk: "#BFF36A",
-    warn: "#BFF36A",
-    attention: "#BFF36A",
-    warnSoft: "rgba(156, 250, 5, 0.12)",
-    attentionSoft: "rgba(156, 250, 5, 0.12)",
-    // No blue: a found word's mark and the few words that point somewhere are the lime too (rule 7).
-    info: "#BFF36A",
-    // My bubble in dark is the glass itself (the mockups' `.mine.g`); theirs carry no bubble.
-    bubble: "#1B1C1B",
-    bubbleEdge: "rgba(255, 255, 255, 0.16)",
-    bubbleTheirs: "#1C1D1C",
+    // What waits on you: the brand's bronze as words (`--accT`), never amber (only the brand's colors, rule 7).
+    amber: "#F59E0B",
+    amberInk: "#F59E0B",
+    warn: "#F59E0B",
+    attention: "#F59E0B",
+    warnSoft: "rgba(217, 119, 6, 0.12)",
+    attentionSoft: "rgba(217, 119, 6, 0.12)",
+    // No blue: a found word's mark and the few words that point somewhere are the bronze too (rule 7).
+    info: "#F59E0B",
+    // My bubble in dark is the glass itself (the dark bronze wash); theirs carry no bubble.
+    bubble: "#352410",
+    bubbleEdge: "rgba(217, 119, 6, 0.28)",
+    bubbleTheirs: "#27272A",
   },
   light: {
-    bg: "#EEF0EC",
-    side: "#EEF0EC",
-    surface: "#EEF0EC",
-    grouped: "#EEF0EC",
-    ink: "#0D0E0C",
-    ink2: "#1A1B19",
-    muted: "#5E605C",
-    inkMuted: "#5E605C",
+    bg: "#FAFAFA",
+    side: "#FAFAFA",
+    surface: "#FAFAFA",
+    grouped: "#FAFAFA",
+    ink: "#09090B",
+    ink2: "#18181B",
+    muted: "#52525B",
+    inkMuted: "#52525B",
     // Times and the quietest words: 4.5:1 on the light stage's gray too (AA), a step under the mockups' token.
-    faint: "#626360",
-    line: "rgba(13, 14, 12, 0.08)",
-    line2: "rgba(13, 14, 12, 0.12)",
-    lineStrong: "rgba(13, 14, 12, 0.2)",
+    faint: "#62626A",
+    line: "rgba(9, 9, 11, 0.08)",
+    line2: "rgba(9, 9, 11, 0.12)",
+    lineStrong: "rgba(9, 9, 11, 0.2)",
     raised: "#FFFFFF",
     pane: "#FFFFFF",
-    glassSolid: "#FAFBF9",
+    glassSolid: "#FAFAFA",
     surfaceRaised: "#FFFFFF",
-    raised2: "#F7F8F6",
-    sunken: "#E5E7E3",
-    surfaceSunken: "#E5E7E3",
-    agentSoft: "#F1F3EF",
-    plate: "rgba(13, 14, 12, 0.05)",
-    plateSoft: "rgba(13, 14, 12, 0.03)",
+    raised2: "#F4F4F5",
+    sunken: "#E4E4E7",
+    surfaceSunken: "#E4E4E7",
+    agentSoft: "#F4F4F5",
+    plate: "rgba(9, 9, 11, 0.05)",
+    plateSoft: "rgba(9, 9, 11, 0.03)",
     chip: "rgba(255, 255, 255, 0.7)",
-    // What waits on you: the lime's deep tone as words, 5.6:1 on the ice stage (#3F8500 was 4.0:1).
-    amber: "#336B00",
-    amberInk: "#2E6100",
-    warn: "#336B00",
+    // What waits on you: the bronze's deep tone as words, 5.6:1 on the ice stage (#92400e was 4.0:1).
+    amber: "#92400e",
+    amberInk: "#92400E",
+    warn: "#92400e",
     onWarn: "#FFFFFF",
-    attention: "#336B00",
+    attention: "#92400e",
     onAttention: "#FFFFFF",
-    warnSoft: "rgba(156, 250, 5, 0.2)",
-    attentionSoft: "rgba(156, 250, 5, 0.2)",
-    info: "#336B00",
-    // My bubble in light: pale green glass (the mockups' `.mine` in light).
-    bubble: "#E6F6CC",
+    warnSoft: "rgba(217, 119, 6, 0.2)",
+    attentionSoft: "rgba(217, 119, 6, 0.2)",
+    info: "#92400e",
+    // My bubble in light: pale bronze glass (the light bronze wash).
+    bubble: "#F8E7C9",
     bubbleEdge: "rgba(255, 255, 255, 0.9)",
-    bubbleTheirs: "#F7F8F6",
+    bubbleTheirs: "#F4F4F5",
   },
 };
 
@@ -215,7 +221,7 @@ export function appColors(scheme: Scheme): AppColors {
 }
 
 /** A card inside a dark sheet: one step above the sheet, as the sheet is one above the screen. */
-const DARK_SHEET_CARD = "#262626";
+const DARK_SHEET_CARD = "#3F3F46";
 
 /**
  * The colors inside a form sheet. In dark the sheet is lifted one step above the screen behind it (the dark
@@ -279,13 +285,13 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
 
 /**
  * A bright bot/accent color made readable as text on the current theme: in dark it stays as-is; in light the brand
- * lime maps to `#336B00` and any other bright hex is deepened until it holds at least 4.5:1 on the light stage.
+ * bronze maps to `#92400e` and any other bright hex is deepened until it holds at least 4.5:1 on the light stage.
  */
 export function accentInk(hex: string, scheme: Scheme): string {
   if (scheme === "dark") return hex;
-  if (hex.toLowerCase() === "#9cfa05") return "#336B00";
+  if (hex.toLowerCase() === "#d97706") return "#92400e";
   const rgb = parseHexRgb(hex);
-  if (!rgb) return "#336B00";
+  if (!rgb) return "#92400e";
   const stageLum = relativeLuminance([0xee, 0xf0, 0xec]);
   const ratio = (c: [number, number, number]) => {
     const l = relativeLuminance(c);

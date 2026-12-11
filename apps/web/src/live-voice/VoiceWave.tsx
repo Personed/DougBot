@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { type Rgb, rgbOf, WAVE_BANDS, WavePainter } from "./voice-wave";
 
 /** The Doug's green and the text's white, if the identity's tokens can't be read. */
-const DOUG_GREEN: Rgb = [156, 250, 5];
+const DOUG_GREEN: Rgb = [217, 119, 6];
 const INK: Rgb = [237, 237, 237];
 
 /** Fills one's own voice's bands into `me` and everyone else's into `them` (both zeroed first), 0 to 1. */

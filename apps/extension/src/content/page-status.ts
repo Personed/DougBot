@@ -1,5 +1,5 @@
 /**
- * In-page top-layer notch (status, Parar and approvals) and green edge glow for tabs controlled by DougBot agents.
+ * In-page top-layer notch (status, Parar and approvals) and green edge glow for tabs controlled by TALOS agents.
  *
  * Design principles:
  * - Closed Shadow Root on a `popover="manual"` host (top layer, no `id` attribute) so page CSS and
@@ -17,22 +17,22 @@
 import { DOUG_LOGO_SVG } from "../../../../packages/ui/src/brand/doug-logo.gen";
 
 type PageStatusPayload =
-  | { __dougbotPageStatus: 1; mode: "working"; agentName: string; statusText?: string; stopText?: string }
+  | { __talosPageStatus: 1; mode: "working"; agentName: string; statusText?: string; stopText?: string }
   | {
-      __dougbotPageStatus: 1;
+      __talosPageStatus: 1;
       mode: "approval";
       agentName: string;
       label: string;
       approveText: string;
       declineText: string;
     }
-  | { __dougbotPageStatus: 1; mode: "cursor"; x: number; y: number; label: string; press?: boolean }
-  | { __dougbotPageStatus: 1; mode: "clear" };
+  | { __talosPageStatus: 1; mode: "cursor"; x: number; y: number; label: string; press?: boolean }
+  | { __talosPageStatus: 1; mode: "clear" };
 
 (() => {
-  const g = window as unknown as { __dougbotPageStatusInstalled?: boolean };
-  if (g.__dougbotPageStatusInstalled) return;
-  g.__dougbotPageStatusInstalled = true;
+  const g = window as unknown as { __talosPageStatusInstalled?: boolean };
+  if (g.__talosPageStatusInstalled) return;
+  g.__talosPageStatusInstalled = true;
 
   const SELF_ORIGIN = chrome.runtime.getURL("");
   const FOREIGN_FRAME_SELECTOR = 'iframe[src^="chrome-extension://"]';
@@ -49,9 +49,9 @@ type PageStatusPayload =
 
   const SYSTEM_FONT = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
-  // DougBot's green (`--db-verde`, packages/ui/src/styles/dougbot-tokens.css): the notch and the glow say "an agent is
+  // TALOS's green (`--db-verde`, packages/ui/src/styles/talos-tokens.css): the notch and the glow say "an agent is
   // here" in the product's own color. The notch is always dark, like the hardware it borrows its shape from.
-  const GREEN = "156, 250, 5";
+  const GREEN = "217, 119, 6";
 
   const CSS_TEXT = `
     :host {
@@ -164,7 +164,7 @@ type PageStatusPayload =
       transition: background-color 120ms ease, box-shadow 120ms ease;
     }
     .btn-primary {
-      background: linear-gradient(180deg, #c5ff52, #9cfa05 55%, #84e407);
+      background: linear-gradient(180deg, #f59e0b, #d97706 55%, #b45309);
       color: #0a0a0a;
       box-shadow: 0 0 16px rgba(${GREEN}, 0.4);
     }
@@ -347,7 +347,7 @@ type PageStatusPayload =
   }
 
   const send = (reply: { approved: boolean } | { stop: true }) => {
-    void chrome.runtime.sendMessage({ __dougbotPageStatusReply: 1, ...reply }).catch(() => undefined);
+    void chrome.runtime.sendMessage({ __talosPageStatusReply: 1, ...reply }).catch(() => undefined);
   };
 
   /** A button that answers only to the person's own click. */
@@ -365,7 +365,7 @@ type PageStatusPayload =
     return btn;
   }
 
-  /** The DougBot mark: the official logo (the app icon's own drawing), inline so a page's CSS and network can't touch it. */
+  /** The TALOS mark: the official logo (the app icon's own drawing), inline so a page's CSS and network can't touch it. */
   function mark() {
     const box = document.createElement("span");
     box.className = "mark";
@@ -373,9 +373,9 @@ type PageStatusPayload =
     return box;
   }
 
-  /** The notch's top line: the mark, DougBot, a breathing dot and what is happening, then one control. */
-  /** The mark, a bold name (the agent's while it works, else DougBot), the dot and the words. */
-  function topRow(status: string, control?: HTMLElement, name = "DougBot") {
+  /** The notch's top line: the mark, TALOS, a breathing dot and what is happening, then one control. */
+  /** The mark, a bold name (the agent's while it works, else TALOS), the dot and the words. */
+  function topRow(status: string, control?: HTMLElement, name = "TALOS") {
     const row = document.createElement("div");
     row.className = "row";
     const brand = document.createElement("span");
@@ -406,7 +406,7 @@ type PageStatusPayload =
     if (up) {
       const words = up.querySelector(".status");
       if (words && words.textContent !== statusText) words.textContent = statusText;
-      up.setAttribute("aria-label", `DougBot · ${agentName}`);
+      up.setAttribute("aria-label", `TALOS · ${agentName}`);
       return;
     }
     currentMode = "working";
@@ -416,7 +416,7 @@ type PageStatusPayload =
     const notch = document.createElement("div");
     notch.className = "notch";
     notch.setAttribute("role", "status");
-    notch.setAttribute("aria-label", `DougBot · ${agentName}`);
+    notch.setAttribute("aria-label", `TALOS · ${agentName}`);
     notch.appendChild(
       topRow(
         statusText,
@@ -435,7 +435,7 @@ type PageStatusPayload =
     const notch = document.createElement("div");
     notch.className = "notch";
     notch.setAttribute("role", "dialog");
-    notch.setAttribute("aria-label", `DougBot · ${agentName}`);
+    notch.setAttribute("aria-label", `TALOS · ${agentName}`);
     const ask = document.createElement("p");
     ask.className = "ask";
     ask.textContent = label;
@@ -476,7 +476,7 @@ type PageStatusPayload =
 
   function showCursor(x: number, y: number, label: string, press: boolean) {
     if (!cursorHost?.isConnected) {
-      cursorHost = document.createElement("dougbot-cursor");
+      cursorHost = document.createElement("talos-cursor");
       cursorHost.setAttribute("popover", "manual");
       cursorHost.style.cssText =
         "all:initial;position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0;border:0;background:transparent;overflow:visible;pointer-events:none;z-index:2147483647;";
@@ -544,7 +544,7 @@ type PageStatusPayload =
   chrome.runtime.onMessage.addListener((raw) => {
     if (!raw || typeof raw !== "object") return;
     const msg = raw as Partial<PageStatusPayload>;
-    if (msg.__dougbotPageStatus !== 1) return;
+    if (msg.__talosPageStatus !== 1) return;
     if (msg.mode === "working" && typeof msg.agentName === "string") {
       renderWorking(
         msg.agentName,

@@ -1,9 +1,9 @@
-import type { WhatsAppAccount, WhatsAppChat, WhatsAppMessage } from "@dougbot/client";
-import { mediaKindOf } from "@dougbot/client/lib/whatsapp-media-kind";
-import { type WhatsAppSenderFacts, whatsappSender } from "@dougbot/client/lib/whatsapp-runs";
+import type { WhatsAppAccount, WhatsAppChat, WhatsAppMessage } from "@talos/client";
+import { mediaKindOf } from "@talos/client/lib/whatsapp-media-kind";
+import { type WhatsAppSenderFacts, whatsappSender } from "@talos/client/lib/whatsapp-runs";
 import type { WhatsAppWords } from "./words";
 
-export { linkParts, type TextPart } from "@dougbot/client/lib/text-links";
+export { linkParts, type TextPart } from "@talos/client/lib/text-links";
 
 /*
  * The WhatsApp screens' pure rules (docs/adr/doug-0001-whatsapp-numbers.md), kept apart from React so they are
@@ -11,7 +11,7 @@ export { linkParts, type TextPart } from "@dougbot/client/lib/text-links";
  */
 
 /** Whether WhatsApp shows: the same rule as the web's rail, sidebar and Ferramentas. */
-export { whatsappShown } from "@dougbot/client/lib/whatsapp-shown";
+export { whatsappShown } from "@talos/client/lib/whatsapp-shown";
 
 /** Where WhatsApp opens: with a single number, straight on its conversations (null: the list of numbers). */
 export function onlyAccount(accounts: readonly WhatsAppAccount[]): string | null {

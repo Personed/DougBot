@@ -1,9 +1,10 @@
-import { connectorOAuthApps } from "@dougbot/config";
-import { readGithubImport } from "@dougbot/engine/agent-import";
-import { NEW_AGENT_DEFAULTS } from "@dougbot/engine/agents";
-import { ARTIFACT_LIMITS, attachmentDisposition } from "@dougbot/engine/artifacts";
-import { ValidationError } from "@dougbot/engine/errors";
-import { exportBundle } from "@dougbot/engine/exports";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
+import { readGithubImport } from "@talos/engine/agent-import";
+import { NEW_AGENT_DEFAULTS } from "@talos/engine/agents";
+import { ARTIFACT_LIMITS, attachmentDisposition } from "@talos/engine/artifacts";
+import { ValidationError } from "@talos/engine/errors";
+import { exportBundle } from "@talos/engine/exports";
 import {
   applyImport,
   copyImportedFile,
@@ -11,8 +12,7 @@ import {
   IMPORT_LIMITS,
   importedSources,
   NOTE_KINDS,
-} from "@dougbot/engine/imports";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/imports";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";
 import { githubAppOf } from "../github-app";
@@ -73,7 +73,7 @@ const BundleRule = z.object({
  */
 const Bundle = z
   .object({
-    format: z.enum(["dougbot.bundle", "agenteschat.bundle"]),
+    format: z.enum(["talos.bundle", "agenteschat.bundle"]),
     version: z.literal(1),
     source: z.object({
       app: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,39}$/),
@@ -202,7 +202,7 @@ const ImportedSources = z
   .object({
     sources: z.array(
       z.object({
-        app: z.string().openapi({ description: "The app it came from (`openbotrun`, `openmausbot`, `dougbot`…)." }),
+        app: z.string().openapi({ description: "The app it came from (`openbotrun`, `openmausbot`, `talos`…)." }),
         ref: z.string().openapi({ description: "The package or workspace in that app." }),
         counts: z.object({
           agent: z.number().int(),
@@ -218,7 +218,7 @@ const ImportedSources = z
 
 /**
  * Bring agents and what's around them from another app (or another
- * DougBot): the backend reads the files behind a GitHub link (only
+ * TALOS): the backend reads the files behind a GitHub link (only
  * github.com and raw.githubusercontent.com over HTTPS, 15 s per request);
  * the web app parses them into a bundle, plans it here and applies the
  * items picked. Admins also download this workspace as a bundle.
@@ -426,8 +426,8 @@ export function agentImportRoutes(deps: AppDeps) {
     async (c) => {
       const bundle = await exportBundle(deps.db, c.get("user").id, c.req.valid("param").orgId);
       const day = new Date().toISOString().slice(0, 10);
-      return c.json({ ...bundle, format: "dougbot.bundle" as const }, 200, {
-        "content-disposition": attachmentDisposition(`dougbot-${day}.json`),
+      return c.json({ ...bundle, format: "talos.bundle" as const }, 200, {
+        "content-disposition": attachmentDisposition(`talos-${day}.json`),
       });
     },
   );

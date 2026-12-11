@@ -1,6 +1,6 @@
-import { ApiError } from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { BRAND_NAME, Button, Icon, Locked } from "@dougbot/ui";
+import { ApiError } from "@talos/client";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { BRAND_NAME, Button, Icon, Locked } from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { FormEvent } from "react";

@@ -1,6 +1,6 @@
-import { editorsInput, useCreateDashboard } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked } from "@dougbot/ui";
+import { editorsInput, useCreateDashboard } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Locked } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type RefObject, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

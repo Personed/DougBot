@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, or, rowsOf, type SQL, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, or, rowsOf, type SQL, schema, sql } from "@talos/db";
 import { managesAgentSql } from "./audience";
 import { TtlCache } from "./cache";
 import { NotFoundError } from "./errors";

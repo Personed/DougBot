@@ -1,4 +1,4 @@
-import { elapsedClock, type LiveRun, type TypingWho, usesBrowser } from "@dougbot/client";
+import { elapsedClock, type LiveRun, type TypingWho, usesBrowser } from "@talos/client";
 import {
   type ActivityEntry,
   activitySentence,
@@ -14,11 +14,11 @@ import {
   listNames,
   peopleGroups,
   someoneTypes,
-} from "@dougbot/client/lib/activity";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { calmChat, simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { barStep } from "@dougbot/client/lib/work";
+} from "@talos/client/lib/activity";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { calmChat, simpleScreens } from "@talos/client/lib/simple-mode";
+import { barStep } from "@talos/client/lib/work";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

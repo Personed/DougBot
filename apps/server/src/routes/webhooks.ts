@@ -1,4 +1,5 @@
 import { createPublicKey, timingSafeEqual, verify } from "node:crypto";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   AGENT_MAIL_MAX_BYTES,
   AgentMailSignatureError,
@@ -6,23 +7,23 @@ import {
   type ComposioWebhookEvent,
   WhatsAppGatewayError,
   whatsmeowWebhookAuthorization,
-} from "@dougbot/adapters";
-import { connectorOAuthApps } from "@dougbot/config";
-import { portalTasksNow } from "@dougbot/engine/approval-portal-tasks";
-import { forwardRelayEvent } from "@dougbot/engine/composio-relay";
-import { handleMetaCallback, handleTelegramWebhook } from "@dougbot/engine/connectors/native/index";
-import { openConnectorMedia } from "@dougbot/engine/connectors/native/media";
-import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "@dougbot/engine/errors";
-import { receiveAgentMail } from "@dougbot/engine/mail/agent-mailbox";
-import { handleComposioWebhook, pollGoogleMailboxByAddress } from "@dougbot/engine/mail/inbound";
+} from "@talos/adapters";
+import { connectorOAuthApps } from "@talos/config";
+import { portalTasksNow } from "@talos/engine/approval-portal-tasks";
+import { forwardRelayEvent } from "@talos/engine/composio-relay";
+import { handleMetaCallback, handleTelegramWebhook } from "@talos/engine/connectors/native/index";
+import { openConnectorMedia } from "@talos/engine/connectors/native/media";
+import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "@talos/engine/errors";
+import { receiveAgentMail } from "@talos/engine/mail/agent-mailbox";
+import { handleComposioWebhook, pollGoogleMailboxByAddress } from "@talos/engine/mail/inbound";
 import {
   handlePhoneCallEvent,
   handlePhoneCallReport,
   handlePhoneVerifyReport,
   type PhoneCallEventPayload,
   type PhoneCallReport,
-} from "@dougbot/engine/phone-calls";
-import { HOOK_LIMIT_PER_IP, receiveRoutineHook } from "@dougbot/engine/routine-hooks";
+} from "@talos/engine/phone-calls";
+import { HOOK_LIMIT_PER_IP, receiveRoutineHook } from "@talos/engine/routine-hooks";
 import {
   addGitHubRepoHook,
   createWebhookEndpoint,
@@ -33,22 +34,21 @@ import {
   WEBHOOK_PROVIDERS,
   type WebhookProvider,
   webhookSetup,
-} from "@dougbot/engine/webhooks";
-import { whatsappStickerFile } from "@dougbot/engine/whatsapp/conversations";
+} from "@talos/engine/webhooks";
+import { whatsappStickerFile } from "@talos/engine/whatsapp/conversations";
 import {
   handleMetaWhatsAppWebhook,
   handleTrustedWhatsAppEvent,
   verifyMetaWhatsAppWebhook,
   whatsappHookKnown,
-} from "@dougbot/engine/whatsapp/inbound";
+} from "@talos/engine/whatsapp/inbound";
 import {
   PORTAL_NOTICE_KEY_MAX,
   PORTAL_NOTICE_PHONE,
   PORTAL_NOTICE_TEXT_MAX,
   portalNoticeRecipients,
   sendPortalWhatsApp,
-} from "@dougbot/engine/whatsapp/portal-notice";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/whatsapp/portal-notice";
 import { requestLimitIp } from "../http/client-ip";
 import { apiError } from "../http/errors";
 import {
@@ -258,8 +258,8 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
     const raw = await readWebhookText(c.req.raw, 1_000_000);
     if (raw === null) return c.json({ error: "too large" }, 413);
     try {
-      // On DougBot's connector relay, another installation's event is handed on to it
-      // (docs/adr/doug-0072-connectors-via-dougbot.md).
+      // On TALOS's connector relay, another installation's event is handed on to it
+      // (docs/adr/doug-0072-connectors-via-talos.md).
       const forward =
         deps.config.COMPOSIO_RELAY_SERVE === "on" && deps.config.COMPOSIO_API_KEY
           ? (event: ComposioWebhookEvent, body: string) => forwardRelayEvent(deps.db, event, body)

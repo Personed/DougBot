@@ -9,7 +9,7 @@ import {
   type WhatsAppMessage,
   whatsappMediaOf,
   whatsappWaveOf,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 
 /**
  * How a file a person sends goes out as WhatsApp's own app sends it (docs/adr/doug-0034-whatsapp-files.md, addendum

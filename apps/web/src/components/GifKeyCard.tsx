@@ -1,6 +1,6 @@
-import type { GifKey } from "@dougbot/client";
-import { useGifKey, useRemoveGifKey, useSaveGifKey } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { GifKey } from "@talos/client";
+import { useGifKey, useRemoveGifKey, useSaveGifKey } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   Button,
   Card,
@@ -16,7 +16,7 @@ import {
   List,
   Locked,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type Ref, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,7 +25,7 @@ import { useOrg } from "@/components/org-context";
 
 /*
  * The installation's GIPHY key (ADR 0091, amended 2026-10-31), in Settings › GIFs and stickers for its owner on a
- * server that isn't DougBot's own (the API answers null to everyone else). The same rows as Jev's key
+ * server that isn't TALOS's own (the API answers null to everyone else). The same rows as Jev's key
  * (`ai/Jev.tsx`): its steps while there's none, its last 4 and its state once set.
  */
 

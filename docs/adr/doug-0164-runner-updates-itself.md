@@ -6,7 +6,7 @@ Status: accepted (2026-12-09). This instance's own; builds on ADR 0025 (the runn
 ## Context
 
 A computer connected with the install command (`curl …/install | sh`) kept the runner it was installed with. A fix in
-the runner reached it only when someone ran the install command again or `dougbot-runner update`, and nobody knew they
+the runner reached it only when someone ran the install command again or `talos-runner update`, and nobody knew they
 had to. A bug fixed on the server the same day kept showing on those computers ("reconectar" on an OpenCode account
 whose turns the fixed runner answers). The desktop app updates its own runner, and the server's own computer is
 updated by the deploy, but the terminal's install had no way to keep up.
@@ -14,7 +14,7 @@ updated by the deploy, but the terminal's install had no way to keep up.
 ## Decision
 
 1. **The server says which runner it hands out.** At boot it reads the SHA-256 of `/runner/agentes-runner.mjs` (the
-   same bytes as `dougbot-runner.mjs`; `runnerBundleSha256` in `apps/server/src/runner-bundle.ts`) and sends it in
+   same bytes as `talos-runner.mjs`; `runnerBundleSha256` in `apps/server/src/runner-bundle.ts`) and sends it in
    every `welcome` as `runner.sha256` (`MachineHubDeps.runnerSha256`). A deploy restarts the server, every runner
    reconnects, so every runner hears of a new bundle within a minute of it. No protocol number: an older runner
    ignores the field.
@@ -36,7 +36,7 @@ updated by the deploy, but the terminal's install had no way to keep up.
    app's runners (the app updates them), not the server's own computer (`host`, the deploy updates it), not a root
    runner in system mode (it never takes code from the server, as `update` already refused), not a single compiled
    executable, not a runner started by hand in a terminal, and not Windows, whose runner runs without one of those
-   services. `DOUGBOT_RUNNER_AUTO_UPDATE=off` in the service's environment keeps a runner as it is.
+   services. `TALOS_RUNNER_AUTO_UPDATE=off` in the service's environment keeps a runner as it is.
 
 ## Consequences
 

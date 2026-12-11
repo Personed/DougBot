@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, eq, isNotNull, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, eq, isNotNull, isNull, schema, sql } from "@talos/db";
 import { recordAgentActions } from "./agent-actions";
 import { getAgent } from "./agents";
 import { editsAgent } from "./audience";

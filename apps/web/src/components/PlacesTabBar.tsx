@@ -1,5 +1,5 @@
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { MobileTabBar } from "@dougbot/ui";
+import { labShape } from "@talos/client/lib/simple-mode";
+import { MobileTabBar } from "@talos/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -46,7 +46,7 @@ const ZERO_COUNTS: Record<MobileTabId, number> = { conversations: 0, portal: 0, 
 
 /**
  * The phone browser's floating iOS Liquid Glass tab bar: exact same four places, order, names, glyphs, and
- * deferred `@dougbot/client` badge counts as the iPhone app. Only shown in phone browsers (`compact && !inDesktopApp()`);
+ * deferred `@talos/client` badge counts as the iPhone app. Only shown in phone browsers (`compact && !inDesktopApp()`);
  * desktop keeps its sidebar unchanged and never loads badge queries.
  */
 export function PlacesTabBar() {

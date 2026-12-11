@@ -1,9 +1,9 @@
-import { answerCardForViewer } from "@dougbot/engine/answer-cards";
-import { answerPicture } from "@dougbot/engine/answer-pictures";
-import { mapTile, tileOf } from "@dougbot/engine/map-tiles";
-import { requirePermission } from "@dougbot/engine/organizations";
-import { YOUTUBE_VIDEO_ID, youtubePicture, youtubeVideo } from "@dougbot/engine/youtube";
 import { z } from "@hono/zod-openapi";
+import { answerCardForViewer } from "@talos/engine/answer-cards";
+import { answerPicture } from "@talos/engine/answer-pictures";
+import { mapTile, tileOf } from "@talos/engine/map-tiles";
+import { requirePermission } from "@talos/engine/organizations";
+import { YOUTUBE_VIDEO_ID, youtubePicture, youtubeVideo } from "@talos/engine/youtube";
 import { apiError } from "../../http/errors";
 import { imageFile } from "../../http/image-file";
 import { type AppDeps, createAppRouter, requireSession } from "./context";

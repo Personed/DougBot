@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { AppNotification, NotificationPage } from "@dougbot/client";
+import type { AppNotification, NotificationPage } from "@talos/client";
 import {
   dayGroupOf,
   groupByDay,
@@ -19,7 +19,7 @@ import {
   upsertInPages,
   waitingCardOf,
   widgetNoticeOf,
-} from "@dougbot/client/lib/notifications";
+} from "@talos/client/lib/notifications";
 import { notification } from "./fakes/notifications";
 
 const NOW = new Date(2026, 9, 16, 15, 30); // Friday 15:30, local time

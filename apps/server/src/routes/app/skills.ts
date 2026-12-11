@@ -1,8 +1,9 @@
-import { connectorOAuthApps } from "@dougbot/config";
-import { revertSkillChange } from "@dougbot/engine/context/learned-skills";
-import { ValidationError } from "@dougbot/engine/errors";
-import { COMPUTER_SKILLS_PICK_MAX, computerSkills, importComputerSkills } from "@dougbot/engine/machine-skills";
-import { draftRunSkill, saveRunSkill } from "@dougbot/engine/run-skill";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
+import { revertSkillChange } from "@talos/engine/context/learned-skills";
+import { ValidationError } from "@talos/engine/errors";
+import { COMPUTER_SKILLS_PICK_MAX, computerSkills, importComputerSkills } from "@talos/engine/machine-skills";
+import { draftRunSkill, saveRunSkill } from "@talos/engine/run-skill";
 import {
   approveSkillUpdate,
   dismissSkillUpdate,
@@ -10,7 +11,7 @@ import {
   setSkillAutoUpdate,
   undoSkillUpdate,
   updateSkillFromSource,
-} from "@dougbot/engine/skill-updates";
+} from "@talos/engine/skill-updates";
 import {
   agentMadeSkills,
   agentSkillList,
@@ -33,9 +34,8 @@ import {
   setSkillLocked,
   setSkillSettings,
   updateSkill,
-} from "@dougbot/engine/skills";
-import { SKILL_ZIP_BASE64_CHARS } from "@dougbot/tokens/skills";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/skills";
+import { SKILL_ZIP_BASE64_CHARS } from "@talos/tokens/skills";
 import { apiError, errorResponse } from "../../http/errors";
 import { githubAppOf } from "../github-app";
 import {

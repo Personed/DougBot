@@ -1,13 +1,13 @@
-import type { Agent, Model } from "@dougbot/client";
+import type { Agent, Model } from "@talos/client";
 import {
   type AccountBar,
   type AccountCard,
   type AccountStanding,
   agentModelChip,
   renewsWhen,
-} from "@dougbot/client/lib/ai-panel";
-import { agentThinks } from "@dougbot/client/lib/brain";
-import { planLevel } from "@dougbot/ui/plan-state";
+} from "@talos/client/lib/ai-panel";
+import { agentThinks } from "@talos/client/lib/brain";
+import { planLevel } from "@talos/ui/plan-state";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

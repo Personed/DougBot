@@ -1,4 +1,4 @@
-import { useRoles, type VaultAccess, type VaultScope } from "@dougbot/client";
+import { useRoles, type VaultAccess, type VaultScope } from "@talos/client";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, type TextInputProps, View } from "react-native";

@@ -6,8 +6,8 @@ import {
   parseEgressUpstream,
   ZimMediaError,
   type ZimMediaProxy,
-} from "@dougbot/adapters";
-import { and, type Database, eq, gte, isNull, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, eq, gte, isNull, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { openSecret, sealSecret } from "./crypto";

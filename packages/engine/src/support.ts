@@ -1,4 +1,4 @@
-import type { Executor } from "@dougbot/db";
+import type { Executor } from "@talos/db";
 import { queueEmail } from "./email";
 
 /**

@@ -1,4 +1,4 @@
-import type { MailAddress } from "@dougbot/adapters";
+import type { MailAddress } from "@talos/adapters";
 import { cutText } from "../format";
 import { neutralizeUntrusted } from "../untrusted";
 

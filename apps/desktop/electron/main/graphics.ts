@@ -11,7 +11,7 @@
  * app already running). A server older than the site's `page_ready` never clears the opening's marker: with the switch
  * off, every other opening there falls back.
  *
- * The same decision as the Tauri shell's (`graphics.rs`), the person's own variable included: `DOUGBOT_DISABLE_GPU`
+ * The same decision as the Tauri shell's (`graphics.rs`), the person's own variable included: `TALOS_DISABLE_GPU`
  * ("0" draws with the graphics card, anything else without) beats everything else.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
@@ -22,7 +22,7 @@ import { appConfigDir, isLinux, osName } from "./paths";
 import { appVersion } from "./version";
 
 /** The person's own switch, which always wins. */
-export const OWN_VAR = "DOUGBOT_DISABLE_GPU";
+export const OWN_VAR = "TALOS_DISABLE_GPU";
 /** The Compatibility mode switch, in the app's config folder: "off", or anything else (none at all too) for on. */
 export const COMPAT_FILE = "compatibility-mode";
 /** Turns Compatibility mode on from a terminal, for a window too black to reach Preferences. */
@@ -183,11 +183,11 @@ export function systemLine(system: System): string {
     .join(" · ");
 }
 
-/** The line people copy on every system: the app's version and the system's, and on Linux how it draws. "DougBot 0.8.9 · macOS 15.1". */
+/** The line people copy on every system: the app's version and the system's, and on Linux how it draws. "TALOS 0.8.9 · macOS 15.1". */
 export function detailsLine(version: string, os: string, systemVersion: string | null, linux: System | null): string {
   const name = os === "macos" ? "macOS" : os === "windows" ? "Windows" : os === "linux" ? "Linux" : os;
   const system = systemVersion ? `${name} ${systemVersion}` : name;
-  let line = `DougBot ${version} · ${system}`;
+  let line = `TALOS ${version} · ${system}`;
   const extra = linux ? systemLine(linux) : "";
   if (extra) line += ` · ${extra}`;
   return line;

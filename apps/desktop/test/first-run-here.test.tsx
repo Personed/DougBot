@@ -1,5 +1,5 @@
 import { describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -18,7 +18,7 @@ import { until } from "./until";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const REACH_TEXT =
-  "With Tailscale, a private network for your devices: your phone and the people you invite join it, and nobody else can reach DougBot.";
+  "With Tailscale, a private network for your devices: your phone and the people you invite join it, and nobody else can reach TALOS.";
 const USAGE_TEXT =
   "Counts such as people, agents, machine sizes, AI tokens used and how much data the agents' browsers send and receive. Never messages, files, names or sites.";
 
@@ -56,7 +56,7 @@ async function firstRun(
         </I18nextProvider>,
       ),
     );
-    // Whether this build runs DougBot here arrives from the host first.
+    // Whether this build runs TALOS here arrives from the host first.
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
     await check(screenOf(el, opened, tailscale, host));
   } finally {
@@ -125,10 +125,10 @@ describe("The first screen (doug-0154)", () => {
         ]);
         // Reach from the phone asks for Tailscale: Preferences' alone, never the first screen's.
         expect(el.querySelector("#here-reach")).toBeNull();
-        expect(switchRows(el).map((r) => r.label)).toEqual(["Send anonymous usage statistics to DougBot"]);
+        expect(switchRows(el).map((r) => r.label)).toEqual(["Send anonymous usage statistics to TALOS"]);
         expect(button("Start")?.getAttribute("type")).toBe("submit");
         expect(el.querySelector(".dk-choose__more")?.textContent).toBe("Have a server already? Sign in by its address");
-        await press("I already have an account on dougbot.app");
+        await press("I already have an account on talos.app");
         expect(chosen).toEqual(["/login"]);
       },
       {
@@ -165,7 +165,7 @@ describe("The first screen (doug-0154)", () => {
     ));
 });
 
-describe("Run DougBot on this Mac", () => {
+describe("Run TALOS on this Mac", () => {
   test("adding a workspace: the title, one sentence, the two fields alone, two one-line switches with their ⓘ, and Start", () =>
     firstRun(
       "first",
@@ -206,8 +206,8 @@ describe("Run DougBot on this Mac", () => {
             line: null,
           },
           {
-            label: "Send anonymous usage statistics to DougBot",
-            about: "About Send anonymous usage statistics to DougBot",
+            label: "Send anonymous usage statistics to TALOS",
+            about: "About Send anonymous usage statistics to TALOS",
             hint: USAGE_TEXT,
             same: true,
             line: null,
@@ -296,7 +296,7 @@ describe("Run DougBot on this Mac", () => {
         await host.eraseLocalServer();
       });
       await until(() => el.querySelector("form.dk-fr__here .dk-fr__who"));
-      expect(el.querySelector(".dk-lead")?.textContent).toBe("Erased. Its old data is in ~/DougBot erased 2026-11-14.");
+      expect(el.querySelector(".dk-lead")?.textContent).toBe("Erased. Its old data is in ~/TALOS erased 2026-11-14.");
     }));
 
   test("no account left, but opened for something else: the window starts where it always does", () =>
@@ -318,7 +318,7 @@ describe("Run DougBot on this Mac", () => {
 
   test("running here already: one sentence, never its address", () =>
     firstRun("here", async ({ el, until }) => {
-      await until(() => el.querySelector("h1")?.textContent === "DougBot already runs on this Mac");
+      await until(() => el.querySelector("h1")?.textContent === "TALOS already runs on this Mac");
       expect(el.querySelector(".dk-lead")?.textContent).toBe("This app runs it. Open it to sign in.");
     }));
 
@@ -431,8 +431,8 @@ describe("Run here, while Tailscale is read", () => {
   });
 });
 
-describe("Where is your DougBot?", () => {
-  test("adding a workspace: one's own server chosen and installing one, free, beside it; DougBot's own server only a quiet sign-in at the foot (doug-0060, 2026-12-05)", () => {
+describe("Where is your TALOS?", () => {
+  test("adding a workspace: one's own server chosen and installing one, free, beside it; TALOS's own server only a quiet sign-in at the foot (doug-0060, 2026-12-05)", () => {
     const chosen: (string | undefined)[] = [];
     return firstRun(
       "first",
@@ -444,7 +444,7 @@ describe("Where is your DougBot?", () => {
           expect.stringContaining("Install my own, free"),
         ]);
         expect(options.map((c) => c.getAttribute("aria-checked"))).toEqual(["true", "false"]);
-        // DougBot's own server is never recommended, never a place to make an account, never promised ready.
+        // TALOS's own server is never recommended, never a place to make an account, never promised ready.
         const text = () => el.textContent ?? "";
         for (const gone of ["Recommended", "Doug's server", "Create an account", "Sign up", "Ready", "Always on."])
           expect(text()).not.toContain(gone);
@@ -461,11 +461,11 @@ describe("Where is your DougBot?", () => {
         expect(el.querySelector(".dk-choose__more")?.textContent).toBe(
           "On a computer that's always on? See how to install",
         );
-        // The quiet line at the foot signs in on DougBot's own server, and only that.
+        // The quiet line at the foot signs in on TALOS's own server, and only that.
         const account = el.querySelector<HTMLButtonElement>("button.dk-choose__account");
-        expect(account?.textContent).toBe("I already have an account on dougbot.app");
+        expect(account?.textContent).toBe("I already have an account on talos.app");
         expect(account?.classList.contains("dk-btn-lg")).toBe(false);
-        await press("I already have an account on dougbot.app");
+        await press("I already have an account on talos.app");
         expect(chosen).toEqual(["/login"]);
       },
       {
@@ -548,11 +548,11 @@ describe("Install on a computer that's always on", () => {
           "On the computer that stays on, open the Terminal and paste this",
           "At the end a link shows up. Open it here and that's it.",
         ]);
-        expect(el.querySelector(".dk-fr__ways code")?.textContent).toBe("curl -fsSL https://dougbot.app/install | sh");
+        expect(el.querySelector(".dk-fr__ways code")?.textContent).toBe("curl -fsSL https://talos.app/install | sh");
         await press("Copy the instructions");
         await until(() => button("Instructions copied"));
         expect(copied).toHaveLength(1);
-        expect(copied[0]).toContain("curl -fsSL https://dougbot.app/install | sh");
+        expect(copied[0]).toContain("curl -fsSL https://talos.app/install | sh");
         expect(copied[0]).toContain("At the end a link shows up.");
         await press("Sign in by its address");
         expect(el.querySelector("h1")?.textContent).toBe("Sign in to a workspace that already exists");
@@ -637,11 +637,11 @@ describe("Setting it up here", () => {
       async (screen) => {
         const { el, until } = screen;
         await startSetup(screen);
-        await until(() => stepOf(el, "Turning DougBot on")?.dataset.state === "active");
+        await until(() => stepOf(el, "Turning TALOS on")?.dataset.state === "active");
         setSystemTime(new Date(Date.now() + 31_000));
         try {
-          await until(() => stepOf(el, "Turning DougBot on")?.querySelector(".dk-fr__steptime"));
-          const step = stepOf(el, "Turning DougBot on") as HTMLElement;
+          await until(() => stepOf(el, "Turning TALOS on")?.querySelector(".dk-fr__steptime"));
+          const step = stepOf(el, "Turning TALOS on") as HTMLElement;
           expect(step.querySelector(".dk-fr__steptime")?.textContent).toBe("0:31");
           expect(step.querySelector(".dk-fr__steptime")?.getAttribute("aria-hidden")).toBe("true");
           expect(step.querySelector(".dk-fr__stepline")?.textContent).toBe(
@@ -677,7 +677,7 @@ describe("Setting it up here", () => {
         async (screen) => {
           const { el, until } = screen;
           await startSetup(screen);
-          await until(() => stepOf(el, "Turning DougBot on")?.dataset.state === "active");
+          await until(() => stepOf(el, "Turning TALOS on")?.dataset.state === "active");
           const lead = () =>
             (el.querySelector(".dk-fr__setup") as HTMLElement).style.getPropertyValue("--dk-setup-lead");
           expect(lead()).toBe("94px");
@@ -685,7 +685,7 @@ describe("Setting it up here", () => {
           room = 82.6;
           setSystemTime(new Date(Date.now() + 31_000));
           try {
-            await until(() => stepOf(el, "Turning DougBot on")?.querySelector(".dk-fr__stepline"));
+            await until(() => stepOf(el, "Turning TALOS on")?.querySelector(".dk-fr__stepline"));
             expect(lead()).toBe("94px");
           } finally {
             setSystemTime();
@@ -875,9 +875,9 @@ describe("Setting it up here", () => {
         const { el, until, button, press } = screen;
         await startSetup(screen);
         await until(() => button("Try again"));
-        const step = stepOf(el, "Turning DougBot on") as HTMLElement;
+        const step = stepOf(el, "Turning TALOS on") as HTMLElement;
         expect(step.dataset.state).toBe("failed");
-        expect(step.querySelector(".dk-honest")?.textContent).toBe("DougBot didn't start on this Mac. Copy details");
+        expect(step.querySelector(".dk-honest")?.textContent).toBe("TALOS didn't start on this Mac. Copy details");
         expect(runButtons(el)).toEqual(["Cancel", "Try again"]);
         expect(document.activeElement).toBe(button("Try again") ?? null);
         // The computer dims.
@@ -916,17 +916,17 @@ describe("Setting it up here", () => {
         await until(() => el.querySelector("h1")?.textContent === "Another app's database is in this folder");
         expect(el.querySelector(".dk-fr__setup")).toBeNull();
         expect(el.querySelector(".dk-lead")?.textContent).toBe(
-          "~/.agentes has a database another app made in the same folder, and DougBot can't open it. Nothing is deleted, whichever you choose.",
+          "~/.agentes has a database another app made in the same folder, and TALOS can't open it. Nothing is deleted, whichever you choose.",
         );
         expect([...el.querySelectorAll(".dk-fr__end button")].map((b) => b.textContent)).toEqual([
           "Keep using the other app",
-          "Start DougBot with a new database",
+          "Start TALOS with a new database",
         ]);
-        expect(document.activeElement).toBe(button("Start DougBot with a new database") ?? null);
-        await press("Start DougBot with a new database");
+        expect(document.activeElement).toBe(button("Start TALOS with a new database") ?? null);
+        await press("Start TALOS with a new database");
         await until(() => el.querySelector("form.dk-fr__here"));
         expect(el.querySelector(".dk-lead")?.textContent).toBe(
-          "The other app's database is kept in ~/.agentes/db-other-app-2026-12-06. Now set DougBot up.",
+          "The other app's database is kept in ~/.agentes/db-other-app-2026-12-06. Now set TALOS up.",
         );
         // What was typed is still there: Start makes the owner on the new database.
         expect((el.querySelector('input[type="email"]') as HTMLInputElement).value).toBe("ana@example.com");
@@ -949,7 +949,7 @@ describe("Setting it up here", () => {
     );
   });
 
-  test("another app's database where the app ran DougBot: it opens on the question, and keeping it stops DougBot here", () =>
+  test("another app's database where the app ran TALOS: it opens on the question, and keeping it stops TALOS here", () =>
     firstRun(
       "here",
       async ({ el, until, press, host }) => {
@@ -1030,40 +1030,40 @@ describe("Setting it up here", () => {
 });
 
 describe("Add a workspace", () => {
-  /** The welcome window opened by the site's "Add workspace", with DougBot signed in here or not. */
+  /** The welcome window opened by the site's "Add workspace", with TALOS signed in here or not. */
   const adding = (cloud: boolean, chosen: (string | undefined)[]) => (host: FakeHost) => {
     host.welcomeMode = async () => "add";
-    host.workspaces = async () => [{ server: "https://dougbot.app", signedIn: cloud, orgs: [] }];
+    host.workspaces = async () => [{ server: "https://talos.app", signedIn: cloud, orgs: [] }];
     host.chooseServer = async (_server, page) => {
       chosen.push(page);
     };
     host.hideWindow = async () => {};
   };
 
-  test("not signed in to DougBot: only the quiet sign-in there, never a new workspace or an account", () => {
+  test("not signed in to TALOS: only the quiet sign-in there, never a new workspace or an account", () => {
     const chosen: (string | undefined)[] = [];
     return firstRun(
       "first",
       async ({ el, press, until, button }) => {
         await until(() => el.querySelector("h1")?.textContent === "Add a workspace");
-        expect(button("Create a workspace on DougBot")).toBeUndefined();
+        expect(button("Create a workspace on TALOS")).toBeUndefined();
         expect(button("Create one")).toBeUndefined();
         expect(button("Create an account")).toBeUndefined();
-        await press("I already have an account on dougbot.app");
+        await press("I already have an account on talos.app");
         expect(chosen).toEqual(["/login"]);
       },
       { host: adding(false, chosen) },
     );
   });
 
-  test("signed in to DougBot here already: a new workspace there is the quiet line", () => {
+  test("signed in to TALOS here already: a new workspace there is the quiet line", () => {
     const chosen: (string | undefined)[] = [];
     return firstRun(
       "first",
       async ({ press, until, button }) => {
-        await until(() => button("Create a workspace on DougBot"));
+        await until(() => button("Create a workspace on TALOS"));
         expect(button("Create one")).toBeUndefined();
-        await press("Create a workspace on DougBot");
+        await press("Create a workspace on TALOS");
         expect(chosen).toEqual(["/onboarding"]);
       },
       { host: adding(true, chosen) },

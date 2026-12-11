@@ -1,4 +1,4 @@
-import { and, asc, type Database, type Executor, eq, gt, lte, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, type Executor, eq, gt, lte, schema, sql } from "@talos/db";
 import * as Y from "yjs";
 import { UUID } from "../authority";
 import { NotFoundError } from "../errors";

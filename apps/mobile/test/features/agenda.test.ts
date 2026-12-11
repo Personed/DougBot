@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CalItem } from "@dougbot/client/lib/calendar";
-import { addDays, startOfDay, toItems } from "@dougbot/client/lib/calendar";
+import type { CalItem } from "@talos/client/lib/calendar";
+import { addDays, startOfDay, toItems } from "@talos/client/lib/calendar";
 import {
   AGENDA_DAYS,
   agendaDays,

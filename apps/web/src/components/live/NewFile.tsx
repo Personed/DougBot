@@ -1,8 +1,8 @@
-import type { LiveKind } from "@dougbot/client";
-import { useCreateLiveFile } from "@dougbot/client";
-import { KIND_ICON } from "@dougbot/client/lib/artifacts";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Menu, MenuItem } from "@dougbot/ui";
+import type { LiveKind } from "@talos/client";
+import { useCreateLiveFile } from "@talos/client";
+import { KIND_ICON } from "@talos/client/lib/artifacts";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Menu, MenuItem } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

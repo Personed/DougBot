@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, type Database, desc, eq, isNull, schema } from "@dougbot/db";
+import type { KeyWrapper } from "@talos/adapters";
+import { and, type Database, desc, eq, isNull, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { activeConnections, type ConnectorDeps } from "./connectors/connections";
@@ -260,7 +260,7 @@ export async function addGitHubRepoHook(
           authorization: `Bearer ${token}`,
           accept: "application/vnd.github+json",
           "content-type": "application/json",
-          "user-agent": "DougBot",
+          "user-agent": "TALOS",
         },
         ...(init.body ? { body: JSON.stringify(init.body) } : {}),
       });

@@ -14,7 +14,7 @@ import type { Scheme } from "./palette";
  * - `clear`: a selected or secondary control (a chip, a secondary button, the selected tab, the composer pill): clear
  *   glass in light with a bright white top bevel, a faint white step in dark.
  * - `green`: the screen's main action: solid tactile lime in dark and light, with white top specular bevel.
- * - `own`: my message bubble: the glass itself in dark (the mockups' `.mine.g`), pale green glass in light.
+ * - `own`: my message bubble: the glass itself in dark (the mockups' `.mine.g`), pale bronze glass in light.
  * - `plate`: a secondary button, a chip, a small control (`.b`, `.sbn`, `.chip`): a faint white step with its bevel in
  *   dark, cool clear glass in light.
  * - `well`: a recessed input, search pill or segmented track: darker/sunken fill with an inverted bottom specular rim.
@@ -64,72 +64,72 @@ const specular = (solid: string, top: string, left: string, right: string, botto
 
 const DARK: Record<GlassKind, GlassLook> = {
   card: specular(
-    "#141615",
+    "#18181B",
     "rgba(255, 255, 255, 0.24)",
     "rgba(255, 255, 255, 0.14)",
     "rgba(255, 255, 255, 0.08)",
     "rgba(255, 255, 255, 0.05)",
-    "#F2F3EF",
+    "#FAFAFA",
   ),
   clear: specular(
-    "#1C1E1D",
+    "#27272A",
     "rgba(255, 255, 255, 0.3)",
     "rgba(255, 255, 255, 0.16)",
     "rgba(255, 255, 255, 0.09)",
     "rgba(255, 255, 255, 0.06)",
-    "#F2F3EF",
+    "#FAFAFA",
   ),
   green: specular(
-    "#B8FF33",
+    "#D97706",
     "rgba(255, 255, 255, 0.72)",
-    "rgba(232, 255, 168, 0.48)",
-    "rgba(132, 228, 7, 0.45)",
-    "rgba(82, 160, 0, 0.55)",
-    "#0C1C00",
+    "rgba(255, 220, 168, 0.48)",
+    "rgba(180, 83, 9, 0.45)",
+    "rgba(180, 83, 9, 0.55)",
+    "#050505",
   ),
   own: specular(
-    "#232524",
+    "#352410",
     "rgba(255, 255, 255, 0.24)",
     "rgba(255, 255, 255, 0.14)",
     "rgba(255, 255, 255, 0.08)",
     "rgba(255, 255, 255, 0.05)",
-    "#F2F3EF",
+    "#FAFAFA",
   ),
   plate: specular(
-    "#181A19",
+    "#18181B",
     "rgba(255, 255, 255, 0.2)",
     "rgba(255, 255, 255, 0.12)",
     "rgba(255, 255, 255, 0.07)",
     "rgba(255, 255, 255, 0.04)",
-    "#F2F3EF",
+    "#FAFAFA",
   ),
   well: specular(
-    "#0E100F",
+    "#050505",
     "rgba(0, 0, 0, 0.52)",
     "rgba(0, 0, 0, 0.34)",
     "rgba(255, 255, 255, 0.08)",
     "rgba(255, 255, 255, 0.16)",
-    "#F2F3EF",
+    "#FAFAFA",
   ),
 };
 
 const LIGHT_CLEAR = specular(
-  "#F8F9F7",
+  "#FAFAFA",
   "#FFFFFF",
   "rgba(255, 255, 255, 0.9)",
   "rgba(164, 170, 176, 0.34)",
   "rgba(150, 156, 162, 0.42)",
-  "#0D0E0C",
+  "#09090B",
 );
 
 const LIGHT: Record<GlassKind, GlassLook> = {
   plate: specular(
-    "#F3F5F2",
+    "#F4F4F5",
     "#FFFFFF",
     "rgba(255, 255, 255, 0.88)",
     "rgba(156, 162, 168, 0.32)",
     "rgba(142, 148, 154, 0.4)",
-    "#0D0E0C",
+    "#09090B",
   ),
   card: specular(
     "#FFFFFF",
@@ -137,32 +137,32 @@ const LIGHT: Record<GlassKind, GlassLook> = {
     "rgba(255, 255, 255, 0.92)",
     "rgba(164, 170, 176, 0.42)",
     "rgba(150, 156, 162, 0.48)",
-    "#0D0E0C",
+    "#09090B",
   ),
   clear: LIGHT_CLEAR,
   green: specular(
-    "#B8F74A",
+    "#D97706",
     "#FFFFFF",
     "rgba(255, 255, 255, 0.8)",
-    "rgba(80, 150, 0, 0.32)",
-    "rgba(56, 110, 0, 0.4)",
-    "#173A00",
+    "rgba(180, 83, 9, 0.32)",
+    "rgba(180, 83, 9, 0.4)",
+    "#050505",
   ),
   own: specular(
-    "#E6F5CB",
+    "#F8E7C9",
     "#FFFFFF",
     "rgba(255, 255, 255, 0.8)",
-    "rgba(80, 150, 0, 0.24)",
-    "rgba(68, 130, 0, 0.28)",
-    "#0D0E0C",
+    "rgba(180, 83, 9, 0.24)",
+    "rgba(180, 83, 9, 0.28)",
+    "#09090B",
   ),
   well: specular(
-    "#E6E9E4",
-    "rgba(13, 14, 12, 0.11)",
-    "rgba(13, 14, 12, 0.06)",
+    "#E4E4E7",
+    "rgba(9, 9, 11, 0.11)",
+    "rgba(9, 9, 11, 0.06)",
     "rgba(255, 255, 255, 0.85)",
     "#FFFFFF",
-    "#0D0E0C",
+    "#09090B",
   ),
 };
 
@@ -172,12 +172,12 @@ export const glassLook = (scheme: Scheme, kind: GlassKind): GlassLook => (scheme
 export const focusRim = (scheme: Scheme): GlassRim =>
   scheme === "dark"
     ? rim(
-        "rgba(184, 255, 51, 0.62)",
-        "rgba(184, 255, 51, 0.42)",
-        "rgba(184, 255, 51, 0.32)",
-        "rgba(184, 255, 51, 0.48)",
+        "rgba(245, 158, 11, 0.62)",
+        "rgba(245, 158, 11, 0.42)",
+        "rgba(245, 158, 11, 0.32)",
+        "rgba(245, 158, 11, 0.48)",
       )
-    : rim("rgba(62, 107, 0, 0.42)", "rgba(62, 107, 0, 0.32)", "rgba(62, 107, 0, 0.28)", "rgba(62, 107, 0, 0.36)");
+    : rim("rgba(180, 83, 0, 0.42)", "rgba(180, 83, 0, 0.32)", "rgba(180, 83, 0, 0.28)", "rgba(180, 83, 0, 0.36)");
 
 /** A glass piece's own box: its rim as a per-side border, its corner, its fill clipped to it. */
 export const glassBox = (look: GlassLook, radius: number): ViewStyle => ({
@@ -203,7 +203,7 @@ export function specularGlassBox(scheme: Scheme, kind: GlassKind, radius: number
 export const litCorner = (scheme: Scheme): readonly [string, string] =>
   scheme === "dark"
     ? ["rgba(225, 230, 236, 0.14)", "rgba(225, 230, 236, 0)"]
-    : ["rgba(156, 250, 5, 0.16)", "rgba(156, 250, 5, 0)"];
+    : ["rgba(217, 119, 6, 0.16)", "rgba(217, 119, 6, 0)"];
 
 /**
  * The stage behind every screen (rule 9): near black with an ambient lime-green focal glow at the top-left and a
@@ -236,14 +236,14 @@ export interface StageLook {
 export const stageLook = (scheme: Scheme): StageLook =>
   scheme === "dark"
     ? {
-        base: "#070807",
-        baseRgb: [7 / 255, 8 / 255, 7 / 255],
+        base: "#050505",
+        baseRgb: [5 / 255, 5 / 255, 5 / 255],
         light: ["rgba(205, 212, 220, 0.11)", "rgba(205, 212, 220, 0.03)", "rgba(205, 212, 220, 0)"],
-        touch: ["rgba(156, 250, 5, 0.05)", "rgba(156, 250, 5, 0)"],
+        touch: ["rgba(217, 119, 6, 0.05)", "rgba(217, 119, 6, 0)"],
         topLeftGreen: {
-          rgba: [156 / 255, 250 / 255, 5 / 255, 0.17],
+          rgba: [217 / 255, 119 / 255, 6 / 255, 0.17],
           radii: [0.78, 0.34],
-          fallback: ["rgba(156, 250, 5, 0.16)", "rgba(156, 250, 5, 0.05)", "rgba(156, 250, 5, 0)"],
+          fallback: ["rgba(217, 119, 6, 0.16)", "rgba(217, 119, 6, 0.05)", "rgba(217, 119, 6, 0)"],
         },
         bottomRightSilver: {
           rgba: [220 / 255, 226 / 255, 232 / 255, 0.12],
@@ -252,14 +252,14 @@ export const stageLook = (scheme: Scheme): StageLook =>
         },
       }
     : {
-        base: "#EEF0EC",
-        baseRgb: [238 / 255, 240 / 255, 236 / 255],
+        base: "#FAFAFA",
+        baseRgb: [250 / 255, 250 / 255, 250 / 255],
         light: ["rgba(255, 255, 255, 0.9)", "rgba(226, 230, 234, 0.45)", "rgba(226, 230, 234, 0)"],
-        touch: ["rgba(156, 250, 5, 0.07)", "rgba(156, 250, 5, 0)"],
+        touch: ["rgba(217, 119, 6, 0.07)", "rgba(217, 119, 6, 0)"],
         topLeftGreen: {
-          rgba: [127 / 255, 216 / 255, 0, 0.13],
+          rgba: [217 / 255, 119 / 255, 6 / 255, 0.13],
           radii: [0.78, 0.34],
-          fallback: ["rgba(127, 216, 0, 0.12)", "rgba(127, 216, 0, 0.04)", "rgba(127, 216, 0, 0)"],
+          fallback: ["rgba(217, 119, 6, 0.12)", "rgba(217, 119, 6, 0.04)", "rgba(217, 119, 6, 0)"],
         },
         bottomRightSilver: {
           rgba: [252 / 255, 254 / 255, 255 / 255, 0.68],
@@ -359,7 +359,7 @@ export function stageBlobs(scheme: Scheme, w: number, h: number): StageBlob[] {
     opacity,
   });
   return [
-    blob("lime", -120, -90, 340, 300, "#9CFA05", dark ? 0.04 : 0.08),
+    blob("lime", -120, -90, 340, 300, "#D97706", dark ? 0.04 : 0.08),
     blob("right", 250, 200, 260, 260, dark ? "#C8CED6" : "#CDD2D8", dark ? 0.16 : 0.5),
     blob("low", -60, 644, 300, 260, dark ? "#AAB0B8" : "#D7DCE0", dark ? 0.1 : 0.5),
     blob("sheen", -40, -60, 420, 160, dark ? "#EBF0F5" : "#FFFFFF", dark ? 0.1 : 0.9, 30),
@@ -370,25 +370,25 @@ export function stageBlobs(scheme: Scheme, w: number, h: number): StageBlob[] {
 export const barTint = (scheme: Scheme, blurred: boolean): string =>
   scheme === "dark"
     ? blurred
-      ? "rgba(22, 24, 24, 0.42)"
-      : "rgba(24, 26, 26, 0.96)"
+      ? "rgba(24, 24, 27, 0.42)"
+      : "rgba(24, 24, 27, 0.96)"
     : blurred
       ? "rgba(255, 255, 255, 0.5)"
-      : "rgba(250, 251, 249, 0.97)";
+      : "rgba(250, 250, 250, 0.97)";
 
 /** Translucent bar surface on Android, where native header blur is unavailable over scroll-under content. */
 export const androidGlassBarTint = (scheme: Scheme): string =>
-  scheme === "dark" ? "rgba(18, 20, 20, 0.88)" : "rgba(244, 246, 242, 0.9)";
+  scheme === "dark" ? "rgba(24, 24, 27, 0.88)" : "rgba(244, 244, 245, 0.9)";
 
 /** A sheet's fill, top to bottom (`.sheet`): over the blur on iOS, nearly opaque elsewhere. */
 export const sheetFill = (scheme: Scheme): readonly [string, string] =>
   scheme === "dark"
-    ? ["rgba(44, 46, 48, 0.9)", "rgba(14, 15, 14, 0.97)"]
-    : ["rgba(255, 255, 255, 0.97)", "rgba(244, 246, 242, 0.98)"];
+    ? ["rgba(39, 39, 42, 0.9)", "rgba(9, 9, 11, 0.97)"]
+    : ["rgba(255, 255, 255, 0.97)", "rgba(244, 244, 245, 0.98)"];
 
 /** A small count or dot that says something waits (`.n`, the tab's dot). */
 export const pendingDot = (scheme: Scheme) =>
-  scheme === "dark" ? { color: "#9CFA05", edge: "rgba(156, 250, 5, 0.45)" } : { color: "#7FD800", edge: "#FFFFFF" };
+  scheme === "dark" ? { color: "#D97706", edge: "rgba(217, 119, 6, 0.45)" } : { color: "#B45309", edge: "#FFFFFF" };
 
 /**
  * The quiet words' colors of the redesign (`--t2`, `--t3`), and the green that reads as words (`--accT`). On the light
@@ -399,26 +399,26 @@ export const pendingDot = (scheme: Scheme) =>
 export const glassInk = (scheme: Scheme) =>
   scheme === "dark"
     ? {
-        ink: "#F2F3EF",
-        ink2: "rgba(242, 243, 239, 0.62)",
-        ink3: "rgba(242, 243, 239, 0.5)",
-        label: "rgba(242, 243, 239, 0.62)",
-        green: "#BFF36A",
+        ink: "#FAFAFA",
+        ink2: "rgba(250, 250, 250, 0.62)",
+        ink3: "rgba(250, 250, 250, 0.5)",
+        label: "rgba(250, 250, 250, 0.62)",
+        green: "#F59E0B",
         hair: "rgba(255, 255, 255, 0.07)",
       }
     : {
-        ink: "#0D0E0C",
-        ink2: "rgba(13, 14, 12, 0.64)",
-        ink3: "rgba(13, 14, 12, 0.62)",
-        label: "rgba(13, 14, 12, 0.62)",
-        green: "#336B00",
-        hair: "rgba(13, 14, 12, 0.08)",
+        ink: "#09090B",
+        ink2: "rgba(9, 9, 11, 0.64)",
+        ink3: "rgba(9, 9, 11, 0.62)",
+        label: "rgba(9, 9, 11, 0.62)",
+        green: "#B45309",
+        hair: "rgba(9, 9, 11, 0.08)",
       };
 
 /**
  * Tokens for the static carbon-fiber + top-left green glow header backdrop on tab screens, in both themes.
  * Dark uses a deep neutral carbon (#0E100E) with a brand lime focal glow from the Doug logo corner; light uses a
- * very soft cool-neutral carbon (#E5E8E2) with a fresh restrained brand green glow so all header text keeps AA.
+ * very soft cool-neutral carbon (#E4E4E7) with a fresh restrained brand green glow so all header text keeps AA.
  */
 export interface HeaderCarbonLook {
   /** Base carbon tone behind the weave (`#rrggbb`). */
@@ -444,28 +444,28 @@ export interface HeaderCarbonLook {
 
 const HEADER_CARBON: Record<Scheme, HeaderCarbonLook> = {
   dark: {
-    base: "#0E100E",
-    baseRgb: [14 / 255, 16 / 255, 14 / 255],
+    base: "#09090B",
+    baseRgb: [9 / 255, 9 / 255, 11 / 255],
     weaveLight: [1, 1, 1, 0.038],
     weaveDark: [0, 0, 0, 0.55],
-    glow: [156 / 255, 250 / 255, 5 / 255, 0.24],
-    fallbackGlow: ["rgba(156, 250, 5, 0.22)", "rgba(14, 16, 14, 0.78)", "rgba(7, 8, 7, 0)"],
-    stage: "#070807",
-    stageRgb: [7 / 255, 8 / 255, 7 / 255],
+    glow: [217 / 255, 119 / 255, 6 / 255, 0.24],
+    fallbackGlow: ["rgba(217, 119, 6, 0.22)", "rgba(14, 16, 14, 0.78)", "rgba(7, 8, 7, 0)"],
+    stage: "#050505",
+    stageRgb: [5 / 255, 5 / 255, 5 / 255],
     dailyCardFill: "rgba(255, 255, 255, 0.055)",
     miniCardFill: "rgba(255, 255, 255, 0.045)",
   },
   light: {
-    base: "#E5E8E2",
-    baseRgb: [229 / 255, 232 / 255, 226 / 255],
+    base: "#E4E4E7",
+    baseRgb: [228 / 255, 228 / 255, 231 / 255],
     weaveLight: [1, 1, 1, 0.48],
-    weaveDark: [13 / 255, 14 / 255, 12 / 255, 0.048],
-    glow: [94 / 255, 166 / 255, 0, 0.14],
-    fallbackGlow: ["rgba(94, 166, 0, 0.13)", "rgba(229, 232, 226, 0.78)", "rgba(238, 240, 236, 0)"],
-    stage: "#EEF0EC",
-    stageRgb: [238 / 255, 240 / 255, 236 / 255],
+    weaveDark: [9 / 255, 9 / 255, 11 / 255, 0.048],
+    glow: [217 / 255, 119 / 255, 6 / 255, 0.14],
+    fallbackGlow: ["rgba(217, 119, 6, 0.13)", "rgba(228, 228, 231, 0.78)", "rgba(250, 250, 250, 0)"],
+    stage: "#FAFAFA",
+    stageRgb: [250 / 255, 250 / 255, 250 / 255],
     dailyCardFill: "rgba(255, 255, 255, 0.84)",
-    miniCardFill: "rgba(243, 245, 242, 0.78)",
+    miniCardFill: "rgba(244, 244, 245, 0.78)",
   },
 };
 
@@ -494,16 +494,16 @@ const glowBand = (rgb: string, peak: number): readonly [string, string, string, 
 
 const BOTTOM_EDGE_GLOW: Record<Scheme, BottomEdgeGlowLook> = {
   dark: {
-    line: glowBand("182, 242, 62", 0.95),
-    haloNear: glowBand("182, 242, 62", 0.3),
-    haloMid: glowBand("182, 242, 62", 0.15),
-    haloFar: glowBand("182, 242, 62", 0.07),
+    line: glowBand("245, 158, 11", 0.95),
+    haloNear: glowBand("245, 158, 11", 0.3),
+    haloMid: glowBand("245, 158, 11", 0.15),
+    haloFar: glowBand("245, 158, 11", 0.07),
   },
   light: {
-    line: glowBand("62, 107, 0", 0.85),
-    haloNear: glowBand("62, 107, 0", 0.2),
-    haloMid: glowBand("62, 107, 0", 0.1),
-    haloFar: glowBand("62, 107, 0", 0.045),
+    line: glowBand("180, 83, 9", 0.85),
+    haloNear: glowBand("180, 83, 9", 0.2),
+    haloMid: glowBand("180, 83, 9", 0.1),
+    haloFar: glowBand("180, 83, 9", 0.045),
   },
 };
 

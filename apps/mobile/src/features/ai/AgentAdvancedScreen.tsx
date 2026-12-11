@@ -1,7 +1,7 @@
-import type { AgentBrain, AgentBrainInput, BrainSpeed } from "@dougbot/client";
-import { keys, useAgentBrain, useAiAccounts, useApi, useModels } from "@dougbot/client";
-import { signInPlan } from "@dougbot/client/lib/ai-accounts";
-import { EVERYONE_AUDIENCE } from "@dougbot/client/lib/audience";
+import type { AgentBrain, AgentBrainInput, BrainSpeed } from "@talos/client";
+import { keys, useAgentBrain, useAiAccounts, useApi, useModels } from "@talos/client";
+import { signInPlan } from "@talos/client/lib/ai-accounts";
+import { EVERYONE_AUDIENCE } from "@talos/client/lib/audience";
 import {
   type Advanced,
   advancedSummary,
@@ -10,17 +10,17 @@ import {
   modelSetsEffort,
   SPEEDS,
   viewSpeedFits,
-} from "@dougbot/client/lib/brain-advanced";
+} from "@talos/client/lib/brain-advanced";
 import {
   autoContextLine,
   type ContextLimit,
   contextChoices,
   contextSize,
   isContextLimit,
-} from "@dougbot/client/lib/context-limits";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { planOf } from "@dougbot/client/lib/plans";
-import { isAuto } from "@dougbot/client/lib/providers";
+} from "@talos/client/lib/context-limits";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { planOf } from "@talos/client/lib/plans";
+import { isAuto } from "@talos/client/lib/providers";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { PIXEL_ART } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { PIXEL_ART } from "@talos/ui";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -25,7 +25,7 @@ const openAccountMenu = async () => {
 };
 
 describe("profile photo", () => {
-  // DougBot: the full sidebar has the person on top, opening the workspace's full-screen menu; the account's own menu
+  // TALOS: the full sidebar has the person on top, opening the workspace's full-screen menu; the account's own menu
   // (this file's) is the collapsed sidebar's, at its foot.
   withCollapsedSidebar();
 
@@ -119,7 +119,7 @@ describe("workspace logo", () => {
     const call = state.calls.find((c) => c.method === "orgs.setLogo");
     expect(call?.args[0]).toBe(ORG_ID);
     expect(document.body.textContent).toContain("Logo atualizado.");
-    // DougBot's sidebar has the person on top: the logo shows in the workspaces' list of the person's menu.
+    // TALOS's sidebar has the person on top: the logo shows in the workspaces' list of the person's menu.
     expect(state.calls.some((c) => c.method === "orgs.setLogo")).toBe(true);
     expect(screen().getByRole("button", { name: "Trocar logo" })).toBeTruthy();
   });

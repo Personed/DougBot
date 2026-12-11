@@ -4,7 +4,7 @@
  * section. Clicking any item (or the edit button in the header) drills down into that single focused view inside the
  * same panel, with no second tabbed screen.
  */
-import type { Agent, AgentDetail } from "@dougbot/client";
+import type { Agent, AgentDetail } from "@talos/client";
 import {
   useAgentAccess,
   useAgentBrain,
@@ -16,16 +16,16 @@ import {
   useProposals,
   useRuns,
   useUsage,
-} from "@dougbot/client";
-import { levelsOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { audienceSummary, editorsSummary, opensDm, seesDetails } from "@dougbot/client/lib/audience";
-import { formatPercent, formatUsd } from "@dougbot/client/lib/format";
-import { pendingOnAgent } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { brainAccount, exactAi, exactModelLine } from "@dougbot/client/lib/simple-mode";
-import { excerpt } from "@dougbot/client/lib/text";
-import { Button, Chip, Icon, type IconName, ProviderLogo } from "@dougbot/ui";
+} from "@talos/client";
+import { levelsOf, resourcesOf } from "@talos/client/lib/access-levels";
+import { audienceSummary, editorsSummary, opensDm, seesDetails } from "@talos/client/lib/audience";
+import { formatPercent, formatUsd } from "@talos/client/lib/format";
+import { pendingOnAgent } from "@talos/client/lib/proposals";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { shownName } from "@talos/client/lib/shown-name";
+import { brainAccount, exactAi, exactModelLine } from "@talos/client/lib/simple-mode";
+import { excerpt } from "@talos/client/lib/text";
+import { Button, Chip, Icon, type IconName, ProviderLogo } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

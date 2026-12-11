@@ -43,12 +43,12 @@ profile passt /usr/bin/passt{,.avx2} {
 
 const commands = simpleBoxCommands({
   script: "http://127.0.0.1:3000/api/machines/install.sh",
-  user: "dougbot",
-  command: "/home/dougbot/.dougbot-runner/bin/dougbot-runner",
-  unit: "dougbot-runner",
+  user: "talos",
+  command: "/home/talos/.talos-runner/bin/talos-runner",
+  unit: "talos-runner",
 });
 const TURN_ON =
-  "curl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --requirements box && sudo systemctl --user -M dougbot@ restart dougbot-runner";
+  "curl -fsSL http://127.0.0.1:3000/api/machines/install.sh | sudo sh -s -- --requirements box && sudo systemctl --user -M talos@ restart talos-runner";
 
 describe("AppArmor and the box's pasta", () => {
   test("refused where user namespaces are held and no profile is pasta's; Ubuntu 24.04's passt profile isn't one", () => {
@@ -56,11 +56,11 @@ describe("AppArmor and the box's pasta", () => {
     expect(pastaRefused(computer("0\n", { "usr.bin.passt": NOBLE_PASST }))).toBe(false);
     // A kernel with no such switch (Debian, Ubuntu 22.04).
     expect(pastaRefused(computer(null))).toBe(false);
-    expect(pastaRefused(computer("1\n", { "dougbot-pasta": PASTA_PROFILE }))).toBe(false);
+    expect(pastaRefused(computer("1\n", { "talos-pasta": PASTA_PROFILE }))).toBe(false);
     expect(pastaRefused(computer("1\n", { "usr.bin.pasta": "profile pasta /usr/bin/pasta{,.avx2} {\n}\n" }))).toBe(
       false,
     );
-    expect(PASTA_PROFILE).toContain("profile dougbot-pasta /usr/bin/pasta{,.avx2} flags=(unconfined) {\n  userns,");
+    expect(PASTA_PROFILE).toContain("profile talos-pasta /usr/bin/pasta{,.avx2} flags=(unconfined) {\n  userns,");
   });
 
   test("with it refused, the box's tools alone make no box: the setup asks for the requirement again", () => {
@@ -133,7 +133,7 @@ describe("what the setup says of the box", () => {
     );
     expect(boxCommandFor("reach", commands)).toEqual({
       kind: "look",
-      command: "sudo -iu dougbot /home/dougbot/.dougbot-runner/bin/dougbot-runner box status",
+      command: "sudo -iu talos /home/talos/.talos-runner/bin/talos-runner box status",
     });
     expect(boxCommandFor("off", commands)?.command).toContain("box on && sudo systemctl");
     expect(boxSaid({ on: true }, commands, TEXTS.pt.agentsBox)).toMatchObject({ ok: true, last: null });
@@ -158,8 +158,8 @@ describe("what the setup says of the box", () => {
 
 /**
  * A whole run of the setup on a Linux machine that gives the agents one user (simple mode), as root: nothing of the
- * computer running this is read or written. `/home/dougbot` is a folder of the test's; AppArmor holds user namespaces
- * as on Ubuntu 24.04; the commands that touch users and services answer from the test; `dougbot-runner box status
+ * computer running this is read or written. `/home/talos` is a folder of the test's; AppArmor holds user namespaces
+ * as on Ubuntu 24.04; the commands that touch users and services answer from the test; `talos-runner box status
  * --json` answers `box`, once per look.
  */
 async function simpleRun(lang: "pt" | "en", box: BoxStatusJson[]) {
@@ -167,14 +167,14 @@ async function simpleRun(lang: "pt" | "en", box: BoxStatusJson[]) {
   const bin = join(dir, "bin");
   const root = join(dir, "root");
   mkdirSync(bin);
-  mkdirSync(join(root, "home/dougbot"), { recursive: true });
+  mkdirSync(join(root, "home/talos"), { recursive: true });
   const fake = (name: string, text: string) => writeFileSync(join(bin, name), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
   fake(
     "docker",
     `case "$*" in
   "version --format"*) echo 27.0.0 ;;
   "compose version --short") echo 2.30.0 ;;
-  "compose exec -T dougbot bun -e"*) echo '{"health":{"status":"ok","version":"1.0.0"},"firstRun":true}' ;;
+  "compose exec -T talos bun -e"*) echo '{"health":{"status":"ok","version":"1.0.0"},"firstRun":true}' ;;
 esac`,
   );
   fake("systemctl", `echo "systemctl $*" >> "${dir}/log"; echo "systemd 255"`);
@@ -197,7 +197,7 @@ esac`,
   copyFileSync(join(import.meta.dir, "../../../docker-compose.yml"), join(dir, "docker-compose.yml"));
   const script = `const fs = require("node:fs");
 const FAKE = ${JSON.stringify(root)};
-const moved = (p) => typeof p === "string" && p.startsWith("/home/dougbot") ? FAKE + p : p;
+const moved = (p) => typeof p === "string" && p.startsWith("/home/talos") ? FAKE + p : p;
 const here = new Set(["/run/systemd/system", "/run/user/1001/bus", "/opt/google/chrome/chrome", "/usr/bin/Xtigervnc",
   "/usr/bin/xfce4-session", "/usr/local/bin/claude", "/usr/local/bin/codex", "/usr/bin/bwrap", "/usr/bin/pasta", "/usr/sbin/nft"]);
 const gone = new Set(["/home/agentes/.agentes-runner", "/var/lib/agentes-runner/config.json"]);
@@ -247,7 +247,7 @@ describe.skipIf(process.platform !== "linux")("a whole run, in simple mode", () 
     expect([run.code, run.out]).toEqual([0, run.out]);
     expect(run.out).toContain("Caixa de proteção do computador dos agentes: desligada.");
     expect(run.out).toContain("A caixa ficou desligada porque o AppArmor");
-    expect(run.out).toContain("--requirements box && sudo systemctl --user -M dougbot@ restart dougbot-runner");
+    expect(run.out).toContain("--requirements box && sudo systemctl --user -M talos@ restart talos-runner");
     expect(run.out).not.toContain("ligada (conferida agora)");
     // Neither "installed" nor "already here" names the box.
     for (const line of run.out.split("\n").filter((l) => /Instalado para os agentes|Já existe aqui/.test(l))) {
@@ -261,7 +261,7 @@ describe.skipIf(process.platform !== "linux")("a whole run, in simple mode", () 
       { on: true, running: true },
     ]);
     expect([run.code, run.out]).toEqual([0, run.out]);
-    expect(run.log).toContain("systemctl --user -M dougbot@ restart dougbot-runner");
+    expect(run.log).toContain("systemctl --user -M talos@ restart talos-runner");
     expect(run.out).toContain("Agents' computer's box: on (checked now)");
     expect(run.out).not.toContain("stayed off");
     expect(run.out).not.toMatch(/Installed for the agents:[^\n]*box/);

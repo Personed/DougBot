@@ -1,13 +1,13 @@
-import { PushError, type PushSender, type RateLimiter } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
-import { ValidationError } from "@dougbot/engine/errors";
+import { PushError, type PushSender, type RateLimiter } from "@talos/adapters";
+import type { Database } from "@talos/db";
+import { ValidationError } from "@talos/engine/errors";
 import {
   authenticateRelayInstance,
   type RelayInstance,
   RelayRateLimitError,
   registerRelayInstance,
   relaySend,
-} from "@dougbot/engine/push-relay";
+} from "@talos/engine/push-relay";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestLimitIp } from "../http/client-ip";

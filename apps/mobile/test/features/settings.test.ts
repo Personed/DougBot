@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AuthConfig, ComputerSetup, Machine, StorageConfig } from "@dougbot/client";
-import { showsAbout } from "@dougbot/client/lib/about";
-import { type SetupView, setupView } from "@dougbot/client/lib/computer";
-import { proofToSend } from "@dougbot/client/lib/deletion";
-import { changedByText, changesSinceLink, skillPendingViews, skillUpdateWords } from "@dougbot/client/lib/skills";
-import { storageUsageLine } from "@dougbot/client/lib/storage";
+import type { AuthConfig, ComputerSetup, Machine, StorageConfig } from "@talos/client";
+import { showsAbout } from "@talos/client/lib/about";
+import { type SetupView, setupView } from "@talos/client/lib/computer";
+import { proofToSend } from "@talos/client/lib/deletion";
+import { changedByText, changesSinceLink, skillPendingViews, skillUpdateWords } from "@talos/client/lib/skills";
+import { storageUsageLine } from "@talos/client/lib/storage";
 import {
   agentComputerPick,
   areaValues,
@@ -452,7 +452,7 @@ describe("Computadores", () => {
     expect(machineFacts(t, "pt-BR", offline, NOW)).toBe("Linux · visto há 2 h");
     expect(seenText(t, "pt-BR", { online: false, lastSeenAt: null }, NOW)).toBe("ainda não conectou");
     expect(machineFacts(t, "pt-BR", machine({ id: "host", kind: "host", os: "linux" }), NOW)).toBe(
-      "Onde o DougBot está instalado, um usuário por agente.",
+      "Onde o TALOS está instalado, um usuário por agente.",
     );
   });
 
@@ -554,10 +554,10 @@ describe("Computadores", () => {
 
   test("allowing more happens on the computer, as its administrator in system mode", () => {
     expect(grantCommand({ mode: "single" }, "<pasta>", "<agente>")).toBe(
-      "dougbot-runner folders allow <pasta> --agent <agente>",
+      "talos-runner folders allow <pasta> --agent <agente>",
     );
     expect(grantCommand({ mode: "system" }, "<pasta>", "<agente>")).toBe(
-      "sudo dougbot-runner folders allow <pasta> --agent <agente>",
+      "sudo talos-runner folders allow <pasta> --agent <agente>",
     );
   });
 });
@@ -662,7 +662,7 @@ describe("Armazenamento", () => {
 });
 
 test("the export's file name, as the web saves it", () => {
-  expect(exportFileName(new Date("2026-10-28T12:00:00.000Z"))).toBe("dougbot-2026-10-28.json");
+  expect(exportFileName(new Date("2026-10-28T12:00:00.000Z"))).toBe("talos-2026-10-28.json");
 });
 
 test("Sobre o agentes.chat in Você: on every self-hosted server, old ones too; never on agentes.chat Cloud", () => {

@@ -44,7 +44,7 @@ export const meetingSessions = pgTable(
     /** Redacted display label (e.g. `meet.google.com/abc-defg-hij` or `teams.live.com/meet/9392…`). */
     urlLabel: text().notNull(),
     title: text().notNull().default(""),
-    displayName: text().notNull().default("DougBot Notes"),
+    displayName: text().notNull().default("TALOS Notes"),
     egressMode: text().notNull().default("direct"), // "direct" | "fixed_ip"
     speechMode: text().notNull().default("local_only"), // "local_only" | "chain"
     status: text().notNull().default("requested"),
@@ -153,7 +153,7 @@ export const meetingCalendarRules = pgTable(
 );
 
 /**
- * A person's upcoming meetings as the hub knows them (docs/adr/doug-0127-meetings-hub.md): read from DougBot's own
+ * A person's upcoming meetings as the hub knows them (docs/adr/doug-0127-meetings-hub.md): read from TALOS's own
  * calendar and the person's connected calendars, or made in the hub. Each row is one person's view of an event (the
  * same Google event on two people's calendars is two rows), so the unique key includes the owner. The call's link is
  * sealed like `meeting_sessions`' (AAD `meeting-event-url|<orgId>|<owner>|<provider>|<externalEventId>`): never

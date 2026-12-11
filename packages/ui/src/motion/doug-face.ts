@@ -3,7 +3,7 @@
  * `DougFace` (Skia, on the UI thread), the web's `DougFace` (SVG) and the scripts that render the motion previews all
  * draw his eyes from here, so a blink is the same blink everywhere.
  *
- * His eyes are the identity's (`dougbot-avatar.js`, `olhosDoDoug`): two white pills, and every face he makes is a
+ * His eyes are the identity's (`talos-avatar.js`, `olhosDoDoug`): two white pills, and every face he makes is a
  * change of their shape. Here each eye is one stroked quadratic curve with round caps: a pill is a short straight
  * stroke as wide as the pill, a smile a bent thin one, closed a flat one. A face changes behind a quick squash (the eye
  * closes, the shape swaps, it opens), the way a cartoon blinks into a new look, so nothing ever morphs through an odd

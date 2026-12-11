@@ -12,7 +12,7 @@ import { hasGit, removeDirs, tempDir } from "./helpers";
 // more than the default 5 s on a Windows computer.
 setDefaultTimeout(30_000);
 
-const NICK = "Co-authored-by: Nick <noreply@dougbot.app>";
+const NICK = "Co-authored-by: Nick <noreply@talos.app>";
 const ANA = "Co-authored-by: Ana <583231+ana-gh@users.noreply.github.com>";
 const CLAUDE = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
@@ -105,10 +105,10 @@ describe.skipIf(!hasGit)("git in the agent's processes", () => {
     r.git("commit", "-q", "--allow-empty", "-m", `Add c\n\nBody.\n\n${CLAUDE}`);
     expect(r.message()).toBe(`Add c\n\nBody.\n\n${CLAUDE}\n${NICK}\n${ANA}`);
     // The agent wrote one itself, in other capitals: it stays alone.
-    r.git("commit", "-q", "--allow-empty", "-m", "Add d\n\nCo-Authored-By: Nick <noreply@dougbot.app>");
-    expect(r.message()).toBe(`Add d\n\nCo-Authored-By: Nick <noreply@dougbot.app>\n${ANA}`);
+    r.git("commit", "-q", "--allow-empty", "-m", "Add d\n\nCo-Authored-By: Nick <noreply@talos.app>");
+    expect(r.message()).toBe(`Add d\n\nCo-Authored-By: Nick <noreply@talos.app>\n${ANA}`);
     r.git("commit", "-q", "--amend", "--allow-empty", "--no-edit");
-    expect(r.message()).toBe(`Add d\n\nCo-Authored-By: Nick <noreply@dougbot.app>\n${ANA}`);
+    expect(r.message()).toBe(`Add d\n\nCo-Authored-By: Nick <noreply@talos.app>\n${ANA}`);
     // A merge commit is the agent's too.
     r.git("checkout", "-q", "-b", "side");
     r.git("commit", "-q", "--allow-empty", "-m", "side");

@@ -1,4 +1,4 @@
-import type { MachineAccountKind } from "@dougbot/client";
+import type { MachineAccountKind } from "@talos/client";
 import { inDesktopApp } from "./desktop";
 
 /** A provider's sign-in or key page: its own window beside the app. */

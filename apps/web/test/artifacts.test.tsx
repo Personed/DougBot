@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Artifact } from "@dougbot/client";
-import { documentPreview, parsePatch, patchCounts, sideBySide, sortRows, toCsv } from "@dougbot/client/lib/artifacts";
+import type { ApiClient, Artifact } from "@talos/client";
+import { documentPreview, parsePatch, patchCounts, sideBySide, sortRows, toCsv } from "@talos/client/lib/artifacts";
 import {
   artifactPlace,
   daysLeft,
@@ -12,8 +12,8 @@ import {
   groupArtifacts,
   rangeOf,
   sortArtifacts,
-} from "@dougbot/client/lib/drive";
-import { PAGE_CSP } from "@dougbot/client/lib/isolated-page";
+} from "@talos/client/lib/drive";
+import { PAGE_CSP } from "@talos/client/lib/isolated-page";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { fileSaver } from "@/components/artifacts/ArtifactViewer";
 import { HTML_SANDBOX, HtmlFrame, withShim } from "@/components/artifacts/HtmlFrame";
@@ -1043,7 +1043,7 @@ describe("deleting a file", () => {
   test("a chat card for a deleted file is a quiet 'Arquivo removido'", async () => {
     const { ArtifactCard } = await import("@/components/artifacts/ArtifactCard");
     expect(ArtifactCard).toBeTruthy();
-    const { artifactRefs } = await import("@dougbot/client/lib/artifacts");
+    const { artifactRefs } = await import("@talos/client/lib/artifacts");
     expect(artifactRefs({ artifacts: [{ id: "x", deleted: true, title: "Relatório" }] })).toEqual([
       { id: "x", deleted: true, title: "Relatório" },
     ]);

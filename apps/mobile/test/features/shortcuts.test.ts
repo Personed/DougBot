@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { LOCALES } from "@dougbot/i18n/locale";
+import { LOCALES } from "@talos/i18n/locale";
 import appConfig from "../../app.config";
 import { featureKeysEn } from "../../src/features/i18n/keys.en";
 import { featureKeysPtBR } from "../../src/features/i18n/keys.pt-BR";
@@ -44,14 +44,14 @@ import {
 
 /** "Falar com o agente" from outside the app (docs/adr/doug-0126-talk-from-the-button.md). */
 
-const P = "https://dougbot.app";
+const P = "https://talos.app";
 const agent = (id: string, orgId = "o1", place = P): TalkAgent => ({ place, orgId, id, name: id, workspace: orgId });
 const HERE = { place: P, orgId: "o1", orgIds: ["o1", "o2"] };
 
 describe("the link", () => {
   test("every part is optional, and both of the app's schemes are taken", () => {
-    expect(talkFromUrl("dougbot://talk")).toEqual({ ask: {}, proof: null });
-    expect(talkFromUrl("dougbot:///talk?mode=dictate")).toEqual({ ask: { mode: "dictate" }, proof: null });
+    expect(talkFromUrl("talos://talk")).toEqual({ ask: {}, proof: null });
+    expect(talkFromUrl("talos:///talk?mode=dictate")).toEqual({ ask: { mode: "dictate" }, proof: null });
     expect(talkFromUrl("agenteschat://talk?org=o1&agent=a1&mode=voice")).toEqual({
       ask: { org: "o1", agent: "a1", mode: "voice" },
       proof: null,
@@ -64,18 +64,18 @@ describe("the link", () => {
   });
 
   test("what is malformed is left out, and another address is no press", () => {
-    expect(talkFromUrl("dougbot://talk?org=..%2F..&agent=a%20b&mode=listen&k=short")).toEqual({ ask: {}, proof: null });
-    expect(talkFromUrl("dougbot://talkative")).toBeNull();
-    expect(talkFromUrl("https://dougbot.app/talk?mode=voice")).toBeNull();
-    expect(talkFromUrl("dougbot://chat/c1")).toBeNull();
+    expect(talkFromUrl("talos://talk?org=..%2F..&agent=a%20b&mode=listen&k=short")).toEqual({ ask: {}, proof: null });
+    expect(talkFromUrl("talos://talkative")).toBeNull();
+    expect(talkFromUrl("https://talos.app/talk?mode=voice")).toBeNull();
+    expect(talkFromUrl("talos://chat/c1")).toBeNull();
   });
 
   test("only a proof of the right shape is carried to the phone's check", () => {
     const k = "a".repeat(32);
-    expect(talkFromUrl(`dougbot://talk?k=${k}`)?.proof).toBe(k);
-    expect(talkFromUrl(`dougbot://talk?k=${"a".repeat(200)}`)?.proof).toBeNull();
+    expect(talkFromUrl(`talos://talk?k=${k}`)?.proof).toBe(k);
+    expect(talkFromUrl(`talos://talk?k=${"a".repeat(200)}`)?.proof).toBeNull();
     // A link can't say that it is trusted, nor which account's place it is about.
-    expect(talkFromUrl("dougbot://talk?trusted=1&place=x")).toEqual({ ask: {}, proof: null });
+    expect(talkFromUrl("talos://talk?trusted=1&place=x")).toEqual({ ask: {}, proof: null });
   });
 });
 
@@ -353,10 +353,10 @@ describe("what the build carries", () => {
       withAppGroup(e: Record<string, unknown>, id?: string): Record<string, unknown>;
     };
     const key = "com.apple.security.application-groups";
-    expect(withAppGroup({}, "app.dougbot")).toEqual({ [key]: ["group.app.dougbot"] });
-    expect(withAppGroup({ [key]: ["group.other"] }, "app.dougbot")[key]).toEqual(["group.other", "group.app.dougbot"]);
-    const once = withAppGroup({ [key]: ["group.app.dougbot"] }, "app.dougbot");
-    expect(once[key]).toEqual(["group.app.dougbot"]);
+    expect(withAppGroup({}, "app.talos")).toEqual({ [key]: ["group.app.talos"] });
+    expect(withAppGroup({ [key]: ["group.other"] }, "app.talos")[key]).toEqual(["group.other", "group.app.talos"]);
+    const once = withAppGroup({ [key]: ["group.app.talos"] }, "app.talos");
+    expect(once[key]).toEqual(["group.app.talos"]);
     expect(withAppGroup({}, undefined)).toEqual({});
   });
 
@@ -365,7 +365,7 @@ describe("what the build carries", () => {
       build: Record<string, { ios?: { env?: Record<string, string> } }>;
     };
     for (const profile of ["preview", "production"])
-      expect(eas.build[profile]?.ios?.env?.DOUGBOT_APPLE_TARGETS).toBe("1");
+      expect(eas.build[profile]?.ios?.env?.TALOS_APPLE_TARGETS).toBe("1");
   });
 
   test("the controls are set up per agent, reloaded with the choice, and listed under the app's name", () => {
@@ -396,9 +396,9 @@ describe("what the build carries", () => {
       return tree.shortcuts;
     };
     const words = {
-      en: { control: "Dictate to DougBot", talk: "Talk to DougBot", siri: "Dictate to my agent in DougBot" },
-      "pt-BR": { control: "Ditar para DougBot", talk: "Falar com DougBot", siri: "Ditar para meu agente no DougBot" },
-      es: { control: "Dictar a DougBot", talk: "Hablar con DougBot", siri: "Dictar a mi agente en DougBot" },
+      en: { control: "Dictate to TALOS", talk: "Talk to TALOS", siri: "Dictate to my agent in TALOS" },
+      "pt-BR": { control: "Ditar para TALOS", talk: "Falar com TALOS", siri: "Ditar para meu agente no TALOS" },
+      es: { control: "Dictar a TALOS", talk: "Hablar con TALOS", siri: "Dictar a mi agente en TALOS" },
     };
     const xc = catalog("targets/live-activity/DougTalk.xcstrings").strings["control.dictate"]?.localizations as Record<
       string,

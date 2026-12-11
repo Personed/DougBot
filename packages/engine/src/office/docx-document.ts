@@ -6,7 +6,7 @@ import {
   type DocRun,
   LIVE_LIMITS,
   normalizeBlocks,
-} from "@dougbot/live";
+} from "@talos/live";
 import { type DocxBlock, type DocxCell, type DocxInline, type DocxParagraph, readDocx } from "./docx-html";
 import { OFFICE_LIMITS, officeTooLargeToEdit } from "./limits";
 

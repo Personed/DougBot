@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   ADMIN_DOOR,
   ADMIN_DOOR_MISSING,
@@ -20,9 +20,9 @@ import { connectedComputer } from "./machine-fixtures";
 
 const MASTER = "a-test-key-that-is-long-enough-for-the-schema-0123";
 const WHY = "The person asked to raise the cap and only the trafego user may run its script.";
-const DOOR_SOURCE = path.resolve(import.meta.dir, "../../../scripts/host/dougbot-admin.py");
+const DOOR_SOURCE = path.resolve(import.meta.dir, "../../../scripts/host/talos-admin.py");
 
-describe("the administrator door (scripts/host/dougbot-admin.py)", () => {
+describe("the administrator door (scripts/host/talos-admin.py)", () => {
   let dir = "";
   afterEach(() => {
     if (dir) rmSync(dir, { recursive: true, force: true });
@@ -31,10 +31,10 @@ describe("the administrator door (scripts/host/dougbot-admin.py)", () => {
 
   /** The door as installed, but with its key file and state in a folder of the test's own. */
   function door(keyLines: string) {
-    dir = mkdtempSync(path.join(tmpdir(), "dougbot-admin-"));
+    dir = mkdtempSync(path.join(tmpdir(), "talos-admin-"));
     const source = readFileSync(DOOR_SOURCE, "utf8")
-      .replace('KEY_FILE = "/etc/dougbot/admin.key"', `KEY_FILE = ${JSON.stringify(path.join(dir, "admin.key"))}`)
-      .replace('STATE_DIR = "/var/lib/dougbot-admin"', `STATE_DIR = ${JSON.stringify(path.join(dir, "state"))}`);
+      .replace('KEY_FILE = "/etc/talos/admin.key"', `KEY_FILE = ${JSON.stringify(path.join(dir, "admin.key"))}`)
+      .replace('STATE_DIR = "/var/lib/talos-admin"', `STATE_DIR = ${JSON.stringify(path.join(dir, "state"))}`);
     writeFileSync(path.join(dir, "door.py"), source);
     writeFileSync(path.join(dir, "admin.key"), keyLines);
     return (ticket: unknown) => {
@@ -50,7 +50,7 @@ describe("the administrator door (scripts/host/dougbot-admin.py)", () => {
     const run = door(`other-machine 00\n${machine} ${adminMachineKey(MASTER, machine)}\n`);
     const ticket = adminTicket({ master: MASTER, machineId: machine, script: "echo hi; exit 3", timeoutSeconds: 30 });
     expect(run(ticket)).toMatchObject({ code: 3, out: "hi\n" });
-    expect(run(ticket)).toMatchObject({ code: 126, err: "dougbot-admin: this approval was already used\n" });
+    expect(run(ticket)).toMatchObject({ code: 126, err: "talos-admin: this approval was already used\n" });
 
     const fresh = adminTicket({ master: MASTER, machineId: machine, script: "echo ok", timeoutSeconds: 30 });
     const changed: AdminTicket = { ...fresh, script: "echo pwned" };
@@ -87,7 +87,7 @@ describe("the administrator door (scripts/host/dougbot-admin.py)", () => {
     const machine = crypto.randomUUID();
     const run = door(`${machine} ${adminMachineKey(MASTER, machine)}\n`);
     const slow = adminTicket({ master: MASTER, machineId: machine, script: "sleep 30", timeoutSeconds: 1 });
-    expect(run(slow)).toMatchObject({ code: 124, err: "dougbot-admin: stopped after 1 s\n" });
+    expect(run(slow)).toMatchObject({ code: 124, err: "talos-admin: stopped after 1 s\n" });
   });
 });
 

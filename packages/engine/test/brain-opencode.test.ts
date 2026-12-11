@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { OPENCODE_PROTOCOL } from "@dougbot/adapters";
-import { isOpencodeFreeModel, loginPerAgent, OPENCODE_FREE_MODELS } from "@dougbot/providers/plans";
+import { OPENCODE_PROTOCOL } from "@talos/adapters";
+import { isOpencodeFreeModel, loginPerAgent, OPENCODE_FREE_MODELS } from "@talos/providers/plans";
 import { brainOptions, defaultBrainModel, isBrainKind, normalizeBrainModel } from "../src/brain-settings";
 import { type BrainTurnRequest, type ComputerBrainLink, OpencodeBrain } from "../src/brains/codex";
 import { computerBrainUnavailable, NO_AI_CODES, runBrainOf, UNAVAILABLE_CODES } from "../src/brains/select";
@@ -180,14 +180,14 @@ test("which brain a run thinks with, and why OpenCode can't now", () => {
   expect(computerBrainUnavailable("opencode", "m1", status())).toBeNull();
   expect(computerBrainUnavailable("opencode", null, null)?.message).toBe("The agent has no computer for OpenCode.");
   expect(computerBrainUnavailable("opencode", "m1", status({ protocol: OPENCODE_PROTOCOL - 1 }))?.message).toBe(
-    "The runner on MacBook is too old for OpenCode agents. Its owner updates the DougBot app there, or runs `dougbot-runner update`.",
+    "The runner on MacBook is too old for OpenCode agents. Its owner updates the TALOS app there, or runs `talos-runner update`.",
   );
   expect(computerBrainUnavailable("opencode", "m1", status({ executors: { detectedAt: "x" } }))?.code).toBe(
     "opencode_missing",
   );
   const off = { folders: [], tools: { claude: true, codex: true, opencode: false, commands: true } };
   expect(computerBrainUnavailable("opencode", "m1", status({ access: off }))?.message).toBe(
-    "OpenCode is turned off on MacBook (its owner can turn it on in the DougBot app).",
+    "OpenCode is turned off on MacBook (its owner can turn it on in the TALOS app).",
   );
 });
 

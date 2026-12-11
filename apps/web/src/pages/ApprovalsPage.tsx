@@ -1,5 +1,5 @@
-import type { Agent, Approval } from "@dougbot/client";
-import { sendHelpers, useApprovals, useApprovalsDeciding, useChannels, usePostMessage, useRun } from "@dougbot/client";
+import type { Agent, Approval } from "@talos/client";
+import { sendHelpers, useApprovals, useApprovalsDeciding, useChannels, usePostMessage, useRun } from "@talos/client";
 import {
   approvalCards,
   approvalLines,
@@ -10,10 +10,10 @@ import {
   type LinePlace,
   RUNNING_FOR_MS,
   runKeys,
-} from "@dougbot/client/lib/approval-card";
-import { aheadPhase, approveAlwaysOffered } from "@dougbot/client/lib/approval-kind";
-import { approvalLead, approvalLeadRest } from "@dougbot/client/lib/approval-lead";
-import { approvalOriginShort } from "@dougbot/client/lib/approval-origin";
+} from "@talos/client/lib/approval-card";
+import { aheadPhase, approveAlwaysOffered } from "@talos/client/lib/approval-kind";
+import { approvalLead, approvalLeadRest } from "@talos/client/lib/approval-lead";
+import { approvalOriginShort } from "@talos/client/lib/approval-origin";
 import {
   type ApprovalEffect,
   type ApprovalUndo,
@@ -21,15 +21,15 @@ import {
   approvalTarget,
   approvalText,
   stepsAround,
-} from "@dougbot/client/lib/approval-review";
+} from "@talos/client/lib/approval-review";
 import {
   aheadEndLine,
   approvalDoing,
   approvalGroupWaitsFor,
   approvalWaitsFor,
   requesterDecidesLine,
-} from "@dougbot/client/lib/approval-words";
-import { failureCause } from "@dougbot/client/lib/failure-cause";
+} from "@talos/client/lib/approval-words";
+import { failureCause } from "@talos/client/lib/failure-cause";
 import {
   daysBetween,
   formatTime,
@@ -38,10 +38,10 @@ import {
   nextLabel,
   relativeTime,
   whenAt,
-} from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { formatDuration, type ToolItem, toolItemsSaved, toolPhrase, workFromSteps } from "@dougbot/client/lib/work";
+} from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { simpleScreens } from "@talos/client/lib/simple-mode";
+import { formatDuration, type ToolItem, toolItemsSaved, toolPhrase, workFromSteps } from "@talos/client/lib/work";
 import {
   Button,
   Card,
@@ -64,7 +64,7 @@ import {
   type StepTrackStep,
   Toolbar,
   WorkSweep,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";

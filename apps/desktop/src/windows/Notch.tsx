@@ -11,8 +11,8 @@
  * - Clicking the Reply input enables keyboard focus only while typing and returns focus when leaving.
  */
 import "../notch/dynamic-island.css";
-import type { ControlAgent } from "@dougbot/adapters/runner-control";
-import { Button, DougLogoImage, Icon } from "@dougbot/ui";
+import type { ControlAgent } from "@talos/adapters/runner-control";
+import { Button, DougLogoImage, Icon } from "@talos/ui";
 import {
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
@@ -113,7 +113,7 @@ const SPARKLE_STAR_CLASSES = [
   "dynamic-island-surface-idle-greeting-sparkle dynamic-island-surface-idle-greeting-sparkle-lower",
 ] as const;
 
-const DOUGBOT_COMPACT_HOVER_MOTION = {
+const TALOS_COMPACT_HOVER_MOTION = {
   leadingScale: 1.22,
   trailingScale: 1.08,
   outwardTranslateX: 10,
@@ -686,7 +686,7 @@ export function Notch() {
         : `dynamic-island-${targetPresentation.mode}`;
 
   const islandClasses = [
-    "dougbot-dynamic-island",
+    "talos-dynamic-island",
     modeClassName,
     hasStatusBadge ? "dynamic-island-status" : undefined,
     idleFoldedIntoNotch ? "dynamic-island-idle-in-notch" : undefined,
@@ -709,7 +709,7 @@ export function Notch() {
         >
           <div
             ref={transitionRootRef}
-            className="dougbot-dynamic-island-transition-root"
+            className="talos-dynamic-island-transition-root"
             data-mode-transitioning={modeTransitioning ? "true" : undefined}
           >
             <DynamicIsland
@@ -730,7 +730,7 @@ export function Notch() {
               compactContentFollowsResize={!modeTransitioning}
               hoverBehavior="expand"
               preventHoverCollapse={pinned || held}
-              hoverContentMotion={DOUGBOT_COMPACT_HOVER_MOTION}
+              hoverContentMotion={TALOS_COMPACT_HOVER_MOTION}
               onHoverChange={setHovered}
               className={islandClasses}
               compactLeading={

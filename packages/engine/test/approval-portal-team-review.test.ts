@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeApprovalPortal } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeApprovalPortal } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   cardReviews,
   myPortalWork,

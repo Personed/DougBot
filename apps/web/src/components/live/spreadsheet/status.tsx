@@ -1,4 +1,4 @@
-import { formatValue, type SheetLocale } from "@dougbot/live/spreadsheet";
+import { formatValue, type SheetLocale } from "@talos/live/spreadsheet";
 import { useTranslation } from "react-i18next";
 import type { SelectionStats } from "./model";
 

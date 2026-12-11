@@ -1,5 +1,5 @@
-import type { ErrorReporter, PubSub, SearchIndexResolver } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, inArray, isNull, lt, schema } from "@dougbot/db";
+import type { ErrorReporter, PubSub, SearchIndexResolver } from "@talos/adapters";
+import { and, type Database, desc, eq, gte, inArray, isNull, lt, schema } from "@talos/db";
 import { cutText, cutTextEnd } from "../format";
 import type { ModelGateway } from "../gateway";
 import { createLlmJudge, type Judge } from "../judge";
@@ -84,7 +84,7 @@ export async function summaryModelReady(
 
 /**
  * Content from outside the org (webhooks, system notices) is untrusted, and so is an agent's message
- * relaying what it read outside (`meta.readOutside`, ADR 0117), and a person's message they didn't type in DougBot's
+ * relaying what it read outside (`meta.readOutside`, ADR 0117), and a person's message they didn't type in TALOS's
  * apps (`ownTyped`, ADR 0250: a token's, an AI app's, WhatsApp, Approval Portal, a bridge): memory built from it
  * stays low trust.
  */

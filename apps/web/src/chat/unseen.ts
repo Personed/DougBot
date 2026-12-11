@@ -1,8 +1,8 @@
-import type { Message } from "@dougbot/client";
-import { mentionsReader } from "@dougbot/client/lib/everyone";
-import { joinNames } from "@dougbot/client/lib/format";
-import { isMediaAfterReply } from "@dougbot/client/lib/media";
-import type { TimelineItem } from "@dougbot/client/lib/timeline";
+import type { Message } from "@talos/client";
+import { mentionsReader } from "@talos/client/lib/everyone";
+import { joinNames } from "@talos/client/lib/format";
+import { isMediaAfterReply } from "@talos/client/lib/media";
+import type { TimelineItem } from "@talos/client/lib/timeline";
 import type { TFunction } from "i18next";
 
 /**

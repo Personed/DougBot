@@ -5,9 +5,9 @@ import {
   PERMISSION_TOOL,
   type RunnerFrame,
   workspacePath,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ToolImage } from "@dougbot/providers";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import type { ToolImage } from "@talos/providers";
 import { getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { mcpListing, recordToolsList } from "./cli-session/weight";

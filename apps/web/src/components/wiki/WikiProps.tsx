@@ -1,4 +1,4 @@
-import { Button, Icon, Popover, SearchField } from "@dougbot/ui";
+import { Button, Icon, Popover, SearchField } from "@talos/ui";
 import { type KeyboardEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 

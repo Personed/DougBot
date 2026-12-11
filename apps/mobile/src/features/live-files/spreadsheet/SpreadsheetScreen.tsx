@@ -1,6 +1,6 @@
-import { type ArtifactDetail, isLiveFileKind, nextFrame, useArtifact } from "@dougbot/client";
-import { type LiveRoom, useLiveDocVersion, useLivePeers, useLiveSelector } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
+import { type ArtifactDetail, isLiveFileKind, nextFrame, useArtifact } from "@talos/client";
+import { type LiveRoom, useLiveDocVersion, useLivePeers, useLiveSelector } from "@talos/client/live";
+import { LOCAL } from "@talos/live";
 import {
   addSheet,
   type ClipCell,
@@ -21,7 +21,7 @@ import {
   sheetLocale,
   sheetName,
   sortRange,
-} from "@dougbot/live/spreadsheet";
+} from "@talos/live/spreadsheet";
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

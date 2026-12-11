@@ -1,4 +1,4 @@
-import { useApi, useVideoReviews } from "@dougbot/client";
+import { useApi, useVideoReviews } from "@talos/client";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";

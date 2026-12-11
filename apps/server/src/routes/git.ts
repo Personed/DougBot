@@ -1,5 +1,5 @@
-import { type GitProxyDeps, handleGitProxy } from "@dougbot/engine/git/proxy";
 import type { OpenAPIHono } from "@hono/zod-openapi";
+import { type GitProxyDeps, handleGitProxy } from "@talos/engine/git/proxy";
 
 /**
  * The git proxy for agents' computers (docs/adr/0024-git-proxy.md):

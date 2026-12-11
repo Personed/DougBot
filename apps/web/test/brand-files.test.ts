@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { existsSync, readdirSync } from "node:fs";
-import { POSTGRES_MARK } from "@dougbot/client/lib/databases";
-import { PROVIDER_MARKS } from "@dougbot/ui/brand/marks";
+import { POSTGRES_MARK } from "@talos/client/lib/databases";
+import { PROVIDER_MARKS } from "@talos/ui/brand/marks";
 import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 import { I18nextProvider } from "react-i18next";

@@ -18,18 +18,18 @@ import {
   useRoles,
   useToggleReaction,
   useWaiting,
-} from "@dougbot/client";
-import { actionCardOf, costlyProposalOf, stretchCardOf } from "@dougbot/client/lib/action-cards";
-import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@dougbot/client/lib/agent-talk";
-import { answerCardsOf, answerSourcesOf } from "@dougbot/client/lib/answers";
-import { APP_BRANDS } from "@dougbot/client/lib/apps";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { channelRefsOf } from "@dougbot/client/lib/channel-refs";
-import { type RunPosition, runAround } from "@dougbot/client/lib/chat";
-import { mineOnRight } from "@dougbot/client/lib/chat-look";
-import { choiceReplyLine } from "@dougbot/client/lib/choices";
-import type { RelayedAnswer } from "@dougbot/client/lib/consult-group";
-import { agentsByAnyHandle } from "@dougbot/client/lib/directory";
+} from "@talos/client";
+import { actionCardOf, costlyProposalOf, stretchCardOf } from "@talos/client/lib/action-cards";
+import { foldTalk, TALK_LINE_CHARS, talksToAgent } from "@talos/client/lib/agent-talk";
+import { answerCardsOf, answerSourcesOf } from "@talos/client/lib/answers";
+import { APP_BRANDS } from "@talos/client/lib/apps";
+import { managesAgent } from "@talos/client/lib/audience";
+import { channelRefsOf } from "@talos/client/lib/channel-refs";
+import { type RunPosition, runAround } from "@talos/client/lib/chat";
+import { mineOnRight } from "@talos/client/lib/chat-look";
+import { choiceReplyLine } from "@talos/client/lib/choices";
+import type { RelayedAnswer } from "@talos/client/lib/consult-group";
+import { agentsByAnyHandle } from "@talos/client/lib/directory";
 import {
   CONTINUE_ERRORS,
   errorCode,
@@ -38,24 +38,24 @@ import {
   runErrorText,
   sendFailureText,
   sendNeedsEdit,
-} from "@dougbot/client/lib/errors";
-import { mentionsReader } from "@dougbot/client/lib/everyone";
-import { feedbackOfferOf } from "@dougbot/client/lib/feedback-offer";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { issueWorkOf } from "@dougbot/client/lib/issues";
-import { workAnchorBody, workContinuable, workIsOver } from "@dougbot/client/lib/long-work";
-import { brainUnavailableOf, messageToolOff } from "@dougbot/client/lib/machine-outages";
-import { hasWideBlock } from "@dougbot/client/lib/markdown";
-import { isMediaAfterReply, messageMediaOf } from "@dougbot/client/lib/media";
-import { memberRoleColor } from "@dougbot/client/lib/member-groups";
-import { serverBody } from "@dougbot/client/lib/message-body";
-import { missionSetupOf } from "@dougbot/client/lib/missions";
-import { isStandInLine, noAiCardOf } from "@dougbot/client/lib/no-ai";
-import { isTalkerReply, routineReportText, talkerWaited } from "@dougbot/client/lib/notices";
-import { modelStandInText } from "@dougbot/client/lib/plan-usage";
-import { calmProofOf, proofOf } from "@dougbot/client/lib/proof";
-import { reachHandoffs } from "@dougbot/client/lib/reach";
-import { replyOf } from "@dougbot/client/lib/reply";
+} from "@talos/client/lib/errors";
+import { mentionsReader } from "@talos/client/lib/everyone";
+import { feedbackOfferOf } from "@talos/client/lib/feedback-offer";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { issueWorkOf } from "@talos/client/lib/issues";
+import { workAnchorBody, workContinuable, workIsOver } from "@talos/client/lib/long-work";
+import { brainUnavailableOf, messageToolOff } from "@talos/client/lib/machine-outages";
+import { hasWideBlock } from "@talos/client/lib/markdown";
+import { isMediaAfterReply, messageMediaOf } from "@talos/client/lib/media";
+import { memberRoleColor } from "@talos/client/lib/member-groups";
+import { serverBody } from "@talos/client/lib/message-body";
+import { missionSetupOf } from "@talos/client/lib/missions";
+import { isStandInLine, noAiCardOf } from "@talos/client/lib/no-ai";
+import { isTalkerReply, routineReportText, talkerWaited } from "@talos/client/lib/notices";
+import { modelStandInText } from "@talos/client/lib/plan-usage";
+import { calmProofOf, proofOf } from "@talos/client/lib/proof";
+import { reachHandoffs } from "@talos/client/lib/reach";
+import { replyOf } from "@talos/client/lib/reply";
 import {
   replyCardDone,
   replyDurationMs,
@@ -63,17 +63,17 @@ import {
   replyLook,
   replyShowsFiles,
   replySteps,
-} from "@dougbot/client/lib/reply-details";
-import { decidedBody, reviewDecisionOf } from "@dougbot/client/lib/review-decision";
-import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@dougbot/client/lib/routines";
-import { calmChat, simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { replyChipsOf } from "@dougbot/client/lib/team-plan";
-import { usagePauseCardOf, usageWaitOf } from "@dougbot/client/lib/usage-pause";
-import { appAuthor, appVia } from "@dougbot/client/lib/via";
-import { listedText, voiceOf } from "@dougbot/client/lib/voice";
-import { type ReplyStop, showsActivity, splitCanceled } from "@dougbot/client/lib/work";
-import type { AgentColorName } from "@dougbot/ui/agent/engine";
-import { answerRefs, withoutStrayDirectives } from "@dougbot/ui/answer/cards";
+} from "@talos/client/lib/reply-details";
+import { decidedBody, reviewDecisionOf } from "@talos/client/lib/review-decision";
+import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@talos/client/lib/routines";
+import { calmChat, simpleScreens } from "@talos/client/lib/simple-mode";
+import { replyChipsOf } from "@talos/client/lib/team-plan";
+import { usagePauseCardOf, usageWaitOf } from "@talos/client/lib/usage-pause";
+import { appAuthor, appVia } from "@talos/client/lib/via";
+import { listedText, voiceOf } from "@talos/client/lib/voice";
+import { type ReplyStop, showsActivity, splitCanceled } from "@talos/client/lib/work";
+import type { AgentColorName } from "@talos/ui/agent/engine";
+import { answerRefs, withoutStrayDirectives } from "@talos/ui/answer/cards";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -627,7 +627,7 @@ function RowBody({
   const roles = useRoles(orgId).data?.roles;
   const member = m.author.type === "person" && m.author.id ? dir.memberById.get(m.author.id) : undefined;
   const roleColor = member ? memberRoleColor(member, roles ?? []) : undefined;
-  // The redesign (rule 12): in bubbles the name is prominent and in ink (Manrope 800), its role and time small after
+  // The redesign (rule 12): in bubbles the name is prominent and in ink (Space Grotesk 700), its role and time small after
   // it; the other looks keep the role's color.
   const nameColor = bubbled || !roleColor ? undefined : nameInk(roleColor as AgentColorName, scheme === "dark");
   // The words on my bubble: the green's own ink on Tom forte (`ownBubble`), the theme's otherwise.
@@ -1794,7 +1794,7 @@ const styles = StyleSheet.create({
   },
   compactLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 6 },
   name: { fontWeight: "600", fontSize: 14, lineHeight: 19, flexShrink: 1 },
-  // The redesign's prominent name (rule 12): Manrope 800 in ink.
+  // The redesign's prominent name (rule 12): Space Grotesk 700 in ink.
   nameProminent: { fontFamily: DB_FONTES.titulo800, fontWeight: "800", fontSize: 14.5, letterSpacing: -0.15 },
   // "Você · 09:12" over my first bubble of a run in a group.
   meLine: { flexDirection: "row", alignItems: "baseline", gap: 7, marginBottom: 2 },

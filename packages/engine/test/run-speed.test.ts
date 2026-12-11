@@ -1,6 +1,6 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { type ModelRequest, systemText, textOf } from "@dougbot/providers";
+import { schema } from "@talos/db";
+import { type ModelRequest, systemText, textOf } from "@talos/providers";
 import { createLlmJudge, drainOutbox, postPersonMessage, setInstinctMode, type ToolSource } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { costNanoUsd } from "@dougbot/providers";
+import { and, eq, schema } from "@talos/db";
+import { costNanoUsd } from "@talos/providers";
 import {
   agentSourceNames,
   createAgent,

@@ -1,7 +1,7 @@
-import type { Actor, RunBotState } from "@dougbot/client";
-import { agentStateIn, botStateIn, createFinishTracker } from "@dougbot/client";
-import { type AgentFace, agentFaceWord, isOutOfOffice } from "@dougbot/client/lib/presence";
-import { splitAtNames } from "@dougbot/client/lib/text";
+import type { Actor, RunBotState } from "@talos/client";
+import { agentStateIn, botStateIn, createFinishTracker } from "@talos/client";
+import { type AgentFace, agentFaceWord, isOutOfOffice } from "@talos/client/lib/presence";
+import { splitAtNames } from "@talos/client/lib/text";
 import {
   type AgentAppearance,
   type AgentState,
@@ -9,7 +9,7 @@ import {
   type AvatarProps,
   PixelSpinner,
   type PixelSpinnerSize,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

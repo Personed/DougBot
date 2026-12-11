@@ -1,4 +1,4 @@
-import { type ApiClient, ApiProvider, keys, type Message, type OrgSummary } from "@dougbot/client";
+import { type ApiClient, ApiProvider, keys, type Message, type OrgSummary } from "@talos/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -109,7 +109,7 @@ const WORST: Message[] = [
   msg(
     "w1",
     bot(SOCIAL),
-    "Abrir no portal: https://dougbot.app/portal/i/cafe-aurora/up-08fdd3d7-abcdef0123456789-very-long-path",
+    "Abrir no portal: https://talos.app/portal/i/cafe-aurora/up-08fdd3d7-abcdef0123456789-very-long-path",
     60,
   ),
   msg("w2", person(ME), "Antidisestablishmentarianismoextraordinariamentecomprido123456", 58),
@@ -124,7 +124,7 @@ const WORST: Message[] = [
   msg(
     "w6",
     bot(SOCIAL),
-    `Rode \`bun run --cwd apps/mobile typecheck --pretty false\` e depois:\n\n${FENCE}sh\ncurl -sS https://dougbot.app/api/app/orgs/0198a4b2-0000-7000-8000-000000000001/channels/0198a4b2-0000-7000-8000-000000000a01/messages?limit=200\n${FENCE}`,
+    `Rode \`bun run --cwd apps/mobile typecheck --pretty false\` e depois:\n\n${FENCE}sh\ncurl -sS https://talos.app/api/app/orgs/0198a4b2-0000-7000-8000-000000000001/channels/0198a4b2-0000-7000-8000-000000000a01/messages?limit=200\n${FENCE}`,
     54,
   ),
   msg(
@@ -136,7 +136,7 @@ const WORST: Message[] = [
   msg(
     "w8",
     bot(SOCIAL),
-    "⚠ Model produced invalid output. Não consigo subir só a capa no item up-08fdd3d7 (https://dougbot.app/portal/i/cafe-aurora/up-08fdd3d7): a ferramenta de nova versão do portal exige enviar o vídeo do reel inteiro novamente.",
+    "⚠ Model produced invalid output. Não consigo subir só a capa no item up-08fdd3d7 (https://talos.app/portal/i/cafe-aurora/up-08fdd3d7): a ferramenta de nova versão do portal exige enviar o vídeo do reel inteiro novamente.",
     52,
   ),
   msg("w9", person(MARIANA), "🎉🎉🎉", 51),
@@ -144,13 +144,13 @@ const WORST: Message[] = [
   msg(
     "w11",
     bot(SOCIAL),
-    "Veja [o item no portal do Café Aurora com o nome bem comprido](https://dougbot.app/portal/i/cafe-aurora/up-08fdd3d7) e me diga.",
+    "Veja [o item no portal do Café Aurora com o nome bem comprido](https://talos.app/portal/i/cafe-aurora/up-08fdd3d7) e me diga.",
     49,
   ),
   msg(
     "w12",
     person(ME),
-    "Abrir no portal: https://dougbot.app/portal/i/cafe-aurora/up-08fdd3d7-abcdef0123456789-very-long-path e `bun run --cwd apps/mobile typecheck`",
+    "Abrir no portal: https://talos.app/portal/i/cafe-aurora/up-08fdd3d7-abcdef0123456789-very-long-path e `bun run --cwd apps/mobile typecheck`",
     48,
   ),
 ];

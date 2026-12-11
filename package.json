@@ -1,5 +1,5 @@
 {
-  "name": "dougbot",
+  "name": "talos",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -8,9 +8,9 @@
     "clients"
   ],
   "scripts": {
-    "dev": "bun run --filter '@dougbot/server' --filter '@dougbot/web' dev",
-    "start": "bun run --filter '@dougbot/server' start",
-    "build": "bun run --filter '@dougbot/web' build && bun run --filter '@dougbot/server' build",
+    "dev": "bun run --filter '@talos/server' --filter '@talos/web' dev",
+    "start": "bun run --filter '@talos/server' start",
+    "build": "bun run --filter '@talos/web' build && bun run --filter '@talos/server' build",
     "test": "bun test",
     "typecheck": "bun run --filter '*' typecheck",
     "lint": "biome check .",
@@ -26,7 +26,7 @@
     "mobile:check": "bash apps/mobile/scripts/build-gate.sh",
     "mobile:harness": "bash apps/mobile/harness/up.sh",
     "db:generate": "cd packages/db && bunx drizzle-kit generate --name",
-    "docs:env": "bun run --filter '@dougbot/config' docs",
+    "docs:env": "bun run --filter '@talos/config' docs",
     "i18n:missing": "bun scripts/i18n.ts missing",
     "i18n:apply": "bun scripts/i18n.ts apply",
     "i18n:status": "bun scripts/i18n.ts status",

@@ -1,5 +1,5 @@
-import type { MailAdapters } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { MailAdapters } from "@talos/adapters";
+import type { Database } from "@talos/db";
 import { type MailAccountRow, mailProviders, orgMailAccounts, usableAccount } from "../mail/accounts";
 import type { ToolDefinition } from "../tools/types";
 import { CONNECTOR_CATALOG, type ConnectorCategory } from "./catalog";
@@ -122,7 +122,7 @@ export interface ConnectorListingEntry {
   available: boolean;
   /** Optional incremental OAuth permission bundles enabled on this server (`google-workspace`). */
   availableBundles?: string[];
-  /** A one-click server whose vendor hasn't approved DougBot yet, which Composio doesn't serve here ("Em breve"). */
+  /** A one-click server whose vendor hasn't approved TALOS yet, which Composio doesn't serve here ("Em breve"). */
   soon: boolean;
   /**
    * A connector of ours that signs in only through a developer app, on a self-hosted server that hasn't registered it:
@@ -167,7 +167,7 @@ export interface ServerCatalog {
 
 /**
  * The one way a preset connects here (ADR 0107 §1): the vendor's server when it connects today, else Composio when this
- * server is set up for it, else "Em breve" for a vendor that hasn't approved DougBot, else unavailable.
+ * server is set up for it, else "Em breve" for a vendor that hasn't approved TALOS, else unavailable.
  */
 function presetWay(p: McpPreset, composio: ComposioConnectors | null | undefined) {
   const viaComposio = p.composio ? composioToolkitUrl(p.composio.toolkit) : null;
@@ -262,7 +262,7 @@ export interface MissingConnector {
   /** What names it in a search: its label, its ids (`drive`) and its other names (`CONNECTOR_NAMES`). */
   names: string[];
   /**
-   * `unavailable`: this server can't connect it; `soon`: its vendor hasn't approved DougBot yet (a `soon`
+   * `unavailable`: this server can't connect it; `soon`: its vendor hasn't approved TALOS yet (a `soon`
    * preset); `not_connected`: the workspace hasn't; `not_given`: the agent lacks it; `needs_reconnect`: a mailbox or
    * a Composio account of it stopped working.
    */

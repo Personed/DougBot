@@ -1,6 +1,6 @@
-import type { LivePresent } from "@dougbot/client";
-import { type LiveRoom, useLivePeers } from "@dougbot/client/live";
-import type { Peer } from "@dougbot/live/awareness";
+import type { LivePresent } from "@talos/client";
+import { type LiveRoom, useLivePeers } from "@talos/client/live";
+import type { Peer } from "@talos/live/awareness";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

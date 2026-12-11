@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { agentPhotoKey, allowAuditPurge, purgeOrgFiles } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { agentPhotoKey, allowAuditPurge, purgeOrgFiles } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

@@ -1,12 +1,12 @@
-import type { IssueProject, IssueProjectRef, IssueProjects } from "@dougbot/client";
-import { useIssueProjectAction, useIssueProjects } from "@dougbot/client";
+import type { IssueProject, IssueProjectRef, IssueProjects } from "@talos/client";
+import { useIssueProjectAction, useIssueProjects } from "@talos/client";
 import {
   NO_PROJECT,
   PROJECT_COLORS,
   PROJECT_NAME_MAX,
   pickableProjects,
   projectFilterRows,
-} from "@dougbot/client/lib/issue-projects";
+} from "@talos/client/lib/issue-projects";
 import {
   Button,
   ColorDot,
@@ -19,7 +19,7 @@ import {
   type FilterOption,
   Input,
   Locked,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFilterCopy } from "@/components/filters";

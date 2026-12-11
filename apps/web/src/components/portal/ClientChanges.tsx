@@ -1,17 +1,17 @@
-import type { PortalPipelineEntry } from "@dougbot/client";
-import { useApi, useChannelMembers, useChannels, usePortalOverview, usePortalPipeline } from "@dougbot/client";
+import type { PortalPipelineEntry } from "@talos/client";
+import { useApi, useChannelMembers, useChannels, usePortalOverview, usePortalPipeline } from "@talos/client";
 import {
   changeHandOff,
   changeRequestQuote,
   clientChangeRequests,
   clientRoomOf,
   matchesQuery,
-} from "@dougbot/client/lib/decisions";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { PORTAL_CARD_ID, portalClientColors, portalClientLogos, portalClientName } from "@dougbot/client/lib/portal";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button } from "@dougbot/ui";
+} from "@talos/client/lib/decisions";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
+import { PORTAL_CARD_ID, portalClientColors, portalClientLogos, portalClientName } from "@talos/client/lib/portal";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Button } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

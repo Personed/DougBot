@@ -1,15 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type {
-  SecretRequest,
-  VaultAccess,
-  VaultConnection,
-  VaultItem,
-  VaultSourceInfo,
-  VaultUse,
-} from "@dougbot/client";
-import { vaultNoAgents } from "@dougbot/client/lib/vault";
+import type { SecretRequest, VaultAccess, VaultConnection, VaultItem, VaultSourceInfo, VaultUse } from "@talos/client";
+import { vaultNoAgents } from "@talos/client/lib/vault";
 import type { TFunction } from "i18next";
 import {
   accessProblem,

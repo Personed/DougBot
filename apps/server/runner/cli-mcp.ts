@@ -23,7 +23,7 @@ import {
   LOCAL_MCP_VAR,
   localMcpNameOk,
   parseCliMcpSnapshot,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import type { AcpMcpServer } from "./brain-opencode";
 import { RunnerError } from "./errors";
 import { cliSpawn } from "./executors";

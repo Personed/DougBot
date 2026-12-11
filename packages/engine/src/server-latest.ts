@@ -1,8 +1,8 @@
-import { type Database, eq, schema } from "@dougbot/db";
+import { type Database, eq, schema } from "@talos/db";
 import { changesBetween, UPDATE_COMMAND, type UpdateHowTo, updateGuideUrl, updateHowTo } from "./server-update";
 
 /**
- * Telling a self-hosted server it is outdated (docs/adr/doug-0071-outdated-server-notice.md). DougBot's own site runs
+ * Telling a self-hosted server it is outdated (docs/adr/doug-0071-outdated-server-notice.md). TALOS's own site runs
  * the newest server, so it answers `GET /api/server/latest` with what it runs itself; every other server asks it once
  * a day and keeps the answer in `instance_server_update`, which `GET /me` turns into a notice for workspace owners and
  * administrators while the server is older.
@@ -30,7 +30,7 @@ export type ServerLatest = {
 const COMMIT = /^[0-9a-f]{7,40}$/;
 const sameCommit = (a: string, b: string) => a.startsWith(b) || b.startsWith(a);
 
-/** What DougBot's own site answers: the server it runs. Null when it doesn't know its own commit. */
+/** What TALOS's own site answers: the server it runs. Null when it doesn't know its own commit. */
 export async function serverLatest(input: {
   commit: string | undefined;
   version: string | null;
@@ -148,7 +148,7 @@ export type ServerUpdateNotice = {
 
 /**
  * The notice while this server is older than the newest one it heard of; null when it is the same or newer (both
- * commits' dates say so, `DOUG_BUILT_AT`: an image can be ahead of what DougBot's site runs), or nothing was heard.
+ * commits' dates say so, `DOUG_BUILT_AT`: an image can be ahead of what TALOS's site runs), or nothing was heard.
  * A server that doesn't know its own commit (run from source, with no `DOUG_COMMIT`) is never told: it may run the
  * newest code itself, and nothing here can say it doesn't (ADR doug-0071, addendum 2026-12-06).
  */
@@ -159,7 +159,7 @@ export async function serverUpdateNotice(
     version: string | null;
     sourceUrl: string;
     builtAt?: string | undefined;
-    /** `DOUGBOT_IMAGE`, which a docker-compose install passes to the app with the rest of .env. */
+    /** `TALOS_IMAGE`, which a docker-compose install passes to the app with the rest of .env. */
     image?: string | undefined;
   },
 ): Promise<ServerUpdateNotice | null> {

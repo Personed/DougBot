@@ -6,35 +6,35 @@ import { ENTRY_NAME, entryText, execWord, launchCommand, writeEntry } from "../.
 
 let root = "";
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "dougbot-proto-"));
+  root = mkdtempSync(join(tmpdir(), "talos-proto-"));
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe("the link handler of a copy no package registered", () => {
   test("quotes a word as the desktop entry spec asks", () => {
-    expect(execWord("/home/ana/DougBot.AppImage")).toBe("/home/ana/DougBot.AppImage");
+    expect(execWord("/home/ana/TALOS.AppImage")).toBe("/home/ana/TALOS.AppImage");
     expect(execWord("/home/ana/My Apps/Doug$Bot.AppImage")).toBe('"/home/ana/My Apps/Doug\\$Bot.AppImage"');
     expect(execWord('a"b`c%d')).toBe('"a\\"b\\`c%%d"');
   });
 
   test("the launcher takes the link as %U for both schemes", () => {
-    expect(entryText(["/home/ana/DougBot.AppImage"])).toContain("Exec=/home/ana/DougBot.AppImage %U\n");
-    const text = entryText(["/home/ana/My Apps/DougBot.AppImage"]);
-    expect(text).toContain('Exec="/home/ana/My Apps/DougBot.AppImage" %U\n');
-    expect(text).toContain("MimeType=x-scheme-handler/dougbot;x-scheme-handler/agenteschat;\n");
+    expect(entryText(["/home/ana/TALOS.AppImage"])).toContain("Exec=/home/ana/TALOS.AppImage %U\n");
+    const text = entryText(["/home/ana/My Apps/TALOS.AppImage"]);
+    expect(text).toContain('Exec="/home/ana/My Apps/TALOS.AppImage" %U\n');
+    expect(text).toContain("MimeType=x-scheme-handler/talos;x-scheme-handler/agenteschat;\n");
   });
 
   test("what starts the copy: the AppImage file, never its mount; the source's program and folder; else nothing", () => {
-    expect(launchCommand({ APPIMAGE: "/home/ana/D.AppImage" }, false, "/tmp/.mount_x/dougbot", "/a")).toEqual([
+    expect(launchCommand({ APPIMAGE: "/home/ana/D.AppImage" }, false, "/tmp/.mount_x/talos", "/a")).toEqual([
       "/home/ana/D.AppImage",
     ]);
     expect(launchCommand({}, true, "/x/electron", "/a/b", "linux")).toEqual(["/x/electron", "/a/b"]);
-    expect(launchCommand({}, false, "/opt/DougBot/dougbot", "/a", "linux")).toBeNull();
-    expect(launchCommand({}, false, "/Applications/DougBot.app/Contents/MacOS/DougBot", "/a", "darwin")).toBeNull();
+    expect(launchCommand({}, false, "/opt/TALOS/talos", "/a", "linux")).toBeNull();
+    expect(launchCommand({}, false, "/Applications/TALOS.app/Contents/MacOS/TALOS", "/a", "darwin")).toBeNull();
   });
 
   test("the installed Windows app registers its own exe: its installer's NSIS never reads `protocols`", () => {
-    const exe = "C:\\Users\\Ana\\AppData\\Local\\Programs\\DougBot\\DougBot.exe";
+    const exe = "C:\\Users\\Ana\\AppData\\Local\\Programs\\TALOS\\TALOS.exe";
     expect(launchCommand({}, false, exe, "C:\\x", "win32")).toEqual([exe]);
     // From the source on Windows: still the program and the app's folder.
     expect(launchCommand({}, true, "C:\\e\\electron.exe", "/a/b", "win32")).toEqual(["C:\\e\\electron.exe", "/a/b"]);

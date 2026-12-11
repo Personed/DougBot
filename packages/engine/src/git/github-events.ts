@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, gte, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, eq, gte, isNull, schema, sql } from "@talos/db";
 import { getAgent } from "../agents";
 import { audienceError, canTalkTo, speakerOf } from "../audience";
 import { UUID } from "../authority";
@@ -253,9 +253,9 @@ function eventLine(e: GitHubAppEvent, who: string) {
           ? `${who} asked for changes on ${item} on GitHub`
           : `${who} reviewed ${item} on GitHub`;
     case "review_requested":
-      return `${who} asked the DougBot app to review ${item} on GitHub`;
+      return `${who} asked the TALOS app to review ${item} on GitHub`;
     case "opened":
-      return `${who} opened ${item} on GitHub, naming the DougBot app`;
+      return `${who} opened ${item} on GitHub, naming the TALOS app`;
     case "merged":
       return `${who} merged ${item} on GitHub`;
     case "closed":

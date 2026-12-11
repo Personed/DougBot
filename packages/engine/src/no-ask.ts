@@ -1,4 +1,4 @@
-import { and, type Executor, eq, schema } from "@dougbot/db";
+import { and, type Executor, eq, schema } from "@talos/db";
 
 /**
  * Two asks that are never put to a person (`ask_user`, `ask_choices`), decided in code before any card: the person who

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { ASK_AGAIN, DELETE_BRANCHES_POINTER } from "@dougbot/adapters/command-policy";
+import { ASK_AGAIN, DELETE_BRANCHES_POINTER } from "@talos/adapters/command-policy";
 import {
   allowedMerge,
   commandApproval,

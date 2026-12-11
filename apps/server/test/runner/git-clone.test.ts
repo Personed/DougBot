@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { MachineReplies, MachineRequest } from "@dougbot/adapters/machine-protocol";
+import type { MachineReplies, MachineRequest } from "@talos/adapters/machine-protocol";
 import {
   credentialHelper,
   directCredentialHelper,

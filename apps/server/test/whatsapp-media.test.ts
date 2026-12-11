@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test
 import { mkdtemp, open, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
 import { apiBodyMax } from "../src/http/body-limit";
 import { browser, createTestServer, seedOrg, signUp, TEST_WHATSAPP_WEBHOOK_AUTH, type TestServer } from "./harness";
 

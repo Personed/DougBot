@@ -1,5 +1,5 @@
-import { useRequestServerUpdate } from "@dougbot/client";
-import { howToAlert } from "@dougbot/client/lib/server-outdated";
+import { useRequestServerUpdate } from "@talos/client";
+import { howToAlert } from "@talos/client/lib/server-outdated";
 import { LinearGradient } from "expo-linear-gradient";
 import { useContext, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -48,8 +48,8 @@ const HERO_BOTTOM_RADIUS = 30;
 const OVERSCROLL_BLEED = 240;
 
 const HERO_LIME = {
-  dark: ["#C8FF57", "#B8FA32", "#A4F01A"] as const,
-  light: ["#D8FF7A", "#C4FC4C", "#B0F228"] as const,
+  dark: ["#F59E0B", "#D97706", "#B45309"] as const,
+  light: ["#ffcd7a", "#fcbf4c", "#f2ad28"] as const,
 };
 
 const HERO_INK = "#0A0A0A";
@@ -149,7 +149,7 @@ export interface UpdateHeroProps {
 }
 
 /**
- * Full-bleed vibrant Vidro Lima top hero card at the top of Conversas announcing a new DougBot version:
+ * Full-bleed vibrant Vidro Lima top hero card at the top of Conversas announcing a new TALOS version:
  * giant rocking & blinking dark Doug eyes, centered title & subtitle, side-by-side dark & tinted pill buttons,
  * and an expandable "Novidades" / "Ocultar" release-notes drawer toggle.
  */

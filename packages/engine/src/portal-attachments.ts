@@ -1,4 +1,4 @@
-import type { ApprovalPortal, PortalCard } from "@dougbot/adapters";
+import type { ApprovalPortal, PortalCard } from "@talos/adapters";
 import {
   and,
   type Database,
@@ -12,7 +12,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { UUID } from "./authority";
 import { formatBytes } from "./format";
 

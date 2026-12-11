@@ -1,6 +1,6 @@
-import type { ComputerDevice, DeviceJoinRequest, PhoneDevice } from "@dougbot/client";
-import { useComputerSetup } from "@dougbot/client";
-import { setupView } from "@dougbot/client/lib/computer";
+import type { ComputerDevice, DeviceJoinRequest, PhoneDevice } from "@talos/client";
+import { useComputerSetup } from "@talos/client";
+import { setupView } from "@talos/client/lib/computer";
 import {
   computerLine,
   type DeviceFilter,
@@ -13,10 +13,10 @@ import {
   joinFacts,
   phoneLine,
   statusDetail,
-} from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
+import { computerKind } from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
 import {
   Button,
   ComputerPortrait,
@@ -28,7 +28,7 @@ import {
   SearchField,
   Segmented,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,7 +1,8 @@
-import { estimateWidgetCost } from "@dougbot/engine/dashboards/cost";
-import { listPinnableBlocks, pinMessageAsWidget } from "@dougbot/engine/dashboards/pin";
-import { decideDashboardProposal } from "@dougbot/engine/dashboards/proposals";
-import { askWidgetChange, refreshWidgetNow } from "@dougbot/engine/dashboards/refresh";
+import { createRoute, z } from "@hono/zod-openapi";
+import { estimateWidgetCost } from "@talos/engine/dashboards/cost";
+import { listPinnableBlocks, pinMessageAsWidget } from "@talos/engine/dashboards/pin";
+import { decideDashboardProposal } from "@talos/engine/dashboards/proposals";
+import { askWidgetChange, refreshWidgetNow } from "@talos/engine/dashboards/refresh";
 import {
   confirmWidget,
   createDashboard,
@@ -18,10 +19,9 @@ import {
   testWidget,
   updateDashboard,
   updateWidget,
-} from "@dougbot/engine/dashboards/service";
-import { widgetSuggestions } from "@dougbot/engine/dashboards/suggestions";
-import type { DashboardDeps } from "@dougbot/engine/dashboards/types";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/dashboards/service";
+import { widgetSuggestions } from "@talos/engine/dashboards/suggestions";
+import type { DashboardDeps } from "@talos/engine/dashboards/types";
 import {
   type AppDeps,
   aiCheckOf,

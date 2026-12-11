@@ -4,14 +4,14 @@ import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import type { CommandProfile, CommandScope } from "@dougbot/adapters/command-policy";
+import type { CommandProfile, CommandScope } from "@talos/adapters/command-policy";
 import {
   type BrainIdleTier,
   type BrainSteerReply,
   type BrainSteerRequest,
   brainIdleTierOf,
   isBrainEffort,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { accountEnv, withoutContainers, yieldRoute } from "./accounts";
 import {
   CODEX_DIRECT_MCP_CONFIG,
@@ -1195,7 +1195,7 @@ export class CodexAppServers implements CodexAppRunner {
       await client.request(
         "initialize",
         {
-          clientInfo: { name: "agentes_runner", title: "DougBot runner", version: "1" },
+          clientInfo: { name: "agentes_runner", title: "TALOS runner", version: "1" },
           capabilities: {
             experimentalApi: false,
             requestAttestation: false,
@@ -1778,7 +1778,7 @@ export class CodexAppServers implements CodexAppRunner {
     return (tool: string, args: Record<string, unknown>): Promise<IpcReply> =>
       socketPath
         ? ipcCall(socketPath, { taskId: live.id, token, tool, args })
-        : Promise.resolve({ ok: false, error: "This computer can't ask DougBot (no local endpoint)." });
+        : Promise.resolve({ ok: false, error: "This computer can't ask TALOS (no local endpoint)." });
   }
 
   private canReleaseSync(live: AppLive, quietLimitMs = WORK_HOLD_QUIET_MS): boolean {

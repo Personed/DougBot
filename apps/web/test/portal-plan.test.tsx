@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError } from "@dougbot/client";
-import { peekDraft } from "@dougbot/client/lib/drafts";
+import { ApiError } from "@talos/client";
+import { peekDraft } from "@talos/client/lib/drafts";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { orderAfterDrop, pansBoard } from "@/components/portal/board-parts";
 import { ADA_ID, createFakeApi, fakePortalOf, meWithRole, ORG_ID, seedState } from "./fake-api";

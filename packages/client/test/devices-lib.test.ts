@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
+import { resources } from "@talos/i18n";
 import i18next, { type TFunction } from "i18next";
 import type { ComputerDevice, DeviceAudience, PhoneDevice } from "../src/api/types";
 import {
@@ -135,11 +135,9 @@ describe("status words", () => {
     expect(statusDetail(t, "en-US", off("stopped"), { now: NOW })).toBe("runner stopped at 2:02 PM");
     expect(statusDetail(t, "en-US", off("dropped"), { now: NOW })).toBe("connection dropped at 2:02 PM");
     expect(statusSentence(t, "en-US", off("stopped"), { now: NOW })).toBe(
-      "The runner stopped at 2:02 PM. Start it again, or run `dougbot-runner doctor` on it to see why.",
+      "The runner stopped at 2:02 PM. Start it again, or run `talos-runner doctor` on it to see why.",
     );
-    expect(statusSentence(t, "en-US", off("unresponsive"), { now: NOW })).toContain(
-      "Run `dougbot-runner doctor` on it.",
-    );
+    expect(statusSentence(t, "en-US", off("unresponsive"), { now: NOW })).toContain("Run `talos-runner doctor` on it.");
   });
 });
 
@@ -483,13 +481,13 @@ describe("pairing over Wi-Fi", () => {
     const onMac = (reason: Parameters<typeof wifiPairText>[1]["reason"]) =>
       wifiPairText(t, { state: "failed", way: "code", reason }, "Sam's MacBook Pro", true);
     expect(onMac("same_wifi")).toBe(
-      "Couldn't reach the phone. Put it on the same Wi-Fi as Sam's MacBook Pro. On that Mac, also turn on DougBot in System Settings › Privacy & Security › Local Network.",
+      "Couldn't reach the phone. Put it on the same Wi-Fi as Sam's MacBook Pro. On that Mac, also turn on TALOS in System Settings › Privacy & Security › Local Network.",
     );
     expect(onMac("mdns_off")).toBe(
-      "Sam's MacBook Pro can't look for phones on the Wi-Fi. On that Mac, turn on DougBot in System Settings › Privacy & Security › Local Network, then try again.",
+      "Sam's MacBook Pro can't look for phones on the Wi-Fi. On that Mac, turn on TALOS in System Settings › Privacy & Security › Local Network, then try again.",
     );
     expect(onMac("timed_out")).toEndWith(
-      "On that Mac, also turn on DougBot in System Settings › Privacy & Security › Local Network.",
+      "On that Mac, also turn on TALOS in System Settings › Privacy & Security › Local Network.",
     );
     expect(onMac("refused")).toBe("The phone didn't take that code. Check the code and the address, then pair again.");
     // Those same causes, and only they, get the button to that setting in the app on that Mac.
@@ -733,7 +731,7 @@ describe("agents use a person's computer's internet (ADR 0237)", () => {
 });
 
 describe("permission waits (ADR 0255)", () => {
-  test("permissionWaitLines formats title, DougBot next step, and who asked for what", () => {
+  test("permissionWaitLines formats title, TALOS next step, and who asked for what", () => {
     const withAgent = permissionWaitLines(
       t,
       { permission: "disk", trigger: "ls ~/Desktop", agentId: "a1", since: "2026-11-26T18:00:00.000Z" },
@@ -742,7 +740,7 @@ describe("permission waits (ADR 0255)", () => {
     );
     expect(withAgent.title).toContain("Full Disk Access");
     expect(withAgent.title).toContain("Sam's MacBook");
-    expect(withAgent.next).toContain("DougBot");
+    expect(withAgent.next).toContain("TALOS");
     expect(withAgent.next).not.toMatch(/agentes\.chat/i);
     expect(withAgent.asked).toContain("Mail helper");
     expect(withAgent.asked).toContain("ls ~/Desktop");

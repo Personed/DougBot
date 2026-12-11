@@ -1,4 +1,4 @@
-import type { ComputerDevice, DeviceAudience, DevicesList, Member, OrgRole, PhoneDevice } from "@dougbot/client";
+import type { ComputerDevice, DeviceAudience, DevicesList, Member, OrgRole, PhoneDevice } from "@talos/client";
 import {
   audienceWords,
   iosOf,
@@ -9,8 +9,8 @@ import {
   statusDetail,
   statusLook,
   statusPill,
-} from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
 import {
   Avatar,
   Button,
@@ -26,7 +26,7 @@ import {
   MenuCheckboxItem,
   MenuItem,
   Select,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useStore } from "../../app";

@@ -1,4 +1,4 @@
-import type { WidgetSpec } from "@dougbot/client";
+import type { WidgetSpec } from "@talos/client";
 
 /*
  * The phone's widget tiles (ADR 0135), without React: their colors, sizes and the small reads each kind's drawing
@@ -94,7 +94,7 @@ export function labelsFit(
 
 /**
  * The big number's size: `base` while it fits `room` points across (on a 390-point phone), smaller for a long one
- * ("R$ 18.420" on S), never under `min`. A character of the tiles' Manrope 800 is about 0.6 of its size wide. On the
+ * ("R$ 18.420" on S), never under `min`. A character of the tiles' Space Grotesk 700 is about 0.6 of its size wide. On the
  * phone the text also shrinks to fit by itself; this keeps the line's height in step with it.
  */
 export function fitSize(text: string, base: number, room: number, min = 22): number {

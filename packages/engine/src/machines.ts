@@ -14,9 +14,9 @@ import {
   type PubSub,
   REMOTE_PAUSE_PROTOCOL,
   RUNNER_STOPPED_CLOSE,
-} from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
+} from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, isNotNull, isNull, or, schema, sql } from "@talos/db";
+import { appLocale } from "@talos/i18n/locale";
 import { getAgent, workspaceHomeId } from "./agents";
 import { listsAgentSql, managesAgent, managesAgentSql, REACH_COLUMNS } from "./audience";
 import { type AuditEntry, recordAudit } from "./audit";

@@ -1,5 +1,5 @@
-import { firstWords, type SpeechEngine, speechEnginesFor, whatsappFileMessage } from "@dougbot/adapters";
-import { and, desc, eq, gt, schema } from "@dougbot/db";
+import { firstWords, type SpeechEngine, speechEnginesFor, whatsappFileMessage } from "@talos/adapters";
+import { and, desc, eq, gt, schema } from "@talos/db";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
 import {
   accountToken,

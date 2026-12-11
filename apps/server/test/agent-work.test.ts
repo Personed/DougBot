@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { insertMessage, openAgentDm } from "@dougbot/engine";
+import { schema } from "@talos/db";
+import { insertMessage, openAgentDm } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

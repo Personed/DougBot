@@ -5,8 +5,8 @@
  * sign-in in the browser and waits. Accounts belong to one organization's home, so with several
  * organizations a switch picks which one (as Pastas). A runner from before accounts hides the cards.
  */
-import type { AccountKind, RunnerAccountInfo } from "@dougbot/adapters/machine-protocol";
-import type { ControlStatus } from "@dougbot/adapters/runner-control";
+import type { AccountKind, RunnerAccountInfo } from "@talos/adapters/machine-protocol";
+import type { ControlStatus } from "@talos/adapters/runner-control";
 import {
   BRAIN_ICONS,
   Button,
@@ -18,7 +18,7 @@ import {
   InfoHint,
   ProviderLogo,
   Segmented,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost, useStore } from "../../app";
@@ -446,7 +446,7 @@ function AddAccountDialog({
   );
 }
 
-/** Codex's one-time code (`ABCD-EFGHI`) big, in Doto. */
+/** Codex's one-time code (`ABCD-EFGHI`) big, in JetBrains Mono. */
 function AccountCode({ code }: { code: string }) {
   const { t } = useTranslation();
   const parts = code

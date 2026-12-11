@@ -1,12 +1,12 @@
-import { type AgentAudience, useAgentDetail, useAgentGroups, useModels, useSettings, useUsage } from "@dougbot/client";
-import { groupOf, NO_GROUP } from "@dougbot/client/lib/agent-groups";
-import { audienceSummary, editorsMode, editorsPatch, editorsSummary } from "@dougbot/client/lib/audience";
-import { engineOfBrain } from "@dougbot/client/lib/brain";
-import { modelUnpriced } from "@dougbot/client/lib/endpoints";
-import { formatMonth, formatPercent, formatTokensShort, formatUsd } from "@dougbot/client/lib/format";
-import { addsAgentsTo } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { Button, Card, CheckboxPill, Chip, Field, Icon, type IconName, Meter, Select, SettingNote } from "@dougbot/ui";
+import { type AgentAudience, useAgentDetail, useAgentGroups, useModels, useSettings, useUsage } from "@talos/client";
+import { groupOf, NO_GROUP } from "@talos/client/lib/agent-groups";
+import { audienceSummary, editorsMode, editorsPatch, editorsSummary } from "@talos/client/lib/audience";
+import { engineOfBrain } from "@talos/client/lib/brain";
+import { modelUnpriced } from "@talos/client/lib/endpoints";
+import { formatMonth, formatPercent, formatTokensShort, formatUsd } from "@talos/client/lib/format";
+import { addsAgentsTo } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { Button, Card, CheckboxPill, Chip, Field, Icon, type IconName, Meter, Select, SettingNote } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AudienceChoice } from "@/components/AgentAudience";
@@ -322,7 +322,7 @@ export function SettingsTab({
                   <AgentVoiceField agent={agent} />
                 </div>
               </div>
-              {/* DougBot: the bot comes from the agent's trade (IDENTIDADE.md §6) until a person picks its form, color,
+              {/* TALOS: the bot comes from the agent's trade (IDENTIDADE.md §6) until a person picks its form, color,
                 eyes and accessory here, or a photo in its place. */}
               {can("look") && (
                 <LookRows

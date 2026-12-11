@@ -1,4 +1,14 @@
-import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useAfterBoot } from "@/lib/after-boot";
 import { IDLE_PREVIEW, type LiveVoiceApi, LiveVoiceContext } from "./live-voice-context";
 import type { VoicePreviewLike } from "./preview";
@@ -9,8 +19,16 @@ const LazyLiveVoiceBridge = lazy(() => import("./LiveVoice").then((m) => ({ defa
  * Non-remounting LiveVoice provider: supplies a stable `LiveVoiceContext` while deferring `LiveVoice.tsx`
  * (and `useLiveVoice`/`queries.ts`) until voice actions are invoked or the first screen is up (`useAfterBoot`).
  */
-export function DeferredLiveVoiceProvider({ children }: { children: ReactNode }) {
+export function DeferredLiveVoiceProvider({
+  children,
+  bridge,
+}: {
+  children: ReactNode;
+  /** Test seam: the production default lazily loads the real voice bridge after boot. */
+  bridge?: ComponentType<{ onSync: (api: LiveVoiceApi) => void }>;
+}) {
   const booted = useAfterBoot();
+  const Bridge = bridge ?? LazyLiveVoiceBridge;
   const [asked, setNeeded] = useState(false);
   const needed = booted || asked;
   const [liveApi, setLiveApi] = useState<LiveVoiceApi | null>(null);
@@ -104,7 +122,7 @@ export function DeferredLiveVoiceProvider({ children }: { children: ReactNode })
       {children}
       {needed && (
         <Suspense fallback={null}>
-          <LazyLiveVoiceBridge onSync={handleSync} />
+          <Bridge onSync={handleSync} />
         </Suspense>
       )}
     </LiveVoiceContext.Provider>

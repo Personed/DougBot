@@ -13,39 +13,39 @@ export {
 } from "./connectors";
 export {
   type Config,
-  DOUGBOT_EXTENSION_ID,
-  DOUGBOT_STORE_EXTENSION_ID,
   type EnvVarDefinition,
   type EnvVarName,
   envVars,
+  TALOS_EXTENSION_ID,
+  TALOS_STORE_EXTENSION_ID,
 } from "./schema";
 
 /**
- * DougBot's own servers: their legal pages are their own, and their mail goes out from them. `dougbot.app` is this
+ * TALOS's own servers: their legal pages are their own, and their mail goes out from them. `talos.app` is this
  * instance's; the `agentes.chat` hosts stay for a server still on the project this one comes from, whose mail keeps
  * that domain.
  */
 const OFFICIAL_HOSTS = new Set([
-  "dougbot.app",
-  "app.dougbot.app",
-  "www.dougbot.app",
+  "talos.app",
+  "app.talos.app",
+  "www.talos.app",
   "agentes.chat",
   "app.agentes.chat",
   "www.agentes.chat",
 ]);
 
-/** The domain an official host's mail goes out from: its own, so dougbot.app sends as dougbot.app. */
+/** The domain an official host's mail goes out from: its own, so talos.app sends as talos.app. */
 const mailDomainOf = (hostname: string) => {
   const parts = hostname.split(".");
   return parts.length > 2 && parts[0] === "www" ? parts.slice(1).join(".") : hostname.replace(/^app\./, "");
 };
 
 /**
- * DougBot: the name a person reads as the sender. This package imports no other of the workspace, so it holds the
- * name as text; `BRAND_NAME` in `@dougbot/i18n/brand` is the one to change, and a test keeps the two equal
+ * TALOS: the name a person reads as the sender. This package imports no other of the workspace, so it holds the
+ * name as text; `BRAND_NAME` in `@talos/i18n/brand` is the one to change, and a test keeps the two equal
  * (`apps/server/test/brand.test.ts`).
  */
-export const BRAND_NAME = "DougBot";
+export const BRAND_NAME = "TALOS";
 
 /** Whether a VAPID public key (an uncompressed P-256 point) belongs to this private key (`d`), both base64url. */
 function vapidPairMatches(publicKey: string, privateKey: string): boolean {
@@ -70,16 +70,38 @@ export class ConfigError extends Error {
  * Throws `ConfigError` listing every problem at once, so a self-hoster can fix
  * their `.env` in a single pass.
  */
+const warnedLegacyEnv = new Set<string>();
+
+/** Names the legacy variable once, never its value: several of these variables are secrets. */
+function warnLegacyEnv(legacy: string, canonical: string) {
+  if (warnedLegacyEnv.has(legacy)) return;
+  warnedLegacyEnv.add(legacy);
+  console.warn(`[talos] ${legacy} is deprecated; use ${canonical} instead.`);
+}
+
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
   // Treat empty strings as unset so `FOO=` in a .env file falls back to the default.
   const raw = Object.fromEntries(Object.keys(envVars).map((key) => [key, env[key] === "" ? undefined : env[key]]));
-  // The master secret's DougBot name, or the one an older install's .env has: one value, read as both.
-  if (raw.DOUGBOT_SECRET && raw.AGENTES_SECRET && raw.DOUGBOT_SECRET !== raw.AGENTES_SECRET) {
+  const legacyValue = (key: string) => (env[key] === "" ? undefined : env[key]);
+  // TALOS_* wins when both names are present. The DougBot names stay readable for existing installations during the
+  // rebrand; the warning names the variable only, so a secret's value never reaches the log.
+  const legacySecret = legacyValue("DOUGBOT_SECRET");
+  if (legacySecret !== undefined) {
+    warnLegacyEnv("DOUGBOT_SECRET", "TALOS_SECRET");
+    raw.TALOS_SECRET ??= legacySecret;
+  }
+  const legacyImage = legacyValue("DOUGBOT_IMAGE");
+  if (legacyImage !== undefined) {
+    warnLegacyEnv("DOUGBOT_IMAGE", "TALOS_IMAGE");
+    raw.TALOS_IMAGE ??= legacyImage;
+  }
+  // The master secret's TALOS name, or the one an older install's .env has: one value, read as both.
+  if (raw.TALOS_SECRET && raw.AGENTES_SECRET && raw.TALOS_SECRET !== raw.AGENTES_SECRET) {
     throw new ConfigError([
-      "DOUGBOT_SECRET and AGENTES_SECRET are both set, to different values: keep the one this server has always used and remove the other",
+      "TALOS_SECRET and AGENTES_SECRET are both set, to different values: keep the one this server has always used and remove the other",
     ]);
   }
-  raw.DOUGBOT_SECRET ??= raw.AGENTES_SECRET;
+  raw.TALOS_SECRET ??= raw.AGENTES_SECRET;
   const result = configSchema.safeParse(raw);
   if (!result.success) {
     throw new ConfigError(
@@ -90,8 +112,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       }),
     );
   }
-  const config: Config = { ...result.data, AGENTES_SECRET: result.data.DOUGBOT_SECRET };
-  // Only a real installation goes to DougBot's wallet relay without being told to (docs/adr/doug-0135-doug-wallet.md,
+  const config: Config = { ...result.data, AGENTES_SECRET: result.data.TALOS_SECRET };
+  // Only a real installation goes to TALOS's wallet relay without being told to (docs/adr/doug-0135-doug-wallet.md,
   // addendum 2026-12-05): a test, a harness or a development server on this machine would register itself on
   // production. Not told apart by address: an install for this machine only runs at localhost too.
   if (raw.WALLET_RELAY_URL === undefined && config.NODE_ENV !== "production") config.WALLET_RELAY_URL = "off";
@@ -193,7 +215,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     config.PRIVACY_URL ??= `${site.origin}/privacy`;
     config.EMAIL_FROM ??= `${BRAND_NAME} <ping@${mailDomainOf(site.hostname)}>`;
   }
-  // DougBot ships its own Terms and Privacy Policy (`docs/legal/`, `/termos` and `/privacidade`). A server that names the
+  // TALOS ships its own Terms and Privacy Policy (`docs/legal/`, `/termos` and `/privacidade`). A server that names the
   // company running it (`LEGAL_COMPANY_NAME`) and sets no address of its own links them on the sign-in screen; one
   // that does neither keeps the sign-in screen as it was, with no legal links.
   if (config.LEGAL_COMPANY_NAME) {
@@ -220,8 +242,8 @@ export function redactConfig(config: Config): Record<string, unknown> {
 export function testConfig(overrides: Record<string, string> = {}): Config {
   return loadConfig({
     NODE_ENV: "test",
-    DATABASE_URL: "sqlite:////tmp/dougbot-test-config.db",
-    DOUGBOT_SECRET: "test-secret-".padEnd(48, "x"),
+    DATABASE_URL: "sqlite:////tmp/talos-test-config.db",
+    TALOS_SECRET: "test-secret-".padEnd(48, "x"),
     PUBLIC_URL: "http://localhost:3000",
     ...overrides,
   });

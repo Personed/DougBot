@@ -90,7 +90,7 @@ export function useNavigationTheme(): NavigationTheme {
     return {
       ...base,
       dark: scheme === "dark",
-      // DougBot's type in the system's bars too: Manrope for titles, Inter for the rest.
+      // TALOS's type in the system's bars too: Space Grotesk for titles, Geist for the rest.
       fonts: {
         regular: { fontFamily: DB_FONTES.texto400, fontWeight: "400" },
         medium: { fontFamily: DB_FONTES.texto500, fontWeight: "500" },

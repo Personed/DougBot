@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { Channel, DirectMessage, OrgSummary } from "@dougbot/client";
-import { previewBody, serverBody } from "@dougbot/client/lib/message-body";
-import { resources } from "@dougbot/i18n";
+import type { Channel, DirectMessage, OrgSummary } from "@talos/client";
+import { previewBody, serverBody } from "@talos/client/lib/message-body";
+import { resources } from "@talos/i18n";
 import i18next from "i18next";
 import {
   agentDmWorkDisplay,

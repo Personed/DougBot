@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type InvitationPreview, keys, NetworkError, type SignInOptions } from "@dougbot/client";
+import { ApiError, type InvitationPreview, keys, NetworkError, type SignInOptions } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { backToSignIn } from "@/app/unauthorized";
 import { createBetterAuthClient } from "@/auth/better-auth";
@@ -45,8 +45,18 @@ const lead = () => document.querySelector(".auth__lead")?.textContent ?? null;
 const ACCOUNT: SignInOptions = { account: true, password: true, providers: [], canSignUp: false };
 const NEW: SignInOptions = { account: false, password: false, providers: [], canSignUp: true };
 
+describe("the TALOS sign-in identity", () => {
+  test("carries the wordmark, system line and engine footer", async () => {
+    const { api } = authApi(ACCOUNT);
+    await renderApp("/login", { api });
+    expect(document.querySelector(".auth__wordmark")?.textContent).toBe("T A L O S");
+    expect(document.querySelector(".auth__tagline")?.textContent).toBe("AUTONOMOUS INTELLIGENCE SYSTEM");
+    expect(document.querySelector(".auth__footer")?.textContent).toBe("TALOS // Autonomous Intelligence Engine");
+  });
+});
+
 describe("the sign-in forms when the server doesn't answer", () => {
-  const UNREACHABLE = "Sem conexão com o DougBot agora. Tente de novo em instantes.";
+  const UNREACHABLE = "Sem conexão com o TALOS agora. Tente de novo em instantes.";
   const alertText = () => screen().getByRole("alert").textContent;
 
   test("Continuar with no answer: why, under the field, and Continuar works again", async () => {
@@ -88,12 +98,12 @@ describe("the sign-in forms when the server doesn't answer", () => {
       await type("E-mail", "marina@acme.com.br");
       await press(/^Continuar(?! com)/);
       await type("Senha", "correct horse");
-      await press(/^Entrar/);
+      await press(/^Authenticate/);
       expect(alertText()).toBe(UNREACHABLE);
-      const button = screen().getByRole("button", { name: /^Entrar/ });
+      const button = screen().getByRole("button", { name: /^Authenticate/ });
       expect(button.getAttribute("aria-busy")).toBeNull();
       expect(button.hasAttribute("disabled")).toBe(false);
-      await press(/^Entrar/);
+      await press(/^Authenticate/);
       expect(asked).toBe(2);
       expect(document.body.textContent).not.toContain("Failed to fetch");
     } finally {
@@ -134,7 +144,7 @@ describe("Entrar (e-mail primeiro)", () => {
     expect(screen().getByText("marina@acme.com.br")).toBeTruthy();
 
     await type("Senha", "senha-errada");
-    await press(/^Entrar/);
+    await press(/^Authenticate/);
     expect(heading()).toBe("Hmm, essa senha não bateu.");
     // The field, Entrar and "Esqueci a senha" sit right under it: no line between.
     expect(lead()).toBeNull();
@@ -142,7 +152,7 @@ describe("Entrar (e-mail primeiro)", () => {
     expect(screen().getByRole("button", { name: "Esqueci a senha" })).toBeTruthy();
 
     await type("Senha", "correct horse");
-    await press(/^Entrar/);
+    await press(/^Authenticate/);
     expect(calls.filter((c) => c.method === "signIn").map((c) => c.args[0])).toEqual([
       { email: "marina@acme.com.br", password: "senha-errada" },
       { email: "marina@acme.com.br", password: "correct horse" },
@@ -162,7 +172,7 @@ describe("Entrar (e-mail primeiro)", () => {
     await type("E-mail", "marina@acme.com.br");
     await press(/^Continuar(?! com)/);
     await type("Senha", "correct horse");
-    await press(/^Entrar/);
+    await press(/^Authenticate/);
     expect(storage.get(STORAGE_KEYS.signedOut)).toBeNull();
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/agents/${ADA_ID}`);
     expect(router.state.location.search).toEqual({ tab: "settings", sec: "budget" });
@@ -187,7 +197,7 @@ describe("Entrar (e-mail primeiro)", () => {
     await type("E-mail", "marina@acme.com.br");
     await press(/^Continuar(?! com)/);
     await type("Senha", "correct horse");
-    await press(/^Entrar/, 10);
+    await press(/^Authenticate/, 10);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/home`);
     expect(router.state.location.search).toEqual({});
     // Asked for no agent in particular: Connect for the team (ADR 0160, addendum), whose Claude says it's ready.
@@ -228,7 +238,7 @@ describe("Entrar (e-mail primeiro)", () => {
     }
   });
 
-  test("every sign-in says which server it goes to, and Trocar takes one's own server, never offering DougBot's", async () => {
+  test("every sign-in says which server it goes to, and Trocar takes one's own server, never offering TALOS's", async () => {
     const asked: string[] = [];
     const fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async (url: string) => {
       asked.push(String(url));
@@ -244,7 +254,7 @@ describe("Entrar (e-mail primeiro)", () => {
       await renderApp("/login", { api: authApi(ACCOUNT).api, auth: createFakeAuth().auth });
       await settle(4);
       const line = document.querySelector(".auth__place") as HTMLElement;
-      expect(line.textContent).toContain("Entrando no DougBot");
+      expect(line.textContent).toContain("Entrando no TALOS");
       expect(document.querySelector(".auth__selfhost")?.getAttribute("href")).toBe("/docs/install-on-a-server");
       await act(async () => fireEvent.click(within(line).getByRole("button", { name: "Trocar de servidor" })));
       await settle(2);
@@ -252,7 +262,7 @@ describe("Entrar (e-mail primeiro)", () => {
       // One way: the address of one's own server. Nothing to choose, nothing recommended, no plan.
       expect(within(sheet).queryByRole("radio")).toBeNull();
       for (const words of ["Recomendado", "Cloud", "Plano mensal"]) expect(sheet.textContent).not.toContain(words);
-      // Already on DougBot's own server: no line to it.
+      // Already on TALOS's own server: no line to it.
       expect(within(sheet).queryByRole("link", { name: /Já tenho conta/ })).toBeNull();
       // "Ainda não tem um?": a server for a team, or the app on one's own computer, and no way back to a Cloud.
       await act(async () =>
@@ -261,13 +271,13 @@ describe("Entrar (e-mail primeiro)", () => {
       await settle(2);
       const get = screen().getByRole("dialog", { name: "Ter o seu próprio servidor" });
       expect(within(get).getByRole("link", { name: "Baixar o app" }).getAttribute("href")).toBe(
-        "https://dougbot.app/download",
+        "https://talos.app/download",
       );
       expect(within(get).getByRole("link", { name: "Como funciona" }).getAttribute("href")).toBe(
-        "https://dougbot.app/docs/run-on-your-computer",
+        "https://talos.app/docs/run-on-your-computer",
       );
       expect(within(get).getByRole("link", { name: "Ver o passo a passo" }).getAttribute("href")).toBe(
-        "https://dougbot.app/docs/install-on-a-server",
+        "https://talos.app/docs/install-on-a-server",
       );
       expect(get.textContent).not.toContain("Cloud");
       await act(async () => fireEvent.click(within(get).getByRole("button", { name: "Fechar" })));
@@ -280,7 +290,7 @@ describe("Entrar (e-mail primeiro)", () => {
       await act(async () => fireEvent.change(field, { target: { value: "nowhere.example.org" } }));
       await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Conectar" })));
       await settle(4);
-      expect(sheet.textContent).toContain("Não achamos o DougBot em nowhere.example.org.");
+      expect(sheet.textContent).toContain("Não achamos o TALOS em nowhere.example.org.");
       await act(async () => fireEvent.change(field, { target: { value: "agentes.example.com" } }));
       await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Conectar" })));
       await settle(4);
@@ -291,7 +301,7 @@ describe("Entrar (e-mail primeiro)", () => {
     }
   });
 
-  test("on a server of one's own, Trocar opens on its address, with a quiet sign-in on DougBot's", async () => {
+  test("on a server of one's own, Trocar opens on its address, with a quiet sign-in on TALOS's", async () => {
     const state = seedState({ me: null, instance: { cloud: false } });
     await renderApp("/login", { api: authApi(ACCOUNT, { state }).api, auth: createFakeAuth().auth });
     await settle(4);
@@ -304,12 +314,12 @@ describe("Entrar (e-mail primeiro)", () => {
     const sheet = screen().getByRole("dialog", { name: "Onde fica o seu workspace?" });
     expect((within(sheet).getByLabelText("Endereço do servidor") as HTMLInputElement).value).not.toBe("");
     // A sign-in for who has an account there, never a sign-up.
-    expect(within(sheet).getByRole("link", { name: "Já tenho conta no dougbot.app" }).getAttribute("href")).toBe(
-      "https://dougbot.app/login",
+    expect(within(sheet).getByRole("link", { name: "Já tenho conta no talos.app" }).getAttribute("href")).toBe(
+      "https://talos.app/login",
     );
   });
 
-  test("on DougBot's own server with sign-up by invitation: only a sign-in, and an unknown e-mail is told why", async () => {
+  test("on TALOS's own server with sign-up by invitation: only a sign-in, and an unknown e-mail is told why", async () => {
     const state = seedState({ me: null, instance: { cloud: true, signup: "invite" } });
     const unknown: SignInOptions = { account: false, password: false, providers: [], canSignUp: false };
     await renderApp("/login", { api: authApi(unknown, { state }).api, auth: createFakeAuth().auth });
@@ -319,7 +329,7 @@ describe("Entrar (e-mail primeiro)", () => {
     await type("E-mail", "ninguem@exemplo.com");
     await press(/^Continuar(?! com)/);
     expect(heading()).toBe(`Não achei esse e-mail em ${host}.`);
-    expect(lead()).toBe(`O cadastro no ${host} é só por convite. No seu próprio servidor, o DougBot é grátis.`);
+    expect(lead()).toBe(`O cadastro no ${host} é só por convite. No seu próprio servidor, o TALOS é grátis.`);
     expect(screen().getByRole("link", { name: "Instalar o meu, grátis" }).getAttribute("href")).toBe(
       "/docs/install-on-a-server",
     );
@@ -366,11 +376,11 @@ describe("Entrar (e-mail primeiro)", () => {
     expect(document.body.textContent).toContain("É o dono do servidor? Nele, na pasta da instalação, rode:");
     // This server doesn't say its service's name: both it has had, and which to pick.
     expect([...document.querySelectorAll(".machine-command__code")].map((c) => c.textContent)).toEqual([
-      "docker compose run --rm dougbot password-link marina@acme.com.br",
+      "docker compose run --rm talos password-link marina@acme.com.br",
       "docker compose run --rm agentes password-link marina@acme.com.br",
     ]);
     expect(document.body.textContent).toContain(
-      "Use o comando com o nome que está no seu docker-compose.yml: dougbot nas instalações atuais, agentes nas de antes do nome DougBot.",
+      "Use o comando com o nome que está no seu docker-compose.yml: talos nas instalações atuais, agentes nas de antes do nome TALOS.",
     );
     // An install made as the administrator keeps its .env to root: said where the command is.
     expect(document.body.textContent).toContain("Se ele responder “permission denied”, comece o comando com sudo.");
@@ -395,14 +405,14 @@ describe("Entrar (e-mail primeiro)", () => {
       await type("E-mail", "marina@acme.com.br");
       await press(/^Continuar(?! com)/);
       await type("Senha", "correct horse");
-      await press(/^Entrar/);
+      await press(/^Authenticate/);
       expect(screen().getByRole("alert").textContent).toContain(says);
       cleanup();
     }
   });
 
-  test("on DougBot Cloud a blocked account reads why by the block's kind, and how to contest it", async () => {
-    const contest = "Para contestar, escreva para legal@dougbot.app.";
+  test("on TALOS Cloud a blocked account reads why by the block's kind, and how to contest it", async () => {
+    const contest = "Para contestar, escreva para legal@talos.app.";
     for (const [block, says] of [
       [
         { kind: "abuse", cloud: true },
@@ -410,7 +420,7 @@ describe("Entrar (e-mail primeiro)", () => {
       ],
       [
         { kind: "legal", cloud: true },
-        "Esta conta está bloqueada enquanto guardamos os dados dela por uma questão legal. Para perguntar sobre isso, escreva para legal@dougbot.app.",
+        "Esta conta está bloqueada enquanto guardamos os dados dela por uma questão legal. Para perguntar sobre isso, escreva para legal@talos.app.",
       ],
       [{ kind: "other", cloud: true }, `Esta conta não pode entrar. ${contest}`],
       // A self-hosted server: the line it always had.
@@ -428,7 +438,7 @@ describe("Entrar (e-mail primeiro)", () => {
       await type("E-mail", "marina@acme.com.br");
       await press(/^Continuar(?! com)/);
       await type("Senha", "correct horse");
-      await press(/^Entrar/);
+      await press(/^Authenticate/);
       expect(screen().getByRole("alert").textContent).toBe(says);
       cleanup();
     }
@@ -479,7 +489,7 @@ describe("Entrar a caminho de algum lugar: a página diz para onde", () => {
 
     // An AI app's sign-in (ADR 0119): back to its consent page.
     await renderApp(at("/autorizar?req=0192"), { api, auth: createFakeAuth().auth });
-    expect(lead()).toBe("Para conectar um app ao DougBot.");
+    expect(lead()).toBe("Para conectar um app ao TALOS.");
   });
 
   test("a link that no longer works, an unknown one, or anywhere else: the general line", async () => {
@@ -598,7 +608,7 @@ describe("Criar conta (e-mail novo)", () => {
     await press(/^Continuar(?! com)/);
     expect(heading()).toBe("Não achei esse e-mail aqui.");
     // The page is its own server: no other one to pick here, only the e-mail to fix.
-    expect(screen().queryByRole("button", { name: "Meu DougBot fica em outro endereço" })).toBeNull();
+    expect(screen().queryByRole("button", { name: "Meu TALOS fica em outro endereço" })).toBeNull();
     await press("Corrigir o e-mail");
     expect(heading()).toBe("Oi. Qual é o seu e-mail?");
   });
@@ -620,7 +630,7 @@ describe("Criar conta (e-mail novo)", () => {
       await press(/^Continuar(?! com)/);
       expect(heading()).toBe(`Não achei esse e-mail em ${window.location.host}.`);
       expect(lead()).toContain("outro endereço");
-      await press("Meu DougBot fica em outro endereço");
+      await press("Meu TALOS fica em outro endereço");
       expect(asked).toContain("servers");
       await press("Corrigir o e-mail");
       expect(heading()).toBe("Oi. Qual é o seu e-mail?");
@@ -631,7 +641,7 @@ describe("Criar conta (e-mail novo)", () => {
   });
 
   test("sign-in offers the server's source, one link, only where the server offers it", async () => {
-    const source = "https://doug.example.com/source/dougbot-source-abc.tar.gz";
+    const source = "https://doug.example.com/source/talos-source-abc.tar.gz";
     await renderApp("/login", { api: createFakeApi(seedState({ me: null, authConfig: { sourceDownload: source } })) });
     const link = document.querySelector(`a[href="${source}"]`);
     expect(link?.textContent).toMatch(/Código-fonte|Source code/);
@@ -710,7 +720,7 @@ describe("Acesso antecipado (o link do convite)", () => {
     expect(calls.at(-1)).toEqual({ method: "signInSocial", args: ["github", "/", ACCESS] });
   });
 
-  test("Google through DougBot's site: the button goes to this server's relay start, with the link's token", async () => {
+  test("Google through TALOS's site: the button goes to this server's relay start, with the link's token", async () => {
     const left: string[] = [];
     setNavigateAway((url) => left.push(url));
     try {
@@ -764,7 +774,7 @@ describe("Acesso antecipado (o link do convite)", () => {
 
   test("an expired link: says so, and where to ask for a new one", async () => {
     for (const [supportEmail, says] of [
-      ["suporte@dougbot.app", "Peça um novo em suporte@dougbot.app."],
+      ["suporte@talos.app", "Peça um novo em suporte@talos.app."],
       [null, "Peça um novo a quem convidou você."],
     ] as const) {
       const { api } = authApi({ ...NEW, canSignUp: false, accessExpired: true });
@@ -790,7 +800,7 @@ describe("Acesso antecipado (o link do convite)", () => {
     cleanup();
     await renderApp("/login?error=SIGNUP_CLOSED&error_description=x", { api, auth: createFakeAuth().auth });
     expect(screen().getByRole("alert").textContent).toBe(
-      "Esse e-mail ainda não tem conta aqui. Peça um convite a quem já usa o DougBot com você.",
+      "Esse e-mail ainda não tem conta aqui. Peça um convite a quem já usa o TALOS com você.",
     );
     // Nothing is wrong with a field nobody typed in.
     expect(screen().getByLabelText("E-mail").getAttribute("aria-invalid")).toBeNull();
@@ -822,7 +832,7 @@ describe("Acesso antecipado (o link do convite)", () => {
       await type("E-mail", "marina@acme.com.br");
       await press(/^Continuar(?! com)/);
       await type("Senha", "correct horse");
-      await press(/^Entrar/);
+      await press(/^Authenticate/);
       expect(assign).toHaveBeenCalledWith(callback);
       expect(router.state.location.pathname).toBe("/login");
     } finally {
@@ -1294,7 +1304,7 @@ describe("Aceitar convite", () => {
   });
 });
 
-describe("A verificação contra robôs (DougBot Cloud)", () => {
+describe("A verificação contra robôs (TALOS Cloud)", () => {
   const SITE_KEY = "1x00000000000000000000BB";
   afterEach(removeTurnstile);
 
@@ -1358,11 +1368,11 @@ describe("A verificação contra robôs (DougBot Cloud)", () => {
       ["sign-in", false],
     ]);
     await type("Senha", "senha-errada");
-    await press(/^Entrar/);
+    await press(/^Authenticate/);
     expect(calls.at(-1)?.args).toEqual([{ email: "marina@acme.com.br", password: "senha-errada" }, "w2-1"]);
     expect(cf.resets).toEqual(["w1", "w2"]);
     await type("Senha", "senha-certa");
-    await press(/^Entrar/);
+    await press(/^Authenticate/);
     expect(calls.at(-1)?.args[1]).toBe("w2-2");
     // Still one script for the whole page.
     expect(cf.scripts().length).toBe(1);
@@ -1524,7 +1534,7 @@ describe("session expiry toast & stale workspace redirects", () => {
     await type("E-mail", "marina@acme.com.br");
     await press(/^Continuar(?! com)/);
     await type("Senha", "correct horse");
-    await press(/^Entrar/);
+    await press(/^Authenticate/);
     await settle(6);
     expect(storage.get(STORAGE_KEYS.lastOrg)).not.toBe("org-gone");
     expect(router.state.location.pathname.startsWith(`/org/${ORG_ID}/`)).toBe(true);

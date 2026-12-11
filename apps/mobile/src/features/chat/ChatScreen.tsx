@@ -1,3 +1,5 @@
+import { KeyboardAwareLegendList } from "@legendapp/list/keyboard";
+import type { LegendListRef, OnViewableItemsChanged } from "@legendapp/list/react-native";
 import {
   type Agent,
   type ArtifactDetail,
@@ -51,47 +53,40 @@ import {
   useWaitingOnMe,
   useWorkingRuns,
   type WorkView,
-} from "@dougbot/client";
-import { activityVerb, consultDetails, lineStep, listNames } from "@dougbot/client/lib/activity";
-import { handoffAsk } from "@dougbot/client/lib/agent-work";
-import { canTalk, managesAgent } from "@dougbot/client/lib/audience";
-import { runPosition, screenAboveEnd } from "@dougbot/client/lib/chat";
-import { CHAT_RHYTHM, firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@dougbot/client/lib/chat-look";
-import { type ConversationWait, conversationWaits } from "@dougbot/client/lib/computer-queue";
-import {
-  asExchanges,
-  consultBlocksNearEnd,
-  consultNoticeFolds,
-  relayedAnswers,
-} from "@dougbot/client/lib/consult-group";
-import { errorText, sendNeedsEdit } from "@dougbot/client/lib/errors";
-import { mentionsReader, offersEveryone } from "@dougbot/client/lib/everyone";
-import { capitalize } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { groupFaces as groupFacesOf } from "@dougbot/client/lib/group-faces";
-import { issueTakenOf, issueWorkOf, taskConversationOf } from "@dougbot/client/lib/issues";
-import { workIsOver, workKeepsBusy } from "@dougbot/client/lib/long-work";
-import { supersededBrainNotices } from "@dougbot/client/lib/machine-outages";
-import { isMediaAfterReply, isMediaAlone, mediaTabsOf, messageMediaOf, textOrMedia } from "@dougbot/client/lib/media";
-import { isEventLine } from "@dougbot/client/lib/notices";
-import { can } from "@dougbot/client/lib/permissions";
-import { pinsIn } from "@dougbot/client/lib/pins";
-import { localMeta } from "@dougbot/client/lib/reply";
-import { silentWorkAnchor } from "@dougbot/client/lib/reply-details";
-import { retryAnswer } from "@dougbot/client/lib/retry-answer";
-import { isRightHand, rightHandSeenKey } from "@dougbot/client/lib/right-hand";
-import { ConversationSeat } from "@dougbot/client/lib/seat-context";
-import { seenMessageId } from "@dougbot/client/lib/seen";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import { lastPostedId } from "@dougbot/client/lib/timeline";
-import { voiceOf } from "@dougbot/client/lib/voice";
-import { waitingAway, waitingNotification } from "@dougbot/client/lib/waiting";
-import { makingImage, stopsMovedOn } from "@dougbot/client/lib/work";
-import { brandName } from "@dougbot/i18n/brand";
-import { MESSAGE_IN_MS, MESSAGE_RISE } from "@dougbot/ui/motion/micro";
-import { isIdHandle } from "@dougbot/ui/names";
-import { KeyboardAwareLegendList } from "@legendapp/list/keyboard";
-import type { LegendListRef, OnViewableItemsChanged } from "@legendapp/list/react-native";
+} from "@talos/client";
+import { activityVerb, consultDetails, lineStep, listNames } from "@talos/client/lib/activity";
+import { handoffAsk } from "@talos/client/lib/agent-work";
+import { canTalk, managesAgent } from "@talos/client/lib/audience";
+import { runPosition, screenAboveEnd } from "@talos/client/lib/chat";
+import { CHAT_RHYTHM, firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@talos/client/lib/chat-look";
+import { type ConversationWait, conversationWaits } from "@talos/client/lib/computer-queue";
+import { asExchanges, consultBlocksNearEnd, consultNoticeFolds, relayedAnswers } from "@talos/client/lib/consult-group";
+import { errorText, sendNeedsEdit } from "@talos/client/lib/errors";
+import { mentionsReader, offersEveryone } from "@talos/client/lib/everyone";
+import { capitalize } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { groupFaces as groupFacesOf } from "@talos/client/lib/group-faces";
+import { issueTakenOf, issueWorkOf, taskConversationOf } from "@talos/client/lib/issues";
+import { workIsOver, workKeepsBusy } from "@talos/client/lib/long-work";
+import { supersededBrainNotices } from "@talos/client/lib/machine-outages";
+import { isMediaAfterReply, isMediaAlone, mediaTabsOf, messageMediaOf, textOrMedia } from "@talos/client/lib/media";
+import { isEventLine } from "@talos/client/lib/notices";
+import { can } from "@talos/client/lib/permissions";
+import { pinsIn } from "@talos/client/lib/pins";
+import { localMeta } from "@talos/client/lib/reply";
+import { silentWorkAnchor } from "@talos/client/lib/reply-details";
+import { retryAnswer } from "@talos/client/lib/retry-answer";
+import { isRightHand, rightHandSeenKey } from "@talos/client/lib/right-hand";
+import { ConversationSeat } from "@talos/client/lib/seat-context";
+import { seenMessageId } from "@talos/client/lib/seen";
+import { calmChat } from "@talos/client/lib/simple-mode";
+import { lastPostedId } from "@talos/client/lib/timeline";
+import { voiceOf } from "@talos/client/lib/voice";
+import { waitingAway, waitingNotification } from "@talos/client/lib/waiting";
+import { makingImage, stopsMovedOn } from "@talos/client/lib/work";
+import { brandName } from "@talos/i18n/brand";
+import { MESSAGE_IN_MS, MESSAGE_RISE } from "@talos/ui/motion/micro";
+import { isIdHandle } from "@talos/ui/names";
 import { useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";

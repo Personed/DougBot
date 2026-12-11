@@ -391,7 +391,7 @@ export async function reply(
   if (answer.status < 200 || answer.status >= 300) throw `status ${answer.status}`;
 }
 
-/** Registers the island's commands, which answer the notch alone. `open` takes the main window to a conversation; `openApp` brings DougBot forward when the idle notch is clicked. */
+/** Registers the island's commands, which answer the notch alone. `open` takes the main window to a conversation; `openApp` brings TALOS forward when the idle notch is clicked. */
 export function registerCommands(
   open: (url: URL) => Promise<void>,
   openApp: () => Promise<void> = async () => {},

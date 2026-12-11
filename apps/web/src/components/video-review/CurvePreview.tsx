@@ -1,4 +1,4 @@
-import type { VideoTimelineSpeedPoint } from "@dougbot/client";
+import type { VideoTimelineSpeedPoint } from "@talos/client";
 
 /*
  * A clip's speed ramp or camera move as a small curve (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md):

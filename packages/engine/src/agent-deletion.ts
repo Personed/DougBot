@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, like, ne, or, schema, sql } from "@dougbot/db";
+import { and, eq, inArray, isNull, like, ne, or, schema, sql } from "@talos/db";
 import { deletedHandle, requireAgentManager } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

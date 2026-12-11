@@ -12,7 +12,7 @@ import {
   type ShapeView,
   shapeBounds,
   union,
-} from "@dougbot/live/canvas";
+} from "@talos/live/canvas";
 
 /**
  * The canvas editor's geometry (ADR 0196 §2), apart from React so it is tested on its own: what a press lands on,

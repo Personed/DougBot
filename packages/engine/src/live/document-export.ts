@@ -1,5 +1,5 @@
-import { and, eq, schema } from "@dougbot/db";
-import { documentToMarkdown, readDocument } from "@dougbot/live";
+import { and, eq, schema } from "@talos/db";
+import { documentToMarkdown, readDocument } from "@talos/live";
 import type * as Y from "yjs";
 import type { ArtifactDeps, ArtifactFileFormat, LiveExport } from "../artifacts";
 import { UUID } from "../authority";

@@ -1,9 +1,9 @@
-import { useAiAccounts, useCatalog, useConnections, useCustomServers } from "@dougbot/client";
-import { connectedItems } from "@dougbot/client/lib/connected";
-import { can } from "@dougbot/client/lib/permissions";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
-import { Button, Dialog, Icon, type IconName } from "@dougbot/ui";
+import { useAiAccounts, useCatalog, useConnections, useCustomServers } from "@talos/client";
+import { connectedItems } from "@talos/client/lib/connected";
+import { can } from "@talos/client/lib/permissions";
+import { shownName } from "@talos/client/lib/shown-name";
+import { showsAdvanced } from "@talos/client/lib/simple-mode";
+import { Button, Dialog, Icon, type IconName } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useDirectory } from "@/hooks/useDirectory";

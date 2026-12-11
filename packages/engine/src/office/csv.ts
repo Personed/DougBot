@@ -1,4 +1,4 @@
-import { isDateFormat, MAX_A1_ROWS, type SheetData, type WorkbookData } from "@dougbot/live";
+import { isDateFormat, MAX_A1_ROWS, type SheetData, type WorkbookData } from "@talos/live";
 import { OFFICE_LIMITS, officeTooLarge } from "./limits";
 
 /**

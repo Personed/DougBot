@@ -1,8 +1,8 @@
-import { DOUG_TEAM_TROUBLES, dougTeamTrouble, dougTextsState } from "@dougbot/engine/doug-team/texts";
-import { countUsers } from "@dougbot/engine/organizations";
-import { serverLatest } from "@dougbot/engine/server-latest";
-import { isAgentesCloud } from "@dougbot/engine/telemetry";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { DOUG_TEAM_TROUBLES, dougTeamTrouble, dougTextsState } from "@talos/engine/doug-team/texts";
+import { countUsers } from "@talos/engine/organizations";
+import { serverLatest } from "@talos/engine/server-latest";
+import { isAgentesCloud } from "@talos/engine/telemetry";
 import { authUiConfig, signupOpen } from "../auth";
 import { marketplaceFeedSourceOf } from "../marketplace-feed";
 import type { AppDeps } from "./app/context";
@@ -19,7 +19,7 @@ const MIN_API = 1;
  * The product name the app API answers with. An app accepts this and the project's old name (`SERVER_NAMES` in
  * `packages/client` `readInstance`), so a server and an app may be updated in either order.
  */
-const INSTANCE_NAME = "dougbot" as const;
+const INSTANCE_NAME = "talos" as const;
 
 const InstanceResponse = z
   .object({
@@ -33,7 +33,7 @@ const InstanceResponse = z
     sourceUrl: z.string().openapi({
       description:
         "Where to get this server's source code (AGPL-3.0 section 13): `SOURCE_URL`, or with `SOURCE_ARCHIVE=on` the address of this server's own source archive.",
-      example: "https://github.com/DougBotAPP/dougbot",
+      example: "https://github.com/TALOSAPP/talos",
     }),
     signIn: z.object({ email: z.boolean(), google: z.boolean(), github: z.boolean(), apple: z.boolean() }),
     signup: z.enum(["open", "invite"]).openapi({ description: "`invite`: only people with an invitation sign up." }),
@@ -42,7 +42,7 @@ const InstanceResponse = z
     }),
     cloud: z.boolean().openapi({
       description:
-        "One of DougBot's own servers (`PUBLIC_URL` on DougBot): `/terms` and `/privacy` (English) and `/termos` and `/privacidade` (Portuguese) are DougBot's own documents there by default. Any other server serves DougBot's own at the same addresses when it names its company, or sends them to its `TERMS_URL` and `PRIVACY_URL`. No server shows another project's contract.",
+        "One of TALOS's own servers (`PUBLIC_URL` on TALOS): `/terms` and `/privacy` (English) and `/termos` and `/privacidade` (Portuguese) are TALOS's own documents there by default. Any other server serves TALOS's own at the same addresses when it names its company, or sends them to its `TERMS_URL` and `PRIVACY_URL`. No server shows another project's contract.",
     }),
     testflight: z
       .object({
@@ -83,7 +83,7 @@ const InstanceResponse = z
     }),
     marketplaceFeed: z.boolean().openapi({
       description:
-        "Bots and skills published here can go to DougBot's shared Marketplace, on every server (docs/adr/doug-0151-marketplace-feed.md): this server reads the feed or serves it.",
+        "Bots and skills published here can go to TALOS's shared Marketplace, on every server (docs/adr/doug-0151-marketplace-feed.md): this server reads the feed or serves it.",
     }),
     personalComputer: z.boolean().openapi({
       description:
@@ -114,7 +114,7 @@ const route = createRoute({
   tags: ["System"],
   summary: "What this server is",
   description:
-    "Public, nothing secret. The phone and desktop apps check it before using a server: that it is DougBot, on an API they speak, and how people sign in.",
+    "Public, nothing secret. The phone and desktop apps check it before using a server: that it is TALOS, on an API they speak, and how people sign in.",
   responses: { 200: { description: "OK", content: { "application/json": { schema: InstanceResponse } } } },
 });
 
@@ -196,9 +196,9 @@ const latestRoute = createRoute({
   method: "get",
   path: "/server/latest",
   tags: ["System"],
-  summary: "The newest DougBot server",
+  summary: "The newest TALOS server",
   description:
-    "Only on DougBot's own site, which runs the newest server: what it runs, and how a self-hosted server updates to it (docs/adr/doug-0071-outdated-server-notice.md). Self-hosted servers ask it once a day (`SERVER_UPDATE_CHECK`). 404 on any other server, or one whose image doesn't say its commit.",
+    "Only on TALOS's own site, which runs the newest server: what it runs, and how a self-hosted server updates to it (docs/adr/doug-0071-outdated-server-notice.md). Self-hosted servers ask it once a day (`SERVER_UPDATE_CHECK`). 404 on any other server, or one whose image doesn't say its commit.",
   request: {
     query: z.object({
       from: z
@@ -210,11 +210,11 @@ const latestRoute = createRoute({
   },
   responses: {
     200: { description: "OK", content: { "application/json": { schema: ServerLatest } } },
-    404: { description: "Not DougBot's own site" },
+    404: { description: "Not TALOS's own site" },
   },
 });
 
-/** `GET /api/server/latest` (docs/adr/doug-0071-outdated-server-notice.md): DougBot's own site only. */
+/** `GET /api/server/latest` (docs/adr/doug-0071-outdated-server-notice.md): TALOS's own site only. */
 export function registerServerLatest(api: OpenAPIHono, deps: AppDeps, options: { fetch?: typeof fetch } = {}) {
   api.use("/server/latest", async (c, next) => {
     await next();

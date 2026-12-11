@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "DougBot",
-    "tabTitle": "DougBot · Timmu dan agenmu, dalam percakapan yang sama"
+    "name": "TALOS",
+    "tabTitle": "TALOS · Timmu dan agenmu, dalam percakapan yang sama"
   },
   "common": {
     "close": "Tutup",
@@ -29,7 +29,7 @@
     "overLimit": "Teks ini {{length}} karakter dan batasnya {{max}}. Persingkat teksnya.",
     "ourSide": "Ada yang salah di pihak kami. Coba lagi sebentar lagi.",
     "signedOut": "Sesimu berakhir. Masuk lagi untuk melanjutkan.",
-    "newVersion": "Versi baru DougBot sudah tersedia.",
+    "newVersion": "Versi baru TALOS sudah tersedia.",
     "reload": "Muat ulang",
     "downloadedIn": "Disimpan di {{folder}}",
     "showInFolder": "Tampilkan di folder",
@@ -38,12 +38,12 @@
     "updateShowAll": "Tampilkan semua {{count}}",
     "updateShowLess": "Tampilkan lebih sedikit",
     "updateLater": "Nanti",
-    "appUpdateTitle": "DougBot {{version}} sudah hadir",
+    "appUpdateTitle": "TALOS {{version}} sudah hadir",
     "appUpdateBody": "Diperbarui dalam hitungan detik dan terbuka lagi di tempat terakhir Anda.",
     "appUpdateNow": "Perbarui sekarang",
     "appUpdateProgress": "Mengunduh · {{percent}}%",
     "appUpdateProgressSize": "Mengunduh · {{size}} MB",
-    "appUpdateReopening": "Membuka ulang DougBot…",
+    "appUpdateReopening": "Membuka ulang TALOS…",
     "appUpdateFailed": "Pembaruan tidak terunduh. Periksa internet Anda lalu coba lagi.",
     "copy": "Salin",
     "copied": "Disalin",
@@ -69,7 +69,7 @@
     "notAllowed": "Kamu tidak punya izin untuk ini.",
     "tooMany": "Terlalu banyak percobaan. Coba lagi nanti.",
     "offline": "Kamu sedang offline. Periksa koneksimu dan coba lagi.",
-    "unreachable": "DougBot tidak bisa dijangkau sekarang. Coba lagi sebentar lagi."
+    "unreachable": "TALOS tidak bisa dijangkau sekarang. Coba lagi sebentar lagi."
   },
   "auth": {
     "email": "Email",
@@ -141,18 +141,18 @@
       "newPassword": "Sekarang kata sandi.",
       "newPasswordNamed": "Bagus, {{name}}. Sekarang kata sandi.",
       "closed": "Saya tidak menemukan email ini di sini.",
-      "closedLead": "Minta undangan dari orang yang sudah memakai DougBot bersamamu.",
+      "closedLead": "Minta undangan dari orang yang sudah memakai TALOS bersamamu.",
       "closedOn": "Saya tidak menemukan email ini di {{server}}.",
-      "closedOnDevice": "Saya tidak menemukan email ini di DougBot pada {{device}} ini.",
-      "closedOnLead": "Jika DougBot-mu ada di alamat lain, masuk dari sana. Jika tidak, minta undangan dari orang yang sudah memakainya bersamamu.",
-      "otherServer": "DougBot saya ada di alamat lain",
+      "closedOnDevice": "Saya tidak menemukan email ini di TALOS pada {{device}} ini.",
+      "closedOnLead": "Jika TALOS-mu ada di alamat lain, masuk dari sana. Jika tidak, minta undangan dari orang yang sudah memakainya bersamamu.",
+      "otherServer": "TALOS saya ada di alamat lain",
       "fixEmail": "Perbaiki email",
       "emailLeadSignIn": "Untuk masuk ke akunmu di {{server}}.",
-      "closedInvite": "Pendaftaran di {{server}} hanya lewat undangan. Di servermu sendiri, DougBot gratis.",
-      "closedNoSignUp": "Aplikasi ini tidak membuat akun di {{server}}. Di servermu sendiri, DougBot gratis.",
+      "closedInvite": "Pendaftaran di {{server}} hanya lewat undangan. Di servermu sendiri, TALOS gratis.",
+      "closedNoSignUp": "Aplikasi ini tidak membuat akun di {{server}}. Di servermu sendiri, TALOS gratis.",
       "ownServer": "Masuk ke server saya",
       "getServer": "Pasang punya saya, gratis",
-      "closedRefused": "Email ini belum punya akun di sini. Minta undangan dari orang yang sudah memakai DougBot bersamamu.",
+      "closedRefused": "Email ini belum punya akun di sini. Minta undangan dari orang yang sudah memakai TALOS bersamamu.",
       "expired": "Undangan ini sudah kedaluwarsa.",
       "expiredLead": "Minta yang baru ke {{email}}.",
       "expiredLeadAsk": "Minta yang baru ke orang yang mengundangmu.",
@@ -166,11 +166,11 @@
       "openMail": "Buka {{app}}",
       "ownerWaits": "Server ini menunggu pemiliknya.",
       "ownerWaitsLead": "Buka tautan pemilik server ini (berakhiran /owner#claim=…), di komputer ini atau di ponselmu.",
-      "noPassword": "Akun ini masuk dari aplikasi DougBot.",
+      "noPassword": "Akun ini masuk dari aplikasi TALOS.",
       "noPasswordLead": "Di komputer yang menjalankan server ini, buka aplikasinya lalu pilih Tambah kata sandi di Pengaturan › Akunmu.",
       "backToSignIn": "Kembali ke halaman masuk",
       "backToAccount": "Kembali ke {{name}}",
-      "toAuthorizeApp": "Untuk menghubungkan aplikasi ke DougBot."
+      "toAuthorizeApp": "Untuk menghubungkan aplikasi ke TALOS."
     },
     "desktop": {
       "browser": "Lanjutkan di browsermu",
@@ -181,11 +181,11 @@
       "otherServer": "Pakai server lain",
       "opening": "Membuka {{provider}}…",
       "confirm": "Apakah ini aplikasimu?",
-      "confirmLead": "Kode ini harus sama dengan yang ditampilkan aplikasi DougBot di komputermu.",
+      "confirmLead": "Kode ini harus sama dengan yang ditampilkan aplikasi TALOS di komputermu.",
       "confirmYes": "Ya, masukkan aplikasinya",
       "confirmNo": "Ini bukan aku",
       "done": "Beres.",
-      "doneLead": "Kamu sudah masuk di aplikasi DougBot. Kamu bisa menutup tab ini.",
+      "doneLead": "Kamu sudah masuk di aplikasi TALOS. Kamu bisa menutup tab ini.",
       "expired": "Permintaan ini sudah kedaluwarsa.",
       "expiredLead": "Kembali ke aplikasi lalu pilih {{provider}} lagi.",
       "handover": "Masuk dengan akunmu dari perangkat lain…",
@@ -194,7 +194,7 @@
       "connecting": "Menyelesaikan koneksi…",
       "refused": "Proses masuk tidak selesai.",
       "refusedLead": "Kembali ke aplikasi untuk mencoba lagi.",
-      "backToApp": "Kembali ke aplikasi DougBot"
+      "backToApp": "Kembali ke aplikasi TALOS"
     },
     "refused": {
       "cancelled": "Proses masuk dibatalkan.",
@@ -206,25 +206,25 @@
     },
     "desktopOwner": {
       "continue": "Lanjutkan di {{device}} ini",
-      "text": "Kamu memasang DougBot di {{device}} ini: tidak perlu kata sandi.",
+      "text": "Kamu memasang TALOS di {{device}} ini: tidak perlu kata sandi.",
       "gone": "Pemilik server ini menghapus akunnya, jadi Lanjutkan di {{device}} ini tidak bisa memasukkan siapa pun. Masuk dengan emailmu sendiri.",
-      "none": "Tidak ada akun yang tersisa di DougBot pada {{device}} ini. Buat pemilik barunya di jendela yang terbuka."
+      "none": "Tidak ada akun yang tersisa di TALOS pada {{device}} ini. Buat pemilik barunya di jendela yang terbuka."
     },
     "server": {
       "into": "Masuk ke <b>{{server}}</b>",
-      "intoHere": "Masuk ke DougBot <b>di {{device}} ini</b>",
-      "intoCloud": "Masuk ke <b>DougBot</b>",
+      "intoHere": "Masuk ke TALOS <b>di {{device}} ini</b>",
+      "intoCloud": "Masuk ke <b>TALOS</b>",
       "change": "Ganti server"
     },
     "forgotHere": {
       "ownerTitle": "Di sini kamu tidak perlu kata sandi.",
-      "ownerLead": "Kamu memasang DougBot di {{device}} ini. Masuk dari sini, lalu buat kata sandi baru.",
+      "ownerLead": "Kamu memasang TALOS di {{device}} ini. Masuk dari sini, lalu buat kata sandi baru.",
       "notOwner": "Bukan akun orang yang memasangnya? Minta tautan kata sandi baru kepada pemilik workspace kamu.",
       "title": "Server ini tidak mengirim email.",
       "lead": "Minta tautan kata sandi baru kepada pemilik workspace kamu. Ia membuatnya di Anggota, dan tautannya berlaku 1 jam.",
       "server": "Apakah Anda pemilik server ini? Di server, dalam folder instalasi, jalankan:",
       "sudo": "Kalau jawabannya \"permission denied\", awali perintahnya dengan sudo.",
-      "which": "Pakai perintah dengan nama yang ada di docker-compose.yml Anda: {{current}} pada instalasi sekarang, {{old}} pada instalasi sebelum nama DougBot.",
+      "which": "Pakai perintah dengan nama yang ada di docker-compose.yml Anda: {{current}} pada instalasi sekarang, {{old}} pada instalasi sebelum nama TALOS.",
       "back": "Kembali ke kata sandi"
     },
     "reset": {
@@ -373,7 +373,7 @@
     "addAccount": "Tambah akun",
     "addAccountHint": "Akun lain, tanpa keluar dari akun ini",
     "yourServer": "Servermu",
-    "serverHere": "DougBot di {{device}} ini",
+    "serverHere": "TALOS di {{device}} ini",
     "serverStopped": "berhenti",
     "serverOffline": "offline sejak {{time}}",
     "serverSignedOut": "belum masuk",
@@ -784,7 +784,7 @@
     },
     "unreadDivider": "Baru",
     "offline": "Tidak ada koneksi. Apa pun yang kamu kirim akan terkirim sendiri saat koneksi kembali.",
-    "serverReconnecting": "Menyambung ulang ke DougBot. Apa pun yang kamu kirim akan terkirim sendiri saat sudah tersambung.",
+    "serverReconnecting": "Menyambung ulang ke TALOS. Apa pun yang kamu kirim akan terkirim sendiri saat sudah tersambung.",
     "backOnline": "Terhubung lagi",
     "sendingOffline": "terkirim saat koneksi kembali",
     "endOfReply": "Akhir balasan",
@@ -792,7 +792,7 @@
   },
   "home": {
     "apps": {
-      "title": "Pakai DougBot di Mac, PC Windows, dan iPhone",
+      "title": "Pakai TALOS di Mac, PC Windows, dan iPhone",
       "action": "Lihat aplikasinya"
     },
     "greeting": {
@@ -1062,7 +1062,7 @@
     "crashTitle": "Ada yang salah",
     "crashText": "Muat ulang halaman untuk melanjutkan.",
     "crashCode": "Kalau kamu minta bantuan, sebutkan kode {{id}}.",
-    "unreachableTitle": "DougBot tidak bisa dijangkau",
+    "unreachableTitle": "TALOS tidak bisa dijangkau",
     "unreachableText": "Mungkin sedang dimulai ulang. Halaman ini terbuka sendiri begitu kembali normal.",
     "offlineTitle": "Kamu sedang offline",
     "offlineText": "Halaman ini terbuka sendiri saat kamu kembali online."
@@ -1528,14 +1528,14 @@
       "antigravity": "Gemini",
       "opencode": "OpenCode",
       "needs": {
-        "keys": "Perbarui DougBot di komputer untuk memakai kunci paket"
+        "keys": "Perbarui TALOS di komputer untuk memakai kunci paket"
       },
       "noComputer": "Akun disimpan di komputer yang terhubung. Hubungkan salah satu komputermu dulu.",
       "addComputer": "Hubungkan komputer",
       "needsCloud": {
         "online": "{{computer}} sedang memulai ulang atau menyambung lagi. Ini berubah sendiri begitu ia kembali.",
         "installing": "{{program}} sedang dipasang di {{computer}}. Ini berubah sendiri setelah selesai.",
-        "runnerOld": "Program DougBot di {{computer}} sudah usang dan pembaruannya sedang dalam perjalanan. Ini berubah sendiri setelah selesai.",
+        "runnerOld": "Program TALOS di {{computer}} sudah usang dan pembaruannya sedang dalam perjalanan. Ini berubah sendiri setelah selesai.",
         "execOff": "{{computer}} belum bisa menjalankan {{program}}. Kami sedang menanganinya, dan ini berubah sendiri.",
         "toolOff": "{{program}} belum diizinkan di {{computer}}. Itu urusan kami: coba lagi nanti.",
         "preparing": "{{computer}} sedang disiapkan. Ini berubah sendiri setelah selesai.",
@@ -1549,7 +1549,7 @@
     },
     "page": {
       "title": "Paketmu",
-      "hint": "Setiap paket tetap di komputer tempat ia dihubungkan, dan siapa pun yang mengelola komputer itu bisa mengaksesnya. DougBot hanya menyimpan nama, email, dan pemakaiannya.",
+      "hint": "Setiap paket tetap di komputer tempat ia dihubungkan, dan siapa pun yang mengelola komputer itu bisa mengaksesnya. TALOS hanya menyimpan nama, email, dan pemakaiannya.",
       "emptyTitle": "Pakai paket AI yang sudah kamu bayar",
       "emptyViewer": "Orang yang mengurus AI ruang kerja menghubungkan paket, lalu muncul di sini.",
       "connect": "Hubungkan AI",
@@ -2464,7 +2464,7 @@
       "qwenCredits": "Dibayar dengan kredit workspace ini: {{perMinute}} kredit per menit, dihitung per detik. Saldo: {{balance}} kredit, sekitar {{minutes}} mnt.",
       "qwenNoWallet": "Dibayar dengan kredit, yang tidak bisa dibaca server ini sekarang.",
       "addCredits": "Beli kredit",
-      "houseReady": "Siap menelepon dengan saluran bawaan DougBot.",
+      "houseReady": "Siap menelepon dengan saluran bawaan TALOS.",
       "useOwn": "Gunakan saluran saya sendiri",
       "ownLineHint": "Ingin tagihan panggilan lewat operator Anda sendiri? Hubungkan layanan panggilan Anda.",
       "callerIdTitle": "Telepon dari nomor Anda",
@@ -2904,7 +2904,7 @@
       "title": "File misi",
       "folder": "folder",
       "tabs": "File",
-      "missionSub": "Rencana dan aturan · diperbarui oleh DougBot",
+      "missionSub": "Rencana dan aturan · diperbarui oleh TALOS",
       "decisionsSub": "Keputusan yang disetujui",
       "notesSub": "Catatan {{executor}}",
       "notesSub_female": "Catatan {{executor}}",
@@ -2980,7 +2980,7 @@
       "title": "Misi baru",
       "text": "Proyek panjang untuk agen. Agen mengusulkan rencana, bekerja di komputernya, dan meminta keputusan serta tinjauan di utas.",
       "goal": "Tujuan",
-      "goalPlaceholder": "Misalnya, bangun aplikasi seluler DougBot dengan Expo, berdasarkan aplikasi web saat ini.",
+      "goalPlaceholder": "Misalnya, bangun aplikasi seluler TALOS dengan Expo, berdasarkan aplikasi web saat ini.",
       "agent": "Agen",
       "computer": "Komputer",
       "noMachine": "Tidak ada yang terhubung",
@@ -3660,7 +3660,7 @@
       "plans_not_yours": "{{plan}} di sini hanya milik {{owner}}. Hubungkan milikmu dan aku akan menjawab.",
       "plan_unattended": "{{name}} tidak menjawab: permintaannya tidak datang dari seseorang, dan paket workspace hanya menjawab pemiliknya.",
       "runner_outdated": "{{name}} belum bisa menjawab sekarang: program di komputer paket perlu diperbarui.",
-      "plan_tools": "{{name}} berhenti sebelum menjawab: AI paket di komputer itu tidak tetap memakai alat DougBot saja.",
+      "plan_tools": "{{name}} berhenti sebelum menjawab: AI paket di komputer itu tidak tetap memakai alat TALOS saja.",
       "model_limit": "{{name}} tidak bisa menjawab sekarang: {{model}} sudah mencapai batasnya sendiri di paket. Model lain di paket itu tetap berjalan.",
       "model_region": "{{name}} tidak bisa menjawab: {{model}} butuh wilayah Global dinyalakan di OpenCode (Settings › Privacy).",
       "model_off": "{{name}} tidak bisa menjawab: OpenCode menolak {{model}} dengan kunci ini. Aktifkan model atau akunnya di OpenCode, atau pilih model lain.",
@@ -3674,16 +3674,16 @@
     "kept": {
       "title": "Saya menyimpan pesanmu",
       "wait": {
-        "payment": "Saya akan menjawab di sini setelah workspace punya paket DougBot.",
-        "unpaid": "Saya akan menjawab di sini setelah pembayaran paket DougBot berhasil.",
-        "ended": "Saya akan menjawab di sini setelah workspace berlangganan DougBot lagi."
+        "payment": "Saya akan menjawab di sini setelah workspace punya paket TALOS.",
+        "unpaid": "Saya akan menjawab di sini setelah pembayaran paket TALOS berhasil.",
+        "ended": "Saya akan menjawab di sini setelah workspace berlangganan TALOS lagi."
       },
-      "askAdmin": "Saya akan menjawab di sini setelah admin membereskan paket DougBot.",
+      "askAdmin": "Saya akan menjawab di sini setelah admin membereskan paket TALOS.",
       "plan": "Paket ini membawa komputer agen, selalu menyala. AI-nya yang sudah kamu bayar: Claude, ChatGPT dan lainnya, atau kunci API.",
       "activeTitle": "Paket aktif",
       "activeLine": "Hubungkan AI dan {{name}} menjawab di sini.",
       "receipt": "Disimpan",
-      "channel": "Disimpan. Agen menjawab setelah workspace punya paket DougBot."
+      "channel": "Disimpan. Agen menjawab setelah workspace punya paket TALOS."
     },
     "notYours": {
       "receipt": "Tidak ada yang akan menjawab: {{plan}} hanya milik {{owner}}"
@@ -4100,7 +4100,7 @@
       "adminAskWebhook": "<b>{{name}}</b> memintamu menyiapkan webhook {{service}} untuk rutinitas",
       "adminAskConnector": "<b>{{name}}</b> meminta Anda menghubungkan {{service}}",
       "invitationAccepted": "<b>{{name}}</b> menerima undanganmu dan bergabung ke {{org}}",
-      "companyRequest": "<b>{{company}}</b> meminta DougBot: permintaan dari <b>{{name}}</b>",
+      "companyRequest": "<b>{{company}}</b> meminta TALOS: permintaan dari <b>{{name}}</b>",
       "invitationAcceptedAny": "<b>{{name}}</b> menerima undanganmu",
       "reaction_other": "<b>{{names}}</b> bereaksi pada pesanmu",
       "usageLimitWarning": "Kamu sudah memakai {{percent}}% dari batasmu bulan ini",
@@ -4223,7 +4223,7 @@
       "start": "Umum",
       "developer": "Pengembang",
       "account": "Akunmu",
-      "download": "Aplikasi DougBot",
+      "download": "Aplikasi TALOS",
       "general": "Umum",
       "right_hand": "Tangan kanan",
       "members": "Anggota",
@@ -4248,7 +4248,7 @@
       "portal": "Klien portal",
       "companies": "Permintaan perusahaan",
       "support": "Dukungan",
-      "about": "Tentang DougBot",
+      "about": "Tentang TALOS",
       "generalPersonal": "Tentang kamu",
       "keysPersonal": "AI dan aplikasi",
       "membersPersonal": "Orang",
@@ -4290,7 +4290,7 @@
       "apps": "Minta tugas ke agen dari Claude, Cursor, dan aplikasi lain.",
       "approvals": "Siapa yang memutuskan untukmu saat agen meminta persetujuanmu.",
       "portal": "Klien yang menyetujui postinganmu, dan tautan yang dibuka masing-masing.",
-      "companies": "Perusahaan yang meminta DougBot lewat halaman.",
+      "companies": "Perusahaan yang meminta TALOS lewat halaman.",
       "support": "Siapa yang mengelola instalasi ini dan cara menghubungi mereka.",
       "about": "Siapa pembuatnya, lisensinya, dan letak kode sumbernya.",
       "generalPersonal": "Yang diketahui agen-agenmu tentang kamu, dan cara kerja ruang kerja ini.",
@@ -4299,7 +4299,7 @@
       "membersPersonal": "Siapa yang ada di sini bersamamu.",
       "rolesPersonal": "Apa yang bisa dilakukan setiap orang di sini. Pemilik bisa melakukan semuanya.",
       "governance": "Apa yang boleh dilakukan agen, satu tombol untuk menghentikannya, dan apa yang mereka coba.",
-      "mcps": "Server MCP yang dimuat setiap CLI di komputer, dan asalnya. Mematikannya di sini hanya berlaku di giliran DougBot."
+      "mcps": "Server MCP yang dimuat setiap CLI di komputer, dan asalnya. Mematikannya di sini hanya berlaku di giliran TALOS."
     },
     "support": {
       "title": "Hubungi dukungan",
@@ -4425,11 +4425,11 @@
     },
     "telemetry": {
       "title": "Statistik pemakaian",
-      "label": "Kirim statistik pemakaian anonim ke DougBot",
+      "label": "Kirim statistik pemakaian anonim ke TALOS",
       "help": "Angka seperti jumlah orang, agen, ukuran mesin, token AI yang terpakai, dan berapa banyak data yang dikirim dan diterima browser agen. Tidak pernah pesan, file, nama, atau situs.",
       "envOff": "Dimatikan di pengaturan server ini (TELEMETRY=off).",
-      "envOffDesktop": "Dimatikan di aplikasi DougBot di komputer server ini (Preferensi › Server).",
-      "envOffHere": "Dimatikan di aplikasi DougBot di komputer ini.",
+      "envOffDesktop": "Dimatikan di aplikasi TALOS di komputer server ini (Preferensi › Server).",
+      "envOffHere": "Dimatikan di aplikasi TALOS di komputer ini.",
       "see": "Lihat apa yang dikirim",
       "dialogTitle": "Apa yang dikirim",
       "dialogText": "Sekali sehari. Ini laporan berikutnya, persis apa adanya."
@@ -4581,21 +4581,21 @@
       "row": "Dari Tim Doug, sedang tidak tersedia",
       "reply": "Dijawab tanpa materi bawaan, yang saat ini tidak bisa dibuka server ini.",
       "opening": "Tim Doug belum memiliki instruksi dan keahlian bawaan selagi server ini membuka tim.",
-      "relayUnreachable": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena server ini tidak dapat menjangkau dougbot.app. Server terus mencoba.",
-      "relayRefused": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena dougbot.app tidak membuka tim untuk server ini. Alasannya ada di log server.",
-      "relayRefusedRetrying": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena dougbot.app tidak membuka tim untuk server ini. Server terus mencoba.",
-      "relayOff": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena koneksi ke dougbot.app dimatikan di server ini.",
+      "relayUnreachable": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena server ini tidak dapat menjangkau talos.app. Server terus mencoba.",
+      "relayRefused": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena talos.app tidak membuka tim untuk server ini. Alasannya ada di log server.",
+      "relayRefusedRetrying": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena talos.app tidak membuka tim untuk server ini. Server terus mencoba.",
+      "relayOff": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena koneksi ke talos.app dimatikan di server ini.",
       "unreadable": "Tim Doug tidak memiliki instruksi dan keahlian bawaan karena server ini tidak dapat membaca teks tim. Alasannya ada di log server."
     },
     "unavailable": {
       "title": "Tim Doug sedang tidak tersedia",
       "waiting": "Tim Doug belum tiba",
-      "relayRefusedRetrying": "dougbot.app tidak membuka tim untuk server ini. Server terus mencoba.",
+      "relayRefusedRetrying": "talos.app tidak membuka tim untuk server ini. Server terus mencoba.",
       "basic": "Versi dasar, tanpa Tim Doug",
       "opening": "Server ini masih membuka tim. Server terus mencoba.",
-      "relayUnreachable": "Server ini tidak dapat menjangkau dougbot.app. Server terus mencoba.",
-      "relayRefused": "dougbot.app tidak membuka tim untuk server ini. Alasannya ada di log server.",
-      "relayOff": "Tim membutuhkan dougbot.app, dan sambungan itu dimatikan di server ini.",
+      "relayUnreachable": "Server ini tidak dapat menjangkau talos.app. Server terus mencoba.",
+      "relayRefused": "talos.app tidak membuka tim untuk server ini. Alasannya ada di log server.",
+      "relayOff": "Tim membutuhkan talos.app, dan sambungan itu dimatikan di server ini.",
       "unreadable": "Server ini tidak dapat membaca teks tim. Alasannya ada di log server."
     },
     "name": "Tim Doug",
@@ -4995,7 +4995,7 @@
     "title": "Doug Wallet",
     "unreached": {
       "title": "Dompet belum tersedia",
-      "text": "Server ini belum menjangkau dougbot.app. Ia terus mencoba."
+      "text": "Server ini belum menjangkau talos.app. Ia terus mencoba."
     },
     "available": "Saldo tersedia",
     "credits_other": "kredit",
@@ -5016,7 +5016,7 @@
       "priceValue": "biaya + {{percent}}%"
     },
     "empty": {
-      "lead": "Tambahkan kredit untuk menyalakan apa yang ada di DougBot.",
+      "lead": "Tambahkan kredit untuk menyalakan apa yang ada di TALOS.",
       "text": "{{list}}, tanpa menempel kunci apa pun.",
       "textNone": "Tanpa menempel kunci apa pun."
     },
@@ -5177,11 +5177,11 @@
     }
   },
   "standing": {
-    "updating": "DougBot sedang diperbarui. Permintaan baru dimulai dalam satu atau dua menit, dan tidak ada yang hilang.",
+    "updating": "TALOS sedang diperbarui. Permintaan baru dimulai dalam satu atau dua menit, dan tidak ada yang hilang.",
     "paused": "Agen di ruang kerja ini dijeda untuk ditinjau.",
     "suspended": "Ruang kerja ini untuk sementara tidak tersedia.",
     "createRefused": "Kamu tidak bisa membuat ruang kerja sekarang.",
-    "createUnpaid": "Kamu sudah punya ruang kerja yang menunggu paket DougBot. Pilih paketnya sebelum membuat yang lain.",
+    "createUnpaid": "Kamu sudah punya ruang kerja yang menunggu paket TALOS. Pilih paketnya sebelum membuat yang lain.",
     "createUnpaidOpen": "Buka {{name}}",
     "createInactive": "Kamu sudah punya ruang kerja yang belum aktif, jadi untuk sementara kamu tidak bisa membuat yang lain.",
     "agentPaused": "Agen ini sedang dijeda.",
@@ -5202,25 +5202,25 @@
       "active": "Ruang kerja berfungsi lagi",
       "agentHold": "{{name}} dijeda",
       "billing": {
-        "payment": "Ruang kerja butuh paket DougBot",
-        "unpaid": "Pembayaran paket DougBot gagal",
-        "ended": "Paket DougBot ruang kerja telah berakhir"
+        "payment": "Ruang kerja butuh paket TALOS",
+        "unpaid": "Pembayaran paket TALOS gagal",
+        "ended": "Paket TALOS ruang kerja telah berakhir"
       }
     },
     "billing": {
-      "payment": "Ruang kerja ini belum punya paket DougBot. Agennya mulai bekerja setelah paketnya aktif.",
-      "unpaid": "Pembayaran paket DougBot ruang kerja ini gagal, dan agennya berhenti.",
-      "ended": "Paket DougBot ruang kerja ini telah berakhir, dan agennya berhenti. Percakapan dan filenya masih ada untuk dibaca dan diunduh.",
-      "sub": "Kamu tetap bisa membaca dan menulis di sini. Agen kembali setelah paket DougBot beres.",
+      "payment": "Ruang kerja ini belum punya paket TALOS. Agennya mulai bekerja setelah paketnya aktif.",
+      "unpaid": "Pembayaran paket TALOS ruang kerja ini gagal, dan agennya berhenti.",
+      "ended": "Paket TALOS ruang kerja ini telah berakhir, dan agennya berhenti. Percakapan dan filenya masih ada untuk dibaca dan diunduh.",
+      "sub": "Kamu tetap bisa membaca dan menulis di sini. Agen kembali setelah paket TALOS beres.",
       "cta": {
-        "payment": "Lihat paket DougBot",
+        "payment": "Lihat paket TALOS",
         "unpaid": "Perbarui pembayaran",
         "ended": "Berlangganan lagi"
       },
       "askAdmin": "Pengelola ruang kerja ini bisa menyelesaikannya.",
-      "paid": "Pembayaran diterima. Paket DougBot akan dimulai sebentar lagi.",
-      "teamReady": "Timmu sudah siap. Perlu paket DougBot untuk mulai.",
-      "invites": "Undangan terbuka bersama paket DougBot."
+      "paid": "Pembayaran diterima. Paket TALOS akan dimulai sebentar lagi.",
+      "teamReady": "Timmu sudah siap. Perlu paket TALOS untuk mulai.",
+      "invites": "Undangan terbuka bersama paket TALOS."
     },
     "cloud": {
       "review": "Dijeda untuk tinjauan keamanan, sampai tim kami memeriksanya. Pemeriksaan otomatis kami menandai aktivitas yang mungkin melanggar Ketentuan kami (bagian 5). Untuk mengajukan keberatan, tulis ke {{email}}.",
@@ -5728,8 +5728,8 @@
       "greetingPersonal": "Halo, saya {{name}}. Saya akan menyiapkan agen-agenmu bersama kamu.",
       "lead": "Saya membuat agen, menghubungkan aplikasi, dan mengundang orang. Tidak ada yang berubah tanpa permintaan Anda, dan saya hanya melakukan apa yang bisa Anda lakukan.",
       "leadPersonal": "Saya membuat agenmu dan menghubungkan aplikasimu. Tidak ada yang berubah tanpa permintaanmu.",
-      "heldLead": "Pilih bidang usahamu dan timnya muncul di sini. Agen mulai bekerja setelah workspace punya paket DougBot.",
-      "heldLeadPersonal": "Pilih hal yang ingin dibantu, lalu agenmu muncul di sini. Mereka mulai bekerja setelah kamu punya paket DougBot.",
+      "heldLead": "Pilih bidang usahamu dan timnya muncul di sini. Agen mulai bekerja setelah workspace punya paket TALOS.",
+      "heldLeadPersonal": "Pilih hal yang ingin dibantu, lalu agenmu muncul di sini. Mereka mulai bekerja setelah kamu punya paket TALOS.",
       "connect": {
         "title": "Hubungkan AI untuk tim",
         "titlePersonal": "Hubungkan AI untuk agenmu",
@@ -6448,7 +6448,7 @@
   },
   "companies": {
     "page": {
-      "title": "Bawa DougBot ke perusahaanmu",
+      "title": "Bawa TALOS ke perusahaanmu",
       "lead": "Ceritakan tentang perusahaanmu dan apa yang ingin kamu otomatiskan. Tim membaca setiap permintaan dan menghubungi setiap perusahaan lewat WhatsApp.",
       "formTitle": "Perusahaanmu",
       "name": "Namamu",
@@ -6468,7 +6468,7 @@
       "messageTooLong": "Ini lebih panjang dari yang diterima formulir. Pendekkan.",
       "invalidField": "Periksa bagian formulir ini dan coba lagi.",
       "invalidEmail": "Gunakan email seperti ana@perusahaan.com.",
-      "consent": "Saya setuju DougBot menyimpan jawaban ini untuk menghubungi saya, seperti dijelaskan di <link>Kebijakan Privasi</link>.",
+      "consent": "Saya setuju TALOS menyimpan jawaban ini untuk menghubungi saya, seperti dijelaskan di <link>Kebijakan Privasi</link>.",
       "consentRequired": "Setujui Kebijakan Privasi untuk melanjutkan.",
       "submit": "Kirim permintaan",
       "sending": "Mengirim…",
@@ -6492,8 +6492,8 @@
       "terms": "Ketentuan Penggunaan"
     },
     "landing": {
-      "docTitle": "DougBot · Tangan kananmu, dengan tim AI",
-      "home": "Beranda DougBot",
+      "docTitle": "TALOS · Tangan kananmu, dengan tim AI",
+      "home": "Beranda TALOS",
       "navLabel": "Bagian halaman",
       "nav": {
         "difference": "Bedanya",
@@ -6505,10 +6505,10 @@
         "connections": "Koneksi",
         "install": "Instal"
       },
-      "github": "DougBot di GitHub (terbuka di tab baru)",
+      "github": "TALOS di GitHub (terbuka di tab baru)",
       "appStore": {
         "small": "Download di",
-        "label": "Download DougBot untuk iPhone di App Store (terbuka di tab baru)"
+        "label": "Download TALOS untuk iPhone di App Store (terbuka di tab baru)"
       },
       "self": {
         "title": "Lebih suka server sendiri?",
@@ -6538,7 +6538,7 @@
         "notNow": "Nanti dulu"
       },
       "screens": {
-        "eyebrow": "Di dalam DougBot",
+        "eyebrow": "Di dalam TALOS",
         "title": "Aplikasi sungguhan, bukan maket.",
         "lead": "Grup, tugas, tinjauan, dan persetujuan di satu tempat, di web, di komputer, dan di ponsel.",
         "label": "Tampilan aplikasi",
@@ -6573,14 +6573,14 @@
         "eyebrow": "Koneksi",
         "title": "Terhubung dengan alat yang sudah kamu pakai.",
         "lead": "Ruang kerja menghubungkan setiap aplikasi sekali saja, dan setiap agen hanya mendapat yang ia butuhkan. Server MCP apa pun juga bisa.",
-        "label": "Aplikasi yang terhubung dengan DougBot",
+        "label": "Aplikasi yang terhubung dengan TALOS",
         "more": "Server MCP apa pun",
         "models": "Dengan AI yang sudah kamu bayar, lewat paket langganan atau kunci API:"
       },
       "start": {
         "eyebrow": "Sumber terbuka",
         "title": "Instal sendiri, gratis.",
-        "lead": "DougBot bersifat sumber terbuka (AGPL-3.0). Jalankan di server milikmu sendiri, dengan datamu, dan pasang aplikasinya di setiap komputer.",
+        "lead": "TALOS bersifat sumber terbuka (AGPL-3.0). Jalankan di server milikmu sendiri, dengan datamu, dan pasang aplikasinya di setiap komputer.",
         "label": "Tempat instalasi",
         "server": "Server sendiri",
         "serverTitle": "Di server atau VPS milikmu",
@@ -6592,7 +6592,7 @@
       "compare": {
         "eyebrow": "Bedanya",
         "title": "Bot sewaan, atau tim sendiri?",
-        "lead": "Grok Bot dan lainnya menyewakan bot katalog di cloud mereka. DougBot disiapkan untuk bisnismu.",
+        "lead": "Grok Bot dan lainnya menyewakan bot katalog di cloud mereka. TALOS disiapkan untuk bisnismu.",
         "them": "Grok Bot",
         "themNote": "dan bot cloud lainnya",
         "rows": {
@@ -6637,7 +6637,7 @@
         }
       },
       "why": {
-        "eyebrow": "Kenapa DougBot",
+        "eyebrow": "Kenapa TALOS",
         "title": "Semua yang dibutuhkan bisnis, dalam satu tim."
       },
       "scenes": {
@@ -6796,11 +6796,11 @@
       "join": {
         "eyebrow": "Implementasi",
         "title": "Mau tim kami mengimplementasikannya di perusahaanmu?",
-        "lead": "DougBot bukan SaaS. Tim kami memasangnya di server khusus milik perusahaanmu, menyiapkan agen untuk bisnismu, dan terus mendampingimu. Tinggalkan emailmu dan kami akan menghubungimu.",
+        "lead": "TALOS bukan SaaS. Tim kami memasangnya di server khusus milik perusahaanmu, menyiapkan agen untuk bisnismu, dan terus mendampingimu. Tinggalkan emailmu dan kami akan menghubungimu.",
         "points": {
           "one": "Di server khusus milik perusahaanmu",
           "two": "Agen yang disiapkan untuk bisnismu",
-          "three": "Dukungan dari tim DougBot"
+          "three": "Dukungan dari tim TALOS"
         },
         "emailLabel": "Email kamu",
         "submit": "Ajukan implementasi",
@@ -6835,7 +6835,7 @@
     },
     "list": {
       "title": "Permintaan perusahaan",
-      "lead": "Perusahaan yang meminta DougBot lewat halaman.",
+      "lead": "Perusahaan yang meminta TALOS lewat halaman.",
       "empty": "Belum ada permintaan.",
       "search": "Cari perusahaan, orang, atau email",
       "none": "Permintaan tidak ditemukan.",
@@ -6883,7 +6883,7 @@
       "notesTooLong": "Catatan lebih panjang dari yang muat di sini. Pendekkan."
     },
     "notice": {
-      "title": "{{company}} meminta DougBot",
+      "title": "{{company}} meminta TALOS",
       "text": "{{name}} mengirim permintaan lewat halaman."
     }
   },
@@ -7058,7 +7058,7 @@
       "aiTitle": "Hubungkan paketmu.",
       "aiLead": "Masuk sekali. Agenmu memakai paketmu.",
       "next": "Lanjut",
-      "opening": "Membuka DougBot…"
+      "opening": "Membuka TALOS…"
     },
     "stepsLabel": "Langkah untuk memulai",
     "deleteLink": "Hapus ruang kerja ini",
@@ -7156,7 +7156,7 @@
         "edit": "Ubah avatar",
         "upload": "Unggah foto",
         "area": "Kamu mengurus bidang apa?",
-        "areaHint": "Opsional. Hanya supaya kami tahu siapa yang memakai DougBot."
+        "areaHint": "Opsional. Hanya supaya kami tahu siapa yang memakai TALOS."
       },
       "area": {
         "options": {
@@ -7280,7 +7280,7 @@
         "asleep": "Tidur sampai ada paket",
         "price": "<b>Paket {{name}}</b> · {{price}} per bulan",
         "name": "<b>Paket {{name}}</b>",
-        "generic": "Paket DougBot",
+        "generic": "Paket TALOS",
         "cancel": "Batalkan kapan saja",
         "cta": "Nyalakan tim",
         "all": "Lihat semua paket",
@@ -7335,7 +7335,7 @@
     },
     "yourCompany": "perusahaanmu",
     "purpose": {
-      "title": "Untuk apa kamu akan memakai DougBot?",
+      "title": "Untuk apa kamu akan memakai TALOS?",
       "lead": "Bisa diubah nanti, tidak ada yang hilang.",
       "personal": "Untukku",
       "personalText": "Agen yang mengurus harimu.",
@@ -7418,7 +7418,7 @@
         "leadDots": "MCP memberi dot-mu akses ke ruang kerja ini lewat plugin yang kamu tambahkan di ChatGPT, jadi ia membuat agen di sini sendiri.",
         "howTo": "Cara menghubungkan, per aplikasi",
         "paste": "Tempel permintaan ini di aplikasi:",
-        "prompt": "Gunakan server MCP DougBot yang baru kamu hubungkan ({{url}}) untuk memindahkan yang kamu punya ke DougBot. Pertama panggil import_summary untuk melihat apa yang sudah ada di sana, agar tidak ada yang ganda. Lalu, untuk setiap agen, instruksi, skill, dan rutinitas yang kamu punya, buat padanannya dengan create_agent, create_skill, dan create_routine, dan simpan apa yang harus diingat setiap agen dengan add_memory.",
+        "prompt": "Gunakan server MCP TALOS yang baru kamu hubungkan ({{url}}) untuk memindahkan yang kamu punya ke TALOS. Pertama panggil import_summary untuk melihat apa yang sudah ada di sana, agar tidak ada yang ganda. Lalu, untuk setiap agen, instruksi, skill, dan rutinitas yang kamu punya, buat padanannya dengan create_agent, create_skill, dan create_routine, dan simpan apa yang harus diingat setiap agen dengan add_memory.",
         "promptLabel": "Permintaan untuk aplikasi AI-mu",
         "copy": "Salin permintaan",
         "copied": "Sekarang tempel di aplikasi AI-mu.",
@@ -7430,7 +7430,7 @@
         "paused": "Hubungkan dengan MCP nonaktif selama ruang kerja ini dijeda. Untuk sekarang, bawa agen lewat cara ini."
       },
       "otherName": "Aplikasi lain",
-      "agenteschatName": "DougBot",
+      "agenteschatName": "TALOS",
       "where": {
         "openbotrun": "Letakkan openbot-import.json (dari Migrator milik OpenBot) atau openbot-transfer.json (dari transfer instans), atau .zip tempat file itu berada.",
         "openmausbot": "Di OpenMausBot: klik kanan tim → Share team… → Save file.",
@@ -7672,8 +7672,8 @@
     "keyStep": {
       "title": "AI mana yang akan mereka pakai?",
       "lead": "Masuk dengan paket AI-mu: tidak perlu kunci API.",
-      "paid": "Paket DougBot-mu sudah aktif. Komputer mereka sedang disiapkan.",
-      "confirming": "Mengonfirmasi pembayaran untuk paket DougBot ruang kerja ini.",
+      "paid": "Paket TALOS-mu sudah aktif. Komputer mereka sedang disiapkan.",
+      "confirming": "Mengonfirmasi pembayaran untuk paket TALOS ruang kerja ini.",
       "leadNoComputer": "Agenmu berpikir dengan kunci API, atau dengan paket AI-mu di komputer yang kamu hubungkan."
     },
     "jev": {
@@ -7684,7 +7684,7 @@
       "title": "Batas pengeluaran per agen",
       "label": "Batas bulanan per agen, dalam dolar",
       "perMonth": "/bulan",
-      "noteKey": "Hanya untuk penggunaan API, ditagih oleh penyedia kunci, bukan oleh DougBot. Saat agen mencapainya, agen berhenti dan memberitahumu. Paket tidak dihitung di sini.",
+      "noteKey": "Hanya untuk penggunaan API, ditagih oleh penyedia kunci, bukan oleh TALOS. Saat agen mencapainya, agen berhenti dan memberitahumu. Paket tidak dihitung di sini.",
       "notePlatform": "Hanya untuk penggunaan API. Saat agen mencapainya, agen berhenti dan memberitahumu."
     },
     "keySite": "Buat kunci di {{site}}.",
@@ -7738,7 +7738,7 @@
     },
     "team": {
       "title": "Siapa lagi yang bekerja denganmu?",
-      "payment": "Kamu bisa mengundang timmu setelah memilih paket DougBot.",
+      "payment": "Kamu bisa mengundang timmu setelah memilih paket TALOS.",
       "lead": "Undang mereka lewat email, atau bagikan tautannya.",
       "leadLink": "Bagikan tautan undangan kepada mereka.",
       "emails": "Email",
@@ -7797,8 +7797,8 @@
     "copied": "Disalin. Tempel di terminal.",
     "mac": {
       "why": "<b>Aplikasinya masih beta.</b> Jadi pada kali pertama, Mac-mu meminta konfirmasi:",
-      "drag": "Seret DougBot ke Aplikasi.",
-      "dragLong": "Buka file yang diunduh lalu seret DougBot ke Aplikasi.",
+      "drag": "Seret TALOS ke Aplikasi.",
+      "dragLong": "Buka file yang diunduh lalu seret TALOS ke Aplikasi.",
       "blocked": "Buka aplikasinya lalu klik Selesai.",
       "blockedSub": "Jangan klik Pindahkan ke Tong Sampah.",
       "settings": "Di Pengaturan › Privasi & Keamanan, klik Tetap Buka.",
@@ -7815,8 +7815,8 @@
       "oldText": "Versi terbaru membutuhkan macOS 13 atau lebih baru. Ini versi terakhir yang bisa dibuka di macOS 11 dan 12.",
       "oldDownload": "Unduh {{version}}",
       "whyChecked": "<b>Ditandatangani dan diperiksa oleh Apple.</b> Pertama kali, Mac-mu mengajukan pertanyaan biasa untuk unduhan:",
-      "open": "Buka DougBot lalu klik Buka.",
-      "openLong": "Buka DougBot dari Aplikasi. Saat Mac-mu memberi tahu bahwa ini diunduh dari internet, klik Buka."
+      "open": "Buka TALOS lalu klik Buka.",
+      "openLong": "Buka TALOS dari Aplikasi. Saat Mac-mu memberi tahu bahwa ini diunduh dari internet, klik Buka."
     },
     "windows": {
       "why": "<b>Aplikasinya masih beta.</b> Jadi pada kali pertama, Windows meminta konfirmasi:",
@@ -7832,17 +7832,17 @@
       "why": "Untuk Ubuntu, Debian, dan sistem serupa (x64). Linux tidak meminta apa pun tambahan:",
       "apt": "Pasang .deb dengan klik dua kali, atau dari terminal.",
       "aptLong": "Klik dua kali file yang diunduh lalu klik Pasang, atau tempel ini di terminal:",
-      "open": "Buka DougBot dari daftar aplikasimu.",
+      "open": "Buka TALOS dari daftar aplikasimu.",
       "otherTitle": "Pakai Arch, Fedora, atau sistem lain yang tidak menerima .deb?",
       "otherText": "Unduh AppImage: berjalan di distribusi apa pun dan memperbarui dirinya sendiri. Lalu tempel ini di terminal, di folder tempat Anda menyimpannya:",
       "appImage": "Unduh AppImage"
     },
     "page": {
-      "docTitle": "Unduh aplikasinya · DougBot",
-      "title": "Unduh aplikasi DougBot",
+      "docTitle": "Unduh aplikasinya · TALOS",
+      "title": "Unduh aplikasi TALOS",
       "beta": "Beta",
       "text": "Workspace-mu di jendelanya sendiri, dengan notifikasi sistemmu. Dengan satu klik, agen bekerja di komputer ini, di folder mereka sendiri.",
-      "open": "Buka DougBot",
+      "open": "Buka TALOS",
       "version": "Versi {{version}}",
       "versionSize": "Versi {{version}} · {{size}}",
       "soon": "Belum ada versi untuk {{system}}.",
@@ -7850,23 +7850,23 @@
       "useX64": "Unduh versi x64",
       "unavailable": "Aplikasinya tidak bisa diunduh dari sini sekarang. Coba lagi sebentar lagi.",
       "installOn": "Pasang di {{system}}",
-      "phoneTitle": "DougBot di ponselmu",
+      "phoneTitle": "TALOS di ponselmu",
       "phoneText": "Workspace-mu di saku, lengkap dengan notifikasi.",
       "phoneApkHow": "Setelah unduhan selesai, buka file tersebut dan izinkan browser memasangnya.",
       "phoneTestflightHow": "Pasang TestFlight, aplikasi Apple untuk versi beta, dari App Store. Lalu buka undangan, atau ketik kode {{code}} di sana.",
-      "phoneNoAndroid": "Server ini belum menyediakan aplikasi Android. Gunakan DougBot di browser ini.",
-      "phoneNoIos": "Server ini belum menyediakan aplikasi iPhone. Gunakan DougBot di browser ini.",
-      "phoneServer": "Lalu buka DougBot, ketuk “Saya punya server sendiri” dan ketik <0>{{host}}</0>.",
+      "phoneNoAndroid": "Server ini belum menyediakan aplikasi Android. Gunakan TALOS di browser ini.",
+      "phoneNoIos": "Server ini belum menyediakan aplikasi iPhone. Gunakan TALOS di browser ini.",
+      "phoneServer": "Lalu buka TALOS, ketuk “Saya punya server sendiri” dan ketik <0>{{host}}</0>.",
       "phoneNeedsHttps": "Aplikasi ponsel hanya terhubung lewat HTTPS, dan server ini belum punya alamat HTTPS. Minta pengelolanya menjalankan penginstal lagi lalu memilih Tailscale atau domain.",
       "phoneBrowser": "Gunakan di browser",
       "phoneComputer": "Mencari aplikasi komputer? Buka halaman ini di komputermu.",
       "system": "Sistem",
       "whyTitle": "Kenapa komputerku meminta konfirmasi?",
-      "whyText": "DougBot masih beta: versi Mac belum dinotarisasi oleh Apple, dan penginstal Windows belum membawa sertifikat Microsoft. Tanpa keduanya, komputermu bertanya sekali sebelum membuka aplikasi yang diunduh dari internet. Setelah itu, aplikasinya langsung terbuka dan memperbarui dirinya sendiri. Sebelum beta berakhir, langkah ini akan hilang.",
+      "whyText": "TALOS masih beta: versi Mac belum dinotarisasi oleh Apple, dan penginstal Windows belum membawa sertifikat Microsoft. Tanpa keduanya, komputermu bertanya sekali sebelum membuka aplikasi yang diunduh dari internet. Setelah itu, aplikasinya langsung terbuka dan memperbarui dirinya sendiri. Sebelum beta berakhir, langkah ini akan hilang.",
       "openSource": "Sumber terbuka",
       "onlyHere": "Hanya diterbitkan di sini",
       "signedUpdates": "Pembaruan bertanda tangan",
-      "whyTextChecked": "Aplikasi Mac ditandatangani dan dinotarisasi oleh Apple: Mac-mu hanya meminta konfirmasi untuk membuka unduhan. DougBot masih beta dan penginstal Windows belum punya sertifikat Microsoft, jadi Windows meminta konfirmasi sekali. Setelah itu aplikasi langsung terbuka dan memperbarui dirinya sendiri."
+      "whyTextChecked": "Aplikasi Mac ditandatangani dan dinotarisasi oleh Apple: Mac-mu hanya meminta konfirmasi untuk membuka unduhan. TALOS masih beta dan penginstal Windows belum punya sertifikat Microsoft, jadi Windows meminta konfirmasi sekali. Setelah itu aplikasi langsung terbuka dan memperbarui dirinya sendiri."
     },
     "scene": {
       "finder": "Finder",
@@ -7912,7 +7912,7 @@
       "runAnyway": "Tetap jalankan",
       "activities": "Aktivitas",
       "readingLists": "Membaca daftar paket... Selesai",
-      "settingUp": "Menyiapkan dougbot ({{version}}) ...",
+      "settingUp": "Menyiapkan talos ({{version}}) ...",
       "openTitle": "Buka “{{app}}”?",
       "openText": "Diunduh dari internet. Apple memeriksanya dari perangkat lunak berbahaya dan tidak menemukannya.",
       "open": "Buka",
@@ -8031,17 +8031,17 @@
   },
   "serverUpdate": {
     "label": "Perbarui",
-    "title": "Perbarui DougBot",
+    "title": "Perbarui TALOS",
     "from": "Dari versi {{from}} ke {{to}}",
     "to": "Versi baru: {{to}}",
     "what": "Sebelumnya ia mencadangkan database dan menunggu para agen menyelesaikan langkah yang sedang dikerjakan.",
     "changes": "Yang berubah",
     "now": "Perbarui sekarang",
     "requested": "Diminta. Server mulai dalam satu menit.",
-    "updating": "Sedang memperbarui. DougBot kembali dalam beberapa menit.",
-    "done": "DougBot sudah terbaru.",
+    "updating": "Sedang memperbarui. TALOS kembali dalam beberapa menit.",
+    "done": "TALOS sudah terbaru.",
     "failed": "Pembaruan tidak berjalan, dan server kembali ke versi sebelumnya.",
-    "setup": "Untuk memperbarui dari sini, jalankan ini sekali di folder DougBot di server:"
+    "setup": "Untuk memperbarui dari sini, jalankan ini sekali di folder TALOS di server:"
   },
   "agentGroups": {
     "group": "Departemen",
@@ -8079,8 +8079,8 @@
     "iphone": "iPhone",
     "iphoneText": "Lewat TestFlight, aplikasi Apple untuk versi beta.",
     "stepTestflight": "Pasang <0>TestFlight</0> dari App Store.",
-    "stepInvite": "Buka undangan di iPhone, atau ketik kode <0>{{code}}</0> di TestFlight, lalu pasang DougBot.",
-    "stepServer": "Di DougBot, ketuk Ganti, pilih Di server sendiri, lalu ketik <0>{{host}}</0>.",
+    "stepInvite": "Buka undangan di iPhone, atau ketik kode <0>{{code}}</0> di TestFlight, lalu pasang TALOS.",
+    "stepServer": "Di TALOS, ketuk Ganti, pilih Di server sendiri, lalu ketik <0>{{host}}</0>.",
     "openInvite": "Buka undangan",
     "android": "Android",
     "androidText": "Dipasang langsung dari file APK.",
@@ -8088,10 +8088,10 @@
     "apkLink": "Unduh untuk Android (APK)"
   },
   "openOnPhone": {
-    "qr": "Kode QR untuk masuk ke aplikasi DougBot",
+    "qr": "Kode QR untuk masuk ke aplikasi TALOS",
     "making": "Membuat kode…",
-    "stepApp": "Pasang aplikasi DougBot di ponselmu.",
-    "stepAppTestflight": "Di iPhone, pasang DougBot lewat TestFlight (kode {{code}}).",
+    "stepApp": "Pasang aplikasi TALOS di ponselmu.",
+    "stepAppTestflight": "Di iPhone, pasang TALOS lewat TestFlight (kode {{code}}).",
     "stepAndroidApk": "Di Android, buka <0>{{page}}</0> di browser ponsel lalu pasang file APK.",
     "stepIphoneSoon": "Di iPhone, aplikasinya belum tersedia.",
     "stepAndroidSoon": "Di Android, aplikasinya belum tersedia.",
@@ -8103,10 +8103,10 @@
     "private": "Siapa pun yang memindai kode ini akan masuk sebagai kamu.",
     "failed": "Kode tidak bisa dibuat.",
     "localOnly": "Server ini hanya terbuka di komputer tempat ia berjalan, jadi ponselmu tidak bisa menjangkaunya.",
-    "localOnlyHow": "Dipasang di server? Jalankan lagi penginstal dan pilih Tailscale atau domain. Berjalan di dalam aplikasi DougBot? Aktifkan akses dari ponsel dan tim di Preferensi › Server. Lalu kembali ke sini.",
+    "localOnlyHow": "Dipasang di server? Jalankan lagi penginstal dan pilih Tailscale atau domain. Berjalan di dalam aplikasi TALOS? Aktifkan akses dari ponsel dan tim di Preferensi › Server. Lalu kembali ke sini.",
     "localOnlyHere": "Nyalakan Akses dari ponselmu dan rekan tim. Lalu kembali ke sini.",
     "needsHttps": "Ponselmu butuh alamat HTTPS, dan server ini berada di {{host}} tanpa HTTPS.",
-    "needsHttpsHow": "Di server, jalankan lagi penginstal lalu pilih Tailscale (privat, tanpa perlu domain) atau domain milikmu sendiri. Setelah itu buka DougBot di alamat baru dan kembali ke sini."
+    "needsHttpsHow": "Di server, jalankan lagi penginstal lalu pilih Tailscale (privat, tanpa perlu domain) atau domain milikmu sendiri. Setelah itu buka TALOS di alamat baru dan kembali ke sini."
   },
   "team": {
     "title": "Tim",
@@ -8397,7 +8397,7 @@
       "gitMissing": "{{program}} butuh Git for Windows di {{computer}}.",
       "getGit": "Unduh Git for Windows",
       "cantStart": "{{program}} ada di {{computer}}, tetapi tidak mau berjalan: {{message}}",
-      "outdated": "Perbarui aplikasi DougBot di {{computer}} untuk memasang dari sini.",
+      "outdated": "Perbarui aplikasi TALOS di {{computer}} untuk memasang dari sini.",
       "asked": "Permintaan terkirim. {{name}} mendapat tombol untuk memasangnya."
     },
     "titleFor": "Hubungkan AI untuk {{name}}",
@@ -8463,8 +8463,8 @@
         "unshare": "Hanya untukku"
       }
     },
-    "billing": "Paket masuk di komputer workspace, dan komputer itu datang dengan paket DougBot yang aktif.",
-    "billingWeb": "Pilih satu di web, di DougBot.",
+    "billing": "Paket masuk di komputer workspace, dan komputer itu datang dengan paket TALOS yang aktif.",
+    "billingWeb": "Pilih satu di web, di TALOS.",
     "orPayGo": "Atau bayar sesuai pemakaian",
     "pay": {
       "label": "Bagaimana kamu membayar?",
@@ -8535,7 +8535,7 @@
       "untested": "Belum ada model {{name}} yang lolos uji.",
       "testModels": "Uji model",
       "savedUnchecked": "Tersimpan, tetapi {{provider}} tidak menjawab, jadi kunci tidak bisa diperiksa. Jika gagal, percakapan memberi tahu alasannya.",
-      "closed": "Kunci API terbuka bersama paket DougBot workspace.",
+      "closed": "Kunci API terbuka bersama paket TALOS workspace.",
       "notPlan": "Kunci paket coding dimasukkan di opsinya sendiri di atas.",
       "billing": "Aktifkan penagihan untuk proyek kunci ini. Tanpa penagihan, Google bisa memakai apa yang dikirim agenmu.",
       "privacy": "{{provider}} meneruskan apa yang dikirim agenmu ke perusahaan yang membuat atau menghosting model, sesuai ketentuan dan pengaturan privasi {{provider}}."
@@ -9664,7 +9664,7 @@
       "removeText_other": "{{count}} item keluar dari Vault dan agenmu berhenti menggunakannya. Tidak ada yang berubah di {{name}}.",
       "removed": "{{name}} diputus",
       "listOf": "Koneksi ke {{name}}",
-      "note": "Agenmu membaca isinya saat perlu. Tidak ada yang disalin ke DougBot selain nama dan alamat.",
+      "note": "Agenmu membaca isinya saat perlu. Tidak ada yang disalin ke TALOS selain nama dan alamat.",
       "error": {
         "auth_failed": "Masuk ditolak",
         "locked": "Kata sandi salah",
@@ -10154,7 +10154,7 @@
       "eyebrow": "Permintaan persetujuan",
       "close": "Tutup",
       "exact": "Tindakan persisnya",
-      "builtIn": "Alat DougBot",
+      "builtIn": "Alat TALOS",
       "orgConnector": "Konektor ruang kerjamu",
       "bound": "Hanya untuk nilai ini: perubahan apa pun butuh persetujuan baru.",
       "why": "Alasan",
@@ -10611,11 +10611,11 @@
       "steps": {
         "title": "Tinggal satu langkah, di {{computer}} itu sendiri",
         "waiting": "Menunggu",
-        "one": "Klik ikon DougBot di dekat jam",
+        "one": "Klik ikon TALOS di dekat jam",
         "two": "Preferensi",
         "three": "Nyalakan Browser",
         "done": "Selesai. Halaman ini mendeteksinya sendiri, tidak perlu dimuat ulang.",
-        "menuOpen": "Buka DougBot",
+        "menuOpen": "Buka TALOS",
         "menuPrefs": "Preferensi…",
         "menuPause": "Jeda",
         "menuQuit": "Keluar",
@@ -10790,7 +10790,7 @@
       "setAll": "Ubah semua",
       "connectors": "Konektor {{org}}",
       "connectorsPersonal": "Konektormu",
-      "builtin": "Bawaan DougBot",
+      "builtin": "Bawaan TALOS",
       "noMatch": "Tidak ada yang cocok dengan “{{q}}”",
       "noneHere": "Tidak ada apa pun di filter ini",
       "library": "Pustaka skill",
@@ -11318,10 +11318,10 @@
       "afterPlanNext": "Ini langkah setelah paket.",
       "plan": {
         "todo": "Nyalakan timnya.",
-        "todoDesc": "Dengan paket DougBot, agen mulai bekerja.",
+        "todoDesc": "Dengan paket TALOS, agen mulai bekerja.",
         "action": "Lihat paket",
         "todoPersonal": "Nyalakan agenmu.",
-        "todoDescPersonal": "Dengan paket DougBot, agenmu mulai bekerja."
+        "todoDescPersonal": "Dengan paket TALOS, agenmu mulai bekerja."
       },
       "about": {
         "action": "Ceritakan",
@@ -13571,7 +13571,7 @@
         "open": "Di Frame.io, buka Settings › Webhooks lalu klik Create Webhook (pemilik akun atau admin konten).",
         "openLink": "Buka di Frame.io",
         "url": "URL webhook",
-        "events": "Beri nama DougBot, pilih workspace tempat klien mengunggah, centang comment.created dan file.upload.completed, lalu klik Save.",
+        "events": "Beri nama TALOS, pilih workspace tempat klien mengunggah, centang comment.created dan file.upload.completed, lalu klik Save.",
         "secret": "Signing secret webhook (jika Frame.io menampilkannya)",
         "secretPlaceholder": "Tempel signing secret",
         "secretSaved": "Tersimpan. Tempel yang baru untuk menggantinya",
@@ -13977,7 +13977,7 @@
         "pr_opened": "PR dibuka di GitHub"
       },
       "issue": {
-        "created": "Tugas dibuat di DougBot",
+        "created": "Tugas dibuat di TALOS",
         "status_changed": "Status tugas berubah",
         "assigned": "Tugas ditugaskan",
         "overdue": "Tugas melewati tenggat"
@@ -14814,7 +14814,7 @@
   },
   "jev": {
     "title": "Jev",
-    "about": "Model cepat dari TypeSafe, dibuat untuk keputusan cepat. DougBot mengajukan pertanyaan kecil padanya, seperti siapa yang sebaiknya menjawab. Kamu membayar langsung ke TypeSafe, atau lewat OpenRouter dengan harga yang sama.",
+    "about": "Model cepat dari TypeSafe, dibuat untuk keputusan cepat. TALOS mengajukan pertanyaan kecil padanya, seperti siapa yang sebaiknya menjawab. Kamu membayar langsung ke TypeSafe, atau lewat OpenRouter dengan harga yang sama.",
     "lead": "Membantu agen-agenmu bekerja sebagai tim.",
     "how": "Cara kerja Jev",
     "why": {
@@ -14885,10 +14885,10 @@
       "text": "Agen tetap bekerja tanpanya."
     },
     "courtesy": {
-      "offer": "Coba Jev dari DougBot gratis selama 7 hari",
-      "offerText": "Masuk dengan akun DougBot Anda. Hubungkan kunci Anda sendiri sebelum minggu ini berakhir.",
+      "offer": "Coba Jev dari TALOS gratis selama 7 hari",
+      "offerText": "Masuk dengan akun TALOS Anda. Hubungkan kunci Anda sendiri sebelum minggu ini berakhir.",
       "start": "Pakai 7 hari gratis",
-      "keyName": "Jev dari DougBot, minggu percobaan",
+      "keyName": "Jev dari TALOS, minggu percobaan",
       "account": "Akun {{email}}",
       "daysLeft_other": "Sisa {{count}} hari",
       "lastDay": "Berakhir hari ini",
@@ -14900,20 +14900,20 @@
       "failed": "Minggu percobaan tidak dimulai. Coba lagi.",
       "banner": {
         "label": "Minggu percobaan Jev",
-        "title_other": "Sisa {{count}} hari Jev dari DougBot",
-        "today": "Jev dari DougBot berakhir hari ini",
+        "title_other": "Sisa {{count}} hari Jev dari TALOS",
+        "today": "Jev dari TALOS berakhir hari ini",
         "sub": "Hubungkan kunci Jev Anda sendiri agar agen Anda tetap bekerja sebagai tim.",
-        "endedTitle": "Jev dari DougBot telah berakhir",
+        "endedTitle": "Jev dari TALOS telah berakhir",
         "endedSub": "Jev mati di sini. Hubungkan kunci Anda untuk menyalakannya lagi.",
         "connect": "Hubungkan Jev",
         "hide": "Sembunyikan sampai besok"
       }
     },
     "consent": {
-      "title": "Pakai Jev dari DougBot selama 7 hari",
+      "title": "Pakai Jev dari TALOS selama 7 hari",
       "for": "Untuk server di {{origin}}",
       "text": "Jev memilih agen mana yang menjawab setiap pesan. Gratis selama 7 hari, sekali per akun. Setelah itu, hubungkan kunci Anda sendiri di server tersebut.",
-      "privacy": "Selama seminggu ini, pesan yang dibaca Jev melewati DougBot. Tidak ada yang disimpan.",
+      "privacy": "Selama seminggu ini, pesan yang dibaca Jev melewati TALOS. Tidak ada yang disimpan.",
       "confirm": "Mulai 7 hari",
       "useHere": "Pakai di server ini",
       "running": "Minggu Anda berakhir pada {{date}}.",
@@ -15358,9 +15358,9 @@
     "reasons": {
       "no_computer": "Pilih komputer yang terhubung di Komputer untuk memakainya.",
       "exec_off": "Komputer ini terhubung tanpa izin menjalankan program.",
-      "runner_old": "Perbarui program DougBot di komputer untuk memakainya.",
-      "tool_off": "{{program}} mati di {{computer}}. Nyalakan di sana, di aplikasi DougBot: Preferensi → Alat.",
-      "tool_offLinux": "{{program}} mati di {{computer}}. Nyalakan di sana, di aplikasi DougBot atau dengan {{command}}.",
+      "runner_old": "Perbarui program TALOS di komputer untuk memakainya.",
+      "tool_off": "{{program}} mati di {{computer}}. Nyalakan di sana, di aplikasi TALOS: Preferensi → Alat.",
+      "tool_offLinux": "{{program}} mati di {{computer}}. Nyalakan di sana, di aplikasi TALOS atau dengan {{command}}.",
       "tool_offOne": "{{program}} mati di {{computer}}.",
       "not_installed": "{{program}} belum terpasang di {{computer}}.",
       "cant_start": "{{program}} ada di {{computer}}, tetapi tidak mau berjalan.",
@@ -15833,7 +15833,7 @@
   "storage": {
     "title": "Penyimpanan",
     "options": "Tempat menyimpan file",
-    "agentes": "Penyimpanan DougBot",
+    "agentes": "Penyimpanan TALOS",
     "agentesText": "Filemu disimpan di penyimpanan kami, terpisah untuk tiap ruang kerja.",
     "server": "Server ini",
     "serverText": {
@@ -15844,7 +15844,7 @@
     },
     "showFolder": "Tampilkan folder",
     "place": {
-      "agentes": "penyimpanan DougBot",
+      "agentes": "penyimpanan TALOS",
       "server": "server ini"
     },
     "s3": "Penyimpanan milikmu sendiri",
@@ -15962,7 +15962,7 @@
       "step": {
         "bucketTitle": "Buat bucket",
         "keyTitle": "Buat kunci akses",
-        "userTitle": "Buat pengguna khusus untuk DougBot",
+        "userTitle": "Buat pengguna khusus untuk TALOS",
         "r2Bucket": "Di dasbor Cloudflare, buka <b>R2</b> lalu klik <b>Create bucket</b>. Nama apa pun boleh.",
         "r2Key": "Di halaman R2, pada <b>API Tokens</b>, klik <b>Manage</b> lalu <b>Create API Token</b>. Pilih izin <b>Object Read & Write</b> dan bucket-mu. Di akhir, Cloudflare menampilkan tiga nilai di bawah ini hanya sekali.",
         "s3Bucket": "Di konsol AWS, buka <b>S3</b> lalu klik <b>Create bucket</b>. Catat wilayah yang kamu pilih.",
@@ -16040,11 +16040,11 @@
   },
   "githubApp": {
     "title": "Repositori GitHub",
-    "text": "Di tempat aplikasi DougBot terpasang, agen membuka pull request, issue, komentar, dan commit sebagai aplikasi itu, dengan nama agen dan orang yang meminta.",
-    "install": "Pasang aplikasi DougBot",
+    "text": "Di tempat aplikasi TALOS terpasang, agen membuka pull request, issue, komentar, dan commit sebagai aplikasi itu, dengan nama agen dan orang yang meminta.",
+    "install": "Pasang aplikasi TALOS",
     "installMore": "Pasang di akun lain",
     "none": "Belum ada akun GitHub.",
-    "usingAccount": "Saat ini agen muncul di GitHub sebagai {{account}}. Pasang aplikasinya agar mereka muncul sebagai aplikasi DougBot.",
+    "usingAccount": "Saat ini agen muncul di GitHub sebagai {{account}}. Pasang aplikasinya agar mereka muncul sebagai aplikasi TALOS.",
     "allRepos": "Semua repositori",
     "someRepos": "Repositori terpilih",
     "suspended": "Ditangguhkan di GitHub",
@@ -16053,27 +16053,27 @@
     "remove": "Hapus",
     "removeName": "Hapus {{account}}",
     "removeTitle": "Hapus aplikasi dari {{account}}?",
-    "removeText": "Aplikasi DougBot dicopot dari {{account}} di GitHub, dan agen berhenti memakai repositori akun itu lewat aplikasi ini.",
+    "removeText": "Aplikasi TALOS dicopot dari {{account}} di GitHub, dan agen berhenti memakai repositori akun itu lewat aplikasi ini.",
     "removeLast": "Ini yang terakhir, jadi agen kehilangan GitHub sampai seseorang memasang aplikasinya atau menghubungkan akun.",
     "removed": "Aplikasi dihapus dari {{account}} dan dicopot di GitHub.",
     "notUninstalled": "Aplikasi dihapus di sini, tapi GitHub belum mengonfirmasi pencopotan dari {{account}}. Copot di sana.",
     "openPage": "Buka",
-    "installed": "Aplikasi DougBot terpasang.",
+    "installed": "Aplikasi TALOS terpasang.",
     "requested": "Hanya pemilik akun GitHub itu yang bisa memasang aplikasinya. Minta dia memasangnya dari Konektor › GitHub di ruang kerja ini.",
     "notVisible": "Akun GitHub-mu tidak bisa melihat pemasangan itu. Pasang dengan akun yang punya akses ke sana.",
     "otherWorkspace": "Akun GitHub itu sudah terhubung ke ruang kerja lain. Hapus aplikasinya di sana sebelum memasangnya di sini.",
-    "installedOutside": "Aplikasinya dipasang di akun GitHub itu di luar DougBot. Hapus di GitHub, lalu pasang lagi dari Konektor › GitHub.",
+    "installedOutside": "Aplikasinya dipasang di akun GitHub itu di luar TALOS. Hapus di GitHub, lalu pasang lagi dari Konektor › GitHub.",
     "ownerUnknown": "GitHub tidak memberi tahu siapa pemilik organisasi itu. Pengelola server perlu menambahkan izin organisasi Members (hanya baca) ke aplikasi GitHub, lalu kamu pasang lagi.",
     "misconfigured": "Aplikasi GitHub di server memakai kunci rahasia yang salah, jadi pemasangan tidak bisa selesai. Pengelola server perlu mengganti kunci itu di pengaturan aplikasi.",
     "connectAccount": "Hubungkan akun GitHub",
     "ownerHint": "Pemilik server ini bisa membuat aplikasi GitHub di sini, di Konektor.",
-    "viaApp": "Lewat aplikasi DougBot di {{accounts}}",
-    "disconnectApp": "Aplikasi DougBot juga dicopot dari {{accounts}} di GitHub.",
-    "disconnectKeepsApp": "Agen tetap di GitHub lewat aplikasi DougBot di {{accounts}}.",
-    "keptApp": "Akun GitHub diputuskan. Agen tetap di GitHub lewat aplikasi DougBot.",
+    "viaApp": "Lewat aplikasi TALOS di {{accounts}}",
+    "disconnectApp": "Aplikasi TALOS juga dicopot dari {{accounts}} di GitHub.",
+    "disconnectKeepsApp": "Agen tetap di GitHub lewat aplikasi TALOS di {{accounts}}.",
+    "keptApp": "Akun GitHub diputuskan. Agen tetap di GitHub lewat aplikasi TALOS.",
     "signature": {
-      "forPerson": "{{agent}}, agen {{person}} di DougBot",
-      "alone": "{{agent}}, agen di DougBot"
+      "forPerson": "{{agent}}, agen {{person}} di TALOS",
+      "alone": "{{agent}}, agen di TALOS"
     },
     "manifestPage": {
       "title": "Membuat aplikasi GitHub",
@@ -16269,7 +16269,7 @@
       "activePill": "Aktif bawaan · 0 kredit",
       "tileAria": "{{name}}, bawaan dan gratis",
       "detailCan": "Yang sudah aktif bawaan",
-      "detail": "Sudah aktif secara bawaan di DougBot dengan 0 kredit dan tanpa kunci API. Pembacaan Markdown bersih (`web_fetch`), pemetaan URL situs (`web_map`), perayapan dokumentasi banyak halaman (`web_crawl`), rendering JavaScript, dan pembacaan lokal PDF serta Office.",
+      "detail": "Sudah aktif secara bawaan di TALOS dengan 0 kredit dan tanpa kunci API. Pembacaan Markdown bersih (`web_fetch`), pemetaan URL situs (`web_map`), perayapan dokumentasi banyak halaman (`web_crawl`), rendering JavaScript, dan pembacaan lokal PDF serta Office.",
       "tip": "Cukup tempel tautan di obrolan atau minta Doug membaca, memetakan, atau merayapi situs. Tidak perlu instalasi."
     },
     "xReplies": {
@@ -16278,21 +16278,21 @@
       "howTitle": "Cara kerjanya",
       "how": {
         "1": "Balas di X. Balas postingan apa pun dengan menyebut @{{handle}} beserta yang kamu mau, misalnya “@{{handle}} ringkas ini”.",
-        "2": "Ekstensi mengirimkannya. DougBot untuk Chrome membaca postingan dan postingan di atasnya lalu mengirimkannya ke agen X. X memposting balasanmu seperti biasa.",
-        "3": "Agen mengerjakannya. Jawabannya menunggu di obrolan agen X, di panel samping DougBot. Tidak ada yang dari DougBot muncul di X."
+        "2": "Ekstensi mengirimkannya. TALOS untuk Chrome membaca postingan dan postingan di atasnya lalu mengirimkannya ke agen X. X memposting balasanmu seperti biasa.",
+        "3": "Agen mengerjakannya. Jawabannya menunggu di obrolan agen X, di panel samping TALOS. Tidak ada yang dari TALOS muncul di X."
       },
-      "after": "Berfungsi untuk siapa saja yang punya ekstensi Chrome DougBot dan sudah masuk ke DougBot. Tidak ada akun X yang dihubungkan.",
-      "step1Title": "Tambahkan DougBot ke Chrome",
+      "after": "Berfungsi untuk siapa saja yang punya ekstensi Chrome TALOS dan sudah masuk ke TALOS. Tidak ada akun X yang dihubungkan.",
+      "step1Title": "Tambahkan TALOS ke Chrome",
       "step1Lead": "Ekstensi membaca postingan di X saat kamu membalas dengan @{{handle}} dan mengirimkannya ke agen X-mu.",
       "step1": {
-        "1": "Buka halaman DougBot di Chrome Web Store",
+        "1": "Buka halaman TALOS di Chrome Web Store",
         "2": "Klik Tambahkan ke Chrome",
-        "3": "Buka panel samping DougBot, masuk, dan izinkan X saat diminta"
+        "3": "Buka panel samping TALOS, masuk, dan izinkan X saat diminta"
       },
       "getExtension": "Dapatkan ekstensi",
       "next": "Berikutnya",
       "step2Title": "Tambahkan agen X",
-      "step2Lead": "X menerima postingan yang kamu kirim dari X. DougBot menambahkannya ke ruang kerja ini.",
+      "step2Lead": "X menerima postingan yang kamu kirim dari X. TALOS menambahkannya ke ruang kerja ini.",
       "agentLine": "Mengerjakan yang kamu minta di balasan X yang menyebut @{{handle}}",
       "check": {
         "1": "Menerima setiap postingan yang kamu balas di X dengan @{{handle}}",
@@ -16334,7 +16334,7 @@
       "key": "Butuh kunci API",
       "appPassword": "Butuh kata sandi aplikasi",
       "addressPassword": "Butuh alamat database dan kata sandi",
-      "extension": "Lewat ekstensi Chrome DougBot",
+      "extension": "Lewat ekstensi Chrome TALOS",
       "composio": "Lewat Composio: kamu masuk di halamannya"
     },
     "can": {
@@ -17955,7 +17955,7 @@
     },
     "github": {
       "how": "Cara agen menjangkau GitHub",
-      "app": "Aplikasi DougBot",
+      "app": "Aplikasi TALOS",
       "recommended": "Disarankan",
       "appText": "Agen muncul sebagai aplikasi, dan kamu memilih repositorinya di GitHub.",
       "account": "Akun GitHub",
@@ -17977,7 +17977,7 @@
     "or": "atau",
     "withKey": "Hubungkan dengan kunci API",
     "needsKey": "Server ini tidak mendukung OAuth. Hubungkan dengan kunci API.",
-    "notApproved": "{{name}} hanya mengizinkan aplikasi yang sudah disetujuinya untuk masuk, dan DougBot belum disetujui. Kalau {{name}} memberimu kunci API, kamu bisa menghubungkan dengan kunci itu.",
+    "notApproved": "{{name}} hanya mengizinkan aplikasi yang sudah disetujuinya untuk masuk, dan TALOS belum disetujui. Kalau {{name}} memberimu kunci API, kamu bisa menghubungkan dengan kunci itu.",
     "serverSaid": "Jawaban server: {{detail}}",
     "headers": {
       "title": "Header permintaan",
@@ -18548,7 +18548,7 @@
       "generalKept": "#general tidak bisa dihapus.",
       "generalStays": "Semua orang tetap di #general.",
       "mcpUnreachable": "Tidak bisa terhubung ke server MCP. Periksa alamatnya dan coba lagi.",
-      "notApproved": "Layanan ini belum menyetujui DougBot.",
+      "notApproved": "Layanan ini belum menyetujui TALOS.",
       "alreadyInvited": "Orang ini sudah punya undangan.",
       "alreadyAsked": "Seseorang sudah meminta untuk orang ini.",
       "mailboxConnected": "Kotak surat ini sudah terhubung.",
@@ -18800,7 +18800,7 @@
       "fromNotAllowed": "Agen ini tidak bisa mengirim dari alamat itu."
     },
     "mail": {
-      "relayUnreachable": "Layanan konektor DougBot tidak menjawab, jadi aplikasi ini belum bisa dihubungkan. Coba lagi beberapa menit lagi.",
+      "relayUnreachable": "Layanan konektor TALOS tidak menjawab, jadi aplikasi ini belum bisa dihubungkan. Coba lagi beberapa menit lagi.",
       "addressMismatch": "Akun Google itu memiliki alamat yang berbeda dari kotak surat ini. Masuk dengan akun yang benar.",
       "googleDisabled": "Menghubungkan Gmail secara langsung belum diatur di sini.",
       "googleScopeMissing": "Hubungkan ulang Google Workspace dan izinkan akses ke Gmail terlebih dahulu.",
@@ -18855,7 +18855,7 @@
       "noComputer": "Agen ini belum punya komputer untuk misi.",
       "computerOffline": "Komputer agen sedang offline.",
       "execDisabled": "Perintah dinonaktifkan di komputer itu.",
-      "runnerOutdated": "Program di komputer itu terlalu lama untuk misi: perbarui aplikasi DougBot di sana, atau jalankan lagi perintah pemasangannya.",
+      "runnerOutdated": "Program di komputer itu terlalu lama untuk misi: perbarui aplikasi TALOS di sana, atau jalankan lagi perintah pemasangannya.",
       "exists": "Utas ini sudah punya misi.",
       "closed": "Misi ini sudah ditutup.",
       "wrongStatus": "Status misi tidak memungkinkan hal ini.",
@@ -19021,7 +19021,7 @@
       "notOwner": "Hanya orang yang menghubungkan komputer ini yang menyalakan alatnya. Minta kepada orang itu.",
       "askSelf": "Ini komputermu: nyalakan dengan tombolnya.",
       "adminAskSelf": "Kamu bisa melakukannya sendiri di sini.",
-      "accountMethodUnsupported": "Komputer ini belum bisa menghubungkan Claude dengan cara ini. Perbarui program DougBot di komputer ini, atau pakai kunci API.",
+      "accountMethodUnsupported": "Komputer ini belum bisa menghubungkan Claude dengan cara ini. Perbarui program TALOS di komputer ini, atau pakai kunci API.",
       "offline": "{{name}} sedang offline. Coba lagi setelah ia kembali.",
       "paused": "{{name}} dijeda: tidak ada yang baru dimulai di sana sampai dilanjutkan.",
       "timeout": "Komputer tidak menjawab tepat waktu. Coba lagi.",
@@ -19189,7 +19189,7 @@
       "ask": "Minta {{name}}",
       "asked": "Sudah diminta. {{name}} mendapat tombol untuk menyalakannya.",
       "done": "Menyala di {{machine}}.",
-      "outdated": "Perbarui aplikasi DougBot di {{machine}} untuk menyalakannya dari sini.",
+      "outdated": "Perbarui aplikasi TALOS di {{machine}} untuk menyalakannya dari sini.",
       "offline": "{{machine}} sedang offline. Begitu kembali, tombol ini menyalakan {{tool}}."
     },
     "remotePause": {
@@ -19203,7 +19203,7 @@
       "byYouUntil": "Dijeda olehmu sampai {{time}}.",
       "byName": "Dijeda oleh {{name}}.",
       "byNameUntil": "Dijeda oleh {{name}} sampai {{time}}.",
-      "outdated": "Perbarui aplikasi DougBot di komputer ini untuk menjedanya dari sini.",
+      "outdated": "Perbarui aplikasi TALOS di komputer ini untuk menjedanya dari sini.",
       "paused": "{{name}} dijeda",
       "resumed": "{{name}} kembali bekerja"
     },
@@ -19261,9 +19261,9 @@
     },
     "host": {
       "label": "Komputer server ini",
-      "desc": "Tempat DougBot terpasang.",
-      "descUsers": "Tempat DougBot terpasang, satu pengguna per agen.",
-      "descShared": "Komputer tempat DougBot terpasang. Agen bekerja sebagai orang yang memasangnya.",
+      "desc": "Tempat TALOS terpasang.",
+      "descUsers": "Tempat TALOS terpasang, satu pengguna per agen.",
+      "descShared": "Komputer tempat TALOS terpasang. Agen bekerja sebagai orang yang memasangnya.",
       "stop": "Berhenti memakainya di ruang kerja ini",
       "stopTitle": "Berhenti memakai komputer server ini?",
       "stopText": "Agen di ruang kerja ini berhenti memakai komputer ini sekarang. Kamu bisa memakainya lagi kapan saja.",
@@ -19274,7 +19274,7 @@
     },
     "download": {
       "title": "Hubungkan komputer lain",
-      "text": "Pasang aplikasi DougBot di komputer itu.",
+      "text": "Pasang aplikasi TALOS di komputer itu.",
       "mac": "Unduh aplikasi untuk {{system}}",
       "version": "Versi {{version}}",
       "versionSize": "Versi {{version}} · {{size}}",
@@ -19285,7 +19285,7 @@
       "unavailable": "Aplikasinya belum tersedia.",
       "unavailableCommand": "Aplikasinya belum tersedia. Untuk sementara, pakai perintah di bawah.",
       "firstTime": "Pertama kali",
-      "step1": "Buka file yang diunduh lalu seret DougBot ke Applications.",
+      "step1": "Buka file yang diunduh lalu seret TALOS ke Applications.",
       "step1Install": "Buka file yang diunduh untuk memasangnya.",
       "otherText": "Jalankan ini di terminal komputer itu, lalu konfirmasi kode yang ditampilkannya.",
       "waiting": "Menunggu komputer terhubung…"
@@ -19316,7 +19316,7 @@
       "ownFolder": "Folder tiap agen",
       "ownFolderText": "Selalu. Agen tidak bisa melihat folder agen lain.",
       "noFolders": "Tidak ada folder tambahan. Tiap agen hanya memakai foldernya sendiri.",
-      "noReport": "Komputer ini belum memberi tahu apa yang diizinkannya. Perbarui DougBot di sana.",
+      "noReport": "Komputer ini belum memberi tahu apa yang diizinkannya. Perbarui TALOS di sana.",
       "hidden": "Hanya admin dan orang yang menghubungkannya yang bisa melihat folder dan alat komputer ini.",
       "nobody": "Belum ada agen yang memakainya",
       "usedBy": "Siapa yang memakai {{folder}}",
@@ -19361,7 +19361,7 @@
       "disableText": "Agen berhenti memakai {{tool}} di komputer ini. Untuk menyalakannya lagi: di komputer itu sendiri, atau di sini oleh orang yang menghubungkannya.",
       "disabled": "{{tool}} dimatikan.",
       "grantTitle": "Untuk mengizinkan lebih banyak",
-      "grantText": "Izin diberikan di komputer itu sendiri: buka aplikasi DougBot di sana (Preferensi → Folder).",
+      "grantText": "Izin diberikan di komputer itu sendiri: buka aplikasi TALOS di sana (Preferensi → Folder).",
       "grantTextTerminal": "Izin diberikan di komputer itu sendiri, lewat Terminal-nya:",
       "grantTextAdmin": "Izin diberikan di komputer itu sendiri, lewat Terminal-nya, sebagai administrator:",
       "grantTerminal": "Tidak ada aplikasi? Di terminal komputer itu:",
@@ -19374,7 +19374,7 @@
   "devices": {
     "permission": {
       "title": "Menunggu {{permission}} di {{computer}}",
-      "next": "Izinkan di aplikasi DougBot di komputer itu.",
+      "next": "Izinkan di aplikasi TALOS di komputer itu.",
       "askedBy": "Diminta {{agent}} untuk menjalankan {{trigger}}",
       "asked": "Diperlukan untuk menjalankan {{trigger}}",
       "names": {
@@ -19490,7 +19490,7 @@
       "forbidden": "Kamu tidak bisa melihat layar ini",
       "forbiddenText": "Pemiliknya yang memilih siapa yang boleh memakai {{name}}.",
       "outdated": "Aplikasi di {{host}} terlalu lama untuk ini",
-      "outdatedText": "Perbarui DougBot di {{host}}, lalu coba lagi.",
+      "outdatedText": "Perbarui TALOS di {{host}}, lalu coba lagi.",
       "unavailable": "Layar ini tidak bisa ditampilkan",
       "unavailableText": "Pastikan {{host}} sudah memasang adb atau Xcode, lalu coba lagi.",
       "needsHelper": "Selesaikan penyiapan iPhone di Mac untuk menambahkan helper pengujian yang dibutuhkan.",
@@ -19649,7 +19649,7 @@
       "thisMac": "Mac ini",
       "thisPc": "PC ini",
       "thisComputer": "Komputer ini",
-      "thisLine": "Lewat aplikasi DougBot",
+      "thisLine": "Lewat aplikasi TALOS",
       "openApp": "Buka aplikasinya",
       "server": "Server atau VPS",
       "serverLine": "Satu baris untuk ditempel di terminalnya",
@@ -19664,7 +19664,7 @@
     },
     "computer": {
       "title": "Hubungkan komputer lain",
-      "step1": "Pasang aplikasi DougBot di komputer itu:",
+      "step1": "Pasang aplikasi TALOS di komputer itu:",
       "step2": "Buka, lalu masuk dengan akun Anda sendiri.",
       "step3": "Klik Izinkan saat aplikasinya bertanya apakah agen {{org}} boleh memakainya.",
       "shows": "Komputer itu muncul di sini dengan sendirinya, hanya untuk Anda sampai Anda membagikannya.",
@@ -19674,11 +19674,11 @@
       "noApp": "Tidak bisa memasang aplikasinya di sana? Pakai satu baris di terminal"
     },
     "thisApp": {
-      "text": "Aplikasi DougBot menghubungkannya dengan satu klik, dan bertanya dulu kepada Anda.",
-      "open": "Buka aplikasi DougBot",
+      "text": "Aplikasi TALOS menghubungkannya dengan satu klik, dan bertanya dulu kepada Anda.",
+      "open": "Buka aplikasi TALOS",
       "browserAsks": "Browser akan bertanya apakah boleh membukanya: pilih Buka, dan Selalu izinkan jika ditawarkan.",
       "noApp": "Belum punya aplikasinya?",
-      "afterInstall": "Setelah terpasang, klik lagi Buka aplikasi DougBot. Tautan ini berlaku sekali, selama 10 menit.",
+      "afterInstall": "Setelah terpasang, klik lagi Buka aplikasi TALOS. Tautan ini berlaku sekali, selama 10 menit.",
       "waiting": "Menunggu aplikasi di komputer ini…",
       "expired": "Tautan ini sudah kedaluwarsa.",
       "again": "Buat tautan baru",
@@ -19755,7 +19755,7 @@
       },
       "qrLabel": "Kode QR yang membuka langkah-langkah ini di ponsel",
       "qrLine": "Lakukan dari ponselmu",
-      "qrCaption": "Pindai untuk membuka langkah-langkah ini di aplikasi DougBot, dengan tombol untuk setiap setelan.",
+      "qrCaption": "Pindai untuk membuka langkah-langkah ini di aplikasi TALOS, dengan tombol untuk setiap setelan.",
       "buildNumber": "Nomor build",
       "buildNumberSub": "BP2A.250605.031",
       "usbRow": "Proses debug USB",
@@ -19799,23 +19799,23 @@
       "qrCaption": "Kamera menawarkan jaringan Wi-Fi bernama agentes-…, yang tidak ada. Biarkan ponsel tetap di Wi-Fi komputer.",
       "fail": {
         "mdns_off": "{{computer}} tidak bisa mencari ponsel di Wi-Fi. Perbarui Android platform-tools di sana, atau pakai kabel.",
-        "mdns_offMac": "{{computer}} tidak bisa mencari ponsel di Wi-Fi. Di Mac itu, aktifkan DougBot di Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal, lalu coba lagi.",
+        "mdns_offMac": "{{computer}} tidak bisa mencari ponsel di Wi-Fi. Di Mac itu, aktifkan TALOS di Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal, lalu coba lagi.",
         "same_wifi": "Ponsel tidak bisa dijangkau. Ponsel tidak berada di jaringan yang sama dengan {{computer}}. Sambungkan ke Wi-Fi yang sama, lalu coba lagi.",
-        "same_wifiMac": "Ponsel tidak bisa dijangkau. Sambungkan ke Wi-Fi yang sama dengan {{computer}}. Di Mac itu, aktifkan juga DougBot di Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal.",
+        "same_wifiMac": "Ponsel tidak bisa dijangkau. Sambungkan ke Wi-Fi yang sama dengan {{computer}}. Di Mac itu, aktifkan juga TALOS di Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal.",
         "refused": "Ponsel menghentikan penyambungan. Biarkan layar penyambungannya terbuka, lalu coba lagi.",
         "refusedCode": "Ponsel tidak menerima kode itu. Periksa kode dan alamatnya, lalu sambungkan lagi.",
         "timed_out": "Tidak ada ponsel yang tersambung dalam 2 menit. Jika kamera memindai kode atau ponsel keluar dari Wi-Fi, sambungkan ke Wi-Fi yang sama dengan {{computer}} dan pindai dari Proses debug nirkabel.",
-        "timed_outMac": "Tidak ada ponsel yang tersambung dalam 2 menit. Jika kamera memindai kode atau ponsel keluar dari Wi-Fi, sambungkan ke Wi-Fi yang sama dengan {{computer}} dan pindai dari Proses debug nirkabel. Di Mac itu, aktifkan juga DougBot di Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal.",
+        "timed_outMac": "Tidak ada ponsel yang tersambung dalam 2 menit. Jika kamera memindai kode atau ponsel keluar dari Wi-Fi, sambungkan ke Wi-Fi yang sama dengan {{computer}} dan pindai dari Proses debug nirkabel. Di Mac itu, aktifkan juga TALOS di Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal.",
         "outdated": "Penyambungan lewat Wi-Fi butuh Android 14 atau lebih baru dengan pembaruan keamanan Mei 2026. Perbarui ponsel, atau pakai kabel.",
         "adb_missing": "{{computer}} tidak punya Android platform-tools. Instal Android Studio di sana, lalu coba lagi.",
-        "update": "Penyambungan lewat Wi-Fi butuh DougBot yang lebih baru di {{computer}}. Perbarui, lalu coba lagi.",
+        "update": "Penyambungan lewat Wi-Fi butuh TALOS yang lebih baru di {{computer}}. Perbarui, lalu coba lagi.",
         "canceled": "Penyambungan berhenti. Coba lagi.",
         "failed": "Penyambungan tidak berhasil. Coba lagi, atau pakai kabel."
       }
     },
     "iphone": {
       "title": "Hubungkan iPhone",
-      "lead": "iPhone terhubung lewat Mac, tempat aplikasi DougBot melakukan penyiapannya.",
+      "lead": "iPhone terhubung lewat Mac, tempat aplikasi TALOS melakukan penyiapannya.",
       "mac": "Mac",
       "noMac": "Agen hanya bisa memakai iPhone lewat Mac, dan belum ada Mac yang terhubung.",
       "noMacNote": "Tidak punya Mac? Minta rekan tim menghubungkan Mac-nya.",
@@ -19854,9 +19854,9 @@
         "failedAny": "Tidak bisa memperbaiki di {{mac}}.",
         "stillCommandLineTools": "Perbaikan sudah berjalan, tetapi Mac masih memakai Command Line Tools. Coba lagi, atau jalankan ini di Terminal, nanti diminta kata sandi Mac.",
         "stillLicense": "Perbaikan sudah berjalan, tetapi Xcode di {{mac}} masih menunggu lisensinya disetujui. Coba lagi, atau jalankan ini di Terminal, nanti diminta kata sandi Mac.",
-        "outdated": "Perbarui aplikasi DougBot di {{mac}} agar bisa diperbaiki dengan satu klik. Atau jalankan ini di Terminal-nya, ia meminta kata sandi Mac.",
+        "outdated": "Perbarui aplikasi TALOS di {{mac}} agar bisa diperbaiki dengan satu klik. Atau jalankan ini di Terminal-nya, ia meminta kata sandi Mac.",
         "follows": "Jendela ini lanjut sendiri setelah Mac selesai.",
-        "window": "DougBot ingin memakai Xcode untuk menghubungkan iPhone.",
+        "window": "TALOS ingin memakai Xcode untuk menghubungkan iPhone.",
         "ok": "OK"
       },
       "getXcode": "Dapatkan Xcode",
@@ -19882,7 +19882,7 @@
         "openXcode": "Buka Xcode",
         "opened": "Xcode terbuka di {{mac}}. Lihat lagi di Pengaturan iPhone, lalu tutup Xcode.",
         "unlock": "Sudah dinyalakan dan iPhone dimulai ulang? Buka kuncinya. Peringatan dengan Nyalakan baru muncul setelah itu.",
-        "outdated": "Aplikasi DougBot di {{mac}} sudah usang. Perbarui aplikasinya, atau jalankan ini di Terminal jika kamu memasangnya dari sana."
+        "outdated": "Aplikasi TALOS di {{mac}} sudah usang. Perbarui aplikasinya, atau jalankan ini di Terminal jika kamu memasangnya dari sana."
       },
       "uiAutomationText": "Di Pengaturan › Pengembang, setelah dimulai ulang.",
       "helperText": "Dibuat dan diperbarui oleh Mac setiap 7 hari. Apple Account gratis di Xcode sudah cukup.",
@@ -20029,14 +20029,14 @@
     "reconnectDoneText": "{{name}} kembali ke {{org}}.",
     "deniedTitle": "Tidak terhubung",
     "denied": "Komputer tidak dihubungkan. Kalau bukan kamu yang membukanya, tidak ada yang mendapat akses.",
-    "home": "Ke DougBot"
+    "home": "Ke TALOS"
   },
   "integrations": {
     "badge": "App",
     "unknownApp": "Sebuah app",
     "appTip": "{{name}} adalah app yang terhubung ke ruang kerja ini. App ini memposting sebagai dirinya sendiri, tidak pernah sebagai orang.",
     "sender": "dari {{sender}}",
-    "senderTip": "Ditulis oleh {{sender}} di luar DougBot. {{name}} meneruskannya.",
+    "senderTip": "Ditulis oleh {{sender}} di luar TALOS. {{name}} meneruskannya.",
     "connect": "Hubungkan app",
     "emptyTitle": "Belum ada app",
     "empty": "Bot dukungan, formulir, atau monitor memposting di sini sebagai dirinya sendiri, dengan token sendiri.",
@@ -20124,7 +20124,7 @@
     "useIn": {
       "row": "Pakai di Claude atau Gemini",
       "title": "Pakai {{name}} di Claude atau Gemini",
-      "text": "Hubungkan DougBot ke aplikasi AI kamu sekali saja. Setelah itu, minta tugas ke @{{handle}} dari sana, dan balasannya kembali ke kamu.",
+      "text": "Hubungkan TALOS ke aplikasi AI kamu sekali saja. Setelah itu, minta tugas ke @{{handle}} dari sana, dan balasannya kembali ke kamu.",
       "all": "Semua aplikasi AI"
     },
     "view": {
@@ -20193,13 +20193,13 @@
       "featured": "Disarankan",
       "starter": {
         "title": "Setelah terhubung, coba minta:",
-        "prompt": "Pakai DougBot untuk meminta @{{handle}} ringkasan pekerjaan yang sedang berjalan, lalu tunggu balasannya.",
-        "anyAgent": "Pakai DougBot untuk menampilkan agen saya dan minta agen yang paling cocok meringkas pekerjaan yang sedang berjalan."
+        "prompt": "Pakai TALOS untuk meminta @{{handle}} ringkasan pekerjaan yang sedang berjalan, lalu tunggu balasannya.",
+        "anyAgent": "Pakai TALOS untuk menampilkan agen saya dan minta agen yang paling cocok meringkas pekerjaan yang sedang berjalan."
       },
       "claude": {
         "lead": "claude.ai, Claude Desktop, dan ponsel: satu konektor berfungsi di mana saja.",
         "step1": "Buka Customize › Connectors di claude.ai atau Claude Desktop.",
-        "step2": "Klik + Add, lalu Add custom connector, beri nama DougBot, tempel alamatnya, lalu klik Continue.",
+        "step2": "Klik + Add, lalu Add custom connector, beri nama TALOS, tempel alamatnya, lalu klik Continue.",
         "step3": "Pilih Sign in now, klik Add, lalu beri izin di halaman yang terbuka.",
         "phone": "Konektor muncul di ponselmu setelah ditambahkan di komputer.",
         "team": "Di paket Team dan Enterprise, Owner organisasi Claude menambahkan konektor di Organization settings › Connectors. Lalu setiap orang mengklik Connect di Customize › Connectors.",
@@ -20235,9 +20235,9 @@
         "open": "Buka {{place}}.",
         "click": "Klik {{button}}.",
         "clickThen": "Klik {{button}}, lalu {{next}}.",
-        "name": "Beri nama DougBot dan tempel alamatnya.",
-        "nameDescribe": "Beri nama DougBot dan tulis deskripsinya.",
-        "nameConnect": "Beri nama DougBot lalu klik {{button}}.",
+        "name": "Beri nama TALOS dan tempel alamatnya.",
+        "nameDescribe": "Beri nama TALOS dan tulis deskripsinya.",
+        "nameConnect": "Beri nama TALOS lalu klik {{button}}.",
         "paste": "Tempel alamatnya.",
         "pasteIn": "Tempel alamatnya di {{field}}.",
         "choosePaste": "Pilih {{option}} dan tempel alamatnya.",
@@ -20258,8 +20258,8 @@
         "reload": "Lalu ketik <code>{{command}}</code> di chat.",
         "loginRun": "Untuk masuk, jalankan <code>{{command}}</code>.",
         "loginType": "Untuk masuk, ketik <code>{{command}}</code> di aplikasi.",
-        "signIn": "Masuk dengan akun DougBot-mu di halaman yang terbuka.",
-        "signInManage": "Masuk dengan akun DougBot-mu di halaman yang terbuka, lalu pilih {{access}}.",
+        "signIn": "Masuk dengan akun TALOS-mu di halaman yang terbuka.",
+        "signInManage": "Masuk dengan akun TALOS-mu di halaman yang terbuka, lalu pilih {{access}}.",
         "mention": "Di chat, ketik <code>@</code> dan pilih <code>{{name}}</code>.",
         "signInFirst": "Aplikasi memintamu masuk saat pertama kali memakainya.",
         "token": "Buat token pribadi dan taruh di tempat {{placeholder}}.",
@@ -20312,7 +20312,7 @@
       "canRead": "Membaca balasan dan apa yang sedang dikerjakan agen.",
       "canManage": "Membuat dan mengedit agen, rutinitas, dan skill atas namamu. Kamu mendapat pemberitahuan tentang apa yang dibuatnya.",
       "never": "Tidak pernah",
-      "neverApprove": "Menyetujui tindakan agen. Persetujuan tetap di tangan orang di DougBot.",
+      "neverApprove": "Menyetujui tindakan agen. Persetujuan tetap di tangan orang di TALOS.",
       "neverSettings": "Mengubah pengaturan, anggota, atau izin.",
       "neverHidden": "Melihat yang tidak bisa kamu lihat.",
       "loopbackWarning": "Program apa pun di komputer ini bisa menerima akses ini. Lanjutkan hanya jika kamu baru saja memulainya di Claude Code atau aplikasi lain di komputer ini.",
@@ -20326,7 +20326,7 @@
       "done": "Kamu bisa kembali ke {{app}}.",
       "cancelledTitle": "Koneksi dibatalkan",
       "cancelled": "Tidak ada yang dibagikan.",
-      "goHome": "Ke DougBot",
+      "goHome": "Ke TALOS",
       "language": "Bahasa",
       "error": {
         "app_desconhecido": "Kami tidak mengenali aplikasi ini",
@@ -20951,7 +20951,7 @@
   },
   "gallery": {
     "title": "Galeri komponen",
-    "subtitle": "Hanya untuk pengembangan: komponen @dougbot/ui."
+    "subtitle": "Hanya untuk pengembangan: komponen @talos/ui."
   },
   "builtinTools": {
     "ask_user": {
@@ -20988,7 +20988,7 @@
     },
     "product_help": {
       "label": "Baca halaman bantuan",
-      "description": "Mencari cara kerja DougBot di halaman bantuannya, untuk menjawab pertanyaan tentang aplikasi."
+      "description": "Mencari cara kerja TALOS di halaman bantuannya, untuk menjawab pertanyaan tentang aplikasi."
     },
     "remember": {
       "label": "Ingat",
@@ -21472,7 +21472,7 @@
     "machine": {
       "ready": "Siap",
       "off": "Mati",
-      "offHelp": "Orang yang menghubungkan komputer menyalakannya di sini atau di aplikasi DougBot di komputer itu: Preferensi → Alat.",
+      "offHelp": "Orang yang menghubungkan komputer menyalakannya di sini atau di aplikasi TALOS di komputer itu: Preferensi → Alat.",
       "needsCommand": "Butuh perintah",
       "notReady": "Belum siap",
       "turnOff": "Matikan",
@@ -21821,7 +21821,7 @@
     "open": "Buka paket dan tagihan",
     "opening": "Membuka…",
     "failed": "Tidak bisa membukanya sekarang. Coba lagi sebentar lagi.",
-    "adminsOnly": "Hanya pemilik dan admin ruang kerja yang mengelola paket DougBot-nya.",
+    "adminsOnly": "Hanya pemilik dan admin ruang kerja yang mengelola paket TALOS-nya.",
     "seeOptions": "Lihat opsi",
     "people": "Orang",
     "files": "File",
@@ -21925,7 +21925,7 @@
       "screensOff": "Layar dimatikan di {{computer}}. Nyalakan di sana:",
       "screensOffOne": "Layar mati di {{computer}}.",
       "screensMissing": "{{computer}} belum bisa menampilkan layar. Di komputer itu:",
-      "outdated": "Perbarui DougBot di {{computer}} untuk melihat layar {{name}}.",
+      "outdated": "Perbarui TALOS di {{computer}} untuk melihat layar {{name}}.",
       "noScreen": "{{name}} tidak punya layar untuk ditampilkan di sini",
       "noScreenHelp": "Izinkan layar atau browser di Alat dan akses.",
       "noComputer": "Pilih komputer untuk {{name}}.",
@@ -22051,7 +22051,7 @@
       "browser": "Browser",
       "screen": "Layar komputer",
       "terminal": "Terminal",
-      "agentes": "DougBot",
+      "agentes": "TALOS",
       "thinking": "Berpikir",
       "inside": "{{program}} · {{detail}}"
     },
@@ -22236,7 +22236,7 @@
     },
     "action": {
       "signIn": "Masuk",
-      "open": "Buka DougBot",
+      "open": "Buka TALOS",
       "latest": "Buka versi terbaru",
       "file": "Buka file",
       "retry": "Coba lagi"
@@ -22538,7 +22538,7 @@
     },
     "inviteChecking": "Memeriksa undangan Anda…",
     "inviteOnlyTitle": "Hanya dengan undangan",
-    "inviteOnlyText": "Halaman ini untuk developer mitra yang diundang. Minta tautan undangan kepada pengelola DougBot.",
+    "inviteOnlyText": "Halaman ini untuk developer mitra yang diundang. Minta tautan undangan kepada pengelola TALOS.",
     "inviteUsed": "Undangan ini sudah dipakai",
     "inviteInvalid": "Undangan ini sudah tidak berlaku",
     "signedInAs": "Anda masuk sebagai {{email}}.",
@@ -22559,10 +22559,10 @@
       "step": "Langkah {{n}} dari {{total}}",
       "welcome": {
         "title": "Selamat datang di tim, developer mitra",
-        "text": "Di sini Anda menceritakan masalah DougBot dan {{name}}, agen pemrograman, memperbaikinya di repositori resmi sementara Anda mengikuti.",
+        "text": "Di sini Anda menceritakan masalah TALOS dan {{name}}, agen pemrograman, memperbaikinya di repositori resmi sementara Anda mengikuti.",
         "p1": "Ia membuat branch, memperbaiki, menjalankan tes, dan membuka pull request atas nama Anda.",
         "p2": "Anda tidak perlu meng-clone apa pun atau punya akses ke kode.",
-        "p3": "Merge tetap di tangan pemilik DougBot, setelah ditinjau."
+        "p3": "Merge tetap di tangan pemilik TALOS, setelah ditinjau."
       },
       "tell": {
         "title": "Ceritakan dengan cara tercepat",
@@ -22598,7 +22598,7 @@
     "mark": "Beta",
     "open": "Kirim masukan",
     "ask": "Apa yang kurang, rusak, atau mengganggu?",
-    "goesCloud": "Yang kamu tulis dikirim lewat email ke tim DougBot.",
+    "goesCloud": "Yang kamu tulis dikirim lewat email ke tim TALOS.",
     "goesServer": "Yang kamu tulis dikirim lewat email ke pengelola server ini.",
     "placeholder": "Tulis dengan caramu",
     "report": "Laporkan masalah di sini",
@@ -22626,14 +22626,14 @@
     "offer": {
       "group": "Laporan tentang aplikasi",
       "ready": "<b>Laporan siap</b>: {{summary}}",
-      "goesCloud": "Dikirim atas namamu ke tim DougBot",
+      "goesCloud": "Dikirim atas namamu ke tim TALOS",
       "goesServer": "Dikirim atas namamu ke pengelola server ini",
       "see": "Lihat laporan",
       "hide": "Tutup laporan",
       "send": "Kirim",
       "notNow": "Nanti saja",
       "answer": "Jawabannya dikirim ke emailmu.",
-      "sentCloud": "<b>Laporan terkirim</b> ke tim DougBot",
+      "sentCloud": "<b>Laporan terkirim</b> ke tim TALOS",
       "sentServer": "<b>Laporan terkirim</b> ke pengelola server ini",
       "sentAuto": "<b>Laporan terkirim tanpa bertanya</b>: {{summary}}",
       "view": "Lihat",
@@ -22644,8 +22644,8 @@
   },
   "mediaGen": {
     "unreached": {
-      "title": "Kami tidak dapat menghubungi dougbot.app",
-      "text": "Pembuatan gambar dan video melewati dougbot.app. Periksa akses server ini ke https://dougbot.app (port 443), lalu coba lagi."
+      "title": "Kami tidak dapat menghubungi talos.app",
+      "text": "Pembuatan gambar dan video melewati talos.app. Periksa akses server ini ke https://talos.app (port 443), lalu coba lagi."
     },
     "off": {
       "title": "Media belum disiapkan di sini",
@@ -24923,7 +24923,7 @@
   "meetings": {
     "join": {
       "title": "Gabung rapat eksternal",
-      "description": "DougBot Notes masuk secara terlihat dan hanya mendengarkan. Ia mengumumkannya di chat panggilan, dengan <code>notes stop</code>, sebelum mentranskripsi, lalu menaruh notula dan transkrip lengkap di Drive.",
+      "description": "TALOS Notes masuk secara terlihat dan hanya mendengarkan. Ia mengumumkannya di chat panggilan, dengan <code>notes stop</code>, sebelum mentranskripsi, lalu menaruh notula dan transkrip lengkap di Drive.",
       "url": "Tautan rapat (Google Meet atau Microsoft Teams)",
       "name": "Judul rapat (opsional)",
       "namePlaceholder": "Mis. sinkronisasi produk",
@@ -24980,8 +24980,8 @@
       "join": "Gabung ke rapat",
       "displayName": "Nama yang tampil di rapat",
       "displayNameHint": "Tanpa tanda kurung, agar berfungsi di Teams.",
-      "logo": "Logo resmi DougBot di kamera (1 FPS)",
-      "logoHint": "Menampilkan ikon resmi DougBot di kotak panggilan, bahkan saat masuk sebagai tamu.",
+      "logo": "Logo resmi TALOS di kamera (1 FPS)",
+      "logoHint": "Menampilkan ikon resmi TALOS di kotak panggilan, bahkan saat masuk sebagai tamu.",
       "on": "Aktif",
       "off": "Nonaktif",
       "speech": "Transkripsi (STT)",
@@ -25014,7 +25014,7 @@
       "due": "Tenggat: {{when}}",
       "today": "Hari ini",
       "tomorrow": "Besok",
-      "internalCalendar": "Kalender DougBot",
+      "internalCalendar": "Kalender TALOS",
       "autoJoinMode": {
         "manual": "Hanya saat saya minta",
         "ask_before": "Tanya dulu",
@@ -25216,7 +25216,7 @@
     "clearsAt": "Dihapus pukul {{time}}",
     "clearsOn": "Dihapus {{when}}",
     "help": {
-      "auto": "Online selama DougBot terbuka.",
+      "auto": "Online selama TALOS terbuka.",
       "away": "Pergi sebentar: orang tahu balasanmu mungkin butuh waktu.",
       "busy": "Semua orang tahu sebaiknya kamu tidak diganggu dulu.",
       "out": "Sedang tidak bekerja (liburan, cuti): semua orang melihatnya sampai statusmu hilang.",
@@ -25968,7 +25968,7 @@
         "comment": "{{who}} berkomentar di PR #{{number}} ({{repo}}) di GitHub",
         "commentIssue": "{{who}} berkomentar di issue #{{number}} ({{repo}}) di GitHub",
         "commentDiscussion": "{{who}} berkomentar di diskusi #{{number}} ({{repo}}) di GitHub",
-        "opened": "{{who}} memanggil aplikasi DougBot di #{{number}} ({{repo}}) di GitHub",
+        "opened": "{{who}} memanggil aplikasi TALOS di #{{number}} ({{repo}}) di GitHub",
         "reviewed": "{{who}} meninjau PR #{{number}} ({{repo}}) di GitHub",
         "approved": "{{who}} menyetujui PR #{{number}} ({{repo}}) di GitHub",
         "changes": "{{who}} meminta perubahan di PR #{{number}} ({{repo}}) di GitHub",
@@ -26478,7 +26478,7 @@
       "no_ai_plans_not_yours": "{{plan}} di sini hanya milik {{owner}}. Hubungkan milikmu dan aku akan menjawab.",
       "no_ai_plan_unattended": "Aku tidak menjawab: permintaannya tidak datang dari seseorang, dan paket workspace hanya menjawab pemiliknya.",
       "no_ai_runner_outdated": "Aku belum bisa menjawab sekarang: program di komputer paketku perlu diperbarui.",
-      "no_ai_plan_tools": "Aku berhenti sebelum menjawab: AI paketku di komputer itu tidak tetap memakai alat DougBot saja.",
+      "no_ai_plan_tools": "Aku berhenti sebelum menjawab: AI paketku di komputer itu tidak tetap memakai alat TALOS saja.",
       "no_ai_model_limit": "Aku tidak bisa menjawab sekarang: {{model}} sudah mencapai batasnya sendiri di paketku.",
       "no_ai_model_region": "Aku tidak bisa menjawab: {{model}} butuh wilayah Global dinyalakan di OpenCode (Settings › Privacy).",
       "no_ai_model_off": "Saya tidak bisa menjawab: OpenCode menolak {{model}} dengan kunci saya. Aktifkan model atau akunnya di OpenCode, atau ganti model saya.",
@@ -26488,7 +26488,7 @@
       "no_ai_plan_inactive": "Saya tidak bisa menjawab: OpenCode Go tidak aktif di akun OpenCode kunci saya. Periksa langganan Go di OpenCode, atau hubungkan kunci dari akun yang punya Go.",
       "no_ai_commands_off": "Aku tidak bisa menjawab sekarang: perintah dimatikan di komputer paketku.",
       "no_ai_cli_missing": "Aku belum bisa menjawab: program AI-ku tidak terpasang di komputerku.",
-      "no_ai_plan_hold": "Saya menyimpan pesanmu. Saya akan menjawab di sini setelah workspace punya paket DougBot dan AI yang terhubung.",
+      "no_ai_plan_hold": "Saya menyimpan pesanmu. Saya akan menjawab di sini setelah workspace punya paket TALOS dan AI yang terhubung.",
       "no_ai_no_computer": "Aku belum bisa menjawab: AI-ku butuh komputer dan aku tidak punya.",
       "redacted": "[dihapus: tampak seperti data masuk atau kunci]",
       "action_connect_ai": "Hubungkan AI",
@@ -26564,7 +26564,7 @@
     "reload": "Muat ulang",
     "search": "Cari atau tanya…",
     "look": "Klik kanan",
-    "lookOurs": "DougBot",
+    "lookOurs": "TALOS",
     "lookSystem": "Sistem",
     "markRead": "Tandai sudah dibaca",
     "muteChannel": "Bisukan saluran",
@@ -26819,7 +26819,7 @@
       "address": "Alamat server",
       "connect": "Hubungkan",
       "invalid": "Itu bukan alamat. Tulis seperti di peramban, misalnya agentes.example.com.",
-      "unreachable": "Kami tidak menemukan DougBot di {{host}}. Periksa alamatnya dan pastikan servernya menyala.",
+      "unreachable": "Kami tidak menemukan TALOS di {{host}}. Periksa alamatnya dan pastikan servernya menyala.",
       "none": "Belum punya?",
       "noneLink": "Lihat cara punya sendiri, gratis"
     },
@@ -26941,21 +26941,21 @@
   },
   "serverOutdated": {
     "label": "Versi server baru",
-    "title": "Ada versi baru DougBot untuk server ini: {{version}}.",
+    "title": "Ada versi baru TALOS untuk server ini: {{version}}.",
     "sub": "Perbarui untuk mendapatkan fitur terbaru.",
     "howTo": "Cara memperbarui",
     "hide": "Sembunyikan dulu",
     "dialogTitle": "Perbarui server ini",
     "fromTo": "Dari {{from}} ke {{to}}",
-    "run": "Di server, di folder DougBot (yang berisi docker-compose.yml dan .env), jalankan perintah di bawah. Jika muncul “permission denied”, tambahkan `sudo` sebelum setiap `docker compose`.",
-    "runPinned": "Server ini dikunci pada satu versi (`DOUGBOT_IMAGE` di .env). Jika muncul “permission denied”, tambahkan `sudo` sebelum `sed` dan setiap `docker compose`. Di folder DougBot, ini menghapus baris itu lalu memperbarui:",
+    "run": "Di server, di folder TALOS (yang berisi docker-compose.yml dan .env), jalankan perintah di bawah. Jika muncul “permission denied”, tambahkan `sudo` sebelum setiap `docker compose`.",
+    "runPinned": "Server ini dikunci pada satu versi (`TALOS_IMAGE` di .env). Jika muncul “permission denied”, tambahkan `sudo` sebelum `sed` dan setiap `docker compose`. Di folder TALOS, ini menghapus baris itu lalu memperbarui:",
     "kept": "Pengaturan Anda tetap di .env, tidak ada yang hilang.",
     "news": "Yang baru",
     "guide": "Panduan lengkap"
   },
   "macAppOutdated": {
-    "label": "Aplikasi DougBot baru",
-    "title": "Ada aplikasi DougBot baru untuk Mac Anda: {{version}}.",
+    "label": "Aplikasi TALOS baru",
+    "title": "Ada aplikasi TALOS baru untuk Mac Anda: {{version}}.",
     "sub": "Aplikasi ini membutuhkan macOS 13 atau lebih baru. Yang ini tetap berfungsi di Mac Anda seperti sekarang.",
     "download": "Lihat unduhan",
     "hide": "Sembunyikan dulu"
@@ -27063,7 +27063,7 @@
     "noInstructions_female": "{{name}} belum punya instruksi. Jelaskan bagaimana dia harus bekerja.",
     "houseInstructions": "Memakai instruksi tim Doug, yang tetap terlindungi. Yang kamu tulis di sini ditambahkan ke sana.",
     "savedToast": "Perubahan {{name}} tersimpan.",
-    "builtinName": "DougBot",
+    "builtinName": "TALOS",
     "builtinNote": "izin bawaan",
     "connectHint": "Hubungkan layanan",
     "subtitle": "{{role}} · milik <b>{{owner}}</b> · {{model}} {{key}}",
@@ -27178,7 +27178,7 @@
       "limit": "Batas bulan ini sudah tercapai."
     },
     "unavailable": "AI cadangan tidak tersedia di sini.",
-    "via": "AI cadangan DougBot"
+    "via": "AI cadangan TALOS"
   },
   "reactions": {
     "react": "Beri reaksi",
@@ -27190,12 +27190,12 @@
   "photo": {
     "agent": {
       "title": "Foto",
-      "help": "Foto asli sebagai pengganti bot gambar. Tanpa foto, avatar DougBot tetap dipakai.",
+      "help": "Foto asli sebagai pengganti bot gambar. Tanpa foto, avatar TALOS tetap dipakai.",
       "dialogTitle": "Foto agen",
       "send": "Unggah foto",
-      "useBot": "Pakai avatar DougBot",
+      "useBot": "Pakai avatar TALOS",
       "saved": "Foto agen diperbarui.",
-      "removed": "Agen kembali memakai avatar DougBot."
+      "removed": "Agen kembali memakai avatar TALOS."
     },
     "label": "Foto",
     "change": "Ganti foto",
@@ -27239,8 +27239,8 @@
   "limits": {
     "members": {
       "full": "Ruang kerja ini berisi {{members}} dari {{limit}} orang.",
-      "fullOne": "Paket DougBot ruang kerja ini hanya untuk 1 orang.",
-      "fullAdmin": "Untuk mengajak lebih banyak orang, lihat pilihan paket DougBot.",
+      "fullOne": "Paket TALOS ruang kerja ini hanya untuk 1 orang.",
+      "fullAdmin": "Untuk mengajak lebih banyak orang, lihat pilihan paket TALOS.",
       "fullMember": "Minta pengelola ruang kerja untuk memberi tempat.",
       "fullAddSeat": "Semua kursi berbayar sudah terisi. Tambahkan kursi di Paket dan tagihan.",
       "fullTop": "Paket ini tidak bisa menampung lebih banyak orang. Ganti paket di Paket dan tagihan.",
@@ -27256,7 +27256,7 @@
       "meter": "Kamu sudah memakai {{used}} dari {{limit}}.",
       "near": "Kamu sudah memakai {{used}} dari {{limit}}. Unggahan berhenti saat mencapai batas, dan tidak ada yang dihapus.",
       "full": "Unggahan berhenti di {{limit}}. Tidak ada yang dihapus.",
-      "fullAdmin": "Ganti paket DougBot, hapus file yang tidak lagi kamu pakai, atau hubungkan bucket milikmu.",
+      "fullAdmin": "Ganti paket TALOS, hapus file yang tidak lagi kamu pakai, atau hubungkan bucket milikmu.",
       "dailyFull": "Unggahan hari ini mencapai {{limit}}. Kamu bisa mengunggah lagi dalam beberapa jam.",
       "connectBucket": "Hubungkan bucket"
     }
@@ -27297,7 +27297,7 @@
     "beta": {
       "word": "BETA",
       "title": "Kamu datang lebih awal. Senang kamu di sini.",
-      "text": "DougBot masih beta: kamu sudah bisa benar-benar bekerja dengannya, dan kami masih memolesnya.",
+      "text": "TALOS masih beta: kamu sudah bisa benar-benar bekerja dengannya, dan kami masih memolesnya.",
       "weekly": {
         "title": "Makin baik tiap minggu",
         "text": "Hal baru dan perbaikan terus keluar."
@@ -27348,8 +27348,8 @@
       "computer": "Dari komputer ini",
       "project": "Dari proyek",
       "empty": "Tidak ada server di {{file}}.",
-      "builtIn": "Dari DougBot",
-      "builtInNote": "Alat bawaannya, browser, dan komputer ikut di setiap giliran DougBot, tanpa berkas."
+      "builtIn": "Dari TALOS",
+      "builtInNote": "Alat bawaannya, browser, dan komputer ikut di setiap giliran TALOS, tanpa berkas."
     },
     "status": {
       "connected": "Terhubung",
@@ -27361,14 +27361,14 @@
     },
     "signIn": "Masuk",
     "seeError": "Lihat galatnya",
-    "toggle": "Pakai {{name}} di giliran DougBot",
+    "toggle": "Pakai {{name}} di giliran TALOS",
     "onOwnerOnly": "Hanya yang menghubungkan komputer ini yang bisa menyalakannya lagi.",
     "state": {
       "none": "Belum ada komputer yang terhubung ke ruang kerja ini.",
       "connect": "Lihat komputer",
       "offline": "{{name}} sedang offline. Ini daftar terakhir yang dikirimnya.",
       "offlineEmpty": "{{name}} sedang offline. Daftarnya muncul di sini saat kembali.",
-      "outdated": "Perbarui aplikasi DougBot di {{name}} untuk melihat server CLI-nya.",
+      "outdated": "Perbarui aplikasi TALOS di {{name}} untuk melihat server CLI-nya.",
       "systemMode": "{{name}} menjalankan setiap agen sebagai pengguna tersendiri, jadi server CLI tiap agen tetap di komputer.",
       "error": "Daftar dari {{name}} tidak bisa dibaca.",
       "readOnly": "Hanya yang menghubungkan {{name}} yang bisa menambah atau menghapus server.",
@@ -27421,7 +27421,7 @@
     },
     "removeDialog": {
       "title": "Hapus {{name}}?",
-      "description": "Server keluar dari berkas tiap CLI yang dipilih di {{computer}}. CLI berhenti memuatnya di mana pun, tidak hanya di DougBot.",
+      "description": "Server keluar dari berkas tiap CLI yang dipilih di {{computer}}. CLI berhenti memuatnya di mana pun, tidak hanya di TALOS.",
       "engines": "Hapus dari",
       "removing": "Menghapus…",
       "someFailed": "Tidak dihapus dari semua. Lihat tiap CLI di bawah.",
@@ -27453,7 +27453,7 @@
       "valueGroup": "{{name}}: versi {{group}}",
       "argsGroup": "Argumen tersembunyi: versi {{group}}",
       "queryGroup": "Parameter alamat: versi {{group}}",
-      "turnMixed": "Di giliran DougBot: aktif di {{on}}, mati di {{off}}.",
+      "turnMixed": "Di giliran TALOS: aktif di {{on}}, mati di {{off}}.",
       "copyFrom": "Pakai konfigurasi dari",
       "localOnly": "Rahasia disalin langsung di {{computer}} dan tidak pernah lewat server.",
       "sync": "Samakan di CLI lain",
@@ -27464,7 +27464,7 @@
       "failed": "Tidak disamakan"
     },
     "fromComputer": "Server MCP CLI",
-    "fromComputerSub": "Yang dimuat CLI kodenya, dan yang dipakai DougBot"
+    "fromComputerSub": "Yang dimuat CLI kodenya, dan yang dipakai TALOS"
   },
   "aiGov": {
     "errors": {

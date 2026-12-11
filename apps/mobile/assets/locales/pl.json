@@ -4,6 +4,6 @@
     "NSCameraUsageDescription": "Aby robić zdjęcia do rozmów, zdjęcie swoich agentów i własne oraz skanować kody QR.",
     "NSPhotoLibraryAddUsageDescription": "Aby zapisywać zdjęcia z rozmów w aplikacji Zdjęcia.",
     "NSMicrophoneUsageDescription": "Aby nagrywać wiadomości głosowe i rozmawiać w połączeniach głosowych.",
-    "NSLocalNetworkUsageDescription": "Aby połączyć się z własnym serwerem DougBot w sieci domowej lub biurowej."
+    "NSLocalNetworkUsageDescription": "Aby połączyć się z własnym serwerem TALOS w sieci domowej lub biurowej."
   }
 }

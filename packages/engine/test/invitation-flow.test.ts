@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createMemoryRateLimiter } from "@dougbot/adapters";
-import { and, eq, isNotNull, schema, sql } from "@dougbot/db";
+import { createMemoryRateLimiter } from "@talos/adapters";
+import { and, eq, isNotNull, schema, sql } from "@talos/db";
 import {
   acceptInvitation,
   approveJoinRequest,

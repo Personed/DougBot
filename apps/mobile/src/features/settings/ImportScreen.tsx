@@ -5,7 +5,7 @@ import {
   keys,
   type MigrationBundle,
   useApi,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   applyInChunks,
   blockedItems,
@@ -18,11 +18,11 @@ import {
   itemId,
   kindsLine,
   picksOf,
-} from "@dougbot/client/lib/import/flow";
-import { parsePackage } from "@dougbot/client/lib/import/index";
-import { ImportError, importFileCap, TEXT_PATH } from "@dougbot/client/lib/import/shared";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { helpUrl } from "@dougbot/client/lib/server";
+} from "@talos/client/lib/import/flow";
+import { parsePackage } from "@talos/client/lib/import/index";
+import { ImportError, importFileCap, TEXT_PATH } from "@talos/client/lib/import/shared";
+import { can, makesAgents } from "@talos/client/lib/permissions";
+import { helpUrl } from "@talos/client/lib/server";
 import { useQueryClient } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
@@ -218,7 +218,7 @@ export function ImportScreen() {
   const busy = phase !== "idle";
   const sameWorkspace =
     planned !== null &&
-    (planned.bundle.source.ref === `dougbot:${orgId}` || planned.bundle.source.ref === `agenteschat:${orgId}`);
+    (planned.bundle.source.ref === `talos:${orgId}` || planned.bundle.source.ref === `agenteschat:${orgId}`);
   const origin = planned ? bundleOrigin(planned.bundle) : null;
   const anyChoosable = planned ? planned.items.some(choosable) : false;
   const allUnchanged = planned

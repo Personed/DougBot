@@ -1,5 +1,5 @@
 /*
- * Nothing leaves its bubble: run in the board's page (`/conversa-pior`, `DOUGBOT_PRANCHA=1 expo export --platform web`),
+ * Nothing leaves its bubble: run in the board's page (`/conversa-pior`, `TALOS_PRANCHA=1 expo export --platform web`),
  * at 320 and 390, e.g. as a DevTools expression or Runtime.evaluate. It finds every conversation bubble (a 1 px rim,
  * round corners, the bubble's fill: theirs, the earlier theirs, mine) and measures each descendant box and text run
  * (getBoundingClientRect, a Range's client rects) against it, 0.5 px allowed. What a clipping box holds (a code block

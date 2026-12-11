@@ -403,7 +403,7 @@ const CORE_TOOLS: ReadonlySet<string> = new Set([
   "search_wiki",
   "vault_list",
   "web_task",
-  // The person's own browser (docs/adr/doug-0079-person-browser.md): offered only while their DougBot panel is open
+  // The person's own browser (docs/adr/doug-0079-person-browser.md): offered only while their TALOS panel is open
   // beside the page, so in hand from the first turn when it is.
   "person_browser_task",
   "person_browser_read",
@@ -737,9 +737,9 @@ export const HOW_TO_GET: Record<MissingConnector["state"], (label: string) => st
   not_given: () =>
     "Connected in this workspace but not given to you: an admin gives you access on your page, in Tools and access (in Portuguese, Ferramentas e acesso).",
   unavailable: () =>
-    "Not available on this installation: whoever runs the server has to turn it on (apps through Composio: its own COMPOSIO_API_KEY, or DougBot's connector relay, COMPOSIO_RELAY_URL, on unless turned off). apps_catalog says exactly why.",
+    "Not available on this installation: whoever runs the server has to turn it on (apps through Composio: its own COMPOSIO_API_KEY, or TALOS's connector relay, COMPOSIO_RELAY_URL, on unless turned off). apps_catalog says exactly why.",
   soon: () =>
-    "Not open to DougBot yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connected apps › Add MCP (in Portuguese, Configurações › Apps conectados › Adicionar MCP).",
+    "Not open to TALOS yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connected apps › Add MCP (in Portuguese, Configurações › Apps conectados › Adicionar MCP).",
   needs_reconnect: () =>
     "Connected in this workspace but needs reconnecting: an admin clicks Reconnect on its row in Settings › Connected apps (in Portuguese, Configurações › Apps conectados › Reconectar).",
 };
@@ -904,7 +904,7 @@ export function turnMeans(names: ReadonlySet<string>, teammates: string[] = [], 
     );
   if (names.has("person_browser_do"))
     out.push(
-      "the person's own Chrome beside their DougBot panel (`person_browser_*`): the page in front of them and the sites they are signed in to, for what they ask you to do there",
+      "the person's own Chrome beside their TALOS panel (`person_browser_*`): the page in front of them and the sites they are signed in to, for what they ask you to do there",
     );
   if (names.has("run_code")) out.push("your computer's terminal (`run_code`): commands, scripts, files");
   if (names.has("vault_list"))

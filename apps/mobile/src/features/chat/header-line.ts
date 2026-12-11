@@ -1,4 +1,4 @@
-import { lowerFirst } from "@dougbot/client/lib/format";
+import { lowerFirst } from "@talos/client/lib/format";
 
 /**
  * The quiet line under an agent's name in a conversation's header (the redesign's `.ctop`): what it does while it

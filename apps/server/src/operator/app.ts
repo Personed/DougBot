@@ -1,10 +1,10 @@
-import type { ComposioClient, HumanCheck, PubSub } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import { safeEqual } from "@dougbot/engine/crypto";
-import type { MachineHub } from "@dougbot/engine/machine-hub";
-import type { SessionScreening } from "@dougbot/engine/session-screening";
 import { OpenAPIHono } from "@hono/zod-openapi";
+import type { ComposioClient, HumanCheck, PubSub } from "@talos/adapters";
+import type { Config } from "@talos/config";
+import type { Database } from "@talos/db";
+import { safeEqual } from "@talos/engine/crypto";
+import type { MachineHub } from "@talos/engine/machine-hub";
+import type { SessionScreening } from "@talos/engine/session-screening";
 import { apiError, domainErrorResponse, routeOf, validationHook } from "../http/errors";
 import type { Logger } from "../logger";
 import { registerOperatorAccess } from "./access";
@@ -99,10 +99,10 @@ export function createOperatorApp(deps: OperatorDeps, token: string, readToken?:
   api.doc31("/openapi.json", {
     openapi: "3.1.0",
     info: {
-      title: "DougBot operator API",
+      title: "TALOS operator API",
       version: deps.version,
       description:
-        "Workspace and account lookups, what a run did and why a message started one or none, what a workspace connected, recorded, asked and scheduled, what a person was notified of and reaches, the messages no run answered, the job queue, the emails queued to an address and what model calls spent, workspace standing, billing holds and limits (ADR 0079), the events feed and review blocks, the workspaces' computers from an external provisioner, who may sign up (the waiting list and early-access invitations, ADR 0078), how new Claude sign-ins for all agents are made (ADR 0150), how connectors are used (ADR 0103) and which installations use DougBot's connector relay and cut one off (docs/adr/doug-0072-connectors-via-dougbot.md), the Marketplace feed's review (docs/adr/doug-0151-marketplace-feed.md), for the people who run this instance (ADR 0056).",
+        "Workspace and account lookups, what a run did and why a message started one or none, what a workspace connected, recorded, asked and scheduled, what a person was notified of and reaches, the messages no run answered, the job queue, the emails queued to an address and what model calls spent, workspace standing, billing holds and limits (ADR 0079), the events feed and review blocks, the workspaces' computers from an external provisioner, who may sign up (the waiting list and early-access invitations, ADR 0078), how new Claude sign-ins for all agents are made (ADR 0150), how connectors are used (ADR 0103) and which installations use TALOS's connector relay and cut one off (docs/adr/doug-0072-connectors-via-talos.md), the Marketplace feed's review (docs/adr/doug-0151-marketplace-feed.md), for the people who run this instance (ADR 0056).",
     },
     servers: [{ url: OPERATOR_API_PREFIX }],
     security: [{ operator: [] }],

@@ -1,15 +1,7 @@
-import { nextFrame } from "@dougbot/client";
-import type { LiveRoom } from "@dougbot/client/live";
-import { useLiveDocVersion } from "@dougbot/client/live";
-import {
-  type DeckView,
-  deckTheme,
-  readSlide,
-  SLIDE_H,
-  SLIDE_W,
-  type SlideView,
-  slideIdsOf,
-} from "@dougbot/live/slides";
+import { nextFrame } from "@talos/client";
+import type { LiveRoom } from "@talos/client/live";
+import { useLiveDocVersion } from "@talos/client/live";
+import { type DeckView, deckTheme, readSlide, SLIDE_H, SLIDE_W, type SlideView, slideIdsOf } from "@talos/live/slides";
 import { useEffect, useMemo } from "react";
 import type * as Y from "yjs";
 

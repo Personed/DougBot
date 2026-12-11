@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, inArray, schema } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
+import { and, eq, inArray, schema } from "@talos/db";
+import { runMigration } from "@talos/db/testing";
 import {
   addChannelMember,
   applyImport,
@@ -113,7 +113,7 @@ describe("planning and applying an import", () => {
   test("a dry run plans every item and writes nothing", async () => {
     f = await setup();
     const before = await counts();
-    const plan = await run({ bundle: bundle({ format: "dougbot.bundle" as MigrationBundle["format"] }), dryRun: true });
+    const plan = await run({ bundle: bundle({ format: "talos.bundle" as MigrationBundle["format"] }), dryRun: true });
     expect(await counts()).toEqual(before);
     expect(plan.items.map((i) => `${i.kind}:${i.key}:${i.action}`)).toEqual([
       "skill:weekly:create",

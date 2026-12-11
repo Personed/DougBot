@@ -10,10 +10,10 @@ import {
   createMemoryPubSub,
   createPostgresSearchResolver,
   noPlatformCredentials,
-} from "@dougbot/adapters";
-import { and, asc, eq, gt, gte, inArray, schema, sql } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { type ContentBlock, costNanoUsd, type ModelProvider, type ModelRequest, systemText } from "@dougbot/providers";
+} from "@talos/adapters";
+import { and, asc, eq, gt, gte, inArray, schema, sql } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
+import { type ContentBlock, costNanoUsd, type ModelProvider, type ModelRequest, systemText } from "@talos/providers";
 import { ptBR } from "../../i18n/src/pt-BR";
 import {
   addChannelMember,

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { channelTopic } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { z } from "zod";
 import {
   AHEAD_GRACE_MS,
@@ -518,7 +518,7 @@ describe("an action approved ahead", () => {
       }),
     );
     expect(out.isError).toBe(true);
-    expect(out.content).toContain("not typed in DougBot");
+    expect(out.content).toContain("not typed in TALOS");
     expect(await f.db.select().from(schema.approvals)).toEqual([]);
     expect(await f.db.select().from(schema.routines)).toEqual([]);
     expect(mcp.calls).toEqual([]);

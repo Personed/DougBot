@@ -1,4 +1,4 @@
-import { type Executor, schema } from "@dougbot/db";
+import { type Executor, schema } from "@talos/db";
 import {
   attributed,
   auditChainHead,

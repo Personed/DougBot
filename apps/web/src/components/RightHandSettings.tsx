@@ -1,4 +1,4 @@
-import type { Agent, AgentBrain, AgentBrainInput, RondaSchedule } from "@dougbot/client";
+import type { Agent, AgentBrain, AgentBrainInput, RondaSchedule } from "@talos/client";
 import {
   keys,
   useAgentBrain,
@@ -12,24 +12,24 @@ import {
   useUpdateAgent,
   useUpdateSettings,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { accountAbout, accountChoices, accountTitle } from "@dougbot/client/lib/ai-accounts";
-import { audienceOf, audiencePatch } from "@dougbot/client/lib/audience";
-import { modelInput, modelRows } from "@dougbot/client/lib/brain-picker";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { handleAfterRename } from "@dougbot/client/lib/new-agent";
-import { can } from "@dougbot/client/lib/permissions";
-import { brainPlan } from "@dougbot/client/lib/plans";
-import { AUTO, modelChoices } from "@dougbot/client/lib/providers";
-import { mineStatus, RIGHT_HAND_POWERS, rightHandNoComputer } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { accountAbout, accountChoices, accountTitle } from "@talos/client/lib/ai-accounts";
+import { audienceOf, audiencePatch } from "@talos/client/lib/audience";
+import { modelInput, modelRows } from "@talos/client/lib/brain-picker";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { handleAfterRename } from "@talos/client/lib/new-agent";
+import { can } from "@talos/client/lib/permissions";
+import { brainPlan } from "@talos/client/lib/plans";
+import { AUTO, modelChoices } from "@talos/client/lib/providers";
+import { mineStatus, RIGHT_HAND_POWERS, rightHandNoComputer } from "@talos/client/lib/right-hand";
 import {
   type LodiPrefs,
   type LodiPrefsPatch,
   type LodiSwitch,
   type TeamWeekPeriod,
   teamWeekOn,
-} from "@dougbot/client/lib/right-hand-prefs";
+} from "@talos/client/lib/right-hand-prefs";
 import {
   AffixInput,
   BrainLogo,
@@ -46,7 +46,7 @@ import {
   ProviderLogo,
   Select,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

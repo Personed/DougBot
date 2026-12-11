@@ -8,7 +8,7 @@ name: iOS build
 # Runs only by hand (Actions → Run workflow). See apps/mobile/README.md, "iOS on GitHub Actions".
 #
 # Secrets (repository settings, never in the repo):
-#   APPLE_TEAM_ID: the Apple Developer team that owns app.dougbot (DougBot)
+#   APPLE_TEAM_ID: the Apple Developer team that owns app.talos (TALOS)
 #   ASC_API_KEY_ID, ASC_API_ISSUER_ID, ASC_API_KEY_P8: an App Store Connect API key (its id, the issuer id and the
 #     .p8 file's text) with the Admin role, which automatic signing needs
 # Variable (optional): IOS_BUILD_NUMBER_BASE, added to the run number (above the last build in App Store Connect).
@@ -21,10 +21,10 @@ on:
         type: boolean
         default: true
       # The lock screen's Live Activity, the Dynamic Island and the notification buttons (docs/adr/doug-0021-lock-screen.md):
-      # the widget and notification extensions, signed as app.dougbot.live and app.dougbot.notice (App IDs of the team,
-      # with App Groups and group.app.dougbot). Off builds the app without them.
+      # the widget and notification extensions, signed as app.talos.live and app.talos.notice (App IDs of the team,
+      # with App Groups and group.app.talos). Off builds the app without them.
       widgets:
-        description: "Lock screen and Dynamic Island (needs app.dougbot.live and app.dougbot.notice at Apple)"
+        description: "Lock screen and Dynamic Island (needs app.talos.live and app.talos.notice at Apple)"
         type: boolean
         default: true
 
@@ -85,7 +85,7 @@ jobs:
         working-directory: apps/mobile
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          DOUGBOT_APPLE_TARGETS: ${{ inputs.widgets && '1' || '' }}
+          TALOS_APPLE_TARGETS: ${{ inputs.widgets && '1' || '' }}
         run: |
           bunx expo prebuild --platform ios --clean --no-install
           cd ios

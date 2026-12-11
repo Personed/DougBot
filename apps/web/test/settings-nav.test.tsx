@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { domWindow, setupDom } from "@dougbot/ui/testing/dom";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -13,7 +13,7 @@ const click = (el: Element) => act(async () => fireEvent.click(el));
 const type = (el: Element, value: string) => act(async () => fireEvent.change(el, { target: { value } }));
 /** An item's name without its count chip, shortcut or description. */
 const itemName = (el: Element) => el.querySelector(".ac-mo__name")?.firstChild?.textContent ?? "";
-/** DougBot's head: the person on top opens the workspace's full-screen menu; its workspace card is the one named so. */
+/** TALOS's head: the person on top opens the workspace's full-screen menu; its workspace card is the one named so. */
 const openWorkspaceMenu = async () => {
   await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Conta: / })));
   await act(() => new Promise((r) => setTimeout(r, 30)));
@@ -59,7 +59,7 @@ describe("finding the settings", () => {
     expect(document.documentElement.hasAttribute("data-menu-overlay")).toBe(false);
   });
 
-  test("New workspace only for whoever can make one (on DougBot Cloud, by invitation for now)", async () => {
+  test("New workspace only for whoever can make one (on TALOS Cloud, by invitation for now)", async () => {
     for (const [can, offered] of [
       [undefined, true],
       [false, false],
@@ -137,16 +137,16 @@ describe("finding the settings", () => {
     expect(org.textContent).toBe(name);
   });
 
-  test("Sobre o DougBot: for a member too, with the license's attribution, the version and the source", async () => {
+  test("Sobre o TALOS: for a member too, with the license's attribution, the version and the source", async () => {
     const state = seedState();
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     state.instance = { version: "2026.11.06.1", sourceUrl: "https://git.example.com/fork" };
     await go("settings/about", state);
-    expect(screen().getAllByRole("heading", { level: 2, name: "Sobre o DougBot" }).length).toBeGreaterThan(0);
+    expect(screen().getAllByRole("heading", { level: 2, name: "Sobre o TALOS" }).length).toBeGreaterThan(0);
     const site = screen().getByRole("link", { name: "agentes.chat" });
     // A quiet footnote (no card, no heading of its own): the attribution's words whole on its first line.
     const foot = site.closest(".about-foot");
-    expect(foot?.getAttribute("aria-label")).toBe("Sobre o DougBot");
+    expect(foot?.getAttribute("aria-label")).toBe("Sobre o TALOS");
     expect(site.closest("p")?.textContent).toContain("Baseado no agentes.chat da Codari Global, LLC · AGPL-3.0");
     expect(site.getAttribute("href")).toBe("https://agentes.chat");
     expect(foot?.textContent).toContain("Versão 2026.11.06.1");
@@ -161,19 +161,19 @@ describe("finding the settings", () => {
     expect(foot?.textContent).toContain("Copyright © 2026 Codari Global, LLC e colaboradores");
   });
 
-  test("Sobre o DougBot only on a self-hosted server: DougBot Cloud lists it nowhere, its link opens Sua conta", async () => {
+  test("Sobre o TALOS only on a self-hosted server: TALOS Cloud lists it nowhere, its link opens Sua conta", async () => {
     const nav = () => within(screen().getByRole("navigation", { name: "Seções das configurações" }));
     const license = () => screen().queryByRole("link", { name: "GNU Affero General Public License v3" });
     const inPalette = async () => {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
       await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "sobre");
-      return screen().queryByRole("option", { name: /Sobre o DougBot/ }) !== null;
+      return screen().queryByRole("option", { name: /Sobre o TALOS/ }) !== null;
     };
     // Sobre is a part of Sua conta in the redesign's five entries (docs/adr/doug-0055-redesign-vidro.md): the nav marks
-    // Sua conta, and Sobre o DougBot is its open part.
+    // Sua conta, and Sobre o TALOS is its open part.
     const aboutPart = () =>
       [...screen().queryAllByRole("tab"), ...screen().queryAllByRole("link")].find(
-        (e) => e.textContent?.trim() === "Sobre o DougBot",
+        (e) => e.textContent?.trim() === "Sobre o TALOS",
       );
     const current = () =>
       nav()
@@ -195,14 +195,14 @@ describe("finding the settings", () => {
     expect(await inPalette()).toBe(false);
   });
 
-  test("DougBot's own server that offers its source shows Sobre, with that source", async () => {
-    const source = "https://dougbot.example.com/source/dougbot-source-abc.tar.gz";
+  test("TALOS's own server that offers its source shows Sobre, with that source", async () => {
+    const source = "https://talos.example.com/source/talos-source-abc.tar.gz";
     const state = seedState({ authConfig: { cloud: true, sourceDownload: source } });
     state.instance = { version: "2026.12.03.1", sourceUrl: source };
     await go("settings/about", state);
     expect(
       screen()
-        .getByRole("link", { name: /dougbot-source-abc/ })
+        .getByRole("link", { name: /talos-source-abc/ })
         .getAttribute("href"),
     ).toBe(source);
   });

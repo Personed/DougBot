@@ -1,4 +1,16 @@
-import { useMediaOverview } from "@dougbot/client";
+import {
+  AlphaType,
+  Canvas,
+  ColorType,
+  createPicture,
+  FilterMode,
+  MipmapMode,
+  Picture,
+  type SkImage,
+  Skia,
+  Image as SkiaImage,
+} from "@shopify/react-native-skia";
+import { useMediaOverview } from "@talos/client";
 import {
   DOUG_SHUT_ROW,
   ditherPass,
@@ -19,19 +31,7 @@ import {
   REVEAL_PASSES,
   REVEAL_TOTAL_MS,
   waitProgress,
-} from "@dougbot/ui/gen-reveal";
-import {
-  AlphaType,
-  Canvas,
-  ColorType,
-  createPicture,
-  FilterMode,
-  MipmapMode,
-  Picture,
-  type SkImage,
-  Skia,
-  Image as SkiaImage,
-} from "@shopify/react-native-skia";
+} from "@talos/ui/gen-reveal";
 import { Image } from "expo-image";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

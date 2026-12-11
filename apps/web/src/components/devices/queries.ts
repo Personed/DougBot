@@ -1,6 +1,6 @@
-import type { ComputerDeviceInput, DeviceAudience, PhoneDeviceInput } from "@dougbot/client";
-import { keys, useApi, useWifiPairState } from "@dougbot/client";
-import { LINK_POLL_MS, linkPhase, linkPolls } from "@dougbot/client/lib/devices";
+import type { ComputerDeviceInput, DeviceAudience, PhoneDeviceInput } from "@talos/client";
+import { keys, useApi, useWifiPairState } from "@talos/client";
+import { LINK_POLL_MS, linkPhase, linkPolls } from "@talos/client/lib/devices";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 

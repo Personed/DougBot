@@ -1,4 +1,4 @@
-import { isLiveFileKind, type LiveKind } from "@dougbot/client";
+import { isLiveFileKind, type LiveKind } from "@talos/client";
 import type { SFSymbolName } from "../../ui/headerActions";
 import type { IconName } from "../../ui/icons.data";
 

@@ -1,6 +1,6 @@
-import type { PlanUsage } from "@dougbot/adapters";
-import { and, type Executor, eq, schema, sql } from "@dougbot/db";
-import { AUTO_MODEL } from "@dougbot/providers";
+import type { PlanUsage } from "@talos/adapters";
+import { and, type Executor, eq, schema, sql } from "@talos/db";
+import { AUTO_MODEL } from "@talos/providers";
 import type { Agent } from "../agents";
 import type { MachineStatus } from "../machine-hub";
 import { isRightHand } from "../right-hand";

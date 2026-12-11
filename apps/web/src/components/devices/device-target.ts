@@ -1,5 +1,5 @@
-import type { AppNotification } from "@dougbot/client";
-import { deviceNoticeOf } from "@dougbot/client/lib/devices";
+import type { AppNotification } from "@talos/client";
+import { deviceNoticeOf } from "@talos/client/lib/devices";
 
 /** Where a device notice opens: the phone's or computer's page, or the list for a computer asking to join. */
 export function deviceTarget(n: AppNotification): string | null {

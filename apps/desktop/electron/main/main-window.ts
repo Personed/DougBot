@@ -1,5 +1,5 @@
 /**
- * The main window: the server open now inside the app (DougBot, or a server of the person's own, `servers.ts`). It
+ * The main window: the server open now inside the app (TALOS, or a server of the person's own, `servers.ts`). It
  * loads the server's pages itself, so every change to the web shows here at once, and gets no access to this computer:
  * six calls only (the `main-window` preload and `MAIN_COMMANDS`): the window's own minimize, maximize and close, the
  * system's right-click menu, `page_ready`, and `this_mac`. Links to anywhere else open in the person's browser, and so
@@ -126,7 +126,7 @@ export function outsideOrDrop(url: URL): "outside" | "drop" {
     case "http:":
     case "https:":
     case "mailto:":
-    case "dougbot:":
+    case "talos:":
     case "agenteschat:":
       return "outside";
     default:
@@ -208,8 +208,8 @@ export function goInPage(url: URL): string | null {
 /** The window's name for the page's title: the site's own long title (sign-in, the landing) is just the app's. */
 export function windowTitle(title: string): string {
   const t = title.trim();
-  // The window is named DougBot; the site's long title may still start with either name.
-  if (t === "" || t.startsWith("agentes.chat ·") || t.startsWith("DougBot ·")) return "DougBot";
+  // The window is named TALOS; the site's long title may still start with either name.
+  if (t === "" || t.startsWith("agentes.chat ·") || t.startsWith("TALOS ·")) return "TALOS";
   return t;
 }
 
@@ -234,7 +234,7 @@ export function downloadTarget(dir: string, suggested: string, exists: (path: st
 }
 
 /** The quarantine mark a browser gives (flags, when in hex seconds, who): the Mac checks the file before it opens. */
-export const quarantineValue = (nowSecs: number): string => `0081;${nowSecs.toString(16)};DougBot;`;
+export const quarantineValue = (nowSecs: number): string => `0081;${nowSecs.toString(16)};TALOS;`;
 
 /**
  * A file downloaded from the site gets the quarantine mark, as from a browser, so the Mac checks it before it opens.
@@ -858,7 +858,7 @@ export function windowOptions(
   partition: string = sessions.DEFAULT_PARTITION,
 ): import("electron").BrowserWindowConstructorOptions {
   const common: import("electron").BrowserWindowConstructorOptions = {
-    title: "DougBot",
+    title: "TALOS",
     show: false,
     useContentSize: true,
     minWidth: MIN_WIDTH,

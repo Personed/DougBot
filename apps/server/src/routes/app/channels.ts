@@ -1,4 +1,5 @@
-import { channelIconFile, removeChannelIcon, setChannelIcon } from "@dougbot/engine/avatars";
+import { createRoute, z } from "@hono/zod-openapi";
+import { channelIconFile, removeChannelIcon, setChannelIcon } from "@talos/engine/avatars";
 import {
   createChannelCategory,
   deleteChannelCategory,
@@ -6,10 +7,10 @@ import {
   placeChannel,
   placeChannelCategory,
   renameChannelCategory,
-} from "@dougbot/engine/channel-categories";
-import { deleteChannel } from "@dougbot/engine/channel-deletion";
-import { listChannelOverrides, setChannelOverride } from "@dougbot/engine/channel-permissions";
-import { CHANNEL_BROWSER_MODES, CHANNEL_LEAD_MODES } from "@dougbot/engine/channel-policies";
+} from "@talos/engine/channel-categories";
+import { deleteChannel } from "@talos/engine/channel-deletion";
+import { listChannelOverrides, setChannelOverride } from "@talos/engine/channel-permissions";
+import { CHANNEL_BROWSER_MODES, CHANNEL_LEAD_MODES } from "@talos/engine/channel-policies";
 import {
   archiveChannel,
   CHANNEL_DISPLAY_NAME_MAX,
@@ -18,11 +19,10 @@ import {
   requireChannelAccess,
   setChannelAgentAutoReply,
   unarchiveChannel,
-} from "@dougbot/engine/channels";
-import { channelMembersDetail, updateChannel } from "@dougbot/engine/management";
-import { CHANNEL_KEYS } from "@dougbot/engine/permissions";
-import { listPins, pinMessage, unpinMessage } from "@dougbot/engine/pins";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/channels";
+import { channelMembersDetail, updateChannel } from "@talos/engine/management";
+import { CHANNEL_KEYS } from "@talos/engine/permissions";
+import { listPins, pinMessage, unpinMessage } from "@talos/engine/pins";
 import { apiError, errorResponse } from "../../http/errors";
 import { imageFile } from "../../http/image-file";
 import {

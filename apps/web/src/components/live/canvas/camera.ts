@@ -1,5 +1,5 @@
-import { ZOOM_STEPS } from "@dougbot/client/lib/zoom";
-import type { Box, Point } from "@dougbot/live/canvas";
+import { ZOOM_STEPS } from "@talos/client/lib/zoom";
+import type { Box, Point } from "@talos/live/canvas";
 
 /**
  * Where a canvas is looked at from (ADR 0196 §2): the world (shapes in world units) drawn at `z` screen pixels per

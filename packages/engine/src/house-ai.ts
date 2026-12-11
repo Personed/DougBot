@@ -1,5 +1,5 @@
-import type { WalletRelayClient, ZimMedia } from "@dougbot/adapters";
-import { and, type Executor, eq, isNull, schema, sql } from "@dougbot/db";
+import type { WalletRelayClient, ZimMedia } from "@talos/adapters";
+import { and, type Executor, eq, isNull, schema, sql } from "@talos/db";
 import type { Agent } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
@@ -25,7 +25,7 @@ export type HouseAi = HouseAiCommon &
     | {
         apiKey?: undefined;
         /**
-         * A server that reaches the wallet through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5): its
+         * A server that reaches the wallet through TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5): its
          * calls go to the relay, which answers with its own key and charges; this server never charges.
          */
         relay: HouseAiRelay;
@@ -40,7 +40,7 @@ interface HouseAiCommon {
   log?: { warn(message: string, data?: Record<string, unknown>): void };
 }
 
-/** The reserve AI through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5). */
+/** The reserve AI through TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.5). */
 export interface HouseAiRelay {
   /** Whether the relay serves the reserve AI now (it lists `house-ai`). */
   served(): Promise<boolean>;
@@ -51,7 +51,7 @@ export interface HouseAiRelay {
 }
 
 /**
- * How a model call reaches DougBot's wallet relay in its provider's own shape (docs/adr/doug-0135-doug-wallet.md §8.5):
+ * How a model call reaches TALOS's wallet relay in its provider's own shape (docs/adr/doug-0135-doug-wallet.md §8.5):
  * the relay's address for a service and workspace, as the provider adapter's base, and the installation's credentials
  * as the adapter's API key (the relay takes them as `x-api-key` or a bearer). Registers at the relay on first use.
  */
@@ -78,7 +78,7 @@ export async function houseAiServed(house: HouseAi | null | undefined): Promise<
 export const HOUSE_AI_CREDENTIAL = "house";
 export const HOUSE_AI_MODEL = "deepseek-flash";
 /** What the line under the reply calls it when no language is known ("Answered with …", `postStandInLine`); the apps say it in the reader's words (`houseAi.via`). */
-export const HOUSE_AI_LABEL = "DougBot's reserve AI";
+export const HOUSE_AI_LABEL = "TALOS's reserve AI";
 
 /** The agent as the house AI thinks for it: the API brain, the house model, the house key. */
 export const houseThinker = <T extends Agent>(agent: T): T => ({
@@ -168,7 +168,7 @@ async function listPrice(media: HouseAi["media"]) {
 }
 
 /**
- * A server on DougBot's wallet relay never charges (docs/adr/doug-0135-doug-wallet.md §8.5): the relay charged the
+ * A server on TALOS's wallet relay never charges (docs/adr/doug-0135-doug-wallet.md §8.5): the relay charged the
  * call. Its row still counts toward the workspace's monthly limit, with the credits the price list says for the
  * month's tokens, as the wallet service prices them: whole credits, the fraction carried to the next call, so the
  * month's sum is what its tokens cost. A row stays unpriced (`chargedAt` null) while the price list can't be read, and

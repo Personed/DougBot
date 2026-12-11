@@ -7,8 +7,8 @@ import {
   MailAuthError,
   MailError,
   type RateLimiter,
-} from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+} from "@talos/adapters";
+import type { Database } from "@talos/db";
 import {
   authenticateComposioRelay,
   type ComposioRelayDeps,
@@ -24,8 +24,8 @@ import {
   relayGetAccount,
   relayListTools,
   relayRequestAllowed,
-} from "@dougbot/engine/composio-relay";
-import { NotFoundError, ValidationError } from "@dougbot/engine/errors";
+} from "@talos/engine/composio-relay";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { requestLimitIp } from "../http/client-ip";
@@ -40,7 +40,7 @@ const MAX_BODY_BYTES = 2 * 1024 * 1024;
 
 export interface ComposioRelayRouteDeps {
   db: Database;
-  /** DougBot's own Composio client (`COMPOSIO_API_KEY`). */
+  /** TALOS's own Composio client (`COMPOSIO_API_KEY`). */
   client: ComposioClient;
   rateLimiter: RateLimiter;
   keyWrappers: () => KeyWrapper[];
@@ -52,7 +52,7 @@ export interface ComposioRelayRouteDeps {
 type Vars = { Variables: { installation: RelayInstallation } };
 
 /**
- * DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md), mounted at `/api/composio-relay/v1` only
+ * TALOS's connector relay (docs/adr/doug-0072-connectors-via-talos.md), mounted at `/api/composio-relay/v1` only
  * on a server with `COMPOSIO_RELAY_SERVE` and its own `COMPOSIO_API_KEY`. Server to server, JSON only, no session or
  * CSRF: installations register on their own and then call with `Authorization: Bearer <instanceId>.<secret>`. Each
  * route is one method of the Composio client, answered with the same shape; refusals use the API's error shape, whose
@@ -90,14 +90,10 @@ export function composioRelayRoutes(deps: ComposioRelayRouteDeps) {
   });
 
   app.use("*", async (c, next) => {
-    const who = await authenticateComposioRelay(
-      db,
-      c.req.header("authorization"),
-      c.req.header("x-dougbot-public-url"),
-    );
+    const who = await authenticateComposioRelay(db, c.req.header("authorization"), c.req.header("x-talos-public-url"));
     if (who === "unauthorized") return apiError(c, 401, "unauthorized", "Unknown installation or wrong secret");
     if (who === "blocked")
-      return apiError(c, 403, "blocked", "This installation is cut off from DougBot's connector relay");
+      return apiError(c, 403, "blocked", "This installation is cut off from TALOS's connector relay");
     c.set("installation", who);
     try {
       await relayRequestAllowed(relay, who);
@@ -159,13 +155,13 @@ function refusal(c: Context, error: unknown, installation: RelayInstallation, lo
   if (error instanceof ComposioActionError) {
     return apiError(c, 422, "action_failed", error.message, { retryable: error.retryable });
   }
-  // DougBot's own project: a key refused or a cap of ours is never the installation's to fix.
+  // TALOS's own project: a key refused or a cap of ours is never the installation's to fix.
   if (error instanceof ComposioKeyError || error instanceof ComposioLimitError) {
-    log?.error("connector relay: Composio refused DougBot's project", {
+    log?.error("connector relay: Composio refused TALOS's project", {
       instanceId: installation.id,
       error: error.message,
     });
-    return apiError(c, 503, "upstream_failed", "DougBot's connector relay can't reach its apps right now", {
+    return apiError(c, 503, "upstream_failed", "TALOS's connector relay can't reach its apps right now", {
       retryable: true,
     });
   }

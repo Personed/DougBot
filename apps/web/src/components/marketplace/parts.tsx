@@ -1,6 +1,6 @@
-import type { MarketplaceBotView, MarketplaceSkillView } from "@dougbot/client";
-import { useDeleteMarketplaceListing, useSendMarketplaceToFeed } from "@dougbot/client";
-import { Button, Chip, Dialog, DialogFooter } from "@dougbot/ui";
+import type { MarketplaceBotView, MarketplaceSkillView } from "@talos/client";
+import { useDeleteMarketplaceListing, useSendMarketplaceToFeed } from "@talos/client";
+import { Button, Chip, Dialog, DialogFooter } from "@talos/ui";
 import { useState } from "react";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";
@@ -22,7 +22,7 @@ export function SourceChip({ item }: { item: MarketplaceBotView | MarketplaceSki
 }
 
 /**
- * A listing of this workspace on its way to every DougBot server (docs/adr/doug-0151-marketplace-feed.md): where its
+ * A listing of this workspace on its way to every TALOS server (docs/adr/doug-0151-marketplace-feed.md): where its
  * review stands and the button that sends it, or its newer version.
  */
 export function FeedSend({ item }: { item: MarketplaceBotView | MarketplaceSkillView }) {

@@ -1,4 +1,4 @@
-import type { ComposerDictation } from "@dougbot/ui";
+import type { ComposerDictation } from "@talos/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

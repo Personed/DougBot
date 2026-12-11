@@ -15,7 +15,7 @@ export interface ServerWindowEntry<W extends ServerWindowLike = BrowserWindow> {
   readonly webContentsId: number;
   /** `main:<webContentsId>` (shared/commands.ts `mainLabelFor`). */
   readonly label: string;
-  /** The origin of the server this window is on (`https://dougbot.app`, `http://127.0.0.1:4310`). */
+  /** The origin of the server this window is on (`https://talos.app`, `http://127.0.0.1:4310`). */
   serverOrigin: string;
   /** The session partition its pages load in: `""` for the default session (sessions.ts `partitionFor`). */
   partition: string;

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFileArtifact, sendForReview } from "@dougbot/engine";
+import { createFileArtifact, sendForReview } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /** A reviewed version's edit as a multi-track timeline over HTTP (`video-timeline.ts` in the engine). */

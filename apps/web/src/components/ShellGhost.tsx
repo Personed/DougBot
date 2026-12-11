@@ -5,9 +5,9 @@
  * thins into this, and the workspace takes its places without a jump (`ghostOnScreen`, `.shell[data-arrives]`). One
  * Doug per opening, not two, and nothing moves while it waits but three passes of the skeletons' sheen.
  */
-import { labShape, useMe } from "@dougbot/client/boot";
-import { membershipIn } from "@dougbot/client/lib/guards";
-import { Skeleton, SkeletonGroup } from "@dougbot/ui/boot";
+import { labShape, useMe } from "@talos/client/boot";
+import { membershipIn } from "@talos/client/lib/guards";
+import { Skeleton, SkeletonGroup } from "@talos/ui/boot";
 import { useParams } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";

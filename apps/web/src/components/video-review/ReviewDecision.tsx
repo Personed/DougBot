@@ -1,5 +1,5 @@
-import type { ReviewDecisionView } from "@dougbot/client/lib/review-decision";
-import { Button, Icon, Popover } from "@dougbot/ui";
+import type { ReviewDecisionView } from "@talos/client/lib/review-decision";
+import { Button, Icon, Popover } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { copyText } from "@/lib/context-menu";
 import { useReviewWords } from "./words";

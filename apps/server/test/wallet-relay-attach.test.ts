@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from "bun:test";
-import { WalletRelayIdentityError } from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { createLocalKeyWrapper, walletRelayCredentials } from "@dougbot/engine";
-import type { DougBotModule } from "@dougbot/modules";
+import { WalletRelayIdentityError } from "@talos/adapters";
+import { testConfig } from "@talos/config";
+import { createTestDatabase } from "@talos/db/testing";
+import { createLocalKeyWrapper, walletRelayCredentials } from "@talos/engine";
+import type { TALOSModule } from "@talos/modules";
 import { createLogger } from "../src/logger";
 import { installationKeyWrappers } from "../src/start";
 
-// `main.ts wallet-relay-attach` seals the identity DougBot's operator gave with the key wrappers the server builds at
+// `main.ts wallet-relay-attach` seals the identity TALOS's operator gave with the key wrappers the server builds at
 // start (docs/adr/doug-0135-doug-wallet.md §5): a module's own included, or the server couldn't open it.
 
 const closers: (() => Promise<void>)[] = [];
@@ -15,10 +15,10 @@ afterEach(async () => {
   while (closers.length > 0) await closers.pop()?.();
 });
 
-const RELAY = "https://dougbot.app/api/wallet-relay/v1";
+const RELAY = "https://talos.app/api/wallet-relay/v1";
 
 /** A module that wraps keys its own way: a key of its own under an id of its own, the older local one kept. */
-function keyModule(): { module: DougBotModule; id: string } {
+function keyModule(): { module: TALOSModule; id: string } {
   const inner = createLocalKeyWrapper("a-module-kms-stand-in-".padEnd(48, "k"));
   const id = "module-kms:v1";
   return {

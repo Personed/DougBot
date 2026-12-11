@@ -1,17 +1,17 @@
 # doug-0158: Claude and Gemini as a way into the agents
 
-Status: accepted, 2026-12-08. This instance's own. Evolves ADR 0119 (DougBot as an MCP server); builds on doug-0091
+Status: accepted, 2026-12-08. This instance's own. Evolves ADR 0119 (TALOS as an MCP server); builds on doug-0091
 (steer like the lab: `busyMessageMode`), ADR 0128 (task manager and stopping a run) and doug-0036 (Drive).
 
 ## Context
 
 - People already spend their day in Claude (claude.ai, Claude Desktop, Claude Code) or Gemini (gemini.google.com,
-  Gemini CLI). ADR 0119 let those apps reach DougBot at `/mcp`, but only to send a task (`send_to_agent`), wait for its
+  Gemini CLI). ADR 0119 let those apps reach TALOS at `/mcp`, but only to send a task (`send_to_agent`), wait for its
   reply and read conversations. Once work was running, the app could neither see what the agent was doing, nor add an
   instruction to it, nor stop it; it could not put work on the task board or read the files the agents made.
 - `send_to_agent`'s `still_running` answer carried `activity: null`: an app polling a long task said "still working"
   and nothing else.
-- Gemini's connector returns to Google's own hosts, which DougBot didn't know as a brand: its consent page showed a
+- Gemini's connector returns to Google's own hosts, which TALOS didn't know as a brand: its consent page showed a
   bare host and the name "Gemini" on any address wasn't flagged as borrowed.
 - The connect dialog listed the chat apps by worldwide use (ChatGPT first). Claude Desktop without the custom connector
   (older builds, some company plans) had no guide.
@@ -59,8 +59,8 @@ and `steering.ts`. Only the server sets it: the apps' post schema takes no `meta
 
 ### 4. Resources and prompts
 
-- Two resources, JSON, read-only: `dougbot://agents` (handle, role, presence, working, `can_message`) and
-  `dougbot://channels` (visibility, membership). Names, roles and topics are under `untrusted_text`, with the notice
+- Two resources, JSON, read-only: `talos://agents` (handle, role, presence, working, `can_message`) and
+  `talos://channels` (visibility, membership). Names, roles and topics are under `untrusted_text`, with the notice
   first, as the tools say it.
 - Two prompts: `ask_bot(agent, instruction)`, listed only with `write`, writes the request that calls `send_to_agent`
   and waits; `daily_briefing` the one that reads recent tasks, the board and new files. Neither runs anything: the

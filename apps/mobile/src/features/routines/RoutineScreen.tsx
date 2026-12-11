@@ -10,15 +10,15 @@ import {
   useRoutines,
   useRuleDescribe,
   useSetRoutineBrain,
-} from "@dougbot/client";
-import { ownActionName, routineVaultKey, splitOwnActions } from "@dougbot/client/lib/approval-words";
-import { modelInput, modelRows } from "@dougbot/client/lib/brain-picker";
-import { formatTokensShort, formatUsd, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { planLabel } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { brainPlan } from "@dougbot/client/lib/plans";
-import { apiModelName, isAuto } from "@dougbot/client/lib/providers";
+} from "@talos/client";
+import { ownActionName, routineVaultKey, splitOwnActions } from "@talos/client/lib/approval-words";
+import { modelInput, modelRows } from "@talos/client/lib/brain-picker";
+import { formatTokensShort, formatUsd, whenAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { planLabel } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { brainPlan } from "@talos/client/lib/plans";
+import { apiModelName, isAuto } from "@talos/client/lib/providers";
 import {
   busyOnComputer,
   eventWebhook,
@@ -35,8 +35,8 @@ import {
   stopWordsKey,
   usageParts,
   whereItRuns,
-} from "@dougbot/client/lib/routine-view";
-import { routineBrainSummary } from "@dougbot/client/lib/routines";
+} from "@talos/client/lib/routine-view";
+import { routineBrainSummary } from "@talos/client/lib/routines";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";

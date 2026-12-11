@@ -70,10 +70,10 @@ describe("connected computers helpers (ADR 0036)", () => {
       "curl -fsSL https://app.agentes.chat/api/machines/install.sh | sh",
     );
     expect(allowFolderCommand("/Users/you/Projects/loja-v5", "bento")).toBe(
-      "dougbot-runner folders allow /Users/you/Projects/loja-v5 --agent bento",
+      "talos-runner folders allow /Users/you/Projects/loja-v5 --agent bento",
     );
     expect(allowFolderCommand("/Users/you/Meus Projetos")).toBe(
-      "dougbot-runner folders allow '/Users/you/Meus Projetos'",
+      "talos-runner folders allow '/Users/you/Meus Projetos'",
     );
     expect(shellQuote("it's")).toBe("'it'\\''s'");
     // What a runner says is missing: the command in it, to copy.
@@ -85,7 +85,7 @@ describe("connected computers helpers (ADR 0036)", () => {
   });
 
   test("why a computer can't yet: the runner's code in the person's words; an older runner's own English as it is", async () => {
-    const { ptBR, resources } = await import("@dougbot/i18n");
+    const { ptBR, resources } = await import("@talos/i18n");
     const i18next = (await import("i18next")).default;
     const instance = i18next.createInstance();
     void instance.init({ lng: "pt-BR", fallbackLng: "en", resources, initAsync: false });
@@ -185,8 +185,8 @@ describe("connected computers helpers (ADR 0036)", () => {
   });
 
   test("a tool turned off: its command (sudo in system mode), the app only on a Mac or a PC, a brain's switch by name", () => {
-    expect(toolOnCommand({ mode: "single" }, "browser")).toBe("dougbot-runner tools enable browser");
-    expect(toolOnCommand({ mode: "system" }, "desktop")).toBe("sudo dougbot-runner tools enable desktop");
+    expect(toolOnCommand({ mode: "single" }, "browser")).toBe("talos-runner tools enable browser");
+    expect(toolOnCommand({ mode: "system" }, "desktop")).toBe("sudo talos-runner tools enable desktop");
     expect([allowsInApp("darwin"), allowsInApp("windows"), allowsInApp("linux"), allowsInApp("other")]).toEqual([
       true,
       true,
@@ -600,10 +600,10 @@ describe("one click where a tool is off (ADR 0036 §8)", () => {
   test("Prefiro no Terminal: the same switches as one command, only for who turns them on, where there may be no app", () => {
     const linux: Pick<Machine, "mode" | "os"> = { mode: "single", os: "linux" };
     expect(oneClickTerminal(linux, { kind: "allow" }, ["desktop", "commands"])).toBe(
-      "dougbot-runner tools enable desktop && dougbot-runner tools enable commands",
+      "talos-runner tools enable desktop && talos-runner tools enable commands",
     );
     expect(oneClickTerminal({ ...linux, mode: "system" }, { kind: "allow" }, ["browser"])).toBe(
-      "sudo dougbot-runner tools enable browser",
+      "sudo talos-runner tools enable browser",
     );
     expect(oneClickTerminal({ ...linux, os: "darwin" }, { kind: "allow" }, ["browser"])).toBeNull();
     expect(oneClickTerminal(linux, { kind: "ask", ownerId: "u-bia", ownerName: "Bia" }, ["browser"])).toBeNull();

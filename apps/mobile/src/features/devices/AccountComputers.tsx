@@ -1,5 +1,5 @@
-import { useAccountMachines, useLinkMachine } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useAccountMachines, useLinkMachine } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import { Button, GroupedFooter, GroupedHeader, GroupedList, GroupedRow, useToast } from "@/ui";

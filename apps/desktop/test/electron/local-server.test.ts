@@ -21,7 +21,7 @@ import * as f from "../../electron/main/server-folder";
 
 let root = "";
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "dougbot-here-"));
+  root = mkdtempSync(join(tmpdir(), "talos-here-"));
 });
 afterEach(() => {
   configurePaths(null);
@@ -93,7 +93,7 @@ describe("a new folder", () => {
     expect(f.envGet(env, "AGENTES_SECRET")?.length).toBe(64);
     expect(key.length).toBeGreaterThanOrEqual(43);
     expect(key).toMatch(/^[A-Za-z0-9_-]+$/);
-    expect(env.startsWith("# DougBot on this computer")).toBe(true);
+    expect(env.startsWith("# TALOS on this computer")).toBe(true);
     if (process.platform !== "win32") {
       expect(statSync(dir.path).mode & 0o777).toBe(0o700);
       for (const file of [dir.ownerKey(), dir.hostToken(), dir.env()]) expect(statSync(file).mode & 0o777).toBe(0o600);
@@ -276,7 +276,7 @@ describe("what to do after the server exits", () => {
       "https://mac.tail1234.ts.net",
     );
     expect(moved.toString()).toBe("https://mac.tail1234.ts.net/org/o-1?x=1#top");
-    const other = new URL("https://dougbot.app/x");
+    const other = new URL("https://talos.app/x");
     expect(ls.movedPage(other, "http://127.0.0.1:4310", "https://mac.tail1234.ts.net")).toBe(other);
   });
 });
@@ -373,7 +373,7 @@ describe("erase and start over", () => {
   });
 
   test("an erased folder is named with the day and a number when that name is taken", () => {
-    const first = "/home/ana/DougBot erased 2026-11-14";
+    const first = "/home/ana/TALOS erased 2026-11-14";
     expect(f.erasedFolder("/home/ana", "2026-11-14", () => false)).toBe(first);
     expect(f.erasedFolder("/home/ana", "2026-11-14", (p) => p === first)).toBe(`${first} 2`);
     expect(f.erasedFolder("/home/ana", "2026-11-14", (p) => p === first || p === `${first} 2`)).toBe(`${first} 3`);
@@ -385,15 +385,15 @@ describe("erase and start over", () => {
     mkdirSync(join(data, "db"), { recursive: true });
     writeFileSync(join(data, "owner-key"), "k");
     const to = f.moveAway(data, root, "2026-11-14");
-    expect(to).toBe(join(root, "DougBot erased 2026-11-14"));
+    expect(to).toBe(join(root, "TALOS erased 2026-11-14"));
     expect(existsSync(data)).toBe(false);
     expect(readFileSync(join(to, "owner-key"), "utf8")).toBe("k");
     mkdirSync(data);
-    expect(f.moveAway(data, root, "2026-11-14")).toBe(join(root, "DougBot erased 2026-11-14 2"));
+    expect(f.moveAway(data, root, "2026-11-14")).toBe(join(root, "TALOS erased 2026-11-14 2"));
     expect(readFileSync(join(to, "owner-key"), "utf8")).toBe("k");
     // A folder that isn't there doesn't move, and no name is made for it.
     expect(() => f.moveAway(data, root, "2026-11-15")).toThrow();
-    expect(existsSync(join(root, "DougBot erased 2026-11-15"))).toBe(false);
+    expect(existsSync(join(root, "TALOS erased 2026-11-15"))).toBe(false);
   });
 
   test("it stops first and cleans up only once the folder moved", async () => {
@@ -402,11 +402,11 @@ describe("erase and start over", () => {
       () => void steps.push("stop"),
       () => {
         steps.push("move");
-        return { ok: true as const, to: "/home/ana/DougBot erased 2026-11-14" };
+        return { ok: true as const, to: "/home/ana/TALOS erased 2026-11-14" };
       },
       () => void steps.push("clean up"),
     );
-    expect(done).toEqual({ ok: true, to: "/home/ana/DougBot erased 2026-11-14" });
+    expect(done).toEqual({ ok: true, to: "/home/ana/TALOS erased 2026-11-14" });
     expect(steps).toEqual(["stop", "move", "clean up"]);
     steps.length = 0;
     const failed = await f.eraseInOrder(

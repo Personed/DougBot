@@ -1,5 +1,5 @@
-import type { AccessTool, Agent } from "@dougbot/client";
-import { keys, useAgents, useCatalog, useConnections, useCustomServers } from "@dougbot/client";
+import type { AccessTool, Agent } from "@talos/client";
+import { keys, useAgents, useCatalog, useConnections, useCustomServers } from "@talos/client";
 import {
   type AccessResource,
   asksAt,
@@ -10,14 +10,14 @@ import {
   resourcesOf,
   saveLevels,
   toolsAt,
-} from "@dougbot/client/lib/access-levels";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { type ConnectedItem, connectedItems, itemName } from "@dougbot/client/lib/connected";
-import type { agentGrammar } from "@dougbot/client/lib/grammar";
-import { addsConnectors, can, makesAgents } from "@dougbot/client/lib/permissions";
-import { builtinToolText } from "@dougbot/client/lib/scopes";
-import { labelIsName } from "@dougbot/client/lib/tool-labels";
-import { partsOf, toolName } from "@dougbot/client/lib/tool-review";
+} from "@talos/client/lib/access-levels";
+import { managesAgent } from "@talos/client/lib/audience";
+import { type ConnectedItem, connectedItems, itemName } from "@talos/client/lib/connected";
+import type { agentGrammar } from "@talos/client/lib/grammar";
+import { addsConnectors, can, makesAgents } from "@talos/client/lib/permissions";
+import { builtinToolText } from "@talos/client/lib/scopes";
+import { labelIsName } from "@talos/client/lib/tool-labels";
+import { partsOf, toolName } from "@talos/client/lib/tool-review";
 import {
   type AgentAppearance,
   Button,
@@ -31,7 +31,7 @@ import {
   type IconName,
   InfoHint,
   Segmented,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

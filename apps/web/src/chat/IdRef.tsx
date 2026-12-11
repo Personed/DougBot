@@ -1,5 +1,5 @@
-import { useIdRef } from "@dougbot/client";
-import { Icon } from "@dougbot/ui";
+import { useIdRef } from "@talos/client";
+import { Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { FilePill } from "@/chat/FileRef";

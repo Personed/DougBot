@@ -1,6 +1,6 @@
 # Beta fechado: convidar um testador
 
-Cada testador é um cliente: uma stack só dele em `<slug>.dougbot.app`, com o Time Doug, a IA da casa até
+Cada testador é um cliente: uma stack só dele em `<slug>.talos.app`, com o Time Doug, a IA da casa até
 um teto por mês e o caminho para conectar a própria IA (docs/adr/doug-0035-beta.md).
 
 ## Uma vez por máquina
@@ -12,7 +12,7 @@ DOUG_CHAVE_DA_CASA=sk-ant-...        # a chave Claude da Zim para o beta
 DOUG_TETO_DA_CASA_USD=20             # quanto cada testador pode gastar dela por mês
 ```
 
-E os pré-requisitos do README: DNS `*.dougbot.app`, proxy externo ligado, regra de sudo.
+E os pré-requisitos do README: DNS `*.talos.app`, proxy externo ligado, regra de sudo.
 
 ## Para cada convite
 
@@ -24,11 +24,11 @@ E os pré-requisitos do README: DNS `*.dougbot.app`, proxy externo ligado, regra
 
 ## O e-mail
 
-Assunto: **Seu DougBot está pronto (beta fechado)**
+Assunto: **Seu TALOS está pronto (beta fechado)**
 
 > Oi, {nome}!
 >
-> Você entrou no beta fechado do DougBot. Separamos um servidor só seu, com o Time Doug já dentro:
+> Você entrou no beta fechado do TALOS. Separamos um servidor só seu, com o Time Doug já dentro:
 > o Doug, que coordena, e os agentes de design, vídeo, tráfego e social media.
 >
 > **1. Entre (leva 1 minuto):** {link do dono}
@@ -41,12 +41,12 @@ Assunto: **Seu DougBot está pronto (beta fechado)**
 > dá para ligar a sua conta do Claude ou do ChatGPT, ou uma chave de API. Com ela o time não tem limite
 > de uso do beta.
 >
-> **4. No Mac e no celular:** baixe o app em https://dougbot.app/download e entre com o mesmo e-mail.
+> **4. No Mac e no celular:** baixe o app em https://talos.app/download e entre com o mesmo e-mail.
 >
 > Convide o seu time em Pessoas › Convidar. Qualquer dúvida, é só responder este e-mail ou chamar o Doug
 > dentro do app.
 >
-> Equipe DougBot
+> Equipe TALOS
 
 ## Acompanhar
 

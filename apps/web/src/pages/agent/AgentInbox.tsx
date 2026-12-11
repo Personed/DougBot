@@ -1,4 +1,4 @@
-import type { Agent, AgentInboxItem } from "@dougbot/client";
+import type { Agent, AgentInboxItem } from "@talos/client";
 import {
   ApiError,
   useAgentInbox,
@@ -6,8 +6,8 @@ import {
   useAgentInboxMessage,
   useAgentInboxMessages,
   useApi,
-} from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
+} from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
 import {
   Alert,
   Button,
@@ -23,7 +23,7 @@ import {
   List,
   ListRow,
   SearchInput,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

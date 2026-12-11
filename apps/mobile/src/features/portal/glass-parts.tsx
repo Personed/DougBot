@@ -155,7 +155,7 @@ export const ProgressRing = memo(function ProgressRing({ share, size = 46 }: { s
             cx={size / 2}
             cy={size / 2}
             r={r}
-            stroke={scheme === "dark" ? "#9CFA05" : "#7FD800"}
+            stroke={scheme === "dark" ? "#D97706" : "#d8a100"}
             strokeWidth={stroke}
             strokeLinecap="round"
             fill="none"

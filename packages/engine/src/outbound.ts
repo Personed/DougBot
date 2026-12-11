@@ -5,8 +5,8 @@ import {
   outboundUrlProblem,
   urlCopiesPrivateText,
   urlsIn,
-} from "@dougbot/adapters";
-import { and, desc, eq, gt, inArray, isNull, not, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, desc, eq, gt, inArray, isNull, not, or, schema, sql } from "@talos/db";
 import { PLACE_SEARCH_TOOL } from "./places";
 import type { ToolContext, ToolOutput } from "./tools/types";
 import { IMAGE_SEARCH_TOOL, WEB_CRAWL_TOOL, WEB_FETCH_TOOL, WEB_MAP_TOOL, WEB_SEARCH_TOOL } from "./web-tools";

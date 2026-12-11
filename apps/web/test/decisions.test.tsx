@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, setSystemTime, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AppNotification } from "@dougbot/client";
+import type { AppNotification } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ideaHeadline } from "../src/pages/Decisions";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, fakePortalOf, ORG_ID, seedState } from "./fake-api";

@@ -4,8 +4,8 @@ import {
   COMPUTER_SKILLS_PROTOCOL,
   type ComputerSkillCli,
   isComputerSkillFolder,
-} from "@dougbot/adapters";
-import { and, eq, inArray, isNull, ne, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, inArray, isNull, ne, schema } from "@talos/db";
 import { type ErrorParams, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { type MachineCaller, MachineRequestError } from "./machine-hub";
 import { getMachine, MachineOfflineError, type MachineRow } from "./machines";

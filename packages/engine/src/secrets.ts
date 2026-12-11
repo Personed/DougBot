@@ -1,20 +1,6 @@
-import type { PubSub, SecretRequest } from "@dougbot/adapters";
-import { parseSecretBox, SECRET_NAME, type SecretTarget, SITE_SECRET_TTL_MS, secretAad } from "@dougbot/adapters";
-import {
-  and,
-  type Database,
-  desc,
-  type Executor,
-  eq,
-  gt,
-  isNotNull,
-  isNull,
-  lt,
-  ne,
-  or,
-  schema,
-  sql,
-} from "@dougbot/db";
+import type { PubSub, SecretRequest } from "@talos/adapters";
+import { parseSecretBox, SECRET_NAME, type SecretTarget, SITE_SECRET_TTL_MS, secretAad } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, gt, isNotNull, isNull, lt, ne, or, schema, sql } from "@talos/db";
 import { getAgentCached } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

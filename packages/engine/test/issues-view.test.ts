@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, type Database, eq, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { and, type Database, eq, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   createOrganization,
   ForbiddenError,

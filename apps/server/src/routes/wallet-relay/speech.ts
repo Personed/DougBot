@@ -13,9 +13,9 @@ import {
   VOICE_OUT_NANO_USD_PER_CHAR,
   type VoiceOut,
   type VoiceOutModel,
-} from "@dougbot/adapters";
-import { WALLET_SPEECH_MAX_TERMS } from "@dougbot/engine/speech-settings";
-import { VOICE_MAX_BYTES } from "@dougbot/engine/voice";
+} from "@talos/adapters";
+import { WALLET_SPEECH_MAX_TERMS } from "@talos/engine/speech-settings";
+import { VOICE_MAX_BYTES } from "@talos/engine/voice";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import {
@@ -278,7 +278,7 @@ export function walletRelaySpeechRoutes(deps: WalletRelayDeps) {
             durationMs: Math.round(seconds * 1000),
           },
           // One engine at a time: the next only when one failed or refused the recording. Never two at once, which
-          // DougBot would pay both of while the wallet pays the one that answered.
+          // TALOS would pay both of while the wallet pays the one that answered.
           Number.POSITIVE_INFINITY,
         );
       } catch {

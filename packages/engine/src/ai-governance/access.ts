@@ -1,4 +1,4 @@
-import type { Database } from "@dougbot/db";
+import type { Database } from "@talos/db";
 import { ForbiddenError } from "../errors";
 import { canAccessGovernance } from "../guardrails";
 import { can, type Membership, requirePermission } from "../organizations";

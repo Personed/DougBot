@@ -1,4 +1,4 @@
-import { normalizeAppearance } from "@dougbot/tokens/look";
+import { normalizeAppearance } from "@talos/tokens/look";
 import type { ApiRule, BundleNote, BundleTodo } from "../../api/types";
 import {
   cleanUrl,
@@ -22,9 +22,9 @@ import {
  * `EXPORT_PROMPT`. Read like any other source: nothing in it is trusted.
  */
 
-const FORMAT = "dougbot.bundle";
+const FORMAT = "talos.bundle";
 const LEGACY_FORMAT = "agenteschat.bundle";
-const OWN_APPS = new Set(["dougbot", "agenteschat"]);
+const OWN_APPS = new Set(["talos", "agenteschat"]);
 const isBundleFormat = (format: unknown) => format === FORMAT || format === LEGACY_FORMAT;
 const NOTE_KINDS: BundleNote["kind"][] = ["fact", "preference", "decision", "note", "lesson"];
 const TODO_KINDS: BundleTodo["kind"][] = ["connection", "app", "secret", "model", "file"];
@@ -52,11 +52,11 @@ const LEFT_OUT_KINDS = new Set<string>([
  * Viktor…): paste it there and bring back the file it writes, or the JSON it
  * replies with.
  */
-export const EXPORT_PROMPT = `Please export everything I set up with you, so I can move it to DougBot (a workspace where people and AI agents work together).
+export const EXPORT_PROMPT = `Please export everything I set up with you, so I can move it to TALOS (a workspace where people and AI agents work together).
 
 Export all of my agents in this one file, not only the one I'm talking to now: every agent, bot or assistant in my account or workspace, each with its own instructions, skills and scheduled tasks. List them all first and read each one's setup with the tools you have, then write the file.
 
-Write one JSON file named dougbot-export.json and give it to me to download. If you can't make files, reply with the JSON in a single \`\`\`json code block and nothing else.
+Write one JSON file named talos-export.json and give it to me to download. If you can't make files, reply with the JSON in a single \`\`\`json code block and nothing else.
 
 Use exactly this shape:
 

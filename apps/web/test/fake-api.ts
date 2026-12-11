@@ -122,21 +122,21 @@ import type {
   UsageQueue,
   WorkspaceGuardrailsConfig,
   WorkspaceLimits,
-} from "@dougbot/client";
-import { ApiError, type MachineMcpsView, withToggle } from "@dougbot/client";
-import { moveInGroups } from "@dougbot/client/lib/agent-groups";
-import { answersOthers, audienceOf, listsAllAgents } from "@dougbot/client/lib/audience";
-import type { ChatPrefs } from "@dougbot/client/lib/chat-look";
-import { DOUG_TEMPLATE } from "@dougbot/client/lib/doug-team";
-import { ISSUES_VIEW_DEFAULT } from "@dougbot/client/lib/issues-view";
-import { freeHandle, takenHandles } from "@dougbot/client/lib/new-agent";
-import { stepIndex } from "@dougbot/client/lib/onboarding";
-import type { PlanModel } from "@dougbot/client/lib/plans";
-import { type LodiPrefs, lodiPrefsOf } from "@dougbot/client/lib/right-hand-prefs";
-import { grants, rowMax, SUMMARY_ORDER, withRowHolders } from "@dougbot/client/lib/roles";
-import { sidebarItemOrder, sidebarSections } from "@dougbot/client/lib/sidebar-items";
-import { type UnreadThreads, unreadThreadsOf } from "@dougbot/client/lib/unread";
-import { driveFolder, isSecretFile } from "@dougbot/ui/names";
+} from "@talos/client";
+import { ApiError, type MachineMcpsView, withToggle } from "@talos/client";
+import { moveInGroups } from "@talos/client/lib/agent-groups";
+import { answersOthers, audienceOf, listsAllAgents } from "@talos/client/lib/audience";
+import type { ChatPrefs } from "@talos/client/lib/chat-look";
+import { DOUG_TEMPLATE } from "@talos/client/lib/doug-team";
+import { ISSUES_VIEW_DEFAULT } from "@talos/client/lib/issues-view";
+import { freeHandle, takenHandles } from "@talos/client/lib/new-agent";
+import { stepIndex } from "@talos/client/lib/onboarding";
+import type { PlanModel } from "@talos/client/lib/plans";
+import { type LodiPrefs, lodiPrefsOf } from "@talos/client/lib/right-hand-prefs";
+import { grants, rowMax, SUMMARY_ORDER, withRowHolders } from "@talos/client/lib/roles";
+import { sidebarItemOrder, sidebarSections } from "@talos/client/lib/sidebar-items";
+import { type UnreadThreads, unreadThreadsOf } from "@talos/client/lib/unread";
+import { driveFolder, isSecretFile } from "@talos/ui/names";
 import { createFakeAccess } from "./fakes/access";
 import { createFakeApps, type FakeApps } from "./fakes/apps";
 import { createMockArtifacts } from "./fakes/artifacts";
@@ -519,7 +519,7 @@ export interface FakeState {
   bugInviteToken?: string;
   /** `system.jev`: the installation's Jev key; unset = I'm not its owner on a self-hosted server (null). */
   jev?: JevKey;
-  /** DougBot's consent page: this account's courtesy week of Jev (null where the site doesn't run the relay). */
+  /** TALOS's consent page: this account's courtesy week of Jev (null where the site doesn't run the relay). */
   jevCourtesy?: JevCourtesy | null;
   /**
    * What TypeSafe says of a key `system.saveJev` checks: refused (422, nothing kept) or out of credit; else it works.
@@ -1845,7 +1845,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       startJevTrial: async (redirect) => {
         log("system.startJevTrial", redirect);
         if (!state.jev?.trialOffered) throw new ApiError(404, "not_found", "Not found");
-        return { url: "https://dougbot.app/jev-cortesia?state=fake" };
+        return { url: "https://talos.app/jev-cortesia?state=fake" };
       },
       stopJevTrial: async () => {
         log("system.stopJevTrial");
@@ -2586,19 +2586,19 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.instinct = { ...now, ...input };
         return structuredClone({ purchaseLimitCents: null, ...state.instinct });
       },
-      xReplies: async () => structuredClone(state.xReplies ?? { agent: null, handles: ["dougbotapp"], canSetUp: true }),
+      xReplies: async () => structuredClone(state.xReplies ?? { agent: null, handles: ["talosapp"], canSetUp: true }),
       setUpXReplies: async (orgId) => {
         log("orgs.setUpXReplies", orgId);
         state.xReplies = {
           agent: { id: "agent-x", name: "X", handle: "x-agent" },
-          handles: ["dougbotapp"],
+          handles: ["talosapp"],
           canSetUp: true,
         };
         return structuredClone(state.xReplies);
       },
       turnOffXReplies: async (orgId) => {
         log("orgs.turnOffXReplies", orgId);
-        state.xReplies = { agent: null, handles: ["dougbotapp"], canSetUp: true };
+        state.xReplies = { agent: null, handles: ["talosapp"], canSetUp: true };
         return structuredClone(state.xReplies);
       },
       commonInstructions: async () => structuredClone(state.commonInstructions ?? { instructions: "", canEdit: true }),

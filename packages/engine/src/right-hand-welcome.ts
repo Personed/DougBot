@@ -1,5 +1,5 @@
-import { and, type Database, type Executor, eq, gt, ne, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n/server";
+import { and, type Database, type Executor, eq, gt, ne, schema, sql } from "@talos/db";
+import { serverText } from "@talos/i18n/server";
 import { personAgentDmKey } from "./dms";
 import type { JobDeps } from "./jobs";
 import { enqueue } from "./outbox";

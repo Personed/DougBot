@@ -1,4 +1,4 @@
-import { InfoHint } from "@dougbot/ui";
+import { InfoHint } from "@talos/ui";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 

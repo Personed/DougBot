@@ -1,4 +1,4 @@
-import { safeRedirect } from "@dougbot/client/lib/guards";
+import { safeRedirect } from "@talos/client/lib/guards";
 import { STORAGE_KEYS, sessionStore } from "@/lib/storage";
 
 /**

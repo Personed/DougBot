@@ -350,9 +350,9 @@ describe("domain policy", () => {
   });
 
   test("allowlist fails closed", () => {
-    const policy = { mode: "allowlist" as const, list: ["dougbot.app", "*.google.com"] };
-    expect(checkDomainPolicy(["https://dougbot.app", "https://docs.google.com/x"], policy).allowed).toBe(true);
-    expect(checkDomainPolicy(["https://www.dougbot.app"], policy).allowed).toBe(true);
+    const policy = { mode: "allowlist" as const, list: ["talos.app", "*.google.com"] };
+    expect(checkDomainPolicy(["https://talos.app", "https://docs.google.com/x"], policy).allowed).toBe(true);
+    expect(checkDomainPolicy(["https://www.talos.app"], policy).allowed).toBe(true);
     expect(checkDomainPolicy(["https://google.com"], policy)).toMatchObject({
       allowed: false,
       blockedDomain: "google.com",
@@ -362,7 +362,7 @@ describe("domain policy", () => {
     expect(checkDomainPolicy(["http://[::"], policy).allowed).toBe(false);
     expect(checkDomainPolicy(["about:blank"], policy).allowed).toBe(true);
     expect(checkDomainPolicy(["localhost:3000/x"], { mode: "allowlist", list: ["localhost"] }).allowed).toBe(true);
-    const empty = checkDomainPolicy(["https://dougbot.app"], { mode: "allowlist", list: [] });
+    const empty = checkDomainPolicy(["https://talos.app"], { mode: "allowlist", list: [] });
     expect(empty).toMatchObject({ allowed: false, reason: "no domain is allowed yet" });
   });
 });

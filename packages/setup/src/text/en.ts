@@ -32,7 +32,7 @@ export const en = {
     value: (message: string) => `${message}. Run with --help for the options.`,
     unexpected: (message: string) => `${message}. Run with --help for the options.`,
     lang: "--lang is pt or en.",
-    langEnv: "DOUGBOT_LANG is pt or en.",
+    langEnv: "TALOS_LANG is pt or en.",
     network: "--network is tailscale, domain or local.",
     email: "--email is skip, smtp or api.",
     computer: "--computer is yes or no.",
@@ -52,13 +52,13 @@ export const en = {
     keys: string,
     simpleUser: string,
     requirements: string,
-  ) => `DougBot setup: a self-hosted DougBot with Docker, in the current directory.
+  ) => `TALOS setup: a self-hosted TALOS with Docker, in the current directory.
 
-Usage: curl -fsSL https://dougbot.app/install | sh -s -- [options]
+Usage: curl -fsSL https://talos.app/install | sh -s -- [options]
 
 It asks only for what it needs and fills in only what's missing, so running it again is safe.
 
-  --lang <pt|en>                      The language it speaks. Without it: DOUGBOT_LANG, else this
+  --lang <pt|en>                      The language it speaks. Without it: TALOS_LANG, else this
                                       computer's locale, Portuguese when the locale names none.
   --network <tailscale|domain|local>  How people reach it. local (the default): http://localhost, on
                                       this machine only (on a server, through an SSH tunnel). tailscale:
@@ -84,12 +84,12 @@ It asks only for what it needs and fills in only what's missing, so running it a
                                       every agent as the user ${simpleUser}, without sudo
   --requirements <all|none|list>      What to install there for the agents when missing, without
                                       asking: ${requirements} (default: asked once, yes)
-  --telemetry <on|off>                Send anonymous usage statistics to DougBot (default on)
+  --telemetry <on|off>                Send anonymous usage statistics to TALOS (default on)
   --typesafe-key <key>                TypeSafe key for Jev, or an OpenRouter key (sk-or-…), optional (${keys})
   --owner-claim <sha256>              For a server you set up for someone else: the SHA-256 (64 hex) of
                                       the owner link's token, as OWNER_CLAIM_SHA256. Only
                                       <address>/owner#claim=<token> creates the first account.
-  --invite <code>                     The code of the DougBot invitation this install came from, as
+  --invite <code>                     The code of the TALOS invitation this install came from, as
                                       TELEMETRY_INVITE: the daily usage report carries it, so who
                                       invited you sees this server's counts. Never names or content.
   --operator-port <port>              Turns on the operator API for your own automation: an
@@ -102,8 +102,8 @@ It asks only for what it needs and fills in only what's missing, so running it a
   --json                              No questions. The result as JSON on stdout, progress on stderr
   -h, --help
 
-Every option can come from the environment too: DOUGBOT_SETUP_<OPTION>, like
-DOUGBOT_SETUP_TAILSCALE_KEY=tskey-auth-… Without a terminal, answers are read one per line from
+Every option can come from the environment too: TALOS_SETUP_<OPTION>, like
+TALOS_SETUP_TAILSCALE_KEY=tskey-auth-… Without a terminal, answers are read one per line from
 stdin, and an empty line or the end of the input takes the default.
 
 Guide: ${guide}`,
@@ -114,11 +114,11 @@ Guide: ${guide}`,
       "that's an API access token. Paste an auth key (tskey-auth-…) or an OAuth client secret (tskey-client-…).",
     tailscaleKey:
       "that isn't a Tailscale auth key: one starts with tskey-auth- (or tskey-client- for an OAuth client secret) and has no spaces.",
-    tag: "a tag looks like tag:dougbot.",
-    hostname: "a device name has lowercase letters, digits and dashes, like dougbot.",
+    tag: "a tag looks like tag:talos.",
+    hostname: "a device name has lowercase letters, digits and dashes, like talos.",
     domainTailnet: "a ts.net name comes from Tailscale: choose Tailscale instead.",
     domainAddress: (localChoice: string) =>
-      `an IP address can't get an HTTPS certificate, and DougBot isn't opened without one. Use a domain (a subdomain of one you have works), or stop here (Ctrl-C), run the setup again and choose Tailscale (private HTTPS, no domain needed) or "${localChoice}", which you reach from your computer through an SSH tunnel.`,
+      `an IP address can't get an HTTPS certificate, and TALOS isn't opened without one. Use a domain (a subdomain of one you have works), or stop here (Ctrl-C), run the setup again and choose Tailscale (private HTTPS, no domain needed) or "${localChoice}", which you reach from your computer through an SSH tunnel.`,
     domain: "that isn't a domain name like chat.example.com.",
     smtpUrl:
       "that isn't an SMTP URL like smtps://user:password@smtp.example.com:465 (percent-encode special characters in the user and password).",
@@ -132,8 +132,8 @@ Guide: ${guide}`,
   },
 
   /** The top of a .env the setup creates. */
-  envHeader: (guide: string) => `# DougBot settings, written by its installer (running it again is safe). The guide:
-# ${guide}. DOUGBOT_SECRET encrypts the keys stored in the
+  envHeader: (guide: string) => `# TALOS settings, written by its installer (running it again is safe). The guide:
+# ${guide}. TALOS_SECRET encrypts the keys stored in the
 # database: back it up apart from the database, and never change it.
 `,
 
@@ -147,7 +147,7 @@ Guide: ${guide}`,
       `Generate a new one at ${keys} ("Generate auth key"), then run the setup again with it: --network tailscale --tailscale-key tskey-auth-….`,
     keyMissingError: "Tailscale needs an auth key to add this server to your tailnet.",
     keyMissingFix: (keys: string) =>
-      `Generate one at ${keys} ("Generate auth key") and pass it: --tailscale-key tskey-auth-… (or DOUGBOT_SETUP_TAILSCALE_KEY). In a terminal, the setup also signs in with a link.`,
+      `Generate one at ${keys} ("Generate auth key") and pass it: --tailscale-key tskey-auth-… (or TALOS_SETUP_TAILSCALE_KEY). In a terminal, the setup also signs in with a link.`,
     approvalError: "This server is waiting for approval in your tailnet.",
     approvalFix: (machines: string) =>
       `Open ${machines}, find the server marked "Needs approval", and choose Approve in its … menu. A pre-approved auth key skips this.`,
@@ -191,13 +191,13 @@ Guide: ${guide}`,
     nobodySignedIn: (minutes: string) => `Nobody signed in to Tailscale within ${minutes} minutes.`,
     newLinkFix: "Run the setup again and choose Tailscale: it shows a new link.",
     signedIn: "Signed in to Tailscale",
-    goingOn: (why: string) => `${why} DougBot will start without Tailscale.`,
+    goingOn: (why: string) => `${why} TALOS will start without Tailscale.`,
     laterTitle: "Tailscale is left for later",
     upHere: (url: string, tunnel: string) =>
-      `DougBot is up on this machine only, at ${url}. On a server, open it from your computer through an SSH tunnel:\n$ ${tunnel}`,
-    upBefore: (url: string) => `DougBot is up the way in from before, at ${url}.`,
+      `TALOS is up on this machine only, at ${url}. On a server, open it from your computer through an SSH tunnel:\n$ ${tunnel}`,
+    upBefore: (url: string) => `TALOS is up the way in from before, at ${url}.`,
     again: (command: string) => `To try Tailscale again, run the setup and choose Tailscale:\n$ ${command}`,
-    endsWithout: "DougBot is up, without Tailscale",
+    endsWithout: "TALOS is up, without Tailscale",
     canceledWithout: (command: string) =>
       `To install without Tailscale, run the setup again and choose "This machine only" (--network local):\n$ ${command}`,
     canceledBefore: (command: string) =>
@@ -262,7 +262,7 @@ Guide: ${guide}`,
     anImage: "an image",
     refusedError: (image: string) => `Docker couldn't download ${image}: the registry refused it.`,
     refusedFix: (registry: string) =>
-      `It may be private: sign in with docker login ${registry} (with a token that can read packages), or set DOUGBOT_IMAGE in .env to an image this computer can download. Then run the setup again.`,
+      `It may be private: sign in with docker login ${registry} (with a token that can read packages), or set TALOS_IMAGE in .env to an image this computer can download. Then run the setup again.`,
     found: (engine: string, compose: string) => `Docker ${engine} with Compose ${compose}`,
     runAgain: "Run the setup again.",
     upFailed: (why: string) => `docker compose up failed: ${why}`,
@@ -275,7 +275,7 @@ Guide: ${guide}`,
     roomDesktop:
       "Docker keeps a disk of its own here. Docker Desktop: raise Settings › Resources › Virtual disk limit. Colima: colima stop, then colima start --disk 40. OrbStack: free space on this computer. docker system prune removes unused images",
     lowError: (free: string, need: string) =>
-      `Not enough disk space: Docker has ${free} GB free, and downloading DougBot needs about ${need} GB.`,
+      `Not enough disk space: Docker has ${free} GB free, and downloading TALOS needs about ${need} GB.`,
     lowFix: (room: string) => `${room}. Then run the setup again: your answers are kept in .env.`,
     fullError: "This machine is out of disk space (No space left on device).",
     fullFix: (room: string) => `${room}. Then run the setup again.`,
@@ -290,30 +290,30 @@ Guide: ${guide}`,
       `Fix those values in .env, then run the setup again. docker compose logs ${service} shows the whole message.`,
     passwordError: "The database here is from an earlier install, and it refuses the POSTGRES_PASSWORD in .env.",
     passwordFix: (user: string, service: string) =>
-      `Your data is still there. Best: put the earlier install's .env back in this folder (it also holds the DOUGBOT_SECRET that reads your saved keys), then run the setup again. If that file is lost, give the database the new password instead: docker compose exec postgres psql -U ${user} -d postgres -c '\\password ${user}' (type the POSTGRES_PASSWORD from .env), then docker compose up -d --force-recreate ${service}. AI keys saved before then have to be entered again.`,
+      `Your data is still there. Best: put the earlier install's .env back in this folder (it also holds the TALOS_SECRET that reads your saved keys), then run the setup again. If that file is lost, give the database the new password instead: docker compose exec postgres psql -U ${user} -d postgres -c '\\password ${user}' (type the POSTGRES_PASSWORD from .env), then docker compose up -d --force-recreate ${service}. AI keys saved before then have to be entered again.`,
     upstreamFolderError: (dir: string) =>
-      `${dir} is an install of the original project (github.com/agentes-chat/agentes-chat), and DougBot can't open its database: the two projects' databases split in November 2026.`,
+      `${dir} is an install of the original project (github.com/agentes-chat/agentes-chat), and TALOS can't open its database: the two projects' databases split in November 2026.`,
     upstreamFolderFix:
-      "Nothing here was changed, and that install keeps running as it is. Install DougBot in a folder of its own: run the installer again without --dir (it installs in ~/dougbot, or /opt/dougbot as root), or with --dir and an empty folder.",
+      "Nothing here was changed, and that install keeps running as it is. Install TALOS in a folder of its own: run the installer again without --dir (it installs in ~/talos, or /opt/talos as root), or with --dir and an empty folder.",
     otherBuildError:
-      "The database in this folder was made by another build (the original project, github.com/agentes-chat/agentes-chat, or a fork of it), and DougBot can't open it: their databases split.",
+      "The database in this folder was made by another build (the original project, github.com/agentes-chat/agentes-chat, or a fork of it), and TALOS can't open it: their databases split.",
     otherBuildFix: (service: string) =>
-      `Your data there is untouched. Free its ports with docker compose stop ${service} in this folder, then install DougBot in a folder of its own: run the installer again with --dir ~/dougbot (or another empty folder). To run the original project here again, put its compose file back: curl -fsSLO https://agentes.chat/install/docker-compose.yml, then docker compose up -d.`,
+      `Your data there is untouched. Free its ports with docker compose stop ${service} in this folder, then install TALOS in a folder of its own: run the installer again with --dir ~/talos (or another empty folder). To run the original project here again, put its compose file back: curl -fsSLO https://agentes.chat/install/docker-compose.yml, then docker compose up -d.`,
     healthError: (seconds: string) => `The app didn't answer /api/health within ${seconds} seconds.`,
     healthFix: (service: string) =>
       `docker compose logs ${service} shows why. Run the setup again once it's fixed (--timeout waits longer).`,
-    starting: "Starting DougBot (docker compose up -d)",
+    starting: "Starting TALOS (docker compose up -d)",
     startingDetail: "The first time downloads about 1.5 GB, which takes about 6 GB of disk.",
-    startingPrivately: "Starting DougBot privately first (docker compose up -d)",
-    up: (version: string) => `DougBot ${version} is up`,
-    upHere: (version: string) => `DougBot ${version} is up, on this server only`,
-    waiting: "Waiting for DougBot to answer",
+    startingPrivately: "Starting TALOS privately first (docker compose up -d)",
+    up: (version: string) => `TALOS ${version} is up`,
+    upHere: (version: string) => `TALOS ${version} is up, on this server only`,
+    waiting: "Waiting for TALOS to answer",
   },
 
   /** The usage statistics question: the web app's switch's words (Settings → General), so every place says the same. */
   telemetry: {
     text: [
-      "Send anonymous usage statistics to DougBot: counts such as people, agents,",
+      "Send anonymous usage statistics to TALOS: counts such as people, agents,",
       "machine sizes, AI tokens used and how much data the agents' browsers send and",
       "receive. Never messages, files, names or sites.",
     ],
@@ -330,7 +330,7 @@ Guide: ${guide}`,
     noCredit: (where: string) =>
       `Jev: the key works but has no credit. Add credit at ${where} and Jev starts by itself.`,
     unchecked: (who: string) =>
-      `Jev: ${who} didn't answer, so the key wasn't checked. DougBot checks it when it uses it.`,
+      `Jev: ${who} didn't answer, so the key wasn't checked. TALOS checks it when it uses it.`,
   },
 
   computer: {
@@ -350,23 +350,22 @@ Guide: ${guide}`,
     rootFix: (url: string, dir: string, later: string) =>
       `Run it as root, in this folder (curl -fsSL ${url} | sudo sh -s -- --dir ${dir} --computer yes), or ${later}.`,
     systemdError: "The agents' computer runs as a system service, and systemd isn't running here.",
-    connectedError:
-      "This machine is already connected to DougBot as a computer, so it can't also be this server's own.",
+    connectedError: "This machine is already connected to TALOS as a computer, so it can't also be this server's own.",
     connectedFix: (later: string) => `Its connection stays as it is. So ${later}.`,
     noApt: "This machine has no apt-get, so the packages agents' screens and browsers need would be yours to install.",
     smallMemory: (gb: string) =>
       `This machine has ${gb} GB of memory. Each agent's screen needs about 0.2 GB, and its browser 0.6 GB more.`,
     conflictError: (setting: string) =>
-      `DougBot doesn't start with this machine's token (HOST_COMPUTER_TOKEN in .env) and ${setting} together.`,
+      `TALOS doesn't start with this machine's token (HOST_COMPUTER_TOKEN in .env) and ${setting} together.`,
     conflictFix: (setting: string) => `Set ${setting} in .env, or run the setup again with --computer no.`,
     simpleWhy: (user: string) => [
       "This machine can't give each agent a user of its own: its systemd isn't built with BPF_FRAMEWORK (Ubuntu's isn't; Debian 13's is).",
       `In simple mode all agents work as one user, ${user}, without sudo: they can see each other's folders, but not yours or the server's.`,
     ],
-    offError: "DougBot runs without this machine's token (HOST_COMPUTER_TOKEN in .env).",
+    offError: "TALOS runs without this machine's token (HOST_COMPUTER_TOKEN in .env).",
     offFix: "Run docker compose up -d --force-recreate, then the setup again.",
     tokenRefusedError:
-      "DougBot refused this machine's token: host-computer-token and HOST_COMPUTER_TOKEN in .env differ.",
+      "TALOS refused this machine's token: host-computer-token and HOST_COMPUTER_TOKEN in .env differ.",
     tokenRefusedFix: "Run the setup again: it writes the file from .env.",
     noTokenError: "The agents' computer can't read its token, host-computer-token.",
     skipped: (why: string) => `Agents' computer: skipped. ${why}`,
@@ -386,23 +385,23 @@ Guide: ${guide}`,
     commandsTitle: "Commands on this Mac",
     commandsAsk: "Can they run commands here too?",
     commandsWhy: "Commands run as you and can reach your files.",
-    removing: "This machine stops being your agents' computer once DougBot restarts. To remove what ran them here:",
+    removing: "This machine stops being your agents' computer once TALOS restarts. To remove what ran them here:",
 
     userError: (user: string, why: string) => `Making the user ${user} failed: ${why}`,
     userFix: (user: string) =>
-      `Make it yourself (useradd -m -s /bin/bash ${user}), then run the setup again: DougBot itself is up.`,
+      `Make it yourself (useradd -m -s /bin/bash ${user}), then run the setup again: TALOS itself is up.`,
     servicesError: (user: string, why: string) =>
       `The user ${user}'s services didn't start (loginctl enable-linger ${user}): ${why}`,
     noBus: (bus: string) => `no ${bus}`,
-    servicesFix: "Check that systemd-logind runs here, then run the setup again: DougBot itself is up.",
+    servicesFix: "Check that systemd-logind runs here, then run the setup again: TALOS itself is up.",
     downloadError: (url: string, why: string) =>
       `Couldn't download the agents' computer's installer from ${url}: ${why}`,
-    downloadFix: "Run the setup again: DougBot itself is up.",
+    downloadFix: "Run the setup again: TALOS itself is up.",
     installing: (list: string) => `Installing for the agents: ${list}`,
     installingDetail: "A few minutes the first time.",
     installError: (why: string) => `Installing what the agents need failed: ${why}`,
     installFix: (command: string) =>
-      `Fix what the output above says, then run the setup again (or ${command}): DougBot itself is up.`,
+      `Fix what the output above says, then run the setup again (or ${command}): TALOS itself is up.`,
     installed: (list: string) => `Installed for the agents: ${list}`,
     checking: (what: string) => `Checking ${what} as your agents' computer`,
     ready: (what: string) => `Agents' computer: ${what}`,
@@ -411,10 +410,10 @@ Guide: ${guide}`,
     settingUpSimple: (user: string) => `In simple mode, as the user ${user}.`,
     settingUpDetail: "A user and a screen for each, and the packages they need: a few minutes the first time.",
     setupError: (why: string) => `Setting up the agents' computer failed: ${why}`,
-    setupFix: "Fix what the output above says, then run the setup again: DougBot itself is up.",
-    waiting: (what: string) => `Waiting for ${what} to answer DougBot`,
+    setupFix: "Fix what the output above says, then run the setup again: TALOS itself is up.",
+    waiting: (what: string) => `Waiting for ${what} to answer TALOS`,
     silent: (where: string) =>
-      `Agents' computer: set up, but it hasn't answered DougBot yet. It keeps trying. Its log: ${where}`,
+      `Agents' computer: set up, but it hasn't answered TALOS yet. It keeps trying. Its log: ${where}`,
   },
 
   /** What the agents need on a machine. What comes before " (" is the short name. */
@@ -426,13 +425,13 @@ Guide: ${guide}`,
     desktop: "A screen for each agent (Xtigervnc and XFCE, about 300 MB)",
     box: "A box for the agents' computer (bubblewrap, passt and nftables: their coding CLIs then work with full access inside it, safely)",
     missingApt: (names: string) =>
-      `Not installed: ${names}. The package manager couldn't bring it (see above). DougBot works, and agents here go without it until you install what's missing and run the setup again.`,
+      `Not installed: ${names}. The package manager couldn't bring it (see above). TALOS works, and agents here go without it until you install what's missing and run the setup again.`,
     missingAptMany: (names: string) =>
-      `Not installed: ${names}. The package manager couldn't bring it (see above). DougBot works, and agents here go without them until you install what's missing and run the setup again.`,
+      `Not installed: ${names}. The package manager couldn't bring it (see above). TALOS works, and agents here go without them until you install what's missing and run the setup again.`,
     missingNoApt: (names: string) =>
-      `Not installed: ${names}. The computers' installer installs these with apt, which this machine doesn't have. DougBot works, and agents here go without it: Debian or Ubuntu bring all of it.`,
+      `Not installed: ${names}. The computers' installer installs these with apt, which this machine doesn't have. TALOS works, and agents here go without it: Debian or Ubuntu bring all of it.`,
     missingNoAptMany: (names: string) =>
-      `Not installed: ${names}. The computers' installer installs these with apt, which this machine doesn't have. DougBot works, and agents here go without them: Debian or Ubuntu bring all of it.`,
+      `Not installed: ${names}. The computers' installer installs these with apt, which this machine doesn't have. TALOS works, and agents here go without them: Debian or Ubuntu bring all of it.`,
     noBox:
       "Without the box (not used under SELinux, Fedora's and AlmaLinux's default) their coding CLIs keep their own sandboxes.",
     present: (names: string) => `Already here for the agents: ${names}`,
@@ -448,7 +447,7 @@ Guide: ${guide}`,
     on: "Agents' computer's box: on (checked now)",
     offNow: "Agents' computer's box: off. Why, and what to type, at the end.",
     off: (why: string) =>
-      `The box stayed off because ${why}. DougBot works; the agents' coding CLIs keep their own sandboxes.`,
+      `The box stayed off because ${why}. TALOS works; the agents' coding CLIs keep their own sandboxes.`,
     turnOn: (command: string) => `To turn it on:\n$ ${command}`,
     look: (command: string) => `To see what is missing:\n$ ${command}`,
     noWay: "There is no way to turn it on on this computer yet.",
@@ -470,7 +469,7 @@ Guide: ${guide}`,
       proxy: () => "this computer reaches the internet through a proxy, which the box doesn't use",
       reach: (p: BoxWhy) => `the box can't reach ${p.names || "the internet"}, which this computer does`,
       programs: (p: BoxWhy) => `${p.names || "a program"} didn't run inside the box`,
-      server: () => "DougBot doesn't answer from inside the box",
+      server: () => "TALOS doesn't answer from inside the box",
       "not-running": () => "the box works, but the agents' computer is running outside it",
       failed: (p: BoxWhy) => `its check failed${p.said ? ` (${p.said})` : ""}`,
       unchecked: () => "it couldn't be checked",
@@ -493,10 +492,10 @@ Guide: ${guide}`,
     iphone: (url: string, code: string) =>
       `iPhone: install TestFlight from the App Store, then open ${url} on the iPhone or type the code ${code} in TestFlight`,
     android: (url: string) => `Android: download ${url}`,
-    phoneApp: "install the DougBot app",
-    phoneAppFrom: (stores: string) => `install the DougBot app (${stores})`,
+    phoneApp: "install the TALOS app",
+    phoneAppFrom: (stores: string) => `install the TALOS app (${stores})`,
     desktop: (url: string) =>
-      `Mac or Windows: install the DougBot app from ${url}, then open the App link above on that computer.`,
+      `Mac or Windows: install the TALOS app from ${url}, then open the App link above on that computer.`,
     /** The phone app's sign-in screen (apps/mobile i18n, `auth.server`): its English labels and the Portuguese ones. */
     scan: `tap "Change" next to the server, then "Scan QR code" ("Trocar" and "Escanear QR code" in Portuguese)`,
     tailnetComputer: (download: string, url: string, account: string) =>
@@ -558,7 +557,7 @@ Guide: ${guide}`,
     computerOn: (who: string, file: string) => `agents' computer: ${who} (HOST_COMPUTER_TOKEN, also in ${file})`,
     present: (list: string) => `already here for the agents: ${list}`,
     telemetryKept: (value: string) => `usage statistics: keep what .env has (TELEMETRY=${value})`,
-    telemetryOn: "usage statistics: sent to DougBot (TELEMETRY=on)",
+    telemetryOn: "usage statistics: sent to TALOS (TELEMETRY=on)",
     telemetryOff: "usage statistics: not sent (TELEMETRY=off)",
     jevKept: "Jev: keep what .env has (TYPESAFE_API_KEY)",
     jevGiven: "Jev: TYPESAFE_API_KEY from --typesafe-key, checked when the setup runs",
@@ -584,7 +583,7 @@ Guide: ${guide}`,
     keptComputer: (command: string, seconds: string) =>
       `agents' computer: if it isn't running and up to date, ${command}, then wait up to ${seconds} s for it to answer`,
     finishLinked:
-      "finish: the address, the link that opens the DougBot phone or desktop app on it with its QR code, and what to do next",
+      "finish: the address, the link that opens the TALOS phone or desktop app on it with its QR code, and what to do next",
     finish: "finish: the address and what to do next",
     ownerClaim: "OWNER_CLAIM_SHA256: only the owner link creates the first account",
     invite: "TELEMETRY_INVITE: the invitation's code, carried by the daily usage report",
@@ -608,7 +607,7 @@ Guide: ${guide}`,
     answerYesNo: (prompt: string) => `${prompt}: answer y or n.`,
     answerYesNoAgain: "Answer y or n.",
     portMoved: (port: string) =>
-      `Port 3000 on this machine is taken by another program: DougBot goes on port ${port} (HOST_PORT in .env).`,
+      `Port 3000 on this machine is taken by another program: TALOS goes on port ${port} (HOST_PORT in .env).`,
     found: (files: string, dir: string) => `Found ${files} in ${dir}: only what's missing is filled in.`,
     and: " and ",
     settingUp: (dir: string) => `Setting up in ${dir}.`,
@@ -672,10 +671,10 @@ Guide: ${guide}`,
     againComputer:
       "Run the setup again: it waits for the instance, makes this machine the agents' computer and prints its address.",
     again: "Run the setup again: it waits for the instance and prints its address.",
-    isUp: "DougBot is up",
-    address: "DougBot's address",
+    isUp: "TALOS is up",
+    address: "TALOS's address",
     appLabel: "App:",
-    appNote: "Open the App link where the DougBot app is installed, or point your phone's camera here.",
+    appNote: "Open the App link where the TALOS app is installed, or point your phone's camera here.",
     afterwards: "Afterwards",
     now: "Do this now",
   },
@@ -704,7 +703,7 @@ Guide: ${guide}`,
     notFromHere: (url: string) =>
       `Caddy has the certificate, but this server can't open ${url} itself (some routers don't let it). Open it from another device.`,
     goingBack: "The domain didn't go live: going back to the way in from before",
-    endsWithout: "DougBot is up, without the domain",
+    endsWithout: "TALOS is up, without the domain",
   },
 
   /** Why the SMTP server given wasn't taken (`smtpProblem`). */
@@ -760,10 +759,10 @@ Guide: ${guide}`,
     ready: "Doug team: ready",
     withAccount: "Doug team: ready to open. It comes in as soon as you create the account",
     unreachable:
-      "Doug team: not open yet. Check the access to https://dougbot.app (port 443). Everything else works. It keeps trying by itself. Details: docker compose logs dougbot",
+      "Doug team: not open yet. Check the access to https://talos.app (port 443). Everything else works. It keeps trying by itself. Details: docker compose logs talos",
     refused:
-      "Doug team: not open yet, because dougbot.app didn't release it to this server. Everything else works. The reason is in: docker compose logs dougbot",
-    off: "The Doug team needs dougbot.app, and that connection is off here (WALLET_RELAY_URL in .env). Take that line out, or set DOUG_TEAM_TEXTS_KEY, and run the setup again.",
+      "Doug team: not open yet, because talos.app didn't release it to this server. Everything else works. The reason is in: docker compose logs talos",
+    off: "The Doug team needs talos.app, and that connection is off here (WALLET_RELAY_URL in .env). Take that line out, or set DOUG_TEAM_TEXTS_KEY, and run the setup again.",
   },
 
   /** Why a domain's certificate didn't come, and what to do (`certificateProblem`). */
@@ -772,7 +771,7 @@ Guide: ${guide}`,
       address ? `this server's public IP (${address})` : "this server's public IP",
     error: (domain: string, reason: string) => `HTTPS for ${domain} didn't come on: ${reason}`,
     fix: (fix: string, localChoice: string) =>
-      `${fix} Then run the setup again. To use another domain, run it again, choose the public domain and type the new one when it asks (or pass --domain). Or run it again and choose "${localChoice}": the domain can wait, and DougBot keeps working meanwhile.`,
+      `${fix} Then run the setup again. To use another domain, run it again, choose the public domain and type the new one when it asks (or pass --domain). Or run it again and choose "${localChoice}": the domain can wait, and TALOS keeps working meanwhile.`,
     dns: {
       reason: "its DNS record doesn't point at this server yet.",
       fix: (address: string) => `Create a DNS A record for it (AAAA for IPv6) with ${address}, and wait a few minutes.`,

@@ -108,7 +108,7 @@
     "value": "Later"
   },
   "common.appUpdateTitle": {
-    "value": "DougBot {{version}} is here"
+    "value": "TALOS {{version}} is here"
   },
   "common.appUpdateBody": {
     "value": "Updates in seconds and reopens right where you were."
@@ -123,7 +123,7 @@
     "value": "Downloading · {{size}} MB"
   },
   "common.appUpdateReopening": {
-    "value": "Reopening DougBot…"
+    "value": "Reopening TALOS…"
   },
   "common.appUpdateFailed": {
     "value": "The update didn't download. Check your internet and try again."
@@ -405,19 +405,19 @@
     "value": "I couldn't find this email here."
   },
   "auth.flow.closedLead": {
-    "value": "Ask someone who already uses DougBot with you for an invitation."
+    "value": "Ask someone who already uses TALOS with you for an invitation."
   },
   "auth.flow.closedOn": {
     "value": "I couldn't find this email on {{server}}."
   },
   "auth.flow.closedOnDevice": {
-    "value": "I couldn't find this email on the DougBot on this {{device}}."
+    "value": "I couldn't find this email on the TALOS on this {{device}}."
   },
   "auth.flow.closedOnLead": {
-    "value": "If your DougBot lives at another address, sign in there. If not, ask someone who already uses it with you for an invitation."
+    "value": "If your TALOS lives at another address, sign in there. If not, ask someone who already uses it with you for an invitation."
   },
   "auth.flow.otherServer": {
-    "value": "My DougBot is at another address"
+    "value": "My TALOS is at another address"
   },
   "auth.flow.fixEmail": {
     "value": "Fix the email"
@@ -426,10 +426,10 @@
     "value": "To sign in to your account on {{server}}."
   },
   "auth.flow.closedInvite": {
-    "value": "Sign-up on {{server}} is by invitation only. On your own server, DougBot is free."
+    "value": "Sign-up on {{server}} is by invitation only. On your own server, TALOS is free."
   },
   "auth.flow.closedNoSignUp": {
-    "value": "This app doesn't make accounts on {{server}}. On your own server, DougBot is free."
+    "value": "This app doesn't make accounts on {{server}}. On your own server, TALOS is free."
   },
   "auth.flow.ownServer": {
     "value": "Sign in to my server"
@@ -438,7 +438,7 @@
     "value": "Set up my own, free"
   },
   "auth.flow.closedRefused": {
-    "value": "This email has no account here yet. Ask someone who already uses DougBot with you for an invitation."
+    "value": "This email has no account here yet. Ask someone who already uses TALOS with you for an invitation."
   },
   "auth.flow.expired": {
     "value": "This invitation expired."
@@ -531,7 +531,7 @@
     "value": "All set."
   },
   "auth.desktop.doneLead": {
-    "value": "You're signed in to the DougBot app. You can close this tab."
+    "value": "You're signed in to the TALOS app. You can close this tab."
   },
   "auth.desktop.expired": {
     "value": "This request expired."
@@ -558,7 +558,7 @@
     "value": "Go back to the app to try again."
   },
   "auth.desktop.backToApp": {
-    "value": "Back to the DougBot app"
+    "value": "Back to the TALOS app"
   },
   "auth.refused.cancelled": {
     "value": "Sign-in was cancelled."
@@ -597,7 +597,7 @@
     "value": "Signing in to the agentes.chat <b>on this {{device}}</b>"
   },
   "auth.server.intoCloud": {
-    "value": "Signing in to <b>DougBot</b>"
+    "value": "Signing in to <b>TALOS</b>"
   },
   "auth.server.change": {
     "value": "Change server"
@@ -624,7 +624,7 @@
     "value": "If it answers \"permission denied\", start the command with sudo."
   },
   "auth.forgotHere.which": {
-    "value": "Use the command with the name your docker-compose.yml has: {{current}} on today's installs, {{old}} on ones from before the DougBot name."
+    "value": "Use the command with the name your docker-compose.yml has: {{current}} on today's installs, {{old}} on ones from before the TALOS name."
   },
   "auth.forgotHere.back": {
     "value": "Back to the password"
@@ -2112,7 +2112,7 @@
     "value": "No connection. Whatever you send goes out on its own when it's back."
   },
   "channel.serverReconnecting": {
-    "value": "Reconnecting to DougBot. Whatever you send goes out on its own when it's back."
+    "value": "Reconnecting to TALOS. Whatever you send goes out on its own when it's back."
   },
   "channel.backOnline": {
     "value": "Connected again"
@@ -2127,7 +2127,7 @@
     "value": "Mention suggestions"
   },
   "home.apps.title": {
-    "value": "Use DougBot on your Mac, Windows PC and iPhone"
+    "value": "Use TALOS on your Mac, Windows PC and iPhone"
   },
   "home.apps.action": {
     "value": "See the apps"
@@ -4013,7 +4013,7 @@
     "value": "OpenCode"
   },
   "aiAccounts.connect.needs.keys": {
-    "value": "Update DougBot on the computer to use a plan's key"
+    "value": "Update TALOS on the computer to use a plan's key"
   },
   "aiAccounts.connect.noComputer": {
     "value": "Accounts stay on a connected computer. Connect one of yours first."
@@ -6462,7 +6462,7 @@
     "value": "Add credits"
   },
   "liveVoice.phoneLine.houseReady": {
-    "value": "Ready to call with DougBot's built-in line."
+    "value": "Ready to call with TALOS's built-in line."
   },
   "liveVoice.phoneLine.useOwn": {
     "value": "Use my own line"
@@ -10847,7 +10847,7 @@
     "value": "<b>{{name}}</b> accepted your invitation and joined {{org}}"
   },
   "notifications.what.companyRequest": {
-    "value": "<b>{{company}}</b> asked for DougBot: a request from <b>{{name}}</b>"
+    "value": "<b>{{company}}</b> asked for TALOS: a request from <b>{{name}}</b>"
   },
   "notifications.what.invitationAcceptedAny": {
     "value": "<b>{{name}}</b> accepted your invitation"
@@ -11372,7 +11372,7 @@
     "value": "The clients who approve your posts, and the link each one opens."
   },
   "settings.sectionText.companies": {
-    "value": "Companies that asked for DougBot on the page."
+    "value": "Companies that asked for TALOS on the page."
   },
   "settings.sectionText.support": {
     "value": "Who runs this installation, and how to reach them."
@@ -11399,7 +11399,7 @@
     "value": "What agents may do, one switch to stop them, and what they tried."
   },
   "settings.sectionText.mcps": {
-    "value": "The MCP servers each CLI loads on a computer, and where they come from. Turning one off here counts only in DougBot's turns."
+    "value": "The MCP servers each CLI loads on a computer, and where they come from. Turning one off here counts only in TALOS's turns."
   },
   "settings.support.title": {
     "value": "Reach support"
@@ -12128,16 +12128,16 @@
     "value": "The Doug Team is without the house instructions and skills while this server opens the team."
   },
   "dougTeam.away.relayUnreachable": {
-    "value": "The Doug Team is without the house instructions and skills because this server can't reach dougbot.app. It keeps trying."
+    "value": "The Doug Team is without the house instructions and skills because this server can't reach talos.app. It keeps trying."
   },
   "dougTeam.away.relayRefused": {
-    "value": "The Doug Team is without the house instructions and skills because dougbot.app didn't release the team to this server. The reason is in the server's log."
+    "value": "The Doug Team is without the house instructions and skills because talos.app didn't release the team to this server. The reason is in the server's log."
   },
   "dougTeam.away.relayRefusedRetrying": {
-    "value": "The Doug Team is without the house instructions and skills because dougbot.app didn't release the team to this server. It keeps trying."
+    "value": "The Doug Team is without the house instructions and skills because talos.app didn't release the team to this server. It keeps trying."
   },
   "dougTeam.away.relayOff": {
-    "value": "The Doug Team is without the house instructions and skills because the connection to dougbot.app is turned off on this server."
+    "value": "The Doug Team is without the house instructions and skills because the connection to talos.app is turned off on this server."
   },
   "dougTeam.away.unreadable": {
     "value": "The Doug Team is without the house instructions and skills because this server couldn't read the team's texts. The reason is in the server's log."
@@ -12149,7 +12149,7 @@
     "value": "The Doug team hasn't arrived yet"
   },
   "dougTeam.unavailable.relayRefusedRetrying": {
-    "value": "dougbot.app didn't release the team to this server. It keeps trying."
+    "value": "talos.app didn't release the team to this server. It keeps trying."
   },
   "dougTeam.unavailable.basic": {
     "value": "Basic version, without the Doug team"
@@ -12158,13 +12158,13 @@
     "value": "This server is still opening the team. It keeps trying."
   },
   "dougTeam.unavailable.relayUnreachable": {
-    "value": "This server couldn't reach dougbot.app. It keeps trying."
+    "value": "This server couldn't reach talos.app. It keeps trying."
   },
   "dougTeam.unavailable.relayRefused": {
-    "value": "dougbot.app didn't release the team to this server. The reason is in the server's log."
+    "value": "talos.app didn't release the team to this server. The reason is in the server's log."
   },
   "dougTeam.unavailable.relayOff": {
-    "value": "The team needs dougbot.app, and that connection is turned off on this server."
+    "value": "The team needs talos.app, and that connection is turned off on this server."
   },
   "dougTeam.unavailable.unreadable": {
     "value": "This server couldn't read the team's texts. The reason is in the server's log."
@@ -12855,7 +12855,7 @@
     "value": "The wallet isn't available yet"
   },
   "wallet.unreached.text": {
-    "value": "This server hasn't reached dougbot.app. It keeps trying."
+    "value": "This server hasn't reached talos.app. It keeps trying."
   },
   "wallet.available": {
     "value": "Available balance"
@@ -12915,7 +12915,7 @@
     "value": "cost + {{percent}}%"
   },
   "wallet.empty.lead": {
-    "value": "Add credits to turn on what comes with DougBot."
+    "value": "Add credits to turn on what comes with TALOS."
   },
   "wallet.empty.text": {
     "value": "{{list}}, with no key to paste."
@@ -13248,7 +13248,7 @@
     "value": "Your own key is the one used. Nothing is charged to Doug Wallet."
   },
   "standing.updating": {
-    "value": "DougBot is updating. New requests start in a minute or two, and nothing is lost."
+    "value": "TALOS is updating. New requests start in a minute or two, and nothing is lost."
   },
   "standing.paused": {
     "value": "Agents in this workspace are paused for review."
@@ -16544,7 +16544,7 @@
     "value": "looks after billing"
   },
   "companies.page.title": {
-    "value": "Bring DougBot to your company"
+    "value": "Bring TALOS to your company"
   },
   "companies.page.lead": {
     "value": "Tell us about your company and what you want to automate. The team reads every request and gets in touch on WhatsApp."
@@ -16604,7 +16604,7 @@
     "value": "Type an email like ana@company.com."
   },
   "companies.page.consent": {
-    "value": "I agree that DougBot may keep these answers to get in touch, as described in the <link>Privacy Policy</link>."
+    "value": "I agree that TALOS may keep these answers to get in touch, as described in the <link>Privacy Policy</link>."
   },
   "companies.page.consentRequired": {
     "value": "Accept the Privacy Policy to continue."
@@ -16670,10 +16670,10 @@
     "value": "Terms of Use"
   },
   "companies.landing.docTitle": {
-    "value": "DougBot · Your right hand, with an AI team"
+    "value": "TALOS · Your right hand, with an AI team"
   },
   "companies.landing.home": {
-    "value": "DougBot home"
+    "value": "TALOS home"
   },
   "companies.landing.navLabel": {
     "value": "Page sections"
@@ -16703,13 +16703,13 @@
     "value": "Install"
   },
   "companies.landing.github": {
-    "value": "DougBot on GitHub (opens in a new tab)"
+    "value": "TALOS on GitHub (opens in a new tab)"
   },
   "companies.landing.appStore.small": {
     "value": "Download on the"
   },
   "companies.landing.appStore.label": {
-    "value": "Download DougBot for iPhone on the App Store (opens in a new tab)"
+    "value": "Download TALOS for iPhone on the App Store (opens in a new tab)"
   },
   "companies.landing.self.title": {
     "value": "Prefer your own server?"
@@ -16775,7 +16775,7 @@
     "value": "Not now"
   },
   "companies.landing.screens.eyebrow": {
-    "value": "Inside DougBot"
+    "value": "Inside TALOS"
   },
   "companies.landing.screens.title": {
     "value": "The real app, not a mockup."
@@ -16832,7 +16832,7 @@
     "value": "The workspace connects each app once, and each agent gets only what it needs. Any MCP server works too."
   },
   "companies.landing.connections.label": {
-    "value": "Apps DougBot connects to"
+    "value": "Apps TALOS connects to"
   },
   "companies.landing.connections.more": {
     "value": "Any MCP server"
@@ -16847,7 +16847,7 @@
     "value": "Install it yourself, free."
   },
   "companies.landing.start.lead": {
-    "value": "DougBot is open source (AGPL-3.0). Run it on your own server, with your data, and put the app on every computer."
+    "value": "TALOS is open source (AGPL-3.0). Run it on your own server, with your data, and put the app on every computer."
   },
   "companies.landing.start.label": {
     "value": "Where to install"
@@ -16877,7 +16877,7 @@
     "value": "A rented bot, or a team of your own?"
   },
   "companies.landing.compare.lead": {
-    "value": "Grok Bot and others rent catalog bots in their cloud. DougBot is set up for your business."
+    "value": "Grok Bot and others rent catalog bots in their cloud. TALOS is set up for your business."
   },
   "companies.landing.compare.them": {
     "value": "Grok Bot"
@@ -16946,7 +16946,7 @@
     "value": "No account needed. They only see what your team approved."
   },
   "companies.landing.why.eyebrow": {
-    "value": "Why DougBot"
+    "value": "Why TALOS"
   },
   "companies.landing.why.title": {
     "value": "Everything a business needs, in one team."
@@ -17237,7 +17237,7 @@
     "value": "Want our team to implement it in your company?"
   },
   "companies.landing.join.lead": {
-    "value": "DougBot isn't a SaaS. Our team installs it on a server that is your company's alone, sets up the agents for your business and stays with you. Leave your email and we'll get in touch."
+    "value": "TALOS isn't a SaaS. Our team installs it on a server that is your company's alone, sets up the agents for your business and stays with you. Leave your email and we'll get in touch."
   },
   "companies.landing.join.points.one": {
     "value": "On a server that is your company's alone"
@@ -17246,7 +17246,7 @@
     "value": "Agents set up for your business"
   },
   "companies.landing.join.points.three": {
-    "value": "Support from the DougBot team"
+    "value": "Support from the TALOS team"
   },
   "companies.landing.join.emailLabel": {
     "value": "Your email"
@@ -17321,7 +17321,7 @@
     "value": "Company requests"
   },
   "companies.list.lead": {
-    "value": "Companies that asked for DougBot on the page."
+    "value": "Companies that asked for TALOS on the page."
   },
   "companies.list.empty": {
     "value": "No request yet."
@@ -17453,7 +17453,7 @@
     "value": "The notes are longer than fit here. Shorten them."
   },
   "companies.notice.title": {
-    "value": "{{company}} asked for DougBot"
+    "value": "{{company}} asked for TALOS"
   },
   "companies.notice.text": {
     "value": "{{name}} sent a request from the page."
@@ -17975,7 +17975,7 @@
     "value": "Next"
   },
   "onboarding.first.opening": {
-    "value": "Opening DougBot…"
+    "value": "Opening TALOS…"
   },
   "onboarding.stepsLabel": {
     "value": "Steps to get started"
@@ -19916,10 +19916,10 @@
     "value": "<b>Signed and checked by Apple.</b> The first time, your Mac asks the usual question about a download:"
   },
   "install.mac.open": {
-    "value": "Open DougBot and click Open."
+    "value": "Open TALOS and click Open."
   },
   "install.mac.openLong": {
-    "value": "Open DougBot from Applications. When your Mac says it was downloaded from the internet, click Open."
+    "value": "Open TALOS from Applications. When your Mac says it was downloaded from the internet, click Open."
   },
   "install.windows.why": {
     "value": "<b>The app is in beta.</b> So the first time, Windows asks you to confirm:"
@@ -20000,7 +20000,7 @@
     "value": "Install on {{system}}"
   },
   "install.page.phoneTitle": {
-    "value": "DougBot on your phone"
+    "value": "TALOS on your phone"
   },
   "install.page.phoneText": {
     "value": "Your workspace in your pocket, with notifications."
@@ -20012,13 +20012,13 @@
     "value": "Install TestFlight, Apple's app for betas, from the App Store. Then open the invitation, or type the code {{code}} there."
   },
   "install.page.phoneNoAndroid": {
-    "value": "This server offers no Android app yet. Use DougBot here in your browser."
+    "value": "This server offers no Android app yet. Use TALOS here in your browser."
   },
   "install.page.phoneNoIos": {
-    "value": "This server offers no iPhone app yet. Use DougBot here in your browser."
+    "value": "This server offers no iPhone app yet. Use TALOS here in your browser."
   },
   "install.page.phoneServer": {
-    "value": "Then open DougBot, tap “I have my own server” and type <0>{{host}}</0>."
+    "value": "Then open TALOS, tap “I have my own server” and type <0>{{host}}</0>."
   },
   "install.page.phoneNeedsHttps": {
     "value": "The phone app only connects over HTTPS, and this server has no HTTPS address yet. Ask whoever runs it to run the installer again and choose Tailscale or a domain."
@@ -20048,7 +20048,7 @@
     "value": "Signed updates"
   },
   "install.page.whyTextChecked": {
-    "value": "The Mac app is signed and notarized by Apple: your Mac only asks you to confirm that you want to open a download. DougBot is in beta, and the Windows installer doesn't carry a Microsoft certificate yet, so Windows asks you to confirm once. After that, it opens straight away and updates itself."
+    "value": "The Mac app is signed and notarized by Apple: your Mac only asks you to confirm that you want to open a download. TALOS is in beta, and the Windows installer doesn't carry a Microsoft certificate yet, so Windows asks you to confirm once. After that, it opens straight away and updates itself."
   },
   "install.scene.finder": {
     "value": "Finder"
@@ -20180,7 +20180,7 @@
     "value": "Reading package lists... Done"
   },
   "install.scene.settingUp": {
-    "value": "Setting up dougbot ({{version}}) ..."
+    "value": "Setting up talos ({{version}}) ..."
   },
   "install.scene.openTitle": {
     "value": "Open “{{app}}”?"
@@ -20474,7 +20474,7 @@
     "value": "Update"
   },
   "serverUpdate.title": {
-    "value": "Update DougBot"
+    "value": "Update TALOS"
   },
   "serverUpdate.from": {
     "value": "From version {{from}} to {{to}}"
@@ -20495,16 +20495,16 @@
     "value": "Asked. The server starts within a minute."
   },
   "serverUpdate.updating": {
-    "value": "Updating. DougBot is back in a few minutes."
+    "value": "Updating. TALOS is back in a few minutes."
   },
   "serverUpdate.done": {
-    "value": "DougBot is up to date."
+    "value": "TALOS is up to date."
   },
   "serverUpdate.failed": {
     "value": "The update didn't come up, and the server went back to the previous version."
   },
   "serverUpdate.setup": {
-    "value": "To update from here, run this once in DougBot's folder on the server:"
+    "value": "To update from here, run this once in TALOS's folder on the server:"
   },
   "agentGroups.group": {
     "value": "Department"
@@ -20606,10 +20606,10 @@
     "value": "Install <0>TestFlight</0> from the App Store."
   },
   "appsDownload.stepInvite": {
-    "value": "Open the invitation on the iPhone, or type the code <0>{{code}}</0> in TestFlight, and install DougBot."
+    "value": "Open the invitation on the iPhone, or type the code <0>{{code}}</0> in TestFlight, and install TALOS."
   },
   "appsDownload.stepServer": {
-    "value": "In DougBot, tap Change, choose On your own server and type <0>{{host}}</0>."
+    "value": "In TALOS, tap Change, choose On your own server and type <0>{{host}}</0>."
   },
   "appsDownload.openInvite": {
     "value": "Open the invitation"
@@ -20627,16 +20627,16 @@
     "value": "Download for Android (APK)"
   },
   "openOnPhone.qr": {
-    "value": "QR code to sign in to the DougBot app"
+    "value": "QR code to sign in to the TALOS app"
   },
   "openOnPhone.making": {
     "value": "Making the code…"
   },
   "openOnPhone.stepApp": {
-    "value": "Install the DougBot app on your phone."
+    "value": "Install the TALOS app on your phone."
   },
   "openOnPhone.stepAppTestflight": {
-    "value": "On an iPhone, install DougBot through TestFlight (code {{code}})."
+    "value": "On an iPhone, install TALOS through TestFlight (code {{code}})."
   },
   "openOnPhone.stepAndroidApk": {
     "value": "On Android, open <0>{{page}}</0> in the phone's browser and install the APK file."
@@ -20672,7 +20672,7 @@
     "value": "This server only opens on the computer it runs on, so your phone can't reach it."
   },
   "openOnPhone.localOnlyHow": {
-    "value": "Installed on a server? Run the installer again and choose Tailscale or a domain. Running inside the DougBot app? Turn on access from the phone and the team in Preferences › Servers. Then come back here."
+    "value": "Installed on a server? Run the installer again and choose Tailscale or a domain. Running inside the TALOS app? Turn on access from the phone and the team in Preferences › Servers. Then come back here."
   },
   "openOnPhone.localOnlyHere": {
     "value": "Turn on Reach it from your phone and teammates. Then come back here."
@@ -20681,7 +20681,7 @@
     "value": "Your phone needs an HTTPS address, and this server is at {{host}} without one."
   },
   "openOnPhone.needsHttpsHow": {
-    "value": "On the server, run the installer again and choose Tailscale (private, no domain needed) or your own domain. Then open DougBot at the new address and come back here."
+    "value": "On the server, run the installer again and choose Tailscale (private, no domain needed) or your own domain. Then open TALOS at the new address and come back here."
   },
   "team.title": {
     "value": "Team"
@@ -26873,7 +26873,7 @@
     "value": "That's it. This page notices on its own, no reload needed."
   },
   "agentPage.work.steps.menuOpen": {
-    "value": "Open DougBot"
+    "value": "Open TALOS"
   },
   "agentPage.work.steps.menuPrefs": {
     "value": "Preferences…"
@@ -27331,7 +27331,7 @@
     "value": "Your connectors"
   },
   "agentPage.access.builtin": {
-    "value": "Built into DougBot"
+    "value": "Built into TALOS"
   },
   "agentPage.access.noMatch": {
     "value": "Nothing matching “{{q}}”"
@@ -33979,7 +33979,7 @@
     "value": "Webhook URL"
   },
   "routines.setup.frameio.events": {
-    "value": "Name it DougBot, pick the workspace your clients upload to, tick comment.created and file.upload.completed, then Save."
+    "value": "Name it TALOS, pick the workspace your clients upload to, tick comment.created and file.upload.completed, then Save."
   },
   "routines.setup.frameio.secret": {
     "value": "The webhook's signing secret (if Frame.io shows one)"
@@ -34855,7 +34855,7 @@
     "value": "PR opened on GitHub"
   },
   "routines.event.issue.created": {
-    "value": "Task created in DougBot"
+    "value": "Task created in TALOS"
   },
   "routines.event.issue.status_changed": {
     "value": "Task status changed"
@@ -36936,7 +36936,7 @@
     "value": "Jev"
   },
   "jev.about": {
-    "value": "A fast model by TypeSafe, made for quick decisions. DougBot asks it small questions, like who should answer. You pay TypeSafe directly, or through OpenRouter at the same price."
+    "value": "A fast model by TypeSafe, made for quick decisions. TALOS asks it small questions, like who should answer. You pay TypeSafe directly, or through OpenRouter at the same price."
   },
   "jev.lead": {
     "value": "Helps your agents work as a team."
@@ -37101,16 +37101,16 @@
     "value": "Agents keep working without it."
   },
   "jev.courtesy.offer": {
-    "value": "Try DougBot's Jev free for 7 days"
+    "value": "Try TALOS's Jev free for 7 days"
   },
   "jev.courtesy.offerText": {
-    "value": "Sign in with your DougBot account. Connect your own key before the week ends."
+    "value": "Sign in with your TALOS account. Connect your own key before the week ends."
   },
   "jev.courtesy.start": {
     "value": "Use 7 days free"
   },
   "jev.courtesy.keyName": {
-    "value": "DougBot's Jev, courtesy week"
+    "value": "TALOS's Jev, courtesy week"
   },
   "jev.courtesy.account": {
     "value": "Account {{email}}"
@@ -37147,18 +37147,18 @@
   },
   "jev.courtesy.banner.title": {
     "value": {
-      "one": "{{count}} day left of DougBot's Jev",
-      "other": "{{count}} days left of DougBot's Jev"
+      "one": "{{count}} day left of TALOS's Jev",
+      "other": "{{count}} days left of TALOS's Jev"
     }
   },
   "jev.courtesy.banner.today": {
-    "value": "DougBot's Jev ends today"
+    "value": "TALOS's Jev ends today"
   },
   "jev.courtesy.banner.sub": {
     "value": "Connect your own Jev key so your agents keep working as a team."
   },
   "jev.courtesy.banner.endedTitle": {
-    "value": "DougBot's Jev ended"
+    "value": "TALOS's Jev ended"
   },
   "jev.courtesy.banner.endedSub": {
     "value": "Jev is off here. Connect your key to turn it back on."
@@ -37170,7 +37170,7 @@
     "value": "Hide until tomorrow"
   },
   "jev.consent.title": {
-    "value": "Use DougBot's Jev for 7 days"
+    "value": "Use TALOS's Jev for 7 days"
   },
   "jev.consent.for": {
     "value": "For the server at {{origin}}"
@@ -37179,7 +37179,7 @@
     "value": "Jev picks which agent answers each message. It's free for 7 days, once per account. After that, connect your own key on that server."
   },
   "jev.consent.privacy": {
-    "value": "During the week, the messages Jev reads pass through DougBot. Nothing is stored."
+    "value": "During the week, the messages Jev reads pass through TALOS. Nothing is stored."
   },
   "jev.consent.confirm": {
     "value": "Start the 7 days"
@@ -38251,10 +38251,10 @@
     "value": "Update the agentes.chat program on the computer to use it."
   },
   "brain.reasons.tool_off": {
-    "value": "{{program}} is turned off on {{computer}}. Turn it on there, in the DougBot app: Preferences → Tools."
+    "value": "{{program}} is turned off on {{computer}}. Turn it on there, in the TALOS app: Preferences → Tools."
   },
   "brain.reasons.tool_offLinux": {
-    "value": "{{program}} is turned off on {{computer}}. Turn it on there, in the DougBot app or with {{command}}."
+    "value": "{{program}} is turned off on {{computer}}. Turn it on there, in the TALOS app or with {{command}}."
   },
   "brain.reasons.tool_offOne": {
     "value": "{{program}} is turned off on {{computer}}."
@@ -40578,18 +40578,18 @@
   "connectors.xReplies.description": "Reply to a post on X with @{{handle}} and an agent does the work.",
   "connectors.xReplies.howTitle": "How it works",
   "connectors.xReplies.how.1": "Reply on X. Reply to any post mentioning @{{handle}} with what you want, like “@{{handle}} summarize this”.",
-  "connectors.xReplies.how.2": "The extension sends it. DougBot for Chrome reads the post and the posts above it and sends them to the X agent. X posts your reply as usual.",
-  "connectors.xReplies.how.3": "The agent does the work. The answer waits in the X agent's chat, in DougBot's side panel. Nothing from DougBot shows on X.",
-  "connectors.xReplies.after": "Works for whoever has DougBot's Chrome extension, signed in to DougBot. No X account is connected.",
-  "connectors.xReplies.step1Title": "Add DougBot to Chrome",
+  "connectors.xReplies.how.2": "The extension sends it. TALOS for Chrome reads the post and the posts above it and sends them to the X agent. X posts your reply as usual.",
+  "connectors.xReplies.how.3": "The agent does the work. The answer waits in the X agent's chat, in TALOS's side panel. Nothing from TALOS shows on X.",
+  "connectors.xReplies.after": "Works for whoever has TALOS's Chrome extension, signed in to TALOS. No X account is connected.",
+  "connectors.xReplies.step1Title": "Add TALOS to Chrome",
   "connectors.xReplies.step1Lead": "The extension reads a post on X when you reply with @{{handle}} and sends it to your X agent.",
-  "connectors.xReplies.step1.1": "Open DougBot's page on the Chrome Web Store",
+  "connectors.xReplies.step1.1": "Open TALOS's page on the Chrome Web Store",
   "connectors.xReplies.step1.2": "Click Add to Chrome",
-  "connectors.xReplies.step1.3": "Open DougBot's side panel, sign in and allow X when it asks",
+  "connectors.xReplies.step1.3": "Open TALOS's side panel, sign in and allow X when it asks",
   "connectors.xReplies.getExtension": "Get the extension",
   "connectors.xReplies.next": "Next",
   "connectors.xReplies.step2Title": "Add the X agent",
-  "connectors.xReplies.step2Lead": "X gets the posts you send it from X. DougBot adds it to this workspace.",
+  "connectors.xReplies.step2Lead": "X gets the posts you send it from X. TALOS adds it to this workspace.",
   "connectors.xReplies.agentLine": "Does what you ask in a reply on X that mentions @{{handle}}",
   "connectors.xReplies.check.1": "Gets each post you answer on X with @{{handle}}",
   "connectors.xReplies.check.2": "Summarizes, translates, drafts replies, saves notes and sets reminders",
@@ -40665,7 +40665,7 @@
   "connectors.how.addressPassword": {
     "value": "Needs the database address and a password"
   },
-  "connectors.how.extension": "Through DougBot's Chrome extension",
+  "connectors.how.extension": "Through TALOS's Chrome extension",
   "connectors.how.composio": {
     "value": "Through Composio: you sign in on its page"
   },
@@ -46887,7 +46887,7 @@
     "value": "This agent can't send from that address."
   },
   "errors.mail.relayUnreachable": {
-    "value": "DougBot's connector service didn't answer, so this app can't be connected now. Try again in a few minutes."
+    "value": "TALOS's connector service didn't answer, so this app can't be connected now. Try again in a few minutes."
   },
   "errors.mail.addressMismatch": {
     "value": "That Google account has a different address than this mailbox. Sign in with the right one."
@@ -48314,7 +48314,7 @@
     "value": "Waiting for {{permission}} on {{computer}}"
   },
   "devices.permission.next": {
-    "value": "Allow it in the DougBot app there."
+    "value": "Allow it in the TALOS app there."
   },
   "devices.permission.askedBy": {
     "value": "Asked by {{agent}} to run {{trigger}}"
@@ -50018,7 +50018,7 @@
     "value": "The computer wasn't connected. If it wasn't you who opened it, nobody got access."
   },
   "connect.home": {
-    "value": "Go to DougBot"
+    "value": "Go to TALOS"
   },
   "integrations.badge": {
     "value": "App"
@@ -50033,7 +50033,7 @@
     "value": "from {{sender}}"
   },
   "integrations.senderTip": {
-    "value": "Written by {{sender}} outside DougBot. {{name}} passed it on."
+    "value": "Written by {{sender}} outside TALOS. {{name}} passed it on."
   },
   "integrations.connect": {
     "value": "Connect an app"
@@ -50282,7 +50282,7 @@
     "value": "Use {{name}} in Claude or Gemini"
   },
   "apps.useIn.text": {
-    "value": "Connect DougBot to your AI app once. Then ask @{{handle}} for tasks from there, and the reply comes back to you."
+    "value": "Connect TALOS to your AI app once. Then ask @{{handle}} for tasks from there, and the reply comes back to you."
   },
   "apps.useIn.all": {
     "value": "All AI apps"
@@ -50444,10 +50444,10 @@
     "value": "Once connected, try asking:"
   },
   "apps.dialog.starter.prompt": {
-    "value": "Use DougBot to ask @{{handle}} for a summary of what's in progress, and wait for the reply."
+    "value": "Use TALOS to ask @{{handle}} for a summary of what's in progress, and wait for the reply."
   },
   "apps.dialog.starter.anyAgent": {
-    "value": "Use DougBot to list my agents and ask the right one for a summary of what's in progress."
+    "value": "Use TALOS to list my agents and ask the right one for a summary of what's in progress."
   },
   "apps.dialog.claude.lead": {
     "value": "claude.ai, Claude Desktop and phone: one connector works everywhere."
@@ -52256,7 +52256,7 @@
     "value": "Component gallery"
   },
   "gallery.subtitle": {
-    "value": "Development only: the @dougbot/ui components."
+    "value": "Development only: the @talos/ui components."
   },
   "builtinTools.ask_user.label": {
     "value": "Ask the person"
@@ -52310,7 +52310,7 @@
     "value": "Read the help pages"
   },
   "builtinTools.product_help.description": {
-    "value": "Looks up how DougBot works in its help pages, to answer questions about the app."
+    "value": "Looks up how TALOS works in its help pages, to answer questions about the app."
   },
   "builtinTools.remember.label": {
     "value": "Remember"
@@ -54345,7 +54345,7 @@
     "value": "{{computer}} can't show screens yet. On it:"
   },
   "agentComputer.state.outdated": {
-    "value": "Update DougBot on {{computer}} to see {{name}}'s screen."
+    "value": "Update TALOS on {{computer}} to see {{name}}'s screen."
   },
   "agentComputer.state.noScreen": {
     "value": "{{name}} has no screen to show here"
@@ -54681,7 +54681,7 @@
     "value": "Terminal"
   },
   "taskManager.program.agentes": {
-    "value": "DougBot"
+    "value": "TALOS"
   },
   "taskManager.program.thinking": {
     "value": "Thinking"
@@ -55737,7 +55737,7 @@
     "value": "By invitation only"
   },
   "bugReport.inviteOnlyText": {
-    "value": "This page is for invited partner developers. Ask whoever runs DougBot for an invitation link."
+    "value": "This page is for invited partner developers. Ask whoever runs TALOS for an invitation link."
   },
   "bugReport.inviteUsed": {
     "value": "This invitation was already used"
@@ -55794,7 +55794,7 @@
     "value": "Welcome to the team, partner developer"
   },
   "bugReport.tour.welcome.text": {
-    "value": "Here you tell a DougBot problem and {{name}}, a coding agent, fixes it in the official repository while you watch."
+    "value": "Here you tell a TALOS problem and {{name}}, a coding agent, fixes it in the official repository while you watch."
   },
   "bugReport.tour.welcome.p1": {
     "value": "It makes a branch, fixes it, runs the tests and opens the pull request in your name."
@@ -55803,7 +55803,7 @@
     "value": "You don't need to clone anything or have access to the code."
   },
   "bugReport.tour.welcome.p3": {
-    "value": "Merging stays with DougBot's owner, after a review."
+    "value": "Merging stays with TALOS's owner, after a review."
   },
   "bugReport.tour.tell.title": {
     "value": "Tell it the fastest way"
@@ -55998,10 +55998,10 @@
     "value": "Ask before sending"
   },
   "mediaGen.unreached.title": {
-    "value": "We couldn't talk to dougbot.app"
+    "value": "We couldn't talk to talos.app"
   },
   "mediaGen.unreached.text": {
-    "value": "Making images and videos goes through dougbot.app. Check this server's access to https://dougbot.app (port 443) and try again."
+    "value": "Making images and videos goes through talos.app. Check this server's access to https://talos.app (port 443) and try again."
   },
   "mediaGen.off.title": {
     "value": "Media isn't set up here"
@@ -61764,7 +61764,7 @@
     "value": "Join an outside meeting"
   },
   "meetings.join.description": {
-    "value": "DougBot Notes joins in plain sight and only listens. It says so in the call's chat, with <code>notes stop</code>, before transcribing, and puts the minutes and the full transcript in the Drive at the end."
+    "value": "TALOS Notes joins in plain sight and only listens. It says so in the call's chat, with <code>notes stop</code>, before transcribing, and puts the minutes and the full transcript in the Drive at the end."
   },
   "meetings.join.url": {
     "value": "Meeting link (Google Meet or Microsoft Teams)"
@@ -61911,10 +61911,10 @@
     "value": "No parentheses, so it works with Teams."
   },
   "meetings.settings.logo": {
-    "value": "DougBot's official logo on camera (1 FPS)"
+    "value": "TALOS's official logo on camera (1 FPS)"
   },
   "meetings.settings.logoHint": {
-    "value": "Shows DougBot's official icon on the call's tile, even when it joins as a guest."
+    "value": "Shows TALOS's official icon on the call's tile, even when it joins as a guest."
   },
   "meetings.settings.on": {
     "value": "On"
@@ -62001,7 +62001,7 @@
     "value": "Tomorrow"
   },
   "meetings.hub.internalCalendar": {
-    "value": "DougBot Calendar"
+    "value": "TALOS Calendar"
   },
   "meetings.hub.autoJoinMode.manual": {
     "value": "Only when I ask"
@@ -67064,7 +67064,7 @@
     "value": "New server version"
   },
   "serverOutdated.title": {
-    "value": "There's a new version of DougBot for this server: {{version}}."
+    "value": "There's a new version of TALOS for this server: {{version}}."
   },
   "serverOutdated.sub": {
     "value": "Update it to get what's new."
@@ -67082,10 +67082,10 @@
     "value": "From {{from}} to {{to}}"
   },
   "serverOutdated.run": {
-    "value": "On the server, in DougBot's folder (the one with docker-compose.yml and .env), run the command below. If it answers \"permission denied\", put `sudo` before each `docker compose`."
+    "value": "On the server, in TALOS's folder (the one with docker-compose.yml and .env), run the command below. If it answers \"permission denied\", put `sudo` before each `docker compose`."
   },
   "serverOutdated.runPinned": {
-    "value": "This server is held on a version (`DOUGBOT_IMAGE` in .env). If it answers \"permission denied\", put `sudo` before the `sed` and before each `docker compose`. In DougBot's folder, this takes that line out and updates:"
+    "value": "This server is held on a version (`TALOS_IMAGE` in .env). If it answers \"permission denied\", put `sudo` before the `sed` and before each `docker compose`. In TALOS's folder, this takes that line out and updates:"
   },
   "serverOutdated.kept": {
     "value": "Your settings stay in .env, and nothing is lost."
@@ -67097,10 +67097,10 @@
     "value": "Full guide"
   },
   "macAppOutdated.label": {
-    "value": "New DougBot app"
+    "value": "New TALOS app"
   },
   "macAppOutdated.title": {
-    "value": "There's a new DougBot app for your Mac: {{version}}."
+    "value": "There's a new TALOS app for your Mac: {{version}}."
   },
   "macAppOutdated.sub": {
     "value": "It needs macOS 13 or later. This one keeps working on your Mac as it is."
@@ -67381,7 +67381,7 @@
     "value": "{{name}}'s changes saved."
   },
   "agent.builtinName": {
-    "value": "DougBot"
+    "value": "TALOS"
   },
   "agent.builtinNote": {
     "value": "built-in permissions"
@@ -67663,7 +67663,7 @@
     "value": "The reserve AI isn't available here."
   },
   "houseAi.via": {
-    "value": "DougBot's reserve AI"
+    "value": "TALOS's reserve AI"
   },
   "reactions.react": {
     "value": "React"
@@ -67687,7 +67687,7 @@
     "value": "Photo"
   },
   "photo.agent.help": {
-    "value": "A real photo in place of the drawn bot. With no photo, the DougBot avatar stays."
+    "value": "A real photo in place of the drawn bot. With no photo, the TALOS avatar stays."
   },
   "photo.agent.dialogTitle": {
     "value": "Agent's photo"
@@ -67696,13 +67696,13 @@
     "value": "Upload photo"
   },
   "photo.agent.useBot": {
-    "value": "Use the DougBot avatar"
+    "value": "Use the TALOS avatar"
   },
   "photo.agent.saved": {
     "value": "Agent's photo updated."
   },
   "photo.agent.removed": {
-    "value": "The agent is back to the DougBot avatar."
+    "value": "The agent is back to the TALOS avatar."
   },
   "photo.label": {
     "value": "Photo"
@@ -68071,10 +68071,10 @@
     "value": "No server in {{file}}."
   },
   "cliMcps.group.builtIn": {
-    "value": "From DougBot"
+    "value": "From TALOS"
   },
   "cliMcps.group.builtInNote": {
-    "value": "Its own tools, the browser and the computer join every DougBot turn, with no file."
+    "value": "Its own tools, the browser and the computer join every TALOS turn, with no file."
   },
   "cliMcps.status.connected": {
     "value": "Connected"
@@ -68101,7 +68101,7 @@
     "value": "See the error"
   },
   "cliMcps.toggle": {
-    "value": "Use {{name}} in DougBot's turns"
+    "value": "Use {{name}} in TALOS's turns"
   },
   "cliMcps.onOwnerOnly": {
     "value": "Only whoever connected this computer turns it back on."
@@ -68119,7 +68119,7 @@
     "value": "{{name}} is offline. Its list shows here once it's back."
   },
   "cliMcps.state.outdated": {
-    "value": "Update the DougBot app on {{name}} to see its CLIs' servers."
+    "value": "Update the TALOS app on {{name}} to see its CLIs' servers."
   },
   "cliMcps.state.systemMode": {
     "value": "{{name}} runs each agent as a user of its own, so each agent's CLI servers stay on the computer."
@@ -68248,7 +68248,7 @@
     "value": "Remove {{name}}?"
   },
   "cliMcps.removeDialog.description": {
-    "value": "It leaves the file of each chosen CLI on {{computer}}. The CLI stops loading it everywhere, not only in DougBot."
+    "value": "It leaves the file of each chosen CLI on {{computer}}. The CLI stops loading it everywhere, not only in TALOS."
   },
   "cliMcps.removeDialog.engines": {
     "value": "Remove from"
@@ -68332,7 +68332,7 @@
     "value": "Address parameters: version {{group}}"
   },
   "cliMcps.diff.turnMixed": {
-    "value": "In DougBot turns: on in {{on}}, off in {{off}}."
+    "value": "In TALOS turns: on in {{on}}, off in {{off}}."
   },
   "cliMcps.diff.copyFrom": {
     "value": "Use config from"
@@ -68362,7 +68362,7 @@
     "value": "CLI MCP servers"
   },
   "cliMcps.fromComputerSub": {
-    "value": "What its coding CLIs load, and which DougBot uses"
+    "value": "What its coding CLIs load, and which TALOS uses"
   },
   "aiGov.errors.forbidden": {
     "value": "Only owners and administrators can do this."

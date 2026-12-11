@@ -1,6 +1,6 @@
-import { instanceQuery, useApi } from "@dougbot/client";
-import { LICENSE_URL } from "@dougbot/client/lib/about";
-import { shownAddress } from "@dougbot/client/lib/sites";
+import { instanceQuery, useApi } from "@talos/client";
+import { LICENSE_URL } from "@talos/client/lib/about";
+import { shownAddress } from "@talos/client/lib/sites";
 import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -9,17 +9,17 @@ import { Assinatura, GroupedFooter, GroupedList, GroupedRow, Text } from "@/ui";
 import { Page } from "./parts";
 
 /**
- * DougBot's own source (AGPL-3.0 §13: whoever uses it over a network is offered the source); the server's
- * `sourceUrl` wins when it says one. Mirrors `PUBLIC_SOURCE_URL` in `@dougbot/client/lib/about`.
+ * TALOS's own source (AGPL-3.0 §13: whoever uses it over a network is offered the source); the server's
+ * `sourceUrl` wins when it says one. Mirrors `PUBLIC_SOURCE_URL` in `@talos/client/lib/about`.
  */
-export const DOUGBOT_SOURCE_URL = "https://github.com/DougBotAPP/dougbot";
+export const TALOS_SOURCE_URL = "https://github.com/TALOSAPP/talos";
 
 const link = (href: string) => (
   <Text variant="footnote" accessibilityRole="link" style={styles.link} onPress={() => openLink(href)} />
 );
 
 /**
- * Sobre o DougBot, pushed from Você: DougBot's signature, "Baseado no agentes.chat da Codari Global, LLC · AGPL-3.0" and
+ * Sobre o TALOS, pushed from Você: TALOS's signature, "Baseado no agentes.chat da Codari Global, LLC · AGPL-3.0" and
  * the link to the fork's source, then AGPL-3.0's Appropriate Legal Notices and the attribution the license's
  * section 7(b) term in NOTICE requires. Shown on every self-hosted server, with no setting that hides it (`showsAbout`).
  */
@@ -27,7 +27,7 @@ export function AboutPage() {
   const { t } = useTranslation();
   const instance = useQuery(instanceQuery(useApi()));
   // Before the server answers there is no address to open: the public repository's is by invitation.
-  const source = instance.data ? (instance.data.sourceUrl ?? DOUGBOT_SOURCE_URL) : null;
+  const source = instance.data ? (instance.data.sourceUrl ?? TALOS_SOURCE_URL) : null;
   return (
     <Page title={t("settings.section.about")}>
       <View style={styles.mark}>

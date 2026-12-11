@@ -114,7 +114,7 @@ export interface OnePasswordSourceOptions {
   now?: () => number;
   /** Per SDK call; 15 s by default. */
   timeoutMs?: number;
-  /** Reported to 1Password with every call, with the name `DougBot`. */
+  /** Reported to 1Password with every call, with the name `TALOS`. */
   integrationVersion?: string;
 }
 
@@ -122,7 +122,7 @@ const TIMEOUT_MS = 15_000;
 const CLIENT_TTL_MS = 10 * 60_000;
 /** Service accounts' limits are counted per hour: the next sync (10 minutes on) is the earliest worth trying. */
 const RATE_LIMIT_RETRY_MS = 10 * 60_000;
-const INTEGRATION_NAME = "DougBot";
+const INTEGRATION_NAME = "TALOS";
 const INTEGRATION_VERSION = "v1.0.0";
 const READ_BATCH = 50;
 const ACTIVE_ONLY: OnePasswordItemFilter = { type: "ByState", content: { active: true, archived: false } };

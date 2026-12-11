@@ -1,7 +1,7 @@
-import type { Dashboard, DashboardProposalDecision } from "@dougbot/client";
-import { useDecideDashboardProposal } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, useDarkTheme, widgetTileVars } from "@dougbot/ui";
+import type { Dashboard, DashboardProposalDecision } from "@talos/client";
+import { useDecideDashboardProposal } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, useDarkTheme, widgetTileVars } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";

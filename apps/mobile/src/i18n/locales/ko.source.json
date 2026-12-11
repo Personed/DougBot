@@ -129,7 +129,7 @@
     "value": "{{host}} needs an update to work with this app."
   },
   "auth.server.appTooOld": {
-    "value": "Update the DougBot app to use {{host}}."
+    "value": "Update the TALOS app to use {{host}}."
   },
   "auth.server.down.line": {
     "value": "{{host}} didn't answer."
@@ -204,7 +204,7 @@
     "value": "Open Settings"
   },
   "auth.qr.title": {
-    "value": "Using DougBot on a computer?"
+    "value": "Using TALOS on a computer?"
   },
   "auth.qr.scan": {
     "value": "Scan QR code"
@@ -216,7 +216,7 @@
     "value": "Sign in with email"
   },
   "auth.where.title": {
-    "value": "Hi. Where is your DougBot?"
+    "value": "Hi. Where is your TALOS?"
   },
   "auth.where.lead": {
     "value": "You can change it later."
@@ -234,7 +234,7 @@
     "value": "You're not in a workspace yet"
   },
   "org.noneSubtitle": {
-    "value": "Ask someone on your team for an invitation, or run DougBot on a server of your own."
+    "value": "Ask someone on your team for an invitation, or run TALOS on a server of your own."
   },
   "org.openSite": {
     "value": "Open the website"
@@ -381,22 +381,22 @@
     "value": "Another server"
   },
   "auth.where.cloud": {
-    "value": "DougBot Cloud"
+    "value": "TALOS Cloud"
   },
   "auth.where.cloudText": {
     "value": "Invitation only."
   },
   "auth.where.cloudSignIn": {
-    "value": "Sign in to DougBot Cloud"
+    "value": "Sign in to TALOS Cloud"
   },
   "auth.where.neither": {
     "value": "Have neither?"
   },
   "auth.where.cloudFor": {
-    "value": "For people invited there, and companies the DougBot team set up."
+    "value": "For people invited there, and companies the TALOS team set up."
   },
   "auth.where.cloudOnly": {
-    "value": "If your company wasn't set up by the DougBot team and you weren't invited, your email won't work here."
+    "value": "If your company wasn't set up by the TALOS team and you weren't invited, your email won't work here."
   },
   "auth.where.findQr": {
     "value": "Where's the QR code?"

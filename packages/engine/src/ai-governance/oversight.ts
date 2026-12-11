@@ -6,7 +6,7 @@
  * one. Agents on "Nunca perguntar" are listed apart, with the written reason each needs (`agents.never_ask_reason`).
  */
 
-import { and, type Database, eq, gte, isNotNull, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gte, isNotNull, isNull, schema, sql } from "@talos/db";
 import { ACCESS_COLUMNS, listsAgentTo } from "../audience";
 import { DEFAULT_APPROVALS_LEVEL } from "../tools/run-policy";
 import { requireGovernanceReader } from "./access";

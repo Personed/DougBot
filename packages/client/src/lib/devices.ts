@@ -270,7 +270,7 @@ export function phoneLine(t: TFunction, p: PhoneDevice, host?: string | null): s
 
 /**
  * A permission a computer waits on, as the web and the phone say it: what and where, the next step (it is allowed in
- * the DougBot app on that computer, nowhere else), and who asked it for what (null: nothing said what).
+ * the TALOS app on that computer, nowhere else), and who asked it for what (null: nothing said what).
  * `agent`: the asking agent's name.
  */
 export function permissionWaitLines(t: TFunction, need: PermissionNeed, computer: string, agent?: string) {
@@ -649,9 +649,9 @@ export function xcodeBlockedOf(host: ComputerDevice | undefined): XcodeBlocked |
 }
 
 /** What updates a runner installed from the Terminal (the app updates its own). */
-export const RUNNER_UPDATE_COMMAND = "dougbot-runner update";
+export const RUNNER_UPDATE_COMMAND = "talos-runner update";
 /** What tells why a runner installed from the Terminal is down. */
-export const RUNNER_DOCTOR_COMMAND = "dougbot-runner doctor";
+export const RUNNER_DOCTOR_COMMAND = "talos-runner doctor";
 
 const CAUSE_KEY = { unresponsive: "Unresponsive", stopped: "Stopped", dropped: "Dropped" } as const;
 
@@ -968,7 +968,7 @@ export type PhoneScreenState =
   /** The phone needs its person first (unauthorized, replugged): opens again by itself. */
   | "notReady"
   | "forbidden"
-  /** The DougBot app on its computer is too old for this. */
+  /** The TALOS app on its computer is too old for this. */
   | "outdated"
   /** Its computer can't show it (no adb, no Xcode, an iPhone without the test helper), or it's gone. */
   | "unavailable"
@@ -978,7 +978,7 @@ export type PhoneScreenState =
 /** Why control was refused, or ended: the screen opens again as a watcher and says so. */
 export type PhoneControlRefusal = "in_use" | "someone" | "unsupported" | "paused" | "held" | "lost";
 
-/** The most text one `text` frame carries (mirror of `PHONE_VIEW.text` in `@dougbot/adapters`). */
+/** The most text one `text` frame carries (mirror of `PHONE_VIEW.text` in `@talos/adapters`). */
 export const PHONE_TEXT_MAX = 2000;
 
 /** A person's socket to a phone's screen. `text`: its pictures as base64 text frames (the phone app). */

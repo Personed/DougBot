@@ -1,6 +1,6 @@
-import { askKindWords } from "@dougbot/client/lib/approval-words";
-import { DOCK_KEYS, dockedAsk, dockKeyAction } from "@dougbot/client/lib/composer-dock";
-import { Button } from "@dougbot/ui";
+import { askKindWords } from "@talos/client/lib/approval-words";
+import { DOCK_KEYS, dockedAsk, dockKeyAction } from "@talos/client/lib/composer-dock";
+import { Button } from "@talos/ui";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -46,7 +46,7 @@ function cardOf(registry: AskRegistry, id: string): HTMLElement | null {
  * composer (the keys said in its tooltip, never a line of their own). Who asks and what open the card ("Ver cartão",
  * its tooltip); a mouse resting on them shows the card whole above the dock and answers it there (`AskPeek`). Its ×
  * closes the request without doing it, through
- * the card's own way (`AskDismiss`): the agent goes on without the person. Rules in `@dougbot/client/lib/composer-dock`.
+ * the card's own way (`AskDismiss`): the agent goes on without the person. Rules in `@talos/client/lib/composer-dock`.
  * `onShown`: the request it shows, or null, so the bar above doesn't say the same request again.
  */
 export function AskDock({

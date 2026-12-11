@@ -11,8 +11,8 @@
 # about 25 s more while agent runs finish (they get 20 s, then resume in the new container). A version
 # that never gets healthy keeps the app down for up to 150 s more, until the rollback.
 #
-# Setup: .env sets DOUGBOT_IMAGE=agentes:current, the tag this script moves (with the backup profile,
-# DOUGBOT_BACKUP_IMAGE=agentes-backup:current too), and RUN_MIGRATIONS_ON_BOOT=false: this script
+# Setup: .env sets TALOS_IMAGE=agentes:current, the tag this script moves (with the backup profile,
+# TALOS_BACKUP_IMAGE=agentes-backup:current too), and RUN_MIGRATIONS_ON_BOOT=false: this script
 # migrates on every deploy, a restored dump included, and after a rollback the previous version runs
 # on a database the newer one may have migrated, which a boot that migrates refuses. With
 # MACHINE_PROVISIONING=external (agentes.chat Cloud), uploaded files must not live on this server's
@@ -65,7 +65,7 @@ main() {
 
   if ! docker compose config --images | grep -x 'agentes:current' >/dev/null ||
     ! grep -qx 'RUN_MIGRATIONS_ON_BOOT=false' .env; then
-    echo "deploy: .env needs DOUGBOT_IMAGE=agentes:current and RUN_MIGRATIONS_ON_BOOT=false (top of deploy/deploy.sh)" >&2
+    echo "deploy: .env needs TALOS_IMAGE=agentes:current and RUN_MIGRATIONS_ON_BOOT=false (top of deploy/deploy.sh)" >&2
     false
   fi
   if grep -Eq "^MACHINE_PROVISIONING=[\"']?external([\"'[:space:]#]|$)" .env && ! grep -qx 'FILES_ON_DISK=accepted' .env; then
@@ -121,7 +121,7 @@ main() {
     waited=$((waited + 10))
   done
   # Before the swap, so a migration that fails leaves the running app serving.
-  DOUGBOT_IMAGE=agentes:next docker compose run --rm dougbot migrate
+  TALOS_IMAGE=agentes:next docker compose run --rm talos migrate
   local current next
   current=$(docker image inspect --format '{{.Id}}' agentes:current 2>/dev/null || true)
   next=$(docker image inspect --format '{{.Id}}' agentes:next)
@@ -131,7 +131,7 @@ main() {
   mapfile -t services < <(docker compose config --services | grep -vx 'updater')
   # Past the image's health check start period (120 s, Dockerfile): a slow boot isn't a broken version.
   if ! docker compose up --detach --remove-orphans --wait --wait-timeout 150 "${services[@]}"; then
-    docker compose logs --no-color --tail 50 dougbot >&2 || true
+    docker compose logs --no-color --tail 50 talos >&2 || true
     echo "deploy: ${target:0:7} is not healthy, going back to ${previous:0:7}" >&2
     git checkout --quiet --detach "$previous"
     if [[ -n $current ]]; then
@@ -154,7 +154,7 @@ main() {
   # Said last, where it is read: an image built without the Doug team's texts, or with a file the build refused.
   local team
   team=$(docker run --rm --network none --entrypoint cat agentes:current \
-    /usr/local/share/dougbot/doug-team-texts.status 2>/dev/null) || team=""
+    /usr/local/share/talos/doug-team-texts.status 2>/dev/null) || team=""
   if [[ $team == WARNING* ]]; then
     echo "deploy: $team" >&2
   fi

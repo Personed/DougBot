@@ -1,6 +1,6 @@
 /**
  * One runner child process per organization home, and none without homes: nothing of this computer runs for a
- * workspace until it is paired here, on DougBot Cloud as on a self-hosted server. The server here's own homes
+ * workspace until it is paired here, on TALOS Cloud as on a self-hosted server. The server here's own homes
  * (`host-sync.ts`) run the same way.
  *
  * Each home lives in `~/.agentes-runner/orgs/<localId>/` and runs the bundled `agentes-runner app --home <dir>`. Its
@@ -214,7 +214,7 @@ function emitState(homeId: string, running: boolean, removed: boolean): void {
   emit(STATE_EVENT, { homeId, running, removed });
 }
 
-const log = (text: string) => process.stderr.write(`DougBot: ${text}\n`);
+const log = (text: string) => process.stderr.write(`TALOS: ${text}\n`);
 
 export class Runners {
   private readonly map = new Map<string, Runner>();

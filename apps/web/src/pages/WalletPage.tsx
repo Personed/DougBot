@@ -18,12 +18,12 @@ import {
   walletRows,
   walletUnreached,
   walletWorthBrl,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate, formatTime } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { walletEmptyText } from "@dougbot/client/lib/wallet-words";
-import { Button, Card, CardHeader, cx, EmptyState, Icon, type IconName, Meter, PageHeader, Switch } from "@dougbot/ui";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate, formatTime } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { walletEmptyText } from "@talos/client/lib/wallet-words";
+import { Button, Card, CardHeader, cx, EmptyState, Icon, type IconName, Meter, PageHeader, Switch } from "@talos/ui";
 import { Link, useSearch } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type CSSProperties, useEffect, useRef } from "react";
@@ -74,7 +74,7 @@ const sinceDay = (language: string, iso: string) =>
     .join("");
 
 /**
- * The wallet of a server that hasn't reached DougBot's wallet relay yet (docs/adr/doug-0135-doug-wallet.md §7): what is
+ * The wallet of a server that hasn't reached TALOS's wallet relay yet (docs/adr/doug-0135-doug-wallet.md §7): what is
  * true, with a way to ask again. It asks by itself meanwhile and becomes the wallet once the server reaches it.
  */
 export function WalletUnreachedPage({ isFetching, refetch }: { isFetching: boolean; refetch: () => unknown }) {
@@ -426,7 +426,7 @@ function HistoryCard({ history }: { history: WalletHistory }) {
   );
 }
 
-/** Route body kept with `WalletPage` so the route file avoids pulling `@dougbot/client` into the initial entry. */
+/** Route body kept with `WalletPage` so the route file avoids pulling `@talos/client` into the initial entry. */
 export function WalletRouteView() {
   const reach = useWalletReach();
   return walletUnreached(reach.data) ? <WalletUnreachedPage {...reach} /> : <WalletPage />;

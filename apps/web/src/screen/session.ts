@@ -1,7 +1,7 @@
-import type { DesktopMode, DesktopViewState } from "@dougbot/client/desktop/protocol";
-import { DESKTOP_CLOSE, desktopCloseState, desktopRetryMs, desktopSocketUrl } from "@dougbot/client/desktop/protocol";
 import type RFB from "@novnc/novnc";
 import type { RfbChannel } from "@novnc/novnc";
+import type { DesktopMode, DesktopViewState } from "@talos/client/desktop/protocol";
+import { DESKTOP_CLOSE, desktopCloseState, desktopRetryMs, desktopSocketUrl } from "@talos/client/desktop/protocol";
 import { type DesktopChannel, DesktopLink } from "../components/desktop/link";
 import { INSERT, PASTE_MAX_BYTES, pasteBytes, SHIFT } from "../components/desktop/paste";
 import { heldPicture, holdPicture, liveCanvas, showsPicture } from "../lib/canvas";

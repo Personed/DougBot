@@ -14,7 +14,7 @@ import {
   parseRunnerFrame,
   parseServerFrame,
   type RunnerFrame,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   ALWAYS_LOADED,
   claudeMcpConfig,

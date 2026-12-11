@@ -1,4 +1,4 @@
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
+import type { AnswerCard } from "@talos/ui/answer/cards";
 import type {
   ActiveRun,
   BrowserProfileWait,

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type WikiGraph } from "@dougbot/client";
+import { ApiError, type WikiGraph } from "@talos/client";
 import {
   outlineOf,
   prefixLines,
@@ -14,9 +14,9 @@ import {
   wikiSlug,
   wikiTree,
   wrapSelection,
-} from "@dougbot/client/lib/wiki";
-import { readZip } from "@dougbot/client/lib/zip";
-import { HOVER_CLOSE_MS, trackInput } from "@dougbot/ui";
+} from "@talos/client/lib/wiki";
+import { readZip } from "@talos/client/lib/zip";
+import { HOVER_CLOSE_MS, trackInput } from "@talos/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { setMermaidRenderer } from "@/components/artifacts/Mermaid";
 import { graphWidth, layoutGraph, neighborsOf } from "@/components/WikiGraph";
@@ -865,7 +865,7 @@ describe("the wiki's header", () => {
       "O que a empresa sabe, em páginas ligadas. Como a wiki funciona",
     );
     const how = within(head).getByRole("link", { name: "Como a wiki funciona" });
-    expect(how.getAttribute("href")).toBe("https://dougbot.app/docs/wiki");
+    expect(how.getAttribute("href")).toBe("https://talos.app/docs/wiki");
     expect(how.getAttribute("target")).toBe("_blank");
     expect(how.getAttribute("rel")).toBe("noopener noreferrer");
     expect(how.className).toBe("ac-link ac-link--muted");

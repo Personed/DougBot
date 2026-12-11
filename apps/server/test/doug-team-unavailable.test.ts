@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { WalletRelayUnreachableError } from "@dougbot/adapters";
+import { WalletRelayUnreachableError } from "@talos/adapters";
 import {
   type DougTeamTexts,
   dougTeamTexts,
@@ -10,12 +10,12 @@ import {
   sealHouseBundle,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { unlockDougTextsThroughRelay } from "../src/doug-texts-unlock";
 import { createLogger } from "../src/logger";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
-// A server whose image carries the Doug team sealed, with DougBot's wallet relay away: the team used to be left out of
+// A server whose image carries the Doug team sealed, with TALOS's wallet relay away: the team used to be left out of
 // every screen with no word (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-05).
 
 const KEY = "k".repeat(64);
@@ -44,7 +44,7 @@ afterEach(async () => {
 
 type Relay = "down" | "up" | number;
 
-/** DougBot's wallet relay as the unlock meets it, in the state `now` says; every call counted. */
+/** TALOS's wallet relay as the unlock meets it, in the state `now` says; every call counted. */
 function relay(start: Relay) {
   const at = { now: start, calls: 0 };
   return {

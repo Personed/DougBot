@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { type Database, eq, rowsOf, schema, sql, tracingLogger } from "@dougbot/db";
+import { type Database, eq, rowsOf, schema, sql, tracingLogger } from "@talos/db";
 import {
   addRunStep,
   allowAuditPurge,
@@ -8,7 +8,7 @@ import {
   enableOperatorEvents,
   grantScopes,
   type ToolSource,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
@@ -126,7 +126,7 @@ const KEPT: Record<string, string[]> = {
   claude_auth_settings: ["method", "rollout"],
   connector_usage_days: ["connector", "via", "tool"],
   composio_usage_days: ["toolkit", "action"],
-  // DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): the host an installation gave, its
+  // TALOS's connector relay (docs/adr/doug-0072-connectors-via-talos.md): the host an installation gave, its
   // version, the month its calls count, and the toolkits it used.
   composio_relay_installations: ["public_url", "version", "month"],
   composio_relay_usage_days: ["toolkit"],
@@ -328,7 +328,7 @@ beforeAll(async () => {
     },
     { id: Bun.randomUUIDv7(), orgId, tokenHash: "canary-token-hash-waiting", label: null },
   ]);
-  // An installation on DougBot's connector relay, with an account and a day of use.
+  // An installation on TALOS's connector relay, with an account and a day of use.
   const relayId = Bun.randomUUIDv7();
   await db.insert(schema.composioRelayInstallations).values({
     id: relayId,

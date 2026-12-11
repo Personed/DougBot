@@ -1,12 +1,12 @@
-import { useJevKey } from "@dougbot/client";
-import { courtesyReminder, reminderDay } from "@dougbot/client/lib/jev-courtesy";
-import { Button, Icon } from "@dougbot/ui";
+import { useJevKey } from "@talos/client";
+import { courtesyReminder, reminderDay } from "@talos/client/lib/jev-courtesy";
+import { Button, Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 
-const HIDDEN_KEY = "dougbot.jevCourtesy.hiddenOn";
+const HIDDEN_KEY = "talos.jevCourtesy.hiddenOn";
 
 function hiddenToday() {
   try {
@@ -17,7 +17,7 @@ function hiddenToday() {
 }
 
 /**
- * DougBot's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md): every day of the week, a line on top of
+ * TALOS's courtesy week of Jev (docs/adr/doug-0105-jev-courtesy-relay.md): every day of the week, a line on top of
  * the work area for the server's owner (the only one `useJevKey` answers) with the days left and the way to connect
  * their own key, and once it ended with no key, that Jev is off. Hidden, it comes back the next day.
  */

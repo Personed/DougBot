@@ -1,8 +1,8 @@
-import type { PortalCardFile, PortalCardReviewFile } from "@dougbot/client";
-import { useArtifacts } from "@dougbot/client";
-import { fileIcon, previewKindOfName } from "@dougbot/client/lib/files";
-import { PORTAL_SEND_FILES } from "@dougbot/client/lib/portal";
-import { Button, Checkbox, Chip, Dialog, DialogBody, DialogFooter, EmptyState, Icon, SearchField } from "@dougbot/ui";
+import type { PortalCardFile, PortalCardReviewFile } from "@talos/client";
+import { useArtifacts } from "@talos/client";
+import { fileIcon, previewKindOfName } from "@talos/client/lib/files";
+import { PORTAL_SEND_FILES } from "@talos/client/lib/portal";
+import { Button, Checkbox, Chip, Dialog, DialogBody, DialogFooter, EmptyState, Icon, SearchField } from "@talos/ui";
 import { type ReactNode, useDeferredValue, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

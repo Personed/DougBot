@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeEmailSender, createMemoryBlobStore, createPostgresBlobStore } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { createFakeEmailSender, createMemoryBlobStore, createPostgresBlobStore } from "@talos/adapters";
+import { schema } from "@talos/db";
 import {
   attachFeedbackFiles,
   dropFeedbackFile,

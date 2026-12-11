@@ -1,5 +1,5 @@
-import { type BrainPlanItem, brainPlanItems, type PubSub } from "@dougbot/adapters";
-import type { Executor } from "@dougbot/db";
+import { type BrainPlanItem, brainPlanItems, type PubSub } from "@talos/adapters";
+import type { Executor } from "@talos/db";
 import { publishChannelEvent } from "./events";
 import { type AgentRun, addRunStep } from "./runs";
 

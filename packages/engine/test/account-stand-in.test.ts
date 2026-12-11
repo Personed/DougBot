@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   type Brain,
   type BrainEvent,
@@ -437,7 +437,7 @@ test("the right hand never stands in on an account kept to its owner for someone
 /**
  * Addendum 2026-11-17: a CLI that doesn't keep the right hand to our tools never stands in for it. On 2026-11-17 Doug's
  * Claude passed 90%, the order's next was Gemini, and every one of its turns stopped with "não ficou só nas
- * ferramentas do DougBot" while Claude 2 had room.
+ * ferramentas do TALOS" while Claude 2 had room.
  */
 async function rightHandOrder(order: (ids: Awaited<ReturnType<typeof chain>>["ids"]) => string[], brains: Brain[]) {
   f = await setup({ reply: () => ({ chunks: ["pela API"] }) });

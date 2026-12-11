@@ -1,4 +1,4 @@
-import { bodyTones } from "@dougbot/ui/agent/engine";
+import { bodyTones } from "@talos/ui/agent/engine";
 import { useId } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
@@ -6,7 +6,7 @@ import { Icon } from "./Icon";
 import { roleMarkFit, roleMarkIcon } from "./role-mark";
 
 /**
- * A workspace role's mark (ADR 0085), as the web's: the role's color in a full circle of glass (DougBot: no pixel dither; a soft light from the top) (never a
+ * A workspace role's mark (ADR 0085), as the web's: the role's color in a full circle of glass (TALOS: no pixel dither; a soft light from the top) (never a
  * person's tile or an agent's cut corner), its icon in white on top with the web's one-point shadow. Decorative: the
  * role's name is always beside it. Without `icon` (Todos' and the owners' marks pass theirs) the circle alone.
  */

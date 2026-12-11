@@ -1,4 +1,4 @@
-import { type Executor, rowsOf, type SQL, schema, sql } from "@dougbot/db";
+import { type Executor, rowsOf, type SQL, schema, sql } from "@talos/db";
 import { decidableBySql } from "./approvals";
 import { maySql } from "./permissions";
 import { replyThreadOf } from "./runs";

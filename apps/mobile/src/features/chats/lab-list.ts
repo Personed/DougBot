@@ -1,13 +1,13 @@
-import type { SidebarFolder, SidebarPins } from "@dougbot/client";
-import { type ConversationKey, chatList } from "@dougbot/client/lib/lab-list";
-import { pinnedOrder, placeAmong } from "@dougbot/client/lib/sidebar-view";
+import type { SidebarFolder, SidebarPins } from "@talos/client";
+import { type ConversationKey, chatList } from "@talos/client/lib/lab-list";
+import { pinnedOrder, placeAmong } from "@talos/client/lib/sidebar-view";
 import type { ConversationRow } from "./logic";
 
 /*
  * Conversas as a chat app's list, the web's lab shape on the phone (docs/adr/doug-0045-simple-mode.md, addendum
  * 2026-11-26; docs/adr/doug-0070-native-chrome.md): one list, the Doug first, what the person pinned, then everything
  * by its last message, newest on top, the person's own categories (`SidebarView.folders`) as chips over it. Pure, so
- * the order is unit-tested; the rules themselves are the web's (`@dougbot/client/lib/lab-list`).
+ * the order is unit-tested; the rules themselves are the web's (`@talos/client/lib/lab-list`).
  */
 
 /** A row's key in the person's pins and categories: `a:` an agent, `p:` a person, `c:` a channel; null: neither. */

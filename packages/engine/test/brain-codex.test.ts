@@ -5,7 +5,7 @@ import {
   CONTEXT_LIMIT_PROTOCOL,
   MACHINE_PROTOCOL_VERSION,
   OPENCODE_ACP_PROTOCOL,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 import { type BrainTurnRequest, CodexBrain, type ComputerBrainLink, OpencodeBrain } from "../src/brains/codex";
 import { computerPrompt } from "../src/brains/prompt";
 import type { BrainEvent, BrainTurn } from "../src/brains/types";

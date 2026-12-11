@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, isNull, like, rowsOf, schema, sql } from "@dougbot/db";
+import { and, eq, isNull, like, rowsOf, schema, sql } from "@talos/db";
 import {
   carryOver,
   createAgentGroup,

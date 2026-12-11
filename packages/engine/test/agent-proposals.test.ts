@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic, createPostgresPubSub, type RealtimeEvent } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
+import { channelTopic, createPostgresPubSub, type RealtimeEvent } from "@talos/adapters";
+import { and, eq, schema, sql } from "@talos/db";
 import {
   type AgentProposalCard,
   addChannelMember,

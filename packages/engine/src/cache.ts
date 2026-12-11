@@ -1,4 +1,4 @@
-import { listenResumedTopic, type PubSub } from "@dougbot/adapters";
+import { listenResumedTopic, type PubSub } from "@talos/adapters";
 
 /**
  * Per-process caches for data read on every run but rarely changed (agent

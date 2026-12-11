@@ -4,7 +4,7 @@
 - Date: 2026-11-02
 - Amends: 0035 (pt-BR was the source and the default; pushes in the device's language)
 - Code: `packages/i18n/src/locale.ts` (registry), `load.ts`, `plurals.ts`, `format.ts`, `tree.ts`, `locales/*.json`,
-  `glossary.json`, `test/check-locale.ts` (`@dougbot/i18n/testing`), `test/identical.json`;
+  `glossary.json`, `test/check-locale.ts` (`@talos/i18n/testing`), `test/identical.json`;
   `packages/client/src/lib/grammar.ts`, `locale-sync.ts`; `apps/web/src/i18n/index.ts`,
   `components/LanguageSelect.tsx`; `apps/mobile/src/providers/i18n.ts`, `src/i18n/merge.ts`,
   `src/features/i18n/locales.ts`; `apps/desktop/src/i18n/index.ts`; `packages/engine/src/email/words/*`,
@@ -66,7 +66,7 @@ AGPL and self-hostable) waits for human translators.
    fonts in the email stack. Jobs queued without a language render in English. A refusal code the app has no line for shows the server's words in English and a plain line by kind of
    refusal in every other language (`untranslatedText`); a guard test keeps new person-facing codes in `KNOWN`. A run's turn names the person's app language (for a file's
    title or a form's labels); replies still follow the language the person writes in.
-7. **Formatting.** `@dougbot/i18n/format`: `plural`, `formatList`, `formatMoneyUsd`, `formatDate`, `formatTime`,
+7. **Formatting.** `@talos/i18n/format`: `plural`, `formatList`, `formatMoneyUsd`, `formatDate`, `formatTime`,
    `relativeTime`, `dayMonthOrder`. Lists of names go through `joinNames(names, t)`, i18next's `list` format in
    `format.list` (Intl.ListFormat: "Ada, Atlas, and Theo", "Ada、Atlas、Theo"); "and N more" is the list's last item.
    A typed day follows `dayMonthOrder`. No case change on `t()` itself (a lowercase form is its own key); a fragment's
@@ -74,9 +74,10 @@ AGPL and self-hostable) waits for human translators.
    caller has it (German keeps it, Turkish dotted i); a name like "GitHub" always stays. No two `t()` glued with a space (`common.joinSentences`); guards
    in the web's tests cover the web, the phone, the desktop and the client.
 8. **Fonts.** No web font download: Japanese, Korean and Chinese use each system's face after the Latin one, no
-   `font-size-adjust`, strict line breaks, no italics; the desktop's Russian titles use Onest (Funnel Display has no
-   Cyrillic). The phone's large titles use the system face already; its Funnel Display is only the wordmark and a
-   document card's head (the document's own language, not the app's). Linux packages recommend `fonts-noto-cjk`. PDFs with CJK need embedded fonts (a follow-up).
+   `font-size-adjust`, strict line breaks, no italics; the product's Latin faces are Geist, Space Grotesk and
+   JetBrains Mono, with each system's face after them for Japanese, Korean, Chinese and Cyrillic. Funnel Display is
+   only a compatibility face for existing generated material, not the product interface. Linux packages recommend
+   `fonts-noto-cjk`. PDFs with CJK need embedded fonts (a follow-up).
 9. **Translating.** `bun run i18n:missing <code>` lists what a language lacks, and what was translated from English
    that has changed since (`outdated`, with the English then), with its notes, placeholders, plural forms and feminine
    variant; `i18n:apply` merges a translated file after `checkLocale` and keeps each key's English in
@@ -102,6 +103,6 @@ AGPL and self-hostable) waits for human translators.
   French apostrophe, Turkish import label).
 - A new page, **AI plans and accounts** (`ai-plans`), in all 14 languages: which AIs a sign-in serves for every agent,
   which ask for one sign-in per agent where each agent is its own user, and how to switch an agent's account (naming
-  DougBot's real `Everyone on this account` control). A test holds it to the app's labels in each language.
+  TALOS's real `Everyone on this account` control). A test holds it to the app's labels in each language.
 - Agents read these pages through `product_help` (ADR 0137, addendum of this date), so a product fact is fixed once,
   on its page.

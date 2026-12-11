@@ -10,7 +10,7 @@ import { appBundleId, desktopFileSlug, sanitizeLauncherName } from "./names";
  * contributors, Apache-2.0).
  */
 
-export const OWNERSHIP_KEY = "X-DougBot-LocalApp";
+export const OWNERSHIP_KEY = "X-TALOS-LocalApp";
 
 export interface LauncherEnv {
   platform: NodeJS.Platform;
@@ -42,12 +42,12 @@ function ensureParent(filePath: string) {
 }
 
 export function macApplicationsDir(env: LauncherEnv): string {
-  return join(env.homeDir, "Applications", "DougBot Apps");
+  return join(env.homeDir, "Applications", "TALOS Apps");
 }
 
 export function winStartMenuDir(env: LauncherEnv): string {
   const appData = env.env.APPDATA || join(env.homeDir, "AppData", "Roaming");
-  return join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "DougBot Apps");
+  return join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "TALOS Apps");
 }
 
 export function linuxApplicationsDir(env: LauncherEnv): string {

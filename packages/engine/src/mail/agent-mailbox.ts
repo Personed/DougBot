@@ -26,8 +26,8 @@ import {
   replyHeaders,
   replySubject,
   verifyAgentMail,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, ilike, isNull, lt, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, desc, eq, gte, ilike, isNull, lt, or, schema, sql } from "@talos/db";
 import { requireAgentManager } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

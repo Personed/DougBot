@@ -4,7 +4,7 @@ import type { MarketplaceBotPayload, MarketplaceSkillPayload } from "./marketpla
 
 /**
  * The Marketplace's catalog over the internet (docs/adr/doug-0151-marketplace-feed.md). None of these tables is a
- * tenant's: the first two live on the server that serves the feed (DougBot's own site, `MARKETPLACE_FEED_SERVE`), the
+ * tenant's: the first two live on the server that serves the feed (TALOS's own site, `MARKETPLACE_FEED_SERVE`), the
  * last two on every server that reads it. Created by the SQLite baseline (`packages/db/src/client.ts`).
  */
 
@@ -91,7 +91,7 @@ export const marketplaceFeedItems = pgTable(
   ],
 );
 
-/** The feed's items as this server last read them, verified: what its workspaces see as "DougBot" items. */
+/** The feed's items as this server last read them, verified: what its workspaces see as "TALOS" items. */
 export const marketplaceFeedRemote = pgTable("marketplace_feed_remote", {
   /** The item's id in the feed. */
   id: uuid().primaryKey(),

@@ -9,9 +9,9 @@
  * (the same list as the Decisões page, `NotificationsPage waitingOnly`, its rows and actions unchanged). It opens on
  * the part with something waiting, Decisões first, and remembers nothing else.
  */
-import type { VideoReviewStatus, VideoReviewSummary } from "@dougbot/client";
-import { useNotificationCount, useVideoReviews } from "@dougbot/client";
-import { Button, EmptyState, Icon, TabPanel, Tabs } from "@dougbot/ui";
+import type { VideoReviewStatus, VideoReviewSummary } from "@talos/client";
+import { useNotificationCount, useVideoReviews } from "@talos/client";
+import { Button, EmptyState, Icon, TabPanel, Tabs } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

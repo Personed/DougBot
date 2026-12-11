@@ -35,7 +35,7 @@ import {
 export const OPENROUTER_API = "https://openrouter.ai/api/v1";
 
 /** OpenRouter's app attribution: the product's name and site, never a self-hosted server's own address. */
-const ATTRIBUTION = { "HTTP-Referer": "https://dougbot.app", "X-OpenRouter-Title": "DougBot" };
+const ATTRIBUTION = { "HTTP-Referer": "https://talos.app", "X-OpenRouter-Title": "TALOS" };
 
 /** An OpenRouter model id (`z-ai/glm-5.3`, `~z-ai/glm-latest`): the catalog's ids have a slash only on Command Code's. */
 export const isOpenRouterModel = (model: string) =>
@@ -613,7 +613,7 @@ export function createOpenRouterProvider(
     id: compatible?.id ?? "openrouter",
     async stream(input, { apiKey, endpoint, onDelta, onOutput }): Promise<ModelResult> {
       const request = laidOut(input);
-      // OpenRouter's calls on a key that names its own address: DougBot's wallet relay serving the navigator
+      // OpenRouter's calls on a key that names its own address: TALOS's wallet relay serving the navigator
       // (docs/adr/doug-0135-doug-wallet.md §8.5), which answers in OpenRouter's own shape, its cost included.
       const relayed = !compatible && endpoint?.style === "openai" ? endpoint.baseURL : undefined;
       const partial: PartialUsage = {

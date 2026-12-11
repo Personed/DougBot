@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { and, eq, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import { inOrder, replyFormatProblem } from "../eval/learned-skill-scorer";
 import {
   acceptedSkillSuggestion,

@@ -6,8 +6,8 @@ import {
   type ServerFrame,
   TASK_ACCOUNTS_PROTOCOL,
   type TaskExecutor,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   createAgent,
   createMachineHub,
@@ -448,7 +448,7 @@ describe("background tasks (ADR 0029)", () => {
     };
     const listed = await f.tools?.list(ctx);
     expect(listed?.some((t) => t.name === "start_task")).toBe(false);
-    expect(listed?.find((t) => t.name === "run_code")?.description).toContain("dougbot-runner update");
+    expect(listed?.find((t) => t.name === "run_code")?.description).toContain("talos-runner update");
     const error = await startMachineTask(
       { db: f.db, call: (f.machineHub as MachineHub).call },
       {
@@ -466,7 +466,7 @@ describe("background tasks (ADR 0029)", () => {
         command: "true",
       },
     ).catch((e) => e);
-    expect(String(error.message)).toContain("`dougbot-runner update`");
+    expect(String(error.message)).toContain("`talos-runner update`");
     expect(runner.sent.filter((s) => s.type === "request")).toEqual([]);
     expect(await tasks()).toEqual([]);
   });
@@ -496,7 +496,7 @@ describe("background tasks (ADR 0029)", () => {
       ).catch((e: Error) => e.message);
     for (const said of [await start(3, false), await start(4, true)]) {
       expect(said).toContain("It updates by itself, so try again later.");
-      expect(said).not.toContain("dougbot-runner update");
+      expect(said).not.toContain("talos-runner update");
     }
     expect(await tasks()).toEqual([]);
   });

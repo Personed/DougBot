@@ -1,4 +1,4 @@
-import type { ScreenKind } from "@dougbot/adapters";
+import type { ScreenKind } from "@talos/adapters";
 import type { Judge } from "../judge";
 import type { PlanContact } from "../vault/contact-fill";
 import {

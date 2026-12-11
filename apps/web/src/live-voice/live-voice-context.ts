@@ -1,4 +1,4 @@
-import type { Message } from "@dougbot/client";
+import type { Message } from "@talos/client";
 import { createContext, useContext } from "react";
 import type { AgentCall } from "./agent-call";
 import type { PreviewState, VoicePreviewLike } from "./preview";

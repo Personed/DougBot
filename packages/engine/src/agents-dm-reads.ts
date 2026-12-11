@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, schema } from "@dougbot/db";
+import { and, type Executor, eq, inArray, schema } from "@talos/db";
 import { feedingBrief, messageRoot, type RunAuthority, runAuthorityById } from "./authority";
 import { isAgentOnlyDm } from "./dms";
 import { routineCreatorOf } from "./requester";

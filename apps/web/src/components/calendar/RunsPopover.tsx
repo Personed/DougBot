@@ -1,6 +1,6 @@
-import type { CalItem, RunEntry, RunStatus } from "@dougbot/client/lib/calendar";
-import { formatTime } from "@dougbot/client/lib/format";
-import { Chip, cx, type IconName, Popover } from "@dougbot/ui";
+import type { CalItem, RunEntry, RunStatus } from "@talos/client/lib/calendar";
+import { formatTime } from "@talos/client/lib/format";
+import { Chip, cx, type IconName, Popover } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useActors } from "@/components/actors";

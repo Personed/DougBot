@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createFakeApprovalPortal, type PortalItem } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { createFakeApprovalPortal, type PortalItem } from "@talos/adapters";
+import { schema } from "@talos/db";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
 // A portal post's thumbnail for the apps' Decisões rows (`portalItemThumbnail`): through a bridge, which lists no file

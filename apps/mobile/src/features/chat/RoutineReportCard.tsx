@@ -1,5 +1,5 @@
-import { type Routine, useRoutines } from "@dougbot/client";
-import { ROUTINE_REPORT_SECTIONS, type RoutineReportParts } from "@dougbot/client/lib/routines";
+import { type Routine, useRoutines } from "@talos/client";
+import { ROUTINE_REPORT_SECTIONS, type RoutineReportParts } from "@talos/client/lib/routines";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";

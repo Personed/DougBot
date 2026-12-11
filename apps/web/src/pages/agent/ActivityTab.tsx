@@ -1,7 +1,7 @@
-import type { Run } from "@dougbot/client";
-import { useAgentDetail, useChannels, useRoutines, useRuns, useUsage } from "@dougbot/client";
-import type { BrainScreen } from "@dougbot/client/lib/agent-edit";
-import { FIX_BRAIN_SCREEN, failedRunFix, runErrorText, runErrorWords } from "@dougbot/client/lib/errors";
+import type { Run } from "@talos/client";
+import { useAgentDetail, useChannels, useRoutines, useRuns, useUsage } from "@talos/client";
+import type { BrainScreen } from "@talos/client/lib/agent-edit";
+import { FIX_BRAIN_SCREEN, failedRunFix, runErrorText, runErrorWords } from "@talos/client/lib/errors";
 import {
   capitalize,
   dayLabel,
@@ -11,10 +11,10 @@ import {
   formatTime,
   formatTokensShort,
   formatUsd,
-} from "@dougbot/client/lib/format";
-import { covers } from "@dougbot/client/lib/repos";
-import { devModeOn, simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { excerpt } from "@dougbot/client/lib/text";
+} from "@talos/client/lib/format";
+import { covers } from "@talos/client/lib/repos";
+import { devModeOn, simpleScreens } from "@talos/client/lib/simple-mode";
+import { excerpt } from "@talos/client/lib/text";
 import {
   type AgentColor,
   Button,
@@ -31,7 +31,7 @@ import {
   SearchField,
   Segmented,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

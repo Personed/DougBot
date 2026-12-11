@@ -173,10 +173,10 @@ describe("Conversas as one list (the web's lab shape)", () => {
 
     const dark = pinnedDougSurface("dark");
     const light = pinnedDougSurface("light");
-    expect(dark.tint).toBe("rgba(156, 250, 5, 0.11)");
-    expect(light.tint).toBe("rgba(122, 200, 12, 0.14)");
-    expect(dark.rim.borderTopColor).toBe("rgba(156, 250, 5, 0.28)");
-    expect(light.rim.borderTopColor).toBe("rgba(92, 150, 0, 0.22)");
+    expect(dark.tint).toBe("rgba(217, 119, 6, 0.11)");
+    expect(light.tint).toBe("rgba(217, 119, 6, 0.14)");
+    expect(dark.rim.borderTopColor).toBe("rgba(217, 119, 6, 0.28)");
+    expect(light.rim.borderTopColor).toBe("rgba(180, 83, 9, 0.22)");
     expect(dark.rim.borderTopColor).not.toBe(dark.rim.borderBottomColor);
     expect(light.rim.borderTopColor).not.toBe(light.rim.borderBottomColor);
 

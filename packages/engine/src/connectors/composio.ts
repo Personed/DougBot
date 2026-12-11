@@ -9,8 +9,8 @@ import {
   MailAuthError,
   MailError,
   type PubSub,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNotNull, isNull, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, eq, isNotNull, isNull, schema, sql } from "@talos/db";
 import { caches } from "../cache";
 import { randomToken, sha256 } from "../crypto";
 import { ConflictError, ValidationError } from "../errors";
@@ -129,7 +129,7 @@ export function composioSession(
 }
 
 /**
- * This server isn't set up for Composio (no `COMPOSIO_API_KEY` and DougBot's connector relay off), or the connection has
+ * This server isn't set up for Composio (no `COMPOSIO_API_KEY` and TALOS's connector relay off), or the connection has
  * no account there.
  */
 export class ComposioOffError extends MailError {
@@ -354,10 +354,10 @@ export async function composioFailure(
     );
   }
   if (error instanceof ComposioRelayRefusedError) {
-    deps.log?.warn("DougBot's connector relay refused this installation", { error: error.message });
+    deps.log?.warn("TALOS's connector relay refused this installation", { error: error.message });
     return fail(
       error.code,
-      `DougBot's connector relay no longer serves this installation, so ${connection.label} can't be used now: whoever runs this server must set COMPOSIO_API_KEY (a Composio project of their own) or write to DougBot.`,
+      `TALOS's connector relay no longer serves this installation, so ${connection.label} can't be used now: whoever runs this server must set COMPOSIO_API_KEY (a Composio project of their own) or write to TALOS.`,
     );
   }
   if (error instanceof ComposioKeyError) {

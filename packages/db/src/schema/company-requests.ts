@@ -15,7 +15,7 @@ export interface CompanyResend {
 }
 
 /**
- * Companies that asked for DougBot on the installation's own page ("Quero o DougBot na minha empresa"): the team
+ * Companies that asked for TALOS on the installation's own page ("Quero o TALOS na minha empresa"): the team
  * reads each one, talks to it, and sends the invitation when it is time. Its own list, apart from the product's
  * email waiting list (`waitlist_entries`): nobody here is invited by a launch wave, and what the form asks is about
  * the company, not the person. Not tenant-owned: it exists before any organization. Created by the SQLite baseline,
@@ -40,7 +40,7 @@ export const companyRequests = pgTable(
     interests: text().array().notNull().default([]),
     /** Their words, in a field of its own: what the form doesn't ask. */
     message: text().notNull().default(""),
-    /** The page's language (a code of `@dougbot/i18n/locale`). */
+    /** The page's language (a code of `@talos/i18n/locale`). */
     locale: text().notNull().default("en"),
     /** Where it came from ("companies", the page). */
     source: text().notNull().default("companies"),

@@ -1,8 +1,8 @@
-import { keys, useAgentAccess, useAgentSkills, useCatalog, useTakeConnectionOffAgent } from "@dougbot/client";
-import { type AccessResource, asksAt, inputFromAccess, LEVELS, type Level } from "@dougbot/client/lib/access-levels";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can as orgCan } from "@dougbot/client/lib/permissions";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import { keys, useAgentAccess, useAgentSkills, useCatalog, useTakeConnectionOffAgent } from "@talos/client";
+import { type AccessResource, asksAt, inputFromAccess, LEVELS, type Level } from "@talos/client/lib/access-levels";
+import { errorText } from "@talos/client/lib/errors";
+import { can as orgCan } from "@talos/client/lib/permissions";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -15,7 +15,7 @@ import {
   SearchField,
   Segmented,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

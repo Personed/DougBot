@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import { eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
+import { systemText } from "@talos/providers";
 import { createAgent, drainOutbox, insertMessage, openDm, postPersonMessage, type ToolContext } from "../src";
 import { handedToYou } from "../src/handed-to-you";
 import { addMember, type Fixture, setup } from "./fixtures";

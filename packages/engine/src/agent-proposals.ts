@@ -1,6 +1,6 @@
-import { isAccountKind, type PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, eq, inArray, isNotNull, isNull, like, notInArray, schema, sql } from "@dougbot/db";
-import { AUTO_MODEL } from "@dougbot/providers";
+import { isAccountKind, type PubSub } from "@talos/adapters";
+import { and, asc, type Database, eq, inArray, isNotNull, isNull, like, notInArray, schema, sql } from "@talos/db";
+import { AUTO_MODEL } from "@talos/providers";
 import { orgToolCatalog, setAgentAccess } from "./access";
 import { type Agent, createAgent, getAgent, HANDLE_PATTERN, NEW_AGENT_DEFAULTS, takenHandles } from "./agents";
 import { type AiStatusDeps, agentAiState } from "./ai-status";

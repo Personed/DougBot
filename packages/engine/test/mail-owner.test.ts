@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, like, schema } from "@dougbot/db";
+import { and, eq, like, schema } from "@talos/db";
 import {
   audienceMailLoss,
   ConflictError,

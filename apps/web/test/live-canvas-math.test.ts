@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { addShape, initLiveDoc, LOCAL, readShapes, SYSTEM } from "@dougbot/live";
-import { type Box, center, type ShapeView, shapeIndex } from "@dougbot/live/canvas";
+import { addShape, initLiveDoc, LOCAL, readShapes, SYSTEM } from "@talos/live";
+import { type Box, center, type ShapeView, shapeIndex } from "@talos/live/canvas";
 import type { TFunction } from "i18next";
 import * as Y from "yjs";
 import {

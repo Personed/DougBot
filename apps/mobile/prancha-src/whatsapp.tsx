@@ -5,7 +5,7 @@ import {
   type WhatsAppAccount,
   type WhatsAppChat,
   type WhatsAppMessage,
-} from "@dougbot/client";
+} from "@talos/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { StyleSheet, View } from "react-native";

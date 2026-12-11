@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "DougBot",
-    "tabTitle": "DougBot · チームとエージェントが、同じ会話で"
+    "name": "TALOS",
+    "tabTitle": "TALOS · チームとエージェントが、同じ会話で"
   },
   "common": {
     "close": "閉じる",
@@ -29,7 +29,7 @@
     "overLimit": "テキストは{{length}}文字で、上限は{{max}}文字です。短くしてください。",
     "ourSide": "こちら側で問題が発生しました。少し時間をおいてもう一度お試しください。",
     "signedOut": "セッションが終了しました。続けるには再度ログインしてください。",
-    "newVersion": "DougBotの新しいバージョンがあります。",
+    "newVersion": "TALOSの新しいバージョンがあります。",
     "reload": "再読み込み",
     "downloadedIn": "{{folder}} に保存しました",
     "showInFolder": "フォルダで表示",
@@ -38,12 +38,12 @@
     "updateShowAll": "{{count}} 件すべて表示",
     "updateShowLess": "表示を減らす",
     "updateLater": "後で",
-    "appUpdateTitle": "DougBot {{version}} が登場",
+    "appUpdateTitle": "TALOS {{version}} が登場",
     "appUpdateBody": "数秒で更新され、作業していた場所で再び開きます。",
     "appUpdateNow": "今すぐアップデート",
     "appUpdateProgress": "ダウンロード中 · {{percent}}%",
     "appUpdateProgressSize": "ダウンロード中 · {{size}} MB",
-    "appUpdateReopening": "DougBot を再起動しています…",
+    "appUpdateReopening": "TALOS を再起動しています…",
     "appUpdateFailed": "アップデートをダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。",
     "copy": "コピー",
     "copied": "コピーしました",
@@ -69,7 +69,7 @@
     "notAllowed": "この操作の権限がありません。",
     "tooMany": "試行回数が多すぎます。しばらくしてからお試しください。",
     "offline": "オフラインです。接続を確認して、もう一度お試しください。",
-    "unreachable": "現在DougBotに接続できません。少し待ってからお試しください。"
+    "unreachable": "現在TALOSに接続できません。少し待ってからお試しください。"
   },
   "auth": {
     "email": "メールアドレス",
@@ -141,18 +141,18 @@
       "newPassword": "次はパスワードです。",
       "newPasswordNamed": "{{name}}さん、ありがとうございます。次はパスワードです。",
       "closed": "このメールアドレスはここで見つかりませんでした。",
-      "closedLead": "すでに一緒に DougBot を使っている人に招待を頼んでください。",
+      "closedLead": "すでに一緒に TALOS を使っている人に招待を頼んでください。",
       "closedOn": "このメールアドレスは {{server}} で見つかりませんでした。",
-      "closedOnDevice": "この{{device}}の DougBot ではこのメールアドレスが見つかりませんでした。",
-      "closedOnLead": "DougBot が別のアドレスにある場合は、そちらでログインしてください。そうでなければ、すでに一緒に使っている人に招待を頼んでください。",
-      "otherServer": "DougBot は別のアドレスにあります",
+      "closedOnDevice": "この{{device}}の TALOS ではこのメールアドレスが見つかりませんでした。",
+      "closedOnLead": "TALOS が別のアドレスにある場合は、そちらでログインしてください。そうでなければ、すでに一緒に使っている人に招待を頼んでください。",
+      "otherServer": "TALOS は別のアドレスにあります",
       "fixEmail": "メールアドレスを直す",
       "emailLeadSignIn": "{{server}} のアカウントにログインします。",
-      "closedInvite": "{{server}} への登録は招待制です。自分のサーバーなら DougBot は無料です。",
-      "closedNoSignUp": "このアプリでは {{server}} のアカウントは作れません。自分のサーバーなら DougBot は無料です。",
+      "closedInvite": "{{server}} への登録は招待制です。自分のサーバーなら TALOS は無料です。",
+      "closedNoSignUp": "このアプリでは {{server}} のアカウントは作れません。自分のサーバーなら TALOS は無料です。",
       "ownServer": "自分のサーバーにログイン",
       "getServer": "無料で自分のサーバーを用意する",
-      "closedRefused": "このメールアドレスにはまだここでのアカウントがありません。すでに一緒に DougBot を使っている人に招待を頼んでください。",
+      "closedRefused": "このメールアドレスにはまだここでのアカウントがありません。すでに一緒に TALOS を使っている人に招待を頼んでください。",
       "expired": "この招待は期限切れです。",
       "expiredLead": "{{email}}に新しい招待を依頼してください。",
       "expiredLeadAsk": "招待してくれた人に新しい招待を依頼してください。",
@@ -166,11 +166,11 @@
       "openMail": "{{app}}を開く",
       "ownerWaits": "このサーバーはオーナーを待っています。",
       "ownerWaitsLead": "このコンピューターまたはスマートフォンで、このサーバーのオーナー用リンク（末尾が/owner#claim=…）を開いてください。",
-      "noPassword": "このアカウントはDougBotアプリからログインします。",
+      "noPassword": "このアカウントはTALOSアプリからログインします。",
       "noPasswordLead": "このサーバーを動かしているコンピューターでアプリを開き、「設定 › あなたのアカウント」で「パスワードを追加」を選んでください。",
       "backToSignIn": "ログインに戻る",
       "backToAccount": "{{name}} に戻る",
-      "toAuthorizeApp": "アプリをDougBotに接続するために。"
+      "toAuthorizeApp": "アプリをTALOSに接続するために。"
     },
     "desktop": {
       "browser": "ブラウザで続ける",
@@ -181,7 +181,7 @@
       "otherServer": "別のサーバーを使う",
       "opening": "{{provider}}を開いています…",
       "confirm": "これはあなたのアプリですか？",
-      "confirmLead": "このコードは、コンピューター上のDougBotアプリに表示されているコードと一致するはずです。",
+      "confirmLead": "このコードは、コンピューター上のTALOSアプリに表示されているコードと一致するはずです。",
       "confirmYes": "はい、アプリにログインします",
       "confirmNo": "心当たりがありません",
       "done": "準備完了です。",
@@ -194,7 +194,7 @@
       "connecting": "接続を完了しています…",
       "refused": "ログインが完了しませんでした。",
       "refusedLead": "アプリに戻ってもう一度お試しください。",
-      "backToApp": "DougBot アプリに戻る"
+      "backToApp": "TALOS アプリに戻る"
     },
     "refused": {
       "cancelled": "ログインはキャンセルされました。",
@@ -206,25 +206,25 @@
     },
     "desktopOwner": {
       "continue": "この{{device}}で続ける",
-      "text": "この{{device}}でDougBotをセットアップしたので、パスワードは不要です。",
+      "text": "この{{device}}でTALOSをセットアップしたので、パスワードは不要です。",
       "gone": "このサーバーのオーナーがアカウントを削除したため、「この{{device}}で続ける」では誰もサインインできません。自分のメールアドレスでサインインしてください。",
-      "none": "この{{device}}のDougBotにはアカウントが1つも残っていません。開いたウィンドウで新しいオーナーを作成してください。"
+      "none": "この{{device}}のTALOSにはアカウントが1つも残っていません。開いたウィンドウで新しいオーナーを作成してください。"
     },
     "server": {
       "into": "<b>{{server}}</b> にサインイン",
-      "intoHere": "この{{device}}の<b>DougBot</b>にサインイン",
-      "intoCloud": "<b>DougBot</b> にログイン中",
+      "intoHere": "この{{device}}の<b>TALOS</b>にサインイン",
+      "intoCloud": "<b>TALOS</b> にログイン中",
       "change": "サーバーを変更"
     },
     "forgotHere": {
       "ownerTitle": "ここではパスワードは不要です。",
-      "ownerLead": "この{{device}}に DougBot をインストールしたのはあなたです。ここから入り、そのあと新しいパスワードを作成してください。",
+      "ownerLead": "この{{device}}に TALOS をインストールしたのはあなたです。ここから入り、そのあと新しいパスワードを作成してください。",
       "notOwner": "インストールした人のアカウントではありませんか？ workspace のオーナーに新しいパスワードのリンクを頼んでください。",
       "title": "このサーバーはメールを送りません。",
       "lead": "workspace のオーナーに新しいパスワードのリンクを頼んでください。オーナーがメンバーで作成し、リンクは1時間有効です。",
       "server": "このサーバーの管理者ですか？サーバーのインストールフォルダーで次を実行してください:",
       "sudo": "「permission denied」と表示される場合は、コマンドの先頭に sudo を付けてください。",
-      "which": "docker-compose.yml にある名前のコマンドを使ってください。現在のインストールは {{current}}、DougBot という名前になる前のものは {{old}} です。",
+      "which": "docker-compose.yml にある名前のコマンドを使ってください。現在のインストールは {{current}}、TALOS という名前になる前のものは {{old}} です。",
       "back": "パスワードに戻る"
     },
     "reset": {
@@ -373,7 +373,7 @@
     "addAccount": "アカウントを追加",
     "addAccountHint": "このアカウントのまま、別のアカウントで",
     "yourServer": "自分のサーバー",
-    "serverHere": "この{{device}}の DougBot",
+    "serverHere": "この{{device}}の TALOS",
     "serverStopped": "停止中",
     "serverOffline": "{{time}} からオフライン",
     "serverSignedOut": "未サインイン",
@@ -784,7 +784,7 @@
     },
     "unreadDivider": "新着",
     "offline": "接続されていません。送信したものは、接続が戻ると自動で送られます。",
-    "serverReconnecting": "DougBotに再接続しています。送ったものは、戻りしだい自動で送信されます。",
+    "serverReconnecting": "TALOSに再接続しています。送ったものは、戻りしだい自動で送信されます。",
     "backOnline": "再接続しました",
     "sendingOffline": "接続が戻ると送信されます",
     "endOfReply": "返信の終わり",
@@ -792,7 +792,7 @@
   },
   "home": {
     "apps": {
-      "title": "DougBot を Mac、Windows PC、iPhone で使う",
+      "title": "TALOS を Mac、Windows PC、iPhone で使う",
       "action": "アプリを見る"
     },
     "greeting": {
@@ -1060,7 +1060,7 @@
     "crashTitle": "問題が発生しました",
     "crashText": "続けるにはページを再読み込みしてください。",
     "crashCode": "助けを求めるときは、コード{{id}}を伝えてください。",
-    "unreachableTitle": "DougBotに接続できません",
+    "unreachableTitle": "TALOSに接続できません",
     "unreachableText": "再起動中かもしれません。復旧しだい、このページは自動で開きます。",
     "offlineTitle": "オフラインです",
     "offlineText": "オンラインに戻ると、このページは自動で開きます。"
@@ -1533,7 +1533,7 @@
       "needsCloud": {
         "online": "{{computer}}は再起動または再接続中です。戻りしだい自動で切り替わります。",
         "installing": "{{computer}}に{{program}}をインストール中です。終わりしだい自動で切り替わります。",
-        "runnerOld": "{{computer}}のDougBotプログラムが古く、アップデートを準備中です。終わりしだい自動で切り替わります。",
+        "runnerOld": "{{computer}}のTALOSプログラムが古く、アップデートを準備中です。終わりしだい自動で切り替わります。",
         "execOff": "{{computer}}はまだ{{program}}を実行できません。対応中で、自動で切り替わります。",
         "toolOff": "{{computer}}では{{program}}がまだ許可されていません。こちら側の問題です。後でもう一度お試しください。",
         "preparing": "{{computer}}を準備中です。終わりしだい自動で切り替わります。",
@@ -1547,7 +1547,7 @@
     },
     "page": {
       "title": "あなたのプラン",
-      "hint": "各プランは接続したコンピューターに保存され、そのコンピューターを管理する人がアクセスできます。DougBotが保存するのは名前、メールアドレス、使用量だけです。",
+      "hint": "各プランは接続したコンピューターに保存され、そのコンピューターを管理する人がアクセスできます。TALOSが保存するのは名前、メールアドレス、使用量だけです。",
       "emptyTitle": "すでに契約しているAIプランを使えます",
       "emptyViewer": "ワークスペースのAI担当者がプランを接続すると、ここに表示されます。",
       "connect": "AIを接続",
@@ -2462,7 +2462,7 @@
       "qwenCredits": "このワークスペースのクレジットで支払います：1 分 {{perMinute}} クレジット、秒単位。残高：{{balance}} クレジット（約 {{minutes}} 分）。",
       "qwenNoWallet": "クレジットで支払いますが、このサーバーは今それを読めません。",
       "addCredits": "クレジットを購入",
-      "houseReady": "DougBotの内蔵回線ですぐに発信できます。",
+      "houseReady": "TALOSの内蔵回線ですぐに発信できます。",
       "useOwn": "自分の回線を使う",
       "ownLineHint": "ご自身の通信会社で請求したい場合は、通話サービスを接続してください。",
       "callerIdTitle": "あなたの番号で発信",
@@ -2898,7 +2898,7 @@
       "title": "ミッションのファイル",
       "folder": "フォルダ",
       "tabs": "ファイル",
-      "missionSub": "計画とルール · DougBotが更新",
+      "missionSub": "計画とルール · TALOSが更新",
       "decisionsSub": "承認された決定事項",
       "notesSub": "{{executor}}のメモ",
       "synced": "{{when}}に同期",
@@ -2971,7 +2971,7 @@
       "title": "新しいミッション",
       "text": "エージェントに任せる長いプロジェクトです。エージェントが計画を提案し、自分のコンピューターで作業して、スレッドで判断やレビューを求めます。",
       "goal": "目標",
-      "goalPlaceholder": "例: 今のWebアプリをもとに、ExpoでDougBotのモバイルアプリを作る。",
+      "goalPlaceholder": "例: 今のWebアプリをもとに、ExpoでTALOSのモバイルアプリを作る。",
       "agent": "エージェント",
       "computer": "コンピューター",
       "noMachine": "接続されていません",
@@ -3640,7 +3640,7 @@
       "plans_not_yours": "ここの{{plan}}は{{owner}}さん専用です。自分のものを接続すれば返信します。",
       "plan_unattended": "{{name}}は返信しませんでした。この依頼は人からのものではなく、ワークスペースのプランは持ち主にしか応えません。",
       "runner_outdated": "{{name}}は今は返信できません。プランのコンピューターのプログラムを更新する必要があります。",
-      "plan_tools": "{{name}}は返信する前に止まりました。そのコンピューターのプランのAIがDougBotのツールだけにとどまりませんでした。",
+      "plan_tools": "{{name}}は返信する前に止まりました。そのコンピューターのプランのAIがTALOSのツールだけにとどまりませんでした。",
       "model_limit": "{{name}}は今は返信できません。{{model}}がプランでの独自の上限に達しました。プランのほかのモデルは引き続き使えます。",
       "model_region": "{{name}}は返信できません。{{model}}にはOpenCodeでGlobalリージョンをオンにする必要があります（Settings › Privacy）。",
       "model_off": "{{name}}は返信できません。OpenCodeがこのキーでの{{model}}を拒否しました。OpenCodeでモデルかアカウントをオンにするか、別のモデルを選んでください。",
@@ -3654,16 +3654,16 @@
     "kept": {
       "title": "メッセージを保存しました",
       "wait": {
-        "payment": "ワークスペースにDougBotのプランが入ったら、ここで返信します。",
-        "unpaid": "DougBotのプランの支払いが完了したら、ここで返信します。",
-        "ended": "ワークスペースがDougBotに再び登録したら、ここで返信します。"
+        "payment": "ワークスペースにTALOSのプランが入ったら、ここで返信します。",
+        "unpaid": "TALOSのプランの支払いが完了したら、ここで返信します。",
+        "ended": "ワークスペースがTALOSに再び登録したら、ここで返信します。"
       },
-      "askAdmin": "管理者がDougBotのプランを整えたら、ここで返信します。",
+      "askAdmin": "管理者がTALOSのプランを整えたら、ここで返信します。",
       "plan": "プランにはエージェントのコンピューターが含まれ、常に稼働します。AIはすでに支払っているものを使えます。Claude、ChatGPTなど、またはAPIキーです。",
       "activeTitle": "プランが有効です",
       "activeLine": "AIを接続すると{{name}}がここで返信します。",
       "receipt": "保存済み",
-      "channel": "保存済み。ワークスペースにDougBotのプランがあると、エージェントが返信します。"
+      "channel": "保存済み。ワークスペースにTALOSのプランがあると、エージェントが返信します。"
     },
     "notYours": {
       "receipt": "誰も返信しません: {{plan}}は{{owner}}さん専用です"
@@ -4078,7 +4078,7 @@
       "adminAskWebhook": "<b>{{name}}</b> がルーティン用の {{service}} Webhook の設定を求めています",
       "adminAskConnector": "<b>{{name}}</b> が {{service}} の接続を依頼しています",
       "invitationAccepted": "<b>{{name}}</b>があなたの招待を受けて{{org}}に参加しました",
-      "companyRequest": "<b>{{company}}</b>がDougBotを依頼しました: <b>{{name}}</b>からの依頼です",
+      "companyRequest": "<b>{{company}}</b>がTALOSを依頼しました: <b>{{name}}</b>からの依頼です",
       "invitationAcceptedAny": "<b>{{name}}</b>があなたの招待を受けました",
       "reaction_other": "<b>{{names}}</b>があなたのメッセージにリアクションしました",
       "usageLimitWarning": "今月の上限の{{percent}}%を使いました",
@@ -4200,7 +4200,7 @@
       "start": "一般",
       "developer": "開発者",
       "account": "アカウント",
-      "download": "DougBotのアプリ",
+      "download": "TALOSのアプリ",
       "general": "一般",
       "right_hand": "右腕",
       "members": "メンバー",
@@ -4225,7 +4225,7 @@
       "portal": "ポータルのクライアント",
       "companies": "会社からの依頼",
       "support": "サポート",
-      "about": "DougBot について",
+      "about": "TALOS について",
       "generalPersonal": "あなたについて",
       "keysPersonal": "AIとアプリ",
       "membersPersonal": "メンバー",
@@ -4267,7 +4267,7 @@
       "apps": "Claude、Cursor などのアプリからエージェントにタスクを頼めます。",
       "approvals": "エージェントがあなたの承認を求めたとき、代わりに決める人。",
       "portal": "投稿を承認するクライアントと、それぞれが開くリンク。",
-      "companies": "ページからDougBotを依頼した会社。",
+      "companies": "ページからTALOSを依頼した会社。",
       "support": "このシステムの運営者と、連絡の取り方。",
       "about": "開発元、ライセンス、ソースコードの場所。",
       "generalPersonal": "エージェントがあなたについて知っていることと、このワークスペースの使い方。",
@@ -4276,7 +4276,7 @@
       "membersPersonal": "ここで一緒にいる人。",
       "rolesPersonal": "ここで各メンバーができること。オーナーはすべてできます。",
       "governance": "エージェントにできること、止めるためのスイッチ、そしてエージェントが試みたこと。",
-      "mcps": "各 CLI がコンピューターで読み込む MCP サーバーと、その出どころ。ここでオフにしても DougBot のターンだけに効きます。"
+      "mcps": "各 CLI がコンピューターで読み込む MCP サーバーと、その出どころ。ここでオフにしても TALOS のターンだけに効きます。"
     },
     "support": {
       "title": "サポートに連絡",
@@ -4402,11 +4402,11 @@
     },
     "telemetry": {
       "title": "利用統計",
-      "label": "匿名の利用統計をDougBotに送信する",
+      "label": "匿名の利用統計をTALOSに送信する",
       "help": "人数、エージェント数、マシンのサイズ、使用したAIトークン数、エージェントのブラウザが送受信したデータ量などの数値です。メッセージ、ファイル、名前、サイトは一切送信しません。",
       "envOff": "このサーバーの設定でオフになっています（TELEMETRY=off）。",
-      "envOffDesktop": "このサーバーのコンピューターにあるDougBotアプリでオフになっています（環境設定 › サーバー）。",
-      "envOffHere": "このコンピューターのDougBotアプリでオフになっています。",
+      "envOffDesktop": "このサーバーのコンピューターにあるTALOSアプリでオフになっています（環境設定 › サーバー）。",
+      "envOffHere": "このコンピューターのTALOSアプリでオフになっています。",
       "see": "送信内容を見る",
       "dialogTitle": "送信内容",
       "dialogText": "1日1回送信します。次回のレポートは以下のとおりです。"
@@ -4558,21 +4558,21 @@
       "row": "Doug チーム提供（現在利用できません）",
       "reply": "このサーバーが現在開けない標準資料なしで回答しました。",
       "opening": "このサーバーがチームを開いている間、Doug チームは標準の指示とスキルがない状態です。",
-      "relayUnreachable": "このサーバーが dougbot.app に接続できないため、Doug チームは標準の指示とスキルがない状態です。接続を試し続けています。",
-      "relayRefused": "dougbot.app がこのサーバーにチームを提供しなかったため、Doug チームは標準の指示とスキルがない状態です。理由はサーバーのログにあります。",
-      "relayRefusedRetrying": "dougbot.app がこのサーバーにチームを提供しなかったため、Doug チームは標準の指示とスキルがない状態です。接続を試し続けています。",
-      "relayOff": "このサーバーでは dougbot.app への接続がオフのため、Doug チームは標準の指示とスキルがない状態です。",
+      "relayUnreachable": "このサーバーが talos.app に接続できないため、Doug チームは標準の指示とスキルがない状態です。接続を試し続けています。",
+      "relayRefused": "talos.app がこのサーバーにチームを提供しなかったため、Doug チームは標準の指示とスキルがない状態です。理由はサーバーのログにあります。",
+      "relayRefusedRetrying": "talos.app がこのサーバーにチームを提供しなかったため、Doug チームは標準の指示とスキルがない状態です。接続を試し続けています。",
+      "relayOff": "このサーバーでは talos.app への接続がオフのため、Doug チームは標準の指示とスキルがない状態です。",
       "unreadable": "このサーバーがチームのテキストを読み込めなかったため、Doug チームは標準の指示とスキルがない状態です。理由はサーバーのログにあります。"
     },
     "unavailable": {
       "title": "Doug チームは現在利用できません",
       "waiting": "Doug チームはまだ届いていません",
-      "relayRefusedRetrying": "dougbot.app はこのサーバーにチームを提供しませんでした。試行を続けています。",
+      "relayRefusedRetrying": "talos.app はこのサーバーにチームを提供しませんでした。試行を続けています。",
       "basic": "基本版（Doug チームなし）",
       "opening": "このサーバーはまだチームを開いています。試行を続けています。",
-      "relayUnreachable": "このサーバーは dougbot.app に接続できませんでした。試行を続けています。",
-      "relayRefused": "dougbot.app はこのサーバーにチームを提供しませんでした。理由はサーバーのログにあります。",
-      "relayOff": "チームには dougbot.app が必要ですが、このサーバーではその接続がオフになっています。",
+      "relayUnreachable": "このサーバーは talos.app に接続できませんでした。試行を続けています。",
+      "relayRefused": "talos.app はこのサーバーにチームを提供しませんでした。理由はサーバーのログにあります。",
+      "relayOff": "チームには talos.app が必要ですが、このサーバーではその接続がオフになっています。",
       "unreadable": "このサーバーはチームのテキストを読み込めませんでした。理由はサーバーのログにあります。"
     },
     "name": "Doug チーム",
@@ -4924,7 +4924,7 @@
     "title": "Doug Wallet",
     "unreached": {
       "title": "ウォレットはまだ利用できません",
-      "text": "このサーバーは dougbot.app に接続できていません。接続を試し続けています。"
+      "text": "このサーバーは talos.app に接続できていません。接続を試し続けています。"
     },
     "available": "利用可能な残高",
     "credits_other": "クレジット",
@@ -4945,7 +4945,7 @@
       "priceValue": "原価 + {{percent}}%"
     },
     "empty": {
-      "lead": "クレジットを追加すると、DougBot に含まれる機能が使えるようになります。",
+      "lead": "クレジットを追加すると、TALOS に含まれる機能が使えるようになります。",
       "text": "{{list}}。キーを貼り付ける必要はありません。",
       "textNone": "キーを貼り付ける必要はありません。"
     },
@@ -5106,11 +5106,11 @@
     }
   },
   "standing": {
-    "updating": "DougBot を更新しています。新しいリクエストは1〜2分で始まり、何も失われません。",
+    "updating": "TALOS を更新しています。新しいリクエストは1〜2分で始まり、何も失われません。",
     "paused": "このワークスペースのエージェントは、確認のため一時停止されています。",
     "suspended": "このワークスペースは現在利用できません。",
     "createRefused": "現在ワークスペースを作成できません。",
-    "createUnpaid": "DougBotのプランを待っているワークスペースがすでにあります。別のワークスペースを作成する前に、そのプランを選んでください。",
+    "createUnpaid": "TALOSのプランを待っているワークスペースがすでにあります。別のワークスペースを作成する前に、そのプランを選んでください。",
     "createUnpaidOpen": "{{name}}を開く",
     "createInactive": "まだ有効になっていないワークスペースがすでにあるため、現在は別のワークスペースを作成できません。",
     "agentPaused": "このエージェントは現在一時停止中です。",
@@ -5131,25 +5131,25 @@
       "active": "ワークスペースが再び使えるようになりました",
       "agentHold": "{{name}}は一時停止中です",
       "billing": {
-        "payment": "ワークスペースにDougBotのプランが必要です",
-        "unpaid": "DougBotのプランの支払いが完了しませんでした",
-        "ended": "ワークスペースのDougBotのプランが終了しました"
+        "payment": "ワークスペースにTALOSのプランが必要です",
+        "unpaid": "TALOSのプランの支払いが完了しませんでした",
+        "ended": "ワークスペースのTALOSのプランが終了しました"
       }
     },
     "billing": {
-      "payment": "このワークスペースにはまだDougBotのプランがありません。プランに加入すると、エージェントが作業を始めます。",
-      "unpaid": "このワークスペースのDougBotのプランの支払いが完了せず、エージェントが停止しました。",
-      "ended": "このワークスペースのDougBotのプランが終了し、エージェントが停止しました。会話とファイルは引き続き閲覧・ダウンロードできます。",
-      "sub": "ここでの閲覧や書き込みは引き続きできます。DougBotのプランが整い次第、エージェントは戻ってきます。",
+      "payment": "このワークスペースにはまだTALOSのプランがありません。プランに加入すると、エージェントが作業を始めます。",
+      "unpaid": "このワークスペースのTALOSのプランの支払いが完了せず、エージェントが停止しました。",
+      "ended": "このワークスペースのTALOSのプランが終了し、エージェントが停止しました。会話とファイルは引き続き閲覧・ダウンロードできます。",
+      "sub": "ここでの閲覧や書き込みは引き続きできます。TALOSのプランが整い次第、エージェントは戻ってきます。",
       "cta": {
-        "payment": "DougBotのプランを見る",
+        "payment": "TALOSのプランを見る",
         "unpaid": "支払い情報を更新",
         "ended": "再度登録する"
       },
       "askAdmin": "このワークスペースの管理者が対応できます。",
-      "paid": "お支払いを受け付けました。まもなくDougBotのプランが始まります。",
-      "teamReady": "チームの準備ができました。開始にはDougBotのプランが必要です。",
-      "invites": "招待はDougBotのプランとともに使えるようになります。"
+      "paid": "お支払いを受け付けました。まもなくTALOSのプランが始まります。",
+      "teamReady": "チームの準備ができました。開始にはTALOSのプランが必要です。",
+      "invites": "招待はTALOSのプランとともに使えるようになります。"
     },
     "cloud": {
       "review": "安全確認のため、当社チームが確認するまで一時停止しています。自動チェックで、利用規約（第5条）に違反する可能性のあるアクティビティが検出されました。異議がある場合は{{email}}までご連絡ください。",
@@ -5657,8 +5657,8 @@
       "greetingPersonal": "こんにちは、{{name}}です。あなたと一緒にエージェントを用意します。",
       "lead": "エージェントを作り、アプリを接続し、メンバーを招待します。あなたが頼まない限り何も変わらず、あなたにできることだけを行います。",
       "leadPersonal": "エージェントを作り、アプリを接続します。あなたが頼まない限り何も変わりません。",
-      "heldLead": "事業の内容を選ぶと、ここにチームが表示されます。ワークスペースにDougBotのプランがあると、エージェントが作業を始めます。",
-      "heldLeadPersonal": "手伝ってほしいことを選ぶと、ここにエージェントが表示されます。DougBotのプランに入ると、エージェントが作業を始めます。",
+      "heldLead": "事業の内容を選ぶと、ここにチームが表示されます。ワークスペースにTALOSのプランがあると、エージェントが作業を始めます。",
+      "heldLeadPersonal": "手伝ってほしいことを選ぶと、ここにエージェントが表示されます。TALOSのプランに入ると、エージェントが作業を始めます。",
       "connect": {
         "title": "チームのAIを接続",
         "titlePersonal": "エージェントのAIを接続",
@@ -6377,7 +6377,7 @@
   },
   "companies": {
     "page": {
-      "title": "あなたの会社にDougBotを",
+      "title": "あなたの会社にTALOSを",
       "lead": "会社のことと、自動化したいことを教えてください。チームが各依頼を読み、各社にWhatsAppで連絡します。",
       "formTitle": "あなたの会社",
       "name": "お名前",
@@ -6397,7 +6397,7 @@
       "messageTooLong": "フォームが受け付ける長さを超えています。短くしてください。",
       "invalidField": "フォームのこの部分を確認して、もう一度お試しください。",
       "invalidEmail": "ana@company.com のようなメールアドレスを入力してください。",
-      "consent": "DougBotがお問い合わせのためにこの回答を保存することに同意します。<link>プライバシーポリシー</link>のとおりです。",
+      "consent": "TALOSがお問い合わせのためにこの回答を保存することに同意します。<link>プライバシーポリシー</link>のとおりです。",
       "consentRequired": "続けるにはプライバシーポリシーに同意してください。",
       "submit": "依頼を送る",
       "sending": "送信中…",
@@ -6421,8 +6421,8 @@
       "terms": "利用規約"
     },
     "landing": {
-      "docTitle": "DougBot · あなたの右腕とAIチーム",
-      "home": "DougBot ホーム",
+      "docTitle": "TALOS · あなたの右腕とAIチーム",
+      "home": "TALOS ホーム",
       "navLabel": "ページのセクション",
       "nav": {
         "difference": "違い",
@@ -6434,10 +6434,10 @@
         "connections": "連携",
         "install": "インストール"
       },
-      "github": "GitHubのDougBot（新しいタブで開きます）",
+      "github": "GitHubのTALOS（新しいタブで開きます）",
       "appStore": {
         "small": "ダウンロード",
-        "label": "iPhone 版 DougBot を App Store でダウンロード(新しいタブで開きます)"
+        "label": "iPhone 版 TALOS を App Store でダウンロード(新しいタブで開きます)"
       },
       "self": {
         "title": "自分のサーバーで使いますか？",
@@ -6467,7 +6467,7 @@
         "notNow": "今はしない"
       },
       "screens": {
-        "eyebrow": "DougBotの中身",
+        "eyebrow": "TALOSの中身",
         "title": "モックではなく、本物のアプリです。",
         "lead": "グループ、タスク、レビュー、承認をひとつの場所に。Web、コンピューター、スマートフォンで使えます。",
         "label": "アプリの画面",
@@ -6502,14 +6502,14 @@
         "eyebrow": "連携",
         "title": "いつものツールとつながります。",
         "lead": "ワークスペースで各アプリを一度つなぐだけ。各エージェントには必要な分だけを渡します。どのMCPサーバーも使えます。",
-        "label": "DougBotが連携するアプリ",
+        "label": "TALOSが連携するアプリ",
         "more": "あらゆるMCPサーバー",
         "models": "すでにお支払いのAIを、プランでもAPIキーでも使えます："
       },
       "start": {
         "eyebrow": "オープンソース",
         "title": "自分で、無料でインストール。",
-        "lead": "DougBotはオープンソース（AGPL-3.0）です。自分のサーバーで自分のデータとともに動かし、すべてのコンピューターにアプリを入れられます。",
+        "lead": "TALOSはオープンソース（AGPL-3.0）です。自分のサーバーで自分のデータとともに動かし、すべてのコンピューターにアプリを入れられます。",
         "label": "インストール先",
         "server": "サーバー",
         "serverTitle": "自分のサーバーやVPSに",
@@ -6521,7 +6521,7 @@
       "compare": {
         "eyebrow": "違い",
         "title": "レンタルのボットか、自分たちのチームか。",
-        "lead": "Grok Botなどは、自社クラウドでカタログのボットを貸し出します。DougBotはあなたのビジネスに合わせて組み立てます。",
+        "lead": "Grok Botなどは、自社クラウドでカタログのボットを貸し出します。TALOSはあなたのビジネスに合わせて組み立てます。",
         "them": "Grok Bot",
         "themNote": "ほかのクラウドボットも",
         "rows": {
@@ -6566,7 +6566,7 @@
         }
       },
       "why": {
-        "eyebrow": "DougBotを選ぶ理由",
+        "eyebrow": "TALOSを選ぶ理由",
         "title": "ビジネスに必要なすべてを、ひとつのチームで。"
       },
       "scenes": {
@@ -6725,11 +6725,11 @@
       "join": {
         "eyebrow": "導入",
         "title": "私たちのチームに、あなたの会社への導入を任せませんか？",
-        "lead": "DougBotはSaaSではありません。私たちのチームがあなたの会社専用のサーバーにインストールし、ビジネスに合わせてエージェントを設定し、その後もサポートします。メールアドレスを残していただければ、こちらからご連絡します。",
+        "lead": "TALOSはSaaSではありません。私たちのチームがあなたの会社専用のサーバーにインストールし、ビジネスに合わせてエージェントを設定し、その後もサポートします。メールアドレスを残していただければ、こちらからご連絡します。",
         "points": {
           "one": "あなたの会社専用のサーバー",
           "two": "ビジネスに合わせたエージェント",
-          "three": "DougBotチームのサポート"
+          "three": "TALOSチームのサポート"
         },
         "emailLabel": "メールアドレス",
         "submit": "導入を依頼する",
@@ -6764,7 +6764,7 @@
     },
     "list": {
       "title": "会社からの依頼",
-      "lead": "ページからDougBotを依頼した会社。",
+      "lead": "ページからTALOSを依頼した会社。",
       "empty": "依頼はまだありません。",
       "search": "会社、担当者、メールで検索",
       "none": "依頼が見つかりません。",
@@ -6812,7 +6812,7 @@
       "notesTooLong": "メモがここに入る長さを超えています。短くしてください。"
     },
     "notice": {
-      "title": "{{company}}がDougBotを依頼しました",
+      "title": "{{company}}がTALOSを依頼しました",
       "text": "{{name}}がページから依頼を送りました。"
     }
   },
@@ -6987,7 +6987,7 @@
       "aiTitle": "プランを接続しましょう。",
       "aiLead": "一度サインインするだけ。エージェントはあなたのプランを使います。",
       "next": "次へ",
-      "opening": "DougBotを開いています…"
+      "opening": "TALOSを開いています…"
     },
     "stepsLabel": "はじめるための手順",
     "deleteLink": "このワークスペースを削除",
@@ -7085,7 +7085,7 @@
         "edit": "アバターを編集",
         "upload": "写真をアップロード",
         "area": "お仕事の分野は？",
-        "areaHint": "任意です。DougBot を使う人を知るためだけに伺っています。"
+        "areaHint": "任意です。TALOS を使う人を知るためだけに伺っています。"
       },
       "area": {
         "options": {
@@ -7209,7 +7209,7 @@
         "asleep": "プランまでおやすみ中",
         "price": "<b>{{name}}プラン</b> · 月額{{price}}",
         "name": "<b>{{name}}プラン</b>",
-        "generic": "DougBotのプラン",
+        "generic": "TALOSのプラン",
         "cancel": "いつでも解約できます",
         "cta": "チームを動かす",
         "all": "すべてのプランを見る",
@@ -7264,7 +7264,7 @@
     },
     "yourCompany": "あなたの会社",
     "purpose": {
-      "title": "DougBotを何に使いますか？",
+      "title": "TALOSを何に使いますか？",
       "lead": "あとで変更できます。何も失われません。",
       "personal": "自分用",
       "personalText": "あなたの一日を支えるエージェント。",
@@ -7347,7 +7347,7 @@
         "leadDots": "MCPを使うと、ChatGPTで追加したプラグインを通じてdotがこのワークスペースにアクセスでき、ここにエージェントを自分で作成します。",
         "howTo": "アプリごとの接続方法",
         "paste": "このリクエストをアプリに貼り付けてください:",
-        "prompt": "いま接続したDougBotのMCPサーバー（{{url}}）を使って、あなたが持っているものをDougBotに移してください。まずimport_summaryを呼び出して、すでにあるものを確認し、重複させないでください。次に、あなたが持っている各エージェント、指示、スキル、ルーティンについて、create_agent、create_skill、create_routineで同じものを作成し、各エージェントが覚えておくべきことをadd_memoryで保存してください。",
+        "prompt": "いま接続したTALOSのMCPサーバー（{{url}}）を使って、あなたが持っているものをTALOSに移してください。まずimport_summaryを呼び出して、すでにあるものを確認し、重複させないでください。次に、あなたが持っている各エージェント、指示、スキル、ルーティンについて、create_agent、create_skill、create_routineで同じものを作成し、各エージェントが覚えておくべきことをadd_memoryで保存してください。",
         "promptLabel": "AIアプリへのリクエスト",
         "copy": "リクエストをコピー",
         "copied": "AIアプリに貼り付けてください。",
@@ -7359,7 +7359,7 @@
         "paused": "このワークスペースは一時停止中のため、「MCPで接続」は使えません。今はこの方法でエージェントを取り込んでください。"
       },
       "otherName": "別のアプリ",
-      "agenteschatName": "DougBot",
+      "agenteschatName": "TALOS",
       "where": {
         "openbotrun": "openbot-import.json（OpenBotのMigratorから）またはopenbot-transfer.json（インスタンスの移行から）、もしくはそれが入っていた.zipをドロップしてください。",
         "openmausbot": "OpenMausBotで、チームを右クリック → チームを共有… → ファイルを保存。",
@@ -7601,8 +7601,8 @@
     "keyStep": {
       "title": "どのAIを使いますか？",
       "lead": "AIプランでログインしてください。APIキーは不要です。",
-      "paid": "DougBotプランが有効になりました。エージェントのコンピューターを準備しています。",
-      "confirming": "このワークスペースのDougBotプランの支払いを確認しています。",
+      "paid": "TALOSプランが有効になりました。エージェントのコンピューターを準備しています。",
+      "confirming": "このワークスペースのTALOSプランの支払いを確認しています。",
       "leadNoComputer": "エージェントは、APIキーか、接続したコンピューター上のあなたのAIプランで考えます。"
     },
     "jev": {
@@ -7613,7 +7613,7 @@
       "title": "エージェントごとの支出上限",
       "label": "エージェントごとの月間上限（ドル）",
       "perMonth": "/月",
-      "noteKey": "API利用分のみが対象で、DougBotではなくキーのプロバイダーから請求されます。上限に達したエージェントは停止して知らせます。プランはここには含まれません。",
+      "noteKey": "API利用分のみが対象で、TALOSではなくキーのプロバイダーから請求されます。上限に達したエージェントは停止して知らせます。プランはここには含まれません。",
       "notePlatform": "API利用分のみが対象です。上限に達したエージェントは停止して知らせます。"
     },
     "keySite": "{{site}}でキーを作成してください。",
@@ -7667,7 +7667,7 @@
     },
     "team": {
       "title": "ほかに一緒に働く人はいますか？",
-      "payment": "DougBotプランを選ぶと、チームを招待できます。",
+      "payment": "TALOSプランを選ぶと、チームを招待できます。",
       "lead": "メールで招待するか、リンクを共有してください。",
       "leadLink": "招待リンクを共有してください。",
       "emails": "メールアドレス",
@@ -7726,8 +7726,8 @@
     "copied": "コピーしました。ターミナルに貼り付けてください。",
     "mac": {
       "why": "<b>アプリはベータ版です。</b>そのため、初回はMacが確認を求めます:",
-      "drag": "DougBotをアプリケーションにドラッグします。",
-      "dragLong": "ダウンロードしたファイルを開き、DougBotをアプリケーションにドラッグします。",
+      "drag": "TALOSをアプリケーションにドラッグします。",
+      "dragLong": "ダウンロードしたファイルを開き、TALOSをアプリケーションにドラッグします。",
       "blocked": "アプリを開き、「完了」をクリックします。",
       "blockedSub": "「ゴミ箱に入れる」はクリックしないでください。",
       "settings": "設定 › プライバシーとセキュリティで「このまま開く」をクリックします。",
@@ -7744,8 +7744,8 @@
       "oldText": "最新バージョンには macOS 13 以降が必要です。これは macOS 11 と 12 で開ける最後のバージョンです。",
       "oldDownload": "{{version}} をダウンロード",
       "whyChecked": "<b>Apple による署名と確認済みです。</b>初回だけ、ダウンロードしたアプリへの通常の確認が表示されます:",
-      "open": "DougBot を開いて「開く」をクリックします。",
-      "openLong": "「アプリケーション」から DougBot を開きます。インターネットからダウンロードされたアプリだと表示されたら、「開く」をクリックします。"
+      "open": "TALOS を開いて「開く」をクリックします。",
+      "openLong": "「アプリケーション」から TALOS を開きます。インターネットからダウンロードされたアプリだと表示されたら、「開く」をクリックします。"
     },
     "windows": {
       "why": "<b>アプリはベータ版です。</b>そのため、初回はWindowsが確認を求めます:",
@@ -7761,17 +7761,17 @@
       "why": "Ubuntu、Debianなどのシステム向け（x64）です。Linuxでは追加の確認はありません:",
       "apt": ".debをダブルクリックするか、ターミナルからインストールします。",
       "aptLong": "ダウンロードしたファイルをダブルクリックして「インストール」をクリックするか、これをターミナルに貼り付けます:",
-      "open": "アプリの一覧からDougBotを開きます。",
+      "open": "アプリの一覧からTALOSを開きます。",
       "otherTitle": "Arch、Fedora など、.deb を使えないシステムですか？",
       "otherText": "AppImage をダウンロードしてください。どのディストリビューションでも動作し、自動で更新されます。保存したフォルダーで、ターミナルに次を貼り付けてください:",
       "appImage": "AppImage をダウンロード"
     },
     "page": {
-      "docTitle": "アプリをダウンロード · DougBot",
-      "title": "DougBotアプリをダウンロード",
+      "docTitle": "アプリをダウンロード · TALOS",
+      "title": "TALOSアプリをダウンロード",
       "beta": "Beta",
       "text": "ワークスペースを専用のウィンドウで開き、システムの通知を受け取れます。クリックひとつで、エージェントがこのコンピューターのそれぞれのフォルダで作業します。",
-      "open": "DougBotを開く",
+      "open": "TALOSを開く",
       "version": "バージョン{{version}}",
       "versionSize": "バージョン{{version}} · {{size}}",
       "soon": "{{system}}版はまだありません。",
@@ -7779,23 +7779,23 @@
       "useX64": "x64版をダウンロード",
       "unavailable": "現在ここからアプリをダウンロードできません。しばらくしてからもう一度お試しください。",
       "installOn": "{{system}}にインストール",
-      "phoneTitle": "スマートフォンで DougBot を",
+      "phoneTitle": "スマートフォンで TALOS を",
       "phoneText": "ワークスペースをポケットに。通知も届きます。",
       "phoneApkHow": "ダウンロードが終わったらファイルを開き、ブラウザにインストールを許可してください。",
       "phoneTestflightHow": "App Store から Apple のベータ版用アプリ TestFlight をインストールしてください。その後、招待を開くか、そこでコード {{code}} を入力します。",
-      "phoneNoAndroid": "このサーバーではまだ Android アプリを提供していません。このままブラウザで DougBot をお使いください。",
-      "phoneNoIos": "このサーバーではまだ iPhone アプリを提供していません。このままブラウザで DougBot をお使いください。",
-      "phoneServer": "次に DougBot を開き、「自分のサーバーがある」をタップして <0>{{host}}</0> と入力します。",
+      "phoneNoAndroid": "このサーバーではまだ Android アプリを提供していません。このままブラウザで TALOS をお使いください。",
+      "phoneNoIos": "このサーバーではまだ iPhone アプリを提供していません。このままブラウザで TALOS をお使いください。",
+      "phoneServer": "次に TALOS を開き、「自分のサーバーがある」をタップして <0>{{host}}</0> と入力します。",
       "phoneNeedsHttps": "スマートフォンアプリは HTTPS でのみ接続でき、このサーバーにはまだ HTTPS のアドレスがありません。管理者にインストーラーをもう一度実行して Tailscale かドメインを選ぶよう依頼してください。",
       "phoneBrowser": "ブラウザで使う",
       "phoneComputer": "パソコン版アプリをお探しですか？このページをパソコンで開いてください。",
       "system": "システム",
       "whyTitle": "コンピューターが確認を求めるのはなぜですか？",
-      "whyText": "DougBotはベータ版です。Mac版はまだAppleの公証を受けておらず、WindowsのインストーラーにはまだMicrosoftの証明書がありません。そのため、インターネットからダウンロードしたアプリを開く前に、コンピューターが一度だけ確認を求めます。その後はすぐに開き、自動でアップデートされます。ベータ版が終わるまでに、この手順はなくなります。",
+      "whyText": "TALOSはベータ版です。Mac版はまだAppleの公証を受けておらず、WindowsのインストーラーにはまだMicrosoftの証明書がありません。そのため、インターネットからダウンロードしたアプリを開く前に、コンピューターが一度だけ確認を求めます。その後はすぐに開き、自動でアップデートされます。ベータ版が終わるまでに、この手順はなくなります。",
       "openSource": "オープンソース",
       "onlyHere": "ここでのみ公開",
       "signedUpdates": "署名付きのアップデート",
-      "whyTextChecked": "Mac 版アプリは Apple の署名と公証を受けています。Mac はダウンロードしたものを開くかどうかを確認するだけです。DougBot はベータ版で、Windows のインストーラーにはまだ Microsoft の証明書がないため、Windows では一度だけ確認が出ます。その後はすぐに開き、自動で更新されます。"
+      "whyTextChecked": "Mac 版アプリは Apple の署名と公証を受けています。Mac はダウンロードしたものを開くかどうかを確認するだけです。TALOS はベータ版で、Windows のインストーラーにはまだ Microsoft の証明書がないため、Windows では一度だけ確認が出ます。その後はすぐに開き、自動で更新されます。"
     },
     "scene": {
       "finder": "Finder",
@@ -7841,7 +7841,7 @@
       "runAnyway": "実行",
       "activities": "アクティビティ",
       "readingLists": "パッケージリストを読み込んでいます... 完了",
-      "settingUp": "dougbot ({{version}}) を設定しています ...",
+      "settingUp": "talos ({{version}}) を設定しています ...",
       "openTitle": "“{{app}}”を開きますか？",
       "openText": "インターネットからダウンロードされました。Apple が悪質なソフトウェアを確認し、検出されませんでした。",
       "open": "開く",
@@ -7960,17 +7960,17 @@
   },
   "serverUpdate": {
     "label": "アップデート",
-    "title": "DougBot をアップデート",
+    "title": "TALOS をアップデート",
     "from": "バージョン {{from}} から {{to}} へ",
     "to": "新しいバージョン: {{to}}",
     "what": "先にデータベースをバックアップし、エージェントが今のステップを終えるのを待ちます。",
     "changes": "変更点",
     "now": "今すぐアップデート",
     "requested": "受け付けました。1分以内にサーバーが始めます。",
-    "updating": "アップデート中です。数分で DougBot が戻ります。",
-    "done": "DougBot は最新です。",
+    "updating": "アップデート中です。数分で TALOS が戻ります。",
+    "done": "TALOS は最新です。",
     "failed": "アップデートが起動せず、サーバーは前のバージョンに戻りました。",
-    "setup": "ここからアップデートするには、サーバーの DougBot フォルダで一度これを実行してください:"
+    "setup": "ここからアップデートするには、サーバーの TALOS フォルダで一度これを実行してください:"
   },
   "agentGroups": {
     "group": "部署",
@@ -8008,8 +8008,8 @@
     "iphone": "iPhone",
     "iphoneText": "Apple のベータ版用アプリ TestFlight から入手します。",
     "stepTestflight": "App Store から <0>TestFlight</0> をインストールします。",
-    "stepInvite": "iPhone で招待を開くか、TestFlight でコード <0>{{code}}</0> を入力して、DougBot をインストールします。",
-    "stepServer": "DougBot で「変更」をタップし、「自分のサーバーで」を選んで <0>{{host}}</0> と入力します。",
+    "stepInvite": "iPhone で招待を開くか、TestFlight でコード <0>{{code}}</0> を入力して、TALOS をインストールします。",
+    "stepServer": "TALOS で「変更」をタップし、「自分のサーバーで」を選んで <0>{{host}}</0> と入力します。",
     "openInvite": "招待を開く",
     "android": "Android",
     "androidText": "APK ファイルから直接インストールします。",
@@ -8020,7 +8020,7 @@
     "qr": "agentesアプリにログインするためのQRコード",
     "making": "コードを作成中…",
     "stepApp": "スマートフォンにagentesアプリをインストールしてください。",
-    "stepAppTestflight": "iPhone では TestFlight から DougBot をインストールします（コード {{code}}）。",
+    "stepAppTestflight": "iPhone では TestFlight から TALOS をインストールします（コード {{code}}）。",
     "stepAndroidApk": "Androidでは、スマートフォンのブラウザで<0>{{page}}</0>を開き、APKファイルをインストールします。",
     "stepIphoneSoon": "iPhoneでは、アプリはまだ利用できません。",
     "stepAndroidSoon": "Androidでは、アプリはまだ利用できません。",
@@ -8032,10 +8032,10 @@
     "private": "このコードをスキャンした人は、あなたとしてログインします。",
     "failed": "コードを作成できませんでした。",
     "localOnly": "このサーバーは動いているコンピューターでしか開けないため、スマートフォンからは届きません。",
-    "localOnlyHow": "サーバーにインストールした場合は、インストーラーをもう一度実行して Tailscale かドメインを選んでください。DougBot アプリ内で動かしている場合は、環境設定 › サーバーで携帯とチームからのアクセスをオンにします。その後ここに戻ってください。",
+    "localOnlyHow": "サーバーにインストールした場合は、インストーラーをもう一度実行して Tailscale かドメインを選んでください。TALOS アプリ内で動かしている場合は、環境設定 › サーバーで携帯とチームからのアクセスをオンにします。その後ここに戻ってください。",
     "localOnlyHere": "「スマートフォンやチームメイトからアクセスする」をオンにしてから、ここに戻ってください。",
     "needsHttps": "スマートフォンには HTTPS のアドレスが必要ですが、このサーバーは {{host}} にあり HTTPS ではありません。",
-    "needsHttpsHow": "サーバーでインストーラーをもう一度実行し、Tailscale（プライベート、ドメイン不要）またはお持ちのドメインを選んでください。その後、新しいアドレスで DougBot を開いてここに戻ってください。"
+    "needsHttpsHow": "サーバーでインストーラーをもう一度実行し、Tailscale（プライベート、ドメイン不要）またはお持ちのドメインを選んでください。その後、新しいアドレスで TALOS を開いてここに戻ってください。"
   },
   "team": {
     "title": "チーム",
@@ -8326,7 +8326,7 @@
       "gitMissing": "{{program}} には {{computer}} の Git for Windows が必要です。",
       "getGit": "Git for Windows をダウンロード",
       "cantStart": "{{program}} は {{computer}} にありますが、起動しません: {{message}}",
-      "outdated": "ここからインストールするには、{{computer}} の DougBot アプリを更新してください。",
+      "outdated": "ここからインストールするには、{{computer}} の TALOS アプリを更新してください。",
       "asked": "依頼を送りました。{{name}} さんにインストールのボタンが届きます。"
     },
     "titleFor": "{{name}}のAIを接続",
@@ -8390,8 +8390,8 @@
         "unshare": "自分だけ"
       }
     },
-    "billing": "プランはワークスペースのコンピューターにサインインします。そのコンピューターには有効なDougBotプランが必要です。",
-    "billingWeb": "WebのDougBotで選んでください。",
+    "billing": "プランはワークスペースのコンピューターにサインインします。そのコンピューターには有効なTALOSプランが必要です。",
+    "billingWeb": "WebのTALOSで選んでください。",
     "orPayGo": "または従量課金で",
     "pay": {
       "label": "支払い方法は？",
@@ -8462,7 +8462,7 @@
       "untested": "{{name}}のモデルはまだテストに合格していません。",
       "testModels": "モデルをテスト",
       "savedUnchecked": "保存しましたが、{{provider}}から応答がなく、キーを確認できませんでした。失敗したときは、会話に理由が表示されます。",
-      "closed": "APIキーはワークスペースのDougBotプランとともに使えるようになります。",
+      "closed": "APIキーはワークスペースのTALOSプランとともに使えるようになります。",
       "notPlan": "コーディングプランのキーは、上の専用の項目に入力してください。",
       "billing": "キーのプロジェクトで課金を有効にしてください。課金がないと、エージェントが送った内容をGoogleが利用する場合があります。",
       "privacy": "{{provider}}は、エージェントが送る内容を、モデルを開発またはホストする会社に渡します。{{provider}}のプライバシー規約と設定に従います。"
@@ -9588,7 +9588,7 @@
       "removeText_other": "{{count}}件の項目がVaultから外れ、エージェントは使わなくなります。{{name}}側は何も変わりません。",
       "removed": "{{name}}を切断しました",
       "listOf": "{{name}}への接続",
-      "note": "エージェントは必要なときにそこにあるものを読み取ります。DougBotにコピーされるのは名前とアドレスだけです。",
+      "note": "エージェントは必要なときにそこにあるものを読み取ります。TALOSにコピーされるのは名前とアドレスだけです。",
       "error": {
         "auth_failed": "ログインが拒否されました",
         "locked": "パスワードが違います",
@@ -10078,7 +10078,7 @@
       "eyebrow": "承認リクエスト",
       "close": "閉じる",
       "exact": "実行される操作",
-      "builtIn": "DougBotのツール",
+      "builtIn": "TALOSのツール",
       "orgConnector": "ワークスペースのコネクタ",
       "bound": "この値に限ります。変更するには新たな承認が必要です。",
       "why": "理由",
@@ -10535,7 +10535,7 @@
       "steps": {
         "title": "あと1ステップ、{{computer}}本体で",
         "waiting": "待機中",
-        "one": "時計の横にあるDougBotのアイコンをクリック",
+        "one": "時計の横にあるTALOSのアイコンをクリック",
         "two": "環境設定",
         "three": "「ブラウザ」をオンにする",
         "done": "これで完了です。このページは自動で検知するので、再読み込みは不要です。",
@@ -11239,10 +11239,10 @@
       "afterPlanNext": "プランの次のステップです。",
       "plan": {
         "todo": "チームを動かしましょう。",
-        "todoDesc": "DougBotのプランがあれば、エージェントが働き始めます。",
+        "todoDesc": "TALOSのプランがあれば、エージェントが働き始めます。",
         "action": "プランを見る",
         "todoPersonal": "エージェントを動かしましょう。",
-        "todoDescPersonal": "DougBotのプランがあれば、あなたのエージェントが働き始めます。"
+        "todoDescPersonal": "TALOSのプランがあれば、あなたのエージェントが働き始めます。"
       },
       "about": {
         "action": "伝える",
@@ -13473,7 +13473,7 @@
         "open": "Frame.ioで Settings › Webhooks を開き、Create Webhook をクリックします(アカウントオーナーまたはコンテンツ管理者)。",
         "openLink": "Frame.ioで開く",
         "url": "Webhook URL",
-        "events": "名前を DougBot にし、クライアントがアップロードするワークスペースを選び、comment.created と file.upload.completed にチェックを入れて Save をクリックします。",
+        "events": "名前を TALOS にし、クライアントがアップロードするワークスペースを選び、comment.created と file.upload.completed にチェックを入れて Save をクリックします。",
         "secret": "Webhookのsigning secret(Frame.ioに表示される場合)",
         "secretPlaceholder": "signing secretを貼り付け",
         "secretSaved": "保存済み。置き換えるには新しいものを貼り付け",
@@ -14716,7 +14716,7 @@
   },
   "jev": {
     "title": "Jev",
-    "about": "TypeSafeの高速モデルで、すばやい判断のために作られています。DougBotは、誰が返信するかといった小さな質問をJevに尋ねます。料金はTypeSafeに直接、またはOpenRouter経由で同じ料金でお支払いください。",
+    "about": "TypeSafeの高速モデルで、すばやい判断のために作られています。TALOSは、誰が返信するかといった小さな質問をJevに尋ねます。料金はTypeSafeに直接、またはOpenRouter経由で同じ料金でお支払いください。",
     "lead": "エージェントがチームとして働けるよう手助けします。",
     "how": "Jevのしくみ",
     "why": {
@@ -14787,10 +14787,10 @@
       "text": "キーがなくてもエージェントは動き続けます。"
     },
     "courtesy": {
-      "offer": "DougBotのJevを7日間無料でお試しください",
-      "offerText": "DougBotアカウントでログインしてください。1週間が終わる前にご自身のキーを接続してください。",
+      "offer": "TALOSのJevを7日間無料でお試しください",
+      "offerText": "TALOSアカウントでログインしてください。1週間が終わる前にご自身のキーを接続してください。",
       "start": "7日間無料で使う",
-      "keyName": "DougBotのJev、お試し1週間",
+      "keyName": "TALOSのJev、お試し1週間",
       "account": "アカウント {{email}}",
       "daysLeft_other": "残り{{count}}日",
       "lastDay": "今日で終了",
@@ -14802,20 +14802,20 @@
       "failed": "お試し1週間を開始できませんでした。もう一度お試しください。",
       "banner": {
         "label": "Jevのお試し1週間",
-        "title_other": "DougBotのJevは残り{{count}}日",
-        "today": "DougBotのJevは今日で終了",
+        "title_other": "TALOSのJevは残り{{count}}日",
+        "today": "TALOSのJevは今日で終了",
         "sub": "エージェントがチームとして働き続けられるよう、ご自身のJevキーを接続してください。",
-        "endedTitle": "DougBotのJevは終了しました",
+        "endedTitle": "TALOSのJevは終了しました",
         "endedSub": "Jevはここで停止中です。再開するにはキーを接続してください。",
         "connect": "Jevを接続",
         "hide": "明日まで非表示"
       }
     },
     "consent": {
-      "title": "DougBotのJevを7日間使う",
+      "title": "TALOSのJevを7日間使う",
       "for": "{{origin}}のサーバー向け",
       "text": "Jevは各メッセージにどのエージェントが返信するかを選びます。アカウントごとに1回、7日間無料です。その後は、そのサーバーでご自身のキーを接続してください。",
-      "privacy": "この1週間、Jevが読むメッセージはDougBotを経由します。何も保存されません。",
+      "privacy": "この1週間、Jevが読むメッセージはTALOSを経由します。何も保存されません。",
       "confirm": "7日間を始める",
       "useHere": "このサーバーで使う",
       "running": "1週間は{{date}}に終了します。",
@@ -15259,9 +15259,9 @@
     "reasons": {
       "no_computer": "使うには「コンピューター」で接続済みのコンピューターを選んでください。",
       "exec_off": "このコンピューターは、プログラムの実行を許可せずに接続されています。",
-      "runner_old": "使うには、コンピューターのDougBotプログラムをアップデートしてください。",
-      "tool_off": "{{computer}} では {{program}} がオフです。そのコンピューターの DougBot アプリでオンにしてください：環境設定 → ツール。",
-      "tool_offLinux": "{{computer}} では {{program}} がオフです。そのコンピューターの DougBot アプリか {{command}} でオンにしてください。",
+      "runner_old": "使うには、コンピューターのTALOSプログラムをアップデートしてください。",
+      "tool_off": "{{computer}} では {{program}} がオフです。そのコンピューターの TALOS アプリでオンにしてください：環境設定 → ツール。",
+      "tool_offLinux": "{{computer}} では {{program}} がオフです。そのコンピューターの TALOS アプリか {{command}} でオンにしてください。",
       "tool_offOne": "{{computer}} では {{program}} がオフです。",
       "not_installed": "{{computer}}に{{program}}がインストールされていません。",
       "cant_start": "{{program}} は {{computer}} にありますが、起動しません。",
@@ -15733,7 +15733,7 @@
   "storage": {
     "title": "ストレージ",
     "options": "ファイルの保存先",
-    "agentes": "DougBotストレージ",
+    "agentes": "TALOSストレージ",
     "agentesText": "ファイルは当社のストレージに、ワークスペースごとに分けて保存されます。",
     "server": "このサーバー",
     "serverText": {
@@ -15744,7 +15744,7 @@
     },
     "showFolder": "フォルダを表示",
     "place": {
-      "agentes": "DougBotストレージ",
+      "agentes": "TALOSストレージ",
       "server": "このサーバー"
     },
     "s3": "独自のストレージ",
@@ -15862,7 +15862,7 @@
       "step": {
         "bucketTitle": "バケットを作成",
         "keyTitle": "アクセスキーを作成",
-        "userTitle": "DougBot専用のユーザーを作成",
+        "userTitle": "TALOS専用のユーザーを作成",
         "r2Bucket": "Cloudflareのダッシュボードで<b>R2</b>を開き、<b>Create bucket</b>をクリックします。名前は何でもかまいません。",
         "r2Key": "R2のページの<b>API Tokens</b>で<b>Manage</b>をクリックし、続けて<b>Create API Token</b>をクリックします。<b>Object Read & Write</b>の権限とバケットを選択します。最後に、Cloudflareが下の3つの値を一度だけ表示します。",
         "s3Bucket": "AWSコンソールで<b>S3</b>を開き、<b>Create bucket</b>をクリックします。選んだリージョンを控えておいてください。",
@@ -15940,11 +15940,11 @@
   },
   "githubApp": {
     "title": "GitHubリポジトリ",
-    "text": "DougBot アプリがインストールされている場所では、エージェントがアプリとしてプルリクエスト、Issue、コメント、コミットを作成し、エージェントの名前と依頼した人が添えられます。",
-    "install": "DougBot アプリをインストール",
+    "text": "TALOS アプリがインストールされている場所では、エージェントがアプリとしてプルリクエスト、Issue、コメント、コミットを作成し、エージェントの名前と依頼した人が添えられます。",
+    "install": "TALOS アプリをインストール",
     "installMore": "別のアカウントにインストール",
     "none": "GitHubアカウントはまだありません。",
-    "usingAccount": "現在、エージェントはGitHubで{{account}}として表示されます。アプリをインストールすると、DougBot アプリとして表示されます。",
+    "usingAccount": "現在、エージェントはGitHubで{{account}}として表示されます。アプリをインストールすると、TALOS アプリとして表示されます。",
     "allRepos": "すべてのリポジトリ",
     "someRepos": "選択したリポジトリ",
     "suspended": "GitHubで停止中",
@@ -15953,27 +15953,27 @@
     "remove": "削除",
     "removeName": "{{account}}を削除",
     "removeTitle": "{{account}}からアプリを削除しますか？",
-    "removeText": "DougBot アプリはGitHubの{{account}}からアンインストールされ、エージェントはアプリ経由でそのアカウントのリポジトリを使わなくなります。",
+    "removeText": "TALOS アプリはGitHubの{{account}}からアンインストールされ、エージェントはアプリ経由でそのアカウントのリポジトリを使わなくなります。",
     "removeLast": "これが最後なので、誰かがアプリをインストールするかアカウントを接続するまで、エージェントはGitHubを使えません。",
     "removed": "{{account}}からアプリを削除し、GitHubでアンインストールしました。",
     "notUninstalled": "ここではアプリを削除しましたが、GitHubは{{account}}からのアンインストールを確認していません。GitHubでアンインストールしてください。",
     "openPage": "開く",
-    "installed": "DougBot アプリをインストールしました。",
+    "installed": "TALOS アプリをインストールしました。",
     "requested": "アプリをインストールできるのはGitHubアカウントのオーナーだけです。このワークスペースのコネクタ › GitHubからインストールするよう依頼してください。",
     "notVisible": "あなたのGitHubアカウントからは、そのインストールが見えません。アクセス権のあるアカウントでインストールしてください。",
     "otherWorkspace": "このGitHubアカウントはすでに別のワークスペースに紐づいています。そちらでアプリを削除してから、ここでインストールしてください。",
-    "installedOutside": "そのGitHubアカウントのアプリはDougBotの外でインストールされています。GitHubで削除してから、コネクタ › GitHubからインストールし直してください。",
+    "installedOutside": "そのGitHubアカウントのアプリはTALOSの外でインストールされています。GitHubで削除してから、コネクタ › GitHubからインストールし直してください。",
     "ownerUnknown": "GitHubがその組織のオーナーを答えませんでした。サーバーの運用者がGitHubアプリに組織の権限 Members（読み取り専用）を追加する必要があります。そのあとでインストールし直してください。",
     "misconfigured": "サーバー上のGitHubアプリのシークレットキーが間違っているため、インストールを完了できません。サーバーの運用者がアプリの設定でキーを差し替える必要があります。",
     "connectAccount": "GitHubアカウントを接続",
     "ownerHint": "このサーバーのオーナーが、ここのコネクタでGitHubアプリを作成できます。",
-    "viaApp": "{{accounts}}の DougBot アプリ経由",
-    "disconnectApp": "DougBot アプリはGitHubの{{accounts}}からもアンインストールされます。",
-    "disconnectKeepsApp": "エージェントは{{accounts}}の DougBot アプリ経由でGitHubを使い続けます。",
-    "keptApp": "GitHubアカウントの接続を解除しました。エージェントは DougBot アプリ経由でGitHubを使い続けます。",
+    "viaApp": "{{accounts}}の TALOS アプリ経由",
+    "disconnectApp": "TALOS アプリはGitHubの{{accounts}}からもアンインストールされます。",
+    "disconnectKeepsApp": "エージェントは{{accounts}}の TALOS アプリ経由でGitHubを使い続けます。",
+    "keptApp": "GitHubアカウントの接続を解除しました。エージェントは TALOS アプリ経由でGitHubを使い続けます。",
     "signature": {
-      "forPerson": "{{agent}}、DougBot の {{person}} のエージェント",
-      "alone": "{{agent}}、DougBot のエージェント"
+      "forPerson": "{{agent}}、TALOS の {{person}} のエージェント",
+      "alone": "{{agent}}、TALOS のエージェント"
     },
     "manifestPage": {
       "title": "GitHub アプリを作成しています",
@@ -16169,7 +16169,7 @@
       "activePill": "標準で有効 · 0クレジット",
       "tileAria": "{{name}}、内蔵・無料",
       "detailCan": "標準で含まれる機能",
-      "detail": "DougBotでクレジット不要・APIキー不要のまま標準で有効です。きれいなMarkdown読み取り（`web_fetch`）、サイトURLマップ（`web_map`）、複数ページのドキュメントクロール（`web_crawl`）、JavaScript描画、ローカルのPDF・Office解析に対応しています。",
+      "detail": "TALOSでクレジット不要・APIキー不要のまま標準で有効です。きれいなMarkdown読み取り（`web_fetch`）、サイトURLマップ（`web_map`）、複数ページのドキュメントクロール（`web_crawl`）、JavaScript描画、ローカルのPDF・Office解析に対応しています。",
       "tip": "チャットにリンクを貼るか、Dougにサイトの読み取り・マップ・クロールを頼むだけで使えます。インストールは不要です。"
     },
     "xReplies": {
@@ -16178,21 +16178,21 @@
       "howTitle": "しくみ",
       "how": {
         "1": "X で返信します。どの投稿にも @{{handle}} と頼みたいことを付けて返信してください。例：「@{{handle}} これを要約して」",
-        "2": "拡張機能が送ります。Chrome 用 DougBot が投稿とその上の投稿を読み取り、X エージェントに送ります。あなたの返信は、いつもどおり X に投稿されます。",
-        "3": "エージェントが作業します。答えは DougBot のサイドパネルにある X エージェントのチャットで待っています。X には DougBot のものは何も表示されません。"
+        "2": "拡張機能が送ります。Chrome 用 TALOS が投稿とその上の投稿を読み取り、X エージェントに送ります。あなたの返信は、いつもどおり X に投稿されます。",
+        "3": "エージェントが作業します。答えは TALOS のサイドパネルにある X エージェントのチャットで待っています。X には TALOS のものは何も表示されません。"
       },
-      "after": "DougBot の Chrome 拡張機能があり、DougBot にログインしていれば誰でも使えます。X のアカウントは連携しません。",
-      "step1Title": "DougBot を Chrome に追加",
+      "after": "TALOS の Chrome 拡張機能があり、TALOS にログインしていれば誰でも使えます。X のアカウントは連携しません。",
+      "step1Title": "TALOS を Chrome に追加",
       "step1Lead": "@{{handle}} を付けて返信すると、拡張機能が X の投稿を読み取り、あなたの X エージェントに送ります。",
       "step1": {
-        "1": "Chrome ウェブストアの DougBot のページを開く",
+        "1": "Chrome ウェブストアの TALOS のページを開く",
         "2": "「Chrome に追加」をクリック",
-        "3": "DougBot のサイドパネルを開き、ログインして、求められたら X を許可する"
+        "3": "TALOS のサイドパネルを開き、ログインして、求められたら X を許可する"
       },
       "getExtension": "拡張機能を入手",
       "next": "次へ",
       "step2Title": "X エージェントを追加",
-      "step2Lead": "X は、あなたが X から送った投稿を受け取ります。DougBot がこのワークスペースに追加します。",
+      "step2Lead": "X は、あなたが X から送った投稿を受け取ります。TALOS がこのワークスペースに追加します。",
       "agentLine": "X で @{{handle}} を付けた返信で頼まれたことをする",
       "check": {
         "1": "@{{handle}} を付けて X で返信した投稿をすべて受け取る",
@@ -16234,7 +16234,7 @@
       "key": "APIキーが必要です",
       "appPassword": "アプリパスワードが必要です",
       "addressPassword": "データベースのアドレスとパスワードが必要です",
-      "extension": "DougBot の Chrome 拡張機能から",
+      "extension": "TALOS の Chrome 拡張機能から",
       "composio": "Composio経由: そのページでログインします"
     },
     "can": {
@@ -17855,7 +17855,7 @@
     },
     "github": {
       "how": "エージェントがGitHubを使う方法",
-      "app": "DougBot アプリ",
+      "app": "TALOS アプリ",
       "recommended": "おすすめ",
       "appText": "エージェントはアプリとして表示され、リポジトリはGitHubで選びます。",
       "account": "GitHubアカウント",
@@ -17877,7 +17877,7 @@
     "or": "または",
     "withKey": "APIキーで接続",
     "needsKey": "このサーバーはOAuthに対応していません。APIキーで接続してください。",
-    "notApproved": "{{name}}は承認済みのアプリしかログインを許可しておらず、DougBotはまだ承認されていません。APIキーが発行されれば、それで接続できます。",
+    "notApproved": "{{name}}は承認済みのアプリしかログインを許可しておらず、TALOSはまだ承認されていません。APIキーが発行されれば、それで接続できます。",
     "serverSaid": "サーバーの応答: {{detail}}",
     "headers": {
       "title": "リクエストヘッダー",
@@ -18448,7 +18448,7 @@
       "generalKept": "#generalは削除できません。",
       "generalStays": "全員が#generalに残ります。",
       "mcpUnreachable": "MCPサーバーに接続できませんでした。アドレスを確認して、もう一度お試しください。",
-      "notApproved": "このサービスはまだDougBotを承認していません。",
+      "notApproved": "このサービスはまだTALOSを承認していません。",
       "alreadyInvited": "この人はすでに招待を受けています。",
       "alreadyAsked": "この人についてはすでに別の人が依頼しています。",
       "mailboxConnected": "このメールボックスはすでに接続されています。",
@@ -18700,7 +18700,7 @@
       "fromNotAllowed": "このエージェントはそのアドレスから送信できません。"
     },
     "mail": {
-      "relayUnreachable": "DougBot のコネクタサービスから応答がないため、今はこのアプリを接続できません。数分後にもう一度お試しください。",
+      "relayUnreachable": "TALOS のコネクタサービスから応答がないため、今はこのアプリを接続できません。数分後にもう一度お試しください。",
       "addressMismatch": "そのGoogleアカウントのメールアドレスはこのメールボックスと異なります。正しいアカウントでログインしてください。",
       "googleDisabled": "ここではGmailの直接接続が設定されていません。",
       "googleScopeMissing": "まずGoogle Workspaceを再接続して、Gmailへのアクセスを許可してください。",
@@ -18755,7 +18755,7 @@
       "noComputer": "このエージェントには、ミッション用のコンピューターがまだありません。",
       "computerOffline": "エージェントのコンピューターがオフラインです。",
       "execDisabled": "そのコンピューターではコマンドがオフになっています。",
-      "runnerOutdated": "コンピューター上のプログラムが古すぎてミッションに対応していません。そこでDougBotアプリを更新するか、インストールコマンドをもう一度実行してください。",
+      "runnerOutdated": "コンピューター上のプログラムが古すぎてミッションに対応していません。そこでTALOSアプリを更新するか、インストールコマンドをもう一度実行してください。",
       "exists": "このスレッドにはすでにミッションがあります。",
       "closed": "このミッションは終了しています。",
       "wrongStatus": "ミッションの今の状態では、この操作はできません。",
@@ -18921,7 +18921,7 @@
       "notOwner": "このコンピューターのツールをオンにできるのは、接続した人だけです。その人に頼んでください。",
       "askSelf": "あなたのコンピューターです。ボタンでオンにしてください。",
       "adminAskSelf": "ここで自分で行えます。",
-      "accountMethodUnsupported": "このコンピューターでは、まだこの方法でClaudeを接続できません。コンピューターのDougBotプログラムを更新するか、APIキーを使ってください。",
+      "accountMethodUnsupported": "このコンピューターでは、まだこの方法でClaudeを接続できません。コンピューターのTALOSプログラムを更新するか、APIキーを使ってください。",
       "offline": "{{name}}は現在オフラインです。戻ったらもう一度お試しください。",
       "paused": "{{name}}は一時停止中です。再開されるまで新しいものは始まりません。",
       "timeout": "コンピューターが時間内に応答しませんでした。もう一度お試しください。",
@@ -19089,7 +19089,7 @@
       "ask": "{{name}} に頼む",
       "asked": "頼みました。{{name}} にオンにするボタンが届きます。",
       "done": "{{machine}} でオンになりました。",
-      "outdated": "ここからオンにするには、{{machine}} の DougBot アプリを更新してください。",
+      "outdated": "ここからオンにするには、{{machine}} の TALOS アプリを更新してください。",
       "offline": "{{machine}} はオフラインです。戻りしだい、ボタンで{{tool}}をオンにできます。"
     },
     "remotePause": {
@@ -19103,7 +19103,7 @@
       "byYouUntil": "あなたが{{time}}まで一時停止しました。",
       "byName": "{{name}}さんが一時停止しました。",
       "byNameUntil": "{{name}}さんが{{time}}まで一時停止しました。",
-      "outdated": "ここから一時停止するには、このコンピューターのDougBotアプリを更新してください。",
+      "outdated": "ここから一時停止するには、このコンピューターのTALOSアプリを更新してください。",
       "paused": "{{name}}を一時停止しました",
       "resumed": "{{name}}が作業を再開しました"
     },
@@ -19161,9 +19161,9 @@
     },
     "host": {
       "label": "このサーバーのコンピューター",
-      "desc": "DougBotがインストールされている場所です。",
-      "descUsers": "DougBotがインストールされている場所で、エージェントごとにユーザーが1つあります。",
-      "descShared": "DougBotがインストールされているコンピューターです。エージェントはインストールした人として作業します。",
+      "desc": "TALOSがインストールされている場所です。",
+      "descUsers": "TALOSがインストールされている場所で、エージェントごとにユーザーが1つあります。",
+      "descShared": "TALOSがインストールされているコンピューターです。エージェントはインストールした人として作業します。",
       "stop": "このワークスペースでの使用をやめる",
       "stopTitle": "このサーバーのコンピューターの使用をやめますか？",
       "stopText": "このワークスペースのエージェントは、今からこのコンピューターを使わなくなります。いつでも再び使えます。",
@@ -19174,7 +19174,7 @@
     },
     "download": {
       "title": "別のコンピューターを接続",
-      "text": "そのコンピューターにDougBotアプリをインストールしてください。",
+      "text": "そのコンピューターにTALOSアプリをインストールしてください。",
       "mac": "{{system}}用のアプリをダウンロード",
       "version": "バージョン {{version}}",
       "versionSize": "バージョン {{version}} · {{size}}",
@@ -19185,7 +19185,7 @@
       "unavailable": "アプリはまだ利用できません。",
       "unavailableCommand": "アプリはまだ利用できません。当面は下のコマンドを使ってください。",
       "firstTime": "初回のみ",
-      "step1": "ダウンロードしたファイルを開き、DougBotをアプリケーションにドラッグしてください。",
+      "step1": "ダウンロードしたファイルを開き、TALOSをアプリケーションにドラッグしてください。",
       "step1Install": "ダウンロードしたファイルを開いてインストールしてください。",
       "otherText": "コンピューターのターミナルでこれを実行し、表示されたコードを確認してください。",
       "waiting": "コンピューターの接続を待っています…"
@@ -19216,7 +19216,7 @@
       "ownFolder": "各エージェントのフォルダ",
       "ownFolderText": "常に許可。ほかのエージェントのフォルダは見えません。",
       "noFolders": "追加のフォルダはありません。各エージェントは専用フォルダだけを使います。",
-      "noReport": "このコンピューターは、許可している内容をまだ伝えていません。そのコンピューターのDougBotをアップデートしてください。",
+      "noReport": "このコンピューターは、許可している内容をまだ伝えていません。そのコンピューターのTALOSをアップデートしてください。",
       "hidden": "このコンピューターのフォルダとツールは、管理者と接続した人だけが見られます。",
       "nobody": "まだどのエージェントも使っていません",
       "usedBy": "{{folder}}を使っているエージェント",
@@ -19261,7 +19261,7 @@
       "disableText": "このコンピューターでエージェントは{{tool}}を使わなくなります。再びオンにするには、そのコンピューター上で、またはここで接続した人が行います。",
       "disabled": "{{tool}}をオフにしました。",
       "grantTitle": "さらに許可するには",
-      "grantText": "許可はコンピューター本体で行います。そのコンピューターでDougBotアプリを開いてください（環境設定 → フォルダ）。",
+      "grantText": "許可はコンピューター本体で行います。そのコンピューターでTALOSアプリを開いてください（環境設定 → フォルダ）。",
       "grantTextTerminal": "許可はコンピューター本体のターミナルで行います:",
       "grantTextAdmin": "許可はコンピューター本体のターミナルで、管理者として行います:",
       "grantTerminal": "アプリがない場合は、コンピューターのターミナルで:",
@@ -19274,7 +19274,7 @@
   "devices": {
     "permission": {
       "title": "{{computer}}で{{permission}}の許可を待っています",
-      "next": "そのコンピュータのDougBotアプリで許可してください。",
+      "next": "そのコンピュータのTALOSアプリで許可してください。",
       "askedBy": "{{agent}}が{{trigger}}の実行に必要としています",
       "asked": "{{trigger}}の実行に必要です",
       "names": {
@@ -19390,7 +19390,7 @@
       "forbidden": "この画面は見られません",
       "forbiddenText": "{{name}}を使える人は所有者が決めます。",
       "outdated": "{{host}}のアプリが古すぎます",
-      "outdatedText": "{{host}}のDougBotを更新してから、もう一度お試しください。",
+      "outdatedText": "{{host}}のTALOSを更新してから、もう一度お試しください。",
       "unavailable": "この画面は表示できません",
       "unavailableText": "{{host}}にadbまたはXcodeが入っているか確認してから、もう一度お試しください。",
       "needsHelper": "MacでiPhoneの設定を完了して、必要なテストヘルパーを追加してください。",
@@ -19549,7 +19549,7 @@
       "thisMac": "このMac",
       "thisPc": "このPC",
       "thisComputer": "このコンピューター",
-      "thisLine": "DougBotアプリから",
+      "thisLine": "TALOSアプリから",
       "openApp": "アプリを開く",
       "server": "サーバーまたはVPS",
       "serverLine": "ターミナルに1行貼り付けるだけ",
@@ -19564,7 +19564,7 @@
     },
     "computer": {
       "title": "ほかのコンピューターを接続",
-      "step1": "そのコンピューターにDougBotアプリを入れます:",
+      "step1": "そのコンピューターにTALOSアプリを入れます:",
       "step2": "アプリを開いて、自分のアカウントでログインします。",
       "step3": "{{org}}のエージェントに使わせるか聞かれたら「許可」をクリックします。",
       "shows": "ここに自動で表示されます。共有するまではあなただけが使えます。",
@@ -19574,11 +19574,11 @@
       "noApp": "アプリを入れられない場合は、ターミナルの1行を使う"
     },
     "thisApp": {
-      "text": "DougBotアプリならワンクリックで接続できます。先に確認があります。",
-      "open": "DougBotアプリを開く",
+      "text": "TALOSアプリならワンクリックで接続できます。先に確認があります。",
+      "open": "TALOSアプリを開く",
       "browserAsks": "ブラウザーが開いてよいか聞いてきます。「開く」を選び、表示されたら「常に許可」も選んでください。",
       "noApp": "アプリをお持ちでない場合",
-      "afterInstall": "インストールしたら、もう一度「DougBotアプリを開く」を押してください。リンクは1回限り、10分間有効です。",
+      "afterInstall": "インストールしたら、もう一度「TALOSアプリを開く」を押してください。リンクは1回限り、10分間有効です。",
       "waiting": "このコンピューターのアプリを待っています…",
       "expired": "このリンクは期限切れです。",
       "again": "新しいリンクを作成",
@@ -19655,7 +19655,7 @@
       },
       "qrLabel": "スマートフォンでこの手順を開くQRコード",
       "qrLine": "スマートフォンから設定",
-      "qrCaption": "スキャンするとDougBotアプリでこの手順が開き、各設定へのボタンが表示されます。",
+      "qrCaption": "スキャンするとTALOSアプリでこの手順が開き、各設定へのボタンが表示されます。",
       "buildNumber": "ビルド番号",
       "buildNumberSub": "BP2A.250605.031",
       "usbRow": "USB デバッグ",
@@ -19699,23 +19699,23 @@
       "qrCaption": "カメラには agentes-… という Wi-Fi ネットワークが表示されますが、そのネットワークは存在しません。スマートフォンはコンピューターと同じ Wi-Fi のままにしてください。",
       "fail": {
         "mdns_off": "{{computer}}は Wi-Fi 上のスマートフォンを探せません。そこで Android platform-tools を更新するか、ケーブルを使ってください。",
-        "mdns_offMac": "{{computer}}は Wi-Fi 上のスマートフォンを探せません。その Mac で システム設定 › プライバシーとセキュリティ › ローカルネットワーク の DougBot をオンにして、もう一度試してください。",
+        "mdns_offMac": "{{computer}}は Wi-Fi 上のスマートフォンを探せません。その Mac で システム設定 › プライバシーとセキュリティ › ローカルネットワーク の TALOS をオンにして、もう一度試してください。",
         "same_wifi": "スマートフォンに接続できませんでした。{{computer}}と同じネットワークにありません。同じ Wi-Fi につないで、もう一度試してください。",
-        "same_wifiMac": "スマートフォンに接続できませんでした。{{computer}}と同じ Wi-Fi につないでください。その Mac で システム設定 › プライバシーとセキュリティ › ローカルネットワーク の DougBot もオンにしてください。",
+        "same_wifiMac": "スマートフォンに接続できませんでした。{{computer}}と同じ Wi-Fi につないでください。その Mac で システム設定 › プライバシーとセキュリティ › ローカルネットワーク の TALOS もオンにしてください。",
         "refused": "スマートフォンがペア設定を中止しました。ペア設定の画面を開いたまま、もう一度試してください。",
         "refusedCode": "スマートフォンがそのコードを受け付けませんでした。コードとアドレスを確認して、もう一度ペア設定してください。",
         "timed_out": "2 分以内にペア設定されたスマートフォンはありませんでした。カメラでコードを読み取った場合やスマートフォンが Wi-Fi から外れた場合は、{{computer}}と同じ Wi-Fi につなぎ、ワイヤレス デバッグからスキャンしてください。",
-        "timed_outMac": "2 分以内にペア設定されたスマートフォンはありませんでした。カメラでコードを読み取った場合やスマートフォンが Wi-Fi から外れた場合は、{{computer}}と同じ Wi-Fi につなぎ、ワイヤレス デバッグからスキャンしてください。その Mac で システム設定 › プライバシーとセキュリティ › ローカルネットワーク の DougBot もオンにしてください。",
+        "timed_outMac": "2 分以内にペア設定されたスマートフォンはありませんでした。カメラでコードを読み取った場合やスマートフォンが Wi-Fi から外れた場合は、{{computer}}と同じ Wi-Fi につなぎ、ワイヤレス デバッグからスキャンしてください。その Mac で システム設定 › プライバシーとセキュリティ › ローカルネットワーク の TALOS もオンにしてください。",
         "outdated": "Wi-Fi でのペア設定には、2026 年 5 月のセキュリティ アップデートを適用した Android 14 以降が必要です。スマートフォンを更新するか、ケーブルを使ってください。",
         "adb_missing": "{{computer}}に Android platform-tools がありません。そこに Android Studio をインストールして、もう一度試してください。",
-        "update": "Wi-Fi でのペア設定には、{{computer}}の DougBot の更新が必要です。更新して、もう一度試してください。",
+        "update": "Wi-Fi でのペア設定には、{{computer}}の TALOS の更新が必要です。更新して、もう一度試してください。",
         "canceled": "ペア設定が止まりました。もう一度試してください。",
         "failed": "ペア設定できませんでした。もう一度試すか、ケーブルを使ってください。"
       }
     },
     "iphone": {
       "title": "iPhoneを接続",
-      "lead": "iPhoneはMac経由で接続し、設定はMacのDougBotアプリが行います。",
+      "lead": "iPhoneはMac経由で接続し、設定はMacのTALOSアプリが行います。",
       "mac": "Mac",
       "noMac": "エージェントがiPhoneを使えるのはMac経由のみですが、接続済みのMacがまだありません。",
       "noMacNote": "Macがない場合は、チームメンバーにMacを接続してもらってください。",
@@ -19754,9 +19754,9 @@
         "failedAny": "{{mac}}で修正できませんでした。",
         "stillCommandLineTools": "修正は完了しましたが、MacはまだCommand Line Toolsを使っています。もう一度試すか、ターミナルでこれを実行してください。Macのパスワードを求められます。",
         "stillLicense": "修正は完了しましたが、{{mac}}のXcodeはまだライセンスへの同意を待っています。もう一度試すか、ターミナルでこれを実行してください。Macのパスワードを求められます。",
-        "outdated": "{{mac}}のDougBotアプリをアップデートすると、ワンクリックで修正できます。またはそのMacのターミナルでこれを実行してください。Macのパスワードを求められます。",
+        "outdated": "{{mac}}のTALOSアプリをアップデートすると、ワンクリックで修正できます。またはそのMacのターミナルでこれを実行してください。Macのパスワードを求められます。",
         "follows": "Macが終わると、このウインドウは自動で次に進みます。",
-        "window": "DougBotがiPhoneを接続するためにXcodeを使用しようとしています。",
+        "window": "TALOSがiPhoneを接続するためにXcodeを使用しようとしています。",
         "ok": "OK"
       },
       "getXcode": "Xcodeを入手",
@@ -19782,7 +19782,7 @@
         "openXcode": "Xcodeを開く",
         "opened": "{{mac}}でXcodeが開きました。iPhoneの設定をもう一度確認し、あとでXcodeを閉じてください。",
         "unlock": "オンにしてiPhoneが再起動しましたか？ロックを解除してください。「オンにする」の通知はそのあとに表示されます。",
-        "outdated": "{{mac}}のDougBotアプリが古くなっています。アプリをアップデートするか、ターミナルでインストールした場合はそこでこれを実行してください。"
+        "outdated": "{{mac}}のTALOSアプリが古くなっています。アプリをアップデートするか、ターミナルでインストールした場合はそこでこれを実行してください。"
       },
       "uiAutomationText": "再起動後に「設定 › デベロッパ」で行います。",
       "helperText": "Macが7日ごとにビルドして更新します。XcodeでApple Account（無料）を使えば十分です。",
@@ -19936,7 +19936,7 @@
     "unknownApp": "アプリ",
     "appTip": "{{name}} はこのワークスペースに接続されたアプリです。人としてではなく、アプリ自身として投稿します。",
     "sender": "{{sender}} から",
-    "senderTip": "{{sender}} が DougBot の外で書いたものを {{name}} が転送しました。",
+    "senderTip": "{{sender}} が TALOS の外で書いたものを {{name}} が転送しました。",
     "connect": "アプリを接続",
     "emptyTitle": "アプリはまだありません",
     "empty": "サポートボット、フォーム、監視ツールなどが、専用のトークンでアプリ自身としてここに投稿します。",
@@ -20024,7 +20024,7 @@
     "useIn": {
       "row": "Claude や Gemini で使う",
       "title": "{{name}} を Claude や Gemini で使う",
-      "text": "DougBot を一度だけ AI アプリに接続します。あとはそこから @{{handle}} に作業を頼めば、返事がそのアプリに届きます。",
+      "text": "TALOS を一度だけ AI アプリに接続します。あとはそこから @{{handle}} に作業を頼めば、返事がそのアプリに届きます。",
       "all": "すべての AI アプリ"
     },
     "view": {
@@ -20093,13 +20093,13 @@
       "featured": "おすすめ",
       "starter": {
         "title": "接続したら、こう頼んでみましょう：",
-        "prompt": "DougBot を使って @{{handle}} に進行中の作業のまとめを頼み、返事を待って。",
-        "anyAgent": "DougBot でエージェントの一覧を出し、ふさわしいエージェントに進行中の作業のまとめを頼んで。"
+        "prompt": "TALOS を使って @{{handle}} に進行中の作業のまとめを頼み、返事を待って。",
+        "anyAgent": "TALOS でエージェントの一覧を出し、ふさわしいエージェントに進行中の作業のまとめを頼んで。"
       },
       "claude": {
         "lead": "claude.ai、Claudeデスクトップ、スマートフォン: 1つのコネクタでどこでも使えます。",
         "step1": "claude.aiまたはClaudeデスクトップで「カスタマイズ › コネクタ」を開きます。",
-        "step2": "「+ 追加」、「カスタムコネクタを追加」の順にクリックし、名前をDougBotにしてアドレスを貼り付け、「続ける」をクリックします。",
+        "step2": "「+ 追加」、「カスタムコネクタを追加」の順にクリックし、名前をTALOSにしてアドレスを貼り付け、「続ける」をクリックします。",
         "step3": "「今すぐログイン」を選び、「追加」をクリックして、開いたページで承認します。",
         "phone": "コンピューターで追加すると、スマートフォンにも表示されます。",
         "team": "TeamプランとEnterpriseプランでは、Claude組織のオーナーが「組織設定 › コネクタ」でコネクタを追加します。その後、各自が「カスタマイズ › コネクタ」で「接続」をクリックします。",
@@ -20135,9 +20135,9 @@
         "open": "{{place}}を開きます。",
         "click": "「{{button}}」をクリックします。",
         "clickThen": "「{{button}}」をクリックし、次に「{{next}}」をクリックします。",
-        "name": "名前をDougBotにして、アドレスを貼り付けます。",
-        "nameDescribe": "名前をDougBotにして、説明を書きます。",
-        "nameConnect": "名前をDougBotにして、「{{button}}」をクリックします。",
+        "name": "名前をTALOSにして、アドレスを貼り付けます。",
+        "nameDescribe": "名前をTALOSにして、説明を書きます。",
+        "nameConnect": "名前をTALOSにして、「{{button}}」をクリックします。",
         "paste": "アドレスを貼り付けます。",
         "pasteIn": "「{{field}}」にアドレスを貼り付けます。",
         "choosePaste": "「{{option}}」を選んで、アドレスを貼り付けます。",
@@ -20158,8 +20158,8 @@
         "reload": "次に、チャットで<code>{{command}}</code>と入力します。",
         "loginRun": "ログインするには<code>{{command}}</code>を実行します。",
         "loginType": "ログインするには、アプリで<code>{{command}}</code>と入力します。",
-        "signIn": "開いたページでDougBotのアカウントにログインします。",
-        "signInManage": "開いたページでDougBotのアカウントにログインし、{{access}}を選びます。",
+        "signIn": "開いたページでTALOSのアカウントにログインします。",
+        "signInManage": "開いたページでTALOSのアカウントにログインし、{{access}}を選びます。",
         "mention": "チャットで<code>@</code>と入力し、<code>{{name}}</code>を選びます。",
         "signInFirst": "初回使用時にアプリからログインを求められます。",
         "token": "個人トークンを作成し、{{placeholder}}の部分に入れます。",
@@ -20212,7 +20212,7 @@
       "canRead": "返信とエージェントの作業内容の閲覧。",
       "canManage": "あなたとしてエージェント、ルーティン、スキルを作成・編集します。作成されたものは通知されます。",
       "never": "できないこと",
-      "neverApprove": "エージェントの操作の承認。承認はDougBotで人が行います。",
+      "neverApprove": "エージェントの操作の承認。承認はTALOSで人が行います。",
       "neverSettings": "設定、メンバー、権限の変更。",
       "neverHidden": "あなたが見られないものの閲覧。",
       "loopbackWarning": "このコンピューター上のどのプログラムでもこのアクセスを受け取れます。Claude Codeなど、このコンピューターのアプリで今まさに開始した場合にのみ続けてください。",
@@ -20226,7 +20226,7 @@
       "done": "{{app}}に戻ってください。",
       "cancelledTitle": "接続をキャンセルしました",
       "cancelled": "何も共有されていません。",
-      "goHome": "DougBotへ",
+      "goHome": "TALOSへ",
       "language": "言語",
       "error": {
         "app_desconhecido": "このアプリを認識できません",
@@ -20851,7 +20851,7 @@
   },
   "gallery": {
     "title": "コンポーネントギャラリー",
-    "subtitle": "開発専用：@dougbot/ui のコンポーネント。"
+    "subtitle": "開発専用：@talos/ui のコンポーネント。"
   },
   "builtinTools": {
     "ask_user": {
@@ -20888,7 +20888,7 @@
     },
     "product_help": {
       "label": "ヘルプページを読む",
-      "description": "アプリについての質問に答えるため、DougBotの仕組みをヘルプページで調べます。"
+      "description": "アプリについての質問に答えるため、TALOSの仕組みをヘルプページで調べます。"
     },
     "remember": {
       "label": "覚える",
@@ -21372,7 +21372,7 @@
     "machine": {
       "ready": "準備完了",
       "off": "オフ",
-      "offHelp": "コンピューターを接続した人が、ここで、またはそのコンピューターの DougBot アプリでオンにします: 環境設定 → ツール。",
+      "offHelp": "コンピューターを接続した人が、ここで、またはそのコンピューターの TALOS アプリでオンにします: 環境設定 → ツール。",
       "needsCommand": "コマンドが必要",
       "notReady": "まだ準備ができていません",
       "turnOff": "オフにする",
@@ -21721,7 +21721,7 @@
     "open": "プランと請求を開く",
     "opening": "開いています…",
     "failed": "今は開けませんでした。少し待ってからもう一度お試しください。",
-    "adminsOnly": "ワークスペースのDougBotプランを管理できるのは、オーナーと管理者だけです。",
+    "adminsOnly": "ワークスペースのTALOSプランを管理できるのは、オーナーと管理者だけです。",
     "seeOptions": "オプションを見る",
     "people": "人",
     "files": "ファイル",
@@ -21951,7 +21951,7 @@
       "browser": "ブラウザ",
       "screen": "コンピューターの画面",
       "terminal": "ターミナル",
-      "agentes": "DougBot",
+      "agentes": "TALOS",
       "thinking": "考え中",
       "inside": "{{program}} · {{detail}}"
     },
@@ -22136,7 +22136,7 @@
     },
     "action": {
       "signIn": "ログイン",
-      "open": "DougBot を開く",
+      "open": "TALOS を開く",
       "latest": "最新のバージョンを開く",
       "file": "ファイルを開く",
       "retry": "もう一度試す"
@@ -22438,7 +22438,7 @@
     },
     "inviteChecking": "招待を確認しています…",
     "inviteOnlyTitle": "招待制です",
-    "inviteOnlyText": "このページは招待されたパートナー開発者向けです。DougBot の管理者に招待リンクを依頼してください。",
+    "inviteOnlyText": "このページは招待されたパートナー開発者向けです。TALOS の管理者に招待リンクを依頼してください。",
     "inviteUsed": "この招待はすでに使用されています",
     "inviteInvalid": "この招待は無効になっています",
     "signedInAs": "{{email}} でログインしています。",
@@ -22459,10 +22459,10 @@
       "step": "ステップ {{n}} / {{total}}",
       "welcome": {
         "title": "ようこそ、パートナー開発者",
-        "text": "ここで DougBot の問題を伝えると、プログラミングエージェントの {{name}} が公式リポジトリで修正し、その様子を見られます。",
+        "text": "ここで TALOS の問題を伝えると、プログラミングエージェントの {{name}} が公式リポジトリで修正し、その様子を見られます。",
         "p1": "ブランチを作り、修正し、テストを実行して、あなたの名前でプルリクエストを作成します。",
         "p2": "何かをクローンしたり、コードへのアクセスを持ったりする必要はありません。",
-        "p3": "マージはレビューの後、DougBot のオーナーが行います。"
+        "p3": "マージはレビューの後、TALOS のオーナーが行います。"
       },
       "tell": {
         "title": "いちばん速い方法で伝える",
@@ -22498,7 +22498,7 @@
     "mark": "Beta",
     "open": "フィードバックを送る",
     "ask": "足りなかったこと、壊れたこと、気になったことは？",
-    "goesCloud": "書いた内容は、メールでDougBotのチームに届きます。",
+    "goesCloud": "書いた内容は、メールでTALOSのチームに届きます。",
     "goesServer": "書いた内容は、メールでこのサーバーの管理者に届きます。",
     "placeholder": "自由に書いてください",
     "report": "ここで問題を報告",
@@ -22526,14 +22526,14 @@
     "offer": {
       "group": "アプリについての報告",
       "ready": "<b>報告の準備ができました</b>: {{summary}}",
-      "goesCloud": "あなたの名前でDougBotのチームに届きます",
+      "goesCloud": "あなたの名前でTALOSのチームに届きます",
       "goesServer": "あなたの名前でこのサーバーの管理者に届きます",
       "see": "報告を見る",
       "hide": "報告を閉じる",
       "send": "送信",
       "notNow": "今はしない",
       "answer": "返信はあなたのメールに届きます。",
-      "sentCloud": "DougBotのチームに<b>報告を送信しました</b>",
+      "sentCloud": "TALOSのチームに<b>報告を送信しました</b>",
       "sentServer": "このサーバーの管理者に<b>報告を送信しました</b>",
       "sentAuto": "<b>確認なしで報告を送信しました</b>: {{summary}}",
       "view": "見る",
@@ -22544,8 +22544,8 @@
   },
   "mediaGen": {
     "unreached": {
-      "title": "dougbot.app に接続できませんでした",
-      "text": "画像と動画の生成は dougbot.app を経由します。このサーバーから https://dougbot.app（ポート 443）に接続できるか確認して、もう一度お試しください。"
+      "title": "talos.app に接続できませんでした",
+      "text": "画像と動画の生成は talos.app を経由します。このサーバーから https://talos.app（ポート 443）に接続できるか確認して、もう一度お試しください。"
     },
     "off": {
       "title": "ここではメディアが設定されていません",
@@ -24822,7 +24822,7 @@
   "meetings": {
     "join": {
       "title": "外部の会議に参加する",
-      "description": "DougBot Notes は姿を見せて参加し、聞くだけです。文字起こしの前に <code>notes stop</code> を添えて通話のチャットで知らせ、終了後に議事録と全文の文字起こしを Drive に保存します。",
+      "description": "TALOS Notes は姿を見せて参加し、聞くだけです。文字起こしの前に <code>notes stop</code> を添えて通話のチャットで知らせ、終了後に議事録と全文の文字起こしを Drive に保存します。",
       "url": "会議のリンク(Google Meet または Microsoft Teams)",
       "name": "会議のタイトル(任意)",
       "namePlaceholder": "例: プロダクト定例",
@@ -24879,8 +24879,8 @@
       "join": "会議に参加する",
       "displayName": "会議で表示される名前",
       "displayNameHint": "Teams で使えるように、かっこは入れません。",
-      "logo": "カメラに DougBot の公式ロゴを表示(1 FPS)",
-      "logoHint": "ゲストとして参加する場合も、通話のタイルに DougBot の公式アイコンを表示します。",
+      "logo": "カメラに TALOS の公式ロゴを表示(1 FPS)",
+      "logoHint": "ゲストとして参加する場合も、通話のタイルに TALOS の公式アイコンを表示します。",
       "on": "オン",
       "off": "オフ",
       "speech": "文字起こし(STT)",
@@ -24913,7 +24913,7 @@
       "due": "期限: {{when}}",
       "today": "今日",
       "tomorrow": "明日",
-      "internalCalendar": "DougBot カレンダー",
+      "internalCalendar": "TALOS カレンダー",
       "autoJoinMode": {
         "manual": "依頼したときだけ",
         "ask_before": "先に確認する",
@@ -25115,7 +25115,7 @@
     "clearsAt": "{{time}}にクリア",
     "clearsOn": "{{when}}にクリア",
     "help": {
-      "auto": "DougBotを開いている間はオンラインです。",
+      "auto": "TALOSを開いている間はオンラインです。",
       "away": "しばらく不在です。返信に時間がかかることが伝わります。",
       "busy": "今は邪魔しないほうがよいことが全員に伝わります。",
       "out": "仕事から離れています（休暇、休み）：ステータスが消えるまで全員に表示されます。",
@@ -25867,7 +25867,7 @@
         "comment": "{{who}}がGitHubでPR #{{number}}（{{repo}}）にコメントしました",
         "commentIssue": "{{who}}がGitHubでIssue #{{number}}（{{repo}}）にコメントしました",
         "commentDiscussion": "{{who}}がGitHubでディスカッション #{{number}}（{{repo}}）にコメントしました",
-        "opened": "{{who}}がGitHubの#{{number}}（{{repo}}）でDougBotアプリを呼びました",
+        "opened": "{{who}}がGitHubの#{{number}}（{{repo}}）でTALOSアプリを呼びました",
         "reviewed": "{{who}}がGitHubでPR #{{number}}（{{repo}}）をレビューしました",
         "approved": "{{who}}がGitHubでPR #{{number}}（{{repo}}）を承認しました",
         "changes": "{{who}}がGitHubでPR #{{number}}（{{repo}}）に変更を依頼しました",
@@ -26377,7 +26377,7 @@
       "no_ai_plans_not_yours": "ここの{{plan}}は{{owner}}さん専用です。自分のものを接続すれば返信します。",
       "no_ai_plan_unattended": "返信しませんでした。この依頼は人からのものではなく、ワークスペースのプランは持ち主にしか応えません。",
       "no_ai_runner_outdated": "今は返信できません。私のプランのコンピューターのプログラムを更新する必要があります。",
-      "no_ai_plan_tools": "返信する前に止まりました。そのコンピューターの私のプランのAIがDougBotのツールだけにとどまりませんでした。",
+      "no_ai_plan_tools": "返信する前に止まりました。そのコンピューターの私のプランのAIがTALOSのツールだけにとどまりませんでした。",
       "no_ai_model_limit": "今は返信できません。{{model}}が私のプランでの独自の上限に達しました。",
       "no_ai_model_region": "返信できません。{{model}}にはOpenCodeでGlobalリージョンをオンにする必要があります（Settings › Privacy）。",
       "no_ai_model_off": "返信できません。OpenCodeが私のキーでの{{model}}を拒否しました。OpenCodeでモデルかアカウントをオンにするか、私のモデルを変えてください。",
@@ -26387,7 +26387,7 @@
       "no_ai_plan_inactive": "返信できません。私のキーのOpenCodeアカウントでOpenCode Goが有効になっていません。OpenCodeでGoのサブスクリプションを確認するか、Goがあるアカウントのキーを接続してください。",
       "no_ai_commands_off": "今は返信できません。私のプランのコンピューターでコマンドがオフになっています。",
       "no_ai_cli_missing": "まだ返信できません。私のAIのプログラムがコンピューターにインストールされていません。",
-      "no_ai_plan_hold": "メッセージを保存しました。 ワークスペースにDougBotのプランとAIの接続が揃ったら、ここで返信します。",
+      "no_ai_plan_hold": "メッセージを保存しました。 ワークスペースにTALOSのプランとAIの接続が揃ったら、ここで返信します。",
       "no_ai_no_computer": "まだ返信できません。私のAIにはコンピューターが必要ですが、ありません。",
       "redacted": "[削除済み: ログイン情報またはキーのように見えました]",
       "action_connect_ai": "AIを接続",
@@ -26463,7 +26463,7 @@
     "reload": "再読み込み",
     "search": "検索または質問…",
     "look": "右クリック",
-    "lookOurs": "DougBot",
+    "lookOurs": "TALOS",
     "lookSystem": "システム",
     "markRead": "既読にする",
     "muteChannel": "チャンネルをミュート",
@@ -26718,7 +26718,7 @@
       "address": "サーバーのアドレス",
       "connect": "接続",
       "invalid": "アドレスではありません。ブラウザと同じように入力してください。例: agentes.example.com",
-      "unreachable": "{{host}} で DougBot が見つかりませんでした。アドレスとサーバーの電源を確認してください。",
+      "unreachable": "{{host}} で TALOS が見つかりませんでした。アドレスとサーバーの電源を確認してください。",
       "none": "まだお持ちでないですか？",
       "noneLink": "無料で用意する方法を見る"
     },
@@ -26840,21 +26840,21 @@
   },
   "serverOutdated": {
     "label": "サーバーの新しいバージョン",
-    "title": "このサーバー向けの DougBot の新しいバージョンがあります: {{version}}。",
+    "title": "このサーバー向けの TALOS の新しいバージョンがあります: {{version}}。",
     "sub": "更新すると新機能が使えます。",
     "howTo": "更新方法",
     "hide": "今は非表示",
     "dialogTitle": "このサーバーを更新",
     "fromTo": "{{from}} から {{to}} へ",
-    "run": "サーバーの DougBot のフォルダー（docker-compose.yml と .env があるフォルダー）で、下のコマンドを実行してください。「permission denied」と出た場合は、各 `docker compose` の前に `sudo` を付けてください。",
-    "runPinned": "このサーバーは特定のバージョンに固定されています（.env の `DOUGBOT_IMAGE`）。「permission denied」と出た場合は、`sed` と各 `docker compose` の前に `sudo` を付けてください。DougBot のフォルダーで次を実行すると、その行を削除して更新します:",
+    "run": "サーバーの TALOS のフォルダー（docker-compose.yml と .env があるフォルダー）で、下のコマンドを実行してください。「permission denied」と出た場合は、各 `docker compose` の前に `sudo` を付けてください。",
+    "runPinned": "このサーバーは特定のバージョンに固定されています（.env の `TALOS_IMAGE`）。「permission denied」と出た場合は、`sed` と各 `docker compose` の前に `sudo` を付けてください。TALOS のフォルダーで次を実行すると、その行を削除して更新します:",
     "kept": "設定は .env に残り、何も失われません。",
     "news": "新機能",
     "guide": "詳しいガイド"
   },
   "macAppOutdated": {
-    "label": "新しい DougBot アプリ",
-    "title": "お使いの Mac 用の新しい DougBot アプリがあります：{{version}}。",
+    "label": "新しい TALOS アプリ",
+    "title": "お使いの Mac 用の新しい TALOS アプリがあります：{{version}}。",
     "sub": "macOS 13 以降が必要です。今お使いのアプリは、そのままこの Mac で使い続けられます。",
     "download": "ダウンロードを見る",
     "hide": "しばらく非表示"
@@ -26962,7 +26962,7 @@
     "noInstructions_female": "{{name}}にはまだ指示がありません。どのように働くか伝えましょう。",
     "houseInstructions": "Doug チームの指示で動きます。指示は保護されています。ここに書いた内容はそれに追加されます。",
     "savedToast": "{{name}}の変更を保存しました。",
-    "builtinName": "DougBot",
+    "builtinName": "TALOS",
     "builtinNote": "組み込みの権限",
     "connectHint": "サービスを接続",
     "subtitle": "{{role}} · オーナー: <b>{{owner}}</b> · {{model}} {{key}}",
@@ -27075,7 +27075,7 @@
       "limit": "今月の上限に達しました。"
     },
     "unavailable": "予備のAIはここでは使えません。",
-    "via": "DougBotの予備のAI"
+    "via": "TALOSの予備のAI"
   },
   "reactions": {
     "react": "リアクション",
@@ -27087,12 +27087,12 @@
   "photo": {
     "agent": {
       "title": "写真",
-      "help": "描かれたボットの代わりに本物の写真を使います。写真がなければ、DougBotのアバターのままです。",
+      "help": "描かれたボットの代わりに本物の写真を使います。写真がなければ、TALOSのアバターのままです。",
       "dialogTitle": "エージェントの写真",
       "send": "写真をアップロード",
-      "useBot": "DougBotのアバターを使う",
+      "useBot": "TALOSのアバターを使う",
       "saved": "エージェントの写真を更新しました。",
-      "removed": "エージェントはDougBotのアバターに戻りました。"
+      "removed": "エージェントはTALOSのアバターに戻りました。"
     },
     "label": "写真",
     "change": "写真を変更",
@@ -27136,8 +27136,8 @@
   "limits": {
     "members": {
       "full": "このワークスペースには{{limit}}人中{{members}}人がいます。",
-      "fullOne": "このワークスペースのDougBotプランは1人用です。",
-      "fullAdmin": "さらに人を招待するには、DougBotプランのオプションをご覧ください。",
+      "fullOne": "このワークスペースのTALOSプランは1人用です。",
+      "fullAdmin": "さらに人を招待するには、TALOSプランのオプションをご覧ください。",
       "fullMember": "ワークスペースの管理者に空きを作ってもらってください。",
       "fullAddSeat": "支払い済みの席はすべて埋まっています。「プランと請求」で席を追加してください。",
       "fullTop": "このプランではこれ以上メンバーを追加できません。「プランと請求」でプランを変更してください。",
@@ -27153,7 +27153,7 @@
       "meter": "{{limit}}中{{used}}を使用しています。",
       "near": "{{limit}}中{{used}}を使用しています。上限に達するとアップロードは一時停止しますが、何も削除されません。",
       "full": "{{limit}}に達したため、アップロードを一時停止しました。何も削除されていません。",
-      "fullAdmin": "DougBotプランを変更するか、使わなくなったファイルを削除するか、ご自身のバケットを接続してください。",
+      "fullAdmin": "TALOSプランを変更するか、使わなくなったファイルを削除するか、ご自身のバケットを接続してください。",
       "dailyFull": "今日のアップロードが{{limit}}に達しました。数時間後にまたアップロードできます。",
       "connectBucket": "バケットを接続"
     }
@@ -27194,7 +27194,7 @@
     "beta": {
       "word": "BETA",
       "title": "早くから来てくれて、うれしいです。",
-      "text": "DougBotはベータ版です。もう実際の仕事に使えますが、まだ磨いている途中です。",
+      "text": "TALOSはベータ版です。もう実際の仕事に使えますが、まだ磨いている途中です。",
       "weekly": {
         "title": "毎週よくなります",
         "text": "新しい機能や修正が次々に出ます。"
@@ -27245,8 +27245,8 @@
       "computer": "このコンピューターから",
       "project": "プロジェクトから",
       "empty": "{{file}} にサーバーはありません。",
-      "builtIn": "DougBot から",
-      "builtInNote": "DougBot の各ターンには、独自のツール、ブラウザ、コンピューターがファイルなしで入ります。"
+      "builtIn": "TALOS から",
+      "builtInNote": "TALOS の各ターンには、独自のツール、ブラウザ、コンピューターがファイルなしで入ります。"
     },
     "status": {
       "connected": "接続済み",
@@ -27258,14 +27258,14 @@
     },
     "signIn": "ログイン",
     "seeError": "エラーを見る",
-    "toggle": "DougBot のターンで {{name}} を使う",
+    "toggle": "TALOS のターンで {{name}} を使う",
     "onOwnerOnly": "再びオンにできるのは、このコンピューターを接続した人だけです。",
     "state": {
       "none": "このワークスペースにはまだコンピューターが接続されていません。",
       "connect": "コンピューターを見る",
       "offline": "{{name}} はオフラインです。これは最後に送られてきた一覧です。",
       "offlineEmpty": "{{name}} はオフラインです。戻ると一覧がここに表示されます。",
-      "outdated": "CLI のサーバーを見るには、{{name}} の DougBot アプリを更新してください。",
+      "outdated": "CLI のサーバーを見るには、{{name}} の TALOS アプリを更新してください。",
       "systemMode": "{{name}} は各エージェントを専用ユーザーで動かすため、各エージェントの CLI サーバーはコンピューター上に残ります。",
       "error": "{{name}} から一覧を読み取れませんでした。",
       "readOnly": "サーバーの追加と削除は、{{name}} を接続した人だけができます。",
@@ -27318,7 +27318,7 @@
     },
     "removeDialog": {
       "title": "{{name}} を削除しますか?",
-      "description": "{{computer}} で選んだ各 CLI のファイルから消えます。DougBot だけでなく、どこでも読み込まれなくなります。",
+      "description": "{{computer}} で選んだ各 CLI のファイルから消えます。TALOS だけでなく、どこでも読み込まれなくなります。",
       "engines": "削除元",
       "removing": "削除中…",
       "someFailed": "すべてからは削除できませんでした。下で各 CLI を確認してください。",
@@ -27350,7 +27350,7 @@
       "valueGroup": "{{name}}: バージョン {{group}}",
       "argsGroup": "非表示の引数: バージョン {{group}}",
       "queryGroup": "アドレスパラメーター: バージョン {{group}}",
-      "turnMixed": "DougBotのターン: {{on}} でオン、{{off}} でオフ。",
+      "turnMixed": "TALOSのターン: {{on}} でオン、{{off}} でオフ。",
       "copyFrom": "設定のコピー元",
       "localOnly": "秘密の値は {{computer}} 上で直接コピーされ、サーバーを経由しません。",
       "sync": "他のCLIに揃える",
@@ -27361,7 +27361,7 @@
       "failed": "反映失敗"
     },
     "fromComputer": "CLI の MCP サーバー",
-    "fromComputerSub": "コーディング CLI が読み込むものと、DougBot が使うもの"
+    "fromComputerSub": "コーディング CLI が読み込むものと、TALOS が使うもの"
   },
   "aiGov": {
     "errors": {

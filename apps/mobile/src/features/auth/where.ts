@@ -1,5 +1,5 @@
 /**
- * Where Entrar opens: "Onde fica o seu DougBot?" every time, the QR code a computer shows first and DougBot Cloud under
+ * Where Entrar opens: "Onde fica o seu TALOS?" every time, the QR code a computer shows first and TALOS Cloud under
  * it (docs/adr/doug-0060-animations.md, addenda 2026-12-06 and 2026-12-07), so an e-mail or a Google account is never
  * tried on a server nobody chose ("the sign-in didn't finish" on the Cloud, where only the invited have an account).
  * The e-mail first when something already says it is the way: creating an account, an e-mail that came along (an
@@ -24,7 +24,7 @@ export function firstSignInStep(opened: {
  */
 let leftFrom: string | null = null;
 
-/** An answer was chosen on `from` (DougBot Cloud, the QR code, an address): if the server changes, the e-mail is next. */
+/** An answer was chosen on `from` (TALOS Cloud, the QR code, an address): if the server changes, the e-mail is next. */
 export function leavingServer(from: string) {
   leftFrom = from;
 }

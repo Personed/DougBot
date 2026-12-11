@@ -120,9 +120,9 @@ test("a new folder: it starts, migrates and answers only on its own loopback add
   expect(statSync(data).mode & 0o777).toBe(0o700);
   expect(statSync(join(data, ".env")).mode & 0o777).toBe(0o600);
   const env = readFileSync(join(data, ".env"), "utf8");
-  expect(env).toMatch(/^DOUGBOT_SECRET=\S{40,}$/m);
+  expect(env).toMatch(/^TALOS_SECRET=\S{40,}$/m);
   expect(env).toContain(`PORT=${port}`);
-  expect(existsSync(join(data, "data", "dougbot.db"))).toBe(true);
+  expect(existsSync(join(data, "data", "talos.db"))).toBe(true);
   expect(JSON.parse(readFileSync(join(data, "server.json"), "utf8"))).toMatchObject({
     pid: server.child.pid,
     url,
@@ -233,7 +233,7 @@ test("a restore that fails leaves no database behind", async () => {
   const bad = join(root, "bad.db");
   writeFileSync(bad, "this is not a sqlite database\n");
   expect((await command(["db", "restore", "--in", bad], fresh)).code).toBe(1);
-  expect(existsSync(join(fresh, "data", "dougbot.db"))).toBe(false);
+  expect(existsSync(join(fresh, "data", "talos.db"))).toBe(false);
   expect((await command(["db", "check"], fresh)).code).toBe(1);
 }, 60_000);
 

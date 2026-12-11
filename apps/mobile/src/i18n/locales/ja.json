@@ -84,31 +84,31 @@
       "settings": "設定を開く"
     },
     "qr": {
-      "title": "パソコンで DougBot を使っていますか？",
+      "title": "パソコンで TALOS を使っていますか？",
       "scan": "QRコードを読み取る",
       "where": "パソコンで：自分の写真 › {{settings}} › {{pair}}",
       "email": "メールでログイン"
     },
     "where": {
-      "title": "こんにちは。DougBot はどこにありますか？",
+      "title": "こんにちは。TALOS はどこにありますか？",
       "lead": "あとで変更できます。",
       "own": "自分のサーバー",
       "ownText": "会社のサーバー、または自分でインストールしたもの。",
       "tagline": "人とAIエージェントが一緒に働く場所。",
       "ownContinue": "{{host}} で続ける",
       "ownOther": "別のサーバー",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "招待された人だけが使えます。",
-      "cloudSignIn": "DougBot Cloud にログイン",
+      "cloudSignIn": "TALOS Cloud にログイン",
       "neither": "どちらもない？",
-      "cloudFor": "招待された人と、DougBotチームが導入した企業向けです。",
-      "cloudOnly": "DougBot チームが導入した会社でなく、招待も受けていない場合、このメールアドレスはここでは使えません。",
+      "cloudFor": "招待された人と、TALOSチームが導入した企業向けです。",
+      "cloudOnly": "TALOS チームが導入した会社でなく、招待も受けていない場合、このメールアドレスはここでは使えません。",
       "findQr": "QRコードはどこ？"
     }
   },
   "org": {
     "noneTitle": "まだワークスペースに参加していません",
-    "noneSubtitle": "チームの誰かに招待を頼むか、自分のサーバーで DougBot を動かしてください。",
+    "noneSubtitle": "チームの誰かに招待を頼むか、自分のサーバーで TALOS を動かしてください。",
     "openSite": "ウェブサイトを開く",
     "signOut": "ログアウト"
   },

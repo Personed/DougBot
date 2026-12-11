@@ -1,6 +1,6 @@
-import type { Dashboard, HomeTile } from "@dougbot/client";
-import { frozenBoard, useHomeBoard } from "@dougbot/client";
-import { GroupHeading } from "@dougbot/ui";
+import type { Dashboard, HomeTile } from "@talos/client";
+import { frozenBoard, useHomeBoard } from "@talos/client";
+import { GroupHeading } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";

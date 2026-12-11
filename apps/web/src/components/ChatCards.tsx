@@ -1,4 +1,4 @@
-import type { AgentQuestion, MemoryUpdate, Proposal, SecretRequest, SecretToVaultInput } from "@dougbot/client";
+import type { AgentQuestion, MemoryUpdate, Proposal, SecretRequest, SecretToVaultInput } from "@talos/client";
 import {
   keys,
   useCardProposals,
@@ -6,12 +6,12 @@ import {
   useDecideProposals,
   useModelLabel,
   useSaveSecretToVault,
-} from "@dougbot/client";
-import { choiceKey, choiceLetter, questionParts, questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import { formatTime, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { MAX_MESSAGE_LENGTH } from "@dougbot/client/lib/message-length";
-import { messagePath } from "@dougbot/client/lib/message-links";
+} from "@talos/client";
+import { choiceKey, choiceLetter, questionParts, questionWaitsOn } from "@talos/client/lib/agent-questions";
+import { formatTime, whenAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { MAX_MESSAGE_LENGTH } from "@talos/client/lib/message-length";
+import { messagePath } from "@talos/client/lib/message-links";
 import {
   appLabel,
   cardDecidedBy,
@@ -28,8 +28,8 @@ import {
   rowStatus,
   settingLineText,
   staleCount,
-} from "@dougbot/client/lib/proposals";
-import { sealSecret, secretAad } from "@dougbot/client/lib/secret-box";
+} from "@talos/client/lib/proposals";
+import { sealSecret, secretAad } from "@talos/client/lib/secret-box";
 import {
   latestSecret,
   secretClosedBy,
@@ -37,9 +37,9 @@ import {
   secretPurpose,
   secretRefusalKey,
   secretValueProblem,
-} from "@dougbot/client/lib/secret-requests";
-import { secretEndedAt, secretOutcome } from "@dougbot/client/lib/secret-words";
-import { calmChat, labShape } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client/lib/secret-requests";
+import { secretEndedAt, secretOutcome } from "@talos/client/lib/secret-words";
+import { calmChat, labShape } from "@talos/client/lib/simple-mode";
 import {
   Button,
   Chip,
@@ -52,7 +52,7 @@ import {
   Spinner,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";

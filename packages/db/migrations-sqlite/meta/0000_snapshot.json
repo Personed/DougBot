@@ -1075,7 +1075,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'DougBot Notes'"
+          "default": "'TALOS Notes'"
         },
         "meeting_logo_camera": {
           "name": "meeting_logo_camera",
@@ -19950,7 +19950,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'DougBot Notes'"
+          "default": "'TALOS Notes'"
         },
         "egress_mode": {
           "name": "egress_mode",

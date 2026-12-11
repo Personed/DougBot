@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { DESKTOP_SIZE } from "@dougbot/adapters/machine-protocol";
+import { DESKTOP_SIZE } from "@talos/adapters/machine-protocol";
 import {
   BROWSER_WM_CLASS,
   chromeIcon,
@@ -626,7 +626,7 @@ test("the keeper: its source, its settings and its autostart entry, so it starts
     [
       "[Desktop Entry]",
       "Type=Application",
-      "Name=DougBot",
+      "Name=TALOS",
       "Comment=Lists the windows open on this desktop, to open them again after its computer restarted or moved",
       `Exec=python3 -I ${home}/.local/share/agentes/keeper.py ${home}/.local/share/agentes/keeper.json`,
       "NoDisplay=true",
@@ -692,8 +692,8 @@ test("files that change come with a new LOOK_VERSION: desktops that have the loo
   }
   // Changed the look on purpose? Bump LOOK_VERSION and put the new hash here.
   expect({ version: LOOK_VERSION, files: hash.digest("hex").slice(0, 16) }).toEqual({
-    version: 11,
-    files: "7b5fa4e9a640b30a",
+    version: 12,
+    files: "a2a4377925565dd0",
   });
 });
 

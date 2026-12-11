@@ -1,8 +1,8 @@
 import { lstatSync } from "node:fs";
 import { lstat, mkdir, readdir, readlink, realpath, rename } from "node:fs/promises";
 import path from "node:path";
-import { isSecretRead } from "@dougbot/adapters/command-policy";
-import type { AgentScope } from "@dougbot/adapters/machine-protocol";
+import { isSecretRead } from "@talos/adapters/command-policy";
+import type { AgentScope } from "@talos/adapters/machine-protocol";
 import { expandHome } from "./config";
 import { errnoCode, RunnerError } from "./errors";
 

@@ -20,7 +20,7 @@ reach computers that are already installed when they update, and never leave a r
 
 ### 1. The runner is its own launcher
 
-`dougbot-runner start` and `dougbot-runner host` run in a box when the computer can have one (`enterBox` in
+`talos-runner start` and `talos-runner host` run in a box when the computer can have one (`enterBox` in
 `apps/server/runner/box.ts`): they gather what this computer has, check that a box works here, and then run the
 runner again inside it (`supervise`), staying outside as the launcher that holds the home's lock, passes the service's
 signals in and ends with the runner's own exit code. Where no box can be had they say why in one log line and go on
@@ -29,7 +29,7 @@ exactly as before, in the same process.
 There is no generated launcher file and no service drop-in, on purpose:
 
 - The service's unit is unchanged (`ExecStart=… start`), so a computer converts when its runner bundle updates, whichever
-  way that happens (`dougbot-runner update`, the installer run again, `install.sh --when-idle`), with nothing to write
+  way that happens (`talos-runner update`, the installer run again, `install.sh --when-idle`), with nothing to write
   into systemd that can go stale beside the bundle.
 - Paths, user id, home, tool folders, the server's address and the ports come from the running install at every start.
   Nothing of this computer is written into the repository or into a file that outlives a change of the computer.
@@ -59,7 +59,7 @@ no root and no network):
   other loopback port is closed), on the person's network or a VPN (that address and port alone are let through the
   firewall, and the name is pinned in the box's `/etc/hosts`), or on one of this computer's own addresses (not
   boxed: inside the box that address is the box's own, so the runner would never connect, and it says to use 127.0.0.1).
-- **`DOUGBOT_RUNNER_CONTAINED=1`** is set by the launcher on the runner inside, and only when the box is up
+- **`TALOS_RUNNER_CONTAINED=1`** is set by the launcher on the runner inside, and only when the box is up
   (`contained.ts`, doug-0080). It is what lifts the CLIs' own sandboxes for `work` turns (Antigravity without
   `--sandbox`, Codex with `danger-full-access`); `plan` turns and the right hand keep theirs. A runner that finds it set
   is already boxed (this server's hand-made box) and does nothing.
@@ -75,7 +75,7 @@ hidden folder is never shown whole (it holds a tool's login as likely as its bin
 top never is. The box's `PATH` is its own `~/.local/bin`, then a folder of links to those files, then the system's.
 
 A CLI installed later is shown at the next start of the runner; one an agent installs inside the box lives in the box's
-home. For anything else, `dougbot-runner box allow <folder>` (§6) shows a folder, read-write or `--read-only`.
+home. For anything else, `talos-runner box allow <folder>` (§6) shows a folder, read-write or `--read-only`.
 
 ### 4. The computer's own sign-in
 
@@ -117,16 +117,16 @@ is being checked (the update's `SIGUSR2`) waits for the runner instead of ending
   read-only inside the box (`box/`). The runner's config is the agents' to write, so a later change of it never widens
   the box, and what it says of the runner's mode (`system`, a home an app keeps) stops counting once the box has
   started, so a line planted in it can't take the box away at the next start. From then on a folder is shown with
-  `dougbot-runner box allow <path> [--read-only]` (`folders allow` does it too) and `box forget`; the app, asking to
+  `talos-runner box allow <path> [--read-only]` (`folders allow` does it too) and `box forget`; the app, asking to
   allow a folder a box doesn't show, is told how.
 - **The installer** (`install.sh --requirements box`, as root on Linux) installs `bubblewrap`, `passt` and `nftables`
   with apt, where the installer already installs packages. The self-host setup's requirements step offers it in simple
   mode (a Linux user's runner), and without apt names the packages. Where apt lacks one (Ubuntu 22.04 has no passt) it
-  warns and the runner keeps the CLIs' own sandboxes. `service install` and `dougbot-runner update` say, in one line,
+  warns and the runner keeps the CLIs' own sandboxes. `service install` and `talos-runner update` say, in one line,
   whether the runner will be boxed and, if not, what is missing.
-- **Opt-out.** `DOUGBOT_RUNNER_BOX=off` for one run (a unit's `Environment=`, a shell), `dougbot-runner box off` for
+- **Opt-out.** `TALOS_RUNNER_BOX=off` for one run (a unit's `Environment=`, a shell), `talos-runner box off` for
   good (a marker in the runner's folder, read by the next start), `box on` to undo it.
-- **Looking inside.** `dougbot-runner box status` runs the check and says whether the box is on and, if not, why;
+- **Looking inside.** `talos-runner box status` runs the check and says whether the box is on and, if not, why;
   `box exec <command…>` runs a command in the box as the agents have it; `status` shows `in a box` beside the pid.
 
 ### 7. What stays as it was, and why
@@ -199,7 +199,7 @@ and says so (`apps/server/runner/selinux.ts`), and the self-host setup installs 
 
 ## Addendum, 2026-12-05: Ubuntu 24.04 refused the box, and the setup said it had it
 
-On a clean Ubuntu 24.04.5 server installed with `curl -fsSL https://dougbot.app/install | bash` ("only this machine",
+On a clean Ubuntu 24.04.5 server installed with `curl -fsSL https://talos.app/install | bash` ("only this machine",
 the agents' computer and its tools accepted), the setup ended with `Installed for the agents: …, box` and the runner's
 log said `box: not used (it didn't come up (Couldn't configure user mappings | clone: Operation not permitted))`.
 
@@ -212,9 +212,9 @@ that computer had profiles written by hand.
 
 **Decisions.**
 
-1. `--requirements box` adds `/etc/apparmor.d/dougbot-pasta` where the kernel holds user namespaces and no profile of
+1. `--requirements box` adds `/etc/apparmor.d/talos-pasta` where the kernel holds user namespaces and no profile of
    the computer's names `pasta` (`packages/setup/src/box.ts`, shared with the setup; `box_apparmor` in
-   `install-script.ts`): `profile dougbot-pasta /usr/bin/pasta{,.avx2} flags=(unconfined) { userns, … }`, loaded with
+   `install-script.ts`): `profile talos-pasta /usr/bin/pasta{,.avx2} flags=(unconfined) { userns, … }`, loaded with
    `apparmor_parser -r`; one that doesn't load is removed and said. The sysctl is never changed. What pasta starts keeps
    the profile, so bubblewrap needs none of its own, and the agents' Chrome keeps its sandbox inside the box.
 2. **What this allows**, said plainly: any user of the computer who runs `pasta -- <command>` gets a user namespace for
@@ -226,7 +226,7 @@ that computer had profiles written by hand.
    the setup again on an install from before this repairs it. No line of the setup names the box as installed or already
    there.
 4. **What the setup says comes from the box's own check.** Once the computer is up, a simple computer's setup runs
-   `dougbot-runner box status --json` as its user (`on`, `running`, `reason`, `why`, `names`, `until`) and says the box is
+   `talos-runner box status --json` as its user (`on`, `running`, `reason`, `why`, `names`, `until`) and says the box is
    on only when the check passes and the runner that is up is in it. A box that works with the runner outside it
    restarts the runner once (`settleBox`). Otherwise the end says, in the run's language, why it stayed off and the
    command that turns it on (or the one that shows what is missing; under SELinux, that there is none yet), and the
@@ -239,7 +239,7 @@ that computer had profiles written by hand.
 profiles. Its log and `box status` give the command, and running the setup again does it.
 
 **Tried** on clean Ubuntu 24.04.5 virtual machines: before, the report above; the profile alone made the check pass and
-the runner start with `DOUGBOT_RUNNER_CONTAINED=1`; with the fixed setup, a clean install ends with the box on, it stays
+the runner start with `TALOS_RUNNER_CONTAINED=1`; with the fixed setup, a clean install ends with the box on, it stays
 on after a reboot, Chrome renders a page inside it with its sandbox, the private ranges stay refused and an ordinary
 `unshare -Ur` stays refused; on the broken install, the printed command turned it on, and a second run of the setup did
 too. Not tried: Ubuntu releases other than 24.04, a computer that already has a distribution's `pasta` profile, arm64,

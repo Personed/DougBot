@@ -242,7 +242,7 @@ describe("the door the pages knock on checks every call against its window", () 
         subframeEvent(1, appPage()),
         goneEvent(1),
         topEvent(1, "https://evil.example/"),
-        topEvent(1, "dougbot-desktop://other/index.html"),
+        topEvent(1, "talos-desktop://other/index.html"),
         topEvent(1, ""),
       ]) {
         expect(await handlers.get(CHANNELS.invoke)?.(event, "app_info", {})).toEqual(refused);
@@ -394,7 +394,7 @@ describe("the main window's navigation: where a link goes", () => {
     }
     for (const url of [
       "mailto:a@b.c",
-      "dougbot://desktop/sign-in?code=x",
+      "talos://desktop/sign-in?code=x",
       "agenteschat://desktop/sign-in?code=x",
       "https://x.example/",
     ]) {
@@ -407,9 +407,9 @@ describe("the main window's navigation: where a link goes", () => {
 
   test("the window is named after the page, and the site's long titles are the app's name", () => {
     expect(windowTitle("#loja · Acme")).toBe("#loja · Acme");
-    expect(windowTitle("DougBot · Your team and your agents")).toBe("DougBot");
-    expect(windowTitle("agentes.chat · x")).toBe("DougBot");
-    expect(windowTitle("   ")).toBe("DougBot");
+    expect(windowTitle("TALOS · Your team and your agents")).toBe("TALOS");
+    expect(windowTitle("agentes.chat · x")).toBe("TALOS");
+    expect(windowTitle("   ")).toBe("TALOS");
   });
 });
 
@@ -425,7 +425,7 @@ describe("downloads land in Downloads, never over a file, and a Mac marks them a
     expect(downloadTarget("/d", "..", free)).toBeNull();
     expect(downloadTarget("/d", "", free)).toBeNull();
     expect(downloadTarget("/d", "x.pdf", () => true)).toBeNull();
-    expect(quarantineValue(0x6743a1b0)).toBe("0081;6743a1b0;DougBot;");
+    expect(quarantineValue(0x6743a1b0)).toBe("0081;6743a1b0;TALOS;");
   });
 });
 
@@ -941,7 +941,7 @@ describe("the island: an approval is decided only as routine, a reply is a plain
 
 describe("the app's own pages are served from the packed app, inside it", () => {
   const root = "/app/out/renderer";
-  const asset = (path: string) => assetPath(root, `dougbot-desktop://app${path}`);
+  const asset = (path: string) => assetPath(root, `talos-desktop://app${path}`);
 
   test("a path stays under the folder: `..`, encoded or not, and a backslash or NUL name nothing", () => {
     expect(asset("/index.html")).toBe(`${root}/index.html`);
@@ -958,8 +958,8 @@ describe("the app's own pages are served from the packed app, inside it", () => 
     // The browser's own path rules fold a plain `..` into the folder.
     expect(asset("/../../etc/passwd")).toBe(`${root}/etc/passwd`);
     // The host is `app` and the scheme ours.
-    expect(assetPath(root, "dougbot-desktop://evil/index.html")).toBeNull();
-    expect(assetPath(root, "dougbot-desktop://app.evil/index.html")).toBeNull();
+    expect(assetPath(root, "talos-desktop://evil/index.html")).toBeNull();
+    expect(assetPath(root, "talos-desktop://app.evil/index.html")).toBeNull();
     expect(assetPath(root, "https://app/index.html")).toBeNull();
     expect(assetPath(root, "file:///etc/passwd")).toBeNull();
     expect(assetPath(root, "not a url")).toBeNull();
@@ -968,31 +968,27 @@ describe("the app's own pages are served from the packed app, inside it", () => 
   test("every answer says it can't be cached, can't be sniffed, and carries the page's strict CSP; only GET and HEAD", async () => {
     const read = async (file: string) =>
       Buffer.from(file.endsWith("index.html") ? '<html lang="en"><body>x' : "console.log(1)");
-    const html = await answer({ url: "dougbot-desktop://app/index.html" }, { root, read, theme: () => "dark" });
+    const html = await answer({ url: "talos-desktop://app/index.html" }, { root, read, theme: () => "dark" });
     expect(html.status).toBe(200);
     expect(html.headers.get("cache-control")).toBe("no-store");
     expect(html.headers.get("x-content-type-options")).toBe("nosniff");
     expect(html.headers.get("content-type")).toBe("text/html; charset=utf-8");
     expect(html.headers.get("content-security-policy")).toBe(LOCAL_CSP);
     expect(await html.text()).toBe('<html data-theme="dark" lang="en"><body>x');
-    const js = await answer({ url: "dougbot-desktop://app/assets/a.js" }, { root, read });
+    const js = await answer({ url: "talos-desktop://app/assets/a.js" }, { root, read });
     expect(js.headers.get("content-type")).toBe("text/javascript; charset=utf-8");
     expect(await js.text()).toBe("console.log(1)");
-    expect((await answer({ url: "dougbot-desktop://app/x.bin" }, { root, read })).headers.get("content-type")).toBe(
+    expect((await answer({ url: "talos-desktop://app/x.bin" }, { root, read })).headers.get("content-type")).toBe(
       "application/octet-stream",
     );
-    expect((await answer({ url: "dougbot-desktop://app/..%2f..%2fx" }, { root, read })).status).toBe(403);
-    expect((await answer({ url: "dougbot-desktop://evil/index.html" }, { root, read })).status).toBe(403);
-    expect((await answer({ url: "dougbot-desktop://app/index.html", method: "POST" }, { root, read })).status).toBe(
-      405,
-    );
-    expect((await answer({ url: "dougbot-desktop://app/index.html", method: "HEAD" }, { root, read })).status).toBe(
-      200,
-    );
+    expect((await answer({ url: "talos-desktop://app/..%2f..%2fx" }, { root, read })).status).toBe(403);
+    expect((await answer({ url: "talos-desktop://evil/index.html" }, { root, read })).status).toBe(403);
+    expect((await answer({ url: "talos-desktop://app/index.html", method: "POST" }, { root, read })).status).toBe(405);
+    expect((await answer({ url: "talos-desktop://app/index.html", method: "HEAD" }, { root, read })).status).toBe(200);
     expect(
       (
         await answer(
-          { url: "dougbot-desktop://app/missing.js" },
+          { url: "talos-desktop://app/missing.js" },
           { root, read: async () => Promise.reject(new Error("ENOENT")) },
         )
       ).status,

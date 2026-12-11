@@ -1,4 +1,4 @@
-import { type BlobStoreResolver, holdEvents, type PubSub } from "@dougbot/adapters";
+import { type BlobStoreResolver, holdEvents, type PubSub } from "@talos/adapters";
 import {
   and,
   asc,
@@ -14,7 +14,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import {
   type AccessLine,
   accessInputOf,

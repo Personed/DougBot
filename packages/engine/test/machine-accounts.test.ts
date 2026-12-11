@@ -25,9 +25,9 @@ import {
   SHARED_GEMINI_PROTOCOL,
   SHARED_GROK_PROTOCOL,
   sealSecret,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
+} from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { runMigration } from "@talos/db/testing";
 import {
   accountLoginStatus,
   beginAccountLogin,

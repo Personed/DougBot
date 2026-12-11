@@ -1,6 +1,6 @@
-import type { MessageMedia } from "@dougbot/client";
-import { gifLabel, gifMediaUrl, stickerLabel } from "@dougbot/client/lib/media";
-import { AgentSticker, ChatGif } from "@dougbot/ui";
+import type { MessageMedia } from "@talos/client";
+import { gifLabel, gifMediaUrl, stickerLabel } from "@talos/client/lib/media";
+import { AgentSticker, ChatGif } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";

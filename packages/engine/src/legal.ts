@@ -51,7 +51,7 @@ export interface LegalFacts {
   backup: boolean;
   /** Where files are kept: an S3 bucket, a folder on the server's disk, or the database itself. */
   storage: "s3" | "disk" | "database";
-  /** This server is one of DougBot's own, where the usage report cannot be switched off. */
+  /** This server is one of TALOS's own, where the usage report cannot be switched off. */
   telemetryForced: boolean;
   /**
    * Days a company's request to the waiting list is kept (`COMPANY_REQUESTS_RETENTION_DAYS`); null: no such form
@@ -91,7 +91,7 @@ export interface LegalSettings {
   SMTP_URL?: string;
   ZIM_MEDIA_URL?: string;
   ZIM_MEDIA_SECRET?: string;
-  /** Doug Wallet through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md): the paid services through dougbot.app. */
+  /** Doug Wallet through TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md): the paid services through talos.app. */
   WALLET_RELAY_URL?: string;
   EMPIRIO_API_KEY?: string;
   ASSEMBLYAI_API_KEY?: string;
@@ -104,7 +104,7 @@ export interface LegalSettings {
   FIREBASE_SERVICE_ACCOUNT?: unknown;
   APNS_KEY?: unknown;
   COMPOSIO_API_KEY?: string;
-  /** DougBot's connector relay (docs/adr/doug-0072-connectors-via-dougbot.md): Composio through dougbot.app. */
+  /** TALOS's connector relay (docs/adr/doug-0072-connectors-via-talos.md): Composio through talos.app. */
   COMPOSIO_RELAY_URL?: string;
   EMBEDDINGS_PROVIDER: "none" | "voyage" | "openai";
   VOYAGE_API_KEY?: string;
@@ -171,7 +171,7 @@ export function legalFacts(config: LegalSettings): LegalFacts {
       pushDirect: sender === "direct" || (sender === "auto" && (direct.android || direct.ios)),
       // The relay carries a phone's push wherever the server has no credentials of its own for that platform.
       pushRelay: sender === "relay" || (sender === "auto" && !(direct.android && direct.ios)),
-      // Its own key, or DougBot's connector relay, which reaches the same Composio for it.
+      // Its own key, or TALOS's connector relay, which reaches the same Composio for it.
       composio:
         set(config.COMPOSIO_API_KEY) ||
         (config.COMPOSIO_RELAY_URL !== undefined && config.COMPOSIO_RELAY_URL !== "off"),
@@ -198,7 +198,7 @@ export function legalFacts(config: LegalSettings): LegalFacts {
 }
 
 /**
- * Whether this server reaches Doug Wallet through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §2): no
+ * Whether this server reaches Doug Wallet through TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §2): no
  * wallet service of its own, and a relay that is neither turned off nor this server itself. The same rule as the
  * server's `walletModeOf` (`apps/server/src/start.ts`), which the engine cannot import.
  */

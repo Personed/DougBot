@@ -21,7 +21,7 @@ statements stay unnamed there, `createDatabase`).
 1. `StatementCachePGlite` (`packages/db/src/pglite-statements.ts`) is the PGlite both the built-in database
    (`openPglite`'s `FolderPGlite`) and the tests' (`createTestDatabase`) run on. A data statement (select, insert,
    update, delete, with, values; leading comments and a union's parentheses allowed) is prepared once under a name
-   (`dougbot_statement_<n>`) and later calls only bind and run it, in one call into the engine. Postgres then plans it
+   (`talos_statement_<n>`) and later calls only bind and run it, in one call into the engine. Postgres then plans it
    for its first five calls and keeps one generic plan when that plan costs no more than theirs (`plan_cache_mode`
    auto), as for any client's prepared statements.
 2. Everything a caller sees stays PGlite's own: the same rows and fields, read by the same parsers (the query's own

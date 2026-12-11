@@ -1,5 +1,5 @@
-import type { AnswerCard } from "@dougbot/ui/answer/cards";
-import { siteOf } from "@dougbot/ui/answer/cards";
+import type { AnswerCard } from "@talos/ui/answer/cards";
+import { siteOf } from "@talos/ui/answer/cards";
 import { nextAnswerIds } from "./answer-cards";
 import { cutText } from "./format";
 import type { ToolContext, ToolDefinition, ToolSource } from "./tools/types";
@@ -12,13 +12,13 @@ import type { WebWallet } from "./web-wallet";
  * and `::map[p1,p2]`. Google Places (`GOOGLE_PLACES_API_KEY`) when the server has its key: ratings, reviews, photos,
  * open now. Otherwise OpenStreetMap's Nominatim, which needs no key and gives names, addresses, positions and sites
  * (a place's picture is then its site's own, read by `answer-images`). With no key of its own, Google Places paid by
- * the workspace's Doug Wallet through DougBot's relay comes before Nominatim (docs/adr/doug-0135-doug-wallet.md §8.7).
+ * the workspace's Doug Wallet through TALOS's relay comes before Nominatim (docs/adr/doug-0135-doug-wallet.md §8.7).
  */
 export const PLACE_SEARCH_TOOL = "place_search";
 
 export interface PlaceToolDeps {
   googlePlacesKey?: string | null;
-  /** Doug Wallet through DougBot's relay (docs/adr/doug-0135-doug-wallet.md §8.7), with no Google key of one's own. */
+  /** Doug Wallet through TALOS's relay (docs/adr/doug-0135-doug-wallet.md §8.7), with no Google key of one's own. */
   wallet?: WebWallet | null;
   fetch?: (url: string, init?: RequestInit) => Promise<Response>;
   usage?: {
@@ -41,7 +41,7 @@ export interface PlaceToolDeps {
 export type FoundPlace = Omit<AnswerCard, "id" | "kind">;
 
 const TIMEOUT_MS = 10_000;
-const USER_AGENT = "DougBot/1.0 (+https://dougbot.app)";
+const USER_AGENT = "TALOS/1.0 (+https://talos.app)";
 /** Google's Text Search (Pro fields) per call, in billionths of a dollar: what the usage row says it cost. */
 export const GOOGLE_TEXT_SEARCH_NANO_USD = 35_000_000;
 

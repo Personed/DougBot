@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import type { MachineRequest, ServerFrame } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import type { MachineRequest, ServerFrame } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   auditStream,
   authorizeStream,

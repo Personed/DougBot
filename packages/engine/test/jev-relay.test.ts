@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash, randomBytes } from "node:crypto";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   authenticateJevTrial,
   callJev,
@@ -174,7 +174,7 @@ describe("the courtesy week at the relay", () => {
 });
 
 describe("the courtesy week on the installation", () => {
-  const RELAY = "https://dougbot.app";
+  const RELAY = "https://talos.app";
 
   function relay() {
     const calls: { url: string; auth: string }[] = [];

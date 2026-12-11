@@ -6,7 +6,7 @@ import {
   CHROME_FAILURES,
   type MachineRequest,
   type RunnerAccess,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   BrowserManager,
   type BrowserManagerOptions,

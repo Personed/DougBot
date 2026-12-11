@@ -1,4 +1,4 @@
-import { Icon } from "@dougbot/ui";
+import { Icon } from "@talos/ui";
 
 const PALETTE = [
   { bg: "rgba(32, 165, 108, 0.14)", fg: "#1b8a5a", ring: "rgba(32, 165, 108, 0.28)" },

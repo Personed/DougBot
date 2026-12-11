@@ -1,5 +1,5 @@
-import { createMemoryRateLimiter, type KeyWrapper, type RateLimiter, redactCommon } from "@dougbot/adapters";
-import { and, type Database, eq, schema } from "@dougbot/db";
+import { createMemoryRateLimiter, type KeyWrapper, type RateLimiter, redactCommon } from "@talos/adapters";
+import { and, type Database, eq, schema } from "@talos/db";
 import { type ArtifactDeps, fileBytesOf } from "../artifacts";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
@@ -299,7 +299,7 @@ export async function runLocalAppRpc(
   }
 
   switch (req.method) {
-    case "dougbot/state/get": {
+    case "talos/state/get": {
       const key = typeof params.key === "string" ? params.key : "";
       if (!STATE_KEY.test(key)) return err("invalid_request", "Invalid state key");
       const [row] = await deps.db
@@ -316,7 +316,7 @@ export async function runLocalAppRpc(
       return { ok: true, result: { value: row?.value ?? null } };
     }
 
-    case "dougbot/state/keys": {
+    case "talos/state/keys": {
       const rows = await deps.db
         .select({ key: localAppStates.key })
         .from(localAppStates)
@@ -326,7 +326,7 @@ export async function runLocalAppRpc(
       return { ok: true, result: { keys: rows.map((r) => r.key).sort() } };
     }
 
-    case "dougbot/state/set": {
+    case "talos/state/set": {
       const key = typeof params.key === "string" ? params.key : "";
       if (!STATE_KEY.test(key)) return err("invalid_request", "Invalid state key");
       const value = params.value;
@@ -370,7 +370,7 @@ export async function runLocalAppRpc(
       return { ok: true, result: { key, saved: true } };
     }
 
-    case "dougbot/connectors/list": {
+    case "talos/connectors/list": {
       const declared = parseDeclaredConnectorUses(app.uses);
       const byRef = new Map<string, string[]>();
       for (const d of declared) {
@@ -395,7 +395,7 @@ export async function runLocalAppRpc(
       return { ok: true, result: { connectors } };
     }
 
-    case "dougbot/connectors/call": {
+    case "talos/connectors/call": {
       const connectorRef = typeof params.connector === "string" ? params.connector.trim().toLowerCase() : "";
       const toolName = typeof params.tool === "string" ? params.tool.trim() : "";
       const args =

@@ -1,5 +1,5 @@
 /**
- * agentes-runner: connects this computer to a DougBot organization
+ * agentes-runner: connects this computer to a TALOS organization
  * (ADR 0025). Bundled to one file for Node.js 22+ and Bun:
  *   bun build apps/server/runner/main.ts --target=node --banner '#!/usr/bin/env node' --outfile apps/web/dist/runner/agentes-runner.mjs
  * or compiled to one executable for the desktop app (ADR 0036), no runtime needed:
@@ -15,8 +15,8 @@ import {
   browserNeeded,
   MACHINE_PROTOCOL_VERSION,
   type RunnerTools,
-} from "@dougbot/adapters/machine-protocol";
-import { createTerm, type Spinner, type Term } from "@dougbot/setup/src/term";
+} from "@talos/adapters/machine-protocol";
+import { createTerm, type Spinner, type Term } from "@talos/setup/src/term";
 import {
   addFolder,
   ControlError,
@@ -124,92 +124,92 @@ import { runnerTerminalUser, systemTerminalUser, Terminals, type TerminalsOption
 import { probeToolchains, TOOLCHAINS_FILE } from "./toolchains";
 import { runWorker } from "./worker";
 
-const HELP = `dougbot-runner ${RUNNER_VERSION}: connects this computer to DougBot${RUNNER_COMMAND === "dougbot-runner" ? "" : ` (${RUNNER_COMMAND} is the same command)`}
+const HELP = `talos-runner ${RUNNER_VERSION}: connects this computer to TALOS${RUNNER_COMMAND === "talos-runner" ? "" : ` (${RUNNER_COMMAND} is the same command)`}
 
 Usage:
-  dougbot-runner pair --server <url> [--dir <workspace>] [--name <name>] [--no-exec] [--new]
+  talos-runner pair --server <url> [--dir <workspace>] [--name <name>] [--no-exec] [--new]
       Shows a code and a link. Confirm it on the site, signed in, and this computer is connected.
       Paired with that server before (even if it was removed there): it comes back as the same
       computer, with its name, permissions and agents, when you may manage it.
       --dir      the folder agents work in (default ~/agentes)
       --no-exec  files and uploads only (agents can't run commands)
       --new      connect as a new computer instead
-  dougbot-runner pair --server <url> --enroll-file <path> [--dir <workspace>] [--name <name>] [--no-exec]
+  talos-runner pair --server <url> --enroll-file <path> [--dir <workspace>] [--name <name>] [--no-exec]
       Connects with a code issued for this computer by whoever provisions it. Nobody confirms it.
       The file is removed as soon as it is read.
-  dougbot-runner pair --server <url> --link <code> [--dir <workspace>] [--name <name>] [--no-exec]
+  talos-runner pair --server <url> --link <code> [--dir <workspace>] [--name <name>] [--no-exec]
       Connects with the code of a link made under Settings > Devices (what curl <server>/i/<code> | sh
       runs). The link's maker lets this computer join, or says no.
-  dougbot-runner start
+  talos-runner start
       Connects and stays connected (reconnects on its own). On Linux it runs in a box where it can: no sudo,
       none of this computer's own files, no private network, the internet open (see: box).
-  dougbot-runner service install|uninstall
+  talos-runner service install|uninstall
       Runs it in the background at login (systemd user unit, launchd agent, or Task Scheduler on Windows).
-  dougbot-runner service install --system [--agent-uid-range <first-last>] [--no-start]
+  talos-runner service install --system [--agent-uid-range <first-last>] [--no-start]
       Linux, as root: the runner for the whole computer, each agent as its own user
       (uids 20000-29999 unless given). install.sh --system runs it.
-  dougbot-runner host --server <url> --token-file <path> | --token-env <NAME> [--state <dir>] [--name <name>] [--no-exec]
+  talos-runner host --server <url> --token-file <path> | --token-env <NAME> [--state <dir>] [--name <name>] [--no-exec]
       This server's own computer (HOST_COMPUTER_TOKEN on the server, the same token here): one
       connection per organization of the person who installed the server, each agent as its own
       user on Linux (run it as root). Organizations come and go with the server, checked every minute.
       --state    where it keeps each organization's connection (default: the home, or <home>/host on a Mac)
       --no-exec  agents can't run commands here (Claude Code, Codex and the browser stay on)
-  dougbot-runner host --once --server <url> --token-file <path> [--state <dir>] [--name <name>] [--rotate <orgId>]...
-      One sync for a program that runs the organizations' connections itself (the DougBot app):
+  talos-runner host --once --server <url> --token-file <path> [--state <dir>] [--name <name>] [--rotate <orgId>]...
+      One sync for a program that runs the organizations' connections itself (the TALOS app):
       writes them, every tool off, as this computer's user (Linux included), starts nothing, and prints
       one JSON line: {"status", "homes": [{"orgId", "orgName", "machineId", "home", "new"}], "gone": [orgId]}.
       --state    where it writes them (default: the home, on a Mac too, where the app keeps its own)
       --rotate   asks for a new token for that organization's connection (the server refused its own)
-  dougbot-runner service install --host --server <url> --token-file <path> [--state <dir>] [--no-exec] [--no-start]
+  talos-runner service install --host --server <url> --token-file <path> [--state <dir>] [--no-exec] [--no-start]
       Runs host as this computer's service: the root unit from boot on Linux, at login on macOS.
-  dougbot-runner update
+  talos-runner update
       Downloads the latest runner from the server and restarts the service (keeps the pairing).
-  dougbot-runner standby [--minutes <n>]
+  talos-runner standby [--minutes <n>]
       For whoever pauses this computer: the running runner drops its link to the server and keeps
       everything else running (tasks, the agents' browsers and desktops, their programs). It ends after
       n minutes the computer is running (default 5), or with resume; ask again to keep it.
-  dougbot-runner resume
+  talos-runner resume
       Ends standby: the runner connects again at once.
-  dougbot-runner park
+  talos-runner park
       For a server hosting this computer that runs short of memory: the running runner parks the agents'
       desktops nobody used for an hour (each opens again as it was when next used) and eases their idle
       browsers, keeping every tab. Prints one JSON line: {"desktops", "browsers"}.
-  dougbot-runner box [status [--json] | off | on | allow <path> [--read-only] | forget <path> | exec <command…>]
+  talos-runner box [status [--json] | off | on | allow <path> [--read-only] | forget <path> | exec <command…>]
       Linux: the box the runner runs in (docs/adr/doug-0108-contained-runner-everywhere.md). status checks it
-      here and says why when it isn't used; off keeps the runner out of it for good (DOUGBOT_RUNNER_BOX=off
+      here and says why when it isn't used; off keeps the runner out of it for good (TALOS_RUNNER_BOX=off
       for one run); allow shows a folder to the box (folders allow does it too); both apply at the next start;
       exec runs a command in it as the agents have it.
-  dougbot-runner status
+  talos-runner status
       The connection, the service, and whether the agents' desktops and the terminal can run here.
-  dougbot-runner doctor [--wait | --no-wait] [--json]
+  talos-runner doctor [--wait | --no-wait] [--json]
       What this computer gives agents: its connections, the agent apps, the toolchains and the phones,
       with the fix for whatever needs you. On a terminal it then waits for those fixes (--wait anywhere,
       --no-wait never). Exits 0 when nothing needs you, 1 otherwise.
-  dougbot-runner computer
+  talos-runner computer
       What this computer has, what is free now, and which agents use the most of it (they share it).
       Agents run it before something heavy.
-  dougbot-runner folders [list | allow <path> [--agent <handle>]... | remove <path> [--agent <handle>]...] [--org <id | name>]
+  talos-runner folders [list | allow <path> [--agent <handle>]... | remove <path> [--agent <handle>]...] [--org <id | name>]
       Folders agents may use besides their own (an agent's handle, as on the site).
-  dougbot-runner tools [list | enable <tool> | disable <tool>] [--org <id | name>]
+  talos-runner tools [list | enable <tool> | disable <tool>] [--org <id | name>]
       Turns claude (Claude Code), codex (Codex), commands, browser, desktop or terminal on or off on
       this computer.
-  dougbot-runner services [list | allow <tcp|udp>/<port> | remove <tcp|udp>/<port>]
+  talos-runner services [list | allow <tcp|udp>/<port> | remove <tcp|udp>/<port>]
       System mode: what of this computer's own servers agents may reach besides DNS (an Ollama on
       tcp/11434, say). Each agent always reaches its own local ports, never another agent's.
-  dougbot-runner desktop-check --agent <handle>
+  talos-runner desktop-check --agent <handle>
       Checks an agent's desktop and terminal here (Linux): starts its desktop, logs in to it as the
       person in control and as a watcher (who can't move the pointer), reads it and acts on it the
       way the agent does (with how long each takes), opens a terminal as the agent, then stops what
       it started. Stop the runner first.
-  dougbot-runner app --home <dir>
+  talos-runner app --home <dir>
       The desktop app's runner (a JSON-lines protocol on stdin/stdout, not for people).
-  dougbot-runner mcp --task <taskId> | --run <runId>
+  talos-runner mcp --task <taskId> | --run <runId>
       The agentes MCP server of a mission task (started by Claude Code or Codex, not by people).
-  dougbot-runner worker --agent <id> --dir <folder> --home <dir>
+  talos-runner worker --agent <id> --dir <folder> --home <dir>
       System mode: one agent's work, as that agent's own user (started by the runner, not by people).
-  dougbot-runner desktop-browser <socket>
+  talos-runner desktop-browser <socket>
       Browser on an agent's desktop: the agent's own browser there (started by that desktop, not by people).
-  dougbot-runner --help | --version
+  talos-runner --help | --version
 
 Every command takes --home <dir> (default $AGENTES_RUNNER_HOME or ~/${RUNNER_DIR}).
 On the server's own computer each organization has its own connection in <home>/orgs: folders and tools
@@ -288,7 +288,7 @@ const flagString = (p: Parsed, key: string) => {
 };
 
 const DESKTOP_MANAGED =
-  "This computer's connection is managed by the DougBot app. Use the app (it ships the runner and keeps it running).";
+  "This computer's connection is managed by the TALOS app. Use the app (it ships the runner and keeps it running).";
 const HOST_MANAGED = `This connection is one organization's on this server's own computer: ${RUNNER_COMMAND} host keeps it (and its service). Turn it off for the organization on the site, in Settings > Computers.`;
 
 /**
@@ -1278,7 +1278,7 @@ function boxHome(home: string): { command: "start" | "host"; server: string | nu
   return { command: orgs.length > 0 ? "host" : "start", server: server ?? null };
 }
 
-/** `dougbot-runner box exec <command…>`: a command in the box, as the agents have it. */
+/** `talos-runner box exec <command…>`: a command in the box, as the agents have it. */
 async function boxExec(rest: string[]): Promise<number> {
   const command = rest[0] === "--" ? rest.slice(1) : rest;
   if (command.length === 0) {
@@ -1293,7 +1293,7 @@ async function boxExec(rest: string[]): Promise<number> {
   return execInBox({ ...boxHome(home), home, log: () => undefined }, command);
 }
 
-/** `dougbot-runner box …`: the box the runner runs in on Linux (docs/adr/doug-0108-contained-runner-everywhere.md). */
+/** `talos-runner box …`: the box the runner runs in on Linux (docs/adr/doug-0108-contained-runner-everywhere.md). */
 async function boxCommand(p: Parsed): Promise<number> {
   const home = runnerHome();
   const [, sub = "status", target] = p.positional;

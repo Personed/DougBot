@@ -1,5 +1,5 @@
-import type { OrgSummary } from "@dougbot/client";
-import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
+import type { OrgSummary } from "@talos/client";
+import { CLOUD_SERVER, serverHost } from "@talos/client/lib/server";
 
 /** A server's workspaces in Workspaces (ADR 0154), or one of its accounts' (ADR 0183), each with its unread count. */
 export interface ServerWorkspaces {
@@ -11,7 +11,7 @@ export interface ServerWorkspaces {
   email: string | null;
   /** The phone is signed in to this server with more than one account: each group says whose it is. */
   several: boolean;
-  /** Its header: "DougBot" for the Cloud, the address for any other. */
+  /** Its header: "TALOS" for the Cloud, the address for any other. */
   host: string;
   /** The server the app is on now. */
   current: boolean;
@@ -44,7 +44,7 @@ export function workspacesOf(input: {
     server: input.server,
     email: input.email ?? null,
     several: input.several === true,
-    host: input.server === CLOUD_SERVER ? "DougBot" : serverHost(input.server),
+    host: input.server === CLOUD_SERVER ? "TALOS" : serverHost(input.server),
     current: input.current,
     orgs: input.orgs.map((o) => ({ ...o, unread: counts.get(o.id) ?? 0 })),
     failed: input.failed && input.orgs.length === 0,
@@ -62,11 +62,11 @@ export interface SwitcherRow {
   org: OrgSummary & { unread: number };
   /** The workspace open now: the check, never a count. */
   here: boolean;
-  /** Where it lives: its server's host ("dougbot.app"). */
+  /** Where it lives: its server's host ("talos.app"). */
   place: string;
   /** The open one's account, its name before the @ ("ana@"); null for every other row or when not known. */
   whose: string | null;
-  /** It is another account's than the open one's (the mock's "farol.dougbot.app · outra conta"). */
+  /** It is another account's than the open one's (the mock's "farol.talos.app · outra conta"). */
   otherAccount: boolean;
 }
 

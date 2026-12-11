@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { DESKTOP_TEXT_PROTOCOL, type MachineReplies, type MachineRequest, type StreamRequest } from "@dougbot/adapters";
-import { eq, rowsOf, schema, sql } from "@dougbot/db";
+import { DESKTOP_TEXT_PROTOCOL, type MachineReplies, type MachineRequest, type StreamRequest } from "@talos/adapters";
+import { eq, rowsOf, schema, sql } from "@talos/db";
 import {
   createSessionScreening,
   enableOperatorEvents,

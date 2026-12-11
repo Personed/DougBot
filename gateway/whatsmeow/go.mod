@@ -1,4 +1,4 @@
-module github.com/personed/dougbot/gateway/whatsmeow
+module github.com/personed/talos/gateway/whatsmeow
 
 go 1.26.0
 

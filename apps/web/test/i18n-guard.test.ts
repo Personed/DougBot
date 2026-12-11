@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { en, ptBR } from "@dougbot/i18n";
-import { legalDocuments } from "@dougbot/i18n/legal";
+import { en, ptBR } from "@talos/i18n";
+import { legalDocuments } from "@talos/i18n/legal";
 import { leaves } from "../../../packages/i18n/test/leaves";
 import { filesNamingMakers, MAKER_WORDS, sourceFiles, withoutComments } from "../../../packages/i18n/test/maker-words";
 
@@ -13,8 +13,8 @@ const SKIP_FILES = ["GalleryPage.tsx"];
 /** Brand names, keys, symbols and code that stay as they are. */
 const ALLOWED = [
   /^(agentes|chat|agentes\.chat|GitHub|MCP|Drive|Sentry|Linear|Slack|Claude Code|Codex|US\$|UTC|WhatsApp|App Store)$/,
-  // This instance's name, and the signature's two weights of it (`<b>Doug</b>Bot`, Logo.tsx).
-  /^(DougBot|Doug|Bot)$/,
+  // This instance's name, and the agent persona's name.
+  /^(TALOS|Doug)$/,
   // The project credited on the landing's foot, a name as GitHub's is.
   /^MausBot$/,
   /^[A-Z]$/,
@@ -27,7 +27,7 @@ const ALLOWED = [
   /^https?:/,
   /^[a-z]+[-_]…$/,
   // Names and makers a person reads whole, never translated: the product's own, and WhatsApp's.
-  /^(DougBot|Doug|Bot|WhatsApp)$/,
+  /^(TALOS|Doug|WhatsApp)$/,
   // Units and version tags on a control (a video scrubber's steps, a landing's tag), not prose.
   /^[−+]?\d+[sf]$/,
   /^V\d+$/,

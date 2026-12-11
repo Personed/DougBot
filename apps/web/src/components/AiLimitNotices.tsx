@@ -1,8 +1,8 @@
-import type { AiLimit } from "@dougbot/client";
-import { useAiLimits, useChooseBackup } from "@dougbot/client";
-import { aiLimitAccount, aiLimitWords, backupWay, changeAiAgent, shownAiLimits } from "@dougbot/client/lib/ai-limits";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, ProviderLogo, useNow } from "@dougbot/ui";
+import type { AiLimit } from "@talos/client";
+import { useAiLimits, useChooseBackup } from "@talos/client";
+import { aiLimitAccount, aiLimitWords, backupWay, changeAiAgent, shownAiLimits } from "@talos/client/lib/ai-limits";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, ProviderLogo, useNow } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

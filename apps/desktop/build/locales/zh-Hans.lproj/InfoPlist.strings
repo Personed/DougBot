@@ -1,5 +1,5 @@
-"NSMicrophoneUsageDescription" = "DougBot 使用麦克风录制语音消息和进行语音通话。";
-"NSSpeechRecognitionUsageDescription" = "DougBot 在你语音输入消息时使用语音识别，把你说的话转成文字。";
+"NSMicrophoneUsageDescription" = "TALOS 使用麦克风录制语音消息和进行语音通话。";
+"NSSpeechRecognitionUsageDescription" = "TALOS 在你语音输入消息时使用语音识别，把你说的话转成文字。";
 "NSDesktopFolderUsageDescription" = "让在这台 Mac 上工作的智能体可以打开“桌面”上的文件。";
 "NSDocumentsFolderUsageDescription" = "让在这台 Mac 上工作的智能体可以打开“文稿”文件夹中的文件。";
 "NSDownloadsFolderUsageDescription" = "让在这台 Mac 上工作的智能体可以打开“下载”文件夹中的文件。";

@@ -1,8 +1,8 @@
-import type { Channel, Run } from "@dougbot/client";
-import { useChannels, useDms } from "@dougbot/client";
-import { keeperKey } from "@dougbot/client/lib/personal-view";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Chip, Icon } from "@dougbot/ui";
+import type { Channel, Run } from "@talos/client";
+import { useChannels, useDms } from "@talos/client";
+import { keeperKey } from "@talos/client/lib/personal-view";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Chip, Icon } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { AgentSpinner } from "@/components/AgentAvatar";

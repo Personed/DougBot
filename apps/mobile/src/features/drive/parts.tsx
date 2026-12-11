@@ -1,4 +1,4 @@
-import type { Artifact } from "@dougbot/client";
+import type { Artifact } from "@talos/client";
 import { memo, type ReactNode } from "react";
 import { Text as RNText, StyleSheet, View } from "react-native";
 import Svg, { Circle, Path, Rect, Text as SvgText } from "react-native-svg";
@@ -24,25 +24,25 @@ export function useDriveLook() {
 
 const DARK = {
   /** The stage's base, for what must cover it (the page itself lies on the stage). */
-  bg: "#070807",
+  bg: "#050505",
   search: "#141514",
   searchInk: "#949592",
   chipLine: "rgba(255,255,255,0.12)",
-  chipOn: "#9CFA05",
+  chipOn: "#D97706",
   chipOnInk: "#0A0A0A",
-  ink: "#F2F3EF",
+  ink: "#FAFAFA",
   sub: "#949592",
   card: "#121312",
-  fab: "#1B1C1B",
+  fab: "#18181B",
   press: "rgba(255,255,255,0.06)",
 };
 const LIGHT: typeof DARK = {
-  bg: "#EEF0EC",
+  bg: "#F4F4F5",
   search: "#FFFFFF",
   searchInk: "#5E605C",
   chipLine: "rgba(13,14,12,0.14)",
-  chipOn: "#D6FF78",
-  chipOnInk: "#1F4A00",
+  chipOn: "#ffce78",
+  chipOnInk: "#92400e",
   ink: "#0D0E0C",
   sub: "#5E605C",
   card: "#FFFFFF",
@@ -145,7 +145,7 @@ export function ViewGlyph({ grid, color }: { grid: boolean; color: string }) {
 export function NewGlyph() {
   const { scheme } = useTheme();
   // The brand's lime, one stroke (AA green in light).
-  const lime = scheme === "dark" ? "#9CFA05" : "#336B00";
+  const lime = scheme === "dark" ? "#D97706" : "#92400e";
   return (
     <Svg width={26} height={26} viewBox="0 0 24 24" accessible={false}>
       <Path d="M12 4v16M4 12h16" stroke={lime} strokeWidth={3} strokeLinecap="round" />

@@ -8,8 +8,8 @@ import {
   THEME_IDS,
   THEMES,
   type ThemeId,
-} from "@dougbot/live/slides";
-import { cx } from "@dougbot/ui";
+} from "@talos/live/slides";
+import { cx } from "@talos/ui";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fontStack } from "./render";

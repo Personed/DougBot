@@ -4,16 +4,16 @@
  * a time; `showWindow` switches it (the dev bar does too) and keeps the fake state.
  *
  * Scenarios (`?scenario=`): `first` (a Mac, nothing chosen yet), `windows` and `linux` (the same there),
- * `cloud` (DougBot, nothing on this computer), `selfhost` (the default: a server on Tailscale with two
- * organizations whose agents work here), `link` (a claim link waiting) and `here` (DougBot runs on this
+ * `cloud` (TALOS, nothing on this computer), `selfhost` (the default: a server on Tailscale with two
+ * organizations whose agents work here), `link` (a claim link waiting) and `here` (TALOS runs on this
  * computer, its organization's agents too); `?link=` makes any scenario start with that link waiting. A pair link
  * (`agenteschat://pair?server=…&link=ABCDEFGH`) joins Estúdio Norte once its maker lets it in, `HGFEDCBA`'s maker
  * says no, and any other code expired.
  * `?mac=ready`: Screen Recording and Full Disk Access allowed already (with Local Network asked, Prepare this Mac
  * is skipped).
- * Servers answer by host: agentes.tail1234.ts.net, DougBot and http://127.0.0.1:4310 are servers;
+ * Servers answer by host: agentes.tail1234.ts.net, TALOS and http://127.0.0.1:4310 are servers;
  * noowner.tail1234.ts.net waits for its owner; old.example.com is too old; chat.example.com doesn't answer;
- * anything else isn't DougBot. `?found=0` makes discovery find nothing.
+ * anything else isn't TALOS. `?found=0` makes discovery find nothing.
  * The server here: `?phase=` (starting, updating, stopped, failing), `?reach=1`, `?back=<version>` (an update
  * went back), `?run=0` (it stopped running here, its data kept), `?owner=0` (it runs with no account left, and the
  * welcome window opens on Run here's form), `?usage=0` (usage statistics off),
@@ -22,8 +22,8 @@
  * (setting up stops there). Cancel ends a setup at once, held or not (it rejects with "cancelled", as the app's
  * does). An update downloads in about 1.5 s with its progress, and Cancel drops it.
  */
-import type { OsPermission } from "@dougbot/adapters/machine-protocol";
-import { CLOUD_SERVER, isLoopback, readInstance, type ServerCheck } from "@dougbot/client/lib/server";
+import type { OsPermission } from "@talos/adapters/machine-protocol";
+import { CLOUD_SERVER, isLoopback, readInstance, type ServerCheck } from "@talos/client/lib/server";
 import type { Candidate } from "../control/first-run";
 import {
   type LocalPhase,
@@ -171,7 +171,7 @@ const FAKE_NOTCH = { width: 186, height: 32 };
 const CLAIM_LINK = `agenteschat://connect?server=${encodeURIComponent(FAKE_SERVER)}&claim=b3duZXItY2xhaW0tYWJjZGVmZ2hpamtsbW5vcHFy`;
 
 const instance = (url: string, over: Record<string, unknown> = {}) => ({
-  name: "dougbot",
+  name: "talos",
   version: "1.4.0",
   api: 1,
   minApi: 1,
@@ -252,7 +252,7 @@ export function createFakeHost(
             running && !here.otherBuild && (here.phase ?? "running") === "running" ? LOCAL_SERVER_VERSION : null,
           backTo: here.back ?? null,
           awake: running,
-          eraseTo: "/Users/voce/DougBot erased 2026-11-14",
+          eraseTo: "/Users/voce/TALOS erased 2026-11-14",
           backups: {
             nightly: true,
             copyTo: null,
@@ -508,8 +508,8 @@ export function createFakeHost(
       system: platform === "mac" ? "15.5" : null,
       details:
         platform === "linux"
-          ? `DougBot ${version} · Linux · Ubuntu 26.04 LTS · wayland (GNOME) · WebKitGTK 2.50.4 · Intel (i915) · CPU (chosen) · AppImage`
-          : `DougBot ${version} · ${platform === "mac" ? "macOS 15.5" : "Windows"}`,
+          ? `TALOS ${version} · Linux · Ubuntu 26.04 LTS · wayland (GNOME) · WebKitGTK 2.50.4 · Intel (i915) · CPU (chosen) · AppImage`
+          : `TALOS ${version} · ${platform === "mac" ? "macOS 15.5" : "Windows"}`,
     }),
     compatMode: async () => {
       const now = { ...host.compat };
@@ -782,7 +782,7 @@ export function createFakeHost(
     openSystemSettings: async (page) => {
       console.info("[fake] open System Settings:", page);
     },
-    localDiagnostics: async () => `DougBot app ${version} (macos aarch64)\nserver here: ${local.phase}`,
+    localDiagnostics: async () => `TALOS app ${version} (macos aarch64)\nserver here: ${local.phase}`,
     syncLocalHomes: async () => {},
     onLocalReach: (cb) => {
       reachListeners.add(cb);

@@ -35,11 +35,11 @@ const FORBIDDEN: [RegExp, string][] = [
   [/\bimport\.meta\.env\b/, "import.meta.env (Vite)"],
   [/\b(HTMLElement|HTMLCanvasElement|HTMLInputElement|FileList|MutationObserver|IntersectionObserver)\b/, "DOM type"],
   [/from\s+["']react-dom(\/[^"']*)?["']/, "react-dom"],
-  // `@dougbot/ui/markdown`, `/agent-talk`, a rich answer's cards, `/clip`, `/plan-state`, `/mcp-apps` and
+  // `@talos/ui/markdown`, `/agent-talk`, a rich answer's cards, `/clip`, `/plan-state`, `/mcp-apps` and
   // `/message-file` are plain TypeScript the engine or both apps read too (held below).
   [
-    /from\s+["']@dougbot\/ui(?!\/(?:markdown|agent-talk|answer\/cards|clip|plan-state|mcp-apps|message-file)["'])(\/[^"']*)?["']/,
-    "@dougbot/ui",
+    /from\s+["']@talos\/ui(?!\/(?:markdown|agent-talk|answer\/cards|clip|plan-state|mcp-apps|message-file)["'])(\/[^"']*)?["']/,
+    "@talos/ui",
   ],
   [/from\s+["']@tanstack\/react-router["']/, "@tanstack/react-router (web routing)"],
   [/from\s+["']react-i18next["']/, "react-i18next (each app sets up i18n)"],
@@ -49,9 +49,9 @@ const FORBIDDEN: [RegExp, string][] = [
 /** Comments may talk about the browser; code may not use it. */
 const code = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
 
-describe("@dougbot/client stays platform-neutral", () => {
+describe("@talos/client stays platform-neutral", () => {
   // Quarantined upstream failure: see docs/test-quarantine.md.
-  test.skip("no DOM, browser storage, react-dom or @dougbot/ui in src", () => {
+  test.skip("no DOM, browser storage, react-dom or @talos/ui in src", () => {
     const offenders: string[] = [];
     for (const f of files(SRC)) {
       if (PAGE_TEXT.has(relative(SRC, f))) continue;
@@ -65,7 +65,7 @@ describe("@dougbot/client stays platform-neutral", () => {
   });
 
   test.each([
-    ["markdown.ts", ["@dougbot/i18n/everyone", "./answer/cards", "./code-words-parts"]],
+    ["markdown.ts", ["@talos/i18n/everyone", "./answer/cards", "./code-words-parts"]],
     ["code-words-parts.ts", []],
     ["agent-talk.ts", ["./markdown", "./widgets/spec"]],
     ["widgets/spec.ts", []],
@@ -74,7 +74,7 @@ describe("@dougbot/client stays platform-neutral", () => {
     ["plan-state.ts", []],
     ["mcp-apps/index.ts", []],
     ["message-file.ts", []],
-  ])("@dougbot/ui's %s, shared with it, holds to the same rules", (file, imports) => {
+  ])("@talos/ui's %s, shared with it, holds to the same rules", (file, imports) => {
     const source = code(readFileSync(join(SRC, "..", "..", "ui", "src", file), "utf8"));
     expect(FORBIDDEN.filter(([re]) => re.test(source)).map(([, what]) => what)).toEqual([]);
     expect([...source.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1])).toEqual(imports);

@@ -25,7 +25,7 @@ The server runs `agent-browser` (the release the runner pins, ADR 0040 §2) itse
   (`<org>:<doug>:<person>`), everything else the workspace's shared one (`runSeat`, else `SHARED_SEAT`), the same split
   as the seats. Keys become short session names (a socket's path has at most 103 bytes). Past
   `SERVER_BROWSER_SESSIONS` (default 3) the Chrome used longest ago closes; each also closes after 10 idle minutes.
-  Profiles live in `SERVER_BROWSER_DIR` (default `/tmp/dougbot-browser`, gone with the container).
+  Profiles live in `SERVER_BROWSER_DIR` (default `/tmp/talos-browser`, gone with the container).
 - **Out only through a proxy in this process** (`proxy.ts`): Chrome starts with `--proxy` to a loopback HTTP proxy with
   a random password and `--proxy-bypass <-loopback>` (loopback goes through it too). The proxy resolves each host once,
   refuses private, loopback, link-local (cloud metadata) and reserved addresses (`publicHostAddress`, the same guard as

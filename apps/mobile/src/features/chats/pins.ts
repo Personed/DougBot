@@ -5,9 +5,9 @@ import {
   useDms,
   useSetSidebarView,
   useSidebarView,
-} from "@dougbot/client";
-import { listsAgent } from "@dougbot/client/lib/audience";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { listsAgent } from "@talos/client/lib/audience";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   dayOnePins,
   movePin,
@@ -16,7 +16,7 @@ import {
   pinnedOrder,
   pinsOf,
   togglePin,
-} from "@dougbot/client/lib/sidebar-view";
+} from "@talos/client/lib/sidebar-view";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import { useToast } from "@/ui";

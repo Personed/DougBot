@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { en, ptBR } from "@dougbot/i18n";
+import { en, ptBR } from "@talos/i18n";
 import { houseAskAgainMs, houseAwayKey, houseAwayOf, houseNoticeShows, mayAskHouseAgain } from "../src/lib/house-texts";
 
 /** The rules the web and the phone share for a server without the house's texts (doug-0136). */
@@ -28,7 +28,7 @@ describe("the house's texts away", () => {
       return { pt: ptBR.dougTeam.away[key], en: en.dougTeam.away[key] };
     };
     expect(said("waiting", "relay_unreachable").pt).toBe(
-      "O Time Doug está sem as instruções e habilidades da casa porque este servidor não alcança o dougbot.app. Ele continua tentando.",
+      "O Time Doug está sem as instruções e habilidades da casa porque este servidor não alcança o talos.app. Ele continua tentando.",
     );
     expect(said("waiting", "relay_refused").pt).toContain("continua tentando");
     expect(said("refused", "relay_refused").pt).not.toContain("continua tentando");

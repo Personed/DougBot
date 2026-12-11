@@ -1,18 +1,18 @@
 {
   "name": {
-    "message": "DougBot"
+    "message": "TALOS"
   },
   "description": {
     "message": "Talk with your team's agents in Chrome's side panel, about the page you're on."
   },
   "actionTitle": {
-    "message": "Open DougBot beside this page"
+    "message": "Open TALOS beside this page"
   },
   "setupTitle": {
-    "message": "Connect to DougBot"
+    "message": "Connect to TALOS"
   },
   "setupLead": {
-    "message": "The address you open DougBot at. Chrome asks once to let the extension reach it."
+    "message": "The address you open TALOS at. Chrome asks once to let the extension reach it."
   },
   "setupField": {
     "message": "Server address"
@@ -21,13 +21,13 @@
     "message": "Connect"
   },
   "setupBadAddress": {
-    "message": "Type an address such as https://dougbot.app."
+    "message": "Type an address such as https://talos.app."
   },
   "setupDenied": {
-    "message": "Without that permission the extension can't open DougBot. Try again and choose Allow."
+    "message": "Without that permission the extension can't open TALOS. Try again and choose Allow."
   },
   "signInTitle": {
-    "message": "Sign in to DougBot"
+    "message": "Sign in to TALOS"
   },
   "signInLead": {
     "message": "Sign in in a tab: this panel opens your conversations once you're in."
@@ -53,7 +53,7 @@
     "message": "Try again"
   },
   "allowRead": {
-    "message": "Let DougBot read pages on $HOST$?",
+    "message": "Let TALOS read pages on $HOST$?",
     "placeholders": {
       "host": {
         "content": "$1"
@@ -157,7 +157,7 @@
     "message": "Settings"
   },
   "onboardingTitle": {
-    "message": "Set up DougBot in Chrome"
+    "message": "Set up TALOS in Chrome"
   },
   "onboardingSubtitle": {
     "message": "Connect your server once and work with your agents right beside any page."
@@ -186,7 +186,7 @@
     "message": "Signed in on this browser"
   },
   "onboardingReadyLead": {
-    "message": "You're all set. Click the DougBot icon in Chrome's toolbar or open the side panel now:"
+    "message": "You're all set. Click the TALOS icon in Chrome's toolbar or open the side panel now:"
   },
   "onboardingOpenPanel": {
     "message": "Open side panel"
@@ -412,7 +412,7 @@
     "message": "It didn't go. Try again."
   },
   "panelOpenApp": {
-    "message": "Open in DougBot"
+    "message": "Open in TALOS"
   },
   "panelWorkspace": {
     "message": "Workspace"
@@ -433,7 +433,7 @@
     "message": "No agent can talk with you in this workspace."
   },
   "panelNoOrg": {
-    "message": "You're not in a workspace yet. Create one in DougBot and come back."
+    "message": "You're not in a workspace yet. Create one in TALOS and come back."
   },
   "panelTabGone": {
     "message": "This panel's tab closed."
@@ -552,7 +552,7 @@
     "message": "Link to the post:"
   },
   "xAllowAsk": {
-    "message": "Let DougBot see your replies on X that mention $HANDLE$?",
+    "message": "Let TALOS see your replies on X that mention $HANDLE$?",
     "placeholders": {
       "handle": {
         "content": "$1"
@@ -563,7 +563,7 @@
     "message": "Allow"
   },
   "xNotSetUp": {
-    "message": "Your reply went up on X, but this workspace has no X agent yet. Set it up in DougBot: Settings › Connectors › Replies on X."
+    "message": "Your reply went up on X, but this workspace has no X agent yet. Set it up in TALOS: Settings › Connectors › Replies on X."
   },
   "xFailed": {
     "message": "Your reply went up on X, but it didn't reach the X agent. Check that this panel is signed in and try again."

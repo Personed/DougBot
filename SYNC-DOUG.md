@@ -2,15 +2,15 @@
 
 Doug é um fork do [agentes.chat](https://github.com/agentes-chat/agentes-chat) ("Based on agentes.chat by Codari Global, LLC").
 
-## Três níveis (docs/adr/doug-0044-dougbot-official-repo.md)
-- **agentes.chat** (público) → **`DougBotAPP/dougbot`**, o repositório oficial do DougBot (privado, por convite: PRs de
-  todo mundo entram aqui; roda no dougbot.app e em cada self-hosted) → **forks de empresas**, como o da Zim
-  (`zimcontent/dougbot`), com o que é só delas.
+## Três níveis (docs/adr/doug-0044-talos-official-repo.md)
+- **agentes.chat** (público) → **`TALOSAPP/talos`**, o repositório oficial do TALOS (privado, por convite: PRs de
+  todo mundo entram aqui; roda no talos.app e em cada self-hosted) → **forks de empresas**, como o da Zim
+  (`zimcontent/talos`), com o que é só delas.
 - A mesma Action (`acompanhar-oficial.yml`) roda nos dois níveis: no oficial ela puxa o agentes.chat; num fork ela puxa o
-  oficial, com o segredo `DOUGBOT_OFICIAL_TOKEN` do fork (fine-grained, Contents: read do oficial).
+  oficial, com o segredo `TALOS_OFICIAL_TOKEN` do fork (fine-grained, Contents: read do oficial).
 - Correção boa para todos: PR no oficial. Mudança só de uma empresa: PR no fork dela.
-- Instalação: `curl -fsSL https://dougbot.app/install | sh` (imagem `ghcr.io/dougbotapp/dougbot`, publicada pela
-  atualização diária do dougbot.app depois de rodar saudável lá). Guia de quem é convidado: `docs/self-host-convidados.md`;
+- Instalação: `curl -fsSL https://talos.app/install | sh` (imagem `ghcr.io/talosapp/talos`, publicada pela
+  atualização diária do talos.app depois de rodar saudável lá). Guia de quem é convidado: `docs/self-host-convidados.md`;
   como contribuir: `.github/CONTRIBUTING.md`.
 
 O resto deste arquivo descreve o oficial acompanhando o agentes.chat; um fork acompanha o oficial do mesmo jeito.
@@ -23,7 +23,7 @@ O resto deste arquivo descreve o oficial acompanhando o agentes.chat; um fork ac
 
 ## Remotos numa sessão nova
 ```sh
-git clone https://github.com/zimcontent/dougbot.git && cd dougbot
+git clone https://github.com/zimcontent/talos.git && cd talos
 git remote add upstream https://github.com/agentes-chat/agentes-chat.git
 git fetch upstream --tags
 ```
@@ -60,10 +60,10 @@ Montar a imagem no servidor a partir do `main` (ou de uma tag `doug-*`) e subir 
 - Grupos/canais com nome de exibição e foto (colunas `display_name`/`icon`).
 - Navegador: assumir o controle para os comandos do agente e do servidor; um cartão ao vivo por agente.
 - WhatsApp: números conectados por um gateway whatsmeow local no mesmo servidor, com as conversas no nosso banco (`docs/adr/doug-0001-whatsapp-numbers.md`). As três tabelas `whatsapp_*` são criadas no boot por `EXTRA_COLUMNS`, fora do journal.
-- Ícone da aba e do app na web: o Doug. `index.html` aponta para `/favicon.svg` (de `packages/ui/scripts/dougbot-files.ts`) e `faviconOf` do ícone padrão também (`apps/web/src/lib/app-icon.ts`); `favicon.ico`, `apple-touch-icon.png` e `icon-512.png` em `apps/web/public` são o mesmo Doug. Ao misturar o oficial, conferir que nada voltou a apontar para o ícone de pixel do agentes.chat.
+- Ícone da aba e do app na web: o Doug. `index.html` aponta para `/favicon.svg` (de `packages/ui/scripts/talos-files.ts`) e `faviconOf` do ícone padrão também (`apps/web/src/lib/app-icon.ts`); `favicon.ico`, `apple-touch-icon.png` e `icon-512.png` em `apps/web/public` são o mesmo Doug. Ao misturar o oficial, conferir que nada voltou a apontar para o ícone de pixel do agentes.chat.
 - Ícones do app (ADR 0179 do oficial, refeito em `docs/adr/doug-0010-doug-app-icons.md`): todos são o Doug, desenhados por `apps/mobile/src/brand/doug-icons.js` (fundo dia/noite, as cores da marca e do time, as carinhas, de frente ou espiando; sem acessório). O gerador do oficial (`packages/ui/scripts/app-icons.mjs`, `app-icons/*`, `packages/ui/test/app-icons.test.ts`) foi apagado: se a mistura trouxer de volta, apagar de novo. Os arquivos saem de `cd apps/mobile && bun scripts/brand-assets.ts && bun scripts/app-icons.ts` (o celular e o site) e `apps/desktop/scripts/icons.ts`; os 320 montáveis, no build, de `apps/mobile/scripts/made-icons.mjs`. Quando o oficial mexer em `packages/client/src/lib/app-icons.ts`, `apps/mobile/plugins/with-app-icons.js`, `AppIconPage.tsx` ou nos PNGs de `assets/app-icons`/`apps/web/public`, manter a versão do Doug e rodar `bun test apps/mobile/test/app-icons.test.ts` (falha se um PNG não for o do desenho ou se as listas divergirem).
 - Avisos do portal de aprovação pelo WhatsApp: `POST /api/webhooks/approval-portal/whatsapp` (`PORTAL_WHATSAPP_TOKEN`, `PORTAL_WHATSAPP_FROM`, `PORTAL_WHATSAPP_TO`; sem as três responde 404), em `packages/engine/src/whatsapp/portal-notice.ts` e `apps/server/src/routes/webhooks.ts`, descrito no adendo 2026-11-16 de `docs/adr/doug-0001-whatsapp-numbers.md`. Ao misturar o oficial, conferir em `routes/webhooks.ts` que a rota continua registrada ANTES da genérica `/webhooks/:provider/:endpointId` (os dois segmentos dela casam com a genérica) e que `sendWhatsAppText` continua saindo por `deliverWhatsAppText`.
-- Marca: a plataforma se chama **DougBot** e nenhum texto que chega a uma pessoa diz "agentes.chat". O nome é escrito uma vez, em `packages/i18n/src/brand.ts` (`BRAND_NAME`; `packages/ui/src/brand/doug.ts` e as docs do app reexportam, `packages/config/src/index.ts` guarda uma cópia que `apps/server/test/brand.test.ts` mantém igual). Em vez de editar cada string que o oficial traz, o texto é renomeado onde sai, por `brandText`/`brandTree` (troca "agentes.chat" como palavra e deixa endereços como estão: `https://agentes.chat/install`, `ping@agentes.chat`, `app.agentes.chat`, `/Applications/agentes.chat.app`):
+- Marca: a plataforma se chama **TALOS** e nenhum texto que chega a uma pessoa diz "agentes.chat". O nome é escrito uma vez, em `packages/i18n/src/brand.ts` (`BRAND_NAME`; `packages/ui/src/brand/doug.ts` e as docs do app reexportam, `packages/config/src/index.ts` guarda uma cópia que `apps/server/test/brand.test.ts` mantém igual). Em vez de editar cada string que o oficial traz, o texto é renomeado onde sai, por `brandText`/`brandTree` (troca "agentes.chat" como palavra e deixa endereços como estão: `https://agentes.chat/install`, `ping@agentes.chat`, `app.agentes.chat`, `/Applications/agentes.chat.app`):
   - strings dos apps em todos os idiomas: `STRINGS`, `resources` e `serverText` em `packages/i18n/src/index.ts`, `loadStrings` em `packages/i18n/src/load.ts`;
   - e-mails (assunto, prévia, HTML e texto): `renderEmail` em `packages/engine/src/email.ts`; o remetente padrão é `BRAND_NAME` (`defaultEmailFrom`, e `EMAIL_FROM` dos hosts oficiais em `packages/config/src/index.ts`, que mantém o endereço `ping@agentes.chat`);
   - páginas de ajuda: `apps/web/src/docs/doug-docs.ts` (já existia), e os links de ajuda e de download dos apps ficam no nosso site: `appDocsUrl`/`DOWNLOAD_URL`/`BRAND_SITE` (`https://time.zimcontent.com`) em `packages/i18n/src/docs.ts`, `helpUrl` em `packages/client/src/lib/server.ts`, `/help/<página>` do servidor redireciona para `/docs/<página>` dele mesmo (`apps/server/src/app.ts`) e a documentação do MCP aponta para `/docs/apps-de-ia` do próprio servidor (`packages/engine/src/apps/urls.ts`);

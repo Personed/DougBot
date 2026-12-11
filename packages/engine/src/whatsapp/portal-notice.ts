@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, desc, eq, gt, schema, sql } from "@dougbot/db";
+import { and, desc, eq, gt, schema, sql } from "@talos/db";
 import { ConflictError, TooManyError, ValidationError } from "../errors";
 import {
   gatewayForAccount,

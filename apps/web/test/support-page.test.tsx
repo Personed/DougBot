@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -16,7 +16,7 @@ const page = (authConfig = {}) => createFakeApi(seedState({ me: null, authConfig
 const heading = () => screen().getByRole("heading", { level: 1 }).textContent;
 
 describe("/support", () => {
-  test("is public and DougBot's own, with the support address the server sets and the legal documents", async () => {
+  test("is public and TALOS's own, with the support address the server sets and the legal documents", async () => {
     await renderApp("/support", {
       api: page({ support: { email: "ajuda@example.com", whatsapp: "+55 11 99999-0000" } }),
     });
@@ -37,7 +37,7 @@ describe("/support", () => {
     await settle(3);
     expect(heading()).toBe("Support");
     const links = [...document.querySelectorAll<HTMLAnchorElement>(".legal__doc a")].map((a) => a.getAttribute("href"));
-    expect(links).toContain("mailto:legal@dougbot.app");
+    expect(links).toContain("mailto:legal@talos.app");
     expect(links).toContain("/terms");
     expect(links).toContain("/privacy");
   });

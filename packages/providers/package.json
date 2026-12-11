@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/providers",
+  "name": "@talos/providers",
   "version": "0.0.0",
   "private": true,
   "type": "module",

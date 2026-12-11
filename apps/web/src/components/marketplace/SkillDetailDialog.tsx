@@ -1,6 +1,6 @@
-import type { MarketplaceSkillView } from "@dougbot/client";
-import { usePublishMarketplaceVersion, useSyncMarketplaceSkill } from "@dougbot/client";
-import { Button, ChipButton, Dialog, DialogBody, DialogFooter } from "@dougbot/ui";
+import type { MarketplaceSkillView } from "@talos/client";
+import { usePublishMarketplaceVersion, useSyncMarketplaceSkill } from "@talos/client";
+import { Button, ChipButton, Dialog, DialogBody, DialogFooter } from "@talos/ui";
 import { useOrg } from "@/components/org-context";
 import { Markdown } from "@/lib/markdown";
 import { useToast } from "@/lib/toast";

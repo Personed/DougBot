@@ -1,7 +1,7 @@
-import { instanceQuery, type ServerUpdate, useRequestServerUpdate, useServerUpdate } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { CLOUD_SERVER, originOf } from "@dougbot/client/lib/server";
-import { Alert, Button, Dialog, DialogBody, DialogFooter, GroupHeading } from "@dougbot/ui";
+import { instanceQuery, type ServerUpdate, useRequestServerUpdate, useServerUpdate } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { CLOUD_SERVER, originOf } from "@talos/client/lib/server";
+import { Alert, Button, Dialog, DialogBody, DialogFooter, GroupHeading } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,8 +9,8 @@ import { useApi } from "@/api/context";
 import { CommandBlock } from "./machine-bits";
 
 /**
- * What the owner runs once in DougBot's folder on the server to turn the button on (`/install/doug-update.sh`). The
- * download too under `sudo`: an install made as the administrator keeps its folder (`/opt/dougbot`) to root.
+ * What the owner runs once in TALOS's folder on the server to turn the button on (`/install/doug-update.sh`). The
+ * download too under `sudo`: an install made as the administrator keeps its folder (`/opt/talos`) to root.
  */
 export function updaterCommand(serverOrigin?: string | null): string {
   const base = originOf(serverOrigin ?? "") ?? CLOUD_SERVER;
@@ -24,7 +24,7 @@ export const updateShown = (u: ServerUpdate | null | undefined): u is ServerUpda
   Boolean(u && (u.available || u.state === "requested" || u.state === "updating" || u.state === "failed"));
 
 /**
- * The owner's update button (docs/adr/doug-0063-update-from-the-app.md): at the sidebar's foot when a newer DougBot is
+ * The owner's update button (docs/adr/doug-0063-update-from-the-app.md): at the sidebar's foot when a newer TALOS is
  * published, opening what it brings and "Atualizar agora". Nothing for anyone else (the server answers 404).
  */
 export function ServerUpdateButton({ className }: { className?: string }) {

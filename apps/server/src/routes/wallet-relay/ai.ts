@@ -1,5 +1,5 @@
-import { chargeRelayHouseAi, HOUSE_AI_MODEL } from "@dougbot/engine/house-ai";
-import { isUuid, relayWalletKey } from "@dougbot/engine/wallet/relay";
+import { chargeRelayHouseAi, HOUSE_AI_MODEL } from "@talos/engine/house-ai";
+import { isUuid, relayWalletKey } from "@talos/engine/wallet/relay";
 import {
   contextWindowOf,
   costNanoUsd,
@@ -8,7 +8,7 @@ import {
   PROVIDERS,
   type ProviderInfo,
   usdToNanoUsd,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import type { Context, MiddlewareHandler } from "hono";
 import { relayError, type WalletRelayDeps, type WalletRelayEnv, type WalletRelayHints, walletRelayRouter } from "./kit";
 
@@ -339,8 +339,8 @@ export function walletRelayAiRoutes(deps: WalletRelayDeps) {
         "content-type": "application/json",
         accept: "text/event-stream",
         authorization: `Bearer ${slot.navigatorKey}`,
-        "HTTP-Referer": "https://dougbot.app",
-        "X-OpenRouter-Title": "DougBot",
+        "HTTP-Referer": "https://talos.app",
+        "X-OpenRouter-Title": "TALOS",
       },
       body,
     );
@@ -381,7 +381,7 @@ export function walletRelayAiRoutes(deps: WalletRelayDeps) {
 }
 
 /**
- * Both routes take streamed calls only (every call DougBot's own adapters send them streams): a whole answer has no
+ * Both routes take streamed calls only (every call TALOS's own adapters send them streams): a whole answer has no
  * headers until the provider is done, and a stream's bytes are what lets the relay read the provider's answer to its
  * end on its own.
  */

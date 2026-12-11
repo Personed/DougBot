@@ -5,27 +5,27 @@ import {
   useCatalog,
   useCustomServers,
   useDecideApproval,
-} from "@dougbot/client";
-import { aheadPhase } from "@dougbot/client/lib/approval-kind";
-import { approvalOriginShort, approvalOriginWords } from "@dougbot/client/lib/approval-origin";
+} from "@talos/client";
+import { aheadPhase } from "@talos/client/lib/approval-kind";
+import { approvalOriginShort, approvalOriginWords } from "@talos/client/lib/approval-origin";
 import {
   type ApprovalChangeKind,
   type ApprovalWarning,
   approvalPlace,
   approvalWarning,
   whereOnCard,
-} from "@dougbot/client/lib/approval-review";
+} from "@talos/client/lib/approval-review";
 import {
   alwaysRoutineName,
   approvalDoing,
   approvalLetter,
   approvalLetterTo,
   approvalTitle,
-} from "@dougbot/client/lib/approval-words";
-import { fromServer, itemName } from "@dougbot/client/lib/connected";
-import { nextLabel } from "@dougbot/client/lib/format";
-import { connectorName } from "@dougbot/client/lib/scopes";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/approval-words";
+import { fromServer, itemName } from "@talos/client/lib/connected";
+import { nextLabel } from "@talos/client/lib/format";
+import { connectorName } from "@talos/client/lib/scopes";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

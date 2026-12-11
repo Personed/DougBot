@@ -1,6 +1,6 @@
-import type { MachineTask, Mission } from "@dougbot/client";
-import { useTaskOutput } from "@dougbot/client";
-import { formatTime } from "@dougbot/client/lib/format";
+import type { MachineTask, Mission } from "@talos/client";
+import { useTaskOutput } from "@talos/client";
+import { formatTime } from "@talos/client/lib/format";
 import {
   appendOutputLine,
   formatSpan,
@@ -9,8 +9,8 @@ import {
   taskPr,
   taskRange,
   taskSeconds,
-} from "@dougbot/client/lib/missions";
-import { Button, DetailsDialog, Icon, type IconName, Segmented } from "@dougbot/ui";
+} from "@talos/client/lib/missions";
+import { Button, DetailsDialog, Icon, type IconName, Segmented } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentSpinner } from "@/components/AgentAvatar";

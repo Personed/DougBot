@@ -13,8 +13,8 @@ import { actingFor } from "./audit-chain";
  * requiring no external store or separate state file.
  */
 
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gte, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, gte, inArray, isNull, schema, sql } from "@talos/db";
 import { z } from "zod";
 import { getAgent } from "./agents";
 import { recordAudit } from "./audit";
@@ -209,7 +209,7 @@ export function capPeriodEnd(period: UsageCapPeriod, now: Date): Date {
 
 /**
  * Tokens counted toward token caps: fresh input + output only (`usage_records.input_tokens`
- * already excludes `cache_read_tokens` and `cache_write_tokens` across all DougBot brains/providers).
+ * already excludes `cache_read_tokens` and `cache_write_tokens` across all TALOS brains/providers).
  */
 export const capTokens = (usage: { inputTokens: number; outputTokens: number }): number =>
   Math.max(0, usage.inputTokens) + Math.max(0, usage.outputTokens);

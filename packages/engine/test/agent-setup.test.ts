@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { ACCOUNTS_PROTOCOL } from "@dougbot/adapters";
-import { and, eq, inArray, schema, sql } from "@dougbot/db";
+import { ACCOUNTS_PROTOCOL } from "@talos/adapters";
+import { and, eq, inArray, schema, sql } from "@talos/db";
 import {
   type AgentSetupInput,
   applyAgentSetup,

@@ -1,4 +1,4 @@
-/* DougBot's docs (DocsPage): the legal pages' bar and reading column, with the menu of every page beside it. */
+/* TALOS's docs (DocsPage): the legal pages' bar and reading column, with the menu of every page beside it. */
 .docs__body {
   display: flex;
   align-items: flex-start;

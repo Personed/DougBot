@@ -11,8 +11,8 @@ import {
   type WhatsAppGateway,
   WhatsAppGatewayError,
   type WhatsAppMediaTools,
-} from "@dougbot/adapters";
-import { and, asc, type Database, eq, inArray, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, eq, inArray, schema, sql } from "@talos/db";
 import { openSecret, sealSecret } from "../crypto";
 import { NotFoundError, ValidationError } from "../errors";
 import { publishUserEvent } from "../events";

@@ -1,4 +1,4 @@
-import type { RealtimeConnection } from "@dougbot/client";
+import type { RealtimeConnection } from "@talos/client";
 import { lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 import { useAfterBoot } from "@/lib/after-boot";
 import { createBridgeStore, RealtimeContext } from "./live-context";

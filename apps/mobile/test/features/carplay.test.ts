@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { LOCALES } from "@dougbot/i18n/locale";
+import { LOCALES } from "@talos/i18n/locale";
 import { createCallAudio } from "../../src/features/call/logic";
 import { type CarAgent, type CarCall, CarController, type CarDeps } from "../../src/features/carplay/controller";
 import { CAR_FACES } from "../../src/features/carplay/faces";
@@ -399,11 +399,11 @@ const { withCarScene, ENTITLEMENT, ROLE, SOURCES, WORDS } = require("../../plugi
   WORDS: string;
 };
 
-describe("DOUGBOT_CARPLAY", () => {
+describe("TALOS_CARPLAY", () => {
   const config = (value: string | undefined) => {
     const env = { ...process.env };
-    delete env.DOUGBOT_CARPLAY;
-    if (value !== undefined) env.DOUGBOT_CARPLAY = value;
+    delete env.TALOS_CARPLAY;
+    if (value !== undefined) env.TALOS_CARPLAY = value;
     const out = Bun.spawnSync({
       cmd: ["bun", "-e", "const c=require('./app.config.ts').default;console.log(JSON.stringify(c({config:{}})))"],
       cwd: APP,
@@ -414,7 +414,7 @@ describe("DOUGBOT_CARPLAY", () => {
 
   test("off (or anything but 1): the config is the one of before, with no word of it", () => {
     const off = config(undefined);
-    expect(off).toContain('"slug":"dougbot"');
+    expect(off).toContain('"slug":"talos"');
     expect(off.toLowerCase()).not.toContain("carplay");
     for (const value of ["0", "", "true"]) expect(config(value)).toBe(off);
   });

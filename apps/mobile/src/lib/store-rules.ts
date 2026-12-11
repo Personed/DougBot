@@ -17,8 +17,8 @@ const inStore = (os: string) => os === "ios" || os === "play";
 export const saysWhereToPay = (mayPay: boolean, os: string) => mayPay && !inStore(os);
 
 /**
- * Whether an e-mail with no account may make one here. Not on DougBot's own servers (`cloud`, as the server says):
- * DougBot is launched self-hosted, so the apps only sign in there (docs/adr/doug-0060-animations.md, addendum
+ * Whether an e-mail with no account may make one here. Not on TALOS's own servers (`cloud`, as the server says):
+ * TALOS is launched self-hosted, so the apps only sign in there (docs/adr/doug-0060-animations.md, addendum
  * 2026-12-05). An invitation still makes its account, on screens of its own, and so does an early-access link
  * (`byLink`) off iOS. Any other server decides for itself.
  */

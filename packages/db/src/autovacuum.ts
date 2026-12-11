@@ -156,7 +156,7 @@ export async function autovacuum(
   targets: Readonly<Record<string, number>> = STATISTICS_TARGETS,
 ): Promise<AutovacuumRound> {
   const round: AutovacuumRound = { retargeted: [], vacuumed: [], analyzed: [] };
-  if ((db as any).__dougbotSqlite) return round;
+  if ((db as any).__talosSqlite) return round;
   const retarget =
     Object.keys(targets).length > 0
       ? rowsOf<{ name: string; statement: string }>(await db.execute(retargets(targets)))

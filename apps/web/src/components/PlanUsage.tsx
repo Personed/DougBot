@@ -1,13 +1,13 @@
-import type { AiAccounts, PlanAccountInfo, PlanAccountUsage, PlanServes, PlanUseKind } from "@dougbot/client";
-import { keys, useAiAccounts, useApi, useModels, usePlanUsage } from "@dougbot/client";
-import { breakableEmail, removableLogins } from "@dougbot/client/lib/ai-accounts";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatPercent, formatTokensShort, formatUsd, joinNames } from "@dougbot/client/lib/format";
-import { accountKinds, kindFacts } from "@dougbot/client/lib/plan-usage";
-import { planName } from "@dougbot/client/lib/plans";
-import { AUTO, apiProviderOf } from "@dougbot/client/lib/providers";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+import type { AiAccounts, PlanAccountInfo, PlanAccountUsage, PlanServes, PlanUseKind } from "@talos/client";
+import { keys, useAiAccounts, useApi, useModels, usePlanUsage } from "@talos/client";
+import { breakableEmail, removableLogins } from "@talos/client/lib/ai-accounts";
+import { computerNameOf } from "@talos/client/lib/computer";
+import { errorText } from "@talos/client/lib/errors";
+import { formatPercent, formatTokensShort, formatUsd, joinNames } from "@talos/client/lib/format";
+import { accountKinds, kindFacts } from "@talos/client/lib/plan-usage";
+import { planName } from "@talos/client/lib/plans";
+import { AUTO, apiProviderOf } from "@talos/client/lib/providers";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   Alert,
   agentGradient,
@@ -28,7 +28,7 @@ import {
   planLevel,
   planLine,
   Segmented,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useEffect, useId, useState } from "react";

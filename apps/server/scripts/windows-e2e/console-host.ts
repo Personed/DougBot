@@ -142,7 +142,7 @@ await check("launcher: kill ends the program", async () => {
 });
 
 await check("launcher: a missing program gives ENOENT and no exit", async () => {
-  const o = await settle(spawn("C:\\dougbot-missing\\program.exe", [], piped));
+  const o = await settle(spawn("C:\\talos-missing\\program.exe", [], piped));
   return { checks: { enoent: o.error?.code === "ENOENT" }, details: o };
 });
 

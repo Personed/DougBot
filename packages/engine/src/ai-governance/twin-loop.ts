@@ -5,7 +5,7 @@
  * to the cleanup's bulk operation where the trail has one, never to the thousands of rows themselves.
  */
 
-import { and, type Database, eq, gte, inArray, isNotNull, lte, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gte, inArray, isNotNull, lte, schema, sql } from "@talos/db";
 import { TWIN_LOOP_KEY, type TwinLoopIncident, twinLoopIncident } from "../audit-chain";
 import { fileTwinLoopIncident, INCIDENT_LIMITS, type TwinLoopIncidentInput } from "./incidents";
 

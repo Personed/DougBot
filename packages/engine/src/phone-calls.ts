@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import type { BlobStoreResolver, KeyWrapper, PubSub, ZimMedia } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, schema } from "@dougbot/db";
+import type { BlobStoreResolver, KeyWrapper, PubSub, ZimMedia } from "@talos/adapters";
+import { and, type Database, eq, inArray, isNull, schema } from "@talos/db";
 import { getAgent } from "./agents";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

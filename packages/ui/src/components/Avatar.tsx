@@ -15,9 +15,9 @@ import {
 import type { Expression } from "../agent/engine.js";
 import { addLiveAgent, drawLive, type LiveAgent, wakeLiveAgents } from "../agent/live";
 import { PIXEL_ART } from "../brand/doug";
-import DougBot, { type DougBotEstado } from "../brand/dougbot-avatar.js";
-import type { EstadoDoKit } from "../brand/dougbot-avatares.js";
-import { type AgenteParaBot, botDoAgente, corDoBot } from "../brand/dougbot-time";
+import TALOS, { type TALOSEstado } from "../brand/talos-avatar.js";
+import type { EstadoDoKit } from "../brand/talos-avatares.js";
+import { type AgenteParaBot, botDoAgente, corDoBot } from "../brand/talos-time";
 import { cx } from "../cx";
 import { useDocumentFundo } from "../hooks/useDocumentFundo";
 import { initialsOf } from "../names";
@@ -140,8 +140,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
    */
   framed?: boolean;
   /**
-   * DougBot (IDENTIDADE.md): an agent is its bot, drawn by code. Who it is (name, handle, role) picks the bot
-   * (`brand/dougbot-time.ts`); left out, the name alone does.
+   * TALOS (IDENTIDADE.md): an agent is its bot, drawn by code. Who it is (name, handle, role) picks the bot
+   * (`brand/talos-time.ts`); left out, the name alone does.
    */
   who?: AgenteParaBot;
   /**
@@ -169,7 +169,7 @@ const GUESS = { xs: 18, sm: 24, md: 36, lg: 56, xl: 112 } as const;
  * The bot's state from the agent's: at work (thinking or writing, or busy) it works, waiting on a person it asks,
  * asleep or with no AI or out of office it sleeps, else it is available (IDENTIDADE.md §7).
  */
-export function botEstado(state: AgentState, presence: BadgePresence | null | undefined): DougBotEstado {
+export function botEstado(state: AgentState, presence: BadgePresence | null | undefined): TALOSEstado {
   if (state === "thinking" || state === "writing") return "trabalhando";
   if (state === "waiting") return "pedindo";
   if (state === "sleeping") return "dormindo";
@@ -250,9 +250,9 @@ export function agentMonogram(name: string): string {
 
 /** The bot's own shell (IDENTIDADE.md §6), as a clip for a photo: a photo takes the same shape as the drawn bot. */
 function shellOf(bot: ReturnType<typeof botDoAgente>): string {
-  if (bot.bot === "doug") return DougBot.QUADRO;
-  const forma = bot.bot ? DougBot.TIME[bot.bot].forma : bot.forma;
-  return DougBot.CORPOS[(forma === "cabeca" ? "squircle" : forma) ?? "squircle"];
+  if (bot.bot === "doug") return TALOS.QUADRO;
+  const forma = bot.bot ? TALOS.TIME[bot.bot].forma : bot.forma;
+  return TALOS.CORPOS[(forma === "cabeca" ? "squircle" : forma) ?? "squircle"];
 }
 
 /**
@@ -267,7 +267,7 @@ function BotPhoto({
 }: {
   url: string;
   bot: ReturnType<typeof botDoAgente>;
-  estado: DougBotEstado;
+  estado: TALOSEstado;
   onFail: () => void;
 }) {
   const id = `p${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -296,7 +296,7 @@ const loaded = (e: { currentTarget: HTMLImageElement }) => e.currentTarget.setAt
 
 /**
  * One face for everyone. People show their photo, their pixel portrait or initials in a tile, with an optional
- * presence badge on the corner. Agents are their DougBot (IDENTIDADE.md): a glass piece drawn by code, its form
+ * presence badge on the corner. Agents are their TALOS (IDENTIDADE.md): a glass piece drawn by code, its form
  * from its trade, its eyes saying its state; the Doug is a bot's head in a piece of green glass. An agent with a
  * photo shows it cut to its bot's shape. With the pixel art on (`PIXEL_ART`), agents are the pixel symbol from the
  * agent engine instead.
@@ -339,7 +339,7 @@ export function Avatar({
   }`;
   // biome-ignore lint/correctness/useExhaustiveDependencies: the key is who it is and how it looks
   const spec = useMemo(() => botDoAgente({ ...(who ?? { name }), look: picked }), [key]);
-  const look: DougBotEstado = estado === "pensando" ? "trabalhando" : (estado ?? botEstado(mood, presence));
+  const look: TALOSEstado = estado === "pensando" ? "trabalhando" : (estado ?? botEstado(mood, presence));
   // The avatar kit says one state more than the SVG drawer: thinking is its own (eyes up and to the side).
   const vivo: EstadoDoKit = estado ?? (mood === "thinking" ? "pensando" : look);
   // Alive everywhere it shows (docs/adr/doug-0083-bot-alive.md); when the page holds more faces than glass allows, a
@@ -463,7 +463,7 @@ export function Avatar({
       )}
       {presence && (
         // Pixels of 1 px on the small faces, 1.5 px from the profile cards' 56 px up. A bot's face says its state, and
-        // its dot says it to a glance across the list (DougBot, the owner's note of 2026-11-13).
+        // its dot says it to a glance across the list (TALOS, the owner's note of 2026-11-13).
         <span className="ac-avatar__badge" title={presenceLabel}>
           <PresenceBadge presence={presence} size={size === "lg" || size === "xl" ? "lg" : "sm"} />
         </span>

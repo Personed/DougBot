@@ -4,7 +4,7 @@ import { prefersLessMotion } from "./motion";
 /*
  * The app icon that peeks (docs/adr/doug-0010-doug-app-icons.md, the shipped icon: his black head, big, leaning
  * into the green glass from the bottom right corner), made to move like a tvOS icon: the glass with the head inside,
- * and a light on top that slides against the lean. The shapes and colors are the identity's drawer's own (`dougbot-avatar.js`: QUADRO, CABECA, the eyes
+ * and a light on top that slides against the lean. The shapes and colors are the identity's drawer's own (`talos-avatar.js`: QUADRO, CABECA, the eyes
  * at 46.6 and 73.2), on its 120 grid.
  */
 const QUADRO = "M38 10H82C101 10 110 19 110 38V82C110 101 101 110 82 110H38C19 110 10 101 10 82V38C10 19 19 10 38 10Z";
@@ -135,10 +135,10 @@ export const DougLogo = forwardRef<DougLogoHandle, { className?: string; face?: 
             <svg className="dl__layer dl__tile" viewBox="0 0 120 120" aria-hidden="true">
               <defs>
                 <linearGradient id={u("g")} x1="0" y1="10" x2="0" y2="110" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#E2FF98" />
-                  <stop offset=".3" stopColor="#CEFF63" />
-                  <stop offset=".66" stopColor="#9CFA05" />
-                  <stop offset="1" stopColor="#72D400" />
+                  <stop offset="0" stopColor="#FBBF24" />
+                  <stop offset=".3" stopColor="#F59E0B" />
+                  <stop offset=".66" stopColor="#D97706" />
+                  <stop offset="1" stopColor="#92400E" />
                 </linearGradient>
                 <radialGradient id={u("l")} cx="60" cy="3" r="74" gradientUnits="userSpaceOnUse">
                   <stop offset="0" stopColor="#fff" stopOpacity=".46" />
@@ -146,8 +146,8 @@ export const DougLogo = forwardRef<DougLogoHandle, { className?: string; face?: 
                   <stop offset="1" stopColor="#fff" stopOpacity="0" />
                 </radialGradient>
                 <radialGradient id={u("d")} cx="60" cy="128" r="66" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#3F8A00" stopOpacity=".55" />
-                  <stop offset="1" stopColor="#3F8A00" stopOpacity="0" />
+                  <stop offset="0" stopColor="#78350F" stopOpacity=".55" />
+                  <stop offset="1" stopColor="#78350F" stopOpacity="0" />
                 </radialGradient>
                 <linearGradient id={u("c")} x1="18" y1="10" x2="102" y2="112" gradientUnits="userSpaceOnUse">
                   <stop offset="0" stopColor="#fff" stopOpacity=".98" />
@@ -159,8 +159,8 @@ export const DougLogo = forwardRef<DougLogoHandle, { className?: string; face?: 
                 <linearGradient id={u("hp")} x1="0" y1="21" x2="0" y2="102" gradientUnits="userSpaceOnUse">
                   <stop offset="0" stopColor="#0D0D0F" />
                   <stop offset=".55" stopColor="#09090A" />
-                  <stop offset=".82" stopColor="#162205" />
-                  <stop offset="1" stopColor="#385A02" />
+                  <stop offset=".82" stopColor="#1c1007" />
+                  <stop offset="1" stopColor="#78350F" />
                 </linearGradient>
                 <radialGradient id={u("hb")} cx="58" cy="27" r="34" gradientUnits="userSpaceOnUse">
                   <stop offset="0" stopColor="#fff" stopOpacity=".2" />
@@ -168,12 +168,12 @@ export const DougLogo = forwardRef<DougLogoHandle, { className?: string; face?: 
                   <stop offset="1" stopColor="#fff" stopOpacity="0" />
                 </radialGradient>
                 <linearGradient id={u("hr")} x1="0" y1="88" x2="0" y2="103" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#9CFA05" stopOpacity="0" />
-                  <stop offset="1" stopColor="#BFFC5D" stopOpacity=".6" />
+                  <stop offset="0" stopColor="#D97706" stopOpacity="0" />
+                  <stop offset="1" stopColor="#FBBF24" stopOpacity=".6" />
                 </linearGradient>
                 <linearGradient id={u("hv")} x1="70" y1="0" x2="97" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#9CFA05" stopOpacity="0" />
-                  <stop offset="1" stopColor="#B5FB43" stopOpacity=".36" />
+                  <stop offset="0" stopColor="#D97706" stopOpacity="0" />
+                  <stop offset="1" stopColor="#fbc643" stopOpacity=".36" />
                 </linearGradient>
                 <linearGradient id={u("ht")} x1="0" y1="20" x2="0" y2="40" gradientUnits="userSpaceOnUse">
                   <stop offset="0" stopColor="#fff" stopOpacity=".34" />
@@ -202,7 +202,7 @@ export const DougLogo = forwardRef<DougLogoHandle, { className?: string; face?: 
               <g clipPath={`url(#${u("t")})`}>
                 <g className="dl__shade" transform="translate(0 7.7)" filter={`url(#${u("b")})`}>
                   <g transform={HEAD}>
-                    <path d={CABECA} fill="#2C4601" opacity=".3" />
+                    <path d={CABECA} fill="#451A03" opacity=".3" />
                   </g>
                 </g>
                 <g className="dl__lean">

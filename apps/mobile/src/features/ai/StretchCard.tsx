@@ -1,8 +1,8 @@
-import { type Message, useApi } from "@dougbot/client";
-import { mayContinueStretch, stretchCardOf, stretchCardText } from "@dougbot/client/lib/action-cards";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { clockAt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
+import { type Message, useApi } from "@talos/client";
+import { mayContinueStretch, stretchCardOf, stretchCardText } from "@talos/client/lib/action-cards";
+import { managesAgent } from "@talos/client/lib/audience";
+import { clockAt } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";

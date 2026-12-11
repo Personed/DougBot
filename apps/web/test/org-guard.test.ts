@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { ApiClient, Me } from "@dougbot/client";
-import { keys } from "@dougbot/client";
+import type { ApiClient, Me } from "@talos/client";
+import { keys } from "@talos/client";
 import { QueryClient } from "@tanstack/react-query";
 import { landingIn, requireUserIn } from "@/app/guards";
 

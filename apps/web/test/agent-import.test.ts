@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { MigrationBundle } from "@dougbot/client";
-import { cronOf, everyMinutes, sha256, splitNote } from "@dougbot/client/lib/import/shared";
+import type { MigrationBundle } from "@talos/client";
+import { cronOf, everyMinutes, sha256, splitNote } from "@talos/client/lib/import/shared";
 import {
   detectSource,
   EXPORT_PROMPT,
@@ -78,7 +78,7 @@ describe("detection", () => {
 describe("OpenMausBot", () => {
   test("package v2: agents, skills, rooms, routines, seed memory and connections all come", () => {
     const b = parseImport([fixture("sales-desk.openmaus.json")], { models: MODELS });
-    expect(b.format as string).toBe("dougbot.bundle");
+    expect(b.format as string).toBe("talos.bundle");
     expect(b.source).toEqual({
       app: "openmausbot",
       ref: "sales-desk",
@@ -831,7 +831,7 @@ describe("Paperclip", () => {
 });
 
 const ourBundle = {
-  format: "dougbot.bundle",
+  format: "talos.bundle",
   version: 1,
   source: { app: "claude", ref: "dana-claude", name: "Dana's Claude", files: [] },
   agents: [
@@ -890,15 +890,15 @@ const ourBundle = {
   leftOut: [{ kind: "projects", label: "Q4 planning" }],
 };
 
-describe("dougbot bundle", () => {
+describe("talos bundle", () => {
   test("our own shape is read like any other source: nothing in it is trusted", () => {
-    const b = parseImport([{ name: "dougbot-export.json", text: JSON.stringify(ourBundle) }], { models: MODELS });
+    const b = parseImport([{ name: "talos-export.json", text: JSON.stringify(ourBundle) }], { models: MODELS });
     expect(b.source).toEqual({
       app: "agenteschat",
       // Every reply from one app is one package: the model's own `ref` changes from one export to the next.
       ref: "claude",
       name: "Dana's Claude",
-      files: ["dougbot-export.json"],
+      files: ["talos-export.json"],
     });
     expect(
       b.agents.map((a) => [a.key, a.handle, a.model, a.skills, a.appearance.color, a.appearance.accessory]),
@@ -944,7 +944,7 @@ describe("dougbot bundle", () => {
       "A daily routine that reads the inbox, sums up the threads and tells the team in the channel. ".repeat(20);
     const b = parseImport([
       {
-        name: "dougbot-export.json",
+        name: "talos-export.json",
         text: JSON.stringify({
           ...ourBundle,
           todo: [{ kind: "app", label: paragraph, agents: ["writer"] }],
@@ -995,10 +995,10 @@ describe("dougbot bundle", () => {
   test("our own export keeps its workspace and its keys, and legacy exports still import", () => {
     const b = parseImport([
       {
-        name: "dougbot-export.json",
+        name: "talos-export.json",
         text: JSON.stringify({
           ...ourBundle,
-          source: { app: "dougbot", ref: "org-1", name: "Acme", files: [] },
+          source: { app: "talos", ref: "org-1", name: "Acme", files: [] },
           agents: [{ ...ourBundle.agents[0], key: "a-1" }],
           channels: [],
           routines: [{ ...ourBundle.routines[0], agent: "a-1", channel: null }],
@@ -1007,7 +1007,7 @@ describe("dougbot bundle", () => {
         }),
       },
     ]);
-    expect(b.source.ref).toBe("dougbot:org-1");
+    expect(b.source.ref).toBe("talos:org-1");
     expect(b.agents.map((a) => a.key)).toEqual(["a-1"]);
     expect(b.routines.map((r) => [r.key, r.agent])).toEqual([["draft", "a-1"]]);
     expect(b.notes.map((n) => [n.key, n.agent])).toEqual([["n1", "a-1"]]);
@@ -1027,7 +1027,7 @@ describe("dougbot bundle", () => {
         }),
       },
     ]);
-    expect(legacy.format as string).toBe("dougbot.bundle");
+    expect(legacy.format as string).toBe("talos.bundle");
     expect(legacy.source.ref).toBe("agenteschat:org-1");
     expect(legacy.agents.map((a) => a.key)).toEqual(["a-1"]);
   });
@@ -1039,7 +1039,7 @@ describe("dougbot bundle", () => {
   });
 
   test("the export prompt asks for exactly our shape, and never for a secret", () => {
-    expect(EXPORT_PROMPT).toContain('"format": "dougbot.bundle"');
+    expect(EXPORT_PROMPT).toContain('"format": "talos.bundle"');
     expect(EXPORT_PROMPT).toContain('"version": 1');
     for (const field of [
       '"agents"',

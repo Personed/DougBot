@@ -1,5 +1,5 @@
-import { and, type Executor, eq, schema } from "@dougbot/db";
-import type { LiveOrigin } from "@dougbot/live";
+import { and, type Executor, eq, schema } from "@talos/db";
+import type { LiveOrigin } from "@talos/live";
 import type { ArtifactActor, ArtifactAuthor } from "../artifacts";
 import { availabilityNow } from "../member-status";
 import type { LiveChangeActor } from "./store";

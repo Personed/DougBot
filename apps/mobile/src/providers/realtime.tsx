@@ -1,11 +1,4 @@
-import {
-  type ConnectionStatus,
-  catchUpWorkspace,
-  keys,
-  type Me,
-  RealtimeConnection,
-  realtimeUrl,
-} from "@dougbot/client";
+import { type ConnectionStatus, catchUpWorkspace, keys, type Me, RealtimeConnection, realtimeUrl } from "@talos/client";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

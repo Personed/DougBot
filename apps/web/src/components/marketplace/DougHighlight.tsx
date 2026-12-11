@@ -1,7 +1,7 @@
-import { useApplyTeamTemplate, useDougTemplate } from "@dougbot/client";
-import { missingDougAgents } from "@dougbot/client/lib/team-plan";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, Card, Chip, GroupHeading, matchesWords } from "@dougbot/ui";
+import { useApplyTeamTemplate, useDougTemplate } from "@talos/client";
+import { missingDougAgents } from "@talos/client/lib/team-plan";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, Card, Chip, GroupHeading, matchesWords } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

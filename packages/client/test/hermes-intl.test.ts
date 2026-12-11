@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
-import { LOCALES } from "@dougbot/i18n/locale";
+import { resources } from "@talos/i18n";
+import { LOCALES } from "@talos/i18n/locale";
 import i18next, { type TFunction } from "i18next";
 import { delegateUndoLine } from "../src/lib/approval-words";
 import { nthText } from "../src/lib/computer-queue";

@@ -3,8 +3,8 @@ import { createECDH } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFakeWebPushSender, generateVapidKeys } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeWebPushSender, generateVapidKeys } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { createApp } from "../src/app";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 

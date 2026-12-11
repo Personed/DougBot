@@ -1,7 +1,7 @@
-import type { MeetingFollowUpDraft } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Segmented, Textarea } from "@dougbot/ui";
+import type { MeetingFollowUpDraft } from "@talos/client";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Segmented, Textarea } from "@talos/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

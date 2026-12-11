@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { createFakeComposioClient, createFakeErrorReporter, createFakeMailConnector } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { type McpConnect, mcpPreset } from "@dougbot/engine";
+import { createFakeComposioClient, createFakeErrorReporter, createFakeMailConnector } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { type McpConnect, mcpPreset } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -190,7 +190,7 @@ test("connectors API: the phone app's OAuth hands the code back to the app, whic
   });
   const desktopLink = new URL(toDesktop.headers.get("location") ?? "");
   expect(`${desktopLink.protocol}//${desktopLink.host}${desktopLink.pathname}`).toBe(
-    "dougbot://desktop/connectors/oauth",
+    "talos://desktop/connectors/oauth",
   );
   expect(desktopLink.searchParams.get("org")).toBe(orgId);
   expect(desktopLink.searchParams.get("state")).toBe(desktop);
@@ -210,7 +210,7 @@ test("connectors API: the phone app's OAuth hands the code back to the app, whic
     `/api/app/connectors/oauth/callback?state=${refusedDesktop}&error=access_denied`,
     { origin: null },
   );
-  expect(noDesktop.headers.get("location")).toBe(`dougbot://desktop/connectors/oauth?org=${orgId}&error=access_denied`);
+  expect(noDesktop.headers.get("location")).toBe(`talos://desktop/connectors/oauth?org=${orgId}&error=access_denied`);
 
   // A web callback without our session: the sign-in page first, which comes back to it to finish.
   const webAgain = await start("/settings");

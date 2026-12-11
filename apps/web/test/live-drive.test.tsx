@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -36,9 +36,9 @@ await mockForFile("../src/components/live/canvas", () => ({
   CanvasMini: () => <span data-testid="canvas-mini" />,
 }));
 
-const { setValues, SYSTEM, sheetIds } = await import("@dougbot/live");
-const { sheetLocale } = await import("@dougbot/live/spreadsheet");
-const { closeAllLiveRooms } = await import("@dougbot/client/live");
+const { setValues, SYSTEM, sheetIds } = await import("@talos/live");
+const { sheetLocale } = await import("@talos/live/spreadsheet");
+const { closeAllLiveRooms } = await import("@talos/client/live");
 const { act, cleanup, fireEvent, waitFor, within } = await import("@testing-library/react");
 const { relocalize } = await import("@/components/live/LiveCover");
 const { ADA_ID, createFakeApi, fakeLiveOf, ORG_ID, seedState } = await import("./fake-api");

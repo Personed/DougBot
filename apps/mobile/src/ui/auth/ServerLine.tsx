@@ -1,5 +1,5 @@
-import { instanceQuery, useApi } from "@dougbot/client";
-import { CLOUD_SERVER, serverHost } from "@dougbot/client/lib/server";
+import { instanceQuery, useApi } from "@talos/client";
+import { CLOUD_SERVER, serverHost } from "@talos/client/lib/server";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -19,7 +19,7 @@ export function useOnCloud(): boolean {
 }
 
 /**
- * Where this sign-in goes, over the question (docs/adr/doug-0060-animations.md, addendum 2026-12-06): "DougBot Cloud"
+ * Where this sign-in goes, over the question (docs/adr/doug-0060-animations.md, addendum 2026-12-06): "TALOS Cloud"
  * or the team's host, with its mark. A label, never pressed: the foot's "Trocar de servidor" changes it. A team's
  * host is cut in the middle (its end says which team).
  */
@@ -45,7 +45,7 @@ export function ServerTag() {
 
 /**
  * The Cloud's e-mail step, before anything is typed (docs/adr/doug-0060-animations.md, addendum 2026-12-07): the Cloud
- * takes only companies the DougBot team set up and the people invited there, so anyone else learns it before trying.
+ * takes only companies the TALOS team set up and the people invited there, so anyone else learns it before trying.
  */
 export function CloudNotice() {
   const { t } = useTranslation();

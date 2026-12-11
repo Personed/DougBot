@@ -1,8 +1,8 @@
-import { ApiError, useThreadInfo, useThreadMission } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { isOpenMission } from "@dougbot/client/lib/missions";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { EmptyState, OPEN_LAYER } from "@dougbot/ui";
+import { ApiError, useThreadInfo, useThreadMission } from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { isOpenMission } from "@talos/client/lib/missions";
+import { shownName } from "@talos/client/lib/shown-name";
+import { EmptyState, OPEN_LAYER } from "@talos/ui";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ChannelSkeleton } from "@/chat/ChannelSkeleton";

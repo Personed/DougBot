@@ -16,10 +16,10 @@ import {
   type T3CodeStopReply,
   type T3CodeSyncedProvider,
   type T3CodeToolName,
-} from "@dougbot/adapters/machine-protocol";
-import { redactCommon } from "@dougbot/adapters/redact";
-import { redactSecrets } from "@dougbot/adapters/secret-box";
-import { planOf } from "@dougbot/providers/plans";
+} from "@talos/adapters/machine-protocol";
+import { redactCommon } from "@talos/adapters/redact";
+import { redactSecrets } from "@talos/adapters/secret-box";
+import { planOf } from "@talos/providers/plans";
 import {
   type AccountFolders,
   type AccountGrant,
@@ -54,7 +54,7 @@ const T3_DEFAULT_CALL_TIMEOUT_MS = 90_000;
 const T3_MAX_CALL_TIMEOUT_MS = 300_000;
 const T3_DEFAULT_IDLE_MS = 30 * 60_000;
 const T3_REDIRECT_URI = "http://127.0.0.1/callback";
-const DOUGBOT_INSTANCE_PREFIX = "dougbot-";
+const TALOS_INSTANCE_PREFIX = "talos-";
 
 const DRIVER_BY_KIND: Record<AccountKind, string> = {
   claude_code: "claudeAgent",
@@ -150,7 +150,7 @@ interface ManagedServer {
 
 /** Deterministic, schema-safe providerInstance ID in T3 Code's `settings.json`. */
 export function t3ProviderInstanceId(kind: AccountKind, accountId: string): string {
-  return `${DOUGBOT_INSTANCE_PREFIX}${kind.replace(/_/g, "-")}-${accountId}`;
+  return `${TALOS_INSTANCE_PREFIX}${kind.replace(/_/g, "-")}-${accountId}`;
 }
 
 function redactAll(text: string, secrets: readonly string[]): string {
@@ -219,7 +219,7 @@ function sanitizeLabel(ref: T3CodeAccountRef, fallback: string): string {
 }
 
 /**
- * Mirrors authorized DougBot AI accounts into T3 Code `providerInstances` entries, preserving each account's own
+ * Mirrors authorized TALOS AI accounts into T3 Code `providerInstances` entries, preserving each account's own
  * home directory, environment variables, keys, or tokens while holding shared refresh watches until released.
  */
 export async function buildProviderInstances(
@@ -465,8 +465,8 @@ async function buildProviderEntry(
 }
 
 /**
- * Writes synced `dougbot-*` `providerInstances` into `<baseDir>/userdata/settings.json` atomically (`0600`).
- * When `instances` is omitted, existing `providerInstances` (including previously synced `dougbot-*` entries)
+ * Writes synced `talos-*` `providerInstances` into `<baseDir>/userdata/settings.json` atomically (`0600`).
+ * When `instances` is omitted, existing `providerInstances` (including previously synced `talos-*` entries)
  * remain intact while ensuring the base directory and default headless settings exist.
  */
 export function syncT3SettingsFile(
@@ -501,7 +501,7 @@ export function syncT3SettingsFile(
     Object.assign(mergedInstances, prevInstances);
   } else {
     for (const [key, value] of Object.entries(prevInstances)) {
-      if (!key.startsWith(DOUGBOT_INSTANCE_PREFIX)) mergedInstances[key] = value;
+      if (!key.startsWith(TALOS_INSTANCE_PREFIX)) mergedInstances[key] = value;
     }
     for (const [key, value] of Object.entries(instances)) {
       mergedInstances[key] = value;
@@ -800,7 +800,7 @@ async function authenticateMcp(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      client_name: "dougbot-runner",
+      client_name: "talos-runner",
       redirect_uris: [T3_REDIRECT_URI],
       token_endpoint_auth_method: "none",
     }),
@@ -1265,7 +1265,7 @@ export class T3CodeManager {
         {
           protocolVersion: "2025-03-26",
           capabilities: {},
-          clientInfo: { name: "dougbot-runner", version: "1.0.0" },
+          clientInfo: { name: "talos-runner", version: "1.0.0" },
         },
         { fetchFn: this.fetchFn(), signal },
       );

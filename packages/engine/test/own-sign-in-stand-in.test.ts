@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { brainAccountFor, type MachineStatus } from "../src";
 import { backgroundAiState } from "../src/ai-status";
 import { addMember, type Fixture, setup } from "./fixtures";

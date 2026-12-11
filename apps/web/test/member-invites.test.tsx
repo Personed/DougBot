@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, InvitationWithStatus, InviteLink, OrgRole } from "@dougbot/client";
-import { ApiError, NetworkError } from "@dougbot/client";
+import type { Agent, InvitationWithStatus, InviteLink, OrgRole } from "@talos/client";
+import { ApiError, NetworkError } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { undoWindow } from "@/pages/InvitesPage";
@@ -186,7 +186,7 @@ const link = (over: Partial<InviteLink> & Pick<InviteLink, "id">): InviteLink =>
   ...over,
 });
 
-/** DougBot's head: the person on top opens the workspace's full-screen menu; its workspace card is the one named so. */
+/** TALOS's head: the person on top opens the workspace's full-screen menu; its workspace card is the one named so. */
 const openWorkspaceMenu = async () => {
   await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Conta: / })));
   await act(() => new Promise((r) => setTimeout(r, 30)));

@@ -3,7 +3,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { RunnerFrame } from "@dougbot/adapters/machine-protocol";
+import type { RunnerFrame } from "@talos/adapters/machine-protocol";
 import { BrainManager } from "../../runner/brain";
 import { CodexThreads, handleCodexBrainTurn } from "../../runner/brain-codex";
 import { CodexAppServers } from "../../runner/brain-codex-app";

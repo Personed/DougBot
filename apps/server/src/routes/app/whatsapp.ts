@@ -1,5 +1,6 @@
-import { DEFAULT_VOICE_OUT, isVoiceOutId, VOICE_OUT_MAX_CHARS, WhatsAppGatewayError } from "@dougbot/adapters";
-import { requireActiveMembership, requirePermission } from "@dougbot/engine/organizations";
+import { createRoute, z } from "@hono/zod-openapi";
+import { DEFAULT_VOICE_OUT, isVoiceOutId, VOICE_OUT_MAX_CHARS, WhatsAppGatewayError } from "@talos/adapters";
+import { requireActiveMembership, requirePermission } from "@talos/engine/organizations";
 import {
   createMetaWhatsAppAccount,
   createWhatsAppAccount,
@@ -12,7 +13,7 @@ import {
   WHATSAPP_AGENT_STYLE_BOUNDS,
   WHATSAPP_INSTRUCTIONS_MAX,
   WHATSAPP_LABEL_MAX,
-} from "@dougbot/engine/whatsapp/accounts";
+} from "@talos/engine/whatsapp/accounts";
 import {
   generateWhatsAppDossier,
   pauseWhatsAppChatAgent,
@@ -20,14 +21,14 @@ import {
   suggestWhatsAppReply,
   WhatsAppAgentBusy,
   type WhatsAppAgentDeps,
-} from "@dougbot/engine/whatsapp/agent";
+} from "@talos/engine/whatsapp/agent";
 import {
   clearWhatsAppBrain,
   getWhatsAppBrain,
   setWhatsAppBrain,
   WHATSAPP_BRAIN_KINDS,
-} from "@dougbot/engine/whatsapp/brain";
-import { setWhatsAppContact, whatsappPortalClients } from "@dougbot/engine/whatsapp/contacts";
+} from "@talos/engine/whatsapp/brain";
+import { setWhatsAppContact, whatsappPortalClients } from "@talos/engine/whatsapp/contacts";
 import {
   createKanbanCardFromWhatsAppChat,
   deleteWhatsAppMessage,
@@ -59,7 +60,7 @@ import {
   whatsappChatPhoto,
   whatsappMessageFileOnDisk,
   whatsappMessageThumb,
-} from "@dougbot/engine/whatsapp/conversations";
+} from "@talos/engine/whatsapp/conversations";
 import {
   getWhatsAppGroupConfig,
   setWhatsAppGroupConfig,
@@ -67,22 +68,21 @@ import {
   WHATSAPP_GROUP_INSTRUCTIONS_MAX,
   WHATSAPP_GROUP_QUIET_MAX,
   whatsappGroupInfo,
-} from "@dougbot/engine/whatsapp/groups";
+} from "@talos/engine/whatsapp/groups";
 import {
   draftWhatsAppInstructions,
   WHATSAPP_DIRECTION_AUDIO_MAX_BYTES,
   WHATSAPP_DIRECTION_MAX,
-} from "@dougbot/engine/whatsapp/instructions";
-import { WHATSAPP_SEND_FILE_MAX_BYTES } from "@dougbot/engine/whatsapp/media";
+} from "@talos/engine/whatsapp/instructions";
+import { WHATSAPP_SEND_FILE_MAX_BYTES } from "@talos/engine/whatsapp/media";
 import {
   createWhatsAppQuickReply,
   deleteWhatsAppQuickReply,
   listWhatsAppQuickReplies,
   updateWhatsAppQuickReply,
   WHATSAPP_QUICK_REPLY_MAX,
-} from "@dougbot/engine/whatsapp/quick-replies";
-import { transcribeWhatsAppMessage } from "@dougbot/engine/whatsapp/transcribe";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/whatsapp/quick-replies";
+import { transcribeWhatsAppMessage } from "@talos/engine/whatsapp/transcribe";
 import type { Context } from "hono";
 import { servedFile } from "../../http/byte-range";
 import { apiError, errorResponse } from "../../http/errors";

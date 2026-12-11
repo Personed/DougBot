@@ -1,4 +1,4 @@
-import { type ConversationSession, keys, type SessionSummary, sessionKeys } from "@dougbot/client";
+import { type ConversationSession, keys, type SessionSummary, sessionKeys } from "@talos/client";
 import type { QueryClient } from "@tanstack/react-query";
 
 /*

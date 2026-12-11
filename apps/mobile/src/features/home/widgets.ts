@@ -6,12 +6,12 @@ import {
   homeWidgetsOf as sharedHomeWidgetsOf,
   weekBars,
   widgetChoices,
-} from "@dougbot/client/lib/home-widgets";
+} from "@talos/client/lib/home-widgets";
 
 /**
  * The home's widgets (docs/adr/doug-0057-redesign-vidro-celular.md, rule 11): a row that swipes sideways, two to a page, each
  * person's own choice and order. Pure, so it is unit-tested. The ids, the defaults and what a workspace without the
- * approval portal can show are the web's (`@dougbot/client/lib/home-widgets`: `homeWidgetsOf`, `widgetChoices`), so
+ * approval portal can show are the web's (`@talos/client/lib/home-widgets`: `homeWidgetsOf`, `widgetChoices`), so
  * both apps agree; until a server keeps the choice (`chatPrefs.homeWidgets`), the phone keeps it on itself per
  * workspace (`STORED.homeWidgets`).
  */

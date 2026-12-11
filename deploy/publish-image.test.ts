@@ -16,7 +16,7 @@ import { sealHouseBundle } from "../packages/engine/src/doug-team/sealed-bundle"
 import { TEST_DOUG_TEAM_TEXTS } from "../packages/engine/test/doug-team-texts";
 
 const root = resolve(import.meta.dir, "..");
-const dir = mkdtempSync(join(tmpdir(), "dougbot-publish-"));
+const dir = mkdtempSync(join(tmpdir(), "talos-publish-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const identity = {
@@ -128,18 +128,18 @@ describe("deploy/publish-image.sh", () => {
     const at = machine({ platforms: amd64WithArm, published: ["linux/amd64", "linux/arm64", "unknown/unknown"] });
     const { code, out, calls } = at.publish();
     expect(out).toContain(
-      `Published ghcr.io/dougbotapp/dougbot:doug-${at.commit} and :latest for linux/amd64,linux/arm64.`,
+      `Published ghcr.io/talosapp/talos:doug-${at.commit} and :latest for linux/amd64,linux/arm64.`,
     );
     expect(code).toBe(0);
     expect(out).not.toContain("WITHOUT the Doug team");
     expect(calls[0]).toStartWith(check);
     expect(calls[0]).toContain("oven/bun:1.4.4 bun /engine/scripts/doug-team-image.ts --check");
     expect(calls.slice(1)).toEqual([
-      "docker buildx inspect dougbot-multiarch",
-      "docker buildx create --name dougbot-multiarch --driver docker-container",
-      "docker buildx inspect --bootstrap dougbot-multiarch",
-      `docker buildx build --builder dougbot-multiarch --platform linux/amd64,linux/arm64 --build-arg DOUG_COMMIT=${at.commit} --build-arg DOUG_BUILT_AT=${at.builtAt} --tag ghcr.io/dougbotapp/dougbot:doug-${at.commit} --tag ghcr.io/dougbotapp/dougbot:latest --output type=image,push=true .`,
-      "docker buildx imagetools inspect ghcr.io/dougbotapp/dougbot:latest",
+      "docker buildx inspect talos-multiarch",
+      "docker buildx create --name talos-multiarch --driver docker-container",
+      "docker buildx inspect --bootstrap talos-multiarch",
+      `docker buildx build --builder talos-multiarch --platform linux/amd64,linux/arm64 --build-arg DOUG_COMMIT=${at.commit} --build-arg DOUG_BUILT_AT=${at.builtAt} --tag ghcr.io/talosapp/talos:doug-${at.commit} --tag ghcr.io/talosapp/talos:latest --output type=image,push=true .`,
+      "docker buildx imagetools inspect ghcr.io/talosapp/talos:latest",
     ]);
   });
 
@@ -167,7 +167,7 @@ describe("deploy/publish-image.sh", () => {
     const at = machine({ builder: true, platforms: amd64WithArm, published: ["linux/amd64", "unknown/unknown"] });
     const { code, out } = at.publish();
     expect(code).toBe(1);
-    expect(out).toContain("ghcr.io/dougbotapp/dougbot:latest was published without linux/arm64.");
+    expect(out).toContain("ghcr.io/talosapp/talos:latest was published without linux/arm64.");
   });
 
   test("--dry-run builds every platform and pushes nothing", () => {

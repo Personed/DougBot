@@ -8,9 +8,9 @@ import {
   PRIVATE_KEY,
   redactCommon,
   SIGNED_SHAPES,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
-import { clipText } from "@dougbot/ui/widgets/spec";
+} from "@talos/adapters";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
+import { clipText } from "@talos/ui/widgets/spec";
 
 const MAX = 80;
 

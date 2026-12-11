@@ -16,7 +16,7 @@ import {
 } from "./source-offer";
 
 const root = resolve(import.meta.dir, "..");
-const dir = mkdtempSync(join(tmpdir(), "dougbot-source-"));
+const dir = mkdtempSync(join(tmpdir(), "talos-source-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const identity = {
@@ -67,7 +67,7 @@ const FORBIDDEN = [
   "apps/mobile/modules/x/android/.gradle/8/file.bin",
   "packages/ui/src/styles/doug.css.map",
   "packages/db/node_modules/x/index.js",
-  ".vault/dougbot.env",
+  ".vault/talos.env",
   "deploy/prod.env",
   "deploy/server.pem",
   "apps/mobile/AuthKey.p8",

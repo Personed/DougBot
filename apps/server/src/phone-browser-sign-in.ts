@@ -101,7 +101,7 @@ export async function phoneFlowStarted(
 
 /**
  * A one-time code for what a phone's sign-in ended in, kept for `CODE_TTL_S` and traded at `/phone/redeem` with the
- * app's verifier. Also used by Google's sign-in through DougBot's relay (google-relay-sign-in.ts), whose return to the
+ * app's verifier. Also used by Google's sign-in through TALOS's relay (google-relay-sign-in.ts), whose return to the
  * app carries the code as `phone_code` (docs/adr/doug-0061-google-relay.md, addendum 2026-12-07).
  */
 export async function issuePhoneCode(
@@ -173,7 +173,7 @@ export function phoneBrowserSignIn() {
         "/phone/redeem",
         {
           method: "POST",
-          // The code in the body: a sign-in through DougBot's relay brings it back as `phone_code`, not as a cookie.
+          // The code in the body: a sign-in through TALOS's relay brings it back as `phone_code`, not as a cookie.
           body: z.object({ verifier: z.string().regex(KEY), code: z.string().regex(KEY).optional() }),
           use: [formCsrfMiddleware],
         },

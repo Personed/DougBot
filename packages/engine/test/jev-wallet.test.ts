@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeZimMedia, type FakeZimMedia, type WalletRelayClient } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeZimMedia, type FakeZimMedia, type WalletRelayClient } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   createDougWallet,
   createJevJudge,
@@ -25,7 +25,7 @@ import {
 import { type Fixture, SECRET, setup } from "./fixtures";
 
 // Jev paid by each workspace's Doug Wallet (docs/adr/doug-0135-doug-wallet.md §8.4): the installation's own key or week
-// first, else the workspace's wallet, through DougBot's wallet relay on a self-hosted server; on a direct server the
+// first, else the workspace's wallet, through TALOS's wallet relay on a self-hosted server; on a direct server the
 // wallet pays a workspace's Jev past its platform cap.
 
 let f: Fixture;
@@ -53,7 +53,7 @@ function typesafe(status = 200) {
   return { fetch, urls };
 }
 
-/** DougBot's wallet relay as an installation sees it: Jev served, each answer chosen by the test. */
+/** TALOS's wallet relay as an installation sees it: Jev served, each answer chosen by the test. */
 function fakeRelay(answer: (org: string) => Response | Promise<Response>) {
   const asked: { path: string; org: string | undefined; body: unknown }[] = [];
   const relay: WalletRelayClient = {
@@ -150,7 +150,7 @@ describe("forOrg: the installation's own first", () => {
     const { relay, asked } = fakeRelay(() => Response.json(ANSWER));
     const key = jevKeyOf({
       fetch: ts.fetch,
-      relayUrl: "https://dougbot.test",
+      relayUrl: "https://talos.test",
       wallet: relayWallet(media, relay),
     });
     await key.ready();
@@ -162,7 +162,7 @@ describe("forOrg: the installation's own first", () => {
     expect(key.own()).toBe(false);
     const judge = createJevJudge({ key, gateway: f.gateway, fetch: ts.fetch });
     await ask(judge, f.org.id);
-    expect(ts.urls).toEqual(["https://dougbot.test/api/jev-relay/v1/systemone"]);
+    expect(ts.urls).toEqual(["https://talos.test/api/jev-relay/v1/systemone"]);
     expect(asked).toEqual([]);
   });
 });

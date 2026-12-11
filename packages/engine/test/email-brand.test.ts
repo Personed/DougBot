@@ -1,22 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { BRAND_NAME, brandText } from "@dougbot/i18n/brand";
-import { LOCALE_CODES } from "@dougbot/i18n/locale";
+import { BRAND_NAME, brandText } from "@talos/i18n/brand";
+import { LOCALE_CODES } from "@talos/i18n/locale";
 import { defaultEmailFrom, type EmailTemplate, emailArtAt, renderEmail } from "../src";
 import { EMAIL_SAMPLES, PERSONAL_EMAIL_SAMPLES } from "./email-samples";
 
 /**
- * DougBot: no email names the original project to the person who reads it. The samples are the emails as their jobs
+ * TALOS: no email names the original project to the person who reads it. The samples are the emails as their jobs
  * carry them, moved to this instance's own address (the samples' own is the original project's site, and an address
  * is never renamed).
  */
-const HOME = "https://dougbot.app";
+const HOME = "https://talos.app";
 const UPSTREAM = "agentes.chat";
 
 const ours = (sample: EmailTemplate): EmailTemplate =>
   JSON.parse(
-    JSON.stringify(sample).replaceAll("https://agentes.chat", HOME).replaceAll("@agentes.chat", "@dougbot.app"),
+    JSON.stringify(sample).replaceAll("https://agentes.chat", HOME).replaceAll("@agentes.chat", "@talos.app"),
   ) as EmailTemplate;
 
 /** What a person reads of an HTML email: its text and the words read aloud for a picture, never an address. */
@@ -68,7 +68,7 @@ describe("emails under this instance's name", () => {
   });
 
   test("the name a person reads is ours: the sender, the subject and the footer", () => {
-    expect(defaultEmailFrom(HOME)).toBe(`${BRAND_NAME} <ping@dougbot.app>`);
+    expect(defaultEmailFrom(HOME)).toBe(`${BRAND_NAME} <ping@talos.app>`);
     const invite = render(EMAIL_SAMPLES["invitation.en"] as EmailTemplate);
     expect(`${invite.subject}\n${invite.text}`).toContain(BRAND_NAME);
   });

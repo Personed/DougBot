@@ -1,4 +1,4 @@
-import { keys, useAgentAccess, useApi, useCustomServerAction, useDisconnect, useGitHubApp } from "@dougbot/client";
+import { keys, useAgentAccess, useApi, useCustomServerAction, useDisconnect, useGitHubApp } from "@talos/client";
 import {
   type Level,
   type LevelState,
@@ -6,10 +6,10 @@ import {
   levelOf,
   resourcesOf,
   saveLevels,
-} from "@dougbot/client/lib/access-levels";
-import { canEditAudience, managesAgent } from "@dougbot/client/lib/audience";
-import type { ConnectedItem } from "@dougbot/client/lib/connected";
-import { githubDisconnectNote } from "@dougbot/client/lib/github-app";
+} from "@talos/client/lib/access-levels";
+import { canEditAudience, managesAgent } from "@talos/client/lib/audience";
+import type { ConnectedItem } from "@talos/client/lib/connected";
+import { githubDisconnectNote } from "@talos/client/lib/github-app";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -148,7 +148,7 @@ export function DisconnectRow({ item, name, onDone }: { item: ConnectedItem; nam
   const disconnect = useDisconnect(orgId);
   const { disconnect: disconnectServer } = useCustomServerAction(orgId);
   const users = dir.agents.filter((a) => levelIn(access.byAgent.get(a.id), `connector:${item.id}`) !== "none").length;
-  // GitHub and the DougBot app: the app alone is uninstalled with it, an account goes and the app stays.
+  // GitHub and the TALOS app: the app alone is uninstalled with it, an account goes and the app stays.
   const installations = useGitHubApp(orgId, item.def?.id === "github").data?.installations ?? [];
   const githubNote = githubDisconnectNote(t, item, installations);
   const run = () => {

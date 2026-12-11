@@ -1,6 +1,6 @@
-import { type InvitationPreview, useAuthConfig } from "@dougbot/client";
-import { joinNames } from "@dougbot/client/lib/format";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
+import { type InvitationPreview, useAuthConfig } from "@talos/client";
+import { joinNames } from "@talos/client/lib/format";
+import { legalLinkFor } from "@talos/client/lib/legal-links";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeInUp } from "react-native-reanimated";

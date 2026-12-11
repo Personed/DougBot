@@ -1,15 +1,15 @@
 /**
- * The agents' desktop wallpaper, drawn by the DougBot identity's own code (`dougbot-avatar.js`): the stage, the
+ * The agents' desktop wallpaper, drawn by the TALOS identity's own code (`talos-avatar.js`): the stage, the
  * team behind the glass counter and the signature on it. render.sh bundles this file and screenshots wall.html.
  */
-import DougBot, { type DougBotNome } from "../../../packages/ui/src/brand/dougbot-avatar.js";
+import TALOS, { type TALOSNome } from "../../../packages/ui/src/brand/talos-avatar.js";
 
 /** The glass counter's top edge: the dock (y 844–893) and the signature sit on it, the team stands behind it. */
 const COUNTER = 804;
 /** How far a bot's piece goes down behind the counter's glass. */
 const BEHIND = 8;
 /** The Doug in the middle, larger; the team at his sides, in the identity's order. */
-const TEAM: { bot: DougBotNome; size: number }[] = [
+const TEAM: { bot: TALOSNome; size: number }[] = [
   { bot: "rosa", size: 96 },
   { bot: "sony", size: 96 },
   { bot: "mark", size: 96 },
@@ -39,7 +39,7 @@ function team(): HTMLElement {
     el.style.height = `${size}px`;
     // Behind the glass by the same depth, whatever its size.
     el.style.marginBottom = `${-Math.round(size * UNDER)}px`;
-    el.innerHTML = DougBot.avatar({ bot, tamanho: size, perto: false, id: `w${bot}` });
+    el.innerHTML = TALOS.avatar({ bot, tamanho: size, perto: false, id: `w${bot}` });
     row.append(el);
   }
   row.style.bottom = `${900 - COUNTER - BEHIND}px`;
@@ -52,7 +52,7 @@ function signature(): HTMLElement {
   el.style.setProperty("--t", `${SIGNATURE.size}px`);
   el.style.left = `${SIGNATURE.left}px`;
   el.style.top = `${SIGNATURE.middle}px`;
-  el.innerHTML = `<span class="av">${DougBot.avatar({ bot: "doug", perto: true, brilho: false, id: "ws" })}</span><span><b>Doug</b>Bot</span>`;
+  el.innerHTML = `<span class="av">${TALOS.avatar({ bot: "doug", perto: true, brilho: false, id: "ws" })}</span><span><b>TALOS</b></span>`;
   return el;
 }
 
@@ -62,10 +62,10 @@ async function main() {
   const counter = document.createElement("div");
   counter.className = "counter";
   counter.style.top = `${COUNTER}px`;
-  const faces = [`800 ${SIGNATURE.size}px "Manrope"`, `500 ${SIGNATURE.size}px "Manrope"`];
-  await Promise.all(faces.map((face) => document.fonts.load(face, "DougBot")));
+  const faces = [`800 ${SIGNATURE.size}px "Space Grotesk"`, `500 ${SIGNATURE.size}px "Space Grotesk"`];
+  await Promise.all(faces.map((face) => document.fonts.load(face, "TALOS")));
   // Without the brand's font the name would come out in a fallback face: the image stays black instead.
-  if (!faces.every((face) => document.fonts.check(face, "DougBot"))) return;
+  if (!faces.every((face) => document.fonts.check(face, "TALOS"))) return;
   host.append(team(), counter, signature());
 }
 

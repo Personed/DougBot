@@ -76,7 +76,7 @@ export interface BotSeed {
   skillSlugs: string[];
 }
 
-const AUTHOR_NAME = "DougBot";
+const AUTHOR_NAME = "TALOS";
 
 export function normalizeCatalogLocale(locale?: string | null): CatalogLocale {
   return locale?.toLowerCase().startsWith("pt") ? "pt" : "en";

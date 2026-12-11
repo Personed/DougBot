@@ -1,4 +1,4 @@
-import { PEER_COLORS } from "@dougbot/live";
+import { PEER_COLORS } from "@talos/live";
 import {
   type BorderPreset,
   type CellStyle,
@@ -9,7 +9,7 @@ import {
   type NumberFormatPreset,
   numberFormatPreset,
   type SheetLocale,
-} from "@dougbot/live/spreadsheet";
+} from "@talos/live/spreadsheet";
 import {
   Button,
   cx,
@@ -22,7 +22,7 @@ import {
   MenuSeparator,
   Popover,
   useScrollSides,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type KeyboardEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

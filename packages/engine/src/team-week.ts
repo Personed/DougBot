@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@talos/adapters";
 import {
   and,
   arrayContained,
@@ -12,8 +12,8 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { modelForTier, modelInfo } from "@dougbot/providers";
+} from "@talos/db";
+import { modelForTier, modelInfo } from "@talos/providers";
 import { listApprovals } from "./approvals";
 import { DIGEST_FROM, digestWaitingOn } from "./approvals-digest";
 import { editContextItem, howToSql } from "./context/items";

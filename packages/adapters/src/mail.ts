@@ -315,7 +315,7 @@ export interface ComposioClient {
   }): Promise<{ triggerId: string }>;
   deleteTrigger(triggerId: string): Promise<void>;
   /**
-   * Checks a webhook's signature (Standard Webhooks HMAC) and parses it. Through DougBot's connector relay the
+   * Checks a webhook's signature (Standard Webhooks HMAC) and parses it. Through TALOS's connector relay the
    * secret is read from the installation's stored identity, hence a promise there.
    */
   verifyWebhook(headers: Headers, rawBody: string): ComposioWebhookEvent | Promise<ComposioWebhookEvent>;

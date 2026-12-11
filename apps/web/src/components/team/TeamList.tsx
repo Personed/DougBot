@@ -1,9 +1,9 @@
-import type { AgentGroup, Team, TeamAgent } from "@dougbot/client";
-import { useApprovals, useRoles } from "@dougbot/client";
-import { agentSections } from "@dougbot/client/lib/agent-groups";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { filterTeam, sortTeam, type TeamFilter, type TeamSort } from "@dougbot/client/lib/team-views";
+import type { AgentGroup, Team, TeamAgent } from "@talos/client";
+import { useApprovals, useRoles } from "@talos/client";
+import { agentSections } from "@talos/client/lib/agent-groups";
+import { managesAgent } from "@talos/client/lib/audience";
+import { shownName } from "@talos/client/lib/shown-name";
+import { filterTeam, sortTeam, type TeamFilter, type TeamSort } from "@talos/client/lib/team-views";
 import {
   Button,
   Card,
@@ -16,7 +16,7 @@ import {
   TabPanel,
   Tabs,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

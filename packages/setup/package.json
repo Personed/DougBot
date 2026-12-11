@@ -1,7 +1,7 @@
 {
-  "name": "@dougbot/setup",
+  "name": "@talos/setup",
   "version": "0.1.1",
-  "description": "Sets up a self-hosted DougBot with Docker: on this machine only, on your Tailscale network with private HTTPS, or on a public domain.",
+  "description": "Sets up a self-hosted TALOS with Docker: on this machine only, on your Tailscale network with private HTTPS, or on a public domain.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -14,12 +14,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DougBotAPP/dougbot.git",
+    "url": "git+https://github.com/TALOSAPP/talos.git",
     "directory": "packages/setup"
   },
-  "homepage": "https://dougbot.app/docs/install-on-a-server",
+  "homepage": "https://talos.app/docs/install-on-a-server",
   "bugs": {
-    "url": "https://github.com/DougBotAPP/dougbot/issues"
+    "url": "https://github.com/TALOSAPP/talos/issues"
   },
   "engines": {
     "node": ">=18.3"

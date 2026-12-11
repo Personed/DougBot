@@ -9,7 +9,7 @@
  * anything new: it draws the lists the app already loads.
  */
 
-import type { Agent, Channel, DirectMessage, Member, SidebarFolder } from "@dougbot/client";
+import type { Agent, Channel, DirectMessage, Member, SidebarFolder } from "@talos/client";
 import {
   RECENT_PREFETCH,
   runningAgents,
@@ -24,11 +24,11 @@ import {
   useSidebarView,
   useVideoReviews,
   useWhatsApp,
-} from "@dougbot/client";
-import { canTalk, hiddenAgentIds } from "@dougbot/client/lib/audience";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { formatTime } from "@dougbot/client/lib/format";
-import { GROUP_MARK } from "@dougbot/client/lib/group-faces";
+} from "@talos/client";
+import { canTalk, hiddenAgentIds } from "@talos/client/lib/audience";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { formatTime } from "@talos/client/lib/format";
+import { GROUP_MARK } from "@talos/client/lib/group-faces";
 import {
   addFolder,
   bySector,
@@ -45,15 +45,15 @@ import {
   sectorsWith,
   sectorTab,
   setFolderItems,
-} from "@dougbot/client/lib/lab-list";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { railSplit } from "@dougbot/client/lib/rail-pages";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { pinOfKey, placeAmong } from "@dougbot/client/lib/sidebar-view";
-import { badgeCount, looksUnread } from "@dougbot/client/lib/unread";
-import { whatsappShown, whatsappWaiting } from "@dougbot/client/lib/whatsapp-shown";
+} from "@talos/client/lib/lab-list";
+import { previewBody } from "@talos/client/lib/message-body";
+import { can, makesAgents } from "@talos/client/lib/permissions";
+import { railSplit } from "@talos/client/lib/rail-pages";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { shownName } from "@talos/client/lib/shown-name";
+import { pinOfKey, placeAmong } from "@talos/client/lib/sidebar-view";
+import { badgeCount, looksUnread } from "@talos/client/lib/unread";
+import { whatsappShown, whatsappWaiting } from "@talos/client/lib/whatsapp-shown";
 import {
   Avatar,
   Button,
@@ -80,7 +80,7 @@ import {
   TIP_HOLD_MS,
   TIP_HOLD_SLOP,
   useAfterSkeleton,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   type CSSProperties,

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { agentClientId } from "@dougbot/live/awareness";
-import { readShapes } from "@dougbot/live/canvas";
-import { readDeck } from "@dougbot/live/slides";
-import * as ss from "@dougbot/live/spreadsheet";
-import { systemText } from "@dougbot/providers";
+import { and, eq, schema } from "@talos/db";
+import { agentClientId } from "@talos/live/awareness";
+import { readShapes } from "@talos/live/canvas";
+import { readDeck } from "@talos/live/slides";
+import * as ss from "@talos/live/spreadsheet";
+import { systemText } from "@talos/providers";
 import type * as Y from "yjs";
 import {
   carriesLiveFile,

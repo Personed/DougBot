@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { LearnedSkill, PlanUsage, Run } from "@dougbot/client";
+import type { LearnedSkill, PlanUsage, Run } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   agentSearch,
@@ -487,7 +487,7 @@ describe("agent page: who edits what", () => {
     const { state } = await go("?tab=settings", asOwner());
     expect(screen().queryByLabelText("Nome")).toBeNull();
     expect(document.body.textContent).toContain("Você é responsável da Ada");
-    // DougBot: what the owner picks for its face is a photo (the bot comes from its trade).
+    // TALOS: what the owner picks for its face is a photo (the bot comes from its trade).
     expect(screen().getByRole("button", { name: /Enviar foto/ })).toBeTruthy();
     // Its owner edits how it works (ADR 0085 addendum of 2026-11-17): the instructions are theirs to change.
     await openTab(/^Como ele trabalha/);
@@ -873,7 +873,7 @@ describe("agent page: memory and proposals", () => {
   test("one column, and under its cards one link to how memory works", async () => {
     await go("?tab=memory");
     const link = screen().getByRole("link", { name: "Como a memória funciona" });
-    expect(link.getAttribute("href")).toBe("https://dougbot.app/docs/memory");
+    expect(link.getAttribute("href")).toBe("https://talos.app/docs/memory");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     expect(link.closest(".agp-cols")?.querySelectorAll(".agp-col")).toHaveLength(1);
     expect(link.closest(".page__note")?.textContent).toBe("Como a memória funciona");

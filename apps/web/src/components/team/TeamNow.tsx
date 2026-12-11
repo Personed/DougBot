@@ -1,10 +1,10 @@
-import type { AgentStatus, Team } from "@dougbot/client";
-import { useAgentStatuses, useAiStatus, useChannels } from "@dougbot/client";
-import { agentWork, WORK_TICK_MS, workLine } from "@dougbot/client/lib/agent-work";
-import { agentFaceOf, agentFaceWord, agentStatusText } from "@dougbot/client/lib/presence";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Card } from "@dougbot/ui";
+import type { AgentStatus, Team } from "@talos/client";
+import { useAgentStatuses, useAiStatus, useChannels } from "@talos/client";
+import { agentWork, WORK_TICK_MS, workLine } from "@talos/client/lib/agent-work";
+import { agentFaceOf, agentFaceWord, agentStatusText } from "@talos/client/lib/presence";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Button, Card } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

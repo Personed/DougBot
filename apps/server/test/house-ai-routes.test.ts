@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import type { ZimMedia } from "@dougbot/adapters";
-import { forgetHouseBalances } from "@dougbot/engine";
+import type { ZimMedia } from "@talos/adapters";
+import { forgetHouseBalances } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 // The house AI's settings (docs/adr/doug-0047-house-ai.md): only where the server has its key and the wallet; turned on

@@ -3,7 +3,7 @@
   <string name="doug_talk_dictate">听写</string>
   <string name="doug_talk_talk_long">与智能体对话</string>
   <string name="doug_talk_dictate_long">向智能体听写</string>
-  <string name="doug_talk_icon_label">DougBot 对话</string>
+  <string name="doug_talk_icon_label">TALOS 对话</string>
   <string name="doug_talk_widget_about">轻点一下即可与智能体对话或听写。</string>
   <string name="doug_talk_unlock">解锁后即可对话</string>
 </resources>

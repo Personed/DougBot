@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { legalLinkFor } from "../src/lib/legal-links";
 
-const HERE = "https://dougbot.app";
+const HERE = "https://talos.app";
 
 describe("legalLinkFor", () => {
   test("a Portuguese app opens the Portuguese document, any other language the English one", () => {

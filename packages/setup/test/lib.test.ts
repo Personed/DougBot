@@ -120,7 +120,7 @@ const DIR = "/home/ana/agentes";
 const notRoot = (dir: string) => ({
   check: "computer",
   error: "Making this machine your agents' computer needs root: the setup adds users and a service for them.",
-  fix: `Run it as root, in this folder (curl -fsSL https://dougbot.app/install | sudo sh -s -- --dir ${dir} --computer yes), or connect a computer later in Settings › Devices.`,
+  fix: `Run it as root, in this folder (curl -fsSL https://talos.app/install | sudo sh -s -- --dir ${dir} --computer yes), or connect a computer later in Settings › Devices.`,
 });
 
 describe("options", () => {
@@ -139,7 +139,7 @@ describe("options", () => {
     });
   });
 
-  test("every answer as a flag, or as DOUGBOT_SETUP_<OPTION>", () => {
+  test("every answer as a flag, or as TALOS_SETUP_<OPTION>", () => {
     const flags = parse([
       "--network",
       "tailscale",
@@ -182,13 +182,13 @@ describe("options", () => {
         dryRun: true,
       },
     });
-    expect(envName("tailscale-key")).toBe("DOUGBOT_SETUP_TAILSCALE_KEY");
+    expect(envName("tailscale-key")).toBe("TALOS_SETUP_TAILSCALE_KEY");
     const fromEnv = parse([], {
-      DOUGBOT_SETUP_NETWORK: "domain",
-      DOUGBOT_SETUP_DOMAIN: "https://Chat.Example.com/",
-      DOUGBOT_SETUP_NO_START: "1",
-      DOUGBOT_SETUP_JSON: "true",
-      // The name scripts written before DougBot's use, still read; DougBot's wins when both are there.
+      TALOS_SETUP_NETWORK: "domain",
+      TALOS_SETUP_DOMAIN: "https://Chat.Example.com/",
+      TALOS_SETUP_NO_START: "1",
+      TALOS_SETUP_JSON: "true",
+      // The name scripts written before TALOS's use, still read; TALOS's wins when both are there.
       AGENTES_SETUP_TELEMETRY: "off",
       AGENTES_SETUP_NETWORK: "local",
     });
@@ -196,7 +196,7 @@ describe("options", () => {
       options: { network: "domain", domain: "chat.example.com", start: false, json: true, telemetry: "off" },
     });
     // A flag wins over the environment.
-    expect(parse(["--network", "local"], { DOUGBOT_SETUP_NETWORK: "domain" })).toMatchObject({
+    expect(parse(["--network", "local"], { TALOS_SETUP_NETWORK: "domain" })).toMatchObject({
       options: { network: "local" },
     });
   });
@@ -234,7 +234,7 @@ describe("options", () => {
 describe("a managed install: --owner-claim and --operator-port (doug-0055)", () => {
   const claim = "ab".repeat(32);
 
-  test("the flags, or DOUGBOT_SETUP_*, checked before anything runs", () => {
+  test("the flags, or TALOS_SETUP_*, checked before anything runs", () => {
     expect(parseOptions(["--owner-claim", claim.toUpperCase(), "--operator-port", "13001"], {})).toMatchObject({
       options: { ownerClaim: claim, operatorPort: "13001" },
     });
@@ -276,7 +276,7 @@ describe("a managed install: --owner-claim and --operator-port (doug-0055)", () 
     expect(overrideFileOf("compose.yaml")).toBe("compose.override.yaml");
     const body = operatorOverride("13001", "3001");
     expect(body.startsWith(OVERRIDE_MARK)).toBe(true);
-    expect(body).toContain('services:\n  dougbot:\n    ports:\n      - "127.0.0.1:13001:3001"\n');
+    expect(body).toContain('services:\n  talos:\n    ports:\n      - "127.0.0.1:13001:3001"\n');
   });
 });
 
@@ -386,7 +386,7 @@ describe("Jev's key (--typesafe-key)", () => {
       entries: { TYPESAFE_API_KEY: "ts_live_9f2c" },
       said: {
         ok: false,
-        text: "Jev: TypeSafe didn't answer, so the key wasn't checked. DougBot checks it when it uses it.",
+        text: "Jev: TypeSafe didn't answer, so the key wasn't checked. TALOS checks it when it uses it.",
       },
     });
     expect(asked).toEqual(["ts_live_9f2c", "ts_wrong_0000", "ts_empty_5555", "ts_live_9f2c"]);
@@ -436,22 +436,22 @@ describe("answers", () => {
     expect(domainProblem("box.tail1234.ts.net")).toContain("Tailscale");
   });
 
-  test("the sender offered is the server's own default: DougBot, at a public domain only", () => {
+  test("the sender offered is the server's own default: TALOS, at a public domain only", () => {
     // The same name every email signs with (packages/engine's defaultEmailFrom).
-    expect(senderFor("domain", "chat.acme.com")).toBe("DougBot <ping@chat.acme.com>");
+    expect(senderFor("domain", "chat.acme.com")).toBe("TALOS <ping@chat.acme.com>");
     expect(senderFor("domain", null)).toBeUndefined();
     expect(senderFor("tailscale", null)).toBeUndefined();
     expect(senderFor("local", null)).toBeUndefined();
-    expect(emailFromProblem("DougBot <ping@chat.acme.com>")).toBeNull();
+    expect(emailFromProblem("TALOS <ping@chat.acme.com>")).toBeNull();
     // The old name is still a sender: a .env that has it keeps it.
     expect(emailFromProblem("agentes <ping@chat.acme.com>")).toBeNull();
-    expect(emailFromProblem("ola")).toBe('that isn\'t a sender like "DougBot <ping@example.com>".');
+    expect(emailFromProblem("ola")).toBe('that isn\'t a sender like "TALOS <ping@example.com>".');
   });
 
   test("what a run notes about the sender, so only a default one follows another domain", () => {
     const run = (content: string | null, network: "domain" | "local", domain: string | null, asked?: string) =>
       senderFollows({ content, network, domain, asked });
-    const ping = "DougBot <ping@chat.acme.com>";
+    const ping = "TALOS <ping@chat.acme.com>";
     expect(run(null, "domain", "chat.acme.com", ping).entries).toEqual({
       EMAIL_FROM: ping,
       EMAIL_FROM_DOMAIN: "chat.acme.com",
@@ -464,13 +464,13 @@ describe("answers", () => {
     expect(
       run("DOMAIN=chat.acme.com\nEMAIL_FROM='agentes.chat <ping@chat.acme.com>'\n", "domain", "x.acme.org"),
     ).toEqual({
-      entries: { EMAIL_FROM: "DougBot <ping@x.acme.org>", EMAIL_FROM_DOMAIN: "x.acme.org" },
+      entries: { EMAIL_FROM: "TALOS <ping@x.acme.org>", EMAIL_FROM_DOMAIN: "x.acme.org" },
       moved: "agentes.chat <ping@chat.acme.com>",
     });
     // Chosen, even in the default's shape at another domain: it stays, said only where it isn't at the new domain.
-    const own = "DOMAIN=chat.acme.com\nEMAIL_FROM='DougBot <ping@acme.com>'\n";
+    const own = "DOMAIN=chat.acme.com\nEMAIL_FROM='TALOS <ping@acme.com>'\n";
     expect(run(own, "domain", "app.acme.com")).toEqual({ entries: {} });
-    expect(run(own, "domain", "chat.other.org")).toEqual({ entries: {}, kept: "DougBot <ping@acme.com>" });
+    expect(run(own, "domain", "chat.other.org")).toEqual({ entries: {}, kept: "TALOS <ping@acme.com>" });
     expect(run(`${old}EMAIL_FROM_DOMAIN=\n`, "domain", "chat.other.org").entries).toEqual({});
   });
 
@@ -611,7 +611,7 @@ describe(".env", () => {
     expect(wayIn("PUBLIC_URL=http://localhost:3000\n", "domain", "chat.example.com").entries).toEqual({
       DOMAIN: "chat.example.com",
     });
-    const tailnet = "COMPOSE_PROFILES=tailscale\nPUBLIC_URL=https://dougbot.tail1234.ts.net\n";
+    const tailnet = "COMPOSE_PROFILES=tailscale\nPUBLIC_URL=https://talos.tail1234.ts.net\n";
     expect(wayIn(tailnet, "tailscale", null)).toEqual({ entries: {}, profile: "tailscale" });
     expect(wayIn("PUBLIC_URL=http://localhost:3000\n", "local", null).entries).toEqual({});
     expect(wayIn(null, "local", null).entries).toEqual({ PUBLIC_URL: "http://localhost:3000" });
@@ -641,30 +641,32 @@ describe(".env", () => {
 
   test("secrets are generated only when missing, never replaced", () => {
     const fresh = secretEntries(null);
-    expect(fresh.DOUGBOT_SECRET?.length).toBe(64);
+    expect(fresh.TALOS_SECRET?.length).toBe(64);
     expect(fresh).not.toHaveProperty("AGENTES_SECRET");
-    expect(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
-    expect(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=\n")).toEqual({});
-    // An install from before the DougBot name: its secret under the old name is the secret, never a second one beside it.
+    expect(secretEntries("TALOS_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
+    expect(secretEntries("TALOS_SECRET=kept\nPOSTGRES_PASSWORD=\n")).toEqual({});
+    // An install from before the TALOS name: its secret under the old name is the secret, never a second one beside it.
     expect(secretEntries("AGENTES_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
+    expect(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
   });
 
   test("the app's memory limit fits a machine with less than Compose's 1g, and is never replaced", () => {
     const GiB = 1024 ** 3;
     // 8 GB of RAM: Compose's 1g default already fits.
     expect(memoryEntries(null, 7 * GiB)).toEqual({});
-    expect(memoryEntries(null, 1 * GiB)).toEqual({ DOUGBOT_MEMORY: "1024m" });
-    expect(memoryEntries("DOUGBOT_MEMORY=3g\n", 4 * GiB)).toEqual({});
+    expect(memoryEntries(null, 1 * GiB)).toEqual({ TALOS_MEMORY: "1024m" });
+    expect(memoryEntries("TALOS_MEMORY=3g\n", 4 * GiB)).toEqual({});
     expect(memoryEntries(null, 16 * GiB)).toEqual({});
     expect(memoryEntries("AGENTES_MEMORY=3g\n", 4 * GiB)).toEqual({});
+    expect(memoryEntries("DOUGBOT_MEMORY=3g\n", 4 * GiB)).toEqual({});
   });
 
   test("covers what the app requires: .env.example's required values come from the setup or the compose file", () => {
     const required = [...readFileSync(join(root, ".env.example"), "utf8").matchAll(/^# Required\.\n(\w+)=/gm)].map(
       (m) => m[1],
     );
-    expect(required.sort()).toEqual(["DATABASE_URL", "DOUGBOT_SECRET"]);
-    expect(Object.keys(secretEntries(null))).toContain("DOUGBOT_SECRET");
+    expect(required.sort()).toEqual(["DATABASE_URL", "TALOS_SECRET"]);
+    expect(Object.keys(secretEntries(null))).toContain("TALOS_SECRET");
     expect(readFileSync(join(root, "docker-compose.yml"), "utf8")).toContain("DATABASE_URL:");
   });
 
@@ -684,19 +686,19 @@ describe("Tailscale", () => {
     JSON.stringify({
       BackendState: "Running",
       CurrentTailnet: { Name: "you@example.com", MagicDNSSuffix: "tail1234.ts.net", MagicDNSEnabled: true },
-      CertDomains: ["dougbot.tail1234.ts.net"],
-      Self: { DNSName: "dougbot.tail1234.ts.net.", KeyExpiry: "2027-04-19T12:00:00Z" },
+      CertDomains: ["talos.tail1234.ts.net"],
+      Self: { DNSName: "talos.tail1234.ts.net.", KeyExpiry: "2027-04-19T12:00:00Z" },
       ...overrides,
     });
 
   test("on the tailnet with HTTPS: the address, and when its key expires", () => {
     expect(readTailscaleStatus(status())).toEqual({
       kind: "ready",
-      url: "https://dougbot.tail1234.ts.net",
+      url: "https://talos.tail1234.ts.net",
       keyExpiry: "2027-04-19T12:00:00Z",
     });
     // A tagged device's key doesn't expire.
-    expect(readTailscaleStatus(status({ Self: { DNSName: "dougbot.tail1234.ts.net." } }))).toMatchObject({
+    expect(readTailscaleStatus(status({ Self: { DNSName: "talos.tail1234.ts.net." } }))).toMatchObject({
       keyExpiry: null,
     });
   });
@@ -742,24 +744,24 @@ describe("Tailscale", () => {
   });
 
   test("addresses Tailscale gives", () => {
-    expect(isTailnetUrl("https://dougbot.tail1234.ts.net")).toBe(true);
-    expect(isTailnetUrl("http://dougbot.tail1234.ts.net")).toBe(false);
+    expect(isTailnetUrl("https://talos.tail1234.ts.net")).toBe(true);
+    expect(isTailnetUrl("http://talos.tail1234.ts.net")).toBe(false);
   });
 
-  test("the name on the tailnet: DougBot's, or the old default an older compose file joined under", () => {
-    expect(tailnetHostname(null)).toBe("dougbot");
+  test("the name on the tailnet: TALOS's, or the old default an older compose file joined under", () => {
+    expect(tailnetHostname(null)).toBe("talos");
     expect(tailnetHostname("PUBLIC_URL=http://localhost:3000\n")).toBe(DEFAULT_HOSTNAME);
     expect(tailnetHostname("TS_HOSTNAME=chat\nPUBLIC_URL=https://chat.tail1234.ts.net\n", true)).toBe("chat");
     // Joined under the old compose file's default, with no TS_HOSTNAME: its address stays.
     expect(tailnetHostname("PUBLIC_URL=https://agentes.tail1234.ts.net\n", true)).toBe("agentes");
-    // The current compose file's default is DougBot's: a server it put on the tailnet is there as dougbot.
-    expect(tailnetHostname("PUBLIC_URL=https://dougbot.tail1234.ts.net\n", false)).toBe("dougbot");
-    expect(DEFAULT_TAG).toBe("tag:dougbot");
+    // The current compose file's default is TALOS's: a server it put on the tailnet is there as talos.
+    expect(tailnetHostname("PUBLIC_URL=https://talos.tail1234.ts.net\n", false)).toBe("talos");
+    expect(DEFAULT_TAG).toBe("tag:talos");
   });
 
   test("each compose file tells the app its own service's name, for the commands the app shows (ADR 0158)", () => {
     for (const [file, service] of [
-      ["docker-compose.yml", "dougbot"],
+      ["docker-compose.yml", "talos"],
       ["deploy/coolify/docker-compose.yaml", "agentes"],
       ["deploy/swas/compose.cliente.yml", "agentes"],
     ] as const) {
@@ -777,48 +779,58 @@ describe("Tailscale", () => {
   test("an install an older compose file made keeps its database, address and settings on the current one", () => {
     const old = "services:\n  postgres:\n    image: x\n  agentes:\n    image: y\n";
     expect(appServiceOf(old)).toBe("agentes");
-    expect(appServiceOf(readFileSync(join(root, "docker-compose.yml"), "utf8"))).toBe("dougbot");
-    expect(appServiceOf(null)).toBe("dougbot");
+    expect(appServiceOf(readFileSync(join(root, "docker-compose.yml"), "utf8"))).toBe("talos");
+    expect(appServiceOf(null)).toBe("talos");
     const env =
-      "AGENTES_SECRET=s\nPOSTGRES_PASSWORD=p\nAGENTES_IMAGE=ghcr.io/dougbotapp/dougbot:1.2.0\nAGENTES_MEMORY=3g\n";
+      "AGENTES_SECRET=s\nPOSTGRES_PASSWORD=p\nAGENTES_IMAGE=ghcr.io/talosapp/talos:1.2.0\nAGENTES_MEMORY=3g\n";
     expect(legacyEntries(env, true)).toEqual({
-      DOUGBOT_IMAGE: "ghcr.io/dougbotapp/dougbot:1.2.0",
-      DOUGBOT_MEMORY: "3g",
+      TALOS_IMAGE: "ghcr.io/talosapp/talos:1.2.0",
+      TALOS_MEMORY: "3g",
     });
     expect(
-      legacyEntries(`${env}POSTGRES_USER=agentes\nPOSTGRES_DB=agentes\nDOUGBOT_IMAGE=x\nDOUGBOT_MEMORY=3g\n`, true),
+      legacyEntries(`${env}POSTGRES_USER=agentes\nPOSTGRES_DB=agentes\nTALOS_IMAGE=x\nTALOS_MEMORY=3g\n`, true),
     ).toEqual({});
-    // The original project's image is never carried over, and one already in DOUGBOT_IMAGE becomes DougBot's.
+    // The original project's image is never carried over, and one already in TALOS_IMAGE becomes TALOS's.
     const upstream = "AGENTES_IMAGE=ghcr.io/agentes-chat/agentes:latest\nAGENTES_MEMORY=3g\n";
     expect(legacyEntries(upstream, true)).toEqual({
-      DOUGBOT_MEMORY: "3g",
+      TALOS_MEMORY: "3g",
     });
-    expect(ownImageEntries("DOUGBOT_IMAGE=ghcr.io/agentes-chat/agentes@sha256:abc\n")).toEqual({
-      DOUGBOT_IMAGE: IMAGE,
+    // The DougBot names are the newer legacy names: they win over AGENTES_ when both are there.
+    expect(
+      legacyEntries(
+        "AGENTES_IMAGE=ghcr.io/example/old:1\nDOUGBOT_IMAGE=ghcr.io/example/new:2\nDOUGBOT_MEMORY=2g\n",
+        true,
+      ),
+    ).toEqual({
+      TALOS_IMAGE: "ghcr.io/example/new:2",
+      TALOS_MEMORY: "2g",
     });
-    expect(ownImageEntries("DOUGBOT_IMAGE=ghcr.io/dougbotapp/dougbot:1.2.0\n")).toEqual({});
+    expect(ownImageEntries("TALOS_IMAGE=ghcr.io/agentes-chat/agentes@sha256:abc\n")).toEqual({
+      TALOS_IMAGE: IMAGE,
+    });
+    expect(ownImageEntries("TALOS_IMAGE=ghcr.io/talosapp/talos:1.2.0\n")).toEqual({});
     // Optional-service images of the original project are never carried over.
-    expect(ownImageEntries("DOUGBOT_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n")).toEqual({});
-    // The WhatsApp gateway built by hand from the old instructions becomes DougBot's image; any other one stays.
+    expect(ownImageEntries("TALOS_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n")).toEqual({});
+    // The WhatsApp gateway built by hand from the old instructions becomes TALOS's image; any other one stays.
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=evolution-go:local\n")).toEqual({
       WHATSAPP_GATEWAY_IMAGE,
     });
     expect(ownImageEntries("WHATSAPP_GATEWAY_IMAGE=my-registry/evolution-go:0.7.3\n")).toEqual({});
     expect(legacyEntries("AGENTES_BACKUP_IMAGE=ghcr.io/agentes-chat/backup:latest\n", true)).toEqual({});
-    // The compose file pulls DougBot's own, with the same defaults.
+    // The compose file pulls TALOS's own, with the same defaults.
     const current = readFileSync(join(root, "docker-compose.yml"), "utf8");
     expect(current).not.toMatch(/ghcr\.io\/agentes-chat\//);
     expect(appImageOf(upstream)).toBe(IMAGE);
-    expect(appImageOf(env)).toBe("ghcr.io/dougbotapp/dougbot:1.2.0");
+    expect(appImageOf(env)).toBe("ghcr.io/talosapp/talos:1.2.0");
     expect(namesUpstreamImage("image: ghcr.io/agentes-chat/backup:latest")).toBe(false);
     expect(namesUpstreamImage(`image: \${AGENTES_IMAGE:-ghcr.io/agentes-chat/agentes:latest}`)).toBe(true);
     // A new install, or one the current compose file made: nothing.
     expect(legacyEntries(env, false)).toEqual({});
     expect(legacyEntries(null, true)).toEqual({});
-    // The current file reads those names, with DougBot's defaults.
+    // The current file reads those names, with TALOS's defaults.
     const compose = readFileSync(join(root, "docker-compose.yml"), "utf8");
-    expect(compose).toContain(`TS_HOSTNAME: "$\{TS_HOSTNAME:-dougbot}"`);
-    expect(compose).toContain('image: "${DOUGBOT_IMAGE:-');
+    expect(compose).toContain(`TS_HOSTNAME: "$\{TS_HOSTNAME:-talos}"`);
+    expect(compose).toContain('image: "${TALOS_IMAGE:-');
   });
 });
 
@@ -898,7 +910,7 @@ describe("Docker", () => {
     expect(diagnoseAppLogs('{"level":"info","msg":"starting agentes.chat"}')).toBeNull();
   });
 
-  test("a database the original project migrated is said as such, with a folder of DougBot's own as the way out", () => {
+  test("a database the original project migrated is said as such, with a folder of TALOS's own as the way out", () => {
     const refusal = (reason: string) =>
       JSON.stringify({
         level: "error",
@@ -913,9 +925,9 @@ describe("Docker", () => {
     );
     for (const logs of [ahead, sameLength]) {
       expect(diagnoseAppLogs(logs)).toMatchObject({ check: "database.other_build" });
-      expect(diagnoseAppLogs(logs)?.fix).toContain("--dir ~/dougbot");
+      expect(diagnoseAppLogs(logs)?.fix).toContain("--dir ~/talos");
     }
-    // A database a newer DougBot migrated isn't another project's.
+    // A database a newer TALOS migrated isn't another project's.
     expect(
       diagnoseAppLogs(refusal("it was migrated by a newer version. Deploy that version (or newer) instead.")),
     ).toBeNull();
@@ -998,13 +1010,13 @@ describe("the agents' computer", () => {
     // Ubuntu's systemd can't keep each agent its own user: offered in simple mode instead (ADR 0153 §5).
     expect(why({ ...server, bpf: false })).toBeNull();
     expect(why(server, null, true)?.fix).toBe(
-      "Run the installer on the server for this folder instead, with --dir <folder> --computer yes: https://dougbot.app/docs/install-on-a-server#computers",
+      "Run the installer on the server for this folder instead, with --dir <folder> --computer yes: https://talos.app/docs/install-on-a-server#computers",
     );
     expect(why({ ...server, platform: "win32" })?.error).toBe("The agents' computer runs on Linux or a Mac.");
     // Already a computer of some server: its service would be replaced.
     for (const machine of [server, mac]) {
       expect(why({ ...machine, connected: true })?.error).toBe(
-        "This machine is already connected to DougBot as a computer, so it can't also be this server's own.",
+        "This machine is already connected to TALOS as a computer, so it can't also be this server's own.",
       );
     }
     for (const machine of [
@@ -1035,7 +1047,7 @@ describe("the agents' computer", () => {
     expect(appOnThisMachine("HOST_PORT=3001\n")).toBe("http://127.0.0.1:3001");
     expect(appOnThisMachine("BIND_ADDRESS=0.0.0.0\n")).toBe("http://127.0.0.1:3000");
     expect(appOnThisMachine("BIND_ADDRESS=[::]\n")).toBe("http://127.0.0.1:3000");
-    // Published on one address only: loopback isn't it, and whatever answers there isn't DougBot.
+    // Published on one address only: loopback isn't it, and whatever answers there isn't TALOS.
     expect(appOnThisMachine("BIND_ADDRESS=10.0.0.5\nHOST_PORT=8080\n")).toBe("http://10.0.0.5:8080");
   });
 
@@ -1157,7 +1169,7 @@ describe("the agents' computer", () => {
         problem: {
           check: "computer",
           error:
-            "DougBot doesn't start with this machine's token (HOST_COMPUTER_TOKEN in .env) and ALLOW_SIGNUP=true together.",
+            "TALOS doesn't start with this machine's token (HOST_COMPUTER_TOKEN in .env) and ALLOW_SIGNUP=true together.",
           fix: "Set ALLOW_SIGNUP=false in .env, or run the setup again with --computer no.",
         },
       });
@@ -1309,8 +1321,8 @@ describe("usage statistics", () => {
 
 describe("the end", () => {
   test("the link the phone app opens, and its QR code", () => {
-    const link = appLink("https://dougbot.tail1234.ts.net");
-    expect(link).toBe("dougbot://connect?server=https%3A%2F%2Fdougbot.tail1234.ts.net");
+    const link = appLink("https://talos.tail1234.ts.net");
+    expect(link).toBe("talos://connect?server=https%3A%2F%2Ftalos.tail1234.ts.net");
     const rows = qrCode(link).split("\n");
     // Two modules per text row, square, with a quiet border.
     expect(rows.length).toBeGreaterThan(10);
@@ -1323,23 +1335,23 @@ describe("the end", () => {
     const choices = { computer: "on" as const, telemetry: "on" as const, jev: "ok" as const };
     const tailnet = theEnd({
       network: "tailscale",
-      url: "https://dougbot.tail1234.ts.net",
+      url: "https://talos.tail1234.ts.net",
       app,
       keyExpiry: null,
       choices,
       failed: null,
       ssh: SSH,
     });
-    expect(tailnet.link).toBe("dougbot://connect?server=https%3A%2F%2Fdougbot.tail1234.ts.net");
+    expect(tailnet.link).toBe("talos://connect?server=https%3A%2F%2Ftalos.tail1234.ts.net");
     expect(tailnet.result).toEqual({
       ok: true,
       network: "tailscale",
-      url: "https://dougbot.tail1234.ts.net",
+      url: "https://talos.tail1234.ts.net",
       health: app.health,
       ownerExists: false,
       appLink: tailnet.link,
       phoneLink: tailnet.link,
-      desktopDownload: "https://dougbot.app/download",
+      desktopDownload: "https://talos.app/download",
       testflight: null,
       androidApk: null,
       computer: "on",
@@ -1367,14 +1379,14 @@ describe("the end", () => {
     expect(
       theEnd({
         network: "tailscale",
-        url: "https://dougbot.tail1234.ts.net",
+        url: "https://talos.tail1234.ts.net",
         app,
         keyExpiry: null,
         choices,
         failed,
         ssh: SSH,
       }).result,
-    ).toMatchObject({ ok: false, ...failed, url: "https://dougbot.tail1234.ts.net", appLink: tailnet.link });
+    ).toMatchObject({ ok: false, ...failed, url: "https://talos.tail1234.ts.net", appLink: tailnet.link });
     expect(
       theEnd({
         network: "tailscale",
@@ -1392,13 +1404,13 @@ describe("the end", () => {
   test("next steps: the tailnet, the phone, and the key that would expire", () => {
     const steps = nextSteps({
       network: "tailscale",
-      url: "https://dougbot.tail1234.ts.net",
+      url: "https://talos.tail1234.ts.net",
       firstRun: true,
       keyExpiry: "2027-04-19T12:00:00Z",
       ssh: SSH,
     });
     expect(steps[0]).toBe(
-      "On your computer, install Tailscale (https://tailscale.com/download) and sign in with the same account. Then open https://dougbot.tail1234.ts.net and create your account: the first one owns this instance.",
+      "On your computer, install Tailscale (https://tailscale.com/download) and sign in with the same account. Then open https://talos.tail1234.ts.net and create your account: the first one owns this instance.",
     );
     expect(steps.join("\n")).toContain('"Disable Key Expiry", or it leaves your tailnet on 2027-04-19');
     const local = nextSteps({
@@ -1421,9 +1433,9 @@ describe("the end", () => {
       ssh: SSH,
     });
     expect(proxy[0]).toBe("Open https://chat.example.com and sign in.");
-    expect(proxy[1]).toStartWith("Phone: install the DougBot app. Then point the camera at the QR code above");
+    expect(proxy[1]).toStartWith("Phone: install the TALOS app. Then point the camera at the QR code above");
     expect(proxy[2]).toBe(
-      "Mac or Windows: install the DougBot app from https://dougbot.app/download, then open the App link above on that computer.",
+      "Mac or Windows: install the TALOS app from https://talos.app/download, then open the App link above on that computer.",
     );
     // An http proxy has no QR code to point at.
     expect(
@@ -1452,7 +1464,7 @@ describe("the end", () => {
         "iPhone: install TestFlight from the App Store, then open https://testflight.apple.com/join/AEMk4kub on the iPhone or type the code AEMk4kub in TestFlight",
       );
       expect(steps).toContain(
-        "Mac or Windows: install the DougBot app from https://dougbot.app/download, then open the App link above on that computer.",
+        "Mac or Windows: install the TALOS app from https://talos.app/download, then open the App link above on that computer.",
       );
     }
     const end = theEnd({
@@ -1465,7 +1477,7 @@ describe("the end", () => {
       ssh: SSH,
       testflight,
     });
-    expect(end.result).toMatchObject({ desktopDownload: "https://dougbot.app/download", testflight });
+    expect(end.result).toMatchObject({ desktopDownload: "https://talos.app/download", testflight });
     expect(
       nextSteps({
         network: "domain",
@@ -1552,11 +1564,11 @@ describe("the plan", () => {
     docker: null,
     questions: [],
     envExists: false,
-    newSecrets: ["DOUGBOT_SECRET"],
+    newSecrets: ["TALOS_SECRET"],
     network: "tailscale",
     publicUrl: { now: null, next: null },
     stop: null,
-    hostname: "dougbot",
+    hostname: "talos",
     tailscale: "ask",
     domain: null,
     email: "skip",
@@ -1569,17 +1581,17 @@ describe("the plan", () => {
     image: false,
   };
   const finishLine =
-    "finish: the address, the link that opens the DougBot phone or desktop app on it with its QR code, and what to do next";
+    "finish: the address, the link that opens the TALOS phone or desktop app on it with its QR code, and what to do next";
 
   test("an empty directory on a tailnet: every step, in order", () => {
     expect(planSteps(base)).toEqual([
-      ".env: create it, readable by you only, with DOUGBOT_SECRET generated",
-      "network: Tailscale, COMPOSE_PROFILES=tailscale, device name dougbot",
+      ".env: create it, readable by you only, with TALOS_SECRET generated",
+      "network: Tailscale, COMPOSE_PROFILES=tailscale, device name talos",
       "Tailscale: sign in with a link (or paste an auth key)",
       "email: none for now (set SMTP_URL or MILLIONSEND_API_KEY later)",
       "agents' computer: this machine, each agent a user of its own with a screen (HOST_COMPUTER_TOKEN, also in host-computer-token)",
-      "usage statistics: sent to DougBot (TELEMETRY=on)",
-      "compose: download docker-compose.yml from https://dougbot.app/install/docker-compose.yml",
+      "usage statistics: sent to TALOS (TELEMETRY=on)",
+      "compose: download docker-compose.yml from https://talos.app/install/docker-compose.yml",
       "start: docker compose up -d tailscale, wait until it's on the tailnet with HTTPS",
       "PUBLIC_URL: write the address Tailscale gives it (https://<device>.<tailnet>.ts.net)",
       "start: docker compose up -d, wait for the HTTPS certificate and /api/health",
@@ -1631,24 +1643,24 @@ describe("the plan", () => {
     expect(planSteps({ ...base, start: false }).some((s) => s.includes("install.sh"))).toBe(false);
   });
 
-  test("simple mode's runner: DougBot's names, or the earlier ones where its folder already is", () => {
-    expect(runnerNamesIn("/home/dougbot", () => false)).toEqual({
-      command: "dougbot-runner",
-      dir: ".dougbot-runner",
-      bundle: "dougbot-runner.mjs",
+  test("simple mode's runner: TALOS's names, or the earlier ones where its folder already is", () => {
+    expect(runnerNamesIn("/home/talos", () => false)).toEqual({
+      command: "talos-runner",
+      dir: ".talos-runner",
+      bundle: "talos-runner.mjs",
     });
     expect(runnerNamesIn("/home/agentes", (p) => p === "/home/agentes/.agentes-runner").command).toBe("agentes-runner");
-    expect(computerFiles(false, "/root", "/root/x", true, RUNNER_NAMES.dougbot)).toEqual({
-      unit: "dougbot-runner",
-      service: `${SIMPLE_HOME}/.config/systemd/user/dougbot-runner.service`,
-      bundle: `${SIMPLE_HOME}/.dougbot-runner/dougbot-runner.mjs`,
-      command: `${SIMPLE_HOME}/.dougbot-runner/bin/dougbot-runner`,
+    expect(computerFiles(false, "/root", "/root/x", true, RUNNER_NAMES.talos)).toEqual({
+      unit: "talos-runner",
+      service: `${SIMPLE_HOME}/.config/systemd/user/talos-runner.service`,
+      bundle: `${SIMPLE_HOME}/.talos-runner/talos-runner.mjs`,
+      command: `${SIMPLE_HOME}/.talos-runner/bin/talos-runner`,
       log: null,
     });
   });
 
-  test("simple mode's user: DougBot's, or the old one where its runner already is", () => {
-    expect(simpleUserOn(() => false)).toBe("dougbot");
+  test("simple mode's user: TALOS's, or the old one where its runner already is", () => {
+    expect(simpleUserOn(() => false)).toBe("talos");
     expect(simpleUserOn((path) => path === "/home/agentes/.agentes-runner")).toBe("agentes");
   });
 
@@ -1685,7 +1697,7 @@ describe("the plan", () => {
     expect(steps[at("agents' computer: curl")]).toBe(
       `agents' computer: curl -fsSL http://127.0.0.1:3000/api/machines/install.sh | runuser -u ${SIMPLE_USER} -- sh -s -- --server http://127.0.0.1:3000 --host-token-file ${SIMPLE_HOME}/host-computer-token, then wait up to 90 s for it to answer`,
     );
-    // In that order, after DougBot is up.
+    // In that order, after TALOS is up.
     expect(at("start: docker compose up -d,")).toBeLessThan(at("install for the agents"));
     expect(at("install for the agents")).toBeLessThan(at(`user ${SIMPLE_USER}`));
     expect(at(`user ${SIMPLE_USER}`)).toBeLessThan(at("agents' computer: curl"));
@@ -1762,10 +1774,10 @@ describe("the plan", () => {
     const local = planSteps({
       ...base,
       network: "local",
-      publicUrl: { now: "https://dougbot.tail1234.ts.net", next: "http://localhost:3000" },
+      publicUrl: { now: "https://talos.tail1234.ts.net", next: "http://localhost:3000" },
       stop: ["compose", "--profile", "tailscale", "rm", "-sf", "tailscale"],
     });
-    expect(local).toContain("PUBLIC_URL: http://localhost:3000, replacing https://dougbot.tail1234.ts.net");
+    expect(local).toContain("PUBLIC_URL: http://localhost:3000, replacing https://talos.tail1234.ts.net");
     expect(local).toContain("stop: docker compose --profile tailscale rm -sf tailscale, the way in it no longer uses");
     // No link and no QR code for localhost: a phone reaches only its own.
     expect(local.at(-1)).toBe("finish: the address and what to do next");
@@ -1792,7 +1804,7 @@ describe("the compose file the setup drives", () => {
     // A web page answered at its address (an instance older than the route) is never saved as it.
     expect(isComposeFile(file)).toBe(true);
     expect(isComposeFile('<!doctype html>\n<html lang="en"><div id="root"></div></html>')).toBe(false);
-    expect(Object.keys(compose.services)).toEqual(expect.arrayContaining(["dougbot", "tailscale", "caddy"]));
+    expect(Object.keys(compose.services)).toEqual(expect.arrayContaining(["talos", "tailscale", "caddy"]));
     expect(compose.services.caddy?.profiles).toEqual(["https"]);
   });
 
@@ -1836,18 +1848,18 @@ describe("the compose file the setup drives", () => {
       [
         // biome-ignore lint/suspicious/noTemplateCurlyInString: Compose's interpolation, not a template literal
         "${DOMAIN:-localhost} {",
-        "\trequest_body /mcp* {",
-        "\t\tmax_size 128KiB",
-        "\t}",
-        "\treverse_proxy dougbot:3000",
-        "\thandle_errors 502 503 504 {",
-        "\t\troot * /etc/caddy/errors",
-        "\t\trewrite * /unavailable.html",
-        "\t\theader Cache-Control no-store",
-        "\t\tfile_server {",
-        "\t\t\tstatus 503",
-        "\t\t}",
-        "\t}",
+        "  request_body /mcp* {",
+        "    max_size 128KiB",
+        "  }",
+        "  reverse_proxy talos:3000",
+        "  handle_errors 502 503 504 {",
+        "    root * /etc/caddy/errors",
+        "    rewrite * /unavailable.html",
+        "    header Cache-Control no-store",
+        "    file_server {",
+        "      status 503",
+        "    }",
+        "  }",
         "}\n",
       ].join("\n"),
     );
@@ -1865,10 +1877,10 @@ describe("the compose file the setup drives", () => {
       JSON.parse(
         (compose.configs[`tailscale-serve-${funnel}`]?.content ?? "").replaceAll(
           "$${TS_CERT_DOMAIN}",
-          "dougbot.tail1234.ts.net",
+          "talos.tail1234.ts.net",
         ),
       );
-    const web = { "dougbot.tail1234.ts.net:443": { Handlers: { "/": { Proxy: "http://dougbot:3000" } } } };
+    const web = { "talos.tail1234.ts.net:443": { Handlers: { "/": { Proxy: "http://talos:3000" } } } };
     expect(Object.keys(compose.configs).filter((name) => name.startsWith("tailscale-serve"))).toEqual([
       "tailscale-serve-false",
       "tailscale-serve-true",
@@ -1877,7 +1889,7 @@ describe("the compose file the setup drives", () => {
     expect(serve("true")).toEqual({
       TCP: { "443": { HTTPS: true } },
       Web: web,
-      AllowFunnel: { "dougbot.tail1234.ts.net:443": true },
+      AllowFunnel: { "talos.tail1234.ts.net:443": true },
     });
   });
 });
@@ -2019,13 +2031,13 @@ describe("signing in to Tailscale with a link", () => {
   });
 
   test("tailscale up as the entrypoint runs it, and a key (with its tag) left behind", () => {
-    expect(tailscaleUpArgs("dougbot", "--login-server=http://x:8080 ")).toEqual([
+    expect(tailscaleUpArgs("talos", "--login-server=http://x:8080 ")).toEqual([
       "up",
-      "--hostname=dougbot",
+      "--hostname=talos",
       "--accept-dns=false",
       "--login-server=http://x:8080",
     ]);
-    expect(linkEntries("TS_AUTHKEY=tskey-client-x\n", "--advertise-tags=tag:dougbot --ssh")).toEqual({
+    expect(linkEntries("TS_AUTHKEY=tskey-client-x\n", "--advertise-tags=tag:talos --ssh")).toEqual({
       TS_AUTHKEY: "",
       TS_EXTRA_ARGS: "--ssh",
     });
@@ -2040,7 +2052,7 @@ describe("signing in to Tailscale with a link", () => {
 
 describe("disk space before the download", () => {
   const images = [
-    "ghcr.io/dougbotapp/dougbot:latest",
+    "ghcr.io/talosapp/talos:latest",
     "pgvector/pgvector:0.8.7-pg18@sha256:2358",
     "docker:29.9.2-cli@sha256:5e6b",
   ];
@@ -2079,7 +2091,7 @@ describe("a database that refuses .env's password", () => {
 });
 
 describe("taking this server's computer away", () => {
-  const command = "/home/dougbot/.dougbot-runner/bin/dougbot-runner";
+  const command = "/home/talos/.talos-runner/bin/talos-runner";
 
   test("simple mode: the shared user's own unit, without --host (which means the root unit)", () => {
     const line = removeComputerCommand({ mac: false, simple: true, root: true, command });

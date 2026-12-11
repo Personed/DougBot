@@ -1,4 +1,5 @@
-import { schema } from "@dougbot/db";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { schema } from "@talos/db";
 import {
   OPERATOR_JOB_COUNTS,
   OPERATOR_JOB_STUCK_MS,
@@ -9,8 +10,7 @@ import {
   operatorJobSummary,
   operatorJobs,
   operatorUsage,
-} from "@dougbot/engine/operator-jobs";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/operator-jobs";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json } from "../routes/app/context";
 import type { OperatorDeps } from "./app";

@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 import { QueryClient } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 
 setupDom();
 
-import { type ApiClient, keys, pickSnapshotQueries, prefetchDmRoute } from "@dougbot/client";
-import { Avatar, BotVivo, installLiquidGlass } from "@dougbot/ui";
+import { type ApiClient, keys, pickSnapshotQueries, prefetchDmRoute } from "@talos/client";
+import { Avatar, BotVivo, installLiquidGlass } from "@talos/ui";
 import { SETTLE_CAP_MS, SETTLE_QUIET_MS } from "@/lib/desktop";
 import { mermaidRunsApart } from "@/lib/mermaid";
 import { ALIVE_MAX, GLASS_ALIVE, MAC_ALIVE_MAX, MAC_GLASS_ALIVE } from "../../../packages/ui/src/components/bot-budget";
@@ -227,7 +227,7 @@ describe("Mac desktop web performance regressions", () => {
     expect(sw).toContain('self.addEventListener("push"');
     expect(sw).toContain('self.addEventListener("notificationclick"');
     expect(sw).toContain('self.addEventListener("fetch"');
-    expect(sw).toContain("dougbot-assets-v1");
+    expect(sw).toContain("talos-assets-v1");
     expect(sw).toContain("IMMUTABLE_ASSET");
   });
 });

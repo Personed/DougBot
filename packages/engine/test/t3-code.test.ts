@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type MachineRequest, T3_CODE_PROTOCOL } from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { type MachineRequest, T3_CODE_PROTOCOL } from "@talos/adapters";
+import { and, desc, eq, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   authorizedT3Accounts,
   buildRunContext,
@@ -213,7 +213,7 @@ describe("T3 Code orchestration engine module (ADR doug-0137)", () => {
             running: true,
             syncedProviders: [
               {
-                instanceId: "dougbot-opencode-oc1",
+                instanceId: "talos-opencode-oc1",
                 accountId: "oc1",
                 kind: "opencode",
                 driver: "opencode",

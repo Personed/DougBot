@@ -1,4 +1,4 @@
-import { chartColors, type SlideChart, type SlideTheme } from "@dougbot/live";
+import { chartColors, type SlideChart, type SlideTheme } from "@talos/live";
 
 /**
  * A slide's chart (ADR 0196 §2) as plain marks in slide units: rectangles, polygons and lines, and text boxes, the

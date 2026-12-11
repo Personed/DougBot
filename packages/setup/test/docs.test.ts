@@ -23,7 +23,7 @@ test("the guide, the compose file and the ADR say this machine only is the defau
     ]).toEqual([file, false]);
   }
   expect(read("packages/setup/package.json")).not.toContain("Tailscale network by default");
-  expect(read("docs/adr/doug-0044-dougbot-official-repo.md")).toContain(
+  expect(read("docs/adr/doug-0044-talos-official-repo.md")).toContain(
     "## Addendum 2026-12-05: Tailscale is no longer the default",
   );
   expect(read("docs/self-host-convidados.md")).toContain("o padrão é **Só nesta máquina**");

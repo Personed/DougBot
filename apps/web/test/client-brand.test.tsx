@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { setClientProductName } from "@dougbot/i18n/brand";
-import { Logo } from "@dougbot/ui";
+import { setClientProductName } from "@talos/i18n/brand";
+import { Logo } from "@talos/ui";
 import { act, cleanup, render } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, settle } from "./render";
@@ -25,7 +25,7 @@ afterEach(() => {
 const EXAMPLE = { name: "Padaria Aurora", accent: "#C2410C" };
 const styled = () => document.documentElement.style.getPropertyValue("--client-accent");
 const marked = () => document.documentElement.hasAttribute("data-client-accent");
-/** The product's name on top of the sidebar: the brand block's first line ("DougBot" over the workspace's name). */
+/** The product's name on top of the sidebar: the brand block's first line ("TALOS" over the workspace's name). */
 const productLine = () => document.querySelector(".sidebar .vd-wspill .vd-wspill__text b")?.textContent ?? "";
 
 describe("a client's name and color in the web app (ADR doug-0032)", () => {
@@ -45,7 +45,7 @@ describe("a client's name and color in the web app (ADR doug-0032)", () => {
     // And the name reads as the client's, not the build's: the product's name over the workspace's on top of the
     // sidebar (docs/adr/doug-0055-redesign-vidro.md, the workspace switcher).
     expect(productLine()).toStartWith(EXAMPLE.name);
-    expect(productLine()).not.toContain("DougBot");
+    expect(productLine()).not.toContain("TALOS");
   });
 
   test("a server with no client paints no color and keeps the build's name", async () => {
@@ -54,14 +54,14 @@ describe("a client's name and color in the web app (ADR doug-0032)", () => {
     expect(styled()).toBe("");
     // No mark: a nested `[data-theme]` keeps the green of its own theme (doug.css).
     expect(marked()).toBe(false);
-    expect(productLine()).toStartWith("DougBot");
+    expect(productLine()).toStartWith("TALOS");
   });
 });
 
 describe("the signature's markup (ADR doug-0032)", () => {
-  test("with no client it is the identity's own: <b>Doug</b>Bot, not a name split at a space", () => {
+  test("with no client it is the identity's own: <b>TALOS</b>, not a name split at a space", () => {
     const { container } = render(<Logo />);
-    expect(container.querySelector(".ac-logo__word")?.innerHTML).toBe("<b>Doug</b>Bot");
+    expect(container.querySelector(".ac-logo__word")?.innerHTML).toBe("<b>TALOS</b>");
   });
 
   test("a client's name splits at its first space, the first word 800", () => {
@@ -74,7 +74,7 @@ describe("the signature's markup (ADR doug-0032)", () => {
 describe("the signature follows the name (subscribeBrand)", () => {
   test("a Logo on screen redraws when the client's name arrives after it", async () => {
     const { getByRole } = render(<Logo />);
-    expect(getByRole("img").getAttribute("aria-label")).toBe("DougBot");
+    expect(getByRole("img").getAttribute("aria-label")).toBe("TALOS");
     await act(async () => {
       setClientProductName("Café Sol");
       await settle();
@@ -85,6 +85,6 @@ describe("the signature follows the name (subscribeBrand)", () => {
       setClientProductName(null);
       await settle();
     });
-    expect(getByRole("img").getAttribute("aria-label")).toBe("DougBot");
+    expect(getByRole("img").getAttribute("aria-label")).toBe("TALOS");
   });
 });

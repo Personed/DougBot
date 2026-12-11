@@ -1,5 +1,5 @@
 /**
- * DougBot's store bitmaps, written FROM THE CODE of the avatar (`src/brand/dougbot-avatar.js`, the identity's own
+ * TALOS's store bitmaps, written FROM THE CODE of the avatar (`src/brand/talos-avatar.js`, the identity's own
  * drawer): the only images the app ships of its own, because the stores and the launch screen demand bitmaps (the
  * icon in its three appearances, the Android adaptive icon's layers, the native splash and Android's notification
  * glyph). Every screen draws the Doug by code; nothing here is used inside the UI.
@@ -11,7 +11,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { DougBot, svgDoBot } from "../src/brand/bots";
+import { svgDoBot, TALOS } from "../src/brand/bots";
 import { iconSvg, SHIPPED_ICON } from "../src/brand/doug-icons.js";
 import { opaquePng, png } from "./icon-png.mjs";
 
@@ -31,12 +31,12 @@ writeFileSync(join(out, "adaptive-icon-background.png"), opaquePng(iconSvg(SHIPP
 writeFileSync(join(out, "adaptive-icon.png"), png(iconSvg(SHIPPED_ICON, "front"), S));
 writeFileSync(join(out, "adaptive-icon-monochrome.png"), png(iconSvg(SHIPPED_ICON, "mono"), S));
 // The native launch image: Doug's glossy black head with crisp white eyes on transparent background,
-// drawn from the same `DougBot.avatar` code `LaunchSplash` renders at `SPLASH_HEAD` (88 pt) on the
-// Vidro Lima curtain (`#B8FA32`), so native launch and frame 1 match with zero cut.
+// drawn from the same `TALOS.avatar` code `LaunchSplash` renders at `SPLASH_HEAD` (88 pt) on the
+// Vidro Lima curtain (`#fab732`), so native launch and frame 1 match with zero cut.
 writeFileSync(
   join(out, "splash-icon.png"),
   png(
-    DougBot.avatar({
+    TALOS.avatar({
       bot: "doug",
       tamanho: 512,
       peca: false,

@@ -8,10 +8,10 @@ import {
   runsInChannel,
   useApi,
   workingSinceOf,
-} from "@dougbot/client";
-import { artifactRefs } from "@dougbot/client/lib/artifacts";
-import { formatDuration, stepPhrase, toolItemsLive, toolPhrase, waitStep } from "@dougbot/client/lib/work";
-import { Icon } from "@dougbot/ui";
+} from "@talos/client";
+import { artifactRefs } from "@talos/client/lib/artifacts";
+import { formatDuration, stepPhrase, toolItemsLive, toolPhrase, waitStep } from "@talos/client/lib/work";
+import { Icon } from "@talos/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -54,7 +54,7 @@ export function pullRequestsIn(messages: Message[]): { n: number; url: string }[
  */
 export function tidyCommand(text: string): string {
   return text
-    .replace(/(?:\/home|\/root|\/Users)\/[^\s'"`]*?(?=\/dougbot(?:[/\s'"`]|$))/g, "~")
+    .replace(/(?:\/home|\/root|\/Users)\/[^\s'"`]*?(?=\/talos(?:[/\s'"`]|$))/g, "~")
     .replace(/(?:\/home|\/root|\/Users)(?:\/[^\s'"`]+)?/g, "~");
 }
 

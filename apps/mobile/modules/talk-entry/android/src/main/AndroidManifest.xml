@@ -3,7 +3,7 @@
     <!-- The app's own doors (shortcuts, tile, widget). Never exported: only the app, and the system acting on what
          the app published, can open it, so this is the one that may start the voice with no further tap. -->
     <activity
-        android:name="app.dougbot.talkentry.TalkActivity"
+        android:name="app.talos.talkentry.TalkActivity"
         android:exported="false"
         android:excludeFromRecents="true"
         android:launchMode="singleInstance"
@@ -13,7 +13,7 @@
     <!-- The doors any app could knock on (an entry in the app list, the phone's assistant): the voice screen opens
          and waits for a tap. Reached only through the two aliases, both off until the person turns them on. -->
     <activity
-        android:name="app.dougbot.talkentry.TalkAskActivity"
+        android:name="app.talos.talkentry.TalkAskActivity"
         android:exported="false"
         android:excludeFromRecents="true"
         android:launchMode="singleInstance"
@@ -23,8 +23,8 @@
     <!-- Samsung's side key opens an app from the launcher's list. The negative priority keeps this entry behind the
          app's own, which notifications and the system ask for (getLaunchIntentForPackage). -->
     <activity-alias
-        android:name="app.dougbot.talkentry.TalkIcon"
-        android:targetActivity="app.dougbot.talkentry.TalkAskActivity"
+        android:name="app.talos.talkentry.TalkIcon"
+        android:targetActivity="app.talos.talkentry.TalkAskActivity"
         android:enabled="false"
         android:exported="true"
         android:icon="@mipmap/doug_talk_icon"
@@ -36,8 +36,8 @@
     </activity-alias>
 
     <activity-alias
-        android:name="app.dougbot.talkentry.TalkAssistant"
-        android:targetActivity="app.dougbot.talkentry.TalkAskActivity"
+        android:name="app.talos.talkentry.TalkAssistant"
+        android:targetActivity="app.talos.talkentry.TalkAskActivity"
         android:enabled="false"
         android:exported="true"
         android:icon="@mipmap/doug_talk_icon"
@@ -53,7 +53,7 @@
     </activity-alias>
 
     <service
-        android:name="app.dougbot.talkentry.TalkTileService"
+        android:name="app.talos.talkentry.TalkTileService"
         android:exported="true"
         android:icon="@drawable/doug_talk_mic"
         android:label="@string/doug_talk_talk_long"
@@ -64,7 +64,7 @@
     </service>
 
     <receiver
-        android:name="app.dougbot.talkentry.TalkWidgetProvider"
+        android:name="app.talos.talkentry.TalkWidgetProvider"
         android:exported="false"
         android:label="@string/doug_talk_talk_long">
       <intent-filter>

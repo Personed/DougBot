@@ -70,7 +70,7 @@ type PromptApp = (typeof EXPORT_PROMPT_APPS)[number]["app"];
 /**
  * The source cards, the most used apps first, then our own export, agentes.chat's and any other app. Grok Bot and
  * ChatGPT dots answer `EXPORT_PROMPT` on cards of their own. OpenBot has no card: its files are still
- * read, and land on any other app's. agentes.chat, the project DougBot is based on, is a product of its own today
+ * read, and land on any other app's. agentes.chat, the project TALOS is based on, is a product of its own today
  * but writes the same bundle as our export, so its card reads the same file (`bundleOrigin`'s `picked`).
  */
 export const IMPORT_CARDS = [
@@ -123,7 +123,7 @@ const cardOf = (app: string): ImportCard => IMPORT_CARDS.find((c) => c === app) 
 
 /**
  * The card and app name of a bundle (or of what one brought, `imports.sources`). One in our format names its app in
- * `source.ref` ("dougbot:<org>" or legacy "agenteschat:<org>" for our own export, "grok-bot" for a
+ * `source.ref` ("talos:<org>" or legacy "agenteschat:<org>" for our own export, "grok-bot" for a
  * reply to `EXPORT_PROMPT`, "grok-bot:…" for one imported before); `app` is null for an app we don't know.
  *
  * agentes.chat's export and ours are the same file, with nothing in it that tells them apart: `picked`, the card the
@@ -137,11 +137,11 @@ export function bundleOrigin(
   app: string | null;
 } {
   const rawApp = bundle.source.app;
-  const source = IMPORT_SOURCES.find((s) => s === rawApp) ?? (rawApp === "dougbot" ? "agenteschat" : undefined);
+  const source = IMPORT_SOURCES.find((s) => s === rawApp) ?? (rawApp === "talos" ? "agenteschat" : undefined);
   if (!source) return { card: "other", app: null };
   if (
     source !== "agenteschat" ||
-    bundle.source.ref.startsWith("dougbot:") ||
+    bundle.source.ref.startsWith("talos:") ||
     bundle.source.ref.startsWith("agenteschat:")
   ) {
     if (source === "agenteschat" && picked === AGENTES_CHAT_CARD) {

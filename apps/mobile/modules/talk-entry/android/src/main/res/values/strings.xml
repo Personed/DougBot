@@ -3,7 +3,7 @@
   <string name="doug_talk_dictate">Dictate</string>
   <string name="doug_talk_talk_long">Talk to your agent</string>
   <string name="doug_talk_dictate_long">Dictate to your agent</string>
-  <string name="doug_talk_icon_label">DougBot Talk</string>
+  <string name="doug_talk_icon_label">TALOS Talk</string>
   <string name="doug_talk_widget_about">Talk or dictate to your agent in one tap.</string>
   <string name="doug_talk_unlock">Unlock to talk</string>
 </resources>

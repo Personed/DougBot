@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Me, Message } from "@dougbot/client";
-import { keys } from "@dougbot/client";
-import { settingUp } from "@dougbot/client/lib/guards";
-import type { TimelineItem } from "@dougbot/client/lib/timeline";
-import { array, bool, forAll, type Gen, int, mulberry32, pick, record, tuple } from "@dougbot/ui/testing/property";
+import type { ApiClient, Me, Message } from "@talos/client";
+import { keys } from "@talos/client";
+import { settingUp } from "@talos/client/lib/guards";
+import type { TimelineItem } from "@talos/client/lib/timeline";
+import { array, bool, forAll, type Gen, int, mulberry32, pick, record, tuple } from "@talos/ui/testing/property";
 import { QueryClient } from "@tanstack/react-query";
 import { createElement, isValidElement, type ReactNode } from "react";
 import { requireUserIn } from "@/app/guards";

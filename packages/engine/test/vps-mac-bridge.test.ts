@@ -1,11 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import {
-  MAC_AUTOMATION_PROTOCOL,
-  MAC_DESKTOP_PROTOCOL,
-  type MachineRequest,
-  type ServerFrame,
-} from "@dougbot/adapters";
-import { and, desc, eq, schema } from "@dougbot/db";
+import { MAC_AUTOMATION_PROTOCOL, MAC_DESKTOP_PROTOCOL, type MachineRequest, type ServerFrame } from "@talos/adapters";
+import { and, desc, eq, schema } from "@talos/db";
 import {
   BROWSER_SCOPE,
   createBrowserToolSource,

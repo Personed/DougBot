@@ -1,8 +1,8 @@
-import type { ArtifactDetail, LivePresent } from "@dougbot/client";
-import { type LiveRoom, useLivePeers } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
-import type { Peer } from "@dougbot/live/awareness";
-import { richText } from "@dougbot/live/rich";
+import type { ArtifactDetail, LivePresent } from "@talos/client";
+import { type LiveRoom, useLivePeers } from "@talos/client/live";
+import { LOCAL } from "@talos/live";
+import type { Peer } from "@talos/live/awareness";
+import { richText } from "@talos/live/rich";
 import {
   addElement,
   arrange,
@@ -19,7 +19,7 @@ import {
   slideNotes,
   type ThemeId,
   updateElement,
-} from "@dougbot/live/slides";
+} from "@talos/live/slides";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";

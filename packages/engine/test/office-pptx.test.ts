@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { DeckElementData, DeckView, ElementView, SlideView } from "@dougbot/live";
+import type { DeckElementData, DeckView, ElementView, SlideView } from "@talos/live";
 import { readPptx, writePptx } from "../src/office";
 import { zip } from "../src/zip";
 import { DECK_PICTURE, jpeg, packageProblems, partsOf, png, pptxDeck } from "./office-fixtures";

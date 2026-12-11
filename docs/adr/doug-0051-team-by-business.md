@@ -10,7 +10,7 @@ or a support desk does not need a traffic team of nine, and seeing it all at onc
 for. Meanwhile the gallery's six business templates still made small teams of generic agents (Iara, Caio, Ada…) with one
 routine and at most one simple skill each, far below the Doug team, whose agents carry the house's skills.
 
-The owner wants a company to install DougBot and find a team that already works for its business.
+The owner wants a company to install TALOS and find a team that already works for its business.
 
 ## Decision
 

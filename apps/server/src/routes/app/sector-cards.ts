@@ -1,7 +1,7 @@
-import { withoutFinance } from "@dougbot/engine/approval-portal-private";
-import { runBlockAct, type SectorCardDeps, sectorPills, showSectorCard } from "@dougbot/engine/sector-cards/cards";
-import { SECTORS } from "@dougbot/engine/sector-cards/sectors";
 import { createRoute, z } from "@hono/zod-openapi";
+import { withoutFinance } from "@talos/engine/approval-portal-private";
+import { runBlockAct, type SectorCardDeps, sectorPills, showSectorCard } from "@talos/engine/sector-cards/cards";
+import { SECTORS } from "@talos/engine/sector-cards/sectors";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, createAppRouter, errors, json, requireSession, routineConnectorDeps, security } from "./context";
 

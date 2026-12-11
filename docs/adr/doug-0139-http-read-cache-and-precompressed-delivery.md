@@ -24,7 +24,7 @@ At the same time, Mobile 4G Core Web Vitals (CWV) proved highly sensitive to bot
    - Run the organization membership lookup in parallel alongside the workspace parts inside `GET /api/app/organizations/{orgId}/boot`.
 
 3. **Build precompression, boot chunk coalescing, and RAM static middleware (`apps/web/vite-precompress.ts`, `apps/web/vite.config.ts`, `apps/server/src/http/static-assets.ts`, `compress.ts`, `page-lang.ts`):**
-   - Emit `.zst` (level 17) alongside `.br` (level 11) and `.gz` during `@dougbot/web` builds using a bounded 4-worker concurrency pool.
+   - Emit `.zst` (level 17) alongside `.br` (level 11) and `.gz` during `@talos/web` builds using a bounded 4-worker concurrency pool.
    - Coalesce small universal boot modules (`vendor-i18n`, `boot-shared`, `org-shell`) in `apps/web/vite.config.ts` while preserving `includeDependenciesRecursively: false` and zero circular chunk warnings.
    - Replace Hono's per-request static disk handler with `createPrecompressedStatic`: a bounded 32 MiB LRU RAM cache keyed by `mtimeMs:size` with weak `ETag`, `304 Not Modified`, `HEAD`, SPA fallback support, and path-traversal / `.map` protection, while preserving `Vary: Accept-Encoding`.
    - Support dynamic `zstd` encoding (`zstd -> gzip -> identity`) on API JSON responses in `compress.ts` and `read-cache.ts`.

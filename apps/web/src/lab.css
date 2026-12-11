@@ -1,7 +1,7 @@
 /*
  * The lab's shape and its light layer (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26), last of the app's
  * sheets and only under `html[data-shape="lab"]` (the shell sets it; Modo Dev and a personal workspace keep the full
- * look). Its values follow the lab's own sheets (dougbot-079: lab-light.css, page-rail.css): a neutral near-black
+ * look). Its values follow the lab's own sheets (talos-079: lab-light.css, page-rail.css): a neutral near-black
  * ground, flat panes a step lighter, a hairline, no glass blur, no glow, short transitions.
  */
 
@@ -33,19 +33,19 @@ html[data-shape="lab"] [data-theme="dark"] {
   --lab-theirs-border-right: rgba(255, 255, 255, 0.055);
   --lab-theirs-border-bottom: rgba(255, 255, 255, 0.045);
   --lab-theirs-spec: rgba(255, 255, 255, 0.09);
-  --lab-mine: #1f2d16;
-  --lab-mine-rim: rgba(197, 255, 82, 0.09);
+  --lab-mine: #241706;
+  --lab-mine-rim: rgba(245, 158, 11, 0.09);
   --lab-mine-glass: linear-gradient(
     160deg,
-    rgba(168, 255, 52, 0.135) 0%,
-    rgba(126, 210, 32, 0.08) 52%,
-    rgba(92, 164, 20, 0.05) 100%
+    rgba(255, 207, 52, 0.135) 0%,
+    rgba(210, 175, 32, 0.08) 52%,
+    rgba(164, 140, 20, 0.05) 100%
   );
-  --lab-mine-border-top: rgba(210, 252, 128, 0.22);
-  --lab-mine-border-left: rgba(197, 255, 82, 0.13);
-  --lab-mine-border-right: rgba(197, 255, 82, 0.075);
-  --lab-mine-border-bottom: rgba(197, 255, 82, 0.055);
-  --lab-mine-spec: rgba(216, 255, 138, 0.12);
+  --lab-mine-border-top: rgba(252, 211, 128, 0.22);
+  --lab-mine-border-left: rgba(245, 158, 11, 0.13);
+  --lab-mine-border-right: rgba(245, 158, 11, 0.075);
+  --lab-mine-border-bottom: rgba(245, 158, 11, 0.055);
+  --lab-mine-spec: rgba(255, 216, 138, 0.12);
   --lab-widget-bg:
     linear-gradient(160deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.022) 45%, rgba(18, 21, 26, 0.98) 100%),
     #1a1d23;
@@ -61,7 +61,7 @@ html[data-shape="lab"] [data-theme="dark"] {
   --lab-radius: 22px;
   --lab-glass-blur: 18px;
   --lab-ground-art:
-    radial-gradient(640px 420px at 8% 4%, rgba(164, 255, 48, 0.075), transparent 70%),
+    radial-gradient(640px 420px at 8% 4%, rgba(255, 208, 48, 0.075), transparent 70%),
     radial-gradient(680px 520px at 94% 12%, rgba(206, 218, 232, 0.12), transparent 68%),
     radial-gradient(600px 400px at 42% 106%, rgba(176, 190, 206, 0.09), transparent 70%);
   --lab-glass-bg:
@@ -115,8 +115,8 @@ html[data-shape="lab"] [data-theme="dark"] {
     inset 0 1.25px 0 rgba(255, 255, 255, 0.36), inset 0 0 0 1px rgba(255, 255, 255, 0.13),
     0 8px 20px -10px rgba(0, 0, 0, 0.72);
   --lab-lens-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --lab-lime-bg: linear-gradient(160deg, #d8ff72 0%, #a8ff1e 50%, #86e604 100%);
-  --lab-lime-ink: #0c1c00;
+  --lab-lime-bg: linear-gradient(160deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+  --lab-lime-ink: #050505;
   --lab-lime-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
   /* The composer's liquid glass: a clear tint and a top-down sheen on the blur's own layer, its edge drawn in light. */
@@ -148,7 +148,7 @@ html[data-shape="lab"] [data-theme="dark"] {
   --lab-sheen: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.16) 48%, transparent 74%);
   --lab-pointer-spec: rgba(255, 255, 255, 0.11);
   --lab-composer-ready-shadow:
-    inset 0 1px 0 rgba(216, 255, 114, 0.34), inset 0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent),
+    inset 0 1px 0 rgba(255, 200, 114, 0.34), inset 0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent),
     0 16px 36px -18px rgba(0, 0, 0, 0.78);
   --lab-silver: var(--lab-glass-bg);
   --lab-silver-rim: var(--lab-glass-shadow);
@@ -171,12 +171,12 @@ html[data-shape="lab"] [data-theme="light"] {
   --lab-theirs-border-bottom: rgba(168, 182, 198, 0.52);
   --lab-theirs-spec: #ffffff;
   --lab-mine: var(--vd-mine);
-  --lab-mine-rim: rgba(80, 150, 0, 0.08);
+  --lab-mine-rim: rgba(150, 120, 0, 0.08);
   --lab-mine-glass: linear-gradient(155deg, #eefbd6 0%, #dff5b4 54%, #e6f8c4 100%);
   --lab-mine-border-top: #ffffff;
   --lab-mine-border-left: rgba(255, 255, 255, 0.85);
-  --lab-mine-border-right: rgba(92, 160, 20, 0.26);
-  --lab-mine-border-bottom: rgba(80, 150, 0, 0.32);
+  --lab-mine-border-right: rgba(160, 135, 20, 0.26);
+  --lab-mine-border-bottom: rgba(150, 120, 0, 0.32);
   --lab-mine-spec: #ffffff;
   --lab-widget-bg: linear-gradient(165deg, #ffffff 0%, #f7fafd 100%);
   --lab-widget-shadow: inset 0 1.5px 0 #ffffff, 0 12px 28px -18px rgba(24, 36, 48, 0.22);
@@ -188,7 +188,7 @@ html[data-shape="lab"] [data-theme="light"] {
   --lab-top-spec: #ffffff;
   --lab-head-top-spec: #ffffff;
   --lab-ground-art:
-    radial-gradient(640px 420px at 8% 4%, rgba(164, 240, 40, 0.14), transparent 72%),
+    radial-gradient(640px 420px at 8% 4%, rgba(240, 183, 40, 0.14), transparent 72%),
     radial-gradient(680px 520px at 94% 12%, rgba(255, 255, 255, 0.88), transparent 70%),
     radial-gradient(620px 420px at 42% 106%, rgba(190, 206, 222, 0.55), transparent 70%);
   --lab-glass-bg: linear-gradient(
@@ -233,11 +233,11 @@ html[data-shape="lab"] [data-theme="light"] {
     inset 0 1.5px 0 #ffffff, inset 0 0 0 1px rgba(15, 24, 34, 0.085), 0 8px 18px -10px rgba(24, 36, 48, 0.22);
   --lab-lens-hover-shadow:
     inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(15, 24, 34, 0.06), 0 4px 10px -8px rgba(24, 36, 48, 0.14);
-  --lab-lime-bg: linear-gradient(160deg, #d8ff72 0%, #aef92c 52%, #92e808 100%);
-  --lab-lime-ink: #153100;
+  --lab-lime-bg: linear-gradient(160deg, #f59e0b 0%, #d97706 52%, #b45309 100%);
+  --lab-lime-ink: #050505;
   --lab-lime-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(48, 96, 0, 0.22),
-    inset 0 0 0 1px rgba(56, 110, 0, 0.22), 0 4px 12px -6px rgba(24, 48, 0, 0.22);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(96, 80, 0, 0.22),
+    inset 0 0 0 1px rgba(110, 91, 0, 0.22), 0 4px 12px -6px rgba(48, 40, 0, 0.22);
   --lab-composer-bg:
     linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.3) 52%, rgba(255, 255, 255, 0.44) 100%),
     rgba(236, 242, 248, 0.34);
@@ -253,7 +253,7 @@ html[data-shape="lab"] [data-theme="light"] {
   --lab-sheen: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.72) 48%, transparent 74%);
   --lab-pointer-spec: rgba(255, 255, 255, 0.56);
   --lab-composer-ready-shadow:
-    inset 0 1.5px 0 #ffffff, inset 0 0 0 1px rgba(72, 136, 0, 0.34), 0 18px 36px -16px rgba(24, 48, 0, 0.22);
+    inset 0 1.5px 0 #ffffff, inset 0 0 0 1px rgba(136, 109, 0, 0.34), 0 18px 36px -16px rgba(48, 40, 0, 0.22);
 }
 @media (prefers-reduced-transparency: reduce) {
   html[data-shape="lab"],
@@ -2491,7 +2491,7 @@ html[data-shape="lab"] .dm-side__scroll:not([data-scrolling]) {
   }
 }
 
-/* Menus in the lab's shape (dougbot-079 action-menu.css): a 14 corner and 6 around the rows, rows of 32 with a 10 corner
+/* Menus in the lab's shape (talos-079 action-menu.css): a 14 corner and 6 around the rows, rows of 32 with a 10 corner
    (concentric: 14 - 6 + 2), 15/22 words, 16 icons muted, the sheet's ground with one hairline and a short shadow. */
 html[data-shape="lab"] .ac-menu:not(.ac-popover),
 html[data-shape="lab"] .ac-popover:has(> .ac-menu__item, > [role="group"] > .ac-menu__item) {
@@ -2555,7 +2555,7 @@ html[data-shape="lab"] .ac-menu .ac-menu__item:is(:hover, [data-highlighted]) .a
 }
 
 /* Floating cards (popovers: the usage card, pickers, hover cards) and dialogs in the lab's shape, as the lab draws its
-   own (dougbot-079 action-menu.css, primitives.css): the sheet's plain ground instead of the glass, one hairline ring
+   own (talos-079 action-menu.css, primitives.css): the sheet's plain ground instead of the glass, one hairline ring
    and a short shadow, a 14 corner for a card and 20 for a dialog, and room inside (12 in a card, 24 in a dialog) so
    nothing sits against the edge (the owner, 27 November 2026). Menus already follow it (above). */
 html[data-shape="lab"] :is(.ac-popover, .ac-dialog) {

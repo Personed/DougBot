@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n/server";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
+import { serverText } from "@talos/i18n/server";
 import { type AiStatusDeps, orgHasAi } from "./ai-status";
 import { caches } from "./cache";
 import { decodeCursor, encodeCursor } from "./cursor";

@@ -231,7 +231,7 @@ export function workspaceHeadline(n: Pick<AppNotification, "kind" | "latest">) {
   // The Doug Wallet runs low or ran out (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06): `{{credits}}` left.
   if (n.kind === "wallet_credits")
     return n.latest.statusTo === "empty" ? ("wallet.alert.emptyNotice" as const) : ("wallet.alert.lowNotice" as const);
-  // A company asked for DougBot on the installation's page (its owner alone hears it): the company and who asked.
+  // A company asked for TALOS on the installation's page (its owner alone hears it): the company and who asked.
   if (n.kind === "company_request") return "companies.notice.title" as const;
   if (n.kind === "computer_disk_full") return "machines.shared.diskFullNotice" as const;
   if (n.kind === "computer_no_chrome") return "machines.chromeMissingNotice" as const;

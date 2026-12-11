@@ -42,7 +42,7 @@ describe("packaged server node_modules resources", () => {
       unknown
     >;
 
-    const root = mkdtempSync(join(tmpdir(), "dougbot-extra-res-"));
+    const root = mkdtempSync(join(tmpdir(), "talos-extra-res-"));
     try {
       const stage = join(root, "stage");
       const nativeServer = join(stage, "resources/native/server");
@@ -107,9 +107,9 @@ describe("packaged server node_modules resources", () => {
 
     // login-check must run against the packaged app's resources across all 3 OSes, never the pre-pack staging dir.
     expect(yml).not.toMatch(/login-check\.ts[^\n]*apps\/desktop\/resources\/native/);
-    expect(yml).toMatch(/login-check\.ts\s+"\$RES\/bin\/agentes-runner"\s+"\$RES"\s+"\$APP\/Contents\/MacOS\/DougBot"/);
+    expect(yml).toMatch(/login-check\.ts\s+"\$RES\/bin\/agentes-runner"\s+"\$RES"\s+"\$APP\/Contents\/MacOS\/TALOS"/);
     expect(yml).toMatch(
-      /login-check\.ts\s+"\$RES\/bin\/agentes-runner\.exe"\s+"\$RES"[\s\\]+apps\/desktop\/release\/win-unpacked\/DougBot\.exe/,
+      /login-check\.ts\s+"\$RES\/bin\/agentes-runner\.exe"\s+"\$RES"[\s\\]+apps\/desktop\/release\/win-unpacked\/TALOS\.exe/,
     );
     expect(yml).toMatch(
       /login-check\.ts[\s\\]+"\$dir\/squashfs-root\/resources\/bin\/agentes-runner"\s+"\$dir\/squashfs-root\/resources"\s+"\$APPIMAGE"/,
@@ -139,7 +139,7 @@ describe("packaged server node_modules resources", () => {
     }
 
     // Prove directly that with isolated env + --install=disable, Bun cannot mask missing server/node_modules.
-    const root = mkdtempSync(join(tmpdir(), "dougbot-no-bun-cache-"));
+    const root = mkdtempSync(join(tmpdir(), "talos-no-bun-cache-"));
     try {
       const emptyHome = join(root, "home");
       const emptyBun = join(root, "bun");

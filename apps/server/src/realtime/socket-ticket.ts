@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { and, type Database, eq, gt, like, lt, schema } from "@dougbot/db";
-import { sha256 } from "@dougbot/engine/crypto";
+import { and, type Database, eq, gt, like, lt, schema } from "@talos/db";
+import { sha256 } from "@talos/engine/crypto";
 
 /**
  * A one-use ticket for the realtime socket (`/api/ws?orgId=&ticket=`), for the app inside the browser extension's

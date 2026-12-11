@@ -17,14 +17,14 @@ import {
   walletAlert,
   walletPace,
   walletWorthBrl,
-} from "@dougbot/client";
-import { formatShortDate, formatTime } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { formatShortDate, formatTime } from "@talos/client/lib/format";
 import type { TFunction } from "i18next";
 import type { IconName } from "@/ui";
 
 /*
  * Doug Wallet on the phone (docs/adr/doug-0135-doug-wallet.md §9), in words: what the wallet's screen and its card on
- * Uso say, from the view and the shared numbers (`@dougbot/client` `wallet/logic.ts`: the rows, the worth, the pace,
+ * Uso say, from the view and the shared numbers (`@talos/client` `wallet/logic.ts`: the rows, the worth, the pace,
  * the bonus). The words are the web's own `wallet.*`, so the two apps say the same thing. Pure, for the tests.
  */
 

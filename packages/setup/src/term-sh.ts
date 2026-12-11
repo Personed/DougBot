@@ -1,9 +1,9 @@
 /**
- * The DougBot look in POSIX sh, for the two installers: install.sh carries this text between its
+ * The TALOS look in POSIX sh, for the two installers: install.sh carries this text between its
  * `# --- term.sh` lines, and the runner's installer (apps/server/runner/install-script.ts) inlines it. Tests keep
  * both copies equal, and its logo equal to term.ts's in every color depth.
  */
-export const TERM_SH = `# The DougBot look for the POSIX installers, as packages/setup/src/term.ts draws it: plain where a
+export const TERM_SH = `# The TALOS look for the POSIX installers, as packages/setup/src/term.ts draws it: plain where a
 # terminal can't take it (no color with NO_COLOR or TERM=dumb, ASCII marks and no logo on the Linux console), and
 # no line, logo or animation when the output isn't a terminal (cloud-init, CI, the setup reading it). Only
 # function definitions, so a download cut short runs nothing.
@@ -53,9 +53,9 @@ t_style() {
   if [ "$T_DEPTH" != 0 ]; then
     C_BOLD="\${E}[1m" C_DIM="\${E}[2m" C_OK="\${E}[32m" C_WARN="\${E}[33m" C_FAIL="\${E}[31m" C_OFF="\${E}[0m"
     case $T_DEPTH in
-      24) C_ACC="\${E}[38;2;63;127;0m" C_BADGE="\${E}[48;2;156;250;5;38;2;10;10;10m" ;;
-      256) C_ACC="\${E}[38;5;64m" C_BADGE="\${E}[48;5;118;38;5;16m" ;;
-      *) C_ACC="\${E}[32m" C_BADGE="\${E}[102;30m" ;;
+      24) C_ACC="\${E}[38;2;180;83;9m" C_BADGE="\${E}[48;2;217;119;6;38;2;5;5;5m" ;;
+      256) C_ACC="\${E}[38;5;130m" C_BADGE="\${E}[48;5;166;38;5;16m" ;;
+      *) C_ACC="\${E}[33m" C_BADGE="\${E}[103;30m" ;;
     esac
   fi
   T_B=' '
@@ -123,12 +123,12 @@ t_end() {
 # t_intro TITLE: the logo where it fits, then ┌ and the badge, and the line from here on. A log gets the title.
 t_intro() {
   if [ "$T_FRAME" = 0 ]; then
-    printf 'DougBot %s\\n' "$1" >&"$T_FD"
+    printf 'TALOS %s\\n' "$1" >&"$T_FD"
     return 0
   fi
-  if [ "$T_UNI" = 1 ] && [ "$T_COLS" -ge 64 ]; then t_logo; fi
-  t_b=DougBot
-  if [ "$T_DEPTH" != 0 ]; then t_b="$C_BADGE DougBot $C_OFF"; fi
+  if [ "$T_UNI" = 1 ] && [ "$T_COLS" -ge 47 ]; then t_logo; fi
+  t_b=TALOS
+  if [ "$T_DEPTH" != 0 ]; then t_b="$C_BADGE TALOS $C_OFF"; fi
   T_OPEN=1
   t_style
   # The title beside the badge's columns, its wrap under the line.
@@ -141,18 +141,18 @@ t_intro() {
 }
 
 # The logo. The mark: the Doug's head on the 12×12 grid of term.ts's LOGO_MARK, rows of pixels where 0-4 are its
-# greens (deep to light), w its eyes and . nothing. Beside it, "DougBot" in pixels as term.ts's wordLines draws it,
-# "Bot" muted. Two rows of pixels make one line of ▀▄█.
+# bronzes (deep to light), w its eyes and . nothing. Beside it, TALOS in pixels as term.ts's wordLines draws it.
+# Two rows of pixels make one line of ▀▄█.
 t_logo() {
   printf '\\n' >&"$T_FD"
-  set -- .....4343... ....434343.. '▄▄▄▄                    ' '▄▄▄▄         ▄' \\
-    .....434343. ....3232323. '█   █  ▄▄▄  ▄   ▄  ▄▄▄▄ ' '█   █  ▄▄▄  ▄█▄▄' \\
-    ..232323232. .1212121212. '█   █ █   █ █   █ █   █ ' '█▀▀▀▄ █   █  █' \\
-    .21ww21ww21. .12ww12ww12. '█   █ █   █ █   █ █   █ ' '█   █ █   █  █' \\
-    .10ww10ww10. .0101010101. '▀▀▀▀   ▀▀▀   ▀▀▀▀  ▀▀▀█ ' '▀▀▀▀   ▀▀▀    ▀▀' \\
-    .0000000000. ...000000... '                   ▀▀▀' ''
+  set -- '.....4343...' '....434343..' '▄▄▄▄▄  ▄▄▄  ▄      ▄▄▄   ▄▄▄▄' '' \
+    '.....434343.' '....3232323.' '  █   █   █ █     █   █ █' '' \
+    '..232323232.' '.1212121212.' '  █   █▄▄▄█ █     █   █ ▀▄▄▄' '' \
+    '.21ww21ww21.' '.12ww12ww12.' '  █   █   █ █     █   █     █' '' \
+    '.10ww10ww10.' '.0101010101.' '  ▀   ▀   ▀ ▀▀▀▀▀  ▀▀▀  ▀▀▀▀' '' \
+    '.0000000000.' '...000000...' '' ''
   while [ $# -ge 4 ]; do
-    t_top=$1 t_bot=$2 t_doug=$3 t_botw=$4
+    t_top=$1 t_bot=$2 t_word=$3 t_rest=$4
     shift 4
     t_line=''
     while [ -n "$t_top" ]; do
@@ -160,10 +160,10 @@ t_logo() {
       t_line=$t_line$t_c
       t_top=\${t_top#?} t_bot=\${t_bot#?}
     done
-    if [ -n "$t_botw" ]; then
-      printf '  %s%s   %s%s%s%s\\n' "$t_line" "$C_OFF" "$t_doug" "$C_DIM" "$t_botw" "$C_OFF" >&"$T_FD"
+    if [ -n "$t_rest" ]; then
+      printf '  %s%s   %s%s%s%s\\n' "$t_line" "$C_OFF" "$t_word" "$C_DIM" "$t_rest" "$C_OFF" >&"$T_FD"
     else
-      printf '  %s%s   %s\\n' "$t_line" "$C_OFF" "$t_doug" >&"$T_FD"
+      printf '  %s%s   %s\\n' "$t_line" "$C_OFF" "$t_word" >&"$T_FD"
     fi
   done
   printf '\\n' >&"$T_FD"
@@ -204,19 +204,19 @@ t_tone() {
   case $T_DEPTH in
     24)
       case $2 in
-        0) t_n='62;120;0' ;; 1) t_n='100;180;0' ;; 2) t_n='132;228;7' ;; 3) t_n='156;250;5' ;;
-        4) t_n='197;255;82' ;; *) t_n='10;10;10' ;;
+        0) t_n='124;45;18' ;; 1) t_n='180;83;9' ;; 2) t_n='217;119;6' ;; 3) t_n='245;158;11' ;;
+        4) t_n='251;191;36' ;; *) t_n='10;10;10' ;;
       esac
       t_n="$1;2;$t_n"
       ;;
     256)
-      case $2 in 0) t_n=64 ;; 1) t_n=70 ;; 2) t_n=112 ;; 3) t_n=118 ;; 4) t_n=155 ;; *) t_n=16 ;; esac
+      case $2 in 0) t_n=94 ;; 1) t_n=130 ;; 2) t_n=166 ;; 3) t_n=208 ;; 4) t_n=214 ;; *) t_n=16 ;; esac
       t_n="$1;5;$t_n"
       ;;
     *)
-      # Green for the deep tones, bright green for the light ones, black for the eyes.
+      # Yellow for the deep bronze tones, bright yellow for the light ones, black for the eyes.
       case $1$2 in
-        380 | 381) t_n=32 ;; 38w) t_n=30 ;; 38?) t_n=92 ;; 480 | 481) t_n=42 ;; 48w) t_n=40 ;; *) t_n=102 ;;
+        380 | 381) t_n=33 ;; 38w) t_n=30 ;; 38?) t_n=93 ;; 480 | 481) t_n=43 ;; 48w) t_n=40 ;; *) t_n=103 ;;
       esac
       ;;
   esac
@@ -252,7 +252,7 @@ t_run() {
     "$@" >&"$T_FD" 2>&1 </dev/null
     return
   fi
-  T_LOG=$(mktemp "\${T_LOGS:-\${TMPDIR:-/tmp}}/dougbot-log.XXXXXX" 2>/dev/null) || T_LOG=/dev/null
+  T_LOG=$(mktemp "\${T_LOGS:-\${TMPDIR:-/tmp}}/talos-log.XXXXXX" 2>/dev/null) || T_LOG=/dev/null
   t_spin "$$" "$t_label" &
   t_sp=$!
   trap 't_unspin; t_say "$C_FAIL$M_FAIL$C_OFF" "" "\${T_WORD_CANCELED:-Canceled}"; t_end; exit 130' INT TERM HUP

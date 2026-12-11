@@ -8,12 +8,12 @@ import type {
   VaultOverview,
   VaultScope,
   VaultUse,
-} from "@dougbot/client";
-import { useVaultItem } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { MAX_SECRET_BYTES } from "@dougbot/client/lib/secret-box";
-import { canMoveVaultItem } from "@dougbot/client/lib/vault";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client";
+import { useVaultItem } from "@talos/client";
+import { relativeTime } from "@talos/client/lib/format";
+import { MAX_SECRET_BYTES } from "@talos/client/lib/secret-box";
+import { canMoveVaultItem } from "@talos/client/lib/vault";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Button,
   Chip,
@@ -30,7 +30,7 @@ import {
   Segmented,
   SettingNote,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,5 @@
-import type { Credential, EndpointCheck, EndpointStyle } from "@dougbot/client";
-import { useAddCredential, useEndpointModels, useSetEndpointModels } from "@dougbot/client";
+import type { Credential, EndpointCheck, EndpointStyle } from "@talos/client";
+import { useAddCredential, useEndpointModels, useSetEndpointModels } from "@talos/client";
 import {
   CHECK_VIEW,
   CUSTOM_PROVIDER,
@@ -19,7 +19,7 @@ import {
   withListedModels,
   withoutModel,
   withTypedModel,
-} from "@dougbot/client/lib/endpoints";
+} from "@talos/client/lib/endpoints";
 import {
   AffixInput,
   Button,
@@ -36,7 +36,7 @@ import {
   Segmented,
   SettingNote,
   Spinner,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

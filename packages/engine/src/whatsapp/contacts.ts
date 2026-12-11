@@ -1,6 +1,6 @@
-import { bareJid, type WhatsAppMessage } from "@dougbot/adapters";
-import { and, desc, eq, gt, lt, schema, sql } from "@dougbot/db";
-import { type AnswerCard, answerCardsAsText } from "@dougbot/ui/answer/cards";
+import { bareJid, type WhatsAppMessage } from "@talos/adapters";
+import { and, desc, eq, gt, lt, schema, sql } from "@talos/db";
+import { type AnswerCard, answerCardsAsText } from "@talos/ui/answer/cards";
 import type { ArtifactDeps } from "../artifacts";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

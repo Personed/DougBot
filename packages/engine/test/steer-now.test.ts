@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { type ModelRequest, textOf } from "@dougbot/providers";
+import { channelTopic } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { type ModelRequest, textOf } from "@talos/providers";
 import {
   activeRunsIn,
   addChannelMember,
@@ -273,7 +273,7 @@ describe('"Parar e mandar" (steer: "now") and busyMessageMode', () => {
     expect(await runs()).toHaveLength(1);
   });
 
-  test("model brain mid-run steer includes <dougbot_steer> framing in the prompt", async () => {
+  test("model brain mid-run steer includes <talos_steer> framing in the prompt", async () => {
     let threadId = "";
     const slow: ToolSource = {
       name: "slow",

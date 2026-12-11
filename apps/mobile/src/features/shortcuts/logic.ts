@@ -50,12 +50,12 @@ const decode = (s: string) => {
 };
 
 /**
- * `dougbot://talk?org=&agent=&mode=voice|dictate&k=` as the system hands it (also `agenteschat://talk` and `/talk`), or
+ * `talos://talk?org=&agent=&mode=voice|dictate&k=` as the system hands it (also `agenteschat://talk` and `/talk`), or
  * null for any other address. `k` is the proof that a button of this phone made the link. Anything malformed is left
  * out, never guessed.
  */
 export function talkFromUrl(url: string): { ask: TalkAsk; proof: string | null } | null {
-  const match = /^(?:(?:dougbot|agenteschat):\/\/\/?|\/)talk\/?(?:\?([^#]*))?(?:#.*)?$/i.exec(url.trim());
+  const match = /^(?:(?:talos|agenteschat):\/\/\/?|\/)talk\/?(?:\?([^#]*))?(?:#.*)?$/i.exec(url.trim());
   if (!match) return null;
   const q: Record<string, string> = {};
   for (const pair of (match[1] ?? "").split("&")) {
@@ -76,7 +76,7 @@ export function talkUrl(ask: TalkAsk): string {
     ask.agent ? `agent=${encodeURIComponent(ask.agent)}` : null,
     ask.mode ? `mode=${ask.mode}` : null,
   ].filter(Boolean);
-  return q.length ? `dougbot://talk?${q.join("&")}` : "dougbot://talk";
+  return q.length ? `talos://talk?${q.join("&")}` : "talos://talk";
 }
 
 const isAgent = (v: unknown): v is TalkAgent => {

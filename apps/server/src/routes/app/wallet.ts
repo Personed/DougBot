@@ -1,7 +1,7 @@
-import { ZimMediaError } from "@dougbot/adapters";
-import { WALLET_SERVICES } from "@dougbot/engine/wallet/services";
-import { setWalletService, walletHistory, walletView } from "@dougbot/engine/wallet/view";
 import { createRoute, z } from "@hono/zod-openapi";
+import { ZimMediaError } from "@talos/adapters";
+import { WALLET_SERVICES } from "@talos/engine/wallet/services";
+import { setWalletService, walletHistory, walletView } from "@talos/engine/wallet/view";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";

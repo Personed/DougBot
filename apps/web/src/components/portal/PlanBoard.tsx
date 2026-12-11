@@ -1,12 +1,12 @@
-import type { PlanCard, PortalLabel, PortalList, PortalListKind, PortalPlan, PortalWeek } from "@dougbot/client";
+import type { PlanCard, PortalLabel, PortalList, PortalListKind, PortalPlan, PortalWeek } from "@talos/client";
 import {
   useMovePortalCard,
   useMovePortalCardAcross,
   usePortalLists,
   usePortalTasks,
   useSavePortalCard,
-} from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
 import {
   PORTAL_NO_LIST,
   portalCardApprovalReadiness,
@@ -19,8 +19,8 @@ import {
   portalReadyToSend,
   portalTaskWork,
   portalWhen,
-} from "@dougbot/client/lib/portal";
-import { outsideWeek, weekMoveFor } from "@dougbot/client/lib/portal-week";
+} from "@talos/client/lib/portal";
+import { outsideWeek, weekMoveFor } from "@talos/client/lib/portal-week";
 import {
   Button,
   Chip,
@@ -33,7 +33,7 @@ import {
   Menu,
   MenuItem,
   MenuSeparator,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Fragment, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

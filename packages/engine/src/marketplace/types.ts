@@ -1,4 +1,4 @@
-import type { schema } from "@dougbot/db";
+import type { schema } from "@talos/db";
 import type { Agent } from "../agents";
 import type { ScheduleRule } from "../rrule";
 import type { SkillDetail } from "../skills";

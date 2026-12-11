@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Member } from "@dougbot/client";
+import type { Member } from "@talos/client";
 import { cleanup } from "@testing-library/react";
 import { PollCard } from "@/components/blocks/PollCard";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";

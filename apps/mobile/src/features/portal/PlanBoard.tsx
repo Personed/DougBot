@@ -1,7 +1,7 @@
-import type { PlanCard, PortalLabel, PortalList, PortalListKind, PortalPlan } from "@dougbot/client";
-import { keys, useMovePortalCard, usePortalLists, useSavePortalCard } from "@dougbot/client";
-import { portalClientName, portalDayOf, portalOrderAt, portalPlaceAt, portalWhen } from "@dougbot/client/lib/portal";
-import { outsideWeek, type WeekMove, weekMoveFor } from "@dougbot/client/lib/portal-week";
+import type { PlanCard, PortalLabel, PortalList, PortalListKind, PortalPlan } from "@talos/client";
+import { keys, useMovePortalCard, usePortalLists, useSavePortalCard } from "@talos/client";
+import { portalClientName, portalDayOf, portalOrderAt, portalPlaceAt, portalWhen } from "@talos/client/lib/portal";
+import { outsideWeek, type WeekMove, weekMoveFor } from "@talos/client/lib/portal-week";
 import { useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { type ComponentRef, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -603,8 +603,8 @@ function BoardZoomBox({ style, children }: { style: StyleProp<ViewStyle>; childr
 /**
  * The lifted card's or list's crisp green rim (no blurred offscreen boxShadow per frame).
  */
-const GHOST_RIM_DARK = "rgba(156, 250, 5, 0.65)";
-const GHOST_RIM_LIGHT = "rgba(62, 107, 0, 0.5)";
+const GHOST_RIM_DARK = "rgba(217, 119, 6, 0.65)";
+const GHOST_RIM_LIGHT = "rgba(107, 81, 0, 0.5)";
 
 function Gap() {
   return <View style={styles.gap} />;
@@ -1014,12 +1014,12 @@ function RenameField({
       style={[
         styles.renameField,
         field,
-        // The name keeps its own face while it is written (the mockups' `.ed`): Manrope 800, as the list's head.
+        // The name keeps its own face while it is written (the mockups' `.ed`): Space Grotesk 700, as the list's head.
         styles.renameWords,
         {
           color: c.ink,
           backgroundColor: scheme === "dark" ? "rgba(0, 0, 0, 0.35)" : "#FFFFFF",
-          borderColor: "#9CFA05",
+          borderColor: "#D97706",
           boxShadow: scheme === "dark" ? RENAME_GLOW_DARK : RENAME_GLOW_LIGHT,
         },
       ]}
@@ -1028,8 +1028,8 @@ function RenameField({
 }
 
 /** The field being written in glows lime on the dark stage, a lime halo on the light one (the mockups' `.ed`). */
-const RENAME_GLOW_DARK = "0px 0px 14px -4px rgba(156, 250, 5, 0.6)";
-const RENAME_GLOW_LIGHT = "0px 0px 0px 4px rgba(156, 250, 5, 0.2)";
+const RENAME_GLOW_DARK = "0px 0px 14px -4px rgba(217, 119, 6, 0.6)";
+const RENAME_GLOW_LIGHT = "0px 0px 0px 4px rgba(217, 119, 6, 0.2)";
 
 /** "+ Adicionar …": the plus and the words, quiet, as Trello's list foot. */
 function AddLabel({ label }: { label: string }) {
@@ -1576,7 +1576,7 @@ const styles = StyleSheet.create({
   // The name and its days, then the count right after them and the "…" at the end (`.lh`, `.more`'s auto margin).
   listNameHit: { flexShrink: 1, minWidth: 0, paddingVertical: 6 },
   headMore: { marginLeft: "auto" },
-  // The week's name in Manrope 800 and its days small beside it (`.lh`).
+  // The week's name in Space Grotesk 700 and its days small beside it (`.lh`).
   listName: { fontFamily: DB_FONTES.titulo800, fontSize: 14.5, lineHeight: 20, letterSpacing: -0.15 },
   listDates: { fontFamily: DB_FONTES.texto400, fontSize: 11.5, letterSpacing: 0 },
   // The list name's face without its line height: a field's own line keeps the words centered on every platform.

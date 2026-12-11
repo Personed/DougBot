@@ -1,6 +1,6 @@
-import { useLegalFacts } from "@dougbot/client";
-import { headingId, parseMarkdown } from "@dougbot/client/lib/markdown";
-import { Alert, Logo, Select, Skeleton, SkeletonGroup } from "@dougbot/ui";
+import { useLegalFacts } from "@talos/client";
+import { headingId, parseMarkdown } from "@talos/client/lib/markdown";
+import { Alert, Logo, Select, Skeleton, SkeletonGroup } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,7 +37,7 @@ function docSections(source: string): { id: string; heading: string }[] {
 }
 
 /**
- * DougBot's Terms of Use and Privacy Policy (`/termos`, `/privacidade`, and their English addresses `/terms` and
+ * TALOS's Terms of Use and Privacy Policy (`/termos`, `/privacidade`, and their English addresses `/terms` and
  * `/privacy`): public pages and no sign-in needed. The text is the Markdown under `docs/legal/`, so legal review
  * edits the files and not the code (`@/legal/text`). The company's own fields (`LEGAL_*`, `GET /api/app/legal`) are
  * filled in where the server has them, and read `[a preencher]` where it does not, and each paragraph that depends on

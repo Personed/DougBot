@@ -10,7 +10,7 @@
  */
 const { withInfoPlist } = require("expo/config-plugins");
 
-const LOCAL_NETWORK_USE = "To connect to a DougBot server of your own on your home or office network.";
+const LOCAL_NETWORK_USE = "To connect to a TALOS server of your own on your home or office network.";
 
 /** The plist after this plugin (pure): a new object, the input untouched. */
 function withoutDevLauncherKeys(plist, variant) {

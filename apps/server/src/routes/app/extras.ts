@@ -1,30 +1,30 @@
-import type { PushSender, ZimMediaTransport } from "@dougbot/adapters";
-import type { ArtifactDeps } from "@dougbot/engine/artifacts";
-import type { BrowserLive } from "@dougbot/engine/browser/live";
-import type { McpConnect } from "@dougbot/engine/connectors/mcp";
-import type { ContextDeps } from "@dougbot/engine/context/summaries";
-import type { FixedIp } from "@dougbot/engine/fixed-ip";
-import type { ModelGateway } from "@dougbot/engine/gateway";
-import type { GifKey } from "@dougbot/engine/gif-key";
-import type { GitHubAppSettings } from "@dougbot/engine/git/github-app-settings";
-import type { GitProxyDeps } from "@dougbot/engine/git/proxy";
-import type { HouseAi } from "@dougbot/engine/house-ai";
-import type { JevKey } from "@dougbot/engine/jev-key";
-import type { LiveDeps, LiveDocs } from "@dougbot/engine/live/docs";
-import type { LiveVoiceDeps } from "@dougbot/engine/live-voice";
-import type { MeetingDeps } from "@dougbot/engine/meetings";
-import type { MeetingHubDeps } from "@dougbot/engine/meetings-hub";
-import type { ResolveHost } from "@dougbot/engine/net-guard";
-import type { PhoneDeps } from "@dougbot/engine/phone-calls";
-import type { RouterDeps } from "@dougbot/engine/router";
-import type { SandboxDeps } from "@dougbot/engine/sandbox";
-import type { SpeechSettings } from "@dougbot/engine/speech-settings";
-import type { StorageDeps } from "@dougbot/engine/storage";
-import type { StreamBroker } from "@dougbot/engine/streams";
-import type { VideoReviewDeps } from "@dougbot/engine/video-reviews";
-import type { VoiceDeps } from "@dougbot/engine/voice";
-import type { WalletViewDeps } from "@dougbot/engine/wallet/view";
-import type { WhatsAppAgentDeps } from "@dougbot/engine/whatsapp/agent";
+import type { PushSender, ZimMediaTransport } from "@talos/adapters";
+import type { ArtifactDeps } from "@talos/engine/artifacts";
+import type { BrowserLive } from "@talos/engine/browser/live";
+import type { McpConnect } from "@talos/engine/connectors/mcp";
+import type { ContextDeps } from "@talos/engine/context/summaries";
+import type { FixedIp } from "@talos/engine/fixed-ip";
+import type { ModelGateway } from "@talos/engine/gateway";
+import type { GifKey } from "@talos/engine/gif-key";
+import type { GitHubAppSettings } from "@talos/engine/git/github-app-settings";
+import type { GitProxyDeps } from "@talos/engine/git/proxy";
+import type { HouseAi } from "@talos/engine/house-ai";
+import type { JevKey } from "@talos/engine/jev-key";
+import type { LiveDeps, LiveDocs } from "@talos/engine/live/docs";
+import type { LiveVoiceDeps } from "@talos/engine/live-voice";
+import type { MeetingDeps } from "@talos/engine/meetings";
+import type { MeetingHubDeps } from "@talos/engine/meetings-hub";
+import type { ResolveHost } from "@talos/engine/net-guard";
+import type { PhoneDeps } from "@talos/engine/phone-calls";
+import type { RouterDeps } from "@talos/engine/router";
+import type { SandboxDeps } from "@talos/engine/sandbox";
+import type { SpeechSettings } from "@talos/engine/speech-settings";
+import type { StorageDeps } from "@talos/engine/storage";
+import type { StreamBroker } from "@talos/engine/streams";
+import type { VideoReviewDeps } from "@talos/engine/video-reviews";
+import type { VoiceDeps } from "@talos/engine/voice";
+import type { WalletViewDeps } from "@talos/engine/wallet/view";
+import type { WhatsAppAgentDeps } from "@talos/engine/whatsapp/agent";
 import type { GoogleSignIn } from "../google-relay";
 import type { WalletRelayServiceDeps } from "../wallet-relay/kit";
 
@@ -76,10 +76,10 @@ export interface AppExtras {
   /** The installation's Jev key, for its owner's routes (ADR 0073); absent = those routes answer 404. */
   jevKey?: JevKey;
   /** Calls to the Jev relay (docs/adr/doug-0105-jev-courtesy-relay.md): the courtesy week's ticket trade, and on
-   * DougBot's own site the relayed calls to TypeSafe. Absent = the global `fetch`. */
+   * TALOS's own site the relayed calls to TypeSafe. Absent = the global `fetch`. */
   jevRelayFetch?: typeof fetch;
   /**
-   * The installation's GIPHY key, for its owner's routes (ADR 0091, amended 2026-10-31); absent (DougBot's own
+   * The installation's GIPHY key, for its owner's routes (ADR 0091, amended 2026-10-31); absent (TALOS's own
    * servers) = those routes answer 404.
    */
   gifKey?: GifKey;

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { EventEmitter } from "node:events";
 import type { request as httpsRequest } from "node:https";
-import { OutboundAddressError } from "@dougbot/adapters";
+import { OutboundAddressError } from "@talos/adapters";
 import {
   allowPrivateOutbound,
   assertPublicHttpsUrl,

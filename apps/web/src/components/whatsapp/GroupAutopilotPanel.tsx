@@ -6,8 +6,8 @@ import {
   type WhatsAppGroupConfig,
   type WhatsAppGroupSenderPolicy,
   type WhatsAppGroupTriggerMode,
-} from "@dougbot/client";
-import { Button, Dialog, DialogBody, DialogFooter, Field, FormStack, Icon, Input, Select, Textarea } from "@dougbot/ui";
+} from "@talos/client";
+import { Button, Dialog, DialogBody, DialogFooter, Field, FormStack, Icon, Input, Select, Textarea } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useOrg } from "@/components/org-context";

@@ -1,6 +1,6 @@
-import { createMemoryBlobStore, type PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gte, inArray, isNull, ne, schema, sql } from "@dougbot/db";
-import { parseBlockSpec } from "@dougbot/ui/blocks/spec";
+import { createMemoryBlobStore, type PubSub } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, gte, inArray, isNull, ne, schema, sql } from "@talos/db";
+import { parseBlockSpec } from "@talos/ui/blocks/spec";
 import { type ArtifactDeps, createConversationArtifact, filesOfRun } from "./artifacts";
 import { fromApp, runAuthority } from "./authority";
 import { routineBriefOfRun } from "./background";

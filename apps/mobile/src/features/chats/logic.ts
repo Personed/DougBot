@@ -10,12 +10,12 @@ import type {
   PreviewMeta,
   ThreadActor,
   ThreadInfo,
-} from "@dougbot/client";
-import { isRoutineWork } from "@dougbot/client/lib/agent-work";
-import { hiddenAgentIds, hiddenDm } from "@dougbot/client/lib/audience";
-import { dmActivityAt } from "@dougbot/client/lib/recent";
-import type { ServerCheck, ServerProblem } from "@dougbot/client/lib/server";
-import { looksUnread, unreadTotal } from "@dougbot/client/lib/unread";
+} from "@talos/client";
+import { isRoutineWork } from "@talos/client/lib/agent-work";
+import { hiddenAgentIds, hiddenDm } from "@talos/client/lib/audience";
+import { dmActivityAt } from "@talos/client/lib/recent";
+import type { ServerCheck, ServerProblem } from "@talos/client/lib/server";
+import { looksUnread, unreadTotal } from "@talos/client/lib/unread";
 import { previewOf } from "../shared/logic";
 
 /**

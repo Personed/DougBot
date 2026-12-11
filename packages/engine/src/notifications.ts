@@ -1,4 +1,4 @@
-import type { PubSub, ScreenKind } from "@dougbot/adapters";
+import type { PubSub, ScreenKind } from "@talos/adapters";
 import {
   and,
   type Database,
@@ -16,9 +16,9 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import { clipWhole } from "@dougbot/ui/clip";
-import { plainLine } from "@dougbot/ui/markdown";
+} from "@talos/db";
+import { clipWhole } from "@talos/ui/clip";
+import { plainLine } from "@talos/ui/markdown";
 import { decidableBySql } from "./approvals";
 import { blockersOf } from "./block-checks";
 import { NotFoundError, ValidationError } from "./errors";
@@ -266,7 +266,7 @@ export const NOTIFICATION_KINDS = [
    */
   "usage_cap",
   /**
-   * A company asked for DougBot on the installation's public page ("Quero o DougBot na minha empresa"): its owner,
+   * A company asked for TALOS on the installation's public page ("Quero o TALOS na minha empresa"): its owner,
    * waiting, one row per request (`source.companyRequestId`), the company's name in `source.label`, the person's in
    * `latest.title` and their name in `latest.text`. Never the rest of the form. Done once the team moves it on.
    */

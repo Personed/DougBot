@@ -7,10 +7,10 @@ import {
   type RateLimiter,
   type WalletRelayClient,
   type ZimMedia,
-} from "@dougbot/adapters";
-import { type Config, testConfig } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+} from "@talos/adapters";
+import { type Config, testConfig } from "@talos/config";
+import type { Database } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   createDougWallet,
   createLocalKeyWrapper,
@@ -20,7 +20,7 @@ import {
   type WalletCharges,
   type WalletServiceId,
   walletRelayCredentials,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import type { Hono } from "hono";
 import { createLogger } from "../src/logger";
 import { walletRelayRoutes } from "../src/routes/wallet-relay";
@@ -31,7 +31,7 @@ export const RELAY_URL = "https://relay.example/api/wallet-relay/v1";
 export const INSTALLATION_URL = "https://self.example";
 
 export interface WalletRelayPair {
-  /** DougBot's side: the relay's routes on their own, its database, the wallet service in memory and its charges. */
+  /** TALOS's side: the relay's routes on their own, its database, the wallet service in memory and its charges. */
   relay: {
     app: Hono<WalletRelayEnv>;
     db: Database;
@@ -54,7 +54,7 @@ export interface WalletRelayPair {
 }
 
 /**
- * DougBot's wallet relay and an installation that reaches it, in one process (docs/adr/doug-0135-doug-wallet.md), so a
+ * TALOS's wallet relay and an installation that reaches it, in one process (docs/adr/doug-0135-doug-wallet.md), so a
  * service's own tests run its installation client against its relay route: `relay.app` is `walletRelayRoutes` with the
  * fake wallet service behind it, and `installation.client` is a `WalletRelayClient` whose fetch is that app. Each side
  * has its own database (close both, `close()`, in `afterEach`).

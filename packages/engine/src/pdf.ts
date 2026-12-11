@@ -7,7 +7,7 @@ import { parseTrueType, type TrueTypeFont } from "./ttf";
  * Markdown → PDF, in pure TypeScript (no headless browser, no dependency):
  * headings, paragraphs with **bold**, *italic* and `code`, bullet and
  * numbered lists, quotes, code blocks in a monospace font, tables and rules.
- * Uses our brand fonts when their files are there (Onest for text, Martian
+ * Uses our brand fonts when their files are there (Geist for text, JetBrains
  * Mono for code; embedded as subsets, any Unicode they cover), else the PDF
  * standard fonts (Helvetica, Courier) with WinAnsi encoding, which covers
  * Portuguese; characters outside it become "?".
@@ -80,7 +80,7 @@ let brand: Brand | null | undefined;
 /** The brand fonts' files as they are, for drawing SVG pictures (ADR 0196 §8); the ones missing are left out. */
 export function brandFontFiles(): Uint8Array[] {
   const out: Uint8Array[] = [];
-  for (const file of ["Onest-Regular.ttf", "Onest-Bold.ttf", "MartianMono-Regular.ttf"]) {
+  for (const file of ["Geist-Regular.ttf", "Geist-Bold.ttf", "JetBrainsMono-Regular.ttf"]) {
     try {
       out.push(new Uint8Array(readFileSync(fileURLToPath(new URL(`../assets/fonts/${file}`, import.meta.url)))));
     } catch {
@@ -90,7 +90,7 @@ export function brandFontFiles(): Uint8Array[] {
   return out;
 }
 
-/** Onest Regular/Bold and Martian Mono, read once; null when the files aren't there (fallback: standard fonts). */
+/** Geist Regular/Bold and JetBrains Mono, read once; null when the files aren't there (fallback: standard fonts). */
 export function brandFonts(): Brand | null {
   if (brand !== undefined) return brand;
   try {
@@ -100,9 +100,9 @@ export function brandFonts(): Brand | null {
         name,
       );
     brand = {
-      F1: load("Onest-Regular.ttf", "Onest-Regular"),
-      F2: load("Onest-Bold.ttf", "Onest-Bold"),
-      F3: load("MartianMono-Regular.ttf", "MartianMono-Regular"),
+      F1: load("Geist-Regular.ttf", "Geist-Regular"),
+      F2: load("Geist-Bold.ttf", "Geist-Bold"),
+      F3: load("JetBrainsMono-Regular.ttf", "JetBrainsMono-Regular"),
     };
   } catch {
     brand = null;
@@ -524,7 +524,7 @@ function writePdf(pages: string[][], title: string): Uint8Array {
       ),
     );
   }
-  const info = add(`<< /Title (${escapePdfString(title)}) /Producer (DougBot) >>`);
+  const info = add(`<< /Title (${escapePdfString(title)}) /Producer (TALOS) >>`);
   objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
   objects[pagesId - 1] =
     `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;

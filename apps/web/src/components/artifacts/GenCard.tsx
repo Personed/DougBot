@@ -1,5 +1,5 @@
-import { useMediaOverview } from "@dougbot/client";
-import { Button, Icon, Skeleton } from "@dougbot/ui";
+import { useMediaOverview } from "@talos/client";
+import { Button, Icon, Skeleton } from "@talos/ui";
 import {
   bayer,
   DOUG_CELLS,
@@ -17,7 +17,7 @@ import {
   REVEAL_TOTAL_MS,
   revealAt,
   waitProgress,
-} from "@dougbot/ui/gen-reveal";
+} from "@talos/ui/gen-reveal";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

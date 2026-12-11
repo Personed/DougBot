@@ -1,7 +1,7 @@
 /*
  * Page layout of the app's screens, as classes.
  * Only structure and spacing: colors, shapes and type come from tokens and
- * the @dougbot/ui components.
+ * the @talos/ui components.
  */
 html,
 body,
@@ -3999,6 +3999,16 @@ html:not([data-pointer]) .profile-trigger:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.profile-menu .ac-menu__item:not(:has(> .ac-menu__leading > .ac-avatar)) .ac-menu__label {
+  flex-direction: column;
+  align-items: stretch;
+  overflow: visible;
+}
+.profile-menu .ac-menu__item:not(:has(> .ac-menu__leading > .ac-avatar)) .ac-menu__desc {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
 
 /* #channel links in messages: the mention's chip, as a link; archived ones muted and struck through */
 .channel-ref {
@@ -5918,7 +5928,7 @@ html:not([data-pointer]) .catalog-tile:focus-visible {
   inset: -10px;
   z-index: -1;
   border-radius: 22px;
-  background: radial-gradient(closest-side, rgba(156, 250, 5, 0.6), rgba(156, 250, 5, 0));
+  background: radial-gradient(closest-side, rgba(217, 119, 6, 0.6), rgba(217, 119, 6, 0));
   opacity: 0;
 }
 @keyframes cflow-plug {
@@ -16141,7 +16151,7 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
 }
 
 /*
- * Replies on X (docs/adr/doug-0148-x-replies.md): DougBot's mark, a dotted line and X's on top of each step, the two
+ * Replies on X (docs/adr/doug-0148-x-replies.md): TALOS's mark, a dotted line and X's on top of each step, the two
  * steps as numbered dots under them, the agent as one raised row, and step 1's lines as empty rings to follow.
  */
 .xr-join {

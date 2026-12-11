@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { resources } from "@dougbot/i18n";
-import { brandTree } from "@dougbot/i18n/brand";
-import { LOCALES } from "@dougbot/i18n/locale";
-import { checkLocale } from "@dougbot/i18n/testing";
+import { resources } from "@talos/i18n";
+import { brandTree } from "@talos/i18n/brand";
+import { LOCALES } from "@talos/i18n/locale";
+import { checkLocale } from "@talos/i18n/testing";
 import { uncodedCommands } from "../../../packages/i18n/test/command-code";
 import identical from "../../../packages/i18n/test/identical.json";
 import { leaves as entries } from "../../../packages/i18n/test/leaves";

@@ -11,8 +11,8 @@ import { actingFor } from "./audit-chain";
  * - The Governance overview: posture, approval levels, isolation, brakes and the last week's guardrail events.
  */
 
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, rowsOf, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, rowsOf, schema, sql } from "@talos/db";
 import { z } from "zod";
 import { ACCESS_COLUMNS, listsAgentTo, managesAgent } from "./audience";
 import { recordAudit } from "./audit";

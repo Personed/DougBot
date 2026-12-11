@@ -1,6 +1,6 @@
-import type { ComputerDevice } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Icon, Switch } from "@dougbot/ui";
+import type { ComputerDevice } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Icon, Switch } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "../app";

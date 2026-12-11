@@ -75,7 +75,7 @@ switch (command) {
   case "list-apps":
     print({
       ok: true,
-      data: { apps: [{ name: "Mail" }, { name: "DougBot" }, { name: "agentes.chat" }, { name: "Finder" }] },
+      data: { apps: [{ name: "Mail" }, { name: "TALOS" }, { name: "agentes.chat" }, { name: "Finder" }] },
     });
     break;
   case "list-windows":
@@ -84,7 +84,7 @@ switch (command) {
       data: {
         windows: [
           { id: "w-1", title: "Inbox", app: "Mail" },
-          { id: "w-2", title: "Settings · DougBot", app: "DougBot" },
+          { id: "w-2", title: "Settings · TALOS", app: "TALOS" },
         ],
       },
     });

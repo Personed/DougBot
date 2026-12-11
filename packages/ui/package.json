@@ -1,5 +1,5 @@
 {
-  "name": "@dougbot/ui",
+  "name": "@talos/ui",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -34,15 +34,15 @@
     },
     "./message-file": "./src/message-file.ts",
     "./brand/marks": "./src/brand/marks.ts",
-    "./brand/dougbot-time": "./src/brand/dougbot-time.ts",
-    "./brand/dougbot-files": "./src/brand/dougbot-files.ts",
-    "./brand/dougbot-avatar": {
-      "types": "./src/brand/dougbot-avatar.d.ts",
-      "default": "./src/brand/dougbot-avatar.js"
+    "./brand/talos-time": "./src/brand/talos-time.ts",
+    "./brand/talos-files": "./src/brand/talos-files.ts",
+    "./brand/talos-avatar": {
+      "types": "./src/brand/talos-avatar.d.ts",
+      "default": "./src/brand/talos-avatar.js"
     },
-    "./brand/dougbot-avatares": {
-      "types": "./src/brand/dougbot-avatares.d.ts",
-      "default": "./src/brand/dougbot-avatares.js"
+    "./brand/talos-avatares": {
+      "types": "./src/brand/talos-avatares.d.ts",
+      "default": "./src/brand/talos-avatares.js"
     },
     "./brand/bot-kit": "./src/brand/bot-kit.ts",
     "./brand/bot-budget": "./src/brand/bot-budget.ts",
@@ -99,8 +99,8 @@
   },
   "license": "AGPL-3.0-only",
   "dependencies": {
-    "@dougbot/i18n": "workspace:*",
-    "@dougbot/tokens": "workspace:*",
+    "@talos/i18n": "workspace:*",
+    "@talos/tokens": "workspace:*",
     "radix-ui": "^1.8.1",
     "uqr": "0.1.3"
   },

@@ -1,5 +1,5 @@
-import { type Executor, inArray, rowsOf, schema, sql } from "@dougbot/db";
-import { nanoUsdToUsd } from "@dougbot/providers";
+import { type Executor, inArray, rowsOf, schema, sql } from "@talos/db";
+import { nanoUsdToUsd } from "@talos/providers";
 import { emailLocale, emailsByLocale, queueEmail } from "./email";
 import { enqueue } from "./outbox";
 import { ACK_MAX_WORDS, DEFAULT_NEED } from "./router";

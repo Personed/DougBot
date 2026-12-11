@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@talos/adapters";
 import { publishOrgEvent, publishUserEvent } from "../events";
 import type { DashboardRow, WidgetStatus } from "./types";
 

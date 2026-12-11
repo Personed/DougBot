@@ -7,7 +7,7 @@ import type {
   MachineAccount,
   MachineAccountKind,
   PlanUsage,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   type AccountChoice,
   accountAbout,
@@ -19,16 +19,16 @@ import {
   lendable,
   ownSignInLower,
   signInOf,
-} from "@dougbot/client/lib/ai-accounts";
-import { thinksWith } from "@dougbot/client/lib/brain";
-import { type Advanced, advancedDefaults } from "@dougbot/client/lib/brain-advanced";
-import { type ModelRow, modelInput, modelRows } from "@dougbot/client/lib/brain-picker";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { aiChoiceOf, gateRechecks, type PlanChoice, type PlanGate, planOfAccount } from "@dougbot/client/lib/no-ai";
-import { planWord } from "@dougbot/client/lib/plan-usage";
-import { brainPlan } from "@dougbot/client/lib/plans";
-import { AUTO, isAuto, keyLine } from "@dougbot/client/lib/providers";
-import { planState } from "@dougbot/ui/plan-state";
+} from "@talos/client/lib/ai-accounts";
+import { thinksWith } from "@talos/client/lib/brain";
+import { type Advanced, advancedDefaults } from "@talos/client/lib/brain-advanced";
+import { type ModelRow, modelInput, modelRows } from "@talos/client/lib/brain-picker";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { aiChoiceOf, gateRechecks, type PlanChoice, type PlanGate, planOfAccount } from "@talos/client/lib/no-ai";
+import { planWord } from "@talos/client/lib/plan-usage";
+import { brainPlan } from "@talos/client/lib/plans";
+import { AUTO, isAuto, keyLine } from "@talos/client/lib/providers";
+import { planState } from "@talos/ui/plan-state";
 import type { TFunction } from "i18next";
 
 /*

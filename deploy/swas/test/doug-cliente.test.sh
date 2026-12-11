@@ -238,7 +238,7 @@ fi
 confere "doug-cliente é executável" test -x "$SCRIPT"
 
 echo "Modelos"
-# Toda variável do cliente.env.example, menos as do DougBot e as do compose, existe no schema.
+# Toda variável do cliente.env.example, menos as do TALOS e as do compose, existe no schema.
 SCHEMA=$REPO/packages/config/src/schema.ts
 MODELO=$SWAS/cliente.env.example
 desconhecidas=""
@@ -246,7 +246,7 @@ while read -r nome; do
   case $nome in DOUG_* | POSTGRES_PASSWORD) continue ;; esac
   grep -qE "^  $nome: \{" "$SCHEMA" || desconhecidas="$desconhecidas $nome"
 done < <(sed -nE 's/^#? ?([A-Z][A-Z0-9_]+)=.*/\1/p' "$MODELO" | sort -u)
-if [[ -z $desconhecidas ]]; then ok "cliente.env.example só tem variáveis do schema (e as do DougBot/compose)"; else falha "variáveis fora do schema:" "$desconhecidas"; fi
+if [[ -z $desconhecidas ]]; then ok "cliente.env.example só tem variáveis do schema (e as do TALOS/compose)"; else falha "variáveis fora do schema:" "$desconhecidas"; fi
 arquivo_tem_linha "$MODELO" '^DOUG_CLIENT_CODE=' && ok "o modelo tem DOUG_CLIENT_CODE" || falha "o modelo tem DOUG_CLIENT_CODE"
 arquivo_tem_linha "$MODELO" '^DOUG_IMAGE=' && ok "o modelo tem DOUG_IMAGE" || falha "o modelo tem DOUG_IMAGE"
 arquivo_tem_linha "$SWAS/compose.cliente.yml" '^  agentes:' && arquivo_tem_linha "$SWAS/compose.cliente.yml" '^  postgres:' \
@@ -266,7 +266,7 @@ novo_ambiente simulacao
 rodar novo 064 padaria-aurora "Padaria Aurora" --dry-run
 [[ $CODIGO_SAIDA == 0 ]] && ok "--dry-run termina bem" || falha "--dry-run termina bem" "$SAIDA"
 contem "$SAIDA" "[simulação]" && ok "--dry-run diz o que faria" || falha "--dry-run diz o que faria"
-contem "$SAIDA" "padaria-aurora.dougbot.app" && ok "--dry-run mostra o endereço" || falha "--dry-run mostra o endereço"
+contem "$SAIDA" "padaria-aurora.talos.app" && ok "--dry-run mostra o endereço" || falha "--dry-run mostra o endereço"
 [[ ! -e $DOUG_CLIENTES_DIR ]] && ok "--dry-run não cria a raiz dos clientes" || falha "--dry-run não cria a raiz dos clientes"
 [[ ! -e $DOUG_CADDY_DIR/clientes/padaria-aurora.caddy ]] && ok "--dry-run não escreve o arquivo do Caddy" || falha "--dry-run não escreve o arquivo do Caddy"
 ! grep -qE ' up | exec | stop ' "$FAKE_LOG" && ok "--dry-run não sobe nem muda nada no Docker" || falha "--dry-run não sobe nem muda nada no Docker"
@@ -284,7 +284,7 @@ confere "criou dados/files" test -d "$P/dados/files"
 [[ $(stat -c %a "$P/.env") == 600 ]] && ok ".env fica com chmod 600" || falha ".env fica com chmod 600"
 arquivo_contem "$P/.env" "DOUG_CLIENT_CODE=064" && ok ".env tem o código" || falha ".env tem o código"
 arquivo_contem "$P/.env" "DOUG_IMAGE=agentes-zim:doug-abc1234" && ok ".env tem a imagem" || falha ".env tem a imagem"
-arquivo_contem "$P/.env" "PUBLIC_URL=https://padaria-aurora.dougbot.app" && ok ".env tem o PUBLIC_URL do subdomínio" || falha ".env tem o PUBLIC_URL do subdomínio"
+arquivo_contem "$P/.env" "PUBLIC_URL=https://padaria-aurora.talos.app" && ok ".env tem o PUBLIC_URL do subdomínio" || falha ".env tem o PUBLIC_URL do subdomínio"
 arquivo_tem_linha "$P/.env" '^AGENTES_SECRET=segredoB64/mais\+[0-9]+$' && ok "AGENTES_SECRET vem de openssl rand (com / e + intactos)" || falha "AGENTES_SECRET vem de openssl rand"
 arquivo_tem_linha "$P/.env" '^POSTGRES_PASSWORD=segredohex[0-9]+$' && ok "POSTGRES_PASSWORD vem de openssl rand" || falha "POSTGRES_PASSWORD vem de openssl rand"
 arquivo_tem_linha "$P/.env" '^DOUG_HOST_PORT=47100$' && ok "a porta é a primeira livre" || falha "a porta é a primeira livre"
@@ -308,10 +308,10 @@ arquivo_contem "$FAKE_LOG" "-p doug-064" && ok "usa o projeto doug-064" || falha
 arquivo_tem_linha "$FAKE_LOG" '^compose -p doug-064 .* up -d$' && ok "sobe com docker compose -p doug-064 up -d" || falha "sobe com docker compose -p doug-064 up -d"
 arquivo_contem "$FAKE_LOG" "curl -fsS --max-time 5 http://127.0.0.1:47100/api/health" && ok "espera o /api/health da porta do cliente" || falha "espera o /api/health da porta do cliente"
 CADDY=$DOUG_CADDY_DIR/clientes/padaria-aurora.caddy
-arquivo_contem "$CADDY" "padaria-aurora.dougbot.app {" && arquivo_contem "$CADDY" "reverse_proxy 127.0.0.1:47100" \
+arquivo_contem "$CADDY" "padaria-aurora.talos.app {" && arquivo_contem "$CADDY" "reverse_proxy 127.0.0.1:47100" \
   && ok "o arquivo do Caddy aponta o subdomínio para a porta" || falha "o arquivo do Caddy aponta o subdomínio para a porta"
 arquivo_contem "$FAKE_LOG" "caddy reload" && ok "recarrega o Caddy" || falha "recarrega o Caddy"
-contem "$SAIDA" "https://padaria-aurora.dougbot.app/owner#claim=" && ok "mostra o link do dono" || falha "mostra o link do dono"
+contem "$SAIDA" "https://padaria-aurora.talos.app/owner#claim=" && ok "mostra o link do dono" || falha "mostra o link do dono"
 
 echo "novo: recusas"
 tsv_antes=$(cat "$REGISTRO")
@@ -1175,7 +1175,7 @@ unset DOUG_PROXY_CADDYFILE
 DOUG_PROXY_CADDYFILE='/a b' rodar lista
 [[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "DOUG_PROXY_CADDYFILE" && ok "um DOUG_PROXY_CADDYFILE que não é um caminho simples é recusado" || falha "um DOUG_PROXY_CADDYFILE que não é um caminho simples é recusado" "$SAIDA"
 FAKE_ADAPT_CEGO=1 rodar novo 066 loja-lua "Loja Lua" --imagem agentes-zim:doug-abc1234
-[[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "não enxerga loja-lua.dougbot.app" && [[ ! -e $DOUG_PROXY_SITES_DIR/loja-lua.caddy ]] && ! grep -q '^066' "$REGISTRO" && ok "o proxy que não lista o host depois do reload: o arquivo é desfeito e o cliente não é registrado" || falha "o proxy que não lista o host: desfaz e não registra" "$SAIDA"
+[[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "não enxerga loja-lua.talos.app" && [[ ! -e $DOUG_PROXY_SITES_DIR/loja-lua.caddy ]] && ! grep -q '^066' "$REGISTRO" && ok "o proxy que não lista o host depois do reload: o arquivo é desfeito e o cliente não é registrado" || falha "o proxy que não lista o host: desfaz e não registra" "$SAIDA"
 FAKE_ADAPT_FALHA=1 rodar novo 066 loja-lua "Loja Lua" --imagem agentes-zim:doug-abc1234
 [[ $CODIGO_SAIDA != 0 && ! -e $DOUG_PROXY_SITES_DIR/loja-lua.caddy ]] && ! grep -q '^066' "$REGISTRO" && ok "o caddy adapt que falha também desfaz" || falha "o caddy adapt que falha também desfaz" "$SAIDA"
 rodar novo 066 loja-lua "Loja Lua" --imagem agentes-zim:doug-abc1234

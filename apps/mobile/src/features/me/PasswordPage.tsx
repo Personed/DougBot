@@ -1,7 +1,7 @@
-import { keys, useApi, useMe } from "@dougbot/client";
-import { errorCode, errorText, REAUTH_SIGN_IN } from "@dougbot/client/lib/errors";
-import { humanCheckHeaders, withHumanCheck } from "@dougbot/client/lib/human-check";
-import { passwordState } from "@dougbot/client/lib/text";
+import { keys, useApi, useMe } from "@talos/client";
+import { errorCode, errorText, REAUTH_SIGN_IN } from "@talos/client/lib/errors";
+import { humanCheckHeaders, withHumanCheck } from "@talos/client/lib/human-check";
+import { passwordState } from "@talos/client/lib/text";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

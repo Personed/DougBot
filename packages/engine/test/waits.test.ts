@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { RealtimeEvent } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
-import type { FakeReply } from "@dougbot/providers/testing";
+import type { RealtimeEvent } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
+import { systemText } from "@talos/providers";
+import type { FakeReply } from "@talos/providers/testing";
 import {
   answerQuestion,
   BROWSER_SCOPE,

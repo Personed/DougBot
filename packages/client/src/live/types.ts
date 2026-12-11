@@ -1,11 +1,11 @@
-import type { LiveKind } from "@dougbot/live";
-import type { PeerKind } from "@dougbot/live/awareness";
-import type { DeckData, WorkbookData } from "@dougbot/live/office";
-import type { LiveMode } from "@dougbot/live/protocol";
+import type { LiveKind } from "@talos/live";
+import type { PeerKind } from "@talos/live/awareness";
+import type { DeckData, WorkbookData } from "@talos/live/office";
+import type { LiveMode } from "@talos/live/protocol";
 
 /**
  * What the apps share about live files (ADR 0196): spreadsheets, presentations and canvases people and agents edit
- * together. The document itself is `@dougbot/live`'s; these are the shapes of the routes around it
+ * together. The document itself is `@talos/live`'s; these are the shapes of the routes around it
  * (`apps/server/src/routes/app/live.ts`) and of the apps' own connection to it.
  */
 
@@ -217,7 +217,7 @@ const LIVE_KIND_NAMES: readonly string[] = [
   "document",
 ] satisfies readonly LiveKind[];
 
-/** Whether an artifact kind is a live file's (`isLiveKind` of `@dougbot/live`, without importing its code). */
+/** Whether an artifact kind is a live file's (`isLiveKind` of `@talos/live`, without importing its code). */
 export const isLiveFileKind = (kind: unknown): kind is LiveKind =>
   typeof kind === "string" && LIVE_KIND_NAMES.includes(kind);
 

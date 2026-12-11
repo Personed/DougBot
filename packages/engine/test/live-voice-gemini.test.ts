@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   GEMINI_LIVE_MODEL,
   GEMINI_LIVE_URL,
   geminiVoiceCost,
   geminiVoiceFor,
   isGeminiVoice,
-} from "@dougbot/providers/live-voice";
+} from "@talos/providers/live-voice";
 import {
   createCredential,
   GEMINI_INPUT_MIME,

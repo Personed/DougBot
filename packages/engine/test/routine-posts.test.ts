@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
+import { eq, schema } from "@talos/db";
+import { type ModelRequest, systemText } from "@talos/providers";
 import { addChannelMember, createAgent, drainOutbox, openDm, runRoutineNow } from "../src";
 import { runAuthorityById } from "../src/authority";
 import { reachNote, reachOf } from "../src/reach";
@@ -94,7 +94,7 @@ test("a routine that posts again in the same place the same day adds to its firs
   expect((await messagesIn(f, f.general.id)).map((m) => m.body)).toEqual([`${said[0]}\n\n${said[1]}`, night]);
 });
 
-test("DougBot: same-day repeat does not fold into a post carrying structured routineReport or proactiveProposals", async () => {
+test("TALOS: same-day repeat does not fold into a post carrying structured routineReport or proactiveProposals", async () => {
   const said = ["Relatório com cards.", "Segunda checagem com propostas.", "Terceira checagem."];
   let n = 0;
   f = await setup({

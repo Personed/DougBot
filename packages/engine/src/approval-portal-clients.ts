@@ -1,9 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
-import type { BlobStore, PortalClientColor, PortalStatus, PortalType } from "@dougbot/adapters";
-import { PORTAL_CLIENT_COLORS, StorageError } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
-import { and, asc, desc, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { isAppLocale, LOCALE_CODES } from "@dougbot/i18n/locale";
+import type { BlobStore, PortalClientColor, PortalStatus, PortalType } from "@talos/adapters";
+import { PORTAL_CLIENT_COLORS, StorageError } from "@talos/adapters";
+import type { Database } from "@talos/db";
+import { and, asc, desc, eq, inArray, isNull, schema, sql } from "@talos/db";
+import { isAppLocale, LOCALE_CODES } from "@talos/i18n/locale";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { rangePart } from "./byte-range";

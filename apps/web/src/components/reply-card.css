@@ -678,7 +678,7 @@ html:not([data-pointer]) .reply-skill-btn:focus-visible {
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
-  background: var(--vd-accent, #c5ff52);
+  background: var(--vd-accent, #f59e0b);
   opacity: 0.35;
 }
 @media (prefers-reduced-motion: no-preference) {

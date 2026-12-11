@@ -67,9 +67,9 @@ first five minutes end on a solved task, with no screen in between.
 - No new route and no new table: the company's extras live in the context, which the person edits in Settings like
   any other.
 
-## Addendum 2026-11-26: the first run, as DougBot's desktop app does it
+## Addendum 2026-11-26: the first run, as TALOS's desktop app does it
 
-**Context.** DougBot is its own product now (docs/adr/doug-0069-dougbot-own-product.md), and the owner wants its first
+**Context.** TALOS is its own product now (docs/adr/doug-0069-talos-own-product.md), and the owner wants its first
 minutes to feel like the desktop app's first run: one screen, the team in a row over a big title ("Monte sua equipe de
 IA."), one short line, one or two choices to tap, dots for what comes after, and the team again with a scribble while
 it opens. The four steps above still read as a form on a rail, with a preview beside it, a horizon and a line from the
@@ -89,7 +89,7 @@ and `first-run.css`) is rebuilt as that first run, keeping only what a workspace
    company, the Doug team whole. The one for its business comes first, marked "Recomendado", six cards and "Ver todos
    os times". One tap makes it (`applyTeamTemplate`); "Pular" keeps the Doug alone and stores `agents`. The trim list
    (who stays, who leaves) is gone from the onboarding: the team page does it.
-4. **Ligue o time**, only while the workspace waits for its first plan (DougBot Cloud), unchanged.
+4. **Ligue o time**, only while the workspace waits for its first plan (TALOS Cloud), unchanged.
 5. **Conecte seu plano.**: the arrival's choices (ADR 0160) and "Conectar depois". A workspace whose agents already
    think never sees it.
 6. **Quem trabalha com você?** (Profissional only), optional, unchanged.

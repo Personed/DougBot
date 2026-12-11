@@ -1,16 +1,16 @@
-import type { InlinePart } from "@dougbot/adapters";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import type { InlinePart } from "@talos/adapters";
+import type { AppLocale } from "@talos/i18n/locale";
 import {
   botDoAgente,
   CORES_LIVRES,
-  DougBot,
-  type DougBotOpcoes,
   FORMAS_LIVRES,
   OLHOS_LIVRES,
-} from "@dougbot/ui/brand/dougbot-time";
-import { initialsOf } from "@dougbot/ui/names";
+  TALOS,
+  type TALOSOpcoes,
+} from "@talos/ui/brand/talos-time";
+import { initialsOf } from "@talos/ui/names";
 
-/** The recipient's language: every language of the app (`@dougbot/i18n/locale`). */
+/** The recipient's language: every language of the app (`@talos/i18n/locale`). */
 export type EmailLocale = AppLocale;
 
 /**
@@ -39,7 +39,7 @@ export type Block =
   | { code: string };
 
 /**
- * Who an agent is, for its bot: what the app draws it from (`botDoAgente` in packages/ui/src/brand/dougbot-time.ts),
+ * Who an agent is, for its bot: what the app draws it from (`botDoAgente` in packages/ui/src/brand/talos-time.ts),
  * so an email shows the bot the app shows. `color`, `eyes` and `accessory` are the look an email queued before the
  * bots kept: none is drawn, and its colour only tells such agents apart.
  */
@@ -102,13 +102,13 @@ export const BOT_SHOWN = { row: 32, scene: 44 } as const;
  * Every bot an email may show (`apps/mobile/scripts/email-art.ts` draws their files): the identity's team, and each
  * free bot by form, colour and eyes, which is all `botDoAgente` ever answers.
  */
-export const EMAIL_BOTS: readonly DougBotOpcoes[] = [
-  ...DougBot.ORDEM.map((bot) => ({ bot })),
+export const EMAIL_BOTS: readonly TALOSOpcoes[] = [
+  ...TALOS.ORDEM.map((bot) => ({ bot })),
   ...FORMAS_LIVRES.flatMap((forma) =>
     CORES_LIVRES.flatMap((cor) => OLHOS_LIVRES.map((olhos) => ({ forma, cor, olhos, sorriso: false }))),
   ),
 ];
-export const botFile = (b: DougBotOpcoes) =>
+export const botFile = (b: TALOSOpcoes) =>
   b.bot
     ? `bot-${b.bot}-${b.bot === "doug" ? DOUG_ART : ART}.png`
     : `bot-${b.forma}-${CORES_LIVRES.indexOf(b.cor as (typeof CORES_LIVRES)[number])}-${b.olhos}-${ART}.png`;
@@ -124,7 +124,7 @@ const botOf = (look: Look) =>
     }),
   );
 /** The team a picture shows when the workspace has no agents yet: the identity's first four, the Doug first. */
-export const ONBOARDING_CREW: readonly Look[] = DougBot.ORDEM.slice(0, 4).map((name) => ({ name }));
+export const ONBOARDING_CREW: readonly Look[] = TALOS.ORDEM.slice(0, 4).map((name) => ({ name }));
 /**
  * The signature (the Doug close up and the name) in ink on a rounded tile of the page's colour: unseen on our light
  * page, and the name still reads where a client darkens the page but not the picture (the Gmail apps, Gmail with other
@@ -136,52 +136,53 @@ export const LOGO_BONE = `doug-logo-bone-${DOUG_ART}.png`;
 export const MARK = `doug-mark-${DOUG_ART}.png`;
 /** Every picture an email may show, as the web app serves them (`apps/web/public/email/`). */
 export const EMAIL_PICTURES = [LOGO_INK, LOGO_BONE, ...EMAIL_BOTS.map(botFile)];
-/** The app's faces, from this server's own `/email/`: Inter for the words, Manrope for the headline. */
+/** The app's faces, from this server's own `/email/`: Geist for the words, Space Grotesk for the headline. */
 const FONTS = [
-  ["Inter", "inter-latin.woff2", "100 900"],
-  ["Manrope", "manrope-latin.woff2", "200 800"],
+  ["Geist", "geist-latin.woff2", "100 900"],
+  ["Space Grotesk", "space-grotesk-latin.woff2", "300 700"],
+  ["JetBrains Mono", "jetbrains-mono-latin.woff2", "100 800"],
 ] as const;
 /** The signature as shown, in px: `name` is the name's size, which the Doug and the space between follow. */
-export const LOGO = { width: 144, height: 36, name: 24, alt: "DougBot" } as const;
+export const LOGO = { width: 144, height: 36, name: 24, alt: "TALOS" } as const;
 
 /**
- * The identity's colours (`packages/ui/src/styles/dougbot-tokens.css`), as the app's kit reads them
+ * The identity's colours (`packages/ui/src/styles/talos-tokens.css`), as the app's kit reads them
  * (`packages/ui/src/styles/doug.css`): the light stage and the dark one. Solid colours only: classic Outlook has no
  * rgba. The green is the Doug's and the main action's alone, the same in both.
  */
 const L = {
-  page: "#f4f6f2",
+  page: "#fafafa",
   card: "#ffffff",
-  border: "#dde0d8",
-  well: "#eef0eb",
-  wellHair: "#dde0d8",
-  ink: "#0a0a0a",
-  text: "#0a0a0a",
-  muted: "#565a52",
-  faint: "#62665e",
-  action: "#9cfa05",
+  border: "#e4e4e7",
+  well: "#f4f4f5",
+  wellHair: "#e4e4e7",
+  ink: "#09090b",
+  text: "#09090b",
+  muted: "#52525b",
+  faint: "#71717a",
+  action: "#d97706",
   /** The main button's three greens, top to bottom (`--db-verde-botao`). */
-  actionTop: "#c5ff52",
-  actionEnd: "#84e407",
-  onAction: "#0a0a0a",
+  actionTop: "#f59e0b",
+  actionEnd: "#b45309",
+  onAction: "#050505",
   warnSoft: "#f6ecd2",
   warn: "#8a5a00",
   danger: "#c4282e",
 };
 const D: typeof L = {
-  page: "#0a0a0a",
-  card: "#121212",
-  border: "#262626",
-  well: "#1a1a1a",
-  wellHair: "#262626",
-  ink: "#ededed",
-  text: "#ededed",
-  muted: "#999999",
-  faint: "#8a8a8a",
-  action: "#9cfa05",
-  actionTop: "#c5ff52",
-  actionEnd: "#84e407",
-  onAction: "#0a0a0a",
+  page: "#050505",
+  card: "#18181b",
+  border: "#27272a",
+  well: "#1f1f23",
+  wellHair: "#27272a",
+  ink: "#fafafa",
+  text: "#fafafa",
+  muted: "#a1a1aa",
+  faint: "#71717a",
+  action: "#d97706",
+  actionTop: "#f59e0b",
+  actionEnd: "#b45309",
+  onAction: "#050505",
   warnSoft: "#2e2410",
   warn: "#f5b544",
   danger: "#f2555a",
@@ -191,10 +192,13 @@ export const LOGO_PAGE = L.page;
 
 /** Japanese, Chinese and Korean fall back to each system's own fonts before the generic one. */
 const SANS =
-  "'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,'Hiragino Sans','PingFang SC','Microsoft YaHei','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+  "'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,'Hiragino Sans','PingFang SC','Microsoft YaHei','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 
-/** The headline's face: the identity's titles are Manrope. */
-const TITLE = `'Manrope',${SANS}`;
+/** The headline's face: the identity's titles are Space Grotesk. */
+const TITLE = `'Space Grotesk',${SANS}`;
+
+/** One-time codes and machine-shaped values use the product's mono face. */
+const MONO = `'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace`;
 
 /**
  * The bottom margin of the card's last block, by what its lowest ink is: the room under that ink then matches the
@@ -304,14 +308,14 @@ const PW = `${P};word-break:break-word`;
 /** `P` for a link button: classic Outlook clips a button whose line height is exact. */
 const PB = `font-family:${SANS};mso-line-height-rule:at-least`;
 /**
- * The app's primary button (`.ac-btn--primary` in `packages/ui/src/styles/doug.css`): its highlight, its darker green
- * bottom edge and the green's light under it. Every client that draws box-shadow reads rgba(); one value serves both
- * themes.
+ * The app's primary button (`.ac-btn--primary` in `packages/ui/src/styles/doug.css`): its highlight, its darker
+ * bronze bottom edge and the bronze light under it. Every client that draws box-shadow reads rgba(); one value serves
+ * both themes.
  */
 const LIFT =
-  "inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(63,102,0,.22),0 1px 2px rgba(10,10,10,.14),0 8px 18px -8px rgba(63,102,0,.55)";
+  "inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(180,83,9,.28),0 1px 2px rgba(9,9,11,.14),0 8px 18px -8px rgba(217,119,6,.45)";
 
-const cidOf = (file: string) => `${file.replace(/\.png$/, "")}@dougbot.app`;
+const cidOf = (file: string) => `${file.replace(/\.png$/, "")}@talos.app`;
 
 /** The pictures one email shows: linked, or attached (only those its HTML names). */
 function pictures(art: EmailArt) {
@@ -342,13 +346,13 @@ function block(b: Block, src: (file: string) => string, last: boolean): string {
     return `<table width="100%" ${T(`margin:0 0 ${gap(4)}px`)}>${b.steps
       .map(
         ([title, text], i) => `<tr>
-<td width="36" valign="top" style="width:36px;padding:0 0 ${under(i, b.steps, 14)}px"><table ${T("")}><tr><td class="num" width="22" height="22" align="center" valign="middle" style="width:22px;height:22px;border:1px solid ${L.border};border-radius:7px;background:${L.card};${P};font-size:13px;line-height:22px;font-weight:600;color:${L.muted}">${i + 1}</td></tr></table></td>
+<td width="36" valign="top" style="width:36px;padding:0 0 ${under(i, b.steps, 14)}px"><table ${T("")}><tr><td class="num" width="22" height="22" align="center" valign="middle" style="width:22px;height:22px;border:1px solid ${L.border};border-radius:6px;background:${L.card};${P};font-size:13px;line-height:22px;font-weight:600;color:${L.muted}">${i + 1}</td></tr></table></td>
 <td valign="top" class="tx" style="padding:0 0 ${under(i, b.steps, 14)}px;${P};font-size:16px;line-height:24px;color:${L.text}"><b class="ink" style="font-weight:600;color:${L.ink}">${esc(title)}</b> ${html(text)}</td>
 </tr>`,
       )
       .join("")}</table>`;
   if ("facts" in b)
-    return `<table width="100%" class="well" ${T(`background:${L.well};border-radius:12px;margin:0 0 ${gap(20, "box")}px`)}><tr><td style="padding:4px 16px">
+    return `<table width="100%" class="well" ${T(`background:${L.well};border-radius:6px;margin:0 0 ${gap(20, "box")}px`)}><tr><td style="padding:4px 16px">
 <table width="100%" ${T("")}>${b.facts
       .map(
         ([label, value], i) => `<tr>
@@ -359,7 +363,7 @@ function block(b: Block, src: (file: string) => string, last: boolean): string {
       .join("")}</table></td></tr></table>`;
   if ("note" in b) {
     const warn = b.tone === "warn";
-    return `<table width="100%" class="${warn ? "warn" : "well"}" ${T(`background:${warn ? L.warnSoft : L.well};border-radius:12px;margin:0 0 ${gap(16, "box")}px`)}><tr>
+    return `<table width="100%" class="${warn ? "warn" : "well"}" ${T(`background:${warn ? L.warnSoft : L.well};border-radius:6px;margin:0 0 ${gap(16, "box")}px`)}><tr>
 <td class="${warn ? "warn-t" : "tx"}" style="padding:14px 16px;${PW};font-size:15px;line-height:22px;color:${warn ? L.warn : L.text}">${html(b.note, warn ? "font-weight:700" : `font-weight:600;color:${L.ink}`)}</td></tr></table>`;
   }
   if ("people" in b)
@@ -372,7 +376,7 @@ function block(b: Block, src: (file: string) => string, last: boolean): string {
 <td width="44" valign="top" style="width:44px;padding:5px 0 ${under(i, b.people, 12)}px">${
           p.agent
             ? `<img src="${esc(src(botOf(p.agent)))}" width="${BOT_SHOWN.row}" height="${BOT_SHOWN.row}" alt="" style="display:block;border:0;outline:none;width:${BOT_SHOWN.row}px;height:${BOT_SHOWN.row}px">`
-            : `<table ${T("")}><tr><td class="avp" width="30" height="30" align="center" valign="middle" style="width:30px;height:30px;border:1px solid ${L.border};border-radius:10px;background:${L.well};color:${L.text};${P};font-size:13px;line-height:30px;font-weight:700">${esc(initialsOf(p.name))}</td></tr></table>`
+            : `<table ${T("")}><tr><td class="avp" width="30" height="30" align="center" valign="middle" style="width:30px;height:30px;border:1px solid ${L.border};border-radius:6px;background:${L.well};color:${L.text};${P};font-size:13px;line-height:30px;font-weight:700">${esc(initialsOf(p.name))}</td></tr></table>`
         }</td>
 <td valign="top" style="padding:0 0 ${under(i, b.people, 12)}px">
 <p class="ink" style="margin:0;${PW};font-size:15px;line-height:20px;font-weight:600;color:${L.ink}">${esc(p.name)}</p><p class="mu" style="margin:0;${PW};font-size:14px;line-height:20px;color:${L.muted}">${html(p.detail)}</p></td>
@@ -381,15 +385,15 @@ function block(b: Block, src: (file: string) => string, last: boolean): string {
       .join("")}</table>`;
   if ("code" in b)
     // Letter spacing trails the last digit too: 8 px more on the left keeps the digits centred.
-    return `<table width="100%" class="well" ${T(`background:${L.well};border-radius:12px;margin:0 0 ${gap(20, "box")}px`)}><tr>
-<td class="ink" align="center" style="padding:16px 16px 16px 24px;${P};font-size:32px;line-height:40px;font-weight:700;letter-spacing:8px;font-variant-numeric:tabular-nums;color:${L.ink};text-align:center">${esc(b.code)}</td></tr></table>`;
+    return `<table width="100%" class="well" ${T(`background:${L.well};border-radius:6px;margin:0 0 ${gap(20, "box")}px`)}><tr>
+<td class="ink" align="center" style="padding:16px 16px 16px 24px;${P};font-size:32px;line-height:40px;font-weight:700;letter-spacing:8px;font-family:${MONO};font-variant-numeric:tabular-nums;color:${L.ink};text-align:center">${esc(b.code)}</td></tr></table>`;
   if ("button" in b) {
     // A link button, clickable everywhere; classic Outlook gets its own spacers, in em at the 15 px label, and draws
     // it square and flat. Its gradient comes only from the colour-scheme blocks in the head: the Gmail apps darken a
     // fill and its label but leave a gradient as drawn, which would put a darkened label on the light design's ink.
     // The border in the fill's colour is unseen in light; Gmail for Android lightens it as a line, so the button keeps
     // an edge on its darkened card. It takes 1 px of the padding: still 48 tall.
-    const btn = `<a class="btn" href="${esc(b.url)}" target="_blank" style="display:inline-block;background-color:${L.action};border:1px solid ${L.action};border-radius:14px;box-shadow:${LIFT};color:${L.onAction};${PB};font-size:15px;line-height:20px;font-weight:600;text-decoration:none;padding:13px 15px;mso-padding-alt:0;text-underline-color:${L.action}"><!--[if mso]><i style="mso-font-width:107%;mso-text-raise:187%" hidden>&emsp;</i><![endif]--><span style="mso-text-raise:93%;color:${L.onAction}">${esc(b.button)}</span><!--[if mso]><i style="mso-font-width:107%" hidden>&emsp;&#8203;</i><![endif]--></a>`;
+    const btn = `<a class="btn" href="${esc(b.url)}" target="_blank" style="display:inline-block;background-color:${L.action};border:1px solid ${L.action};border-radius:6px;box-shadow:${LIFT};color:${L.onAction};${PB};font-size:15px;line-height:20px;font-weight:600;text-decoration:none;padding:13px 15px;mso-padding-alt:0;text-underline-color:${L.action}"><!--[if mso]><i style="mso-font-width:107%;mso-text-raise:187%" hidden>&emsp;</i><![endif]--><span style="mso-text-raise:93%;color:${L.onAction}">${esc(b.button)}</span><!--[if mso]><i style="mso-font-width:107%" hidden>&emsp;&#8203;</i><![endif]--></a>`;
     // Four spaces too: classic Outlook ignores the span's width. The second label has no colour of its own, so the
     // dark rules reach it through the link, and classic Outlook raises it like the button's.
     const also = b.also
@@ -505,7 +509,7 @@ ${logo(LOGO_INK, "logo-ink", "block", L.ink)}
 <!--[if !mso]><!-->${logo(LOGO_BONE, "logo-bone", "none", D.ink)}<!--<![endif]-->
 </a>
 </td></tr>
-<tr><td class="card" style="background:${L.card};border:1px solid ${L.border};border-radius:16px;padding:32px">
+<tr><td class="card" style="background:${L.card};border:1px solid ${L.border};border-radius:8px;padding:32px">
 ${doc.scene ? scene(doc.scene, src) : ""}<h1 class="h1 ink" style="margin:0 0 16px;font-family:${TITLE};mso-line-height-rule:exactly;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-0.02em;color:${L.ink}">${html(doc.headline)}</h1>
 ${body}
 </td></tr>

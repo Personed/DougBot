@@ -2,38 +2,38 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <!-- The Doug (public/favicon.svg, from packages/ui/scripts/dougbot-files.ts); a person's pick swaps it (lib/app-icon.ts).
+    <!-- The Doug (public/favicon.svg, from packages/ui/scripts/talos-files.ts); a person's pick swaps it (lib/app-icon.ts).
          favicon.ico, apple-touch-icon.png and icon-512.png are the same Doug for what can't read an SVG. -->
     <link rel="icon" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- iOS names a home-screen shortcut from this, else from the long <title>. -->
-    <meta name="apple-mobile-web-app-title" content="DougBot" />
+    <meta name="apple-mobile-web-app-title" content="TALOS" />
     <!-- viewport-fit=cover: the layout pads itself with env(safe-area-inset-*); the keyboard resizes the page (composer stays visible). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>DougBot</title>
-    <meta name="description" content="AI agents join the chat as teammates: each with a role, tools, a budget and a person in charge. They work in the open in the channel and ask for your approval before anything sensitive." />
+    <title>TALOS</title>
+    <meta name="description" content="Autonomous WhatsApp Intelligence Engine: AI agents join the conversation as teammates, work in the open and ask for approval before anything sensitive." />
     <!-- Share card (public/og.jpg): the Doug in green glass with the team, rendered in Blender; it keeps what matters in the middle, since some apps crop the sides. -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="DougBot" />
-    <meta property="og:url" content="https://dougbot.app/" />
+    <meta property="og:site_name" content="TALOS" />
+    <meta property="og:url" content="https://talos.app/" />
     <meta property="og:title" content="Your team and your agents, in the same conversation." />
-    <meta property="og:description" content="AI agents join the chat as teammates, work in the open in the channel and ask for your approval before anything sensitive." />
-    <meta property="og:image" content="https://dougbot.app/og.jpg" />
+    <meta property="og:description" content="Autonomous WhatsApp Intelligence Engine: AI agents join the conversation as teammates, work in the open and ask for approval before anything sensitive." />
+    <meta property="og:image" content="https://talos.app/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content="The Doug in green glass at the center of a glowing portal, its team of agents around it, above the name DougBot." />
+    <meta property="og:image:alt" content="The Doug in bronze glass at the center of a glowing portal, its team of agents around it, above the name TALOS." />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Your team and your agents, in the same conversation." />
-    <meta name="twitter:description" content="AI agents join the chat as teammates, work in the open in the channel and ask for your approval before anything sensitive." />
-    <meta name="twitter:image" content="https://dougbot.app/og.jpg" />
-    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="twitter:description" content="Autonomous WhatsApp Intelligence Engine: AI agents join the conversation as teammates, work in the open and ask for approval before anything sensitive." />
+    <meta name="twitter:image" content="https://talos.app/og.jpg" />
+    <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)" />
     <script>
       // Apply the saved or system theme before the first paint (no flash).
       try {
-        // DougBot opens dark unless the person picked light, or the system's ("system").
+        // TALOS opens dark unless the person picked light, or the system's ("system").
         var t = localStorage.getItem("agentes.theme");
         if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         else if (t !== "light") t = "dark";
@@ -104,20 +104,20 @@
         };
         // The words in every language of the app (packages/i18n/src/locale.ts), before any of its files loaded.
         const WORDS = {
-          en: ["DougBot didn't open", "Part of the app didn't load. Check your connection, then reload.", "Reload"],
-          "pt-BR": ["O DougBot não abriu", "Uma parte do app não carregou. Confira a conexão e recarregue.", "Recarregar"],
-          es: ["DougBot no se abrió", "Una parte de la app no cargó. Revisa tu conexión y vuelve a cargar.", "Volver a cargar"],
-          fr: ["DougBot ne s'est pas ouvert", "Une partie de l'app n'a pas chargé. Vérifiez votre connexion, puis rechargez.", "Recharger"],
-          de: ["DougBot hat sich nicht geöffnet", "Ein Teil der App wurde nicht geladen. Prüf deine Verbindung und lade neu.", "Neu laden"],
-          it: ["DougBot non si è aperto", "Una parte dell'app non si è caricata. Controlla la connessione e ricarica.", "Ricarica"],
-          nl: ["DougBot is niet geopend", "Een deel van de app is niet geladen. Controleer je verbinding en laad opnieuw.", "Opnieuw laden"],
-          ja: ["DougBot を開けませんでした", "アプリの一部が読み込まれませんでした。接続を確認して、再読み込みしてください。", "再読み込み"],
-          ko: ["DougBot을 열지 못했어요", "앱 일부를 불러오지 못했어요. 연결을 확인한 뒤 다시 불러오세요.", "다시 불러오기"],
-          "zh-Hans": ["DougBot 未能打开", "应用的部分内容未能加载。请检查网络连接，然后重新加载。", "重新加载"],
-          id: ["DougBot tidak terbuka", "Sebagian aplikasi tidak termuat. Periksa koneksimu, lalu muat ulang.", "Muat ulang"],
-          tr: ["DougBot açılmadı", "Uygulamanın bir kısmı yüklenmedi. Bağlantınızı kontrol edip yeniden yükleyin.", "Yeniden yükle"],
-          pl: ["DougBot się nie otworzył", "Część aplikacji się nie wczytała. Sprawdź połączenie i odśwież.", "Odśwież"],
-          ru: ["DougBot не открылся", "Часть приложения не загрузилась. Проверьте подключение и перезагрузите страницу.", "Перезагрузить"],
+          en: ["TALOS didn't open", "Part of the app didn't load. Check your connection, then reload.", "Reload"],
+          "pt-BR": ["O TALOS não abriu", "Uma parte do app não carregou. Confira a conexão e recarregue.", "Recarregar"],
+          es: ["TALOS no se abrió", "Una parte de la app no cargó. Revisa tu conexión y vuelve a cargar.", "Volver a cargar"],
+          fr: ["TALOS ne s'est pas ouvert", "Une partie de l'app n'a pas chargé. Vérifiez votre connexion, puis rechargez.", "Recharger"],
+          de: ["TALOS hat sich nicht geöffnet", "Ein Teil der App wurde nicht geladen. Prüf deine Verbindung und lade neu.", "Neu laden"],
+          it: ["TALOS non si è aperto", "Una parte dell'app non si è caricata. Controlla la connessione e ricarica.", "Ricarica"],
+          nl: ["TALOS is niet geopend", "Een deel van de app is niet geladen. Controleer je verbinding en laad opnieuw.", "Opnieuw laden"],
+          ja: ["TALOS を開けませんでした", "アプリの一部が読み込まれませんでした。接続を確認して、再読み込みしてください。", "再読み込み"],
+          ko: ["TALOS을 열지 못했어요", "앱 일부를 불러오지 못했어요. 연결을 확인한 뒤 다시 불러오세요.", "다시 불러오기"],
+          "zh-Hans": ["TALOS 未能打开", "应用的部分内容未能加载。请检查网络连接，然后重新加载。", "重新加载"],
+          id: ["TALOS tidak terbuka", "Sebagian aplikasi tidak termuat. Periksa koneksimu, lalu muat ulang.", "Muat ulang"],
+          tr: ["TALOS açılmadı", "Uygulamanın bir kısmı yüklenmedi. Bağlantınızı kontrol edip yeniden yükleyin.", "Yeniden yükle"],
+          pl: ["TALOS się nie otworzył", "Część aplikacji się nie wczytała. Sprawdź połączenie i odśwież.", "Odśwież"],
+          ru: ["TALOS не открылся", "Часть приложения не загрузилась. Проверьте подключение и перезагрузите страницу.", "Перезагрузить"],
         };
         /** "pt-PT" → pt-BR, "zh-TW" → zh-Hans, "in" → id, "es-MX" → es; else null (as `appLocale` does). */
         const known = (tag) => {
@@ -224,12 +224,12 @@
     <style>
       /* Before the app's CSS: the theme's own colour, never white (packages/ui tokens.css --side). */
       html { background: #f6f9fd; }
-      html[data-theme="dark"] { background: #0a0a0a; }
+      html[data-theme="dark"] { background: #050505; }
       /* Only when the app takes long (first open, slow network): the app's own frame, empty, where it is about to be:
          the sidebar, the conversation with its header, messages and composer, and the rail, in the shell's numbers
          (lab.css), the Doug on the workspace's row. It shows after 150 ms, like every skeleton (packages/ui Skeleton),
          and stays over the app until the app draws something of its own, then fades into it (src/lib/boot-cover.ts).
-         The name is in the app's Manrope by its self-hosted family ("Manrope Variable", @fontsource-variable). */
+         The name is in the app's Space Grotesk by its self-hosted family ("Space Grotesk Variable", @fontsource-variable). */
       .boot { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #070807;
         opacity: 1; }
       html[data-theme="light"] .boot { background: #eef0ec; }
@@ -242,7 +242,7 @@
       html .boot__ghost i.boot__space { height: 30px; background: none; animation: none; }
       .boot__find { display: flex; gap: 8px; }
       .boot__ghost .boot__field { flex: 1; height: 40px; border-radius: 20px; }
-      .boot__ghost .boot__plus { width: 40px; height: 40px; border-radius: 50%; background: rgba(156, 250, 5, 0.22); }
+      .boot__ghost .boot__plus { width: 40px; height: 40px; border-radius: 50%; background: rgba(217, 119, 6, 0.22); }
       .boot__ghost .boot__tabs { width: 96px; height: 14px; margin: 10px 4px 14px; }
       .boot__ghost .boot__face { width: 56px; height: 56px; margin: 4px auto 0; border-radius: 16px; }
       .boot__ghost .boot__label { width: 64px; height: 10px; margin: 18px 0 2px; }
@@ -256,17 +256,17 @@
       .boot__ghost .boot__msg--short { height: 42px; width: 34%; }
       .boot__ghost .boot__msg--own { align-self: flex-end; }
       .boot__ghost .boot__composer { height: 56px; margin: 4px 24px 20px; border-radius: 28px;
-        background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(156, 250, 5, 0.18); }
+        background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.18); }
       .boot__rail { margin-left: 2px; align-items: center; gap: 22px; padding: 18px 0; }
       .boot__ghost .boot__rail i { width: 20px; height: 20px; border-radius: 6px; }
       html[data-theme="light"] .boot__ghost i { background: rgba(13, 14, 12, 0.07); }
       html[data-theme="light"] :is(.boot__side, .boot__main, .boot__rail) { background: rgba(255, 255, 255, 0.72); border-color: rgba(13, 14, 12, 0.08); }
       html[data-theme="light"] .boot__head { border-color: rgba(13, 14, 12, 0.07); }
-      html[data-theme="light"] .boot__ghost .boot__plus { background: rgba(110, 180, 0, 0.28); }
+      html[data-theme="light"] .boot__ghost .boot__plus { background: rgba(180, 130, 0, 0.28); }
       /* The Doug and the name on the workspace's row, where the app puts the workspace's logo and name. */
       .boot__doug { position: absolute; top: 30px; left: 30px; display: flex; align-items: center; gap: 8px; }
       .boot__logo { display: block; width: 26px; height: 26px; overflow: visible; }
-      .boot__name { font: 800 17px/1 "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.02em; color: #f2f3ef; }
+      .boot__name { font: 700 17px/1 "Space Grotesk Variable", "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.02em; color: #f2f3ef; }
       html[data-theme="light"] .boot__name { color: #0d0e0c; }
       /* A phone: the conversation alone, edge to edge, the Doug in its header. */
       @media (max-width: 760px) {
@@ -313,7 +313,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <div class="boot" aria-hidden="true"><div class="boot__ghost"><div class="boot__side"><i class="boot__space"></i><div class="boot__find"><i class="boot__field"></i><i class="boot__plus"></i></div><i class="boot__tabs"></i><i class="boot__face"></i><i class="boot__label"></i><i class="boot__row"></i><i class="boot__row"></i></div><div class="boot__main"><div class="boot__head"><i class="boot__hash"></i><i class="boot__title"></i></div><div class="boot__msgs"><i class="boot__msg"></i><i class="boot__msg boot__msg--short boot__msg--own"></i><i class="boot__msg"></i><i class="boot__msg boot__msg--own"></i><i class="boot__msg boot__msg--short"></i><i class="boot__msg boot__msg--own"></i></div><i class="boot__composer"></i></div><div class="boot__rail"><i></i><i></i><i></i><i></i><i></i></div></div><span class="boot__doug"><!-- dougbot:boot --><svg class="boot__logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" overflow="visible" role="img" aria-label="DougBot"><defs><filter id="btf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"/></filter><filter id="btg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="btb" gradientUnits="userSpaceOnUse" cx="38" cy="22" r="62"><stop offset="0" stop-color="#fff" stop-opacity="0.32"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="btc" gradientUnits="userSpaceOnUse" x1="18" y1="10" x2="102" y2="112"><stop offset="0" stop-color="#fff" stop-opacity="0.98"/><stop offset=".28" stop-color="#fff" stop-opacity=".2"/><stop offset=".62" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0.6"/></linearGradient></defs><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" transform="translate(6 15) scale(.9) translate(-10.8 -12.57) scale(1.18)" fill="#9CFA05" opacity=".36" filter="url(#btg)"/><g transform="translate(-10.8 -12.57) scale(1.18)"><defs><linearGradient id="btka" gradientUnits="userSpaceOnUse" x1="30" y1="8" x2="92" y2="116"><stop offset="0" stop-color="#bafc50"/><stop offset=".4" stop-color="#9CFA05"/><stop offset="1" stop-color="#5e9603"/></linearGradient><linearGradient id="btkk" gradientUnits="userSpaceOnUse" x1="28" y1="22" x2="98" y2="112"><stop offset="0" stop-color="#d7fd9b" stop-opacity="0"/><stop offset=".52" stop-color="#d7fd9b" stop-opacity="0"/><stop offset="1" stop-color="#d7fd9b" stop-opacity="0.72"/></linearGradient><clipPath id="btkd"><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z"/></clipPath></defs><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="url(#btka)"/><g clip-path="url(#btkd)"><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="url(#btb)"/><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="none" stroke="url(#btkk)" stroke-width="13" filter="url(#btf)"/><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="none" stroke="url(#btc)" stroke-width="3.4"/></g><rect x="41.1" y="59.2" width="11" height="20.8" rx="5.5" fill="#0A0A0A" transform="rotate(-5 46.6 69.6)"/><rect x="67.7" y="59.2" width="11" height="20.8" rx="5.5" fill="#0A0A0A" transform="rotate(-5 73.2 69.6)"/></g></svg><b class="boot__name">DougBot</b><!-- /dougbot:boot --></span></div>
+    <div class="boot" aria-hidden="true"><div class="boot__ghost"><div class="boot__side"><i class="boot__space"></i><div class="boot__find"><i class="boot__field"></i><i class="boot__plus"></i></div><i class="boot__tabs"></i><i class="boot__face"></i><i class="boot__label"></i><i class="boot__row"></i><i class="boot__row"></i></div><div class="boot__main"><div class="boot__head"><i class="boot__hash"></i><i class="boot__title"></i></div><div class="boot__msgs"><i class="boot__msg"></i><i class="boot__msg boot__msg--short boot__msg--own"></i><i class="boot__msg"></i><i class="boot__msg boot__msg--own"></i><i class="boot__msg boot__msg--short"></i><i class="boot__msg boot__msg--own"></i></div><i class="boot__composer"></i></div><div class="boot__rail"><i></i><i></i><i></i><i></i><i></i></div></div><span class="boot__doug"><!-- talos:boot --><svg class="boot__logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" overflow="visible" role="img" aria-label="TALOS"><defs><filter id="btf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.4"/></filter><filter id="btg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="btb" gradientUnits="userSpaceOnUse" cx="38" cy="22" r="62"><stop offset="0" stop-color="#fff" stop-opacity="0.32"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="btc" gradientUnits="userSpaceOnUse" x1="18" y1="10" x2="102" y2="112"><stop offset="0" stop-color="#fff" stop-opacity="0.98"/><stop offset=".28" stop-color="#fff" stop-opacity=".2"/><stop offset=".62" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0.6"/></linearGradient></defs><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" transform="translate(6 15) scale(.9) translate(-10.8 -12.57) scale(1.18)" fill="#D97706" opacity=".36" filter="url(#btg)"/><g transform="translate(-10.8 -12.57) scale(1.18)"><defs><linearGradient id="btka" gradientUnits="userSpaceOnUse" x1="30" y1="8" x2="92" y2="116"><stop offset="0" stop-color="#e4a051"/><stop offset=".4" stop-color="#D97706"/><stop offset="1" stop-color="#824704"/></linearGradient><linearGradient id="btkk" gradientUnits="userSpaceOnUse" x1="28" y1="22" x2="98" y2="112"><stop offset="0" stop-color="#f0c99b" stop-opacity="0"/><stop offset=".52" stop-color="#f0c99b" stop-opacity="0"/><stop offset="1" stop-color="#f0c99b" stop-opacity="0.72"/></linearGradient><clipPath id="btkd"><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z"/></clipPath></defs><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="url(#btka)"/><g clip-path="url(#btkd)"><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="url(#btb)"/><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="none" stroke="url(#btkk)" stroke-width="13" filter="url(#btf)"/><path d="M24 74C24 92 34 102 52 102H68C86 102 96 92 96 74V52C96 34 86 21.5 70 21C59 20.6 50.5 24.2 45.6 30.2C43.2 33.2 44.6 37.6 48.6 37.8C51.2 37.9 52.9 36.7 54.5 36.3C56.1 35.9 56.9 36.9 56.4 38.4C55 42 50.4 44.1 43.6 44.9C31.8 46.6 24 54.5 24 66Z" fill="none" stroke="url(#btc)" stroke-width="3.4"/></g><rect x="41.1" y="59.2" width="11" height="20.8" rx="5.5" fill="#0A0A0A" transform="rotate(-5 46.6 69.6)"/><rect x="67.7" y="59.2" width="11" height="20.8" rx="5.5" fill="#0A0A0A" transform="rotate(-5 73.2 69.6)"/></g></svg><b class="boot__name">TALOS</b><!-- /talos:boot --></span></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

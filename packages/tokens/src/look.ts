@@ -1,4 +1,4 @@
-/** An agent's look, the allow-list the server keeps too: plain values every platform and `@dougbot/client` share. */
+/** An agent's look, the allow-list the server keeps too: plain values every platform and `@talos/client` share. */
 
 /** The agent symbol's preset colors (sky is the default identity); a custom "#rrggbb" is allowed too. */
 export const AGENT_COLORS = ["sky", "indigo", "violet", "rose", "amber", "green", "teal", "graphite"] as const;
@@ -10,7 +10,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 export const AGENT_EYES = ["round", "dots", "wide", "happy", "sleepy"] as const;
 export type AgentEyes = (typeof AGENT_EYES)[number];
 
-/** Pixel accessories drawn by the agent engine (`ACCESSORIES` in `@dougbot/ui`'s agent engine; same list, "none" first). */
+/** Pixel accessories drawn by the agent engine (`ACCESSORIES` in `@talos/ui`'s agent engine; same list, "none" first). */
 export const AGENT_ACCESSORIES = [
   "none",
   "hat",
@@ -26,7 +26,7 @@ export const AGENT_ACCESSORIES = [
   "scarf",
 ] as const;
 /**
- * What only the DougBot draws (IDENTIDADE.md §6), not the pixel engine: a tie and keys. Allowed beside
+ * What only the TALOS draws (IDENTIDADE.md §6), not the pixel engine: a tie and keys. Allowed beside
  * `AGENT_ACCESSORIES`; the pixel engine draws nothing for them.
  */
 export const AGENT_BOT_ACCESSORIES = ["tie", "keys"] as const;
@@ -34,14 +34,14 @@ export type AgentAccessory = (typeof AGENT_ACCESSORIES)[number] | (typeof AGENT_
 const ALL_ACCESSORIES: readonly AgentAccessory[] = [...AGENT_ACCESSORIES, ...AGENT_BOT_ACCESSORIES];
 
 /**
- * The DougBot's forms (`DougBotForma`). An appearance with a `shape` was picked for the bot: it draws that form, color,
+ * The TALOS's forms (`TALOSForma`). An appearance with a `shape` was picked for the bot: it draws that form, color,
  * eyes and accessory; without one, the bot comes from the agent's trade and name (`botDoAgente`).
  */
 export const AGENT_SHAPES = ["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"] as const;
 export type AgentShape = (typeof AGENT_SHAPES)[number];
 
 /**
- * The avatar kit's free figures (`FiguraLivre` in `@dougbot/ui`'s `dougbot-avatares.js`): a look with one draws that
+ * The avatar kit's free figures (`FiguraLivre` in `@talos/ui`'s `talos-avatares.js`): a look with one draws that
  * figure instead of `shape`'s. The team's six figures are `AGENT_SHAPES` already (the kit draws each form as the figure
  * of its trade), so they are not repeated here.
  */

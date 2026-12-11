@@ -10,17 +10,17 @@ import {
   useLeaveChannel,
   useMuteChannel,
   useRoster,
-} from "@dougbot/client";
-import { WORK_TICK_MS, workLine, workLineText } from "@dougbot/client/lib/agent-work";
-import { listsAgent, opensDetails } from "@dougbot/client/lib/audience";
-import { agentComputer } from "@dougbot/client/lib/channel-machines";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { isConnected, sheetGroups } from "@dougbot/client/lib/member-groups";
-import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@dougbot/client/lib/permissions";
-import { agentMemberLine, agentStatusShort, agentWhyKey, isAgentOff, liveLine } from "@dougbot/client/lib/presence";
-import { picksForMe, replyAloneKey } from "@dougbot/client/lib/routing";
+} from "@talos/client";
+import { WORK_TICK_MS, workLine, workLineText } from "@talos/client/lib/agent-work";
+import { listsAgent, opensDetails } from "@talos/client/lib/audience";
+import { agentComputer } from "@talos/client/lib/channel-machines";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { useHeldWhile } from "@talos/client/lib/hold";
+import { isConnected, sheetGroups } from "@talos/client/lib/member-groups";
+import { can, leavesChannel, makesAgents, managesChannel, setsAutoReply } from "@talos/client/lib/permissions";
+import { agentMemberLine, agentStatusShort, agentWhyKey, isAgentOff, liveLine } from "@talos/client/lib/presence";
+import { picksForMe, replyAloneKey } from "@talos/client/lib/routing";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { Fragment, useState } from "react";

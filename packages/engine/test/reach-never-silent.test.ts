@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { asc, eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   createAgent,
   createAskAgentToolSource,

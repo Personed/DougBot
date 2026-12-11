@@ -1,6 +1,6 @@
-import type { AgentSection, AgentTab, BrainScreen } from "@dougbot/client/lib/agent-edit";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { Button } from "@dougbot/ui";
+import type { AgentSection, AgentTab, BrainScreen } from "@talos/client/lib/agent-edit";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { Button } from "@talos/ui";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,6 +1,6 @@
-import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@dougbot/client/lib/work-area";
-import { operatorListOrgs, operatorOrg, operatorUser } from "@dougbot/engine/operator";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { isWorkAreaAnswer, WORK_AREA_ANSWERS } from "@talos/client/lib/work-area";
+import { operatorListOrgs, operatorOrg, operatorUser } from "@talos/engine/operator";
 import { apiError, errorResponse } from "../http/errors";
 import { iso, json, OrgParams } from "../routes/app/context";
 import type { OperatorDeps } from "./app";

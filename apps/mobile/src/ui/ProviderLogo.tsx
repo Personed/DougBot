@@ -1,4 +1,4 @@
-import type { MarkId } from "@dougbot/ui/brand/marks";
+import type { MarkId } from "@talos/ui/brand/marks";
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";

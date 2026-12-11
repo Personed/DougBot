@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import type { DirectMessage } from "@dougbot/client";
-import { canTalk } from "@dougbot/client/lib/audience";
+import type { DirectMessage } from "@talos/client";
+import { canTalk } from "@talos/client/lib/audience";
 import {
   firstVisitOf,
   introCards,
@@ -13,8 +13,8 @@ import {
   tellsNameStory,
   welcomeOpen,
   welcomesMember,
-} from "@dougbot/client/lib/right-hand";
-import { STICKER_STILL_T, WAVE_SECONDS } from "@dougbot/ui/agent/stickers";
+} from "@talos/client/lib/right-hand";
+import { STICKER_STILL_T, WAVE_SECONDS } from "@talos/ui/agent/stickers";
 import { stickerFrame } from "../../src/agent/sticker";
 import { agentStarters, buildConversations, homeLayout, withRightHand } from "../../src/features/chats/logic";
 import { SETTINGS_SECTIONS } from "../../src/features/settings/logic";

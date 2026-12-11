@@ -16,14 +16,14 @@ test("whisper.cpp runs one subprocess on a WAV recording and reads its text file
     },
   );
   expect(engine).not.toBeNull();
-  const out = await engine?.file({ audio: silentWav(), contentType: "audio/wav", language: "pt", terms: ["DougBot"] });
+  const out = await engine?.file({ audio: silentWav(), contentType: "audio/wav", language: "pt", terms: ["TALOS"] });
   expect(out?.text).toBe("olá do stdout");
   expect(calls).toHaveLength(1);
   expect(calls[0]?.command).toBe("/bin/whisper-cli");
   expect(calls[0]?.args).toContain("/app/data/ggml-tiny.bin");
   expect(calls[0]?.args.slice(calls[0].args.indexOf("-l") + 1, calls[0].args.indexOf("-l") + 2)).toEqual(["auto"]);
   expect(calls[0]?.args).toContain("--prompt");
-  expect(calls[0]?.args).toContain("DougBot");
+  expect(calls[0]?.args).toContain("TALOS");
 });
 
 test("whisper.cpp's real subprocess wiring reads the transcript file", async () => {

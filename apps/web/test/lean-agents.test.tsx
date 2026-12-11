@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -153,6 +153,6 @@ describe("an agent in Claude or Gemini (docs/adr/doug-0158-external-ai-mcp-workf
     await click(within(dialog).getByRole("button", { name: /^Gemini/ }));
     const steps = screen().getByRole("dialog");
     expect(within(steps).getByRole("heading", { name: "Gemini" })).toBeTruthy();
-    expect(steps.textContent).toContain("Use o DougBot para pedir a @ada");
+    expect(steps.textContent).toContain("Use o TALOS para pedir a @ada");
   });
 });

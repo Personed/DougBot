@@ -1,4 +1,4 @@
-import { BROWSER_DEVICE_SIZES, type BrowserViewport, isObject } from "@dougbot/adapters/machine-protocol";
+import { BROWSER_DEVICE_SIZES, type BrowserViewport, isObject } from "@talos/adapters/machine-protocol";
 import type { StreamSocket } from "./browser";
 import { urlCarries } from "./vault";
 

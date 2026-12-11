@@ -18,19 +18,19 @@ function leaves(node: unknown, path = ""): [string, string][] {
  */
 const kept = (path: string) => [...KEPT_KEYS].some((key) => path.endsWith(key));
 
-describe("this instance's name (DougBot)", () => {
+describe("this instance's name (TALOS)", () => {
   test("the product's name becomes ours, as a word", () => {
-    expect(BRAND_NAME).toBe("DougBot");
-    expect(brandText("Welcome to agentes.chat")).toBe("Welcome to DougBot");
-    expect(brandText("agentes.chat is ready. Open agentes.chat.")).toBe("DougBot is ready. Open DougBot.");
-    expect(brandText("o app do agentes.chat, e o agentes.chat Cloud")).toBe("o app do DougBot, e o DougBot Cloud");
-    expect(brandText("agentes.chat's servers (agentes.chat)")).toBe("DougBot's servers (DougBot)");
-    expect(brandText("“agentes.chat”: `agentes.chat`")).toBe("“DougBot”: `DougBot`");
-    expect(brandText("agentes.chat\nagentes.chat")).toBe("DougBot\nDougBot");
+    expect(BRAND_NAME).toBe("TALOS");
+    expect(brandText("Welcome to agentes.chat")).toBe("Welcome to TALOS");
+    expect(brandText("agentes.chat is ready. Open agentes.chat.")).toBe("TALOS is ready. Open TALOS.");
+    expect(brandText("o app do agentes.chat, e o agentes.chat Cloud")).toBe("o app do TALOS, e o TALOS Cloud");
+    expect(brandText("agentes.chat's servers (agentes.chat)")).toBe("TALOS's servers (TALOS)");
+    expect(brandText("“agentes.chat”: `agentes.chat`")).toBe("“TALOS”: `TALOS`");
+    expect(brandText("agentes.chat\nagentes.chat")).toBe("TALOS\nTALOS");
     // The hyphenated name is a word too, and a hyphen that glues a noun on is a word a person reads (`agentes.chat-Server`).
-    expect(brandText("Setting up agentes-chat ({{version}}) ...")).toBe("Setting up DougBot ({{version}}) ...");
-    expect(brandText("{{host}} ist kein agentes.chat-Server.")).toBe("{{host}} ist kein DougBot-Server.");
-    expect(brandText("Di mana agentes.chat-mu?")).toBe("Di mana DougBot-mu?");
+    expect(brandText("Setting up agentes-chat ({{version}}) ...")).toBe("Setting up TALOS ({{version}}) ...");
+    expect(brandText("{{host}} ist kein agentes.chat-Server.")).toBe("{{host}} ist kein TALOS-Server.");
+    expect(brandText("Di mana agentes.chat-mu?")).toBe("Di mana TALOS-mu?");
   });
 
   test("an address stays as written: it has to keep working", () => {
@@ -39,7 +39,7 @@ describe("this instance's name (DougBot)", () => {
       "https://agentes.chat",
       "curl -fsSL https://agentes.chat/install | sh",
       "ping@agentes.chat",
-      "DougBot <ping@agentes.chat>",
+      "TALOS <ping@agentes.chat>",
       "app.agentes.chat",
       "https://app.agentes.chat/api/push-relay/v1",
       "/Applications/agentes.chat.app/Contents/MacOS/agentes-runner",
@@ -49,19 +49,17 @@ describe("this instance's name (DougBot)", () => {
       "notagentes.chat",
     ])
       expect(brandText(address)).toBe(address);
-    expect(brandText("Write to help@agentes.chat about agentes.chat.")).toBe(
-      "Write to help@agentes.chat about DougBot.",
-    );
+    expect(brandText("Write to help@agentes.chat about agentes.chat.")).toBe("Write to help@agentes.chat about TALOS.");
   });
 
   test("a tree of words is renamed whole, and one with nothing to rename comes back as it was", () => {
     const tree = { a: "agentes.chat", b: { c: ["on agentes.chat", 3, null], d: (n: number) => `${n}` }, e: "plain" };
     const out = brandTree(tree);
-    expect(out.a).toBe("DougBot");
-    expect(out.b.c).toEqual(["on DougBot", 3, null]);
+    expect(out.a).toBe("TALOS");
+    expect(out.b.c).toEqual(["on TALOS", 3, null]);
     expect(out.b.d).toBe(tree.b.d);
     expect(out.e).toBe("plain");
-    const same = { a: "DougBot", b: { c: ["https://agentes.chat/install"] } };
+    const same = { a: "TALOS", b: { c: ["https://agentes.chat/install"] } };
     expect(brandTree(same)).toBe(same);
   });
 
@@ -80,11 +78,11 @@ describe("this instance's name (DougBot)", () => {
   });
 
   test("the apps' help and download links stay on this instance's site", () => {
-    expect(BRAND_SITE).toBe("https://dougbot.app");
-    expect(appDocsUrl()).toBe("https://dougbot.app/docs");
-    expect(appDocsUrl("memory")).toBe("https://dougbot.app/docs/memory");
-    expect(appDocsUrl("computers", "folders")).toBe("https://dougbot.app/docs/computers#folders");
-    expect(DOWNLOAD_URL).toBe("https://dougbot.app/download");
+    expect(BRAND_SITE).toBe("https://talos.app");
+    expect(appDocsUrl()).toBe("https://talos.app/docs");
+    expect(appDocsUrl("memory")).toBe("https://talos.app/docs/memory");
+    expect(appDocsUrl("computers", "folders")).toBe("https://talos.app/docs/computers#folders");
+    expect(DOWNLOAD_URL).toBe("https://talos.app/download");
     for (const url of [appDocsUrl("wiki"), DOWNLOAD_URL]) expect(url).not.toContain(UPSTREAM_NAME);
   });
 });
