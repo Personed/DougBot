@@ -22,6 +22,12 @@ test("sync-vertra-deploy-branch publishes only the lean archive tree and is idem
     expect(runSync()).toContain("deploy/vertra-test synced from");
     expect(runSync()).toContain("deploy/vertra-test already matches");
 
+    const firstLine = runGit(
+      ["--git-dir", bare, "rev-list", "--parents", "-n", "1", "deploy/vertra-test"],
+      temp,
+    ).trim();
+    expect(firstLine.split(/\s+/)).toHaveLength(1);
+
     const listing = runGit(["--git-dir", bare, "ls-tree", "-r", "--name-only", "deploy/vertra-test"], temp);
     const files = new Set(listing.split("\n").filter(Boolean));
     expect(files.size).toBeGreaterThan(4000);

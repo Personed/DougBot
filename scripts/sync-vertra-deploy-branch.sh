@@ -30,8 +30,12 @@ source_subject=$(git log -1 --format=%s HEAD)
 tmp=$(mktemp -d)
 worktree=$tmp/tree
 sync_ref="refs/vertra-deploy-sync/$$"
+orphan_branch=
 cleanup() {
   git worktree remove --force "$worktree" >/dev/null 2>&1 || true
+  if [ -n "$orphan_branch" ]; then
+    git branch -D "$orphan_branch" >/dev/null 2>&1 || true
+  fi
   git update-ref -d "$sync_ref" >/dev/null 2>&1 || true
   rm -rf "$tmp"
 }
@@ -65,6 +69,10 @@ if git ls-remote --exit-code "$remote" "refs/heads/$branch" >/dev/null 2>&1; the
   git worktree add --no-checkout --detach "$worktree" "$sync_ref" >/dev/null
 else
   git worktree add --no-checkout --detach "$worktree" HEAD >/dev/null
+  # The workflow checkout is shallow. A first commit parented on its shallow boundary cannot be pushed to an empty
+  # artifact branch, so the first artifact commit starts its own history.
+  orphan_branch="vertra-deploy-sync-$$-$RANDOM"
+  git -C "$worktree" checkout --orphan "$orphan_branch" >/dev/null 2>&1
 fi
 
 find "$worktree" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf -- {} +
