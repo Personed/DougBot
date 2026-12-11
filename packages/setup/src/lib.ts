@@ -19,6 +19,11 @@ import { en } from "./text/en";
 export const INSTALL_URL = "https://talos.app/install";
 /** Every instance serves its own build's compose file there; TALOS's follows main, so it can be ahead of `:latest`. */
 export const COMPOSE_URL = `${INSTALL_URL}/docker-compose.yml`;
+/**
+ * The pre-rebrand install host still serves the same compose while talos.app's public registration and migration
+ * finish (ADR 9009). It is only a bootstrap mirror: the downloaded file itself is the TALOS compose.
+ */
+export const LEGACY_COMPOSE_URL = "https://dougbot.app/install/docker-compose.yml";
 /** `INSTALL_DOCS_URL` in @talos/i18n, as text: this MIT package bundles none of the AGPL workspace. */
 export const GUIDE_URL = "https://talos.app/docs/install-on-a-server";
 export const ISSUES_URL = "https://github.com/TALOSAPP/talos/issues";

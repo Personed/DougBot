@@ -20,11 +20,7 @@ const LIGHT = { fontFamily: DB_FONTES.titulo500, fontWeight: "500" } as const;
  */
 function SignatureName({ name }: { name: string }) {
   if (name === BUILD_NAME) {
-    return (
-      <>
-        <RNText style={BOLD}>TALOS</RNText>
-      </>
-    );
+    return <RNText style={BOLD}>TALOS</RNText>;
   }
   const at = name.indexOf(" ");
   if (at < 0) return <RNText style={BOLD}>{name}</RNText>;

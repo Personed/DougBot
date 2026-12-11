@@ -692,8 +692,8 @@ test("files that change come with a new LOOK_VERSION: desktops that have the loo
   }
   // Changed the look on purpose? Bump LOOK_VERSION and put the new hash here.
   expect({ version: LOOK_VERSION, files: hash.digest("hex").slice(0, 16) }).toEqual({
-    version: 11,
-    files: "7b5fa4e9a640b30a",
+    version: 12,
+    files: "a2a4377925565dd0",
   });
 });
 

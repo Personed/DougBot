@@ -1153,350 +1153,348 @@ export function Composer({
   const sendable = working !== undefined ? ready || stopMode || takeReady : ready || takeReady;
   const micShown = Boolean((dictation && !disabled && !recording) || (hasMic && (!dictation || recording)));
   return (
-    <>
-      <RPopover.Root
-        open={open}
-        onOpenChange={(o) => {
-          if (!o && open) dismiss();
-        }}
-      >
-        <RPopover.Anchor asChild>
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: files dropped anywhere on the card (the attach button is the accessible way), and its empty room is part of the text box, as a mouse sees it */}
-          <div
-            ref={box}
-            className={cx("ac-composer", className)}
-            data-trailing={trailing ? "" : undefined}
-            data-typed={typed || undefined}
-            data-sendable={sendable || undefined}
-            data-mic={micShown || undefined}
-            data-disabled={disabled || undefined}
-            data-dragging={dragging || undefined}
-            data-voice={recording ? rec.phase : undefined}
-            data-esc-layer={recording || attachments ? "" : undefined}
-            onMouseDown={(e) => {
-              if ((e.target as HTMLElement).closest(COMPOSER_CONTROLS)) return;
-              // Keeps the caret where it was.
-              e.preventDefault();
-              ref.current?.focus();
-            }}
-            onDragOver={
-              onFiles
-                ? (e) => {
-                    if (!hasFiles(e) || disabled) return;
-                    e.preventDefault();
-                    setDragging(true);
-                  }
-                : undefined
-            }
-            onDragLeave={
-              onFiles
-                ? (e) => {
-                    if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))
-                      setDragging(false);
-                  }
-                : undefined
-            }
-            onDrop={
-              onFiles
-                ? (e) => {
+    <RPopover.Root
+      open={open}
+      onOpenChange={(o) => {
+        if (!o && open) dismiss();
+      }}
+    >
+      <RPopover.Anchor asChild>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: files dropped anywhere on the card (the attach button is the accessible way), and its empty room is part of the text box, as a mouse sees it */}
+        <div
+          ref={box}
+          className={cx("ac-composer", className)}
+          data-trailing={trailing ? "" : undefined}
+          data-typed={typed || undefined}
+          data-sendable={sendable || undefined}
+          data-mic={micShown || undefined}
+          data-disabled={disabled || undefined}
+          data-dragging={dragging || undefined}
+          data-voice={recording ? rec.phase : undefined}
+          data-esc-layer={recording || attachments ? "" : undefined}
+          onMouseDown={(e) => {
+            if ((e.target as HTMLElement).closest(COMPOSER_CONTROLS)) return;
+            // Keeps the caret where it was.
+            e.preventDefault();
+            ref.current?.focus();
+          }}
+          onDragOver={
+            onFiles
+              ? (e) => {
+                  if (!hasFiles(e) || disabled) return;
+                  e.preventDefault();
+                  setDragging(true);
+                }
+              : undefined
+          }
+          onDragLeave={
+            onFiles
+              ? (e) => {
+                  if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))
                     setDragging(false);
-                    const dropped = files(e.dataTransfer?.files);
-                    if (dropped.length === 0 || disabled) return;
-                    e.preventDefault();
-                    onFiles(dropped);
+                }
+              : undefined
+          }
+          onDrop={
+            onFiles
+              ? (e) => {
+                  setDragging(false);
+                  const dropped = files(e.dataTransfer?.files);
+                  if (dropped.length === 0 || disabled) return;
+                  e.preventDefault();
+                  onFiles(dropped);
+                }
+              : undefined
+          }
+        >
+          {header && <div className="ac-composer__header">{header}</div>}
+          {pills && <div className="ac-composer__pills">{pills}</div>}
+          {(attachments || (voice && recording)) && (
+            <div className="ac-composer__attachments">
+              {voice && recording && take(voice)}
+              {attachments}
+            </div>
+          )}
+          {notice && (
+            <div className="ac-composer__notice" role="alert">
+              {notice}
+            </div>
+          )}
+          <div className="ac-composer__row">
+            <div className="ac-composer__tools">
+              {attachLabel && !plusMenu && (
+                <Button
+                  variant="ghost"
+                  iconOnly
+                  size="sm"
+                  // A round glass + where the clip was; it still attaches.
+                  icon="plus"
+                  className="ac-composer__plus"
+                  aria-label={attachLabel}
+                  onClick={attachClick}
+                  disabled={!attachClick || disabled}
+                />
+              )}
+              {plusMenu && (
+                // The mock's "+" (docs/adr/doug-0055-redesign-vidro.md): attach, emoji (and GIFs and stickers), a
+                // voice message where the microphone dictates; the bar keeps only "+", the text and the microphone.
+                <Menu
+                  side="top"
+                  align="start"
+                  label={plusLabel ?? attachLabel}
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      iconOnly
+                      size="sm"
+                      icon="plus"
+                      className="ac-composer__plus"
+                      aria-label={plusLabel ?? attachLabel ?? ""}
+                      disabled={disabled}
+                    />
                   }
-                : undefined
-            }
-          >
-            {header && <div className="ac-composer__header">{header}</div>}
-            {pills && <div className="ac-composer__pills">{pills}</div>}
-            {(attachments || (voice && recording)) && (
-              <div className="ac-composer__attachments">
-                {voice && recording && take(voice)}
-                {attachments}
-              </div>
-            )}
-            {notice && (
-              <div className="ac-composer__notice" role="alert">
-                {notice}
-              </div>
-            )}
-            <div className="ac-composer__row">
-              <div className="ac-composer__tools">
-                {attachLabel && !plusMenu && (
-                  <Button
-                    variant="ghost"
-                    iconOnly
-                    size="sm"
-                    // A round glass + where the clip was; it still attaches.
-                    icon="plus"
-                    className="ac-composer__plus"
-                    aria-label={attachLabel}
-                    onClick={attachClick}
-                    disabled={!attachClick || disabled}
-                  />
-                )}
-                {plusMenu && (
-                  // The mock's "+" (docs/adr/doug-0055-redesign-vidro.md): attach, emoji (and GIFs and stickers), a
-                  // voice message where the microphone dictates; the bar keeps only "+", the text and the microphone.
-                  <Menu
-                    side="top"
-                    align="start"
-                    label={plusLabel ?? attachLabel}
-                    trigger={
-                      <Button
-                        variant="ghost"
-                        iconOnly
-                        size="sm"
-                        icon="plus"
-                        className="ac-composer__plus"
-                        aria-label={plusLabel ?? attachLabel ?? ""}
-                        disabled={disabled}
-                      />
-                    }
-                  >
-                    {attachLabel && attachClick && (
-                      <MenuItem icon="attach" onSelect={attachClick}>
-                        {attachLabel}
-                      </MenuItem>
-                    )}
-                    {emoji && emojiOn && (
-                      // After the menu has closed: the picker opens over the box, not under the closing menu.
-                      <MenuItem icon="smile" onSelect={() => setTimeout(() => setEmojiOpen(true), 0)}>
-                        {emoji.button}
-                      </MenuItem>
-                    )}
-                    {recordInMenu && voice && (
-                      <MenuItem icon="mic" onSelect={() => rec.begin()}>
-                        {voice.labels.record}
-                      </MenuItem>
-                    )}
-                    {morePlus && (
-                      <>
-                        {((attachLabel && attachClick) || emojiOn || recordInMenu) && <MenuSeparator />}
-                        {plusItems}
-                      </>
-                    )}
-                  </Menu>
-                )}
-                {onFiles && !onAttach && (
-                  <input
-                    ref={fileInput}
-                    type="file"
-                    multiple
-                    hidden
-                    tabIndex={-1}
-                    aria-label={attachLabel}
-                    onChange={(e) => {
-                      const picked = files(e.target.files);
-                      e.target.value = "";
-                      if (picked.length > 0) onFiles(picked);
-                    }}
-                  />
-                )}
-                {emoji &&
-                  emojiOn &&
-                  (() => {
-                    const trigger = plusMenu ? (
-                      <span className="ac-composer__emoji-anchor" aria-hidden="true" />
-                    ) : (
-                      // No "+" to hold it (a box that attaches nothing): its own button, as before.
-                      <Button
-                        variant="ghost"
-                        iconOnly
-                        size="sm"
-                        icon="smile"
-                        aria-label={emoji.button}
-                        onClick={() => {
-                          if (!emojiLoaded) setEmojiOpen(true);
+                >
+                  {attachLabel && attachClick && (
+                    <MenuItem icon="attach" onSelect={attachClick}>
+                      {attachLabel}
+                    </MenuItem>
+                  )}
+                  {emoji && emojiOn && (
+                    // After the menu has closed: the picker opens over the box, not under the closing menu.
+                    <MenuItem icon="smile" onSelect={() => setTimeout(() => setEmojiOpen(true), 0)}>
+                      {emoji.button}
+                    </MenuItem>
+                  )}
+                  {recordInMenu && voice && (
+                    <MenuItem icon="mic" onSelect={() => rec.begin()}>
+                      {voice.labels.record}
+                    </MenuItem>
+                  )}
+                  {morePlus && (
+                    <>
+                      {((attachLabel && attachClick) || emojiOn || recordInMenu) && <MenuSeparator />}
+                      {plusItems}
+                    </>
+                  )}
+                </Menu>
+              )}
+              {onFiles && !onAttach && (
+                <input
+                  ref={fileInput}
+                  type="file"
+                  multiple
+                  hidden
+                  tabIndex={-1}
+                  aria-label={attachLabel}
+                  onChange={(e) => {
+                    const picked = files(e.target.files);
+                    e.target.value = "";
+                    if (picked.length > 0) onFiles(picked);
+                  }}
+                />
+              )}
+              {emoji &&
+                emojiOn &&
+                (() => {
+                  const trigger = plusMenu ? (
+                    <span className="ac-composer__emoji-anchor" aria-hidden="true" />
+                  ) : (
+                    // No "+" to hold it (a box that attaches nothing): its own button, as before.
+                    <Button
+                      variant="ghost"
+                      iconOnly
+                      size="sm"
+                      icon="smile"
+                      aria-label={emoji.button}
+                      onClick={() => {
+                        if (!emojiLoaded) setEmojiOpen(true);
+                      }}
+                    />
+                  );
+                  if (!emojiLoaded) return trigger;
+                  return (
+                    <Suspense fallback={trigger}>
+                      <LazyComposerEmoji
+                        emoji={emoji}
+                        onPick={insertEmoji}
+                        tabs={pickerTabs}
+                        tabLabels={pickerLabels}
+                        open={emojiOpen}
+                        onOpenChange={setEmojiOpen}
+                        onCloseAutoFocus={(e) => {
+                          e.preventDefault();
+                          ref.current?.focus();
                         }}
+                        trigger={trigger}
                       />
-                    );
-                    if (!emojiLoaded) return trigger;
-                    return (
-                      <Suspense fallback={trigger}>
-                        <LazyComposerEmoji
-                          emoji={emoji}
-                          onPick={insertEmoji}
-                          tabs={pickerTabs}
-                          tabLabels={pickerLabels}
-                          open={emojiOpen}
-                          onOpenChange={setEmojiOpen}
-                          onCloseAutoFocus={(e) => {
-                            e.preventDefault();
-                            ref.current?.focus();
-                          }}
-                          trigger={trigger}
-                        />
-                      </Suspense>
-                    );
-                  })()}
-              </div>
-              <div className="ac-composer__text">
-                {textarea}
-                {format && !disabled && (
-                  <FormatBar
-                    labels={format}
-                    onFormat={applyKind}
-                    range={open ? null : selected}
-                    value={value}
-                    field={ref}
-                    card={box}
-                    barRef={bar}
-                    onLeave={(to, back) => {
-                      if (back) ref.current?.focus();
-                      else if (to !== ref.current && !(to instanceof Node && bar.current?.contains(to)))
-                        setSelected(null);
-                    }}
-                  />
-                )}
-              </div>
-              <div className="ac-composer__tools">
-                {tool && !disabled && !recording && <span className="ac-composer__tool">{tool}</span>}
-                {dictation && !disabled && !recording && (
-                  <Button
-                    variant="ghost"
-                    iconOnly
-                    size="sm"
-                    icon="mic"
-                    className="ac-composer__mic ac-composer__dictate"
-                    data-state={dictation.state}
-                    aria-pressed={dictation.state !== "idle"}
-                    aria-label={dictationLabel}
-                    title={dictationLabel}
-                    disabled={dictation.state === "working"}
-                    onClick={dictation.onToggle}
-                  />
-                )}
-                {hasMic && (!dictation || recording) && (
-                  <Button
-                    variant="ghost"
-                    iconOnly
-                    size="sm"
-                    icon={rec.phase === "rec" && !rec.hold ? "pause" : "mic"}
-                    className="ac-composer__mic"
-                    data-on={rec.phase === "rec" || rec.phase === "paused" || undefined}
-                    aria-label={micLabel}
-                    title={micLabel}
-                    {...rec.micProps}
-                  />
-                )}
-                {/* The compact primary square (32px): dim until there is something to send. */}
-                {working !== undefined ? (
-                  // An agent may work here: one button whose glyph morphs between send and stop.
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="ac-composer__send ac-btn--icon"
-                    data-ready={ready || stopMode || takeReady ? "" : undefined}
-                    data-mode={stopMode ? "stop" : "send"}
-                    data-press={pressed || undefined}
-                    data-sent={sent ? (sent % 2 ? "a" : "b") : undefined}
-                    aria-label={recording && voice ? voice.labels.send : stopMode ? working?.stopLabel : sendLabel}
-                    title={sendTitle}
-                    onClick={() => {
-                      if (stopMode) stop();
-                      else {
-                        press();
-                        send();
-                      }
-                    }}
-                    disabled={!ready && !stopMode && !takeReady}
-                  >
-                    <span className="ac-composer__glyph ac-composer__glyph--send" aria-hidden="true">
-                      <Icon name="send" />
-                    </span>
-                    <span className="ac-composer__glyph ac-composer__glyph--stop" aria-hidden="true">
-                      <PixelStop size={13} animated={stopMode} />
-                    </span>
-                  </Button>
-                ) : (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    iconOnly
-                    icon="send"
-                    className="ac-composer__send"
-                    data-ready={ready || takeReady ? "" : undefined}
-                    data-sent={sent ? (sent % 2 ? "a" : "b") : undefined}
-                    aria-label={recording && voice ? voice.labels.send : sendLabel}
-                    title={sendTitle}
-                    onClick={() => send()}
-                    disabled={!ready && !takeReady}
-                  />
-                )}
-                {trailing && <span className="ac-composer__trailing">{trailing}</span>}
-              </div>
+                    </Suspense>
+                  );
+                })()}
+            </div>
+            <div className="ac-composer__text">
+              {textarea}
+              {format && !disabled && (
+                <FormatBar
+                  labels={format}
+                  onFormat={applyKind}
+                  range={open ? null : selected}
+                  value={value}
+                  field={ref}
+                  card={box}
+                  barRef={bar}
+                  onLeave={(to, back) => {
+                    if (back) ref.current?.focus();
+                    else if (to !== ref.current && !(to instanceof Node && bar.current?.contains(to)))
+                      setSelected(null);
+                  }}
+                />
+              )}
+            </div>
+            <div className="ac-composer__tools">
+              {tool && !disabled && !recording && <span className="ac-composer__tool">{tool}</span>}
+              {dictation && !disabled && !recording && (
+                <Button
+                  variant="ghost"
+                  iconOnly
+                  size="sm"
+                  icon="mic"
+                  className="ac-composer__mic ac-composer__dictate"
+                  data-state={dictation.state}
+                  aria-pressed={dictation.state !== "idle"}
+                  aria-label={dictationLabel}
+                  title={dictationLabel}
+                  disabled={dictation.state === "working"}
+                  onClick={dictation.onToggle}
+                />
+              )}
+              {hasMic && (!dictation || recording) && (
+                <Button
+                  variant="ghost"
+                  iconOnly
+                  size="sm"
+                  icon={rec.phase === "rec" && !rec.hold ? "pause" : "mic"}
+                  className="ac-composer__mic"
+                  data-on={rec.phase === "rec" || rec.phase === "paused" || undefined}
+                  aria-label={micLabel}
+                  title={micLabel}
+                  {...rec.micProps}
+                />
+              )}
+              {/* The compact primary square (32px): dim until there is something to send. */}
+              {working !== undefined ? (
+                // An agent may work here: one button whose glyph morphs between send and stop.
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="ac-composer__send ac-btn--icon"
+                  data-ready={ready || stopMode || takeReady ? "" : undefined}
+                  data-mode={stopMode ? "stop" : "send"}
+                  data-press={pressed || undefined}
+                  data-sent={sent ? (sent % 2 ? "a" : "b") : undefined}
+                  aria-label={recording && voice ? voice.labels.send : stopMode ? working?.stopLabel : sendLabel}
+                  title={sendTitle}
+                  onClick={() => {
+                    if (stopMode) stop();
+                    else {
+                      press();
+                      send();
+                    }
+                  }}
+                  disabled={!ready && !stopMode && !takeReady}
+                >
+                  <span className="ac-composer__glyph ac-composer__glyph--send" aria-hidden="true">
+                    <Icon name="send" />
+                  </span>
+                  <span className="ac-composer__glyph ac-composer__glyph--stop" aria-hidden="true">
+                    <PixelStop size={13} animated={stopMode} />
+                  </span>
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  iconOnly
+                  icon="send"
+                  className="ac-composer__send"
+                  data-ready={ready || takeReady ? "" : undefined}
+                  data-sent={sent ? (sent % 2 ? "a" : "b") : undefined}
+                  aria-label={recording && voice ? voice.labels.send : sendLabel}
+                  title={sendTitle}
+                  onClick={() => send()}
+                  disabled={!ready && !takeReady}
+                />
+              )}
+              {trailing && <span className="ac-composer__trailing">{trailing}</span>}
             </div>
           </div>
-        </RPopover.Anchor>
-        {(mentions || commands || links || channels) && (
-          <RPopover.Portal>
-            <RPopover.Content
-              className={cx("ac-menu ac-suggest", isSlash && "ac-suggest--commands")}
-              side="top"
-              align="start"
-              sideOffset={6}
-              collisionPadding={EDGE_ROOM}
-              // Focus stays in the text box (combobox).
-              onOpenAutoFocus={(e) => e.preventDefault()}
-              onCloseAutoFocus={(e) => e.preventDefault()}
-              onInteractOutside={(e) => {
-                if (e.target instanceof Node && box.current?.contains(e.target)) e.preventDefault();
-              }}
+        </div>
+      </RPopover.Anchor>
+      {(mentions || commands || links || channels) && (
+        <RPopover.Portal>
+          <RPopover.Content
+            className={cx("ac-menu ac-suggest", isSlash && "ac-suggest--commands")}
+            side="top"
+            align="start"
+            sideOffset={6}
+            collisionPadding={EDGE_ROOM}
+            // Focus stays in the text box (combobox).
+            onOpenAutoFocus={(e) => e.preventDefault()}
+            onCloseAutoFocus={(e) => e.preventDefault()}
+            onInteractOutside={(e) => {
+              if (e.target instanceof Node && box.current?.contains(e.target)) e.preventDefault();
+            }}
+          >
+            <div
+              role="listbox"
+              id={listId}
+              aria-label={
+                isSlash
+                  ? (commands?.listLabel ?? "")
+                  : isLink
+                    ? (links?.listLabel ?? "")
+                    : isChannel
+                      ? (channels?.listLabel ?? "")
+                      : (mentions?.listLabel ?? "")
+              }
             >
-              <div
-                role="listbox"
-                id={listId}
-                aria-label={
-                  isSlash
-                    ? (commands?.listLabel ?? "")
-                    : isLink
-                      ? (links?.listLabel ?? "")
-                      : isChannel
-                        ? (channels?.listLabel ?? "")
-                        : (mentions?.listLabel ?? "")
-                }
-              >
-                {items.map((item, i) => {
-                  const heading = item.group && item.group !== items[i - 1]?.group;
-                  return (
-                    <div key={item.key} role="presentation">
-                      {heading && (
-                        <div className="ac-menu__heading" role="presentation">
-                          {item.group}
-                        </div>
-                      )}
-                      <div
-                        id={optionId(i)}
-                        role="option"
-                        tabIndex={-1}
-                        aria-selected={i === current}
-                        data-active={i === current || undefined}
-                        className="ac-menu__item ac-suggest__item"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => pick(item)}
-                        onKeyDown={() => {}}
-                      >
-                        {item.leading && (
-                          <span className="ac-menu__leading" aria-hidden="true">
-                            {item.leading}
-                          </span>
-                        )}
-                        <span className="ac-menu__label">
-                          <span>{item.label}</span>
-                          {item.description && <span className="ac-menu__desc">{item.description}</span>}
-                        </span>
-                        {item.note && <span className="ac-suggest__note">{item.note}</span>}
+              {items.map((item, i) => {
+                const heading = item.group && item.group !== items[i - 1]?.group;
+                return (
+                  <div key={item.key} role="presentation">
+                    {heading && (
+                      <div className="ac-menu__heading" role="presentation">
+                        {item.group}
                       </div>
+                    )}
+                    <div
+                      id={optionId(i)}
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={i === current}
+                      data-active={i === current || undefined}
+                      className="ac-menu__item ac-suggest__item"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => pick(item)}
+                      onKeyDown={() => {}}
+                    >
+                      {item.leading && (
+                        <span className="ac-menu__leading" aria-hidden="true">
+                          {item.leading}
+                        </span>
+                      )}
+                      <span className="ac-menu__label">
+                        <span>{item.label}</span>
+                        {item.description && <span className="ac-menu__desc">{item.description}</span>}
+                      </span>
+                      {item.note && <span className="ac-suggest__note">{item.note}</span>}
                     </div>
-                  );
-                })}
-              </div>
-            </RPopover.Content>
-          </RPopover.Portal>
-        )}
-      </RPopover.Root>
-    </>
+                  </div>
+                );
+              })}
+            </div>
+          </RPopover.Content>
+        </RPopover.Portal>
+      )}
+    </RPopover.Root>
   );
 }

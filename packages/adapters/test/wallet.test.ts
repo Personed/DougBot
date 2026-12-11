@@ -130,7 +130,7 @@ describe("the wallet over a transport (§7)", () => {
     });
     expect(media.mode).toBe("direct");
     expect((await media.balance(ORG, true)).balance).toBe(7);
-    expect(seen).toEqual([`GET https://wallet.test/base/v1/wallets/${ORG}/balance?ledger=1 ZimMidia client=do`]);
+    expect(seen).toEqual([`GET https://wallet.test/base/v1/wallets/${ORG}/balance?ledger=1 ZimMidia client=ta`]);
   });
 });
 

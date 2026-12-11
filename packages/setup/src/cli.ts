@@ -84,6 +84,7 @@ import {
   type JevChoice,
   jevStep,
   LEGACY_APP_SERVICE,
+  LEGACY_COMPOSE_URL,
   lastLine,
   legacyEntries,
   linkEntries,
@@ -1375,13 +1376,22 @@ async function ensureComposeFile(ui: Ui, dir: string, file: string | null, netwo
     if (!yes) throw new SetupError(outdated);
   }
   ui.wait(t().ui.downloading(file ?? "docker-compose.yml"));
-  try {
-    const response = await fetch(COMPOSE_URL, { signal: AbortSignal.timeout(30_000) });
+  const download = async (url: string) => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const body = await response.text();
     if (!isComposeFile(body)) throw new Error(t().ui.notCompose);
-    // Over the outdated file itself: Compose keeps reading a compose.yaml next to a newer docker-compose.yml.
-    writeFileSync(join(dir, file ?? "docker-compose.yml"), body);
+    return body;
+  };
+  let body: string;
+  try {
+    body = await download(COMPOSE_URL).catch(async (primaryError) => {
+      try {
+        return await download(LEGACY_COMPOSE_URL);
+      } catch {
+        throw primaryError;
+      }
+    });
   } catch (error) {
     throw new SetupError({
       check: "compose.download",
@@ -1389,6 +1399,8 @@ async function ensureComposeFile(ui: Ui, dir: string, file: string | null, netwo
       fix: t().ui.composeFix(COMPOSE_URL),
     });
   }
+  // Over the outdated file itself: Compose keeps reading a compose.yaml next to a newer docker-compose.yml.
+  writeFileSync(join(dir, file ?? "docker-compose.yml"), body);
   ui.ok(t().ui.downloaded(file ?? "docker-compose.yml"));
 }
 
