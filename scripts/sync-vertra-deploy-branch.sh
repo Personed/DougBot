@@ -90,6 +90,13 @@ if ! grep -q '^      TALOS_PREBUILT_URL:' "$worktree/vertracloud.template.yaml";
   exit 1
 fi
 sed -i "s|^      TALOS_PREBUILT_URL:.*$|      TALOS_PREBUILT_URL: $escaped_prebuilt_url|" "$worktree/vertracloud.template.yaml"
+# Vertra documents env as container-startup configuration, not as a build-time contract. Put the same commit-pinned
+# URL in the build command itself so the instance cannot fall through to the memory-heavy local compile path.
+if ! grep -q '^    build: sh scripts/vertra-build.sh$' "$worktree/vertracloud.template.yaml"; then
+  echo "vertracloud.template.yaml does not use the expected Vertra build command" >&2
+  exit 1
+fi
+sed -i "s|^    build: sh scripts/vertra-build.sh$|    build: TALOS_PREBUILT_URL=$escaped_prebuilt_url sh scripts/vertra-build.sh|" "$worktree/vertracloud.template.yaml"
 
 for required in \
   package.json \

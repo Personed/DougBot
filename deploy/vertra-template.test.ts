@@ -91,6 +91,7 @@ describe("Vertra unified-service template", () => {
     expect(sync).toContain("--exclude-from=.vertraignore");
     expect(sync).toContain("TALOS_PREBUILT_URL");
     expect(sync).toContain("escaped_prebuilt_url");
+    expect(sync).toContain("build: TALOS_PREBUILT_URL=$escaped_prebuilt_url sh scripts/vertra-build.sh");
     expect(sync).toContain("95000000");
     expect(sync).not.toContain("push --force");
     expect(sync).not.toContain("--force-with-lease");
