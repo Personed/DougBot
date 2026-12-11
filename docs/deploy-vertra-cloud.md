@@ -90,6 +90,26 @@ Decisões do manifesto:
 - `PORT`, `HOST`, `NODE_ENV`, `HOME`, `USER` e `PATH` não são declarados em `env` porque a plataforma controla esses nomes. O gateway recebe apenas as variáveis necessárias no ambiente explícito criado pelo supervisor.
 - `zero_downtime` fica travado em `off`: duas cópias simultâneas poderiam abrir duas sessões do mesmo número de WhatsApp e dois escritores sobre os mesmos SQLite. `rollback.with_data: required` faz o rollback restaurar código e `/app` juntos, evitando código antigo sobre um schema SQLite mais novo.
 
+### Pacote de código e `ARCHIVE_TOO_LARGE`
+
+A base de erros da Vertra define `ARCHIVE_TOO_LARGE` como excesso do **conteúdo descompactado** do ZIP, não do tamanho comprimido. Por isso o ZIP comprimido do repositório pode parecer pequeno e ainda assim ser recusado.
+
+Medidas desta branch em 2026-12-11:
+
+| Medida | Resultado |
+| --- | --- |
+| Arquivos rastreados pelo git | 312.873.818 bytes (298,4 MiB), 9.912 arquivos |
+| Histórico git local | `size-pack` 271,40 MiB; não entra no ZIP de serviço |
+| `git archive` tar sem compressão | 320.870.400 bytes (306,0 MiB) |
+| `git archive` zip comprimido | 67.295.650 bytes (64,2 MiB), ainda assim sujeito ao erro porque o limite é do conteúdo descompactado |
+| Pacote após `.vertraignore` | 83.923.124 bytes (80,0 MiB) descompactados, 4.147 arquivos; 29.374.124 bytes (28,0 MiB) em ZIP deflate |
+
+A Vertra documenta `.vertraignore` para controlar o pacote de deploy. Em templates, ele é respeitado na pasta de `source.path`; quando existe, substitui o fallback de `.dockerignore`. O arquivo `.vertraignore` da raiz repete as exclusões básicas de dependências/segredos/build e deixa fora do pacote somente o que o serviço não usa: apps mobile/desktop/extensão, testes e fixtures, histórico PostgreSQL em `packages/db/migrations`, snapshots `*.source.json` de tradução e documentação fora de `docs/legal`. Esses arquivos continuam no git e no CI; não é necessário apagar `apps/mobile`, reescrever histórico nem manter uma branch enxuta separada.
+
+O pacote ainda inclui o que o build nativo precisa: `package.json`, `bun.lock`, `patches/`, `apps/server`, `apps/web`, `packages/*` usados pelo build, `packages/db/migrations-sqlite`, `gateway/whatsmeow`, `scripts/vertra-build.sh` e o Markdown legal importado pelo front-end. `deploy/vertra-template.test.ts` mede essa fronteira e falha se o conteúdo descompactado passar de 95.000.000 bytes. Esse é um guarda-chuva conservador: a Vertra documenta 100 MB por ZIP de serviço e o erro `ARCHIVE_TOO_LARGE` fala de conteúdo descompactado, mas a documentação pública não expõe um número separado para esse conteúdo.
+
+Validação da fronteira exata em uma cópia contendo só os arquivos aceitos pelo `.vertraignore`: `bun install --frozen-lockfile` exit 0 (a Bun apenas registra que os workspaces mobile/desktop/extensão não estão no pacote), `sh scripts/vertra-build.sh` exit 0, `talos-server` 123 MB e `whatsmeow-gateway` 19 MB.
+
 ### Validação do serviço unificado executada
 
 O mesmo caminho do template foi executado localmente com os binários compilados por `scripts/vertra-build.sh`, usando um diretório temporário no lugar de `/app/data` e portas loopback altas:
@@ -122,7 +142,7 @@ As demais variáveis do serviço já vêm no manifesto. `PUBLIC_URL` usa `{{app.
 Pré-requisitos: conta com permissão para criar templates privados (plano que inclua imagens Docker personalizadas, conforme a regra atual da Vertra), o GitHub App da Vertra instalado com acesso ao repositório `Personed/TALOS` e pelo menos 3584 MB de memória livre para o primeiro build.
 
 1. Na área **Templates** do painel, crie um template privado a partir do repositório `Personed/TALOS` ou vincule esse repositório a um template já criado. O manifesto está na raiz como `vertracloud.template.yaml`; use a branch `main` depois que este PR for mergeado.
-2. Confirme que a versão exibida é `1.1.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes, publique/adicione uma nova versão antes de fazer deploy.
+2. Confirme que a versão exibida é `1.2.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes ou falhar com `ARCHIVE_TOO_LARGE`, publique/adicione uma nova versão antes de fazer deploy.
 3. Clique em usar/fazer deploy do template e nomeie a instalação, por exemplo `talos`.
 4. No serviço `talos`, mantenha **3584 MB** de RAM no primeiro deploy. Esse valor é só para o build inicial do front-end; o runtime medido é muito menor.
 5. Deixe `talos_secret` e `whatsapp_gateway_key` serem gerados pela plataforma. Se o painel pedir valores, gere segredos novos e longos; não reutilize senhas nem cole esses valores no código.

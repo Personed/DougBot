@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://docs.vertracloud.app/templates/schema/v1.json
 id: talos-whatsapp
-version: 1.1.0
+version: 1.2.0
 name:
   pt-br: TALOS + WhatsApp
   en: TALOS + WhatsApp

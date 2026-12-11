@@ -21,6 +21,8 @@ The supervisor is intentionally narrow. It passes the gateway only the environme
 
 The template does not declare `PORT`, `HOST` or `NODE_ENV` in `env`, because Vertra reserves those names. `TALOS_SECRET` and `WHATSAPP_GATEWAY_KEY` remain generated template secrets; no literal secret is committed. `rollback.with_data` is required so a rollback restores the same persistent data with the code that uses it.
 
+Because `source.path` is `.`, Vertra packages the repository root as the service archive and applies its size ceiling to the archive's uncompressed content. The deployment therefore owns a root `.vertraignore`; Vertra uses it instead of the `.dockerignore` fallback when it exists. It repeats the dependency, secret and build-output exclusions, then leaves CI-only surfaces out of the service archive: mobile, desktop and browser-extension applications, tests and evaluation fixtures, the retained PostgreSQL migration history, i18n translation-source snapshots, and documentation other than the legal Markdown imported by the web build. Those files remain in git and in CI; the ignore file is only a packaging boundary for the Vertra service.
+
 ## Consequences
 
 - One Vertra deployment is one web application, not an independently scalable multi-service stack.
@@ -28,3 +30,4 @@ The template does not declare `PORT`, `HOST` or `NODE_ENV` in `env`, because Ver
 - The gateway is no longer publicly exposed on Vertra, reducing the unauthenticated attack surface to the published TALOS server.
 - The single service must reserve enough memory for the initial front-end build even though normal runtime memory is much smaller; the operator lowers the reservation after the first successful build as documented in `docs/deploy-vertra-cloud.md`.
 - The supervisor is deployment glue around the gateway contract from ADR 9007. It does not change the agent's reasoning, prompts or core message logic.
+- At adoption, the tracked tree was about 298 MiB uncompressed while the `.vertraignore` package boundary was about 80 MiB; `deploy/vertra-template.test.ts` keeps the package below 95,000,000 uncompressed bytes, a conservative guard because Vertra documents a 100 MB zip per service and `ARCHIVE_TOO_LARGE` names uncompressed content without publishing a separate numeric uncompressed threshold.
