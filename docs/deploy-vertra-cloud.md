@@ -92,21 +92,32 @@ Decisões do manifesto:
 
 ### Pacote de código e `ARCHIVE_TOO_LARGE`
 
-A base de erros da Vertra define `ARCHIVE_TOO_LARGE` como excesso do **conteúdo descompactado** do ZIP, não do tamanho comprimido. Por isso o ZIP comprimido do repositório pode parecer pequeno e ainda assim ser recusado.
+A base de erros da Vertra define `ARCHIVE_TOO_LARGE` como excesso do **conteúdo descompactado** do ZIP, não do tamanho comprimido. Por isso o arquivo comprimido do repositório pode parecer pequeno e ainda assim ser recusado.
+
+A primeira correção com `.vertraignore` deixou a fronteira pequena para o caminho de CLI/editor, mas a importação vinculada ao GitHub continuou falhando. A evidência operacional é consistente com a hipótese de que esse caminho baixa o tarball/codeload da branch antes de aplicar qualquer ignore. Mesmo que esse detalhe interno mude na plataforma, a solução abaixo não depende dele: a própria árvore da branch de deploy já é enxuta.
 
 Medidas desta branch em 2026-12-11:
 
 | Medida | Resultado |
 | --- | --- |
-| Arquivos rastreados pelo git | 312.873.818 bytes (298,4 MiB), 9.912 arquivos |
-| Histórico git local | `size-pack` 271,40 MiB; não entra no ZIP de serviço |
-| `git archive` tar sem compressão | 320.870.400 bytes (306,0 MiB) |
-| `git archive` zip comprimido | 67.295.650 bytes (64,2 MiB), ainda assim sujeito ao erro porque o limite é do conteúdo descompactado |
-| Pacote após `.vertraignore` | 83.923.124 bytes (80,0 MiB) descompactados, 4.147 arquivos; 29.374.124 bytes (28,0 MiB) em ZIP deflate |
+| Arquivos rastreados pelo git na `main` | 312.873.818 bytes (298,4 MiB), 9.912 arquivos |
+| Histórico git local | `size-pack` 271,40 MiB; não entra no tarball de uma branch |
+| `git archive` completo da `main`, tar sem compressão | 320.870.400 bytes (306,0 MiB) |
+| `git archive` completo da `main`, zip comprimido | 67.295.650 bytes (64,2 MiB), ainda assim sujeito ao erro porque o limite é do conteúdo descompactado |
+| Árvore `deploy/vertra` gerada | 83.926.881 bytes (80,0 MiB) de conteúdo, 4.148 arquivos |
+| `git archive` da `deploy/vertra`, tar sem compressão | 87.275.520 bytes (83,2 MiB) |
+| `git archive` da `deploy/vertra`, tar.gz estilo codeload | 27.174.288 bytes (25,9 MiB) |
 
-A Vertra documenta `.vertraignore` para controlar o pacote de deploy. Em templates, ele é respeitado na pasta de `source.path`; quando existe, substitui o fallback de `.dockerignore`. O arquivo `.vertraignore` da raiz repete as exclusões básicas de dependências/segredos/build e deixa fora do pacote somente o que o serviço não usa: apps mobile/desktop/extensão, testes e fixtures, histórico PostgreSQL em `packages/db/migrations`, snapshots `*.source.json` de tradução e documentação fora de `docs/legal`. Esses arquivos continuam no git e no CI; não é necessário apagar `apps/mobile`, reescrever histórico nem manter uma branch enxuta separada.
+O fluxo definitivo é:
 
-O pacote ainda inclui o que o build nativo precisa: `package.json`, `bun.lock`, `patches/`, `apps/server`, `apps/web`, `packages/*` usados pelo build, `packages/db/migrations-sqlite`, `gateway/whatsmeow`, `scripts/vertra-build.sh` e o Markdown legal importado pelo front-end. `deploy/vertra-template.test.ts` mede essa fronteira e falha se o conteúdo descompactado passar de 95.000.000 bytes. Esse é um guarda-chuva conservador: a Vertra documenta 100 MB por ZIP de serviço e o erro `ARCHIVE_TOO_LARGE` fala de conteúdo descompactado, mas a documentação pública não expõe um número separado para esse conteúdo.
+1. `.vertraignore` continua na `main` como a fonte declarativa da fronteira do serviço. Ele repete as exclusões básicas de dependências/segredos/build e marca como fora do pacote apps mobile/desktop/extensão, testes/fixtures/evals, histórico PostgreSQL em `packages/db/migrations`, snapshots `*.source.json` e documentação fora de `docs/legal`.
+2. `.github/workflows/vertra-deploy.yml` roda a cada push na `main` e executa `scripts/sync-vertra-deploy-branch.sh`.
+3. O script calcula exatamente os arquivos aceitos por `.vertraignore` com `git ls-files -c -i --exclude-from`, valida arquivos obrigatórios/proibidos e publica a branch gerada `deploy/vertra` **sem force-push**. Se nada mudou, ele sai sem commit. O primeiro commit da branch inicia um histórico próprio porque o checkout do Actions é raso; commits seguintes ficam sobre o commit anterior da própria `deploy/vertra`.
+4. A árvore de `deploy/vertra` contém apenas o pacote necessário: workspace raiz, `bun.lock`, patches, server/web/packages usados pelo build, `packages/db/migrations-sqlite`, gateway Go, scripts de build e `docs/legal`. Ela não contém `.github`, testes nem os apps mobile/desktop/extensão.
+
+`deploy/vertra-template.test.ts` mede essa fronteira e falha se o conteúdo passar de 95.000.000 bytes; `deploy/vertra-deploy-branch.test.ts` executa o sincronizador contra um remote local temporário e verifica a árvore publicada. O teto de 95.000.000 bytes é um guarda-chuva conservador: a Vertra documenta 100 MB por ZIP de serviço e o erro `ARCHIVE_TOO_LARGE` fala de conteúdo descompactado, mas a documentação pública não expõe um número separado para esse conteúdo.
+
+O manifesto `vertracloud.template.yaml` **não tem campo de branch**: o schema da Vertra rejeita campos desconhecidos e a branch é uma configuração da vinculação GitHub do template, não do YAML. Por isso a configuração obrigatória no painel é vincular `Personed/TALOS` usando a branch `deploy/vertra`, não `main`. O workflow mantém essa branch atualizada; cada nova versão pública ainda precisa aumentar `version` no manifesto, porque a Vertra ignora pushes com versão igual ou menor (`VERSION_NOT_NEWER`).
 
 Validação da fronteira exata em uma cópia contendo só os arquivos aceitos pelo `.vertraignore`: `bun install --frozen-lockfile` exit 0 (a Bun apenas registra que os workspaces mobile/desktop/extensão não estão no pacote), `sh scripts/vertra-build.sh` exit 0, `talos-server` 123 MB e `whatsmeow-gateway` 19 MB.
 
@@ -141,8 +152,8 @@ As demais variáveis do serviço já vêm no manifesto. `PUBLIC_URL` usa `{{app.
 
 Pré-requisitos: conta com permissão para criar templates privados (plano que inclua imagens Docker personalizadas, conforme a regra atual da Vertra), o GitHub App da Vertra instalado com acesso ao repositório `Personed/TALOS` e pelo menos 3584 MB de memória livre para o primeiro build.
 
-1. Na área **Templates** do painel, crie um template privado a partir do repositório `Personed/TALOS` ou vincule esse repositório a um template já criado. O manifesto está na raiz como `vertracloud.template.yaml`; use a branch `main` depois que este PR for mergeado.
-2. Confirme que a versão exibida é `1.2.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes ou falhar com `ARCHIVE_TOO_LARGE`, publique/adicione uma nova versão antes de fazer deploy.
+1. Na área **Templates** do painel, crie um template privado a partir do repositório `Personed/TALOS` ou vincule esse repositório a um template já criado. O manifesto está na raiz como `vertracloud.template.yaml`; na vinculação GitHub, selecione explicitamente a branch **`deploy/vertra`**, não `main`. Essa branch é gerada pelo workflow depois que este PR entra na `main`.
+2. Confirme que a versão exibida é `1.3.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes, estiver vinculada à `main` ou falhar com `ARCHIVE_TOO_LARGE`, corrija a branch e publique/adicione uma nova versão antes de fazer deploy.
 3. Clique em usar/fazer deploy do template e nomeie a instalação, por exemplo `talos`.
 4. No serviço `talos`, mantenha **3584 MB** de RAM no primeiro deploy. Esse valor é só para o build inicial do front-end; o runtime medido é muito menor.
 5. Deixe `talos_secret` e `whatsapp_gateway_key` serem gerados pela plataforma. Se o painel pedir valores, gere segredos novos e longos; não reutilize senhas nem cole esses valores no código.

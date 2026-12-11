@@ -56,6 +56,20 @@ describe("Vertra unified-service template", () => {
     expect(build).toContain("CGO_ENABLED=0");
   });
 
+  test("keeps deploy/vertra generation wired to main without force-pushing the artifact", () => {
+    const workflow = readFileSync(resolve(root, ".github/workflows/vertra-deploy.yml"), "utf8");
+    expect(workflow).toContain("branches: [main]");
+    expect(workflow).toContain("scripts/sync-vertra-deploy-branch.sh deploy/vertra origin");
+    expect(workflow).toContain("contents: write");
+    expect(workflow).toContain("cancel-in-progress: false");
+
+    const sync = readFileSync(resolve(root, "scripts/sync-vertra-deploy-branch.sh"), "utf8");
+    expect(sync).toContain("--exclude-from=.vertraignore");
+    expect(sync).toContain("95000000");
+    expect(sync).not.toContain("push --force");
+    expect(sync).not.toContain("--force-with-lease");
+  });
+
   test("keeps the uncompressed code-service archive inside the conservative deploy budget", () => {
     expect(existsSync(resolve(root, ".vertraignore"))).toBe(true);
     const tracked = gitFiles([]);
