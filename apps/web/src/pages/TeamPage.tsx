@@ -19,6 +19,7 @@ import { TeamTemplatesDialog } from "@/components/TeamPlan";
 import { TeamNow } from "@/components/team/TeamNow";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
+import { useQuietAfter } from "@/lib/after-boot";
 import { useToast } from "@/lib/toast";
 import "./team.css";
 import { CreateAgentButton } from "@/components/new-agent/CreateAgentTrigger";
@@ -69,6 +70,8 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
   const lookups = [sectors, channels];
   const lookupFailed = lookups.find((q) => q.isError && !q.data);
   const shown = view !== "usage" && data && agents.length > 0 && lookups.every((q) => q.data) ? data : null;
+  // The agenda is below the team's live picture: let that first paint happen before its bundle and queries start.
+  const agendaReady = useQuietAfter(Boolean(shown) && view === "now");
   const noAgents = view !== "usage" && !!data && agents.length === 0;
   const look = useRightHandLook();
   const marketplace = useMarketplaceWords();
@@ -161,9 +164,11 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
         <>
           <TeamNow team={shown} />
           {/* Início's team agenda belongs with the team now that Equipe is the app's front. */}
-          <Suspense fallback={null}>
-            <LazyTeamAgenda />
-          </Suspense>
+          {agendaReady && (
+            <Suspense fallback={null}>
+              <LazyTeamAgenda />
+            </Suspense>
+          )}
         </>
       )}
       {shown && view !== "now" && view !== "usage" && (
