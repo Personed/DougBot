@@ -45,7 +45,15 @@ export const Route = createFileRoute("/")({
       throw redirect({ to: "/org/$orgId", params: { orgId: landing.orgId }, search: { account: "password" } as never });
     }
     if (!preload) showWorkspace(null);
-    throw redirect({ to: "/org/$orgId", params: { orgId: landing.orgId } });
+    // Início is Equipe by default. An explicit start choice (last place or a channel) still goes through the
+    // workspace index, which owns resolving that choice.
+    const membership = me.organizations.find((o) => o.id === landing.orgId);
+    const chosen = membership?.start && membership.start.page !== "home";
+    throw redirect({
+      to: chosen ? "/org/$orgId" : "/org/$orgId/team",
+      params: { orgId: landing.orgId },
+      replace: true,
+    });
   },
   component: CompaniesPage,
 });
