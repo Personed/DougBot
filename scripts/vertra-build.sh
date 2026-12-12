@@ -125,7 +125,7 @@ fi
 (
   cd apps/web
   bunx vite build --mode vertra
-  bun scripts/check-dist.ts dist
+  TALOS_VERTRA_BUILD=1 bun scripts/check-dist.ts dist
 )
 bun build apps/server/runner/main.ts --target=node --banner "$banner" --outfile apps/web/dist/runner/agentes-runner.mjs
 cp apps/web/dist/runner/agentes-runner.mjs apps/web/dist/runner/talos-runner.mjs

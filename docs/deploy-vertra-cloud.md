@@ -123,6 +123,21 @@ O manifesto `vertracloud.template.yaml` **não tem campo de branch**: o schema d
 
 A compilação local continua existindo como fallback para desenvolvimento, forks e builds manuais fora da Vertra: basta não definir `TALOS_PREBUILT_URL`. Na Vertra ela não deve ser usada em planos de 2 GB, porque Vite, `bun build --compile` e o link Go juntos excedem essa memória.
 
+### Assets web e HTTP 429 no navegador
+
+A Vertra Shield aplica limite de requisições por IP de visitante antes que o tráfego chegue ao app. O build web normal era otimizado para carregar rotas o mais rápido possível: a tabela inline de rotas e o preload helper do Vite abriam a árvore transitiva de dependências JavaScript em paralelo. No shell do workspace essa lista chegou a 257 arquivos, então o edge podia responder `429` em `/assets/*` e os dynamic imports quebravam com erros de React em cascata.
+
+A primeira mitigação (remover apenas os preloads) ainda deixou **141 requests de assets no primeiro segundo** em uma rota profunda do workspace: o grafo nativo de módulos descobre as dependências em gerações, mas a fanout de centenas de chunks pequenos continua alta. Por isso o build `--mode vertra` também consolida o pacote, sem alterar a aplicação em outros ambientes:
+
+- a tabela `ROUTE_FILES` permanece vazia, sem preload paralelo da rota no HTML;
+- `build.modulePreload.resolveDependencies` remove as dependências JavaScript de dynamic imports, em vez de abrir a árvore transitiva em paralelo;
+- o auto code splitting das rotas do TanStack é desligado: as rotas entram no chunk inicial da aplicação em vez de virarem dezenas de URLs pequenas;
+- `cssCodeSplit` é desligado: o app usa o par `app-critical`/`app-deferred` em vez de dezenas de stylesheets por feature.
+
+O custo é propositalmente de bytes, não de requests: nesta revisão `app-initial` tem 10,3 MiB minificados (2,4 MiB brotli) e o CSS diferido 1,9 MiB (247 KiB brotli). Em troca, a mesma rota profunda passou a abrir **35 assets em ~1,5s** e renderizou o workspace/chat localmente sem erros de console. Builds normais de web/desktop/mobile continuam usando code splitting e preloads rápidos.
+
+`scripts/vertra-build.sh` executa `check-dist` com a guarda da Vertra. O build falha se a tabela de rotas não estiver vazia ou se algum `__vite__mapDeps` ainda contiver arquivo `.js` ou `.css`.
+
 ### Validação do serviço unificado executada
 
 A validação acumulada do serviço unificado usou um diretório temporário no lugar de `/app/data` e portas loopback altas. Nesta revisão, os binários compilados por `scripts/vertra-build.sh` foram empacotados como no workflow, instalados de volta pelo caminho `TALOS_PREBUILT_URL` e inicializados; as linhas de restart/persistência vêm da validação anterior do mesmo serviço unificado:
@@ -157,7 +172,7 @@ As demais variáveis do serviço já vêm no manifesto. `PUBLIC_URL` usa `{{app.
 Pré-requisitos: conta com permissão para criar templates privados (plano que inclua imagens Docker personalizadas, conforme a regra atual da Vertra), o GitHub App da Vertra instalado com acesso ao repositório `Personed/TALOS` e um plano com pelo menos 2 GB de RAM máxima por serviço. O template recomenda 1024 MB e pode ser reduzido para 512 MB depois de observado o runtime; nenhum aumento temporário é necessário para build.
 
 1. Na área **Templates** do painel, crie um template privado a partir do repositório `Personed/TALOS` ou vincule esse repositório a um template já criado. O manifesto está na raiz como `vertracloud.template.yaml`; na vinculação GitHub, selecione explicitamente a branch **`deploy/vertra`**, não `main`. Essa branch é gerada pelo workflow depois que este PR entra na `main`.
-2. Confirme que a versão exibida é `1.4.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes, estiver vinculada à `main`, falhar com `ARCHIVE_TOO_LARGE` ou tentar compilar localmente, corrija a branch e publique/adicione uma nova versão antes de fazer deploy.
+2. Confirme que a versão exibida é `1.5.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes, estiver vinculada à `main`, falhar com `ARCHIVE_TOO_LARGE` ou tentar compilar localmente, corrija a branch e publique/adicione uma nova versão antes de fazer deploy.
 3. Clique em usar/fazer deploy do template e nomeie a instalação, por exemplo `talos`.
 4. No serviço `talos`, mantenha os **1024 MB** recomendados. Esse envelope já cabe no plano Starter 2 de 2 GB e não existe mais pico de compilação na instância.
 5. Deixe `talos_secret` e `whatsapp_gateway_key` serem gerados pela plataforma. Se o painel pedir valores, gere segredos novos e longos; não reutilize senhas nem cole esses valores no código.
@@ -210,7 +225,7 @@ curl -X PATCH "https://api.vertracloud.app/v1/apps/$APP_ID/config" \
   -d '{"ram":512}'
 ```
 
-Sem `jq`, copie o `resource_id` do recurso `service_id=talos` no painel ou na resposta do job. O deploy com o template 1.4.0 não precisa de mais de 1024 MB para build; o runtime medido fica abaixo de 200 MiB, mas 512 MB é o mínimo da Vertra para um app publicado na web.
+Sem `jq`, copie o `resource_id` do recurso `service_id=talos` no painel ou na resposta do job. O deploy com o template 1.5.0 não precisa de mais de 1024 MB para build; o runtime medido fica abaixo de 200 MiB, mas 512 MB é o mínimo da Vertra para um app publicado na web.
 
 ### Criar ou atualizar o template pela CLI
 
