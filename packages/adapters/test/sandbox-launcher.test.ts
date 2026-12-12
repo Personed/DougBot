@@ -2,7 +2,12 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createProcessSandboxLauncher, type SandboxProcess, sandboxPaths } from "../src/sandbox-launcher";
+import {
+  createProcessSandboxLauncher,
+  type SandboxProcess,
+  sandboxPaths,
+  sandboxRunnerEnv,
+} from "../src/sandbox-launcher";
 
 /** The runner a server starts for a workspace (docs/adr/doug-0068-agent-as-cli-session.md, addendum 2026-11-27). */
 
@@ -58,10 +63,37 @@ test("pairs with the code from a private file, then keeps the runner running in 
   expect(fake.calls[1]?.argv.slice(0, 2)).toEqual(["agentes-runner", "start"]);
   expect(fake.calls[1]?.home).toBe(p.home);
   expect(launcher.running(ORG)).toBe(true);
+  expect(existsSync(p.enroll)).toBe(false);
   fake.exit(1);
   await Bun.sleep(0);
   expect(launcher.running(ORG)).toBe(false);
   expect(existsSync(p.workspace)).toBe(true);
+});
+
+test("the runner inherits host settings, never the server's secrets", () => {
+  const env = sandboxRunnerEnv(
+    {
+      PATH: "/usr/bin",
+      HOME: "/server-home",
+      HTTP_PROXY: "http://proxy.example",
+      LC_TIME: "pt_BR.UTF-8",
+      TALOS_SECRET: "server-secret",
+      WHATSAPP_GATEWAY_KEY: "gateway-secret",
+      OPERATOR_API_TOKEN: "operator-secret",
+    },
+    "/runner-home",
+  );
+  expect(env).toMatchObject({
+    PATH: "/usr/bin",
+    HOME: "/server-home",
+    HTTP_PROXY: "http://proxy.example",
+    LC_TIME: "pt_BR.UTF-8",
+    AGENTES_RUNNER_HOME: "/runner-home",
+  });
+  expect(env.TALOS_SECRET).toBeUndefined();
+  expect(env.WHATSAPP_GATEWAY_KEY).toBeUndefined();
+  expect(env.OPERATOR_API_TOKEN).toBeUndefined();
+  expect(sandboxRunnerEnv({}, "/runner-home").HOME).toBe("/runner-home");
 });
 
 test("a failed pairing starts no runner; a bad workspace id is refused", async () => {

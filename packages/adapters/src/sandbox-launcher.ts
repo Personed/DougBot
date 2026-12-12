@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 /**
@@ -30,6 +30,41 @@ export interface SandboxProcess {
 const bunSpawn = (argv: string[], env: Record<string, string | undefined>): SandboxProcess =>
   Bun.spawn(argv, { env, stdin: "ignore", stdout: "inherit", stderr: "inherit" });
 
+// A sandboxed runner is a way into workspace work, not into the server itself: it inherits the host settings it needs
+// (path, locale, proxies, certificates, display), never the server's whole environment (`TALOS_SECRET`, database and
+// provider keys, operator tokens…). The runner passes this environment on to some of the tools it starts.
+const SANDBOX_ENV_KEYS = new Set([
+  "PATH",
+  "HOME",
+  "TMPDIR",
+  "TEMP",
+  "TMP",
+  "LANG",
+  "LC_ALL",
+  "TZ",
+  "SHELL",
+  "USER",
+  "LOGNAME",
+  "BUN_INSTALL",
+  "NODE_EXTRA_CA_CERTS",
+  "SSL_CERT_FILE",
+  "SSL_CERT_DIR",
+  "DISPLAY",
+  "XAUTHORITY",
+]);
+const SANDBOX_PROXY = /^(?:https?|all|no)_proxy$/i;
+
+/** The small environment a server-hosted runner may see. `home` is only its fallback home, never a server secret. */
+export function sandboxRunnerEnv(base: NodeJS.ProcessEnv, home: string): Record<string, string | undefined> {
+  const env: Record<string, string | undefined> = {};
+  for (const [key, value] of Object.entries(base)) {
+    if (SANDBOX_ENV_KEYS.has(key) || key.startsWith("LC_") || SANDBOX_PROXY.test(key)) env[key] = value;
+  }
+  env.HOME ??= home;
+  env.AGENTES_RUNNER_HOME = home;
+  return env;
+}
+
 export interface ProcessSandboxOptions {
   /** One folder per workspace under it. */
   root: string;
@@ -59,7 +94,7 @@ export function createProcessSandboxLauncher(opts: ProcessSandboxOptions): Sandb
   const log = opts.log ?? (() => {});
   const [bin = "agentes-runner", ...fixed] = opts.command;
   const step = (args: string[], home: string) =>
-    run([bin, ...fixed, ...args, "--home", home], { ...process.env, AGENTES_RUNNER_HOME: home });
+    run([bin, ...fixed, ...args, "--home", home], sandboxRunnerEnv(process.env, home));
   const checkOrg = (orgId: string) => {
     if (!SAFE_ORG.test(orgId)) throw new Error("not a workspace id");
   };
@@ -102,6 +137,8 @@ export function createProcessSandboxLauncher(opts: ProcessSandboxOptions): Sandb
       pairing.add(orgId);
       try {
         stopRunner(orgId);
+        // Never pair its replacement while the old runner still has the sandbox home.
+        await stopping.get(orgId);
         const p = sandboxPaths(opts.root, orgId);
         for (const d of [p.dir, p.home, p.workspace]) mkdirSync(d, { recursive: true, mode: 0o700 });
         // The code goes in a file the runner reads once and removes (`--enroll-file`), never in an argument.
@@ -111,6 +148,8 @@ export function createProcessSandboxLauncher(opts: ProcessSandboxOptions): Sandb
           ["pair", "--server", opts.serverUrl, "--enroll-file", p.enroll, "--dir", p.workspace],
           p.home,
         ).exited.catch(() => 1);
+        // The single-use code never stays on disk after the pairing attempt, whether the runner spent it or not.
+        rmSync(p.enroll, { force: true });
         if (paired !== 0) {
           log(`sandbox ${orgId.slice(0, 8)}: pairing failed (${paired})`);
           return;
