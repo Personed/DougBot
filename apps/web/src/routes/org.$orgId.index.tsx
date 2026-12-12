@@ -3,14 +3,14 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { channelOfPath, isChatPath, lastPlace, opensWorkspace } from "@/lib/start";
 
 /**
- * `/org/$orgId`: opening the workspace lands where the person chose (ADR 0108), Início by default. A personal
+ * `/org/$orgId`: opening the workspace lands where the person chose (ADR 0108), Equipe by default. A personal
  * workspace (ADR 0159) with nothing chosen opens on the last conversation this browser showed, else on its right
- * hand's. A move inside the workspace, or a link that carries a request (`?connect=ai`), goes to Início, the request
+ * hand's. A move inside the workspace, or a link that carries a request (`?connect=ai`), goes to Equipe, the request
  * with it.
  */
 export const Route = createFileRoute("/org/$orgId/")({
   beforeLoad: async ({ context, params, search }) => {
-    const home = { to: "/org/$orgId/home" as const, params, search };
+    const home = { to: "/org/$orgId/team" as const, params, search };
     const choice = context.membership?.start;
     // A personal workspace is a conversation first (ADR 0159): with nothing else chosen it opens on one.
     const personal = context.membership?.mode === "personal";
