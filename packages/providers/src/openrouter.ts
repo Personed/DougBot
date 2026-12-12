@@ -472,18 +472,25 @@ function effortRefusal(error: unknown): { wanted: string; supported: string[] } 
 /** What each endpoint said it takes, per `${baseURL}|${model}`: learned once, so the refusal costs one turn, not every. */
 const effortSupport = new Map<string, readonly string[]>();
 
+/** Chat Completions providers whose effort words differ from ours; undefined leaves the endpoint's default. */
+function compatibleEffort(id: string | undefined, model: string, effort: ModelRequest["effort"]): string | undefined {
+  if (!effort) return undefined;
+  if (id === "inception") return effort === "none" ? "instant" : effort;
+  // Savant always reasons and rejects `none`/`medium`: our weakest two become low, the middle high, the strongest max.
+  if (id === "subq") return { none: "low", low: "low", medium: "high", high: "high", xhigh: "max", max: "max" }[effort];
+  // NVIDIA's Nemotrons take thinking through chat-template arguments rather than `reasoning_effort`; MiniMax's
+  // M3.1 Flash documents that field with low/medium/high/xhigh/max, with no off.
+  if (id === "nvidia" && model === "minimaxai/minimax-m3.1-flash") return effort === "none" ? "low" : effort;
+  if (id === "nvidia") return undefined;
+  // Most OpenAI-compatible gateways take Chat Completions' own `reasoning_effort`; `none` is left out because not
+  // every model can turn thinking off.
+  return effort === "none" ? undefined : effort;
+}
+
 function toBody(request: ModelRequest, compatible: boolean, id?: string) {
   const claude = !compatible && isClaude(request.model);
   const reasoning = compatible ? undefined : reasoningFor(request.effort, modelInfo(request.model));
-  // A workspace endpoint (#432): Chat Completions' own `reasoning_effort`, which OpenAI, vLLM, LiteLLM and most gateways
-  // take. `none` is left out, since not every model can turn thinking off, and so is a request with no effort.
-  // Inception's Mercury turns thinking off with its own word, `instant`.
-  const reasoningEffort =
-    compatible && request.effort === "none" && id === "inception"
-      ? "instant"
-      : compatible && request.effort && request.effort !== "none"
-        ? request.effort
-        : undefined;
+  const reasoningEffort = compatible ? compatibleEffort(id, request.model, request.effort) : undefined;
   return {
     model: request.model,
     messages: toMessages(request, claude),
