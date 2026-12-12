@@ -47,7 +47,7 @@ describe("Vertra unified-service template", () => {
     expect(env).not.toMatch(/^ {6}(PORT|HOST|NODE_ENV|HOME|USER|PATH):/m);
     expect(template).toContain("start: PORT=80 ./talos-server");
     expect(template).toContain("build: sh scripts/vertra-build.sh");
-    expect(template).toContain("version: 1.4.0");
+    expect(template).toContain("version: 1.5.0");
     expect(template).toContain("ram: { min: 512, recommended: 1024, max: 2048 }");
   });
 
@@ -62,6 +62,7 @@ describe("Vertra unified-service template", () => {
     expect(build).toContain("host_go_minor");
     expect(build).toContain("sha256sum -c -");
     expect(build).toContain("CGO_ENABLED=0");
+    expect(build).toContain("TALOS_VERTRA_BUILD=1 bun scripts/check-dist.ts dist");
   });
 
   test("keeps deploy/vertra generation wired to main without force-pushing the artifact", () => {
@@ -96,6 +97,14 @@ describe("Vertra unified-service template", () => {
     expect(sync).toContain("95000000");
     expect(sync).not.toContain("push --force");
     expect(sync).not.toContain("--force-with-lease");
+  });
+
+  test("keeps the Vertra web bundle shaped below the edge request-rate boundary", () => {
+    const vite = readFileSync(resolve(root, "apps/web/vite.config.ts"), "utf8");
+    expect(vite).toContain("autoCodeSplitting: !lowMemoryBuild");
+    expect(vite).toContain("...(lowMemoryBuild ? [] : [preloadRoutes()])");
+    expect(vite).toContain('context.hostType === "js" ? [] : deps');
+    expect(vite).toContain("cssCodeSplit: false");
   });
 
   test("keeps the uncompressed code-service archive inside the conservative deploy budget", () => {
