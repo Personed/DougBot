@@ -1,7 +1,7 @@
 name: CI
 
 # All verification runs here: on every pull request (when it opens and on each push to it, drafts included),
-# every push to main, every `v*` release tag, and on demand (`gh workflow run CI --ref <branch>` or "Run
+# every push to main, every numeric `v*` release tag, and on demand (`gh workflow run CI --ref <branch>` or "Run
 # workflow" in Actions). The pull request's run gives it the "CI result" check main requires. A branch with
 # no pull request starts nothing by itself.
 #
@@ -24,7 +24,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ["v[0-9]*"]
   workflow_dispatch:
     inputs:
       scope:
@@ -242,7 +242,7 @@ jobs:
           bun run check:migrations
       - name: Deploy and backup scripts
         if: success() || failure()
-        run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts ./deploy/vertra-template.test.ts ./deploy/vertra-deploy-branch.test.ts
+        run: bun test ./deploy/deploy.test.ts ./deploy/updater.test.ts ./deploy/vertra-template.test.ts ./deploy/vertra-deploy-branch.test.ts ./deploy/vertra-prebuilt.test.ts
       # GitHub's log storage sometimes loses logs; keep the errors as an artifact and in the summary.
       - name: Keep errors
         if: always()
@@ -316,7 +316,7 @@ jobs:
       needs.changes.outputs.shared == 'true' || needs.changes.outputs.web == 'true' ||
       needs.changes.outputs.mobile == 'true' || needs.changes.outputs.desktop == 'true'
     runs-on: ${{ vars.CI_RUNNER_LARGE || 'ubuntu-latest' }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       SHARED: ${{ needs.changes.outputs.shared }}
       WEB: ${{ needs.changes.outputs.web }}
@@ -347,7 +347,8 @@ jobs:
       # app's CSS order and the reverse one (cascadeorder).
       - name: Geometry (the layout rules on every screen the tests reach)
         if: (success() || failure()) && (env.SHARED == 'true' || env.WEB == 'true')
-        timeout-minutes: 35
+        # A clean main run already takes about 31 minutes; hosted runners vary enough that 35 minutes was not a safe ceiling.
+        timeout-minutes: 45
         run: GEOMETRY_BROWSERS=$(nproc) bun run check:geometry "$RUNNER_TEMP/geometry" --report geometry-report.md --text-size xs,xl
       # The "Novo evento" dialog tests once aborted the whole DOM process (exit 134), so the main run
       # skips them (RUN_NEW_EVENT) and they run alone here. Alone they pass, so a failure is real.
