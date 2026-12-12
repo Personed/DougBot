@@ -68,7 +68,7 @@ export function sandboxRunnerEnv(base: NodeJS.ProcessEnv, home: string): Record<
 export interface ProcessSandboxOptions {
   /** One folder per workspace under it. */
   root: string;
-  /** The server the runners connect to (`PUBLIC_URL`). */
+  /** The server the runners connect to (loopback where the server bind allows it, else `PUBLIC_URL`). */
   serverUrl: string;
   /** The runner command (`SERVER_SANDBOX_RUNNER`), argv[0] and fixed args. */
   command: string[];
