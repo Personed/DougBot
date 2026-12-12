@@ -10385,6 +10385,7 @@
     },
     "titles": {
       "run_code": "Een actie op de computer uitvoeren",
+      "execute_bash": "Een actie op de computer uitvoeren",
       "run_as_admin": "Een beheerdersactie op de computer uitvoeren",
       "run_code_keys": "Opgeslagen sleutel {{keys}} gebruiken",
       "run_code_push": "Wijzigingen naar de repository pushen",
@@ -11074,6 +11075,7 @@
       "files": "Bestanden",
       "usage": "Gebruik",
       "activity": "Activiteit",
+      "screen": "Scherm",
       "settings": "Instellingen",
       "more": "Meer",
       "accessPersonal": "Mag gebruiken",
@@ -11081,7 +11083,7 @@
       "advanced": "Geavanceerd"
     },
     "advanced": {
-      "elsewhere": "Activiteit, bestanden en gebruik",
+      "elsewhere": "Activiteit, Bestanden, Gebruik, Scherm",
       "tools": "Tools en regels"
     },
     "ficha": {
@@ -11473,6 +11475,21 @@
       "text_female_one": "{{name}} heeft {{count}} niet-opgeslagen wijziging. Als je nu weggaat, gaat die verloren.",
       "text_female_other": "{{name}} heeft {{count}} niet-opgeslagen wijzigingen. Als je nu weggaat, gaan die verloren.",
       "discard": "Weggooien en weggaan"
+    },
+    "screen": {
+      "title": "Scherm",
+      "noComputer": "{{name}} heeft geen computer",
+      "noComputerText": "Verbind of voorzie er een om het scherm en de workspace-bestanden te zien.",
+      "sleeping": "{{name}} rust",
+      "sleepingText": " De computer slaapt om CPU en geheugen te besparen, en wordt wakker bij nieuwe berichten of taken.",
+      "shotAlt": "Nieuwste schermafbeelding van {{name}}: {{path}}",
+      "noOutput": "Nog geen uitvoer.",
+      "empty": "Nog geen schermafbeelding of commando-uitvoer.",
+      "truncated": "Alleen het eerste deel van het bestand wordt getoond.",
+      "files": "Workspace-bestanden",
+      "filesText": "Bestanden, geïsoleerd in de workspace-map van {{name}}.",
+      "filesUnreachable": "De computer is nu onbereikbaar, en bestanden verschijnen weer zodra hij antwoordt.",
+      "noFiles": "Nog geen bestanden in de workspace."
     },
     "files": {
       "title": "Bestanden van {{name}}",
@@ -18277,6 +18294,7 @@
       "browser_snapshot": "Pagina lezen",
       "browser_screenshot": "Screenshot maken",
       "browser_take_screenshot": "Screenshot maken",
+      "take_screenshot": "Screenshot maken",
       "browser_wait": "Op de pagina wachten",
       "browser_wait_for": "Op de pagina wachten",
       "browser_tabs": "Van tabblad wisselen",
@@ -18341,6 +18359,7 @@
       "write_file": "Bestand schrijven",
       "list_files": "Bestanden weergeven",
       "run_code": "Code uitvoeren",
+      "execute_bash": "Code uitvoeren",
       "run_skill_script": "Skillscript uitvoeren",
       "start_task": "Taak op de computer starten",
       "keep_running": "Op de computer laten draaien",
@@ -21919,6 +21938,10 @@
       "label": "Code uitvoeren",
       "description": "Voert Python, Node of bash uit op de computer van de agent."
     },
+    "execute_bash": {
+      "label": "Code uitvoeren",
+      "description": "Voert Python, Node of bash uit op de computer van de agent."
+    },
     "write_file": {
       "label": "Schrijven naar omgeving",
       "description": "Schrijft een bestand in de code-omgeving."
@@ -22016,6 +22039,10 @@
       "description": "Wacht tot een tekst, adres of element verschijnt."
     },
     "browser_screenshot": {
+      "label": "Screenshot maken",
+      "description": "Bewaart een afbeelding van de pagina in de map van de agent."
+    },
+    "take_screenshot": {
       "label": "Screenshot maken",
       "description": "Bewaart een afbeelding van de pagina in de map van de agent."
     },
@@ -22427,6 +22454,7 @@
         "browser_make_password": "Een wachtwoord gemaakt",
         "browser_wait": "Op de pagina gewacht",
         "browser_screenshot": "Een screenshot gemaakt",
+        "take_screenshot": "Een screenshot gemaakt",
         "browser_ask_person": "Om hulp gevraagd",
         "browser_close": "De browser gesloten",
         "browser_profile": "Overgeschakeld naar het profiel {{detail}}",

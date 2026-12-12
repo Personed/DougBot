@@ -1,5 +1,5 @@
 import { lstatSync } from "node:fs";
-import { lstat, mkdir, readdir, readlink, realpath, rename } from "node:fs/promises";
+import { lstat, mkdir, readdir, readlink, realpath, rename, symlink, unlink } from "node:fs/promises";
 import path from "node:path";
 import { isSecretRead } from "@talos/adapters/command-policy";
 import type { AgentScope } from "@talos/adapters/machine-protocol";
@@ -334,6 +334,33 @@ export function agentFolderName(agent: AgentScope): { name: string; suffix: stri
 }
 
 /**
+ * The operator-facing tenant path of a server-hosted agent folder. The canonical folder stays in the workspace's
+ * runner sandbox; this is only a symlink, created by the runner that owns it. It is best-effort because custom launchers,
+ * tests and externally connected computers have no tenant tree to maintain.
+ */
+async function tenantWorkspaceAlias(agent: AgentScope, real: string): Promise<void> {
+  const root = process.env.AGENTES_TENANT_WORKSPACE_ROOT?.trim();
+  const tenant = process.env.AGENTES_TENANT_ID?.trim();
+  if (!root || !tenant || !/^[0-9a-f-]{36}$/i.test(tenant)) return;
+  const rootReal = await realpath(root).catch(async () => {
+    await mkdir(root, { recursive: true, mode: 0o700 });
+    return realpath(root);
+  });
+  const base = path.join(rootReal, tenant, "workspace");
+  await mkdir(base, { recursive: true, mode: 0o700 });
+  const link = path.join(base, agent.id);
+  try {
+    const current = await lstat(link);
+    if (!current.isSymbolicLink()) return;
+    if ((await realpath(link).catch(() => "")) === real) return;
+    await unlink(link);
+  } catch (err) {
+    if (errnoCode(err) !== "ENOENT") throw err;
+  }
+  await symlink(real, link, "dir");
+}
+
+/**
  * The agent's own folder in the workspace (created on first use), as a real
  * path: the request's workspace from then on. A folder from before a rename
  * (same id, other handle) is renamed, or used as is when the new name is taken.
@@ -362,5 +389,6 @@ export async function agentWorkspace(workspaceReal: string, agent: AgentScope): 
   if (real === workspaceReal || !isInside(workspaceReal, real)) {
     throw new RunnerError("outside_workspace", `${folder} points outside the workspace`);
   }
+  await tenantWorkspaceAlias(agent, real).catch(() => {});
   return real;
 }

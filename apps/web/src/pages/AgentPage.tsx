@@ -112,6 +112,7 @@ import { AgentPublicCard } from "./agent/PublicCard";
 import { useVisibleChannels } from "./agent/pieces";
 import { RepoDialog } from "./agent/Repos";
 import { SaveBar } from "./agent/SaveBar";
+import { ScreenTab } from "./agent/ScreenTab";
 import { SettingsTab } from "./agent/SettingsTab";
 import { UsageTab } from "./agent/UsageTab";
 import { type WorkDialog, WorkDialogs } from "./agent/Work";
@@ -123,14 +124,15 @@ const sortIds = (ids: string[]) => [...ids].sort();
  * "More" menu, and the one open from there shows in the bar. A personal workspace's bar (ADR 0159 §3) is
  * `PERSONAL_AGENT_TABS`, with Advanced instead of "More".
  */
-const MAIN_TABS: AgentTab[] = ["settings", "instructions", "access", "memory", "activity"];
+const MAIN_TABS: AgentTab[] = ["settings", "instructions", "access", "memory", "activity", "screen"];
 const MORE_TABS = AGENT_TABS.filter((id) => !MAIN_TABS.includes(id) && id !== "advanced");
 const PERSONAL_TABS: readonly AgentTab[] = PERSONAL_AGENT_TABS;
-const RIGHT_HAND_TABS: readonly AgentTab[] = ["settings", "access", "memory"];
+const RIGHT_HAND_TABS: readonly AgentTab[] = ["settings", "access", "memory", "screen"];
 const MORE_ICON: Partial<Record<AgentTab, IconName>> = {
   overview: "document",
   access: "plug",
   files: "file",
+  screen: "computer",
   usage: "clock",
   settings: "settings",
 };
@@ -162,6 +164,7 @@ function unifiedViewTitle(
   if (rightHand) {
     if (view === "access") return t("agentFront.canUse");
     if (view === "memory") return t("lab.memory");
+    if (view === "screen") return t("agentPage.tabs.screen");
     return t("agentPage.tabs.settings");
   }
   switch (view) {
@@ -177,6 +180,8 @@ function unifiedViewTitle(
       return t("lab.usage");
     case "activity":
       return t("agent.viewRuns");
+    case "screen":
+      return t("agentPage.tabs.screen");
     case "overview":
       return t("agentPage.tabs.overview");
     default: {
@@ -901,6 +906,7 @@ function AgentProfile({
     if (rightHand) {
       if (view === "access") return <AccessTab />;
       if (view === "memory") return <MemoryTab item={item} />;
+      if (view === "screen") return <ScreenTab />;
       return <RightHandSettingsSection agent={agent} />;
     }
     switch (view) {
@@ -918,6 +924,8 @@ function AgentProfile({
         return <UsageTab />;
       case "activity":
         return <ActivityTab />;
+      case "screen":
+        return <ScreenTab />;
       default:
         return (
           <SettingsTab
@@ -986,6 +994,8 @@ function AgentProfile({
             <AccessTab />
           ) : view === "memory" ? (
             <MemoryTab item={item} />
+          ) : view === "screen" ? (
+            <ScreenTab />
           ) : (
             <RightHandSettingsSection agent={agent} />
           )}
@@ -1059,6 +1069,7 @@ function AgentProfile({
                   {view === "files" && <FilesTab />}
                   {view === "usage" && <UsageTab />}
                   {view === "activity" && <ActivityTab />}
+                  {view === "screen" && <ScreenTab />}
                   {view === "settings" && (
                     <SettingsTab
                       part={personal ? "basic" : "all"}

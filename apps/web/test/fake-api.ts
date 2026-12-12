@@ -158,7 +158,7 @@ import { createFakeMissions } from "./fakes/missions";
 import { createFakeNotifications } from "./fakes/notifications";
 import { createMockPlanning } from "./fakes/planning";
 import { createFakePortal, type FakePortal } from "./fakes/portal";
-import { createFakeSandbox } from "./fakes/sandbox";
+import { createFakeSandbox, type FakeSandbox } from "./fakes/sandbox";
 import { createFakeSkills, type FakeRunSkillDraftEntry } from "./fakes/skills";
 import { createMockStorage } from "./fakes/storage";
 import { createFakeThreads } from "./fakes/threads";
@@ -5250,6 +5250,8 @@ function newInvitation(email: string, role: Role, roleIds: string[] = []): Invit
 
 /** The connected-computers fake behind each `createFakeApi` client (tests pair machines with it). */
 export const fakeMachinesOf = new WeakMap<ApiClient, FakeMachines>();
+/** The agent-workspace fake behind each client (tests fill the workspace display with it). */
+export const fakeSandboxOf = new WeakMap<ApiClient, FakeSandbox>();
 /** The devices fake behind each client (tests set the list and move a connect link on with it). */
 export const fakeDevicesOf = new WeakMap<ApiClient, FakeDevices>();
 
@@ -5382,11 +5384,12 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
     skills,
   );
   const localApps = createFakeLocalApps(ctx, (method, ...args) => state.calls.push({ method, args }), artifacts);
+  const sandbox = createFakeSandbox(ctx, (method, ...args) => state.calls.push({ method, args }), machines);
   const client: ApiClient = {
     ...http,
     apps: apps.client,
     integrationApps: integrationApps.client,
-    sandbox: createFakeSandbox(ctx, (method, ...args) => state.calls.push({ method, args }), machines),
+    sandbox: sandbox.client,
     machines: machines.client,
     devices: devices.client,
     notifications: createFakeNotifications(
@@ -5702,6 +5705,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
     };
   };
   fakeMachinesOf.set(client, machines);
+  fakeSandboxOf.set(client, sandbox);
   fakeDevicesOf.set(client, devices);
   fakeMailOf.set(client, mail);
   fakeDatabasesOf.set(client, databases);

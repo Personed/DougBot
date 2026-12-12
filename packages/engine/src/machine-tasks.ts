@@ -636,12 +636,24 @@ export async function getAgentTask(db: Executor, orgId: string, agentId: string,
   return row ?? null;
 }
 
-/** The agent's recent tasks, running ones first. */
-export async function listAgentTasks(db: Executor, orgId: string, agentId: string, limit = 20) {
+/** The recent tasks of one workspace scope (the agent itself: null; a right-hand seat: its id), running ones first. */
+export async function listAgentTasks(
+  db: Executor,
+  orgId: string,
+  agentId: string,
+  limit = 20,
+  scopeId: string | null = null,
+) {
   return db
     .select()
     .from(machineTasks)
-    .where(and(eq(machineTasks.orgId, orgId), eq(machineTasks.agentId, agentId)))
+    .where(
+      and(
+        eq(machineTasks.orgId, orgId),
+        eq(machineTasks.agentId, agentId),
+        ...(scopeId === null ? [isNull(machineTasks.scopeId)] : [eq(machineTasks.scopeId, scopeId)]),
+      ),
+    )
     .orderBy(
       sql`case when ${machineTasks.status} in ('queued', 'running') then 0 else 1 end`,
       desc(machineTasks.createdAt),

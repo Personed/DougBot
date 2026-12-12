@@ -10712,6 +10712,7 @@
     },
     "titles": {
       "run_code": "Effectuer une action sur l'ordinateur",
+      "execute_bash": "Effectuer une action sur l'ordinateur",
       "run_as_admin": "Effectuer une action d'administrateur sur l'ordinateur",
       "run_code_keys": "Utiliser la clé enregistrée {{keys}}",
       "run_code_push": "Envoyer les modifications vers le dépôt",
@@ -11418,6 +11419,7 @@
       "files": "Fichiers",
       "usage": "Utilisation",
       "activity": "Activité",
+      "screen": "Écran",
       "settings": "Paramètres",
       "more": "Plus",
       "accessPersonal": "Peut utiliser",
@@ -11425,7 +11427,7 @@
       "advanced": "Avancé"
     },
     "advanced": {
-      "elsewhere": "Activité, fichiers et utilisation",
+      "elsewhere": "Activité, Fichiers, Utilisation, Écran",
       "tools": "Outils et règles"
     },
     "ficha": {
@@ -11836,6 +11838,21 @@
       "text_female_many": "{{name}} a {{count}} modifications non enregistrées. Si vous partez maintenant, elles seront perdues.",
       "text_female_other": "{{name}} a {{count}} modifications non enregistrées. Si vous partez maintenant, elles seront perdues.",
       "discard": "Abandonner et partir"
+    },
+    "screen": {
+      "title": "Écran",
+      "noComputer": "{{name}} n’a pas d’ordinateur",
+      "noComputerText": "Connectez ou provisionnez-en un pour voir son écran et les fichiers de son espace de travail.",
+      "sleeping": "{{name}} est au repos",
+      "sleepingText": " Son ordinateur est en veille pour économiser le processeur et la mémoire, et se réveille à l’arrivée de messages ou de tâches.",
+      "shotAlt": "Dernière capture d’écran de {{name}} : {{path}}",
+      "noOutput": "Aucune sortie pour le moment.",
+      "empty": "Aucune capture d’écran ni sortie de commande pour le moment.",
+      "truncated": "Seule la première partie du fichier est affichée.",
+      "files": "Fichiers de l’espace de travail",
+      "filesText": "Fichiers isolés dans le dossier d’espace de travail de {{name}}.",
+      "filesUnreachable": "L’ordinateur est injoignable maintenant, et les fichiers réapparaissent quand il répond.",
+      "noFiles": "Aucun fichier dans l’espace de travail pour le moment."
     },
     "files": {
       "title": "Fichiers de {{name}}",
@@ -18768,6 +18785,7 @@
       "browser_snapshot": "Lire la page",
       "browser_screenshot": "Prendre une capture d'écran",
       "browser_take_screenshot": "Prendre une capture d'écran",
+      "take_screenshot": "Prendre une capture d'écran",
       "browser_wait": "Attendre le chargement de la page",
       "browser_wait_for": "Attendre le chargement de la page",
       "browser_tabs": "Changer d'onglet",
@@ -18832,6 +18850,7 @@
       "write_file": "Écrire un fichier",
       "list_files": "Lister les fichiers",
       "run_code": "Exécuter du code",
+      "execute_bash": "Exécuter du code",
       "run_skill_script": "Exécuter un script de compétence",
       "start_task": "Démarrer une tâche sur l'ordinateur",
       "keep_running": "Laisser tourner sur l'ordinateur",
@@ -22462,6 +22481,10 @@
       "label": "Exécuter du code",
       "description": "Exécute du Python, du Node ou du bash sur l'ordinateur de l'agent."
     },
+    "execute_bash": {
+      "label": "Exécuter du code",
+      "description": "Exécute du Python, du Node ou du bash sur l'ordinateur de l'agent."
+    },
     "write_file": {
       "label": "Écrire dans l'environnement",
       "description": "Écrit un fichier dans l'environnement de code."
@@ -22559,6 +22582,10 @@
       "description": "Attend qu'un texte, une adresse ou un élément apparaisse."
     },
     "browser_screenshot": {
+      "label": "Prendre une capture d'écran",
+      "description": "Enregistre une image de la page dans le dossier de l'agent."
+    },
+    "take_screenshot": {
       "label": "Prendre une capture d'écran",
       "description": "Enregistre une image de la page dans le dossier de l'agent."
     },
@@ -22974,6 +23001,7 @@
         "browser_make_password": "A créé un mot de passe",
         "browser_wait": "A attendu la page",
         "browser_screenshot": "A pris une capture d'écran",
+        "take_screenshot": "A pris une capture d'écran",
         "browser_ask_person": "A demandé de l'aide",
         "browser_close": "A fermé le navigateur",
         "browser_profile": "Est passé au profil {{detail}}",

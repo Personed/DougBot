@@ -14,7 +14,12 @@ import {
 const ORG = "0193aaaa-0000-7000-8000-000000000001";
 
 function fakeSpawn(pairCode: number) {
-  const calls: { argv: string[]; home: string | undefined; enroll: string | null }[] = [];
+  const calls: {
+    argv: string[];
+    home: string | undefined;
+    enroll: string | null;
+    env: Record<string, string | undefined>;
+  }[] = [];
   let release: (code: number) => void = () => {};
   const spawn = (argv: string[], env: Record<string, string | undefined>): SandboxProcess => {
     const file = argv[argv.indexOf("--enroll-file") + 1];
@@ -22,6 +27,7 @@ function fakeSpawn(pairCode: number) {
       argv,
       home: env.AGENTES_RUNNER_HOME,
       enroll: argv.includes("--enroll-file") && file ? readFileSync(file, "utf8") : null,
+      env,
     });
     if (argv.includes("pair")) return { exited: Promise.resolve(pairCode), kill() {} };
     return {
@@ -35,7 +41,8 @@ function fakeSpawn(pairCode: number) {
 }
 
 test("pairs with the code from a private file, then keeps the runner running in the workspace's own folder", async () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), "sandbox-"));
+  const parent = mkdtempSync(path.join(os.tmpdir(), "sandbox-"));
+  const root = path.join(parent, "sandboxes");
   const fake = fakeSpawn(0);
   const launcher = createProcessSandboxLauncher({
     root,
@@ -62,6 +69,8 @@ test("pairs with the code from a private file, then keeps the runner running in 
   expect(statSync(p.dir).mode & 0o777).toBe(0o700);
   expect(fake.calls[1]?.argv.slice(0, 2)).toEqual(["agentes-runner", "start"]);
   expect(fake.calls[1]?.home).toBe(p.home);
+  expect(fake.calls[1]?.env.AGENTES_TENANT_ID).toBe(ORG);
+  expect(fake.calls[1]?.env.AGENTES_TENANT_WORKSPACE_ROOT).toBe(path.join(parent, "tenants"));
   expect(launcher.running(ORG)).toBe(true);
   expect(existsSync(p.enroll)).toBe(false);
   fake.exit(1);

@@ -393,6 +393,9 @@ describe("missions with executor agent (ADR 0029)", () => {
     const write = await call("start_task", { title: "Build", executor: "shell", command: "npm run build" });
     expect(write.isError).toBe(true);
     expect(write.content).toContain("isn't approved yet");
+    const bash = await call("execute_bash", { command: "npm run build" });
+    expect(bash.isError).toBe(true);
+    expect(bash.content).toContain("isn't approved yet");
     const read = await call("start_task", { title: "Look", executor: "shell", command: "git status && ls -la" });
     expect(read.isError).toBeFalsy();
     expect((runner.started.at(-1) as TaskStartRequest).command).toBe("git status && ls -la");

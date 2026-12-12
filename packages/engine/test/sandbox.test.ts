@@ -166,6 +166,23 @@ describe("limits", () => {
     expect(stopped.content).not.toContain(KILLED_NOTE);
   });
 
+  test("execute_bash is the short workspace shell: bash, 15 seconds and a memory ceiling", async () => {
+    f = await setup({ machines: true, reply: () => ({ chunks: ["ok"] }) });
+    const { runner } = await connectedComputer(f, {
+      exec: () => ({ exitCode: 0, stdout: "ok", stderr: "" }),
+    });
+    const out = await call(await runCtx(), "execute_bash", { command: "echo ok" });
+    expect(out.isError).toBeFalsy();
+    expect(out.content).toStartWith("run_code bash: exit code 0");
+    const execReq = runner.sent.find((frame) => frame.type === "request" && frame.op === "exec");
+    expect(execReq).toMatchObject({ timeoutSeconds: 15 });
+    const script = [...runner.files.entries()].find(([path]) => path.startsWith(".agentes/run-"));
+    expect(script).toBeTruthy();
+    const source = new TextDecoder().decode(script?.[1]);
+    expect(source).toStartWith("ulimit -v 262144");
+    expect(source).toContain("echo ok");
+  });
+
   test("timeouts and long output are cut; approval and the org's switch", async () => {
     f = await setup({ machines: true, reply: () => ({ chunks: ["ok"] }) });
     const { runner } = await connectedComputer(f, {

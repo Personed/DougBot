@@ -25248,6 +25248,9 @@
   "approval.titles.run_code": {
     "value": "Perform an action on the computer"
   },
+  "approval.titles.execute_bash": {
+    "value": "Run a shell command on the computer"
+  },
   "approval.titles.run_as_admin": {
     "value": "Perform an administrator action on the computer"
   },
@@ -26923,6 +26926,9 @@
   "agentPage.tabs.activity": {
     "value": "Activity"
   },
+  "agentPage.tabs.screen": {
+    "value": "Screen"
+  },
   "agentPage.tabs.settings": {
     "value": "Settings"
   },
@@ -26939,7 +26945,7 @@
     "value": "Advanced"
   },
   "agentPage.advanced.elsewhere": {
-    "value": "Activity, files and usage"
+    "value": "Activity, files, usage and screen"
   },
   "agentPage.advanced.tools": {
     "value": "Tools and rules"
@@ -27920,6 +27926,45 @@
   },
   "agentPage.leave.discard": {
     "value": "Discard and leave"
+  },
+  "agentPage.screen.title": {
+    "value": "Screen"
+  },
+  "agentPage.screen.noComputer": {
+    "value": "{{name}} has no computer"
+  },
+  "agentPage.screen.noComputerText": {
+    "value": "Connect or provision one to see its screen and workspace files."
+  },
+  "agentPage.screen.sleeping": {
+    "value": "{{name}} is resting"
+  },
+  "agentPage.screen.sleepingText": {
+    "value": " Its computer is asleep to save CPU and memory, and wakes when a message or task arrives."
+  },
+  "agentPage.screen.shotAlt": {
+    "value": "Latest screenshot from {{name}}: {{path}}"
+  },
+  "agentPage.screen.noOutput": {
+    "value": "No output yet."
+  },
+  "agentPage.screen.empty": {
+    "value": "No screenshot or command output yet."
+  },
+  "agentPage.screen.truncated": {
+    "value": "Only the first part of the file is shown."
+  },
+  "agentPage.screen.files": {
+    "value": "Workspace files"
+  },
+  "agentPage.screen.filesText": {
+    "value": "Files isolated inside {{name}}’s workspace folder."
+  },
+  "agentPage.screen.filesUnreachable": {
+    "value": "The computer is unreachable now, and files show again when it answers."
+  },
+  "agentPage.screen.noFiles": {
+    "value": "No workspace files yet."
   },
   "agentPage.files.title": {
     "value": "{{name}}'s files"
@@ -44005,6 +44050,9 @@
   "toolNames.label.browser_take_screenshot": {
     "value": "Take a screenshot"
   },
+  "toolNames.label.take_screenshot": {
+    "value": "Take a screenshot"
+  },
   "toolNames.label.browser_wait": {
     "value": "Wait for the page"
   },
@@ -44196,6 +44244,9 @@
   },
   "toolNames.label.run_code": {
     "value": "Run code"
+  },
+  "toolNames.label.execute_bash": {
+    "value": "Run shell command"
   },
   "toolNames.label.run_skill_script": {
     "value": "Run skill script"
@@ -52711,8 +52762,14 @@
   "builtinTools.run_code.label": {
     "value": "Run code"
   },
+  "builtinTools.execute_bash.label": {
+    "value": "Run shell command"
+  },
   "builtinTools.run_code.description": {
     "value": "Runs Python, Node or bash on the agent's computer."
+  },
+  "builtinTools.execute_bash.description": {
+    "value": "Runs a short bash command in the agent's workspace, with strict time and memory limits."
   },
   "builtinTools.write_file.label": {
     "value": "Write to environment"
@@ -52861,8 +52918,14 @@
   "builtinTools.browser_screenshot.label": {
     "value": "Take a screenshot"
   },
+  "builtinTools.take_screenshot.label": {
+    "value": "Screenshot a URL"
+  },
   "builtinTools.browser_screenshot.description": {
     "value": "Saves an image of the page in the agent's folder."
+  },
+  "builtinTools.take_screenshot.description": {
+    "value": "Opens a web address on demand and saves an image of the page in the agent's workspace folder."
   },
   "builtinTools.browser_ask_person.label": {
     "value": "Ask for help in the browser"
@@ -53811,6 +53874,9 @@
     "value": "Waited for the page"
   },
   "browser.watch.step.browser_screenshot": {
+    "value": "Took a screenshot"
+  },
+  "browser.watch.step.take_screenshot": {
     "value": "Took a screenshot"
   },
   "browser.watch.step.browser_ask_person": {

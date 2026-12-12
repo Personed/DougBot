@@ -131,6 +131,7 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
   ],
   "sandbox:run": [
     "run_code",
+    "execute_bash",
     "write_file",
     "read_file",
     "list_files",
@@ -384,6 +385,10 @@ export const BUILTIN_TOOL_INFO: Record<string, { label: string; description: str
     description: "Stops, starts again or moves the weekly Team week card in the person's DM.",
   },
   run_code: { label: "Run code", description: "Runs Python, Node or bash on the agent's computer." },
+  execute_bash: {
+    label: "Run shell command",
+    description: "Runs a short bash command in the agent's workspace, with strict time and memory limits.",
+  },
   write_file: { label: "Write to environment", description: "Writes a file in the code environment." },
   read_file: { label: "Read from environment", description: "Reads a file from the code environment." },
   list_files: { label: "List environment", description: "Lists the files in the code environment." },

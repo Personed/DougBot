@@ -46,14 +46,15 @@ describe("a personal workspace's agent page", () => {
     expect(screen().queryByRole("navigation", { name: "Seções das configurações" })).toBeNull();
   });
 
-  test("an address to an advanced section opens Advanced on it; Activity, Files and Usage are a click away", async () => {
+  test("an address to an advanced section opens Advanced on it; Activity, Files, Usage and Tela are a click away", async () => {
     const { router } = await go("?tab=settings&sec=owner");
     expect(within(bar()).getByRole("tab", { name: "Avançado" }).getAttribute("aria-selected")).toBe("true");
     expect(heading("Responsável")).not.toBeNull();
     expect(heading("Arquivar ou apagar")).not.toBeNull();
     expect(heading("Nativos do TALOS")).not.toBeNull();
     expect(heading("Identidade e jeito")).toBeNull();
-    const links = screen().getByRole("navigation", { name: "Atividade, arquivos e uso" });
+    const links = screen().getByRole("navigation", { name: "Atividade, arquivos, uso e tela" });
+    expect(within(links).getByRole("button", { name: "Tela" })).toBeTruthy();
     await act(async () => fireEvent.click(within(links).getByRole("button", { name: "Uso" })));
     await settle(4);
     expect(router.state.location.search).toMatchObject({ tab: "usage" });

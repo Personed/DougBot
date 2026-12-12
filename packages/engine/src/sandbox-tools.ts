@@ -156,6 +156,7 @@ const str = (v: unknown) => (typeof v === "string" ? v : "");
 /** Tools that change the computer (or start work on it); the rest only read. */
 const WRITE_TOOLS = new Set([
   "run_code",
+  "execute_bash",
   "write_file",
   "start_task",
   "run_skill_script",
@@ -226,7 +227,12 @@ async function missionGate(name: string, input: Record<string, unknown>, ctx: To
   }
   if (mission.status === "paused") return "The mission is paused: don't start or change anything now.";
   if (mission.status === "proposed") {
-    const code = name === "run_code" && str(input.language) === "bash" ? str(input.code) : "";
+    const code =
+      name === "run_code" && str(input.language) === "bash"
+        ? str(input.code)
+        : name === "execute_bash"
+          ? str(input.command)
+          : "";
     const command =
       name === "start_task" && (str(input.executor) === "shell" || !str(input.prompt)) ? str(input.command) : "";
     const readOnly = (code && isReadOnlyCommand(code)) || (command && isReadOnlyCommand(command));
@@ -2028,6 +2034,63 @@ export function createSandboxToolSource(
     },
   });
 
+  /**
+   * `execute_bash`: the workspace tool agents are told to use for a short shell inspection or script. It is
+   * `run_code` with bash underneath, so the computer's path isolation, command policy, approvals and audit are the
+   * same; the difference the agent can rely on is the strict lightweight envelope: 15 seconds and a 256 MiB
+   * address-space ceiling for the script and its children.
+   */
+  const withExecuteBash = (tools: ToolDefinition[], requireApproval: boolean, devices: boolean) => {
+    const runCode = tools.find((tool) => tool.name === "run_code");
+    if (!runCode) return tools;
+    const executeBash: ToolDefinition = {
+      name: "execute_bash",
+      description:
+        "Run one short bash command in your workspace: 15 second timeout, 256 MiB memory ceiling. Use read_file/write_file for files and run_code for longer work.",
+      scope: SANDBOX_SCOPE,
+      readsOutside: true,
+      sensitive: requireApproval,
+      whyAsks: true,
+      inputSchema: {
+        type: "object",
+        properties: {
+          command: { type: "string", minLength: 1, maxLength: SANDBOX_LIMITS.codeChars },
+          ...computerProp(devices),
+          ...ACTION_PROP,
+          ...whyAsks(requireApproval),
+        },
+        required: ["command"],
+        additionalProperties: false,
+      },
+      describe: (input) => ({
+        title: approvalActionTitle({ tool: "execute_bash", why: str(input.why), params: input }),
+        detail: str(input.command).slice(0, 500),
+      }),
+      rememberCommand: (input) => str(input.command).trim() || null,
+      async execute(input, ctx) {
+        const command = str(input.command);
+        if (!command.trim()) return { content: "command is required", isError: true };
+        // `ulimit -v` is per-process and inherited by children. Where the platform shell doesn't accept it, the
+        // command still runs: the timeout and the machine's own cgroup limits remain the hard bounds.
+        const code = `ulimit -v 262144 2>/dev/null || true\n${command}`;
+        return runCode.execute(
+          {
+            language: "bash",
+            code,
+            timeout_seconds: 15,
+            ...(input.computer !== undefined ? { computer: input.computer } : {}),
+            ...(input.action !== undefined ? { action: input.action } : {}),
+            ...(input.why !== undefined ? { why: input.why } : {}),
+          },
+          ctx,
+        );
+      },
+    };
+    const out = [...tools];
+    out.splice(out.indexOf(runCode) + 1, 0, executeBash);
+    return out;
+  };
+
   const build = (
     requireApproval: boolean,
     execTimeout: number,
@@ -2037,7 +2100,11 @@ export function createSandboxToolSource(
     holds = "",
     rightHand = false,
   ): ToolDefinition[] => [
-    ...baseTools(requireApproval, execTimeout, computerInfo, sessionId, devices),
+    ...withExecuteBash(
+      baseTools(requireApproval, execTimeout, computerInfo, sessionId, devices),
+      requireApproval,
+      devices,
+    ),
     ...(computerInfo.kind === "machine" && tasksOn(computerInfo)
       ? taskTools(requireApproval, computerInfo, devices)
       : []),
@@ -2056,6 +2123,7 @@ export function createSandboxToolSource(
         keys.has(grantKey(null, SANDBOX_SCOPE)) ||
         [
           "run_code",
+          "execute_bash",
           "run_skill_script",
           "write_file",
           "read_file",

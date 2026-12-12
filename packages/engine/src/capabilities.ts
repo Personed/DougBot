@@ -247,6 +247,16 @@ function fullGuidance(names: ReadonlySet<string>, loaded: ReadonlySet<string>, n
       "- If a command fails because of the network (DNS, connection refused), say exactly what the tool says about it; don't blame permissions.",
     );
   }
+  if (
+    loaded.has("take_screenshot") ||
+    loaded.has("execute_bash") ||
+    loaded.has("read_file") ||
+    loaded.has("write_file")
+  ) {
+    out.push(
+      "- Workspace: `take_screenshot(url)`, `execute_bash(command)`, `read_file`/`write_file` are real when listed: use them; never refuse screenshots, page inspection or file work as impossible.",
+    );
+  }
   // An agent with GitHub (git through our proxy, or the connector's tools).
   if (names.has("git_clone") || [...names].some((n) => n.startsWith("github_")))
     out.push(noComputer ? GITHUB_TOOLS_GUIDANCE : GITHUB_GUIDANCE);
@@ -323,6 +333,15 @@ function compactGuidance(names: ReadonlySet<string>, loaded: ReadonlySet<string>
   if (loaded.has("show_block")) out.push(SHOW_BLOCK_GUIDANCE);
   if (loaded.has("run_code"))
     out.push("- A command failing on the network (DNS, refused): say what the tool says; don't blame permissions.");
+  if (
+    loaded.has("take_screenshot") ||
+    loaded.has("execute_bash") ||
+    loaded.has("read_file") ||
+    loaded.has("write_file")
+  )
+    out.push(
+      "- Workspace: take_screenshot(url), execute_bash(command), read_file/write_file. Use them; never refuse screenshots, page inspection or file work as impossible.",
+    );
   if (names.has("git_clone") || [...names].some((n) => n.startsWith("github_")))
     out.push(noComputer ? GITHUB_TOOLS_GUIDANCE : GITHUB_GUIDANCE);
   if (names.has("browser_read")) out.push(BROWSER_GUIDANCE);

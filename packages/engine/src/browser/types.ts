@@ -1,7 +1,7 @@
 /**
  * The agent browser on connected computers (ADR 0040): names and interfaces
  * shared by the tools, the handoff and the live view. The runner drives
- * `agent-browser`; agents only ever see the `browser_*` tools below.
+ * `agent-browser`; agents only ever see the browser tools below.
  */
 import type { BrowserFrameMetadata } from "@talos/adapters";
 
@@ -28,6 +28,7 @@ export const BROWSER_TOOLS = [
   "browser_make_password",
   "browser_wait",
   "browser_screenshot",
+  "take_screenshot",
   "browser_ask_person",
   "browser_close",
   "browser_profile",
@@ -66,6 +67,10 @@ export const BROWSER_TOOL_INFO: Record<BrowserToolName, { label: string; descrip
   },
   browser_wait: { label: "Wait for the page", description: "Waits until a text, address or element shows up." },
   browser_screenshot: { label: "Take a screenshot", description: "Saves an image of the page in the agent's folder." },
+  take_screenshot: {
+    label: "Screenshot a URL",
+    description: "Captures a URL as a PNG in the agent's workspace folder.",
+  },
   browser_ask_person: {
     label: "Ask for help in the browser",
     description: "Asks a person to do something on the page (like signing in) and waits until they're done.",

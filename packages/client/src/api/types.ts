@@ -6361,6 +6361,36 @@ export interface AgentComputer {
   target: ComputerTarget;
 }
 
+/** `GET …/agents/{id}/workspace`: files and recent terminal work on the agent's computer. */
+export interface AgentWorkspace {
+  state: "no_computer" | "sleeping" | "offline" | "online";
+  machine: { id: string; name: string; online: boolean; standby: boolean; lastSeenAt: string | null } | null;
+  files: { path: string; isDir: boolean; size: number }[];
+  latestScreenshot: string | null;
+  terminal: {
+    id: string;
+    title: string;
+    executor: string;
+    status: string;
+    command: string;
+    lines: string[];
+    exitCode: number | null;
+    startedAt: string | null;
+    endedAt: string | null;
+  }[];
+  filesError: string | null;
+}
+
+/** `GET …/agents/{id}/workspace/file`: one workspace file as UTF-8 text or base64. */
+export interface AgentWorkspaceFile {
+  path: string;
+  size: number;
+  contentType: string;
+  encoding: "utf8" | "base64";
+  content: string;
+  truncated: boolean;
+}
+
 // ── Connected computers (ADR 0025; apps/server/src/routes/machines.ts) ──────
 
 /** No computer, or a machine someone connected with the runner. */

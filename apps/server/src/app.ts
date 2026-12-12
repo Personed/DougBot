@@ -113,6 +113,7 @@ import { waitingRoutes } from "./routes/app/waiting";
 import { walletRoutes } from "./routes/app/wallet";
 import { whatsappRoutes } from "./routes/app/whatsapp";
 import { wikiRoutes } from "./routes/app/wiki";
+import { workspaceRoutes } from "./routes/app/workspace";
 import { xRepliesRoutes } from "./routes/app/x-replies";
 import { composioRelayRoutes } from "./routes/composio-relay";
 import {
@@ -139,6 +140,7 @@ import { pushRelayRoutes } from "./routes/push-relay";
 import { registerWaitlist } from "./routes/waitlist";
 import { walletRelayRoutes } from "./routes/wallet-relay";
 import { registerRoutineHooks, registerWebhookReceiver, webhookAdminRoutes } from "./routes/webhooks";
+import { tenantWhatsAppRoutes } from "./routes/whatsapp-tenant";
 import { loadSourceOffer, registerSourceOffer } from "./source-offer";
 import { releaseOf } from "./version";
 
@@ -363,6 +365,8 @@ export function createApp(options: AppOptions) {
     api.route("/app", speechKeyRoutes(deps));
     api.route("/app", voiceRoutes(deps));
     api.route("/app", whatsappRoutes(deps));
+    api.route("/app", workspaceRoutes(deps));
+    api.route("/whatsapp", tenantWhatsAppRoutes(deps));
     api.route("/app", liveVoiceRoutes(deps));
     api.route("/app", meetingRoutes(deps));
     api.route("/app", sessionsAndCallsRoutes(deps));

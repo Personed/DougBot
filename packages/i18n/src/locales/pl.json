@@ -11107,6 +11107,7 @@
     },
     "titles": {
       "run_code": "Wykonać działanie na komputerze",
+      "execute_bash": "Wykonać działanie na komputerze",
       "run_as_admin": "Wykonać działanie administratora na komputerze",
       "run_code_keys": "Użyć zapisanego klucza {{keys}}",
       "run_code_push": "Wysłać zmiany do repozytorium",
@@ -11830,6 +11831,7 @@
       "files": "Pliki",
       "usage": "Użycie",
       "activity": "Aktywność",
+      "screen": "Ekran",
       "settings": "Ustawienia",
       "more": "Więcej",
       "accessPersonal": "Może używać",
@@ -11837,7 +11839,7 @@
       "advanced": "Zaawansowane"
     },
     "advanced": {
-      "elsewhere": "Aktywność, pliki i użycie",
+      "elsewhere": "Aktywność, Pliki, Użycie, Ekran",
       "tools": "Narzędzia i zasady"
     },
     "ficha": {
@@ -12265,6 +12267,21 @@
       "text_many": "{{name}} ma {{count}} niezapisanych zmian. Jeśli teraz wyjdziesz, przepadną.",
       "text_other": "{{name}} ma {{count}} niezapisanej zmiany. Jeśli teraz wyjdziesz, przepadną.",
       "discard": "Odrzuć i wyjdź"
+    },
+    "screen": {
+      "title": "Ekran",
+      "noComputer": "{{name}} nie ma komputera",
+      "noComputerText": "Połącz lub przygotuj komputer, aby zobaczyć ekran i pliki obszaru roboczego.",
+      "sleeping": "{{name}} odpoczywa",
+      "sleepingText": " Komputer śpi, aby oszczędzać procesor i pamięć, i budzi się po otrzymaniu wiadomości lub zadania.",
+      "shotAlt": "Ostatni zrzut ekranu {{name}}: {{path}}",
+      "noOutput": "Nie ma jeszcze wyniku.",
+      "empty": "Nie ma jeszcze zrzutu ekranu ani wyniku polecenia.",
+      "truncated": "Widoczna jest tylko pierwsza część pliku.",
+      "files": "Pliki obszaru roboczego",
+      "filesText": "Pliki odizolowane w folderze obszaru roboczego {{name}}.",
+      "filesUnreachable": "Komputer jest teraz nieosiągalny, a pliki pojawią się ponownie, gdy odpowie.",
+      "noFiles": "W obszarze roboczym nie ma jeszcze plików."
     },
     "files": {
       "title": "Pliki agenta {{name}}",
@@ -19325,6 +19342,7 @@
       "browser_snapshot": "Przeczytaj stronę",
       "browser_screenshot": "Zrób zrzut ekranu",
       "browser_take_screenshot": "Zrób zrzut ekranu",
+      "take_screenshot": "Zrób zrzut ekranu",
       "browser_wait": "Poczekaj na stronę",
       "browser_wait_for": "Poczekaj na stronę",
       "browser_tabs": "Przełącz karty",
@@ -19389,6 +19407,7 @@
       "write_file": "Zapisz plik",
       "list_files": "Wyświetl pliki",
       "run_code": "Uruchom kod",
+      "execute_bash": "Uruchom kod",
       "run_skill_script": "Uruchom skrypt umiejętności",
       "start_task": "Rozpocznij zadanie na komputerze",
       "keep_running": "Utrzymaj działanie na komputerze",
@@ -23064,6 +23083,10 @@
       "label": "Uruchom kod",
       "description": "Uruchamia Pythona, Node lub bash na komputerze agenta."
     },
+    "execute_bash": {
+      "label": "Uruchom kod",
+      "description": "Uruchamia Pythona, Node lub bash na komputerze agenta."
+    },
     "write_file": {
       "label": "Zapisz w środowisku",
       "description": "Zapisuje plik w środowisku kodu."
@@ -23161,6 +23184,10 @@
       "description": "Czeka, aż pojawi się tekst, adres lub element."
     },
     "browser_screenshot": {
+      "label": "Zrób zrzut ekranu",
+      "description": "Zapisuje obraz strony w folderze agenta."
+    },
+    "take_screenshot": {
       "label": "Zrób zrzut ekranu",
       "description": "Zapisuje obraz strony w folderze agenta."
     },
@@ -23579,6 +23606,7 @@
         "browser_make_password": "Utworzono hasło",
         "browser_wait": "Czekano na stronę",
         "browser_screenshot": "Zrobiono zrzut ekranu",
+        "take_screenshot": "Zrobiono zrzut ekranu",
         "browser_ask_person": "Poproszono o pomoc",
         "browser_close": "Zamknięto przeglądarkę",
         "browser_profile": "Przełączono na profil {{detail}}",

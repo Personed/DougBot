@@ -226,7 +226,7 @@ const TRAIL_DATA: Record<TrailScreen, { data: string; plan: string }> = {
 /** A computer brain's call carries the bridge's prefix (`mcp__agentes__browser_open`); the screen whose trail it joins. */
 const screenTool = (name: string): { tool: string; screen: TrailScreen } | null => {
   const tool = name.replace(HARNESS_PREFIX, "");
-  if (tool.startsWith("browser_")) return { tool, screen: "browser" };
+  if (tool.startsWith("browser_") || tool === "take_screenshot") return { tool, screen: "browser" };
   if (tool.startsWith("desktop_")) return { tool, screen: "desktop" };
   return null;
 };
@@ -317,7 +317,11 @@ export function absorbToolData(t: ToolSideEffects, data: Record<string, unknown>
     if (!Array.isArray(list)) continue;
     const steps = list.flatMap((s): BrowserTrailStep[] => {
       const step = s as { tool?: unknown; detail?: unknown; failed?: unknown };
-      if (typeof step.tool !== "string" || !step.tool.startsWith(`${screen}_`)) return [];
+      if (
+        typeof step.tool !== "string" ||
+        (!step.tool.startsWith(`${screen}_`) && !(screen === "browser" && step.tool === "take_screenshot"))
+      )
+        return [];
       return [
         {
           tool: step.tool,

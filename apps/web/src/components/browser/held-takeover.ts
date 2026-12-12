@@ -21,6 +21,7 @@ const BROWSER_STEPS = [
   "browser_make_password",
   "browser_wait",
   "browser_screenshot",
+  "take_screenshot",
   "browser_ask_person",
   "browser_close",
 ] as const;

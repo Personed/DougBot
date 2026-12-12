@@ -50,6 +50,7 @@ import {
   SITE_SECRET_TTL_MS,
   usesChromium,
   type VaultTypeRefusal,
+  webDomainAllowed,
 } from "@talos/adapters/machine-protocol";
 import type { ControlBrowser, ControlBrowserDoing } from "@talos/adapters/runner-control";
 import { SECRET_NAME } from "@talos/adapters/secret-box";
@@ -499,24 +500,13 @@ export function defaultMaxSessions(totalBytes: number = os.totalmem()): number {
 export function domainAllowed(url: string, patterns: readonly string[]): boolean {
   if (isStartPage(url)) return true;
   if (patterns.length === 0) return true;
-  let host: string;
   try {
     const u = new URL(url);
     if (u.protocol === "about:" || u.protocol === "data:") return true;
-    if (u.protocol !== "http:" && u.protocol !== "https:") return false;
-    host = u.hostname.toLowerCase().replace(/\.$/, "");
   } catch {
     return false;
   }
-  return patterns.some((raw) => {
-    const p = raw.trim().toLowerCase().replace(/\.$/, "");
-    if (!p) return false;
-    if (p.startsWith("*.")) {
-      const base = p.slice(2);
-      return host === base || host.endsWith(`.${base}`);
-    }
-    return host === p;
-  });
+  return webDomainAllowed(url, patterns);
 }
 
 /** A web address's origin (`https://host[:port]`), or null when it isn't one. */

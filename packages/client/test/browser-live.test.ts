@@ -536,8 +536,18 @@ describe("agent browser requests (ADR 0040)", () => {
           output: [],
           running: false,
         },
+        {
+          kind: "call",
+          id: "c3",
+          tool: "take_screenshot",
+          connector: null,
+          detail: "shots/catalog.png",
+          code: null,
+          output: [],
+          running: false,
+        },
       ]).map((s) => s.tool),
-    ).toEqual(["browser_open"]);
+    ).toEqual(["browser_open", "take_screenshot"]);
   });
 });
 
@@ -834,6 +844,7 @@ describe("input in bursts, not one message per event", () => {
 describe("the agent is in its browser", () => {
   test("its current tool, or its latest call, is a browser tool (also through the computer's bridge)", () => {
     expect(usesBrowser({ tool: "browser_click" })).toBe(true);
+    expect(usesBrowser({ tool: "take_screenshot" })).toBe(true);
     expect(usesBrowser({ tool: "mcp__agentes__browser_read" })).toBe(true);
     const call = (id: string, tool: string) => ({ kind: "call", id, tool, detail: null, running: false });
     expect(

@@ -9,11 +9,12 @@ const ELSEWHERE: { tab: AgentTab; icon: IconName }[] = [
   { tab: "activity", icon: "clock" },
   { tab: "files", icon: "file" },
   { tab: "usage", icon: "chart" },
+  { tab: "screen", icon: "computer" },
 ];
 
 /**
  * A personal workspace's Advanced tab (ADR 0159 §3): what one person rarely needs, all of it still here. Activity,
- * Files and Usage a click away; then Configurações' advanced part (owner and who it reports to, who talks to it, its
+ * Files, Usage and Tela a click away; then Configurações' advanced part (owner and who it reports to, who talks to it, its
  * brakes, conversations, computer, danger zone) and the access tab's (built-in areas, databases, rules, skills).
  */
 export function AdvancedTab({

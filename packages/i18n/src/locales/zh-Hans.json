@@ -9968,6 +9968,7 @@
     },
     "titles": {
       "run_code": "在电脑上执行操作",
+      "execute_bash": "在电脑上执行操作",
       "run_as_admin": "在电脑上执行管理员操作",
       "run_code_keys": "使用已保存的密钥 {{keys}}",
       "run_code_push": "将更改推送到仓库",
@@ -10640,6 +10641,7 @@
       "files": "文件",
       "usage": "用量",
       "activity": "动态",
+      "screen": "屏幕",
       "settings": "设置",
       "more": "更多",
       "accessPersonal": "可以使用",
@@ -10647,7 +10649,7 @@
       "advanced": "高级"
     },
     "advanced": {
-      "elsewhere": "活动、文件和用量",
+      "elsewhere": "动态, 文件, 用量, 屏幕",
       "tools": "工具和规则"
     },
     "ficha": {
@@ -11020,6 +11022,21 @@
       "text_other": "{{name}} 有 {{count}} 项未保存的更改。现在离开，这些更改会丢失。",
       "text_female_other": "{{name}} 有 {{count}} 项未保存的更改。现在离开，这些更改会丢失。",
       "discard": "放弃并离开"
+    },
+    "screen": {
+      "title": "屏幕",
+      "noComputer": "{{name}} 没有计算机",
+      "noComputerText": "连接或预配一台计算机后，即可查看其屏幕和工作区文件。",
+      "sleeping": "{{name}} 正在休息",
+      "sleepingText": " 其计算机正在睡眠以节省 CPU 和内存，并会在收到消息或任务时唤醒。",
+      "shotAlt": "{{name}} 的最新屏幕截图：{{path}}",
+      "noOutput": "还没有输出。",
+      "empty": "还没有屏幕截图或命令输出。",
+      "truncated": "仅显示文件的第一部分。",
+      "files": "工作区文件",
+      "filesText": "隔离在 {{name}} 工作区文件夹中的文件。",
+      "filesUnreachable": "计算机当前无法访问，响应后会重新显示文件。",
+      "noFiles": "工作区中还没有文件。"
     },
     "files": {
       "title": "{{name}} 的文件",
@@ -17670,6 +17687,7 @@
       "browser_snapshot": "读取页面",
       "browser_screenshot": "截取屏幕",
       "browser_take_screenshot": "截取屏幕",
+      "take_screenshot": "截取屏幕",
       "browser_wait": "等待页面",
       "browser_wait_for": "等待页面",
       "browser_tabs": "切换标签页",
@@ -17734,6 +17752,7 @@
       "write_file": "写入文件",
       "list_files": "列出文件",
       "run_code": "运行代码",
+      "execute_bash": "运行代码",
       "run_skill_script": "运行技能脚本",
       "start_task": "在电脑上启动任务",
       "keep_running": "在电脑上保持运行",
@@ -21264,6 +21283,10 @@
       "label": "运行代码",
       "description": "在智能体的电脑上运行 Python、Node 或 bash。"
     },
+    "execute_bash": {
+      "label": "运行代码",
+      "description": "在智能体的电脑上运行 Python、Node 或 bash。"
+    },
     "write_file": {
       "label": "写入环境",
       "description": "在代码环境中写入文件。"
@@ -21361,6 +21384,10 @@
       "description": "等待某段文字、地址或元素出现。"
     },
     "browser_screenshot": {
+      "label": "截图",
+      "description": "把页面截图保存到智能体的文件夹中。"
+    },
+    "take_screenshot": {
       "label": "截图",
       "description": "把页面截图保存到智能体的文件夹中。"
     },
@@ -21768,6 +21795,7 @@
         "browser_make_password": "生成了密码",
         "browser_wait": "等待页面加载",
         "browser_screenshot": "截取了屏幕",
+        "take_screenshot": "截取了屏幕",
         "browser_ask_person": "请求了帮助",
         "browser_close": "关闭了浏览器",
         "browser_profile": "切换到配置文件 {{detail}}",

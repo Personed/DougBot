@@ -10326,6 +10326,7 @@
     },
     "titles": {
       "run_code": "Eine Aktion auf dem Computer ausführen",
+      "execute_bash": "Eine Aktion auf dem Computer ausführen",
       "run_as_admin": "Eine Administratoraktion auf dem Computer ausführen",
       "run_code_keys": "Gespeicherten Schlüssel {{keys}} verwenden",
       "run_code_push": "Änderungen in das Repository pushen",
@@ -10994,6 +10995,7 @@
       "files": "Dateien",
       "usage": "Nutzung",
       "activity": "Aktivität",
+      "screen": "Bildschirm",
       "settings": "Einstellungen",
       "more": "Mehr",
       "accessPersonal": "Kann nutzen",
@@ -11001,7 +11003,7 @@
       "advanced": "Erweitert"
     },
     "advanced": {
-      "elsewhere": "Aktivität, Dateien und Nutzung",
+      "elsewhere": "Aktivität, Dateien, Nutzung, Bildschirm",
       "tools": "Werkzeuge und Regeln"
     },
     "ficha": {
@@ -11378,6 +11380,21 @@
       "text_one": "{{name}} hat {{count}} ungespeicherte Änderung. Wenn du jetzt gehst, ist sie weg.",
       "text_other": "{{name}} hat {{count}} ungespeicherte Änderungen. Wenn du jetzt gehst, sind sie weg.",
       "discard": "Verwerfen und verlassen"
+    },
+    "screen": {
+      "title": "Bildschirm",
+      "noComputer": "{{name}} hat keinen Computer",
+      "noComputerText": "Verbinde oder stelle einen bereit, um den Bildschirm und die Workspace-Dateien zu sehen.",
+      "sleeping": "{{name}} ruht",
+      "sleepingText": " Der Computer schläft, um CPU und Arbeitsspeicher zu sparen, und wacht bei neuen Nachrichten oder Aufgaben auf.",
+      "shotAlt": "Letzter Screenshot von {{name}}: {{path}}",
+      "noOutput": "Noch keine Ausgabe.",
+      "empty": "Noch kein Screenshot und keine Befehlsausgabe.",
+      "truncated": "Nur der erste Teil der Datei wird angezeigt.",
+      "files": "Workspace-Dateien",
+      "filesText": "Dateien, isoliert im Workspace-Ordner von {{name}}.",
+      "filesUnreachable": "Der Computer ist gerade nicht erreichbar, und Dateien erscheinen wieder, wenn er antwortet.",
+      "noFiles": "Noch keine Dateien im Workspace."
     },
     "files": {
       "title": "Dateien von {{name}}",
@@ -18164,6 +18181,7 @@
       "browser_snapshot": "Seite lesen",
       "browser_screenshot": "Screenshot aufnehmen",
       "browser_take_screenshot": "Screenshot aufnehmen",
+      "take_screenshot": "Screenshot aufnehmen",
       "browser_wait": "Auf die Seite warten",
       "browser_wait_for": "Auf die Seite warten",
       "browser_tabs": "Tab wechseln",
@@ -18228,6 +18246,7 @@
       "write_file": "Datei schreiben",
       "list_files": "Dateien auflisten",
       "run_code": "Code ausführen",
+      "execute_bash": "Code ausführen",
       "run_skill_script": "Skill-Skript ausführen",
       "start_task": "Aufgabe auf dem Computer starten",
       "keep_running": "Auf dem Computer weiterlaufen lassen",
@@ -21812,6 +21831,10 @@
       "label": "Code ausführen",
       "description": "Führt Python, Node oder bash auf dem Computer des Agenten aus."
     },
+    "execute_bash": {
+      "label": "Code ausführen",
+      "description": "Führt Python, Node oder bash auf dem Computer des Agenten aus."
+    },
     "write_file": {
       "label": "In die Umgebung schreiben",
       "description": "Schreibt eine Datei in die Code-Umgebung."
@@ -21909,6 +21932,10 @@
       "description": "Wartet, bis ein Text, eine Adresse oder ein Element erscheint."
     },
     "browser_screenshot": {
+      "label": "Screenshot machen",
+      "description": "Speichert ein Bild der Seite im Ordner des Agenten."
+    },
+    "take_screenshot": {
       "label": "Screenshot machen",
       "description": "Speichert ein Bild der Seite im Ordner des Agenten."
     },
@@ -22273,6 +22300,7 @@
         "browser_make_password": "Ein Passwort erstellt",
         "browser_wait": "Auf die Seite gewartet",
         "browser_screenshot": "Einen Screenshot gemacht",
+        "take_screenshot": "Einen Screenshot gemacht",
         "browser_ask_person": "Um Hilfe gebeten",
         "browser_close": "Den Browser geschlossen",
         "browser_profile": "Zum Profil {{detail}} gewechselt",

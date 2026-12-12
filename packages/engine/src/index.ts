@@ -680,6 +680,7 @@ export * from "./whatsapp/media";
 export * from "./whatsapp/pix";
 export * from "./whatsapp/portal-notice";
 export * from "./whatsapp/quick-replies";
+export * from "./whatsapp/self-service";
 export * from "./whatsapp/send-queue";
 export * from "./whatsapp/tools";
 export * from "./whatsapp/transcribe";

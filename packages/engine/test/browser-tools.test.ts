@@ -39,7 +39,7 @@ import {
   warmAgentBrowser,
   wrapPage,
 } from "../src";
-import { actionCommands } from "../src/browser/surface";
+import { actionCommands, type BrowserLink } from "../src/browser/surface";
 import { addMember, type Fixture, setup } from "./fixtures";
 import { pairMachine, pushFromFolder } from "./machine-fixtures";
 import { runContext } from "./mail-fixtures";
@@ -90,7 +90,13 @@ function fakeHub(state: { machineId: string; orgId: string }) {
 }
 
 async function browserSetup(
-  options: { judge?: Judge; vision?: boolean; now?: () => number; errors?: ErrorReporter } = {},
+  options: {
+    judge?: Judge;
+    vision?: boolean;
+    now?: () => number;
+    errors?: ErrorReporter;
+    serverBrowser?: { link(key: string, orgId?: string): BrowserLink };
+  } = {},
 ) {
   const holder: { hub?: MachineCaller } = {};
   const source = createBrowserToolSource({
@@ -105,6 +111,7 @@ async function browserSetup(
     ...(options.now ? { now: options.now } : {}),
     ...(options.errors ? { errors: options.errors } : {}),
     publicUrl: "http://localhost:3000",
+    ...(options.serverBrowser ? { serverBrowser: options.serverBrowser } : {}),
   });
   f = await setup({ toolSources: [source] });
   const paired = await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, { name: "MacBook" });
@@ -113,7 +120,8 @@ async function browserSetup(
   holder.hub = fake.hub;
   const ctx = await runContext(f);
   const tools = f.tools as NonNullable<Fixture["tools"]>;
-  const names = async () => (await tools.list(ctx)).map((t) => t.name).filter((n) => n.startsWith("browser_"));
+  const names = async () =>
+    (await tools.list(ctx)).map((t) => t.name).filter((n) => n.startsWith("browser_") || n === "take_screenshot");
   const call = async (name: string, input: Record<string, unknown>) => {
     const r = await tools.invoke(ctx, { toolUseId: `tu_${Math.random()}`, name, input });
     if (r.type !== "result") throw new Error("expected a result");
@@ -988,7 +996,95 @@ test("with the computer and the browser, there is exactly one request_secret (th
   expect(both[0]?.scope).toBe("sandbox:run");
 });
 
+test("take_screenshot opens the URL on demand and saves a PNG in the agent workspace", async () => {
+  const b = await browserSetup();
+  await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: null, scope: "browser:use" }]);
+  const before = b.calls.length;
+  const out = await b.call("take_screenshot", {
+    url: "https://shop.example/catalog",
+    path: "shots/catalog",
+    full_page: true,
+  });
+  expect(out.isError).toBeUndefined();
+  const sent = b.calls.slice(before).filter((c): c is Act => c.op === "browser.act");
+  expect(sent.some((c) => c.command === "open" && c.args[0] === "https://shop.example/catalog")).toBe(true);
+  const shot = sent.find((c) => c.command === "screenshot");
+  expect(shot?.args).toEqual(["shots/catalog.png", "--full"]);
+  expect(out.content).toContain("Saved shots/catalog.png in your folder");
+  expect(out.data).toMatchObject({ path: "shots/catalog.png" });
+
+  const callsBeforeInvalid = b.calls.length;
+  expect((await b.call("take_screenshot", { url: "file:///etc/passwd" })).isError).toBe(true);
+  expect((await b.call("take_screenshot", { url: "https://x.io", path: "../out.png" })).isError).toBe(true);
+  expect(b.calls.length).toBe(callsBeforeInvalid);
+});
+
+test("take_screenshot uses the server browser when the computer's Chrome cannot start", async () => {
+  const serverActs: string[] = [];
+  const shotData = Buffer.from("png-bytes").toString("base64");
+  const serverBrowser = {
+    link: (): BrowserLink => ({
+      act: async (command) => {
+        serverActs.push(`${command.command}:${command.args.join(" ")}`);
+        return { ok: true, data: { url: "https://shop.example/catalog" } };
+      },
+      batch: async () => [],
+      capture: async () => ({
+        data: shotData,
+        width: 800,
+        height: 600,
+        viewport: { width: 800, height: 600 },
+        url: "https://shop.example/catalog",
+      }),
+    }),
+  };
+  const b = await browserSetup({ serverBrowser });
+  await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: null, scope: "browser:use" }]);
+  b.s.respond = (r) => {
+    if (r.op === "browser.act") throw new MachineRequestError("browser_unavailable", CHROME_FAILURES.start);
+    return ok();
+  };
+  const out = await b.call("take_screenshot", {
+    url: "https://shop.example/catalog",
+    path: "shots/catalog",
+    full_page: true,
+  });
+  expect(out.isError).toBeUndefined();
+  expect(out.content).toContain("using your browser on the server");
+  expect(out.content).toContain("none of the computer's sign-ins");
+  expect(out.data).toMatchObject({ path: "shots/catalog.png", serverBrowser: true });
+  expect(out.images?.[0]).toEqual({ mediaType: "image/png", data: shotData });
+  expect(serverActs.some((x) => x.startsWith("open:https://shop.example/catalog"))).toBe(true);
+  const write = b.calls.find((c) => c.op === "write");
+  expect(write).toMatchObject({ path: "shots/catalog.png", base64: shotData });
+});
+
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+test("take_screenshot's server fallback keeps the agent's site allowlist", async () => {
+  let opened = 0;
+  const serverBrowser = {
+    link: (): BrowserLink => ({
+      act: async () => {
+        opened++;
+        return { ok: true, data: {} };
+      },
+      batch: async () => [],
+      capture: async () => null,
+    }),
+  };
+  const b = await browserSetup({ serverBrowser });
+  await grantScopes(f.db, f.org.id, f.agent.id, [{ connectionId: null, scope: "browser:use" }]);
+  await setAgentBrowserDomains(f.db, b.hub, f.owner.id, f.org.id, f.agent.id, ["shop.example"]);
+  b.s.respond = (r) => {
+    if (r.op === "browser.act") throw new MachineRequestError("browser_unavailable", CHROME_FAILURES.start);
+    return ok();
+  };
+  const out = await b.call("take_screenshot", { url: "https://evil.example/", path: "shots/x" });
+  expect(out.isError).toBe(true);
+  expect(out.content).toContain("outside the sites this agent may use");
+  expect(opened).toBe(0);
+});
 
 test("browser_screenshot with share: sent to the Drive and attached to the reply as upload_file does, without Run code", async () => {
   const b = await browserSetup();

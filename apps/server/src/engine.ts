@@ -756,6 +756,7 @@ export function buildEngine(o: EngineOptions) {
     errors: o.errors,
     vault,
     artifacts,
+    serverBrowser: o.serverBrowser ?? null,
   });
   // The Doug's `web_task` (docs/adr/doug-0062-doug-server-browser.md): a fast navigator plans, Jev finds and checks,
   // in the Doug's seat when it has one for the run, else in the server's own browser.

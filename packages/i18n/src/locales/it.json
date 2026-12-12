@@ -10728,6 +10728,7 @@
     },
     "titles": {
       "run_code": "Eseguire un'azione sul computer",
+      "execute_bash": "Eseguire un'azione sul computer",
       "run_as_admin": "Eseguire un'azione da amministratore sul computer",
       "run_code_keys": "Usare la chiave salvata {{keys}}",
       "run_code_push": "Inviare le modifiche al repository",
@@ -11434,6 +11435,7 @@
       "files": "File",
       "usage": "Utilizzo",
       "activity": "Attività recenti",
+      "screen": "Schermo",
       "settings": "Impostazioni",
       "more": "Altro",
       "accessPersonal": "Può usare",
@@ -11441,7 +11443,7 @@
       "advanced": "Avanzate"
     },
     "advanced": {
-      "elsewhere": "Attività, file e utilizzo",
+      "elsewhere": "Attività recenti, File, Utilizzo, Schermo",
       "tools": "Strumenti e regole"
     },
     "ficha": {
@@ -11854,6 +11856,21 @@
       "text_female_many": "{{name}} ha {{count}} modifiche non salvate. Se esci ora, andranno perse.",
       "text_female_other": "{{name}} ha {{count}} modifiche non salvate. Se esci ora, andranno perse.",
       "discard": "Scarta ed esci"
+    },
+    "screen": {
+      "title": "Schermo",
+      "noComputer": "{{name}} non ha un computer",
+      "noComputerText": "Connetti o creane uno per vedere lo schermo e i file del workspace.",
+      "sleeping": "{{name}} è in pausa",
+      "sleepingText": " Il computer è in sospensione per risparmiare CPU e memoria, e si riattiva quando arrivano messaggi o attività.",
+      "shotAlt": "Ultima cattura dello schermo di {{name}}: {{path}}",
+      "noOutput": "Nessun output per ora.",
+      "empty": "Nessuna cattura dello schermo né output di comando per ora.",
+      "truncated": "È visibile solo la prima parte del file.",
+      "files": "File del workspace",
+      "filesText": "File isolati nella cartella del workspace di {{name}}.",
+      "filesUnreachable": "Il computer non è raggiungibile ora, e i file tornano quando risponde.",
+      "noFiles": "Nessun file nel workspace per ora."
     },
     "files": {
       "title": "File di {{name}}",
@@ -18784,6 +18801,7 @@
       "browser_snapshot": "Leggi la pagina",
       "browser_screenshot": "Fai uno screenshot",
       "browser_take_screenshot": "Fai uno screenshot",
+      "take_screenshot": "Fai uno screenshot",
       "browser_wait": "Aspetta la pagina",
       "browser_wait_for": "Aspetta la pagina",
       "browser_tabs": "Cambia scheda",
@@ -18848,6 +18866,7 @@
       "write_file": "Scrivi file",
       "list_files": "Elenca file",
       "run_code": "Esegui codice",
+      "execute_bash": "Esegui codice",
       "run_skill_script": "Esegui script della skill",
       "start_task": "Avvia attività sul computer",
       "keep_running": "Mantieni in esecuzione sul computer",
@@ -22472,6 +22491,10 @@
       "label": "Esegui codice",
       "description": "Esegue Python, Node o bash sul computer dell'agente."
     },
+    "execute_bash": {
+      "label": "Esegui codice",
+      "description": "Esegue Python, Node o bash sul computer dell'agente."
+    },
     "write_file": {
       "label": "Scrivi nell'ambiente",
       "description": "Scrive un file nell'ambiente di codice."
@@ -22569,6 +22592,10 @@
       "description": "Aspetta che compaia un testo, un indirizzo o un elemento."
     },
     "browser_screenshot": {
+      "label": "Fai uno screenshot",
+      "description": "Salva un'immagine della pagina nella cartella dell'agente."
+    },
+    "take_screenshot": {
       "label": "Fai uno screenshot",
       "description": "Salva un'immagine della pagina nella cartella dell'agente."
     },
@@ -22984,6 +23011,7 @@
         "browser_make_password": "Ha creato una password",
         "browser_wait": "Ha aspettato la pagina",
         "browser_screenshot": "Ha fatto uno screenshot",
+        "take_screenshot": "Ha fatto uno screenshot",
         "browser_ask_person": "Ha chiesto aiuto",
         "browser_close": "Ha chiuso il browser",
         "browser_profile": "È passato al profilo {{detail}}",

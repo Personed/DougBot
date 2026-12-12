@@ -9908,6 +9908,7 @@
     },
     "titles": {
       "run_code": "コンピューターで操作を実行",
+      "execute_bash": "コンピューターで操作を実行",
       "run_as_admin": "コンピューターで管理者操作を実行",
       "run_code_keys": "保存済みのキー {{keys}} を使用",
       "run_code_push": "リポジトリに変更をプッシュ",
@@ -10559,6 +10560,7 @@
       "files": "ファイル",
       "usage": "使用量",
       "activity": "アクティビティ",
+      "screen": "画面",
       "settings": "設定",
       "more": "その他",
       "accessPersonal": "使えるもの",
@@ -10566,7 +10568,7 @@
       "advanced": "詳細"
     },
     "advanced": {
-      "elsewhere": "アクティビティ、ファイル、使用量",
+      "elsewhere": "アクティビティ, ファイル, 使用量, 画面",
       "tools": "ツールとルール"
     },
     "ficha": {
@@ -10925,6 +10927,21 @@
       "title": "保存せずに移動しますか？",
       "text_other": "{{name}}に未保存の変更が{{count}}件あります。今移動すると失われます。",
       "discard": "破棄して移動"
+    },
+    "screen": {
+      "title": "画面",
+      "noComputer": "{{name}}にはコンピューターがありません",
+      "noComputerText": "接続またはプロビジョニングすると、画面とワークスペースのファイルを確認できます。",
+      "sleeping": "{{name}}は休憩中です",
+      "sleepingText": " コンピューターはCPUとメモリーを節約するためにスリープしており、メッセージやタスクを受けると起きます。",
+      "shotAlt": "{{name}}の最新のスクリーンショット: {{path}}",
+      "noOutput": "まだ出力はありません。",
+      "empty": "スクリーンショットもコマンド出力もまだありません。",
+      "truncated": "ファイルの最初の部分のみ表示しています。",
+      "files": "ワークスペースのファイル",
+      "filesText": "{{name}}のワークスペースフォルダー内に分離されたファイル。",
+      "filesUnreachable": "コンピューターに接続できません。応答するとファイルが再び表示されます。",
+      "noFiles": "ワークスペースにまだファイルはありません。"
     },
     "files": {
       "title": "{{name}}のファイル",
@@ -17556,6 +17573,7 @@
       "browser_snapshot": "ページを読み取り",
       "browser_screenshot": "スクリーンショットを撮影",
       "browser_take_screenshot": "スクリーンショットを撮影",
+      "take_screenshot": "スクリーンショットを撮影",
       "browser_wait": "ページを待機",
       "browser_wait_for": "ページを待機",
       "browser_tabs": "タブを切り替え",
@@ -17620,6 +17638,7 @@
       "write_file": "ファイルを書き込み",
       "list_files": "ファイルを一覧表示",
       "run_code": "コードを実行",
+      "execute_bash": "コードを実行",
       "run_skill_script": "スキルのスクリプトを実行",
       "start_task": "コンピューターでタスクを開始",
       "keep_running": "コンピューターで実行を継続",
@@ -21156,6 +21175,10 @@
       "label": "コードを実行",
       "description": "エージェントのコンピューターでPython、Node、bashを実行します。"
     },
+    "execute_bash": {
+      "label": "コードを実行",
+      "description": "エージェントのコンピューターでPython、Node、bashを実行します。"
+    },
     "write_file": {
       "label": "環境に書き込む",
       "description": "コード環境にファイルを書き込みます。"
@@ -21253,6 +21276,10 @@
       "description": "テキスト、アドレス、要素が表示されるまで待ちます。"
     },
     "browser_screenshot": {
+      "label": "スクリーンショットを撮る",
+      "description": "ページの画像をエージェントのフォルダに保存します。"
+    },
+    "take_screenshot": {
       "label": "スクリーンショットを撮る",
       "description": "ページの画像をエージェントのフォルダに保存します。"
     },
@@ -21613,6 +21640,7 @@
         "browser_make_password": "パスワードを作成しました",
         "browser_wait": "ページを待ちました",
         "browser_screenshot": "スクリーンショットを撮りました",
+        "take_screenshot": "スクリーンショットを撮りました",
         "browser_ask_person": "助けを求めました",
         "browser_close": "ブラウザを閉じました",
         "browser_profile": "プロファイル{{detail}}に切り替えました",

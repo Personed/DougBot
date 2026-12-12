@@ -2511,6 +2511,7 @@ export const MISSION_TOOL_NAMES = [
   "propose_mission",
   "record_findings",
   "run_code",
+  "execute_bash",
   "upload_file",
   "read_file",
   "write_file",

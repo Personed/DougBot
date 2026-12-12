@@ -104,6 +104,8 @@ import type {
   AgentSkill,
   AgentTwins,
   AgentUsageCapsView,
+  AgentWorkspace,
+  AgentWorkspaceFile,
   AiAccounts,
   AiLimit,
   AppConsent,
@@ -1936,6 +1938,11 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       saveSettings: (orgId, input) =>
         request<SandboxSettings>(`${org(orgId)}/sandbox-settings`, { method: "PUT", json: input }),
       computer: (orgId, agentId) => request<AgentComputer>(`${org(orgId)}/agents/${enc(agentId)}/computer`),
+      workspace: (orgId, agentId) => request<AgentWorkspace>(`${org(orgId)}/agents/${enc(agentId)}/workspace`),
+      workspaceFile: (orgId, agentId, path) =>
+        request<AgentWorkspaceFile>(
+          `${org(orgId)}/agents/${enc(agentId)}/workspace/file?path=${encodeURIComponent(path)}`,
+        ),
       setTarget: (orgId, agentId, machineId) =>
         request<ComputerTarget>(`${org(orgId)}/agents/${enc(agentId)}/computer/target`, {
           method: "PUT",

@@ -151,6 +151,7 @@ const SHELL_TOOLS = new Set([
   "exec",
   "run_command",
   "run_code",
+  "execute_bash",
   "commandexecution",
   "computer_bash",
   "sandbox_exec",
@@ -380,7 +381,13 @@ function isNoiseTool(name: string, input: Record<string, unknown> | undefined): 
   if (NOISE_TOOLS.has(lower)) return true;
   if (lower.endsWith("_find_tools") || lower.startsWith("offer_")) return true;
   if (READ_FILE_TOOLS.has(lower)) return true;
-  if (lower === "browser_snapshot" || lower === "browser_look" || lower === "browser_screenshot") return true;
+  if (
+    lower === "browser_snapshot" ||
+    lower === "browser_look" ||
+    lower === "browser_screenshot" ||
+    lower === "take_screenshot"
+  )
+    return true;
   if (lower === "desktop_read" || lower === "desktop_screenshot" || lower === "computer_screenshot") return true;
   if (promptPoll(name, input)) return true;
   return false;
@@ -758,7 +765,8 @@ function classifyStepKind(
     lower === "web_fetch" ||
     lower === "web_map" ||
     lower === "web_crawl" ||
-    lower.startsWith("browser_")
+    lower.startsWith("browser_") ||
+    lower === "take_screenshot"
   ) {
     const read =
       lower === "web_search" ||

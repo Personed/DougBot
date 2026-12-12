@@ -9903,6 +9903,7 @@
     },
     "titles": {
       "run_code": "컴퓨터에서 작업 실행",
+      "execute_bash": "컴퓨터에서 작업 실행",
       "run_as_admin": "컴퓨터에서 관리자 작업 실행",
       "run_code_keys": "저장된 키 {{keys}} 사용",
       "run_code_push": "저장소에 변경 사항 푸시",
@@ -10554,6 +10555,7 @@
       "files": "파일",
       "usage": "사용량",
       "activity": "활동",
+      "screen": "화면",
       "settings": "설정",
       "more": "더 보기",
       "accessPersonal": "사용 가능",
@@ -10561,7 +10563,7 @@
       "advanced": "고급"
     },
     "advanced": {
-      "elsewhere": "활동, 파일, 사용량",
+      "elsewhere": "활동, 파일, 사용량, 화면",
       "tools": "도구와 규칙"
     },
     "ficha": {
@@ -10920,6 +10922,21 @@
       "title": "저장하지 않고 나갈까요?",
       "text_other": "{{name}}에 저장하지 않은 변경 사항이 {{count}}개 있어요. 지금 나가면 사라져요.",
       "discard": "취소하고 나가기"
+    },
+    "screen": {
+      "title": "화면",
+      "noComputer": "{{name}}에는 컴퓨터가 없습니다",
+      "noComputerText": "컴퓨터를 연결하거나 프로비저닝하면 화면과 워크스페이스 파일을 볼 수 있습니다.",
+      "sleeping": "{{name}}은(는) 쉬고 있습니다",
+      "sleepingText": " 컴퓨터는 CPU와 메모리를 절약하려고 절전 중이며 메시지나 작업을 받으면 깨어납니다.",
+      "shotAlt": "{{name}}의 최신 스크린샷: {{path}}",
+      "noOutput": "아직 출력이 없습니다.",
+      "empty": "아직 스크린샷이나 명령 출력이 없습니다.",
+      "truncated": "파일의 첫 부분만 표시됩니다.",
+      "files": "워크스페이스 파일",
+      "filesText": "{{name}}의 워크스페이스 폴더 안에 분리된 파일입니다.",
+      "filesUnreachable": "지금은 컴퓨터에 연결할 수 없으며 응답하면 파일이 다시 표시됩니다.",
+      "noFiles": "아직 워크스페이스에 파일이 없습니다."
     },
     "files": {
       "title": "{{name}}의 파일",
@@ -17550,6 +17567,7 @@
       "browser_snapshot": "페이지 읽기",
       "browser_screenshot": "스크린샷 찍기",
       "browser_take_screenshot": "스크린샷 찍기",
+      "take_screenshot": "스크린샷 찍기",
       "browser_wait": "페이지 대기",
       "browser_wait_for": "페이지 대기",
       "browser_tabs": "탭 전환",
@@ -17614,6 +17632,7 @@
       "write_file": "파일 쓰기",
       "list_files": "파일 목록 조회",
       "run_code": "코드 실행",
+      "execute_bash": "코드 실행",
       "run_skill_script": "스킬 스크립트 실행",
       "start_task": "컴퓨터에서 작업 시작",
       "keep_running": "컴퓨터에서 계속 실행",
@@ -21148,6 +21167,10 @@
       "label": "코드 실행",
       "description": "에이전트의 컴퓨터에서 Python, Node, bash를 실행해요."
     },
+    "execute_bash": {
+      "label": "코드 실행",
+      "description": "에이전트의 컴퓨터에서 Python, Node, bash를 실행해요."
+    },
     "write_file": {
       "label": "환경에 쓰기",
       "description": "코드 환경에 파일을 써요."
@@ -21245,6 +21268,10 @@
       "description": "텍스트, 주소, 요소가 나타날 때까지 기다려요."
     },
     "browser_screenshot": {
+      "label": "스크린샷 찍기",
+      "description": "페이지 이미지를 에이전트 폴더에 저장해요."
+    },
+    "take_screenshot": {
       "label": "스크린샷 찍기",
       "description": "페이지 이미지를 에이전트 폴더에 저장해요."
     },
@@ -21605,6 +21632,7 @@
         "browser_make_password": "비밀번호를 만들었어요",
         "browser_wait": "페이지를 기다렸어요",
         "browser_screenshot": "스크린샷을 찍었어요",
+        "take_screenshot": "스크린샷을 찍었어요",
         "browser_ask_person": "도움을 요청했어요",
         "browser_close": "브라우저를 닫았어요",
         "browser_profile": "{{detail}} 프로필로 전환했어요",

@@ -822,7 +822,15 @@ const SEND_WORDS = /send|reply|forward|post|publish|broadcast/;
 const MESSAGING = /mail|gmail|outlook|email|whatsapp|sms|telegram|slack|teams|discord|message|chat/;
 const DELETE_WORDS = /delete|remove|destroy|drop|purge|trash|archive|erase|wipe/;
 const DEPLOY_WORDS = /deploy|redeploy|rollback|revert|promote|release|workflow|actions\.run|actions_run/;
-const CODE_TOOLS = new Set(["run_code", "run_as_admin", "permission_prompt", "run_command", "exec", "shell"]);
+const CODE_TOOLS = new Set([
+  "run_code",
+  "execute_bash",
+  "run_as_admin",
+  "permission_prompt",
+  "run_command",
+  "exec",
+  "shell",
+]);
 const BROWSER_ACTS = new Set([
   "browser_click",
   "browser_type",

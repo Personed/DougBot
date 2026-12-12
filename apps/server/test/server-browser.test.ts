@@ -178,6 +178,47 @@ test("the driver runs only the screen layer's commands, with this server's envir
   expect(calls.some((c) => c.args.join(" ") === `--session ${sessionOf("org:doug:ana")} --json close`)).toBe(true);
 });
 
+test("a clean capture is a full-page PNG with its address, not an annotated judge image", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "dbb-capture-"));
+  const calls: string[][] = [];
+  const png = new Uint8Array(24);
+  png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const size = new DataView(png.buffer);
+  size.setUint32(16, 800);
+  size.setUint32(20, 600);
+  const browser = createServerBrowser({
+    bin: "agent-browser",
+    dir,
+    proxy: { url: "http://u:p@127.0.0.1:1", urlFor: () => "http://u:p@127.0.0.1:1", close: async () => {} },
+    maxSessions: 1,
+    spawn: async (args) => {
+      calls.push(args);
+      const command = args[args.indexOf("--json") + 1];
+      if (command === "screenshot") {
+        expect(args).toContain("--full");
+        expect(args).not.toContain("--annotate");
+        await Bun.write(args[args.indexOf("screenshot") + 1] ?? "", png);
+      }
+      if (command === "eval") return { success: true, data: { result: [800, 600, "https://shop.example/catalog"] } };
+      return { success: true, data: {} };
+    },
+  });
+  cleanup.push(async () => {
+    await browser.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const shot = await browser.link("org:agent:shared").capture({ clean: true, fullPage: true });
+  expect(shot).toMatchObject({
+    width: 800,
+    height: 600,
+    viewport: { width: 800, height: 600 },
+    url: "https://shop.example/catalog",
+  });
+  expect(shot?.data).toBe(Buffer.from(png).toString("base64"));
+  expect(shot?.marks).toEqual([]);
+  expect(calls.some((args) => args.includes("screenshot"))).toBe(true);
+});
+
 test("the image ships the agent-browser release the runner pins, checked by its hash", async () => {
   const { AGENT_BROWSER_SHA256, AGENT_BROWSER_VERSION } = await import("@talos/adapters");
   const dockerfile = await Bun.file(path.join(import.meta.dir, "../../../Dockerfile")).text();

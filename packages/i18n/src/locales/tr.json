@@ -10294,6 +10294,7 @@
     },
     "titles": {
       "run_code": "Bilgisayarda bir işlem yap",
+      "execute_bash": "Bilgisayarda bir işlem yap",
       "run_as_admin": "Bilgisayarda yönetici işlemi yap",
       "run_code_keys": "Kayıtlı {{keys}} anahtarını kullan",
       "run_code_push": "Değişiklikleri depoya gönder",
@@ -10962,6 +10963,7 @@
       "files": "Dosyalar",
       "usage": "Kullanım",
       "activity": "Etkinlik",
+      "screen": "Ekran",
       "settings": "Ayarlar",
       "more": "Diğer",
       "accessPersonal": "Kullanabilir",
@@ -10969,7 +10971,7 @@
       "advanced": "Gelişmiş"
     },
     "advanced": {
-      "elsewhere": "Etkinlik, dosyalar ve kullanım",
+      "elsewhere": "Etkinlik, Dosyalar, Kullanım, Ekran",
       "tools": "Araçlar ve kurallar"
     },
     "ficha": {
@@ -11346,6 +11348,21 @@
       "text_one": "{{name}} için kaydedilmemiş {{count}} değişiklik var. Şimdi çıkarsanız kaybolur.",
       "text_other": "{{name}} için kaydedilmemiş {{count}} değişiklik var. Şimdi çıkarsanız kaybolurlar.",
       "discard": "Vazgeç ve çık"
+    },
+    "screen": {
+      "title": "Ekran",
+      "noComputer": "{{name}} için bilgisayar yok",
+      "noComputerText": "Ekranını ve çalışma alanı dosyalarını görmek için bir bilgisayar bağlayın veya hazırlayın.",
+      "sleeping": "{{name}} dinleniyor",
+      "sleepingText": " Bilgisayarı CPU ve bellekten tasarruf etmek için uyuyor, mesaj veya görev geldiğinde uyanır.",
+      "shotAlt": "{{name}} için en son ekran görüntüsü: {{path}}",
+      "noOutput": "Henüz çıktı yok.",
+      "empty": "Henüz ekran görüntüsü veya komut çıktısı yok.",
+      "truncated": "Dosyanın yalnızca ilk bölümü gösteriliyor.",
+      "files": "Çalışma alanı dosyaları",
+      "filesText": "{{name}} çalışma alanı klasöründe yalıtılmış dosyalar.",
+      "filesUnreachable": "Bilgisayar şu anda erişilemez, yanıt verdiğinde dosyalar yeniden görünür.",
+      "noFiles": "Çalışma alanında henüz dosya yok."
     },
     "files": {
       "title": "{{name}} dosyaları",
@@ -18101,6 +18118,7 @@
       "browser_snapshot": "Sayfayı oku",
       "browser_screenshot": "Ekran görüntüsü al",
       "browser_take_screenshot": "Ekran görüntüsü al",
+      "take_screenshot": "Ekran görüntüsü al",
       "browser_wait": "Sayfayı bekle",
       "browser_wait_for": "Sayfayı bekle",
       "browser_tabs": "Sekme değiştir",
@@ -18165,6 +18183,7 @@
       "write_file": "Dosya yaz",
       "list_files": "Dosyaları listele",
       "run_code": "Kod çalıştır",
+      "execute_bash": "Kod çalıştır",
       "run_skill_script": "Beceri betiğini çalıştır",
       "start_task": "Bilgisayarda görev başlat",
       "keep_running": "Bilgisayarda çalışmaya devam et",
@@ -21743,6 +21762,10 @@
       "label": "Kod çalıştır",
       "description": "Ajanın bilgisayarında Python, Node veya bash çalıştırır."
     },
+    "execute_bash": {
+      "label": "Kod çalıştır",
+      "description": "Ajanın bilgisayarında Python, Node veya bash çalıştırır."
+    },
     "write_file": {
       "label": "Ortama yaz",
       "description": "Kod ortamına bir dosya yazar."
@@ -21840,6 +21863,10 @@
       "description": "Bir metin, adres veya öğe görünene kadar bekler."
     },
     "browser_screenshot": {
+      "label": "Ekran görüntüsü al",
+      "description": "Sayfanın görüntüsünü ajanın klasörüne kaydeder."
+    },
+    "take_screenshot": {
       "label": "Ekran görüntüsü al",
       "description": "Sayfanın görüntüsünü ajanın klasörüne kaydeder."
     },
@@ -22204,6 +22231,7 @@
         "browser_make_password": "Bir şifre oluşturdu",
         "browser_wait": "Sayfayı bekledi",
         "browser_screenshot": "Ekran görüntüsü aldı",
+        "take_screenshot": "Ekran görüntüsü aldı",
         "browser_ask_person": "Yardım istedi",
         "browser_close": "Tarayıcıyı kapattı",
         "browser_profile": "{{detail}} profiline geçti",

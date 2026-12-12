@@ -114,7 +114,7 @@ export function browserTrailKind(s: Pick<BrowserTrailStep, "tool" | "failed">): 
   if (s.failed) return "failed";
   if (Object.hasOwn(OPENS, s.tool) || s.tool === "desktop_open_file") return "open";
   if (s.tool === "browser_read" || s.tool === "desktop_read") return "read";
-  if (s.tool === "browser_screenshot" || s.tool === "desktop_screenshot") return "shot";
+  if (s.tool === "browser_screenshot" || s.tool === "take_screenshot" || s.tool === "desktop_screenshot") return "shot";
   return "act";
 }
 

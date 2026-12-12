@@ -93,8 +93,20 @@ export function createProcessSandboxLauncher(opts: ProcessSandboxOptions): Sandb
   const pairing = new Set<string>();
   const log = opts.log ?? (() => {});
   const [bin = "agentes-runner", ...fixed] = opts.command;
-  const step = (args: string[], home: string) =>
-    run([bin, ...fixed, ...args, "--home", home], sandboxRunnerEnv(process.env, home));
+  // Server-hosted workspaces keep their canonical runner layout under `root`; beside it, a tenant-spelled symlink
+  // tree (`<root sibling>/tenants/{tenant}/workspace/{agent}`) gives operators a stable persistent path without a
+  // second copy of the files. The runner creates one symlink per agent when it first uses that agent's folder.
+  const resolvedRoot = path.resolve(opts.root);
+  const tenantRoot =
+    path.basename(resolvedRoot) === "sandboxes"
+      ? path.join(path.dirname(resolvedRoot), "tenants")
+      : path.join(resolvedRoot, "tenants");
+  const step = (args: string[], home: string, orgId: string) =>
+    run([bin, ...fixed, ...args, "--home", home], {
+      ...sandboxRunnerEnv(process.env, home),
+      AGENTES_TENANT_ID: orgId,
+      AGENTES_TENANT_WORKSPACE_ROOT: tenantRoot,
+    });
   const checkOrg = (orgId: string) => {
     if (!SAFE_ORG.test(orgId)) throw new Error("not a workspace id");
   };
@@ -118,7 +130,7 @@ export function createProcessSandboxLauncher(opts: ProcessSandboxOptions): Sandb
       if (live.has(orgId)) return;
       const p = sandboxPaths(opts.root, orgId);
       for (const d of [p.dir, p.home, p.workspace]) mkdirSync(d, { recursive: true, mode: 0o700 });
-      const runner = step(["start"], p.home);
+      const runner = step(["start"], p.home, orgId);
       live.set(orgId, runner);
       void runner.exited.then((code) => {
         if (live.get(orgId) === runner) live.delete(orgId);
@@ -147,6 +159,7 @@ export function createProcessSandboxLauncher(opts: ProcessSandboxOptions): Sandb
         const paired = await step(
           ["pair", "--server", opts.serverUrl, "--enroll-file", p.enroll, "--dir", p.workspace],
           p.home,
+          orgId,
         ).exited.catch(() => 1);
         // The single-use code never stays on disk after the pairing attempt, whether the runner spent it or not.
         rmSync(p.enroll, { force: true });

@@ -124,6 +124,7 @@ const OUTSIDE_MARK = /<\s*(?:external_data|page_content|email_content|database_r
 export const readsOutside = (c: RunCall) =>
   OUTSIDE_TOOLS.has(c.name) ||
   c.name.startsWith("browser_") ||
+  c.name === "take_screenshot" ||
   c.result?.external === true ||
   OUTSIDE_MARK.test(c.result?.content ?? "");
 

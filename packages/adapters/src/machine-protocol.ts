@@ -2137,6 +2137,31 @@ export function browserTabsOf(v: unknown): BrowserTabs | undefined {
   return { count: Math.max(open.length, v.count as number), open, ...(closed.length > 0 ? { closed } : {}) };
 }
 
+/**
+ * Whether an http(s) URL is on a site the agent may use. `example.com` is that host; `*.example.com` is the host and
+ * its subdomains. The runner's start/data pages are its own exception (`domainAllowed` there); this is the web rule.
+ */
+export function webDomainAllowed(url: string, patterns: readonly string[]): boolean {
+  if (patterns.length === 0) return true;
+  let host: string;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+    host = u.hostname.toLowerCase().replace(/\.$/, "");
+  } catch {
+    return false;
+  }
+  return patterns.some((raw) => {
+    const p = raw.trim().toLowerCase().replace(/\.$/, "");
+    if (!p) return false;
+    if (p.startsWith("*.")) {
+      const base = p.slice(2);
+      return host === base || host.endsWith(`.${base}`);
+    }
+    return host === p;
+  });
+}
+
 /** Where people get Google Chrome, which agents' browsers run on (ADR 0133). */
 export const CHROME_DOWNLOAD_URL = "https://www.google.com/chrome/";
 
@@ -5460,7 +5485,8 @@ export function commandParts(command: string): string[] {
 export function commandOf(toolName: string, input: Record<string, unknown> | null | undefined): string {
   const i = input ?? {};
   const s = (k: string) => (typeof i[k] === "string" ? (i[k] as string) : "");
-  if (toolName === "Bash") return s("command").trim().replace(/\s+/g, " ").slice(0, 1000);
+  if (toolName === "Bash" || toolName === "execute_bash")
+    return s("command").trim().replace(/\s+/g, " ").slice(0, 1000);
   const what = s("url") || s("file_path") || s("path") || s("query") || s("pattern");
   return `${toolName}${what ? ` ${what}` : ""}`.slice(0, 1000);
 }

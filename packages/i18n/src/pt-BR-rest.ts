@@ -6157,6 +6157,7 @@ export const ptBRRest = {
     },
     titles: {
       run_code: "Executar uma ação no computador",
+      execute_bash: "Rodar um comando shell no computador",
       run_as_admin: "Executar uma ação de administrador no computador",
       run_code_keys: "Usar a chave {{keys}}",
       run_code_push: "Enviar alterações ao repositório",
@@ -7219,6 +7220,7 @@ export const ptBRRest = {
       files: "Arquivos",
       usage: "Uso",
       activity: "Atividade",
+      screen: "Tela",
       settings: "Configurações",
       more: "Mais",
       /** A personal workspace's bar (ADR 0159): the access tab is what it can use; Settings keeps name, look, budget. */
@@ -7229,7 +7231,7 @@ export const ptBRRest = {
     },
     /** A personal workspace's Advanced tab: the tabs its bar leaves out, then the hard settings and tools. */
     advanced: {
-      elsewhere: "Atividade, arquivos e uso",
+      elsewhere: "Atividade, arquivos, uso e tela",
       tools: "Ferramentas e regras",
     },
     /** The overview's two lists of rows: how it works, then who it works with. */
@@ -7635,6 +7637,31 @@ export const ptBRRest = {
       text_other: "Há {{count}} alterações não salvas do {{name}}. Se sair agora, elas se perdem.",
       text_female_other: "Há {{count}} alterações não salvas da {{name}}. Se sair agora, elas se perdem.",
       discard: "Descartar e sair",
+    },
+    screen: {
+      title: "Tela",
+      title_female: "Tela",
+      noComputer: "{{name}} não tem computador",
+      noComputer_female: "{{name}} não tem computador",
+      noComputerText: "Conecte ou provisione um para ver a tela e os arquivos do workspace.",
+      noComputerText_female: "Conecte ou provisione um para ver a tela e os arquivos do workspace.",
+      sleeping: "{{name}} está em repouso",
+      sleeping_female: "{{name}} está em repouso",
+      sleepingText:
+        " O computador está dormindo para economizar CPU e memória, e acorda ao receber mensagens ou tarefas.",
+      sleepingText_female:
+        " O computador está dormindo para economizar CPU e memória, e acorda ao receber mensagens ou tarefas.",
+      shotAlt: "Última captura de tela do {{name}}: {{path}}",
+      shotAlt_female: "Última captura de tela da {{name}}: {{path}}",
+      noOutput: "Ainda não há saída.",
+      empty: "Ainda não há captura de tela nem saída de comando.",
+      empty_female: "Ainda não há captura de tela nem saída de comando.",
+      truncated: "Só a primeira parte do arquivo está visível.",
+      files: "Arquivos do workspace",
+      filesText: "Arquivos isolados dentro da pasta de workspace do {{name}}.",
+      filesText_female: "Arquivos isolados dentro da pasta de workspace da {{name}}.",
+      filesUnreachable: "O computador está inacessível agora, e os arquivos voltam quando ele responder.",
+      noFiles: "Ainda não há arquivos no workspace.",
     },
     files: {
       title: "Arquivos do {{name}}",
@@ -15884,6 +15911,7 @@ export const ptBRRest = {
       browser_snapshot: "Ler a página",
       browser_screenshot: "Tirar uma captura de tela",
       browser_take_screenshot: "Tirar uma captura de tela",
+      take_screenshot: "Tirar uma captura de tela",
       browser_wait: "Esperar a página",
       browser_wait_for: "Esperar a página",
       browser_tabs: "Trocar de aba",
@@ -15948,6 +15976,7 @@ export const ptBRRest = {
       write_file: "Escrever arquivo",
       list_files: "Listar arquivos",
       run_code: "Rodar código",
+      execute_bash: "Rodar comando shell",
       run_skill_script: "Rodar script da habilidade",
       start_task: "Iniciar tarefa no computador",
       keep_running: "Manter rodando no computador",
@@ -19968,6 +19997,10 @@ export const ptBRRest = {
       label: "Rodar código",
       description: "Roda Python, Node ou bash no computador do agente.",
     },
+    execute_bash: {
+      label: "Rodar comando shell",
+      description: "Roda um comando bash curto na pasta de workspace do agente, com tempo e memória limitados.",
+    },
     write_file: {
       label: "Escrever no ambiente",
       description: "Grava um arquivo no ambiente de código.",
@@ -20068,6 +20101,10 @@ export const ptBRRest = {
     browser_screenshot: {
       label: "Tirar um print",
       description: "Salva uma imagem da página na pasta do agente.",
+    },
+    take_screenshot: {
+      label: "Capturar uma URL",
+      description: "Abre um endereço web sob demanda e salva uma imagem da página na pasta de workspace do agente.",
     },
     browser_ask_person: {
       label: "Pedir ajuda no navegador",
@@ -20482,6 +20519,7 @@ export const ptBRRest = {
         browser_make_password: "Criou uma senha",
         browser_wait: "Esperou a página",
         browser_screenshot: "Tirou um print",
+        take_screenshot: "Tirou um print",
         browser_ask_person: "Pediu ajuda",
         browser_close: "Fechou o navegador",
         browser_profile: "Trocou para o perfil {{detail}}",

@@ -332,6 +332,9 @@ export function LabProfile({
             onClick={() => onOpen("activity")}
           />
         )}
+        {viewer !== "member" && (
+          <Row icon="computer" label={t("agentPage.tabs.screen")} onClick={() => onOpen("screen")} />
+        )}
       </Group>
 
       <Group title={t("lab.agent.rules")}>

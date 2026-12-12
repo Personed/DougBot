@@ -517,7 +517,7 @@ describe("matchesMandatoryApproval", () => {
 
   test("code_exec", () => {
     const p = cat("code_exec");
-    for (const name of ["run_code", "run_as_admin", "permission_prompt", "mac_applescript"]) {
+    for (const name of ["run_code", "execute_bash", "run_as_admin", "permission_prompt", "mac_applescript"]) {
       expect(matchesMandatoryApproval({ name }, {}, p).matched).toBe(true);
     }
     expect(matchesMandatoryApproval({ name: "start_task", scope: "sandbox:run" }, {}, p).matched).toBe(true);

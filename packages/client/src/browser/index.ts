@@ -87,8 +87,10 @@ export function handoffIsMine(
 }
 
 /** A tool of one of the agent's screens: its browser (`browser_open`, …) or its desktop (`desktop_do`, …). */
-export const isScreenTool = (tool: string | null | undefined, screen: ScreenKind) =>
-  Boolean(tool?.replace(/^mcp__agentes__/, "").startsWith(`${screen}_`));
+export const isScreenTool = (tool: string | null | undefined, screen: ScreenKind) => {
+  const bare = tool?.replace(/^mcp__agentes__/, "") ?? "";
+  return bare.startsWith(`${screen}_`) || (screen === "browser" && bare === "take_screenshot");
+};
 
 /** A tool of the agent browser (`browser_open`, `browser_click`, …). */
 export const isBrowserTool = (tool: string | null | undefined) => isScreenTool(tool, "browser");

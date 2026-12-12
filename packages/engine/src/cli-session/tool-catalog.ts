@@ -55,6 +55,8 @@ export const DIRECT_TOOLS: ReadonlySet<string> = new Set([
   "browser_do",
   "browser_read",
   "browser_screenshot",
+  "take_screenshot",
+  "execute_bash",
   "web_task",
   // The person's own Chrome beside their TALOS panel (docs/adr/doug-0079-person-browser.md, addendum 2026-12-07):
   // listed only while the panel is open, and then the browser a message from the panel asks for. Behind `tool_call`

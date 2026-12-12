@@ -138,6 +138,8 @@ import type {
   AgentTwins,
   AgentUsage,
   AgentUsageCapsView,
+  AgentWorkspace,
+  AgentWorkspaceFile,
   AiAccounts,
   AiLimit,
   AiStatus,
@@ -1987,6 +1989,10 @@ export interface ApiClient {
     saveSettings(orgId: string, input: SandboxSettingsInput): Promise<SandboxSettings>;
     /** Which computer the agent uses. */
     computer(orgId: string, agentId: string): Promise<AgentComputer>;
+    /** Files and latest terminal work of the agent's workspace. */
+    workspace(orgId: string, agentId: string): Promise<AgentWorkspace>;
+    /** One file in the agent's workspace. */
+    workspaceFile(orgId: string, agentId: string, path: string): Promise<AgentWorkspaceFile>;
     /** Which computer the agent uses: a connected machine, or `null` for none. */
     setTarget(orgId: string, agentId: string, machineId: string | null): Promise<ComputerTarget>;
   };

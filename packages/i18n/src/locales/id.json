@@ -9984,6 +9984,7 @@
     },
     "titles": {
       "run_code": "Jalankan tindakan di komputer",
+      "execute_bash": "Jalankan tindakan di komputer",
       "run_as_admin": "Jalankan tindakan administrator di komputer",
       "run_code_keys": "Gunakan kunci tersimpan {{keys}}",
       "run_code_push": "Kirim perubahan ke repositori",
@@ -10635,6 +10636,7 @@
       "files": "File",
       "usage": "Pemakaian",
       "activity": "Aktivitas",
+      "screen": "Layar",
       "settings": "Pengaturan",
       "more": "Lainnya",
       "accessPersonal": "Bisa dipakai",
@@ -10642,7 +10644,7 @@
       "advanced": "Lanjutan"
     },
     "advanced": {
-      "elsewhere": "Aktivitas, file, dan penggunaan",
+      "elsewhere": "Aktivitas, File, Pemakaian, Layar",
       "tools": "Alat dan aturan"
     },
     "ficha": {
@@ -11001,6 +11003,21 @@
       "title": "Keluar tanpa menyimpan?",
       "text_other": "{{name}} punya {{count}} perubahan yang belum disimpan. Jika keluar sekarang, perubahan itu hilang.",
       "discard": "Buang dan keluar"
+    },
+    "screen": {
+      "title": "Layar",
+      "noComputer": "{{name}} tidak punya komputer",
+      "noComputerText": "Hubungkan atau sediakan satu untuk melihat layar dan file workspace-nya.",
+      "sleeping": "{{name}} sedang beristirahat",
+      "sleepingText": " Komputernya tidur untuk menghemat CPU dan memori, dan bangun saat pesan atau tugas datang.",
+      "shotAlt": "Tangkapan layar terbaru dari {{name}}: {{path}}",
+      "noOutput": "Belum ada keluaran.",
+      "empty": "Belum ada tangkapan layar atau keluaran perintah.",
+      "truncated": "Hanya bagian pertama file yang ditampilkan.",
+      "files": "File workspace",
+      "filesText": "File yang terisolasi di dalam folder workspace {{name}}.",
+      "filesUnreachable": "Komputer tidak dapat dijangkau sekarang, dan file muncul lagi saat merespons.",
+      "noFiles": "Belum ada file di workspace."
     },
     "files": {
       "title": "File {{name}}",
@@ -17656,6 +17673,7 @@
       "browser_snapshot": "Baca halaman",
       "browser_screenshot": "Ambil tangkapan layar",
       "browser_take_screenshot": "Ambil tangkapan layar",
+      "take_screenshot": "Ambil tangkapan layar",
       "browser_wait": "Tunggu halaman",
       "browser_wait_for": "Tunggu halaman",
       "browser_tabs": "Ganti tab",
@@ -17720,6 +17738,7 @@
       "write_file": "Tulis file",
       "list_files": "Daftar file",
       "run_code": "Jalankan kode",
+      "execute_bash": "Jalankan kode",
       "run_skill_script": "Jalankan skrip skill",
       "start_task": "Mulai tugas di komputer",
       "keep_running": "Terus jalankan di komputer",
@@ -21256,6 +21275,10 @@
       "label": "Jalankan kode",
       "description": "Menjalankan Python, Node, atau bash di komputer agen."
     },
+    "execute_bash": {
+      "label": "Jalankan kode",
+      "description": "Menjalankan Python, Node, atau bash di komputer agen."
+    },
     "write_file": {
       "label": "Tulis ke lingkungan",
       "description": "Menulis file di lingkungan kode."
@@ -21353,6 +21376,10 @@
       "description": "Menunggu sampai teks, alamat, atau elemen tertentu muncul."
     },
     "browser_screenshot": {
+      "label": "Ambil tangkapan layar",
+      "description": "Menyimpan gambar halaman di folder agen."
+    },
+    "take_screenshot": {
       "label": "Ambil tangkapan layar",
       "description": "Menyimpan gambar halaman di folder agen."
     },
@@ -21713,6 +21740,7 @@
         "browser_make_password": "Membuat kata sandi",
         "browser_wait": "Menunggu halaman",
         "browser_screenshot": "Mengambil tangkapan layar",
+        "take_screenshot": "Mengambil tangkapan layar",
         "browser_ask_person": "Meminta bantuan",
         "browser_close": "Menutup browser",
         "browser_profile": "Beralih ke profil {{detail}}",

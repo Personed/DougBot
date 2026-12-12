@@ -6277,6 +6277,7 @@ export const enRest = {
     },
     titles: {
       run_code: "Perform an action on the computer",
+      execute_bash: "Run a shell command on the computer",
       run_as_admin: "Perform an administrator action on the computer",
       run_code_keys: "Use saved key {{keys}}",
       run_code_push: "Push changes to the repository",
@@ -7302,6 +7303,7 @@ export const enRest = {
       files: "Files",
       usage: "Usage",
       activity: "Activity",
+      screen: "Screen",
       settings: "Settings",
       more: "More",
       /** A personal workspace's bar (ADR 0159): the access tab is what it can use; Settings keeps name, look, budget. */
@@ -7312,7 +7314,7 @@ export const enRest = {
     },
     /** A personal workspace's Advanced tab: the tabs its bar leaves out, then the hard settings and tools. */
     advanced: {
-      elsewhere: "Activity, files and usage",
+      elsewhere: "Activity, files, usage and screen",
       tools: "Tools and rules",
     },
     /** The overview's two lists of rows: how it works, then who it works with. */
@@ -7712,6 +7714,29 @@ export const enRest = {
       text_one: "{{name}} has {{count}} unsaved change. If you leave now, it's lost.",
       text_other: "{{name}} has {{count}} unsaved changes. If you leave now, they're lost.",
       discard: "Discard and leave",
+    },
+    screen: {
+      title: "Screen",
+      title_female: "Screen",
+      noComputer: "{{name}} has no computer",
+      noComputer_female: "{{name}} has no computer",
+      noComputerText: "Connect or provision one to see its screen and workspace files.",
+      noComputerText_female: "Connect or provision one to see its screen and workspace files.",
+      sleeping: "{{name}} is resting",
+      sleeping_female: "{{name}} is resting",
+      sleepingText: " Its computer is asleep to save CPU and memory, and wakes when a message or task arrives.",
+      sleepingText_female: " Its computer is asleep to save CPU and memory, and wakes when a message or task arrives.",
+      shotAlt: "Latest screenshot from {{name}}: {{path}}",
+      shotAlt_female: "Latest screenshot from {{name}}: {{path}}",
+      noOutput: "No output yet.",
+      empty: "No screenshot or command output yet.",
+      empty_female: "No screenshot or command output yet.",
+      truncated: "Only the first part of the file is shown.",
+      files: "Workspace files",
+      filesText: "Files isolated inside {{name}}\u2019s workspace folder.",
+      filesText_female: "Files isolated inside {{name}}\u2019s workspace folder.",
+      filesUnreachable: "The computer is unreachable now, and files show again when it answers.",
+      noFiles: "No workspace files yet.",
     },
     files: {
       title: "{{name}}'s files",
@@ -15899,6 +15924,7 @@ export const enRest = {
       browser_snapshot: "Read the page",
       browser_screenshot: "Take a screenshot",
       browser_take_screenshot: "Take a screenshot",
+      take_screenshot: "Take a screenshot",
       browser_wait: "Wait for the page",
       browser_wait_for: "Wait for the page",
       browser_tabs: "Switch tabs",
@@ -15964,6 +15990,7 @@ export const enRest = {
       write_file: "Write file",
       list_files: "List files",
       run_code: "Run code",
+      execute_bash: "Run shell command",
       run_skill_script: "Run skill script",
       start_task: "Start task on the computer",
       keep_running: "Keep running on the computer",
@@ -20080,6 +20107,10 @@ export const enRest = {
       label: "Run code",
       description: "Runs Python, Node or bash on the agent's computer.",
     },
+    execute_bash: {
+      label: "Run shell command",
+      description: "Runs a short bash command in the agent's workspace, with strict time and memory limits.",
+    },
     write_file: {
       label: "Write to environment",
       description: "Writes a file in the code environment.",
@@ -20181,6 +20212,10 @@ export const enRest = {
     browser_screenshot: {
       label: "Take a screenshot",
       description: "Saves an image of the page in the agent's folder.",
+    },
+    take_screenshot: {
+      label: "Screenshot a URL",
+      description: "Opens a web address on demand and saves an image of the page in the agent's workspace folder.",
     },
     browser_ask_person: {
       label: "Ask for help in the browser",
@@ -20547,6 +20582,7 @@ export const enRest = {
         browser_make_password: "Made a password",
         browser_wait: "Waited for the page",
         browser_screenshot: "Took a screenshot",
+        take_screenshot: "Took a screenshot",
         browser_ask_person: "Asked for help",
         browser_close: "Closed the browser",
         browser_profile: "Switched to the profile {{detail}}",

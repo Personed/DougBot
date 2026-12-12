@@ -400,6 +400,7 @@ const LOOKS_ONLY = new Set([
   "browser_scroll",
   "browser_wait",
   "browser_screenshot",
+  "take_screenshot",
   "browser_close",
   "browser_profile",
   "desktop_read",
