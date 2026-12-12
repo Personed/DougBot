@@ -1,4 +1,4 @@
-# 0188. Equipe as the web app's front, with Início kept as a board alias
+# 0274. Equipe as the web app's front, with Início kept as a board alias
 
 - Status: Proposed
 - Date: 2026-12-12
