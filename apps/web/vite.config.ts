@@ -24,7 +24,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      tanstackRouter({ target: "react", autoCodeSplitting: true }),
+      // Vertra trades lazy route splitting for one large application chunk: a few large parallel requests pass
+      // its edge rate limit while dozens of small route chunks were answered 429 before the app could boot.
+      tanstackRouter({ target: "react", autoCodeSplitting: !lowMemoryBuild }),
       react(),
       babel({
         presets: [reactCompilerPreset()],
@@ -32,8 +34,9 @@ export default defineConfig(({ mode }) => {
         ...(lowMemoryBuild ? { include: /\.tsx(?:$|\?)/, exclude: /node_modules/ } : {}),
       }),
       preloadLocale(),
-      // The pages the address opens load beside the app, not after it (vite-route-preload.ts).
-      preloadRoutes(),
+      // The pages the address opens load beside the app, not after it (vite-route-preload.ts). Vertra's edge
+      // rate-limits a visitor who starts dozens of asset requests at once, so its build lets routes load naturally.
+      ...(lowMemoryBuild ? [] : [preloadRoutes()]),
       // Doug: the first paint keeps its stylesheets and their order (vite-boot-styles.ts).
       bootStyles(),
       // What a new version brings, for the card an open tab shows after an update (vite-release-notes.ts).
@@ -63,6 +66,20 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: "dist",
       sourcemap: false,
+      // Vertra Shield answers 429 when one visitor opens too many asset requests at once. Its build keeps Vite's
+      // entry preloads, but lets a dynamic import's static JavaScript dependencies load through the module graph
+      // instead of preloading their whole transitive asset tree in parallel.
+      ...(lowMemoryBuild
+        ? {
+            modulePreload: {
+              resolveDependencies: (_filename: string, deps: string[], context: { hostType: "html" | "js" }) =>
+                context.hostType === "js" ? [] : deps,
+            },
+          }
+        : {}),
+      // Vertra also cannot pay one request per route stylesheet: the whole app shares the critical/deferred
+      // CSS pair instead of exposing dozens of per-feature stylesheets to the edge.
+      ...(lowMemoryBuild ? { cssCodeSplit: false } : {}),
       // Keep unused woff2 unicode subsets (e.g. cyrillic-ext) and grain texture out of inline base64 data URIs.
       assetsInlineLimit: (filePath) => {
         const clean = filePath.split("?")[0] ?? "";
