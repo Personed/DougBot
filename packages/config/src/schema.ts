@@ -224,6 +224,12 @@ export const envVars = {
     section: "Server",
     example: "ghcr.io/your-org/your-fork:latest",
   },
+  TALOS_PREBUILT_URL: {
+    schema: z.url().optional(),
+    description:
+      "URL of the verified linux-x64 tarball `scripts/vertra-build.sh` installs instead of compiling the server, gateway and web assets locally. Vertra Cloud's generated deploy branch sets it to the commit-pinned `vertra-latest` release asset built by GitHub Actions; leave unset in manual builds that intentionally compile locally.",
+    section: "Server",
+  },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {
     schema: z.url().default("https://github.com/TALOSAPP/talos"),
