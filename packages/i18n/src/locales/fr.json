@@ -1651,6 +1651,7 @@
       },
       "noComputer": "Les comptes restent sur un ordinateur connecté. Connectez d'abord l'un des vôtres.",
       "addComputer": "Connecter un ordinateur",
+      "serverPlan": "Ou utilisez votre abonnement ChatGPT directement via TALOS, sans ordinateur.",
       "needsCloud": {
         "online": "{{computer}} redémarre ou se reconnecte. Ceci change tout seul dès son retour.",
         "installing": "{{program}} est en cours d'installation sur {{computer}}. Ceci change tout seul une fois terminé.",

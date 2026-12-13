@@ -1,4 +1,4 @@
-import { useApi } from "@talos/client";
+import { type Credential, useApi } from "@talos/client";
 import { errorText } from "@talos/client/lib/errors";
 import { Button, ProviderLogo } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";
 
-type OAuthProvider = "chatgpt" | "github";
+export type OAuthProvider = "chatgpt" | "github";
 
 interface ActiveFlow {
   provider: OAuthProvider;
@@ -25,7 +25,17 @@ const PROVIDER_META: Record<OAuthProvider, { label: string; logo: string }> = {
  * One-click OAuth Device Flow sign-in for ChatGPT and GitHub AI credentials.
  * Tokens are exchanged and sealed server-side and never returned to the browser.
  */
-export function OAuthAiLogin({ orgId, disabled }: { orgId: string; disabled?: boolean }) {
+export function OAuthAiLogin({
+  orgId,
+  disabled,
+  providers = ["chatgpt", "github"],
+  onConnected,
+}: {
+  orgId: string;
+  disabled?: boolean;
+  providers?: readonly OAuthProvider[];
+  onConnected?: (credential: Credential) => void | Promise<void>;
+}) {
   const { t } = useTranslation();
   const api = useApi();
   const qc = useQueryClient();
@@ -35,6 +45,11 @@ export function OAuthAiLogin({ orgId, disabled }: { orgId: string; disabled?: bo
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onConnectedRef = useRef(onConnected);
+
+  useEffect(() => {
+    onConnectedRef.current = onConnected;
+  }, [onConnected]);
 
   useEffect(() => {
     if (!flow) return;
@@ -52,7 +67,12 @@ export function OAuthAiLogin({ orgId, disabled }: { orgId: string; disabled?: bo
           setError(null);
           await qc.invalidateQueries({ queryKey: ["credentials", orgId] });
           await qc.invalidateQueries({ queryKey: ["aiStatus", orgId] });
-          toast.show(t("oauthAi.connected", { provider: PROVIDER_META[flow.provider].label }));
+          if (onConnectedRef.current) {
+            if (!res.credential) throw new Error("Connected OAuth response did not include a credential");
+            await onConnectedRef.current(res.credential);
+          } else {
+            toast.show(t("oauthAi.connected", { provider: PROVIDER_META[flow.provider].label }));
+          }
           return;
         }
         if (res.status === "expired") {
@@ -119,7 +139,7 @@ export function OAuthAiLogin({ orgId, disabled }: { orgId: string; disabled?: bo
     <div className="oauth-ai">
       <div className="oauth-ai__row">
         <span className="small muted">{t("oauthAi.connectLabel")}</span>
-        {(["chatgpt", "github"] as const).map((provider) => (
+        {providers.map((provider) => (
           <Button
             key={provider}
             size="sm"
@@ -146,7 +166,12 @@ export function OAuthAiLogin({ orgId, disabled }: { orgId: string; disabled?: bo
             <Button size="sm" onClick={() => copyCode(flow.userCode)}>
               {copied ? t("oauthAi.copied") : t("oauthAi.copyCode")}
             </Button>
-            <a className="ac-btn ac-btn-primary ac-btn-sm" href={flow.verificationUri} target="_blank" rel="noreferrer">
+            <a
+              className="ac-btn ac-btn-primary ac-btn--sm"
+              href={flow.verificationUri}
+              target="_blank"
+              rel="noreferrer"
+            >
               {t("oauthAi.authorize")}
             </a>
           </div>

@@ -12570,6 +12570,7 @@ export const enRest = {
       },
       noComputer: "AIs stay on the agent's computer. Connect one of yours first.",
       addComputer: "Connect a computer",
+      serverPlan: "Or use your ChatGPT subscription straight through TALOS, no computer needed.",
       /**
        * The Cloud's: why a plan can't sign in on the workspace's computer yet (`gateLine`), with what happens next.
        * `program`: "Claude Code", "Codex", "Cursor", "Grok Build", "Antigravity CLI" or "OpenCode" (`brain.card`).

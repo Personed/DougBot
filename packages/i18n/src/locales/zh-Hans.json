@@ -1543,6 +1543,7 @@
       },
       "noComputer": "账号保存在已连接的电脑上。请先连接一台你的电脑。",
       "addComputer": "连接电脑",
+      "serverPlan": "也可以不连接电脑，直接通过 TALOS 使用你的 ChatGPT 订阅。",
       "needsCloud": {
         "online": "{{computer}} 正在重启或重新连接。它回来后这里会自动更新。",
         "installing": "正在 {{computer}} 上安装 {{program}}。完成后这里会自动更新。",

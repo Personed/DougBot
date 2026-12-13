@@ -12575,6 +12575,7 @@ export const ptBRRest = {
       },
       noComputer: "As IAs ficam no computador do agente. Conecte um seu primeiro.",
       addComputer: "Conectar um computador",
+      serverPlan: "Ou use sua assinatura do ChatGPT direto pelo TALOS, sem computador.",
       /**
        * The Cloud's: why a plan can't sign in on the workspace's computer yet (`gateLine`), with what happens next.
        * `program`: "Claude Code", "Codex", "Cursor", "Grok Build", "Antigravity CLI" or "OpenCode" (`brain.card`).

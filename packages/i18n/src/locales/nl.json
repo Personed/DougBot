@@ -1601,6 +1601,7 @@
       },
       "noComputer": "Accounts blijven op een gekoppelde computer. Koppel eerst een van jouw computers.",
       "addComputer": "Computer koppelen",
+      "serverPlan": "Of gebruik je ChatGPT-abonnement rechtstreeks via TALOS, zonder computer.",
       "needsCloud": {
         "online": "{{computer}} start opnieuw op of maakt opnieuw verbinding. Dit verandert vanzelf zodra hij terug is.",
         "installing": "{{program}} wordt geïnstalleerd op {{computer}}. Dit verandert vanzelf als het klaar is.",

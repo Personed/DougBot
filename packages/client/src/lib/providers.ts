@@ -317,6 +317,8 @@ export const keyRuns = (
 /** A key as the connect flows hold it: its endpoint's models, each with the last test of it (`custom` only). */
 type KeyWithEndpoint = Pick<Credential, "id" | "provider"> & Partial<Pick<Credential, "endpoint">>;
 
+const CHATGPT_DEFAULT_MODEL = "chatgpt/gpt-5.4";
+
 /**
  * What a connect flow saves as the agent's model with this key: nothing while the key runs the model it had, Automático
  * for a catalog key, and for a workspace endpoint one of its own models — an endpoint has no tiers (ADR 0146), and
@@ -324,6 +326,7 @@ type KeyWithEndpoint = Pick<Credential, "id" | "provider"> & Partial<Pick<Creden
  * so switching between endpoints doesn't lose it; otherwise the server's own pick (`endpointModelId`).
  */
 export function modelOnKey(key: KeyWithEndpoint, model: string | undefined, models: readonly Model[]) {
+  if (key.provider === "chatgpt") return model?.startsWith("chatgpt/") ? {} : { model: CHATGPT_DEFAULT_MODEL };
   if (keyRuns(key, model, models)) return {};
   if (key.provider !== "custom") return { model: AUTO };
   const own =

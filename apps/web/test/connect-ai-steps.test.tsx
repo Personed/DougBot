@@ -1057,6 +1057,68 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(dialog.isConnected).toBe(true);
   });
 
+  test("ChatGPT without a computer signs in through the server and assigns a ChatGPT model to the agent", async () => {
+    const { state, api, dialog, choose } = await connect({
+      computers: [],
+      brain: { computer: null, machines: [], model: "claude-sonnet-5-5" },
+    });
+    await choose("ChatGPT");
+    const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
+    expect(panel.textContent).toContain("Ou use sua assinatura do ChatGPT direto pelo TALOS, sem computador.");
+    expect(within(panel).queryByRole("button", { name: "GitHub (OAuth)" })).toBeNull();
+
+    const credential = {
+      id: "cred_chatgpt_oauth",
+      provider: "chatgpt",
+      label: "ChatGPT",
+      keyHint: "",
+      createdAt: new Date().toISOString(),
+      revokedAt: null,
+    };
+    const start = api.agents.startOAuthCredential;
+    api.agents.startOAuthCredential = async (orgId, provider) => ({
+      ...(await start(orgId, provider)),
+      interval: 1,
+    });
+    const poll = api.agents.pollOAuthCredential;
+    api.agents.pollOAuthCredential = async (orgId, provider, input) => {
+      await poll(orgId, provider, input);
+      state.credentials.push(credential);
+      return { status: "connected", credential };
+    };
+
+    await click(within(panel).getByRole("button", { name: "ChatGPT (OAuth)" }));
+    expect(calls(state, "agents.startOAuthCredential").map((call) => call.args)).toEqual([[ORG_ID, "chatgpt"]]);
+    expect(within(panel).getByText("TEST-1234")).toBeTruthy();
+    await waitFor(
+      () =>
+        expect(calls(state, "agents.update").map((call) => call.args)).toContainEqual([
+          ORG_ID,
+          ADA_ID,
+          { credentialId: "cred_chatgpt_oauth", model: "chatgpt/gpt-5.4" },
+        ]),
+      { timeout: 10_000 },
+    );
+  });
+
+  test("Claude without a computer does not offer ChatGPT server sign-in", async () => {
+    const { dialog } = await connect({ computers: [], brain: { computer: null, machines: [] } });
+    await click(payWith(dialog, "Com um plano"));
+    expect(dialog.textContent).not.toContain("Ou use sua assinatura do ChatGPT direto pelo TALOS, sem computador.");
+    expect(within(dialog).queryByRole("button", { name: "ChatGPT (OAuth)" })).toBeNull();
+  });
+
+  test("a non-admin cannot see ChatGPT server sign-in", async () => {
+    const { dialog, choose } = await connect({
+      computers: [],
+      brain: { computer: null, machines: [] },
+      role: "member",
+    });
+    await choose("ChatGPT");
+    expect(dialog.textContent).not.toContain("Ou use sua assinatura do ChatGPT direto pelo TALOS, sem computador.");
+    expect(within(dialog).queryByRole("button", { name: "ChatGPT (OAuth)" })).toBeNull();
+  });
+
   test("before the server says which edition this is: a wait, never a computer to connect", async () => {
     const state = seedState();
     const ada = state.agents.find((a) => a.id === ADA_ID);
