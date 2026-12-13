@@ -395,7 +395,7 @@ describe("tools", () => {
       agents: { handle: string; can_message: boolean }[];
     };
     expect(agents.agents.map((a) => [a.handle, a.can_message])).toEqual([
-      ["doug", true],
+      ["talos", true],
       ["dev", true],
     ]);
     const channels = (await callTool(t, app.access, "list_channels", { query: "gen" })).structuredContent as {

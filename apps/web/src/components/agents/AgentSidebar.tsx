@@ -114,13 +114,6 @@ export function AgentSidebar({
       idle={body}
       elsewhere={(runId) => <AgentNow agent={agent} except={runId} />}
       onClose={onClose ?? onHide}
-      screen={
-        isRightHand(agent) || !seesDetails(agent) ? (
-          <p className="vd-muted">{t("places.run.noScreen")}</p>
-        ) : (
-          <ComputerSection agent={agent} />
-        )
-      }
     />
   ) : (
     body

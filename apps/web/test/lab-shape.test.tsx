@@ -478,13 +478,9 @@ describe("an agent's page", () => {
     expect(screen().queryByRole("tablist", { name: "Seções da Ada" })).toBeNull();
   });
 
-  test("the unified profile opens Tela as a drill-down with its own title", async () => {
-    const { router } = await go(`agents/${ADA_ID}`);
-    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Tela" })));
-    await settle(8);
-    expect(router.state.location.search).toMatchObject({ tab: "screen" });
-    expect(screen().getByRole("heading", { level: 1, name: "Tela" })).toBeTruthy();
-    expect(screen().getByText(/não tem computador/)).toBeTruthy();
+  test("the unified profile does not expose the disabled Tela tab", async () => {
+    await go(`agents/${ADA_ID}`);
+    expect(screen().queryByRole("button", { name: "Tela" })).toBeNull();
   });
 
   test("the ⋯ menu drops items already shown on the unified panel", async () => {

@@ -460,7 +460,7 @@ describe("a person asks their Doug for a call (docs/adr/doug-0055-redesign-vidro
       about: "a semana",
     });
     expect(first.call).toMatchObject({ to: "+5511999990101", status: "calling", lines: [] });
-    expect(fake.calls[0]).toMatchObject({ to: "+5511999990101", agent: { name: "Doug" } });
+    expect(fake.calls[0]).toMatchObject({ to: "+5511999990101", agent: { name: "Talos" } });
     expect(String(fake.calls[0]?.about)).toContain("a semana");
     expect((await phoneCallReadiness(d, f.owner.id, f.org.id)).myNumber).toBe("+5511999990101");
     // The card, in the person's DM with the Doug.

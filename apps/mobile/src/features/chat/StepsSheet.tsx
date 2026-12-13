@@ -17,7 +17,7 @@ import { type PlanStep, planTimeline, stepsTimeline, type TimelineStep } from ".
 import { TurnTools } from "./ToolCalls";
 import { turnItems } from "./turn";
 
-type Tab = "now" | "screen" | "files";
+type Tab = "now" | "files";
 
 /**
  * A working agent's steps, opened from the working line's "ver" (rule 12 of the redesign, the `passos` mockup): what
@@ -99,7 +99,6 @@ export function StepsSheet({
           onChange={(v) => setTab(v as Tab)}
           items={[
             { key: "now", label: t("mobile.vidro.chat.tabNow") },
-            { key: "screen", label: t("mobile.vidro.chat.tabScreen") },
             { key: "files", label: t("mobile.vidro.chat.tabFiles") },
           ]}
         />
@@ -113,18 +112,6 @@ export function StepsSheet({
             agentName={agentName}
             color={agentLook(dir.agentById.get(agentId)).color}
           />
-        ) : tab === "screen" ? (
-          <GlassCard radius={20} style={styles.panel}>
-            <RNText style={[styles.panelWords, { color: ink.ink2 }]}>
-              {t("mobile.vidro.chat.screenText", { name: agentName })}
-            </RNText>
-            <Button
-              variant="secondary"
-              size="sm"
-              label={t("mobile.vidro.chat.screenOpen")}
-              onPress={() => close(() => router.push(`/computer/${agentId}`))}
-            />
-          </GlassCard>
         ) : (
           <GlassCard radius={20} style={styles.panel}>
             <RNText style={[styles.panelWords, { color: ink.ink2 }]}>{t("mobile.vidro.chat.filesText")}</RNText>

@@ -22,7 +22,7 @@ import { useAgentPresence } from "@/hooks/usePresence";
 import { AgentMailPane, useMailTab } from "@/pages/agent/AgentInbox";
 import { useStreams } from "@/realtime/context";
 
-type Tab = "now" | "screen" | "files" | "mail";
+type Tab = "now" | "files" | "mail";
 
 /**
  * The conversation's right glass pane (docs/adr/doug-0055-redesign-vidro.md): Agora, the run at work here, its steps as
@@ -36,7 +36,6 @@ export function RunPane({
   channelId,
   idle,
   elsewhere,
-  screen,
   onClose,
 }: {
   agent: Agent;
@@ -44,7 +43,6 @@ export function RunPane({
   idle: ReactNode;
   /** While a run is shown here: the agent's other work, given the run's id to leave out. */
   elsewhere?: (runId: string) => ReactNode;
-  screen: ReactNode;
   /** Hides the pane, from inside it (the owner, 24 November 2026: closing belongs to the pane that opened). */
   onClose?: () => void;
 }) {
@@ -75,7 +73,6 @@ export function RunPane({
           onValueChange={(v) => setTab(v as Tab)}
           options={[
             { value: "now", label: t("places.run.now") },
-            { value: "screen", label: t("places.run.screen") },
             { value: "files", label: t("places.run.files") },
             ...(mail.shown ? [{ value: "mail" as const, label: t("agentPage.ficha.mail"), count: mail.unread }] : []),
           ]}
@@ -167,7 +164,6 @@ export function RunPane({
         ) : (
           idle
         ))}
-      {tab === "screen" && screen}
       {tab === "files" && <RunFiles channelId={channelId} />}
       {tab === "mail" && <AgentMailPane agent={agent} />}
     </div>

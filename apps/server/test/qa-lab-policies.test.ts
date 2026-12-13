@@ -27,7 +27,7 @@ test("Scenario 5 (Channel lead #156): doug_default routes multi-agent to Doug, @
   t = await createTestServer({
     reply: (req) => {
       const sys = typeof req.system === "string" ? req.system : req.system.map((b) => b.text).join("\n");
-      if (sys.includes("You are Doug (@doug)")) return { chunks: ["Doug coordenando o pedido."] };
+      if (sys.includes("You are Talos (@talos)")) return { chunks: ["Doug coordenando o pedido."] };
       if (sys.includes("You are Dev (@dev)")) return { chunks: ["Dev respondendo diretamente."] };
       return { chunks: ["ok"] };
     },
@@ -488,7 +488,7 @@ test("Scenario 10 (Blocker b — Doug personal rules #156): rule taught to Doug 
       if (Array.isArray(last?.content) && last.content.some((p) => p.type === "tool_result")) {
         return { chunks: ["Combinado, salvo!"] };
       }
-      if (sys.includes("You are Doug (@doug)") && lastText.includes("resume o deploy em #general")) {
+      if (sys.includes("You are Talos (@talos)") && lastText.includes("resume o deploy em #general")) {
         seenInGeneral.push(sys);
         return { chunks: ["- Deploy ok"] };
       }
@@ -527,7 +527,7 @@ test("Scenario 10 (Blocker b — Doug personal rules #156): rule taught to Doug 
 
   // 2. Owner calls Doug in #general -> DM rule applies in #general.
   const genRes = await owner(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, {
-    json: { body: "@doug resume o deploy em #general" },
+    json: { body: "@talos resume o deploy em #general" },
   });
   expect(genRes.status).toBe(201);
   await t.drain();
@@ -538,7 +538,7 @@ test("Scenario 10 (Blocker b — Doug personal rules #156): rule taught to Doug 
   // 3. Another member calling Doug in #general must NOT see owner's DM rule.
   seenInGeneral.length = 0;
   const biaRes = await member(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, {
-    json: { body: "@doug resume o deploy em #general" },
+    json: { body: "@talos resume o deploy em #general" },
   });
   expect(biaRes.status).toBe(201);
   await t.drain();

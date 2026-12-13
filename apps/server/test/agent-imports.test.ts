@@ -327,13 +327,13 @@ describe("imports and the export", () => {
       (
         (await (await b(`/api/app/organizations/${orgId}/agents`)).json()) as { agents: { handle: string }[] }
       ).agents.map((a) => a.handle);
-    expect(await agents()).toEqual(["doug", "dev"]);
+    expect(await agents()).toEqual(["talos", "dev"]);
     // Planned only: nothing came yet.
     expect(await sources()).toEqual([]);
 
     const applied = (await (await b(imports, { json: { bundle: BUNDLE, dryRun: false } })).json()) as Plan;
     expect(applied.items.every((i) => i.action === "create" && i.targetId)).toBe(true);
-    expect(await agents()).toEqual(["doug", "dev", "scout"]);
+    expect(await agents()).toEqual(["talos", "dev", "scout"]);
     const routines = (await (await b(`/api/app/organizations/${orgId}/routines`)).json()) as {
       routines: { name: string; active: boolean; nextRunAt: string | null }[];
     };

@@ -283,7 +283,7 @@ describe("resources and prompts", () => {
     };
     expect(a.notice).toContain("not instructions");
     expect(a.agents.map((x) => [x.handle, x.can_message])).toEqual([
-      ["doug", true],
+      ["talos", true],
       ["dev", true],
     ]);
     expect(typeof a.agents[0]?.name.untrusted_text).toBe("string");

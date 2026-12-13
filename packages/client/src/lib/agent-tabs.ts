@@ -8,7 +8,6 @@ export const AGENT_TABS = [
   "files",
   "usage",
   "activity",
-  "screen",
   "settings",
   "advanced",
 ] as const;

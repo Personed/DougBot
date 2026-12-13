@@ -263,12 +263,12 @@ test("Poderes do workspace is one row for everyone that opens what only Doug doe
   ]);
 });
 
-test("Doug's page has four tabs: its settings, access, memory and screen", async () => {
+test("right hand page has three tabs: its settings, access and memory (no screen)", async () => {
   const state = withRightHand(seedState());
   await renderApp(`/org/${ORG_ID}/agents/${LODI_ID}`, { api: createFakeApi(state) });
   await settle(8);
   const tabs = () => within(screen().getByRole("tablist", { name: "Seções do Doug" })).getAllByRole("tab");
-  expect(tabs().map((tab) => tab.textContent)).toEqual(["Configurações", "Ferramentas e acesso", "Memória", "Tela"]);
+  expect(tabs().map((tab) => tab.textContent)).toEqual(["Configurações", "Ferramentas e acesso", "Memória"]);
   expect(tabs()[0]?.getAttribute("aria-selected")).toBe("true");
   expect(row(/^Poderes do workspace/)).toBeTruthy();
   cleanup();

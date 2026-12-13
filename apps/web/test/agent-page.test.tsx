@@ -15,7 +15,7 @@ import {
   runMatches,
   type Saved,
 } from "@/lib/agent-edit";
-import { ADA_ID, createFakeApi, ENG_ID, fakeSandboxOf, GENERAL_ID, NOW, ORG_ID, seedState } from "./fake-api";
+import { ADA_ID, createFakeApi, ENG_ID, GENERAL_ID, NOW, ORG_ID, seedState } from "./fake-api";
 import { hintOf, shownText } from "./hint";
 import { renderApp, screen, settle } from "./render";
 
@@ -82,15 +82,7 @@ describe("agent page: tabs and the URL", () => {
       within(tabs)
         .getAllByRole("tab")
         .map((t) => t.textContent),
-    ).toEqual([
-      "Configurações",
-      "Como ele trabalha",
-      "Ferramentas e acesso",
-      "Memória1",
-      "Atividade",
-      "Tela",
-      "Visão geral",
-    ]);
+    ).toEqual(["Configurações", "Como ele trabalha", "Ferramentas e acesso", "Memória1", "Atividade", "Visão geral"]);
     // The rest are in More; the one opened from there shows in the bar, and More keeps the others.
     await openTab(/^Uso/);
     expect(router.state.location.search).toMatchObject({ tab: "usage" });
@@ -98,7 +90,7 @@ describe("agent page: tabs and the URL", () => {
       within(screen().getByRole("tablist", { name: "Seções da Ada" }))
         .getAllByRole("tab")
         .map((t) => t.textContent),
-    ).toEqual(["Configurações", "Como ele trabalha", "Ferramentas e acesso", "Memória1", "Atividade", "Tela", "Uso"]);
+    ).toEqual(["Configurações", "Como ele trabalha", "Ferramentas e acesso", "Memória1", "Atividade", "Uso"]);
     await act(async () =>
       fireEvent.pointerDown(
         within(screen().getByRole("tablist", { name: "Seções da Ada" })).getByRole("button", { name: /^Mais/ }),
@@ -117,11 +109,7 @@ describe("agent page: tabs and the URL", () => {
     await openTab(/^Atividade/);
     expect(router.state.location.search).toMatchObject({ tab: "activity" });
     expect(screen().getByRole("searchbox", { name: "Buscar execuções" })).toBeTruthy();
-    await openTab(/^Tela/);
-    expect(router.state.location.search).toMatchObject({ tab: "screen" });
-    expect(screen().getByRole("heading", { name: "Tela" })).toBeTruthy();
-    expect(screen().getByText("Ada não tem computador")).toBeTruthy();
-    await openTab(/^Atividade/);
+    expect(screen().queryByRole("tab", { name: /^Tela/ })).toBeNull();
     // The month on top: runs per day as glass bars, the numbers as its legend (from the server's counts).
     const month = screen().getByRole("region", { name: /^O mês de / });
     expect(within(month).getByRole("img", { name: /^142 execuções em / })).toBeTruthy();
@@ -137,103 +125,12 @@ describe("agent page: tabs and the URL", () => {
     expect(screen().getByRole("article", { name: "Atualizar como a Ada trabalha" })).toBeTruthy();
   });
 
-  test("Tela shows the resting state, latest capture and isolated workspace files", async () => {
-    const state = seedState();
-    const api = createFakeApi(state);
-    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-    fakeSandboxOf.get(api)?.setWorkspace({
-      state: "sleeping",
-      machine: {
-        id: "machine-1",
-        name: "Workspace computer",
-        online: false,
-        standby: true,
-        lastSeenAt: NOW.toISOString(),
-      },
-      files: [
-        { path: "shots", isDir: true, size: 0 },
-        { path: "shots/catalog.png", isDir: false, size: 95 },
-        { path: "notes.txt", isDir: false, size: 15 },
-        { path: `relatorio-${"sem-espacos-".repeat(8)}final.txt`, isDir: false, size: 1024 * 1024 },
-      ],
-      latestScreenshot: "shots/catalog.png",
-      terminal: [
-        {
-          id: "task-1",
-          title: "Shell",
-          executor: "execute_bash",
-          status: "done",
-          command: `ls -la /tmp/${"workspace-".repeat(18)}`,
-          lines: ["total 2", `notes-${"very-long-".repeat(20)}.txt`],
-          exitCode: 0,
-          startedAt: NOW.toISOString(),
-          endedAt: NOW.toISOString(),
-        },
-      ],
-      filesError: null,
-    });
-    fakeSandboxOf.get(api)?.setWorkspaceFile("shots/catalog.png", {
-      path: "shots/catalog.png",
-      size: 95,
-      contentType: "image/png",
-      encoding: "base64",
-      content: png,
-      truncated: false,
-    });
-    fakeSandboxOf.get(api)?.setWorkspaceFile("notes.txt", {
-      path: "notes.txt",
-      size: 15,
-      contentType: "text/plain",
-      encoding: "utf8",
-      content: "hello workspace",
-      truncated: false,
-    });
-
-    await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=screen`, { api });
-    await settle(10);
-    expect(screen().getByText(/está em repouso/)).toBeTruthy();
-    expect(screen().getByText(/acorda ao receber mensagens ou tarefas/)).toBeTruthy();
-    const shot = screen().getByRole("img", { name: /Última captura de tela da Ada/ }) as HTMLImageElement;
-    expect(shot.src.startsWith("data:image/png;base64,")).toBe(true);
-    expect(screen().getByRole("button", { name: /^notes.txt/ })).toBeTruthy();
-    await click(screen().getByRole("button", { name: /^notes.txt/ }));
-    expect(screen().getByText("hello workspace")).toBeTruthy();
-    expect(document.querySelector(".agp-screen__terminal")).toBeNull();
-    expect(screen().queryByText("Ainda não há captura de tela nem saída de comando.")).toBeNull();
-  });
-
-  test("Tela falls back to the latest command output when there is no screenshot", async () => {
+  test("Tela tab is disabled and ?tab=screen falls back cleanly", async () => {
     const api = createFakeApi(seedState());
-    fakeSandboxOf.get(api)?.setWorkspace({
-      state: "online",
-      machine: {
-        id: "machine-1",
-        name: "Workspace computer",
-        online: true,
-        standby: false,
-        lastSeenAt: NOW.toISOString(),
-      },
-      files: [],
-      latestScreenshot: null,
-      terminal: [
-        {
-          id: "task-1",
-          title: "Shell",
-          executor: "execute_bash",
-          status: "done",
-          command: `ls -la /tmp/${"workspace-".repeat(18)}`,
-          lines: ["total 2", `notes-${"very-long-".repeat(20)}.txt`],
-          exitCode: 0,
-          startedAt: NOW.toISOString(),
-          endedAt: NOW.toISOString(),
-        },
-      ],
-      filesError: null,
-    });
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=screen`, { api });
     await settle(10);
-    expect(document.querySelector(".agp-screen__command")?.textContent).toContain("$ ls -la /tmp/workspace-");
-    expect(document.querySelector(".agp-screen__terminal pre")?.textContent).toContain("total 2");
+    expect(screen().queryByRole("tab", { name: /^Tela/ })).toBeNull();
+    expect(document.querySelector(".agp-screen__terminal")).toBeNull();
   });
 
   test("the cover with its actions; the face on its edge with the name and @ beside it; Como trabalha in the overview", async () => {

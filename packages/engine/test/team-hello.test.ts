@@ -71,7 +71,7 @@ describe("after the first plan", () => {
     await hold(null);
     await drainInTime();
     expect(await hellos()).toEqual([
-      { name: "Doug", body: "Plano ativo. Vamos começar o trabalho." },
+      { name: "Talos", body: "Plano ativo. Vamos começar o trabalho." },
       { name: "MAX", body: SOCIAL },
       { name: "KIARA", body: KIARA },
     ]);
@@ -87,7 +87,7 @@ describe("after the first plan", () => {
     const seat = (name: string) => seats.find((s) => s.agentId === team.find((a) => a.name === name)?.id);
     expect(seat("MAX")?.autoReply).toBe(false);
     expect(seat("KIARA")?.autoReply).toBe(false);
-    expect(seat("Doug")).toBeUndefined();
+    expect(seat("Talos")).toBeUndefined();
     expect(await f.db.select().from(schema.agentRuns)).toHaveLength(0);
     expect(f.provider.calls).toHaveLength(0);
     const notified = await f.db
@@ -119,7 +119,7 @@ describe("after the first plan", () => {
     await makeTeam();
     const names = (await listAgents(f.db, f.owner.id, f.org.id)).map((a) => a.name);
     expect(names.filter((n) => ["MAX", "KIARA"].includes(n))).toEqual(["MAX", "KIARA"]);
-    expect(names[0]).toBe("Doug");
+    expect(names[0]).toBe("Talos");
   });
 
   test("its computer clause only while the workspace's computer is still on its way", async () => {
@@ -150,7 +150,7 @@ describe("after the first plan", () => {
     await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { agentId: kiara.id, autoReply: true });
     await hold(null);
     await drainInTime();
-    expect((await hellos()).map((h) => h.name)).toEqual(["Doug", "MAX", "KIARA"]);
+    expect((await hellos()).map((h) => h.name)).toEqual(["Talos", "MAX", "KIARA"]);
     const [seat] = await f.db
       .select({ autoReply: schema.channelMembers.autoReply })
       .from(schema.channelMembers)
@@ -173,7 +173,7 @@ describe("with no plan to wait for", () => {
     await useTeamTemplate({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, "support", "en");
     await drainInTime();
     expect(await hellos()).toEqual([
-      { name: "Doug", body: "The team is here. Let's get to work." },
+      { name: "Talos", body: "The team is here. Let's get to work." },
       {
         name: "MAX",
         body: "Hi. The calendar and the networks are on me, and nothing goes out without approval.",
