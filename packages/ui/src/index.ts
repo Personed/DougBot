@@ -114,6 +114,7 @@ export {
   BOOP_EYE_STYLES,
   BOOP_HEAD_SHAPES,
   BOOP_MOTIONS,
+  BOOP_RANDOM_SKINS,
   BOOP_SKIN_RE,
   BOOP_VIEWS,
   BOOP_VOICE_LOOKS,
@@ -130,6 +131,9 @@ export {
   normalizeBoopConfig,
   pickedLook,
   randomAppearance,
+  randomBoopAppearance,
+  randomBoopConfig,
+  sameBoopConfig,
 } from "./components/AgentLook";
 export { AgentSticker, type AgentStickerProps } from "./components/AgentSticker";
 export {

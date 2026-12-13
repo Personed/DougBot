@@ -249,6 +249,7 @@ export const agents = pgTable(
       shape?: string;
       figure?: string;
       material?: string;
+      boop?: object;
     }>(),
     /**
      * Its real photo (`/api/app/organizations/{orgId}/agents/{agentId}/photo/{hash}.{ext}`), like a person's; null: the drawn

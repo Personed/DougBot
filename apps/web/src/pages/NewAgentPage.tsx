@@ -79,6 +79,7 @@ import {
   ProviderLogo,
   prefersReducedMotion,
   randomAppearance,
+  randomBoopConfig,
   SearchField,
   Segmented,
   SettingNote,
@@ -399,7 +400,7 @@ function NewAgentFlow({
   const [handle, setHandle] = useState(was?.handle ?? draft?.handle ?? "");
   const [handleTouched, setHandleTouched] = useState(was?.handleTouched ?? Boolean(draft));
   const [look, setLook] = useState<AgentFullLook>(
-    was?.look ?? (draft?.appearance as AgentFullLook | null) ?? BLANK_LOOK,
+    () => was?.look ?? (draft?.appearance as AgentFullLook | null) ?? (randomAppearance() as AgentFullLook),
   );
   const [instructions, setInstructions] = useState(was?.instructions ?? draft?.instructions ?? "");
   const draftDirty =
@@ -915,7 +916,7 @@ function NewAgentFlow({
     setName("");
     setHandle("");
     setHandleTouched(false);
-    setLook(BLANK_LOOK);
+    setLook(randomAppearance() as AgentFullLook);
     setInstructions("");
     setBulkLevel(null);
     setLevels(levelsFor({}));
@@ -984,7 +985,7 @@ function NewAgentFlow({
     setName(agentName);
     setHandle(handleForName(agentName));
     setHandleTouched(false);
-    setLook({ ...preset.look });
+    setLook({ ...preset.look, boop: randomBoopConfig() });
     setInstructions(t(`newAgent.roles.${id}.instructions`));
     if (managesAgents) {
       setBulkLevel(null);
@@ -1009,7 +1010,7 @@ function NewAgentFlow({
     setName(s.name);
     setHandle(handleForName(s.name));
     setHandleTouched(false);
-    setLook({ ...s.look });
+    setLook({ ...s.look, boop: randomBoopConfig() });
     setInstructions(t(`teamTemplates.agents.${s.id}.line`));
     if (managesAgents) {
       setBulkLevel(null);

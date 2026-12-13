@@ -55,6 +55,7 @@ import {
   playAgentReaction,
   prefersReducedMotion,
   randomAppearance,
+  randomBoopConfig,
   SearchField,
   setGaze,
   spriteTone,
@@ -91,7 +92,6 @@ import { useStillBusy } from "@/hooks/useStillBusy";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { showAgentMade } from "@/lib/doug-moments";
 import {
-  BLANK_LOOK,
   type CardLevel,
   freeHandle,
   handleForName,
@@ -281,6 +281,14 @@ export function NewAgentDialog({
    * only the ones connected here, each at its level (who doesn't manage agents gives none). Its starting point's other
    * apps are suggested by its chat's checklist.
    */
+  const initialLooksRef = useRef<Record<string, Look>>({});
+  const initialLookFor = (pick: Pick, fallback?: Look): Look => {
+    const existing = initialLooksRef.current[pick];
+    if (existing) return existing;
+    const generated = fallback ? { ...fallback, boop: randomBoopConfig() } : (randomAppearance() as Look);
+    initialLooksRef.current[pick] = generated;
+    return generated;
+  };
   const fresh = (pick: Pick): Draft => {
     const role = roleOf(pick);
     const starter = starterOf(pick);
@@ -290,12 +298,13 @@ export function NewAgentDialog({
         const level = suggestedConnectorLevel({ role, starter: starter?.id }, { def: { id: appId } });
         if (level !== "none") apps[appId] = level;
       }
-    if (pick === "zero") return { name: "", what: "", look: { ...BLANK_LOOK }, apps, skills: null, instructions: "" };
+    if (pick === "zero")
+      return { name: "", what: "", look: initialLookFor(pick), apps, skills: null, instructions: "" };
     if (starter)
       return {
         name: starter.name,
         what: tt(`newAgent.hello.${starter.id}`),
-        look: { ...starter.look },
+        look: initialLookFor(pick, starter.look),
         apps,
         skills: null,
         instructions: tt(`newAgent.starters.${starter.id}.instructions`),
@@ -304,7 +313,7 @@ export function NewAgentDialog({
     return {
       name: tt(`newAgent.roles.${id}.agent`),
       what: tt(`newAgent.hello.${id}`),
-      look: { ...ROLE_DEFAULTS[id].look } as Look,
+      look: initialLookFor(pick, ROLE_DEFAULTS[id].look as Look),
       apps,
       skills: null,
       instructions: tt(`newAgent.roles.${id}.instructions`),

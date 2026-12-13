@@ -233,13 +233,11 @@ describe("Criar agente: steps", () => {
     expect(title()).toBe("Quem é");
     expect((screen().getByLabelText("Nome") as HTMLInputElement).value).toBe("Iris");
     expect((screen().getByLabelText("No chat") as HTMLInputElement).value).toBe("iris");
-    // The look starts from the bot the role draws (no shape picked: it comes from the name and the role), one choice
-    // marked in each of the picker's groups.
-    for (const group of ["Formato", "Cor"])
-      expect([
-        group,
-        within(screen().getByRole("group", { name: group })).getAllByRole("button", { pressed: true }).length,
-      ]).toEqual([group, 1]);
+    // The look starts with a random BoopFace head shape and skin, so Formato has one active choice and Cor is rendered.
+    expect(
+      within(screen().getByRole("group", { name: "Formato" })).getAllByRole("button", { pressed: true }).length,
+    ).toBe(1);
+    expect(within(screen().getByRole("group", { name: "Cor" })).getAllByRole("button").length).toBeGreaterThan(0);
     expect(screen().getByRole("group", { name: "Olhos" })).toBeTruthy();
     const preview = screen().getByRole("complementary", { name: "Prévia do agente" });
     expect(preview.textContent).toContain("Iris");

@@ -13,7 +13,7 @@ import {
 import type { EditorsValue } from "@talos/client/lib/audience";
 import { handleAfterRename } from "@talos/client/lib/new-agent";
 import { type RepoChoice, sameRepoChoice } from "@talos/client/lib/repos";
-import type { AgentFullLook } from "@talos/ui";
+import { type AgentFullLook, sameBoopConfig } from "@talos/ui";
 
 export * from "@talos/client/lib/agent-edit";
 
@@ -148,14 +148,15 @@ export const FIELD_PLACE: Record<Field, { tab: AgentTab; sec?: AgentSection }> =
   group: { tab: "settings", sec: "identity" },
 };
 
-/** Every part a person picks: a new form, figure or material alone is a change to save too. */
+/** Every part a person picks: a new form, figure, material or BoopFace option alone is a change to save too. */
 export const sameLook = (a: Look, b: Look) =>
   a.color === b.color &&
   a.eyes === b.eyes &&
   a.accessory === b.accessory &&
   (a.shape ?? null) === (b.shape ?? null) &&
   (a.figure ?? null) === (b.figure ?? null) &&
-  (a.material ?? null) === (b.material ?? null);
+  (a.material ?? null) === (b.material ?? null) &&
+  sameBoopConfig(a.boop, b.boop);
 
 /** One changed thing: a field, or one resource's level (`levels:{resourceId}`). */
 export interface ChangeKey {

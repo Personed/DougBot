@@ -3,6 +3,7 @@ import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schem
 import { appLocale } from "@talos/i18n/locale";
 import { serverText } from "@talos/i18n/server";
 import { AUTO_MODEL } from "@talos/providers";
+import { randomBoopConfig } from "@talos/tokens/look";
 import type { Agent } from "./agents";
 import { recordAudit } from "./audit";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthorityById } from "./authority";
@@ -147,7 +148,7 @@ export async function ensureRightHand(db: Executor, orgId: string): Promise<stri
       model: RIGHT_HAND_DEFAULTS.model,
       brainModel: AUTO_MODEL,
       brainEffort: AUTO_MODEL,
-      appearance: { ...RIGHT_HAND_DEFAULTS.appearance },
+      appearance: { ...RIGHT_HAND_DEFAULTS.appearance, boop: randomBoopConfig() },
       approvalsLevel,
       // A workspace with no agent yet opens on its first-run checklist (ADR 0155 §6).
       ...(other ? {} : { setup: FIRST_RUN_SETUP }),

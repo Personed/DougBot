@@ -278,3 +278,129 @@ export function normalizeAppearance(raw: unknown): AgentAppearance {
 
 /** Whether a look was picked for the bot (a form, a figure or BoopFace settings): it draws as picked, not from the agent's trade. */
 export const pickedLook = (a: AgentAppearance | null | undefined): boolean => Boolean(a?.shape || a?.figure || a?.boop);
+
+/**
+ * Curated BoopFace skin codes across all 22 series (verified against `boopface@0.10.1`) used when generating
+ * random initial faces and skins for newly created accounts and agents.
+ */
+export const BOOP_RANDOM_SKINS = [
+  "101",
+  "103",
+  "105", // glaze
+  "201",
+  "203",
+  "205", // ice
+  "301",
+  "305",
+  "309", // gummy
+  "401",
+  "403",
+  "405", // candy
+  "501",
+  "505",
+  "509", // acrylic
+  "601",
+  "606",
+  "611", // jelly
+  "701",
+  "705",
+  "709", // gradient
+  "801",
+  "803",
+  "805", // frosted
+  "901",
+  "905",
+  "910", // metal
+  "1001",
+  "1005",
+  "1009", // gem
+  "1101",
+  "1103",
+  "1105", // wood
+  "1201",
+  "1204",
+  "1207", // ball
+  "1301",
+  "1303",
+  "1305", // gloss
+  "1401",
+  "1405",
+  "1409", // fabric
+  "1501",
+  "1505",
+  "1510", // food
+  "1601",
+  "1605",
+  "1609", // nature
+  "1701",
+  "1705",
+  "1709", // pattern
+  "1801",
+  "1804",
+  "1807", // crystal
+  "1901",
+  "1905",
+  "1909", // terminal
+  "2101",
+  "2105",
+  "2109", // pets
+  "2201",
+  "2204",
+  "2207", // smoky
+  "2301",
+  "2304",
+  "2307", // mirror
+] as const;
+
+const RANDOM_EYES = ["round", "dots", "wide", "sleepy"] as const;
+const RANDOM_ACCESSORIES = ["none", "headphones", "tie", "keys"] as const;
+
+/** Compares two BoopFace configs value-by-value (treating `undefined` and `null` as unset, matching the server). */
+export function sameBoopConfig(a: BoopFaceConfig | null | undefined, b: BoopFaceConfig | null | undefined): boolean {
+  if (!a && !b) return true;
+  const ao = (a ?? {}) as Record<string, unknown>;
+  const bo = (b ?? {}) as Record<string, unknown>;
+  const keys = new Set([...Object.keys(ao), ...Object.keys(bo)]);
+  for (const k of keys) {
+    if ((ao[k] ?? null) !== (bo[k] ?? null)) return false;
+  }
+  return true;
+}
+
+/** Generates a random BoopFace face (head shape + skin + eye style), different from `current` when possible. */
+export function randomBoopConfig(current?: BoopFaceConfig | null, rand: () => number = Math.random): BoopFaceConfig {
+  const one = <T>(list: readonly T[]) => list[Math.floor(rand() * list.length)] as T;
+  const roll = (): BoopFaceConfig => ({
+    view: "3d",
+    headShape: one(BOOP_HEAD_SHAPES),
+    skin: one(BOOP_RANDOM_SKINS),
+    eyeStyle: one(BOOP_EYE_STYLES),
+  });
+  for (let i = 0; i < 5; i++) {
+    const next = roll();
+    if (next.headShape !== current?.headShape || next.skin !== current?.skin) return next;
+  }
+  return roll();
+}
+
+/** Generates a full random agent appearance including a random BoopFace head shape and skin. */
+export function randomBoopAppearance(current: AgentAppearance = {}, rand: () => number = Math.random): AgentFullLook {
+  const one = <T>(list: readonly T[]) => list[Math.floor(rand() * list.length)] as T;
+  const roll = (): AgentFullLook => ({
+    shape: one(AGENT_SHAPES),
+    color: one(AGENT_COLORS),
+    eyes: one(RANDOM_EYES),
+    accessory: one(RANDOM_ACCESSORIES),
+    boop: randomBoopConfig(current.boop, rand),
+  });
+  for (let i = 0; i < 5; i++) {
+    const next = roll();
+    if (
+      next.color !== current.color ||
+      next.boop?.headShape !== current.boop?.headShape ||
+      next.boop?.skin !== current.boop?.skin
+    )
+      return next;
+  }
+  return roll();
+}

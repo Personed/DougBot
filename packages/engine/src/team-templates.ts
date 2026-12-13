@@ -2,6 +2,7 @@ import type { PubSub } from "@talos/adapters";
 import { and, asc, type Database, eq, isNull, schema, sql } from "@talos/db";
 import type { AppLocale } from "@talos/i18n/locale";
 import { serverText } from "@talos/i18n/server";
+import { randomBoopConfig } from "@talos/tokens/look";
 import { takenHandles } from "./agents";
 import { type AiStatusDeps, orgHasAi } from "./ai-status";
 import type { AgentAppearance } from "./appearance";
@@ -246,7 +247,7 @@ function templateInput(
       handle: handles.get(m) ?? m,
       role: t(`teamTemplates.agents.${m}.role`),
       line: t(`teamTemplates.agents.${m}.line`),
-      look: MEMBERS[m].look,
+      look: { ...MEMBERS[m].look, boop: randomBoopConfig() },
       channel: personal ? "" : channelOf(m),
       routines: [
         {

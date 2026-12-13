@@ -2,6 +2,7 @@ import { holdEvents } from "@talos/adapters";
 import { and, type Database, eq, inArray, isNull, schema, sql } from "@talos/db";
 import type { AppLocale } from "@talos/i18n/locale";
 import { serverText } from "@talos/i18n/server";
+import { randomBoopAppearance } from "@talos/tokens/look";
 import { checkRoutine, giveApps, type ProposedRoutine, suggestAgentAi } from "../agent-proposals";
 import { type Agent, createAgent, freeHandle, NEW_AGENT_DEFAULTS, takenHandles } from "../agents";
 import { recordAudit } from "../audit";
@@ -198,7 +199,7 @@ async function dougParams(
         role: t(`dougTeam.agents.${dougKey(a.handle)}.role`),
         line: t(`dougTeam.agents.${dougKey(a.handle)}.line`),
         instructions: t(`dougTeam.agents.${dougKey(a.handle)}.line`),
-        appearance: null,
+        appearance: randomBoopAppearance(),
         channel: "",
         routines: read,
         firstTask: null,
@@ -258,7 +259,7 @@ async function dougParams(
       role: t(`dougTeam.agents.${dougKey(a.handle)}.role`),
       line: t(`dougTeam.agents.${dougKey(a.handle)}.line`),
       instructions: t(`dougTeam.agents.${dougKey(a.handle)}.line`),
-      appearance: null,
+      appearance: randomBoopAppearance(),
       channel: qg ? (channelOf.get(qg) ?? "") : "",
       routines: read,
       firstTask: null,

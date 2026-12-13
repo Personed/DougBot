@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { normalizeAppearance, pickedLook } from "@talos/tokens/look";
+import {
+  BOOP_HEAD_SHAPES,
+  BOOP_RANDOM_SKINS,
+  normalizeAppearance,
+  pickedLook,
+  randomBoopAppearance,
+  randomBoopConfig,
+  sameBoopConfig,
+} from "@talos/tokens/look";
 import { validateAppearance } from "../src/appearance";
 
 describe("BoopFace appearance validation and normalization", () => {
@@ -65,5 +73,23 @@ describe("BoopFace appearance validation and normalization", () => {
     );
     expect(() => validateAppearance({ ...base, boop: { eyeColor: "blue" } })).toThrow("appearance.boop.eyeColor");
     expect(() => validateAppearance({ ...base, boop: { voiceLook: "neon" } })).toThrow("appearance.boop.voiceLook");
+  });
+
+  test("generates random BoopFace face and skin and detects BoopFace config diffs", () => {
+    const first = randomBoopAppearance({}, () => 0.1);
+    const second = randomBoopAppearance(first, () => 0.8);
+    expect(first.boop?.headShape).toBeDefined();
+    expect(BOOP_HEAD_SHAPES as readonly string[]).toContain(first.boop?.headShape as string);
+    expect(first.boop?.skin).toBeDefined();
+    expect(BOOP_RANDOM_SKINS as readonly string[]).toContain(first.boop?.skin as string);
+    expect(validateAppearance(first)).toEqual(first);
+    expect(validateAppearance(second)).toEqual(second);
+    expect(sameBoopConfig(first.boop, second.boop)).toBe(false);
+    expect(sameBoopConfig(first.boop, { ...first.boop })).toBe(true);
+    expect(sameBoopConfig({ skin: "301" }, { skin: "505" })).toBe(false);
+    expect(sameBoopConfig(undefined, { skin: null })).toBe(true);
+    const nextCfg = randomBoopConfig({ headShape: "original", skin: "101" }, () => 0.5);
+    expect(nextCfg.skin).toBeTruthy();
+    expect(nextCfg.headShape).toBeTruthy();
   });
 });

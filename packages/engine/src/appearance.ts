@@ -237,6 +237,7 @@ export async function setAgentAppearance(
     .returning();
   if (!updated) throw new NotFoundError("Agent not found");
   caches.agents.delete(`${orgId}:${agentId}`);
+  caches.agents.delete(`${orgId}:team`);
   await recordAudit(db, {
     orgId,
     ...actingFor(actorId),
