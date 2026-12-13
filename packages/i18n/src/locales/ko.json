@@ -16728,6 +16728,9 @@
         "2": "Google Drive 파일 검색, 읽기, 내보내기, 업로드 및 편집",
         "3": "포함되어 에이전트별로 허용된 경우 Gmail 읽기, 초안 작성, 정리 및 답장",
         "ask": "외부 초대, 일정 삭제, Drive 공유 및 이메일 전송 시 승인을 요청합니다"
+      },
+      "composio_for_you": {
+        "1": "Composio 계정에 연결된 앱과 작업 사용"
       }
     },
     "connectedList": "연결됨",
@@ -16900,7 +16903,8 @@
       "telegram": "내 텔레그램 봇: 채팅, 그룹, 채널.",
       "x": "내 X 계정의 게시물: 작성, 멘션 읽기, 검색.",
       "threads": "내 Threads 계정의 게시물과 답글.",
-      "tiktok": "내 TikTok 프로필과 동영상, 임시 보관함에 보낸 동영상."
+      "tiktok": "내 TikTok 프로필과 동영상, 임시 보관함에 보낸 동영상.",
+      "composio_for_you": "Composio MCP로 연결된 앱과 작업."
     },
     "needsApp": "이 서버에는 아직 {{name}} 앱이 없습니다. 서버 운영자가 {{name}}에 앱을 등록하고 변수를 설정해야 합니다(docs/social-apps-checklist.md)."
   },

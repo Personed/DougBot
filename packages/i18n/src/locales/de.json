@@ -17343,6 +17343,9 @@
         "2": "Dateien in Google Drive suchen, lesen, exportieren, hochladen und bearbeiten",
         "3": "Gmail lesen, entwerfen, ordnen und beantworten, wenn enthalten und je Agent freigegeben",
         "ask": "Externe Einladungen, Terminlöschungen, Drive-Freigaben und E-Mail-Versand fragen um Freigabe"
+      },
+      "composio_for_you": {
+        "1": "Verbundene Apps und Aktionen aus deinem Composio-Konto nutzen"
       }
     },
     "connectedList": "Verbunden",
@@ -17520,7 +17523,8 @@
       "telegram": "Ein eigener Telegram-Bot: seine Chats, Gruppen und Kanäle.",
       "x": "Beiträge auf deinem X-Konto: schreiben, Erwähnungen lesen und suchen.",
       "threads": "Beiträge und Antworten auf deinem Threads-Konto.",
-      "tiktok": "Dein TikTok-Profil und deine Videos, und Videos in deinen Entwürfen."
+      "tiktok": "Dein TikTok-Profil und deine Videos, und Videos in deinen Entwürfen.",
+      "composio_for_you": "Deine über Composio MCP verbundenen Apps und Aktionen."
     },
     "needsApp": "Dieser Server hat noch keine {{name}}-App: Wer ihn betreibt, registriert eine bei {{name}} und setzt ihre Variablen (docs/social-apps-checklist.md)."
   },

@@ -675,6 +675,15 @@ export const MCP_PRESETS: readonly McpPreset[] = [
     serverUrl: "https://mcp.zapier.com/api/mcp/mcp",
   },
   {
+    id: "composio-for-you",
+    category: "automation",
+    label: "Composio for You",
+    description: "Your apps and actions connected through Composio MCP.",
+    icon: "composio",
+    serverUrl: "https://connect.composio.dev/mcp",
+    aliases: ["composio"],
+  },
+  {
     id: "canva",
     category: "marketing",
     label: "Canva",

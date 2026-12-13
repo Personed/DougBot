@@ -18506,6 +18506,9 @@
         "2": "Wyszukuj, czytaj, eksportuj, przesyłaj i edytuj pliki w Google Drive",
         "3": "Czytaj, szkicuj, porządkuj i odpowiadaj w Gmailu po włączeniu i przyznaniu agentowi",
         "ask": "Zapraszanie zewnętrzne, usuwanie wydarzeń, udostępnianie w Drive i wysyłanie maili wymaga zgody"
+      },
+      "composio_for_you": {
+        "1": "Korzystaj z aplikacji i akcji połączonych z twoim kontem Composio"
       }
     },
     "connectedList": "Połączone",
@@ -18693,7 +18696,8 @@
       "telegram": "Twój bot w Telegramie: jego czaty, grupy i kanały.",
       "x": "Posty na Twoim koncie X: pisanie, czytanie wzmianek i wyszukiwanie.",
       "threads": "Posty i odpowiedzi na Twoim koncie Threads.",
-      "tiktok": "Twój profil i filmy w TikToku oraz filmy wysłane do wersji roboczych."
+      "tiktok": "Twój profil i filmy w TikToku oraz filmy wysłane do wersji roboczych.",
+      "composio_for_you": "Twoje aplikacje i akcje połączone przez Composio MCP."
     },
     "needsApp": "Ten serwer nie ma jeszcze aplikacji {{name}}: osoba, która nim zarządza, rejestruje ją w {{name}} i ustawia zmienne (docs/social-apps-checklist.md)."
   },

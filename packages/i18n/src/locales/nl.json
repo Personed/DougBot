@@ -17456,6 +17456,9 @@
         "2": "Google Drive-bestanden zoeken, lezen, exporteren, uploaden en bewerken",
         "3": "Gmail lezen, ontwerpen, ordenen en beantwoorden mits opgenomen en per agent ingeschakeld",
         "ask": "Externe gasten uitnodigen, verwijderen, Drive-bestanden delen en mail sturen vraagt toestemming"
+      },
+      "composio_for_you": {
+        "1": "De apps en acties gebruiken die aan je Composio-account zijn gekoppeld"
       }
     },
     "connectedList": "Gekoppeld",
@@ -17633,7 +17636,8 @@
       "telegram": "Een eigen Telegram-bot: zijn chats, groepen en kanalen.",
       "x": "Posts op je X-account: schrijven, vermeldingen lezen en zoeken.",
       "threads": "Posts en reacties op je Threads-account.",
-      "tiktok": "Je TikTok-profiel en video's, en video's naar je concepten."
+      "tiktok": "Je TikTok-profiel en video's, en video's naar je concepten.",
+      "composio_for_you": "Je apps en acties gekoppeld via Composio MCP."
     },
     "needsApp": "Deze server heeft nog geen {{name}}-app: wie hem beheert registreert er een bij {{name}} en zet de variabelen (docs/social-apps-checklist.md)."
   },

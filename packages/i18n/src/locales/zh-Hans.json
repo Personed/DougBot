@@ -16848,6 +16848,9 @@
         "2": "在 Google Drive 中搜索、读取、导出、上传和编辑文件",
         "3": "在包含并为智能体启用时阅读、起草、整理和回复 Gmail",
         "ask": "邀请外部人员、删除日程、共享 Drive 文件及发送邮件需要审批"
+      },
+      "composio_for_you": {
+        "1": "使用你 Composio 账号中已连接的应用和操作"
       }
     },
     "connectedList": "已连接",
@@ -17020,7 +17023,8 @@
       "telegram": "你自己的 Telegram 机器人：它的聊天、群组和频道。",
       "x": "你的 X 账号上的帖子：发帖、查看提及和搜索。",
       "threads": "你的 Threads 账号上的帖子和回复。",
-      "tiktok": "你的 TikTok 资料和视频，以及发到草稿的视频。"
+      "tiktok": "你的 TikTok 资料和视频，以及发到草稿的视频。",
+      "composio_for_you": "通过 Composio MCP 连接的应用和操作。"
     },
     "needsApp": "此服务器还没有 {{name}} 应用：运维者需在 {{name}} 注册一个应用并设置其变量（docs/social-apps-checklist.md）。"
   },

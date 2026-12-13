@@ -17280,6 +17280,9 @@
         "2": "Google Drive dosyalarını ara, oku, dışa aktar, yükle ve düzenle",
         "3": "Dahil edilip ajan başına açıldığında Gmail'de oku, taslak oluştur, düzenle ve yanıtla",
         "ask": "Dış davetler, etkinlik silme, Drive paylaşımı ve e-posta gönderimi onay ister"
+      },
+      "composio_for_you": {
+        "1": "Composio hesabında bağlı uygulamaları ve eylemleri kullan"
       }
     },
     "connectedList": "Bağlı",
@@ -17457,7 +17460,8 @@
       "telegram": "Size ait bir Telegram botu: sohbetleri, grupları ve kanalları.",
       "x": "X hesabınızdaki gönderiler: yazma, bahsetmeleri okuma ve arama.",
       "threads": "Threads hesabınızdaki gönderiler ve yanıtlar.",
-      "tiktok": "TikTok profiliniz ve videolarınız, taslaklarınıza gönderilen videolar."
+      "tiktok": "TikTok profiliniz ve videolarınız, taslaklarınıza gönderilen videolar.",
+      "composio_for_you": "Composio MCP ile bağlı uygulamaların ve eylemlerin."
     },
     "needsApp": "Bu sunucunun henüz bir {{name}} uygulaması yok: sunucuyu yöneten kişi {{name}}'de bir uygulama kaydeder ve değişkenlerini ayarlar (docs/social-apps-checklist.md)."
   },

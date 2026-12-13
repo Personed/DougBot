@@ -41,6 +41,7 @@ export const CONNECTOR_BRANDS: Record<string, { file: string; color: string | nu
   cloudflare: { file: "cloudflare", color: "#F38020" },
   intercom: { file: "intercom", color: null },
   zapier: { file: "zapier", color: "#FF4F00" },
+  composio: { file: "composio", color: "#31AAFF" },
   webflow: { file: "webflow", color: "#146EF5" },
   square: { file: "square", color: null },
   paypal: { file: "paypal", color: null, own: true },

@@ -17870,6 +17870,9 @@
         "2": "Buscar, leer, exportar, subir y editar archivos de Google Drive",
         "3": "Leer, redactar, organizar y responder en Gmail si se incluye y se habilita por agente",
         "ask": "Invitar a personas externas, borrar eventos, compartir archivos de Drive y enviar correos pide aprobación"
+      },
+      "composio_for_you": {
+        "1": "Usar las apps y acciones conectadas en tu cuenta de Composio"
       }
     },
     "connectedList": "Conectados",
@@ -18052,7 +18055,8 @@
       "telegram": "Un bot tuyo de Telegram: sus chats, grupos y canales.",
       "x": "Publicaciones en tu cuenta de X: escribir, leer menciones y buscar.",
       "threads": "Publicaciones y respuestas en tu cuenta de Threads.",
-      "tiktok": "Tu perfil y videos de TikTok, y videos enviados a tus borradores."
+      "tiktok": "Tu perfil y videos de TikTok, y videos enviados a tus borradores.",
+      "composio_for_you": "Tus apps y acciones conectadas mediante Composio MCP."
     },
     "needsApp": "Este servidor aún no tiene una app de {{name}}: quien lo administra registra una en {{name}} y define sus variables (docs/social-apps-checklist.md)."
   },

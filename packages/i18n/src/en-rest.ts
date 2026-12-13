@@ -14879,6 +14879,7 @@ export const enRest = {
       square: { "1": "See payments, orders and the catalog" },
       webflow: { "1": "Read and edit the CMS", ask: "Publishing always asks for your approval" },
       zapier: { "1": "Run the actions you enabled in Zapier" },
+      composio_for_you: { "1": "Use the apps and actions connected in your Composio account" },
       canva: { "1": "See and create designs" },
       mail_gmail: {
         "1": "Read and search emails",
@@ -15173,6 +15174,7 @@ export const enRest = {
       square: "Payments, orders and catalog.",
       webflow: "Sites, pages and CMS.",
       zapier: "The actions you enabled in Zapier.",
+      composio_for_you: "Your apps and actions connected through Composio MCP.",
       canva: "Designs and templates.",
       gitlab: "GitLab.com projects, merge requests, issues and pipelines.",
       neon: "Postgres projects, branches and queries.",

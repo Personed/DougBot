@@ -14897,6 +14897,7 @@ export const ptBRRest = {
       square: { "1": "Ver pagamentos, pedidos e catálogo" },
       webflow: { "1": "Ler e editar o CMS", ask: "Publicar sempre pede sua autorização" },
       zapier: { "1": "Rodar as ações que você ligou no Zapier" },
+      composio_for_you: { "1": "Usar os apps e ações conectados na sua conta do Composio" },
       canva: { "1": "Ver e criar designs" },
       mail_gmail: {
         "1": "Ler e buscar emails",
@@ -15190,6 +15191,7 @@ export const ptBRRest = {
       square: "Pagamentos, pedidos e catálogo.",
       webflow: "Sites, páginas e CMS.",
       zapier: "As ações que você liberou no Zapier.",
+      composio_for_you: "Seus apps e ações conectados via Composio MCP.",
       canva: "Designs e modelos.",
       gitlab: "Projetos, merge requests, issues e pipelines do GitLab.com.",
       neon: "Projetos, branches e consultas do Postgres.",

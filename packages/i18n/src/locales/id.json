@@ -16834,6 +16834,9 @@
         "2": "Cari, baca, ekspor, unggah, dan edit file Google Drive",
         "3": "Baca, buat draf, atur, dan balas Gmail saat disertakan dan diaktifkan per agen",
         "ask": "Mengundang pihak luar, menghapus acara, berbagi Drive, dan mengirim email meminta persetujuan"
+      },
+      "composio_for_you": {
+        "1": "Gunakan aplikasi dan aksi yang terhubung di akun Composio kamu"
       }
     },
     "connectedList": "Terhubung",
@@ -17006,7 +17009,8 @@
       "telegram": "Bot Telegram milik Anda: obrolan, grup, dan kanalnya.",
       "x": "Postingan di akun X Anda: menulis, membaca sebutan, dan mencari.",
       "threads": "Postingan dan balasan di akun Threads Anda.",
-      "tiktok": "Profil dan video TikTok Anda, serta video yang dikirim ke draf Anda."
+      "tiktok": "Profil dan video TikTok Anda, serta video yang dikirim ke draf Anda.",
+      "composio_for_you": "Aplikasi dan aksi kamu yang terhubung lewat Composio MCP."
     },
     "needsApp": "Server ini belum punya aplikasi {{name}}: pengelolanya mendaftarkan satu di {{name}} dan mengatur variabelnya (docs/social-apps-checklist.md)."
   },

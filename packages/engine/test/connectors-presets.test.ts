@@ -33,6 +33,13 @@ describe("one-click MCP connectors", () => {
     // HubSpot has no server that registers us: it is a service through Composio (ADR 0107).
     expect(mcpPreset("hubspot")?.serverUrl).toBe("https://backend.composio.dev/api/v3.1/toolkits/hubspot");
     expect(mcpPreset("linear")?.serverUrl).toBe("https://mcp.linear.app/mcp");
+    expect(mcpPreset("composio-for-you")).toMatchObject({
+      label: "Composio for You",
+      category: "automation",
+      serverUrl: "https://connect.composio.dev/mcp",
+    });
+    expect(presetForServer("https://connect.composio.dev/mcp/")?.id).toBe("composio-for-you");
+    expect(catalogConnector("composio")?.id).toBe("composio-for-you");
     expect(presetForServer("https://mcp.linear.app/mcp/")?.id).toBe("linear");
     expect(presetForServer("https://example.com/mcp")).toBeNull();
   });
