@@ -133,6 +133,106 @@ export function createOpenAIProvider(
   };
 }
 
+/**
+ * ChatGPT subscription (Plus/Pro/Team/Enterprise) over the Codex Responses API
+ * (`https://chatgpt.com/backend-api/codex/responses`), authenticated with a
+ * ChatGPT OAuth access token and `chatgpt-account-id` (passed via `workspaceId`).
+ */
+export function createChatGptOAuthProvider(
+  options: { baseURL?: string; maxRetries?: number; fetch?: typeof fetch } = {},
+): ModelProvider {
+  const baseURL = options.baseURL ?? "https://chatgpt.com/backend-api/codex";
+  const client = async (apiKey: string, accountId?: string) => {
+    const openai = await import("openai");
+    const defaultHeaders: Record<string, string> = {
+      "OpenAI-Beta": "responses=experimental",
+      originator: "codex_cli_rs",
+    };
+    if (accountId) defaultHeaders["chatgpt-account-id"] = accountId;
+    return {
+      api: new openai.default({
+        apiKey,
+        baseURL,
+        maxRetries: options.maxRetries ?? 2,
+        fetch: options.fetch,
+        defaultHeaders,
+      }),
+      APIError: openai.APIError,
+    };
+  };
+
+  return {
+    id: "chatgpt",
+    async stream(input, { apiKey, workspaceId, onDelta, onOutput }): Promise<ModelResult> {
+      const request = laidOut(input);
+      const partial: PartialUsage = {
+        inputTokens: null,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+        outputTokens: null,
+        outputChars: 0,
+      };
+      const info = MODEL_CATALOG[request.model];
+      const upstreamModel = request.model.startsWith("chatgpt/")
+        ? request.model.slice("chatgpt/".length)
+        : request.model;
+      const effort = request.effort === "none" && info?.leastThinking !== "off" ? "low" : request.effort;
+      let reading = false;
+      try {
+        const { api, APIError } = await client(apiKey, workspaceId);
+        const stream = api.responses.stream(
+          {
+            model: upstreamModel,
+            instructions: systemText(request.system) || "You are a helpful assistant.",
+            input: toInput(request.messages),
+            store: false,
+            include: ["reasoning.encrypted_content"],
+            ...(request.tools && request.tools.length > 0 ? { tools: toTools(request) } : {}),
+            ...(request.outputSchema
+              ? {
+                  text: {
+                    format: {
+                      type: "json_schema" as const,
+                      name: "output",
+                      schema: request.outputSchema,
+                      strict: true,
+                    },
+                  },
+                }
+              : {}),
+            ...(info?.reasoning && effort ? { reasoning: { effort } } : {}),
+          },
+          { signal: request.signal },
+        );
+        stream.on("connect", () => {
+          reading = true;
+        });
+        stream.on("event", (event: ResponseStreamEvent) => {
+          if (event.type === "response.output_item.added" || event.type.endsWith(".delta")) onOutput?.();
+          if (event.type === "response.output_text.delta") {
+            partial.outputChars += event.delta.length;
+            onDelta(event.delta);
+          } else if (event.type === "response.function_call_arguments.delta") {
+            partial.outputChars += event.delta.length;
+          }
+        });
+        const response = await stream.finalResponse();
+        if (response.status === "failed") {
+          throw new APIError(undefined, response.error ?? undefined, response.error?.message, undefined);
+        }
+        if (response.status === "in_progress" || response.status === "queued")
+          throw droppedReply("could not read the model's reply: the stream ended early");
+        return fromResponse(response as unknown as Response);
+      } catch (error) {
+        const known = openAIError(error);
+        const mapped = reading && !request.signal?.aborted ? brokenOff(error, known) : known;
+        if (partial.outputChars > 0) mapped.partial = partial;
+        throw mapped;
+      }
+    },
+  };
+}
+
 function toTools(request: ModelRequest): FunctionTool[] {
   return stableToolsFirst(request.tools ?? []).map((t) => ({
     type: "function",

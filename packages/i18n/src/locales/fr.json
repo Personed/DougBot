@@ -8432,7 +8432,9 @@
       "commandcode": "Collez la clé Command Code entière, sans espaces. Vérifiez-la et collez-la de nouveau.",
       "opendesign": "Collez la clé OpenDesign entière, sans espaces. Vérifiez-la et collez-la de nouveau.",
       "nvidia": "Les clés NVIDIA NIM commencent par nvapi-. Vérifiez-la et collez-la de nouveau.",
-      "subq": "Collez la clé SubQ entière, sans espaces. Vérifiez-la et collez-la de nouveau."
+      "subq": "Collez la clé SubQ entière, sans espaces. Vérifiez-la et collez-la de nouveau.",
+      "github": "Collez le jeton GitHub Models sans espaces ou connectez-vous via OAuth.",
+      "chatgpt": "Connectez votre abonnement ChatGPT via OAuth pour utiliser votre forfait et vos modèles."
     },
     "keyFromOther": "Elle vient d'un autre fournisseur ?",
     "anthropicWorkspace": "ID d'espace de travail de la Claude Console",
@@ -29424,5 +29426,16 @@
       "gold": "Or",
       "mono": "Monochrome"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "Connecter forfait et modèles via OAuth :",
+    "connected": "{{provider}} connecté.",
+    "expired": "Le code a expiré. Recommencez.",
+    "denied": "Autorisation annulée ou refusée.",
+    "instructions": "Ouvrez la page d’autorisation et saisissez le code ci-dessous. La connexion se termine automatiquement.",
+    "copyCode": "Copier le code",
+    "copied": "Copié",
+    "authorize": "Autoriser",
+    "cancel": "Annuler"
   }
 }

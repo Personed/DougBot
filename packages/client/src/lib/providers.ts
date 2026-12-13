@@ -127,6 +127,16 @@ export const PROVIDERS = [
     label: "SubQ",
     site: "console.subq.ai/api-keys",
   },
+  {
+    id: "chatgpt",
+    label: "ChatGPT",
+    site: "chatgpt.com",
+  },
+  {
+    id: "github",
+    label: "GitHub Models",
+    site: "github.com/marketplace/models",
+  },
 ] as const satisfies readonly ProviderEntry[];
 
 export type ProviderId = (typeof PROVIDERS)[number]["id"];

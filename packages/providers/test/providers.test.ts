@@ -146,6 +146,8 @@ describe("pricing", () => {
       [],
       ["nvidia:nvidia/nemotron-3.5-lightning-30b-a3b"],
       ["subq-savant-1.4"],
+      ["chatgpt/gpt-5.4"],
+      ["openai/gpt-4.1"],
     ]);
   });
 
@@ -180,6 +182,8 @@ describe("pricing", () => {
       null,
       "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b",
       "subq-savant-1.4",
+      "chatgpt/gpt-5.1-codex-mini",
+      "openai/gpt-4.1-mini",
       null,
     ]);
     const line = (provider: string) => MODEL_TIERS.map((tier) => modelForTier(provider, tier));
@@ -221,11 +225,15 @@ describe("pricing", () => {
       null,
       "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b",
       null,
+      "chatgpt/gpt-5.1-codex-mini",
+      null,
       null,
     ]);
     for (const provider of PROVIDER_IDS) {
       const picks = Object.values(MODEL_CATALOG).filter((m) => m.provider === provider && m.router);
-      expect(picks).toHaveLength(["moonshot", "openrouter", "inception", "subq", "custom"].includes(provider) ? 0 : 1);
+      expect(picks).toHaveLength(
+        ["moonshot", "openrouter", "inception", "subq", "github", "custom"].includes(provider) ? 0 : 1,
+      );
     }
     // GLM-5.3 Flash can't stop thinking, Flash-Lite keeps a little, every other pick turns it off.
     expect(MODEL_CATALOG["glm-5.3-flash"]?.leastThinking).toBeUndefined();

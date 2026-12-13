@@ -16423,3 +16423,45 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
   display: block;
   border-radius: var(--radius-agent);
 }
+.oauth-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.oauth-ai__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.oauth-ai__box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--raised);
+  box-shadow: var(--e1), var(--top);
+}
+.oauth-ai__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.oauth-ai__code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.oauth-ai__code {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--well);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}

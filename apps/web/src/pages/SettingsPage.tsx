@@ -142,6 +142,7 @@ import { useTextLimit } from "@/hooks/useTextLimit";
 import { useOpenParam } from "@/lib/open-param";
 import { useToast } from "@/lib/toast";
 import { LiveVoiceCard } from "@/live-voice/LiveVoiceSettings";
+import { OAuthAiLogin } from "../components/ai/OAuthAiLogin";
 import { InvitesPage } from "./InvitesPage";
 import { MembersPage } from "./MembersPage";
 import {
@@ -938,6 +939,7 @@ function KeysSection() {
         }
       />
       {platform.data && <p className="small muted">{t("settings.platformAvailable")}</p>}
+      {!hold && <OAuthAiLogin orgId={org.id} />}
       {credentials.isLoading && <LoadingList count={2} avatar={false} trailing />}
       {hold && <SettingNote icon="alert">{t("connectAi.key.closed")}</SettingNote>}
       {noKeys && !hold && (

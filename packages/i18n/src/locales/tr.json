@@ -8066,7 +8066,9 @@
       "commandcode": "Command Code anahtarının tamamını boşluksuz yapıştırın. Kontrol edip tekrar yapıştırın.",
       "opendesign": "OpenDesign anahtarının tamamını boşluksuz yapıştırın. Kontrol edip tekrar yapıştırın.",
       "nvidia": "NVIDIA NIM anahtarları nvapi- ile başlar. Kontrol edip tekrar yapıştırın.",
-      "subq": "SubQ anahtarının tamamını boşluksuz yapıştırın. Kontrol edip tekrar yapıştırın."
+      "subq": "SubQ anahtarının tamamını boşluksuz yapıştırın. Kontrol edip tekrar yapıştırın.",
+      "github": "GitHub Models belirtecini boşluk olmadan yapıştırın veya OAuth ile giriş yapın.",
+      "chatgpt": "Planınızı ve modellerinizi kullanmak için ChatGPT aboneliğinizi OAuth ile bağlayın."
     },
     "keyFromOther": "Başka bir sağlayıcıdan mı?",
     "anthropicWorkspace": "Claude Console çalışma alanı kimliği",
@@ -28512,5 +28514,16 @@
       "gold": "Altın",
       "mono": "Tek renk"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "OAuth ile plan ve modelleri bağla:",
+    "connected": "{{provider}} bağlandı.",
+    "expired": "Kodun süresi doldu. Yeniden başlatın.",
+    "denied": "Yetkilendirme iptal edildi veya reddedildi.",
+    "instructions": "Yetkilendirme sayfasını açın ve aşağıdaki kodu girin. Bağlantı otomatik olarak tamamlanır.",
+    "copyCode": "Kodu kopyala",
+    "copied": "Kopyalandı",
+    "authorize": "Yetkilendir",
+    "cancel": "İptal"
   }
 }

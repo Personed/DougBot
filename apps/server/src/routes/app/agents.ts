@@ -108,6 +108,7 @@ import { publishAgentsChanged } from "@talos/engine/events";
 import { publishMachineAgentsChanged } from "@talos/engine/machines";
 import { marketplaceOriginForAgent, marketplaceOriginForAgents } from "@talos/engine/marketplace/origin";
 import type { MarketplaceOriginView } from "@talos/engine/marketplace/types";
+import { OAUTH_AI_PROVIDERS, pollAiOAuthDeviceFlow, startAiOAuthDeviceFlow } from "@talos/engine/oauth-ai";
 import { getMembership, type Membership, requirePermission } from "@talos/engine/organizations";
 import { setReportsTo } from "@talos/engine/reporting";
 import { getRonda, PROACTIVITY_LEVELS, RONDA_SCHEDULES, setRonda } from "@talos/engine/ronda";
@@ -725,6 +726,92 @@ export function agentRoutes(deps: AppDeps) {
       );
       const checks = row.endpoint ? await endpointChecks(deps, userId, orgId, row.id) : undefined;
       return c.json({ ...credentialOut(row), ...(checks ? { checks } : {}) }, 201);
+    },
+  );
+
+  const OAuthProviderParam = z.enum(OAUTH_AI_PROVIDERS);
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/credentials/oauth/{provider}/start",
+      tags,
+      security,
+      summary: "Start OAuth Device Flow for ChatGPT or GitHub AI credentials (admins)",
+      request: {
+        params: OrgParams.extend({ provider: OAuthProviderParam }),
+      },
+      responses: {
+        200: json(
+          z.object({
+            sessionId: z.string(),
+            provider: OAuthProviderParam,
+            userCode: z.string(),
+            verificationUri: z.string().url(),
+            expiresIn: z.number().int(),
+            interval: z.number().int(),
+          }),
+          "Device code issued",
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, provider } = c.req.valid("param");
+      const userId = c.get("user").id;
+      const result = await startAiOAuthDeviceFlow(db, userId, orgId, provider, {
+        fetch: deps.extras?.http,
+        githubClientId: deps.config.GITHUB_CLIENT_ID,
+      });
+      return c.json(result, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/credentials/oauth/{provider}/poll",
+      tags,
+      security,
+      summary: "Poll OAuth Device Flow and store the encrypted credential on completion (admins)",
+      request: {
+        params: OrgParams.extend({ provider: OAuthProviderParam }),
+        body: body(
+          z.object({
+            sessionId: z.string().min(1),
+            label: z.string().trim().min(1).max(80).optional(),
+            makeDefault: z.boolean().optional(),
+          }),
+        ),
+      },
+      responses: {
+        200: json(
+          z.object({
+            status: z.enum(["pending", "slow_down", "expired", "denied", "connected"]),
+            credential: Credential.optional(),
+            error: z.string().optional(),
+          }),
+          "Poll result",
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, provider } = c.req.valid("param");
+      const input = c.req.valid("json");
+      const userId = c.get("user").id;
+      const result = await pollAiOAuthDeviceFlow(db, adapters.keyWrapper, userId, orgId, provider, input, {
+        fetch: deps.extras?.http,
+        githubClientId: deps.config.GITHUB_CLIENT_ID,
+      });
+      return c.json(
+        {
+          status: result.status,
+          ...(result.credential ? { credential: credentialOut(result.credential) } : {}),
+          ...(result.error ? { error: result.error } : {}),
+        },
+        200,
+      );
     },
   );
 

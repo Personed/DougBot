@@ -8765,7 +8765,9 @@
       "commandcode": "Wklej cały klucz Command Code, bez spacji. Sprawdź go i wklej ponownie.",
       "opendesign": "Wklej cały klucz OpenDesign, bez spacji. Sprawdź go i wklej ponownie.",
       "nvidia": "Klucze NVIDIA NIM zaczynają się od nvapi-. Sprawdź go i wklej ponownie.",
-      "subq": "Wklej cały klucz SubQ, bez spacji. Sprawdź go i wklej ponownie."
+      "subq": "Wklej cały klucz SubQ, bez spacji. Sprawdź go i wklej ponownie.",
+      "github": "Wklej token GitHub Models bez spacji lub zaloguj się przez OAuth.",
+      "chatgpt": "Połącz subskrypcję ChatGPT przez OAuth, aby korzystać ze swojego planu i modeli."
     },
     "keyFromOther": "Jest od innego dostawcy?",
     "anthropicWorkspace": "ID przestrzeni roboczej w Claude Console",
@@ -30148,5 +30150,16 @@
       "gold": "Złoto",
       "mono": "Monochromatyczny"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "Połącz plan i modele przez OAuth:",
+    "connected": "Połączono z {{provider}}.",
+    "expired": "Kod wygasł. Spróbuj ponownie.",
+    "denied": "Autoryzacja została anulowana lub odrzucona.",
+    "instructions": "Otwórz stronę autoryzacji i wpisz poniższy kod. Połączenie zostanie zakończone automatycznie.",
+    "copyCode": "Kopiuj kod",
+    "copied": "Skopiowano",
+    "authorize": "Autoryzuj",
+    "cancel": "Anuluj"
   }
 }

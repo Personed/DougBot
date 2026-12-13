@@ -7732,7 +7732,9 @@
       "commandcode": "Command Codeのキー全体を、スペースなしで貼り付けてください。確認してもう一度貼り付けてください。",
       "opendesign": "OpenDesignのキー全体を、スペースなしで貼り付けてください。確認してもう一度貼り付けてください。",
       "nvidia": "NVIDIA NIMのキーはnvapi-で始まります。確認してもう一度貼り付けてください。",
-      "subq": "SubQのキー全体を、スペースなしで貼り付けてください。確認してもう一度貼り付けてください。"
+      "subq": "SubQのキー全体を、スペースなしで貼り付けてください。確認してもう一度貼り付けてください。",
+      "github": "スペースなしで GitHub Models トークンを貼り付けるか、OAuth でサインインしてください。",
+      "chatgpt": "OAuthでChatGPTサブスクリプションを接続して、プランとモデルを使用します。"
     },
     "keyFromOther": "別のプロバイダーのキーですか？",
     "anthropicWorkspace": "Claude ConsoleのワークスペースID",
@@ -27808,5 +27810,16 @@
       "gold": "ゴールド",
       "mono": "モノクロ"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "OAuthでプランとモデルを接続:",
+    "connected": "{{provider}} を接続しました。",
+    "expired": "コードの有効期限が切れました。もう一度開始してください。",
+    "denied": "認証がキャンセルまたは拒否されました。",
+    "instructions": "認証ページを開いて下のコードを入力してください。接続は自動的に完了します。",
+    "copyCode": "コードをコピー",
+    "copied": "コピーしました",
+    "authorize": "認証する",
+    "cancel": "キャンセル"
   }
 }

@@ -7727,7 +7727,9 @@
       "commandcode": "공백 없이 Command Code 키 전체를 붙여넣으세요. 확인하고 다시 붙여넣으세요.",
       "opendesign": "공백 없이 OpenDesign 키 전체를 붙여넣으세요. 확인하고 다시 붙여넣으세요.",
       "nvidia": "NVIDIA NIM 키는 nvapi-로 시작해요. 확인하고 다시 붙여넣으세요.",
-      "subq": "공백 없이 SubQ 키 전체를 붙여넣으세요. 확인하고 다시 붙여넣으세요."
+      "subq": "공백 없이 SubQ 키 전체를 붙여넣으세요. 확인하고 다시 붙여넣으세요.",
+      "github": "공백 없이 GitHub Models 토큰을 붙여넣거나 OAuth로 로그인하세요.",
+      "chatgpt": "OAuth로 ChatGPT 구독을 연결하여 플랜과 모델을 사용하세요."
     },
     "keyFromOther": "다른 제공업체의 키인가요?",
     "anthropicWorkspace": "Claude Console 워크스페이스 ID",
@@ -27800,5 +27802,16 @@
       "gold": "골드",
       "mono": "모노"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "OAuth로 플랜 및 모델 연결:",
+    "connected": "{{provider}} 연결됨.",
+    "expired": "코드가 만료되었습니다. 다시 시작하세요.",
+    "denied": "인증이 취소되었거나 거부되었습니다.",
+    "instructions": "인증 페이지를 열고 아래 코드를 입력하세요. 연결은 자동으로 완료됩니다.",
+    "copyCode": "코드 복사",
+    "copied": "복사됨",
+    "authorize": "인증",
+    "cancel": "취소"
   }
 }

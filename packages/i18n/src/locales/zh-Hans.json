@@ -7790,7 +7790,9 @@
       "commandcode": "请粘贴完整的 Command Code 密钥，不要有空格。请检查后重新粘贴。",
       "opendesign": "请粘贴完整的 OpenDesign 密钥，不要有空格。请检查后重新粘贴。",
       "nvidia": "NVIDIA NIM 密钥以 nvapi- 开头。请检查后重新粘贴。",
-      "subq": "请粘贴完整的 SubQ 密钥，不要有空格。请检查后重新粘贴。"
+      "subq": "请粘贴完整的 SubQ 密钥，不要有空格。请检查后重新粘贴。",
+      "github": "请粘贴不含空格的 GitHub Models 令牌，或通过 OAuth 登录。",
+      "chatgpt": "通过 OAuth 连接您的 ChatGPT 订阅以使用您的套餐和模型。"
     },
     "keyFromOther": "是其他服务商的密钥？",
     "anthropicWorkspace": "Claude Console 工作区 ID",
@@ -27994,5 +27996,16 @@
       "gold": "金色",
       "mono": "单色"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "通过 OAuth 连接套餐和模型：",
+    "connected": "已连接 {{provider}}。",
+    "expired": "验证码已过期，请重新开始。",
+    "denied": "授权已取消或被拒绝。",
+    "instructions": "打开授权页面并输入下方验证码，连接将自动完成。",
+    "copyCode": "复制代码",
+    "copied": "已复制",
+    "authorize": "授权",
+    "cancel": "取消"
   }
 }

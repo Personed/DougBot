@@ -1313,6 +1313,8 @@ describe("Conectar uma IA: one picker, plans first", () => {
       "OpenDesign",
       "NVIDIA NIM",
       "SubQ",
+      "ChatGPT",
+      "GitHub Models",
       expect.stringContaining("Outro provedor"),
     ]);
     await closeAiSelect();

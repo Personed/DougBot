@@ -8093,7 +8093,9 @@
       "commandcode": "Füge den ganzen Command-Code-Schlüssel ohne Leerzeichen ein. Prüfe ihn und füge ihn noch einmal ein.",
       "opendesign": "Füge den ganzen OpenDesign-Schlüssel ohne Leerzeichen ein. Prüfe ihn und füge ihn noch einmal ein.",
       "nvidia": "NVIDIA-NIM-Schlüssel beginnen mit nvapi-. Prüfe ihn und füge ihn noch einmal ein.",
-      "subq": "Füge den ganzen SubQ-Schlüssel ohne Leerzeichen ein. Prüfe ihn und füge ihn noch einmal ein."
+      "subq": "Füge den ganzen SubQ-Schlüssel ohne Leerzeichen ein. Prüfe ihn und füge ihn noch einmal ein.",
+      "github": "Füge das GitHub-Models-Token ohne Leerzeichen ein oder melde dich per OAuth an.",
+      "chatgpt": "Verbinden Sie Ihr ChatGPT-Abonnement per OAuth, um Ihren Tarif und Ihre Modelle zu nutzen."
     },
     "keyFromOther": "Ist er von einem anderen Anbieter?",
     "anthropicWorkspace": "Workspace-ID der Claude Console",
@@ -28584,5 +28586,16 @@
       "gold": "Golden",
       "mono": "Einfarbig"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "Tarif und Modelle per OAuth verbinden:",
+    "connected": "{{provider}} verbunden.",
+    "expired": "Der Code ist abgelaufen. Bitte neu starten.",
+    "denied": "Autorisierung abgebrochen oder abgelehnt.",
+    "instructions": "Öffnen Sie die Autorisierungsseite und geben Sie den Code unten ein. Die Verbindung wird automatisch abgeschlossen.",
+    "copyCode": "Code kopieren",
+    "copied": "Kopiert",
+    "authorize": "Autorisieren",
+    "cancel": "Abbrechen"
   }
 }

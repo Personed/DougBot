@@ -1615,6 +1615,28 @@ export interface ApiClient {
     checkCredential(orgId: string, credentialId: string): Promise<{ check: "ok" | "unchecked" }>;
     /** Whether this server offers the platform key (Cloud). */
     platformKeyAvailable(orgId: string): Promise<boolean>;
+    /** Starts a server-side OAuth Device Flow for ChatGPT or GitHub AI credentials. */
+    startOAuthCredential(
+      orgId: string,
+      provider: "chatgpt" | "github",
+    ): Promise<{
+      sessionId: string;
+      provider: "chatgpt" | "github";
+      userCode: string;
+      verificationUri: string;
+      expiresIn: number;
+      interval: number;
+    }>;
+    /** Polls a pending OAuth Device Flow and saves the encrypted credential once approved. */
+    pollOAuthCredential(
+      orgId: string,
+      provider: "chatgpt" | "github",
+      input: { sessionId: string; label?: string; makeDefault?: boolean },
+    ): Promise<{
+      status: "pending" | "slow_down" | "expired" | "denied" | "connected";
+      credential?: Credential;
+      error?: string;
+    }>;
     /** Whether each agent has an AI to think with, and whether the organization has any (ADR 0061). */
     aiStatus(orgId: string): Promise<AiStatus>;
     /** Each agent's presence and what it says it is doing (ADR 0084). */

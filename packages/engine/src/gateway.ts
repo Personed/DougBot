@@ -43,6 +43,7 @@ import { loadEndpointModels } from "./endpoints";
 import { BudgetExceededError, MissingCredentialError, NotFoundError, ValidationError } from "./errors";
 import { publishUserEvent } from "./events";
 import { chargeHouseAi, type HouseAi, houseAiState, onHouseAi } from "./house-ai";
+import { CHATGPT_OAUTH_SECRET_PREFIX, resolveChatGptOAuthAccessToken } from "./oauth-ai";
 import { maySql, type RolePermission } from "./permissions";
 import { addPersonSpend, assertPersonUnderLimit, personSpendAdded } from "./person-usage";
 import { assertCanWork, standingRefusal } from "./standing";
@@ -371,19 +372,33 @@ export function createModelGateway(deps: ModelGatewayDeps) {
   const label = (provider: string) => (PROVIDERS as Record<string, { label: string }>)[provider]?.label ?? provider;
   const noKey = (provider: string) =>
     new MissingCredentialError(`Add an API key for ${label(provider)} in the workspace settings`);
-  const keyOf = (c: Awaited<ReturnType<typeof decryptCredential>>, credentialId: string | null): Key | null =>
-    c
-      ? {
-          apiKey: c.apiKey,
-          workspaceId: c.workspaceId,
-          organization: c.options?.organization,
-          project: c.options?.project,
-          ...(c.options?.endpoint
-            ? { endpoint: { style: c.options.endpoint.style, baseURL: c.options.endpoint.baseURL } }
-            : {}),
-          credentialId,
-        }
-      : null;
+  const keyOf = async (
+    orgId: string,
+    c: Awaited<ReturnType<typeof decryptCredential>>,
+    credentialId: string | null,
+  ): Promise<Key | null> => {
+    if (!c) return null;
+    let apiKey = c.apiKey;
+    let workspaceId = c.workspaceId;
+    if (c.provider === "chatgpt" || apiKey.startsWith(CHATGPT_OAUTH_SECRET_PREFIX)) {
+      const wrapper = deps.keyWrappers[0];
+      if (wrapper) {
+        const resolved = await resolveChatGptOAuthAccessToken(db, wrapper, orgId, credentialId, apiKey);
+        apiKey = resolved.accessToken;
+        if (resolved.accountId) workspaceId = resolved.accountId;
+      }
+    }
+    return {
+      apiKey,
+      workspaceId,
+      organization: c.options?.organization,
+      project: c.options?.project,
+      ...(c.options?.endpoint
+        ? { endpoint: { style: c.options.endpoint.style, baseURL: c.options.endpoint.baseURL } }
+        : {}),
+      credentialId,
+    };
+  };
 
   /**
    * One resolution order for every call: the agent's own credential → the
@@ -418,12 +433,12 @@ export function createModelGateway(deps: ModelGatewayDeps) {
           `This agent's model is from ${label(provider)}, but the chosen key is from ${label(credential.provider)}`,
         );
       }
-      return keyOf(credential, agentCredentialId) as Key;
+      return (await keyOf(orgId, credential, agentCredentialId)) as Key;
     }
     const defaultId = await orgDefaultCredentialId(orgId, provider);
     if (defaultId) {
       const credential = await decryptCredential(db, deps.keyWrappers, orgId, defaultId);
-      if (credential && credential.provider === provider) return keyOf(credential, defaultId) as Key;
+      if (credential && credential.provider === provider) return (await keyOf(orgId, credential, defaultId)) as Key;
     }
     const platform = await deps.platformCredentials.resolve(orgId, provider);
     if (!platform) throw noKey(provider);
@@ -527,7 +542,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
   const workspaceOpenRouterKey = async (orgId: string): Promise<Key | null> => {
     const defaultId = await orgDefaultCredentialId(orgId, "openrouter");
     const credential = defaultId ? await decryptCredential(db, deps.keyWrappers, orgId, defaultId) : null;
-    return credential?.provider === "openrouter" ? (keyOf(credential, defaultId) as Key) : null;
+    return credential?.provider === "openrouter" ? await keyOf(orgId, credential, defaultId) : null;
   };
 
   /**

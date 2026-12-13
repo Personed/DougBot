@@ -8421,7 +8421,9 @@
       "commandcode": "Pega la clave completa de Command Code, sin espacios. Revísala y pégala de nuevo.",
       "opendesign": "Pega la clave completa de OpenDesign, sin espacios. Revísala y pégala de nuevo.",
       "nvidia": "Las claves de NVIDIA NIM empiezan con nvapi-. Revísala y pégala de nuevo.",
-      "subq": "Pega la clave completa de SubQ, sin espacios. Revísala y pégala de nuevo."
+      "subq": "Pega la clave completa de SubQ, sin espacios. Revísala y pégala de nuevo.",
+      "github": "Pega el token de GitHub Models sin espacios o inicia sesión con OAuth.",
+      "chatgpt": "Conecta tu suscripción de ChatGPT mediante OAuth para usar tu plan y modelos."
     },
     "keyFromOther": "¿Es de otro proveedor?",
     "anthropicWorkspace": "ID del espacio de trabajo de Claude Console",
@@ -29275,5 +29277,16 @@
       "gold": "Oro",
       "mono": "Monocromo"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "Conectar plan y modelos por OAuth:",
+    "connected": "{{provider}} conectado.",
+    "expired": "El código expiró. Empieza de nuevo.",
+    "denied": "Autorización cancelada o rechazada.",
+    "instructions": "Abre la página de autorización e introduce el código siguiente. La conexión se completa automáticamente.",
+    "copyCode": "Copiar código",
+    "copied": "Copiado",
+    "authorize": "Autorizar",
+    "cancel": "Cancelar"
   }
 }

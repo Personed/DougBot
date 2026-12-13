@@ -7803,7 +7803,9 @@
       "commandcode": "Tempel seluruh kunci Command Code, tanpa spasi. Periksa lalu tempel lagi.",
       "opendesign": "Tempel seluruh kunci OpenDesign, tanpa spasi. Periksa lalu tempel lagi.",
       "nvidia": "Kunci NVIDIA NIM diawali nvapi-. Periksa lalu tempel lagi.",
-      "subq": "Tempel seluruh kunci SubQ, tanpa spasi. Periksa lalu tempel lagi."
+      "subq": "Tempel seluruh kunci SubQ, tanpa spasi. Periksa lalu tempel lagi.",
+      "github": "Tempel token GitHub Models tanpa spasi atau masuk melalui OAuth.",
+      "chatgpt": "Hubungkan langganan ChatGPT Anda melalui OAuth untuk menggunakan paket dan model Anda."
     },
     "keyFromOther": "Dari penyedia lain?",
     "anthropicWorkspace": "ID ruang kerja Claude Console",
@@ -27911,5 +27913,16 @@
       "gold": "Emas",
       "mono": "Monokrom"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "Hubungkan paket dan model lewat OAuth:",
+    "connected": "{{provider}} terhubung.",
+    "expired": "Kode kedaluwarsa. Mulai lagi.",
+    "denied": "Otorisasi dibatalkan atau ditolak.",
+    "instructions": "Buka halaman otorisasi dan masukkan kode di bawah ini. Koneksi selesai secara otomatis.",
+    "copyCode": "Salin kode",
+    "copied": "Disalin",
+    "authorize": "Otorisasi",
+    "cancel": "Batal"
   }
 }

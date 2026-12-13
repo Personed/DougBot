@@ -8150,7 +8150,9 @@
       "commandcode": "Plak de hele Command Code-sleutel, zonder spaties. Controleer hem en plak hem opnieuw.",
       "opendesign": "Plak de hele OpenDesign-sleutel, zonder spaties. Controleer hem en plak hem opnieuw.",
       "nvidia": "NVIDIA NIM-sleutels beginnen met nvapi-. Controleer hem en plak hem opnieuw.",
-      "subq": "Plak de hele SubQ-sleutel, zonder spaties. Controleer hem en plak hem opnieuw."
+      "subq": "Plak de hele SubQ-sleutel, zonder spaties. Controleer hem en plak hem opnieuw.",
+      "github": "Plak het GitHub Models-token zonder spaties of meld je aan via OAuth.",
+      "chatgpt": "Koppel je ChatGPT-abonnement via OAuth om je abonnement en modellen te gebruiken."
     },
     "keyFromOther": "Is hij van een andere aanbieder?",
     "anthropicWorkspace": "Workspace-ID van Claude Console",
@@ -28768,5 +28770,16 @@
       "gold": "Goud",
       "mono": "Monochroom"
     }
+  },
+  "oauthAi": {
+    "connectLabel": "Koppel abonnement en modellen via OAuth:",
+    "connected": "{{provider}} verbonden.",
+    "expired": "De code is verlopen. Start opnieuw.",
+    "denied": "Autorisatie geannuleerd of geweigerd.",
+    "instructions": "Open de autorisatiepagina en voer de onderstaande code in. De verbinding wordt automatisch voltooid.",
+    "copyCode": "Code kopiëren",
+    "copied": "Gekopieerd",
+    "authorize": "Autoriseren",
+    "cancel": "Annuleren"
   }
 }

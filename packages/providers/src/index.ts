@@ -4,7 +4,7 @@ import { createCommandCodeProvider } from "./commandcode";
 import { createCustomProvider } from "./custom";
 import { createGeminiProvider } from "./gemini";
 import { createNvidiaProvider } from "./nvidia";
-import { createOpenAIProvider } from "./openai";
+import { createChatGptOAuthProvider, createOpenAIProvider } from "./openai";
 import { createOpenDesignProvider } from "./opendesign";
 import { createOpenRouterProvider } from "./openrouter";
 import type { ModelProvider } from "./types";
@@ -42,15 +42,17 @@ export function createModelProviders(
           ? createCustomProvider({ fetch: options.endpointFetch, version: options.version })
           : p.protocol === "openai"
             ? createOpenAIProvider()
-            : p.protocol === "gemini"
-              ? createGeminiProvider()
-              : p.protocol === "openrouter"
-                ? createOpenRouterProvider()
-                : p.protocol === "commandcode"
-                  ? createCommandCodeProvider()
-                  : p.protocol === "opendesign"
-                    ? createOpenDesignProvider()
-                    : createAnthropicProvider({ id, baseURL: p.baseURL, compat: p.compat }),
+            : p.protocol === "chatgpt"
+              ? createChatGptOAuthProvider({ baseURL: p.baseURL })
+              : p.protocol === "gemini"
+                ? createGeminiProvider()
+                : p.protocol === "openrouter"
+                  ? createOpenRouterProvider()
+                  : p.protocol === "commandcode"
+                    ? createCommandCodeProvider()
+                    : p.protocol === "opendesign"
+                      ? createOpenDesignProvider()
+                      : createAnthropicProvider({ id, baseURL: p.baseURL, compat: p.compat }),
     ]),
   );
 }

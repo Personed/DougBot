@@ -71,12 +71,16 @@ describe("provider marks where a provider is named", () => {
       "OpenDesign",
       "NVIDIA NIM",
       "SubQ",
+      "ChatGPT",
+      "GitHub Models",
       // A workspace's own endpoint (ADR 0146), its line under its name.
       expect.stringContaining("Outro provedor"),
     ]);
     expect(marks(screen().getByRole("option", { name: "OpenDesign" }))).toEqual(["opendesign"]);
     expect(marks(screen().getByRole("option", { name: "NVIDIA NIM" }))).toEqual(["nvidia"]);
     expect(marks(screen().getByRole("option", { name: "SubQ" }))).toEqual(["subq"]);
+    expect(marks(screen().getByRole("option", { name: "ChatGPT" }))).toEqual(["chatgpt"]);
+    expect(marks(screen().getByRole("option", { name: "GitHub Models" }))).toEqual(["github"]);
     const gemini = screen().getByRole("option", { name: "Gemini" });
     expect(marks(gemini)).toEqual(["gemini"]);
     expect(gemini.querySelector(".ac-brand img")?.getAttribute("src")).toBe("/brands/gemini.png");

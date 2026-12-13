@@ -20,7 +20,16 @@ export interface TokenPrices {
 export interface ProviderInfo {
   label: string;
   /** The API it speaks, which picks its adapter (`createModelProviders`). */
-  protocol: "anthropic" | "openai" | "gemini" | "openrouter" | "commandcode" | "opendesign" | "custom" | "chat";
+  protocol:
+    | "anthropic"
+    | "openai"
+    | "chatgpt"
+    | "gemini"
+    | "openrouter"
+    | "commandcode"
+    | "opendesign"
+    | "custom"
+    | "chat";
   /** Replaces the SDK's default host. */
   baseURL?: string;
   /**
@@ -77,6 +86,10 @@ export const PROVIDERS = {
   // NVIDIA's hosted NIM catalog and SubQ both speak OpenAI-compatible Chat Completions.
   nvidia: { label: "NVIDIA NIM", protocol: "chat", baseURL: "https://integrate.api.nvidia.com/v1" },
   subq: { label: "SubQ", protocol: "chat", baseURL: "https://api.subq.ai/v1" },
+  // ChatGPT Plus/Pro/Team/Enterprise subscription via OAuth Device Flow (`https://chatgpt.com/backend-api/codex`).
+  chatgpt: { label: "ChatGPT", protocol: "chatgpt", baseURL: "https://chatgpt.com/backend-api/codex" },
+  // GitHub Models speaks OpenAI-compatible Chat Completions using a GitHub OAuth token or PAT.
+  github: { label: "GitHub Models", protocol: "chat", baseURL: "https://models.github.ai/inference" },
   // A workspace's own endpoint (ADR 0146): its address, API style and models live on its credential (`custom.ts`).
   custom: { label: "Other provider", protocol: "custom" },
 } as const satisfies Record<string, ProviderInfo>;
@@ -894,6 +907,93 @@ export const MODEL_CATALOG: Record<string, ModelInfo> = {
     cheap: true,
     recommended: true,
     tier: "medium",
+  },
+  // ChatGPT subscription (Plus/Pro/Team/Enterprise) via OAuth Device Flow (`https://chatgpt.com/backend-api/codex`).
+  "chatgpt/gpt-5.1-codex-mini": {
+    provider: "chatgpt",
+    label: "GPT-5.1 Codex Mini (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    cheap: true,
+    router: true,
+    tier: "small",
+  },
+  "chatgpt/gpt-5.4": {
+    provider: "chatgpt",
+    label: "GPT-5.4 (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    recommended: true,
+    tier: "medium",
+  },
+  "chatgpt/gpt-5.2-codex": {
+    provider: "chatgpt",
+    label: "GPT-5.2 Codex (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    tier: "medium",
+  },
+  "chatgpt/gpt-5.3-codex": {
+    provider: "chatgpt",
+    label: "GPT-5.3 Codex (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    tier: "large",
+  },
+  "chatgpt/gpt-5.1-codex-max": {
+    provider: "chatgpt",
+    label: "GPT-5.1 Codex Max (ChatGPT)",
+    prices: SUBQ_FREE,
+    contextWindow: 400_000,
+    serverSideFallback: false,
+    reasoning: true,
+    tier: "large",
+  },
+  // GitHub Models (https://models.github.ai/inference): authenticated via GitHub OAuth or PAT.
+  "openai/gpt-4.1-mini": {
+    provider: "github",
+    label: "GPT-4.1 mini (GitHub)",
+    prices: SUBQ_FREE,
+    contextWindow: 1_047_576,
+    serverSideFallback: false,
+    cheap: true,
+    tier: "small",
+  },
+  "openai/gpt-4.1": {
+    provider: "github",
+    label: "GPT-4.1 (GitHub)",
+    prices: SUBQ_FREE,
+    contextWindow: 1_047_576,
+    serverSideFallback: false,
+    recommended: true,
+    tier: "medium",
+  },
+  "openai/o4-mini": {
+    provider: "github",
+    label: "o4-mini (GitHub)",
+    prices: SUBQ_FREE,
+    contextWindow: 200_000,
+    serverSideFallback: false,
+    reasoning: true,
+    efforts: ["high", "medium", "low"],
+    tier: "large",
+  },
+  "deepseek/deepseek-r1": {
+    provider: "github",
+    label: "DeepSeek R1 (GitHub)",
+    prices: SUBQ_FREE,
+    contextWindow: 128_000,
+    serverSideFallback: false,
+    reasoning: true,
+    tier: "large",
   },
 };
 

@@ -3172,6 +3172,22 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (!agent) throw new Error("no agent");
         agent.photo = null;
       },
+      startOAuthCredential: async (orgId, provider) => {
+        state.calls.push({ method: "agents.startOAuthCredential", args: [orgId, provider] });
+        return {
+          sessionId: `oauth-${provider}`,
+          provider,
+          userCode: "TEST-1234",
+          verificationUri:
+            provider === "chatgpt" ? "https://auth.openai.com/codex/device" : "https://github.com/login/device",
+          expiresIn: 900,
+          interval: 5,
+        };
+      },
+      pollOAuthCredential: async (orgId, provider, input) => {
+        state.calls.push({ method: "agents.pollOAuthCredential", args: [orgId, provider, input] });
+        return { status: "pending" };
+      },
       planUsage: async (_orgId, agentId) => {
         const money = seesCost();
         const account = fakePlanAccount(money);

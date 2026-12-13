@@ -810,6 +810,21 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         request<{ check: "ok" | "unchecked" }>(`${org(orgId)}/credentials/${enc(id)}/check`, { json: {} }),
       platformKeyAvailable: async (orgId) =>
         (await request<{ available: boolean }>(`${org(orgId)}/credentials/platform`)).available,
+      startOAuthCredential: (orgId, provider) =>
+        request<{
+          sessionId: string;
+          provider: "chatgpt" | "github";
+          userCode: string;
+          verificationUri: string;
+          expiresIn: number;
+          interval: number;
+        }>(`${org(orgId)}/credentials/oauth/${enc(provider)}/start`, { method: "POST" }),
+      pollOAuthCredential: (orgId, provider, input) =>
+        request<{
+          status: "pending" | "slow_down" | "expired" | "denied" | "connected";
+          credential?: Credential;
+          error?: string;
+        }>(`${org(orgId)}/credentials/oauth/${enc(provider)}/poll`, { json: input }),
       usageQueue: (orgId, agentId) => request<UsageQueue>(`${org(orgId)}/agents/${enc(agentId)}/usage-queue`),
       cancelUsageQueue: (orgId, agentId) =>
         request<{ canceled: number; skipped: number }>(`${org(orgId)}/agents/${enc(agentId)}/usage-queue/cancel`, {
