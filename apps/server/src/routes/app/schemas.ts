@@ -537,6 +537,55 @@ export const AgentAppearance = z
       .enum(["vidro", "pelucia", "chapado"])
       .optional()
       .openapi({ description: "The body's material: glass (the default), plush or flat." }),
+    boop: z
+      .object({
+        view: z.enum(["2d", "3d"]).optional(),
+        skin: z
+          .string()
+          .regex(/^\d{3,4}$/)
+          .nullable()
+          .optional(),
+        headShape: z
+          .enum([
+            "original",
+            "flower",
+            "polygon",
+            "pillow",
+            "cloud",
+            "ghost",
+            "bot",
+            "fire",
+            "cat",
+            "water",
+            "alien",
+            "helmet",
+            "retro-bot",
+          ])
+          .optional(),
+        petals: z.number().int().min(4).max(8).optional(),
+        sides: z.number().int().min(3).max(6).optional(),
+        headRoundness: z.number().int().min(0).max(100).optional(),
+        eyeColor: z
+          .union([z.literal("transparent"), z.string().regex(/^#[0-9a-fA-F]{6}$/)])
+          .nullable()
+          .optional(),
+        eyeStyle: z.enum(["round", "sharp"]).optional(),
+        voiceLook: z
+          .enum(["colorful", "ocean", "sunset", "forest", "candy", "ice", "gold", "mono"])
+          .nullable()
+          .optional(),
+        antenna: z.boolean().optional(),
+        antennaDrag: z.boolean().optional(),
+        pointerFollow: z.boolean().optional(),
+        idleGaze: z.boolean().optional(),
+        petting: z.boolean().optional(),
+        pressSqueeze: z.boolean().optional(),
+        motion: z.enum(["auto", "reduce", "full"]).optional(),
+        autoSleep: z.number().int().min(0).max(600_000).optional(),
+        wakeOn: z.enum(["activity", "interaction", "manual"]).optional(),
+      })
+      .optional()
+      .openapi({ description: "BoopFace avatar configuration." }),
   })
   .openapi("AgentAppearance");
 

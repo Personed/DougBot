@@ -9,6 +9,16 @@ import {
   isLiveVoice,
   LIVE_VOICES,
 } from "@talos/providers/live-voice";
+import {
+  BOOP_EYE_STYLES,
+  BOOP_HEAD_SHAPES,
+  BOOP_MOTIONS,
+  BOOP_SKIN_RE,
+  BOOP_VIEWS,
+  BOOP_VOICE_LOOKS,
+  BOOP_WAKE_ONS,
+  type BoopFaceConfig,
+} from "@talos/tokens/look";
 import { type Agent, getAgent } from "./agents";
 import { ownsOrManagesAgent } from "./audience";
 import { recordAudit } from "./audit";
@@ -83,6 +93,7 @@ export interface AgentAppearance {
   shape?: (typeof AGENT_LOOK.shapes)[number];
   figure?: (typeof AGENT_LOOK.figures)[number];
   material?: (typeof AGENT_LOOK.materials)[number];
+  boop?: BoopFaceConfig;
 }
 
 /** A look as it is sent, checked by `validateAppearance`. */
@@ -93,6 +104,64 @@ export interface AppearanceInput {
   shape?: unknown;
   figure?: unknown;
   material?: unknown;
+  boop?: unknown;
+}
+
+function validateBoopConfig(raw: unknown): BoopFaceConfig {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new ValidationError("appearance.boop must be an object");
+  }
+  const o = raw as Record<string, unknown>;
+  const pickEnum = <T extends string>(value: unknown, allowed: readonly T[], field: string): T => {
+    if (typeof value !== "string" || !allowed.includes(value as T)) {
+      throw new ValidationError(`appearance.boop.${field} must be one of: ${allowed.join(", ")}`);
+    }
+    return value as T;
+  };
+  const pickInt = (value: unknown, min: number, max: number, field: string): number => {
+    if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
+      throw new ValidationError(`appearance.boop.${field} must be a number between ${min} and ${max}`);
+    }
+    return Math.round(value);
+  };
+  const pickBool = (value: unknown, field: string): boolean => {
+    if (typeof value !== "boolean") throw new ValidationError(`appearance.boop.${field} must be a boolean`);
+    return value;
+  };
+  const out: BoopFaceConfig = {};
+  if (o.view !== undefined) out.view = pickEnum(o.view, BOOP_VIEWS, "view");
+  if (o.skin !== undefined) {
+    if (o.skin === null) out.skin = null;
+    else if (typeof o.skin === "string" && BOOP_SKIN_RE.test(o.skin)) out.skin = o.skin;
+    else throw new ValidationError("appearance.boop.skin must be a valid skin number or null");
+  }
+  if (o.headShape !== undefined) out.headShape = pickEnum(o.headShape, BOOP_HEAD_SHAPES, "headShape");
+  if (o.petals !== undefined) out.petals = pickInt(o.petals, 4, 8, "petals");
+  if (o.sides !== undefined) out.sides = pickInt(o.sides, 3, 6, "sides");
+  if (o.headRoundness !== undefined) out.headRoundness = pickInt(o.headRoundness, 0, 100, "headRoundness");
+  if (o.eyeColor !== undefined) {
+    if (o.eyeColor === null) out.eyeColor = null;
+    else if (o.eyeColor === "transparent") out.eyeColor = "transparent";
+    else if (typeof o.eyeColor === "string" && HEX_COLOR.test(o.eyeColor)) {
+      out.eyeColor = o.eyeColor.toLowerCase() as `#${string}`;
+    } else {
+      throw new ValidationError('appearance.boop.eyeColor must be #rrggbb, "transparent", or null');
+    }
+  }
+  if (o.eyeStyle !== undefined) out.eyeStyle = pickEnum(o.eyeStyle, BOOP_EYE_STYLES, "eyeStyle");
+  if (o.voiceLook !== undefined) {
+    out.voiceLook = o.voiceLook === null ? null : pickEnum(o.voiceLook, BOOP_VOICE_LOOKS, "voiceLook");
+  }
+  if (o.antenna !== undefined) out.antenna = pickBool(o.antenna, "antenna");
+  if (o.antennaDrag !== undefined) out.antennaDrag = pickBool(o.antennaDrag, "antennaDrag");
+  if (o.pointerFollow !== undefined) out.pointerFollow = pickBool(o.pointerFollow, "pointerFollow");
+  if (o.idleGaze !== undefined) out.idleGaze = pickBool(o.idleGaze, "idleGaze");
+  if (o.petting !== undefined) out.petting = pickBool(o.petting, "petting");
+  if (o.pressSqueeze !== undefined) out.pressSqueeze = pickBool(o.pressSqueeze, "pressSqueeze");
+  if (o.motion !== undefined) out.motion = pickEnum(o.motion, BOOP_MOTIONS, "motion");
+  if (o.autoSleep !== undefined) out.autoSleep = pickInt(o.autoSleep, 0, 600_000, "autoSleep");
+  if (o.wakeOn !== undefined) out.wakeOn = pickEnum(o.wakeOn, BOOP_WAKE_ONS, "wakeOn");
+  return out;
 }
 
 export function validateAppearance(input: AppearanceInput): AgentAppearance {
@@ -112,6 +181,7 @@ export function validateAppearance(input: AppearanceInput): AgentAppearance {
     ...(input.shape == null ? {} : { shape: pick(input.shape, AGENT_LOOK.shapes, "shape") }),
     ...(input.figure == null ? {} : { figure: pick(input.figure, AGENT_LOOK.figures, "figure") }),
     ...(input.material == null ? {} : { material: pick(input.material, AGENT_LOOK.materials, "material") }),
+    ...(input.boop == null ? {} : { boop: validateBoopConfig(input.boop) }),
   };
 }
 
@@ -127,7 +197,13 @@ function sameAppearance(a: unknown, b: unknown): boolean {
   const bo = b as Record<string, unknown>;
   const keys = new Set([...Object.keys(ao), ...Object.keys(bo)]);
   for (const k of keys) {
-    if ((ao[k] ?? null) !== (bo[k] ?? null)) return false;
+    const av = ao[k] ?? null;
+    const bv = bo[k] ?? null;
+    if (av && bv && typeof av === "object" && typeof bv === "object") {
+      if (!sameAppearance(av, bv)) return false;
+    } else if (av !== bv) {
+      return false;
+    }
   }
   return true;
 }

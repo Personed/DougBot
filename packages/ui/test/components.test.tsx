@@ -167,8 +167,8 @@ describe("Avatar", () => {
     expect(agent?.className).toContain("ac-avatar--agent");
     expect(agent?.className).not.toContain("ac-avatar--framed");
     expect(person?.textContent).toBe("M");
-    // The bot (IDENTIDADE.md §8): an SVG from talos-avatar.js, its state from the agent's (running = at work).
-    expect(agent?.querySelector(".ac-bot > svg")).not.toBeNull();
+    // Agents render BoopFace (<boop-face>), with state derived from running/mood.
+    expect(agent?.querySelector(".ac-bot > boop-face")).not.toBeNull();
     expect(agent?.querySelector("canvas, img")).toBeNull();
     expect(agent?.getAttribute("data-state")).toBe("thinking");
     expect(agent?.getAttribute("data-estado")).toBe("trabalhando");
@@ -176,26 +176,21 @@ describe("Avatar", () => {
     expect(person?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  test("agents are never framed, at any size; the Doug is the green piece; a person's tile can be turned off", () => {
+  test("agents are never framed, at any size; a person's tile can be turned off", () => {
     const { container } = render(
       <>
         <Avatar kind="agent" name="Ada" size="xs" />
         <Avatar kind="agent" name="Ada" size="xl" />
-        <Avatar kind="agent" name="Doug BOSS" who={{ name: "Doug BOSS", handle: "doug" }} size="xl" framed />
+        <Avatar kind="agent" name="Talos" who={{ name: "Talos", handle: "talos" }} size="xl" framed />
         <Avatar name="Marina" size="sm" framed={false} />
       </>,
     );
-    const [xs, xl, doug, person] = Array.from(container.querySelectorAll(".ac-avatar"));
+    const [xs, xl, talos, person] = Array.from(container.querySelectorAll(".ac-avatar"));
     expect(xs?.className).not.toContain("ac-avatar--framed");
     expect(xl?.className).not.toContain("ac-avatar--framed");
-    expect(doug?.className).not.toContain("ac-avatar--framed");
-    // Only the Doug is green: he is the official logo, the green piece with his head peeking from its corner
-    // (docs/adr/doug-0055-redesign-vidro.md), an image of it; a free bot never is.
-    const logo = doug?.querySelector("img.db-logo");
-    expect(logo?.getAttribute("src")).toBe(DOUG_LOGO_URL);
-    expect(decodeURIComponent(logo?.getAttribute("src") ?? "")).toContain("#D97706");
-    expect(xs?.querySelector("img.db-logo")).toBeNull();
-    expect(xs?.innerHTML).not.toContain("#D97706");
+    expect(talos?.className).not.toContain("ac-avatar--framed");
+    expect(talos?.querySelector(".ac-bot > boop-face")).not.toBeNull();
+    expect(xs?.querySelector(".ac-bot > boop-face")).not.toBeNull();
     expect(person?.className).not.toContain("ac-avatar--framed");
   });
 

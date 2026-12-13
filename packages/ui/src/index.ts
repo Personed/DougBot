@@ -110,7 +110,24 @@ export {
   type AgentShape,
   agentGradient,
   appearanceStyle,
+  BOOP_ACTIONS,
+  BOOP_EYE_STYLES,
+  BOOP_HEAD_SHAPES,
+  BOOP_MOTIONS,
+  BOOP_SKIN_RE,
+  BOOP_VIEWS,
+  BOOP_VOICE_LOOKS,
+  BOOP_WAKE_ONS,
+  type BoopAction,
+  type BoopEyeStyle,
+  type BoopFaceConfig,
+  type BoopHeadShape,
+  type BoopMotion,
+  type BoopView,
+  type BoopVoiceLook,
+  type BoopWakeOn,
   normalizeAppearance,
+  normalizeBoopConfig,
   pickedLook,
   randomAppearance,
 } from "./components/AgentLook";
@@ -133,6 +150,16 @@ export {
   AvatarStack,
   botEstado,
 } from "./components/Avatar";
+export {
+  BoopFaceAvatar,
+  type BoopFaceAvatarProps,
+  type BoopSkinCatalog,
+  type BoopSkinCode,
+  type BoopSkinInfo,
+  type BoopSkinSeries,
+  loadBoopSkinCatalog,
+  resolveBoopColor,
+} from "./components/BoopFaceAvatar";
 export { BotFace } from "./components/BotFace";
 export { BotPortrait, portraitKey, resetBotPortraits, seedBotPortrait } from "./components/BotPortrait";
 export { BotVivo, type BotVivoProps, botVivoPaused, FIGURA_DA_FORMA, opcoesDoBot } from "./components/BotVivo";

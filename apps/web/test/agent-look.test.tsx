@@ -66,8 +66,7 @@ describe("the agent's look", () => {
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}?tab=settings`, { api: createFakeApi(state) });
     await settle(8);
     // The bot draws what is picked (shape, color, eyes, accessory), and a photo can stand in for it.
-    for (const group of ["Formato", "Cor", "Olhos", "Acessório"])
-      expect(screen().getByRole("group", { name: group })).toBeTruthy();
+    for (const group of ["Formato", "Cor", "Olhos"]) expect(screen().getByRole("group", { name: group })).toBeTruthy();
     const block = document.querySelector(".agent-photo") as HTMLElement;
     expect(block).not.toBeNull();
     expect(within(block).getByRole("button", { name: /Enviar foto/ })).toBeTruthy();
@@ -75,7 +74,7 @@ describe("the agent's look", () => {
     expect((within(block).getByRole("button", { name: /Usar avatar do TALOS/ }) as HTMLButtonElement).disabled).toBe(
       true,
     );
-    expect(block.querySelector(".ac-avatar--bot .ac-bot > svg")).not.toBeNull();
+    expect(block.querySelector(".ac-avatar--bot .ac-boop")).not.toBeNull();
   });
 });
 

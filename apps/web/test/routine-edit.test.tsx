@@ -198,7 +198,7 @@ describe("Rotinas: editar, duplicar, apagar", () => {
     expect(avatar.getAttribute("data-accessory")).toBe("hat");
     // TALOS: the agent is its bot drawn by code, its color on the face (IDENTIDADE.md §8).
     // Drawn in the page, or its picture at a small size (BotFace: the same drawing, its blurs painted once).
-    expect(avatar.querySelector(".ac-bot > svg, .ac-bot > img.ac-bot__img")).not.toBeNull();
+    expect(avatar.querySelector(".ac-boop")).not.toBeNull();
     expect(avatar.style.getPropertyValue("--bot-cor")).toBeTruthy();
   });
 });

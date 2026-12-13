@@ -1,10 +1,7 @@
 import {
-  type ComponentProps,
   type CSSProperties,
   type HTMLAttributes,
-  lazy,
   type Ref,
-  Suspense,
   useEffect,
   useId,
   useLayoutEffect,
@@ -19,80 +16,13 @@ import TALOS, { type TALOSEstado } from "../brand/talos-avatar.js";
 import type { EstadoDoKit } from "../brand/talos-avatares.js";
 import { type AgenteParaBot, botDoAgente, corDoBot } from "../brand/talos-time";
 import { cx } from "../cx";
-import { useDocumentFundo } from "../hooks/useDocumentFundo";
 import { initialsOf } from "../names";
 import { recipeOfUrl } from "../person/engine.js";
 import { canDrawPortraits, PersonPortrait } from "../person/PersonPortrait";
 import { type AgentAppearance, appearanceStyle, pickedLook } from "./AgentLook";
 import { breathPhase, markLoaded, watchAvatarMotion } from "./avatar-motion";
-import { BotFace } from "./BotFace";
-import { BotPortrait } from "./BotPortrait";
-import { DougLogoImage } from "./Logo";
+import { BoopFaceAvatar } from "./BoopFaceAvatar";
 import { type BadgePresence, PresenceBadge } from "./PresenceBadge";
-
-/*
- * The avatar kit's living bots (WebGL bodies, about 260 kB) load beside the app's first paint, not inside it. Until
- * they are in, a bot is the still face it starts from (BotFace), in the same box, so nothing moves when it swaps.
- */
-const BotVivo = lazy(() => import("./BotVivo").then((m) => ({ default: m.BotVivo })));
-
-/**
- * A resting face comes alive at the page's first quiet moment, and every face mounted after that (a conversation
- * opened again, a list scrolled) at once: a fixed wait on each mount had every face of a conversation switch pop from
- * still to alive a second and a half later.
- */
-let vivoWarm = false;
-const VIVO_IDLE_MS = 600;
-
-function whenIdle(run: () => void): () => void {
-  const w = globalThis as {
-    requestIdleCallback?: (cb: () => void, opts: { timeout: number }) => number;
-    cancelIdleCallback?: (id: number) => void;
-  };
-  if (typeof w.requestIdleCallback === "function") {
-    const id = w.requestIdleCallback(run, { timeout: VIVO_IDLE_MS });
-    return () => w.cancelIdleCallback?.(id);
-  }
-  const id = setTimeout(run, 0);
-  return () => clearTimeout(id);
-}
-
-function isMacDesktop(): boolean {
-  return typeof document !== "undefined" && Boolean(document.documentElement.dataset.desktop);
-}
-function isCpuDesktopRenderer(): boolean {
-  return typeof document !== "undefined" && document.documentElement.dataset.desktopRenderer === "cpu";
-}
-let hardwareWebGL2: boolean | undefined;
-/** Cached check for hardware WebGL2 acceleration; software rasterizers (SwiftShader/llvmpipe) stay on static BotFace. */
-function hasHardwareWebGL2(): boolean {
-  if (hardwareWebGL2 !== undefined) return hardwareWebGL2;
-  try {
-    if (typeof document === "undefined") {
-      hardwareWebGL2 = false;
-      return false;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 1;
-    const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true }) as WebGL2RenderingContext | null;
-    if (!gl) {
-      hardwareWebGL2 = false;
-      return false;
-    }
-    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
-    const raw = String((dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "") || gl.getParameter(gl.RENDERER) || "");
-    const software = /swiftshader|llvmpipe|softpipe|software rasterizer|subzero|basic render driver/i.test(raw);
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    hardwareWebGL2 = !software;
-  } catch {
-    hardwareWebGL2 = false;
-  }
-  return hardwareWebGL2;
-}
-function BotVivoWithFundo(props: Omit<ComponentProps<typeof BotVivo>, "fundo">) {
-  const fundo = useDocumentFundo();
-  return <BotVivo {...props} fundo={fundo} />;
-}
 
 export type AvatarKind = "person" | "agent";
 
@@ -342,32 +272,6 @@ export function Avatar({
   const look: TALOSEstado = estado === "pensando" ? "trabalhando" : (estado ?? botEstado(mood, presence));
   // The avatar kit says one state more than the SVG drawer: thinking is its own (eyes up and to the side).
   const vivo: EstadoDoKit = estado ?? (mood === "thinking" ? "pensando" : look);
-  // Alive everywhere it shows (docs/adr/doug-0083-bot-alive.md); when the page holds more faces than glass allows, a
-  // face at work keeps the glass first, then the larger ones.
-  const prioridade =
-    (vivo === "ok" || vivo === "dormindo" ? 0 : 4) + (size === "lg" || size === "xl" ? 2 : size === "xs" ? 0 : 1);
-  // Where a face may not move (the desktop app at rest, a processor-drawn screen) it stands still in its material, the
-  // kit's picture of it (`BotPortrait`); the SVG only where the kit can't draw at all or the face is a dot of text.
-  const svgOnly = !bot || size === "xs" || !canDrawPortraits();
-  const stillOnly =
-    !svgOnly &&
-    parado !== false &&
-    (isCpuDesktopRenderer() || (isMacDesktop() && (vivo === "ok" || vivo === "dormindo")) || !hasHardwareWebGL2());
-  const staticFallback = svgOnly || stillOnly;
-  const isTestAct = Boolean((globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT);
-  const deferIdleVivo = !staticFallback && !isTestAct && parado !== false && (vivo === "ok" || vivo === "dormindo");
-  const [idleVivoReady, setIdleVivoReady] = useState(() => !deferIdleVivo || vivoWarm);
-  useEffect(() => {
-    if (idleVivoReady) return;
-    if (!deferIdleVivo || vivoWarm) {
-      setIdleVivoReady(true);
-      return;
-    }
-    return whenIdle(() => {
-      vivoWarm = true;
-      setIdleVivoReady(true);
-    });
-  }, [deferIdleVivo, idleVivoReady]);
   const [photoFailed, setPhotoFailed] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new address gets a new try
   useEffect(() => setPhotoFailed(false), [imageUrl]);
@@ -416,20 +320,16 @@ export function Avatar({
       {...rest}
     >
       {bot ? (
-        logo && spec.bot === "doug" && !imageUrl && !canDrawPortraits() ? (
-          // The Doug's own avatar is the official logo (docs/adr/doug-0055-redesign-vidro.md); where a canvas draws, the
-          // kit's Doug is that same green piece, alive (docs/adr/doug-0083-bot-alive.md).
-          <DougLogoImage className="ac-bot ac-bot--logo" />
-        ) : imageUrl && !photoFailed ? (
+        imageUrl && !photoFailed ? (
           <BotPhoto url={imageUrl} bot={spec} estado={look} onFail={() => setPhotoFailed(true)} />
-        ) : canDrawPortraits() && size !== "xs" && !staticFallback && idleVivoReady ? (
-          <Suspense fallback={<BotFace bot={spec} estado={look} guess={GUESS[size]} />}>
-            <BotVivoWithFundo bot={spec} estado={vivo} parado={parado} prioridade={prioridade} guess={GUESS[size]} />
-          </Suspense>
-        ) : stillOnly ? (
-          <BotPortrait bot={spec} estado={vivo} guess={GUESS[size]} />
         ) : (
-          <BotFace bot={spec} estado={look} guess={GUESS[size]} />
+          <BoopFaceAvatar
+            appearance={appearance}
+            fallbackColor={corDoBot(spec)}
+            state={mood}
+            estado={vivo}
+            size={GUESS[size]}
+          />
         )
       ) : agent ? (
         <AgentBody

@@ -659,7 +659,7 @@ function RightHandForm({ agent }: { agent: Agent }) {
         onOpenChange={setLooking}
         title={t("rightHand.settings.changeLook")}
         closeLabel={t("common.close")}
-        width={480}
+        width={640}
       >
         <DialogBody>
           <span className="rh-set__face">

@@ -22,4 +22,5 @@ export const fullLook = (a: AgentAppearance | undefined): AgentFullLook => ({
   ...(a?.shape ? { shape: a.shape } : {}),
   ...(a?.figure ? { figure: a.figure } : {}),
   ...(a?.material ? { material: a.material } : {}),
+  ...(a?.boop ? { boop: a.boop } : {}),
 });

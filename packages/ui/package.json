@@ -101,6 +101,7 @@
   "dependencies": {
     "@talos/i18n": "workspace:*",
     "@talos/tokens": "workspace:*",
+    "boopface": "^0.10.1",
     "radix-ui": "^1.8.1",
     "uqr": "0.1.3"
   },

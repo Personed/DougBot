@@ -1941,6 +1941,19 @@ img.ac-logo__mark {
   user-select: none;
   -webkit-user-drag: none;
 }
+.ac-boop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  line-height: 0;
+}
+.ac-boop > boop-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 /* A still bot in its material (BotPortrait): the kit's picture, laid where its canvas stood in the box. */
 .ac-bot__retrato {
   position: relative;
