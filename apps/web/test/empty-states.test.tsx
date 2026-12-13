@@ -69,7 +69,7 @@ describe("who can't act gets an honest line and no button that fails", () => {
     for (const a of other.agents) a.ownerUserId = "u-joao";
     await go(other, "routines");
     expect(title()).toBe("Veja o que roda sozinho");
-    expect(screen().queryByRole("button", { name: "Nova tarefa que se repete" })).toBeNull();
+    expect(screen().queryByRole("button", { name: "Nova rotina" })).toBeNull();
   });
 
   test("Drive without upload_files", async () => {
@@ -150,7 +150,7 @@ describe("never empty before the answer, and never on an error", () => {
     api.calendar.range = never;
     await renderApp(`/org/${ORG_ID}/calendar`, { api });
     await settle(6);
-    await click(screen().getByRole("radio", { name: "Agenda" }));
+    await click(screen().getByRole("radio", { name: "Lista" }));
     expect(empty()).toBeNull();
     cleanup();
     const failing = createFakeApi(fresh(), { seed: false });
@@ -159,7 +159,7 @@ describe("never empty before the answer, and never on an error", () => {
     };
     await renderApp(`/org/${ORG_ID}/calendar`, { api: failing });
     await settle(6);
-    await click(screen().getByRole("radio", { name: "Agenda" }));
+    await click(screen().getByRole("radio", { name: "Lista" }));
     expect(document.body.textContent).not.toContain("Agenda livre");
   });
 
@@ -241,14 +241,14 @@ describe("a head button and a shortcut follow the empty state's gate", () => {
     await renderApp(`/org/${ORG_ID}/routines`, { api });
     await settle(8);
     expect(document.body.textContent).toContain("Resumo");
-    expect(screen().queryByRole("button", { name: "Nova tarefa que se repete" })).toBeNull();
+    expect(screen().queryByRole("button", { name: "Nova rotina" })).toBeNull();
   });
 });
 
 describe("the right words for the right empty", () => {
   test("a filter that hides the agenda says so and clears", async () => {
     await go(fresh(), "calendar");
-    await click(screen().getByRole("radio", { name: "Agenda" }));
+    await click(screen().getByRole("radio", { name: "Lista" }));
     expect(title()).toBe("Agenda livre nos próximos 30 dias");
     expect(screen().getAllByRole("button", { name: /Novo evento/ })).toHaveLength(1);
     // Under 1440 the side panel starts closed, so the sources are in the Filtros popover.

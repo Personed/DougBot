@@ -39,7 +39,7 @@ const seeded = (extra: Message[] = []) => {
 const URL_OF = (search = "") => `/org/${ORG_ID}/c/${ENG_ID}${search}`;
 const panel = () => screen().getByRole("complementary", { name: "Thread" });
 const row = (id: string) => panel().querySelector(`[data-message-id="${id}"]`) as HTMLElement;
-const box = () => within(panel()).getByRole("combobox", { name: "Responder na thread" }) as HTMLTextAreaElement;
+const box = () => within(panel()).getByRole("textbox", { name: "Responder na thread" }) as HTMLTextAreaElement;
 const replyTo = async (id: string) => {
   await click(within(row(id)).getByRole("button", { name: "Responder" }));
   await settle(2);

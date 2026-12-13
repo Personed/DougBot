@@ -1,12 +1,20 @@
 import type { FormerAgent } from "@talos/client";
-import { useAgentGroups, useAiStatus, useChannels, useFormerAgents, useTeam, useUnarchiveAgent } from "@talos/client";
+import {
+  useAgentGroups,
+  useAiStatus,
+  useChannels,
+  useFormerAgents,
+  useTeam,
+  useUnarchiveAgent,
+  useWaitingOnMe,
+} from "@talos/client";
 import { errorText } from "@talos/client/lib/errors";
 import { agentGrammar } from "@talos/client/lib/grammar";
 import { can, makesAgents } from "@talos/client/lib/permissions";
 import { isRightHand } from "@talos/client/lib/right-hand";
 import { modeKey } from "@talos/client/lib/workspace-mode";
-import { Button, Card, EmptyState, Icon, PageHeader, Segmented } from "@talos/ui";
-import { Link } from "@tanstack/react-router";
+import { Button, Card, EmptyState, Icon, Menu, MenuItem, PageHeader, Segmented } from "@talos/ui";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -17,6 +25,7 @@ import { useMarketplaceWords } from "@/components/marketplace/words";
 import { useOrg } from "@/components/org-context";
 import { TeamTemplatesDialog } from "@/components/TeamPlan";
 import { TeamNow } from "@/components/team/TeamNow";
+import { useDecisionsCount } from "@/hooks/useDecisionsCount";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useQuietAfter } from "@/lib/after-boot";
@@ -42,6 +51,9 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
   const { t } = useTranslation();
   const { org } = useOrg();
   const team = useTeam(org.id);
+  const navigate = useNavigate();
+  const pendingCount = useDecisionsCount() ?? 0;
+  const firstPending = useWaitingOnMe(org.id).data?.items[0];
   const sectors = useAgentGroups(org.id);
   const channels = useChannels(org.id);
   const groups = sectors.data ?? [];
@@ -95,10 +107,15 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
       <CreateAgentButton />
     </>
   );
+  const firstAgent = firstPending?.asker?.type === "agent" ? dir.agentById.get(firstPending.asker.id) : null;
+  const requestChannel = firstPending?.source.channelId
+    ? channels.data?.find((channel) => channel.id === firstPending.source.channelId)
+    : null;
+
   return (
     <div className="page team">
       <PageHeader
-        title={view === "now" ? t("teamNow.title") : t("team.title")}
+        title={t("team.title")}
         count={
           !!data &&
           [
@@ -108,28 +125,75 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
           ].join(" · ")
         }
         actions={
-          <>
-            {canEditCommon && (
-              <Button icon="document" onClick={() => setCommonOpen(true)}>
-                {t("commonInstructions.shortTitle")}
-              </Button>
-            )}
-            {!noAgents && makes}
-            <Button asChild icon="bolt">
-              <Link to="/org/$orgId/ai" params={{ orgId: org.id }}>
-                {t("aiPanel.title")}
-              </Link>
-            </Button>
-          </>
+          !noAgents && (
+            <>
+              {maker && <CreateAgentButton primary={pendingCount === 0} />}
+              <Menu
+                align="end"
+                label={t("ux.manageTeam")}
+                trigger={<Button icon="more" aria-label={t("ux.manageTeam")} title={t("ux.manageTeam")} iconOnly />}
+              >
+                {canEditCommon && (
+                  <MenuItem icon="document" onSelect={() => setCommonOpen(true)}>
+                    {t("commonInstructions.shortTitle")}
+                  </MenuItem>
+                )}
+                {maker && (
+                  <MenuItem
+                    icon="archiveBox"
+                    onSelect={() =>
+                      void navigate({
+                        to: "/org/$orgId/settings/$section",
+                        params: { orgId: org.id, section: "import" },
+                      })
+                    }
+                  >
+                    {t("shell.importAgents")}
+                  </MenuItem>
+                )}
+                {maker && !org.hiddenTools?.includes("marketplace") && (
+                  <MenuItem
+                    icon="sparkle"
+                    onSelect={() => void navigate({ to: "/org/$orgId/marketplace", params: { orgId: org.id } })}
+                  >
+                    {marketplace.title}
+                  </MenuItem>
+                )}
+                <MenuItem
+                  icon="bolt"
+                  onSelect={() => void navigate({ to: "/org/$orgId/ai", params: { orgId: org.id } })}
+                >
+                  {t("aiPanel.title")}
+                </MenuItem>
+              </Menu>
+            </>
+          )
         }
-      >
-        <Segmented
-          value={view}
-          onValueChange={onView}
-          label={t("team.viewLabel")}
-          options={TEAM_VIEWS.map((v) => ({ value: v, label: t(`team.view.${v}`) }))}
-        />
-      </PageHeader>
+      />
+      {view === "now" && pendingCount > 0 && (
+        <Card className="team-inbox">
+          <div className="team-inbox__request">
+            {firstAgent && <AgentAvatar agentId={firstAgent.id} name={firstAgent.name} size="sm" />}
+            <div>
+              <b>{firstPending?.question || t("ux.decisionPending")}</b>
+              {(firstAgent || requestChannel) && (
+                <small className="muted">{[firstAgent?.name, requestChannel?.name].filter(Boolean).join(" · ")}</small>
+              )}
+            </div>
+          </div>
+          <Button variant="primary" asChild>
+            <Link to="/org/$orgId/review" params={{ orgId: org.id }} search={{ part: "decisions" }}>
+              {t("ux.reviewDecisions", { count: pendingCount })}
+            </Link>
+          </Button>
+        </Card>
+      )}
+      <Segmented
+        value={view}
+        onValueChange={onView}
+        label={t("team.viewLabel")}
+        options={TEAM_VIEWS.map((v) => ({ value: v, label: t(`team.view.${v}`) }))}
+      />
       {view !== "usage" &&
         (team.isLoading || (data && agents.length > 0 && !lookupFailed && lookups.some((q) => q.isPending))) && (
           <LoadingCards count={2} />

@@ -383,7 +383,7 @@ describe("Settings › Cargos, the list (W1)", () => {
     await open("roles");
     for (let i = 0; i < 2; i++) {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
-      const palette = screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" });
+      const palette = screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" });
       await act(async () => fireEvent.change(palette, { target: { value: "criar cargo" } }));
       const first = within(screen().getByRole("listbox", { name: "Resultados" })).getAllByRole("option")[0];
       expect(first?.textContent).toContain("Criar cargo");

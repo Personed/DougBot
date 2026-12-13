@@ -371,7 +371,7 @@ describe("the pair row before the reply that asked (ConsultPairRow)", () => {
     await act(async () => fireEvent.click(within(side).getByRole("button", { name: "Falar com a Ada" })));
     await settle(1);
     expect(panel()).toBeNull();
-    const box = screen().getByRole("combobox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
     expect(box.value).toContain("@ada");
   });
 

@@ -166,7 +166,7 @@ describe("finding the settings", () => {
     const license = () => screen().queryByRole("link", { name: "GNU Affero General Public License v3" });
     const inPalette = async () => {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
-      await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "sobre");
+      await type(screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" }), "sobre");
       return screen().queryByRole("option", { name: /Sobre o TALOS/ }) !== null;
     };
     // Sobre is a part of Sua conta in the redesign's five entries (docs/adr/doug-0055-redesign-vidro.md): the nav marks

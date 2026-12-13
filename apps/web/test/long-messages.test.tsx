@@ -59,7 +59,7 @@ const row = (id: string) => {
   if (!el) throw new Error(`no row ${id}`);
   return el;
 };
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 
 describe("a tall message in the conversation", () => {
   const body = `${TALL}\n\n${Array.from({ length: 80 }, (_, i) => `Linha ${i + 1} com **números**.`).join("\n\n")}`;

@@ -3,8 +3,8 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { cleanup } from "@testing-library/react";
-import { createFakeApi, fakePortalOf, ORG_ID, seedState } from "./fake-api";
+import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { ADA_ID, createFakeApi, fakePortalOf, ORG_ID, seedDm, seedState } from "./fake-api";
 import { type FakePortal, portalItem } from "./fakes/portal";
 import { renderApp, settle } from "./render";
 
@@ -95,4 +95,30 @@ describe("Conversas on a phone: the team", () => {
     expect(sections()).toContain("Grupos");
     expect(document.querySelector('.vd-widget[data-widget="changes"]')).toBeNull();
   });
+});
+
+test("all groups are reachable and the unread filter shows the same chats as its count", async () => {
+  await phone((state) => {
+    const group = state.channels.find((c) => c.isMember && !c.muted);
+    if (!group) throw new Error("Expected a joined group");
+    state.channels.forEach((c) => {
+      c.unreadCount = c === group ? 3 : 0;
+    });
+    for (let i = 0; i < 8; i++)
+      state.channels.push({
+        ...group,
+        id: `extra-${i}`,
+        name: `extra-${i}`,
+        displayName: `Extra ${i}`,
+        unreadCount: 0,
+      });
+    seedDm(state, { type: "agent", id: ADA_ID }, { unread: 2 });
+  });
+  const inbox = document.querySelector(".conversation-inbox") as HTMLElement;
+  expect(within(inbox).getByRole("radio", { name: "Todas" }).getAttribute("aria-checked")).toBe("true");
+  expect(within(inbox).getByRole("link", { name: /Extra 7/ })).toBeTruthy();
+  await act(async () => fireEvent.click(within(inbox).getByRole("radio", { name: /Não lidas/ })));
+  await settle(4);
+  expect(inbox.querySelectorAll(".vd-roster__row")).toHaveLength(2);
+  expect(within(inbox).getByRole("link", { name: /Ada/ })).toBeTruthy();
 });

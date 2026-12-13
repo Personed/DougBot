@@ -56,7 +56,7 @@ test("with the @ list open, the first Enter picks the highlighted one and never 
   await enter();
   expect(sent).toEqual([]);
   expect(box.value).toBe("oi @helga ");
-  expect(box.getAttribute("aria-expanded")).toBe("false");
+  expect(box.getAttribute("aria-controls")).toBeNull();
   await enter();
   expect(sent).toEqual(["oi @helga"]);
 });
@@ -64,13 +64,13 @@ test("with the @ list open, the first Enter picks the highlighted one and never 
 test("sent with the list open (the send button): the box empties and the list closes with it", async () => {
   const { box, sent, type } = setup();
   await type("oi @hel");
-  expect(box.getAttribute("aria-expanded")).toBe("true");
+  expect(box.getAttribute("aria-controls")).toBeTruthy();
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
   });
   expect(sent).toEqual(["oi @hel"]);
   expect(box.value).toBe("");
-  expect(box.getAttribute("aria-expanded")).toBe("false");
+  expect(box.getAttribute("aria-controls")).toBeNull();
   expect(screen.queryByRole("listbox")).toBeNull();
 });
 

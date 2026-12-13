@@ -723,3 +723,15 @@ body[data-window="popover"] .dk-dev {
     background: var(--dk-sheet);
   }
 }
+
+.dk-req__path {
+  white-space: normal;
+}
+.dk-req__path summary {
+  cursor: pointer;
+}
+.dk-req__path code {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: text;
+}

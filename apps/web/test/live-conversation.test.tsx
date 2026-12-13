@@ -128,7 +128,7 @@ async function open(path: string, api: Parameters<typeof renderApp>[1]["api"]) {
 }
 
 const composer = () =>
-  within(panel() as HTMLElement).getByRole("combobox", {
+  within(panel() as HTMLElement).getByRole("textbox", {
     name: "Escrever na planilha · use @ para chamar um agente",
   }) as HTMLTextAreaElement;
 

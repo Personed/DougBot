@@ -698,3 +698,27 @@ span.team-now[data-waiting] {
   color: var(--muted);
   font-size: 13px;
 }
+
+.team-inbox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.team-inbox__request {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 13rem;
+  overflow-wrap: anywhere;
+}
+.team-inbox__request small {
+  display: block;
+}
+@media (max-width: 760px) {
+  .team-inbox > .ac-btn {
+    width: 100%;
+  }
+}

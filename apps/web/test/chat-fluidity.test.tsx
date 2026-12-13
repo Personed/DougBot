@@ -96,7 +96,7 @@ describe("following the bottom", () => {
       // The bar opens within the glide's 600ms, whatever a loaded machine takes to send and settle: the clock stands
       // still from the send until it opens.
       setSystemTime(new Date());
-      const composer = screen().getByRole("combobox", { name: /Mensagem para/ });
+      const composer = screen().getByRole("textbox", { name: /Mensagem para/ });
       await act(async () => fireEvent.change(composer, { target: { value: "bom dia" } }));
       await act(async () => fireEvent.keyDown(composer, { key: "Enter" }));
       await settle(3);
@@ -153,7 +153,7 @@ describe("following the bottom", () => {
         log.scrollTop = opts.top ?? 0;
       }) as typeof log.scrollTo;
       await act(() => new Promise((r) => setTimeout(r, 1600)));
-      const composer = screen().getByRole("combobox", { name: /Mensagem para/ });
+      const composer = screen().getByRole("textbox", { name: /Mensagem para/ });
       await act(async () => fireEvent.change(composer, { target: { value: "bom dia" } }));
       await act(async () => fireEvent.keyDown(composer, { key: "Enter" }));
       await settle(3);

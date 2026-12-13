@@ -50,7 +50,7 @@ export function SkillCard({
       )}
       <Tags tags={skill.tags} />
       <div className="mp-card__acts ac-acts">
-        <Button variant="primary" size="sm" aria-label={w.sendNamed(send, skill.name)} onClick={onSend}>
+        <Button size="sm" aria-label={w.sendNamed(send, skill.name)} onClick={onSend}>
           {send}
         </Button>
         <Button size="sm" aria-label={w.detailsNamed(skill.name)} onClick={onDetails}>

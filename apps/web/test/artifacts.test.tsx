@@ -22,6 +22,64 @@ import { Markdown, parseMarkdown } from "@/lib/markdown";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle, showIn } from "./render";
 
+test("Drive keeps review versions under the current file without opening the review", async () => {
+  const api = createFakeApi(seedState());
+  const make = (title: string, content: string) =>
+    api.artifacts.upload(ORG_ID, new File([content], `${title}.mp4`, { type: "video/mp4" }));
+  const previous = await make("Corte anterior", "Primeiro corte");
+  const current = await make("Entrega Aurora", "Corte atualizado");
+  await make("Entrega Aurora", "Arquivo independente");
+  const now = new Date().toISOString();
+  const unexpectedReviewRequest = () => {
+    throw new Error("Opening the Drive should only read review summaries");
+  };
+  const get = spyOn({ get: unexpectedReviewRequest }, "get");
+  api.videoReviews = {
+    get,
+    videoUrl: unexpectedReviewRequest,
+    addNote: unexpectedReviewRequest,
+    addVoiceNote: unexpectedReviewRequest,
+    deleteNote: unexpectedReviewRequest,
+    decide: unexpectedReviewRequest,
+    list: async () => ({
+      reviews: [
+        {
+          id: "review-history",
+          medium: "video",
+          title: current.title,
+          client: "Aurora",
+          status: "in_review",
+          version: 2,
+          artifactId: current.id,
+          cover: null,
+          earlierFiles: [{ id: previous.id, version: 1 }],
+          agent: null,
+          channelId: ENG_ID,
+          threadId: null,
+          openNotes: 0,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+    }),
+  };
+  await renderApp(`/org/${ORG_ID}/drive`, { api });
+  const history = (await screen().findByText("1 versão anterior")).closest("details");
+  expect(history).toBeTruthy();
+  expect(screen().queryByText(previous.title)).toBeNull();
+  expect(screen().getAllByText(current.title)).toHaveLength(2);
+  const summary = history?.querySelector("summary") ?? null;
+  summary?.focus();
+  expect(document.activeElement).toBe(summary);
+  if (history && summary) {
+    history.open = true;
+    await click(within(history).getByRole("button", { name: "Versão 1" }));
+  }
+  await settle(8);
+  expect(screen().getByRole("dialog", { name: previous.title })).toBeTruthy();
+  expect(get).not.toHaveBeenCalled();
+});
+
 const saved: { url: string; name: string }[] = [];
 const copied: string[] = [];
 const realSave = fileSaver.save;
@@ -485,7 +543,7 @@ describe("Drive", () => {
 
   test("lists everything, newest update first; search and Tipo narrow it", async () => {
     await goDrive();
-    expect(screen().getByRole("heading", { level: 1, name: "Drive" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1, name: "Arquivos" })).toBeTruthy();
     // Grid by default, grouped by date.
     expect(document.querySelector(".drive-grid")).not.toBeNull();
     expect(names()).toEqual([

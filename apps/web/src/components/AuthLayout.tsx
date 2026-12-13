@@ -51,7 +51,6 @@ function AuthLanguageSelect() {
  * the bottom. `languages={false}` for a signed-in screen in that look, already in the person's language.
  */
 export function AuthShell({ children, languages = true }: { children: ReactNode; languages?: boolean }) {
-  const { t } = useTranslation();
   const col = useRef<HTMLElement>(null);
   const horizonReady = useAfterBoot();
   return (
@@ -71,17 +70,8 @@ export function AuthShell({ children, languages = true }: { children: ReactNode;
         </span>
       )}
       <main className="auth__col" ref={col}>
-        <header className="auth__brand">
-          <div className="auth__wordmark">{t("brand.login.wordmark", { defaultValue: "T A L O S" })}</div>
-          <p className="auth__tagline">
-            {t("brand.login.tagline", { defaultValue: "AUTONOMOUS INTELLIGENCE SYSTEM" })}
-          </p>
-        </header>
         {children}
       </main>
-      <footer className="auth__footer">
-        {t("brand.login.footer", { defaultValue: "TALOS // Autonomous Intelligence Engine" })}
-      </footer>
     </div>
   );
 }

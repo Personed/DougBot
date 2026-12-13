@@ -132,7 +132,12 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
     ];
     const toolAllowed = (k: string) => !hiddenTools.includes(k);
     const pages = [
-      { key: "home", to: "/org/$orgId/team", icon: "home" as const, label: t("shell.home") },
+      {
+        key: "conversations",
+        to: "/org/$orgId/conversations",
+        icon: "message" as const,
+        label: t("places.conversations"),
+      },
       { key: "notifications", to: "/org/$orgId/notifications", icon: "bell" as const, label: t("shell.notifications") },
       ...(toolAllowed("dashboards")
         ? [{ key: "dashboards", to: "/org/$orgId/dashboards", icon: "chart" as const, label: t("dashboards.title") }]
@@ -196,7 +201,7 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
           ]
         : []),
       ...(toolAllowed("team")
-        ? [{ key: "team", to: "/org/$orgId/team", icon: "agent" as const, label: t("shell.team") }]
+        ? [{ key: "team", to: "/org/$orgId/team", icon: "agent" as const, label: t("team.title") }]
         : []),
       { key: "ai", to: "/org/$orgId/ai", icon: "bolt" as const, label: t("aiPanel.title") },
       { key: "members", to: "/org/$orgId/members", icon: "members" as const, label: t("shell.members") },
@@ -447,11 +452,18 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
       if (!text) return [];
       const searchItem: PaletteItem = {
         key: `search:${text}`,
-        group: goTo,
+        group: t("ux.paletteSearchMessages"),
         label: `${t("searchPage.label")} “${text}”`,
         sub: t("searchPage.kinds.message"),
         mark: <Icon name="search" size={16} />,
         onSelect: () => void navigate({ to: "/org/$orgId/search", params: { orgId: org.id }, search: { q: text } }),
+      };
+      const files: PaletteItem = {
+        key: `files:${text}`,
+        group: t("ux.paletteSearchFiles"),
+        label: `${t("ux.filesTitle")} “${text}”`,
+        mark: <Icon name="drive" size={16} />,
+        onSelect: () => void navigate({ to: "/org/$orgId/drive", params: { orgId: org.id }, search: { q: text } }),
       };
       // "theo, resume a semana" → just Theo; otherwise the first three.
       const named = askable.filter((a) => text.toLowerCase().startsWith(a.name.toLowerCase()));
@@ -461,8 +473,8 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
         return {
           key: `ask:${a.id}`,
           group: t("palette.ask"),
-          label: t("palette.askLabel", { name: a.name, text: body || text }),
-          sub: t("palette.newConversation"),
+          label: t("ux.paletteDraft", { name: a.name }),
+          sub: t("ux.paletteDraftHint"),
           mark: <AgentAvatar agentId={a.id} size="sm" name={a.name} />,
           onSelect: () => {
             setDraftFor(`agent:${a.id}`, body || text);
@@ -470,10 +482,9 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
           },
         };
       });
-      // Called by name ("theo, resume a semana"), Enter asks that agent; otherwise it searches.
-      return named.length > 0 ? [...asks, searchItem] : [searchItem, ...asks];
+      return [searchItem, files, ...asks];
     },
-    [askable, goTo, navigate, org.id, t],
+    [askable, navigate, org.id, t],
   );
 
   return (
@@ -484,8 +495,8 @@ export function CommandMenu({ initialOpen = false }: { initialOpen?: boolean } =
         onOpenChange={setOpen}
         items={items}
         extra={extra}
-        label={t("palette.open")}
-        placeholder={t("palette.placeholder")}
+        label={t("ux.paletteOpen")}
+        placeholder={t("ux.palettePlaceholder")}
         listLabel={t("palette.results")}
         emptyText={(q) => t("palette.empty", { q })}
       />

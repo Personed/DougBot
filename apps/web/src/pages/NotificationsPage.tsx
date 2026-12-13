@@ -23,7 +23,7 @@ import {
 import { approvalCardItems } from "@talos/client/lib/approval-card";
 import { cleanNotificationApprovalTitle, isCodeApprovalTitle } from "@talos/client/lib/approval-lead";
 import { approvalOriginWords } from "@talos/client/lib/approval-origin";
-import { approvalTitle } from "@talos/client/lib/approval-words";
+import { approvalTitle, publicationFacts } from "@talos/client/lib/approval-words";
 import { appCreatedLine } from "@talos/client/lib/apps";
 import { channelTitle } from "@talos/client/lib/channel-name";
 import {
@@ -126,7 +126,14 @@ import { lookOf } from "@/lib/look";
 import { useToast } from "@/lib/toast";
 import { useLiveStore } from "@/realtime/context";
 import { ApproveButton } from "./approvals-helpers";
-import { approvalPictureId, DecisionLead, DecisionsHead, TeamIdeas, usePictureUrl } from "./Decisions";
+import {
+  approvalPictureId,
+  DECISION_FILTER_LABELS,
+  DecisionLead,
+  DecisionsHead,
+  TeamIdeas,
+  usePictureUrl,
+} from "./Decisions";
 import "./notifications.css";
 
 /** Where an item's actions are a row under it, shown by a tap (notifications.css). */
@@ -1487,7 +1494,7 @@ function DecisionRow({
   const asked = n.kind === "approval" || n.kind === "agent_question";
   // An approval says what it is about where its detail has a last part of its own ("Instagram do Café Aurora ·
   // amanhã 10h" → "amanhã 10h"), as the mock; else when it came.
-  const about = a?.detail.includes(" · ") ? a.detail.split(" · ").pop()?.trim() : undefined;
+  const about = a ? publicationFacts(a, i18n.language).line || a.detail.split(" · ").at(1)?.trim() : undefined;
   const meta = (
     connectAsk ? [name, l.text, when] : [asked ? name : waitSubLine(t, i18n.language, n, dir), where, about || when]
   )
@@ -1501,11 +1508,24 @@ function DecisionRow({
     if (a && a.status === "pending" && a.canDecide && !grouped && asks === "spend")
       return (
         <Button size="sm" aria-expanded={open} onClick={() => h.onToggle(n)}>
-          {open ? t("decisionsPage.act.fold") : t("decisionsPage.act.see")}
+          {open ? t("decisionsPage.act.fold") : t("ux.decisionSeeSpend")}
         </Button>
       );
-    if (a && a.status === "pending" && a.canDecide && !grouped)
-      return <ApproveButton approval={a} label={asks === "portal" ? t("decisionsPage.act.portal") : undefined} />;
+    if (a && a.status === "pending" && a.canDecide && !grouped) {
+      const label =
+        asks === "portal"
+          ? t("ux.decisionSendToClient")
+          : approvalPictureId(a.params)
+            ? t("ux.decisionReviewPost")
+            : undefined;
+      return label ? (
+        <Button size="sm" aria-expanded={open} onClick={() => h.onToggle(n)}>
+          {open ? t("decisionsPage.act.fold") : label}
+        </Button>
+      ) : (
+        <ApproveButton approval={a} />
+      );
+    }
     if (n.kind === "agent_question")
       return (
         <Button size="sm" variant="primary" icon="reply" onClick={() => h.onReply(n)}>
@@ -2105,7 +2125,7 @@ export function NotificationsPage({
         />
         {list.isPending && <LoadingCards count={3} />}
         {list.isError && !list.data && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
-        {list.isSuccess && shown.length === 0 && (
+        {list.isSuccess && kindFilter !== "proposals" && shown.length === 0 && (
           <EmptyState
             size="panel"
             agent={narrowed ? undefined : calmLook}
@@ -2123,7 +2143,9 @@ export function NotificationsPage({
               ) : undefined
             }
           >
-            {narrowed ? t("decisionsPage.noneHere") : t("notifications.noneWaiting")}
+            {narrowed
+              ? t("ux.noDecisionMatch", { filter: t(DECISION_FILTER_LABELS[kindFilter]) })
+              : t("notifications.noneWaiting")}
           </EmptyState>
         )}
         {shown.length > 0 && (
@@ -2161,9 +2183,10 @@ export function NotificationsPage({
             their own. Under a chip, only the ideas (a yes or no) stay, with Aprovar. */}
         {/* A phone has the team's ideas right under the decisions (phone.html?s=dec, on its first screen); the
             clients' change requests follow. The wide screen keeps the mock's order: the requests, then the ideas. */}
-        {phone && (kindFilter === "all" || kindFilter === "approve") && <TeamIdeas query={query} />}
+        {phone && kindFilter === "all" && <TeamIdeas query={query} />}
         {kindFilter === "all" && <ClientChanges query={query} />}
-        {!phone && (kindFilter === "all" || kindFilter === "approve") && <TeamIdeas query={query} />}
+        {!phone && kindFilter === "all" && <TeamIdeas query={query} />}
+        {kindFilter === "proposals" && <TeamIdeas query={query} showEmpty />}
       </div>
     );
   }

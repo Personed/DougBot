@@ -540,7 +540,7 @@ describe("receipts this build doesn't expect", () => {
       const nav = screen().getByRole("navigation", { name: "Navegação do workspace" });
       expect(within(nav).getAllByText("general").length).toBeGreaterThan(0);
       expect(within(nav).getAllByText("Atlas").length).toBeGreaterThan(0);
-      expect(screen().getByRole("combobox", { name: "Mensagem para #eng" })).toBeTruthy();
+      expect(screen().getByRole("textbox", { name: "Mensagem para #eng" })).toBeTruthy();
       expect(reports()).toHaveLength(1);
       // The same message again, now with its text: it is back.
       const fixed = { ...state.messages.find((m) => m.id === "m-act"), body: BODY } as Message;

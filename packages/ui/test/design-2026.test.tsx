@@ -565,7 +565,7 @@ describe("composer", () => {
   test("'/' opens the command menu; filter; Enter picks; Esc closes", async () => {
     const commands: string[] = [];
     render(<Harness onSend={() => {}} onCommand={(k) => commands.push(k)} />);
-    const box = body().getByRole("combobox", { name: "Mensagem para Theo" });
+    const box = body().getByRole("textbox", { name: "Mensagem para Theo" });
     await act(async () => fireEvent.change(box, { target: { value: "/", selectionStart: 1 } }));
     const menu = body().getByRole("listbox", { name: "Comandos" });
     expect(within(menu).getAllByRole("option")).toHaveLength(3);
@@ -580,7 +580,7 @@ describe("composer", () => {
   test("an older name finds its command, shown by its own name only", async () => {
     const commands: string[] = [];
     render(<Harness onSend={() => {}} onCommand={(k) => commands.push(k)} />);
-    const box = body().getByRole("combobox", { name: "Mensagem para Theo" });
+    const box = body().getByRole("textbox", { name: "Mensagem para Theo" });
     expect(body().queryByText("/rotina")).toBeNull();
     await act(async () => fireEvent.change(box, { target: { value: "/rotina", selectionStart: 7 } }));
     const options = within(body().getByRole("listbox", { name: "Comandos" })).getAllByRole("option");
@@ -600,7 +600,7 @@ describe("composer", () => {
     expect(send.hasAttribute("disabled")).toBe(true);
     expect(send.getAttribute("title")).toBe("Enviar ↵");
     await act(async () =>
-      fireEvent.change(body().getByRole("combobox", { name: "Mensagem para Theo" }), { target: { value: "oi" } }),
+      fireEvent.change(body().getByRole("textbox", { name: "Mensagem para Theo" }), { target: { value: "oi" } }),
     );
     const ready = body().getByRole("button", { name: "Enviar" });
     expect(ready.hasAttribute("data-ready")).toBe(true);

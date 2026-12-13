@@ -148,7 +148,7 @@ describe("a personal workspace's settings list", () => {
   test("⌘K lists About you, found by General too", async () => {
     await go(personal(), "settings/account");
     await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
-    await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "geral");
+    await type(screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" }), "geral");
     expect(screen().queryByRole("option", { name: /Sobre você/ })).not.toBeNull();
   });
 });

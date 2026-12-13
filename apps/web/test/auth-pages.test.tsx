@@ -46,12 +46,11 @@ const ACCOUNT: SignInOptions = { account: true, password: true, providers: [], c
 const NEW: SignInOptions = { account: false, password: false, providers: [], canSignUp: true };
 
 describe("the TALOS sign-in identity", () => {
-  test("carries the wordmark, system line and engine footer", async () => {
+  test("has one TALOS mark and an email field", async () => {
     const { api } = authApi(ACCOUNT);
     await renderApp("/login", { api });
-    expect(document.querySelector(".auth__wordmark")?.textContent).toBe("T A L O S");
-    expect(document.querySelector(".auth__tagline")?.textContent).toBe("AUTONOMOUS INTELLIGENCE SYSTEM");
-    expect(document.querySelector(".auth__footer")?.textContent).toBe("TALOS // Autonomous Intelligence Engine");
+    expect(document.querySelectorAll(".auth__logo .ac-logo")).toHaveLength(1);
+    expect(document.querySelector(".auth__col input[type=email], .auth__col input[inputmode=email]")).not.toBeNull();
   });
 });
 
@@ -1216,7 +1215,8 @@ describe("Aceitar convite", () => {
     await openInvite({ closed: true, invitedBy: null, agents: [] });
     expect(heading()).toBe("Este link não funciona mais");
     expect(lead()).toBe("Peça um novo a quem mandou.");
-    expect(document.querySelector(".invite button, .invite input")).toBeNull();
+    expect(screen().getByRole("button", { name: "Copiar pedido de novo convite" })).toBeTruthy();
+    expect(screen().getByRole("link", { name: "Voltar para entrar" }).getAttribute("href")).toBe("/login");
   });
 
   test("an invitation that no longer opens says what happened: used (open the workspace), or nothing to go on", async () => {
@@ -1257,7 +1257,8 @@ describe("Aceitar convite", () => {
     await settle(4);
     expect(heading()).toBe("Este convite não vale mais.");
     expect(lead()).toBe("Pode ter sido cancelado. Fale com quem te convidou.");
-    expect(document.querySelector(".invite button")).toBeNull();
+    expect(screen().getByRole("button", { name: "Copiar pedido de novo convite" })).toBeTruthy();
+    expect(screen().getByRole("link", { name: "Voltar para entrar" }).getAttribute("href")).toBe("/login");
   });
 
   test("expired: asks whoever invited for a new one, by name, where email goes out", async () => {

@@ -27,7 +27,7 @@ const closeSide = async () => {
   if (toggle?.getAttribute("aria-pressed") === "true") await act(async () => fireEvent.click(toggle));
   await settle(3);
 };
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ });
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ });
 const sendText = async (text: string) => {
   await act(async () => fireEvent.change(composer(), { target: { value: text } }));
   await act(async () => fireEvent.keyDown(composer(), { key: "Enter" }));
@@ -284,7 +284,7 @@ describe("typing bar above the composer", () => {
     await push(socket, { type: "user.typing", userId: "u-joao", threadId: "m-1", ttlMs: 6000 });
     await settle();
     expect(bar().textContent).toBe("João está digitando…");
-    const reply = screen().getByRole("combobox", { name: /Responder na thread/ });
+    const reply = screen().getByRole("textbox", { name: /Responder na thread/ });
     await act(async () => fireEvent.change(reply, { target: { value: "vou olhar" } }));
     expect(socket.sent.filter((f) => (f as { type: string }).type === "typing")).toEqual([
       { type: "typing", channelId: ENG_ID, threadId: "m-1" },

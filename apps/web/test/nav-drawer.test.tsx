@@ -223,7 +223,7 @@ describe("phone browser navigation (single Liquid Glass tab bar + account sheet)
     expect(within(tabs).queryByRole("link", { name: /^Tarefas/ })).toBeNull();
   });
 
-  test("Conversas badge counts waiting threads, never passive unread replies alone (PR #1842)", async () => {
+  test("Conversas badge counts the unread chats shown in the list", async () => {
     onCompact(false);
     const passive = seedState();
     passive.dms = [];
@@ -248,6 +248,6 @@ describe("phone browser navigation (single Liquid Glass tab bar + account sheet)
     active.unreadThreads = { count: 7, waiting: 2 };
     await renderApp(`/org/${ORG_ID}/conversations`, { api: createFakeApi(active) });
     await settle(6);
-    expect(conversas().querySelector(".ac-tabbar__badge")?.textContent).toBe("2");
+    expect(conversas().querySelector(".ac-tabbar__badge")).toBeNull();
   });
 });

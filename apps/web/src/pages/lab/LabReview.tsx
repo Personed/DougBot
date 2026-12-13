@@ -127,9 +127,11 @@ export function LabReview({ part }: { part?: ReviewPart }) {
           <h1 className="lab-page__title">{w.title}</h1>
           <p className="lab-page__subtitle">{t("lab.review.subtitle")}</p>
         </div>
-        <Button variant="primary" icon="upload" onClick={() => setSending(true)}>
-          {w.team.send}
-        </Button>
+        {shown === "materials" && (
+          <Button variant="primary" icon="upload" onClick={() => setSending(true)}>
+            {t("ux.reviewWithTeam")}
+          </Button>
+        )}
       </header>
       {sending && <SendWorkDialog onClose={() => setSending(false)} />}
       {shown === null ? (

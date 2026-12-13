@@ -58,7 +58,9 @@ describe("an AI account at its limit: the alert", () => {
     expect(notice.textContent).toContain("Sua conta Claude · Max chegou ao limite até");
     expect(notice.textContent).toContain("Ada e Atlas pararam. Troque a IA ou adicione uma conta de backup.");
     // Several agents: the panel, where each one's AI changes.
-    expect(within(notice).getByRole("link", { name: "Trocar a IA" }).getAttribute("href")).toBe(`/org/${ORG_ID}/ai`);
+    expect(within(notice).getByRole("link", { name: "Trocar a IA" }).getAttribute("href")).toBe(
+      `/org/${ORG_ID}/ai?account=${ACCOUNT}`,
+    );
     expect(within(notice).getByRole("button", { name: "Adicionar conta de backup" })).toBeTruthy();
   });
 

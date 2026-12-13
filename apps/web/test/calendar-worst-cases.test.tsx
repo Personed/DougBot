@@ -86,7 +86,7 @@ const runAt = (routineId: string, name: string, agentId: string, at: string): Ca
   target: { type: "channel", channelId: ENG_ID },
 });
 
-const go = async (view?: "Dia" | "Mês" | "Agenda") => {
+const go = async (view?: "Dia" | "Mês" | "Lista") => {
   const state = seedState();
   const ada = state.agents.find((a) => a.id === ADA_ID) as Agent;
   state.agents.push({
@@ -276,7 +276,7 @@ describe("Calendário at its worst", () => {
   });
 
   test("agenda: every day's rows, a reminder at 23:50 among them", async () => {
-    await go("Agenda");
+    await go("Lista");
     expect(document.querySelector(".cal-agenda")).not.toBeNull();
   });
 });

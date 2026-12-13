@@ -45,7 +45,7 @@ export function OperationCard({
       </p>
       <Tags tags={operation.tags} />
       <div className="mp-card__acts ac-acts">
-        <Button variant="primary" size="sm" aria-label={w.operation.installNamed(operation.name)} onClick={onInstall}>
+        <Button size="sm" aria-label={w.operation.installNamed(operation.name)} onClick={onInstall}>
           {canInstall ? w.operation.install : w.details}
         </Button>
       </div>

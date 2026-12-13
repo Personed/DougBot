@@ -56,7 +56,7 @@ describe("the shell", () => {
     // Few pages in sight, as the full app's dock was; the rest (Drive and Equipe among them) in "…". WhatsApp shows only where
     // the workspace has a number.
     expect(railNames()).toEqual([
-      "Início",
+      "Equipe",
       "Tarefas",
       "Marketplace",
       "Apps",
@@ -97,7 +97,7 @@ describe("the shell", () => {
     await go("dashboards/home", withChatPrefs(seedState(), { advanced: true }));
     expect(document.documentElement.dataset.shape).toBe("lab");
     expect(document.querySelector(".lab-side")).toBeTruthy();
-    expect(railNames().slice(0, 5)).toEqual(["Início", "Tarefas", "Marketplace", "Apps", "Mais"]);
+    expect(railNames().slice(0, 5)).toEqual(["Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
   });
 });
 
@@ -147,31 +147,31 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
     await settle(2);
     const dialog = screen().getByRole("dialog", { name: "Personalizar a barra lateral" });
     const row = (id: string) => dialog.querySelector(`[data-page="${id}"]`) as HTMLElement;
-    // Início always leads: no row of its own.
+    // Equipe always leads: no row of its own.
     expect(row("home")).toBeNull();
     await act(async () => fireEvent.click(within(row("drive")).getByRole("radio", { name: "Sempre" })));
     await act(async () => fireEvent.click(within(row("marketplace")).getByRole("radio", { name: "Em Mais" })));
     await settle(4);
     expect(state.sidebarView?.rail).toEqual(["review", "portal", "issues", "whatsapp", "apps", "drive"]);
-    expect(railNames().slice(0, 5)).toEqual(["Início", "Tarefas", "Apps", "Drive", "Mais"]);
+    expect(railNames().slice(0, 5)).toEqual(["Equipe", "Tarefas", "Apps", "Drive", "Mais"]);
     // Drive up past Apps.
     await act(async () =>
       fireEvent.click(within(row("drive")).getByRole("button", { name: "Mover para cima: Drive" })),
     );
     await settle(4);
-    expect(railNames().slice(0, 4)).toEqual(["Início", "Tarefas", "Drive", "Apps"]);
+    expect(railNames().slice(0, 4)).toEqual(["Equipe", "Tarefas", "Drive", "Apps"]);
     // Back to everyone's.
     await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Restaurar o padrão" })));
     await settle(4);
     expect(state.sidebarView?.rail).toBeNull();
-    expect(railNames().slice(0, 5)).toEqual(["Início", "Tarefas", "Marketplace", "Apps", "Mais"]);
+    expect(railNames().slice(0, 5)).toEqual(["Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
   });
 
   test("a saved choice opens as it was, a page under … still one click away", async () => {
     const state = withChatPrefs(seedState(), {});
     state.sidebarView = { agentSort: "recent", showAllAgents: false, pins: null, rail: ["routines", "issues"] };
     await go("dashboards/home", state);
-    expect(railNames().slice(0, 4)).toEqual(["Início", "Rotinas", "Tarefas", "Mais"]);
+    expect(railNames().slice(0, 4)).toEqual(["Equipe", "Rotinas", "Tarefas", "Mais"]);
     const items = within(await more())
       .getAllByRole("menuitem")
       .map((i) => i.textContent);
@@ -574,7 +574,7 @@ describe("Home", () => {
   test("renders Meu Mural Clean with greeting, personalize menu, and Esperando você", async () => {
     await go("dashboards/home");
     expect(document.querySelector(".lab-home")).toBeTruthy();
-    expect(screen().getByRole("heading", { level: 1, name: "TALOS Command Center" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1, name: "Meu painel" })).toBeTruthy();
     expect(screen().getByRole("button", { name: "Personalizar" })).toBeTruthy();
     expect(screen().getByRole("region", { name: "Esperando você" })).toBeTruthy();
   });

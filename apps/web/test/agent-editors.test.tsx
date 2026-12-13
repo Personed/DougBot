@@ -262,7 +262,7 @@ describe("Who can edit, for someone it names who doesn't talk to it", () => {
     await settle(2);
     // ⌘K: her Agent page and its parts, never Go to her DM.
     await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
-    const input = screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" });
+    const input = screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" });
     await act(async () => fireEvent.change(input, { target: { value: "Ada" } }));
     await settle(2);
     const found = within(screen().getByRole("listbox", { name: "Resultados" }))
@@ -276,7 +276,7 @@ describe("Who can edit, for someone it names who doesn't talk to it", () => {
     await visit("routines", namedOnly());
     // No agent answers me and lets me set up its routines: nothing to make one for, no New routine, and N opens nothing
     // (the server's createRoutine).
-    expect(screen().queryByRole("button", { name: "Nova tarefa que se repete" })).toBeNull();
+    expect(screen().queryByRole("button", { name: "Nova rotina" })).toBeNull();
     await act(async () => fireEvent.keyDown(window, { key: "n" }));
     await settle(2);
     expect(screen().queryByRole("dialog")).toBeNull();
@@ -293,7 +293,7 @@ describe("Who can edit, for someone it names who doesn't talk to it", () => {
     const state = namedOnly();
     meWithRole(state, ["manage_routines"]);
     await visit("routines", state);
-    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Nova tarefa que se repete" })));
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Nova rotina" })));
     await settle(4);
     const field = within(screen().getByRole("dialog", { name: "Nova tarefa que se repete" })).getByRole("combobox", {
       name: "Agente",

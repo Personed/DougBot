@@ -6,28 +6,25 @@ import "./command-center.css";
 export function CommandCenterNav({ orgId, summary }: { orgId: string; summary?: string }) {
   const { t } = useTranslation();
   return (
-    <nav
-      className="command-center"
-      aria-label={t("brand.commandCenter.sections", { defaultValue: "Command center sections" })}
-    >
-      <Link className="command-center__item command-center__item--active" to="/org/$orgId/team" params={{ orgId }}>
-        <span>{t("brand.commandCenter.operationalOverview", { defaultValue: "Operational Overview" })}</span>
+    <nav className="command-center" aria-label={t("ux.dashboardTitle")}>
+      <Link className="command-center__item" to="/org/$orgId/team" params={{ orgId }}>
+        <span>{t("team.title")}</span>
         {summary && <small>{summary}</small>}
       </Link>
-      <Link className="command-center__item" to="/org/$orgId/team" params={{ orgId }}>
-        <span>{t("brand.commandCenter.agents", { defaultValue: "Agents" })}</span>
+      <Link className="command-center__item" to="/org/$orgId/team" params={{ orgId }} search={{ view: "list" }}>
+        <span>{t("ux.agentsList")}</span>
       </Link>
-      <Link className="command-center__item" to="/org/$orgId/task-manager" params={{ orgId }}>
-        <span>{t("brand.commandCenter.tasks", { defaultValue: "Tasks" })}</span>
+      <Link className="command-center__item" to="/org/$orgId/issues" params={{ orgId }}>
+        <span>{t("shell.issues")}</span>
       </Link>
       <Link className="command-center__item" to="/org/$orgId/ai" params={{ orgId }}>
-        <span>{t("brand.commandCenter.runtime", { defaultValue: "Runtime" })}</span>
+        <span>{t("aiPanel.title")}</span>
       </Link>
       <Link className="command-center__item" to="/org/$orgId/notifications" params={{ orgId }}>
-        <span>{t("brand.commandCenter.activity", { defaultValue: "Activity" })}</span>
+        <span>{t("notifications.title")}</span>
       </Link>
       <Link className="command-center__item" to="/org/$orgId/settings" params={{ orgId }}>
-        <span>{t("brand.commandCenter.settings", { defaultValue: "Settings" })}</span>
+        <span>{t("shell.settings")}</span>
       </Link>
     </nav>
   );

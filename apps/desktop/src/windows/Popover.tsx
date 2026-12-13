@@ -1575,6 +1575,10 @@ function RequestCard({ home, request, now }: { home: Home; request: ControlAcces
         <span className="dk-req__foldtext">
           <b>{folder}</b>
           <span className="dk-path">{shortPath(request.path)}</span>
+          <details className="dk-req__path">
+            <summary>{t("ux.showFolderPath")}</summary>
+            <code dir="ltr">{request.path}</code>
+          </details>
         </span>
       </div>
       <div className="dk-req__for">
@@ -1589,7 +1593,7 @@ function RequestCard({ home, request, now }: { home: Home; request: ControlAcces
       </div>
       <div className="dk-banner__acts">
         <Button size="sm" variant="primary" icon="check" disabled={busy} onClick={() => void answer("granted")}>
-          {t("desktop.tray.allow")}
+          {scope === "all" ? t("ux.allowFolderAll") : t("ux.allowFolder", { name: agent.name })}
         </Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => void answer("denied")}>
           {t("desktop.tray.deny")}

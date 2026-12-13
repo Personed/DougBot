@@ -196,7 +196,7 @@ export function SearchPage({
 
   return (
     <div className="page page--full">
-      <PageHeader title={t("searchPage.title")} meta={t("searchPage.subtitle")} />
+      <PageHeader title={t("searchPage.title")} meta={t("ux.searchExample")} />
       <SearchBox
         chips={chips}
         onChipsChange={setChips}

@@ -39,6 +39,7 @@ async function workspace(b: ReturnType<typeof browser>, name: string) {
 
 const mine = {
   layout: "list",
+  layoutExplicit: true,
   group: "assignee",
   sort: "priority",
   fields: {
@@ -71,7 +72,8 @@ test("Tarefas' view: each person's own, per workspace, on every device; known pa
   // Never changed: the default.
   expect(await viewOf()).toEqual(ISSUES_VIEW_DEFAULT);
 
-  const saved = await owner(path, { method: "PUT", json: { view: mine } });
+  const { layoutExplicit: _layoutExplicit, ...legacy } = mine;
+  const saved = await owner(path, { method: "PUT", json: { view: legacy } });
   expect(saved.status).toBe(200);
   expect(await saved.json()).toEqual({ view: mine });
   expect(await viewOf()).toEqual(mine);

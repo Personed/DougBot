@@ -160,7 +160,7 @@ describe("a receipt never changes a message's height", () => {
     state.holdPosts = new Promise<void>((r) => {
       release = r;
     });
-    const composer = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const composer = screen().getByRole("textbox", { name: /Mensagem para/ });
     await act(async () => fireEvent.change(composer, { target: { value: "Mais uma coisa." } }));
     await act(async () => fireEvent.keyDown(composer, { key: "Enter" }));
     await settle(2);

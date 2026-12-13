@@ -34,7 +34,7 @@ const open = async (state = seedState({ media: { voiceAvailable: true } }), api 
   await settle(2);
   return { ...r, socket, state, api };
 };
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 const row = (id: string) => document.querySelector(`article[data-message-id="${id}"]`) as HTMLElement;
 
 describe("a voice note with typed text and files", () => {

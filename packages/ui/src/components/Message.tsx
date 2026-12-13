@@ -363,8 +363,8 @@ export function Message({
       <div className="ac-msg__body" style={stacked ? { display: "flex", flexDirection: "column" } : undefined}>
         {(!inBubble || mine) && head}
         {headed && (
-          <div className="ac-msg__own-head" aria-hidden="true">
-            {ownHead}
+          <div className="ac-msg__own-head">
+            <span aria-hidden="true">{ownHead}</span>
             {!statusNode && aside && <span className="ac-msg__aside">{aside}</span>}
           </div>
         )}

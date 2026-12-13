@@ -152,6 +152,9 @@ describe("video review", () => {
     });
     expect(again.created).toBe(false);
     expect(again.review).toMatchObject({ status: "in_review", version: 2, artifactId: v2.id });
+    expect((await listVideoReviews(deps(), f.owner.id, f.org.id))[0]?.earlierFiles).toEqual([
+      { id: v1.id, version: 1 },
+    ]);
 
     const approved = await decideVideoReview(deps(), f.owner.id, f.org.id, sent.review.id, { decision: "approve" });
     expect(approved.status).toBe("approved");

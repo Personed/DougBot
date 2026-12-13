@@ -72,7 +72,6 @@ import { SiteIcon } from "./browser/SiteIcon";
 import { useOrg } from "./org-context";
 import { ProseDiff } from "./ProseDiff";
 import {
-  type AskDismiss,
   CHOICE_KEYS,
   type RequestAnswer,
   RequestCard,
@@ -640,7 +639,6 @@ export function QuestionCard({ question }: { question: AgentQuestion }) {
         onPick={pick}
         skipping={skip.isPending}
         onSkip={() => skip.mutate()}
-        onDismiss={() => skip.mutateAsync()}
         error={errorLine}
         write={{
           open: writing,
@@ -672,7 +670,6 @@ export function QuestionCard({ question }: { question: AgentQuestion }) {
       })}
       lead={current.text}
       answer={how}
-      onDismiss={() => skip.mutateAsync()}
       body={
         (mine && choices.length > 0) || (mine && field) || errorLine ? (
           <>
@@ -774,7 +771,6 @@ function CalmQuestion({
   onPick,
   skipping,
   onSkip,
-  onDismiss,
   error,
   write,
 }: {
@@ -789,20 +785,13 @@ function CalmQuestion({
   onPick: (choice: string | undefined) => void;
   skipping: boolean;
   onSkip: () => void;
-  /** The dock's ×: the same skip, telling the dock when it fails. */
-  onDismiss: AskDismiss;
   error: ReactNode;
   write: CalmWrite;
 }) {
   const { t } = useTranslation();
   const root = useRef<HTMLDivElement>(null);
   const { title, body } = questionParts(text);
-  useAskRegistration(
-    root as RefObject<HTMLElement | null>,
-    true,
-    { id, kind: "question", agentId, runId, what: text },
-    onDismiss,
-  );
+  useAskRegistration(root as RefObject<HTMLElement | null>, true, { id, kind: "question", agentId, runId, what: text });
   useEffect(() => {
     const card = root.current;
     if (!card) return;

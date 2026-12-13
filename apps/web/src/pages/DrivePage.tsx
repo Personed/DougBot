@@ -7,6 +7,7 @@ import {
   useChannels,
   useDriveFolders,
   useDriveOrganize,
+  useVideoReviews,
 } from "@talos/client";
 import { ARTIFACT_KINDS, KIND_ICON } from "@talos/client/lib/artifacts";
 import {
@@ -50,7 +51,16 @@ import {
 } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type DragEvent, type MouseEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type DragEvent,
+  Fragment,
+  type MouseEvent,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";
 import { useArtifactDownload, useDeleteArtifact } from "@/components/artifacts/ArtifactActions";
@@ -266,8 +276,45 @@ export function DrivePage({
         : t("artifacts.noChannel");
 
   const rows = list.artifacts ?? [];
-  const sections = driveSections(rows, group);
-  const shown = sections.flatMap((s) => s.items);
+  const reviews = useVideoReviews(org.id);
+  const rowIds = new Set(rows.map((file) => file.id));
+  const hiddenVersions = new Set<string>();
+  const versionsByFile = new Map<string, { id: string; version: number }[]>();
+  const currentIds = new Set((reviews.data ?? []).map((r) => r.artifactId ?? r.cover));
+  for (const review of reviews.data ?? []) {
+    const current = review.artifactId ?? review.cover;
+    if (!current || !rowIds.has(current)) continue;
+    const earlier = versionsByFile.get(current) ?? [];
+    for (const file of review.earlierFiles ?? []) {
+      if (!rowIds.has(file.id) || currentIds.has(file.id) || hiddenVersions.has(file.id)) continue;
+      hiddenVersions.add(file.id);
+      earlier.push(file);
+    }
+    if (earlier.length) versionsByFile.set(current, earlier);
+  }
+  const sections = driveSections(
+    rows.filter((a) => !hiddenVersions.has(a.id)),
+    group,
+  );
+  const shown = sections.flatMap((section) => section.items);
+  const versionHistory = (a: Artifact) => {
+    const versions = versionsByFile.get(a.id);
+    if (!versions?.length) return null;
+    return (
+      <details className="drive-history">
+        <summary>{t("ux.fileHistory", { count: versions.length })}</summary>
+        <ul>
+          {versions.map(({ id, version }) => (
+            <li key={id}>
+              <Button variant="link" size="sm" onClick={() => viewer.open(id)}>
+                {t("ux.fileVersion", { version })}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </details>
+    );
+  };
   const counts = new Map(Object.entries(list.counts ?? {}) as [ArtifactKind, number][]);
   // All the files these filters find, beyond the pages loaded (an older server sends no counts).
   const total = list.counts
@@ -466,7 +513,7 @@ export function DrivePage({
       {drop.over && <DropOverlay />}
       <div className="drive__main">
         <PageHeader
-          title={trashOpen ? t("artifacts.trashTitle") : t("drive.title")}
+          title={trashOpen ? t("artifacts.trashTitle") : t("ux.filesTitle")}
           meta={trashOpen ? t("artifacts.trashHint") : t("drive.subtitle")}
           lead={
             trashOpen && (
@@ -815,7 +862,10 @@ export function DrivePage({
                       {sectionHead(s)}
                       <div className="drive-grid">
                         {s.items.map((a) => (
-                          <DriveCard key={a.id} {...itemProps(a)} onDelete={(x) => remover.ask(x)} />
+                          <div key={a.id}>
+                            <DriveCard {...itemProps(a)} onDelete={(x) => remover.ask(x)} />
+                            {versionHistory(a)}
+                          </div>
                         ))}
                       </div>
                     </section>
@@ -844,7 +894,10 @@ export function DrivePage({
                       {sectionHead(s)}
                       <ul className="drive-list">
                         {s.items.map((a) => (
-                          <DriveRow key={a.id} {...itemProps(a)} onDelete={(x) => remover.ask(x)} />
+                          <Fragment key={a.id}>
+                            <DriveRow {...itemProps(a)} onDelete={(x) => remover.ask(x)} />
+                            {versionsByFile.has(a.id) && <li>{versionHistory(a)}</li>}
+                          </Fragment>
                         ))}
                       </ul>
                     </section>

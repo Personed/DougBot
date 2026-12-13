@@ -154,15 +154,14 @@ describe("LabHome (Meu Mural Clean)", () => {
     await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
 
-    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("TALOS Command Center");
-    expect(screen().getByText("Forged for autonomy")).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Meu painel");
     expect([...document.querySelectorAll(".command-center__item > span")].map((item) => item.textContent)).toEqual([
-      "Operational Overview",
-      "Agents",
-      "Tasks",
-      "Runtime",
-      "Activity",
-      "Settings",
+      "Equipe",
+      "Lista de agentes",
+      "Tarefas",
+      "Painel de IA",
+      "Notificações",
+      "Configurações",
     ]);
 
     const hero = screen().getByRole("region", { name: "Agenda da equipe" });

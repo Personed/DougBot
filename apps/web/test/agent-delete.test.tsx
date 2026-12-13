@@ -99,7 +99,7 @@ describe("deleting an agent (ADR 0082)", () => {
 
   test("the mention list never offers it", async () => {
     await go(`c/${ENG_ID}`, adaDeleted());
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ });
     await act(async () => {
       fireEvent.change(box, { target: { value: "@a", selectionStart: 2, selectionEnd: 2 } });
     });

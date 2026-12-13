@@ -355,7 +355,7 @@ describe("Memória e propostas", () => {
   test("proposals: the change drawn as Markdown, green and red, edit before accepting, accept", async () => {
     const r = await go(`proposals?agent=${ADA_ID}`);
     expect(screen().getByRole("heading", { level: 1, name: "Pedidos de autorização" })).toBeTruthy();
-    expect(screen().getByRole("tab", { name: /Propostas de melhoria/, selected: true }).textContent).toContain("2");
+    expect(screen().getByRole("link", { name: /Propostas de melhoria/, current: "page" }).textContent).toContain("2");
     expect(screen().getByRole("link", { name: "O que a Ada sabe" })).toBeTruthy();
     const detail = screen().getByRole("article");
     // Who proposes and what it changes, on the requests' head; that it waits on me, in its list row, as words.
@@ -420,20 +420,16 @@ describe("Memória e propostas (fase 5)", () => {
     expect(r.state.calls.some((c) => c.method === "proposals.accept")).toBe(true);
   });
 
-  test("proposals are a tab of Aprovações, and a reason the server wrote reads in the person's language", async () => {
+  test("proposals and approvals link to each other, and the reason reads in the person's language", async () => {
     const state = seedState();
     const [first] = state.proposals;
     if (first) Object.assign(first, { why: "Remover o sistema antigo.", whyCode: "corrected" });
     const r = await go("approvals", state);
-    await act(async () =>
-      fireEvent.mouseDown(screen().getByRole("tab", { name: /Propostas de melhoria/ }), { button: 0 }),
-    );
+    await act(async () => fireEvent.click(screen().getByRole("link", { name: /Propostas de melhoria/ })));
     await settle(6);
     expect(r.router.state.location.pathname).toBe(`/org/${ORG_ID}/proposals`);
     expect(screen().getByRole("article").textContent).toContain("Uma pessoa corrigiu: Remover o sistema antigo.");
-    await act(async () =>
-      fireEvent.mouseDown(screen().getByRole("tab", { name: /Pedidos de autorização/ }), { button: 0 }),
-    );
+    await act(async () => fireEvent.click(screen().getByRole("link", { name: /Pedidos de autorização/ })));
     await settle(6);
     expect(r.router.state.location.pathname).toBe(`/org/${ORG_ID}/approvals`);
   });
@@ -469,12 +465,12 @@ describe("Memória e propostas (fase 5)", () => {
     expect(within(bar as HTMLElement).getByRole("button", { name: "Recusar" })).toBeTruthy();
   });
 
-  test("a tab with nothing waiting shows no count", async () => {
+  test("a queue with nothing waiting shows no count", async () => {
     const state = seedState();
     state.approvals = [];
     for (const p of state.proposals) p.canDecide = false;
     await go("proposals", state);
-    expect(screen().getByRole("tab", { name: /Pedidos de autorização/ }).textContent).toBe("Pedidos de autorização");
+    expect(screen().getByRole("link", { name: /Pedidos de autorização/ }).textContent).toBe("Pedidos de autorização");
   });
 
   test("Aceitar todas at the tabs' right asks once, then decides every waiting proposal oldest first", async () => {
@@ -670,12 +666,10 @@ describe("Criar agente", () => {
       monthlyBudgetUsd: 25,
     });
     expect(state.calls.find((c) => c.method === "agents.setChannels")?.args[2]).toEqual([{ channelId: ENG_ID }]);
-    // Dev writes on GitHub: one write, after creation.
-    const access = state.calls.filter((c) => c.method === "access.set");
-    expect(access).toHaveLength(1);
-    expect((access[0]?.args[2] as { connectors?: Record<string, boolean> } | undefined)?.connectors).toEqual({
-      "conn-gh": true,
+    expect(state.calls.find((c) => c.method === "agents.create")?.args[1]).toMatchObject({
+      connectorLevels: { "conn-gh": "write" },
     });
+    expect(state.calls.some((c) => c.method === "access.set")).toBe(false);
     expect(screen().getByRole("heading", { name: "Íris entrou no time" })).toBeTruthy();
     expect(document.body.textContent).toContain("Já está em #eng. Mencione @iris numa conversa para começar.");
     expect(screen().getByRole("link", { name: "Ir para o #eng" })).toBeTruthy();

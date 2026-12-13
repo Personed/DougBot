@@ -4,7 +4,13 @@ import { APPROVAL_REASON_MAX, approveAllScope } from "@talos/client/lib/approval
 import { useApprovalDraftsState } from "@talos/client/lib/approval-draft";
 import { approvalAction, approvalRisk } from "@talos/client/lib/approval-kind";
 import { CODE_APPROVAL_TOOLS } from "@talos/client/lib/approval-lead";
-import { approvalCode, approvalReadsOnly, approvalValues } from "@talos/client/lib/approval-words";
+import {
+  approvalCode,
+  approvalFieldLabel,
+  approvalReadsOnly,
+  approvalValues,
+  publicationFacts,
+} from "@talos/client/lib/approval-words";
 import { fromServer, itemName } from "@talos/client/lib/connected";
 import { agentGrammar } from "@talos/client/lib/grammar";
 import { connectorName } from "@talos/client/lib/scopes";
@@ -131,10 +137,6 @@ export function ConnectorMark({ approval }: { approval: Approval }) {
 /** A value longer than this (a message, a command with its flags) takes a row of its own in the details, whole. */
 const LONG_VALUE = 80;
 
-/** The fields a request's values are labelled by in the reader's words (`approvals.fields`). */
-const FIELDS = ["type", "title", "client", "caption", "date", "channel"] as const;
-const isField = (key: string): key is (typeof FIELDS)[number] => (FIELDS as readonly string[]).includes(key);
-
 export function ExactAction({
   approval,
   max,
@@ -148,15 +150,19 @@ export function ExactAction({
   /** Without the connector line and "Só lê" (the review's facts say both). */
   bare?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const simple = simpleScreens(useOrg().org);
   if (approval.email) return <EmailLetter email={approval.email} full={!max} />;
   const full = max === undefined;
-  const label = (key: string) => {
-    const k = key.replace(/_id$/, "");
-    return isField(k) ? t(`approvals.fields.${k}`) : undefined;
+  const publication = publicationFacts(approval, i18n.language);
+  const label = (key: string) => approvalFieldLabel(t, key);
+  const display = (key: string, value: string) => {
+    if (key === "publish_at") return publication.when || value;
+    if (key === "type" && value === "image") return t("ux.approvalImage");
+    if (key === "type" && value === "video") return t("ux.approvalVideo");
+    return value;
   };
-  const opts = full ? { long: true, code: false, label, ids: !simple } : { max, code: false, label, ids: !simple };
+  const opts = { max, long: full, code: false, label, display, locale: i18n.language, ids: !simple };
   const omitted = without
     ? approvalValues(
         { ...approval, params: { [without]: approval.params?.[without] } },
@@ -164,6 +170,7 @@ export function ExactAction({
       )[0]?.[0]
     : undefined;
   const values = approvalValues(approval, opts).filter(([k]) => k !== omitted);
+  if (full && publication.when) values.push([t("ux.approvalOriginalTime"), publication.original]);
   const code = full ? approvalCode(approval) : [];
   const rows = CODE_APPROVAL_TOOLS.has(approval.tool)
     ? values.flatMap(([label, value]): [string, string][] =>

@@ -1031,3 +1031,18 @@ html:not([data-pointer]) .drive-folder:has(.drive-hit:focus-visible) {
 .drive-row[draggable="true"] {
   -webkit-user-drag: element;
 }
+
+.drive-history {
+  margin-block: var(--space-1) var(--space-2);
+  padding-inline: var(--space-3);
+  color: var(--muted);
+}
+.drive-history summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.drive-history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

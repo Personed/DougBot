@@ -133,7 +133,6 @@ export function BrowserHandoffCard({ handoff }: { handoff: BrowserHandoff }) {
         id={current.id}
         kind={onDesktop ? "desktop" : "browser"}
         // The dock's ×: the request canceled, the agent goes on without the person.
-        onDismiss={() => actions.cancel.mutateAsync(current.id)}
         agent={agent}
         runId={current.runId}
         label={groupLabel}

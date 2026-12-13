@@ -63,7 +63,7 @@ export function BotCard({
       <Tags tags={bot.tags} />
       <div className="mp-card__acts ac-acts">
         {bot.installed && bot.installedAgentId ? (
-          <Button asChild variant="primary" size="sm">
+          <Button asChild size="sm">
             <Link
               to="/org/$orgId/dm/agent/$agentId"
               params={{ orgId: org.id, agentId: bot.installedAgentId }}
@@ -75,7 +75,6 @@ export function BotCard({
         ) : (
           canImport && (
             <Button
-              variant="primary"
               size="sm"
               loading={importing}
               disabled={busy}

@@ -3,6 +3,7 @@ import {
   ApiError,
   useAgentProposal,
   useAiAccounts,
+  useAiStatus,
   useAllAgents,
   useBrainMachines,
   useCatalog,
@@ -20,7 +21,7 @@ import {
   useSettings,
   useSkills,
 } from "@talos/client";
-import { LEVELS, type Level, saveLevels, sharedLevel } from "@talos/client/lib/access-levels";
+import { LEVELS, type Level, sharedLevel } from "@talos/client/lib/access-levels";
 import { draftLevels, draftMailLevels } from "@talos/client/lib/action-cards";
 import {
   autonomyName,
@@ -78,6 +79,7 @@ import {
   ProviderLogo,
   prefersReducedMotion,
   randomAppearance,
+  SearchField,
   Segmented,
   SettingNote,
   SettingRow,
@@ -134,13 +136,13 @@ import {
   freeHandle,
   handleForName,
   handleProblem,
+  matchesAgentTemplate,
   NEW_AGENT_STEPS,
   type NewAgentStep,
   PERSONAL_SKIPPED_STEPS,
   PERSONAL_STARTERS,
   type PersonalStarter,
   presetChannels,
-  presetLevels,
   ROLE_GROUPS,
   ROLE_PRESETS,
   type RoleGroupId,
@@ -149,6 +151,7 @@ import {
   savePart,
   stepAfter,
   stepErrors,
+  suggestedConnectorLevel,
   takenHandles,
 } from "@/lib/new-agent";
 import { proposedRoutineWhen } from "@/lib/recurrence";
@@ -198,6 +201,7 @@ interface Created {
   agent: Agent;
   look: AgentFullLook;
   channels: { id: string; name: string }[];
+  awaitingAi: boolean;
 }
 
 /** The steps as filled in, kept while a sign-in on another site reloads the app (`flowReturn`). */
@@ -340,7 +344,10 @@ function NewAgentFlow({
   const create = useCreateAgent(org.id);
   const deny = useDenyAgentProposal(org.id);
   const connected = useConnectedById();
-  const connectedList = useMemo(() => [...connected.values()], [connected]);
+  const connectedList = useMemo(
+    () => [...connected.values()].filter((item) => !item.ownerUserId || item.ownerUserId === me.user.id),
+    [connected, me.user.id],
+  );
   const mail = useMailAccounts(org.id);
   // Mailboxes (ADR 0038) start without access: email is always granted on purpose.
   // Only my own: only who connected a mailbox gives an agent access to it (ADR 0038).
@@ -370,6 +377,8 @@ function NewAgentFlow({
   const [reached, setReached] = useState(was?.reached ?? (draft ? review : 0));
   const [tried, setTried] = useState<Set<NewAgentStep>>(new Set());
   const [created, setCreated] = useState<Created | null>(null);
+  const [roleQuery, setRoleQuery] = useState("");
+  const matchesTemplate = (...labels: string[]) => matchesAgentTemplate(roleQuery, labels);
   const [previewOpen, setPreviewOpen] = useState(false);
   // Bringing agents from another app, in place of the role cards (the same flow as Configurações → Importar).
   const [importing, setImporting] = useState(false);
@@ -536,14 +545,19 @@ function NewAgentFlow({
     if (library.data && skillIds === null)
       setSkillIds(new Set(library.data.filter((s) => s.defaultForNewAgents).map((s) => s.id)));
   }, [library.data, skillIds]);
+  const [bulkLevel, setBulkLevel] = useState<"none" | "read" | null>(null);
+  const levelsFor = (pick: { role?: RoleId | null; starter?: string | null }) =>
+    Object.fromEntries(connectedList.map((item) => [item.id, suggestedConnectorLevel(pick, item)]));
+
   useEffect(() => {
     if (!managesAgents) return;
     setLevels((prev) => {
       const missing = connectedList.filter((i) => prev[i.id] === undefined);
       if (missing.length === 0) return prev;
-      return { ...prev, ...presetLevels(role ?? "custom", missing, personal) };
+      const defaults = missing.map((item) => [item.id, bulkLevel ?? suggestedConnectorLevel({ role, starter }, item)]);
+      return { ...prev, ...Object.fromEntries(defaults) };
     });
-  }, [connectedList, role, managesAgents, personal]);
+  }, [connectedList, role, starter, managesAgents, bulkLevel]);
 
   // Before a sign-in on another site may reload the app. A proposal's review is not kept: its card still holds it.
   const keepForReturn = () => {
@@ -765,6 +779,11 @@ function NewAgentFlow({
       credentialId: key !== DEFAULT_KEY ? key : null,
       monthlyBudgetUsd: amount,
       appearance: look,
+      ...(managesAgents
+        ? {
+            connectorLevels: Object.fromEntries(connectedList.map((item) => [item.id, levels[item.id] ?? "none"])),
+          }
+        : {}),
       ...(from ? { proposal: from.messageId } : {}),
       ...(autonomy ? { autonomy } : {}),
     });
@@ -816,14 +835,6 @@ function NewAgentFlow({
       ))
         ? joined
         : [];
-    // New agents start with the built-in defaults; the chosen connector levels go on top, in one
-    // write that reads the agent's grants first (nothing written afterwards replaces them).
-    const chosen = Object.fromEntries(
-      connectedList
-        .filter((item) => (levels[item.id] ?? "none") !== "none")
-        .map((item) => [`connector:${item.id}`, levels[item.id] as Level]),
-    );
-    if (Object.keys(chosen).length > 0) await savePart(failures, () => saveLevels(api, org.id, agent.id, chosen));
     // Mailboxes: the chosen level with the default rules (every send asks); rules are set on the agent page.
     for (const account of grantedMail) {
       await savePart(failures, () =>
@@ -850,6 +861,7 @@ function NewAgentFlow({
       agent,
       look,
       channels: inChannels.map((c) => ({ id: c.id, name: c.name })),
+      awaitingAi: connectAfter || signIn || Boolean(connectPlan),
     });
     mood.react("happy", 2200);
     scrollTop();
@@ -865,7 +877,7 @@ function NewAgentFlow({
     if (held) return;
     if (plan && signIn) connect?.open({ agentId: agent.id, plan: planOfKind(plan.kind) });
     if (connectPlan) connect?.open({ agentId: agent.id, plan: connectPlan });
-    if (connectAfter) connect?.open({ agentId: agent.id, agentIds: [agent.id] });
+    if (connectAfter && onClose) connect?.open({ agentId: agent.id, agentIds: [agent.id] });
   };
   const next = () => {
     if (created || create.isPending || importing) return;
@@ -905,7 +917,9 @@ function NewAgentFlow({
     setHandleTouched(false);
     setLook(BLANK_LOOK);
     setInstructions("");
-    setLevels(presetLevels("custom", connectedList, personal));
+    setBulkLevel(null);
+    setLevels(levelsFor({}));
+    setMailLevels({});
     setSkillIds(library.data ? new Set(library.data.filter((s) => s.defaultForNewAgents).map((s) => s.id)) : null);
     setChannelIds(new Set(asked));
     setOwner(me.user.id);
@@ -972,7 +986,10 @@ function NewAgentFlow({
     setHandleTouched(false);
     setLook({ ...preset.look });
     setInstructions(t(`newAgent.roles.${id}.instructions`));
-    if (managesAgents) setLevels(presetLevels(id, connectedList, personal));
+    if (managesAgents) {
+      setBulkLevel(null);
+      setLevels(levelsFor({ role: id }));
+    }
     setChannelIds(new Set([...asked, ...presetChannels(id, myChannels)]));
     startWith(startOf(ownerId));
     setAiPicked(false);
@@ -994,7 +1011,10 @@ function NewAgentFlow({
     setHandleTouched(false);
     setLook({ ...s.look });
     setInstructions(t(`teamTemplates.agents.${s.id}.line`));
-    if (managesAgents) setLevels(presetLevels("custom", connectedList, personal));
+    if (managesAgents) {
+      setBulkLevel(null);
+      setLevels(levelsFor({ starter: s.id }));
+    }
     setChannelIds(new Set(asked));
     startWith(startOf(ownerId));
     setAiPicked(false);
@@ -1110,6 +1130,15 @@ function NewAgentFlow({
       return (
         <>
           {head(t("newAgent.steps.role.title"), t("newAgent.steps.role.lead"))}
+          <SearchField
+            type="search"
+            value={roleQuery}
+            onChange={(event) => setRoleQuery(event.target.value)}
+            onClear={() => setRoleQuery("")}
+            clearLabel={t("filters.clearSearch")}
+            aria-label={t("ux.agentTemplateSearch")}
+            placeholder={t("ux.agentTemplateSearch")}
+          />
           {/* biome-ignore lint/a11y/useSemanticElements: pressable cards, not a native fieldset */}
           <div className="newag__role-groups" role="group" aria-label={t("newAgent.steps.role.name")}>
             <div className="newag__scratch">
@@ -1169,86 +1198,100 @@ function NewAgentFlow({
                   </h2>
                 </div>
                 <div className="newag__roles">
-                  {PERSONAL_STARTERS.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      className="newag__role"
-                      aria-pressed={starter === s.id}
-                      onClick={() => pickStarter(s)}
-                    >
-                      <span className="newag__check" aria-hidden="true">
-                        <Icon name="check" size={14} />
-                      </span>
-                      {/* Its name on top and what it does under it, as an agent shows everywhere: a role in a
-                          sentence ("Agenda e lembretes") is too long for the cards' big title. */}
-                      {roleHead(
-                        <AgentAvatar name={s.name} appearance={s.look} size="lg" className="newag__role-agent" />,
-                        s.name,
-                        t(`teamTemplates.agents.${s.id}.role`),
-                      )}
-                      <span className="newag__role-desc">{t(`teamTemplates.agents.${s.id}.line`)}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-            {(personal ? [] : ROLE_GROUPS).map((group) => (
-              <section key={group.id} className="newag__section" aria-labelledby={`ag-roles-${group.id}`}>
-                <div className="newag__sect">
-                  <h2 id={`ag-roles-${group.id}`}>
-                    <Icon name={GROUP_ICON[group.id]} />
-                    {t(`newAgent.roleGroups.${group.id}`)}
-                  </h2>
-                </div>
-                <div className="newag__roles">
-                  {group.roles.map((id) => {
-                    const preset = ROLE_PRESETS[id];
-                    const kit = managesAgents
-                      ? connectedList.filter((i) => i.def && (preset.levels[i.def.id] ?? "none") !== "none")
-                      : [];
-                    const room = presetChannels(id, myChannels)
-                      .map((cid) => myChannels.find((c) => c.id === cid)?.name)
-                      .filter(Boolean)[0];
-                    return (
+                  {PERSONAL_STARTERS.filter((s) => matchesTemplate(s.name, t(`teamTemplates.agents.${s.id}.role`))).map(
+                    (s) => (
                       <button
-                        key={id}
+                        key={s.id}
                         type="button"
                         className="newag__role"
-                        aria-pressed={role === id}
-                        onClick={() => pickRole(id)}
+                        aria-pressed={starter === s.id}
+                        onClick={() => pickStarter(s)}
                       >
                         <span className="newag__check" aria-hidden="true">
                           <Icon name="check" size={14} />
                         </span>
+                        {/* Its name on top and what it does under it, as an agent shows everywhere: a role in a
+                          sentence ("Agenda e lembretes") is too long for the cards' big title. */}
                         {roleHead(
-                          <AgentAvatar
-                            name={t(`newAgent.roles.${id}.agent`)}
-                            appearance={preset.look}
-                            size="lg"
-                            className="newag__role-agent"
-                          />,
-                          t(`newAgent.roles.${id}.name`),
-                          t("newAgent.startsAs", { name: t(`newAgent.roles.${id}.agent`) }),
+                          <AgentAvatar name={s.name} appearance={s.look} size="lg" className="newag__role-agent" />,
+                          s.name,
+                          t(`teamTemplates.agents.${s.id}.role`),
                         )}
-                        <span className="newag__role-desc">{t(`newAgent.roles.${id}.desc`)}</span>
-                        {(kit.length > 0 || room) && (
-                          <span className="newag__chips">
-                            {kit.slice(0, 3).map((i) => (
-                              <span key={i.id} className="ac-chip">
-                                <ConnectorIcon def={i.def} image={i.image} label={itemName(t, i)} />
-                                {itemName(t, i)}
-                              </span>
-                            ))}
-                            {room && chip("channel", room)}
-                          </span>
-                        )}
+                        <span className="newag__role-desc">{t(`teamTemplates.agents.${s.id}.line`)}</span>
                       </button>
-                    );
-                  })}
+                    ),
+                  )}
                 </div>
               </section>
-            ))}
+            )}
+            {(personal ? [] : ROLE_GROUPS)
+              .map((group) => ({
+                ...group,
+                roles: group.roles.filter((id) =>
+                  matchesTemplate(
+                    t(`newAgent.roles.${id}.name`),
+                    t(`newAgent.roles.${id}.agent`),
+                    t(`newAgent.roles.${id}.desc`),
+                  ),
+                ),
+              }))
+              .filter((group) => group.roles.length > 0)
+              .map((group) => (
+                <section key={group.id} className="newag__section" aria-labelledby={`ag-roles-${group.id}`}>
+                  <div className="newag__sect">
+                    <h2 id={`ag-roles-${group.id}`}>
+                      <Icon name={GROUP_ICON[group.id]} />
+                      {t(`newAgent.roleGroups.${group.id}`)}
+                    </h2>
+                  </div>
+                  <div className="newag__roles">
+                    {group.roles.map((id) => {
+                      const preset = ROLE_PRESETS[id];
+                      const kit = managesAgents
+                        ? connectedList.filter((i) => i.def && (preset.levels[i.def.id] ?? "none") !== "none")
+                        : [];
+                      const room = presetChannels(id, myChannels)
+                        .map((cid) => myChannels.find((c) => c.id === cid)?.name)
+                        .filter(Boolean)[0];
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className="newag__role"
+                          aria-pressed={role === id}
+                          onClick={() => pickRole(id)}
+                        >
+                          <span className="newag__check" aria-hidden="true">
+                            <Icon name="check" size={14} />
+                          </span>
+                          {roleHead(
+                            <AgentAvatar
+                              name={t(`newAgent.roles.${id}.agent`)}
+                              appearance={preset.look}
+                              size="lg"
+                              className="newag__role-agent"
+                            />,
+                            t(`newAgent.roles.${id}.name`),
+                            t("newAgent.startsAs", { name: t(`newAgent.roles.${id}.agent`) }),
+                          )}
+                          <span className="newag__role-desc">{t(`newAgent.roles.${id}.desc`)}</span>
+                          {(kit.length > 0 || room) && (
+                            <span className="newag__chips">
+                              {kit.slice(0, 3).map((i) => (
+                                <span key={i.id} className="ac-chip">
+                                  <ConnectorIcon def={i.def} image={i.image} label={itemName(t, i)} />
+                                  {itemName(t, i)}
+                                </span>
+                              ))}
+                              {room && chip("channel", room)}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
           </div>
           {errorLine(errorOf("role"))}
         </>
@@ -1407,7 +1450,7 @@ function NewAgentFlow({
             <>
               <div className="newag__list-head">
                 <span className="small muted ac-hintline">
-                  <span>{t("newAgent.connectedCount", { count: connectedList.length + mailboxes.length })}</span>
+                  <span>{t("ux.agentAccessReview")}</span>
                   {accessHint}
                 </span>
                 {managesAgents && (
@@ -1423,13 +1466,10 @@ function NewAgentFlow({
                         ]) ?? "custom"
                       }
                       onValueChange={(l) => {
-                        if (l === "none") {
-                          setLevels(presetLevels("custom", connectedList, personal));
-                          setMailLevels({});
-                        } else if (l === "read") {
-                          setLevels(Object.fromEntries(connectedList.map((i) => [i.id, "read" as Level])));
-                          setMailLevels(Object.fromEntries(mailboxes.map((a) => [a.id, "read" as Level])));
-                        }
+                        if (l !== "none" && l !== "read") return;
+                        setBulkLevel(l);
+                        setLevels(Object.fromEntries(connectedList.map((i) => [i.id, l])));
+                        setMailLevels(Object.fromEntries(mailboxes.map((a) => [a.id, l])));
                       }}
                       options={[
                         { value: "none", label: t("access.level.none") },
@@ -2303,7 +2343,11 @@ function CreatedMoment({
   const text = useRef<HTMLDivElement>(null);
   const born = useRef<HTMLSpanElement>(null);
   const { agent, channels } = created;
-  const first = channels[0];
+  const connect = useConnectAi();
+  const ai = useAiStatus(org.id);
+  const state = ai.data?.agents.find((entry) => entry.agentId === agent.id)?.state;
+  const ready = state === "ready";
+  const needsAi = state === "no_ai" || (!state && created.awaitingAi);
   const names = joinNames(
     channels.map((c) => `#${c.name}`),
     t,
@@ -2329,16 +2373,36 @@ function CreatedMoment({
             ? t("newAgent.createdText", { channels: names, handle: agent.handle })
             : t(modeKey(org, "newAgent.createdTextNoChannels"), { name: agent.name, handle: agent.handle })}
         </p>
+        <p role="status" className="newag__born-lead">
+          {t(ready ? "ux.agentReady" : needsAi ? "ux.agentNeedsAi" : "ux.agentWaitingAi")}
+        </p>
         <div className="newag__born-actions">
-          {first && (
+          {ready ? (
             <Button asChild variant="primary" className="newag__on-sky">
-              <Link to="/org/$orgId/c/$channelId" params={{ orgId: org.id, channelId: first.id }}>
-                {t("newAgent.goTo", { channel: first.name })}
-                <Icon name="arrowRight" size={16} />
+              <Link to="/org/$orgId/dm/agent/$agentId" params={{ orgId: org.id, agentId: agent.id }}>
+                {t("ux.agentTestMessage")}
+              </Link>
+            </Button>
+          ) : (
+            needsAi &&
+            connect && (
+              <Button
+                variant="primary"
+                className="newag__on-sky"
+                onClick={() => connect.open({ agentId: agent.id, agentIds: [agent.id] })}
+              >
+                {t("noAi.banner.orgAction")}
+              </Button>
+            )
+          )}
+          {channels[0] && (
+            <Button asChild className="newag__on-sky">
+              <Link to="/org/$orgId/c/$channelId" params={{ orgId: org.id, channelId: channels[0].id }}>
+                {t("newAgent.goTo", { channel: channels[0].name })}
               </Link>
             </Button>
           )}
-          <Button asChild variant={first ? "default" : "primary"} className="newag__on-sky">
+          <Button asChild className="newag__on-sky">
             <Link to="/org/$orgId/agents/$agentId" params={{ orgId: org.id, agentId: agent.id }}>
               {t("newAgent.openProfile")}
             </Link>

@@ -3544,7 +3544,7 @@ function ChannelView({
                               </p>
                             ) : (
                               <>
-                                <AskDock registry={askRegistry} asks={pendingAsks} onSee={seeAsk} onShown={setDocked} />
+                                <AskDock registry={askRegistry} asks={asksOutAll} onSee={seeAsk} onShown={setDocked} />
                                 <ChannelComposerDock
                                   bridgeRef={draftBridgeRef}
                                   userId={me.user.id}

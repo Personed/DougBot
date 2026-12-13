@@ -730,7 +730,7 @@ describe("Issue detail", () => {
     expect(dialog.className).toContain("ac-details--side");
     expect(within(dialog).getByRole("heading", { name: "Conversa da tarefa" })).toBeTruthy();
     // The chat's composer, never locked while sending; the message shows in the panel, oldest first.
-    const box = within(dialog).getByRole("combobox", { name: "Comentar na tarefa · use @ para chamar um agente" });
+    const box = within(dialog).getByRole("textbox", { name: "Comentar na tarefa · use @ para chamar um agente" });
     await type(box, "Começo amanhã.");
     await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
     await settle(5);
@@ -908,7 +908,7 @@ describe("Rotinas", () => {
 
   test("Nova rotina: natural-language schedule is parsed before creating", async () => {
     await go("routines");
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     expect(dialog.textContent).toContain("Toda semana, seg, às 09:00");
@@ -938,7 +938,7 @@ describe("Rotinas", () => {
 
   test("Nova rotina: a template from one search fills the form, and all of it stays editable", async () => {
     const { api } = await go("routines");
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     const select = within(dialog).getByRole("combobox", { name: "Começar de um modelo" });
@@ -976,7 +976,7 @@ describe("Rotinas", () => {
 
   test("Nova rotina: a template's app says so once picked, with a way to connect one not connected", async () => {
     await go("routines");
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     await pick(within(dialog).getByRole("combobox", { name: "Começar de um modelo" }), /Vigiar erros novos/);
@@ -1003,7 +1003,7 @@ describe("Rotinas", () => {
 
   test("Nova rotina: a template never writes over the person's words unasked", async () => {
     await go("routines");
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     const what = within(dialog).getByLabelText("O que fazer") as HTMLTextAreaElement;
@@ -1031,7 +1031,7 @@ describe("Rotinas", () => {
 
   test("Nova rotina: a template's part in brackets holds the routine back, and says so", async () => {
     const { api } = await go("routines");
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     await pick(within(dialog).getByRole("combobox", { name: "Começar de um modelo" }), /Vigiar uma página/);
@@ -1048,7 +1048,7 @@ describe("Rotinas", () => {
 
   test("Nova rotina: the search finds templates by words of their instructions, without accents", async () => {
     await go("routines");
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     const select = within(dialog).getByRole("combobox", { name: "Começar de um modelo" });
@@ -1071,7 +1071,7 @@ describe("Rotinas", () => {
 
   test("Nova rotina: the templates work from the keyboard alone, and Esc leaves the form open", async () => {
     await go("routines");
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     const select = within(dialog).getByRole("combobox", { name: "Começar de um modelo" });
@@ -1097,7 +1097,7 @@ describe("Rotinas", () => {
 
   test("an event-driven routine", async () => {
     await go("routines");
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await click(within(dialog).getByRole("radio", { name: "Evento" }));
     // Where events come from: the Event field's ⓘ, which also describes the select.
@@ -1128,7 +1128,7 @@ describe("Calendário", () => {
     const monday = mondayOf(new Date());
     await api.issues.create(ORG_ID, { title: "Fechar a release", dueDate: toYmd(monday) });
     await go("calendar", api);
-    expect(screen().getByRole("heading", { level: 1, name: "Calendário" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1, name: "Agenda" })).toBeTruthy();
     expect(document.querySelectorAll(".cal-week__col")).toHaveLength(7);
     expect(screen().getByRole("button", { name: "Daily de produto, 10:00–11:00" })).toBeTruthy();
     expect(screen().getAllByRole("button", { name: "Rotina Erros do Sentry do dia, 18:00" })).toHaveLength(5);

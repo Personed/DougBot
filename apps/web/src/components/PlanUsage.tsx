@@ -31,7 +31,7 @@ import {
 } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Fragment, useEffect, useId, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AccountActions } from "@/components/ai/AiAccounts";
@@ -100,7 +100,7 @@ export function AccountHead({ account, extra }: { account: PlanAccountInfo; extr
  * Configurações › IA e uso, "Contas": every plan account of the workspace as one row that opens. The API per agent is
  * `ApiCard`, its own card, only where the workspace bills per use.
  */
-export function PlanUsageCards() {
+export function PlanUsageCards({ focusAccountId }: { focusAccountId?: string } = {}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const api = useApi();
@@ -174,6 +174,7 @@ export function PlanUsageCards() {
             <AccountRow
               key={a.key}
               account={a}
+              focused={a.accountId === focusAccountId && Boolean(focusAccountId)}
               money={money}
               computer={several ? computerNameOf(t, org.name, a.machineName, isPersonal(org)) : null}
             />
@@ -194,10 +195,12 @@ export function PlanUsageCards() {
  */
 function AccountRow({
   account,
+  focused,
   money,
   computer,
 }: {
   account: PlanAccountUsage;
+  focused: boolean;
   money: boolean;
   computer: string | null;
 }) {
@@ -209,6 +212,14 @@ function AccountRow({
   const [open, setOpen] = useState(line != null && line.state !== "ok");
   // What the row holds leaves the page once it has closed, so a closed list of many accounts stays light.
   const [held, setHeld] = useState(open);
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focused) return;
+    setHeld(true);
+    setOpen(true);
+    row.current?.scrollIntoView?.({ block: "nearest" });
+    row.current?.focus({ preventScroll: true });
+  }, [focused]);
   const body = useId();
   const shares = accountShares(account);
   const window = shares.window ? text.short(shares.window) : null;
@@ -228,7 +239,7 @@ function AccountRow({
   const owner = facts.length > 0;
   const chips = Boolean(account.plan) || Boolean(account.signedOut);
   return (
-    <div className="plan-row" data-open={open || undefined}>
+    <div ref={row} tabIndex={focused ? -1 : undefined} className="plan-row" data-open={open || undefined}>
       <button
         type="button"
         // The kit's line of a row that opens under it: the row's room is above the line and below what it unfolds.

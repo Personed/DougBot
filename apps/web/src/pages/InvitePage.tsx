@@ -40,6 +40,7 @@ import { rememberSignIn, SocialButtons, useSocialProviders } from "@/components/
 import { useNow } from "@/hooks/useNow";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { TYPED_VALUES } from "@/i18n";
+import { copyText } from "@/lib/context-menu";
 import { inDesktopApp } from "@/lib/desktop";
 import { useHumanCheck } from "@/lib/human-check";
 import { lookOf } from "@/lib/look";
@@ -869,6 +870,28 @@ function EmailInvitation({
 }
 
 /** Closed (a link turned off or run out, a paused or deleting workspace): only that, and whom to ask (ADR 0068). */
+function InviteRecovery({ copy = true }: { copy?: boolean }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      {copy && (
+        <Button size="lg" block onClick={() => void copyText(t("ux.inviteRequest"), () => setCopied(true))}>
+          {t("ux.inviteCopy")}
+        </Button>
+      )}
+      {copied && (
+        <p role="status" className="auth__fine">
+          {t("ux.inviteCopied")}
+        </p>
+      )}
+      <Button asChild variant="link" size="lg" block>
+        <Link to="/login">{t("ux.inviteBack")}</Link>
+      </Button>
+    </>
+  );
+}
+
 function ClosedInvitation({ preview }: { preview: InvitationPreview }) {
   const { t } = useTranslation();
   return (
@@ -878,7 +901,9 @@ function ClosedInvitation({ preview }: { preview: InvitationPreview }) {
       title={t("invite.ask.closedTitle")}
       lead={t("invite.ask.closedText")}
       step="closed"
-    />
+    >
+      <InviteRecovery />
+    </InviteScreen>
   );
 }
 
@@ -893,7 +918,9 @@ function FullLink({ preview }: { preview: InvitationPreview }) {
       title={t("invite.ask.fullTitle")}
       lead={by ? t("invite.ask.fullLead", { name: by }) : t("invite.ask.fullLeadNoName")}
       step="link-full"
-    />
+    >
+      <InviteRecovery />
+    </InviteScreen>
   );
 }
 
@@ -931,7 +958,12 @@ function GoneInvitation({ token }: { token: string }) {
   if (state.isPending) return <Loading />;
   if (state.isError) return <LoadFailed retrying={state.isFetching} retry={() => void state.refetch()} />;
   const dead = state.data;
-  if (!dead) return <InviteScreen title={t("invite.goneTitle")} lead={t("invite.goneLead")} step="gone" />;
+  if (!dead)
+    return (
+      <InviteScreen title={t("invite.goneTitle")} lead={t("invite.goneLead")} step="gone">
+        <InviteRecovery />
+      </InviteScreen>
+    );
   const date = formatShortDate(i18n.language, dead.at);
 
   if (dead.state === "accepted") {
@@ -1001,6 +1033,7 @@ function GoneInvitation({ token }: { token: string }) {
           {asked && <p className="auth__fine">{t("invite.expiredComes")}</p>}
         </>
       )}
+      <InviteRecovery copy={!emails || error !== null} />
     </InviteScreen>
   );
 }

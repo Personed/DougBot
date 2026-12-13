@@ -223,7 +223,7 @@ describe.each(["panel", "page"] as const)("%s", (surface) => {
   test("@ada in a thread: her row at once, there and not beside it, one row once the server says", async () => {
     const state = seedState();
     const { socket, view } = await open(surface, state);
-    const box = within(view).getByRole("combobox", { name: /Responder na thread/ });
+    const box = within(view).getByRole("textbox", { name: /Responder na thread/ });
     await act(async () => fireEvent.change(box, { target: { value: "@ada olha aqui" } }));
     await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
     await settle(3);

@@ -5455,7 +5455,10 @@ export function useSetIssuesView(orgId: string) {
   return (change: IssuesViewChange | null) => {
     void qc.cancelQueries({ queryKey: key });
     const now = qc.getQueryData<IssuesView>(key) ?? ISSUES_VIEW_DEFAULT;
-    const next = withIssuesView(change ? now : ISSUES_VIEW_DEFAULT, change ?? {});
+    const next = withIssuesView(change ? now : ISSUES_VIEW_DEFAULT, {
+      ...change,
+      layoutExplicit: change ? change.layout !== undefined || now.layoutExplicit === true : false,
+    });
     qc.setQueryData(key, next);
     save.mutate(next);
   };

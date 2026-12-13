@@ -106,9 +106,9 @@ describe("Decisões (docs/adr/doug-0055-redesign-vidro.md §9)", () => {
     // One count everywhere: Tudo says what the sidebar's Decisões says.
     expect(tudo().textContent).toBe(`Tudo · ${sidebarCount()}`);
 
-    await click(chip("Aprovar"));
+    await click(chip("Autorizações"));
     expect(rows().map((r) => r.dataset.n)).toEqual(["n-ap"]);
-    await click(chip("Conectar"));
+    await click(chip("Conexões"));
     expect(rows().map((r) => r.dataset.n)).toEqual(["n-secret"]);
     await click(chip("Gastos"));
     expect(rows().map((r) => r.dataset.n)).toEqual(["n-budget"]);
@@ -121,20 +121,23 @@ describe("Decisões (docs/adr/doug-0055-redesign-vidro.md §9)", () => {
     await act(async () => fireEvent.change(search, { target: { value: "nada disso" } }));
     await settle(2);
     expect(rows()).toHaveLength(0);
-    expect(document.querySelector(".nt")?.textContent).toContain("Nada aqui.");
+    expect(document.querySelector(".nt")?.textContent).toContain("Nenhuma decisão em Tudo corresponde à busca.");
     await click(screen().getByRole("button", { name: "Mostrar tudo" }));
     expect(rows()).toHaveLength(4);
   });
 
-  test("an approval's row: the post's picture, who · where · when, and Aprovar decides it as the card's own", async () => {
+  test("the publication shows its picture and opens for review before approval", async () => {
     const { state: s } = await go();
     const row = document.querySelector<HTMLElement>('[data-n="n-ap"]') as HTMLElement;
     const img = row.querySelector(".dc-row__lead img") as HTMLImageElement;
     expect(img.getAttribute("src")).toContain(PICTURE);
     expect(row.querySelector(".dc-row__meta")?.textContent).toMatch(/^Ada · eng · /);
     const approve = row.querySelector(".dc-row__act button") as HTMLButtonElement;
-    expect(approve.classList.contains("ac-btn--primary")).toBe(true);
+    expect(approve.textContent).toContain("Revisar publicação");
     await click(approve);
+    expect(s.calls.some((c) => c.method === "approvals.approve")).toBe(false);
+    const detail = row.querySelector(".dc-item__card") as HTMLElement;
+    await click(within(detail).getByRole("button", { name: /^Aprovar/ }));
     expect(s.calls.some((c) => c.method === "approvals.approve" && c.args[1] === "ap-merge")).toBe(true);
   });
 
@@ -273,7 +276,7 @@ describe("Decisões (docs/adr/doug-0055-redesign-vidro.md §9)", () => {
     expect(within(section).queryByRole("button", { name: "Criar rotina" })).toBeNull();
   });
 
-  test("the chips are the mock's four and the head ends on the search; what was decided is in Ferramentas › Mais", async () => {
+  test("the chips name each queue and the head ends on the search; what was decided is in Ferramentas › Mais", async () => {
     const { router } = await go();
     const chips = screen().getByRole("group", { name: "Mostrar" });
     expect(within(chips).queryAllByRole("link")).toHaveLength(0);
@@ -281,7 +284,7 @@ describe("Decisões (docs/adr/doug-0055-redesign-vidro.md §9)", () => {
       within(chips)
         .getAllByRole("button")
         .map((b) => b.textContent),
-    ).toEqual([tudo().textContent, "Aprovar", "Conectar", "Gastos"]);
+    ).toEqual([tudo().textContent, "Autorizações", "Conexões", "Propostas", "Gastos"]);
     // Nothing after the search and nothing under the cards (the mock).
     expect(document.querySelector(".dc-head__end")?.querySelectorAll("button").length).toBe(
       document.querySelector(".dc-search")?.querySelectorAll("button").length,

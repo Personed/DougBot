@@ -324,7 +324,7 @@ describe("⌘K palette", () => {
     const { router } = await renderApp(`/org/${ORG_ID}/issues`, { api: createFakeApi(seedState()) });
     await settle(6);
     await press();
-    const input = screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" });
+    const input = screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" });
     await type(input, "apps conectados");
     const list = screen().getByRole("listbox", { name: "Resultados" });
     expect(within(list).getAllByRole("option")[0]?.textContent).toContain("Apps conectados");
@@ -337,19 +337,15 @@ describe("⌘K palette", () => {
     const { router } = await renderApp(`/org/${ORG_ID}/issues`, { api: createFakeApi(seedState()) });
     await settle(6);
     await press();
-    const input = screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" });
+    const input = screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" });
     await type(input, "Ada, resume a semana");
-    // The agent named is asked by Enter; searching for the words comes after it.
-    const options = within(screen().getByRole("listbox", { name: "Resultados" })).getAllByRole("option");
-    expect(options.map((o) => o.querySelector(".ac-palette__label")?.textContent?.includes("Buscar"))).toEqual([
-      false,
-      true,
-    ]);
-    expect(options[0]?.getAttribute("aria-selected")).toBe("true");
-    await act(async () => fireEvent.keyDown(input, { key: "Enter" }));
+    const options = within(screen().getByRole("listbox", { name: "Resultados" }));
+    expect(options.getByRole("option", { name: /^Buscar .*Mensagens/ }).getAttribute("aria-selected")).toBe("true");
+    const draft = options.getByRole("option", { name: /Abrir rascunho para Ada/ });
+    await act(async () => fireEvent.click(draft));
     await settle(8);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${ADA_ID}`);
-    const composer = screen().getByRole("combobox", { name: "Mensagem para Ada" }) as HTMLTextAreaElement;
+    const composer = screen().getByRole("textbox", { name: "Mensagem para Ada" }) as HTMLTextAreaElement;
     expect(composer.value).toBe("resume a semana");
   });
 });
@@ -358,7 +354,7 @@ describe("composer in a DM", () => {
   test("no chip for the DM's agent, nor for one the draft calls; '/' commands insert a ready request", async () => {
     await renderApp(`/org/${ORG_ID}/dm/agent/${ADA_ID}`, { api: createFakeApi(seedState()) });
     await settle(8);
-    const composer = screen().getByRole("combobox", { name: "Mensagem para Ada" }) as HTMLTextAreaElement;
+    const composer = screen().getByRole("textbox", { name: "Mensagem para Ada" }) as HTMLTextAreaElement;
     const card = composer.closest(".ac-composer") as HTMLElement;
     expect(card.querySelector(".ac-composer__pills")).toBeNull();
     await type(composer, "@atlas olha isso");

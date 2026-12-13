@@ -490,7 +490,7 @@ describe("the invite dialog, one screen", () => {
     // ⌘K: "convidar" (or "invite") finds it, beside People › Convites; choosing it opens it.
     for (const words of ["convidar", "invite"]) {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
-      const palette = screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" });
+      const palette = screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" });
       await type(palette, words);
       const found = within(screen().getByRole("listbox", { name: "Resultados" }))
         .getAllByRole("option")
@@ -510,7 +510,7 @@ describe("the invite dialog, one screen", () => {
     await renderApp(`/org/${ORG_ID}/issues`, { api: createFakeApi(member) });
     await settle(6);
     await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
-    await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "convidar");
+    await type(screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" }), "convidar");
     expect(screen().queryByRole("option", { name: /Convidar pessoas/ })).toBeNull();
   });
 
@@ -1092,7 +1092,7 @@ describe("a newcomer's first #general", () => {
       "João",
     ]);
     await click(within(card).getByRole("button", { name: "Dizer oi no #general" }));
-    expect(document.activeElement === screen().getByRole("combobox", { name: "Mensagem para #general" })).toBe(true);
+    expect(document.activeElement === screen().getByRole("textbox", { name: "Mensagem para #general" })).toBe(true);
     await click(within(card).getByRole("button", { name: "Fechar" }));
     expect(welcome()).toBeNull();
     expect(localStorage.getItem(`agentes.arrival.closed.u-walter.${ORG_ID}`)).toBe("1");

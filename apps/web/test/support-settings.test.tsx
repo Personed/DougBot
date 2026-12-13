@@ -79,7 +79,7 @@ describe("Peça ajuda ao Doug", () => {
     await act(async () => fireEvent.click(ask));
     await settle(6);
     await settle(4);
-    const box = screen().getByRole("combobox", { name: /Mensagem/ }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: /Mensagem/ }) as HTMLTextAreaElement;
     expect(box.value).toContain("Doug, preciso de ajuda com o sistema");
     expect(box.value).toContain("na página /org/abc/settings/roles");
     expect(box.value).toContain("contact_support");

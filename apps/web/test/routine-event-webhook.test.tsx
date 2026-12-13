@@ -27,7 +27,7 @@ const pick = async (combobox: HTMLElement, option: RegExp) => {
 async function newRoutineForm(api: ApiClient) {
   const { services } = await renderApp(`/org/${ORG_ID}/routines`, { api });
   await settle(8);
-  await click(screen().getAllByRole("button", { name: "Nova tarefa que se repete" })[0] as HTMLElement);
+  await click(screen().getAllByRole("button", { name: "Nova rotina" })[0] as HTMLElement);
   await settle(4);
   const form = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
   await click(within(form).getByRole("radio", { name: "Evento" }));

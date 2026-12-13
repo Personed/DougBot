@@ -958,3 +958,14 @@ html:not([data-pointer]) .routine-row__title:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.routines__next,
+.routines__timeline {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+.routines__timeline summary {
+  cursor: pointer;
+}

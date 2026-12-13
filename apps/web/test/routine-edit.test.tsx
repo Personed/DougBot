@@ -107,7 +107,7 @@ describe("Rotinas: editar, duplicar, apagar", () => {
     );
     await click(within(page).getByRole("button", { name: "Fechar detalhes" }));
     await settle(3);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     await settle(3);
     const fresh = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     expect(shownText(fresh)).toContain("Só pede autorização antes de apagar, enviar ou pagar.");

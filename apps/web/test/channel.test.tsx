@@ -8,7 +8,12 @@ import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedState } fr
 import { fromHeader } from "./header-menu";
 import { openMoreMenu, renderApp, screen, settle } from "./render";
 
-afterEach(() => cleanup());
+let restoreObserver: (() => void) | undefined;
+afterEach(() => {
+  cleanup();
+  restoreObserver?.();
+  restoreObserver = undefined;
+});
 
 const open = async (state = seedState()) => {
   const r = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
@@ -22,7 +27,7 @@ const open = async (state = seedState()) => {
  * Every request card reads as out of view once it is observed (happy-dom's IntersectionObserver never answers), so
  * the activity bar speaks for it. Returns the undo.
  */
-function asksOutOfView() {
+function asksOutOfView(visible = false) {
   const native = globalThis.IntersectionObserver;
   globalThis.IntersectionObserver = class {
     answer: IntersectionObserverCallback;
@@ -31,7 +36,7 @@ function asksOutOfView() {
     }
     observe(target: Element) {
       if (target.matches("[data-ask-id]"))
-        this.answer([{ isIntersecting: false, target } as IntersectionObserverEntry], this as never);
+        this.answer([{ isIntersecting: visible, target } as IntersectionObserverEntry], this as never);
     }
     unobserve() {}
     disconnect() {}
@@ -76,7 +81,7 @@ describe("Grupo", () => {
 
   test("the composer posts with Enter and the message appears once (HTTP + event)", async () => {
     const { socket, state } = await open();
-    const box = screen().getByRole("combobox", { name: "Mensagem para #eng" });
+    const box = screen().getByRole("textbox", { name: "Mensagem para #eng" });
     expect(box.getAttribute("placeholder")).toBe("Fale com eng");
     await act(async () => fireEvent.change(box, { target: { value: "@atlas acompanha o deploy?" } }));
     await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
@@ -414,6 +419,7 @@ describe("Grupo", () => {
   });
 
   test("the request docked above the composer: ↑ from the empty box, a digit picks, Enter answers through the card, Esc goes back", async () => {
+    restoreObserver = asksOutOfView();
     const { state } = await open();
     await settle(2);
     const dock = document.querySelector(".ask-dock") as HTMLElement;
@@ -423,7 +429,7 @@ describe("Grupo", () => {
     const options = [...dock.querySelectorAll<HTMLButtonElement>(".ask-dock__option")];
     expect(options.map((o) => o.querySelector(".ac-btn__label")?.textContent)).toContain("Recusar");
     expect(options[0]?.querySelector(".ac-btn__kbd")?.textContent).toBe("1");
-    const box = screen().getByRole("combobox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
     box.focus();
     await act(async () => fireEvent.keyDown(box, { key: "ArrowUp" }));
     expect(document.activeElement).toBe(options[0] ?? null);
@@ -437,7 +443,8 @@ describe("Grupo", () => {
     expect(state.calls.some((c) => c.method === "approvals.approve")).toBe(true);
   });
 
-  test("the dock is one line with no keys line, and its × closes the request through the card: the agent goes on without it", async () => {
+  test("the dock × hides the reminder and leaves the request pending", async () => {
+    restoreObserver = asksOutOfView();
     const { state } = await open();
     await settle(2);
     const dock = document.querySelector(".ask-dock") as HTMLElement;
@@ -449,15 +456,12 @@ describe("Grupo", () => {
     await act(async () => fireEvent.click(close));
     expect(document.querySelector(".ask-dock")).toBeNull();
     await settle(4);
-    // An approval closed is refused with no reason.
-    expect(state.calls.find((c) => c.method === "approvals.refuse")?.args.slice(0, 3)).toEqual([
-      ORG_ID,
-      "ap-merge",
-      undefined,
-    ]);
+    expect(state.calls.some((c) => c.method === "approvals.refuse" || c.method === "approvals.approve")).toBe(false);
+    expect(state.approvals.find((a) => a.id === "ap-merge")?.status).toBe("pending");
   });
 
   test("the mouse resting on the docked request shows its card whole above the dock, answered from there", async () => {
+    restoreObserver = asksOutOfView();
     const { state } = await open();
     await settle(2);
     const dock = document.querySelector(".ask-dock") as HTMLElement;
@@ -481,6 +485,7 @@ describe("Grupo", () => {
   });
 
   test("a press in the peek that opens a field (a refusal's why) goes on in the card, in the conversation", async () => {
+    restoreObserver = asksOutOfView();
     await open();
     await settle(2);
     const dock = document.querySelector(".ask-dock") as HTMLElement;
@@ -498,7 +503,8 @@ describe("Grupo", () => {
     expect(card.classList.contains("rq--flash")).toBe(true);
   });
 
-  test("the peek's × closes the request as the dock's does: refused with no reason, the peek and the dock gone", async () => {
+  test("closing the peek returns to the reminder and keeps the request pending", async () => {
+    restoreObserver = asksOutOfView();
     const { state } = await open();
     await settle(2);
     const dock = document.querySelector(".ask-dock") as HTMLElement;
@@ -509,16 +515,13 @@ describe("Grupo", () => {
     const peek = dock.querySelector(".ask-peek") as HTMLElement;
     await act(async () => fireEvent.click(peek.querySelector(".ask-peek__close") as HTMLElement));
     expect(document.querySelector(".ask-peek")).toBeNull();
-    expect(document.querySelector(".ask-dock")).toBeNull();
-    await settle(4);
-    expect(state.calls.find((c) => c.method === "approvals.refuse")?.args.slice(0, 3)).toEqual([
-      ORG_ID,
-      "ap-merge",
-      undefined,
-    ]);
+    expect(document.querySelector(".ask-dock")).not.toBeNull();
+    expect(document.activeElement).toBe(dock.querySelector(".ask-dock__head") as HTMLElement);
+    expect(state.calls.some((c) => c.method === "approvals.refuse")).toBe(false);
   });
 
   test("the dock says what a decision is in plain words: the agent's first sentence of why, not the tool's title", async () => {
+    restoreObserver = asksOutOfView();
     const state = seedState();
     const merge = state.approvals.find((a) => a.id === "ap-merge");
     if (merge) merge.why = "Fazer o merge da mudança do WhatsApp de hoje. Os testes passaram e o revert desfaz.";
@@ -575,6 +578,18 @@ describe("Grupo", () => {
       status: string;
     }[];
     expect(list.find((a) => a.id === "ap-deploy")?.status).toBe("refused");
+  });
+
+  test("a request in view has exactly one set of decision actions", async () => {
+    restoreObserver = asksOutOfView(true);
+    await open();
+    await settle(2);
+    expect(document.querySelector(".ask-dock")).toBeNull();
+    expect(
+      within(screen().getByRole("group", { name: "Pedido de autorização" })).getAllByRole("button", {
+        name: "Aprovar merge",
+      }),
+    ).toHaveLength(1);
   });
 
   test("a request waiting for you out of view: the dock above the composer says it once, and 'Ver cartão' brings it back", async () => {
@@ -689,7 +704,7 @@ describe("Grupo", () => {
     await act(async () => fireEvent.click(screen().getByRole("button", { name: "Entrar no #eng" })));
     await settle(4);
     expect(state.calls.some((c) => c.method === "chat.join")).toBe(true);
-    expect(screen().getByRole("combobox", { name: "Mensagem para #eng" })).toBeTruthy();
+    expect(screen().getByRole("textbox", { name: "Mensagem para #eng" })).toBeTruthy();
   });
 
   test("channel details: agents and people in groups, no search on a short list", async () => {

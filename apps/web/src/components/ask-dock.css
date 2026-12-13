@@ -1,17 +1,12 @@
-/*
- * The request docked above the composer (AskDock), in one line: who asks and what (cut with "…", a press opens the
- * card), its options and ×. The composer's width, on the 4px grid: the kit's small buttons (28px) 8 from the edge (the kit's least), 12px
- * on the left, parts 8 apart. What it asks grows, so the line's end sits at the right with no auto margin; too narrow,
- * the options go under what it asks, starting their line, never the words onto two lines.
- */
+/* The reminder leads back to the original request. */
 .ask-dock {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  padding: 8px 8px 8px 12px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   border: 0;
   box-sizing: border-box;
   min-width: 0;
@@ -22,8 +17,9 @@
 .ask-dock__head {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  flex: 1 1 160px;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  flex: 1 1 12rem;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -40,18 +36,14 @@
 }
 .ask-dock__who {
   flex: none;
-  max-width: 40%;
+  max-width: 100%;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .ask-dock__what {
   flex: 1 1 auto;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .ask-dock__options {
   display: flex;
@@ -59,6 +51,9 @@
   gap: 8px;
   min-width: 0;
   max-width: 100%;
+}
+.ask-dock__options[hidden] {
+  display: none;
 }
 .ask-dock__option {
   max-width: 100%;
@@ -71,6 +66,16 @@
 }
 .ask-dock__close {
   flex: none;
+  align-self: start;
+}
+@media (max-width: 760px) {
+  .ask-dock__close {
+    order: 1;
+  }
+  .ask-dock__options {
+    order: 2;
+    flex-basis: 100%;
+  }
 }
 /*
  * The card whole over the dock while the mouse rests on the request (AskPeek): the kit's floating layer (`.ac-glass`,

@@ -19,7 +19,7 @@
 - `success` é neutro (alias de `ink`): o bronze é da identidade, então sucesso se diz pelo ícone de check e pela palavra. `danger` é vermelho e sempre acompanha uma palavra ou ícone.
 - Texto sobre fundo colorido usa o token `on-…` correspondente, nunca branco literal.
 
-**Forma.** Pessoas são círculos (`radius-full`). Agentes são o símbolo vivo: quadrado arredondado `radius-agent` (`30% 30% 30% 9%`), com **um canto vivo** no inferior esquerdo, degradê `agent2 → agent` e dois olhos que piscam, olham em volta (pensando) ou viram traço (escrevendo); ver `../refresh-2026-10.md`. O canto vivo é a assinatura do agente e só aparece em coisas de agente: avatar, botão "Pedir a …" e card de aprovação. Controles usam `radius-sm`; cards e menus `radius-md`; diálogos `radius-lg`.
+**Forma.** Use a geometria do componente e cantos iguais em cartões, campos e botões. Os avatares têm forma própria e preservam a cor do agente. Em controles de 32, 40 e 48 px, o raio acompanha a altura. Cápsulas ficam para rótulos e para as exceções documentadas do vidro.
 
 **Tipo.** Space Grotesk para títulos e para o wordmark; Geist para a interface (`body`, `small`, `label`, `meta`); JetBrains Mono (`code`) para código, logs, terminais, inline, blocos, diffs e comandos. `meta` para custo, tokens e modelo ao lado do horário, com algarismos tabulares. Não use mono para rótulos comuns, botões ou texto corrido de interface.
 

@@ -1265,6 +1265,37 @@ describe("what the team's paths never name nor hand out", () => {
     expect(held.map((g) => g.connectionId)).toContain(mine.id);
   });
 
+  test("an explicit initial connection level overrides personal workspace defaults", async () => {
+    const { mine } = await walterWithLinear();
+    const shared = await createApiKeyConnection(depsOf(f), f.owner.id, f.org.id, {
+      connector: "linear",
+      apiKey: "lin_api_FAKE_shared_1234",
+    });
+    const read = await createApiKeyConnection(depsOf(f), f.owner.id, f.org.id, {
+      connector: "linear",
+      apiKey: "lin_api_FAKE_shared_5678",
+    });
+    await updateOrgSettings(f.db, f.owner.id, f.org.id, { mode: "personal" });
+    const make = (handle: string, connectorLevels: Record<string, "none" | "read" | "write">) =>
+      createAgent(f.db, f.owner.id, f.org.id, { name: handle, handle, connectorLevels }, NEW_AGENT_DEFAULTS);
+    const created = await make("reviewed-agent", { [shared.id]: "none", [read.id]: "read" });
+    const noAccess = await make("without-access", {});
+    const noAccessGrants = await f.db
+      .select()
+      .from(schema.agentScopes)
+      .where(eq(schema.agentScopes.agentId, noAccess.id));
+    expect(noAccessGrants.every((g) => g.connectionId === null)).toBe(true);
+    const grants = await f.db.select().from(schema.agentScopes).where(eq(schema.agentScopes.agentId, created.id));
+    expect(grants.map((g) => g.connectionId)).not.toContain(shared.id);
+    const readScopes = grants.filter((g) => g.connectionId === read.id);
+    expect(readScopes.length).toBeGreaterThan(0);
+    expect(readScopes.every((g) => g.scope.endsWith(".read"))).toBe(true);
+    await expect(make("another-person", { [mine.id]: "write" })).rejects.toThrow(
+      "A chosen connection is no longer available",
+    );
+    expect(await f.db.select().from(schema.agents).where(eq(schema.agents.handle, "another-person"))).toHaveLength(0);
+  });
+
   test("a person's own connections go with their account; only its member person's routines take its events", async () => {
     const { walter, mine } = await walterWithLinear();
     const plan = await accountDeletionPlan(f.db, walter.id);

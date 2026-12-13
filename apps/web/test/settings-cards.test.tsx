@@ -447,7 +447,7 @@ describe("a new agent, on the right hand's card", () => {
     ]);
     const made = state.agents.find((a) => a.handle === "iara");
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${made?.id}`);
-    const box = screen().getByRole("combobox", { name: "Mensagem para Iara" }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: "Mensagem para Iara" }) as HTMLTextAreaElement;
     expect(box.value).toBe("Responde o primeiro e-mail da fila.");
     expect(state.calls.some((x) => x.method === "chat.post")).toBe(false);
   });

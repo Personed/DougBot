@@ -1,4 +1,4 @@
-import { type Agent, type Approval, type Member, useApprovalsDeciding, useDecideApproval } from "@talos/client";
+import { type Agent, type Approval, type Member, useApprovalsDeciding } from "@talos/client";
 import {
   approvalLine,
   approvalRuns,
@@ -30,6 +30,7 @@ import {
   approvalTitle,
   approvalWaitsFor,
   decisionOutcome,
+  publicationFacts,
   requesterDecidesLine,
 } from "@talos/client/lib/approval-words";
 import { changesWhenAsks } from "@talos/client/lib/approvals-level";
@@ -166,7 +167,6 @@ function OneApprovalAsk({
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const deciding = useApprovalsDeciding(org.id, [row.id]);
-  const decide = useDecideApproval(org.id);
   // Past its deadline it has expired, even before the server's event says so.
   const expired = useExpired(row.status === "pending" ? row.expiresAt : null);
   const approval: Approval = expired && row.status === "pending" ? { ...row, status: "expired" } : row;
@@ -207,13 +207,11 @@ function OneApprovalAsk({
       mine={approval.canDecide}
       waitingFor={waits ? t("ask.waitingFor", { name: waits }) : t("approval.waitingAdmin")}
       answer={pending ? undefined : approvalAnswer(t, i18n.language, approval, me.user.id, members)}
-      // The dock's ×: refused with no reason, the agent goes on without it.
-      onDismiss={() => decide.mutateAsync({ id: approval.id, decision: "refuse" })}
       // No kind line: the title says what it asks.
       kindless
       heading={{
         title: glance.title,
-        where: glance.card.card ?? undefined,
+        where: publicationFacts(approval, i18n.language).line || glance.card.card || undefined,
         mark: glance.card.marked ? <ConnectorMark approval={approval} /> : undefined,
       }}
       // The agent's why under what it will do; a card with no why of its own says nothing generic there.

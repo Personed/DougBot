@@ -1539,6 +1539,8 @@ export interface AgentInput {
    * (ADR 0164): how it introduced itself, the personal starter it began as, the apps it will use at their levels.
    */
   setup?: { role: RoleId | null; hello?: string; starter?: string; apps?: Record<string, "read" | "write"> };
+  /** Creating only: explicit levels for reviewed connections. Omit to use the workspace defaults. */
+  connectorLevels?: Record<string, "none" | "read" | "write">;
 }
 
 /** A person's answer to an agent's proposal of costly work nobody asked for (ADR 0131 §3). */
@@ -9338,6 +9340,8 @@ export interface SidebarFolder {
  * packages/client/src/lib/issues-view.ts until I change it. The search is never kept.
  */
 export interface IssuesView {
+  /** True when this person chose a layout. Older servers may omit it. */
+  layoutExplicit?: boolean;
   layout: "board" | "list";
   group: "stage" | "assignee" | "priority";
   /**

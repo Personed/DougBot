@@ -50,7 +50,7 @@ describe("Rotinas: started by a webhook", () => {
       },
     };
     await open(undefined, api);
-    await click(screen().getAllByRole("button", { name: "Nova tarefa que se repete" })[0] as HTMLElement);
+    await click(screen().getAllByRole("button", { name: "Nova rotina" })[0] as HTMLElement);
     await settle(4);
     const form = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await type(within(form).getByLabelText("O que fazer"), "Confira o pedido que chegou.");

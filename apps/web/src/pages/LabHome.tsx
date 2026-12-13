@@ -305,12 +305,7 @@ export function LabHome() {
       <div className="lab-home__wrap">
         <header className="lab-home__header">
           <div className="lab-home__greet">
-            <h1 className="lab-home__title">
-              {t("brand.commandCenter.title", { defaultValue: "TALOS Command Center" })}
-            </h1>
-            <p className="lab-home__subtitle">
-              {t("brand.commandCenter.slogan", { defaultValue: "Forged for autonomy" })}
-            </p>
+            <h1 className="lab-home__title">{t("ux.dashboardTitle")}</h1>
             <p className="lab-home__status">{subtitle}</p>
           </div>
           <div className="lab-home__actions">

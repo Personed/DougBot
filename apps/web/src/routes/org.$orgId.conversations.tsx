@@ -1,21 +1,19 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Main } from "@/components/Main";
-import { useNavDrawer } from "@/components/NavDrawer";
-import { useOrg } from "@/components/org-context";
 import { HomeRoster } from "@/components/widgets/HomeRoster";
 
-/**
- * Conversas on a phone-width web app: the roster Home used to carry before Equipe became the app's front. A wide
- * window already has the conversations in its sidebar, so the place falls back to Equipe there.
- */
 export const Route = createFileRoute("/org/$orgId/conversations")({
+  validateSearch: (search: Record<string, unknown>): { unread?: boolean } =>
+    search.unread === true ? { unread: true } : {},
   component: function Conversations() {
-    const { org } = useOrg();
-    const drawer = useNavDrawer();
-    if (!drawer?.compact) return <Navigate to="/org/$orgId/team" params={{ orgId: org.id }} replace />;
+    const { unread } = Route.useSearch();
+    const navigate = Route.useNavigate();
     return (
       <Main>
-        <HomeRoster />
+        <HomeRoster
+          unreadOnly={unread ?? false}
+          onFilter={(showUnread) => void navigate({ search: showUnread ? { unread: true } : {}, replace: true })}
+        />
       </Main>
     );
   },

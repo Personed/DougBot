@@ -87,7 +87,9 @@ describe("Tarefas: how I left it", () => {
     await settle(5);
     expect(within(dialog).getByRole("button", { name: "Voltar ao padrão" })).toBeTruthy();
     const fields = { ...ISSUES_VIEW_DEFAULT.fields, due: false };
-    expect(state.issuesView).toEqual(view({ layout: "list", group: "priority", showCanceled: true, fields }));
+    expect(state.issuesView).toEqual(
+      view({ layout: "list", layoutExplicit: true, group: "priority", showCanceled: true, fields }),
+    );
     // Grouped by priority in the list, without the due dates.
     expect(screen().getByRole("region", { name: "Alta" }).textContent).toContain("#131");
     expect(screen().getByRole("region", { name: "Normal" }).textContent).toContain("#132");

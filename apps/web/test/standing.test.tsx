@@ -75,7 +75,7 @@ describe("on hold: a line on top of the work area", () => {
     // Where to ask: nobody named on this server, so whoever runs it.
     expect(banner().textContent).toContain("Precisa de ajuda? Fale com quem cuida deste servidor.");
     // People still read and write: the chat is there under it.
-    expect(screen().getByRole("combobox", { name: "Mensagem para #eng" })).toBeTruthy();
+    expect(screen().getByRole("textbox", { name: "Mensagem para #eng" })).toBeTruthy();
 
     await set({ state: "hold", reason: null });
     expect(banner().textContent).toContain("Os agentes deste workspace estão pausados para uma revisão.");
@@ -331,7 +331,7 @@ describe("suspended: a screen of its own", () => {
     expect(screen().getByRole("heading", { name: "Acme está indisponível" })).toBeTruthy();
     expect(document.body.textContent).toContain("As conversas e os agentes dele estão fechados por enquanto.");
     expect(document.body.textContent).toContain("Precisa de ajuda? Fale com quem cuida deste servidor.");
-    expect(screen().queryByRole("combobox", { name: "Mensagem para #eng" })).toBeNull();
+    expect(screen().queryByRole("textbox", { name: "Mensagem para #eng" })).toBeNull();
   });
 
   test("in place of the shell, live: why when told, where to ask, the other workspaces, Sair; back once lifted", async () => {
@@ -343,7 +343,7 @@ describe("suspended: a screen of its own", () => {
     expect(document.body.textContent).toContain("Este workspace está suspenso: uso fora dos termos");
     expect(screen().getByRole("link", { name: "ajuda@acme.test" }).getAttribute("href")).toBe("mailto:ajuda@acme.test");
     // No sidebar, no chat: nothing of the workspace is open.
-    expect(screen().queryByRole("combobox", { name: "Mensagem para #eng" })).toBeNull();
+    expect(screen().queryByRole("textbox", { name: "Mensagem para #eng" })).toBeNull();
     const others = screen().getByRole("navigation", { name: "Seus outros workspaces" });
     expect(within(others).getByRole("link", { name: "Beta" }).getAttribute("href")).toBe(`/org/${OTHER_ID}`);
     expect(screen().getByRole("button", { name: "Sair" })).toBeTruthy();
@@ -355,7 +355,7 @@ describe("suspended: a screen of its own", () => {
 
     await set({ state: "active", reason: null });
     expect(screen().queryByRole("heading", { name: "Acme está indisponível" })).toBeNull();
-    expect(screen().getByRole("combobox", { name: "Mensagem para #eng" })).toBeTruthy();
+    expect(screen().getByRole("textbox", { name: "Mensagem para #eng" })).toBeTruthy();
   });
 
   // Sair marks this browser as signed out by hand: the next app starts without it.

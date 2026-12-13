@@ -64,7 +64,7 @@ const press = async () => {
   await settle(6);
 };
 const send = async (text: string) => {
-  const box = screen().getByRole("combobox", { name: "Mensagem para Atlas" });
+  const box = screen().getByRole("textbox", { name: "Mensagem para Atlas" });
   await act(async () => fireEvent.change(box, { target: { value: text } }));
   await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
   await settle(6);

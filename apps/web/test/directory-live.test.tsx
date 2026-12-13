@@ -76,7 +76,7 @@ const rows = () => [...document.querySelectorAll<HTMLAnchorElement>("a.sidebar__
 const label = (a: HTMLAnchorElement) => a.querySelector(".sidebar__item-label")?.textContent?.trim().replace(/^#/, "");
 const channelLink = (name: string) => rows().find((a) => label(a) === name);
 const sidebarText = () => screen().getByRole("navigation", { name: "Navegação do workspace" }).textContent;
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 
 describe("Doug made agents and channels while the app was open", () => {
   test("the sidebar lists the channel by itself, and its column has the new agent, on opening it", async () => {
@@ -208,7 +208,7 @@ describe("what changes elsewhere shows everywhere, without a reload", () => {
     if (ada) ada.name = "Ada Lima";
     await app.orgEvent("agents.changed");
     expect(app.dmReads.mock.calls.length).toBeGreaterThan(before);
-    expect(screen().getByRole("combobox", { name: /Ada Lima/ })).toBeTruthy();
+    expect(screen().getByRole("textbox", { name: "Mensagem para Ada Lima" })).toBeTruthy();
   });
 
   test("the first agent to join an empty channel: the header names it at once; no suggestion chips (docs/adr/doug-0055-redesign-vidro.md)", async () => {

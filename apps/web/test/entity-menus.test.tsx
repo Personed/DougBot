@@ -192,7 +192,7 @@ describe("a person", () => {
     expect(items()).toContain("Mencionar");
     expect(items()).toContain("Ver perfil");
     await pick("Mencionar");
-    const composer = screen().getByRole("combobox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
+    const composer = screen().getByRole("textbox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
     expect(composer.value).toMatch(/@\w+/);
   });
 });
@@ -231,7 +231,7 @@ describe("lists of things", () => {
 describe("typing keeps the browser's menu", () => {
   test("the composer", async () => {
     await go();
-    const composer = screen().getByRole("combobox", { name: "Mensagem para #eng" });
+    const composer = screen().getByRole("textbox", { name: "Mensagem para #eng" });
     const event = await rightClick(composer);
     expect(event.defaultPrevented).toBe(false);
     expect(screen().queryByRole("menu", { name: "Ações" })).toBeNull();

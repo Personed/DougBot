@@ -130,6 +130,14 @@ const runsTab = async (panel: HTMLElement) => {
 };
 
 describe("Rotinas: each routine's state, with its one-tap fix", () => {
+  test("opens the next scheduled routine from the summary", async () => {
+    await open([routine({ id: "rt-next", name: "Resumo de erros" })]);
+    const summary = screen().getByText("Próxima execução").closest(".routines__next") as HTMLElement;
+    expect(summary.textContent).toContain("Resumo de erros");
+    await click(within(summary).getByRole("button", { name: "Abrir rotina" }));
+    await settle(4);
+    expect(screen().getByRole("dialog", { name: "Resumo de erros" })).toBeTruthy();
+  });
   test("paused because the agent left the channel: the reason and 'Adicionar agente ao grupo'", async () => {
     const { calls, state } = await open([
       routine({
@@ -659,8 +667,8 @@ describe("Rotinas: the form's two plain questions", () => {
     await open([]);
     const empty = document.querySelector(".ac-empty") as HTMLElement;
     expect(empty.querySelector(".ac-empty__title")?.textContent).toBe("Deixe o trabalho repetido com os agentes");
-    expect(within(empty).getByRole("button", { name: "Nova tarefa que se repete" })).toBeTruthy();
-    expect(screen().getAllByRole("button", { name: "Nova tarefa que se repete" })).toHaveLength(1);
+    expect(within(empty).getByRole("button", { name: "Nova rotina" })).toBeTruthy();
+    expect(screen().getAllByRole("button", { name: "Nova rotina" })).toHaveLength(1);
     expect(document.querySelector(".ac-pagehead")?.querySelectorAll("p")).toHaveLength(1);
   });
 
@@ -668,7 +676,7 @@ describe("Rotinas: the form's two plain questions", () => {
     const api = createFakeApi(seedState());
     await renderApp(`/org/${ORG_ID}/routines`, { api });
     await settle(8);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     await settle(4);
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     // The default: only when there's news. Every routine does what its agent can: nothing to choose there.

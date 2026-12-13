@@ -167,6 +167,20 @@ export function GalleryPage() {
         }
       />
 
+      <Section title={t("ux.componentStates")}>
+        <div className="ac-acts">
+          <Button variant="primary">{t("common.save")}</Button>
+          <Button variant="ghost" aria-pressed="true" icon="check">
+            {t("ux.activeFilter")}
+          </Button>
+          <Button disabled>{t("common.save")}</Button>
+          <Button loading>{t("common.save")}</Button>
+        </div>
+        <Field label={t("agent.roleLabel")} error={t("ux.exampleFieldError")}>
+          <Input required invalid />
+        </Field>
+      </Section>
+
       <Section title="Logo">
         <div className="row" style={{ gap: 32 }}>
           <Logo size={32} />

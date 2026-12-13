@@ -94,7 +94,7 @@ async function open() {
 
 const card = (title: string) => screen().getByRole("region", { name: `${title} de Boards` });
 const frameOf = (title: string) => card(title).querySelector("iframe") as HTMLIFrameElement;
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 
 /** What each frame was posted: happy-dom loads no page in a frame, so each gets a window of the test's own. */
 const posted = new WeakMap<HTMLIFrameElement, unknown[]>();

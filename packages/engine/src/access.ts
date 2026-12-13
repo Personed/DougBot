@@ -551,6 +551,42 @@ export async function orgToolCatalog(db: Database, orgId: string, options: { vie
   return out;
 }
 
+/** Grants for the connections reviewed during creation. The caller has checked Manage agents. */
+export async function initialConnectorGrants(
+  db: Database,
+  orgId: string,
+  actorId: string,
+  levels: Readonly<Record<string, "none" | "read" | "write">>,
+): Promise<ScopeGrant[]> {
+  const chosen = Object.entries(levels).filter(([, level]) => level !== "none");
+  if (chosen.length === 0) return [];
+  const connections = new Map(
+    (await orgToolCatalog(db, orgId, { viewer: actorId }))
+      .filter((c) => !othersPersonal(c, actorId))
+      .map((c) => [c.connectionId, c]),
+  );
+  const grants: ScopeGrant[] = [];
+  for (const [connectionId, level] of chosen) {
+    const connection = connections.get(connectionId);
+    if (!connection) throw new ValidationError("A chosen connection is no longer available");
+    const scopes =
+      level === "write"
+        ? [CONNECTOR_ALL]
+        : connection.custom
+          ? [customScope(connectionId, "read")]
+          : connection.scopes
+              .filter(
+                (s) =>
+                  /[.:]read$/.test(s.scope) &&
+                  !isPrivateConnectorScope(s.scope) &&
+                  !s.tools.some((tool) => tool.sensitive),
+              )
+              .map((s) => s.scope);
+    grants.push(...scopes.map((scope) => ({ connectionId, scope })));
+  }
+  return grants;
+}
+
 /** Whether `next` gives the agent anything `current` doesn't: a grant it lacks, or a denial lifted. */
 function widens(current: Set<string>, next: Map<string, ScopeGrant>) {
   const deny = toolDenyScope("");

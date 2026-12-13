@@ -87,7 +87,7 @@ describe("my own messages sit on the right", () => {
       false,
       true,
     ]);
-    expect(row("w1").querySelector(".ac-msg__own-head")?.getAttribute("aria-hidden")).toBe("true");
+    expect(row("w1").querySelector(".ac-msg__own-head")?.getAttribute("aria-hidden")).toBeNull();
     expect(row("w1").querySelector(".ac-msg__own-head time")?.textContent).toMatch(/\d/);
     for (const id of ["w2", "w3"]) expect(row(id).querySelector(".ac-msg__text .ac-msg__time")).toBeNull();
     for (const id of ["w1", "w2", "w3", "w4"]) expect(row(id).querySelector(".ac-msg__own-foot")).toBeNull();
@@ -402,7 +402,7 @@ describe("a message I send keeps its size when the server has it", () => {
     };
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
     await settle(10);
-    const composer = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const composer = screen().getByRole("textbox", { name: /Mensagem para/ });
     // Two quick ones: the first is still on its way when the second goes (a run's first row and its last).
     for (const text of ["primeira", "segunda"]) {
       await act(async () => fireEvent.change(composer, { target: { value: text } }));

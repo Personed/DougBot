@@ -243,7 +243,7 @@ test("where nothing drags, a cargo's row ends in its ⋯ instead of a grip and a
   expect(last(top, ".roles-row > .roles-row__more", "align-self")).toBe("center");
   expect(last(top, ".roles-row > .roles-row__more", "margin-inline-end")).toBe("var(--space-2)");
   // As wide as its button on every row, Todos' and Dono's too: every count ends on one edge.
-  expect(last(top, ".roles-row > .roles-row__more", "width")).toBe("var(--control-h-sm)");
+  expect(last(top, ".roles-row > .roles-row__more", "width")).toBe("var(--touch-target)");
   // At phone width and under a finger, whatever the width.
   for (const block of ["@container (max-width: 520px)", "@media (pointer: coarse)"]) {
     const css = atRule(roles, block);

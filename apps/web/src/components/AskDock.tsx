@@ -5,7 +5,6 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
-import { useToast } from "@/lib/toast";
 import { AskPeek } from "./AskPeek";
 import type { AskRegistry, PendingAsk } from "./RequestCard";
 import "./ask-dock.css";
@@ -45,8 +44,7 @@ function cardOf(registry: AskRegistry, id: string): HTMLElement | null {
  * handoff) with its options numbered: ↑ from an empty composer comes here, 1–9 pick, Enter answers, Esc goes back to the
  * composer (the keys said in its tooltip, never a line of their own). Who asks and what open the card ("Ver cartão",
  * its tooltip); a mouse resting on them shows the card whole above the dock and answers it there (`AskPeek`). Its ×
- * closes the request without doing it, through
- * the card's own way (`AskDismiss`): the agent goes on without the person. Rules in `@talos/client/lib/composer-dock`.
+ * only hides the reminder. Decisions go through the card. Rules in `@talos/client/lib/composer-dock`.
  * `onShown`: the request it shows, or null, so the bar above doesn't say the same request again.
  */
 export function AskDock({
@@ -61,14 +59,15 @@ export function AskDock({
   onShown?: (id: string | null) => void;
 }) {
   const { t } = useTranslation();
-  const toast = useToast();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
-  // Closed here, while its card hears it: none of them shows again (a request closed only here stays in its card).
+  // A hidden reminder leaves its request available in the conversation and the decision queue.
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set());
   const ask = dockedAsk(asks.filter((a) => !closed.has(a.id)));
   const root = useRef<HTMLFieldSetElement>(null);
-  const [options, setOptions] = useState<Option[]>([]);
+  const head = useRef<HTMLButtonElement>(null);
+  const [read, setRead] = useState<{ id: string; options: Option[] } | null>(null);
+  const options = read?.id === ask?.id ? (read?.options ?? []) : [];
   // The option chosen, for this request only: another one starts with none.
   const [chosen, setChosen] = useState<{ id: string; index: number } | null>(null);
   const selected = ask && chosen?.id === ask.id ? chosen.index : -1;
@@ -77,11 +76,11 @@ export function AskDock({
   // The card's buttons change as it is answered (a refusal opens its box, a choice is taken): read them again then.
   useEffect(() => {
     const card = ask ? cardOf(registry, ask.id) : null;
-    if (!card) {
-      setOptions([]);
+    if (!card || !ask) {
+      setRead(null);
       return;
     }
-    const read = () => setOptions(readOptions(card));
+    const read = () => setRead({ id: ask.id, options: readOptions(card) });
     read();
     const watch = new MutationObserver(read);
     watch.observe(card, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
@@ -138,20 +137,9 @@ export function AskDock({
 
   const close = () => {
     const id = ask.id;
+    clearTimeout(peekTimer.current);
     setPeeking(null);
     setClosed((before) => new Set(before).add(id));
-    const dismiss = registry.dismissOf(id);
-    if (!dismiss) return;
-    Promise.resolve()
-      .then(dismiss)
-      .catch(() => {
-        setClosed((before) => {
-          const next = new Set(before);
-          next.delete(id);
-          return next;
-        });
-        toast.show(t("common.unknownError"), "error");
-      });
     composer()?.focus();
   };
 
@@ -167,7 +155,10 @@ export function AskDock({
     if (!action) return;
     e.preventDefault();
     e.stopPropagation();
-    if (action.type === "composer") setPeeking(null);
+    if (action.type === "composer") {
+      clearTimeout(peekTimer.current);
+      setPeeking(null);
+    }
     if (action.type === "select") choose(action.index);
     else if (action.type === "confirm") options[action.index]?.press();
     else if (action.type === "composer") {
@@ -192,12 +183,17 @@ export function AskDock({
             setPeeking(null);
             onSee(ask.id);
           }}
-          onClose={close}
+          onClose={() => {
+            clearTimeout(peekTimer.current);
+            setPeeking(null);
+            head.current?.focus();
+          }}
           closeLabel={t("common.close")}
         />
       )}
       <button
         type="button"
+        ref={head}
         className="ask-dock__head"
         title={peekCard ? undefined : `${t("channel.askDock.see")} · ${ask.what}`}
         onPointerEnter={(e) => e.pointerType === "mouse" && peekLater(ask.id, PEEK_OPEN_MS)}
@@ -209,7 +205,7 @@ export function AskDock({
         <b className="ask-dock__who">{dir.anyAgent(ask.agentId)?.name ?? t("channel.unknownAgent")}</b>
         <span className="ask-dock__what">{ask.what}</span>
       </button>
-      <span className="ask-dock__options" title={t("channel.askDock.hint")}>
+      <span className="ask-dock__options" hidden={Boolean(peekCard)} title={t("channel.askDock.hint")}>
         {options.map((o, i) => (
           <Button
             key={o.key}

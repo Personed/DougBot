@@ -151,8 +151,24 @@ export function MemoryNotesPage({ open }: { open: MemoryOpen }) {
             list={byAgent.get(open.agent) ?? []}
             links={links}
           />
-        ) : (
+        ) : tree.isPending ? (
+          <LoadingLine />
+        ) : tree.isError ? null : pages.length > 0 || learned.length > 0 ? (
           <EmptyState icon="book" title={t("lab.memoryPick")} />
+        ) : (
+          <EmptyState
+            icon="book"
+            title={t("lab.memoryNoNotes")}
+            actions={
+              writes && (
+                <Button variant="primary" icon="plus" onClick={() => go({ new: true })}>
+                  {t("lab.memoryNew")}
+                </Button>
+              )
+            }
+          >
+            {t(writes ? "ux.memoryGuide" : "ux.memoryAskEditor")}
+          </EmptyState>
         )}
       </article>
     </main>

@@ -25,7 +25,7 @@ const open = async (state = seedState()) => {
   await settle(2);
   return { ...r, socket, state };
 };
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 const article = (text: string) =>
   screen()
     .getAllByRole("article")
@@ -60,12 +60,12 @@ describe("composer row and formatting", () => {
     const bar = within(article("o login está devolvendo 401")).getByRole("toolbar");
     await act(async () => fireEvent.click(within(bar).getByRole("button", { name: "Responder" })));
     await settle(6);
-    const reply = screen().getByRole("combobox", { name: "Responder na thread" });
+    const reply = screen().getByRole("textbox", { name: "Responder na thread" });
     expect(rowOf(reply)).toEqual(["Anexar e mais", "Responder na thread", "Enviar"]);
     cleanup();
     await renderApp(`/org/${ORG_ID}/dm/agent/${ADA_ID}`, { api: createFakeApi(seedState()) });
     await settle(8);
-    const dm = screen().getByRole("combobox", { name: "Mensagem para Ada" });
+    const dm = screen().getByRole("textbox", { name: "Mensagem para Ada" });
     expect(rowOf(dm)).toEqual(["Anexar e mais", "Mensagem para Ada", "Enviar", "Ligar para Ada"]);
     // No chip for the DM's agent: the header and the placeholder already say who.
     expect(dm.closest(".ac-composer")?.querySelector(".ac-composer__pills")).toBeNull();

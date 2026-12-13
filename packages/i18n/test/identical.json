@@ -1439,7 +1439,9 @@
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
       "mediaGen.images",
-      "mediaGen.viewerFormat"
+      "mediaGen.viewerFormat",
+      "ux.fileVersion",
+      "ux.approvalImage"
     ],
     "de": [
       "portal.readiness.video",
@@ -2047,7 +2049,9 @@
       "mediaGen.viewerDetails",
       "mediaGen.viewerPrompt",
       "mediaGen.viewerFormat",
-      "look.material"
+      "look.material",
+      "ux.fileVersion",
+      "ux.approvalVideo"
     ],
     "it": [
       "agentFront.account",
@@ -2547,7 +2551,9 @@
       "aiGov.classes.email",
       "governance.data.protocols.lgpd.name",
       "governance.data.catalog.kindDatabase",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "ux.approvalAccount",
+      "ux.approvalVideo"
     ],
     "nl": [
       "agentFront.account",
@@ -3348,7 +3354,9 @@
       "liveVoice.settings.gemini",
       "mediaGen.viewerDetails",
       "mediaGen.viewerPrompt",
-      "mediaGen.viewerModel"
+      "mediaGen.viewerModel",
+      "ux.approvalAccount",
+      "ux.approvalVideo"
     ],
     "ja": [
       "wallet.title",
@@ -4509,7 +4517,8 @@
       "mediaGen.viewerEdit",
       "mediaGen.viewerPrompt",
       "mediaGen.viewerModel",
-      "mediaGen.viewerFormat"
+      "mediaGen.viewerFormat",
+      "ux.approvalVideo"
     ],
     "tr": [
       "portal.readiness.video",
@@ -4801,7 +4810,8 @@
       "aiGov.card.tier",
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
-      "mediaGen.viewerModel"
+      "mediaGen.viewerModel",
+      "ux.approvalVideo"
     ],
     "pl": [
       "wallet.title",

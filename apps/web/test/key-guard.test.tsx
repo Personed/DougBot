@@ -21,7 +21,7 @@ const open = async (state: State = seedState()) => {
   await settle(2);
   return { ...r, state };
 };
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 const send = async (text: string) => {
   await act(async () => fireEvent.change(composer(), { target: { value: text } }));
   await act(async () => fireEvent.keyDown(composer(), { key: "Enter" }));

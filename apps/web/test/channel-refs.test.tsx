@@ -20,7 +20,7 @@ const typeIn = (el: HTMLTextAreaElement, value: string) =>
     fireEvent.change(el, { target: { value, selectionStart: value.length, selectionEnd: value.length } });
   });
 const keyDown = (el: Element, key: string) => act(async () => fireEvent.keyDown(el, { key }));
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 const wait = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)));
 
 /** The seed plus one message of João in #general with `body` (and `meta`). */
@@ -64,7 +64,7 @@ describe("#channel autocomplete", () => {
     expect(within(screen().getByRole("listbox", { name: "Grupos" })).getAllByRole("option")).toHaveLength(1);
     await keyDown(box, "Enter");
     expect(box.value).toBe("veja #general ");
-    expect(box.getAttribute("aria-expanded")).toBe("false");
+    expect(box.getAttribute("aria-controls")).toBeNull();
   });
 
   test("Esc closes the list until another # is typed", async () => {
@@ -72,11 +72,11 @@ describe("#channel autocomplete", () => {
     const box = composer();
     await typeIn(box, "#e");
     await keyDown(box, "Escape");
-    expect(box.getAttribute("aria-expanded")).toBe("false");
+    expect(box.getAttribute("aria-controls")).toBeNull();
     await typeIn(box, "#en");
-    expect(box.getAttribute("aria-expanded")).toBe("false");
+    expect(box.getAttribute("aria-controls")).toBeNull();
     await typeIn(box, "#en #g");
-    expect(box.getAttribute("aria-expanded")).toBe("true");
+    expect(box.getAttribute("aria-controls")).toBeTruthy();
   });
 });
 
@@ -88,7 +88,7 @@ describe("@mention autocomplete", () => {
     expect(screen().getByRole("listbox", { name: "Pessoas e agentes" })).toBeTruthy();
     await keyDown(box, "Enter");
     expect(box.value).toBe("oi @ada ");
-    expect(box.getAttribute("aria-expanded")).toBe("false");
+    expect(box.getAttribute("aria-controls")).toBeNull();
     expect(state.calls.filter((c) => c.method === "chat.post")).toHaveLength(0);
     await typeIn(box, "oi @ada pode revisar?");
     await keyDown(box, "Enter");

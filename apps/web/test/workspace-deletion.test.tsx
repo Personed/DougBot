@@ -235,7 +235,7 @@ describe("a workspace being deleted opens as ever, read-only, under a line on to
     expect(
       screen().getByText("Você não pode enviar mensagens enquanto este workspace está sendo apagado"),
     ).toBeTruthy();
-    expect(screen().queryByRole("combobox", { name: "Mensagem para #eng" })).toBeNull();
+    expect(screen().queryByRole("textbox", { name: "Mensagem para #eng" })).toBeNull();
   });
 
   test("what would change it is greyed out or gone, and the line stays on top in Criar agente; the person's own stays", async () => {

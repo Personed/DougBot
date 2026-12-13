@@ -33,7 +33,7 @@ const frame = (userId: string, kind?: "voice") => ({
   ...(kind ? { kind } : {}),
 });
 const pill = () => document.querySelector(".ac-typing") as HTMLElement;
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ });
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ });
 const typed = (text: string) => act(async () => fireEvent.change(composer(), { target: { value: text } }));
 const record = () =>
   act(async () => {

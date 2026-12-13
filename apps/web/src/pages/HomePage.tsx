@@ -147,8 +147,7 @@ export function HomePage() {
   return (
     <div className="page page--list home">
       <PageHeader
-        title={t("brand.commandCenter.title", { defaultValue: "TALOS Command Center" })}
-        meta={t("brand.commandCenter.slogan", { defaultValue: "Forged for autonomy" })}
+        title={t("ux.dashboardTitle")}
         actions={
           <span className="home-head__acts">
             <HomeCustomize hidden={hidden} />

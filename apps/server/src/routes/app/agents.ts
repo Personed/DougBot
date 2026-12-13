@@ -1236,6 +1236,12 @@ export function agentRoutes(deps: AppDeps) {
               description:
                 "The Autonomia it starts with (ADR 0094, the last setup's). Default: low_risk_auto. Whoever may create it may set it: an admin, or its owner (without Manage agents, only your own agent).",
             }),
+            connectorLevels: z
+              .record(z.uuid(), z.enum(["none", "read", "write"]))
+              .optional()
+              .openapi({
+                description: "Replaces the default connection grants at creation. Requires Manage agents.",
+              }),
             setup: z
               .object({
                 role: z

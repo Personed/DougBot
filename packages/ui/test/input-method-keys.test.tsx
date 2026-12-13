@@ -79,7 +79,7 @@ for (const { name, init } of CONFIRMS) {
     expect(first()).toBe("true");
     await press(init);
     expect(box.value).toBe("oi @hel");
-    expect(box.getAttribute("aria-expanded")).toBe("true");
+    expect(box.getAttribute("aria-controls")).toBeTruthy();
     expect(sent).toEqual([]);
   });
 

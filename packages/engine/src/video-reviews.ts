@@ -209,6 +209,8 @@ export interface VideoReviewSummary {
   cover: string | null;
   /** Which version `cover` belongs to (so clients can request its slide 1 preview); null for videos or no pictures. */
   coverVersion: number | null;
+  /** Earlier standalone files from the same review, newest first. */
+  earlierFiles: { id: string; version: number }[];
   /** How many slides `coverVersion` has: the apps show a design piece as the post it becomes, one slide after another. */
   pageCount: number;
   /**
@@ -1033,10 +1035,12 @@ async function summaries(db: Database, orgId: string, ids?: string[], newest = 2
     })
     .from(videoReviewVersions)
     .where(inArray(videoReviewVersions.reviewId, reviewIds));
-  const coverEntryOf = (reviewId: string) =>
-    versions
-      .filter((v) => v.reviewId === reviewId && (v.pages ?? []).length > 0)
-      .sort((a, b) => b.version - a.version)[0];
+  const versionsByReview = new Map<string, typeof versions>();
+  for (const version of versions.sort((a, b) => b.version - a.version)) {
+    const group = versionsByReview.get(version.reviewId);
+    if (group) group.push(version);
+    else versionsByReview.set(version.reviewId, [version]);
+  }
   // The Gestão client a piece is for, by the id the board calls it (`portalClient`): its name and Instagram handle.
   const portalIds = [
     ...new Set(rows.flatMap((r) => (r.review.portalClient ? [r.review.portalClient.toLowerCase()] : []))),
@@ -1069,7 +1073,14 @@ async function summaries(db: Database, orgId: string, ids?: string[], newest = 2
     rows.filter((r) => r.review.senderUserId).map((r) => r.review.id),
   );
   return rows.map(({ review, agentName, agentHandle, senderName, taskNumber, taskTitle }) => {
-    const coverEntry = review.medium === "design" ? coverEntryOf(review.id) : undefined;
+    const history = versionsByReview.get(review.id) ?? [];
+    const coverEntry = review.medium === "design" ? history.find((v) => v.pages?.length) : undefined;
+    const currentVersion = coverEntry?.version ?? review.version;
+    const earlierFiles = history.flatMap((v) => {
+      if (v.version >= currentVersion) return [];
+      const id = review.medium === "design" ? (v.pages?.length === 1 ? v.pages[0]?.artifactId : null) : v.artifactId;
+      return id ? [{ id, version: v.version }] : [];
+    });
     return {
       id: review.id,
       medium: review.medium === "design" ? "design" : "video",
@@ -1078,9 +1089,10 @@ async function summaries(db: Database, orgId: string, ids?: string[], newest = 2
       status: review.status,
       archivedReason: review.archivedReason ?? null,
       version: review.version,
-      artifactId: versions.find((v) => v.reviewId === review.id && v.version === review.version)?.artifactId ?? null,
+      artifactId: history.find((v) => v.version === review.version)?.artifactId ?? null,
       cover: coverEntry?.pages?.[0]?.artifactId ?? null,
       coverVersion: coverEntry?.version ?? null,
+      earlierFiles,
       pageCount: coverEntry?.pages?.length ?? 0,
       account: accountOf(review),
       agent: review.agentId && agentName ? { id: review.agentId, name: agentName, handle: agentHandle ?? "" } : null,

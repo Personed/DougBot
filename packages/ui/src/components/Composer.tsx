@@ -767,6 +767,13 @@ export function Composer({
   const isChannel = !isSlash && !isLink && channelItems.length > 0;
   const open = items.length > 0;
   const current = Math.min(active, Math.max(0, items.length - 1));
+  const suggestionLabel = isSlash
+    ? commands?.listLabel
+    : isLink
+      ? links?.listLabel
+      : isChannel
+        ? channels?.listLabel
+        : mentions?.listLabel;
 
   const track = (text: string, caret: number) => {
     if (links) {
@@ -1130,9 +1137,7 @@ export function Composer({
       }}
       {...(mentions || commands || links || channels
         ? {
-            role: "combobox",
             "aria-autocomplete": "list" as const,
-            "aria-expanded": open,
             "aria-controls": open ? listId : undefined,
             "aria-activedescendant": open ? optionId(current) : undefined,
           }
@@ -1437,26 +1442,17 @@ export function Composer({
             align="start"
             sideOffset={6}
             collisionPadding={EDGE_ROOM}
-            // Focus stays in the text box (combobox).
+            // The multiline text box keeps focus while it controls the listbox.
             onOpenAutoFocus={(e) => e.preventDefault()}
             onCloseAutoFocus={(e) => e.preventDefault()}
             onInteractOutside={(e) => {
               if (e.target instanceof Node && box.current?.contains(e.target)) e.preventDefault();
             }}
           >
-            <div
-              role="listbox"
-              id={listId}
-              aria-label={
-                isSlash
-                  ? (commands?.listLabel ?? "")
-                  : isLink
-                    ? (links?.listLabel ?? "")
-                    : isChannel
-                      ? (channels?.listLabel ?? "")
-                      : (mentions?.listLabel ?? "")
-              }
-            >
+            <span className="ac-visually-hidden" role="status">
+              {suggestionLabel} ({items.length})
+            </span>
+            <div role="listbox" id={listId} aria-label={suggestionLabel}>
               {items.map((item, i) => {
                 const heading = item.group && item.group !== items[i - 1]?.group;
                 return (

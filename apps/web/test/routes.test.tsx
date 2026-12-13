@@ -83,7 +83,7 @@ describe("route guards", () => {
   test("signed in: / → the organization → Equipe", async () => {
     const { router } = await renderApp("/", { api: createFakeApi() });
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/team`);
-    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Seu time agora");
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Equipe");
     expect(screen().getByRole("navigation", { name: "Navegação do workspace" })).toBeTruthy();
   });
 

@@ -113,6 +113,7 @@ import {
   Locked,
   limitShown,
   Menu,
+  MenuRadioGroup,
   overLimit,
   PageHeader,
   RecurrencePicker,
@@ -322,7 +323,7 @@ export function RoutinesPage({
   urlSearch?: RoutinesSearchState;
   onSearchChange?: (next: Partial<RoutinesSearchState>) => void;
 } = {}) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const routines = useRoutines(org.id);
@@ -394,6 +395,9 @@ export function RoutinesPage({
     (agents.length === 0 || agents.includes(`agent:${r.agentId}`)) &&
     (!query || `${r.name} ${r.prompt ?? ""} ${when(r)}`.toLowerCase().includes(query));
   const shown = list.filter(matches);
+  const upcoming = shown
+    .filter((r) => r.active && r.nextRunAt)
+    .sort((a, b) => (a.nextRunAt ?? "").localeCompare(b.nextRunAt ?? ""))[0];
   const unfinished = shown.filter((r) => !isDoneOnce(r));
   const done = shown.filter(isDoneOnce);
   // One-off tasks apart from routines that repeat (docs/adr/doug-0153-one-off-scheduled-tasks.md).
@@ -462,7 +466,7 @@ export function RoutinesPage({
             mayCreate &&
             !noRoutines && (
               <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
-                {t("routines.new")}
+                {t("ux.newRoutine")}
               </Button>
             )
           }
@@ -482,7 +486,7 @@ export function RoutinesPage({
               mayCreate && (
                 <>
                   <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
-                    {t("routines.new")}
+                    {t("ux.newRoutine")}
                   </Button>
                   <AskAgentButton draft={t("routines.askText")} />
                 </>
@@ -494,12 +498,32 @@ export function RoutinesPage({
         )}
         {list.length > 0 && (
           <>
-            <RoutineHorizon
-              routines={list}
-              now={now}
-              picked={agents}
-              onPick={(id) => setAgents(agents.length === 1 && agents[0] === `agent:${id}` ? [] : [`agent:${id}`])}
-            />
+            {upcoming?.nextRunAt && (
+              <div className="routines__next ac-actline">
+                <span>
+                  <b>{t("ux.nextRoutine")}</b>
+                  <br />
+                  {upcoming.name} · {dir.agentById.get(upcoming.agentId)?.name} ·{" "}
+                  {nextLabel(i18n.language, upcoming.nextRunAt)}
+                  <br />
+                  <small>
+                    {when(upcoming)} · {t("routines.status.active")}
+                  </small>
+                </span>
+                <Button size="sm" onClick={() => toggleOpen(upcoming.id)}>
+                  {t("ux.openNextRoutine")}
+                </Button>
+              </div>
+            )}
+            <details className="routines__timeline">
+              <summary>{t("ux.routineTimeline")}</summary>
+              <RoutineHorizon
+                routines={list}
+                now={now}
+                picked={agents}
+                onPick={(id) => setAgents(agents.length === 1 && agents[0] === `agent:${id}` ? [] : [`agent:${id}`])}
+              />
+            </details>
             <Toolbar
               search={
                 <SearchField
@@ -512,27 +536,59 @@ export function RoutinesPage({
                 />
               }
             >
-              <Segmented
-                label={t("routines.kindLabel")}
-                value={kind}
-                onValueChange={setKind}
-                options={ROUTINE_KINDS.map((v) => ({
-                  value: v,
-                  label: t(`routines.kind.${v}`),
-                  count: kindCounts[v],
-                }))}
-              />
-              {kind !== "done" && (
-                <Segmented
-                  label={t("routines.statusLabel")}
-                  value={status}
-                  onValueChange={setStatus}
-                  options={(["all", "active", "paused", "event"] as const).map((v) => ({
-                    value: v,
-                    label: t(`routines.status.${v}`),
-                    count: counts[v],
+              <Menu
+                align="end"
+                label={t("routines.filters")}
+                trigger={
+                  <Button size="sm" icon="filter" aria-pressed={kind !== "all" || status !== "all"}>
+                    {t("routines.filters")}
+                  </Button>
+                }
+              >
+                <MenuRadioGroup
+                  label={t("routines.kindLabel")}
+                  value={kind}
+                  onValueChange={(value) => setKind(value as RoutineKindTab)}
+                  options={ROUTINE_KINDS.map((value) => ({
+                    value,
+                    label: t(`routines.kind.${value}`),
+                    hint: String(kindCounts[value]),
                   }))}
                 />
+                {kind !== "done" && (
+                  <MenuRadioGroup
+                    label={t("routines.statusLabel")}
+                    value={status}
+                    onValueChange={(value) => setStatus(value as RoutineStatusFilter)}
+                    options={(["all", "active", "paused", "event"] as const).map((value) => ({
+                      value,
+                      label: t(`routines.status.${value}`),
+                      hint: String(counts[value]),
+                    }))}
+                  />
+                )}
+              </Menu>
+              {kind !== "all" && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon="close"
+                  aria-label={`${t("routines.kindLabel")} · ${t("filters.clear")}`}
+                  onClick={() => setKind("all")}
+                >
+                  {t(`routines.kind.${kind}`)}
+                </Button>
+              )}
+              {status !== "all" && kind !== "done" && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon="close"
+                  aria-label={`${t("routines.statusLabel")} · ${t("filters.clear")}`}
+                  onClick={() => setStatus("all")}
+                >
+                  {t(`routines.status.${status}`)}
+                </Button>
               )}
               <FilterBar
                 label={t("routines.filters")}

@@ -23,6 +23,7 @@ import {
 } from "@talos/providers";
 import { geminiVoiceFor, houseVoiceFor, isLiveVoice, LIVE_VOICES, liveVoiceFor } from "@talos/providers/live-voice";
 import { isIdHandle } from "@talos/ui/names";
+import { initialConnectorGrants } from "./access";
 import { cleanNeverAskReason, requireNeverAskReason } from "./ai-governance/never-ask";
 import { type AgentAppearance, type AppearanceInput, setAgentAppearance } from "./appearance";
 import { dropAgentRules } from "./approval-rules";
@@ -337,19 +338,25 @@ export async function createAgent(
      * card (ADR 0164): how it introduced itself, the personal starter it began as and the apps it was made to use.
      */
     setup?: { role: string | null } & SetupExtras;
+    /** The connection levels chosen by the creator. When supplied, they replace the automatic connector grants. */
+    connectorLevels?: Record<string, "none" | "read" | "write">;
   },
   defaults: { model: string },
   /** `via`: the agent whose card it was created from (the audit's "via"). */
   options: { remember?: boolean; via?: string; pubsub?: PubSub } = {},
 ): Promise<Agent> {
   const membership = await requirePermission(db, actorId, orgId, "create_agents");
-  const { autonomy, audienceMode, audience, editors, appearance, setup, approvalsLevel, ...given } = input;
+  const { autonomy, audienceMode, audience, editors, appearance, setup, connectorLevels, approvalsLevel, ...given } =
+    input;
   const reason = cleanNeverAskReason(given.neverAskReason);
   const fields = reason === undefined ? given : { ...given, neverAskReason: reason };
   // `create_agents` makes the creator's own agent (ADR 0085 §5): another owner, or none, is for who edits any agent.
   // So whoever gets this far may also set its Autonomia (ADR 0094): an admin or the new agent's owner.
   if (input.ownerUserId !== undefined && input.ownerUserId !== actorId && !can(membership, "manage_agents")) {
     throw new ForbiddenError("Only an admin can create an agent for someone else or with no owner");
+  }
+  if (connectorLevels && !can(membership, "manage_agents")) {
+    throw new ForbiddenError("Only who manages agents can set connection levels at creation");
   }
   // How much it asks (ADR 0173) is for who edits any agent, at its creation too.
   if (input.approvalsLevel != null && !can(membership, "manage_agents")) {
@@ -457,16 +464,18 @@ export async function createAgent(
         DEFAULT_AGENT_SCOPES.map((scope) => ({ connectionId: null, scope })),
       );
       if (broad) {
-        const apps = await tx
-          .select({ id: connectorConnections.id })
-          .from(connectorConnections)
-          .where(
-            and(
-              eq(connectorConnections.orgId, orgId),
-              isNull(connectorConnections.revokedAt),
-              isNull(connectorConnections.ownerUserId),
-            ),
-          );
+        const apps = connectorLevels
+          ? []
+          : await tx
+              .select({ id: connectorConnections.id })
+              .from(connectorConnections)
+              .where(
+                and(
+                  eq(connectorConnections.orgId, orgId),
+                  isNull(connectorConnections.revokedAt),
+                  isNull(connectorConnections.ownerUserId),
+                ),
+              );
         await grantScopes(
           tx,
           orgId,
@@ -479,7 +488,7 @@ export async function createAgent(
         );
       }
       // Its owner's personal connections go on for it, as for their other agents (ADR 0099 addendum).
-      if (made.ownerUserId) {
+      if (made.ownerUserId && !connectorLevels) {
         const own = await tx
           .select({ id: connectorConnections.id })
           .from(connectorConnections)
@@ -498,6 +507,10 @@ export async function createAgent(
             own.map((c) => ({ connectionId: c.id, scope: CONNECTOR_ALL })),
             made.ownerUserId,
           );
+      }
+      if (connectorLevels) {
+        const grants = await initialConnectorGrants(tx, orgId, actorId, connectorLevels);
+        if (grants.length) await grantScopes(tx, orgId, made.id, grants, actorId);
       }
       // Skills the org marked "default for new agents".
       const defaults = await tx

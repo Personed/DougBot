@@ -55,6 +55,7 @@ async function selectorsWith(match: (property: string, value: string) => boolean
  * keeps the kit's. A new one goes here, one way or the other.
  */
 const SIDEWAYS: Record<string, "strip" | "content"> = {
+  ".approval-navigation nav": "strip",
   ".agp-subnav": "strip",
   ".ac-tabs": "strip",
   ".settings__groups": "strip",

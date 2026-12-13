@@ -23,6 +23,7 @@ afterEach(async () => {
 
 const full = {
   layout: "list",
+  layoutExplicit: true,
   group: "assignee",
   sort: "due",
   fields: {
@@ -47,6 +48,9 @@ const full = {
 test("a view from what a row holds: nothing stored, or not an object, is the default", () => {
   for (const raw of [undefined, null, "board", 3, [], {}]) expect(issuesViewOf(raw)).toEqual(ISSUES_VIEW_DEFAULT);
   expect(issuesViewOf(full)).toEqual(full as never);
+  const { layoutExplicit: _layoutExplicit, ...legacy } = full;
+  expect(issuesViewOf(legacy)).toEqual(full as never);
+  expect(issuesViewOf({ ...full, layoutExplicit: false }).layoutExplicit).toBe(false);
 });
 
 test("only known keys and values stay; each unknown one is its default, filters once each", () => {

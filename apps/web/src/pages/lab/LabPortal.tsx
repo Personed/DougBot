@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingLine } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
+import { ClientChanges } from "@/components/portal/ClientChanges";
 import { ClientMark } from "@/components/portal/client-color";
 import { HiddenClients } from "@/components/portal/client-edit";
 import { NewBoardButton } from "@/components/portal/NewBoardDialog";
@@ -64,7 +65,7 @@ function LabPortalHere() {
             <NewBoardButton />
             {clients.length > 0 && (
               <Button variant="primary" icon="send" onClick={() => setSending(true)}>
-                {t("portal.send")}
+                {t("ux.reviewForClient")}
               </Button>
             )}
           </div>
@@ -80,6 +81,7 @@ function LabPortalHere() {
           clientLinks={links.data?.links}
         />
       )}
+      {changes && <ClientChanges />}
       {overview.isPending ? (
         <LoadingLine />
       ) : overview.isError ? (

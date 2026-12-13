@@ -134,7 +134,7 @@ describe("channel permissions (ADR 0134)", () => {
       if (eng) eng.can = { post: false, callAgents: true, manage: false };
     });
     expect(screen().getByText("Você não pode enviar mensagens neste grupo")).toBeTruthy();
-    expect(screen().queryByRole("combobox", { name: "Mensagem para #eng" })).toBeNull();
+    expect(screen().queryByRole("textbox", { name: "Mensagem para #eng" })).toBeNull();
   });
 
   test("the members column has one title, Members, over its groups", async () => {

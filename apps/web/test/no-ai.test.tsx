@@ -122,7 +122,7 @@ const withPopup = async (run: () => Promise<void>) => {
 };
 const sendText = async (text: string) => {
   // The composer in Portuguese, or in German for the worst case.
-  const box = screen().getByRole("combobox", { name: /Mensagem para|Nachricht an/ });
+  const box = screen().getByRole("textbox", { name: /Mensagem para|Nachricht an/ });
   await act(async () => fireEvent.change(box, { target: { value: text } }));
   await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
   await settle(4);

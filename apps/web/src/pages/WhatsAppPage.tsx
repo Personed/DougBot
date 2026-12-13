@@ -60,6 +60,7 @@ import { WhatsAppCrmPanel } from "@/components/kanban/WhatsAppCrmPanel";
 import { ErrorState } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { useEmojiLabels } from "@/components/Reactions";
+import { useSidebarCollapsed } from "@/components/shell-events";
 import { AutoReplyDialog } from "@/components/whatsapp/AutoReplyDialog";
 import { placeTimes } from "@/components/whatsapp/bubble-times";
 import { useComposerExtras } from "@/components/whatsapp/ComposerExtras";
@@ -1156,6 +1157,11 @@ function Conversation({
               onClick={onToggleDossier}
             />
           </div>
+          {account.phone && (
+            <small className="wa-conv__sender muted">
+              {t("ux.whatsappSender", { name: account.label, phone: showPhone(account.phone) })}
+            </small>
+          )}
         </header>
         <div className="wa-conv__scroll" ref={scroller}>
           {query.isPending ? (
@@ -1456,7 +1462,9 @@ export function WhatsAppPage({
   onPick: (next: { account?: string; chat?: string }) => void;
 }) {
   const w = useWords();
+  const { t } = useTranslation();
   const { org } = useOrg();
+  const [sideCollapsed, toggleSide] = useSidebarCollapsed();
   const overview = useWhatsApp(org.id);
   const accounts = overview.data?.accounts ?? [];
   const account = accounts.find((a) => a.id === accountId) ?? accounts.find((a) => a.mine) ?? accounts[0];
@@ -1466,6 +1474,13 @@ export function WhatsAppPage({
   const [filter, setFilter] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [chatFilter, setChatFilter] = useState<WhatsAppChatFilter>("all");
+  const listRef = useRef<HTMLDivElement>(null);
+  const positions = useRef(new Map<string, number>());
+  const positionKey = JSON.stringify([account?.id, chatFilter, filter]);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (list && !chatId) list.scrollTop = positions.current.get(positionKey) ?? 0;
+  }, [chatId, positionKey]);
   const [dialog, setDialog] = useState<"connect" | "settings" | "newChat" | "qr" | "autoReply" | null>(null);
   const [dossierOpen, setDossierOpen] = useState<boolean>(readDossierPref);
   const [crmOpen, setCrmOpen] = useState(false);
@@ -1660,7 +1675,10 @@ export function WhatsAppPage({
       photo={whatsappPhotoUrl(org.id, account.id, chat)}
       active={chat.id === chatId}
       said={said}
-      onOpen={() => onPick({ account: account.id, chat: chat.id })}
+      onOpen={() => {
+        if (listRef.current) positions.current.set(positionKey, listRef.current.scrollTop);
+        onPick({ account: account.id, chat: chat.id });
+      }}
       w={w}
     />
   );
@@ -1760,6 +1778,16 @@ export function WhatsAppPage({
               <span className="wa-side__number">{numberName}</span>
             )}
           </h1>
+          <Button
+            className="wa-side__toggle-workspace"
+            size="sm"
+            variant="ghost"
+            iconOnly
+            icon={sideCollapsed ? "chevronRight" : "chevronLeft"}
+            aria-label={t(sideCollapsed ? "shell.expandNav" : "shell.collapseNav")}
+            aria-pressed={sideCollapsed}
+            onClick={toggleSide}
+          />
         </header>
         <div className="wa-side__tools">
           <SearchInput
@@ -1799,6 +1827,23 @@ export function WhatsAppPage({
             }
           />
         </div>
+        {account.mine && (filterOn || filterCount("needs_person") > 0 || filterCount("suggestions") > 0) && (
+          <fieldset className="wa-side__queues ac-acts" aria-label={t("ux.whatsappQueues")}>
+            {(["needs_person", "suggestions"] as const).map((key) => (
+              <Button
+                key={key}
+                size="sm"
+                variant="ghost"
+                aria-pressed={chatFilter === key}
+                icon={chatFilter === key ? "check" : undefined}
+                onClick={() => setChatFilter(chatFilter === key ? "all" : key)}
+              >
+                {w.filters[key]}
+                {filterCount(key) ? ` · ${shownCount(filterCount(key))}` : ""}
+              </Button>
+            ))}
+          </fieldset>
+        )}
         {waiting && (
           <div className="wa-side__notice" role="status">
             <StatusDot status={account.status} />
@@ -1810,7 +1855,7 @@ export function WhatsAppPage({
             )}
           </div>
         )}
-        <div className="wa-side__list" data-groups={grouped || filterOn ? "" : undefined}>
+        <div ref={listRef} className="wa-side__list" data-groups={grouped || filterOn ? "" : undefined}>
           {!account.mine ? (
             <EmptyState size="inline" title={w.empty.notMineTitle}>
               {w.empty.notMineText}

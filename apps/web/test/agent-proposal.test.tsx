@@ -414,6 +414,7 @@ describe("Revisar: Criar agente filled in with the draft", () => {
       appearance: { color: "rose", eyes: "happy", accessory: "bow" },
       proposal: "p-1",
     });
+    await click(screen().getByRole("button", { name: "Conectar uma IA" }));
     const connect = screen().getByRole("dialog", { name: /Conectar uma IA/ });
     // Another one starts empty, without the proposal.
     await click(within(connect).getByRole("button", { name: "Fechar" }));

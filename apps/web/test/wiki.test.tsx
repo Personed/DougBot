@@ -483,7 +483,7 @@ describe("links everywhere", () => {
     expect(within(row).getByRole("link", { name: "Onboarding" }).getAttribute("href")).toBe(
       `/org/${ORG_ID}/wiki/onboarding`,
     );
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
     await type(box, "leia [[Onb");
     const list = screen().getByRole("listbox", { name: "Páginas" });
     expect(within(list).getAllByRole("option")[0]?.textContent).toContain("Onboarding");
@@ -510,7 +510,7 @@ describe("links everywhere", () => {
       createdAt: new Date().toISOString(),
     });
     await go(`c/${ENG_ID}`, state);
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ });
     box.focus();
     const row = screen()
       .getAllByRole("article")
@@ -574,7 +574,7 @@ describe("links everywhere", () => {
     await go("issues");
     await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
     await settle(4);
-    await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "glossário");
+    await type(screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" }), "glossário");
     const list = screen().getByRole("listbox", { name: "Resultados" });
     expect(within(list).getAllByRole("option")[0]?.textContent).toContain("Glossário");
   });

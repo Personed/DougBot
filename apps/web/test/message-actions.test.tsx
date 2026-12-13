@@ -140,7 +140,7 @@ describe("message action bars", () => {
     expect(within(panel).getByRole("button", { name: "Fechar a thread" })).toBeTruthy();
     expect(panel.textContent).toContain("o login está devolvendo 401");
     expect(panel.textContent).not.toContain("Achei a causa");
-    const box = within(panel).getByRole("combobox", { name: "Responder na thread" });
+    const box = within(panel).getByRole("textbox", { name: "Responder na thread" });
     await act(async () => fireEvent.change(box, { target: { value: "vou olhar" } }));
     await click(within(panel).getByRole("button", { name: "Enviar" }));
     await settle(8);

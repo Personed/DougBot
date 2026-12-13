@@ -173,9 +173,9 @@ describe("a personal workspace's sidebar", () => {
     expect(within(dialog).getByRole("option", { name: /Clara/ }).getAttribute("aria-selected")).toBe("true");
     expect((within(dialog).getByRole("textbox", { name: "Nome" }) as HTMLInputElement).value).toBe("Clara");
     expect(dialog.textContent).toContain("Oi, eu sou a");
-    // "Vai usar" holds only what is connected here (GitHub), at write; her starter's apps wait for the chat.
+    // GitHub is connected but Clara's starter only suggests apps for her role.
     const uses = within(dialog).getByRole("region", { name: "Vai usar" });
-    expect(within(uses).getByRole("button", { name: /GitHub/ }).textContent).toContain("Lê e escreve");
+    expect(within(uses).queryByRole("button", { name: /GitHub/ })).toBeNull();
     expect(uses.textContent).not.toContain("Todoist");
     // How she works: her own instructions, editable in place; the first tasks stay in the chat.
     const how = within(dialog).getByRole("textbox", { name: "Como ele trabalha" }) as HTMLTextAreaElement;
@@ -196,7 +196,7 @@ describe("a personal workspace's sidebar", () => {
     expect(input.setup.starter).toBe("clara");
     expect(input.setup.hello).toContain("agenda");
     // The checklist suggests her starter's apps not connected yet, and keeps the card's (ADR 0164).
-    expect(input.setup.apps).toMatchObject({ "google-calendar": "write", todoist: "write", github: "write" });
+    expect(input.setup.apps).toMatchObject({ "google-calendar": "write", todoist: "write" });
   });
 
   test("the agent being made never reads as taken: its @ stays the one shown, though the list has it before Criar is answered", async () => {
@@ -259,9 +259,7 @@ describe("a personal workspace's sidebar", () => {
     await click([...agents.querySelectorAll(".sidebar__item")].at(-1) as HTMLElement);
     const dialog = screen().getByRole("dialog", { name: "Novo agente" });
     await click(within(dialog).getByRole("option", { name: /Gabi/ }));
-    // Taken off the card, GitHub is one click away again.
-    await click(within(dialog).getByRole("button", { name: /GitHub/ }));
-    await click(screen().getByRole("button", { name: "Tirar GitHub" }));
+    // GitHub stays unselected until explicitly added.
     const uses = within(dialog).getByRole("region", { name: "Vai usar" });
     expect(uses.textContent).toContain("Nada por enquanto.");
     await click(within(uses).getByRole("button", { name: "Escolher apps" }));

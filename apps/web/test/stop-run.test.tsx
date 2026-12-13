@@ -82,7 +82,7 @@ describe("Parar is immediate", () => {
     const { state, ev } = await open();
     await ev({ type: "agent.run", ...ids, status: "running" });
     await settle(2);
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ });
     box.focus();
     const face = screen().getAllByRole("button", { name: "Perfil de Ada" })[0] as HTMLElement;
     await act(async () => fireEvent.pointerEnter(face, { pointerType: "mouse" }));
@@ -147,7 +147,7 @@ describe("Parar is immediate", () => {
     const { state, ev } = await open();
     await ev({ type: "agent.run", ...ids, status: "running" });
     await settle(2);
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ });
     await act(async () => fireEvent.change(box, { target: { value: "olha o refresh" } }));
     expect(screen().queryByRole("radiogroup", { name: /Como mandar/ })).toBeNull();
     await act(async () => fireEvent.keyDown(box, { key: "Enter", ctrlKey: true }));
@@ -170,7 +170,7 @@ describe("Parar is immediate", () => {
     await ev({ type: "agent.run", ...ids, triggerMessageId: "m-1", status: "running" });
     await settle(2);
     expect(screen().queryByRole("button", { name: "Parar a Ada" })).toBeNull();
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ });
     await act(async () => fireEvent.change(box, { target: { value: "olha o refresh" } }));
     await act(async () => fireEvent.keyDown(box, { key: "Enter", ctrlKey: true }));
     await settle(3);

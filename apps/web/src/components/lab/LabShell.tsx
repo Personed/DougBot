@@ -46,7 +46,7 @@ import {
   sectorTab,
   setFolderItems,
 } from "@talos/client/lib/lab-list";
-import { previewBody } from "@talos/client/lib/message-body";
+import { approvalPreviewLine, previewBody } from "@talos/client/lib/message-body";
 import { can, makesAgents } from "@talos/client/lib/permissions";
 import { railSplit } from "@talos/client/lib/rail-pages";
 import { isRightHand } from "@talos/client/lib/right-hand";
@@ -287,7 +287,12 @@ export function LabSidebar() {
   const dmChannels = new Set(dms.map((d) => d.channelId));
   const rightHand = dir.agents.find((a) => isRightHand(a) && a.canTalk !== false);
   const dmLine = (d: DirectMessage | undefined) =>
-    d?.lastMessage ? previewBody(t, d.lastMessage.body, d.lastMessage.meta ?? null, d.lastMessage.mediaKind) : null;
+    d?.lastMessage
+      ? approvalPreviewLine(
+          previewBody(t, d.lastMessage.body, d.lastMessage.meta ?? null, d.lastMessage.mediaKind),
+          t("approval.group"),
+        )
+      : null;
 
   const agentRows: Row[] = dir.agents
     .filter((a) => canTalk(a) && !hidden.has(a.id))
@@ -351,7 +356,10 @@ export function LabSidebar() {
       line: c.lastMessage
         ? [
             c.lastMessage.authorName,
-            previewBody(t, c.lastMessage.preview, c.lastMessage.meta ?? null, c.lastMessage.mediaKind),
+            approvalPreviewLine(
+              previewBody(t, c.lastMessage.preview, c.lastMessage.meta ?? null, c.lastMessage.mediaKind),
+              t("approval.group"),
+            ),
           ]
             .filter(Boolean)
             .join(": ")
@@ -1237,7 +1245,9 @@ function RowWords({ row: r, line, nameClass }: { row: Row; line: string | null; 
       </span>
       {(line || r.unread > 0) && (
         <span className="lab-side__row-bottom">
-          <span className="lab-side__row-line">{line}</span>
+          <span className="lab-side__row-line" title={line ?? undefined}>
+            {line}
+          </span>
           {r.unread > 0 && (
             <CountBadge className={cx("lab-side__count", !r.calls && "lab-side__count--quiet")}>
               {badgeCount(r.unread)}
@@ -1747,7 +1757,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
   // addendum of 2026-12-08). The owner, 27 November 2026, for the default: Tarefas, WhatsApp and Apps on the rail,
   // Drive and Equipe under "…".
   const allPages: RailPage[] = [
-    { id: "home", to: "/org/$orgId/team", icon: "home", label: t("shell.home") },
+    { id: "home", to: "/org/$orgId/team", icon: "home", label: t("team.title") },
     ...(reviews.isSuccess
       ? page("review", "/org/$orgId/review", "video", reviewWords.title, inReview + decisions).map((p) => ({
           ...p,

@@ -159,7 +159,13 @@ function InstinctRow() {
         {
           id: "instinct",
           title: t("instinct.title"),
-          sub: view.canEdit ? t("instinct.switch") : t("instinct.adminsOnly"),
+          sub: view.canEdit ? (
+            <>
+              {t("ux.instinctAction")}. {t("ux.instinctScope")} {t("ux.instinctExamples")}
+            </>
+          ) : (
+            t("instinct.adminsOnly")
+          ),
           control: (
             <Switch
               checked={view.on}

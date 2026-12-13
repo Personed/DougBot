@@ -46,10 +46,19 @@ export type RoleId = (typeof ROLE_IDS)[number];
 
 /** The role step in groups, in order (titles in i18n: `newAgent.roleGroups.{id}`); "custom" stays apart, last. */
 export const ROLE_GROUPS = [
-  { id: "tech", roles: ["dev", "ops", "qa", "pm"] },
   { id: "customers", roles: ["support", "sales", "marketing", "content"] },
+  { id: "tech", roles: ["dev", "ops", "qa", "pm"] },
   { id: "operations", roles: ["data", "finance", "people", "research", "assistant"] },
 ] as const satisfies readonly { id: string; roles: readonly Exclude<RoleId, "custom">[] }[];
+export function matchesAgentTemplate(query: string, labels: readonly string[]) {
+  const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+  const haystack = fold(labels.join(" "));
+  return fold(query)
+    .trim()
+    .split(/\s+/)
+    .every((needle) => haystack.includes(needle));
+}
+
 export type RoleGroupId = (typeof ROLE_GROUPS)[number]["id"];
 
 /* ---------- What a role starts with ---------- */
@@ -191,6 +200,15 @@ export function starterApps(pick: { role?: RoleId | null; starter?: string | nul
   return Object.fromEntries(
     Object.entries(ROLE_DEFAULTS[pick.role].levels).filter((e): e is [string, CardLevel] => e[1] !== "none"),
   );
+}
+
+/** Both creation screens suggest the role's access. From scratch starts with none. */
+export function suggestedConnectorLevel(
+  pick: { role?: RoleId | null; starter?: string | null },
+  connection: { def: { id: string } | null; custom?: boolean },
+): Level {
+  if (!connection.def || connection.custom) return "none";
+  return starterApps(pick)[connection.def.id] ?? "none";
 }
 
 /** The look a draft starts with (before a role is picked). */

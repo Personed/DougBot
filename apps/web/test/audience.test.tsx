@@ -148,7 +148,7 @@ describe("Quem pode falar com a Ada", () => {
     expect(within(sidebarAda).getByRole("img", { name: "Pessoal" }).getAttribute("title")).toBe(
       "A Ada só responde a João.",
     );
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
     await typeIn(box, "oi @a");
     const list = screen().getByRole("listbox", { name: "Pessoas e agentes" });
     const names = within(list)
@@ -159,7 +159,7 @@ describe("Quem pode falar com a Ada", () => {
     cleanup();
     await go(`dm/agent/${ADA_ID}`, onlyOwner());
     expect(screen().getByRole("heading", { level: 1, name: /^Ada/ }).textContent).toContain("Pessoal");
-    const dm = screen().getByRole("combobox", { name: /Mensagem para Ada/ }) as HTMLTextAreaElement;
+    const dm = screen().getByRole("textbox", { name: /Mensagem para Ada/ }) as HTMLTextAreaElement;
     expect(dm.disabled).toBe(true);
     expect(screen().getByText("A Ada só responde a João.")).toBeTruthy();
   });

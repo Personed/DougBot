@@ -174,6 +174,7 @@ const IssueColumnWidths = {
 const IssuesView = z
   .object({
     layout: z.enum(ISSUES_LAYOUTS),
+    layoutExplicit: z.boolean().optional(),
     group: z.enum(ISSUES_GROUPS),
     sort: z.enum(ISSUES_SORTS),
     fields: IssueCardFields,

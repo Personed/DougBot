@@ -288,7 +288,7 @@ describe("what stays out of reach on a hold", () => {
 test("a first task opens with the caret at its blank, in the box", async () => {
   setDraftFor(`agent:${ADA_ID}`, "Escreva uma resposta para esta mensagem de cliente: ");
   await open(held(seedState()), `dm/agent/${ADA_ID}`);
-  const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+  const box = screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
   expect(document.activeElement).toBe(box);
   expect(box.selectionStart).toBe(box.value.length);
   expect(box.value.endsWith(": ")).toBe(true);
@@ -461,7 +461,7 @@ describe("the team receipt's invite on a hold", () => {
 test("the receipt of a channel message nobody mentioned says it is kept, with the way to the plans", async () => {
   const state = held(seedState({ aiStatus: noAi(ADA_ID), authConfig: { billingUrl: BILLING } }));
   const { socket } = await open(state);
-  const box = screen().getByRole("combobox", { name: /Mensagem para/ });
+  const box = screen().getByRole("textbox", { name: /Mensagem para/ });
   await act(async () => fireEvent.change(box, { target: { value: "alguém aí?" } }));
   await act(async () => fireEvent.keyDown(box, { key: "Enter" }));
   await settle(6);

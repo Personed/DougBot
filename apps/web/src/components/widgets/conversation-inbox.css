@@ -1,0 +1,7 @@
+.conversation-inbox .vd-roster {
+  padding-inline: 0;
+}
+
+.conversation-inbox .vd-roster__text b {
+  overflow-wrap: anywhere;
+}

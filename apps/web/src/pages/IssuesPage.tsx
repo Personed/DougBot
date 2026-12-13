@@ -84,6 +84,7 @@ import { ErrorState, LoadingCards, LoadingList } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { CardSky } from "@/components/Sky";
 import { TaskMentions, useTaskLive } from "@/components/TaskConversation";
+import { useMatchMedia } from "@/hooks/useMatchMedia";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { copyText } from "@/lib/context-menu";
 import { awayOf } from "@/lib/drop-away";
@@ -159,7 +160,14 @@ export function IssuesPage() {
   const { t } = useTranslation();
   const { org } = useOrg();
   const viewQuery = useIssuesView(org.id);
-  const view = viewQuery.data ?? ISSUES_VIEW_DEFAULT;
+  const narrow = useMatchMedia("(max-width: 760px)");
+  const saved = viewQuery.data ?? ISSUES_VIEW_DEFAULT;
+  const [stalledOnly, setStalledOnly] = useState(false);
+  const view = {
+    ...saved,
+    layout:
+      stalledOnly || (narrow && (saved.layoutExplicit === false || !viewQuery.data)) ? ("list" as const) : saved.layout,
+  };
   const changeView = useSetIssuesView(org.id);
   const [q, setQ] = useState("");
   // The open issue lives in the URL (`?open=131`): a reload or a shared link reopens it.
@@ -195,7 +203,8 @@ export function IssuesPage() {
   const columnsQuery = useIssueColumns(org.id);
   const columns = columnsQuery.data;
   const all = issues.data ?? [];
-  const filtered = all.filter((i) => issueInView(i, issueAssigneeKeys(i), view));
+  const stalled = all.filter((i) => isOpen(i) && isStalled(i) && i.work);
+  const filtered = stalledOnly ? stalled : all.filter((i) => issueInView(i, issueAssigneeKeys(i), view));
   const noIssues = issues.isSuccess && all.length === 0 && !search && !projectParam;
   const emptyProject = issues.isSuccess && all.length === 0 && !search && Boolean(projectParam);
   // A new task on a project's board starts in it. An archived project takes none, so its board offers none.
@@ -279,7 +288,7 @@ export function IssuesPage() {
               )
             }
           />
-          <StalledNow issues={all} onOpen={toggle} />
+          {!narrow && !stalledOnly && <StalledNow issues={all} onOpen={toggle} />}
           {!projectParam && (
             <MissionsLine
               onOpen={() =>
@@ -307,7 +316,23 @@ export function IssuesPage() {
             searchEnd={trash ? <IssueTrash dragged={dragged} /> : undefined}
             actions={
               <span className="issues-tools">
-                <DisplayButton view={view} onChange={changeView} />
+                {(stalled.length > 0 || stalledOnly) && (
+                  <Button
+                    size="sm"
+                    aria-pressed={stalledOnly}
+                    icon={stalledOnly ? "check" : "alert"}
+                    onClick={() => setStalledOnly(!stalledOnly)}
+                  >
+                    {t("ux.pausedTasks", { count: stalled.length })}
+                  </Button>
+                )}
+                <DisplayButton
+                  view={view}
+                  onChange={(next) => {
+                    if (next?.layout) setStalledOnly(false);
+                    changeView(next);
+                  }}
+                />
                 {(view.group === "stage" || (project && posts)) && (
                   <Menu
                     align="end"
@@ -414,6 +439,7 @@ export function IssuesPage() {
                 <Button
                   onClick={() => {
                     setQ("");
+                    setStalledOnly(false);
                     changeView({ assignees: [], priorities: [], labels: [], done: "all" });
                   }}
                 >
