@@ -114,11 +114,12 @@ describe("the sheet that connects a server by address", () => {
     expect(sheet).toMatch(/\{canHeaders \? \(\s*<Locked when=\{busy\}>\s*<RequestHeaders/);
   });
 
-  test("only a server the catalog doesn't list gets them, or an account that already has some", () => {
+  test("only a server the catalog doesn't list, Devin's PAT exception, or an account that already has some gets them", () => {
     expect(sheet).toContain(
-      "const canHeaders = byAddress && !viaComposio && (def === null || savedHeaders.length > 0);",
+      'const canHeaders = byAddress && !viaComposio && (def === null || def?.id === "devin" || savedHeaders.length > 0);',
     );
     expect(sheet).toContain("const savedHeaders = (reconnect && item?.server?.headerNames) || [];");
+    expect(sheet).toContain('def?.id === "devin"');
   });
 
   test("they go with a key and without one, and alone they connect", () => {

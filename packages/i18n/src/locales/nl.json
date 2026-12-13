@@ -17071,6 +17071,11 @@
         "2": "Pull requests openen en reageren",
         "ask": "Standaard vragen mergen en deployen om jouw goedkeuring"
       },
+      "devin": {
+        "1": "Devin-sessies maken en er werk naartoe sturen",
+        "2": "Status, gebeurtenissen en resultaten van sessies lezen",
+        "ask": "Een sessie maken of er werk naartoe sturen vraagt eerst omdat het het verbonden abonnement gebruikt"
+      },
       "sentry": {
         "1": "Fouten en events bekijken",
         "2": "Releases bekijken"
@@ -17543,6 +17548,7 @@
     "descriptions": {
       "google_workspace": "Gmail, Google Agenda en Google Drive in één directe Google-koppeling.",
       "github": "Code, PR's, issues en Actions.",
+      "devin": "Devin-sessies, playbooks, kennis en planningen vanuit het abonnement van het verbonden account.",
       "sentry": "Fouten, events en releases.",
       "linear": "Issues, projecten en cycli.",
       "drive": "Bestanden en mappen in Google Drive: zoeken, lezen, maken en delen.",
@@ -18729,6 +18735,7 @@
     "needsKey": "Deze server ondersteunt geen OAuth. Koppel met een API-sleutel.",
     "notApproved": "{{name}} laat alleen goedgekeurde apps inloggen, en TALOS is nog niet goedgekeurd. Krijg je er een API-sleutel, dan kun je daarmee koppelen.",
     "serverSaid": "De server antwoordde: {{detail}}",
+    "devinKeyHelp": "Gebruik bij een openbare HTTPS-installatie bij voorkeur OAuth. Open bij een persoonlijk Devin-toegangstoken Headers van het verzoek en voeg X-Org-Id toe als Devin om je organisatie vraagt.",
     "headers": {
       "title": "Headers van het verzoek",
       "help": "Voor een sleutel die in een andere header hoort, of een gateway vóór de server. De meeste servers hebben er geen nodig.",

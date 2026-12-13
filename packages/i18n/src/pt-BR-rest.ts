@@ -14860,6 +14860,11 @@ export const ptBRRest = {
         "2": "Abrir pull requests e comentar",
         ask: "Por padrão, merge e deploy pedem sua autorização",
       },
+      devin: {
+        "1": "Criar sessões do Devin e mandar trabalho para elas",
+        "2": "Ler status, eventos e resultados das sessões",
+        ask: "Criar uma sessão ou mandar trabalho pergunta antes porque usa o plano conectado",
+      },
       sentry: { "1": "Ver erros e eventos", "2": "Ver releases" },
       linear: { "1": "Ler e criar issues", "2": "Mudar status, projetos e ciclos" },
       drive: {
@@ -15158,6 +15163,7 @@ export const ptBRRest = {
     descriptions: {
       google_workspace: "Gmail, Google Agenda e Google Drive em uma conexão direta com o Google.",
       github: "Código, PRs, issues e Actions.",
+      devin: "Sessões, playbooks, conhecimento e agendamentos do Devin pela cota do plano conectado.",
       sentry: "Erros, eventos e releases.",
       linear: "Issues, projetos e ciclos.",
       drive: "Arquivos e pastas do Google Drive: buscar, ler, criar e compartilhar.",
@@ -16335,6 +16341,8 @@ export const ptBRRest = {
     notApproved:
       "{{name}} só deixa entrar apps que aprovou, e o TALOS ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.",
     serverSaid: "O servidor respondeu: {{detail}}",
+    devinKeyHelp:
+      "Em uma instalação HTTPS pública, prefira OAuth. Com um token de acesso pessoal do Devin, abra Cabeçalhos da requisição e adicione X-Org-Id se o Devin pedir a sua organização.",
     headers: {
       title: "Cabeçalhos da requisição",
       help: "Para uma chave que vai em outro cabeçalho, ou um gateway na frente do servidor. A maioria dos servidores não precisa.",

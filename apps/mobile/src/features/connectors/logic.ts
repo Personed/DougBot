@@ -121,8 +121,9 @@ export const headerNamesText = (
 export type ConnectHow = "signIn" | "key" | "either";
 
 export function connectHow(def: ConnectorDef): ConnectHow {
-  // A vendor's official server: its own sign-in (or a key when it asks for one).
-  if (def.kind === "remote_mcp") return "signIn";
+  // A vendor's official server: its own sign-in (or a key when it asks for one). Devin's key is offered too because
+  // local servers can't use its metadata-document sign-in and a personal token can need `X-Org-Id`.
+  if (def.kind === "remote_mcp") return def.id === "devin" && def.auth.includes("api_key") ? "either" : "signIn";
   const signIn = def.oauthConfigured && def.auth.includes("oauth");
   const key = def.auth.includes("api_key");
   return signIn && key ? "either" : signIn ? "signIn" : "key";

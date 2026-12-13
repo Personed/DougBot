@@ -31,7 +31,7 @@
 .dc-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-height: 30px;
   padding: 0 13px;
   border: 0;
@@ -337,7 +337,9 @@ html:not([data-pointer]) .dc-row__main:focus-visible {
   /* Then who · where · when on one line, cut at its end: a row stays about the mock's 80 px, so "Ideias do time"
      comes on the first screen. */
   .dc-row__meta {
+    overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .dc-row :is(.dc-row__act .ac-btn, .ac-btn.dc-row__act) {
     height: 44px;

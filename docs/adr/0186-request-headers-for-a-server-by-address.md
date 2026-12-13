@@ -26,6 +26,8 @@ all. None of them could be connected.
 ## Decision
 
 An admin may type request headers for a server by address. They are sent with every request to that server.
+Amended 2026-12-13 by ADR 9013: the first-class Devin preset exposes the same control because its personal access
+tokens can require `X-Org-Id`; headers are still never combined with an OAuth sign-in.
 
 1. **Where they are kept.** The values live in the connection's sealed secret (`ConnectionSecret.headers`, names as
    typed), beside the key or the tokens, under the same envelope encryption. No API returns them, and nothing this
@@ -100,11 +102,12 @@ An admin may type request headers for a server by address. They are sent with ev
 5. **What screens get.** `CustomServer.headerNames`, empty when there are none. A value can't be read back: to
    change one, the person types the list again.
 
-6. **The form.** In the web app, connecting a server the catalog doesn't list has a closed disclosure under the
-   key: one row per header, a name and a value typed as a secret, ten rows at most, and one line saying what
-   headers are for and that most servers need none. A row left blank is no header. A refusal shows on the row the
-   server names (`index`), in the person's language, each code with its own line and its way out; no toast repeats
-   it. One about them all (the server asks for a sign-in) shows under the rows, and the disclosure opens for it.
+6. **The form.** In the web app, connecting a server the catalog doesn't list (or the first-class Devin preset)
+   has a closed disclosure under the key: one row per header, a name and a value typed as a secret, ten rows at
+   most, and one line saying what headers are for and that most servers need none. A row left blank is no header.
+   A refusal shows on the row the server names (`index`), in the person's language, each code with its own line and
+   its way out; no toast repeats it. One about them all (the server asks for a sign-in) shows under the rows, and
+   the disclosure opens for it.
    With headers typed and no key, the button connects by them alone instead of asking for a key. Reconectar opens
    the disclosure on the saved names: left alone, the request says nothing about headers, so they stay; "Remover"
    sends `[]`; a typed row replaces them all, and the line about the saved ones then says they go, with no link
@@ -120,7 +123,7 @@ An admin may type request headers for a server by address. They are sent with ev
 ## Not built
 
 - Headers together with a server's own sign-in.
-- Headers for a catalog connector.
+- Headers for a catalog connector or one-click preset, other than the Devin preset's narrow `X-Org-Id` exception.
 - Headers per agent.
 - Values built from templates.
 

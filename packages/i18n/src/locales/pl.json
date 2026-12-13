@@ -18121,6 +18121,11 @@
         "2": "Otwieranie pull requestów i komentowanie",
         "ask": "Domyślnie merge i deploy proszą o twoje zatwierdzenie"
       },
+      "devin": {
+        "1": "Tworzenie sesji Devin i wysyłanie do nich pracy",
+        "2": "Odczyt stanu, zdarzeń i wyników sesji",
+        "ask": "Utworzenie sesji lub wysłanie jej pracy najpierw pyta, ponieważ zużywa połączony plan"
+      },
       "sentry": {
         "1": "Podgląd błędów i zdarzeń",
         "2": "Podgląd wydań"
@@ -18603,6 +18608,7 @@
     "descriptions": {
       "google_workspace": "Gmail, Kalendarz Google i Google Drive w jednym bezpośrednim połączeniu z Google.",
       "github": "Kod, PR-y, issues i Actions.",
+      "devin": "Sesje, playbooki, wiedza i harmonogramy Devin z planu połączonego konta.",
       "sentry": "Błędy, zdarzenia i wydania.",
       "linear": "Zgłoszenia, projekty i cykle.",
       "drive": "Pliki i foldery na Google Drive: wyszukiwanie, czytanie, tworzenie i udostępnianie.",
@@ -19819,6 +19825,7 @@
     "needsKey": "Ten serwer nie obsługuje OAuth. Połącz go kluczem API.",
     "notApproved": "{{name}} pozwala logować się tylko zatwierdzonym aplikacjom, a TALOS jeszcze nie jest zatwierdzony. Jeśli dostaniesz tam klucz API, możesz połączyć się nim.",
     "serverSaid": "Odpowiedź serwera: {{detail}}",
+    "devinKeyHelp": "W publicznej instalacji HTTPS preferuj OAuth. Przy osobistym tokenie dostępu Devin otwórz Nagłówki żądania i dodaj X-Org-Id, jeśli Devin poprosi o twoją organizację.",
     "headers": {
       "title": "Nagłówki żądania",
       "help": "Dla klucza wysyłanego w innym nagłówku albo bramy przed serwerem. Większość serwerów ich nie potrzebuje.",

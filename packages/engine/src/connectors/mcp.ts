@@ -1022,7 +1022,8 @@ export function createConnectorToolSource(
       classified = await classifiedTools(deps.db, connection.id);
     }
     const byName = new Map(listed.map((t) => [t.name, t]));
-    const preset = presetForServer(connection.serverUrl)?.id;
+    const presetEntry = presetForServer(connection.serverUrl);
+    const preset = presetEntry?.id;
     const composio = composioServiceOf(connection.serverUrl);
     const prefix = toolPrefixOfConnection(connection);
     const named = auditLabel(connection);
@@ -1033,6 +1034,10 @@ export function createConnectorToolSource(
       if (!tool || tool.appOnly) return [];
       const executor = tool.name === COMPOSIO_EXECUTOR;
       const sqlArg = composio ? null : sqlArgOf(tool, preset);
+      // A preset's metered tool is locked by our current rule even when the row was classified before the rule
+      // shipped (or written around the API): cost never depends on a stale stored decision.
+      const costly = presetEntry?.costlyTools?.includes(tool.name) === true;
+      const effectiveAccess = costly ? "approval" : access;
       // Our rules for a Composio action as they are now (its entry's `ask`, its tags at the pinned version), not only
       // as the row stored them at the last sync: an action they make ask asks on every connection at once.
       const asks = composio !== null && tool.destructiveHint === true;
@@ -1047,7 +1052,7 @@ export function createConnectorToolSource(
         name: exposedToolName(prefix, tool.name),
         description: `${cutText(`[${named}] ${row.label}: ${said}`, 1024 - notes.length)}${notes}`,
         inputSchema: toolInputSchema(tool.inputSchema),
-        scope: customScope(connection.id, access),
+        scope: customScope(connection.id, effectiveAccess),
         connectionId: connection.id,
         // Through Composio, counted under the toolkit's alias as ADR 0103 §7 says.
         connector: composio
@@ -1058,7 +1063,7 @@ export function createConnectorToolSource(
         serviceIcon: connection.icon ?? undefined,
         toolPrefix: prefix,
         // A sensitive tool never runs without approval, whatever is stored.
-        sensitive: access === "approval" || row.sensitive || asks || COMPOSIO_ANY_ACTION.has(tool.name),
+        sensitive: effectiveAccess === "approval" || row.sensitive || asks || COMPOSIO_ANY_ACTION.has(tool.name),
         // Its exact call may be approved ahead, except a tool that runs whatever its input says.
         ahead: !COMPOSIO_ANY_ACTION.has(tool.name),
         external: true, // whatever the server returns is third-party text
@@ -1081,7 +1086,7 @@ export function createConnectorToolSource(
           };
         },
         execute: async (input, ctx) => {
-          const readOnly = access === "read" && !row.sensitive && tool.destructiveHint !== true && !executor;
+          const readOnly = effectiveAccess === "read" && !row.sensitive && tool.destructiveHint !== true && !executor;
           let result: McpCallResult & Pick<McpSession, "redact">;
           try {
             let args = input;

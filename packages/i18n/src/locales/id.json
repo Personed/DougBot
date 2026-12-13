@@ -16449,6 +16449,11 @@
         "2": "Membuka pull request dan berkomentar",
         "ask": "Secara default, merge dan deploy meminta persetujuanmu"
       },
+      "devin": {
+        "1": "Membuat sesi Devin dan mengirim pekerjaan ke sesi itu",
+        "2": "Membaca status, peristiwa, dan hasil sesi",
+        "ask": "Membuat sesi atau mengirim pekerjaan akan bertanya dulu karena memakai paket yang terhubung"
+      },
       "sentry": {
         "1": "Melihat error dan event",
         "2": "Melihat rilis"
@@ -16916,6 +16921,7 @@
     "descriptions": {
       "google_workspace": "Gmail, Google Kalender, dan Google Drive dalam satu login langsung ke Google.",
       "github": "Kode, PR, issue, dan Actions.",
+      "devin": "Sesi, playbook, pengetahuan, dan jadwal Devin dari paket akun yang terhubung.",
       "sentry": "Error, event, dan rilis.",
       "linear": "Issue, proyek, dan siklus.",
       "drive": "File dan folder Google Drive: cari, baca, buat, dan bagikan.",
@@ -18087,6 +18093,7 @@
     "needsKey": "Server ini tidak mendukung OAuth. Hubungkan dengan kunci API.",
     "notApproved": "{{name}} hanya mengizinkan aplikasi yang sudah disetujuinya untuk masuk, dan TALOS belum disetujui. Kalau {{name}} memberimu kunci API, kamu bisa menghubungkan dengan kunci itu.",
     "serverSaid": "Jawaban server: {{detail}}",
+    "devinKeyHelp": "Pada instalasi HTTPS publik, utamakan OAuth. Dengan token akses pribadi Devin, buka Header permintaan lalu tambahkan X-Org-Id jika Devin meminta organisasimu.",
     "headers": {
       "title": "Header permintaan",
       "help": "Untuk kunci yang dikirim di header lain, atau gateway di depan server. Kebanyakan server tidak memerlukannya.",

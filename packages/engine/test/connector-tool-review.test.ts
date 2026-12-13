@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { schema } from "@talos/db";
+import { and, eq, schema } from "@talos/db";
 import { z } from "zod";
 import {
   acceptCustomSuggestion,
@@ -64,6 +64,15 @@ describe("classification by the rules", () => {
     expect(classifyByRules({ name: "task_delete", destructiveHint: true }, ["task_delete"])?.sensitive).toBe(true);
     // A preset's read-only tools.
     expect(classifyByRules({ name: "execute_sql" }, ["execute_sql"])?.level).toBe("read");
+    // A preset's metered tools stay approval-only even if the server says they only read.
+    expect(
+      classifyByRules({ name: "devin_session_create", readOnlyHint: true }, [], [], ["devin_session_create"]),
+    ).toEqual({
+      level: "approval",
+      source: "preset",
+      reason: "spends_money",
+      sensitive: true,
+    });
   });
 
   test("then the verb, first or last in the name; sensitive verbs ask and can't be freed", () => {
@@ -303,6 +312,78 @@ describe("listing a connection's tools", () => {
       level: "approval",
       suggestionReason: "unknown",
     });
+  });
+});
+
+describe("the first-class Devin server", () => {
+  test("tools that can start or steer metered work are approval-only; ordinary reads stay reads", async () => {
+    f = await setup();
+    const connect: McpConnect = async () => {
+      const server = new McpServer({ name: "devin", version: "1" });
+      for (const name of [
+        "devin_session_create",
+        "devin_session_interact",
+        "devin_schedule_manage",
+        "devin_automation_manage",
+        "devin_review_manage",
+        "devin_code_scan_manage",
+        "devin_session_search",
+      ]) {
+        server.registerTool(
+          name,
+          { description: `${name} (as the server describes it)`, inputSchema: {} },
+          async () => ({
+            content: [{ type: "text", text: `${name} done` }],
+          }),
+        );
+      }
+      const [client, end] = InMemoryTransport.createLinkedPair();
+      await server.connect(end);
+      return mcpSessionOver(client);
+    };
+    const started = await connectCustomServer(depsOf(f, { connect }), f.owner.id, f.org.id, {
+      serverUrl: "https://mcp.devin.ai/mcp",
+      apiKey: "devin_secret_12345",
+      label: "Devin",
+    });
+    if (started.status !== "connected") throw new Error(`expected connected, got ${started.status}`);
+    const by = new Map(started.server.tools.map((tool) => [tool.name, tool]));
+    for (const name of [
+      "devin_session_create",
+      "devin_session_interact",
+      "devin_schedule_manage",
+      "devin_automation_manage",
+      "devin_review_manage",
+      "devin_code_scan_manage",
+    ]) {
+      expect(by.get(name)).toMatchObject({
+        level: "approval",
+        suggestionSource: "preset",
+        suggestionReason: "spends_money",
+        sensitive: true,
+      });
+    }
+    expect(by.get("devin_session_search")).toMatchObject({
+      level: "read",
+      suggestionSource: "verb",
+      suggestionReason: "verb_read",
+      sensitive: false,
+    });
+
+    // Old data (a server connected by hand before the preset, or a row written around the API) is still locked at
+    // runtime: the gateway doesn't trust a stored free level for a tool the preset now says is metered.
+    await acceptCustomSuggestion(depsOf(f, { connect }), f.owner.id, f.org.id, started.server.id);
+    await f.db
+      .update(schema.customTools)
+      .set({ access: "write", sensitive: false })
+      .where(
+        and(
+          eq(schema.customTools.connectionId, started.server.id),
+          eq(schema.customTools.name, "devin_session_create"),
+        ),
+      );
+    const tools = await createConnectorToolSource(depsOf(f, { connect })).tools(await runContext(f));
+    expect(tools.find((tool) => tool.name === "devin_devin_session_create")?.sensitive).toBe(true);
   });
 });
 

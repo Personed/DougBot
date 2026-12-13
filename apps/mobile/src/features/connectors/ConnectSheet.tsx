@@ -593,7 +593,8 @@ function ConnectStep({
   const how = def ? connectHow(def) : "either";
   // Reconectar: the headers the account has, by name. They stay unless new ones are typed or "Remover" drops them.
   const savedHeaders = (reconnect && item?.server?.headerNames) || [];
-  const canHeaders = byAddress && !viaComposio && (def === null || savedHeaders.length > 0);
+  // As on the web, Devin's personal access tokens can need `X-Org-Id`; other one-click services stay simpler.
+  const canHeaders = byAddress && !viaComposio && (def === null || def?.id === "devin" || savedHeaders.length > 0);
   // An account with headers opens on them: they are typed with the key.
   const [mode, setMode] = useState<"signIn" | "key">(how === "key" || savedHeaders.length > 0 ? "key" : "signIn");
   const [headerRows, setHeaderRows] = useState<HeaderRow[]>(savedHeaders.length > 0 ? [] : [BLANK_HEADER]);
@@ -895,7 +896,13 @@ function ConnectStep({
               <Locked when={busy} style={styles.fieldBox}>
                 <InfoHint
                   name={t("common.about", { label: keyLabel })}
-                  text={telegram ? t("connectFlow.telegram.steps") : t("mobile.connectors.keyHelp")}
+                  text={
+                    telegram
+                      ? t("connectFlow.telegram.steps")
+                      : def?.id === "devin"
+                        ? t("connectFlow.devinKeyHelp")
+                        : t("mobile.connectors.keyHelp")
+                  }
                   variant="footnote"
                 >
                   <Text variant="footnote" tone="faint">

@@ -316,16 +316,6 @@ export function IssuesPage() {
             searchEnd={trash ? <IssueTrash dragged={dragged} /> : undefined}
             actions={
               <span className="issues-tools">
-                {(stalled.length > 0 || stalledOnly) && (
-                  <Button
-                    size="sm"
-                    aria-pressed={stalledOnly}
-                    icon={stalledOnly ? "check" : "alert"}
-                    onClick={() => setStalledOnly(!stalledOnly)}
-                  >
-                    {t("ux.pausedTasks", { count: stalled.length })}
-                  </Button>
-                )}
                 <DisplayButton
                   view={view}
                   onChange={(next) => {
@@ -369,6 +359,16 @@ export function IssuesPage() {
               </span>
             }
           >
+            {(stalled.length > 0 || stalledOnly) && (
+              <Button
+                size="sm"
+                aria-pressed={stalledOnly}
+                icon={stalledOnly ? "check" : "alert"}
+                onClick={() => setStalledOnly(!stalledOnly)}
+              >
+                {t("ux.pausedTasks", { count: stalled.length })}
+              </Button>
+            )}
             <ProjectChip
               data={projectsQuery.data}
               value={projectParam}

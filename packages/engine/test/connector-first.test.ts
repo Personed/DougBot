@@ -277,6 +277,7 @@ test("a service's sites and other names find its connector", () => {
   expect(connectorsForUrl("https://docs.google.com/spreadsheets/d/1")).toEqual(["google-sheets", "google-workspace"]);
   expect(connectorsForUrl("https://docs.google.com/document/d/1")).toEqual(["google-docs", "google-workspace"]);
   expect(connectorsForUrl("https://acme.atlassian.net/jira")).toEqual(["atlassian"]);
+  expect(connectorsForUrl("https://app.devin.ai/sessions/example")).toEqual(["devin"]);
   expect(connectorsForUrl("https://mail.google.com/mail/u/0/?view=cm")).toEqual(["gmail", "google-workspace"]);
   expect(connectorsForUrl("https://outlook.office.com/mail")).toEqual(["outlook"]);
   expect(connectorsForUrl("https://acme.github.io/")).toEqual([]);

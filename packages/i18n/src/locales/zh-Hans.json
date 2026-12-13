@@ -16463,6 +16463,11 @@
         "2": "创建 pull request 并发表评论",
         "ask": "默认情况下，合并和部署需要你的审批"
       },
+      "devin": {
+        "1": "创建 Devin 会话并发送工作",
+        "2": "读取会话状态、事件和输出",
+        "ask": "创建会话或发送工作会先询问，因为会使用已连接套餐"
+      },
       "sentry": {
         "1": "查看错误和事件",
         "2": "查看版本发布"
@@ -16930,6 +16935,7 @@
     "descriptions": {
       "google_workspace": "通过一次直接的 Google 授权即可使用 Gmail、Google 日历和 Google Drive。",
       "github": "代码、PR、issue 和 Actions。",
+      "devin": "来自已连接账户套餐的 Devin 会话、行动手册、知识和日程。",
       "sentry": "错误、事件和版本发布。",
       "linear": "issue、项目和周期。",
       "drive": "Google Drive 文件和文件夹：搜索、读取、创建和共享。",
@@ -18101,6 +18107,7 @@
     "needsKey": "此服务器不支持 OAuth，请用 API 密钥连接。",
     "notApproved": "{{name}} 只允许它批准过的应用登录，而 TALOS 还未获批。如果它提供 API 密钥，你可以用密钥连接。",
     "serverSaid": "服务器返回：{{detail}}",
+    "devinKeyHelp": "在公共 HTTPS 安装中，优先使用 OAuth。使用 Devin 个人访问令牌时，打开请求标头。如果 Devin 要求你的组织，请添加 X-Org-Id。",
     "headers": {
       "title": "请求标头",
       "help": "用于密钥需要放在其他标头中，或服务器前面有网关的情况。大多数服务器不需要。",

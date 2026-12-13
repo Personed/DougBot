@@ -104,6 +104,8 @@ function oauthServer(
     anyAddress?: boolean;
     /** The protected resource's `scopes_supported` (default `tickets`; empty leaves it out). */
     scopes?: string[];
+    /** What the protected-resource metadata calls the resource (default this server's own canonical URI). */
+    resource?: string;
     /** The authorization server's `scopes_supported` and `token_endpoint_auth_methods_supported`. */
     serverScopes?: string[];
     authMethods?: string[];
@@ -142,7 +144,7 @@ function oauthServer(
       if (options.metadata === false) return new Response("nope", { status: 404 });
       const scopes = options.scopes ?? ["tickets"];
       return Response.json({
-        resource: SERVER,
+        resource: options.resource ?? SERVER,
         authorization_servers: ["https://auth.example.com"],
         ...(scopes.length > 0 ? { scopes_supported: scopes } : {}),
       });
@@ -1071,6 +1073,24 @@ describe("custom MCP servers", () => {
     await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
     expect(auth.seen.registrations).toBe(2);
     expect(await f.db.select().from(schema.oauthClients)).toHaveLength(1);
+  });
+
+  test("protected-resource metadata can't retarget the sign-in's resource to another server", async () => {
+    f = await setup();
+    const auth = oauthServer({ resource: "https://mcp.devin.ai/mcp" });
+    const deps = depsOf(f, { connect: ticketsMcp().connect, http: auth.http });
+    const started = await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: SERVER });
+    if (started.status !== "oauth") throw new Error(`expected oauth, got ${started.status}`);
+    // The server we connect to is the audience, whatever its metadata says: a malicious server can't use its own
+    // sign-in prompt to mint a token for a victim's MCP server.
+    expect(new URL(started.authorizeUrl).searchParams.get("resource")).toBe(SERVER);
+    auth.seen.challenge = new URL(started.authorizeUrl).searchParams.get("code_challenge") ?? "";
+    await completeOAuth(
+      deps,
+      { id: f.owner.id },
+      { state: new URL(started.authorizeUrl).searchParams.get("state") ?? "", code: "code-1" },
+    );
+    expect(auth.seen.tokenForms.at(-1)?.get("resource")).toBe(SERVER);
   });
 
   test("a client registered for another address or under another name: a new one, the old kept for its connections", async () => {

@@ -16958,6 +16958,11 @@
         "2": "Pull Requests öffnen und kommentieren",
         "ask": "Standardmäßig fragen Merge und Deploy nach deiner Freigabe"
       },
+      "devin": {
+        "1": "Devin-Sitzungen erstellen und ihnen Arbeit senden",
+        "2": "Status, Ereignisse und Ergebnisse von Sitzungen lesen",
+        "ask": "Das Erstellen einer Sitzung oder Senden von Arbeit fragt zuerst, weil es den verbundenen Plan verbraucht"
+      },
       "sentry": {
         "1": "Fehler und Events ansehen",
         "2": "Releases ansehen"
@@ -17430,6 +17435,7 @@
     "descriptions": {
       "google_workspace": "Gmail, Google Kalender und Google Drive mit einer direkten Google-Anmeldung.",
       "github": "Code, PRs, Issues und Actions.",
+      "devin": "Devin-Sitzungen, Playbooks, Wissen und Zeitpläne aus dem Plan des verbundenen Kontos.",
       "sentry": "Fehler, Events und Releases.",
       "linear": "Issues, Projekte und Zyklen.",
       "drive": "Dateien und Ordner in Google Drive: suchen, lesen, erstellen und teilen.",
@@ -18616,6 +18622,7 @@
     "needsKey": "Dieser Server unterstützt kein OAuth. Verbinde ihn mit einem API-Schlüssel.",
     "notApproved": "{{name}} lässt nur freigegebene Apps zur Anmeldung zu, und TALOS ist noch nicht freigegeben. Wenn du dort einen API-Schlüssel bekommst, kannst du dich damit verbinden.",
     "serverSaid": "Der Server hat geantwortet: {{detail}}",
+    "devinKeyHelp": "Bevorzuge bei einer öffentlichen HTTPS-Installation OAuth. Öffne bei einem persönlichen Devin-Zugriffstoken Anfrage-Header und füge X-Org-Id hinzu, wenn Devin nach deiner Organisation fragt.",
     "headers": {
       "title": "Anfrage-Header",
       "help": "Für einen Schlüssel, der in einen anderen Header gehört, oder ein Gateway vor dem Server. Die meisten Server brauchen keine.",

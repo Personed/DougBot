@@ -40978,6 +40978,15 @@
   "connectors.can.github.ask": {
     "value": "By default, merge and deploy ask for your approval"
   },
+  "connectors.can.devin.1": {
+    "value": "Create Devin sessions and send work to them"
+  },
+  "connectors.can.devin.2": {
+    "value": "Read session status, events and outputs"
+  },
+  "connectors.can.devin.ask": {
+    "value": "Creating a session or sending it work asks first because it uses the connected plan"
+  },
   "connectors.can.sentry.1": {
     "value": "See errors and events"
   },
@@ -41790,6 +41799,9 @@
   },
   "connectors.descriptions.github": {
     "value": "Code, PRs, issues and Actions."
+  },
+  "connectors.descriptions.devin": {
+    "value": "Devin sessions, playbooks, knowledge and schedules from the connected account's plan."
   },
   "connectors.descriptions.sentry": {
     "value": "Errors, events and releases."
@@ -45198,6 +45210,9 @@
   },
   "connectFlow.serverSaid": {
     "value": "The server answered: {{detail}}"
+  },
+  "connectFlow.devinKeyHelp": {
+    "value": "On a public HTTPS installation, prefer OAuth. With a Devin personal access token, open Request headers and add X-Org-Id if Devin asks for your organization."
   },
   "connectFlow.headers.title": {
     "value": "Request headers"
@@ -53011,11 +53026,11 @@
   "builtinTools.run_code.label": {
     "value": "Run code"
   },
-  "builtinTools.execute_bash.label": {
-    "value": "Run shell command"
-  },
   "builtinTools.run_code.description": {
     "value": "Runs Python, Node or bash on the agent's computer."
+  },
+  "builtinTools.execute_bash.label": {
+    "value": "Run shell command"
   },
   "builtinTools.execute_bash.description": {
     "value": "Runs a short bash command in the agent's workspace, with strict time and memory limits."
@@ -53167,11 +53182,11 @@
   "builtinTools.browser_screenshot.label": {
     "value": "Take a screenshot"
   },
-  "builtinTools.take_screenshot.label": {
-    "value": "Screenshot a URL"
-  },
   "builtinTools.browser_screenshot.description": {
     "value": "Saves an image of the page in the agent's folder."
+  },
+  "builtinTools.take_screenshot.label": {
+    "value": "Screenshot a URL"
   },
   "builtinTools.take_screenshot.description": {
     "value": "Opens a web address on demand and saves an image of the page in the agent's workspace folder."

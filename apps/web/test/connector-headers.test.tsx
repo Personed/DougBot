@@ -3,7 +3,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type CustomConnectStart } from "@talos/client";
+import { ApiError, type ConnectorDef, type CustomConnectStart } from "@talos/client";
 import { MAX_HEADER_NAME, MAX_REQUEST_HEADERS } from "@talos/client/lib/request-headers";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { openConnected, pick, rowMenu } from "./catalog";
@@ -260,6 +260,38 @@ describe("request headers for a server by address", () => {
     await pick(screen().getByRole("dialog", { name: "Conectar um app" }), "Linear");
     expect(flow().textContent).toContain("Conectar Linear");
     expect(flow().textContent).not.toContain("Cabeçalhos da requisição");
+  });
+
+  test("Devin keeps them for a personal token's X-Org-Id", async () => {
+    cleanup();
+    const api = createFakeApi(seedState({ connections: [] }));
+    const catalog = api.connectors.catalog;
+    const devin: ConnectorDef = {
+      id: "devin",
+      label: "Devin",
+      category: "dev",
+      kind: "remote_mcp",
+      description: "Devin sessions.",
+      auth: ["oauth", "api_key"],
+      oauthConfigured: true,
+      available: true,
+      serverUrl: "https://mcp.devin.ai/mcp",
+      iconUrl: "/connectors/devin.svg",
+      brandColor: null,
+      scopes: [],
+      tools: [],
+    };
+    api.connectors.catalog = async () => {
+      const base = await catalog();
+      return { ...base, connectors: [devin, ...base.connectors] };
+    };
+    await renderApp(`/org/${ORG_ID}/settings/connectors`, { api });
+    await settle(8);
+    await click(screen().getByRole("button", { name: "Conectar um app" }));
+    await pick(screen().getByRole("dialog", { name: "Conectar um app" }), "Devin");
+    expect(flow().textContent).toContain("Conectar Devin");
+    expect(flow().textContent).toContain("Cabeçalhos da requisição");
+    expect(flow().textContent).not.toContain("fake-value");
   });
 });
 

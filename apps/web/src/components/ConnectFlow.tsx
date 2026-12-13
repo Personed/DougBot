@@ -346,7 +346,8 @@ function ConnectStep({
       ? def
       : (catalog.data?.connectors.find((c) => c.kind === "remote_mcp" && sameServer(c.serverUrl, fixed)) ?? null);
   const canKey = !viaComposio && (listed === null || listed.auth.includes("api_key") || needsKey !== null);
-  const canHeaders = byAddress && !viaComposio && (listed === null || savedHeaders.length > 0);
+  // Devin's personal access tokens need `X-Org-Id`; other one-click services stay simpler without header fields.
+  const canHeaders = byAddress && !viaComposio && (listed === null || listed.id === "devin" || savedHeaders.length > 0);
   const headers = canHeaders ? headersToSend(headerRows, dropSaved) : undefined;
   const sendsHeaders = canHeaders && (headers ? headers.length > 0 : savedHeaders.length > 0);
   // Headers alone connect, and an account's saved ones are removed with no key: with none typed, the key's button
@@ -544,7 +545,11 @@ function ConnectStep({
   // A Telegram bot connects with the token @BotFather gives, not an API key.
   const telegram = def?.id === "telegram";
   const keyLabel = telegram ? t("connectFlow.telegram.token") : t("connectors.apiKey");
-  const keyHelp = telegram ? t("connectFlow.telegram.steps") : t("connectors.apiKeyHelp");
+  const keyHelp = telegram
+    ? t("connectFlow.telegram.steps")
+    : def?.id === "devin"
+      ? t("connectFlow.devinKeyHelp")
+      : t("connectors.apiKeyHelp");
   const keyForm = (
     <form
       className="cflow__key"

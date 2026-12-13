@@ -34,6 +34,7 @@ export const CONNECTOR_NAMES: Record<string, readonly string[]> = {
 
 export const CONNECTOR_SITES: Record<string, readonly string[]> = {
   github: ["github.com"],
+  devin: ["app.devin.ai"],
   sentry: [".sentry.io"],
   linear: ["linear.app"],
   notion: ["notion.so", "notion.com"],

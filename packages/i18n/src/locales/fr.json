@@ -17557,6 +17557,11 @@
         "2": "Ouvrir des pull requests et commenter",
         "ask": "Par défaut, le merge et le déploiement demandent votre approbation"
       },
+      "devin": {
+        "1": "Créer des sessions Devin et leur envoyer du travail",
+        "2": "Lire l’état, les événements et les résultats des sessions",
+        "ask": "Créer une session ou lui envoyer du travail demande d’abord, car cela utilise le forfait connecté"
+      },
       "sentry": {
         "1": "Voir les erreurs et les événements",
         "2": "Voir les releases"
@@ -18034,6 +18039,7 @@
     "descriptions": {
       "google_workspace": "Gmail, Google Agenda et Google Drive dans une seule connexion directe à Google.",
       "github": "Code, PR, issues et Actions.",
+      "devin": "Sessions, playbooks, connaissances et planifications Devin depuis le forfait du compte connecté.",
       "sentry": "Erreurs, événements et releases.",
       "linear": "Issues, projets et cycles.",
       "drive": "Fichiers et dossiers Google Drive : rechercher, lire, créer et partager.",
@@ -19235,6 +19241,7 @@
     "needsKey": "Ce serveur ne prend pas en charge OAuth. Connectez-le avec une clé API.",
     "notApproved": "{{name}} n'autorise la connexion qu'aux applications qu'il a approuvées, et TALOS ne l'est pas encore. S'il vous fournit une clé API, vous pouvez vous connecter avec.",
     "serverSaid": "Le serveur a répondu : {{detail}}",
+    "devinKeyHelp": "Sur une installation HTTPS publique, privilégiez OAuth. Avec un jeton d’accès personnel Devin, ouvrez En-têtes de requête et ajoutez X-Org-Id si Devin demande votre organisation.",
     "headers": {
       "title": "En-têtes de requête",
       "help": "Pour une clé à envoyer dans un autre en-tête, ou une passerelle placée devant le serveur. La plupart des serveurs n'en ont pas besoin.",

@@ -16895,6 +16895,11 @@
         "2": "Pull request açar ve yorum yapar",
         "ask": "Varsayılan olarak birleştirme ve dağıtım onayınızı ister"
       },
+      "devin": {
+        "1": "Devin oturumları oluşturup onlara iş gönderme",
+        "2": "Oturum durumunu, olaylarını ve çıktılarını okuma",
+        "ask": "Oturum oluşturmak veya iş göndermek, bağlı planı kullandığı için önce sorar"
+      },
       "sentry": {
         "1": "Hataları ve olayları görür",
         "2": "Sürümleri görür"
@@ -17367,6 +17372,7 @@
     "descriptions": {
       "google_workspace": "Tek doğrudan Google oturumuyla Gmail, Google Takvim ve Google Drive.",
       "github": "Kod, çekme istekleri, sorun kayıtları ve Actions.",
+      "devin": "Bağlı hesabın planındaki Devin oturumları, playbook'ları, bilgisi ve zamanlamaları.",
       "sentry": "Hatalar, olaylar ve sürümler.",
       "linear": "Sorun kayıtları, projeler ve döngüler.",
       "drive": "Google Drive dosya ve klasörleri: arama, okuma, oluşturma ve paylaşma.",
@@ -18553,6 +18559,7 @@
     "needsKey": "Bu sunucu OAuth desteklemiyor. API anahtarıyla bağlayın.",
     "notApproved": "{{name}} yalnızca onayladığı uygulamaların giriş yapmasına izin veriyor ve TALOS henüz onaylanmadı. Size bir API anahtarı veriyorsa onunla bağlanabilirsiniz.",
     "serverSaid": "Sunucunun yanıtı: {{detail}}",
+    "devinKeyHelp": "Herkese açık bir HTTPS kurulumunda OAuth'u tercih edin. Devin kişisel erişim tokeniyle İstek başlıkları'nı açın ve Devin kuruluşunuzu isterse X-Org-Id ekleyin.",
     "headers": {
       "title": "İstek başlıkları",
       "help": "Başka bir başlıkta gönderilen bir anahtar ya da sunucunun önündeki bir ağ geçidi için. Çoğu sunucunun buna ihtiyacı yoktur.",

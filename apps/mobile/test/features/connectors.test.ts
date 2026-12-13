@@ -190,6 +190,7 @@ describe("connectors gallery", () => {
     expect(connectHow(def("sentry", { oauthConfigured: false }))).toBe("key");
     expect(connectHow(def("drive", { auth: ["oauth"] }))).toBe("signIn");
     expect(connectHow(def("linear", { kind: "remote_mcp" }))).toBe("signIn");
+    expect(connectHow(def("devin", { kind: "remote_mcp" }))).toBe("either");
   });
 
   test("what agents could do: our plain lines when we have them (ask last), else the scopes", () => {

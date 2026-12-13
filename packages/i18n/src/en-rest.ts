@@ -14842,6 +14842,11 @@ export const enRest = {
         "2": "Open pull requests and comment",
         ask: "By default, merge and deploy ask for your approval",
       },
+      devin: {
+        "1": "Create Devin sessions and send work to them",
+        "2": "Read session status, events and outputs",
+        ask: "Creating a session or sending it work asks first because it uses the connected plan",
+      },
       sentry: { "1": "See errors and events", "2": "See releases" },
       linear: { "1": "Read and create issues", "2": "Change status, projects and cycles" },
       drive: {
@@ -15141,6 +15146,7 @@ export const enRest = {
     descriptions: {
       google_workspace: "Gmail, Google Calendar and Google Drive in one direct Google sign-in.",
       github: "Code, PRs, issues and Actions.",
+      devin: "Devin sessions, playbooks, knowledge and schedules from the connected account's plan.",
       sentry: "Errors, events and releases.",
       linear: "Issues, projects and cycles.",
       drive: "Google Drive files and folders: search, read, create and share.",
@@ -16349,6 +16355,8 @@ export const enRest = {
     notApproved:
       "{{name}} only lets apps it approved sign in, and TALOS isn't approved yet. If it gives you an API key, you can connect with that.",
     serverSaid: "The server answered: {{detail}}",
+    devinKeyHelp:
+      "On a public HTTPS installation, prefer OAuth. With a Devin personal access token, open Request headers and add X-Org-Id if Devin asks for your organization.",
     /**
      * A server by address: HTTP request headers an admin types once (a name and a value each), sent with every request
      * to that server. `{{n}}` is a row's number; `<names/>` is the list of header names, such as X-API-Key.

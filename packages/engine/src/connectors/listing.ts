@@ -18,6 +18,7 @@ import { CONNECTOR_NAMES } from "./sites";
  * flatten (PayPal's three blues, Canva's gradient).
  */
 export const CONNECTOR_BRANDS: Record<string, { file: string; color: string | null; own?: true }> = {
+  devin: { file: "devin", color: null },
   github: { file: "github", color: null },
   linear: { file: "linear", color: "#5E6AD2" },
   sentry: { file: "sentry", color: null },

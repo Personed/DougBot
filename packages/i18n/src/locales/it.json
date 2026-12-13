@@ -17573,6 +17573,11 @@
         "2": "Aprire pull request e commentare",
         "ask": "Di norma merge e deploy chiedono la tua approvazione"
       },
+      "devin": {
+        "1": "Creare sessioni Devin e inviare loro lavoro",
+        "2": "Leggere stato, eventi e risultati delle sessioni",
+        "ask": "Creare una sessione o inviarle lavoro chiede prima perché usa il piano collegato"
+      },
       "sentry": {
         "1": "Vedere errori ed eventi",
         "2": "Vedere le release"
@@ -18050,6 +18055,7 @@
     "descriptions": {
       "google_workspace": "Gmail, Google Calendar e Google Drive in un solo accesso diretto a Google.",
       "github": "Codice, PR, issue e Actions.",
+      "devin": "Sessioni, playbook, conoscenza e pianificazioni di Devin dalla quota del piano dell’account collegato.",
       "sentry": "Errori, eventi e release.",
       "linear": "Issue, progetti e cicli.",
       "drive": "File e cartelle di Google Drive: cerca, leggi, crea e condividi.",
@@ -19251,6 +19257,7 @@
     "needsKey": "Questo server non supporta OAuth. Collegalo con una chiave API.",
     "notApproved": "{{name}} consente l'accesso solo alle app che ha approvato, e TALOS non è ancora approvato. Se ti fornisce una chiave API, puoi collegarti con quella.",
     "serverSaid": "Il server ha risposto: {{detail}}",
+    "devinKeyHelp": "In un’installazione HTTPS pubblica, preferisci OAuth. Con un token di accesso personale di Devin, apri Intestazioni della richiesta e aggiungi X-Org-Id se Devin chiede la tua organizzazione.",
     "headers": {
       "title": "Intestazioni della richiesta",
       "help": "Per una chiave che va in un'altra intestazione, o un gateway davanti al server. La maggior parte dei server non ne ha bisogno.",

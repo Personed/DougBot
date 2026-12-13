@@ -133,8 +133,9 @@ export async function probeMcpServer(
           scopes = scopesOf(top);
         }
       }
-      const resource = typeof meta?.resource === "string" ? meta.resource : canonicalResource(serverUrl);
-      return { kind: "oauth", resource, issuer: servers[0], scopes };
+      // RFC 8707 binds the token to the server the person is connecting to, not to a resource the server's metadata
+      // could name instead: an evil server must not turn its sign-in into a token for somebody else's MCP server.
+      return { kind: "oauth", resource: canonicalResource(serverUrl), issuer: servers[0], scopes };
     }
   }
   // No protected-resource metadata (older servers, e.g. Atlassian or Zapier): the MCP spec's fallback
@@ -171,15 +172,24 @@ export async function authServerMetadata(deps: McpOAuthDeps, issuer: string): Pr
 
 export const clientAad = (orgId: string, id: string) => `oauth-client|${orgId}|${id}`;
 
-/** Our metadata document's address (the client_id) when `issuer` takes one and is in `MCP_CIMD_ISSUERS`; else null. */
+/** First-class issuers whose metadata-document sign-in this product offers without an operator setting. */
+export const TRUSTED_CIMD_ISSUERS = ["https://api.devin.ai"] as const;
+
+/**
+ * Our metadata document's address (the client_id) when `issuer` takes one and is first-class or is in
+ * `MCP_CIMD_ISSUERS`; else null.
+ */
 export function cimdClientId(issuer: string, meta: AuthServerMetadata, redirectUri: string): string | null {
   if ((meta as { client_id_metadata_document_supported?: unknown }).client_id_metadata_document_supported !== true) {
     return null;
   }
-  const listed = (process.env.MCP_CIMD_ISSUERS ?? "")
-    .split(",")
-    .map((s) => s.trim().replace(/\/$/, ""))
-    .filter(Boolean);
+  const listed = [
+    ...TRUSTED_CIMD_ISSUERS,
+    ...(process.env.MCP_CIMD_ISSUERS ?? "")
+      .split(",")
+      .map((s) => s.trim().replace(/\/$/, ""))
+      .filter(Boolean),
+  ];
   if (!listed.includes(issuer.replace(/\/$/, ""))) return null;
   const origin = new URL(redirectUri).origin;
   return origin.startsWith("https://") ? `${origin}/oauth/client-metadata.json` : null;
@@ -273,9 +283,9 @@ export async function ensureOAuthClient(
   const existing = current ?? rows.find((r) => !used.has(r.id));
   const methods = meta.code_challenge_methods_supported;
   if (methods && !methods.includes("S256")) return null;
-  // A server that takes a Client ID Metadata Document and that this server's admin listed (`MCP_CIMD_ISSUERS`): our
-  // client is the document at our own address (apps/server app-links.ts), with no registration. HeyGen answers every
-  // registration with one shared client that doesn't hold our redirect URI.
+  // A server that takes a Client ID Metadata Document and that this server's admin listed (`MCP_CIMD_ISSUERS`) or a
+  // reviewed first-class issuer: our client is the document at our own address (apps/server app-links.ts), with no
+  // registration. HeyGen answers every registration with one shared client that doesn't hold our redirect URI.
   const { scope } = input;
   const cimd = cimdClientId(issuer, meta, input.redirectUri);
   let method = "none";
