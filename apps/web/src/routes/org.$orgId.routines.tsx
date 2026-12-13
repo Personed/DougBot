@@ -8,6 +8,7 @@ import {
   type RoutineKindTab,
   type RoutineStatusFilter,
   type RoutinesSearchState,
+  type RoutineTriggerFilter,
 } from "@/pages/routines-search";
 
 const isStatus = (v: unknown): v is RoutineStatusFilter =>
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/org/$orgId/routines")({
     search: Record<string, unknown>,
   ): {
     open?: string | number;
+    trigger?: RoutineTriggerFilter;
     status?: RoutineStatusFilter;
     kind?: RoutineKindTab;
     q?: string;
@@ -28,25 +30,34 @@ export const Route = createFileRoute("/org/$orgId/routines")({
     done?: boolean;
   } => ({
     ...openSearch(search),
-    status: isStatus(search.status) && search.status !== "all" ? search.status : undefined,
+    // Old links used kind=done and status=event.
+    trigger:
+      search.trigger === "schedule" || search.trigger === "event"
+        ? search.trigger
+        : search.status === "event"
+          ? "event"
+          : undefined,
+    status:
+      search.kind === "done" ? "done" : isStatus(search.status) && search.status !== "all" ? search.status : undefined,
     kind: isKind(search.kind) && search.kind !== "all" ? search.kind : undefined,
     q: typeof search.q === "string" && search.q ? search.q : undefined,
     agent: typeof search.agent === "string" && search.agent ? search.agent : undefined,
     done: search.done === true || search.done === "true" ? true : undefined,
   }),
   component: function Page() {
-    const { status, kind, q, agent, done } = Route.useSearch();
+    const { status, trigger, kind, q, agent, done } = Route.useSearch();
     const navigate = Route.useNavigate();
     return (
       <Main>
         <RoutinesPage
-          urlSearch={{ status, kind, q, agent, done }}
+          urlSearch={{ status, trigger, kind, q, agent, done }}
           onSearchChange={(next: Partial<RoutinesSearchState>) =>
             void navigate({
               replace: true,
               search: (s) => ({
                 ...s,
                 ...("status" in next ? { status: next.status && next.status !== "all" ? next.status : undefined } : {}),
+                ...("trigger" in next ? { trigger: next.trigger === "all" ? undefined : next.trigger } : {}),
                 ...("kind" in next ? { kind: next.kind && next.kind !== "all" ? next.kind : undefined } : {}),
                 ...("q" in next ? { q: next.q || undefined } : {}),
                 ...("agent" in next ? { agent: next.agent || undefined } : {}),

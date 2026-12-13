@@ -70,15 +70,15 @@ describe("the settings: five sections and Governança, and Desenvolvedor with Mo
   const withLists = (dev: boolean) => [...(dev ? ["start", "developer"] : ["start"]), ...ALL];
   const short = (dev: boolean) => (dev ? [...SIMPLE_SETTINGS, DEV_SETTINGS] : SIMPLE_SETTINGS);
 
-  test("Geral, Pessoas e agentes, Governança, Apps conectados, IA e plano, Sua conta; everything held by one of them", () => {
+  test("Geral, Sua conta, Pessoas e agentes, Governança, Apps conectados, IA e plano; everything held by one of them", () => {
     const { main, advanced } = settingsNav(sections(withLists(true)), short(true), SIMPLE_SETTINGS_PARTS);
-    expect(ids(main)).toEqual(["start", "members", "governance", "connectors", "usage", "account", "developer"]);
+    expect(ids(main)).toEqual(["start", "account", "members", "governance", "connectors", "usage", "developer"]);
     expect(ids(advanced)).toEqual([]);
   });
 
   test("without Modo Dev the technical sections leave the list (they still open by their address)", () => {
     const { main, advanced } = settingsNav(sections(withLists(false)), short(false), SIMPLE_SETTINGS_PARTS);
-    expect(ids(main)).toEqual(["start", "members", "governance", "connectors", "usage", "account"]);
+    expect(ids(main)).toEqual(["start", "account", "members", "governance", "connectors", "usage"]);
     // Cofre, Armazenamento and Importar e exportar are tabs of Apps conectados, IA e plano and Pessoas e agentes.
     expect(ids(advanced)).toEqual(["skills", "access", "devices", "audit"]);
     expect(devModeOn({ chatPrefs: { advanced: true } })).toBe(true);
@@ -111,7 +111,7 @@ describe("the settings: five sections and Governança, and Desenvolvedor with Mo
   test("only what the person may open: a member sees no roles tab and no Governança", () => {
     const open = ["start", "account", "notifications", "members", "usage", "connectors", "skills", "vault", "devices"];
     const { main } = settingsNav(sections(open), SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS);
-    expect(ids(main)).toEqual(["start", "members", "connectors", "usage", "account"]);
+    expect(ids(main)).toEqual(["start", "account", "members", "connectors", "usage"]);
     expect(settingsTabs("members", open, SIMPLE_SETTINGS, SIMPLE_SETTINGS_PARTS)).toEqual([]);
   });
 

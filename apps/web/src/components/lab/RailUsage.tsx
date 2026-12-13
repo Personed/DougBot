@@ -199,7 +199,7 @@ function worstLevel(rows: readonly AiRow[]): PlanLevel {
  * the card with every AI connected and the Mídia credits. A click also opens Configurações › Uso. Nothing shows while
  * nothing is connected.
  */
-export function RailUsage() {
+export function useRailUsageButton() {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const navigate = useNavigate();

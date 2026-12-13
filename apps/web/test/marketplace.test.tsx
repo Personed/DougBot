@@ -631,7 +631,7 @@ describe("publishing", () => {
     expect(screen().queryByText("Template do Marketplace")).toBeNull();
   });
 
-  test("from LabProfile Regras row, any member with details opens locked publish dialog", async () => {
+  test("from the profile's actions, a member who sees details can open the agent-only publish dialog", async () => {
     const state = withChatPrefs(seedState(), {});
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     const ada = state.agents.find((a) => a.id === ADA_ID);
@@ -639,8 +639,11 @@ describe("publishing", () => {
     const api = createFakeApi(state);
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}`, { api });
     await settle(8);
-    const rules = screen().getByRole("region", { name: "Regras" });
-    await press(within(rules), /Publicar no Marketplace/);
+    expect(screen().queryByRole("button", { name: /Publicar no Marketplace/ })).toBeNull();
+    const more = screen().getByRole("button", { name: "Mais ações" });
+    fireEvent.pointerDown(more, { button: 0, ctrlKey: false });
+    await settle(4);
+    await press(within(screen().getByRole("menu")), "Publicar no Marketplace", "menuitem");
     expect(inDialog().getByText("O que vai ser publicado")).toBeTruthy();
     expect(inDialog().queryByRole("tab", { name: /Publicar skill/ })).toBeNull();
   });

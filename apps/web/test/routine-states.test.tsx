@@ -130,6 +130,52 @@ const runsTab = async (panel: HTMLElement) => {
 };
 
 describe("Rotinas: each routine's state, with its one-tap fix", () => {
+  test("type, status, trigger and agent filter independently and the timeline stays available", async () => {
+    const trigger = { type: "webhook" as const, url: null, signed: false, methods: ["POST" as const] };
+    const r = withRoutines([
+      routine({ id: "match", name: "Evento do Atlas", trigger }),
+      routine({ id: "other", name: "Evento da Ada", trigger, agentId: ADA_ID }),
+      routine({ id: "paused", name: "Evento pausado", trigger, active: false }),
+      routine({ id: "scheduled", name: "Por horário do Atlas" }),
+    ]);
+    const { router } = await renderApp(
+      `/org/${ORG_ID}/routines?kind=recurring&status=active&trigger=event&agent=agent:${ATLAS_ID}`,
+      { api: r.api },
+    );
+    await settle(8);
+    expect(card("Evento do Atlas")).toBeTruthy();
+    expect(screen().queryByRole("article", { name: "Evento da Ada" })).toBeNull();
+    expect(screen().queryByRole("article", { name: "Evento pausado" })).toBeNull();
+    expect(screen().queryByRole("article", { name: "Por horário do Atlas" })).toBeNull();
+    expect(screen().getByText("Ver linha do tempo")).toBeTruthy();
+    await click(screen().getByRole("button", { name: "Limpar Gatilho" }));
+    await settle(5);
+    expect(card("Por horário do Atlas")).toBeTruthy();
+    expect(router.state.location.search).toMatchObject({
+      kind: "recurring",
+      status: "active",
+      agent: `agent:${ATLAS_ID}`,
+    });
+    expect(screen().queryByRole("article", { name: "Evento da Ada" })).toBeNull();
+  });
+
+  test("old one-off links still show the completed tasks", async () => {
+    const r = withRoutines([
+      routine({
+        id: "x",
+        name: "Resumo encerrado",
+        trigger: { type: "once", at: ago(5), timezone: "America/Sao_Paulo", description: "" },
+        active: false,
+        nextRunAt: null,
+      }),
+      routine({ id: "y", name: "Ativa" }),
+    ]);
+    await renderApp(`/org/${ORG_ID}/routines?kind=done`, { api: r.api });
+    await settle(8);
+    expect(card("Resumo encerrado")).toBeTruthy();
+    expect(screen().queryByRole("article", { name: "Ativa" })).toBeNull();
+  });
+
   test("opens the next scheduled routine from the summary", async () => {
     await open([routine({ id: "rt-next", name: "Resumo de erros" })]);
     const summary = screen().getByText("Próxima execução").closest(".routines__next") as HTMLElement;

@@ -127,7 +127,15 @@ export function usePictureUrl(artifactId: string | null) {
  * person decides, one row each with Aceitar, read from the proposals (no store of its own). A click on the rest opens
  * it on Propostas de melhoria, with its whole change, where it can be edited or refused.
  */
-export function TeamIdeas({ query = "", showEmpty }: { query?: string; showEmpty?: boolean }) {
+export function TeamIdeas({
+  query = "",
+  showEmpty,
+  empty,
+}: {
+  query?: string;
+  showEmpty?: boolean;
+  empty?: ReactNode;
+}) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
@@ -143,13 +151,16 @@ export function TeamIdeas({ query = "", showEmpty }: { query?: string; showEmpty
           filter: t("ux.decisionProposals"),
         })}
       </p>
-    ) : null;
+    ) : proposals.isPending ? null : (
+      (empty ?? null)
+    );
   return (
     <section className="dc-section" aria-labelledby="dc-ideas">
       {/* Every idea, decided ones too, is the head's "···" › Propostas de melhoria: no "Ver todas" here (the mock). */}
       <div className="dc-section__head">
         <h2 className="vd-label dc-section__label" id="dc-ideas">
           {t("decisionsPage.ideas.title")}
+          <span aria-hidden="true"> · {list.length}</span>
         </h2>
       </div>
       <ul className="dc-grid">

@@ -53,10 +53,10 @@ describe("the shell", () => {
     expect(within(side).queryByRole("searchbox")).toBeNull();
     expect(screen().getByRole("tab", { name: "Todas" }).getAttribute("aria-selected")).toBe("true");
     expect(side.querySelector(`a[href$="/dm/agent/${ADA_ID}"]`)).toBeTruthy();
-    // Few pages in sight, as the full app's dock was; the rest (Drive and Equipe among them) in "…". WhatsApp shows only where
+    // Few pages in sight, as the full app's dock was; the rest (Drive among them) in "…". WhatsApp shows only where
     // the workspace has a number.
     expect(railNames()).toEqual([
-      "Equipe",
+      "Início · Equipe",
       "Tarefas",
       "Marketplace",
       "Apps",
@@ -97,7 +97,7 @@ describe("the shell", () => {
     await go("dashboards/home", withChatPrefs(seedState(), { advanced: true }));
     expect(document.documentElement.dataset.shape).toBe("lab");
     expect(document.querySelector(".lab-side")).toBeTruthy();
-    expect(railNames().slice(0, 5)).toEqual(["Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
+    expect(railNames().slice(0, 5)).toEqual(["Início · Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
   });
 });
 
@@ -111,6 +111,22 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
     await settle(2);
     return screen().getByRole("menu", { name: "Mais" });
   };
+
+  test("More groups secondary destinations and keeps Usage when there is no meter", async () => {
+    const state = withChatPrefs(seedState(), {});
+    state.credentials = [];
+    await go("team", state);
+    const menu = await more();
+    expect(menu.textContent).toContain("Planejamento");
+    expect(menu.textContent).toContain("Conteúdo e dados");
+    const labels = within(menu)
+      .getAllByRole("menuitem")
+      .map((i) => i.textContent);
+    expect(labels).not.toContain("Equipe");
+    expect(labels).toContain("Uso");
+    expect(labels.indexOf("Calendário")).toBeLessThan(labels.indexOf("Rotinas"));
+    expect(labels.indexOf("Rotinas")).toBeLessThan(labels.indexOf("Drive"));
+  });
 
   test("Novidades under …: a dot until opened, a side panel in people's words, never a chat message (doug-0166)", async () => {
     localStorage.removeItem("talos.updates.seen");
@@ -153,25 +169,25 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
     await act(async () => fireEvent.click(within(row("marketplace")).getByRole("radio", { name: "Em Mais" })));
     await settle(4);
     expect(state.sidebarView?.rail).toEqual(["review", "portal", "issues", "whatsapp", "apps", "drive"]);
-    expect(railNames().slice(0, 5)).toEqual(["Equipe", "Tarefas", "Apps", "Drive", "Mais"]);
+    expect(railNames().slice(0, 5)).toEqual(["Início · Equipe", "Tarefas", "Apps", "Drive", "Mais"]);
     // Drive up past Apps.
     await act(async () =>
       fireEvent.click(within(row("drive")).getByRole("button", { name: "Mover para cima: Drive" })),
     );
     await settle(4);
-    expect(railNames().slice(0, 4)).toEqual(["Equipe", "Tarefas", "Drive", "Apps"]);
+    expect(railNames().slice(0, 4)).toEqual(["Início · Equipe", "Tarefas", "Drive", "Apps"]);
     // Back to everyone's.
     await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Restaurar o padrão" })));
     await settle(4);
     expect(state.sidebarView?.rail).toBeNull();
-    expect(railNames().slice(0, 5)).toEqual(["Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
+    expect(railNames().slice(0, 5)).toEqual(["Início · Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
   });
 
   test("a saved choice opens as it was, a page under … still one click away", async () => {
     const state = withChatPrefs(seedState(), {});
     state.sidebarView = { agentSort: "recent", showAllAgents: false, pins: null, rail: ["routines", "issues"] };
     await go("dashboards/home", state);
-    expect(railNames().slice(0, 4)).toEqual(["Equipe", "Rotinas", "Tarefas", "Mais"]);
+    expect(railNames().slice(0, 4)).toEqual(["Início · Equipe", "Rotinas", "Tarefas", "Mais"]);
     const items = within(await more())
       .getAllByRole("menuitem")
       .map((i) => i.textContent);
@@ -459,16 +475,16 @@ describe("an agent's page", () => {
     const { router } = await go(`agents/${ADA_ID}`);
     expect(screen().getByRole("heading", { level: 1, name: "Ada" })).toBeTruthy();
     const groups = [...document.querySelectorAll(".lab-prof__group-title")].map((h) => h.textContent);
-    expect(groups).toEqual(["Cérebro", "Sabe", "Faz", "Regras"]);
+    expect(groups).toEqual(["Conhecimento", "Responsáveis e acessos", "IA e consumo", "Atividade"]);
     expect(document.querySelector(".agf-waits")).toBeNull();
     expect(screen().queryByText(/Pedidos de autorização/)).toBeNull();
     // Unified panel: no "Todos os ajustes", budget and groups on the root, active memory + proposal badge separated.
     expect(screen().queryByRole("button", { name: "Todos os ajustes" })).toBeNull();
     expect(
-      within(screen().getByRole("region", { name: "Cérebro" })).getByRole("button", { name: /Orçamento/ }),
+      within(screen().getByRole("region", { name: "IA e consumo" })).getByRole("button", { name: /Orçamento/ }),
     ).toBeTruthy();
     expect(
-      within(screen().getByRole("region", { name: "Regras" })).getByRole("button", { name: /Grupos/ }),
+      within(screen().getByRole("region", { name: "Responsáveis e acessos" })).getByRole("button", { name: /Grupos/ }),
     ).toBeTruthy();
     const memRow = screen().getByRole("button", { name: /^Memória/ });
     expect(memRow.textContent).toContain("1 proposta esperando");
@@ -496,7 +512,7 @@ describe("an agent's page", () => {
     expect(items).not.toContain("Ver memória");
     expect(items).not.toContain("Ver execuções");
     expect(items).not.toContain("Ajustes");
-    expect(items).not.toContain("Publicar no Marketplace");
+    expect(items).toContain("Publicar no Marketplace");
     expect(items).toContain("Copiar @ada");
     expect(items).toContain("Arquivar ou apagar");
   });

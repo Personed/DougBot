@@ -662,7 +662,7 @@ describe("Configurações do workspace", () => {
       within(nav)
         .getAllByRole("link")
         .map((l) => l.lastChild?.textContent),
-    ).toEqual(["Geral", "Pessoas e agentes", "Apps conectados", "IA e plano", "Sua conta", "Desenvolvedor"]);
+    ).toEqual(["Geral", "Sua conta", "Pessoas e agentes", "Apps conectados", "IA e plano", "Desenvolvedor"]);
     // Geral for a member: their own rows, never the company's.
     expect(screen().queryByRole("link", { name: /^Empresa/ })).toBeNull();
     // Settings opens on their account: what the agents know of the workspace is not theirs to read.

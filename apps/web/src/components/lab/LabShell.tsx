@@ -70,6 +70,7 @@ import {
   type IconName,
   Input,
   Menu,
+  MenuHeading,
   MenuItem,
   MenuRadioGroup,
   MenuSeparator,
@@ -121,6 +122,7 @@ import { useNewAgent } from "../new-agent/NewAgentDialog";
 
 const LazyNewChannelDialog = lazy(() => import("../NewChannelDialog").then((m) => ({ default: m.NewChannelDialog })));
 
+import { Fragment } from "react";
 import { AccountMenu, MenuWorkspaces } from "../AccountMenu";
 import { useOrg } from "../org-context";
 import { ChannelPhoto } from "../ProfilePhoto";
@@ -132,7 +134,7 @@ import { WhatsAppMark } from "../whatsapp/WhatsAppMark";
 import { ConversationsGhost, ConversationsLoading, GHOST_NAMES } from "./ConversationsGhost";
 import { useSlidingIndicator, useSpecularPointer } from "./lab-motion";
 import { RailSetupDialog } from "./RailSetup";
-import { RailUsage } from "./RailUsage";
+import { useRailUsageButton } from "./RailUsage";
 import { RailWallet } from "./RailWallet";
 import { attachSideDrag, type SideDrag, type SideDragOptions } from "./side-drag";
 
@@ -1733,6 +1735,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
   const whatsappCount = whatsappHere ? whatsappWaiting(whatsapp) : 0;
   const unread = useNotificationCount(orgId).data?.unread ?? 0;
   const railChoice = useSidebarView(orgId).rail;
+  const usageButton = useRailUsageButton();
   const [customizing, setCustomizing] = useState(false);
   // Novidades (docs/adr/doug-0166-novidades.md): what changed, under "…", with a dot on "…" while some is unseen.
   const [showingUpdates, setShowingUpdates] = useState(false);
@@ -1757,7 +1760,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
   // addendum of 2026-12-08). The owner, 27 November 2026, for the default: Tarefas, WhatsApp and Apps on the rail,
   // Drive and Equipe under "…".
   const allPages: RailPage[] = [
-    { id: "home", to: "/org/$orgId/team", icon: "home", label: t("team.title") },
+    { id: "home", to: "/org/$orgId/team", icon: "home", label: `${t("shell.home")} · ${t("team.title")}` },
     ...(reviews.isSuccess
       ? page("review", "/org/$orgId/review", "video", reviewWords.title, inReview + decisions).map((p) => ({
           ...p,
@@ -1799,6 +1802,20 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
     ...(mediaOn ? page("media", "/org/$orgId/media", "image", t("shell.media")) : []),
   ];
   const { bar: pages, more } = railSplit(allPages, railChoice);
+  // Only collapse alternate paths in More. A pinned shortcut belongs to the person who chose it.
+  const secondary = more.filter((p) => p.id !== "team" && (p.id !== "usage" || !usageButton));
+  const planning = ["calendar", "meetings", "routines"];
+  const content = ["drive", "memory", "dashboards", "media"];
+  const group = (ids: string[]) => ids.flatMap((id) => secondary.filter((p) => p.id === id));
+  const menuGroups = [
+    {
+      key: "other",
+      label: null,
+      entries: secondary.filter((p) => !planning.includes(p.id) && !content.includes(p.id)),
+    },
+    { key: "planning", label: t("ux.planning"), entries: group(planning) },
+    { key: "content", label: t("ux.contentData"), entries: group(content) },
+  ];
   const others = me.organizations.length - 1;
   const go = (to: string, params: Record<string, string> = {}) =>
     void navigate({ to, params: { orgId, ...params } } as never);
@@ -1840,12 +1857,20 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
             </button>
           }
         >
-          {more.map((p) => (
-            <MenuItem key={p.id} icon={p.icon} onSelect={() => go(p.to, p.params)}>
-              {p.label}
-            </MenuItem>
-          ))}
-          {more.length > 0 && <MenuSeparator />}
+          {menuGroups.map(
+            ({ key, label, entries }) =>
+              entries.length > 0 && (
+                <Fragment key={key}>
+                  {label && <MenuHeading>{label}</MenuHeading>}
+                  {entries.map((p) => (
+                    <MenuItem key={p.id} icon={p.icon} onSelect={() => go(p.to, p.params)}>
+                      {p.label}
+                    </MenuItem>
+                  ))}
+                  <MenuSeparator />
+                </Fragment>
+              ),
+          )}
           <MenuItem icon="edit" onSelect={() => setCustomizing(true)}>
             {t("shell.customizeSidebar")}
           </MenuItem>
@@ -1880,7 +1905,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
         {!inline && <RailLens lens={endLens} />}
         {/* From the top: the usage of every AI connected, Configurações, the notifications, the face (the owner, 27
             November 2026). */}
-        <RailUsage />
+        {usageButton}
         {/* Configurações between the usage and the notifications (the owner, 27 November 2026). */}
         <Link
           to="/org/$orgId/settings"

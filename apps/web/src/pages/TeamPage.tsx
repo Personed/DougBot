@@ -13,8 +13,8 @@ import { agentGrammar } from "@talos/client/lib/grammar";
 import { can, makesAgents } from "@talos/client/lib/permissions";
 import { isRightHand } from "@talos/client/lib/right-hand";
 import { modeKey } from "@talos/client/lib/workspace-mode";
-import { Button, Card, EmptyState, Icon, Menu, MenuItem, PageHeader, Segmented } from "@talos/ui";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Button, Card, EmptyState, Icon, PageHeader, Segmented } from "@talos/ui";
+import { Link } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -51,7 +51,6 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
   const { t } = useTranslation();
   const { org } = useOrg();
   const team = useTeam(org.id);
-  const navigate = useNavigate();
   const pendingCount = useDecisionsCount() ?? 0;
   const firstPending = useWaitingOnMe(org.id).data?.items[0];
   const sectors = useAgentGroups(org.id);
@@ -127,45 +126,17 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
         actions={
           !noAgents && (
             <>
-              {maker && <CreateAgentButton primary={pendingCount === 0} />}
-              <Menu
-                align="end"
-                label={t("ux.manageTeam")}
-                trigger={<Button icon="more" aria-label={t("ux.manageTeam")} title={t("ux.manageTeam")} iconOnly />}
-              >
-                {canEditCommon && (
-                  <MenuItem icon="document" onSelect={() => setCommonOpen(true)}>
-                    {t("commonInstructions.shortTitle")}
-                  </MenuItem>
-                )}
-                {maker && (
-                  <MenuItem
-                    icon="archiveBox"
-                    onSelect={() =>
-                      void navigate({
-                        to: "/org/$orgId/settings/$section",
-                        params: { orgId: org.id, section: "import" },
-                      })
-                    }
-                  >
-                    {t("shell.importAgents")}
-                  </MenuItem>
-                )}
-                {maker && !org.hiddenTools?.includes("marketplace") && (
-                  <MenuItem
-                    icon="sparkle"
-                    onSelect={() => void navigate({ to: "/org/$orgId/marketplace", params: { orgId: org.id } })}
-                  >
-                    {marketplace.title}
-                  </MenuItem>
-                )}
-                <MenuItem
-                  icon="bolt"
-                  onSelect={() => void navigate({ to: "/org/$orgId/ai", params: { orgId: org.id } })}
-                >
+              {canEditCommon && (
+                <Button icon="document" onClick={() => setCommonOpen(true)}>
+                  {t("commonInstructions.shortTitle")}
+                </Button>
+              )}
+              <Button asChild icon="bolt">
+                <Link to="/org/$orgId/ai" params={{ orgId: org.id }}>
                   {t("aiPanel.title")}
-                </MenuItem>
-              </Menu>
+                </Link>
+              </Button>
+              {maker && <CreateAgentButton primary={pendingCount === 0} />}
             </>
           )
         }

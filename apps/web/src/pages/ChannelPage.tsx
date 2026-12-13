@@ -5173,10 +5173,15 @@ function useAsksOutOfView(scroller: { current: HTMLElement | null }, registry: A
     // Each card: on screen (true), off (false), or not measured yet (null: not said, so no flash in the bar).
     const seen = new Map<HTMLElement, boolean | null>();
     const publish = () => {
-      const next = [...registry.cards]
-        .filter(([el]) => seen.get(el) === false)
-        .sort(([a], [b]) => byPlace(a, b))
-        .map(([, ask]) => ask);
+      // The same request can appear in a summary and a message. A single visible copy hides its reminder.
+      const visible = new Set<string>();
+      const outside = new Map<string, PendingAsk>();
+      for (const [el, ask] of [...registry.cards].sort(([a], [b]) => byPlace(a, b))) {
+        if (!seen.has(el)) continue;
+        if (seen.get(el) === false) outside.set(ask.id, ask);
+        else visible.add(ask.id);
+      }
+      const next = [...outside.values()].filter((ask) => !visible.has(ask.id));
       setOut((prev) => (sameAsks(prev, next) ? prev : next));
     };
     const io = new IntersectionObserver(

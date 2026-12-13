@@ -3,6 +3,21 @@ import type { LocaleStrings } from "./plurals";
 
 export const ptBRRest = {
   ux: {
+    planning: "Planejamento",
+    contentData: "Conteúdo e dados",
+    agentKnowledge: "Conhecimento",
+    agentResponsibility: "Responsáveis e acessos",
+    agentUsage: "IA e consumo",
+    agentActivity: "Atividade",
+    autonomy: "Autonomia",
+    technicalOptions: "Opções técnicas",
+    accountPreferences: "Tema e notificações ficam em Sua conta.",
+    routineState: "Estado",
+    routineTrigger: "Gatilho",
+    bySchedule: "Por horário",
+    openInReview: "Abrir em Revisão",
+    decisionContents: "O total inclui pedidos e propostas da equipe. Alterações de clientes ficam em Gestão.",
+    requestNoLongerWaiting: "Este pedido já saiu da fila de decisões.",
     componentStates: "Estados dos componentes",
     activeFilter: "Filtro selecionado",
     exampleFieldError: "Preencha este campo",

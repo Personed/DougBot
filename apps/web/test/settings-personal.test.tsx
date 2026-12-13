@@ -135,11 +135,11 @@ describe("a personal workspace's settings list", () => {
     // The seed's server sends no choice (doug-0045: everything shows): Modo Dev's Desenvolvedor too.
     expect(rows()).toEqual([
       "Geral",
+      "Sua conta",
       "Pessoas e agentes",
       "Governança",
       "Apps conectados",
       "IA e plano",
-      "Sua conta",
       "Desenvolvedor",
     ]);
     expect(rows()).not.toContain("Sobre você");

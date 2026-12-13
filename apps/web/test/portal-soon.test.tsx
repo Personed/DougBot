@@ -64,7 +64,7 @@ describe("Portal where the workspace has no approval portal (ADR 9001 §18)", ()
     expect(widgets()).toEqual(["decisions", "working", "agenda", "tasks"]);
     cleanup();
     await go("waiting", false);
-    expect(screen().queryByRole("region", { name: "Pedidos de alteração dos clientes" })).toBeNull();
+    expect(screen().queryByRole("region", { name: "Gestão · Pedidos de alteração dos clientes" })).toBeNull();
   });
 });
 
@@ -78,6 +78,6 @@ describe("Portal where the workspace has it", () => {
     expect(widgets()).toEqual(["decisions", "changes", "working", "agenda"]);
     cleanup();
     await go("waiting", true);
-    expect(screen().getByRole("region", { name: "Pedidos de alteração dos clientes" })).toBeTruthy();
+    expect(screen().getByRole("region", { name: "Gestão · Pedidos de alteração dos clientes" })).toBeTruthy();
   });
 });

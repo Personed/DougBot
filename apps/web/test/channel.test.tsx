@@ -418,29 +418,25 @@ describe("Grupo", () => {
     }
   });
 
-  test("the request docked above the composer: ↑ from the empty box, a digit picks, Enter answers through the card, Esc goes back", async () => {
+  test("the offscreen approval reminder takes keyboard focus but never makes a decision", async () => {
     restoreObserver = asksOutOfView();
     const { state } = await open();
     await settle(2);
     const dock = document.querySelector(".ask-dock") as HTMLElement;
-    expect(dock).not.toBeNull();
+    const head = dock.querySelector(".ask-dock__head") as HTMLElement;
     expect(dock.getAttribute("aria-label")).toBe("Pede sua autorização");
-    expect(dock.querySelector(".ask-dock__who")?.textContent).toBe("Ada");
-    const options = [...dock.querySelectorAll<HTMLButtonElement>(".ask-dock__option")];
-    expect(options.map((o) => o.querySelector(".ac-btn__label")?.textContent)).toContain("Recusar");
-    expect(options[0]?.querySelector(".ac-btn__kbd")?.textContent).toBe("1");
-    const box = screen().getByRole("textbox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
+    expect(head.textContent).toContain("Ada");
+    expect(head.textContent).toContain("Ver cartão");
+    expect(dock.querySelector(".ask-dock__option")).toBeNull();
+    const box = screen().getByRole("textbox", { name: "Mensagem para #eng" });
     box.focus();
     await act(async () => fireEvent.keyDown(box, { key: "ArrowUp" }));
-    expect(document.activeElement).toBe(options[0] ?? null);
-    await act(async () => fireEvent.keyDown(dock, { key: "Escape" }));
+    expect(document.activeElement).toBe(head);
+    await act(async () => fireEvent.keyDown(head, { key: "1" }));
+    await act(async () => fireEvent.keyDown(head, { key: "Enter" }));
+    await act(async () => fireEvent.keyDown(head, { key: "Escape" }));
     expect(document.activeElement).toBe(box);
-    await act(async () => fireEvent.keyDown(box, { key: "ArrowUp" }));
-    await act(async () => fireEvent.keyDown(dock, { key: "1" }));
-    expect(document.activeElement).toBe(options[0] ?? null);
-    await act(async () => fireEvent.keyDown(dock, { key: "Enter" }));
-    await settle(4);
-    expect(state.calls.some((c) => c.method === "approvals.approve")).toBe(true);
+    expect(state.calls.some((c) => c.method === "approvals.approve" || c.method === "approvals.refuse")).toBe(false);
   });
 
   test("the dock × hides the reminder and leaves the request pending", async () => {
@@ -449,9 +445,7 @@ describe("Grupo", () => {
     await settle(2);
     const dock = document.querySelector(".ask-dock") as HTMLElement;
     expect(dock).not.toBeNull();
-    // The keys live in the options' tooltip, never a line of their own.
-    expect(dock.querySelector(".ask-dock__hint")).toBeNull();
-    expect(dock.querySelector(".ask-dock__options")?.getAttribute("title")).toContain("1–9");
+    expect(dock.querySelector(".ask-dock__options")).toBeNull();
     const close = within(dock).getByRole("button", { name: "Fechar" });
     await act(async () => fireEvent.click(close));
     expect(document.querySelector(".ask-dock")).toBeNull();
@@ -460,64 +454,23 @@ describe("Grupo", () => {
     expect(state.approvals.find((a) => a.id === "ap-merge")?.status).toBe("pending");
   });
 
-  test("the mouse resting on the docked request shows its card whole above the dock, answered from there", async () => {
+  test("hovering an approval never clones its actions and returning to the card preserves the draft", async () => {
     restoreObserver = asksOutOfView();
     const { state } = await open();
     await settle(2);
-    const dock = document.querySelector(".ask-dock") as HTMLElement;
-    const head = dock.querySelector(".ask-dock__head") as HTMLElement;
-    // Passing over opens nothing; resting does.
+    const head = document.querySelector(".ask-dock__head") as HTMLElement;
+    const box = screen().getByRole("textbox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
+    await act(async () => fireEvent.change(box, { target: { value: "Vou conferir agora" } }));
     await act(async () => fireEvent.pointerOver(head, { pointerType: "mouse" }));
-    expect(dock.querySelector(".ask-peek")).toBeNull();
     await act(async () => new Promise((r) => setTimeout(r, 300)));
-    const peek = dock.querySelector(".ask-peek") as HTMLElement;
-    expect(peek).not.toBeNull();
-    // The card itself, drawn again: its title and buttons, no second registration or ids.
-    expect(peek.textContent).toContain("Fazer um merge");
-    expect(peek.querySelector("[data-ask-id]")).toBeNull();
-    expect(peek.querySelector("[id]")).toBeNull();
-    // A press there presses the card's own button.
-    const approve = [...peek.querySelectorAll("button")].find((b) => b.textContent?.includes("Aprovar merge"));
-    expect(approve).toBeTruthy();
-    await act(async () => fireEvent.click(approve as HTMLElement));
-    await settle(4);
-    expect(state.calls.find((c) => c.method === "approvals.approve")?.args).toEqual([ORG_ID, "ap-merge", undefined]);
-  });
-
-  test("a press in the peek that opens a field (a refusal's why) goes on in the card, in the conversation", async () => {
-    restoreObserver = asksOutOfView();
-    await open();
-    await settle(2);
-    const dock = document.querySelector(".ask-dock") as HTMLElement;
-    await act(async () =>
-      fireEvent.pointerOver(dock.querySelector(".ask-dock__head") as HTMLElement, { pointerType: "mouse" }),
-    );
-    await act(async () => new Promise((r) => setTimeout(r, 300)));
-    const peek = dock.querySelector(".ask-peek") as HTMLElement;
-    const refuse = [...peek.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Recusar");
-    await act(async () => fireEvent.click(refuse as HTMLElement));
-    await act(async () => new Promise((r) => setTimeout(r, 50)));
-    const card = screen().getByRole("group", { name: "Pedido de autorização" });
-    expect(card.querySelector(".ap-refuse textarea")).not.toBeNull();
-    expect(dock.querySelector(".ask-peek")).toBeNull();
-    expect(card.classList.contains("rq--flash")).toBe(true);
-  });
-
-  test("closing the peek returns to the reminder and keeps the request pending", async () => {
-    restoreObserver = asksOutOfView();
-    const { state } = await open();
-    await settle(2);
-    const dock = document.querySelector(".ask-dock") as HTMLElement;
-    await act(async () =>
-      fireEvent.pointerOver(dock.querySelector(".ask-dock__head") as HTMLElement, { pointerType: "mouse" }),
-    );
-    await act(async () => new Promise((r) => setTimeout(r, 300)));
-    const peek = dock.querySelector(".ask-peek") as HTMLElement;
-    await act(async () => fireEvent.click(peek.querySelector(".ask-peek__close") as HTMLElement));
     expect(document.querySelector(".ask-peek")).toBeNull();
-    expect(document.querySelector(".ask-dock")).not.toBeNull();
-    expect(document.activeElement).toBe(dock.querySelector(".ask-dock__head") as HTMLElement);
-    expect(state.calls.some((c) => c.method === "approvals.refuse")).toBe(false);
+    expect(screen().getAllByRole("button", { name: "Aprovar merge" })).toHaveLength(1);
+    await act(async () => fireEvent.click(head));
+    expect(document.querySelector(".rq--flash")).toBeTruthy();
+    expect(box.value).toBe("Vou conferir agora");
+    expect(state.approvals.find((a) => a.id === "ap-merge")?.status).toBe("pending");
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Recusar" })));
+    expect(document.querySelector(".rq textarea")).toBeTruthy();
   });
 
   test("the dock says what a decision is in plain words: the agent's first sentence of why, not the tool's title", async () => {

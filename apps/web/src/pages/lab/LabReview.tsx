@@ -34,7 +34,7 @@ export type ReviewPart = "materials" | "decisions";
 export const openingPart = (decisions: number): ReviewPart => (decisions > 0 ? "decisions" : "materials");
 
 /** `part`: a link that names one (`?part=decisions`, the lab's Decisões); else the one with something waiting. */
-export function LabReview({ part }: { part?: ReviewPart }) {
+export function LabReview({ part, request }: { part?: ReviewPart; request?: string }) {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const api = useApi();
@@ -125,7 +125,9 @@ export function LabReview({ part }: { part?: ReviewPart }) {
       <header className="lab-page__head">
         <div>
           <h1 className="lab-page__title">{w.title}</h1>
-          <p className="lab-page__subtitle">{t("lab.review.subtitle")}</p>
+          <p className="lab-page__subtitle">
+            {t(shown === "decisions" ? "ux.decisionContents" : "lab.review.subtitle")}
+          </p>
         </div>
         {shown === "materials" && (
           <Button variant="primary" icon="upload" onClick={() => setSending(true)}>
@@ -149,7 +151,7 @@ export function LabReview({ part }: { part?: ReviewPart }) {
           >
             <TabPanel value="materials">{materials}</TabPanel>
             <TabPanel value="decisions">
-              <NotificationsPage waitingOnly embedded />
+              <NotificationsPage waitingOnly embedded request={request} />
             </TabPanel>
           </Tabs>
         </div>

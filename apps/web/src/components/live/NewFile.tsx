@@ -2,7 +2,7 @@ import type { LiveKind } from "@talos/client";
 import { useCreateLiveFile } from "@talos/client";
 import { KIND_ICON } from "@talos/client/lib/artifacts";
 import { errorText } from "@talos/client/lib/errors";
-import { Button, Menu, MenuItem } from "@talos/ui";
+import { Button, Menu, MenuItem, MenuSeparator } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -56,6 +56,7 @@ export function NewFileMenu({
   align = "end",
   iconOnly = false,
   folderId = null,
+  onNewFolder,
 }: {
   size?: "sm" | "md";
   align?: "start" | "end";
@@ -63,6 +64,7 @@ export function NewFileMenu({
   iconOnly?: boolean;
   /** The Drive folder open: the new file goes in it (docs/adr/doug-0048-live-files.md). */
   folderId?: string | null;
+  onNewFolder?: () => void;
 }) {
   const { t } = useTranslation();
   const { make, busy } = useNewLiveFile({ folderId });
@@ -87,6 +89,14 @@ export function NewFileMenu({
         )
       }
     >
+      {onNewFolder && (
+        <>
+          <MenuItem icon="folderPlus" onSelect={onNewFolder}>
+            {t("drive.folders.new")}
+          </MenuItem>
+          <MenuSeparator />
+        </>
+      )}
       {NEW_KINDS.map((kind) => (
         <MenuItem
           key={kind}

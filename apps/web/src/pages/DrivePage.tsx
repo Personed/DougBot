@@ -540,16 +540,11 @@ export function DrivePage({
                 >
                   {t("artifacts.trash")}
                 </Button>
-                {uploads && (
-                  <Button variant="ghost" icon="folderPlus" onClick={() => folderActions.newFolder(here)}>
-                    {t("drive.folders.new")}
-                  </Button>
-                )}
                 {uploads && !(list.isSuccess && rows.length === 0 && !filtered && !here && folders.length === 0) && (
                   <>
                     {/* A document, a spreadsheet, a presentation or a canvas (ADR 0196 §9), in the folder open;
                         Upload stays the one primary. */}
-                    <NewFileMenu iconOnly={phone} folderId={here} />
+                    <NewFileMenu iconOnly={phone} folderId={here} onNewFolder={() => folderActions.newFolder(here)} />
                     <UploadButton
                       size="md"
                       label={t("files.upload")}
@@ -827,7 +822,7 @@ export function DrivePage({
                         onFiles={upload}
                         variant="primary"
                       />
-                      <NewFileMenu align="start" />
+                      <NewFileMenu align="start" onNewFolder={() => folderActions.newFolder(null)} />
                     </>
                   )
                 }

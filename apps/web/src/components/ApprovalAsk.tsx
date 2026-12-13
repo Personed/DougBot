@@ -139,7 +139,7 @@ function approvalGroupKey(approval: Approval, pending: boolean) {
 export function ApprovalAsk(props: Parameters<typeof OneApprovalAsk>[0]) {
   // A post or a direct message drafted on a social network is drawn as the post it will be (doug-0140).
   const drafts = postDraftsOf([props.approval]);
-  if (drafts && !props.summary) return <PostDraftsAsk items={drafts} agent={props.agent} />;
+  if (drafts && !props.summary && !props.reviewAction) return <PostDraftsAsk items={drafts} agent={props.agent} />;
   return <OneApprovalAsk {...props} />;
 }
 
@@ -149,6 +149,7 @@ function OneApprovalAsk({
   members,
   who,
   tail,
+  reviewAction,
   summary = false,
   headless = false,
 }: {
@@ -159,6 +160,8 @@ function OneApprovalAsk({
   who?: ReactNode;
   /** After the fuse at the footer's end (the notifications' Remind me later and Done). */
   tail?: ReactNode;
+  /** Inbox only. The full decision, editing and rule controls live in Review. */
+  reviewAction?: ReactNode;
   /** One of a summary's cards: the line over them says what they are, so it has no header and no asking line. */
   summary?: boolean;
   /** Inside the conversation card's "Ver antes": the dialog's title says what it is, so no header. */
@@ -187,11 +190,15 @@ function OneApprovalAsk({
   const letter = approvalLetter(approval);
   // An outbound message its reader may edit shows its words, with "Editar" under them.
   const editable = editableOf(approval);
-  const editing = Boolean(useApprovalDraft(approval.id) && editable);
+  const editing = Boolean(useApprovalDraft(approval.id) && editable && !reviewAction);
   const previewed = Boolean(email || letter || editable);
   // Waiting, the card shows what will change; decided, only what it was and how it ended, the rest behind "Ver …".
   const preview = !pending ? undefined : previewed ? (
-    <ApprovalDraftBlock approval={approval} read={<ApprovalPreview approval={approval} />} />
+    reviewAction ? (
+      <ApprovalPreview approval={approval} />
+    ) : (
+      <ApprovalDraftBlock approval={approval} read={<ApprovalPreview approval={approval} />} />
+    )
   ) : glance.change ? (
     <ApprovalChange change={glance.change} />
   ) : undefined;
@@ -241,22 +248,25 @@ function OneApprovalAsk({
       }
       body={<AheadLine approval={approval} className="ap-ask__ahead" />}
       actions={
-        !pending || !approval.canDecide ? undefined : refusing ? (
-          <RefuseBox approval={approval} agent={agent} onCancel={() => setRefusing(false)} />
-        ) : (
-          <>
-            <ApproveButton approval={approval} />
-            <Button size="sm" onClick={() => setRefusing(true)}>
-              {t("approval.refuse")}
-            </Button>
-            <ApproveAlways approval={approval} agent={agent} />
-          </>
-        )
+        !pending || !approval.canDecide
+          ? undefined
+          : (reviewAction ??
+            (refusing ? (
+              <RefuseBox approval={approval} agent={agent} onCancel={() => setRefusing(false)} />
+            ) : (
+              <>
+                <ApproveButton approval={approval} />
+                <Button size="sm" onClick={() => setRefusing(true)}>
+                  {t("approval.refuse")}
+                </Button>
+                <ApproveAlways approval={approval} agent={agent} />
+              </>
+            )))
       }
       // No countdown (ADR 0273): when it runs out shows in its details and on the card once it has.
       end={tail}
       under={
-        !refusing && agent && changesWhenAsks(agent, approval) ? (
+        !reviewAction && !refusing && agent && changesWhenAsks(agent, approval) ? (
           <WhenAsksLink approval={approval} agent={agent} />
         ) : undefined
       }

@@ -213,7 +213,7 @@ describe("Decisões (docs/adr/doug-0055-redesign-vidro.md §9)", () => {
         }),
       ];
     });
-    const section = screen().getByRole("region", { name: "Pedidos de alteração dos clientes" });
+    const section = screen().getByRole("region", { name: "Gestão · Pedidos de alteração dos clientes" });
     const items = within(section).getAllByRole("listitem");
     expect(items).toHaveLength(2);
     // The latest first: what they asked, the client, the piece and when.
@@ -319,7 +319,7 @@ describe("Decisões (docs/adr/doug-0055-redesign-vidro.md §9)", () => {
         ];
       });
       const ideas = screen().getByRole("region", { name: "Ideias do time" });
-      const changes = screen().getByRole("region", { name: "Pedidos de alteração dos clientes" });
+      const changes = screen().getByRole("region", { name: "Gestão · Pedidos de alteração dos clientes" });
       expect(ideas.compareDocumentPosition(changes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(screen().queryByRole("navigation", { name: "O que já foi decidido" })).toBeNull();
     } finally {

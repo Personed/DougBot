@@ -12115,6 +12115,51 @@
   "settings.media.giphy.jevLink": {
     "value": "Set up Jev"
   },
+  "ux.planning": {
+    "value": "Planning"
+  },
+  "ux.contentData": {
+    "value": "Content and data"
+  },
+  "ux.agentKnowledge": {
+    "value": "Knowledge"
+  },
+  "ux.agentResponsibility": {
+    "value": "Owners and access"
+  },
+  "ux.agentUsage": {
+    "value": "AI and usage"
+  },
+  "ux.agentActivity": {
+    "value": "Activity"
+  },
+  "ux.autonomy": {
+    "value": "Autonomy"
+  },
+  "ux.technicalOptions": {
+    "value": "Technical options"
+  },
+  "ux.accountPreferences": {
+    "value": "Find your theme and notifications in Your account."
+  },
+  "ux.routineState": {
+    "value": "Status"
+  },
+  "ux.routineTrigger": {
+    "value": "Trigger"
+  },
+  "ux.bySchedule": {
+    "value": "By schedule"
+  },
+  "ux.openInReview": {
+    "value": "Open in Review"
+  },
+  "ux.decisionContents": {
+    "value": "The total includes requests and team proposals. Client changes are under Management."
+  },
+  "ux.requestNoLongerWaiting": {
+    "value": "This request is no longer waiting for a decision."
+  },
   "ux.componentStates": {
     "value": "Component states"
   },

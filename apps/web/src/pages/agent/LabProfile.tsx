@@ -1,6 +1,6 @@
 /*
  * An agent's unified profile and settings panel (docs/adr/doug-0045-simple-mode.md): its face, name, @handle, role and
- * Conversar, then its settings in compact groups of rows (Cérebro, Sabe, Faz, Regras) plus a collapsible Avançado
+ * Conversar, then its settings in compact groups of rows by task plus a collapsible Avançado
  * section. Clicking any item (or the edit button in the header) drills down into that single focused view inside the
  * same panel, with no second tabbed screen.
  */
@@ -36,7 +36,6 @@ import { useOpenAgentPanel } from "@/components/agent-panel-context";
 import { ModelPickerDialog } from "@/components/ai/ModelPicker";
 import { HouseAwayAlert, useHouseAwayHere } from "@/components/HouseTexts";
 import { MarketplaceOriginChip } from "@/components/marketplace/OriginBanner";
-import { PublishMarketplaceDialog } from "@/components/marketplace/PublishMarketplaceDialog";
 import { useMarketplaceWords } from "@/components/marketplace/words";
 import { NoAiChip } from "@/components/NoAi";
 import { useOrg } from "@/components/org-context";
@@ -179,13 +178,9 @@ export function LabProfile({
   const proposals = useProposals(org.id);
   const runs = useRuns(org.id, agent.id, !rightHand && viewer !== "member");
   const visible = useVisibleChannels();
-  const marketplace = useMarketplaceWords();
   const [picking, setPicking] = useState(false);
-  const [publishing, setPublishing] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const houseAway = useHouseAwayHere(agent.houseInstructions);
-  const canPublish =
-    !rightHand && !agent.houseInstructions && seesDetails(agent) && !org.hiddenTools?.includes("marketplace");
   const exact = exactAi(agent, { t, models, ...(status ? { status } : {}), effort: brain?.effort ?? null });
   // Where it runs, for who picks the AI (only they load the brain view): the account and its email, shortened.
   const account = brainAccount(brain, t);
@@ -254,38 +249,7 @@ export function LabProfile({
       <HouseAwayAlert house={agent.houseInstructions} />
       <AgentSetupCard agent={agent} place="profile" />
 
-      <Group title={t("lab.agent.brain")}>
-        {account && (
-          <Row
-            icon={<ProviderLogo id={account.mark} size="xs" />}
-            label={t("agentFront.account")}
-            value={account.email ? `${account.name} (${account.email})` : account.name}
-            onClick={() => (picksAi ? setPicking(true) : onOpen("settings", "brain"))}
-          />
-        )}
-        <Row
-          icon={exact.mark ? <ProviderLogo id={exact.mark} size="xs" /> : "settings"}
-          label={t("agentFront.ai")}
-          value={exactModelLine(t, exact)}
-          onClick={() => (picksAi ? setPicking(true) : onOpen("settings", "brain"))}
-        />
-        {!rightHand && (
-          <Row
-            icon="wallet"
-            label={t("agentPage.settings.budget")}
-            value={
-              viewer === "admin" ? (
-                <AdminBudgetValue orgId={org.id} agentId={agent.id} detail={detail.data} />
-              ) : detail.data ? (
-                formatPercent(i18n.language, detail.data.budgetUsedPercent ?? 0)
-              ) : undefined
-            }
-            onClick={() => onOpen("settings", "budget")}
-          />
-        )}
-      </Group>
-
-      <Group title={t("lab.agent.knows")}>
+      <Group title={t("ux.agentKnowledge")}>
         {!rightHand && (
           <Row
             icon="document"
@@ -317,34 +281,11 @@ export function LabProfile({
         {!rightHand && <Row icon="drive" label={t("shell.drive")} onClick={() => onOpen("files")} />}
       </Group>
 
-      <Group title={t("lab.agent.does")}>
-        <Row icon="plug" label={t("agentFront.canUse")} value={String(apps)} onClick={() => onOpen("access")} />
-        {!rightHand && <Row icon="chart" label={t("lab.usage")} onClick={() => onOpen("usage")} />}
-        {!rightHand && viewer !== "member" && (
-          <Row
-            icon="routines"
-            label={t("agent.viewRuns")}
-            value={
-              failures > 0 ? (
-                <span className="lab-prof__fail">{t("agentPage.activity.failuresCount", { count: failures })}</span>
-              ) : undefined
-            }
-            onClick={() => onOpen("activity")}
-          />
-        )}
-      </Group>
-
-      <Group title={t("lab.agent.rules")}>
+      <Group title={t("ux.agentResponsibility")}>
         {rightHand ? (
           <Row icon="settings" label={t("agentPage.tabs.settings")} onClick={() => onOpen("settings")} />
         ) : (
           <>
-            <Row
-              icon="members"
-              label={t("lab.agent.audience")}
-              value={audienceSummary(t, agent, (id) => dir.memberById.get(id)?.name, dir.roleName, org)}
-              onClick={() => onOpen("settings", "audience")}
-            />
             <Row
               icon="person"
               label={t("lab.agent.owner")}
@@ -357,17 +298,63 @@ export function LabProfile({
               value={channelsValue}
               onClick={() => onOpen("settings", "channels")}
             />
-            {canPublish && (
-              <Row
-                icon="sparkle"
-                label={marketplace.publishing.fromBotButton}
-                value={marketplace.title}
-                onClick={() => setPublishing(true)}
-              />
-            )}
+            <Row
+              icon="members"
+              label={t("lab.agent.audience")}
+              value={audienceSummary(t, agent, (id) => dir.memberById.get(id)?.name, dir.roleName, org)}
+              onClick={() => onOpen("settings", "audience")}
+            />
           </>
         )}
+        <Row icon="plug" label={t("agentFront.canUse")} value={String(apps)} onClick={() => onOpen("access")} />
       </Group>
+
+      <Group title={t("ux.agentUsage")}>
+        {account && (
+          <Row
+            icon={<ProviderLogo id={account.mark} size="xs" />}
+            label={t("agentFront.account")}
+            value={account.email ? `${account.name} (${account.email})` : account.name}
+            onClick={() => (picksAi ? setPicking(true) : onOpen("settings", "brain"))}
+          />
+        )}
+        <Row
+          icon={exact.mark ? <ProviderLogo id={exact.mark} size="xs" /> : "settings"}
+          label={t("agentFront.ai")}
+          value={exactModelLine(t, exact)}
+          onClick={() => (picksAi ? setPicking(true) : onOpen("settings", "brain"))}
+        />
+        {!rightHand && (
+          <Row
+            icon="wallet"
+            label={t("agentPage.settings.budget")}
+            value={
+              viewer === "admin" ? (
+                <AdminBudgetValue orgId={org.id} agentId={agent.id} detail={detail.data} />
+              ) : detail.data ? (
+                formatPercent(i18n.language, detail.data.budgetUsedPercent ?? 0)
+              ) : undefined
+            }
+            onClick={() => onOpen("settings", "budget")}
+          />
+        )}
+        {!rightHand && <Row icon="chart" label={t("lab.usage")} onClick={() => onOpen("usage")} />}
+      </Group>
+
+      {!rightHand && viewer !== "member" && (
+        <Group title={t("ux.agentActivity")}>
+          <Row
+            icon="routines"
+            label={t("agent.viewRuns")}
+            value={
+              failures > 0 ? (
+                <span className="lab-prof__fail">{t("agentPage.activity.failuresCount", { count: failures })}</span>
+              ) : undefined
+            }
+            onClick={() => onOpen("activity")}
+          />
+        </Group>
+      )}
 
       {!rightHand && (
         <div className="lab-prof__adv">
@@ -401,9 +388,6 @@ export function LabProfile({
                   })
           }
         />
-      )}
-      {publishing && (
-        <PublishMarketplaceDialog initialKind="bot" initialAgent={agent} locked onClose={() => setPublishing(false)} />
       )}
     </div>
   );

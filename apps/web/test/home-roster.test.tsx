@@ -117,8 +117,15 @@ test("all groups are reachable and the unread filter shows the same chats as its
   const inbox = document.querySelector(".conversation-inbox") as HTMLElement;
   expect(within(inbox).getByRole("radio", { name: "Todas" }).getAttribute("aria-checked")).toBe("true");
   expect(within(inbox).getByRole("link", { name: /Extra 7/ })).toBeTruthy();
+  expect(sections()).toContain("Mensagens diretas");
+  expect(sections().indexOf("Grupos")).toBeLessThan(sections().indexOf("Mensagens diretas"));
+  expect(
+    within(within(inbox).getByRole("region", { name: "Mensagens diretas" })).getByRole("link", { name: /Ada/ }),
+  ).toBeTruthy();
   await act(async () => fireEvent.click(within(inbox).getByRole("radio", { name: /Não lidas/ })));
   await settle(4);
   expect(inbox.querySelectorAll(".vd-roster__row")).toHaveLength(2);
-  expect(within(inbox).getByRole("link", { name: /Ada/ })).toBeTruthy();
+  expect(
+    within(within(inbox).getByRole("region", { name: "Mensagens diretas" })).getByRole("link", { name: /Ada/ }),
+  ).toBeTruthy();
 });

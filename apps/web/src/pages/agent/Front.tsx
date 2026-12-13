@@ -178,7 +178,7 @@ function AgentFrontFull({
           {t("agentFront.settings")}
         </MenuItem>
       )}
-      {!unified && canPublish && (
+      {canPublish && (
         <MenuItem icon="sparkle" onSelect={() => setPublishing(true)}>
           {marketplace.publishing.fromBotButton}
         </MenuItem>

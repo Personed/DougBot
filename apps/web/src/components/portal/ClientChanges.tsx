@@ -54,7 +54,8 @@ export function ClientChanges({ query = "" }: { query?: string }) {
   return (
     <section className="dc-section" aria-labelledby="dc-changes">
       <h2 className="vd-label dc-section__label" id="dc-changes">
-        {t("decisionsPage.changes.title")}
+        {t("places.portal")} · {t("decisionsPage.changes.title")}
+        <span aria-hidden="true"> · {requests.length}</span>
       </h2>
       <ul className="dc-grid">
         {requests.map((e) => {

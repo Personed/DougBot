@@ -108,56 +108,6 @@ export function HomeRoster({
           </section>
         )}
         {!unreadOnly && teamFirst && <TeamRow agents={team} />}
-        {direct.length > 0 && (
-          <section aria-label={t("ux.chatDirect")}>
-            <h2 className="vd-roster__title">{t("ux.chatDirect")}</h2>
-            {direct.map((d) => {
-              const who = d.with;
-              const agent = who.type === "agent" ? dir.agentById.get(who.id) : undefined;
-              const person = who.type === "person" ? dir.memberById.get(who.id) : undefined;
-              const name = shownName(agent?.name ?? person?.name ?? who.id);
-              const last = d.lastMessage;
-              const row = (
-                <>
-                  {agent ? (
-                    <AgentAvatar agentId={agent.id} name={name} size="md" />
-                  ) : (
-                    person && <PersonAvatar id={person.userId} name={name} size="md" />
-                  )}
-                  <span className="vd-roster__text">
-                    <b>{name}</b>
-                    {last && <small>{previewBody(t, last.body, last.meta ?? null, last.mediaKind)}</small>}
-                  </span>
-                  <span className="vd-roster__end">
-                    {last && <small>{time(last.createdAt)}</small>}
-                    {!!d.unread && <span className="vd-roster__count">{badgeCount(d.unread)}</span>}
-                  </span>
-                </>
-              );
-              return agent ? (
-                <Link
-                  className="vd-roster__row"
-                  key={d.channelId}
-                  to="/org/$orgId/dm/agent/$agentId"
-                  params={{ orgId: org.id, agentId: agent.id }}
-                >
-                  {row}
-                </Link>
-              ) : (
-                person && (
-                  <Link
-                    className="vd-roster__row"
-                    key={d.channelId}
-                    to="/org/$orgId/dm/person/$userId"
-                    params={{ orgId: org.id, userId: person.userId }}
-                  >
-                    {row}
-                  </Link>
-                )
-              );
-            })}
-          </section>
-        )}
         {[
           { key: "clients", title: clientsKnown ? t("places.clients") : null, list: clients },
           { key: "groups", title: t("shell.channels"), list: groups },
@@ -217,6 +167,56 @@ export function HomeRoster({
                 })}
               </section>
             ),
+        )}
+        {direct.length > 0 && (
+          <section aria-label={t("ux.chatDirect")}>
+            <h2 className="vd-roster__title">{t("ux.chatDirect")}</h2>
+            {direct.map((d) => {
+              const who = d.with;
+              const agent = who.type === "agent" ? dir.agentById.get(who.id) : undefined;
+              const person = who.type === "person" ? dir.memberById.get(who.id) : undefined;
+              const name = shownName(agent?.name ?? person?.name ?? who.id);
+              const last = d.lastMessage;
+              const row = (
+                <>
+                  {agent ? (
+                    <AgentAvatar agentId={agent.id} name={name} size="md" />
+                  ) : (
+                    person && <PersonAvatar id={person.userId} name={name} size="md" />
+                  )}
+                  <span className="vd-roster__text">
+                    <b>{name}</b>
+                    {last && <small>{previewBody(t, last.body, last.meta ?? null, last.mediaKind)}</small>}
+                  </span>
+                  <span className="vd-roster__end">
+                    {last && <small>{time(last.createdAt)}</small>}
+                    {!!d.unread && <span className="vd-roster__count">{badgeCount(d.unread)}</span>}
+                  </span>
+                </>
+              );
+              return agent ? (
+                <Link
+                  className="vd-roster__row"
+                  key={d.channelId}
+                  to="/org/$orgId/dm/agent/$agentId"
+                  params={{ orgId: org.id, agentId: agent.id }}
+                >
+                  {row}
+                </Link>
+              ) : (
+                person && (
+                  <Link
+                    className="vd-roster__row"
+                    key={d.channelId}
+                    to="/org/$orgId/dm/person/$userId"
+                    params={{ orgId: org.id, userId: person.userId }}
+                  >
+                    {row}
+                  </Link>
+                )
+              );
+            })}
+          </section>
         )}
         {!unreadOnly && !teamFirst && <TeamRow agents={team} />}
       </div>

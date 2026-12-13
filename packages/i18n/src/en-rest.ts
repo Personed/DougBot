@@ -2,6 +2,21 @@ import { aiGovEn, type LooseWords } from "./ai-gov";
 
 export const enRest = {
   ux: {
+    planning: "Planning",
+    contentData: "Content and data",
+    agentKnowledge: "Knowledge",
+    agentResponsibility: "Owners and access",
+    agentUsage: "AI and usage",
+    agentActivity: "Activity",
+    autonomy: "Autonomy",
+    technicalOptions: "Technical options",
+    accountPreferences: "Find your theme and notifications in Your account.",
+    routineState: "Status",
+    routineTrigger: "Trigger",
+    bySchedule: "By schedule",
+    openInReview: "Open in Review",
+    decisionContents: "The total includes requests and team proposals. Client changes are under Management.",
+    requestNoLongerWaiting: "This request is no longer waiting for a decision.",
     componentStates: "Component states",
     activeFilter: "Selected filter",
     exampleFieldError: "Complete this field",

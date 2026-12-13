@@ -884,7 +884,12 @@ describe("Drive", () => {
   test("folders: make one, move a file into it, open it by its tile and go back by the path; search looks in all", async () => {
     const { state } = await goDrive();
     const files = () => names().filter((n) => !n?.startsWith("Aurora"));
-    await click(screen().getByRole("button", { name: "Nova pasta" }));
+    expect(screen().queryByRole("button", { name: "Nova pasta" })).toBeNull();
+    await act(async () => fireEvent.keyDown(screen().getByRole("button", { name: "Novo" }), { key: "Enter" }));
+    await settle(3);
+    const make = screen().getByRole("menuitem", { name: "Nova pasta" });
+    expect(screen().getAllByRole("menuitem")[0]).toBe(make);
+    await click(make);
     const made = screen().getByRole("dialog", { name: "Nova pasta" });
     await type(within(made).getByRole("textbox", { name: "Nome" }), "Aurora");
     await click(within(made).getByRole("button", { name: "Criar" }));

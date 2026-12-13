@@ -162,16 +162,14 @@ describe("bringing agents from another app, where agents are made", () => {
 
   const importButton = () => screen().queryByRole("button", { name: "Trazer agentes de outro app" });
 
-  test("Equipe links to Importar e exportar for who creates agents; Criar agente opens the import in place", async () => {
-    const { router } = await go(as("owner"), "team");
-    const manage = screen().getByRole("button", { name: "Gerenciar equipe" });
-    await act(async () => fireEvent.keyDown(manage, { key: "Enter" }));
-    const importItem = screen().getByRole("menuitem", { name: "Trazer agentes de outro app" });
-    await act(async () => fireEvent.click(importItem));
-    await settle(4);
-    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings/import`);
-    cleanup();
-    await go(as("owner"), "agents/new");
+  test("the team keeps three actions and makes import available inside Criar agente", async () => {
+    await go(as("owner"), "team");
+    expect(screen().queryByRole("button", { name: "Gerenciar equipe" })).toBeNull();
+    expect(screen().getByRole("button", { name: "Instruções comuns" })).toBeTruthy();
+    expect(screen().getByRole("link", { name: "Painel de IA" })).toBeTruthy();
+    expect(toImport()).toBeNull();
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Criar agente" })));
+    await settle(8);
     expect(importButton()).not.toBeNull();
   });
 

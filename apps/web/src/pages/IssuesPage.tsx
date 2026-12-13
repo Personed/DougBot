@@ -244,6 +244,12 @@ export function IssuesPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [adds]);
+  const projectProps = {
+    data: projectsQuery.data,
+    value: projectParam,
+    onChange: setProjectParam,
+    onNew: posts ? () => setProjectDialog("new") : undefined,
+  };
   return (
     <IssueDeleteProvider onDeleted={() => setOpenParam(null)}>
       <div className="page issues">
@@ -369,13 +375,13 @@ export function IssuesPage() {
                 {t("ux.pausedTasks", { count: stalled.length })}
               </Button>
             )}
-            <ProjectChip
-              data={projectsQuery.data}
-              value={projectParam}
-              onChange={setProjectParam}
-              onNew={posts ? () => setProjectDialog("new") : undefined}
+            {(!narrow || projectParam) && <ProjectChip {...projectProps} />}
+            <IssueFilters
+              view={view}
+              issues={all}
+              onChange={changeView}
+              projectMenu={narrow ? <ProjectChip {...projectProps} inMenu /> : undefined}
             />
-            <IssueFilters view={view} issues={all} onChange={changeView} />
           </Toolbar>
           {(issues.isLoading || viewLoading || (!columns && columnsQuery.isLoading)) &&
             (view.layout === "board" ? (

@@ -51,7 +51,7 @@ describe("an agent's page", () => {
 describe("the settings", () => {
   test("the five entries (docs/adr/doug-0055-redesign-vidro.md) and Governança (docs/adr/doug-0136), no Avançado; with no section named, Geral", async () => {
     const { router } = await go("settings", simple(seedState({ authConfig: { cloud: false } })));
-    expect(rows()).toEqual(["Geral", "Pessoas e agentes", "Governança", "Apps conectados", "IA e plano", "Sua conta"]);
+    expect(rows()).toEqual(["Geral", "Sua conta", "Pessoas e agentes", "Governança", "Apps conectados", "IA e plano"]);
     expect(nav().querySelector('[aria-current="page"]')?.lastChild?.textContent).toBe("Geral");
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings`);
     expect(within(nav()).queryByRole("button", { name: "Avançado" })).toBeNull();
@@ -82,6 +82,11 @@ describe("the settings", () => {
   test("Modo Instinto shows on Geral's own list, on by default, and its switch saves it (docs/adr/doug-0080-instinct-mode.md)", async () => {
     const { state } = await go("settings/start");
     const toggle = screen().getByRole("switch", { name: "Modo Instinto" });
+    const card = toggle.closest(".vd-menu") as HTMLElement;
+    expect(card.querySelector('[data-row="approvals"]')).toBeTruthy();
+    expect(card.querySelector('[data-row="dev"]')).toBeNull();
+    expect(document.querySelector('[data-row="theme"],[data-row="notifications"]')).toBeNull();
+    expect(screen().getByText("Tema e notificações ficam em Sua conta.")).toBeTruthy();
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     await click(toggle);
     expect(state.instinct?.on).toBe(false);
@@ -114,6 +119,8 @@ describe("the settings", () => {
     const panel = document.getElementById(fold.getAttribute("aria-controls") ?? "") as HTMLElement;
     expect(panel.hidden).toBe(false);
     expect(within(panel).getByText("Empresa")).toBeTruthy();
+    expect(within(panel).getByRole("heading", { level: 3, name: "Autonomia" })).toBeTruthy();
+    expect(panel.querySelector('[data-row="approvals"]')).toBeTruthy();
     await click(fold);
     expect(fold.getAttribute("aria-expanded")).toBe("false");
     expect(panel.hidden).toBe(true);
