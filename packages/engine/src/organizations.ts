@@ -572,7 +572,7 @@ export async function pinnedOwner(db: Database): Promise<string | null> {
 export interface SignupPolicy {
   /** `ALLOW_SIGNUP`: anyone. */
   allowSignup: boolean;
-  /** An owner link (`OWNER_CLAIM_SHA256`) or the desktop app's owner key (`OWNER_KEY_SHA256`) makes the first account (ADR 0060 §6). */
+  /** The first account is made only by protected owner setup: `TALOS_ADMIN_*`, an owner link/key, or the boot-derived setup token (ADR 9012). */
   ownerByLink: boolean;
   /** `HOST_COMPUTER_TOKEN`: agents run on this server's own machine, so the live mode never opens sign-up. */
   hostComputer?: boolean;
@@ -589,8 +589,8 @@ export async function signupOpenToAll(db: Database, policy: SignupPolicy) {
 export type SignupAdmission = "open" | "first" | "invitation" | "early_access" | "bug_invite" | "bug_desk";
 
 /**
- * Who may create an account (ADR 0006, ADR 0078): the first account may always register (there is no other way
- * in), unless the installation waits for its owner's link or key, which make it on their own path. After that,
+ * Who may create an account (ADR 0006, ADR 0078): with sign-up closed, the first account waits for the
+ * installation's protected owner setup (ADR 9012). After that,
  * anyone with `ALLOW_SIGNUP` or while the sign-up mode is `open` (`signupOpenToAll`); else only a pending workspace
  * invitation for that email (not into a workspace being deleted), or an early-access link (`access`) sent to it.
  * An invitation link never opens it (ADR 0068): whoever holds one asks to join without an account. Open sign-up

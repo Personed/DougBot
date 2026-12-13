@@ -130,6 +130,13 @@ export function createBetterAuthClient(origin = window.location.origin, language
           null,
         )
       )?.signedIn === true,
-    ownerClaim: (input) => toResult(client.$fetch("/owner-claim", { method: "POST", body: input })),
+    ownerClaim: ({ token, ...input }) =>
+      toResult(
+        client.$fetch("/owner-claim", {
+          method: "POST",
+          body: input,
+          headers: { "x-talos-owner-token": token },
+        }),
+      ),
   };
 }

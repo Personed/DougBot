@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { fallbackOwnerClaimToken } from "../src/owner-claim";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -55,7 +56,7 @@ test("a browser that says no language of ours gets English", async () => {
   const bia = browser(t);
   const res = await bia("/api/auth/sign-up/email", {
     json: { email: "bia@example.com", password: "correct horse battery", name: "bia" },
-    headers: { "accept-language": "xx-XX" },
+    headers: { "accept-language": "xx-XX", "x-talos-owner-token": fallbackOwnerClaimToken(t.config) },
   });
   expect(res.status).toBe(200);
   await t.drain();

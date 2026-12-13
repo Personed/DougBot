@@ -113,9 +113,10 @@ later lets your phone and your team in.
 
    then that link's QR code for your phone, what to do next (with the iPhone and Android apps and
    the desktop download), the one thing to do now, and `└  Done`.
-4. **Your account.** On a computer in your tailnet, open that address and sign up. The first account
-   is always allowed and becomes the owner; after it, sign-up is closed and people join by
-   invitation. Onboarding then creates your organization and asks for its model key.
+4. **Your account.** Use the protected owner setup: either set `TALOS_ADMIN_EMAIL` and
+   `TALOS_ADMIN_PASSWORD` before the first boot, or open the owner link printed in the server log
+   (`docker compose logs talos`). The first account becomes the owner; after it, sign-up is closed
+   and people join by invitation. Onboarding then creates your organization and asks for its model key.
 
    The published image carries the Doug team (its agents and their skills; a few of the house's skills
    may be left out of it): in a company's workspace it is the first of the ready-made teams, on a new server and on one that updates (agents made before stay
@@ -474,7 +475,7 @@ Done:
   "testflight": { "url": "https://testflight.apple.com/join/AEMk4kub", "code": "AEMk4kub" },
   "computer": "on",
   "telemetry": "on",
-  "nextSteps": ["On a computer or phone signed in to your tailnet, open https://talos.tail1234.ts.net and create your account: the first one owns this instance.", "…"]
+  "nextSteps": ["On a computer or phone signed in to your tailnet, open https://talos.tail1234.ts.net and create your owner account with the protected setup link in the server log (docker compose logs talos).", "…"]
 }
 ```
 
@@ -482,7 +483,7 @@ Give the person `url`, `appLink` (it opens the TALOS phone or desktop app on thi
 `null` for an http address, which the phone app doesn't open), `desktopDownload` (the Mac and Windows
 app), `testflight` (the iPhone app before the App Store lists it, `IOS_TESTFLIGHT_URL`; `null` when
 `off`) and `nextSteps`: the first account,
-created from a device in the tailnet, owns the instance. `computer` is `on` when this server is its
+created through the protected owner setup, owns the instance. `computer` is `on` when this server is its
 agents' computer, `off` when answered no, and `skipped` where it can't be.
 A failure names the check, what happened and the fix:
 
@@ -887,17 +888,21 @@ tools. A model without prices costs nothing in budgets (its tokens are still cou
 `http://` are allowed on a self-hosted server, unless `ALLOW_SIGNUP=true` lets anyone in; set
 `MODEL_ENDPOINTS_PRIVATE` to choose (`false` allows only public https ones, what talos.app does).
 
-**Sign-up.** The first account is allowed unless an owner link or the desktop app's owner key holds
-it (below). After it, with `ALLOW_SIGNUP=false` (the default), only invited people get in: invited by
-email from **Settings → Members and invitations**. A workspace's invitation link lets nobody in by
-itself, nor opens sign-up: whoever opens it asks to join, and an owner or admin approves each person.
-With email set up, whoever asks first proves the address with a 6-digit code sent to it, unless
-they're signed in with that address confirmed. Approving lets in at once a confirmed account with
-that address when the code proved it or that account asked. Anyone else gets an email invitation
-(without email, the admin gets its link to send). Keep sign-up closed on an instance reachable from
-the internet. To keep the first account for its owner, set `OWNER_CLAIM_SHA256` to the SHA-256 (hex)
-of a one-time token (the setup writes one you made with `--owner-claim`); then only `<PUBLIC_URL>/owner#claim=<token>`
-creates it, with a password, and every other sign-up waits until it has. In the folder with `.env`:
+**Sign-up.** With `ALLOW_SIGNUP=false` (the default), the first account is never anonymous: set
+`TALOS_ADMIN_EMAIL` and `TALOS_ADMIN_PASSWORD` before the first boot to seed it once, or use the owner
+setup link printed in the first boot's log (`docker compose logs talos`). That link's token is derived
+from `TALOS_SECRET` and becomes useless after an account exists. Automation may instead send the token as the
+`x-talos-owner-token` header or the `owner_token` query parameter on the first sign-up. After the first account, only invited
+people get in: invited by email from **Settings → Members and invitations**. A workspace's invitation
+link lets nobody in by itself, nor opens sign-up: whoever opens it asks to join, and an owner or admin
+approves each person. With email set up, whoever asks first proves the address with a 6-digit code sent
+to it, unless they're signed in with that address confirmed. Approving lets in at once a confirmed
+account with that address when the code proved it or that account asked. Anyone else gets an email
+invitation (without email, the admin gets its link to send). Keep sign-up closed on an instance
+reachable from the internet. For an installer-generated owner link instead, set `OWNER_CLAIM_SHA256`
+to the SHA-256 (hex) of a one-time token (the setup writes one you made with `--owner-claim`); then only
+`<PUBLIC_URL>/owner#claim=<token>` creates it, with a password, and every other sign-up waits until it
+has. In the folder with `.env`:
 
 ```sh
 token=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')

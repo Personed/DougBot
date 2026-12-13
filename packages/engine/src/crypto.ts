@@ -29,7 +29,8 @@ export type KeyPurpose =
   | "portal-clients"
   | "google-relay"
   | "jev-trial"
-  | "connector-media";
+  | "connector-media"
+  | "owner-setup";
 
 function deriveKey(masterSecret: string, purpose: KeyPurpose): Buffer {
   return Buffer.from(hkdfSync("sha256", masterSecret, "agentes.chat", `agentes.chat/${purpose}/v1`, 32));

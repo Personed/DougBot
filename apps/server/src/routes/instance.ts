@@ -3,7 +3,7 @@ import { DOUG_TEAM_TROUBLES, dougTeamTrouble, dougTextsState } from "@talos/engi
 import { countUsers } from "@talos/engine/organizations";
 import { serverLatest } from "@talos/engine/server-latest";
 import { isAgentesCloud } from "@talos/engine/telemetry";
-import { authUiConfig, signupOpen } from "../auth";
+import { authUiConfig, signupOpen, signupPolicy } from "../auth";
 import { marketplaceFeedSourceOf } from "../marketplace-feed";
 import type { AppDeps } from "./app/context";
 
@@ -38,7 +38,7 @@ const InstanceResponse = z
     signIn: z.object({ email: z.boolean(), google: z.boolean(), github: z.boolean(), apple: z.boolean() }),
     signup: z.enum(["open", "invite"]).openapi({ description: "`invite`: only people with an invitation sign up." }),
     ownerClaim: z.boolean().openapi({
-      description: "No account yet, and only the owner link (`/owner#claim=…`) creates the first one.",
+      description: "No account yet, and only the protected owner setup creates the first one.",
     }),
     cloud: z.boolean().openapi({
       description:
@@ -150,7 +150,7 @@ export function registerInstance(api: OpenAPIHono, deps: AppDeps, version: strin
         sourceUrl: sourceArchive ?? config.SOURCE_URL,
         signIn: { email: true, ...authUiConfig(config).socialProviders },
         signup: open ? ("open" as const) : ("invite" as const),
-        ownerClaim: users === 0 && Boolean(config.OWNER_CLAIM_SHA256),
+        ownerClaim: users === 0 && signupPolicy(config).ownerByLink,
         cloud: isAgentesCloud(config.PUBLIC_URL),
         testflight: testflightOf(config.IOS_TESTFLIGHT_URL),
         androidApk: config.ANDROID_APK_URL === "off" ? null : config.ANDROID_APK_URL,

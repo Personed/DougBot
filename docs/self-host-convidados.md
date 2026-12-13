@@ -37,8 +37,9 @@ Sem terminal interativo (cloud-init, por exemplo) não há quem abra o link: par
 curl -fsSL https://talos.app/install | sh -s -- --yes --tailscale-key tskey-auth-…
 ```
 
-No fim ele mostra o endereço do seu TALOS (com Tailscale ou domínio, também um QR code). Abra o endereço e crie a
-primeira conta: ela vira a dona do servidor.
+No fim ele mostra o endereço do seu TALOS (com Tailscale ou domínio, também um QR code). Para criar a primeira conta,
+abra o link protegido de dono impresso no log do servidor (`docker compose logs talos`), ou antes configure
+`TALOS_ADMIN_EMAIL` e `TALOS_ADMIN_PASSWORD`. A primeira conta vira a dona do servidor.
 
 ## 2. O app no celular
 

@@ -313,8 +313,11 @@ test("the Tailscale questions, and piped answers, in the locale's language", asy
 test("a started TALOS ends with its address and what to do now, in each language", async () => {
   const flags = ["--network", "local", "--email", "skip", "--computer", "no", "--telemetry", "off"];
   for (const [LANG, said] of [
-    ["pt_BR.UTF-8", ["TALOS 1.0.0 está no ar", "O TALOS está no ar", "Faça isto agora", "crie a sua conta", "Pronto"]],
-    ["en_US.UTF-8", ["TALOS 1.0.0 is up", "TALOS is up", "Do this now", "create your account", "Done"]],
+    [
+      "pt_BR.UTF-8",
+      ["TALOS 1.0.0 está no ar", "O TALOS está no ar", "Faça isto agora", "crie a sua conta de dono", "Pronto"],
+    ],
+    ["en_US.UTF-8", ["TALOS 1.0.0 is up", "TALOS is up", "Do this now", "create your owner account", "Done"]],
   ] as const) {
     const box = sandbox();
     try {

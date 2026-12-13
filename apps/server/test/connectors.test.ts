@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { createFakeComposioClient, createFakeErrorReporter, createFakeMailConnector } from "@talos/adapters";
 import { and, eq, schema } from "@talos/db";
 import { type McpConnect, mcpPreset } from "@talos/engine";
+import { fallbackOwnerClaimToken } from "../src/owner-claim";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -354,6 +355,7 @@ test("catalog on the Cloud: no API key for Intercom's servers (US and EU), whose
   const signedUp = await owner("/api/auth/sign-up/email", {
     json: { email: "owner@example.com", password: "correct horse battery", name: "owner" },
     origin: "https://app.agentes.chat",
+    headers: { "x-talos-owner-token": fallbackOwnerClaimToken(t.config) },
   });
   expect(signedUp.status).toBe(200);
   const { connectors } = (await (await owner("/api/app/connectors/catalog")).json()) as {

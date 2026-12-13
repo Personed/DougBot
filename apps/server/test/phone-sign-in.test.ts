@@ -131,9 +131,9 @@ describe("GET /api/instance", () => {
       // The Android APK before Google Play lists it (`ANDROID_APK_URL`): its default.
       androidApk: "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk",
       signIn: { email: true, google: true, github: false, apple: false },
-      // Nobody yet: the first account signs up.
-      signup: "open",
-      ownerClaim: false,
+      // Nobody yet: the first account waits for protected owner setup.
+      signup: "invite",
+      ownerClaim: true,
       cloud: false,
       // Firecrawl Local runs only where the server started it (docs/adr/doug-0113-firecrawl-local.md).
       firecrawlLocal: false,

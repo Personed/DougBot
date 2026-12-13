@@ -305,22 +305,28 @@ describe("deploy/backup/backup.sh", () => {
   });
 
   // One dump right away, with stand-ins for sqlite3, age and the bucket: what went up, and under which name.
-  function once(recipient?: string) {
+  function once(recipient?: string, includeWhatsApp = false) {
     const state = mkdtempSync(join(dir, "once-"));
     const own = join(dir, "once-bin");
     stub(own, "sqlite3", `#!/bin/sh\nout=\${2#.backup }\necho plain >"$out"\n`);
-    stub(own, "age", `#!/bin/sh\nprintf '%s' "$*" >"$STUB_STATE/age"\n{ echo encrypted; cat; }\n`);
+    stub(own, "age", `#!/bin/sh\nprintf '%s\n' "$*" >>"$STUB_STATE/age"\n{ echo encrypted; cat; }\n`);
     stub(
       own,
       "rclone",
       `#!/bin/sh\nprintf '%s\\n' "$*" >>"$STUB_STATE/rclone"\ncase "$1" in copyto) cat "$2" >"$STUB_STATE/uploaded" ;; esac\n`,
     );
     writeFileSync(join(state, "talos.db"), "sqlite");
+    if (includeWhatsApp) {
+      writeFileSync(join(state, "whatsapp.db"), "sqlite");
+      mkdirSync(join(state, "whatsapp_sessions", "tenant-a"), { recursive: true });
+      writeFileSync(join(state, "whatsapp_sessions", "tenant-a", "session.db"), "session");
+    }
     const run = Bun.spawnSync(["sh", join(dir, "backup.sh"), "now"], {
       env: {
         PATH: `${own}:${process.env.PATH}`,
         STUB_STATE: state,
         SQLITE_DB: join(state, "talos.db"),
+        ...(includeWhatsApp ? { WHATSAPP_DB: join(state, "whatsapp.db") } : {}),
         S3_BACKUP_BUCKET: "backups",
         ...(recipient === undefined ? {} : { BACKUP_AGE_RECIPIENT: recipient }),
       },
@@ -333,6 +339,8 @@ describe("deploy/backup/backup.sh", () => {
       out: run.stdout.toString(),
       age: read("age"),
       uploaded: read("uploaded"),
+      state,
+      copytoAll: calls.filter((call) => call.startsWith("copyto")),
       copyto: calls.find((call) => call.startsWith("copyto")),
       // The retention, which covers both names so a bucket that switches encryption keeps its cleanup.
       retention: calls.find((call) => call.startsWith("delete")),
@@ -341,16 +349,40 @@ describe("deploy/backup/backup.sh", () => {
 
   test("BACKUP_AGE_RECIPIENT encrypts the dump to that public key and uploads it as .dump.age", () => {
     const run = once("age1test");
-    expect({ code: run.code, age: run.age, uploaded: run.uploaded }).toEqual({
+    expect({ code: run.code, uploaded: run.uploaded }).toEqual({
       code: 0,
-      age: "--encrypt --recipient age1test",
       uploaded: "encrypted\nplain\n",
     });
+    expect(run.age.trim()).toBe("--encrypt --recipient age1test");
     expect(run.copyto).toMatch(
       /^copyto \S+\/\.agentes-backup\.\d+\.dump\.age :s3:backups\/agentes-\d{8}-\d{6}\.dump\.age$/,
     );
     expect(run.out).toMatch(/agentes-\d{8}-\d{6}\.dump\.age uploaded/);
     expect(run.retention).toContain("--include agentes-*.dump.age");
+  });
+
+  test("BACKUP_AGE_RECIPIENT encrypts the WhatsApp companion as .tar.age", () => {
+    const run = once("age1test", true);
+    expect(run.code).toBe(0);
+    expect(run.copytoAll).toHaveLength(2);
+    expect(run.copytoAll[1]).toMatch(/agentes-whatsapp-\d{8}-\d{6}\.tar\.age$/);
+    expect(run.age.split("\n").filter(Boolean)).toHaveLength(2);
+    expect(run.retention).toContain("--include agentes-whatsapp-*.tar.age");
+  });
+
+  test("the WhatsApp database and session directory go up as a companion tar archive", () => {
+    const run = once(undefined, true);
+    expect(run.code).toBe(0);
+    expect(run.copytoAll).toHaveLength(2);
+    expect(run.copytoAll[0]).toMatch(/agentes-\d{8}-\d{6}\.dump$/);
+    expect(run.copytoAll[1]).toMatch(/agentes-whatsapp-\d{8}-\d{6}\.tar$/);
+    const listing = Bun.spawnSync(["tar", "-tf", join(run.state, "uploaded")], { timeout: 10_000 });
+    expect(listing.exitCode).toBe(0);
+    const files = listing.stdout.toString();
+    expect(files).toContain("whatsapp.db");
+    expect(files).toContain("whatsapp_sessions/tenant-a/session.db");
+    expect(run.retention).toContain("--include agentes-whatsapp-*.tar ");
+    expect(run.out).toContain("WhatsApp gateway state");
   });
 
   test("without BACKUP_AGE_RECIPIENT the dump goes up as SQLite's backup wrote it", () => {

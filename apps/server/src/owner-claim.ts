@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { nameIsPassword } from "@talos/client/lib/text";
 import type { Config } from "@talos/config";
 import { type Database, schema, sql } from "@talos/db";
-import { safeEqual, sha256 } from "@talos/engine/crypto";
+import { deriveSecret, safeEqual, sha256 } from "@talos/engine/crypto";
 import { recordSignUp } from "@talos/engine/operator-events";
 import { onUserCreated, pinnedOwner } from "@talos/engine/organizations";
 import type { BetterAuthPlugin } from "better-auth";
@@ -20,11 +20,13 @@ import type { Logger } from "./logger";
  *   password, once;
  * - the owner key (`OWNER_KEY_SHA256`, the desktop app's, which runs the server on that computer):
  *   the owner with no password, then a one-time sign-in for them whenever the app asks. The key
- *   never reaches a web view.
+ *   never reaches a web view;
+ * - with neither, the boot-derived owner setup token printed in the host's log while the installation
+ *   has no account (ADR 9012).
  *
- * While either is set and no account exists, every other sign-up is refused (`isSignupAllowed`).
+ * While no account exists and sign-up is closed, every unsigned sign-up is refused (`isSignupAllowed`).
  * The account is written in one transaction holding an advisory lock, so two requests can't both
- * find the installation without accounts; after it the claim is inert.
+ * find the installation without accounts; after it every owner setup token is inert.
  */
 
 /** A token or key: 32 random bytes in base64url, or near that. */
@@ -35,7 +37,24 @@ const Email = z.email().max(254);
 /** Whether `secret` is the one whose SHA-256 the install wrote. */
 const matches = (secret: string, hash: string | undefined) => Boolean(hash) && safeEqual(sha256(secret), hash ?? "");
 
-class OwnerExists extends Error {}
+/**
+ * The owner setup token derived from the installation secret, for self-hosters who did not preconfigure
+ * `OWNER_CLAIM_SHA256`. It is not the master secret itself: the link boot prints can be used once, and knowing it
+ * does not decrypt anything else.
+ */
+export function fallbackOwnerClaimToken(config: Config): string {
+  return deriveSecret(config.AGENTES_SECRET, "owner-setup");
+}
+
+/** Whether `token` opens the first-owner setup: the installer's configured claim, or the fallback derived above. */
+export function ownerClaimTokenAccepted(config: Config, token: string): boolean {
+  if (matches(token, config.OWNER_CLAIM_SHA256)) return true;
+  // The boot-derived token is the fallback only when the installer or desktop app did not provide its own proof.
+  if (config.OWNER_CLAIM_SHA256 || config.OWNER_KEY_SHA256) return false;
+  return safeEqual(sha256(token), sha256(fallbackOwnerClaimToken(config)));
+}
+
+export class OwnerExists extends Error {}
 
 /** The owner key's refusals the desktop app acts on (`owner_refusal` in apps/desktop local_server.rs). */
 const OWNER_NONE = "OWNER_NONE";
@@ -54,36 +73,42 @@ export interface OwnerSignInDeps {
   ) => Promise<{ token: string; expiresIn: number }>;
 }
 
+/** Writes the owner, with a password hash or none; throws `OwnerExists` when an account is there. */
+export async function createOwnerAccount(
+  db: Database,
+  log: Logger,
+  input: { id: string; name: string; email: string; passwordHash: string | null },
+) {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('TALOS:first-account'))`);
+    const [row] = await tx.select({ n: sql<number>`count(*)::int` }).from(schema.users);
+    if ((row?.n ?? 0) > 0) throw new OwnerExists();
+    await tx.insert(schema.users).values({ id: input.id, name: input.name, email: input.email.toLowerCase() });
+    if (input.passwordHash) {
+      await tx.insert(schema.accounts).values({
+        id: randomUUID(),
+        accountId: input.id,
+        providerId: "credential",
+        userId: input.id,
+        password: input.passwordHash,
+      });
+    }
+  });
+  // What the sign-up hooks do for any other first account.
+  await onUserCreated(db, input.id).catch((error) =>
+    log.error("post-signup setup failed", { userId: input.id, error }),
+  );
+  if (input.passwordHash) {
+    await recordSignUp(db, { userId: input.id, providerId: "credential" }).catch((error) =>
+      log.error("operator event failed", { type: "user.signed_up", error }),
+    );
+  }
+}
+
 export function ownerSignIn(deps: OwnerSignInDeps) {
   const { db, config, log } = deps;
-
-  /** Writes the owner, with a password hash or none; throws `OwnerExists` when an account is there. */
-  async function createOwner(input: { id: string; name: string; email: string; passwordHash: string | null }) {
-    await db.transaction(async (tx) => {
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('TALOS:first-account'))`);
-      const [row] = await tx.select({ n: sql<number>`count(*)::int` }).from(schema.users);
-      if ((row?.n ?? 0) > 0) throw new OwnerExists();
-      await tx.insert(schema.users).values({ id: input.id, name: input.name, email: input.email.toLowerCase() });
-      if (input.passwordHash) {
-        await tx.insert(schema.accounts).values({
-          id: randomUUID(),
-          accountId: input.id,
-          providerId: "credential",
-          userId: input.id,
-          password: input.passwordHash,
-        });
-      }
-    });
-    // What the sign-up hooks do for any other first account.
-    await onUserCreated(db, input.id).catch((error) =>
-      log.error("post-signup setup failed", { userId: input.id, error }),
-    );
-    if (input.passwordHash) {
-      await recordSignUp(db, { userId: input.id, providerId: "credential" }).catch((error) =>
-        log.error("operator event failed", { type: "user.signed_up", error }),
-      );
-    }
-  }
+  const createOwner = (input: { id: string; name: string; email: string; passwordHash: string | null }) =>
+    createOwnerAccount(db, log, input);
 
   return {
     id: "owner-sign-in",
@@ -92,12 +117,12 @@ export function ownerSignIn(deps: OwnerSignInDeps) {
         "/owner-claim",
         {
           method: "POST",
-          body: z.object({ token: SECRET, name: Name, email: Email, password: z.string().min(8).max(128) }),
+          body: z.object({ token: SECRET.optional(), name: Name, email: Email, password: z.string().min(8).max(128) }),
           use: [formCsrfMiddleware],
         },
         async (ctx) => {
-          if (!config.OWNER_CLAIM_SHA256) throw new APIError("NOT_FOUND", { message: "This server has no owner link" });
-          if (!matches(ctx.body.token, config.OWNER_CLAIM_SHA256)) {
+          const token = ctx.headers?.get("x-talos-owner-token") ?? ctx.body.token;
+          if (!token || !SECRET.safeParse(token).success || !ownerClaimTokenAccepted(config, token)) {
             throw new APIError("UNAUTHORIZED", { message: "This isn't this server's owner link" });
           }
           if (nameIsPassword(ctx.body.name, ctx.body.password)) {

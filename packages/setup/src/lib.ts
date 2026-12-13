@@ -1863,9 +1863,9 @@ export const sshTunnel = (port: string, to: SshTarget) =>
 
 /**
  * Whether a public domain starts privately first (`privateStart`): only while PUBLIC_URL isn't the domain yet and
- * nothing but a tunnel keeps a stranger from making the first account. With an owner link (OWNER_CLAIM_SHA256, from
- * `--owner-claim`) the server already refuses every other sign-up, and the link itself is on the domain, so the
- * domain goes live at once: waiting for an account through a tunnel would wait for one the link can't make.
+ * no installer-provided owner link exists. ADR 9012's boot-derived token already prevents an anonymous takeover;
+ * this first start through a tunnel is kept as defense in depth. With an owner link (`OWNER_CLAIM_SHA256`, from
+ * `--owner-claim`) the link itself is on the domain, so the domain goes live at once.
  */
 export const startsPrivately = (envContent: string | null, domain: string) =>
   envValue(envContent, "PUBLIC_URL") !== `https://${domain}` && !envValue(envContent, "OWNER_CLAIM_SHA256");

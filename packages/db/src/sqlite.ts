@@ -4,7 +4,18 @@
 import { Database as SQLiteDatabase } from "bun:sqlite";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { sql } from "drizzle-orm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
@@ -317,16 +328,130 @@ for (const table of Object.values(schema)) {
   }
 }
 
-/** Moves an install's pre-rebrand database beside the new name once, WAL files included, before SQLite creates an empty one. */
-function adoptLegacyDatabase(file: string) {
-  if (file === ":memory:" || basename(file) !== "talos.db" || existsSync(file)) return;
-  const legacy = join(dirname(file), "dougbot.db");
-  if (!existsSync(legacy)) return;
-  for (const suffix of ["-wal", "-shm"]) {
-    if (existsSync(legacy + suffix)) renameSync(legacy + suffix, file + suffix);
+/**
+ * Legacy database locations of pre-rebrand installs. `/app/data/dougbot.db` is the sibling case; the
+ * `/var/lib/dougbot` forms cover hosts that mounted or kept the old data directory beside the new `/app/data`.
+ */
+export function legacyDatabaseCandidates(file: string): string[] {
+  const dir = dirname(file);
+  return [
+    join(dir, "dougbot.db"),
+    "/var/lib/dougbot",
+    "/var/lib/dougbot/dougbot.db",
+    "/var/lib/dougbot/talos.db",
+    "/var/lib/dougbot/data/dougbot.db",
+    "/var/lib/dougbot/data/talos.db",
+  ];
+}
+
+const regularFile = (path: string) => {
+  try {
+    return lstatSync(path).isFile();
+  } catch {
+    return false;
   }
-  renameSync(legacy, file);
-  console.warn("[talos] moved the existing dougbot.db database to talos.db");
+};
+
+function copyLegacyDatabase(legacy: string, file: string) {
+  for (const suffix of ["", "-wal", "-shm"]) rmSync(file + suffix, { force: true });
+  // Write beside the target and rename only after success: a crash mid-copy must not leave a partial
+  // nonempty talos.db that later boots mistake for the migrated database.
+  const temporary = `${file}.legacy-copy`;
+  for (const suffix of ["", "-wal", "-shm"]) rmSync(temporary + suffix, { force: true });
+  // VACUUM INTO is SQLite's consistent online copy: it includes committed WAL contents without copying
+  // live -wal/-shm bytes. Physical copying below is the fallback for a read-only mount SQLite can't open.
+  try {
+    const source = new SQLiteDatabase(legacy, { readonly: true });
+    try {
+      source.run(`VACUUM INTO '${temporary.replaceAll("'", "''")}'`);
+    } finally {
+      source.close();
+    }
+    renameSync(temporary, file);
+    return;
+  } catch {
+    for (const suffix of ["", "-wal", "-shm"]) rmSync(temporary + suffix, { force: true });
+    // Continue with the offline file copy. Upgrade mounts stop the old service first, so these bytes are stable.
+  }
+
+  const written: string[] = [];
+  const place = (from: string, suffix: string) => {
+    copyFileSync(from, temporary + suffix);
+    written.push(temporary + suffix);
+  };
+  try {
+    // The shared-memory file is transient SQLite state; the database and WAL are the durable bytes.
+    for (const suffix of ["", "-wal"]) {
+      const from = legacy + suffix;
+      if (regularFile(from)) place(from, suffix);
+    }
+    // Rename the WAL before the main database. If the process dies between them the next boot finds no
+    // nonempty target database, removes the incomplete pair and retries the migration.
+    if (existsSync(temporary + "-wal")) renameSync(temporary + "-wal", file + "-wal");
+    renameSync(temporary, file);
+  } catch (error) {
+    for (const partial of written) rmSync(partial, { force: true });
+    rmSync(file + "-wal", { force: true });
+    throw error;
+  }
+}
+
+/** Messaging and uploaded-file state beside a legacy database. Sandboxes and temporary files are regenerable; these are not. */
+// The gateway adopts whatsapp.db itself before opening it; copying that live target here would race its boot.
+const LEGACY_STATE_ENTRIES = ["files", "whatsapp_sessions", "whatsapp-sessions"];
+
+function copyMissingTree(from: string, to: string) {
+  if (!existsSync(from)) return;
+  // Follow a legacy symlink as the install's own storage did while it was in use.
+  const source = statSync(from);
+  if (source.isDirectory()) {
+    if (!existsSync(to)) mkdirSync(to, { recursive: true, mode: source.mode });
+    if (!lstatSync(to).isDirectory()) return;
+    for (const entry of readdirSync(from)) copyMissingTree(join(from, entry), join(to, entry));
+    return;
+  }
+  // Existing content always wins. A new file is copied beside its name and renamed only when complete,
+  // so a crash can't leave a partial file that the retry would mistake for already migrated content.
+  if (existsSync(to) || !source.isFile()) return;
+  mkdirSync(dirname(to), { recursive: true });
+  const temporary = `${to}.legacy-copy`;
+  rmSync(temporary, { force: true });
+  copyFileSync(from, temporary);
+  chmodSync(temporary, source.mode & 0o7777);
+  renameSync(temporary, to);
+}
+
+function copyLegacyStateEntries(legacy: string, file: string) {
+  const fromDir = dirname(legacy);
+  const toDir = dirname(file);
+  for (const entry of LEGACY_STATE_ENTRIES) copyMissingTree(join(fromDir, entry), join(toDir, entry));
+}
+
+/**
+ * Adopts an install's pre-rebrand database before SQLite can create an empty one. A sibling file is moved
+ * atomically, as before; a file in another legacy mount is copied and left in place, so a failed upgrade can't
+ * destroy the only copy. The target is never overwritten.
+ */
+export function adoptLegacyDatabase(file: string, candidates = legacyDatabaseCandidates(file)) {
+  if (file === ":memory:" || basename(file) !== "talos.db") return;
+  // A zero-length target is only a leftover of a failed first open, never data. Let a legacy file replace it.
+  if (existsSync(file) && lstatSync(file).size !== 0) return;
+  mkdirSync(dirname(file), { recursive: true });
+  if (existsSync(file)) rmSync(file, { force: true });
+  const legacy = candidates.find((candidate) => regularFile(candidate));
+  if (!legacy) return;
+  console.warn(`[talos] legacy database detected at ${legacy}; migrating it to ${file}`);
+  if (dirname(legacy) === dirname(file)) {
+    for (const suffix of ["-wal", "-shm"]) {
+      if (existsSync(legacy + suffix)) renameSync(legacy + suffix, file + suffix);
+    }
+    renameSync(legacy, file);
+  } else {
+    // State first: it is merged without overwriting, so a crash during it is retried with the database.
+    copyLegacyStateEntries(legacy, file);
+    copyLegacyDatabase(legacy, file);
+  }
+  console.warn(`[talos] legacy database migration completed successfully: ${legacy} -> ${file}`);
 }
 
 /**

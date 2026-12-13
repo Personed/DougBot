@@ -1,14 +1,11 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -254,7 +251,11 @@ func (s *server) emitEventState(row *instanceRow, event string, data any, state 
 	if row.WebhookURL == "" {
 		return
 	}
-	go s.postWebhook(fixedWebhookURL(row.WebhookURL), event, body)
+	if err := s.enqueueWebhook(row.ID, event, fixedWebhookURL(row.WebhookURL), body); err != nil {
+		s.log.Errorf("webhook %s queue failed: %v", event, err)
+		return
+	}
+	s.signalWebhookQueue()
 }
 
 func fixedWebhookURL(raw string) string {
@@ -278,33 +279,4 @@ func webhookOrigin(raw string) string {
 		return "webhook"
 	}
 	return parsed.Scheme + "://" + parsed.Host
-}
-
-func (s *server) postWebhook(url string, event string, body []byte) {
-	delay := 250 * time.Millisecond
-	var lastErr error
-	for attempt := 0; attempt < 4; attempt++ {
-		req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(body))
-		if err != nil {
-			return
-		}
-		req.Header.Set("content-type", "application/json")
-		req.Header.Set("authorization", webhookAuthorization(s.adminKey))
-		resp, err := s.httpClient.Do(req)
-		if err == nil {
-			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1024))
-			_ = resp.Body.Close()
-			if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-				return
-			}
-			err = fmt.Errorf("webhook status %d", resp.StatusCode)
-		}
-		lastErr = err
-		time.Sleep(delay)
-		delay *= 2
-		if delay > 4*time.Second {
-			delay = 4 * time.Second
-		}
-	}
-	s.log.Errorf("webhook %s delivery failed: %s: %v", event, webhookOrigin(url), lastErr)
 }

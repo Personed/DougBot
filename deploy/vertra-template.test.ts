@@ -39,6 +39,8 @@ describe("Vertra unified-service template", () => {
       "SERVER_SANDBOX_RUNNER: bun /app/apps/web/dist/runner/agentes-runner.mjs",
       'WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"',
       "TALOS_PREBUILT_URL: https://github.com/Personed/TALOS/releases/download/vertra-latest/talos-vertra-prebuilt-linux-x64.tar.gz",
+      'TALOS_ADMIN_EMAIL: ""',
+      'TALOS_ADMIN_PASSWORD: ""',
     ]) {
       expect(template).toContain(line);
     }
@@ -50,7 +52,7 @@ describe("Vertra unified-service template", () => {
     expect(env).not.toMatch(/^ {6}(PORT|HOST|NODE_ENV|HOME|USER|PATH):/m);
     expect(template).toContain("start: PORT=80 ./talos-server");
     expect(template).toContain("build: sh scripts/vertra-build.sh");
-    expect(template).toContain("version: 1.6.0");
+    expect(template).toContain("version: 1.7.0");
     expect(template).toContain("ram: { min: 512, recommended: 1024, max: 2048 }");
   });
 

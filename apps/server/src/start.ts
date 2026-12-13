@@ -86,6 +86,7 @@ import { autoJoinDueMeetings } from "@talos/engine/meetings-hub";
 import { setMessageLinkBase } from "@talos/engine/message-links";
 import { allowPrivateOutbound, isBlockedAddress, publicHttpsFetch, resolveHostDns } from "@talos/engine/net-guard";
 import { adoptRestoredOperatorEvents, enableOperatorEvents } from "@talos/engine/operator-events";
+import { countUsers } from "@talos/engine/organizations";
 import { APP_JOB_KINDS, memoryBudget } from "@talos/engine/outbox";
 import { relayCredentials } from "@talos/engine/push-relay-client";
 import { archiveReviewsWithRemovedFiles } from "@talos/engine/review-files";
@@ -111,6 +112,7 @@ import {
 import { createModelProviders, enableOpenRouterModels } from "@talos/providers";
 import { createApp } from "./app";
 import { createAuth } from "./auth";
+import { logFirstOwnerSetup, seedInitialAdmin } from "./bootstrap-admin";
 import { clientVitals } from "./client-vitals";
 import {
   type DougTextsFromRelay,
@@ -431,6 +433,8 @@ async function boot(
   }
   const database = createDatabase({ url: config.DATABASE_URL, poolMax: config.DATABASE_POOL_MAX });
   await prepareDatabase(database, log, config.RUN_MIGRATIONS_ON_BOOT);
+  await seedInitialAdmin(database.db, config, log);
+  logFirstOwnerSetup(config, log, await countUsers(database.db));
   // Best effort: a replica that boots before the migrations ran (RUN_MIGRATIONS_ON_BOOT=false) still starts.
   await retireHostTokens(database.db, config.HOST_COMPUTER_TOKEN).then(
     (retired) =>

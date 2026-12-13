@@ -1,10 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { openSqliteDatabase, sqliteFolder, sqliteUrl } from "../src/sqlite";
+import {
+  adoptLegacyDatabase,
+  legacyDatabaseCandidates,
+  openSqliteDatabase,
+  sqliteFolder,
+  sqliteUrl,
+} from "../src/sqlite";
 import { pgTable, uuid as pgUuid } from "../src/sqlite-core";
 import { translatePostgresSql } from "../src/sqlite-sql";
 
@@ -60,6 +66,105 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
       try {
         expect(existsSync(legacyFile)).toBe(false);
         expect(adopted.sqlite.query("select value from kept").get()).toEqual({ value: "still here" });
+      } finally {
+        await adopted.close();
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("legacy candidates include the sibling database and the old host data directory", () => {
+    expect(legacyDatabaseCandidates("/app/data/talos.db")).toEqual([
+      "/app/data/dougbot.db",
+      "/var/lib/dougbot",
+      "/var/lib/dougbot/dougbot.db",
+      "/var/lib/dougbot/talos.db",
+      "/var/lib/dougbot/data/dougbot.db",
+      "/var/lib/dougbot/data/talos.db",
+    ]);
+  });
+
+  test("a legacy database in another mount is copied without overwriting or deleting the source", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "talos-sqlite-legacy-copy-"));
+    try {
+      const legacyDir = join(dir, "legacy");
+      const targetDir = join(dir, "target");
+      const legacyFile = join(legacyDir, "dougbot.db");
+      const legacy = openSqliteDatabase(legacyFile);
+      legacy.sqlite.exec("create table kept (value text); insert into kept values ('copied')");
+      await legacy.close();
+
+      const targetFile = join(targetDir, "talos.db");
+      mkdirSync(join(legacyDir, "files", "uploads"), { recursive: true });
+      writeFileSync(join(legacyDir, "files", "uploads", "a.txt"), "upload");
+      mkdirSync(join(legacyDir, "whatsapp_sessions"), { recursive: true });
+      writeFileSync(join(legacyDir, "whatsapp_sessions", "session.txt"), "session");
+      mkdirSync(join(targetDir, "files", "uploads"), { recursive: true });
+      writeFileSync(join(targetDir, "files", "uploads", "existing.txt"), "kept");
+
+      adoptLegacyDatabase(targetFile, [legacyFile]);
+      expect(existsSync(legacyFile)).toBe(true);
+      expect(existsSync(targetFile)).toBe(true);
+      expect(readFileSync(join(targetDir, "files", "uploads", "a.txt"), "utf8")).toBe("upload");
+      expect(readFileSync(join(targetDir, "files", "uploads", "existing.txt"), "utf8")).toBe("kept");
+      expect(readFileSync(join(targetDir, "whatsapp_sessions", "session.txt"), "utf8")).toBe("session");
+      const adopted = openSqliteDatabase(targetFile);
+      try {
+        expect(adopted.sqlite.query("select value from kept").get()).toEqual({ value: "copied" });
+      } finally {
+        await adopted.close();
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("interrupted legacy copies are replaced rather than mistaken for migrated data", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "talos-sqlite-legacy-retry-"));
+    try {
+      const legacyDir = join(dir, "legacy");
+      const targetDir = join(dir, "target");
+      const legacyFile = join(legacyDir, "dougbot.db");
+      const legacy = openSqliteDatabase(legacyFile);
+      legacy.sqlite.exec("create table kept (value text); insert into kept values ('complete')");
+      await legacy.close();
+      mkdirSync(join(legacyDir, "files"), { recursive: true });
+      writeFileSync(join(legacyDir, "files", "upload.txt"), "complete upload");
+      const targetFile = join(targetDir, "talos.db");
+      mkdirSync(join(targetDir, "files"), { recursive: true });
+      writeFileSync(`${targetFile}.legacy-copy`, "partial database");
+      writeFileSync(join(targetDir, "files", "upload.txt.legacy-copy"), "partial upload");
+
+      adoptLegacyDatabase(targetFile, [legacyFile]);
+      expect(existsSync(`${targetFile}.legacy-copy`)).toBe(false);
+      expect(existsSync(join(targetDir, "files", "upload.txt.legacy-copy"))).toBe(false);
+      expect(readFileSync(join(targetDir, "files", "upload.txt"), "utf8")).toBe("complete upload");
+      const adopted = openSqliteDatabase(targetFile);
+      try {
+        expect(adopted.sqlite.query("select value from kept").get()).toEqual({ value: "complete" });
+      } finally {
+        await adopted.close();
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("a zero-length talos.db leftover does not block legacy adoption", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "talos-sqlite-zero-legacy-"));
+    try {
+      const legacyFile = join(dir, "dougbot.db");
+      const legacy = openSqliteDatabase(legacyFile);
+      legacy.sqlite.exec("create table kept (value text); insert into kept values ('recovered')");
+      await legacy.close();
+      const targetFile = join(dir, "talos.db");
+      writeFileSync(targetFile, "");
+
+      adoptLegacyDatabase(targetFile, [legacyFile]);
+      const adopted = openSqliteDatabase(targetFile);
+      try {
+        expect(adopted.sqlite.query("select value from kept").get()).toEqual({ value: "recovered" });
       } finally {
         await adopted.close();
       }

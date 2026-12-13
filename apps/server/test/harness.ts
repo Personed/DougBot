@@ -54,9 +54,11 @@ import { PROVIDER_IDS } from "@talos/providers";
 import { createFakeEmbeddings, createFakeProvider } from "@talos/providers/testing";
 import { createApp } from "../src/app";
 import { type AppleTokenRevoker, createAuth } from "../src/auth";
+import { seedInitialAdmin } from "../src/bootstrap-admin";
 import { buildEngine } from "../src/engine";
 import { createHumanCheck } from "../src/http/human-check";
 import { createLogger } from "../src/logger";
+import { fallbackOwnerClaimToken } from "../src/owner-claim";
 import { createLiveSockets } from "../src/realtime/live";
 import { createMachineSockets } from "../src/realtime/machines";
 import { createStreamSockets } from "../src/realtime/streams";
@@ -198,6 +200,8 @@ export async function createTestServer(
     ...options.env,
   });
   const log = createLogger("error", options.errors);
+  // As start.ts does before the app serves.
+  await seedInitialAdmin(db, config, log);
   const email = createFakeEmailSender({ delivers: options.emailDelivers ?? true });
   const push = createFakePushSender();
   const webPush = options.webPush === undefined ? createFakeWebPushSender() : options.webPush;
@@ -504,7 +508,7 @@ export function browser(t: TestServer) {
     }
     return res;
   };
-  return Object.assign(request, { cookie: () => cookie });
+  return Object.assign(request, { cookie: () => cookie, server: t });
 }
 
 export type Browser = ReturnType<typeof browser>;
@@ -644,9 +648,16 @@ export async function deletionsDue(t: TestServer) {
 }
 
 export async function signUp(b: Browser, email: string) {
-  const res = await b("/api/auth/sign-up/email", {
-    json: { email, password: "correct horse battery", name: email.split("@")[0] },
-  });
+  const json = { email, password: "correct horse battery", name: email.split("@")[0] };
+  let res = await b("/api/auth/sign-up/email", { json });
+  // Since the secure first-owner setup, the first ordinary sign-up proves the installation token. Tests use it
+  // through the same endpoint so Better Auth's verification and onboarding side effects stay under test.
+  if (res.status === 403 && (await b.server.db.select().from(schema.users)).length === 0) {
+    res = await b("/api/auth/sign-up/email", {
+      json,
+      headers: { "x-talos-owner-token": fallbackOwnerClaimToken(b.server.config) },
+    });
+  }
   if (res.status !== 200) throw new Error(`sign-up failed: ${res.status} ${await res.text()}`);
   return res;
 }

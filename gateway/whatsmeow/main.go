@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -43,14 +44,19 @@ type runtimeInstance struct {
 }
 
 type server struct {
-	db         *sql.DB
-	container  *sqlstore.Container
-	log        waLog.Logger
-	mu         sync.RWMutex
-	runtime    map[string]*runtimeInstance
-	adminKey   string
-	httpClient *http.Client
-	mediaRoot  string
+	db           *sql.DB
+	container    *sqlstore.Container
+	log          waLog.Logger
+	mu           sync.RWMutex
+	runtime      map[string]*runtimeInstance
+	adminKey     string
+	httpClient   *http.Client
+	mediaRoot    string
+	queueMu      sync.Mutex
+	queueStarted bool
+	queueCancel  context.CancelFunc
+	webhookWake  chan struct{}
+	webhookDone  chan struct{}
 }
 
 func main() {
@@ -67,6 +73,9 @@ func main() {
 		_ = os.Setenv("TMPDIR", tmpDir)
 	}
 	dbPath := getenv("WHATSAPP_DB", filepath.Join(dataDir, "whatsapp.db"))
+	if err := adoptLegacyWhatsappDatabase(dbPath); err != nil {
+		log.Fatalf("legacy WhatsApp database migration: %v", err)
+	}
 	db, err := sql.Open("sqlite", "file:"+dbPath+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)")
 	if err != nil {
 		log.Fatalf("open sqlite: %v", err)
@@ -92,6 +101,7 @@ func main() {
 		httpClient: &http.Client{Timeout: 15 * time.Second},
 		mediaRoot:  getenv("WHATSAPP_MEDIA_ROOT", filepath.Join(dataDir, "files")),
 	}
+	s.startWebhookQueue()
 	if err := s.restoreSessions(); err != nil {
 		logger.Warnf("restore sessions: %v", err)
 	}
@@ -143,8 +153,115 @@ func main() {
 		}
 	}
 	s.mu.Unlock()
+	s.stopWebhookQueue()
 	_ = container.Close()
 	_ = db.Close()
+}
+
+// Pre-rebrand compose installations kept the gateway database in dougbot-data, which the compose file now exposes
+// read-only at /var/lib/dougbot. Adopt it before sql.Open can create an empty whatsapp.db. A zero-length target is
+// only a failed first open; a nonempty one is never overwritten.
+func adoptLegacyWhatsappDatabase(dbPath string, legacyCandidates ...string) error {
+	if filepath.Base(dbPath) != "whatsapp.db" {
+		return nil
+	}
+	if info, err := os.Stat(dbPath); err == nil && info.Size() > 0 {
+		return nil
+	}
+	candidates := legacyCandidates
+	if len(candidates) == 0 {
+		candidates = []string{
+			"/var/lib/dougbot/whatsapp.db",
+			"/var/lib/dougbot/data/whatsapp.db",
+		}
+	}
+	legacy := ""
+	for _, candidate := range candidates {
+		if info, err := os.Stat(candidate); err == nil && info.Mode().IsRegular() {
+			legacy = candidate
+			break
+		}
+	}
+	if legacy == "" {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
+		return err
+	}
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		_ = os.Remove(dbPath + suffix)
+	}
+	log.Printf("legacy WhatsApp database detected at %s; migrating it to %s", legacy, dbPath)
+	// Copy beside the target and rename only after success: a partial nonempty whatsapp.db must never
+	// be mistaken later for the migrated database.
+	temporary := dbPath + ".legacy-copy"
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		_ = os.Remove(temporary + suffix)
+	}
+	if err := vacuumCopySQLite(legacy, temporary); err == nil {
+		if err := os.Rename(temporary, dbPath); err != nil {
+			return err
+		}
+		log.Printf("legacy WhatsApp database migration completed successfully: %s -> %s", legacy, dbPath)
+		return nil
+	}
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		_ = os.Remove(temporary + suffix)
+	}
+	// A pre-upgrade service is stopped, so the offline bytes are stable. This fallback also covers a WAL file
+	// SQLite cannot open read-only on the read-only legacy mount.
+	if err := copyFile(legacy, temporary); err != nil {
+		return err
+	}
+	if _, err := os.Stat(legacy + "-wal"); err == nil {
+		if err := copyFile(legacy+"-wal", temporary+"-wal"); err != nil {
+			_ = os.Remove(temporary)
+			return err
+		}
+		// Rename the WAL before the main database. If the process dies between them, the next boot finds no
+		// nonempty target database, removes the incomplete pair and retries the migration.
+		if err := os.Rename(temporary+"-wal", dbPath+"-wal"); err != nil {
+			_ = os.Remove(temporary)
+			_ = os.Remove(temporary + "-wal")
+			return err
+		}
+	}
+	if err := os.Rename(temporary, dbPath); err != nil {
+		_ = os.Remove(dbPath + "-wal")
+		return err
+	}
+	log.Printf("legacy WhatsApp database migration completed successfully: %s -> %s", legacy, dbPath)
+	return nil
+}
+
+func vacuumCopySQLite(from, to string) error {
+	source, err := sql.Open("sqlite", "file:"+from+"?mode=ro")
+	if err != nil {
+		return err
+	}
+	defer source.Close()
+	quoted := "'" + strings.ReplaceAll(to, "'", "''") + "'"
+	_, err = source.Exec("VACUUM INTO " + quoted)
+	return err
+}
+
+func copyFile(from, to string) error {
+	in, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(to, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	_, copyErr := io.Copy(out, in)
+	closeErr := out.Close()
+	if copyErr != nil {
+		_ = os.Remove(to)
+		return copyErr
+	}
+	return closeErr
 }
 
 func getenv(name, fallback string) string {
@@ -155,7 +272,7 @@ func getenv(name, fallback string) string {
 }
 
 func migrate(db *sql.DB) error {
-	_, err := db.Exec(`CREATE TABLE IF NOT EXISTS gateway_instances (
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS gateway_instances (
 		id TEXT PRIMARY KEY,
 		token TEXT NOT NULL UNIQUE,
 		name TEXT NOT NULL,
@@ -168,7 +285,26 @@ func migrate(db *sql.DB) error {
 		push_name TEXT NOT NULL DEFAULT '',
 		created_at INTEGER NOT NULL,
 		updated_at INTEGER NOT NULL
-	)`)
+	)`); err != nil {
+		return err
+	}
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS messages_queue (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		instance_id TEXT NOT NULL,
+		event TEXT NOT NULL,
+		url TEXT NOT NULL,
+		body BLOB NOT NULL,
+		status TEXT NOT NULL DEFAULT 'PENDING',
+		attempts INTEGER NOT NULL DEFAULT 0,
+		next_attempt_at INTEGER NOT NULL,
+		last_error TEXT NOT NULL DEFAULT '',
+		created_at INTEGER NOT NULL,
+		updated_at INTEGER NOT NULL,
+		delivered_at INTEGER
+	)`); err != nil {
+		return err
+	}
+	_, err := db.Exec(`CREATE INDEX IF NOT EXISTS messages_queue_due ON messages_queue (status, next_attempt_at, id)`)
 	return err
 }
 

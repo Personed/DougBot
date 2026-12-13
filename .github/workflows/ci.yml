@@ -543,7 +543,11 @@ jobs:
           }
           healthy
           jq -e '.status == "ok" and .edition == "selfhost"' health.json
-          test "$(signup owner@ci.invalid -c cookies.txt)" = 200
+          # Closed sign-up never takes the first account anonymously; the boot log's protected owner token does.
+          test "$(signup intruder@ci.invalid)" = 403
+          OWNER_TOKEN=$(docker compose logs --no-color talos | sed -n 's/.*owner#claim=\([A-Za-z0-9_-]\{20,\}\).*/\1/p' | tail -n 1)
+          test -n "$OWNER_TOKEN"
+          test "$(signup owner@ci.invalid -c cookies.txt -H "x-talos-owner-token: $OWNER_TOKEN")" = 200
           curl -fs -b cookies.txt "$URL/api/app/me" | jq -e '.user.email == "owner@ci.invalid"'
           curl -fs -b cookies.txt -H "Origin: $URL" -H 'Content-Type: application/json' -d '{"name":"CI"}' \
             "$URL/api/app/organizations" | jq -e '.generalChannelId'

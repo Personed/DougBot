@@ -1410,7 +1410,7 @@ describe("the end", () => {
       ssh: SSH,
     });
     expect(steps[0]).toBe(
-      "On your computer, install Tailscale (https://tailscale.com/download) and sign in with the same account. Then open https://talos.tail1234.ts.net and create your account: the first one owns this instance.",
+      "On your computer, install Tailscale (https://tailscale.com/download) and sign in with the same account. Then open https://talos.tail1234.ts.net and create your owner account with the protected setup link in the server log (docker compose logs talos).",
     );
     expect(steps.join("\n")).toContain('"Disable Key Expiry", or it leaves your tailnet on 2027-04-19');
     const local = nextSteps({
@@ -1548,7 +1548,7 @@ describe("an SSH tunnel", () => {
     // The tunnel's command on a line of its own ("$ "), to copy whole.
     expect(privateStart({ domain: "chat.example.com", port: "3000", ssh }).steps).toEqual([
       "From your computer, open a tunnel to this server:\n$ ssh -p 2222 -L 3000:localhost:3000 ana@chat.example.com",
-      "Open http://localhost:3000 and create your account: the first one owns the instance. It has to be port 3000 on your computer too: until chat.example.com goes live, sign-up works only at that address.",
+      "Open the owner setup link printed in this server's log (docker compose logs talos) and create your account. The link and the tunnel both have to use port 3000 on your computer too: until chat.example.com goes live, setup works only at that address.",
     ]);
   });
 });
@@ -1739,7 +1739,7 @@ describe("the plan", () => {
   test("a public domain waits for the owner before going live", () => {
     const steps = planSteps({ ...base, network: "domain", domain: "chat.example.com" });
     expect(steps).toContain("network: public domain chat.example.com, HTTPS by Caddy on ports 80 and 443");
-    expect(steps.some((s) => s.startsWith("owner: wait for the first account"))).toBe(true);
+    expect(steps.some((s) => s.startsWith("owner: wait for the protected first account"))).toBe(true);
     expect(steps).toContain(
       "PUBLIC_URL: https://chat.example.com, COMPOSE_PROFILES=https, then wait for the certificate",
     );
@@ -2005,8 +2005,8 @@ describe("what the agents need", () => {
   });
 });
 
-test("a domain starts privately only while no owner link guards the first account", () => {
-  // A plain install: the first account through a tunnel, then the domain.
+test("a domain starts privately unless an installer owner link was provided", () => {
+  // A plain install: the protected first account through a tunnel, then the domain.
   expect(startsPrivately("HOST_PORT=3000\n", "chat.example.com")).toBe(true);
   expect(startsPrivately(null, "chat.example.com")).toBe(true);
   // An invitation's install (--owner-claim): the owner link is on the domain, so the domain goes live at once.

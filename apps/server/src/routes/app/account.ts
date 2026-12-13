@@ -455,7 +455,7 @@ export function accountRoutes(deps: AppDeps) {
               .openapi({ description: "Offer the sign-up form (invited people can always sign up)." }),
             firstRun: z.boolean().openapi({ description: "No account exists yet: show first-run setup." }),
             ownerClaim: z.boolean().openapi({
-              description: "No account yet, and only the owner link (`OWNER_CLAIM_SHA256`) creates the first one.",
+              description: "No account yet, and only the protected owner setup creates the first one.",
             }),
             passwordReset: z.boolean().openapi({ description: 'Offer "forgot password" (e-mail is configured).' }),
             composeService: z.string().nullable().openapi({
@@ -567,8 +567,6 @@ export function accountRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const users = await countUsers(db);
-      // The first account of an installation that waits for its owner's link or key is made there, not here.
-      const ownerWaits = users === 0 && signupPolicy(config).ownerByLink;
       const reportsTo = (dsn: string | undefined) =>
         dsn ? { dsn, environment: config.SENTRY_ENVIRONMENT, release: releaseOf(config) } : null;
       return c.json(
@@ -582,8 +580,8 @@ export function accountRoutes(deps: AppDeps) {
           // The installation's code is for the people who use it, not for whoever opens the sign-in page.
           clientCode: null,
           signupOpen: await signupOpen(db, config, users),
-          firstRun: users === 0 && !ownerWaits,
-          ownerClaim: users === 0 && Boolean(config.OWNER_CLAIM_SHA256),
+          firstRun: users === 0,
+          ownerClaim: users === 0 && signupPolicy(config).ownerByLink,
           passwordReset: deps.adapters.email.delivers === true,
           composeService: config.DOUG_COMPOSE_SERVICE ?? null,
           workspaceComputer: config.MACHINE_PROVISIONING === "external",

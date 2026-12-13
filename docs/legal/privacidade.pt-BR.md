@@ -88,7 +88,7 @@ Além dos provedores de modelo, a instalação pode usar serviços externos. Cad
 {{/if}}
 - **WhatsApp, pela API oficial da Meta**, quando a empresa cliente conecta um número dela por esse caminho. As mensagens, os arquivos e o número de quem conversa passam pelos servidores da Meta, sob os termos da Meta. O código de acesso do número fica cifrado no banco de dados da instalação, e as conversas ficam nesse mesmo banco.
 {{#if svc.whatsapp}}
-- **WhatsApp, por um gateway whatsmeow local**, ligado pela empresa cliente. O gateway guarda apenas as sessões do WhatsApp, em bancos de dados próprios, fora da cópia de segurança do item 8. As conversas ficam no banco de dados da instalação. O gateway fala com os servidores do WhatsApp, e o uso do WhatsApp segue os termos dele. Uma conta pode ser banida por esse uso.
+- **WhatsApp, por um gateway whatsmeow local**, ligado pela empresa cliente. O gateway guarda apenas as sessões do WhatsApp, em bancos de dados próprios; quando o serviço de cópias está ligado, esses bancos e arquivos de sessão vão no arquivo companheiro da cópia de segurança do item 8. As conversas ficam no banco de dados da instalação. O gateway fala com os servidores do WhatsApp, e o uso do WhatsApp segue os termos dele. Uma conta pode ser banida por esse uso.
 {{/if}}
 {{#if svc.email}}
 - **Envio de e-mails**, por um provedor de e-mail transacional ou por um servidor SMTP escolhido pela instalação, para convites, redefinição de senha, códigos, avisos de orçamento e aprovações. O provedor recebe o endereço e o nome de quem recebe e o texto do e-mail.
@@ -165,9 +165,9 @@ Depois desses prazos os dados são apagados ou anonimizados, ressalvado o que a 
 ## 8. Cópias de segurança
 
 {{#if backup}}
-A instalação faz uma cópia de segurança do banco de dados por dia, guardada em um bucket separado. {{#if backupDays}}As cópias são mantidas por {{backupRetentionDays}} dias e depois apagadas automaticamente.{{else}}Esta instalação não informou o prazo: o serviço de cópias apaga as mais antigas que o prazo configurado nele (14 dias, se nada for configurado).{{/if}} Quando a empresa cliente opta por cifrar as cópias, a chave de leitura fica fora do servidor.
+A instalação faz uma cópia de segurança do banco de dados e do estado local do gateway de mensagens, quando há um, por dia, guardada em um bucket separado. {{#if backupDays}}As cópias são mantidas por {{backupRetentionDays}} dias e depois apagadas automaticamente.{{else}}Esta instalação não informou o prazo: o serviço de cópias apaga as mais antigas que o prazo configurado nele (14 dias, se nada for configurado).{{/if}} Quando a empresa cliente opta por cifrar as cópias, a chave de leitura fica fora do servidor.
 
-A cópia é só do banco de dados. Os arquivos que ficam em um bucket ou em uma pasta do servidor{{#if svc.whatsapp}} e os bancos do gateway do WhatsApp (as sessões do número){{/if}} não entram nela. Os arquivos guardados no próprio banco de dados entram.
+A cópia inclui o banco de dados. {{#if svc.whatsapp}}Seu arquivo companheiro inclui o banco e os arquivos de sessão do gateway do WhatsApp (as sessões do número). {{/if}}Os arquivos que ficam em um bucket ou em uma pasta do servidor não entram nela. Os arquivos guardados no próprio banco de dados entram.
 
 Um dado apagado pelo Serviço pode continuar em uma cópia de segurança até o prazo acima. Ele não é usado para nada e sai com a expiração da cópia.
 {{else}}

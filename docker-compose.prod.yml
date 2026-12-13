@@ -18,12 +18,18 @@ services:
       NODE_ENV: production
       DATABASE_URL: sqlite:////app/data/talos.db
       FILES_DIR: /app/data/files
+      # Optional one-time first-owner seed; empty means the boot log's protected owner setup link is used.
+      TALOS_ADMIN_EMAIL: "${TALOS_ADMIN_EMAIL:-}"
+      TALOS_ADMIN_PASSWORD: "${TALOS_ADMIN_PASSWORD:-}"
       RUN_MIGRATIONS_ON_BOOT: "true"
       WHATSAPP_GATEWAY_URL: http://whatsmeow:8080
       WHATSAPP_HOOK_URL: http://talos:3000
       DOUG_COMPOSE_SERVICE: talos
     volumes:
       - talos-data:/app/data
+      # Pre-rebrand installs kept this same directory in the dougbot-data volume. Mount it read-only
+      # so the first boot can adopt /var/lib/dougbot/dougbot.db before creating an empty talos.db.
+      - dougbot-data:/var/lib/dougbot:ro
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3000}:3000"
     depends_on:
@@ -59,6 +65,7 @@ services:
       GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"
     volumes:
       - talos-data:/app/data
+      - dougbot-data:/var/lib/dougbot:ro
     # Loopback-only by default: enough for local validation of /health, /status and /qr.
     # Remove this port mapping in production if only TALOS should reach the gateway.
     ports:
@@ -83,3 +90,4 @@ networks:
 
 volumes:
   talos-data:
+  dougbot-data:

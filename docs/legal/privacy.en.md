@@ -88,7 +88,7 @@ Besides model providers, the installation may use external services. Each is tur
 {{/if}}
 - **WhatsApp, through Meta's official API**, when the customer company connects one of its numbers that way. Messages, files and the number of whoever is talking go through Meta's servers, under Meta's terms. The number's access token is kept encrypted in the installation's database, and the conversations are kept in that same database.
 {{#if svc.whatsapp}}
-- **WhatsApp, through a local whatsmeow gateway** turned on by the customer company. The gateway keeps only the WhatsApp sessions, in databases of its own, outside the backup in section 8. The conversations stay in the installation's database. The gateway talks to WhatsApp's servers, and using WhatsApp follows its terms. An account can be banned for that use.
+- **WhatsApp, through a local whatsmeow gateway** turned on by the customer company. The gateway keeps only the WhatsApp sessions, in databases of its own; when the backup service is on, those databases and session files go in the companion archive of the backup in section 8. The conversations stay in the installation's database. The gateway talks to WhatsApp's servers, and using WhatsApp follows its terms. An account can be banned for that use.
 {{/if}}
 {{#if svc.email}}
 - **Sending e-mail** through a transactional e-mail provider or an SMTP server chosen by the installation, for invitations, password resets, codes, budget alerts and approvals. The provider receives the recipient's address and name and the e-mail's text.
@@ -165,9 +165,9 @@ After those periods, data is erased or anonymized, except what the law requires 
 ## 8. Backups
 
 {{#if backup}}
-The installation makes one backup of the database a day, kept in a separate bucket. {{#if backupDays}}Backups are kept for {{backupRetentionDays}} days and then deleted automatically.{{else}}This installation has not stated the period: the backup service deletes those older than the period configured in it (14 days, if none is configured).{{/if}} When the customer company chooses to encrypt the backups, the reading key stays off the server.
+The installation backs up the database and any local messaging gateway state once a day, kept in a separate bucket. {{#if backupDays}}Backups are kept for {{backupRetentionDays}} days and then deleted automatically.{{else}}This installation has not stated the period: the backup service deletes those older than the period configured in it (14 days, if none is configured).{{/if}} When the customer company chooses to encrypt the backups, the reading key stays off the server.
 
-The backup covers the database only. Files kept in a bucket or in a folder on the server{{#if svc.whatsapp}} and the WhatsApp gateway's databases (the number's sessions){{/if}} are not in it. Files kept in the database itself are.
+The backup covers the database. {{#if svc.whatsapp}}Its companion archive covers the WhatsApp gateway's database and session files (the number's sessions). {{/if}}Files kept in a bucket or in a folder on the server are not in it. Files kept in the database itself are.
 
 Data deleted in the Service may remain in a backup until the period above. It is not used for anything and goes with the backup's expiry.
 {{else}}

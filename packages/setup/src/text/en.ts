@@ -485,10 +485,10 @@ Guide: ${guide}`,
   next: {
     tunnel: (command: string) => `From your computer, open a tunnel to this server:\n$ ${command}`,
     tunnelAccount: (port: string, domain: string) =>
-      `Open http://localhost:${port} and create your account: the first one owns the instance. It has to be port ${port} on your computer too: until ${domain} goes live, sign-up works only at that address.`,
+      `Open the owner setup link printed in this server's log (docker compose logs talos) and create your account. The link and the tunnel both have to use port ${port} on your computer too: until ${domain} goes live, setup works only at that address.`,
     signIn: "sign in",
     claim: "create the owner's account with the owner link (/owner#claim=…), the only way in until then",
-    create: "create your account: the first one owns this instance",
+    create: "create your owner account with the protected setup link in the server log (docker compose logs talos)",
     iphone: (url: string, code: string) =>
       `iPhone: install TestFlight from the App Store, then open ${url} on the iPhone or type the code ${code} in TestFlight`,
     android: (url: string) => `Android: download ${url}`,
@@ -570,7 +570,7 @@ Guide: ${guide}`,
     startCertificate: "start: docker compose up -d, wait for the HTTPS certificate and /api/health",
     startDomain: (domain: string) => `start: docker compose up -d, wait for https://${domain}`,
     startPrivately: "start: docker compose up -d on localhost first, wait for /api/health",
-    owner: "owner: wait for the first account (through an SSH tunnel), so nobody else can take the instance",
+    owner: "owner: wait for the protected first account through an SSH tunnel before opening the domain",
     domainLive: (domain: string) =>
       `PUBLIC_URL: https://${domain}, COMPOSE_PROFILES=https, then wait for the certificate`,
     anyDomain: "<domain>",

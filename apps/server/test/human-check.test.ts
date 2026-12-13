@@ -5,6 +5,7 @@ import { schema } from "@talos/db";
 import { checkHumanCheckAtBoot } from "../src/http/human-check";
 import { createHumanPasses } from "../src/http/human-pass";
 import { createLogger } from "../src/logger";
+import { fallbackOwnerClaimToken } from "../src/owner-claim";
 import {
   type Browser,
   browser,
@@ -40,7 +41,7 @@ const passing = { "x-captcha-response": TURNSTILE_TEST_TOKEN };
 const signUpPassing = (b: Browser, email: string) =>
   b("/api/auth/sign-up/email", {
     json: { email, password: "correct horse battery", name: email.split("@")[0] },
-    headers: passing,
+    headers: { ...passing, "x-talos-owner-token": fallbackOwnerClaimToken(b.server.config) },
   });
 
 /**

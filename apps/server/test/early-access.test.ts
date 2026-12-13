@@ -127,6 +127,7 @@ function cloudBrowser(t: TestServer): Browser {
   const b = browser(t);
   return Object.assign((path: string, init: Parameters<Browser>[1] = {}) => b(path, { origin: CLOUD, ...init }), {
     cookie: b.cookie,
+    server: b.server,
   });
 }
 

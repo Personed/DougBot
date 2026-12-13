@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import { join } from "node:path";
+import { deriveSecret } from "@talos/engine/crypto";
 import { launchdPlistText, systemdUnitText } from "../runner/service";
 import { serviceDefinition } from "../src/native";
 import { version } from "../src/version";
@@ -98,8 +99,8 @@ async function command(args: string[], dir = data, env: Record<string, string> =
 }
 
 let cookie = "";
-const call = async (path: string, init: { json?: unknown } = {}) => {
-  const headers = new Headers({ origin: url });
+const call = async (path: string, init: { json?: unknown; headers?: Record<string, string> } = {}) => {
+  const headers = new Headers({ origin: url, ...init.headers });
   if (cookie) headers.set("cookie", cookie);
   if (init.json !== undefined) headers.set("content-type", "application/json");
   const res = await fetch(`${url}${path}`, {
@@ -148,9 +149,11 @@ test("a new folder: it starts, migrates and answers only on its own loopback add
     .find((a) => a && a.family === "IPv4" && !a.internal);
   if (lan) expect(await fetch(`http://${lan.address}:${port}/api/health`).catch(() => null)).toBeNull();
 
-  // The first account owns the installation; its workspace is in the folder's database.
+  // The first account owns the installation after proving the setup token derived from the folder's secret.
+  const secret = /^TALOS_SECRET=(\S+)$/m.exec(env)?.[1] ?? "";
   const signUp = await call("/api/auth/sign-up/email", {
     json: { name: "Ana", email: "ana@example.com", password: "correct horse battery" },
+    headers: { "x-talos-owner-token": deriveSecret(secret, "owner-setup") },
   });
   expect(signUp.status).toBe(200);
   const org = await call("/api/app/organizations", { json: { name: "Acme" } });

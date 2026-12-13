@@ -785,7 +785,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "owner",
         heading: "A sua conta",
         blocks: [
-          "Abra o endereço do servidor e crie a sua conta: a primeira conta vira a dona. Depois disso o cadastro fecha, e as pessoas entram por convite, em **Configurações\u00a0›\u00a0Membros\u00a0›\u00a0Convites**.",
+          "A primeira conta é protegida: crie-a com `TALOS_ADMIN_*` ou pelo link de dono impresso no log do servidor. Depois disso o cadastro fecha, e as pessoas entram por convite, em **Configurações\u00a0›\u00a0Membros\u00a0›\u00a0Convites**.",
           "No Tailscale, quem você convida também precisa estar na sua tailnet. Convide primeiro em https://console.tailscale.com/admin/users e depois no agentes.chat.",
         ],
       },

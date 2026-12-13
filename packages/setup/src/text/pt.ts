@@ -469,10 +469,11 @@ Guia: ${guide}`,
   next: {
     tunnel: (command) => `No seu computador, abra um túnel até este servidor:\n$ ${command}`,
     tunnelAccount: (port, domain) =>
-      `Abra http://localhost:${port} e crie a sua conta: a primeira é a dona desta instalação. No seu computador a porta também precisa ser ${port}: até ${domain} entrar no ar, o cadastro só funciona nesse endereço.`,
+      `Abra o link de configuração de dono impresso no log deste servidor (docker compose logs talos) e crie a sua conta. O link e o túnel precisam usar a porta ${port} no seu computador: até ${domain} entrar no ar, a configuração só funciona nesse endereço.`,
     signIn: "entre com a sua conta",
     claim: "crie a conta do dono com o link do dono (/owner#claim=…), o único jeito de entrar até lá",
-    create: "crie a sua conta: a primeira é a dona desta instalação",
+    create:
+      "crie a sua conta de dono com o link protegido de configuração que está no log do servidor (docker compose logs talos)",
     iphone: (url, code) =>
       `iPhone: instale o TestFlight pela App Store, depois abra ${url} no iPhone ou digite o código ${code} no TestFlight`,
     android: (url) => `Android: baixe ${url}`,
@@ -552,7 +553,7 @@ Guia: ${guide}`,
     startCertificate: "ligar: docker compose up -d e esperar o certificado HTTPS e o /api/health",
     startDomain: (domain) => `ligar: docker compose up -d e esperar https://${domain}`,
     startPrivately: "ligar: docker compose up -d primeiro só em localhost e esperar o /api/health",
-    owner: "dono: esperar a primeira conta (por um túnel SSH), para ninguém mais tomar a instalação",
+    owner: "dono: esperar a primeira conta protegida por um túnel SSH antes de abrir o domínio",
     domainLive: (domain) => `PUBLIC_URL: https://${domain}, COMPOSE_PROFILES=https, e esperar o certificado`,
     anyDomain: "<domínio>",
     start: "ligar: docker compose up -d e esperar o /api/health",

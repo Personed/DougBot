@@ -61,7 +61,7 @@ import { googleRelayOrigin, googleRelaySignIn } from "./google-relay-sign-in";
 import { humanCheckRefusal } from "./http/human-check";
 import { humanPassesFor } from "./http/human-pass";
 import type { Logger } from "./logger";
-import { ownerSignIn } from "./owner-claim";
+import { ownerClaimTokenAccepted, ownerSignIn } from "./owner-claim";
 import { phoneBrowserSignIn, phoneFlowStarted } from "./phone-browser-sign-in";
 
 /**
@@ -101,9 +101,20 @@ export function createAuth(deps: {
 
   // An invitation link never opens sign-up (ADR 0068): only an email invitation to that address, or an early-access
   // link sent to it (ADR 0078), does.
-  const assertSignupAllowed = async (email: string, access: string | null) => {
+  const assertSignupAllowed = async (email: string, access: string | null, ownerToken: string | null) => {
     // Read on each sign-up: the desk's settings decide one of its ways in.
     const policy = signupPolicy(config);
+    // The first account may also be the ordinary email sign-up when it proves the installation's owner setup
+    // token in the request header or query. This keeps Better Auth's normal side effects (verification email,
+    // onboarding hooks) identical to any other first account.
+    if (
+      !config.ALLOW_SIGNUP &&
+      ownerToken &&
+      ownerClaimTokenAccepted(config, ownerToken) &&
+      (await countUsers(db)) === 0
+    ) {
+      return "first" as const;
+    }
     const admission = await signupAdmission(db, email, policy, { access });
     if (admission) {
       // An address an account just left stays held for it, so "This wasn't me" can put it back (`email-change.ts`).
@@ -427,7 +438,7 @@ export function createAuth(deps: {
           throw new APIError("BAD_REQUEST", { code: NAME_IS_PASSWORD, message: NAME_IS_PASSWORD_MESSAGE });
         }
         if (typeof email !== "string") return;
-        await assertSignupAllowed(email, await accessOf(ctx));
+        await assertSignupAllowed(email, await accessOf(ctx), ownerSetupTokenOf(ctx));
       }),
     },
     databaseHooks: {
@@ -435,7 +446,11 @@ export function createAuth(deps: {
         create: {
           // Social sign-up too (the phone's Apple sign-in from an invitation).
           before: async (user, context) => {
-            const admission = await assertSignupAllowed(user.email, await accessOf(context));
+            const admission = await assertSignupAllowed(
+              user.email,
+              await accessOf(context),
+              ownerSetupTokenOf(context),
+            );
             // An early-access link opens sign-up for one address: a provider must vouch for it.
             if (admission === "early_access" && isSocial(context) && user.emailVerified !== true) {
               throw new APIError("FORBIDDEN", {
@@ -1157,6 +1172,14 @@ const SIGN_IN_UNDONE = { code: "UNAUTHORIZED", message: "Sign in again." };
 /** Every sign-up but the password form's is through a provider (the redirect's callback, or the phone's id token). */
 const isSocial = (context: { path?: string } | null | undefined) => context?.path !== "/sign-up/email";
 
+/** The first-owner proof of an email sign-up: the header browsers use, or the query form for a one-shot setup link. */
+function ownerSetupTokenOf(context: { headers?: Headers | null; query?: unknown } | null | undefined): string | null {
+  const query = (context?.query ?? undefined) as { owner_token?: unknown } | undefined;
+  const token =
+    context?.headers?.get("x-talos-owner-token") ?? (typeof query?.owner_token === "string" ? query.owner_token : null);
+  return typeof token === "string" && token.length > 0 ? token : null;
+}
+
 /**
  * The early-access link's token on a sign-up (ADR 0078): the password form's header, else what the web put in a
  * provider sign-in's state. Untrusted either way, so only the token's shape is kept, and the rule checks the rest.
@@ -1189,15 +1212,18 @@ function confirmationLanding(verifyUrl: string): string {
 export function signupPolicy(config: Config): SignupPolicy {
   return {
     allowSignup: config.ALLOW_SIGNUP,
-    ownerByLink: Boolean(config.OWNER_CLAIM_SHA256 || config.OWNER_KEY_SHA256),
+    // With sign-up closed, the first account is never whoever reaches a public URL first: it waits for
+    // the installation owner setup (`TALOS_ADMIN_*`, an installer owner link/key, or the boot token).
+    ownerByLink: !config.ALLOW_SIGNUP || Boolean(config.OWNER_CLAIM_SHA256 || config.OWNER_KEY_SHA256),
     hostComputer: Boolean(config.HOST_COMPUTER_TOKEN),
     bugDesk: Boolean(config.BUG_REPORTS_ORG_ID && config.BUG_REPORTS_AGENT_ID),
   };
 }
 
 /**
- * Whether anyone may sign up now (`users`: how many accounts exist): the first account unless the owner's link or key
- * makes it, then `ALLOW_SIGNUP` or the operator's live mode (ADR 0078).
+ * Whether anyone may sign up now (`users`: how many accounts exist): the first account only when it is not
+ * protected owner setup, then `ALLOW_SIGNUP` or the operator's live mode (ADR 0078). A protected first account
+ * still proves its token in the sign-up request itself; this flag only drives the public form.
  */
 export async function signupOpen(db: Database, config: Config, users: number) {
   const policy = signupPolicy(config);

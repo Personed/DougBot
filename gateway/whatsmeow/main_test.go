@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"database/sql"
 	"mime/multipart"
+	"sync/atomic"
 
 	"go.mau.fi/whatsmeow"
+	waLog "go.mau.fi/whatsmeow/util/log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -17,16 +19,46 @@ import (
 
 func testServer(t *testing.T) *server {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "whatsapp.db")
+	return testServerAt(t, filepath.Join(t.TempDir(), "whatsapp.db"))
+}
+
+func testServerAt(t *testing.T, path string) *server {
+	t.Helper()
 	db, err := sql.Open("sqlite", "file:"+path+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)")
 	if err != nil {
 		t.Fatal(err)
 	}
+	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { _ = db.Close() })
 	if err := migrate(db); err != nil {
 		t.Fatal(err)
 	}
-	return &server{db: db, adminKey: "admin", runtime: make(map[string]*runtimeInstance), mediaRoot: t.TempDir()}
+	s := &server{
+		db:         db,
+		adminKey:   "admin",
+		log:        waLog.Noop,
+		runtime:    make(map[string]*runtimeInstance),
+		httpClient: &http.Client{Timeout: 2 * time.Second},
+		mediaRoot:  t.TempDir(),
+	}
+	t.Cleanup(s.stopWebhookQueue)
+	return s
+}
+
+func waitForQueueStatus(t *testing.T, s *server, id int64, want string) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		var status string
+		if err := s.db.QueryRow(`SELECT status FROM messages_queue WHERE id = ?`, id).Scan(&status); err == nil && status == want {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	var status, lastError string
+	var attempts int
+	_ = s.db.QueryRow(`SELECT status, attempts, last_error FROM messages_queue WHERE id = ?`, id).Scan(&status, &attempts, &lastError)
+	t.Fatalf("queue row %d did not reach %s: status=%s attempts=%d error=%s", id, want, status, attempts, lastError)
 }
 
 func TestInstanceStore(t *testing.T) {
@@ -229,7 +261,7 @@ func TestStickerURLAllowedOnlySignedWebhookOrigin(t *testing.T) {
 		good: true,
 		"http://talos:3000/api/webhooks/whatsapp/hook-secret":  false,
 		"http://talos:3000/api/app/organizations":              false,
-		"http://169.254.169.254/latest/meta-data":                false,
+		"http://169.254.169.254/latest/meta-data":              false,
 		"https://talos:3000/api/webhooks/whatsapp-sticker/msg": false,
 		"ftp://talos:3000/api/webhooks/whatsapp-sticker/msg":   false,
 	} {
@@ -313,5 +345,251 @@ func TestParseWhatsAppJID(t *testing.T) {
 	}
 	if _, err := parseWhatsAppJID(""); err == nil {
 		t.Fatal("empty recipient accepted")
+	}
+}
+
+func TestLegacyWhatsappDatabaseIsVacuumCopied(t *testing.T) {
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, "legacy", "whatsapp.db")
+	if err := os.MkdirAll(filepath.Dir(legacy), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	source, err := sql.Open("sqlite", "file:"+legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := source.Exec("CREATE TABLE kept (value TEXT); INSERT INTO kept VALUES ('copied')"); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	target := filepath.Join(dir, "target", "whatsapp.db")
+	if err := adoptLegacyWhatsappDatabase(target, legacy); err != nil {
+		t.Fatal(err)
+	}
+	adopted, err := sql.Open("sqlite", "file:"+target+"?mode=ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer adopted.Close()
+	var value string
+	if err := adopted.QueryRow("SELECT value FROM kept").Scan(&value); err != nil || value != "copied" {
+		t.Fatalf("copied value %q err=%v", value, err)
+	}
+	if _, err := os.Stat(legacy); err != nil {
+		t.Fatalf("legacy source removed: %v", err)
+	}
+}
+
+func TestLegacyWhatsappDatabaseIsAdoptedWithoutOverwriting(t *testing.T) {
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, "legacy", "whatsapp.db")
+	if err := os.MkdirAll(filepath.Dir(legacy), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacy, []byte("legacy"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(dir, "target", "whatsapp.db")
+	if err := adoptLegacyWhatsappDatabase(target, legacy); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(target)
+	if err != nil || string(got) != "legacy" {
+		t.Fatalf("adopted target %q err=%v", got, err)
+	}
+	if err := os.WriteFile(target, []byte("current"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := adoptLegacyWhatsappDatabase(target, legacy); err != nil {
+		t.Fatal(err)
+	}
+	got, err = os.ReadFile(target)
+	if err != nil || string(got) != "current" {
+		t.Fatalf("target overwritten %q err=%v", got, err)
+	}
+	if _, err := os.Stat(legacy); err != nil {
+		t.Fatalf("legacy source removed: %v", err)
+	}
+}
+
+func TestWebhookQueueIsWrittenBeforeDeliveryAndRetriesUntilDelivered(t *testing.T) {
+	release := make(chan struct{})
+	var calls atomic.Int32
+	hook := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		call := calls.Add(1)
+		if call == 1 {
+			<-release
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		if call == 2 {
+			w.WriteHeader(http.StatusBadGateway)
+			return
+		}
+		if got := r.Header.Get("authorization"); got != webhookAuthorization("admin") {
+			t.Errorf("webhook authorization %q", got)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer hook.Close()
+
+	s := testServer(t)
+	row := &instanceRow{ID: "one", Token: "tok", Name: "Comercial", WebhookURL: hook.URL}
+	s.emitEvent(row, "Message", map[string]any{"id": "m1"})
+
+	var id int64
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		err := s.db.QueryRow(`SELECT id FROM messages_queue WHERE instance_id = 'one' AND event = 'Message'`).Scan(&id)
+		if err == nil {
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	if id == 0 {
+		t.Fatal("webhook event was not persisted before delivery")
+	}
+	var status string
+	if err := s.db.QueryRow(`SELECT status FROM messages_queue WHERE id = ?`, id).Scan(&status); err != nil {
+		t.Fatal(err)
+	}
+	if status != webhookStatusPending {
+		t.Fatalf("first in-flight delivery was not left pending: %s", status)
+	}
+	close(release)
+	waitForQueueStatus(t, s, id, webhookStatusDelivered)
+	if got := calls.Load(); got != 3 {
+		t.Fatalf("webhook calls: got %d want 3", got)
+	}
+	var attempts int
+	var deliveredAt sql.NullInt64
+	if err := s.db.QueryRow(`SELECT attempts, delivered_at FROM messages_queue WHERE id = ?`, id).Scan(&attempts, &deliveredAt); err != nil {
+		t.Fatal(err)
+	}
+	if attempts != 2 || !deliveredAt.Valid {
+		t.Fatalf("delivered row attempts=%d delivered_at=%v", attempts, deliveredAt)
+	}
+}
+
+func TestWebhookQueuePrunesOldDeliveredRows(t *testing.T) {
+	hook := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer hook.Close()
+
+	s := testServer(t)
+	if err := s.enqueueWebhook("one", "Message", hook.URL, []byte(`{"event":"new"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(
+		`INSERT INTO messages_queue
+		 (instance_id, event, url, body, status, attempts, next_attempt_at, created_at, updated_at, delivered_at)
+		 VALUES ('one', 'Message', ?, '{}', ?, 1, 0, 0, 0, ?)`,
+		hook.URL,
+		webhookStatusDelivered,
+		time.Now().Add(-webhookDeliveredLifetime-time.Minute).UnixMilli(),
+	); err != nil {
+		t.Fatal(err)
+	}
+	s.signalWebhookQueue()
+	var newID int64
+	if err := s.db.QueryRow(`SELECT MIN(id) FROM messages_queue`).Scan(&newID); err != nil {
+		t.Fatal(err)
+	}
+	waitForQueueStatus(t, s, newID, webhookStatusDelivered)
+	var oldRows int
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM messages_queue WHERE id <> ?`, newID).Scan(&oldRows); err != nil {
+		t.Fatal(err)
+	}
+	if oldRows != 0 {
+		t.Fatalf("old delivered rows left: %d", oldRows)
+	}
+}
+
+func TestWebhookQueueDeadLettersAfterTheAttemptLimit(t *testing.T) {
+	hook := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer hook.Close()
+
+	s := testServer(t)
+	body := []byte(`{"event":"Message"}`)
+	if err := s.enqueueWebhook("one", "Message", hook.URL, body); err != nil {
+		t.Fatal(err)
+	}
+	var id int64
+	if err := s.db.QueryRow(`SELECT id FROM messages_queue`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`UPDATE messages_queue SET attempts = ? WHERE id = ?`, webhookMaxAttempts-1, id); err != nil {
+		t.Fatal(err)
+	}
+	s.signalWebhookQueue()
+	waitForQueueStatus(t, s, id, webhookStatusFailed)
+	var attempts int
+	var lastError string
+	if err := s.db.QueryRow(`SELECT attempts, last_error FROM messages_queue WHERE id = ?`, id).Scan(&attempts, &lastError); err != nil {
+		t.Fatal(err)
+	}
+	if attempts != webhookMaxAttempts || !strings.Contains(lastError, "webhook status 500") {
+		t.Fatalf("dead-letter row attempts=%d error=%q", attempts, lastError)
+	}
+}
+
+func TestWebhookQueueSurvivesAGatewayRestart(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "whatsapp.db")
+	first := testServerAt(t, path)
+	if err := first.enqueueWebhook("one", "Message", "http://127.0.0.1:1/unreachable", []byte(`{"event":"Message"}`)); err != nil {
+		t.Fatal(err)
+	}
+	first.stopWebhookQueue()
+
+	var delivered atomic.Bool
+	hook := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		delivered.Store(true)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer hook.Close()
+	if _, err := first.db.Exec(`UPDATE messages_queue SET url = ?, next_attempt_at = 0`, hook.URL); err != nil {
+		t.Fatal(err)
+	}
+	// Closing the first handle and opening the same file again is the restart boundary: the pending row is the only carrier.
+	if err := first.db.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	second := testServerAt(t, path)
+	second.signalWebhookQueue()
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) && !delivered.Load() {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if !delivered.Load() {
+		t.Fatal("pending webhook was not delivered after restart")
+	}
+	var status string
+	if err := second.db.QueryRow(`SELECT status FROM messages_queue`).Scan(&status); err != nil {
+		t.Fatal(err)
+	}
+	if status != webhookStatusDelivered {
+		t.Fatalf("restarted queue status %s", status)
+	}
+}
+
+func TestWebhookBackoffGrowsExponentiallyAndIsCapped(t *testing.T) {
+	for failure, want := range map[int]time.Duration{
+		0:  250 * time.Millisecond,
+		1:  500 * time.Millisecond,
+		2:  time.Second,
+		10: 4*time.Minute + 16*time.Second,
+		11: 5 * time.Minute,
+		20: 5 * time.Minute,
+	} {
+		if got := webhookBackoff(failure); got != want {
+			t.Fatalf("backoff(%d)=%s want %s", failure, got, want)
+		}
 	}
 }

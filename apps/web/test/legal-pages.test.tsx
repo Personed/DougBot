@@ -370,9 +370,9 @@ describe("the paragraphs that depend on the installation", () => {
 
   test("the backup paragraph only exists where there is a backup bucket, and says what a number of 0 means", () => {
     expect(privacy()).toContain("Esta instalação não tem cópia de segurança do banco de dados configurada");
-    expect(privacy()).not.toContain("faz uma cópia de segurança do banco de dados por dia");
+    expect(privacy()).not.toContain("faz uma cópia de segurança do banco de dados e do estado local do gateway");
     const on = privacy({ backup: true });
-    expect(on).toContain("faz uma cópia de segurança do banco de dados por dia");
+    expect(on).toContain("faz uma cópia de segurança do banco de dados e do estado local do gateway");
     expect(on).toContain("mantidas por 14 dias");
     // 0: no number is promised, and the service's own default is said.
     const zero = privacy({ backup: true, backupRetentionDays: 0 });
@@ -382,10 +382,10 @@ describe("the paragraphs that depend on the installation", () => {
     expect(privacy({ backup: true, backupRetentionDays: 0 }, "en")).toContain("14 days, if none is configured");
   });
 
-  test("the backup covers the database only: the WhatsApp gateway's databases are said to be outside it", () => {
-    expect(privacy({ backup: true })).not.toContain("bancos do gateway do WhatsApp");
+  test("the backup companion covers the WhatsApp gateway's database and session files", () => {
+    expect(privacy({ backup: true })).not.toContain("arquivo companheiro");
     const on = privacy({ backup: true, services: SERVICES({ whatsapp: true }) });
-    expect(on).toContain("os bancos do gateway do WhatsApp (as sessões do número) não entram nela");
+    expect(on).toContain("arquivo companheiro inclui o banco e os arquivos de sessão do gateway do WhatsApp");
   });
 
   test("a voice retention of 0 says the audio is kept until deleted, never '0 dias'", () => {

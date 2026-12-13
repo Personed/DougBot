@@ -11,9 +11,13 @@ beforeEach(async () => {
 afterEach(() => t.close());
 
 describe("sign-up policy (self-host)", () => {
-  test("first account signs up; then sign-up closes", async () => {
+  test("first account signs up with the owner token; then sign-up closes", async () => {
     const anon = browser(t);
-    expect(await (await anon("/api/app/auth-config")).json()).toMatchObject({ signupOpen: true, firstRun: true });
+    expect(await (await anon("/api/app/auth-config")).json()).toMatchObject({
+      signupOpen: false,
+      firstRun: true,
+      ownerClaim: true,
+    });
     await signUp(browser(t), "owner@example.com");
     expect(await (await anon("/api/app/auth-config")).json()).toMatchObject({ signupOpen: false, firstRun: false });
     const res = await browser(t)("/api/auth/sign-up/email", {

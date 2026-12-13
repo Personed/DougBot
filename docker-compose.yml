@@ -16,13 +16,14 @@
 # install chose (TS_HOSTNAME in .env).
 services:
   backup:
-    # A consistent copy of the SQLite database a day (or every BACKUP_INTERVAL_HOURS) to an S3-compatible
-    # bucket, and the restore: SELF_HOSTING.md, Backups. On with backup in COMPOSE_PROFILES and
+    # A consistent copy of the SQLite database and WhatsApp gateway state a day (or every BACKUP_INTERVAL_HOURS)
+    # to an S3-compatible bucket, and the restore: SELF_HOSTING.md, Backups. On with backup in COMPOSE_PROFILES and
     # S3_BACKUP_BUCKET with the S3_* credentials in .env.
     image: "${TALOS_BACKUP_IMAGE:-${DOUGBOT_BACKUP_IMAGE:-ghcr.io/talosapp/backup:latest}}"
     profiles: ["backup"]
     environment:
       SQLITE_DB: /data/talos.db
+      WHATSAPP_DB: /data/whatsapp.db
       S3_ENDPOINT: "${S3_ENDPOINT:-}"
       S3_REGION: "${S3_REGION:-}"
       S3_PROVIDER: "${S3_PROVIDER:-}"
@@ -52,10 +53,16 @@ services:
     environment:
       DATABASE_URL: "sqlite:////app/data/talos.db"
       FILES_DIR: /app/data/files
+      # Optional one-time first-owner seed; empty means the boot log's protected owner setup link is used.
+      TALOS_ADMIN_EMAIL: "${TALOS_ADMIN_EMAIL:-}"
+      TALOS_ADMIN_PASSWORD: "${TALOS_ADMIN_PASSWORD:-}"
       # This service's name, for the commands the apps show to be run here (a new-password link, ADR 0158).
       DOUG_COMPOSE_SERVICE: talos
     volumes:
       - talos-data:/app/data
+      # Pre-rebrand installs kept this same directory in the dougbot-data volume. Mount it read-only
+      # so the first boot can adopt /var/lib/dougbot/dougbot.db before creating an empty talos.db.
+      - dougbot-data:/var/lib/dougbot:ro
     ports:
       # Loopback by default: Docker publishes ports through iptables, past any host firewall.
       - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3000}:3000"
@@ -220,6 +227,7 @@ services:
       GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"
     volumes:
       - talos-data:/app/data
+      - dougbot-data:/var/lib/dougbot:ro
     networks: [default]
     restart: unless-stopped
     mem_limit: "${WHATSAPP_MEMORY:-256m}"
@@ -765,6 +773,7 @@ networks:
 
 volumes:
   talos-data:
+  dougbot-data:
   embeddings-models:
   caddy-data:
   tailscale-state:
