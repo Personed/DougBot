@@ -96,7 +96,7 @@ describe("the landing and its waiting list", () => {
       await renderApp("/empresas", {
         api: createFakeApi(seedState({ me: null, instance: { cloud: false }, authConfig: { landingPage: true } })),
       });
-      expect(screen().getByRole("heading", { level: 1, name: /Seu braço direito/ })).toBeDefined();
+      expect(screen().getByRole("heading", { level: 1, name: "Forged for autonomy" })).toBeDefined();
       // The comparison names the other service as its own column, and every row says both sides.
       expect(screen().getAllByText("Grok Bot").length).toBeGreaterThan(0);
       expect(screen().getAllByText("Onde roda").length).toBe(2);
@@ -113,8 +113,9 @@ describe("the landing and its waiting list", () => {
         "/docs/install-on-a-server",
         "mailto:dev@talos.app",
       ]);
-      // The hero leads to the implementation list and GitHub (no "Instalar grátis" CTA in hero, PR #443); nav links to #instalar.
-      expect(screen().getByRole("link", { name: "Implementar na minha empresa" }).getAttribute("href")).toBe("#lista");
+      // The hero and bar lead to self-service sign-up; nav still links to the install section.
+      for (const link of screen().getAllByRole("link", { name: "Criar meu workspace" }))
+        expect(link.getAttribute("href")).toBe("/signup");
       expect(screen().queryByRole("link", { name: /Instalar grátis/ })).toBeNull();
       expect(screen().getByRole("link", { name: "Instalar" }).getAttribute("href")).toBe("#instalar");
       for (const link of screen().getAllByRole("link", { name: "TALOS no GitHub (abre em outra aba)" })) {
@@ -128,10 +129,27 @@ describe("the landing and its waiting list", () => {
       // The answer takes the field's place on the same page: the landing stays around it.
       expect(screen().getByRole("heading", { level: 2, name: "Você está na lista." })).toBeDefined();
       expect(screen().queryByLabelText("Seu e-mail")).toBeNull();
-      expect(screen().getByRole("heading", { level: 1, name: /Seu braço direito/ })).toBeDefined();
+      expect(screen().getByRole("heading", { level: 1, name: "Forged for autonomy" })).toBeDefined();
     } finally {
       globalThis.fetch = realFetch;
     }
+  });
+
+  test("first-party Pix turns the implementation list into the self-service sign-up close", async () => {
+    window.history.replaceState(null, "", "/empresas");
+    await renderApp("/empresas", {
+      api: createFakeApi(
+        seedState({
+          me: null,
+          instance: { cloud: false },
+          authConfig: { landingPage: true, billingProvider: "mercadopago" },
+        }),
+      ),
+    });
+    await settle(5);
+    expect(screen().queryByLabelText("Seu e-mail")).toBeNull();
+    expect(screen().queryByRole("button", { name: "Quero a implementação" })).toBeNull();
+    expect(screen().getAllByRole("link", { name: "Criar meu workspace" }).length).toBeGreaterThan(1);
   });
 
   test("the real screens change by tab, and each system's tab offers its app", async () => {

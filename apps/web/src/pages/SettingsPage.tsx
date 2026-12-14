@@ -20,6 +20,7 @@ import {
 } from "@talos/client";
 import { selfHosted, showsAbout } from "@talos/client/lib/about";
 import { keyRemovalText } from "@talos/client/lib/ai-accounts";
+import { billingEnabled } from "@talos/client/lib/billing";
 import { composioUsageText, showsComposioUsage } from "@talos/client/lib/composio";
 import { computerEdition } from "@talos/client/lib/computer";
 import { settingsFrozen } from "@talos/client/lib/deletion";
@@ -232,7 +233,7 @@ function Settings({
   const wanted = section ?? (personal ? "general" : "start");
   // Desenvolvedor with Modo Dev off isn't about the role either: it opens Geral, where the switch is.
   const serverLacks =
-    (section === "billing" && !server?.billingUrl) ||
+    (section === "billing" && !billingEnabled(server)) ||
     (section === "about" && !showsAbout(server)) ||
     (section === "developer" && !advancedOn);
   // What this server lacks (Sobre on the Cloud, a part of Sua conta in docs/adr/doug-0055-redesign-vidro.md) lands on
@@ -475,17 +476,18 @@ function SettingsPart({ id, children }: { id: "billing"; children: ReactNode }) 
 }
 
 /**
- * Plano e cobrança (ADR 0079): people and files against the plan's limits; the plan, card and invoices live on the
- * billing service, opened signed in.
+ * Plano e cobrança (ADR 0079/9015): people and files against the plan's limits; first-party Pix opens in place,
+ * while an external billing service keeps the plan, card and invoices on its signed-in pages.
  */
 function BillingSection() {
   const { t } = useTranslation();
   const { org } = useOrg();
+  const pix = useAuthConfig().data?.billingProvider === "mercadopago";
   return (
     <Card aria-label={t("settings.section.billing")}>
       <BillingMeters />
       <div className="ac-acts">
-        <BillingLinkButton orgId={org.id} from="settings" variant="primary" icon="external">
+        <BillingLinkButton orgId={org.id} from="settings" variant="primary" icon={pix ? "coin" : "external"}>
           {t("billing.open")}
         </BillingLinkButton>
       </div>

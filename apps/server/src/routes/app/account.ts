@@ -11,6 +11,7 @@ import {
   setAvatar,
   setOrgLogo,
 } from "@talos/engine/avatars";
+import { pixBillingConfigured } from "@talos/engine/billing-pix";
 import { bugReportDesk, hidesBugDesk } from "@talos/engine/bug-reports";
 import { deriveSecret } from "@talos/engine/crypto";
 import { brandPendingIn } from "@talos/engine/doug-team/brand";
@@ -525,7 +526,11 @@ export function accountRoutes(deps: AppDeps) {
             }),
             billingUrl: z.string().nullable().openapi({
               description:
-                "The billing service (BILLING_URL, ADR 0079): owners and admins open a workspace's plan and billing there through `POST …/billing-link`. Null: no billing.",
+                "The billing service (BILLING_URL, ADR 0079): owners and admins open a workspace's plan and billing there through `POST …/billing-link`. Null: no external billing service.",
+            }),
+            billingProvider: z.enum(["external", "mercadopago"]).nullable().openapi({
+              description:
+                "How workspaces pay on this server: an external billing service, or first-party Pix through Mercado Pago. Null: no billing.",
             }),
             cloud: z.boolean().openapi({
               description:
@@ -586,6 +591,11 @@ export function accountRoutes(deps: AppDeps) {
           composeService: config.DOUG_COMPOSE_SERVICE ?? null,
           workspaceComputer: config.MACHINE_PROVISIONING === "external",
           billingUrl: config.BILLING_URL ?? null,
+          billingProvider: config.BILLING_URL
+            ? ("external" as const)
+            : pixBillingConfigured(config)
+              ? ("mercadopago" as const)
+              : null,
           approvalPortal: Boolean(deps.adapters.approvalPortal),
           approvalPortalEmbedded: Boolean(deps.adapters.approvalPortalEmbedded),
           // A relay that isn't there shows nothing new (doug-0135 §7): Mídia while it doesn't answer, and the wallet
@@ -1546,7 +1556,7 @@ export function accountRoutes(deps: AppDeps) {
         return apiError(c, 429, "rate_limited", "Too many new workspaces today. Try again tomorrow.");
       }
       const { organization, general, existing } = await createOrganization(db, userId, input, {
-        holdForPayment: config.BILLING_HOLD_NEW_WORKSPACES,
+        holdForPayment: config.BILLING_HOLD_NEW_WORKSPACES || pixBillingConfigured(config),
         needsAllowance: await needsWorkspaceAllowance(db, userId, workspacePolicy(config)),
         onboarding: true,
       });

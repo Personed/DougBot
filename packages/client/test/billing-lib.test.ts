@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { TFunction } from "i18next";
 import { ApiError } from "../src/api/http";
 import type { AppNotification } from "../src/api/types";
-import { BILLING_HOLDS, billingHoldOf, planOfferOf } from "../src/lib/billing";
+import { BILLING_HOLDS, billingEnabled, billingHoldOf, planOfferOf } from "../src/lib/billing";
 import { errorText, holdText, restrictionLine } from "../src/lib/errors";
 import { workspaceHeadline } from "../src/lib/notifications";
 import { can } from "../src/lib/permissions";
@@ -12,6 +12,16 @@ const t = ((key: string, o?: Record<string, unknown>) =>
   o && Object.keys(o).length > 0 ? `${key} ${JSON.stringify(o)}` : key) as unknown as TFunction;
 
 const standingNotice = (latest: AppNotification["latest"]) => ({ kind: "org_standing" as const, latest });
+
+describe("billing availability across providers", () => {
+  test("external billing links and first-party Pix both enable billing surfaces", () => {
+    expect(billingEnabled({ billingUrl: "https://billing.example.com" })).toBe(true);
+    expect(billingEnabled({ billingUrl: null, billingProvider: "mercadopago" })).toBe(true);
+    expect(billingEnabled({ billingUrl: "https://billing.example.com", billingProvider: "external" })).toBe(true);
+    expect(billingEnabled({ billingUrl: null, billingProvider: null })).toBe(false);
+    expect(billingEnabled(null)).toBe(false);
+  });
+});
 
 describe("billing holds in words (ADR 0079)", () => {
   test("a hold whose reason is a billing code is one; nothing else is", () => {

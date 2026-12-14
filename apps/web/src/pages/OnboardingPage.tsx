@@ -10,7 +10,7 @@ import {
   useDougUnavailable,
   useTeamTemplates,
 } from "@talos/client";
-import { billingHoldOf } from "@talos/client/lib/billing";
+import { billingEnabled, billingHoldOf } from "@talos/client/lib/billing";
 import { accountOutOfReach } from "@talos/client/lib/deletion";
 import { errorCode, errorText } from "@talos/client/lib/errors";
 import { settingUp } from "@talos/client/lib/guards";
@@ -174,7 +174,7 @@ export function OnboardingPage() {
   const rail = railState({
     orgId,
     standing: mine?.standing,
-    billingUrl: authConfig?.billingUrl,
+    billing: billingEnabled(authConfig),
     context,
     team: team.length,
     picked: null,
@@ -481,7 +481,7 @@ export function OnboardingPage() {
                 <UnpaidNote
                   orgId={unpaidElsewhere}
                   name={me.data.organizations.find((o) => o.id === unpaidElsewhere)?.name}
-                  billing={Boolean(authConfig?.billingUrl)}
+                  billing={billingEnabled(authConfig)}
                 />
               )}
               {inviteOnly && (
@@ -595,7 +595,7 @@ export function OnboardingPage() {
                 <UnpaidNote
                   orgId={unpaidElsewhere}
                   name={me.data.organizations.find((o) => o.id === unpaidElsewhere)?.name}
-                  billing={Boolean(authConfig?.billingUrl)}
+                  billing={billingEnabled(authConfig)}
                 />
               )}
               <div className="frun__actions">

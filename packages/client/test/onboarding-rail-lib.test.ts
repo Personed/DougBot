@@ -69,13 +69,13 @@ describe("the onboarding's rail (ADR 0162, four steps since docs/adr/doug-0042-o
     const base = {
       orgId: "o1",
       standing: undefined,
-      billingUrl: null,
+      billing: false,
       context: "",
       team: 0,
       picked: null,
       funnel: null,
     };
-    expect(railState({ ...base, orgId: null, billingUrl: "https://billing.example.com" })).toMatchObject({
+    expect(railState({ ...base, orgId: null, billing: true })).toMatchObject({
       steps: ["name", "team", "plan"],
       step: "name",
       reached: 0,
@@ -100,7 +100,7 @@ describe("the onboarding's rail (ADR 0162, four steps since docs/adr/doug-0042-o
     const base = {
       orgId: "o1",
       standing: undefined,
-      billingUrl: null,
+      billing: false,
       context: "Loja online",
       team: 3,
       picked: null,
@@ -132,7 +132,7 @@ describe("the onboarding's rail (ADR 0162, four steps since docs/adr/doug-0042-o
       reached: 3,
     });
     // A server with billing that never held the workspace: no plan step.
-    expect(railState({ ...base, billingUrl: "https://billing.example.com" }).steps).toEqual(four);
+    expect(railState({ ...base, billing: true }).steps).toEqual(four);
     // A personal workspace ends on the AI step, with no people.
     expect(railState({ ...base, context: "", team: 0, personal: true, funnel })).toMatchObject({
       steps: ["name", "team", "ai"],
@@ -150,7 +150,7 @@ describe("the onboarding's rail (ADR 0162, four steps since docs/adr/doug-0042-o
     expect(onboardingStepOf("nonsense")).toBe("done");
     expect(ONBOARDING_STEPS.map((s) => s.id)).toEqual(["workspace", "agents", "plan", "ai", "team", "done"]);
     expect(stepIndex("computer")).toBe(stepIndex("plan"));
-    const base = { orgId: "o1", standing: undefined, billingUrl: null, team: 0, picked: null };
+    const base = { orgId: "o1", standing: undefined, billing: false, team: 0, picked: null };
     const at = (passed: string, context: string, team = 0) =>
       railState({ ...base, context, team, funnel: { thinks: false, passed } }).at;
     // Left on what it does ("context"): the company's step, never stuck on a screen that's gone.

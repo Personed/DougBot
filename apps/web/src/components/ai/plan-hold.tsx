@@ -1,5 +1,5 @@
 import { useAuthConfig, useComputerSetup } from "@talos/client";
-import type { BillingHold } from "@talos/client/lib/billing";
+import { type BillingHold, billingEnabled } from "@talos/client/lib/billing";
 import { computerEdition } from "@talos/client/lib/computer";
 import { planHoldOf } from "@talos/client/lib/no-ai";
 import { can } from "@talos/client/lib/permissions";
@@ -22,8 +22,8 @@ export function usePlanHold() {
 export function PlanHold({ hold }: { hold: BillingHold }) {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const billingUrl = useAuthConfig().data?.billingUrl;
-  const canPay = can(org, "manage_billing") && Boolean(billingUrl);
+  const config = useAuthConfig().data;
+  const canPay = can(org, "manage_billing") && billingEnabled(config);
   return (
     <>
       <SettingNote icon="alert">{t("connectAi.billing")}</SettingNote>

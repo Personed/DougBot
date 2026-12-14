@@ -3,6 +3,7 @@ export * from "./ai-governance";
 export * from "./ai-limits";
 export * from "./apps";
 export * from "./auth";
+export * from "./billing";
 export * from "./browser";
 export * from "./bug-report-invites";
 export * from "./calibration";

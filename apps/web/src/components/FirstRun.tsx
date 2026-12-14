@@ -9,6 +9,7 @@ import {
   useMessages,
   useUpdateSettings,
 } from "@talos/client";
+import { billingEnabled } from "@talos/client/lib/billing";
 import { errorText } from "@talos/client/lib/errors";
 import { joinNames } from "@talos/client/lib/format";
 import { agentGrammar } from "@talos/client/lib/grammar";
@@ -90,7 +91,7 @@ export function FirstRunCard({ agent, channelId }: { agent: Agent; channelId: st
   const thinks = useAgentThinks(agent);
   // Through the API, the workspace's key it runs on names its maker, as the side panel does (Automático names none).
   const keyMaker = useAgentBrain(org.id, agent.id).data?.workspaceAi?.key?.provider;
-  const billingUrl = useAuthConfig().data?.billingUrl;
+  const billing = billingEnabled(useAuthConfig().data);
   const navigate = useNavigate();
   const [open, setOpen] = useState<"about" | "apps" | null>(null);
   const [templates, setTemplates] = useState<{ initial?: string } | null>(null);
@@ -172,7 +173,7 @@ export function FirstRunCard({ agent, channelId }: { agent: Agent; channelId: st
         ? { action: { label: words.action, primary: s === next, onClick: act[s] } }
         : {}),
       // The plan's row: the hold's own way to the billing service (no billing service, no button).
-      ...(s === "plan" && state === "open" && words.action && billingUrl
+      ...(s === "plan" && state === "open" && words.action && billing
         ? {
             actionNode: (
               <BillingLinkButton orgId={org.id} from="hold" size="sm" variant="primary">

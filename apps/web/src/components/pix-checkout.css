@@ -1,0 +1,137 @@
+/* First-party Mercado Pago Pix checkout: obsidian surfaces and a single bronze path to payment. */
+.pix-checkout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.pix-checkout__lead,
+.pix-checkout__hint {
+  margin: 0;
+  color: var(--ink2);
+  line-height: 1.5;
+}
+.pix-checkout__plans {
+  display: grid;
+  gap: var(--space-2);
+}
+.pix-checkout__plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+.pix-checkout__plan:hover {
+  border-color: var(--primary);
+}
+.pix-checkout__plan[data-best] {
+  border-color: var(--primary);
+  background: linear-gradient(180deg, rgb(217 119 6 / 0.13), rgb(217 119 6 / 0.04)), var(--surface);
+}
+.pix-checkout__plan > span:first-child {
+  display: grid;
+  gap: var(--space-1);
+}
+.pix-checkout__plan small {
+  color: var(--muted);
+}
+.pix-checkout__price {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+}
+.pix-checkout__price del {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.pix-checkout__price b {
+  color: var(--primary-hover);
+  font-size: var(--text-lg);
+}
+.pix-checkout__loading {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--space-6) * 5);
+}
+.pix-checkout__error {
+  margin: 0;
+  color: var(--danger);
+}
+.pix-checkout__qrWrap {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+.pix-checkout__qr {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+.pix-checkout__amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--ink2);
+}
+.pix-checkout__amount strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+.pix-checkout__code {
+  max-height: calc(var(--space-8) * 3);
+  overflow: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.pix-checkout__code code {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.pix-checkout__waiting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--primary-hover);
+  font-size: var(--text-sm);
+}
+.pix-checkout__done {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-6);
+  text-align: center;
+}
+.pix-checkout__doneIcon {
+  display: grid;
+  place-items: center;
+  inline-size: calc(var(--space-8) + var(--space-6));
+  block-size: calc(var(--space-8) + var(--space-6));
+  border-radius: 50%;
+  background: var(--db-verde-suave);
+  color: var(--primary);
+}
+.pix-checkout__done h3,
+.pix-checkout__done p {
+  margin: 0;
+}
+.pix-checkout__done p {
+  color: var(--ink2);
+}

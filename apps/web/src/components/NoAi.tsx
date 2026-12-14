@@ -2,7 +2,7 @@ import type { Message } from "@talos/client";
 import { useAiStatus, useAuthConfig, useHouseAi, useMessages, useSetHouseAi, useThreadMessages } from "@talos/client";
 import { withoutApiKeys } from "@talos/client/lib/api-key-text";
 import { managesAgent } from "@talos/client/lib/audience";
-import type { BillingHold } from "@talos/client/lib/billing";
+import { type BillingHold, billingEnabled } from "@talos/client/lib/billing";
 import { FIX_BRAIN_SCREEN, failedRunFix } from "@talos/client/lib/errors";
 import { agentGrammar } from "@talos/client/lib/grammar";
 import {
@@ -277,7 +277,8 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
   const channel = useMessages(org.id, message.channelId, !message.threadId).data;
   const thread = useThreadMessages(org.id, message.threadId ? message.channelId : undefined, message.threadId ?? "");
   const messages = message.threadId ? thread.data : channel;
-  const billingUrl = useAuthConfig().data?.billingUrl;
+  const auth = useAuthConfig().data;
+  const billingReady = billingEnabled(auth);
   const paid = usePaidReturn(org.id, hold !== null);
   const billing = useOpenBilling(org.id, "hold");
   const [templates, setTemplates] = useState(false);
@@ -338,7 +339,7 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
     );
   }
   const code = hold ?? "payment";
-  const canPay = can(org, "manage_billing") && Boolean(billingUrl);
+  const canPay = can(org, "manage_billing") && billingReady;
   // With no team yet, the way to one needs no model.
   const noTeam = state === "held" && isRightHand(agent) && can(org, "create_agents") && dir.agents.every(isRightHand);
   const pays = state === "held" && canPay;

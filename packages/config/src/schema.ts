@@ -2274,8 +2274,29 @@ export const envVars = {
   BILLING_HOLD_NEW_WORKSPACES: {
     schema: z.stringbool().default(false),
     description:
-      "New workspaces start on a payment hold: their agents wait until the billing service lifts it. Needs `BILLING_URL`, `BILLING_LINK_SECRET` and `OPERATOR_API_TOKEN`.",
+      "New workspaces start on a payment hold: their agents wait until billing lifts it. With the external billing service it needs `BILLING_URL`, `BILLING_LINK_SECRET` and `OPERATOR_API_TOKEN`; with first-party Pix billing it needs `MERCADOPAGO_ACCESS_TOKEN` and `MERCADOPAGO_WEBHOOK_SECRET`.",
     section: "Operator",
+  },
+  MERCADOPAGO_ACCESS_TOKEN: {
+    schema: z.string().trim().min(1).optional(),
+    description:
+      "Mercado Pago access token used for first-party Pix subscription checkout (docs/adr/9015-mercadopago-pix-subscriptions.md). Never sent to browsers. Unset (default): first-party Pix billing is off.",
+    section: "Operator",
+    secret: true,
+  },
+  MERCADOPAGO_WEBHOOK_SECRET: {
+    schema: z.string().trim().min(8).optional(),
+    description:
+      "Secret of the Mercado Pago webhook that confirms Pix payments. Required with `MERCADOPAGO_ACCESS_TOKEN`: unsigned or wrongly signed payment notices are refused before their status is checked.",
+    section: "Operator",
+    secret: true,
+  },
+  BILLING_LAUNCH_DISCOUNT_ENDS_AT: {
+    schema: z.iso.datetime({ offset: true }).optional(),
+    description:
+      "When the 30% launch discount on first-party Pix subscriptions ends (ISO 8601). Unset (default): plans use their full prices.",
+    section: "Operator",
+    example: "2026-12-22T02:59:59Z",
   },
   AI_ACCOUNT_STAND_IN: {
     schema: z.stringbool().default(false),

@@ -25,6 +25,7 @@ import type {
   AiStatus,
   AppNotification,
   AuthConfig,
+  BillingPlansResponse,
   Channel,
   ChannelCategory,
   ChannelMember,
@@ -48,18 +49,21 @@ import type {
   OpenConsult,
   Organization,
   Person,
+  PixPaymentOrder,
   RosterMember,
   ServerTelemetry,
   ServerUpdate,
   SidebarView,
   SignInOptions,
   StartChoice,
+  SubscriptionPlan,
   ThreadFilters,
   ThreadInfo,
   ThreadPage,
   WaitingList,
   WorkspaceBoot,
   WorkspaceLimits,
+  WorkspaceSubscription,
   YouTubeVideo,
 } from "./types";
 
@@ -218,6 +222,15 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<{ url: string; expiresAt: string }>(`${org(orgId)}/billing-link`, {
           json: { from, returnTo, ...(plan ? { plan } : {}) },
         }),
+      billingPlans: () => request<BillingPlansResponse>("/api/billing/plans"),
+      pixCheckout: (orgId: string, planType: SubscriptionPlan) =>
+        request<PixPaymentOrder>("/api/billing/checkout", { json: { orgId, planType } }),
+      pixOrder: (orderId: string) =>
+        request<{ order: PixPaymentOrder; subscription: WorkspaceSubscription | null }>(
+          `/api/billing/orders/${enc(orderId)}`,
+        ),
+      subscription: (orgId: string) =>
+        request<{ subscription: WorkspaceSubscription | null }>(`/api/billing/subscriptions/${enc(orgId)}`),
       peopleUsageCsvUrl: (orgId, period = {}) => {
         const qs = new URLSearchParams(Object.entries(period).filter((e): e is [string, string] => !!e[1]));
         return `${base}${org(orgId)}/usage/people.csv${qs.size ? `?${qs}` : ""}`;

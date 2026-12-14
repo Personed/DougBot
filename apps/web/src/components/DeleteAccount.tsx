@@ -1,4 +1,5 @@
 import { type DeletionProofInput, useAccountDeletionPlan, useApi, useAuthConfig, useMe } from "@talos/client";
+import { billingEnabled } from "@talos/client/lib/billing";
 import {
   type AccountDeletionLine,
   accountDeletionLines,
@@ -95,7 +96,7 @@ export function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose:
   const lines = data
     ? accountDeletionLines(t, i18n.language, data, {
         cloud: config?.workspaceComputer === true,
-        billing: Boolean(config?.billingUrl),
+        billing: billingEnabled(config),
         notes,
       })
     : [];

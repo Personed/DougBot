@@ -6817,7 +6817,7 @@
       "terms": "Kullanım Koşulları"
     },
     "landing": {
-      "docTitle": "TALOS · Sağ kolun ve yapay zeka ekibi",
+      "docTitle": "TALOS · Forged for autonomy",
       "home": "TALOS ana sayfa",
       "navLabel": "Sayfa bölümleri",
       "nav": {
@@ -6828,7 +6828,8 @@
         "signIn": "Giriş yap",
         "screens": "Ekranlar",
         "connections": "Bağlantılar",
-        "install": "Kur"
+        "install": "Kur",
+        "pricing": "Fiyatlandırma"
       },
       "github": "GitHub'da TALOS (yeni sekmede açılır)",
       "appStore": {
@@ -6843,13 +6844,18 @@
         "jump": "Kendi sunucunuzda çalıştırın"
       },
       "hero": {
-        "eyebrow": "Açık kaynak · Kendi sunucunda ücretsiz",
-        "title": "Sağ kolun, koca bir yapay zeka ekibiyle.",
-        "lead": "Doug senin CEO'n. Operasyonu yürütür ve yönetimden ajansa bir uzman ekibini yönetir. Kendi sunucuna ücretsiz kur ya da ekibimiz şirketinde devreye alsın.",
-        "join": "Şirketimde kurulum istiyorum",
+        "eyebrow": "Obsidian AI çalışma alanı · Kendi kendine barındırılan veya bulut",
+        "title": "Forged for autonomy",
+        "lead": "TALOS, her şirkete özel bir yapay zeka iş gücü sağlar: WhatsApp'e özgü, MCP'e bağlı ve kiracı tarafından izole edilmiş, gerçek yürütme için kalıcı çalışma alanlarıyla.",
+        "join": "Çalışma alanınızı yaratın",
         "compare": "Nasıl çalıştığını gör",
         "install": "Ücretsiz kur",
-        "note": "Ekibimiz devreye alır, yalnızca sana ait bir sunucuda."
+        "note": "Pix ile self-servis başlayın veya kendi sunucunuzda tam kontrole sahip olun.",
+        "status": {
+          "checking": "Servis kontrol ediliyor",
+          "offline": "Hizmete ulaşılamıyor",
+          "online": "Şimdi yaşa"
+        }
       },
       "chat": {
         "label": "Örnek konuşma: Ana kampanyayı ister, Doug işi dağıtır, Rosa görselleri teslim eder ve Mark yayın için onay ister.",
@@ -7141,6 +7147,62 @@
         "docs": "Belgeler",
         "download": "İndir",
         "support": "Destek"
+      },
+      "platform": {
+        "eyebrow": "platformu",
+        "features": {
+          "mcp": {
+            "text": "İşletmenizin hâlihazırda kullandığı araçları birinci sınıf konektörler veya aracı başına kapsamı belirlenmiş herhangi bir uzak MCP sunucusu aracılığıyla bağlayın.",
+            "title": "MCP entegrasyonları"
+          },
+          "teams": {
+            "text": "Uzmanları, onayları ve rutinleri tek bir çalışma alanında koordine ederken katı kiracı sınırları her operasyonu izole eder.",
+            "title": "Çok temsilcili ekipler"
+          },
+          "whatsapp": {
+            "text": "Yerel bir whatsapp köprüsü, her kiracıya kendi kalıcı WhatsApp oturumunu, QR eşleştirmesini ve gelen mesaj yönlendirmesini sağlar.",
+            "title": "WhatsApp ağ geçidi"
+          },
+          "workspaces": {
+            "text": "Aracılar, yeniden başlatmalarda ve dağıtımlarda hayatta kalan dosyaları, ekran görüntülerini ve yürütme yapıtlarını kiracıdan yalıtılmış çalışma alanlarında saklar.",
+            "title": "Kalıcı çalışma alanları"
+          }
+        },
+        "lead": "Her kiracı, temsilcilerin iletişim kurabileceği, araçları bağlayabileceği, iş eserlerini tutabileceği ve ekip olarak hareket edebileceği yalıtılmış bir çalışma yüzeyine sahip olur.",
+        "title": "Sohbet demoları için değil, otonom işlemler için tasarlandı."
+      },
+      "pricing": {
+        "bestValue": "En iyi değer",
+        "cta": "Pix ile başlayın",
+        "eyebrow": "Fiyatlandırma",
+        "launchBadge": "Lansman teklifi: %30 İNDİRİM",
+        "launchUntil": "{{date}}'e kadar ilk 7 gün için",
+        "lead": "Operasyonunuza uygun özerklik penceresini seçin. Fiyatlar çalışma alanı başına Brezilya reali cinsindendir.",
+        "note": "Mercado Pago aracılığıyla güvenli ödeme. Pix ödemesi onaylanır onaylanmaz aktivasyon otomatiktir.",
+        "plans": {
+          "annual": {
+            "name": "Yıllık",
+            "note": "En iyi uzun vadeli değer",
+            "period": "12 aylık özerklik"
+          },
+          "monthly": {
+            "name": "Aylık",
+            "note": "Esnek aylık erişim",
+            "period": "1 aylık özerklik"
+          },
+          "quarterly": {
+            "name": "Üç ayda bir",
+            "note": "Odaklanmış bir çeyrek için",
+            "period": "3 aylık özerklik"
+          },
+          "semi_annual": {
+            "name": "Yarı Yıllık",
+            "note": "Sürekli operasyonlar için",
+            "period": "6 aylık özerklik"
+          }
+        },
+        "save": "Başlatma sırasında {{amount}}'i kaydedin",
+        "title": "Pix ile anında ödenen basit planlar."
       }
     },
     "interests": {
@@ -22482,7 +22544,36 @@
     "noLimit": "Sınırsız",
     "ownBucket": "Kendi depolama alanınızda, bizden bir sınır olmadan",
     "connectors": "Bu ay X",
-    "shareUsed": "{{share}} kullanıldı"
+    "shareUsed": "{{share}} kullanıldı",
+    "pix": {
+      "activeHeading": "Ödeme onaylandı",
+      "activeText": "TALOS aboneliğiniz aktif. Temsilciler artık çalışmaya başlayabilir.",
+      "activeTitle": "Plan etkin",
+      "close": "Kapat",
+      "copied": "Pix kodu kopyalandı",
+      "copy": "Pix kodunu kopyalayın",
+      "copyFailed": "Pix kodu kopyalanamadı",
+      "done": "Bitti",
+      "failed": "Bu Pix ödemesi oluşturulamadı veya onaylanamadı. Birazdan tekrar deneyin.",
+      "lead": "Mercado Pago Pix ödemesi oluşturmak için bir plan seçin. Çalışma alanınız onaylandıktan sonra otomatik olarak etkinleştirilir.",
+      "payTitle": "Pix ile ödeme yapın",
+      "period": {
+        "annual": "12 ay",
+        "monthly": "1 ay",
+        "quarterly": "3 ay",
+        "semi_annual": "6 ay"
+      },
+      "plan": {
+        "annual": "Yıllık",
+        "monthly": "Aylık",
+        "quarterly": "Üç ayda bir",
+        "semi_annual": "Yarı Yıllık"
+      },
+      "qrAlt": "Pix ödemesi QR code",
+      "scanHint": "QR code'i banka uygulamanızla tarayın veya aşağıdaki Pix kodunu kopyalayın.",
+      "title": "Planınızı seçin",
+      "waiting": "Pix onayı bekleniyor…"
+    }
   },
   "agentSide": {
     "label": "Ayrıntılar",

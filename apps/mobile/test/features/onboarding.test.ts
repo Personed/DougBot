@@ -80,18 +80,14 @@ test("the phone's steps are the web's, read from the workspace's data (ADR 0162,
   const base = {
     orgId: "o1",
     standing: undefined,
-    billingUrl: null,
+    billing: false,
     context: "",
     team: 0,
     picked: null,
     funnel: null,
   };
   // agentes.chat Cloud, before the workspace exists: its billing service is there, so the plan step will come.
-  expect(railState({ ...base, orgId: null, billingUrl: "https://billing.example.com" }).steps).toEqual([
-    "name",
-    "team",
-    "plan",
-  ]);
+  expect(railState({ ...base, orgId: null, billing: true }).steps).toEqual(["name", "team", "plan"]);
   // A server of one's own: no plan step, and the team made opens the workspace.
   expect(railState({ ...base, orgId: null }).steps).toEqual(["name", "team"]);
   // Made, with nothing said about what it does (a workspace left on the old "context" step): the company's step.

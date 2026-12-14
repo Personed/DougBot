@@ -6844,7 +6844,7 @@
       "terms": "Nutzungsbedingungen"
     },
     "landing": {
-      "docTitle": "TALOS · Deine rechte Hand, mit einem KI-Team",
+      "docTitle": "TALOS · Forged for autonomy",
       "home": "TALOS Startseite",
       "navLabel": "Abschnitte der Seite",
       "nav": {
@@ -6855,7 +6855,8 @@
         "signIn": "Anmelden",
         "screens": "Ansichten",
         "connections": "Verbindungen",
-        "install": "Installieren"
+        "install": "Installieren",
+        "pricing": "Preise"
       },
       "github": "TALOS auf GitHub (öffnet in einem neuen Tab)",
       "appStore": {
@@ -6870,13 +6871,18 @@
         "jump": "Auf dem eigenen Server betreiben"
       },
       "hero": {
-        "eyebrow": "Open Source · Kostenlos selbst hosten",
-        "title": "Deine rechte Hand, mit einem ganzen KI-Team.",
-        "lead": "Doug ist dein CEO. Er führt den Betrieb und leitet ein Team von Spezialisten, vom Management bis zur Agentur. Kostenlos auf deinem eigenen Server installieren, oder von unserem Team in deinem Unternehmen einführen lassen.",
-        "join": "In meinem Unternehmen einführen",
+        "eyebrow": "Obsidian AI-Arbeitsbereich · Selbsthost oder Cloud",
+        "title": "Forged for autonomy",
+        "lead": "TALOS bietet jedem Unternehmen eine private KI-Belegschaft: WhatsApp-nativ, MCP-verbunden und vom Mandanten isoliert, mit dauerhaften Arbeitsbereichen für die echte Ausführung.",
+        "join": "Erstellen Sie Ihren Arbeitsbereich",
         "compare": "So funktioniert's",
         "install": "Kostenlos installieren",
-        "note": "Von unserem Team eingeführt, auf einem Server nur für dich."
+        "note": "Starten Sie Self-Service mit Pix oder behalten Sie die volle Kontrolle über Ihren eigenen Server.",
+        "status": {
+          "checking": "Kontrolldienst",
+          "offline": "Dienst nicht erreichbar",
+          "online": "Lebe jetzt"
+        }
       },
       "chat": {
         "label": "Beispielgespräch: Ana bittet um die Kampagne, Doug verteilt die Arbeit, Rosa liefert die Grafiken und Mark bittet um Freigabe zum Veröffentlichen.",
@@ -7168,6 +7174,62 @@
         "docs": "Doku",
         "download": "Herunterladen",
         "support": "Hilfe"
+      },
+      "platform": {
+        "eyebrow": "Plattform",
+        "features": {
+          "mcp": {
+            "text": "Verbinden Sie die Tools, die Ihr Unternehmen bereits verwendet, über erstklassige Konnektoren oder einen beliebigen Remote-MCP-Server, je nach Agent.",
+            "title": "MCP-Integrationen"
+          },
+          "teams": {
+            "text": "Koordinieren Sie Spezialisten, Genehmigungen und Routinen in einem Arbeitsbereich, während strenge Mietergrenzen jeden Betrieb isoliert halten.",
+            "title": "Multi-Agenten-Teams"
+          },
+          "whatsapp": {
+            "text": "Eine native Whatsmeow-Bridge bietet jedem Mandanten seine eigene dauerhafte WhatsApp-Sitzung, QR-Pairing und eingehende Nachrichtenweiterleitung.",
+            "title": "WhatsApp-Gateway"
+          },
+          "workspaces": {
+            "text": "Agenten bewahren Dateien, Screenshots und Ausführungsartefakte in mandantenisolierten Arbeitsbereichen auf, die Neustarts und Bereitstellungen überstehen.",
+            "title": "Persistente Arbeitsbereiche"
+          }
+        },
+        "lead": "Jeder Mieter erhält eine isolierte Bedienoberfläche, auf der Agenten kommunizieren, Tools verbinden, Arbeitsartefakte aufbewahren und als Team agieren können.",
+        "title": "Entwickelt für autonome Abläufe, nicht für Chat-Demos."
+      },
+      "pricing": {
+        "bestValue": "Bester Wert",
+        "cta": "Beginnen Sie mit Pix",
+        "eyebrow": "Preise",
+        "launchBadge": "Einführungsangebot: 30 % RABATT",
+        "launchUntil": "für die ersten 7 Tage, bis {{date}}",
+        "lead": "Wählen Sie das Autonomiefenster, das zu Ihrem Betrieb passt. Preise in brasilianischen Reais, pro Arbeitsplatz.",
+        "note": "Sicherer Checkout über Mercado Pago. Die Aktivierung erfolgt automatisch, sobald die Pix-Zahlung genehmigt wurde.",
+        "plans": {
+          "annual": {
+            "name": "Jährlich",
+            "note": "Der beste langfristige Wert",
+            "period": "12 Monate Autonomie"
+          },
+          "monthly": {
+            "name": "Monatlich",
+            "note": "Flexibler monatlicher Zugang",
+            "period": "1 Monat Autonomie"
+          },
+          "quarterly": {
+            "name": "Vierteljährlich",
+            "note": "Für ein fokussiertes Quartal",
+            "period": "3 Monate Autonomie"
+          },
+          "semi_annual": {
+            "name": "Halbjährlich",
+            "note": "Für nachhaltige Einsätze",
+            "period": "6 Monate Autonomie"
+          }
+        },
+        "save": "Speichern Sie {{amount}} beim Start",
+        "title": "Einfache Pläne, sofort bezahlt mit Pix."
       }
     },
     "interests": {
@@ -22551,7 +22613,36 @@
     "noLimit": "Kein Limit",
     "ownBucket": "In deinem eigenen Bucket, ohne Limit von uns",
     "connectors": "X diesen Monat",
-    "shareUsed": "{{share}} verbraucht"
+    "shareUsed": "{{share}} verbraucht",
+    "pix": {
+      "activeHeading": "Zahlung genehmigt",
+      "activeText": "Ihr TALOS-Abonnement ist aktiv. Agenten können jetzt mit der Arbeit beginnen.",
+      "activeTitle": "Planen Sie aktiv",
+      "close": "Schließen",
+      "copied": "Pix-Code kopiert",
+      "copy": "Kopieren Sie den Pix-Code",
+      "copyFailed": "Der Pix-Code konnte nicht kopiert werden",
+      "done": "Fertig",
+      "failed": "Diese Pix-Zahlung konnte nicht erstellt oder bestätigt werden. Versuchen Sie es gleich noch einmal.",
+      "lead": "Wählen Sie einen Plan, um eine Mercado Pago Pix-Zahlung zu generieren. Ihr Arbeitsbereich wird nach der Genehmigung automatisch aktiviert.",
+      "payTitle": "Bezahlen Sie mit Pix",
+      "period": {
+        "annual": "12 Monate",
+        "monthly": "1 Monat",
+        "quarterly": "3 Monate",
+        "semi_annual": "6 Monate"
+      },
+      "plan": {
+        "annual": "Jährlich",
+        "monthly": "Monatlich",
+        "quarterly": "Vierteljährlich",
+        "semi_annual": "Halbjährlich"
+      },
+      "qrAlt": "Pix Zahlung QR code",
+      "scanHint": "Scannen Sie den QR code mit Ihrer Bank-App oder kopieren Sie den Pix-Code unten.",
+      "title": "Wählen Sie Ihren Plan",
+      "waiting": "Warten auf Pix-Bestätigung…"
+    }
   },
   "agentSide": {
     "label": "Details",

@@ -56,6 +56,7 @@ import { createEmbeddedApprovalPortal } from "@talos/engine/approval-portal-embe
 import { portalHere } from "@talos/engine/approval-portal-tasks";
 import { setPortalCardFiles, surfaceRoomFiles } from "@talos/engine/artifacts";
 import { annotateTwinLoop, chainEveryBackfill, createWebhookCheckpointSink } from "@talos/engine/audit-chain";
+import { pixBillingConfigured } from "@talos/engine/billing-pix";
 import { enableAccountStandIns } from "@talos/engine/brains/select";
 import { enableCaches, shareCacheInvalidations } from "@talos/engine/cache";
 import { activeRunCount, drainLocalRuns, holdRunsForRestart } from "@talos/engine/cancel";
@@ -896,6 +897,7 @@ async function boot(
       : {}),
     outbox,
     holdLong: () => restartHold?.held() ?? false,
+    billingSubscriptions: pixBillingConfigured(config),
     builtInDatabase: !database.client,
     companyRequestsRetentionDays: config.COMPANY_REQUESTS_RETENTION_DAYS,
     carry: carryDepsOf({

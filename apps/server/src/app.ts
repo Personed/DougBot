@@ -115,6 +115,7 @@ import { whatsappRoutes } from "./routes/app/whatsapp";
 import { wikiRoutes } from "./routes/app/wiki";
 import { workspaceRoutes } from "./routes/app/workspace";
 import { xRepliesRoutes } from "./routes/app/x-replies";
+import { billingPixRoutes } from "./routes/billing-pix";
 import { composioRelayRoutes } from "./routes/composio-relay";
 import {
   createDesktopReleases,
@@ -278,6 +279,7 @@ export function createApp(options: AppOptions) {
     registerInstance(api, deps, version, sourceOffer?.url);
     registerServerLatest(api, deps, { fetch: deps.extras?.updateFetch });
     registerFeedbackFiles(api, deps);
+    api.route("/billing", billingPixRoutes(deps));
     registerFeedbackInbox(api, deps);
     api.use("/app/organizations/:orgId/agents/:agentId/:part", agentDetailsGate(deps));
     api.use("/app/organizations/:orgId/*", readOnlyWhileDeleting(deps));

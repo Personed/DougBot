@@ -65,6 +65,7 @@ import {
   whatsappDeps,
 } from "./app/context";
 import { WHATSAPP_NEW_CHATS_PER_NUMBER } from "./app/whatsapp";
+import { handleMercadoPagoWebhook } from "./billing-pix";
 
 /** A call's transcript: up to 400 lines of 2,000 characters, with room for the JSON around them. */
 const PHONE_REPORT_MAX = 1024 * 1024;
@@ -181,6 +182,8 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
     // A Frame.io event's comment or file is read through the workspace's Frame.io connection before routines run.
     connectors: routineConnectorDeps(deps),
   };
+  api.post("/webhooks/mercadopago", async (c) => handleMercadoPagoWebhook(deps, c.req.raw));
+
   api.post("/webhooks/google/gmail", async (c) => {
     if (!deps.config.CONNECTOR_GOOGLE_PUBSUB_TOPIC) return c.json({ error: "not found" }, 404);
     const verified = await verifyGooglePubSubJwt(c.req.header("authorization"), {

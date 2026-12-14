@@ -1,5 +1,6 @@
 import { ApiError, useAccountDeletionPlan, useApi, useAuthConfig, useMe } from "@talos/client";
 import { formatTimeLeft } from "@talos/client/lib/actions";
+import { billingEnabled } from "@talos/client/lib/billing";
 import {
   type AccountDeletionLine,
   accountDeletionLines,
@@ -93,7 +94,7 @@ export function DeleteAccountScreen({ onClose }: { onClose?: () => void } = {}) 
   const lines = plan.data
     ? accountDeletionLines(t, i18n.language, plan.data, {
         cloud: config?.workspaceComputer === true,
-        billing: Boolean(config?.billingUrl),
+        billing: billingEnabled(config),
         notes,
       })
     : [];

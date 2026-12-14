@@ -1,10 +1,18 @@
-import { useDesktopLatest } from "@talos/client";
+import { type BillingPlanPrice, type BillingPlansResponse, useDesktopLatest } from "@talos/client";
 import { downloadHref } from "@talos/client/lib/machines";
 import { PHONE_STORES } from "@talos/client/lib/phone-stores";
 import { DOCS_SITE, MAUSBOT_SITE } from "@talos/i18n/docs";
 import { Avatar, BotFace, Button, Icon, Logo, ProviderLogo, type TALOSNome, type TALOSOpcoes } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { CommandBlock } from "@/components/machine-bits";
@@ -154,9 +162,9 @@ const ORBIT: TALOSNome[] = ["rosa", "sony", "mark", "chess", "kiara", "junin"];
 /**
  * The public landing of `/empresas` (ADR doug-0033): what the team does that a chat of bots doesn't, the app's real
  * screens, the team that comes with it, the connections, how TALOS differs from cloud bot services, how to install it
- * for free (the open-source code on GitHub, a server's one-line install and the desktop apps), and the list for an
- * implementation by the TALOS team (`form`, one email field): TALOS is installed in each company by the team, not
- * sold as a cloud subscription. Always on the identity's dark stage, in glass: the Doug's icon comes in over the hero and scrolls away
+ * for free (the open-source code on GitHub, a server's one-line install and the desktop apps), and the Pix subscription
+ * plans a self-service workspace buys here. Always on the identity's dark stage, in glass: the Doug's icon comes in
+ * over the hero and scrolls away
  * with it (the bar keeps its own mark), a field of shards swirls around the pointer, a window the scroll brings
  * level, a sentence that lights up word by word, a camera that travels between four scenes, the team sliding by, and
  * pieces that come in as they reach the screen. Every piece that moves by itself stops with less motion. The window,
@@ -165,7 +173,15 @@ const ORBIT: TALOSNome[] = ["rosa", "sony", "mark", "chess", "kiara", "junin"];
 /** Where the waiting list stands on this visit: the field, the address just sent, or the address just confirmed. */
 export type JoinState = "open" | "joined" | "confirmed";
 
-export function CompaniesLanding({ form, join }: { form: ReactNode; join: JoinState }) {
+export function CompaniesLanding({
+  form,
+  join,
+  selfService = false,
+}: {
+  form: ReactNode;
+  join: JoinState;
+  selfService?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const inPt = i18n.language?.toLowerCase().startsWith("pt");
   const page = useRef<HTMLDivElement>(null);
@@ -177,46 +193,74 @@ export function CompaniesLanding({ form, join }: { form: ReactNode; join: JoinSt
       <main>
         <Hero />
         <Activity />
+        <Platform />
         <Screens />
         <Manifesto />
         <WhyStage />
         <Crew />
         <Connections />
+        <Pricing />
         <Compare />
         <GetStarted />
-        <Steps />
+        {!selfService && <Steps />}
 
-        <section className="cl-section cl-join" id="lista" aria-labelledby="cl-join">
+        <section className="cl-section cl-join" id={selfService ? "comecar" : "lista"} aria-labelledby="cl-join">
           <div className="cl-join__aura" aria-hidden="true" />
           <div className="cl-join__text" data-reveal>
             <DougLogo className="cl-join__doug" face={join === "open" ? "normal" : "happy"} intro={false} />
-            <SectionHead
-              id="cl-join"
-              eyebrow={t("companies.landing.join.eyebrow")}
-              title={
-                join === "joined"
-                  ? t("companies.landing.join.doneTitle")
-                  : join === "confirmed"
-                    ? t("companies.landing.join.confirmedTitle")
-                    : t("companies.landing.join.title")
-              }
-              lead={
-                join === "joined"
-                  ? t("companies.landing.join.doneLead")
-                  : join === "confirmed"
-                    ? t("companies.landing.join.confirmedLead")
-                    : t("companies.landing.join.lead")
-              }
-            />
-            {form && <JoinCard>{form}</JoinCard>}
-            <ul className="cl-join__points">
-              {(["one", "two", "three"] as const).map((k) => (
-                <li key={k}>
-                  <Icon name="check" size={16} />
-                  {t(`companies.landing.join.points.${k}` as never)}
-                </li>
-              ))}
-            </ul>
+            {selfService ? (
+              <>
+                <SectionHead
+                  id="cl-join"
+                  eyebrow={t("companies.landing.pricing.eyebrow" as never)}
+                  title={t("companies.landing.hero.title")}
+                  lead={t("companies.landing.pricing.lead" as never)}
+                />
+                <div className="cl-join__cta">
+                  <Button asChild variant="primary" size="lg">
+                    <Link to="/signup">{t("companies.landing.hero.join")}</Link>
+                  </Button>
+                </div>
+                <ul className="cl-join__points">
+                  {(["whatsapp", "mcp", "workspaces", "teams"] as const).map((k) => (
+                    <li key={k}>
+                      <Icon name="check" size={16} />
+                      {t(`companies.landing.platform.features.${k}.title` as never)}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <>
+                <SectionHead
+                  id="cl-join"
+                  eyebrow={t("companies.landing.join.eyebrow")}
+                  title={
+                    join === "joined"
+                      ? t("companies.landing.join.doneTitle")
+                      : join === "confirmed"
+                        ? t("companies.landing.join.confirmedTitle")
+                        : t("companies.landing.join.title")
+                  }
+                  lead={
+                    join === "joined"
+                      ? t("companies.landing.join.doneLead")
+                      : join === "confirmed"
+                        ? t("companies.landing.join.confirmedLead")
+                        : t("companies.landing.join.lead")
+                  }
+                />
+                {form && <JoinCard>{form}</JoinCard>}
+                <ul className="cl-join__points">
+                  {(["one", "two", "three"] as const).map((k) => (
+                    <li key={k}>
+                      <Icon name="check" size={16} />
+                      {t(`companies.landing.join.points.${k}` as never)}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             <span className="cl-join__team" aria-hidden="true">
               {TEAM.map((b, i) => (
                 <span key={b} className="cl-join__face" style={{ "--beat": `${-i * 0.45}s` } as CSSProperties}>
@@ -287,6 +331,7 @@ function Bar() {
           <a href="#telas">{t("companies.landing.nav.screens")}</a>
           <a href="#time">{t("companies.landing.nav.team")}</a>
           <a href="#conexoes">{t("companies.landing.nav.connections")}</a>
+          <a href="#precos">{t("companies.landing.nav.pricing")}</a>
           <a href="#instalar">{t("companies.landing.nav.install")}</a>
         </nav>
         <span className="cl-bar__end">
@@ -303,7 +348,7 @@ function Bar() {
             <Link to="/login">{t("companies.landing.nav.signIn")}</Link>
           </Button>
           <Button asChild size="sm" variant="primary" className="cl-bar__join">
-            <a href="#lista">{t("companies.landing.nav.join")}</a>
+            <Link to="/signup">{t("companies.landing.hero.join")}</Link>
           </Button>
         </span>
       </div>
@@ -374,6 +419,7 @@ function Hero() {
         <p className="cl-eyebrow cl-rise" style={{ "--d": 0 } as CSSProperties}>
           <span className="cl-dot" aria-hidden="true" />
           {t("companies.landing.hero.eyebrow")}
+          <LiveStatus />
         </p>
         <h1 className="cl-title cl-rise" style={{ "--d": 1 } as CSSProperties}>
           {t("companies.landing.hero.title")}
@@ -383,7 +429,7 @@ function Hero() {
         </p>
         <div className="cl-ctas cl-rise" style={{ "--d": 3 } as CSSProperties}>
           <Button asChild variant="primary" size="lg">
-            <a href="#lista">{t("companies.landing.hero.join")}</a>
+            <Link to="/signup">{t("companies.landing.hero.join")}</Link>
           </Button>
           <a
             className="cl-ghost cl-glass"
@@ -766,6 +812,177 @@ function Connections() {
           ))}
         </ul>
       </div>
+    </section>
+  );
+}
+
+/** The live service badge in the hero, a small proof rather than decoration: the public API answering now. */
+function LiveStatus() {
+  const { t } = useTranslation();
+  const [state, setState] = useState<"checking" | "online" | "offline">("checking");
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/health", { cache: "no-store" })
+      .then((res) => {
+        if (alive) setState(res.ok ? "online" : "offline");
+      })
+      .catch(() => {
+        if (alive) setState("offline");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return (
+    <span className="cl-live" data-state={state}>
+      <span className="cl-live__dot" aria-hidden="true" />
+      {t(`companies.landing.hero.status.${state}` as never)}
+    </span>
+  );
+}
+
+const PLATFORM_FEATURES = [
+  { key: "whatsapp", icon: "message" },
+  { key: "mcp", icon: "plug" },
+  { key: "workspaces", icon: "folder" },
+  { key: "teams", icon: "agent" },
+] as const;
+
+/** The platform's four product capabilities, ahead of the app tour: what a tenant actually gets. */
+function Platform() {
+  const { t } = useTranslation();
+  return (
+    <section className="cl-section" id="plataforma" aria-labelledby="cl-platform">
+      <SectionHead
+        id="cl-platform"
+        eyebrow={t("companies.landing.platform.eyebrow" as never)}
+        title={t("companies.landing.platform.title" as never)}
+        lead={t("companies.landing.platform.lead" as never)}
+      />
+      <ul className="cl-platform">
+        {PLATFORM_FEATURES.map((feature, i) => (
+          <li
+            key={feature.key}
+            className="cl-platform__card cl-glass"
+            data-reveal
+            style={{ "--d": i } as CSSProperties}
+          >
+            <span className="cl-platform__icon">
+              <Icon name={feature.icon} size={20} />
+            </span>
+            <h3>{t(`companies.landing.platform.features.${feature.key}.title` as never)}</h3>
+            <p>{t(`companies.landing.platform.features.${feature.key}.text` as never)}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const PLAN_ORDER = ["monthly", "quarterly", "semi_annual", "annual"] as const;
+const FALLBACK_PLANS: BillingPlanPrice[] = PLAN_ORDER.map((planType) => {
+  const baseAmountCents = { monthly: 1500, quarterly: 3800, semi_annual: 6800, annual: 11800 }[planType];
+  const amountCents = baseAmountCents;
+  return {
+    planType,
+    months: { monthly: 1, quarterly: 3, semi_annual: 6, annual: 12 }[planType],
+    amountCents,
+    baseAmountCents,
+    savingsCents: 0,
+    discounted: false,
+    bestValue: planType === "annual",
+    currency: "BRL",
+    launchDiscountPercent: 30,
+  };
+});
+
+function useBillingPlans() {
+  const [data, setData] = useState<BillingPlansResponse | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/billing/plans", { cache: "no-store" })
+      .then(async (res) => (res.ok ? ((await res.json()) as BillingPlansResponse) : null))
+      .then((plans) => {
+        if (alive) setData(plans);
+      })
+      .catch(() => {
+        if (alive) setData(null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return data;
+}
+
+/** Self-service pricing in BRL: the server's launch window decides whether the 30% discount is live. */
+function Pricing() {
+  const { t, i18n } = useTranslation();
+  const data = useBillingPlans();
+  const plans = data?.plans.length ? [...data.plans] : FALLBACK_PLANS;
+  plans.sort((a, b) => PLAN_ORDER.indexOf(a.planType) - PLAN_ORDER.indexOf(b.planType));
+  const discounted = plans.some((plan) => plan.discounted);
+  const money = new Intl.NumberFormat(i18n.language, { style: "currency", currency: "BRL" });
+  const format = (cents: number) => money.format(cents / 100);
+  const launchUntil = data?.launchDiscountEndsAt ? new Date(data.launchDiscountEndsAt) : null;
+
+  return (
+    <section className="cl-section cl-pricing" id="precos" aria-labelledby="cl-pricing">
+      <SectionHead
+        id="cl-pricing"
+        eyebrow={t("companies.landing.pricing.eyebrow" as never)}
+        title={t("companies.landing.pricing.title" as never)}
+        lead={t("companies.landing.pricing.lead" as never)}
+      />
+      {discounted && (
+        <div className="cl-launch cl-glass">
+          <Icon name="bolt" size={18} />
+          <span>
+            <strong>{t("companies.landing.pricing.launchBadge" as never)}</strong>
+            {launchUntil && (
+              <small>
+                {t("companies.landing.pricing.launchUntil" as never, {
+                  date: new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long" }).format(launchUntil),
+                })}
+              </small>
+            )}
+          </span>
+        </div>
+      )}
+      <ul className="cl-pricegrid">
+        {plans.map((plan, i) => (
+          <li
+            key={plan.planType}
+            className={`cl-pricecard cl-glass ${plan.bestValue ? "cl-pricecard--best cl-glass--thick" : ""}`}
+            data-reveal
+            style={{ "--d": i } as CSSProperties}
+          >
+            {plan.bestValue && (
+              <span className="cl-pricecard__best">{t("companies.landing.pricing.bestValue" as never)}</span>
+            )}
+            <span className="cl-pricecard__plan">
+              {t(`companies.landing.pricing.plans.${plan.planType}.name` as never)}
+            </span>
+            <span className="cl-pricecard__period">
+              {t(`companies.landing.pricing.plans.${plan.planType}.period` as never)}
+            </span>
+            {plan.discounted && <del className="cl-pricecard__old">{format(plan.baseAmountCents)}</del>}
+            <strong className="cl-pricecard__price">{format(plan.amountCents)}</strong>
+            <span className="cl-pricecard__save">
+              {plan.discounted
+                ? t("companies.landing.pricing.save" as never, { amount: format(plan.savingsCents) })
+                : t(`companies.landing.pricing.plans.${plan.planType}.note` as never)}
+            </span>
+            <Button asChild variant={plan.bestValue ? "primary" : "default"} className="cl-pricecard__cta">
+              <Link to="/signup">{t("companies.landing.pricing.cta" as never)}</Link>
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <p className="cl-note cl-pricing__note" data-reveal>
+        <Icon name="lock" size={16} />
+        {t("companies.landing.pricing.note" as never)}
+      </p>
     </section>
   );
 }

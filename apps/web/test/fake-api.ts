@@ -2497,6 +2497,55 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (state.billingLinkError) throw state.billingLinkError;
         return { url: `https://billing.example.com/link?t=${from}`, expiresAt: NOW.toISOString() };
       },
+      billingPlans: async () => ({
+        enabled: true,
+        launchDiscountPercent: 30,
+        launchDiscountEndsAt: null,
+        plans: (["monthly", "quarterly", "semi_annual", "annual"] as const).map((planType) => {
+          const baseAmountCents = { monthly: 1500, quarterly: 3800, semi_annual: 6800, annual: 11800 }[planType];
+          const amountCents = Math.round(baseAmountCents * 0.7);
+          return {
+            planType,
+            months: { monthly: 1, quarterly: 3, semi_annual: 6, annual: 12 }[planType],
+            amountCents,
+            baseAmountCents,
+            savingsCents: baseAmountCents - amountCents,
+            discounted: true,
+            bestValue: planType === "annual",
+            currency: "BRL" as const,
+            launchDiscountPercent: 30,
+          };
+        }),
+      }),
+      pixCheckout: async (orgId, planType) => {
+        log("orgs.pixCheckout", orgId, planType);
+        return {
+          orderId: id("pix"),
+          orgId,
+          planType,
+          amountCents: 1050,
+          currency: "BRL" as const,
+          status: "pending" as const,
+          qrCodeText: "000201pix-copy-paste",
+          qrCodeBase64: "cGl4LWltYWdl",
+          createdAt: NOW.toISOString(),
+        };
+      },
+      pixOrder: async (orderId) => ({
+        order: {
+          orderId,
+          orgId: state.me?.organizations[0]?.id ?? "org",
+          planType: "monthly" as const,
+          amountCents: 1050,
+          currency: "BRL" as const,
+          status: "pending" as const,
+          qrCodeText: "000201pix-copy-paste",
+          qrCodeBase64: "cGl4LWltYWdl",
+          createdAt: NOW.toISOString(),
+        },
+        subscription: null,
+      }),
+      subscription: async () => ({ subscription: null }),
       limits: async () =>
         state.limits ?? {
           members: { used: state.members.length, limit: null },

@@ -11,6 +11,7 @@ import {
   useInviteMany,
   useTeamTemplates,
 } from "@talos/client";
+import { billingEnabled } from "@talos/client/lib/billing";
 import { errorCode } from "@talos/client/lib/errors";
 import { settingUp } from "@talos/client/lib/guards";
 import { sendingNews } from "@talos/client/lib/join-requests";
@@ -149,7 +150,7 @@ export function OnboardingFlow({ onLeave, another }: { onLeave?: () => void; ano
   const rail = railState({
     orgId,
     standing: mine?.standing,
-    billingUrl: authConfig?.billingUrl,
+    billing: billingEnabled(authConfig),
     context,
     team: team.length,
     picked: null,

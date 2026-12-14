@@ -11,4 +11,4 @@ import type { Widen } from "./widen";
  */
 export const en = mergeLocaleTrees(enBoot, enRest);
 
-export type Translations = Widen<typeof en>;
+export type Translations = Widen<typeof enBoot & typeof enRest>;

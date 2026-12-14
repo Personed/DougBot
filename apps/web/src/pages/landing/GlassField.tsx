@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { prefersLessMotion } from "./motion";
 
-/** The bots' colors (IDENTIDADE.md §6), never the Doug's green: the field is theirs. */
-const TONES = ["236, 72, 153", "34, 211, 238", "167, 139, 250", "251, 146, 60", "96, 165, 250", "240, 245, 255"];
+/** Metallic bronze and cold neutral glass: the hero's only decorative palette. */
+const TONES = ["245, 158, 11", "217, 119, 6", "251, 191, 36", "180, 120, 60", "120, 80, 40", "240, 245, 255"];
 
 interface Shard {
   x: number;

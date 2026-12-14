@@ -1,5 +1,6 @@
 import type { AuthConfig, OrgSummary } from "@talos/client";
 import { showsAbout } from "@talos/client/lib/about";
+import { billingEnabled } from "@talos/client/lib/billing";
 import { canOpenGovernance } from "@talos/client/lib/governance";
 import { can } from "@talos/client/lib/permissions";
 import { personalSettingsShort } from "@talos/client/lib/personal-view";
@@ -83,7 +84,7 @@ export const SETTINGS_SECTIONS: {
   // manages them, money and the workspace's report only for who has `view_usage`.
   { id: "usage", icon: "wallet", allowed: () => true },
   // Only where a billing service runs (ADR 0079), for who may open it.
-  { id: "billing", icon: "coin", allowed: (o, server) => !!server?.billingUrl && can(o, "manage_billing") },
+  { id: "billing", icon: "coin", allowed: (o, server) => billingEnabled(server) && can(o, "manage_billing") },
   { id: "connectors", icon: "plug", allowed: () => true },
   // Integration apps (ADR 0251): a tab of Connectors, for who manages connectors.
   { id: "integrations", icon: "bolt", allowed: (o) => can(o, "manage_connectors") },

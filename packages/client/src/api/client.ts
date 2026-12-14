@@ -171,6 +171,7 @@ import type {
   AuthConfig,
   BatchInviteResult,
   BillingFrom,
+  BillingPlansResponse,
   BlockedPerson,
   BlockPipelineApproveInput,
   BlockPipelineApproveResult,
@@ -413,6 +414,7 @@ import type {
   PhoneEngine,
   PhoneLine,
   PhoneSignIn,
+  PixPaymentOrder,
   PlanServes,
   Poll,
   PortalArchivedItem,
@@ -521,6 +523,7 @@ import type {
   StorageMigration,
   StorageSave,
   StorageTestResult,
+  SubscriptionPlan,
   SuggestedAi,
   TaskManagerView,
   TaskOutput,
@@ -572,6 +575,7 @@ import type {
   WorkspaceLimits,
   WorkspaceMode,
   WorkspacePauseInput,
+  WorkspaceSubscription,
   XcodeFixView,
   XReplies,
   YouTubeVideo,
@@ -1259,6 +1263,14 @@ export interface ApiClient {
       returnTo?: string,
       plan?: string,
     ): Promise<{ url: string; expiresAt: string }>;
+    /** Public first-party Pix plan prices; disabled when this server has no Mercado Pago billing. */
+    billingPlans(): Promise<BillingPlansResponse>;
+    /** Starts a Pix checkout for this workspace (owners and admins). */
+    pixCheckout(orgId: string, planType: SubscriptionPlan): Promise<PixPaymentOrder>;
+    /** A Pix order and the workspace's current subscription, for checkout polling. */
+    pixOrder(orderId: string): Promise<{ order: PixPaymentOrder; subscription: WorkspaceSubscription | null }>;
+    /** The workspace's current subscription (owners and admins). */
+    subscription(orgId: string): Promise<{ subscription: WorkspaceSubscription | null }>;
     /** People, files and today's uploads against the workspace's limits (any member; ADR 0079). */
     limits(orgId: string): Promise<WorkspaceLimits>;
     members(orgId: string): Promise<Member[]>;

@@ -1,4 +1,5 @@
 import { useAuthConfig, useWorkspaceLimits } from "@talos/client";
+import { billingEnabled } from "@talos/client/lib/billing";
 import { membersFull, membersFullText, membersFullWhoPhone } from "@talos/client/lib/limits";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
@@ -13,7 +14,7 @@ export function MembersFullNote() {
   const { orgId } = useOrg();
   const limits = useWorkspaceLimits(orgId).data;
   const full = membersFull(limits);
-  const billingService = Boolean(useAuthConfig().data?.billingUrl);
+  const billingService = billingEnabled(useAuthConfig().data);
   if (!full) return null;
   return (
     <GroupedFooter>{`${membersFullText(t, full.members, full.limit)} ${membersFullWhoPhone(t, limits, billingService)}`}</GroupedFooter>

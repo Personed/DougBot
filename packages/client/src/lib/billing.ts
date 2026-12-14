@@ -1,4 +1,8 @@
-import type { OrgStanding } from "../api/types";
+import type { AuthConfig, OrgStanding } from "../api/types";
+
+/** Whether this installation exposes any billing path to a workspace: external links, or first-party Pix. */
+export const billingEnabled = (config: Pick<AuthConfig, "billingUrl" | "billingProvider"> | null | undefined) =>
+  Boolean(config?.billingUrl || config?.billingProvider === "mercadopago");
 
 /** Mirror of the server's billing holds (`packages/engine/src/standing.ts`, ADR 0079). */
 export const BILLING_HOLDS = ["payment", "unpaid", "ended"] as const;

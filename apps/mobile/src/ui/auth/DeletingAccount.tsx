@@ -1,4 +1,5 @@
 import { useAuthConfig, useClosingMe, useRestoreAccount } from "@talos/client";
+import { billingEnabled } from "@talos/client/lib/billing";
 import { accountDeletingText } from "@talos/client/lib/deletion";
 import { errorText, sessionEnded } from "@talos/client/lib/errors";
 import { useState } from "react";
@@ -23,7 +24,7 @@ export function DeletingAccount({ dueAt }: { dueAt: string | null }) {
   const restore = useRestoreAccount();
   // Until the session gate takes this screen away: signing out can wait on a server that doesn't answer.
   const [leaving, setLeaving] = useState(false);
-  const billing = Boolean(useAuthConfig().data?.billingUrl);
+  const billing = billingEnabled(useAuthConfig().data);
   useClosingMe();
   const due = !!dueAt && Date.parse(dueAt) > Date.now();
   return (

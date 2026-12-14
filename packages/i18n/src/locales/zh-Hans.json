@@ -6582,7 +6582,7 @@
       "terms": "使用条款"
     },
     "landing": {
-      "docTitle": "TALOS · 你的得力助手，带着一支 AI 团队",
+      "docTitle": "TALOS · Forged for autonomy",
       "home": "TALOS 首页",
       "navLabel": "页面板块",
       "nav": {
@@ -6593,7 +6593,8 @@
         "signIn": "登录",
         "screens": "界面",
         "connections": "连接",
-        "install": "安装"
+        "install": "安装",
+        "pricing": "定价"
       },
       "github": "GitHub 上的 TALOS（在新标签页中打开）",
       "appStore": {
@@ -6608,13 +6609,18 @@
         "jump": "在自己的服务器上运行"
       },
       "hero": {
-        "eyebrow": "开源 · 免费自托管",
-        "title": "你的得力助手，带着一整支 AI 团队。",
-        "lead": "Doug 是你的 CEO。他打理运营，带领一支专家团队，从管理到营销机构。你可以免费安装在自己的服务器上，也可以让我们的团队为你的公司实施部署。",
-        "join": "为我的公司实施",
+        "eyebrow": "Obsidian AI 工作空间 · 自托管或云",
+        "title": "Forged for autonomy",
+        "lead": "TALOS 为每家公司提供私人 AI 劳动力：WhatsApp 原生、MCP 连接并由租户隔离，并具有用于实际执行的持久工作空间。",
+        "join": "创建您的工作空间",
         "compare": "看看如何运作",
         "install": "免费安装",
-        "note": "由我们的团队实施，部署在只属于你的服务器上。"
+        "note": "使用 Pix 启动自助服务，或完全控制您自己的服务器。",
+        "status": {
+          "checking": "托运服务",
+          "offline": "服务不可达",
+          "online": "现在住"
+        }
       },
       "chat": {
         "label": "对话示例：Ana 要一套活动方案，Doug 分配工作，Rosa 交付设计，Mark 请求批准发布。",
@@ -6906,6 +6912,62 @@
         "docs": "文档",
         "download": "下载",
         "support": "支持"
+      },
+      "platform": {
+        "eyebrow": "平台",
+        "features": {
+          "mcp": {
+            "text": "通过一流的连接器或任何远程 MCP 服务器（按代理范围）连接您的企业已使用的工具。",
+            "title": "MCP 集成"
+          },
+          "teams": {
+            "text": "在一个工作空间内协调专家、审批和日常事务，同时严格的租户边界使每项操作保持隔离。",
+            "title": "多代理团队"
+          },
+          "whatsapp": {
+            "text": "原生的 Whatsmeow 桥为每个租户提供了自己的持久 WhatsApp 会话、QR 配对和入站消息路由。",
+            "title": "WhatsApp网关"
+          },
+          "workspaces": {
+            "text": "代理将文件、屏幕截图和执行工件保存在租户隔离的工作区中，并在重新启动和部署后仍然存在。",
+            "title": "持久工作区"
+          }
+        },
+        "lead": "每个租户都有一个独立的操作界面，代理可以在其中进行通信、连接工具、保留工作工件并作为一个团队进行操作。",
+        "title": "专为自主操作而不是聊天演示而构建。"
+      },
+      "pricing": {
+        "bestValue": "最超值",
+        "cta": "从Pix开始",
+        "eyebrow": "定价",
+        "launchBadge": "首发优惠：30% 折扣",
+        "launchUntil": "前 7 天，直到 {{date}}",
+        "lead": "选择适合您操作的自治窗口。每个工作空间的价格以巴西雷亚尔为单位。",
+        "note": "通过 Mercado Pago 安全结帐。一旦 Pix 付款获得批准，就会自动激活。",
+        "plans": {
+          "annual": {
+            "name": "年度",
+            "note": "最佳长期价值",
+            "period": "12个月的自主权"
+          },
+          "monthly": {
+            "name": "每月",
+            "note": "灵活的每月访问权限",
+            "period": "1个月的自主权"
+          },
+          "quarterly": {
+            "name": "季刊",
+            "note": "对于一个重点关注的季度",
+            "period": "3个月的自主权"
+          },
+          "semi_annual": {
+            "name": "半年度",
+            "note": "为了持续运营",
+            "period": "6个月的自主权"
+          }
+        },
+        "save": "启动时保存 {{amount}}",
+        "title": "简单的计划，使用 Pix 立即支付。"
       }
     },
     "interests": {
@@ -22036,7 +22098,36 @@
     "noLimit": "无限制",
     "ownBucket": "在你自己的存储桶上，我们不设限制",
     "connectors": "本月 X",
-    "shareUsed": "已用 {{share}}"
+    "shareUsed": "已用 {{share}}",
+    "pix": {
+      "activeHeading": "付款已批准",
+      "activeText": "您的 TALOS 订阅已激活。代理商现在可以开始工作了。",
+      "activeTitle": "计划活跃",
+      "close": "关闭",
+      "copied": "Pix 代码已复制",
+      "copy": "复制Pix代码",
+      "copyFailed": "无法复制 Pix 代码",
+      "done": "完成",
+      "failed": "无法创建或确认此 Pix 付款。稍后再试一次。",
+      "lead": "选择一个计划来生成 Mercado Pago Pix 付款。您的工作区将在批准后自动激活。",
+      "payTitle": "使用Pix支付",
+      "period": {
+        "annual": "12个月",
+        "monthly": "1个月",
+        "quarterly": "3个月",
+        "semi_annual": "6个月"
+      },
+      "plan": {
+        "annual": "年度",
+        "monthly": "每月",
+        "quarterly": "季刊",
+        "semi_annual": "半年度"
+      },
+      "qrAlt": "Pix 支付 QR code",
+      "scanHint": "使用您的银行应用程序扫描 QR code，或复制下面的 Pix 代码。",
+      "title": "选择您的计划",
+      "waiting": "等待 Pix 确认..."
+    }
   },
   "agentSide": {
     "label": "详情",

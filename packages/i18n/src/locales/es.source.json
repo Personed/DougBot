@@ -16988,7 +16988,7 @@
     "value": "Terms of Use"
   },
   "companies.landing.docTitle": {
-    "value": "TALOS · Your right hand, with an AI team"
+    "value": "TALOS · Forged for autonomy"
   },
   "companies.landing.home": {
     "value": "TALOS home"
@@ -17045,16 +17045,16 @@
     "value": "Run it on your own server"
   },
   "companies.landing.hero.eyebrow": {
-    "value": "Open source · Self-host free"
+    "value": "Obsidian AI workspace · Self-host or cloud"
   },
   "companies.landing.hero.title": {
-    "value": "Your right hand, with a whole AI team."
+    "value": "Forged for autonomy"
   },
   "companies.landing.hero.lead": {
-    "value": "Doug is your CEO. He runs the operation and leads a team of specialists, from management to the agency. Install it free on your own server, or have our team implement it in your company."
+    "value": "TALOS gives every company a private AI workforce: WhatsApp-native, MCP-connected and isolated by tenant, with persistent workspaces for real execution."
   },
   "companies.landing.hero.join": {
-    "value": "Implement it in my company"
+    "value": "Create your workspace"
   },
   "companies.landing.hero.compare": {
     "value": "See how it works"
@@ -17063,7 +17063,7 @@
     "value": "Install free"
   },
   "companies.landing.hero.note": {
-    "value": "Implemented by our team, on a server that is yours alone."
+    "value": "Start self-service with Pix, or keep full control on your own server."
   },
   "companies.landing.chat.label": {
     "value": "Example conversation: Ana asks for the campaign, Doug splits the work, Rosa delivers the artwork and Mark asks for approval to publish."
@@ -69260,5 +69260,182 @@
   },
   "agentPage.work.remoteSandbox": {
     "value": "Run commands and code in a temporary environment (no computer needed)."
+  },
+  "billing.pix.activeHeading": {
+    "value": "Payment approved"
+  },
+  "billing.pix.activeText": {
+    "value": "Your TALOS subscription is active. Agents can start working now."
+  },
+  "billing.pix.activeTitle": {
+    "value": "Plan active"
+  },
+  "billing.pix.close": {
+    "value": "Close"
+  },
+  "billing.pix.copied": {
+    "value": "Pix code copied"
+  },
+  "billing.pix.copy": {
+    "value": "Copy Pix code"
+  },
+  "billing.pix.copyFailed": {
+    "value": "Couldn't copy the Pix code"
+  },
+  "billing.pix.done": {
+    "value": "Done"
+  },
+  "billing.pix.failed": {
+    "value": "Couldn't create or confirm this Pix payment. Try again in a moment."
+  },
+  "billing.pix.lead": {
+    "value": "Pick a plan to generate a Mercado Pago Pix payment. Your workspace activates automatically after approval."
+  },
+  "billing.pix.payTitle": {
+    "value": "Pay with Pix"
+  },
+  "billing.pix.period.annual": {
+    "value": "12 months"
+  },
+  "billing.pix.period.monthly": {
+    "value": "1 month"
+  },
+  "billing.pix.period.quarterly": {
+    "value": "3 months"
+  },
+  "billing.pix.period.semi_annual": {
+    "value": "6 months"
+  },
+  "billing.pix.plan.annual": {
+    "value": "Annual"
+  },
+  "billing.pix.plan.monthly": {
+    "value": "Monthly"
+  },
+  "billing.pix.plan.quarterly": {
+    "value": "Quarterly"
+  },
+  "billing.pix.plan.semi_annual": {
+    "value": "Semi-Annual"
+  },
+  "billing.pix.qrAlt": {
+    "value": "Pix payment QR code"
+  },
+  "billing.pix.scanHint": {
+    "value": "Scan the QR code with your bank app, or copy the Pix code below."
+  },
+  "billing.pix.title": {
+    "value": "Choose your plan"
+  },
+  "billing.pix.waiting": {
+    "value": "Waiting for Pix confirmation…"
+  },
+  "companies.landing.hero.status.checking": {
+    "value": "Checking service"
+  },
+  "companies.landing.hero.status.offline": {
+    "value": "Service unreachable"
+  },
+  "companies.landing.hero.status.online": {
+    "value": "Live now"
+  },
+  "companies.landing.nav.pricing": {
+    "value": "Pricing"
+  },
+  "companies.landing.platform.eyebrow": {
+    "value": "Platform"
+  },
+  "companies.landing.platform.features.mcp.text": {
+    "value": "Connect the tools your business already uses through first-class connectors or any remote MCP server, scoped per agent."
+  },
+  "companies.landing.platform.features.mcp.title": {
+    "value": "MCP integrations"
+  },
+  "companies.landing.platform.features.teams.text": {
+    "value": "Coordinate specialists, approvals and routines in one workspace while strict tenant boundaries keep every operation isolated."
+  },
+  "companies.landing.platform.features.teams.title": {
+    "value": "Multi-agent teams"
+  },
+  "companies.landing.platform.features.whatsapp.text": {
+    "value": "A native whatsmeow bridge gives each tenant its own persistent WhatsApp session, QR pairing and inbound message routing."
+  },
+  "companies.landing.platform.features.whatsapp.title": {
+    "value": "WhatsApp gateway"
+  },
+  "companies.landing.platform.features.workspaces.text": {
+    "value": "Agents keep files, screenshots and execution artifacts in tenant-isolated workspaces that survive restarts and deploys."
+  },
+  "companies.landing.platform.features.workspaces.title": {
+    "value": "Persistent workspaces"
+  },
+  "companies.landing.platform.lead": {
+    "value": "Each tenant gets an isolated operating surface where agents can communicate, connect tools, keep work artifacts and act as a team."
+  },
+  "companies.landing.platform.title": {
+    "value": "Built for autonomous operations, not chat demos."
+  },
+  "companies.landing.pricing.bestValue": {
+    "value": "Best value"
+  },
+  "companies.landing.pricing.cta": {
+    "value": "Start with Pix"
+  },
+  "companies.landing.pricing.eyebrow": {
+    "value": "Pricing"
+  },
+  "companies.landing.pricing.launchBadge": {
+    "value": "Launch offer: 30% OFF"
+  },
+  "companies.landing.pricing.launchUntil": {
+    "value": "for the first 7 days, until {{date}}"
+  },
+  "companies.landing.pricing.lead": {
+    "value": "Choose the autonomy window that fits your operation. Prices in Brazilian reais, per workspace."
+  },
+  "companies.landing.pricing.note": {
+    "value": "Secure checkout through Mercado Pago. Activation is automatic as soon as the Pix payment is approved."
+  },
+  "companies.landing.pricing.plans.annual.name": {
+    "value": "Annual"
+  },
+  "companies.landing.pricing.plans.annual.note": {
+    "value": "The best long-term value"
+  },
+  "companies.landing.pricing.plans.annual.period": {
+    "value": "12 months of autonomy"
+  },
+  "companies.landing.pricing.plans.monthly.name": {
+    "value": "Monthly"
+  },
+  "companies.landing.pricing.plans.monthly.note": {
+    "value": "Flexible monthly access"
+  },
+  "companies.landing.pricing.plans.monthly.period": {
+    "value": "1 month of autonomy"
+  },
+  "companies.landing.pricing.plans.quarterly.name": {
+    "value": "Quarterly"
+  },
+  "companies.landing.pricing.plans.quarterly.note": {
+    "value": "For a focused quarter"
+  },
+  "companies.landing.pricing.plans.quarterly.period": {
+    "value": "3 months of autonomy"
+  },
+  "companies.landing.pricing.plans.semi_annual.name": {
+    "value": "Semi-Annual"
+  },
+  "companies.landing.pricing.plans.semi_annual.note": {
+    "value": "For sustained operations"
+  },
+  "companies.landing.pricing.plans.semi_annual.period": {
+    "value": "6 months of autonomy"
+  },
+  "companies.landing.pricing.save": {
+    "value": "Save {{amount}} at launch"
+  },
+  "companies.landing.pricing.title": {
+    "value": "Simple plans, paid instantly with Pix."
   }
 }

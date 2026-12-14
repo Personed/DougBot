@@ -421,7 +421,9 @@
       "audit.integrity.hash",
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
-      "look.material"
+      "look.material",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "es": [
       "wallet.title",
@@ -795,7 +797,9 @@
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
       "mediaGen.videos",
-      "look.material"
+      "look.material",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "fr": [
       "portal.readiness.checklist",
@@ -1441,7 +1445,9 @@
       "mediaGen.images",
       "mediaGen.viewerFormat",
       "ux.fileVersion",
-      "ux.approvalImage"
+      "ux.approvalImage",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "de": [
       "portal.readiness.video",
@@ -2051,7 +2057,9 @@
       "mediaGen.viewerFormat",
       "look.material",
       "ux.fileVersion",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "it": [
       "agentFront.account",
@@ -2553,7 +2561,9 @@
       "governance.data.catalog.kindDatabase",
       "liveVoice.settings.gemini",
       "ux.approvalAccount",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "nl": [
       "agentFront.account",
@@ -3356,7 +3366,10 @@
       "mediaGen.viewerPrompt",
       "mediaGen.viewerModel",
       "ux.approvalAccount",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title",
+      "companies.landing.platform.eyebrow"
     ],
     "ja": [
       "wallet.title",
@@ -3606,7 +3619,9 @@
       "bugReport.pullRequest",
       "crm.fields.whatsappJid",
       "governance.data.protocols.lgpd.name",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "ko": [
       "wallet.title",
@@ -3849,7 +3864,9 @@
       "bugReport.pullRequest",
       "crm.fields.whatsappJid",
       "governance.data.protocols.lgpd.name",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "zh-Hans": [
       "wallet.title",
@@ -4081,7 +4098,9 @@
       "bugReport.pullRequest",
       "crm.fields.whatsappJid",
       "governance.data.protocols.lgpd.name",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "id": [
       "portal.readiness.video",
@@ -4518,7 +4537,9 @@
       "mediaGen.viewerPrompt",
       "mediaGen.viewerModel",
       "mediaGen.viewerFormat",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "tr": [
       "portal.readiness.video",
@@ -4811,7 +4832,9 @@
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
       "mediaGen.viewerModel",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "pl": [
       "wallet.title",
@@ -5222,7 +5245,9 @@
       "governance.data.protocols.lgpd.name",
       "liveVoice.settings.gemini",
       "mediaGen.viewerModel",
-      "mediaGen.viewerFormat"
+      "mediaGen.viewerFormat",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ],
     "ru": [
       "wallet.title",
@@ -5466,7 +5491,9 @@
       "bugReport.pullRequest",
       "crm.fields.email",
       "governance.data.protocols.lgpd.name",
-      "liveVoice.settings.gemini"
+      "liveVoice.settings.gemini",
+      "companies.landing.docTitle",
+      "companies.landing.hero.title"
     ]
   },
   "mobile-base": {

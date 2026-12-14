@@ -398,8 +398,10 @@ export interface AuthConfig {
   feedbackRelay?: boolean;
   /** Every workspace gets a computer of its own (the Cloud); absent: a server too old to say. */
   workspaceComputer?: boolean;
-  /** The billing service (ADR 0079): owners and admins open a workspace's plan there; null or absent: no billing. */
+  /** The external billing service (ADR 0079): owners and admins open a workspace's plan there; null or absent: none. */
   billingUrl?: string | null;
+  /** How workspaces pay on this server: an external billing service, or first-party Pix; null or absent: no billing. */
+  billingProvider?: "external" | "mercadopago" | null;
   /** One of TALOS's own servers (`Instance.cloud`); absent: a self-hosted server too old to say. */
   cloud?: boolean;
   /** The bot check's site key (Cloudflare Turnstile, ADR 0075); null or absent: no check, nothing from Cloudflare. */
@@ -474,6 +476,46 @@ export type BillingFrom =
   | "invite_full"
   | "upload_full"
   | "storage";
+
+export type SubscriptionPlan = "monthly" | "quarterly" | "semi_annual" | "annual";
+
+export interface BillingPlanPrice {
+  planType: SubscriptionPlan;
+  months: number;
+  amountCents: number;
+  baseAmountCents: number;
+  savingsCents: number;
+  discounted: boolean;
+  bestValue: boolean;
+  currency: "BRL";
+  launchDiscountPercent: number;
+}
+
+export interface BillingPlansResponse {
+  enabled: boolean;
+  launchDiscountPercent: number;
+  launchDiscountEndsAt: string | null;
+  plans: BillingPlanPrice[];
+}
+
+export interface PixPaymentOrder {
+  orderId: string;
+  orgId: string;
+  planType: SubscriptionPlan;
+  amountCents: number;
+  currency: "BRL";
+  status: "pending" | "approved" | "rejected";
+  qrCodeText: string | null;
+  qrCodeBase64: string | null;
+  createdAt: string;
+}
+
+export interface WorkspaceSubscription {
+  planType: SubscriptionPlan;
+  status: "pending" | "active" | "expired";
+  startsAt: string;
+  expiresAt: string;
+}
 
 export type SignInProvider = "google" | "github" | "apple";
 

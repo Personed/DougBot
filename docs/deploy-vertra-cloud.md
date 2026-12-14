@@ -162,29 +162,33 @@ A validação acumulada do serviço unificado usou um diretório temporário no 
 | --- | --- | --- |
 | `TALOS_SECRET` | Segredo `talos_secret` gerado pela plataforma | Segredo mestre do TALOS. Nunca commitar um valor literal. |
 | `WHATSAPP_GATEWAY_KEY` | Segredo `whatsapp_gateway_key` gerado pela plataforma | Chave compartilhada entre core e gateway dentro do serviço. |
+| `TALOS_ADMIN_EMAIL` | Segredo preenchido por você antes do primeiro deploy | E-mail do dono da instalação, criado no primeiro boot. |
+| `TALOS_ADMIN_PASSWORD` | Segredo preenchido por você antes do primeiro deploy | Senha inicial desse dono; troque depois do primeiro acesso. |
+| `E2B_API_KEY` | Chave real da sua conta E2B | Executor remoto obrigatório dos scripts/terminais dos agentes. |
+| `MERCADOPAGO_ACCESS_TOKEN` | Access token real do Mercado Pago | Cria os pagamentos Pix das assinaturas. |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Segredo configurado no webhook do Mercado Pago | Valida a assinatura HMAC antes de ativar uma assinatura. |
 | `PORT` | Não declarada no template; o `start` usa `PORT=80 ./talos-server` | Porta pública exigida pela Vertra. Nome reservado pela plataforma. |
 | `TALOS_PREBUILT_URL` | Substituída na branch gerada pelo workflow, apontando para o asset do commit em `vertra-latest` | Faz o build instalar binários verificados em vez de compilar na instância. |
 
-As demais variáveis do serviço já vêm no manifesto. `PUBLIC_URL` usa `{{app.url}}`; `DATABASE_URL`, `FILES_DIR`, `WHATSAPP_GATEWAY_URL`, `WHATSAPP_HOOK_URL` e `WHATSAPP_GATEWAY_DATA_DIR` apontam para os caminhos internos corretos.
+As demais variáveis do serviço já vêm no manifesto. `PUBLIC_URL` usa `{{app.url}}`; `DATABASE_URL`, `FILES_DIR`, `WHATSAPP_GATEWAY_URL`, `WHATSAPP_HOOK_URL` e `WHATSAPP_GATEWAY_DATA_DIR` apontam para os caminhos internos corretos. O endereço público que deve ser cadastrado como webhook no Mercado Pago aparece nos outputs como `…/api/webhooks/mercadopago`.
 
-### Computadores dos agentes
+### Execução isolada dos agentes
 
-Desde o template `1.6.0`, `MACHINE_PROVISIONING=server` faz o próprio serviço provisionar o computador da workspace: nenhum pareamento manual é necessário. O runner usa o bundle já incluído no artefato pré-compilado e guarda seu estado em `/app/data/sandboxes`, portanto sobrevive a restarts no mesmo volume.
-
-Quando os agentes ficam ociosos, o servidor marca o computador como `standby` e encerra o processo do runner, zerando seu consumo de CPU/RAM. Um computador que terminou o primeiro hello e nunca foi usado dorme já no primeiro ciclo; depois de uso, o limite é 5 minutos sem runs, tasks, holds, handoffs ou visualizações do computador. Ao receber uma nova mensagem/tarefa ou abrir a tela do computador, o servidor inicia novamente o runner já pareado; o estado `standby` só sai quando o runner realmente reconecta. Processos que precisam permanecer vivos precisam estar registrados como task/hold do computador; processos soltos deixados por uma execução terminada não impedem o sono.
+No template `1.9.0`, `MACHINE_PROVISIONING=off` e `REMOTE_SANDBOX=e2b`: scripts e terminais nunca executam no host da Vertra. Cada comando roda em um sandbox remoto efêmero da E2B, enquanto os arquivos persistentes ficam isolados por tenant em `/app/data/workspaces`. Por isso `E2B_API_KEY` é obrigatória; sem ela o serviço falha propositalmente no boot em vez de cair para execução local insegura.
 
 ### Passo a passo no painel da Vertra
 
 Pré-requisitos: conta com permissão para criar templates privados (plano que inclua imagens Docker personalizadas, conforme a regra atual da Vertra), o GitHub App da Vertra instalado com acesso ao repositório `Personed/TALOS` e um plano com pelo menos 2 GB de RAM máxima por serviço. O template recomenda 1024 MB e pode ser reduzido para 512 MB depois de observado o runtime; nenhum aumento temporário é necessário para build.
 
 1. Na área **Templates** do painel, crie um template privado a partir do repositório `Personed/TALOS` ou vincule esse repositório a um template já criado. O manifesto está na raiz como `vertracloud.template.yaml`; na vinculação GitHub, selecione explicitamente a branch **`deploy/vertra`**, não `main`. Essa branch é gerada pelo workflow depois que este PR entra na `main`.
-2. Confirme que a versão exibida é `1.6.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes, estiver vinculada à `main`, falhar com `ARCHIVE_TOO_LARGE` ou tentar compilar localmente, corrija a branch e publique/adicione uma nova versão antes de fazer deploy.
+2. Confirme que a versão exibida é `1.9.0` ou superior e que o template contém apenas o serviço `talos`. Se uma versão antiga mostrar `talos` + `whatsmeow` como apps independentes, estiver vinculada à `main`, falhar com `ARCHIVE_TOO_LARGE` ou tentar compilar localmente, corrija a branch e publique/adicione uma nova versão antes de fazer deploy.
 3. Clique em usar/fazer deploy do template e nomeie a instalação, por exemplo `talos`.
 4. No serviço `talos`, mantenha os **1024 MB** recomendados. Esse envelope já cabe no plano Starter 2 de 2 GB e não existe mais pico de compilação na instância.
-5. Deixe `talos_secret` e `whatsapp_gateway_key` serem gerados pela plataforma. Se o painel pedir valores, gere segredos novos e longos; não reutilize senhas nem cole esses valores no código.
+5. Deixe `talos_secret` e `whatsapp_gateway_key` serem gerados pela plataforma quando possível. Preencha manualmente `talos_admin_email`, `talos_admin_password`, `e2b_api_key`, `mercadopago_access_token` e `mercadopago_webhook_secret` com os valores reais; nenhum deles pode ser gerado pela plataforma.
 6. Confirme o deploy e acompanhe os eventos até o serviço ficar verde. O build baixa o tarball pré-compilado do commit, valida o SHA-256, instala os binários e os assets web e sai sem compilar localmente.
 7. Quando o primeiro boot terminar com sucesso, você pode reduzir a RAM para **512 MB** se quiser operar no envelope mínimo medido. Isso é opcional e não precisa ser revertido em atualizações, porque o build continuará sendo feito no GitHub Actions.
-8. Abra a URL pública do serviço `talos` exibida nos outputs/painel, crie a primeira conta e conecte o número em **Canais → WhatsApp**. O QR Code, status e logout aparecem na própria interface; como o gateway é loopback-only, não há endpoint público separado de `/status` ou `/qr` na Vertra.
+8. No painel do Mercado Pago, cadastre o webhook exibido nos outputs (`…/api/webhooks/mercadopago`) usando o mesmo `MERCADOPAGO_WEBHOOK_SECRET` do deploy. Sem esse webhook, o QR é gerado, mas a assinatura não é ativada automaticamente.
+9. Abra a URL pública do serviço `talos` exibida nos outputs/painel e entre com o dono semeado por `TALOS_ADMIN_EMAIL`/`TALOS_ADMIN_PASSWORD`. A landing pública oferece cadastro self-service; novos workspaces ficam no hold de pagamento até o Pix ser aprovado. Conecte números em **Canais → WhatsApp**; como o gateway é loopback-only, não há endpoint público separado de `/status` ou `/qr` na Vertra.
 
 Validação externa mínima depois do deploy:
 
@@ -231,7 +235,7 @@ curl -X PATCH "https://api.vertracloud.app/v1/apps/$APP_ID/config" \
   -d '{"ram":512}'
 ```
 
-Sem `jq`, copie o `resource_id` do recurso `service_id=talos` no painel ou na resposta do job. O deploy com o template 1.6.0 não precisa de mais de 1024 MB para build; o runtime medido fica abaixo de 200 MiB, mas 512 MB é o mínimo da Vertra para um app publicado na web.
+Sem `jq`, copie o `resource_id` do recurso `service_id=talos` no painel ou na resposta do job. O deploy com o template 1.9.0 não precisa de mais de 1024 MB para build; o runtime medido fica abaixo de 200 MiB, mas 512 MB é o mínimo da Vertra para um app publicado na web.
 
 ### Criar ou atualizar o template pela CLI
 

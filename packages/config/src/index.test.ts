@@ -333,6 +333,25 @@ describe("loadConfig", () => {
       loadConfig({ ...valid, BILLING_HOLD_NEW_WORKSPACES: "true", OPERATOR_API_TOKEN: "o".repeat(32) }),
     ).toThrow(/BILLING_HOLD_NEW_WORKSPACES/);
     expect(loadConfig({ ...hold, OPERATOR_API_TOKEN: "o".repeat(32) }).BILLING_HOLD_NEW_WORKSPACES).toBe(true);
+    const pix = {
+      ...valid,
+      MERCADOPAGO_ACCESS_TOKEN: "TEST-mp-token",
+      MERCADOPAGO_WEBHOOK_SECRET: "mp-webhook-secret",
+      BILLING_HOLD_NEW_WORKSPACES: "true",
+    };
+    expect(loadConfig(pix).BILLING_HOLD_NEW_WORKSPACES).toBe(true);
+    expect(() => loadConfig({ ...valid, MERCADOPAGO_ACCESS_TOKEN: "TEST-mp-token" })).toThrow(/set both or neither/);
+    expect(() => loadConfig({ ...valid, MERCADOPAGO_WEBHOOK_SECRET: "mp-webhook-secret" })).toThrow(
+      /set both or neither/,
+    );
+    expect(() => loadConfig({ ...pix, BILLING_LAUNCH_DISCOUNT_ENDS_AT: "not-a-date" })).toThrow(
+      /BILLING_LAUNCH_DISCOUNT_ENDS_AT/,
+    );
+    const redactedPix = redactConfig(loadConfig(pix));
+    expect([redactedPix.MERCADOPAGO_ACCESS_TOKEN, redactedPix.MERCADOPAGO_WEBHOOK_SECRET]).toEqual([
+      "********",
+      "********",
+    ]);
     expect(redactConfig(loadConfig(billing)).BILLING_LINK_SECRET).toBe("********");
   });
 

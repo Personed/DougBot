@@ -112,22 +112,21 @@ export interface RailFunnel {
 export function railState(f: {
   orgId: string | null;
   standing: OrgStanding | undefined;
-  billingUrl: string | null | undefined;
+  billing: boolean | null | undefined;
   context: string;
   team: number;
   picked: RailStep | null;
   personal?: boolean;
   funnel: RailFunnel | null;
 }) {
-  const waitsForPlan = f.orgId ? billingHoldOf(f.standing) === "payment" : Boolean(f.billingUrl);
+  const waitsForPlan = f.orgId ? billingHoldOf(f.standing) === "payment" : Boolean(f.billing);
   const funnel = f.funnel;
   const personal = Boolean(f.personal);
   const passed = stepIndex(funnel?.passed ?? "workspace");
   const plan = stepIndex("plan");
   // A plan step shown once stays on the rail, answered, after paying; a server that never held the workspace has none.
   // Past it ("ai", "team"), only a server with billing showed it: a self-hosted one keeps none.
-  const hasPlanStep =
-    waitsForPlan || (funnel !== null && (passed === plan || (passed > plan && Boolean(f.billingUrl))));
+  const hasPlanStep = waitsForPlan || (funnel !== null && (passed === plan || (passed > plan && Boolean(f.billing))));
   // Inviting people ends a team's rail on the web, never a personal workspace's nor the phone's.
   const people = funnel !== null && !personal;
   const steps = funnel

@@ -1,4 +1,5 @@
 import { keys, useAuthConfig, useWorkspaceLimits } from "@talos/client";
+import { billingEnabled } from "@talos/client/lib/billing";
 import { errorCode, errorText } from "@talos/client/lib/errors";
 import { formatBytes } from "@talos/client/lib/files";
 import { membersFull, membersFullText, membersFullWho, STORAGE_NEAR, storageLevel } from "@talos/client/lib/limits";
@@ -19,8 +20,8 @@ import { useToast } from "@/lib/toast";
 /** Owners and admins, on a server with a billing service: they get the way to the plan's options. */
 function useBillingAccess() {
   const { org } = useOrg();
-  const billingUrl = useAuthConfig().data?.billingUrl;
-  return can(org, "manage_billing") && Boolean(billingUrl);
+  const config = useAuthConfig().data;
+  return can(org, "manage_billing") && billingEnabled(config);
 }
 
 /** No one more fits: who can make room, and how. Nothing while there is room or no limit. */

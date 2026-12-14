@@ -8,6 +8,7 @@ import {
   useResetWorkspace,
 } from "@talos/client";
 import { formatTimeLeft } from "@talos/client/lib/actions";
+import { billingEnabled } from "@talos/client/lib/billing";
 import { computerEdition } from "@talos/client/lib/computer";
 import { deletionDueFrom, deletionProof, proofToSend } from "@talos/client/lib/deletion";
 import { errorCode, errorText } from "@talos/client/lib/errors";
@@ -117,7 +118,7 @@ export function DeleteWorkspaceDialog({
                   </InfoHint>
                 </span>
               </DeletionLine>
-              {config?.billingUrl && <DeletionLine icon="coin">{t("deleteOrg.plan")}</DeletionLine>}
+              {billingEnabled(config) && <DeletionLine icon="coin">{t("deleteOrg.plan")}</DeletionLine>}
             </ul>
             <p className="small muted deletion-export">
               <Trans
@@ -167,7 +168,7 @@ export function ResetWorkspaceDialog({
 }) {
   const { t } = useTranslation();
   const reset = useResetWorkspace(org.id);
-  const billing = Boolean(useAuthConfig().data?.billingUrl);
+  const billing = billingEnabled(useAuthConfig().data);
   const proof = useDeletionProof(open, org.id, reset.error, true);
   const pending = reset.isPending || proof.thisMac.pending;
   const [name, setName] = useState("");

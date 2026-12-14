@@ -6901,7 +6901,7 @@
       "terms": "Gebruiksvoorwaarden"
     },
     "landing": {
-      "docTitle": "TALOS · Je rechterhand, met een AI-team",
+      "docTitle": "TALOS · Forged for autonomy",
       "home": "TALOS-startpagina",
       "navLabel": "Paginasecties",
       "nav": {
@@ -6912,7 +6912,8 @@
         "signIn": "Inloggen",
         "screens": "Schermen",
         "connections": "Koppelingen",
-        "install": "Installeren"
+        "install": "Installeren",
+        "pricing": "Prijzen"
       },
       "github": "TALOS op GitHub (opent in een nieuw tabblad)",
       "appStore": {
@@ -6927,13 +6928,18 @@
         "jump": "Draai het op je eigen server"
       },
       "hero": {
-        "eyebrow": "Opensource · Gratis zelf hosten",
-        "title": "Je rechterhand, met een heel AI-team.",
-        "lead": "Doug is je CEO. Hij runt de operatie en leidt een team van specialisten, van management tot bureau. Installeer het gratis op je eigen server, of laat ons team het in je bedrijf implementeren.",
-        "join": "Implementeren in mijn bedrijf",
+        "eyebrow": "Obsidian AI-werkruimte · Zelfhost of cloud",
+        "title": "Forged for autonomy",
+        "lead": "TALOS geeft elk bedrijf een eigen AI-personeelsbestand: WhatsApp-native, MCP-verbonden en geïsoleerd per huurder, met permanente werkruimtes voor echte uitvoering.",
+        "join": "Creëer uw werkruimte",
         "compare": "Bekijk hoe het werkt",
         "install": "Gratis installeren",
-        "note": "Geïmplementeerd door ons team, op een server die alleen van jou is."
+        "note": "Start zelfservice met Pix, of houd de volledige controle over uw eigen server.",
+        "status": {
+          "checking": "Dienst controleren",
+          "offline": "Dienst onbereikbaar",
+          "online": "Leef nu"
+        }
       },
       "chat": {
         "label": "Voorbeeldgesprek: Ana vraagt om de campagne, Doug verdeelt het werk, Rosa levert de beelden en Mark vraagt akkoord om te publiceren.",
@@ -7225,6 +7231,62 @@
         "docs": "Documentatie",
         "download": "Downloaden",
         "support": "Hulp"
+      },
+      "platform": {
+        "eyebrow": "Platform",
+        "features": {
+          "mcp": {
+            "text": "Verbind de tools die uw bedrijf al gebruikt via eersteklas connectoren of een externe MCP-server, ingedeeld per agent.",
+            "title": "MCP-integraties"
+          },
+          "teams": {
+            "text": "Coördineer specialisten, goedkeuringen en routines in één werkruimte, terwijl strikte huurdergrenzen elke operatie geïsoleerd houden.",
+            "title": "Teams met meerdere agenten"
+          },
+          "whatsapp": {
+            "text": "Een native whatsmeow-bridge geeft elke huurder zijn eigen permanente WhatsApp-sessie, QR-koppeling en routering van inkomende berichten.",
+            "title": "WhatsApp-gateway"
+          },
+          "workspaces": {
+            "text": "Agenten bewaren bestanden, schermafbeeldingen en uitvoeringsartefacten in tenant-geïsoleerde werkruimten die herstarts en implementaties overleven.",
+            "title": "Permanente werkruimtes"
+          }
+        },
+        "lead": "Elke huurder krijgt een geïsoleerd werkoppervlak waar agenten kunnen communiceren, tools kunnen verbinden, werkartefacten kunnen bewaren en als team kunnen optreden.",
+        "title": "Gebouwd voor autonome operaties, niet voor chatdemo's."
+      },
+      "pricing": {
+        "bestValue": "Beste waarde",
+        "cta": "Begin met Pix",
+        "eyebrow": "Prijzen",
+        "launchBadge": "Lanceringsaanbieding: 30% KORTING",
+        "launchUntil": "gedurende de eerste 7 dagen, tot {{date}}",
+        "lead": "Kies het autonomievenster dat bij uw bedrijf past. Prijzen in Braziliaanse reais, per werkplek.",
+        "note": "Veilig afrekenen via Mercado Pago. De activering gebeurt automatisch zodra de Pix-betaling is goedgekeurd.",
+        "plans": {
+          "annual": {
+            "name": "Jaarlijks",
+            "note": "De beste langetermijnwaarde",
+            "period": "12 maanden autonomie"
+          },
+          "monthly": {
+            "name": "Maandelijks",
+            "note": "Flexibele maandelijkse toegang",
+            "period": "1 maand autonomie"
+          },
+          "quarterly": {
+            "name": "Driemaandelijks",
+            "note": "Voor een gefocust kwartaal",
+            "period": "3 maanden autonomie"
+          },
+          "semi_annual": {
+            "name": "Halfjaarlijks",
+            "note": "Voor duurzame activiteiten",
+            "period": "6 maanden autonomie"
+          }
+        },
+        "save": "Bewaar {{amount}} bij de lancering",
+        "title": "Eenvoudige abonnementen, direct betaald met Pix."
       }
     },
     "interests": {
@@ -22705,7 +22767,36 @@
     "noLimit": "Geen limiet",
     "ownBucket": "Op je eigen bucket, zonder limiet van ons",
     "connectors": "X deze maand",
-    "shareUsed": "{{share}} gebruikt"
+    "shareUsed": "{{share}} gebruikt",
+    "pix": {
+      "activeHeading": "Betaling goedgekeurd",
+      "activeText": "Uw TALOS-abonnement is actief. Agenten kunnen nu aan de slag.",
+      "activeTitle": "Actief plannen",
+      "close": "Sluiten",
+      "copied": "Pix-code gekopieerd",
+      "copy": "Kopieer Pix-code",
+      "copyFailed": "Kan de Pix-code niet kopiëren",
+      "done": "Klaar",
+      "failed": "Kan deze Pix-betaling niet aanmaken of bevestigen. Probeer het zo nog eens.",
+      "lead": "Kies een plan om een ​​Mercado Pago Pix-betaling te genereren. Uw werkplek wordt na goedkeuring automatisch geactiveerd.",
+      "payTitle": "Betaal met Pix",
+      "period": {
+        "annual": "12 maanden",
+        "monthly": "1 maand",
+        "quarterly": "3 maanden",
+        "semi_annual": "6 maanden"
+      },
+      "plan": {
+        "annual": "Jaarlijks",
+        "monthly": "Maandelijks",
+        "quarterly": "Driemaandelijks",
+        "semi_annual": "Halfjaarlijks"
+      },
+      "qrAlt": "Pix betaling QR code",
+      "scanHint": "Scan de QR code met uw bankapp, of kopieer de Pix-code hieronder.",
+      "title": "Kies uw abonnement",
+      "waiting": "Wachten op Pix-bevestiging…"
+    }
   },
   "agentSide": {
     "label": "Details",

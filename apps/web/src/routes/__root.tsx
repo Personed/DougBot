@@ -8,6 +8,7 @@ import type { RouterContext } from "@/app/router-context";
 import { DesktopDragStrip } from "@/components/DesktopWindow";
 import { BootCurtain, DougMoments, WorkspaceSwitch } from "@/components/DougScreens";
 import { ErrorScreen } from "@/components/ErrorScreen";
+import { PixCheckoutHost } from "@/components/PixCheckout";
 import { useBackCloses } from "@/hooks/useBackCloses";
 import { rebrandLoaded } from "@/i18n";
 import { switchAccount } from "@/lib/accounts";
@@ -148,6 +149,7 @@ function SignedIn() {
       <BootCurtain />
       <WorkspaceSwitch />
       <DougMoments />
+      <PixCheckoutHost />
       {deletion ? (
         <Suspense fallback={null}>
           <AccountDeletingScreen dueAt={deletion.dueAt} />

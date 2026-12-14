@@ -1,4 +1,4 @@
-import { ApiError } from "@talos/client";
+import { ApiError, useAuthConfig } from "@talos/client";
 import { errorText } from "@talos/client/lib/errors";
 import { withHumanCheck } from "@talos/client/lib/human-check";
 import { isStrictEmail } from "@talos/client/lib/text";
@@ -25,7 +25,8 @@ type State =
   | { step: "deleteFailed" };
 
 /**
- * The landing (`/` signed out, and `/empresas`) with its waiting list: one email field, kept for the invitations.
+ * The landing (`/` signed out, and `/empresas`): with first-party Pix it closes into self-service sign-up; otherwise
+ * it keeps the waiting list's one email field for the invitations.
  * `?lista=<token>`, the link the list's email carries, confirms the address here (POST from this page, so a scanner
  * that only fetches the link never does). The company requests the page took before keep their links:
  * `?confirm=<token>` confirms one, `?delete=<token>` is the person's own erasure, which this page asks about and erases
@@ -42,6 +43,7 @@ export function CompaniesPage() {
   const [state, setState] = useState<State>(
     lista ? { step: "lista" } : confirm ? { step: "confirm" } : deleteToken ? { step: "delete" } : { step: "form" },
   );
+  const selfService = useAuthConfig().data?.billingProvider === "mercadopago";
 
   // The confirmation and delete links keep the calm column of the sign-in: one question, nothing else to read.
   if (state.step === "form" || state.step === "joined" || state.step === "confirmed") {
@@ -49,7 +51,8 @@ export function CompaniesPage() {
     return (
       <CompaniesLanding
         join={join}
-        form={join === "open" ? <WaitlistForm onDone={() => setState({ step: "joined" })} /> : null}
+        selfService={selfService}
+        form={!selfService && join === "open" ? <WaitlistForm onDone={() => setState({ step: "joined" })} /> : null}
       />
     );
   }

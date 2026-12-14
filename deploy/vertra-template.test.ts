@@ -40,12 +40,19 @@ describe("Vertra unified-service template", () => {
       "AGENT_WORKSPACES_DIR: /app/data/workspaces",
       'WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"',
       "TALOS_PREBUILT_URL: https://github.com/Personed/TALOS/releases/download/vertra-latest/talos-vertra-prebuilt-linux-x64.tar.gz",
-      'TALOS_ADMIN_EMAIL: ""',
-      'TALOS_ADMIN_PASSWORD: ""',
+      'TALOS_ADMIN_EMAIL: "{{secrets.talos_admin_email}}"',
+      'TALOS_ADMIN_PASSWORD: "{{secrets.talos_admin_password}}"',
+      'ALLOW_SIGNUP: "true"',
+      'LANDING_PAGE: "true"',
+      'MERCADOPAGO_ACCESS_TOKEN: "{{secrets.mercadopago_access_token}}"',
+      'MERCADOPAGO_WEBHOOK_SECRET: "{{secrets.mercadopago_webhook_secret}}"',
+      'value: "{{services.talos.url}}/api/webhooks/mercadopago"',
     ]) {
       expect(template).toContain(line);
     }
-    expect(template).toContain("secrets: [talos_secret, whatsapp_gateway_key, e2b_api_key]");
+    expect(template).toContain(
+      "secrets: [talos_secret, talos_admin_email, talos_admin_password, whatsapp_gateway_key, e2b_api_key, mercadopago_access_token, mercadopago_webhook_secret]",
+    );
     expect(template).toContain('E2B_API_KEY: "{{secrets.e2b_api_key}}"');
   });
 
@@ -54,7 +61,7 @@ describe("Vertra unified-service template", () => {
     expect(env).not.toMatch(/^ {6}(PORT|HOST|NODE_ENV|HOME|USER|PATH):/m);
     expect(template).toContain("start: PORT=80 ./talos-server");
     expect(template).toContain("build: sh scripts/vertra-build.sh");
-    expect(template).toContain("version: 1.8.1");
+    expect(template).toContain("version: 1.9.0");
     expect(template).toContain("ram: { min: 512, recommended: 1024, max: 2048 }");
   });
 

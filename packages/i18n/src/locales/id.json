@@ -6595,7 +6595,7 @@
       "terms": "Ketentuan Penggunaan"
     },
     "landing": {
-      "docTitle": "TALOS · Tangan kananmu, dengan tim AI",
+      "docTitle": "TALOS · Forged for autonomy",
       "home": "Beranda TALOS",
       "navLabel": "Bagian halaman",
       "nav": {
@@ -6606,7 +6606,8 @@
         "signIn": "Masuk",
         "screens": "Tampilan",
         "connections": "Koneksi",
-        "install": "Instal"
+        "install": "Instal",
+        "pricing": "Harga"
       },
       "github": "TALOS di GitHub (terbuka di tab baru)",
       "appStore": {
@@ -6621,13 +6622,18 @@
         "jump": "Jalankan di servermu sendiri"
       },
       "hero": {
-        "eyebrow": "Sumber terbuka · Hosting sendiri gratis",
-        "title": "Tangan kananmu, dengan satu tim AI lengkap.",
-        "lead": "Doug adalah CEO-mu. Ia menjalankan operasi dan memimpin tim spesialis, dari manajemen sampai agensi. Instal gratis di server milikmu sendiri, atau biarkan tim kami mengimplementasikannya di perusahaanmu.",
-        "join": "Implementasikan di perusahaanku",
+        "eyebrow": "Ruang kerja AI Obsidian · Host mandiri atau cloud",
+        "title": "Forged for autonomy",
+        "lead": "TALOS memberi setiap perusahaan tenaga kerja AI pribadi: WhatsApp asli, terhubung MCP, dan diisolasi oleh penyewa, dengan ruang kerja persisten untuk eksekusi nyata.",
+        "join": "Ciptakan ruang kerja Anda",
         "compare": "Lihat cara kerjanya",
         "install": "Instal gratis",
-        "note": "Diimplementasikan oleh tim kami, di server khusus milikmu."
+        "note": "Mulai layanan mandiri dengan Pix, atau tetap kendali penuh di server Anda sendiri.",
+        "status": {
+          "checking": "Memeriksa layanan",
+          "offline": "Layanan tidak dapat dijangkau",
+          "online": "Hiduplah sekarang"
+        }
       },
       "chat": {
         "label": "Contoh percakapan: Ana minta kampanye, Doug membagi pekerjaan, Rosa mengirim desain dan Mark minta persetujuan untuk publikasi.",
@@ -6919,6 +6925,62 @@
         "docs": "Dokumentasi",
         "download": "Unduh",
         "support": "Dukungan"
+      },
+      "platform": {
+        "eyebrow": "Peron",
+        "features": {
+          "mcp": {
+            "text": "Hubungkan alat yang sudah digunakan bisnis Anda melalui konektor kelas satu atau server MCP jarak jauh apa pun, yang dicakup per agen.",
+            "title": "Integrasi MCP"
+          },
+          "teams": {
+            "text": "Koordinasikan spesialis, persetujuan, dan rutinitas dalam satu ruang kerja sementara batasan penyewa yang ketat menjaga setiap operasi tetap terisolasi.",
+            "title": "Tim multi-agen"
+          },
+          "whatsapp": {
+            "text": "Jembatan Whatsmeow asli memberi setiap penyewa sesi WhatsApp yang persisten, pemasangan QR, dan perutean pesan masuk.",
+            "title": "Gerbang WhatsApp"
+          },
+          "workspaces": {
+            "text": "Agen menyimpan file, tangkapan layar, dan artefak eksekusi di ruang kerja terisolasi penyewa yang dapat bertahan saat dimulai ulang dan diterapkan.",
+            "title": "Ruang kerja yang persisten"
+          }
+        },
+        "lead": "Setiap penyewa mendapatkan permukaan operasi yang terisolasi di mana agen dapat berkomunikasi, menghubungkan alat, menyimpan artefak kerja, dan bertindak sebagai sebuah tim.",
+        "title": "Dibuat untuk operasi otonom, bukan demo obrolan."
+      },
+      "pricing": {
+        "bestValue": "Nilai terbaik",
+        "cta": "Mulailah dengan Pix",
+        "eyebrow": "Harga",
+        "launchBadge": "Penawaran peluncuran: DISKON 30%.",
+        "launchUntil": "untuk 7 hari pertama, hingga {{date}}",
+        "lead": "Pilih jendela otonomi yang sesuai dengan operasi Anda. Harga dalam reais Brasil, per ruang kerja.",
+        "note": "Pembayaran aman melalui Mercado Pago. Aktivasi otomatis segera setelah pembayaran Pix disetujui.",
+        "plans": {
+          "annual": {
+            "name": "Tahunan",
+            "note": "Nilai jangka panjang terbaik",
+            "period": "12 bulan otonomi"
+          },
+          "monthly": {
+            "name": "Bulanan",
+            "note": "Akses bulanan yang fleksibel",
+            "period": "1 bulan otonomi"
+          },
+          "quarterly": {
+            "name": "Triwulanan",
+            "note": "Untuk kuartal yang terfokus",
+            "period": "3 bulan otonomi"
+          },
+          "semi_annual": {
+            "name": "Semi-Tahunan",
+            "note": "Untuk operasi berkelanjutan",
+            "period": "6 bulan otonomi"
+          }
+        },
+        "save": "Simpan {{amount}} saat peluncuran",
+        "title": "Paket sederhana, dibayar instan dengan Pix."
       }
     },
     "interests": {
@@ -21981,7 +22043,36 @@
     "noLimit": "Tanpa batas",
     "ownBucket": "Di bucket milikmu sendiri, tanpa batas dari kami",
     "connectors": "X bulan ini",
-    "shareUsed": "{{share}} terpakai"
+    "shareUsed": "{{share}} terpakai",
+    "pix": {
+      "activeHeading": "Pembayaran disetujui",
+      "activeText": "Langganan TALOS Anda aktif. Agen dapat mulai bekerja sekarang.",
+      "activeTitle": "Rencanakan aktif",
+      "close": "Tutup",
+      "copied": "Kode Pix disalin",
+      "copy": "Salin kode Pix",
+      "copyFailed": "Tidak dapat menyalin kode Pix",
+      "done": "Selesai",
+      "failed": "Tidak dapat membuat atau mengonfirmasi pembayaran Pix ini. Coba lagi sebentar lagi.",
+      "lead": "Pilih paket untuk menghasilkan pembayaran Mercado Pago Pix. Ruang kerja Anda aktif secara otomatis setelah disetujui.",
+      "payTitle": "Bayar dengan Pix",
+      "period": {
+        "annual": "12 bulan",
+        "monthly": "1 bulan",
+        "quarterly": "3 bulan",
+        "semi_annual": "6 bulan"
+      },
+      "plan": {
+        "annual": "Tahunan",
+        "monthly": "Bulanan",
+        "quarterly": "Triwulanan",
+        "semi_annual": "Semi-Tahunan"
+      },
+      "qrAlt": "Pembayaran Pix QR code",
+      "scanHint": "Pindai QR code dengan aplikasi bank Anda, atau salin kode Pix di bawah.",
+      "title": "Pilih paket Anda",
+      "waiting": "Menunggu konfirmasi Pix…"
+    }
   },
   "agentSide": {
     "label": "Detail",

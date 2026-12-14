@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://docs.vertracloud.app/templates/schema/v1.json
 id: talos-whatsapp
-version: 1.8.1
+version: 1.9.0
 name:
   pt-br: TALOS + WhatsApp
   en: TALOS + WhatsApp
@@ -16,7 +16,7 @@ links:
   license: https://github.com/Personed/TALOS/blob/main/LICENSE
 byok: true
 
-secrets: [talos_secret, whatsapp_gateway_key, e2b_api_key]
+secrets: [talos_secret, talos_admin_email, talos_admin_password, whatsapp_gateway_key, e2b_api_key, mercadopago_access_token, mercadopago_webhook_secret]
 
 services:
   talos:
@@ -34,11 +34,13 @@ services:
       WEB_DIR: /app/apps/web/dist
       RUN_MIGRATIONS_ON_BOOT: "true"
       TALOS_SECRET: "{{secrets.talos_secret}}"
-      # Optional first-boot owner seed. Empty values are treated as unset; without them the boot log prints
-      # the protected owner setup link derived from TALOS_SECRET.
-      TALOS_ADMIN_EMAIL: ""
-      TALOS_ADMIN_PASSWORD: ""
+      # Required first-boot owner seed: public sign-up opens only after this installation owner exists.
+      TALOS_ADMIN_EMAIL: "{{secrets.talos_admin_email}}"
+      TALOS_ADMIN_PASSWORD: "{{secrets.talos_admin_password}}"
+      ALLOW_SIGNUP: "true"
       PUBLIC_URL: "{{app.url}}"
+      # The signed-out root is the public TALOS landing with Pix pricing and sign-up/login CTAs.
+      LANDING_PAGE: "true"
       WHATSAPP_GATEWAY_URL: http://127.0.0.1:18081
       WHATSAPP_HOOK_URL: http://127.0.0.1:80
       WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"
@@ -52,6 +54,12 @@ services:
       E2B_TEMPLATE: base
       E2B_SANDBOX_TIMEOUT_SECONDS: "120"
       AGENT_WORKSPACES_DIR: /app/data/workspaces
+      # First-party Pix subscriptions. New workspaces wait for payment; the launch discount below ends after
+      # the first seven launch days and may be changed by the operator.
+      BILLING_HOLD_NEW_WORKSPACES: "true"
+      MERCADOPAGO_ACCESS_TOKEN: "{{secrets.mercadopago_access_token}}"
+      MERCADOPAGO_WEBHOOK_SECRET: "{{secrets.mercadopago_webhook_secret}}"
+      BILLING_LAUNCH_DISCOUNT_ENDS_AT: "2026-12-22T02:59:59Z"
       BUN_JSC_useJIT: "0"
       # vertra-deploy.yml replaces this placeholder with the commit-pinned asset URL in deploy/vertra.
       TALOS_PREBUILT_URL: https://github.com/Personed/TALOS/releases/download/vertra-latest/talos-vertra-prebuilt-linux-x64.tar.gz
@@ -75,3 +83,8 @@ outputs:
       pt-br: "O gateway whatsmeow roda dentro do mesmo serviço e não é publicado; conecte o número em Canais → WhatsApp."
       en: "The whatsmeow gateway runs inside the same service and is not published; connect the number in Channels → WhatsApp."
       es: "El gateway whatsmeow se ejecuta dentro del mismo servicio y no se publica; conecte el número en Canales → WhatsApp."
+  - label:
+      pt-br: Webhook do Mercado Pago
+      en: Mercado Pago webhook
+      es: Webhook de Mercado Pago
+    value: "{{services.talos.url}}/api/webhooks/mercadopago"

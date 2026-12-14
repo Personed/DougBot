@@ -2593,7 +2593,7 @@ export const ptBRRest = {
     },
     /** The landing around the form: how TALOS differs from cloud bot services, and the waiting list (ADR doug-0033). */
     landing: {
-      docTitle: "TALOS · Seu braço direito, com um time de IA",
+      docTitle: "TALOS · Forged for autonomy",
       home: "Início do TALOS",
       navLabel: "Seções da página",
       nav: {
@@ -2604,6 +2604,7 @@ export const ptBRRest = {
         signIn: "Entrar",
         screens: "Telas",
         connections: "Conexões",
+        pricing: "Preços",
         install: "Instalar",
       },
       github: "TALOS no GitHub (abre em outra aba)",
@@ -2620,13 +2621,58 @@ export const ptBRRest = {
         jump: "Rodar no seu próprio servidor",
       },
       hero: {
-        eyebrow: "Código aberto · Instale grátis",
-        title: "Seu braço direito, com um time de IA inteiro.",
-        lead: "O Doug é o seu CEO. Ele toca a operação e comanda um time de especialistas, da gestão à agência. Instale grátis no seu servidor, ou deixe o nosso time implementar na sua empresa.",
-        join: "Implementar na minha empresa",
+        eyebrow: "Workspace de IA em obsidiana · Nuvem ou servidor próprio",
+        title: "Forged for autonomy",
+        lead: "O TALOS dá a cada empresa uma força de trabalho privada de IA: nativa no WhatsApp, conectada por MCP e isolada por tenant, com workspaces persistentes para execução real.",
+        join: "Criar meu workspace",
         compare: "Ver como funciona",
         install: "Instalar grátis",
-        note: "Implementado pelo nosso time, num servidor só seu.",
+        note: "Comece self-service com Pix, ou mantenha controle total no seu próprio servidor.",
+        status: {
+          checking: "Verificando serviço",
+          online: "Online agora",
+          offline: "Serviço indisponível",
+        },
+      },
+      platform: {
+        eyebrow: "Plataforma",
+        title: "Feito para operação autônoma, não para demo de chat.",
+        lead: "Cada tenant recebe uma superfície operacional isolada onde agentes conversam, conectam ferramentas, guardam artefatos e agem como time.",
+        features: {
+          whatsapp: {
+            title: "Gateway WhatsApp",
+            text: "Uma bridge whatsmeow nativa dá a cada tenant sessão persistente, pareamento por QR e roteamento correto das mensagens recebidas.",
+          },
+          mcp: {
+            title: "Integrações MCP",
+            text: "Conecte as ferramentas que a empresa já usa por conectores nativos ou qualquer servidor MCP remoto, com escopo por agente.",
+          },
+          workspaces: {
+            title: "Workspaces persistentes",
+            text: "Agentes mantêm arquivos, screenshots e artefatos de execução em workspaces isolados por tenant que sobrevivem a reinícios e deploys.",
+          },
+          teams: {
+            title: "Times multiagente",
+            text: "Coordene especialistas, aprovações e rotinas num só workspace enquanto fronteiras rigorosas isolam cada operação.",
+          },
+        },
+      },
+      pricing: {
+        eyebrow: "Preços",
+        title: "Planos simples, ativados na hora com Pix.",
+        lead: "Escolha a janela de autonomia certa para a operação. Preços em reais, por workspace.",
+        launchBadge: "Oferta de lançamento: 30% OFF",
+        launchUntil: "nos primeiros 7 dias, até {{date}}",
+        bestValue: "Melhor valor",
+        save: "Economize {{amount}} no lançamento",
+        cta: "Começar com Pix",
+        note: "Checkout seguro pelo Mercado Pago. A ativação é automática assim que o Pix é aprovado.",
+        plans: {
+          monthly: { name: "Mensal", period: "1 mês de autonomia", note: "Acesso flexível por mês" },
+          quarterly: { name: "Trimestral", period: "3 meses de autonomia", note: "Para um trimestre focado" },
+          semi_annual: { name: "Semestral", period: "6 meses de autonomia", note: "Para operação contínua" },
+          annual: { name: "Anual", period: "12 meses de autonomia", note: "Melhor valor de longo prazo" },
+        },
       },
       chat: {
         label:
@@ -20869,7 +20915,7 @@ export const ptBRRest = {
     submit: "Apagar conta",
     deleted: "Sua conta some de vez em {{date}}. Entre antes disso para restaurar.",
   },
-  /** The billing service (ADR 0079): this server shows no plan, price or currency, only the way there. */
+  /** Billing (ADR 0079/9015): external billing shows only the way there; first-party Pix owns its four launch plans. */
   billing: {
     open: "Abrir plano e cobrança",
     opening: "Abrindo…",
@@ -20886,6 +20932,35 @@ export const ptBRRest = {
     ownBucket: "No seu próprio bucket, sem limite nosso",
     connectors: "X neste mês",
     shareUsed: "{{share}} usado",
+    pix: {
+      title: "Escolha seu plano",
+      payTitle: "Pagar com Pix",
+      activeTitle: "Plano ativo",
+      lead: "Escolha um plano para gerar o Pix pelo Mercado Pago. Seu workspace é ativado automaticamente após a aprovação.",
+      plan: {
+        monthly: "Mensal",
+        quarterly: "Trimestral",
+        semi_annual: "Semestral",
+        annual: "Anual",
+      },
+      period: {
+        monthly: "1 mês",
+        quarterly: "3 meses",
+        semi_annual: "6 meses",
+        annual: "12 meses",
+      },
+      scanHint: "Escaneie o QR code no app do seu banco, ou copie o código Pix abaixo.",
+      copy: "Copiar código Pix",
+      copied: "Código Pix copiado",
+      copyFailed: "Não deu para copiar o código Pix",
+      waiting: "Aguardando confirmação do Pix…",
+      activeHeading: "Pagamento aprovado",
+      activeText: "Sua assinatura do TALOS está ativa. Os agentes já podem começar a trabalhar.",
+      failed: "Não deu para criar ou confirmar este Pix. Tente de novo em instantes.",
+      qrAlt: "QR code do pagamento Pix",
+      close: "Fechar",
+      done: "Concluir",
+    },
   },
   agentSide: {
     label: "Detalhes",

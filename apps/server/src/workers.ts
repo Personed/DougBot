@@ -23,6 +23,7 @@ import {
   signCheckpoints,
 } from "@talos/engine/audit-chain";
 import { enqueueAutonomyReport } from "@talos/engine/autonomy-report";
+import { expireDueSubscriptions, holdMissingSubscriptions } from "@talos/engine/billing-pix";
 import { postAutonomyDigests } from "@talos/engine/brakes";
 import { expireBrowserHandoffs } from "@talos/engine/browser/handoff";
 import type { BrowserLive } from "@talos/engine/browser/live";
@@ -206,6 +207,8 @@ export interface WorkerDeps {
   holdLong?: () => boolean;
   /** Error reports (ADR 0104): phones whose setup stays stuck on one step go there, one each. */
   errors?: ErrorReporter;
+  /** First-party Pix billing runs: subscriptions are required and expire into billing holds. */
+  billingSubscriptions?: boolean;
   /** The database is the built-in one (one process): the alarms advise what fits it. */
   builtInDatabase?: boolean;
   /**
@@ -293,6 +296,8 @@ export const WORKER_INTERVALS_MS = {
   serverSandboxes: 30_000,
   /** Server-hosted workspace computers wake quickly when wanted and sleep once idle. */
   serverSandboxSleep: 2_000,
+  /** Pix subscription expiry and workspaces missing one are reconciled into billing holds. */
+  billingSubscriptions: 10_000,
   /** Feedback files their purge job missed (it failed for good, or its row went first). */
   feedbackFiles: 6 * 3600_000,
   /** Wiki pages in the trash past 30 days are removed with their history. */
@@ -511,6 +516,13 @@ export function startWorkers(deps: WorkerDeps) {
       const round = await autovacuum(db);
       if (round.retargeted.length + round.vacuumed.length + round.analyzed.length > 0)
         log.debug("autovacuum", { ...round });
+    });
+
+  if (deps.billingSubscriptions)
+    every("billingSubscriptions", WORKER_INTERVALS_MS.billingSubscriptions, async () => {
+      const expired = await expireDueSubscriptions({ db, pubsub: deps.pubsub });
+      const missing = await holdMissingSubscriptions({ db, pubsub: deps.pubsub });
+      if (expired > 0 || missing > 0) log.info("billing subscriptions reconciled", { expired, missing });
     });
 
   every("deletions", WORKER_INTERVALS_MS.deletions, async () => {

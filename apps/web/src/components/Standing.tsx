@@ -11,7 +11,7 @@ import {
   useRestoreWorkspace,
   useServerUpdating,
 } from "@talos/client";
-import { billingHoldOf } from "@talos/client/lib/billing";
+import { billingEnabled, billingHoldOf } from "@talos/client/lib/billing";
 import { computerEdition } from "@talos/client/lib/computer";
 import {
   accountDeletingText,
@@ -121,7 +121,8 @@ export function UpdatingBanner() {
 export function HoldBanner() {
   const { t } = useTranslation();
   const { org } = useOrg();
-  const billingUrl = useAuthConfig().data?.billingUrl;
+  const auth = useAuthConfig().data;
+  const billingReady = billingEnabled(auth);
   const dir = useDirectory(org.id);
   const powers = useFirstRunPowers();
   const matchRoute = useMatchRoute();
@@ -145,7 +146,7 @@ export function HoldBanner() {
     );
   }
   const admin = can(org, "manage_billing");
-  const fix = admin && billingUrl ? billing : null;
+  const fix = admin && billingReady ? billing : null;
   if (billing === "payment") {
     // Waiting for its first plan, nothing is lost: with only the right hand here, its own words say it.
     if (dir.loading || dir.agents.every(isRightHand)) return null;
@@ -321,7 +322,7 @@ export function AccountDeletingScreen({ dueAt }: { dueAt: string | null }) {
   const navigate = useNavigate();
   const restore = useRestoreAccount();
   const leave = useSignOut();
-  const billing = Boolean(useAuthConfig().data?.billingUrl);
+  const billing = billingEnabled(useAuthConfig().data);
   useClosingMe();
   const due = !!dueAt && Date.parse(dueAt) > Date.now();
   return (

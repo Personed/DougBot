@@ -189,10 +189,15 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   if (Boolean(config.BILLING_URL) !== Boolean(config.BILLING_LINK_SECRET)) {
     throw new ConfigError(["BILLING_URL and BILLING_LINK_SECRET go together: set both or neither"]);
   }
-  // Only the billing service lifts that hold, through the operator API: without them a new workspace would wait forever.
-  if (config.BILLING_HOLD_NEW_WORKSPACES && !(config.BILLING_URL && config.OPERATOR_API_TOKEN)) {
+  if (Boolean(config.MERCADOPAGO_ACCESS_TOKEN) !== Boolean(config.MERCADOPAGO_WEBHOOK_SECRET)) {
+    throw new ConfigError(["MERCADOPAGO_ACCESS_TOKEN and MERCADOPAGO_WEBHOOK_SECRET go together: set both or neither"]);
+  }
+  // A new workspace would wait forever unless a configured billing service can lift its payment hold.
+  const externalBilling = Boolean(config.BILLING_URL && config.OPERATOR_API_TOKEN);
+  const pixBilling = Boolean(config.MERCADOPAGO_ACCESS_TOKEN && config.MERCADOPAGO_WEBHOOK_SECRET);
+  if (config.BILLING_HOLD_NEW_WORKSPACES && !externalBilling && !pixBilling) {
     throw new ConfigError([
-      "BILLING_HOLD_NEW_WORKSPACES=true needs BILLING_URL, BILLING_LINK_SECRET and OPERATOR_API_TOKEN",
+      "BILLING_HOLD_NEW_WORKSPACES=true needs BILLING_URL, BILLING_LINK_SECRET and OPERATOR_API_TOKEN, or MERCADOPAGO_ACCESS_TOKEN and MERCADOPAGO_WEBHOOK_SECRET",
     ]);
   }
   // With no slot left over, no agent run would ever start.
