@@ -1,3 +1,4 @@
+/* `:root` keeps these bronze aliases ahead of the global `[data-theme]` aliases in either sheet order. */
 /*
  * The landing of `/empresas` (ADR doug-0033), always on the identity's dark stage (`data-theme="dark"` on its root):
  * glass pieces, a field of shards, a window the scroll brings level, a pinned stage where the scroll drives a camera
@@ -5,7 +6,7 @@
  * metallic bronze product language; service colors stay only inside realistic product illustrations.
  * Every piece that moves by itself stops under `prefers-reduced-motion`.
  */
-.cl {
+:root .cl {
   --cl-w: 1200px;
   --cl-x: var(--space-6);
   --cl-gap: calc(var(--space-8) * 4);
@@ -119,6 +120,7 @@ html:has(.cl) {
 /* ---------- Words ---------- */
 .cl-eyebrow {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
@@ -3270,7 +3272,9 @@ html:not([data-pointer]) .cl-repo:focus-visible {
 }
 .cl-live {
   display: inline-flex;
+  flex: none;
   align-items: center;
+  white-space: nowrap;
   gap: var(--space-2);
   margin-inline-start: var(--space-3);
   padding: var(--space-1) var(--space-3);
@@ -3463,6 +3467,11 @@ html:not([data-pointer]) .cl-repo:focus-visible {
   }
 }
 @media (max-width: 640px) {
+  /* Long localized headings stay multi-line without squeezing into one-word lines on a 320px phone. */
+  .cl-h2 {
+    font-size: clamp(26px, 7.5vw, 32px);
+    text-wrap: wrap;
+  }
   .cl-live {
     margin-inline-start: 0;
     margin-block-start: var(--space-2);
