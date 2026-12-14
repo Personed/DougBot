@@ -842,12 +842,19 @@
       for (const el of document.body.querySelectorAll("*")) {
         if (!ownText(el) || !seen(el) || el.closest("svg,pre,code,table") || style(el).hyphens === "auto") continue;
         let rawWords = 0;
-        let count = 0;
         const tops = new Set();
+        const nodes = [];
         for (const n of el.childNodes) {
           if (n.nodeType !== 3) continue;
           const tokens = [...n.textContent.matchAll(/\S+/g)];
           rawWords += tokens.length;
+          nodes.push([n, tokens]);
+          for (const r of textRange(n).getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
+        }
+        // No box with no more lines than words has a broken word: only then measure the long tokens' own lines.
+        if (rawWords < 2 || tops.size < 3 || tops.size <= rawWords) continue;
+        let count = 0;
+        for (const [n, tokens] of nodes) {
           for (const tok of tokens) {
             if (tok[0].length < 24) {
               count += 1;
@@ -862,9 +869,8 @@
             for (const r of range.getClientRects()) if (r.width > 0) tokenTops.add(Math.round(r.top));
             count += Math.max(1, tokenTops.size);
           }
-          for (const r of textRange(n).getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
         }
-        if (rawWords >= 2 && tops.size >= 3 && tops.size > count)
+        if (tops.size > count)
           out.push({ rule: "midword", node: el, el: sig(el), box: placeOf(el), lines: tops.size, text: words(el) });
       }
     },
