@@ -2845,8 +2845,11 @@
         while (frame !== main && !hasSurface(style(frame)) && style(frame).overflowX === "visible")
           frame = frame.parentElement;
         const edges = (el) => {
-          const left = el.getBoundingClientRect().left + el.clientLeft;
-          return { left, right: left + el.clientWidth };
+          const r = el.getBoundingClientRect();
+          // A menu overlay scales the app under it: client widths are layout sizes, the rect's scaled ones.
+          const scale = el.offsetWidth ? r.width / el.offsetWidth : 1;
+          const left = r.left + el.clientLeft * scale;
+          return { left, right: left + el.clientWidth * scale };
         };
         const area = edges(main);
         const box = edges(frame);

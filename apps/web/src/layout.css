@@ -4102,18 +4102,20 @@ html:not([data-pointer]) .channel-ref:focus-visible {
 }
 /* A message's link (MessageRef): the #channel pill with its parts in a row, "# general › 💬". */
 .message-ref {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+  display: inline;
   padding: 0 4px;
-  /* A flex line's own baseline is its end; its words sit 2px above it, on the message's baseline. */
-  vertical-align: -2px;
   white-space: nowrap;
 }
+/* Inline, its words keep the message's baseline at every text size; the glyph sits on them as a link pill's does. */
 .message-ref .ac-icon {
-  flex: none;
+  --glyph: 14px;
+  vertical-align: calc(var(--cap-top) - var(--cap-mid) - var(--glyph) / 2);
+}
+.message-ref .ac-icon:first-child:not(:last-child) {
+  margin-right: 2px;
 }
 .message-ref__sep {
+  margin-inline: 2px;
   color: var(--ink-muted);
 }
 .message-ref--none {

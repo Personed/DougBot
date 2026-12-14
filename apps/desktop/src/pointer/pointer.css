@@ -425,13 +425,30 @@ body[data-window="pointer"] #root {
   font-weight: 450;
   color: var(--pt-muted);
 }
+
+/* Chrome ignores the kit's pseudo-element scrollbar on an element that sets the standard properties; Firefox needs them. */
+@supports not selector(::-webkit-scrollbar) {
+  .pt-pins[data-multi],
+  .pt-dock .pt-input,
+  .pt-dock .pt-input:focus-visible,
+  .pt-messages,
+  .pt-prose pre {
+    scrollbar-width: thin;
+  }
+  .pt-messages {
+    scrollbar-color: transparent transparent;
+  }
+  .pt-messages:hover {
+    scrollbar-color: var(--pt-line) transparent;
+  }
+}
+
 .pt-pins[data-multi] {
   align-self: stretch;
   padding: 0 var(--space-2);
   flex-wrap: wrap;
   max-height: min(24vh, calc(3 * var(--control-h-sm) + 2 * var(--space-2)));
   overflow: auto;
-  scrollbar-width: thin;
 }
 .pt-pins[data-multi] .pt-pin {
   flex: 0 1 auto;
@@ -481,7 +498,6 @@ body[data-window="pointer"] #root {
   color: var(--pt-ink);
   caret-color: var(--pt-green);
   overflow-wrap: anywhere;
-  scrollbar-width: thin;
 }
 @supports (top: 1lh) {
   .pt-dock .pt-input,
@@ -551,15 +567,10 @@ body[data-window="pointer"] #root {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
   user-select: text;
   font-size: 15px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-}
-.pt-messages:hover {
-  scrollbar-color: var(--pt-line) transparent;
 }
 .pt-messages > * {
   flex-shrink: 0;
@@ -616,7 +627,6 @@ body[data-window="pointer"] #root {
   overflow: auto;
   overflow-wrap: normal;
   white-space: pre;
-  scrollbar-width: thin;
 }
 .pt-actions {
   margin-top: var(--space-2);

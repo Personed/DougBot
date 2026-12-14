@@ -2738,10 +2738,18 @@ html:not([data-pointer]) .ac-menu__item:focus-visible,
  * second line.
  */
 :is(.ac-menu, .ac-palette__list):has(.ac-menu__leading > .ac-avatar) .ac-menu__item {
-  align-items: center;
   gap: var(--space-2);
   min-height: var(--option-h);
   padding: calc((var(--option-h) - var(--option-face)) / 2) var(--menu-item-px);
+}
+/* Centring the whole row is a one-line row's: a row with a line under its name still leads with its icon on the
+   name's line. */
+:is(.ac-menu, .ac-palette__list):has(.ac-menu__leading > .ac-avatar)
+.ac-menu__item:not(:has(> .ac-menu__label > .ac-menu__desc)) {
+  align-items: center;
+}
+.ac-menu__item:has(> .ac-menu__label > .ac-menu__desc) > .ac-menu__label {
+  align-self: flex-start;
 }
 :is(.ac-menu, .ac-palette__list):has(.ac-menu__leading > .ac-avatar) .ac-menu__item > .ac-menu__leading {
   align-self: center;
@@ -5034,6 +5042,7 @@ html:not([data-pointer]) .ac-token__remove:focus-visible {
 .ac-suggest__note--inline {
   margin-left: 6px;
   padding-left: 0;
+  line-height: 1;
   white-space: nowrap;
 }
 

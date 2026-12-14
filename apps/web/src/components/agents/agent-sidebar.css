@@ -13,6 +13,19 @@
   height: 100%;
   padding-bottom: 24px;
 }
+/* The docked pane's scrollbar sits near its right edge rather than inside its padding; the pane gives 10px of that
+   edge to the scroller, whose content keeps 2px for a ring. */
+@media (min-width: 761px) {
+  html .members-side.dm-side:not(.dm-side--float) {
+    padding-right: 8px;
+  }
+  .members-side.dm-side:not(.dm-side--float) > .dm-side__scroll {
+    padding-right: 2px;
+  }
+  .members-side.dm-side:not(.dm-side--float) > .dm-side__scroll > * {
+    margin-inline-end: 0;
+  }
+}
 .thread-panel.dm-side--float {
   background: var(--pane);
   --presence-ring: var(--pane);
