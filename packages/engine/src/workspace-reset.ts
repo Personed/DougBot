@@ -106,6 +106,10 @@ export const RESET_KEEPS = [
   // Purchases agents declared before paying (docs/adr/doug-0080-instinct-mode.md): money's history, and what the owner's
   // rule compares a new purchase with.
   "instinct_purchases",
+  // First-party Pix billing (docs/adr/9015-mercadopago-pix-subscriptions.md): the plan and its payment history outlive
+  // a reset, exactly as external billing state would.
+  "subscriptions",
+  "payment_orders",
   "portal_clients",
   "portal_client_links",
   "portal_client_settings",

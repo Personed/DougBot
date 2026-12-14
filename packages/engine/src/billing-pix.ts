@@ -1,6 +1,6 @@
 import { and, type Database, eq, gt, isNull, lte, ne, schema } from "@talos/db";
 import type { StandingDeps } from "./standing";
-import { setBillingHold } from "./standing";
+import { openOrg, setBillingHold } from "./standing";
 
 const { organizations, paymentOrders, subscriptions } = schema;
 
@@ -151,7 +151,7 @@ export async function holdMissingSubscriptions(deps: StandingDeps, now = new Dat
         gt(subscriptions.expiresAt, now),
       ),
     )
-    .where(and(eq(organizations.standing, "active"), isNull(organizations.deletionDueAt), isNull(subscriptions.id)));
+    .where(and(openOrg, isNull(subscriptions.id)));
   for (const row of missing) await setBillingHold(deps, row.orgId, "payment");
   return missing.length;
 }
