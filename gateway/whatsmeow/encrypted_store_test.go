@@ -155,7 +155,7 @@ func TestWhatsappStoreEncryptionMigrationRebuildsChecksAndSealsPlaintext(t *test
 	}
 
 	db := openTestEncryptedDB(t, path)
-	if err := migrateWhatsappStoreEncryption(ctx, db); err != nil {
+	if err := migrateWhatsappStoreEncryption(ctx, db, testStoreKey); err != nil {
 		t.Fatal(err)
 	}
 	var ddl string
@@ -187,7 +187,7 @@ func TestWhatsappStoreEncryptionMigrationRebuildsChecksAndSealsPlaintext(t *test
 	}
 
 	// A second boot is a no-op and does not corrupt or double-encrypt the row.
-	if err := migrateWhatsappStoreEncryption(ctx, db); err != nil {
+	if err := migrateWhatsappStoreEncryption(ctx, db, testStoreKey); err != nil {
 		t.Fatal(err)
 	}
 	var again []byte
@@ -204,6 +204,40 @@ func TestWhatsappStoreEncryptionMigrationRebuildsChecksAndSealsPlaintext(t *test
 	if storedAgain != stored {
 		t.Fatal("second migration rewrote an already sealed row")
 	}
+
+	// If a boot is interrupted after some batches committed but before the migration marker, the next boot skips
+	// sealed text rows and resumes with the plaintext blobs instead of re-encrypting everything from the start.
+	secondNoise := bytes.Repeat([]byte{2}, 32)
+	_, err = raw.Exec(`INSERT INTO whatsmeow_device (
+		jid, lid, registration_id, noise_key, identity_key, signed_pre_key, signed_pre_key_id, signed_pre_key_sig,
+		adv_key, adv_details, adv_account_sig, adv_account_sig_key, adv_device_sig,
+		platform, business_name, push_name, facebook_uuid, lid_migration_ts, companion_meta_nonce
+	) VALUES (?, '', 1, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, '', '', '', NULL, 0, '')`,
+		"second@s.whatsapp.net", secondNoise, key32, key32, sig, key32, []byte("details"), sig, key32, sig,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := raw.Exec(`DELETE FROM whatsmeow_store_encryption_meta WHERE version=1`); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrateWhatsappStoreEncryption(ctx, db, testStoreKey); err != nil {
+		t.Fatal(err)
+	}
+	var firstAfterResume string
+	if err := raw.QueryRow(`SELECT noise_key FROM whatsmeow_device WHERE jid=?`, "device@s.whatsapp.net").Scan(&firstAfterResume); err != nil {
+		t.Fatal(err)
+	}
+	if firstAfterResume != stored {
+		t.Fatal("resumed migration rewrote an already sealed row")
+	}
+	var secondRoundTrip []byte
+	if err := db.QueryRowContext(ctx, `SELECT noise_key FROM whatsmeow_device WHERE jid=?`, "second@s.whatsapp.net").Scan(&secondRoundTrip); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(secondRoundTrip, secondNoise) {
+		t.Fatalf("resumed migration read %x, want %x", secondRoundTrip, secondNoise)
+	}
 }
 
 func TestSQLStoreDeviceKeysAreSealedAtRestAndReadableThroughWhatsmeow(t *testing.T) {
@@ -214,7 +248,7 @@ func TestSQLStoreDeviceKeysAreSealedAtRestAndReadableThroughWhatsmeow(t *testing
 	if err := container.Upgrade(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if err := migrateWhatsappStoreEncryption(ctx, db); err != nil {
+	if err := migrateWhatsappStoreEncryption(ctx, db, testStoreKey); err != nil {
 		t.Fatal(err)
 	}
 

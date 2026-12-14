@@ -118,6 +118,20 @@ describe("embedded whatsmeow gateway", () => {
     expect(third).not.toBe(second);
   });
 
+  test("background startup does not hold the server while the child is not healthy yet", async () => {
+    const dir = tempDir();
+    const file = join(dir, "fake-gateway");
+    writeFileSync(file, "#!/bin/sh\nsleep 30\n");
+    chmodSync(file, 0o755);
+    const log = { info: () => undefined, warn: () => undefined };
+    const began = Date.now();
+    const gateway = await startEmbeddedWhatsmeowGateway(config(dir, 18084), log, { waitForHealth: false });
+    expect(Date.now() - began).toBeLessThan(1_000);
+    expect(gateway).not.toBeNull();
+    closers.push(() => gateway?.close() ?? Promise.resolve());
+    await gateway?.close();
+  });
+
   test("refuses a non-loopback or privileged embedded gateway address", () => {
     const dir = tempDir();
     expect(() => embeddedWhatsmeowEnv({ ...config(dir, 8080), WHATSAPP_GATEWAY_URL: "http://0.0.0.0:8080" })).toThrow(

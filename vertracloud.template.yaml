@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://docs.vertracloud.app/templates/schema/v1.json
 id: talos-whatsapp
-version: 1.8.0
+version: 1.8.1
 name:
   pt-br: TALOS + WhatsApp
   en: TALOS + WhatsApp
@@ -39,7 +39,7 @@ services:
       TALOS_ADMIN_EMAIL: ""
       TALOS_ADMIN_PASSWORD: ""
       PUBLIC_URL: "{{app.url}}"
-      WHATSAPP_GATEWAY_URL: http://127.0.0.1:8080
+      WHATSAPP_GATEWAY_URL: http://127.0.0.1:18081
       WHATSAPP_HOOK_URL: http://127.0.0.1:80
       WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"
       WHATSAPP_GATEWAY_EXECUTABLE: /app/whatsmeow-gateway

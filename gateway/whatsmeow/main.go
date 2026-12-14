@@ -94,12 +94,15 @@ func main() {
 		log.Fatalf("open encrypted whatsmeow store: %v", err)
 	}
 	container := sqlstore.NewWithDB(storeDB, "sqlite", waLog.Stdout("whatsmeow-db", "ERROR", true))
+	logger.Infof("upgrading WhatsApp session store")
 	if err := container.Upgrade(context.Background()); err != nil {
 		log.Fatalf("upgrade whatsmeow store: %v", err)
 	}
-	if err := migrateWhatsappStoreEncryption(context.Background(), storeDB); err != nil {
+	logger.Infof("encrypting WhatsApp session store")
+	if err := migrateWhatsappStoreEncryption(context.Background(), storeDB, storeKey); err != nil {
 		log.Fatalf("encrypt whatsmeow store: %v", err)
 	}
+	logger.Infof("WhatsApp session store ready")
 	s := &server{
 		db:         db,
 		container:  container,

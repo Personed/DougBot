@@ -30,7 +30,7 @@ describe("Vertra unified-service template", () => {
     for (const line of [
       "DATABASE_URL: sqlite:////app/data/talos.db",
       "FILES_DIR: /app/data/files",
-      "WHATSAPP_GATEWAY_URL: http://127.0.0.1:8080",
+      "WHATSAPP_GATEWAY_URL: http://127.0.0.1:18081",
       "WHATSAPP_HOOK_URL: http://127.0.0.1:80",
       "WHATSAPP_GATEWAY_EXECUTABLE: /app/whatsmeow-gateway",
       "WHATSAPP_GATEWAY_DATA_DIR: /app/data",
@@ -54,7 +54,7 @@ describe("Vertra unified-service template", () => {
     expect(env).not.toMatch(/^ {6}(PORT|HOST|NODE_ENV|HOME|USER|PATH):/m);
     expect(template).toContain("start: PORT=80 ./talos-server");
     expect(template).toContain("build: sh scripts/vertra-build.sh");
-    expect(template).toContain("version: 1.8.0");
+    expect(template).toContain("version: 1.8.1");
     expect(template).toContain("ram: { min: 512, recommended: 1024, max: 2048 }");
   });
 

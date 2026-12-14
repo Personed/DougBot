@@ -611,9 +611,34 @@ const preKeysTableNoLengthChecks = `CREATE TABLE whatsmeow_pre_keys_encrypted_ne
 	FOREIGN KEY (jid) REFERENCES whatsmeow_device(jid) ON DELETE CASCADE ON UPDATE CASCADE
 )`
 
+func whatsappStoreDatabaseFile(ctx context.Context, db *sql.DB) (string, error) {
+	rows, err := db.QueryContext(ctx, `PRAGMA database_list`)
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var seq int
+		var name, file string
+		if err := rows.Scan(&seq, &name, &file); err != nil {
+			return "", err
+		}
+		if name == "main" && file != "" {
+			return file, rows.Err()
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return "", err
+	}
+	return "", errors.New("WhatsApp store has no main database file")
+}
+
 // migrateWhatsappStoreEncryption widens the fixed-length key columns and seals every plaintext sensitive payload.
 // SQLite cannot alter CHECK constraints in place, so the three constrained tables are rebuilt inside one transaction.
-func migrateWhatsappStoreEncryption(ctx context.Context, db *sql.DB) error {
+// Payload sealing reads the database through the ordinary driver: the encrypting driver transparently decrypts
+// sealed rows, which would make a partially interrupted migration impossible to resume. Plaintext whatsmeow values
+// are blobs while sealed values are text, so committed batches are skipped on the next boot.
+func migrateWhatsappStoreEncryption(ctx context.Context, db *sql.DB, key []byte) error {
 	if _, err := db.ExecContext(ctx, `PRAGMA foreign_keys=OFF`); err != nil {
 		return fmt.Errorf("disable foreign keys for WhatsApp encryption migration: %w", err)
 	}
@@ -678,6 +703,17 @@ func migrateWhatsappStoreEncryption(ctx context.Context, db *sql.DB) error {
 		return nil
 	}
 
+	databaseFile, err := whatsappStoreDatabaseFile(ctx, db)
+	if err != nil {
+		return fmt.Errorf("find WhatsApp store file for encryption: %w", err)
+	}
+	raw, err := sql.Open("sqlite", "file:"+databaseFile+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)")
+	if err != nil {
+		return fmt.Errorf("open raw WhatsApp store for encryption: %w", err)
+	}
+	defer func() { _ = raw.Close() }()
+	raw.SetMaxOpenConns(1)
+
 	for table, columns := range encryptedWhatsmeowColumns {
 		exists, err := tableExists(ctx, db, table)
 		if err != nil {
@@ -687,32 +723,57 @@ func migrateWhatsappStoreEncryption(ctx context.Context, db *sql.DB) error {
 			continue
 		}
 		for column := range columns {
-			rows, err := db.QueryContext(ctx, `SELECT rowid, "`+column+`" FROM `+table+` WHERE "`+column+`" IS NOT NULL`)
-			if err != nil {
-				return fmt.Errorf("read %s.%s for encryption: %w", table, column, err)
-			}
-			type pendingRow struct {
-				rowid int64
-				plain []byte
-			}
-			var pending []pendingRow
-			for rows.Next() {
-				var rowid int64
-				var raw []byte
-				if err := rows.Scan(&rowid, &raw); err != nil {
+			// Rowid pagination avoids re-reading every sealed row after each committed batch. On a large first boot
+			// this keeps the migration roughly linear instead of quadratic, which matters under small Vertra instances.
+			lastRowID := int64(0)
+			for {
+				rows, err := raw.QueryContext(ctx, `SELECT rowid, "`+column+`" FROM `+table+` WHERE rowid > ? AND "`+column+`" IS NOT NULL AND typeof("`+column+`") <> 'text' ORDER BY rowid LIMIT 128`, lastRowID)
+				if err != nil {
+					return fmt.Errorf("read %s.%s for encryption: %w", table, column, err)
+				}
+				type pendingRow struct {
+					rowid int64
+					plain []byte
+				}
+				var pending []pendingRow
+				for rows.Next() {
+					var rowid int64
+					var plain []byte
+					if err := rows.Scan(&rowid, &plain); err != nil {
+						rows.Close()
+						return err
+					}
+					pending = append(pending, pendingRow{rowid: rowid, plain: plain})
+				}
+				if err := rows.Err(); err != nil {
 					rows.Close()
 					return err
 				}
-				pending = append(pending, pendingRow{rowid: rowid, plain: raw})
-			}
-			if err := rows.Err(); err != nil {
-				rows.Close()
-				return err
-			}
-			rows.Close()
-			for _, row := range pending {
-				if _, err := db.ExecContext(ctx, `UPDATE `+table+` SET `+column+`=? WHERE rowid=?`, row.plain, row.rowid); err != nil {
-					return fmt.Errorf("encrypt %s.%s: %w", table, column, err)
+				if err := rows.Close(); err != nil {
+					return err
+				}
+				if len(pending) == 0 {
+					break
+				}
+				lastRowID = pending[len(pending)-1].rowid
+
+				tx, err := raw.BeginTx(ctx, nil)
+				if err != nil {
+					return fmt.Errorf("begin %s.%s encryption batch: %w", table, column, err)
+				}
+				for _, row := range pending {
+					sealed, err := encryptStoreBytes(key, row.plain, table, column)
+					if err != nil {
+						_ = tx.Rollback()
+						return fmt.Errorf("seal %s.%s: %w", table, column, err)
+					}
+					if _, err := tx.ExecContext(ctx, `UPDATE `+table+` SET `+column+`=? WHERE rowid=?`, sealed, row.rowid); err != nil {
+						_ = tx.Rollback()
+						return fmt.Errorf("encrypt %s.%s: %w", table, column, err)
+					}
+				}
+				if err := tx.Commit(); err != nil {
+					return fmt.Errorf("commit %s.%s encryption batch: %w", table, column, err)
 				}
 			}
 		}

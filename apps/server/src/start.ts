@@ -441,7 +441,7 @@ async function boot(
       retired > 0 && log.info("this server's computer: tokens of an earlier HOST_COMPUTER_TOKEN retired", { retired }),
     (error: unknown) => log.warn("couldn't check this server's computer's tokens", { error: String(error) }),
   );
-  const embeddedWhatsApp = await startEmbeddedWhatsmeowGateway(config, log);
+  const embeddedWhatsApp = await startEmbeddedWhatsmeowGateway(config, log, { waitForHealth: false });
 
   // Browser push's VAPID key is sealed with the installation's key wrappers, read once modules had their
   // say (`resolved`, ADR 0071).

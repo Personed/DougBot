@@ -76,10 +76,11 @@ export function embeddedWhatsmeowEnv(config: EmbeddedConfig): Record<string, str
   };
 }
 
-/** Starts the embedded gateway and waits for its health endpoint; null when no executable is configured. */
+/** Starts the embedded gateway and waits for its health endpoint unless `waitForHealth` is false; null when unconfigured. */
 export async function startEmbeddedWhatsmeowGateway(
   config: EmbeddedConfig,
   log: Log,
+  options: { waitForHealth?: boolean } = {},
 ): Promise<EmbeddedWhatsmeowGateway | null> {
   const executable = config.WHATSAPP_GATEWAY_EXECUTABLE;
   if (!executable) return null;
@@ -116,7 +117,7 @@ export async function startEmbeddedWhatsmeowGateway(
     }
   };
 
-  async function start(): Promise<boolean> {
+  async function start(waitMs = START_MS): Promise<boolean> {
     if (closed) return false;
     const at = Date.now();
     const started = Bun.spawn([bin], {
@@ -137,7 +138,7 @@ export async function startEmbeddedWhatsmeowGateway(
       log.warn("embedded whatsmeow gateway stopped: starting it again", { code, inMs: wait });
       later();
     });
-    while (!ended && !closed && Date.now() - at < START_MS) {
+    while (!ended && !closed && (waitMs === 0 || Date.now() - at < waitMs)) {
       if (await answers()) {
         served = true;
         return !ended;
@@ -151,10 +152,14 @@ export async function startEmbeddedWhatsmeowGateway(
     if (closed || restart) return;
     restart = setTimeout(() => {
       restart = null;
-      start()
+      start(ready ? START_MS : 0)
         .then((up) => {
-          if (up) log.info("embedded whatsmeow gateway on again");
-          else if (child) child.kill("SIGKILL");
+          if (up) {
+            ready = true;
+            log.info("embedded whatsmeow gateway listening", { url: baseUrl });
+          } else if (child) {
+            child.kill("SIGKILL");
+          }
         })
         .catch((error: unknown) => {
           log.warn("embedded whatsmeow gateway didn't start", { error: String(error) });
@@ -178,6 +183,29 @@ export async function startEmbeddedWhatsmeowGateway(
     }
     process.removeListener("exit", onExit);
   };
+
+  if (options.waitForHealth === false) {
+    // WhatsApp is important, but it must not hold the whole workspace hostage while a large session store migrates
+    // or the child crashes in a loop. The supervisor keeps retrying in the background; health checks of the app can
+    // pass and WhatsApp calls fail only until the child answers.
+    void start(0)
+      .then((up) => {
+        if (closed) return;
+        if (up) {
+          ready = true;
+          log.info("embedded whatsmeow gateway listening", { url: baseUrl });
+          return;
+        }
+        log.warn("embedded whatsmeow gateway stopped before answering: starting it again", { inMs: wait });
+        later();
+      })
+      .catch((error: unknown) => {
+        if (closed) return;
+        log.warn("embedded whatsmeow gateway didn't start", { error: String(error), inMs: wait });
+        later();
+      });
+    return { close };
+  }
 
   try {
     if (!(await start())) throw new Error("embedded whatsmeow gateway never answered on loopback");
