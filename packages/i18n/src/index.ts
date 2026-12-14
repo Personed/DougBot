@@ -72,3 +72,4 @@ export function serverText(code: AppLocale, key: string, vars: Record<string, st
   }
   return key;
 }
+export { generativeWords } from "./generative";

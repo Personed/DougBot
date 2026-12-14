@@ -1,0 +1,53 @@
+.block-diagram {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.block-diagram__nodes,
+.block-diagram__edges {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+
+.block-diagram__nodes small,
+.block-diagram__edges {
+  color: var(--muted);
+}
+
+.block-diagram__nodes small {
+  display: block;
+}
+
+.block-diagram__tools,
+.block-diagram__move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.block-diagram__move {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.block-diagram__tools {
+  margin-block-end: var(--space-2);
+}
+
+.block-diagram__tools > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.block-diagram__drawing {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+}

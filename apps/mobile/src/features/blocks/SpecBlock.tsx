@@ -136,10 +136,11 @@ type SayFn = (key: string, text: string, label?: string, approves?: boolean) => 
  * A studio part's own approval button (`key`): its message goes as any, and it moves the block on to its next step,
  * the same parts and buttons as on the web (`approving` in apps/web's SpecBlock).
  */
-function approving<T extends { say: SayFn }>(copy: T, key: string, label: string): T {
+function approving<T extends { say: SayFn }>(copy: T, key: string, label: string, advances = true): T {
   return {
     ...copy,
-    say: (k: string, text: string) => copy.say(k, text, k === key ? label : undefined, k === key ? true : undefined),
+    say: (k: string, text: string) =>
+      copy.say(k, text, k === key ? label : undefined, k === key ? advances : undefined),
   };
 }
 
@@ -791,6 +792,29 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
       return <SourcePart service={p.service} title={p.title} count={p.count} />;
     case "agenda":
       return <AgendaPart part={p} onOpen={copy.open} />;
+    case "diagram": {
+      const names = new Map(p.nodes.map((n) => [n.id, n.label]));
+      return (
+        <View accessible={false}>
+          <Text variant="headline">{p.label}</Text>
+          {p.nodes.map((n) => (
+            <View key={n.id}>
+              <Text variant="subhead">{n.label}</Text>
+              {n.detail ? (
+                <Text variant="footnote" tone="muted">
+                  {n.detail}
+                </Text>
+              ) : null}
+            </View>
+          ))}
+          {p.edges.map((edge) => (
+            <Text key={`${edge.from}:${edge.to}`} variant="footnote" tone="muted">
+              {names.get(edge.from)} → {names.get(edge.to)}
+            </Text>
+          ))}
+        </View>
+      );
+    }
     case "timeline":
       return <Timeline part={p} values={values} />;
     case "schedule_grid":
@@ -800,7 +824,13 @@ function Part({ part: p, values, accent }: { part: BlockViewPart; values: Values
     case "ad_preview":
       return <AdPreviewPart part={p} />;
     case "channel_draft":
-      return <ChannelDraftPart part={p} values={values} copy={approving(copy, `${p.key}.send`, p.approveLabel)} />;
+      return (
+        <ChannelDraftPart
+          part={p}
+          values={values}
+          copy={approving(copy, `${p.key}.send`, p.approveLabel, p.channel !== "whatsapp")}
+        />
+      );
     case "meeting_actions":
       return <MeetingActionsPart part={p} values={values} copy={copy} />;
     case "scope_builder":

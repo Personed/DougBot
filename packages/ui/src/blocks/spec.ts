@@ -6,6 +6,7 @@
  * `viewBlock` returns, and the agent's words only ever reach the screen as text.
  */
 
+import { type DiagramSpec, diagramNodes, parseDiagram } from "./diagram";
 import {
   createBudget,
   type EvalOptions,
@@ -19,6 +20,7 @@ import {
   type Value,
 } from "./expr";
 
+export { type DiagramNode, type DiagramPoint, diagramNodeKey } from "./diagram";
 export type { Value } from "./expr";
 // A content block's next step (its kind, its stage, what approving it leads to), read the same way everywhere.
 export type {
@@ -112,6 +114,7 @@ export type BlockPart = PartBase &
   (
     | { type: "heading" | "text" | "note"; text: string }
     | { type: "list"; items: string[] }
+    | ({ type: "diagram" } & DiagramSpec)
     | {
         type: "slider";
         name: string;
@@ -628,6 +631,8 @@ export interface CopyStudioWords {
   tonePrefix: string;
   approveSend: string;
   channelDraftSay: (channel: DraftChannel, subject: string, text: string) => string;
+  returnDraft: string;
+  reviewDraftSay: (text: string) => string;
   decisionsLabel: string;
   createTasksCount: (count: number) => string;
   noTaskSelected: string;
@@ -816,6 +821,9 @@ export function copyStudioWords(locale: string): CopyStudioWords {
     subjectLabel: pt ? "Assunto" : "Subject",
     attachmentPrefix: pt ? "Anexo" : "Attachment",
     tonePrefix: pt ? "Tom" : "Tone",
+    returnDraft: pt ? "Devolver ao agente" : "Return to the agent",
+    reviewDraftSay: (text) =>
+      pt ? `Use este rascunho para revisão, sem enviar: ${text}` : `Use this draft for review without sending: ${text}`,
     approveSend: pt ? "Aprovar e enviar agora" : "Approve and send now",
     channelDraftSay: (channel, subject, text) =>
       pt
@@ -966,6 +974,7 @@ export interface BlockSpec {
 
 const PART_TYPES = new Set([
   "source",
+  "diagram",
   "agenda",
   "heading",
   "text",
@@ -1032,6 +1041,7 @@ export function parseBlockSpec(raw: unknown): BlockSpec {
 /** Collects names and formulas while it cleans a spec, then checks every formula reads only known names. */
 class Checker {
   private parts = 0;
+  private diagrams = new Set<string>();
   /** Whether a button holds a server action: its block keeps `ACTED_STATE`. */
   acts = false;
   private inputs = new Map<string, string>();
@@ -1194,6 +1204,14 @@ class Checker {
     }
     const L = BLOCK_LIMITS;
     switch (type) {
+      case "diagram": {
+        const diagram = parseDiagram(raw, at, (why) => {
+          throw new BlockSpecError(why);
+        });
+        if (this.diagrams.has(diagram.name)) throw new BlockSpecError(`${at}.name: duplicate diagram`);
+        this.diagrams.add(diagram.name);
+        return { ...base, type, ...diagram };
+      }
       case "heading":
       case "text":
       case "note":
@@ -2308,6 +2326,7 @@ export function formatBlockValue(
 }
 
 export type BlockViewPart = { key: string } & (
+  | ({ kind: "diagram" } & DiagramSpec)
   | { kind: "heading" | "text" | "note"; text: string }
   | { kind: "list"; items: string[] }
   | {
@@ -2985,6 +3004,8 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
         return { key, kind: p.type, text: fill(p.text) };
       case "list":
         return { key, kind: "list", items: p.items.map(fill) };
+      case "diagram":
+        return { key, kind: "diagram", name: p.name, label: p.label, nodes: diagramNodes(p, state), edges: p.edges };
       case "slider": {
         const value = clampStep(toNumber(values[p.name]), p.min, p.max, p.step);
         return {
@@ -3652,7 +3673,11 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
           edits.push(`${studio.channelLabels[p.channel]}: "${text.replace(/\s+/g, " ").trim().slice(0, 90)}"`);
         }
         const approveSay = (
-          p.approveSay ? `${fill(p.approveSay)}: ${text}` : studio.channelDraftSay(p.channel, subject, text)
+          p.channel === "whatsapp"
+            ? studio.reviewDraftSay(p.approveSay ? `${fill(p.approveSay)}: ${text}` : text)
+            : p.approveSay
+              ? `${fill(p.approveSay)}: ${text}`
+              : studio.channelDraftSay(p.channel, subject, text)
         ).slice(0, BLOCK_LIMITS.sendChars);
         return {
           key,
@@ -3675,7 +3700,7 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
           baseText,
           editable: p.editable !== false,
           edited,
-          approveLabel: p.approveLabel || studio.approveSend,
+          approveLabel: p.approveLabel || (p.channel === "whatsapp" ? studio.returnDraft : studio.approveSend),
           approveSay,
           words: {
             fromLabel: studio.fromLabel,
@@ -3974,6 +3999,13 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
     send = { label: spec.send.label, text, ready, hint: ready ? "" : (spec.send.hint ?? "") };
   }
   return { parts: shown, send, values, errors };
+}
+
+/** Find the same visible part that the app used, even if another part is hidden. */
+export function blockPartAt(parts: BlockViewPart[], key: string): BlockViewPart | undefined {
+  const part = parts.find((p) => key === p.key || key.startsWith(`${p.key}.`));
+  if (!part || part.key === key) return part;
+  return "parts" in part && part.parts ? blockPartAt(part.parts, key) : undefined;
 }
 
 /**

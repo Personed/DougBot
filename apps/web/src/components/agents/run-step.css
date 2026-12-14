@@ -1,0 +1,24 @@
+.vd-timeline__tool .vd-timeline__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.vd-timeline__tool summary {
+  width: fit-content;
+  padding-block: var(--space-1);
+  color: var(--ink2);
+  cursor: pointer;
+}
+
+.vd-timeline__tool details p {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.vd-runpane__handoffs {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  padding-inline-start: var(--space-4);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

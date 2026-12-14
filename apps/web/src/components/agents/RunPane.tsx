@@ -1,12 +1,13 @@
 import type { Agent, StepOutcome } from "@talos/client";
-import { runsAtWork, useArtifact, useArtifacts } from "@talos/client";
+import { consultsIn, runsAtWork, useArtifact, useArtifacts } from "@talos/client";
 import { layWords } from "@talos/client/lib/lay-words";
 import { planNext } from "@talos/client/lib/run-plan";
 import { shownName } from "@talos/client/lib/shown-name";
 import { simpleScreens } from "@talos/client/lib/simple-mode";
-import { toolItemsLive, toolPhrase } from "@talos/client/lib/work";
+import { formatDuration, toolItemsLive, toolPhrase } from "@talos/client/lib/work";
+import { generativeWords } from "@talos/i18n";
 import { type SheetPreview, sheetLocale } from "@talos/live/spreadsheet";
-import { Button, Icon, Segmented } from "@talos/ui";
+import { Button, Segmented } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,9 +19,12 @@ const LazyLiveCover = lazy(() => import("@/components/live/LiveCover").then((m) 
 
 import { useOrg } from "@/components/org-context";
 import { useStopRun } from "@/components/StopRun";
+import { useDirectory } from "@/hooks/useDirectory";
 import { useAgentPresence } from "@/hooks/usePresence";
 import { AgentMailPane, useMailTab } from "@/pages/agent/AgentInbox";
-import { useStreams } from "@/realtime/context";
+import { useLive, useStreams } from "@/realtime/context";
+import { RunStep } from "./RunStep";
+import "./run-step.css";
 
 export type RunPaneTab = "now" | "files" | "mail" | "settings";
 type Tab = RunPaneTab;
@@ -71,6 +75,14 @@ export function RunPane({
   const mail = useMailTab(agent);
   const tab = (chosen === "mail" && !mail.shown) || (chosen === "settings" && !settings) ? "now" : chosen;
   const run = useStreams((s) => runsAtWork(s, channelId).find((r) => r.agentId === agent.id && !r.provisional));
+  const directory = useDirectory();
+  const handoffs = useLive((s) => s.consults);
+  const collaboration = consultsIn(handoffs, channelId).filter(
+    (c) =>
+      c.kind === "note" &&
+      (c.runId === run?.runId || (c.threadId === run?.threadId && c.consultedAgentId === agent.id)),
+  );
+  const words = generativeWords(i18n.language);
   const { canStop, stop } = useStopRun();
   const simple = simpleScreens(org);
   const items = run ? toolItemsLive(run.work ?? []) : [];
@@ -121,10 +133,9 @@ export function RunPane({
               </div>
             </div>
             <ol className="vd-timeline">
-              {items.map((item, i) => {
-                const last = i === items.length - 1;
+              {items.map((item) => {
                 if (item.kind !== "call") return null;
-                const state = item.line.state === "run" && !last ? "done" : item.line.state;
+                const state = item.line.state;
                 // The agent's own words for the step when they are a person's ("Li os posts da semana"), else the
                 // step in doug-0046's lay phrase. Under it, what it came to once it ended: its counts in the reader's
                 // words ("18 posts em 3 clientes", the engine's `stepOutcome`), else what it delivered (`stepResult`),
@@ -136,15 +147,14 @@ export function RunPane({
                   call?.result ??
                   (own ? (call?.service ?? null) : null);
                 return (
-                  <li key={item.key} className="vd-timeline__step" data-state={state}>
-                    <span className="vd-timeline__dot" aria-hidden="true">
-                      {state === "done" && <Icon name="check" size={14} />}
-                    </span>
-                    <span className="vd-timeline__text">
-                      <span>{own ?? toolPhrase(t, item.line, i18n.language, simple)}</span>
-                      {where && <small>{where}</small>}
-                    </span>
-                  </li>
+                  <RunStep
+                    key={item.key}
+                    state={state}
+                    title={own ?? toolPhrase(t, item.line, i18n.language, simple)}
+                    result={where}
+                    duration={typeof call?.ms === "number" ? formatDuration(t, call.ms) : null}
+                    details={words.details}
+                  />
                 );
               })}
               {/* Its plan's steps still to come (a computer brain's own words, `agent.plan`), after the calls: an
@@ -165,6 +175,16 @@ export function RunPane({
                 </li>
               )}
             </ol>
+            {collaboration.length > 0 && (
+              <ul className="vd-runpane__handoffs" aria-label={words.handoffs}>
+                {collaboration.map((c) => (
+                  <li key={c.runId}>
+                    {shownName(directory.anyAgent(c.agentId)?.name ?? t("channel.unknownAgent"))} →{" "}
+                    {shownName(directory.anyAgent(c.consultedAgentId)?.name ?? t("channel.unknownAgent"))}
+                  </li>
+                ))}
+              </ul>
+            )}
             <RunScreen channelId={channelId} since={run.startedAt ?? null} />
             {elsewhere?.(run.runId)}
             <div className="vd-runpane__acts">

@@ -40,6 +40,7 @@ import { copyText } from "@/lib/context-menu";
 import { useDarkTheme } from "@/lib/grow";
 import { useToast } from "@/lib/toast";
 import { BlockPipeline, useBlockPipeline } from "./BlockPipeline";
+import { DiagramPart } from "./DiagramPart";
 import { SourceMark } from "./SourceMark";
 import {
   AdPreviewPart,
@@ -304,10 +305,16 @@ export function SpecBlock({
 type Values = ReturnType<typeof useBlockValues>;
 
 /** A studio part's own approval button (`key`): its message goes as any, and it moves the block on to its next step. */
-function approving(speak: { say: SayFn; said: ReadonlySet<string>; busy: boolean }, key: string, label: string) {
+function approving(
+  speak: { say: SayFn; said: ReadonlySet<string>; busy: boolean },
+  key: string,
+  label: string,
+  advances = true,
+) {
   return {
     ...speak,
-    say: (k: string, text: string) => speak.say(k, text, k === key ? label : undefined, k === key ? true : undefined),
+    say: (k: string, text: string) =>
+      speak.say(k, text, k === key ? label : undefined, k === key ? advances : undefined),
   };
 }
 
@@ -643,6 +650,8 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
       );
     case "copy":
       return <CopyText part={p} values={values} />;
+    case "diagram":
+      return <DiagramPart part={p} set={values.set} />;
     case "timeline":
       return <Timeline part={p} values={values} />;
     case "schedule_grid":
@@ -652,7 +661,13 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
     case "ad_preview":
       return <AdPreviewPart part={p} />;
     case "channel_draft":
-      return <ChannelDraftPart part={p} values={values} speak={approving(speak, `${p.key}.send`, p.approveLabel)} />;
+      return (
+        <ChannelDraftPart
+          part={p}
+          values={values}
+          speak={approving(speak, `${p.key}.send`, p.approveLabel, p.channel !== "whatsapp")}
+        />
+      );
     case "meeting_actions":
       return <MeetingActionsPart part={p} values={values} speak={speak} />;
     case "scope_builder":

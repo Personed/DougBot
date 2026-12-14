@@ -153,11 +153,11 @@ describe("the phone's rules for the panel", () => {
     expect(block.indexOf("<BlockPipeline")).toBeGreaterThan(block.indexOf("styles.cut"));
   });
 
-  test("every studio part approves as on the web: the same parts, the same keys, the same labels", () => {
+  test("studio actions and WhatsApp drafts behave as on the web", () => {
     const parity = [
       ".commit`, p.commitLabel)",
       ".approve`, p.approveLabel)",
-      ".send`, p.approveLabel)",
+      '.send`, p.approveLabel, p.channel !== "whatsapp")',
       "say(devKey, p.developSay, p.developLabel, true)",
       "say(schedKey, p.scheduleSay, p.scheduleLabel ?? undefined, true)",
     ];
