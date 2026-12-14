@@ -70,7 +70,8 @@ test("a request names an area and a length from the lists: anything else starts 
 });
 
 test("a failing measurement ends failed with its last line; one that leaves nothing, failed too", async () => {
-  const bad = make("echo 'medindo'; echo 'Esta skill só mede computadores com macOS.' >&2; exit 1");
+  // One pipe: stdout and stderr's arrival order is the scheduler's, while lines in either pipe keep their own order.
+  const bad = make("echo 'medindo'; echo 'Esta skill só mede computadores com macOS.'; exit 1");
   bad.calibrator.start("c1", "video", "padrao");
   await waitFor(() => bad.calibrator.state()?.state === "failed");
   expect(bad.calibrator.state()?.message).toBe("Esta skill só mede computadores com macOS.");

@@ -1014,17 +1014,39 @@ describe("what the router reads, and a person's messages in a row", () => {
 
   test("a quote reply to an agent, then one more line: still a reply to that agent when the rules decide", async () => {
     await team();
+    // Written at fixed milliseconds: in the same millisecond SQLite keeps no order between them, and 300 ms apart
+    // the first is no longer continued.
+    const at = new Date(Date.now() - 1000);
     const report = await insertMessage(f.db, {
       orgId: f.org.id,
       channelId: f.general.id,
       author: { type: "agent", agentId: f.agent.id, runId: null, hop: 1, stretchId: null },
       body: "O deploy de ontem falhou na migração.",
+      createdAt: at,
     });
-    const quoted = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, f.general.id, {
+    const quoted = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId: f.general.id,
+      author: { type: "person", userId: f.owner.id },
       body: "não funcionou de novo",
-      replyTo: report.id,
+      meta: {
+        replyTo: {
+          messageId: report.id,
+          threadId: null,
+          author: { type: "agent", id: f.agent.id },
+          authorName: "Dev",
+          excerpt: report.body,
+        },
+      },
+      createdAt: new Date(at.getTime() + 100),
     });
-    const more = await post("deu erro 500");
+    const more = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId: f.general.id,
+      author: { type: "person", userId: f.owner.id },
+      body: "deu erro 500",
+      createdAt: new Date(at.getTime() + 200),
+    });
     const failing: RouterStrategy = { name: "boom", decide: async () => Promise.reject(new Error("down")) };
     const quick = { db: f.db, strategy: failing, policy: { ...DEFAULT_ROUTER_POLICY, maxHops: 3 }, quietMs: 300 };
     expect((await routeMessage(quick, { orgId: f.org.id, messageId: quoted.id })).skipped).toBe("continued");
