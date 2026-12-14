@@ -440,6 +440,7 @@ html:not([data-pointer]) .issues-layout:focus-visible {
   grid-template-columns: minmax(0, 1fr);
 }
 .issues-boardwrap {
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   margin: 0 calc(-1 * var(--page-x));

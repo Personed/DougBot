@@ -4106,7 +4106,8 @@ html:not([data-pointer]) .channel-ref:focus-visible {
   align-items: center;
   gap: 2px;
   padding: 0 4px;
-  vertical-align: bottom;
+  /* A flex line's own baseline is its end; its words sit 2px above it, on the message's baseline. */
+  vertical-align: -2px;
   white-space: nowrap;
 }
 .message-ref .ac-icon {
@@ -16083,12 +16084,16 @@ html:not([data-pointer]) .voice-tile:has(.voice-tile__radio:focus-visible) {
 .rh-flat .settings-row--lead:has(> .settings-row__text > :nth-child(2)) {
   align-items: start;
 }
-.rh-flat .settings-row--lead:has(> .settings-row__text > :nth-child(2)) > .settings-row__text > :first-child {
+.rh-flat .settings-row--lead:has(> .settings-row__text > :nth-child(2)) > .settings-row__text > :first-child,
+.rh-flat .settings-row__lead:has(> .settings-row__text > :nth-child(2)) > .settings-row__text > :first-child {
   align-self: start;
   margin-block-start: 0;
 }
 .rh-flat
   .settings-row--lead:has(> .settings-row__text > :nth-child(2))
+  > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)),
+.rh-flat
+  .settings-row__lead:has(> .settings-row__text > :nth-child(2))
   > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)) {
   align-self: start;
   margin-block-start: -3px;
@@ -16178,6 +16183,48 @@ html:not([data-pointer]) .rh-set__face-edit:focus-visible {
     min-width: 0;
     padding-left: 44px;
     translate: none;
+  }
+  /* The right hand's flat rows follow the same narrow-pane layout. Their bare icon is 20px rather than a card row's
+     28px tile, so their second line starts 32px in. */
+  .rh-flat .settings-row--lead:has(> .settings-row__value),
+  .rh-flat .settings-row--lead:has(> .settings-row__end > :not(.ac-switch)) {
+    align-items: start;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  .rh-flat .settings-row--lead:has(> .settings-row__value) > .settings-row__text,
+  .rh-flat .settings-row--lead:has(> .settings-row__end > :not(.ac-switch)) > .settings-row__text {
+    align-self: start;
+    margin-block-start: 0;
+  }
+  .rh-flat
+    .settings-row--lead:has(> .settings-row__value, > .settings-row__end > :not(.ac-switch))
+    > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)) {
+    align-self: start;
+    margin-block-start: -3px;
+  }
+  .rh-flat .settings-row--lead:has(> .settings-row__value) > .settings-row__end:has(> .ac-switch) {
+    align-self: start;
+    margin-block-start: 1px;
+  }
+  .rh-flat .settings-row--lead:has(> .settings-row__value) > .settings-row__value,
+  .rh-flat .settings-row--lead:has(> .settings-row__end > :not(.ac-switch)) > .settings-row__end {
+    order: 1;
+    width: 100%;
+    flex-basis: auto;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding-left: calc(20px + var(--space-3));
+  }
+}
+/* On a phone the name already keeps the icon's height in its padding; lifting the icon would put it 3px above that
+   line's middle. */
+@media (max-width: 760px) {
+  .rh-flat
+    .settings-rows
+    .settings-row--lead:has(> .settings-row__value)
+    > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)) {
+    margin-block-start: 0;
   }
 }
 /* Wide enough for its placeholder ("Padrão do workspace", longer in es, de, ru) after "US$". */

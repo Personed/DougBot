@@ -3206,6 +3206,8 @@ html:not([data-pointer]) .vd-tabbar.ac-tabbar .ac-tabbar__item:focus-visible {
     padding-bottom: 5px;
   }
   .vd-wspill.vd-wspill--brand {
+    flex: 0 1 auto;
+    max-width: 100%;
     align-items: flex-start;
     margin: -4px 0;
     padding: 4px 5px;

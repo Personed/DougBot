@@ -11,7 +11,7 @@ const KEPT: [string, string, string[]][] = [
   ["components/blocks/spec-block.css", ".sb-sz-right", ["writing-mode:vertical-rl"]],
   ["components/blocks/spec-block.css", ".sb-feed-cell small", ["white-space:nowrap", "text-overflow:ellipsis"]],
   ["layout.css", ".mail-list__clear", ["flex-wrap:wrap"]],
-  ["pages/companies-landing.css", ".cl-conn__item--more", ["grid-column:1/-1"]],
+  ["pages/companies-landing.css", "#lp .cl-conn__item--more", ["grid-column:1/-1"]],
   ["pages/docs.css", ".docs .legal__doc a", ["overflow-wrap:anywhere"]],
 ];
 

@@ -579,21 +579,16 @@
   #lp.lp-motion #lista:focus-within .lp-doug {
     animation: lp-nod 0.55s;
   }
-  #lp.lp-motion .lp-crew button:is(:hover, :focus-visible) .lp-face {
+  #lp.lp-motion .lp-crew button:hover .lp-face,
+  #lp.lp-motion .lp-crew button:focus-visible .lp-face {
     transform: translateY(-18%) rotate(9deg) scale(1.26);
   }
   #lp.lp-motion .lp-tabs:focus-within button[aria-selected="true"],
   #lp.lp-motion .lp-options button[aria-pressed="true"] {
     animation: lp-click 0.38s;
   }
-  #lp.lp-motion .lp-tabs button:hover,
-  #lp.lp-motion .lp-options button:hover,
-  #lp.lp-motion .lp-meet:hover .lp-talk,
-  #lp.lp-motion .ac-btn:hover {
+  #lp.lp-motion .lp-meet:hover .lp-talk {
     transform: translateY(-3px);
-  }
-  #lp.lp-motion .lp-crew button:is(:hover, :focus-visible) {
-    transform: perspective(580px) translateY(-12%) rotateX(10deg);
   }
   #lp.lp-motion .lp-crew:focus-within + #lp-bio > div,
   #lp.lp-motion details[open] p,

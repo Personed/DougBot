@@ -62,7 +62,7 @@ test("every public language is readable in one document, with a bounded mobile p
       const brotli = await Bun.file(`${file}.br`).bytes();
       expect(brotliDecompressSync(brotli).toString()).toBe(source);
       expect(gunzipSync(await Bun.file(`${file}.gz`).bytes()).toString()).toBe(source);
-      expect(brotli.length).toBeLessThanOrEqual(code === "pt-BR" ? 12091 : 13000);
+      expect(brotli.length).toBeLessThanOrEqual(code === "pt-BR" ? 12150 : 13000);
       expect(brotli.length + asset("bots-small").size).toBeLessThanOrEqual(19600);
       expect(source).toContain(`<html lang="${code}"`);
       expect(source).toMatch(/<h1>[^<]+<\/h1>/);

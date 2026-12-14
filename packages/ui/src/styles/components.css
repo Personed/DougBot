@@ -5026,6 +5026,12 @@ html:not([data-pointer]) .ac-token__remove:focus-visible {
   font-size: 12px;
   color: var(--ink-muted);
 }
+/* A slash command's argument hint belongs to its first line, leaving the description the row's width. */
+.ac-suggest__note--inline {
+  margin-left: 6px;
+  padding-left: 0;
+  white-space: nowrap;
+}
 
 /* Switch (on/off): ink when on, never a status color */
 .ac-switch {
@@ -9760,6 +9766,7 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
   margin: 10px 12px;
   font-size: 13px;
   color: var(--muted);
+  text-align: center;
 }
 .ac-tz__option[aria-disabled="true"] {
   color: var(--ink-muted);

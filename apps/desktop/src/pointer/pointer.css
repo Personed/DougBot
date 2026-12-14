@@ -498,7 +498,6 @@ body[data-window="pointer"] {
 .pt-quick-chip:hover {
   background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
   color: #ffffff;
-  transform: translateY(-1px);
 }
 
 /* Expanded inline floating mini-chat card */

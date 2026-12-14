@@ -486,6 +486,13 @@ html[data-shape="lab"] :is(.lab-side__item, .lab-home__list > li) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  /* The drawer floats over the conversation: without a blur its glass needs an opaque ground of its own. */
+  html[data-shape="lab"] .shell .sidebar.lab-side {
+    background-color: #111315;
+  }
+  html[data-shape="lab"][data-theme="light"] .shell .sidebar.lab-side {
+    background-color: #f7f9fb;
+  }
 }
 /* ── The shape: conversations, the page, the rail ── */
 @media (min-width: 761px) {
@@ -2718,7 +2725,7 @@ html[data-desktop][data-shape="lab"] .lab-side__rail-toggle {
    The pane gives 10 px of its right padding to the scroller, and the scroller's content keeps its place. */
 @media (min-width: 761px) {
   html[data-shape="lab"] .dm-side:not(.dm-side--float) {
-    padding-right: 4px;
+    padding-right: 8px;
   }
   html[data-shape="lab"] .dm-side:not(.dm-side--float) > .dm-side__scroll {
     padding-right: 2px;
@@ -2804,10 +2811,27 @@ html[data-shape="lab"] .ac-menu .ac-menu__item:is(:hover, [data-highlighted]) {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   box-shadow: none;
 }
+/* A row with a line under its name still leads with its icon on the name's line; only a one-line row centres both. */
+html[data-shape="lab"] .ac-menu .ac-menu__item:has(> .ac-menu__label > .ac-menu__desc) {
+  align-items: flex-start;
+}
+html[data-shape="lab"] .ac-menu .ac-menu__item:has(> .ac-menu__label > .ac-menu__desc) > .ac-menu__label {
+  align-self: flex-start;
+}
 html[data-shape="lab"] .ac-menu .ac-menu__item .ac-icon {
   width: 16px;
   height: 16px;
   color: var(--muted);
+}
+/* People and agents keep OptionRow's room around their faces (6, 10 on touch); the lab's 32px line is for rows led
+   by a glyph. */
+html[data-shape="lab"] .ac-menu:has(.ac-menu__leading > .ac-avatar) .ac-menu__item {
+  align-items: center;
+  min-height: var(--option-h);
+  padding-block: calc((var(--option-h) - var(--option-face)) / 2);
+}
+html[data-shape="lab"] .ac-menu:has(.ac-menu__leading > .ac-avatar) .ac-menu__item > .ac-menu__label {
+  align-self: center;
 }
 html[data-shape="lab"] .ac-menu .ac-menu__item:is(:hover, [data-highlighted]) .ac-icon {
   color: var(--ink);

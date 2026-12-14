@@ -535,10 +535,14 @@ async function main() {
           await Promise.all([tab.run(load), reverse.run(load)]);
           for (const width of WIDTHS) {
             for (const size of ["", ...(raw.includes("ac-msg") ? textSizes : [])]) {
-              await tab.run(
-                size
-                  ? `document.documentElement.dataset.textSize = ${JSON.stringify(size)}`
-                  : "delete document.documentElement.dataset.textSize",
+              await Promise.all(
+                [tab, reverse].map((one) =>
+                  one.run(
+                    size
+                      ? `document.documentElement.dataset.textSize = ${JSON.stringify(size)}`
+                      : "delete document.documentElement.dataset.textSize",
+                  ),
+                ),
               );
               // The two CSS orders at the default text size, both tabs at this width, before `findingsAt` may leave
               // the tab taller than its twin.
