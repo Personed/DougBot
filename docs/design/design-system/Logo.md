@@ -1,5 +1,7 @@
 # Logo
 
-A marca é **TALOS**. O logo **principal** é o símbolo (o agente: quadrado `agent` com canto vivo e dois olhos `on-agent`) colado ao wordmark "TALOS" em Space Grotesk 700, com 0.16em entre os dois. Use-o no app, na barra superior e em quase todo lugar. Nas telas de entrada o wordmark institucional pode ser espaçado como "T A L O S".
+A marca é **TALOS**. O símbolo do produto é um capacete de obsidiana, com visor escuro, olhos âmbar e moldura de vidro bronze. O letreiro continua em Space Grotesk. Use o símbolo sozinho no favicon e a assinatura no app web. Os avatares Doug e BoopFace dos agentes não são a marca do produto.
 
-Controle o tamanho por `font-size`. Versão de uma cor: `ac-logo--mono`. Abaixo de 18px, ou em espaço quadrado (favicon, ícone do app, avatar da plataforma), use só o símbolo. Não recolorir fora de `agent`/tinta, não girar, não trocar o canto vivo de lado, não afastar o símbolo da palavra.
+A landing anima apenas os olhos: piscada ao repousar e reação discreta à interação. A pose neutra é usada no favicon e quando a pessoa prefere movimento reduzido. Não há nova dependência de animação.
+
+O SVG estático e a máscara da landing vêm de `packages/ui/src/brand/talos-helmet.ts`. Rode `bun scripts/talos-helmet.ts` para atualizar o favicon SVG.

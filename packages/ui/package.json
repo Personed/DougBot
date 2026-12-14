@@ -44,6 +44,7 @@
       "types": "./src/brand/talos-avatares.d.ts",
       "default": "./src/brand/talos-avatares.js"
     },
+    "./brand/talos-helmet": "./src/brand/talos-helmet.ts",
     "./brand/bot-kit": "./src/brand/bot-kit.ts",
     "./brand/bot-budget": "./src/brand/bot-budget.ts",
     "./motion/bot-motion": "./src/motion/bot-motion.ts",

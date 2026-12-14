@@ -14,7 +14,17 @@ import {
   setChosenWidth,
   widthLimits,
 } from "@/lib/sidebar-width";
-import { ADA_ID, createFakeApi, LODI_ID, ORG_ID, seedDm, seedState, withChatPrefs, withRightHand } from "./fake-api";
+import {
+  ADA_ID,
+  createFakeApi,
+  ENG_ID,
+  LODI_ID,
+  ORG_ID,
+  seedDm,
+  seedState,
+  withChatPrefs,
+  withRightHand,
+} from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 /*
@@ -95,7 +105,7 @@ describe("the limits", () => {
 });
 
 const open = async (state = withChatPrefs(withRightHand(seedState()), {})) => {
-  await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApi(state) });
+  await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
   await settle(8);
 };
 const edge = () => screen().getByRole("separator", { name: "Redimensionar barra lateral" });

@@ -286,3 +286,22 @@ html:not([data-pointer]) .lab-prof__row:focus-visible {
     flex-wrap: wrap;
   }
 }
+
+.lab-prof:has(> .lab-prof__groups) {
+  container: agent-profile / inline-size;
+  width: 100%;
+  max-width: 68rem;
+}
+.lab-prof__groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.lab-prof__group {
+  min-width: 0;
+}
+@container agent-profile (min-width: 46rem) {
+  .lab-prof__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

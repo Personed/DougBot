@@ -145,6 +145,7 @@ export function checkWebDist(distDir: string, options: CheckWebDistOptions = {})
     { html: "screen.html", app: false },
   ];
 
+  const assets = options.vertra ? collectFiles(join(distDir, "assets"), "assets") : [];
   for (const page of pages) {
     if (!nonEmptyFile(distDir, page.html)) {
       problems.push(`${page.html} is missing or empty in ${distDir}.`);
@@ -234,10 +235,26 @@ export function checkWebDist(distDir: string, options: CheckWebDistOptions = {})
         problems.push(`${page.html}'s entry script graph pulls in the main web app (ADR 0098).`);
       }
     }
+
+    if (options.vertra && page.app) {
+      // The router loads these after the HTML. A static dependency of post-boot can
+      // fetch the whole workspace on /login even when no route is preloaded.
+      for (const ref of modulepreloads) {
+        if (ref.startsWith("/assets/")) walkChunk(ref.slice(1));
+      }
+      for (const rel of assets) {
+        if (/^assets\/(?:login|signup|post-boot|entry-views)-[^/]+\.js$/.test(rel)) walkChunk(rel);
+      }
+      for (const rel of visited) {
+        if (/^assets\/(?:workspace|public)-views-/.test(rel)) {
+          problems.push(`Vertra sign-in eagerly loads ${rel}.`);
+        }
+      }
+    }
   }
 
   if (options.vertra) {
-    for (const rel of collectFiles(join(distDir, "assets"), "assets")) {
+    for (const rel of assets) {
       if (!rel.endsWith(".js")) continue;
       const code = readFileSync(join(distDir, rel), "utf8");
       MAP_DEPS_FILES_RE.lastIndex = 0;

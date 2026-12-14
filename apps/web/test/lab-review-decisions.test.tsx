@@ -92,7 +92,7 @@ const tab = (name: RegExp) => screen().getByRole("tab", { name });
 const railReview = () =>
   screen()
     .getByRole("navigation", { name: "Páginas" })
-    .querySelector<HTMLAnchorElement>('a.lab-rail__button[href$="/review"]');
+    .querySelector<HTMLAnchorElement>('a.lab-rail__button[data-page="review"]');
 const decisionRows = () => [...document.querySelectorAll<HTMLElement>(".dc-section--first [data-n]")];
 
 describe("Revisão with decisions", () => {
@@ -118,7 +118,7 @@ describe("Revisão with decisions", () => {
   });
   test("both parts: it opens on Decisões, its rows are the Decisões page's; Materiais keeps the pieces", async () => {
     const { main } = await go();
-    expect(within(main).getByRole("heading", { level: 1, name: "Revisão" })).toBeTruthy();
+    expect(within(main).getByRole("heading", { level: 1, name: "Decisões" })).toBeTruthy();
     expect(tab(/^Decisões/).getAttribute("aria-selected")).toBe("true");
     expect(decisionRows().map((r) => r.dataset.n)).toEqual(expect.arrayContaining(["n-ap", "n-secret"]));
     // Its chips and search, under the page's own title: no second heading.
@@ -133,18 +133,27 @@ describe("Revisão with decisions", () => {
     expect(decisionRows()).toHaveLength(0);
   });
 
-  test("the rail's Revisão counts both: the pieces in review and the decisions waiting on me", async () => {
+  test("the rail keeps separate counts for review and decisions", async () => {
     await go();
     const link = railReview();
     expect(link).toBeTruthy();
-    expect(link?.querySelector(".lab-rail__dot")).toBeTruthy();
+    expect(link?.querySelector(".workspace-number")?.textContent).toBe("2");
     const label = link?.getAttribute("aria-label") ?? "";
     expect(label).toContain("Materiais em revisão: 2");
     // The decisions' number is the one Decisões' Tudo says (one count everywhere).
     const tudo = within(screen().getByRole("group", { name: "Mostrar" })).getByRole("button", { name: /^Tudo · \d+$/ });
     const decisions = Number(tudo.textContent?.replace(/\D/g, ""));
     expect(decisions).toBeGreaterThan(0);
-    expect(label).toContain(`Decisões esperando você: ${decisions}`);
+    const shortcut = document.querySelector('a[data-page="decisions"]');
+    expect(shortcut?.getAttribute("aria-label")).toBe(`Decisões · ${decisions}`);
+    expect(shortcut?.getAttribute("href")).toContain("part=decisions");
+    expect(link?.getAttribute("href")).toContain("part=materials");
+    await act(async () => fireEvent.click(link as HTMLAnchorElement));
+    await settle(8);
+    expect(tab(/^Materiais/).getAttribute("aria-selected")).toBe("true");
+    await act(async () => fireEvent.click(shortcut as HTMLAnchorElement));
+    await settle(8);
+    expect(tab(/^Decisões/).getAttribute("aria-selected")).toBe("true");
     expect(tab(/^Decisões/).textContent).toContain(String(decisions));
     expect(tab(/^Materiais/).textContent).toContain("2");
   });

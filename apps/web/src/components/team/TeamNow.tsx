@@ -1,10 +1,11 @@
 import type { AgentStatus, Team } from "@talos/client";
 import { useAgentStatuses, useAiStatus, useChannels } from "@talos/client";
 import { agentWork, WORK_TICK_MS, workLine } from "@talos/client/lib/agent-work";
+import { opensDm } from "@talos/client/lib/audience";
 import { agentFaceOf, agentFaceWord, agentStatusText } from "@talos/client/lib/presence";
 import { isRightHand } from "@talos/client/lib/right-hand";
 import { shownName } from "@talos/client/lib/shown-name";
-import { Card } from "@talos/ui";
+import { Button, Card, GroupHeading } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -18,8 +19,8 @@ import "./team-now.css";
 const RANK = { you: 0, working: 1, other: 2, free: 3, off: 4 } as const;
 
 /**
- * "Seu time agora" (docs/adr/doug-0017-agents-lean.md): the team's front. The right hand on top, coordinating, with
- * how many work and wait on you; then each agent with what it does now (its own line, else its face's word) and its
+ * "Seu time agora" (docs/adr/doug-0017-agents-lean.md): the team's front. The list starts with those waiting on you.
+ * Each agent with what it does now (its own line, else its face's word) and its
  * work's line ("esperando você" in amber, where and for how long). A row opens the agent's page. The other views of
  * the team (list, chart, map, setores, usage) stay a choice away.
  */
@@ -33,17 +34,19 @@ export function TeamNow({ team }: { team: Team }) {
   const channels = useChannels(org.id).data ?? [];
   const clock = useNow(WORK_TICK_MS);
   const byId = new Map<string, AgentStatus>(statuses.map((s) => [s.agentId, s]));
+  const stateByAgent = new Map(ai?.agents.map((a) => [a.agentId, a.state]));
+  const channelNames = new Map(channels.map((c) => [c.id, c.name]));
   const rightHand = dir.agents.find(isRightHand);
   const names = {
     agentName: (id: string) => dir.agentById.get(id)?.name,
-    channelName: (id: string) => channels.find((c) => c.id === id)?.name,
+    channelName: (id: string) => channelNames.get(id),
   };
 
   const rows = team.agents
     .filter((a) => !isRightHand(dir.agentById.get(a.id)))
     .map((a) => {
       const status = byId.get(a.id);
-      const aiState = ai?.agents.find((x) => x.agentId === a.id)?.state ?? null;
+      const aiState = stateByAgent.get(a.id) ?? null;
       const { presence, noAi } = agentFaceOf(status, aiState, a.busy);
       const work = agentWork(status ?? null);
       const line = workLine(t, locale, work, names, clock);
@@ -72,6 +75,34 @@ export function TeamNow({ team }: { team: Team }) {
 
   return (
     <div className="team-now">
+      <GroupHeading title={t("members.agents")} count={rows.length} />
+      <Card className="team-now__list">
+        <ul>
+          {rows.map(({ agent: a, line, now, presence }) => (
+            <li key={a.id}>
+              <Link
+                to="/org/$orgId/agents/$agentId"
+                params={{ orgId: org.id, agentId: a.id }}
+                className="team-now__row"
+                data-presence={presence}
+              >
+                <AgentAvatar agentId={a.id} size="md" name={a.name} />
+                <span className="team-now__text">
+                  <span className="team-now__name ac-captop">
+                    <b>{shownName(a.name)}</b>
+                    {a.role && <span className="muted">{a.role}</span>}
+                  </span>
+                  {line ? (
+                    <AgentWorkLine line={line} className="team-now__work" />
+                  ) : (
+                    <span className="team-now__now">{now}</span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Card>
       <Card className="team-now__lead ac-actline">
         <span className="team-now__boss">
           {rightHand && <AgentAvatar agentId={rightHand.id} size="md" name={rightHand.name} />}
@@ -88,33 +119,13 @@ export function TeamNow({ team }: { team: Team }) {
             </span>
           </span>
         </span>
-      </Card>
-      <Card className="team-now__list">
-        <ul>
-          {rows.map(({ agent: a, line, now, presence }) => (
-            <li key={a.id}>
-              <Link
-                to="/org/$orgId/agents/$agentId"
-                params={{ orgId: org.id, agentId: a.id }}
-                className="team-now__row"
-                data-presence={presence}
-              >
-                <AgentAvatar agentId={a.id} size="md" name={a.name} />
-                <span className="team-now__text">
-                  <span className="team-now__name ac-captop">
-                    <b>{shownName(a.name)}</b>
-                    {a.role && <span className="muted"> · {a.role}</span>}
-                  </span>
-                  {line ? (
-                    <AgentWorkLine line={line} className="team-now__work" />
-                  ) : (
-                    <span className="team-now__now">{now}</span>
-                  )}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {rightHand && opensDm(rightHand) && (
+          <Button asChild size="sm" icon="message">
+            <Link to="/org/$orgId/dm/agent/$agentId" params={{ orgId: org.id, agentId: rightHand.id }}>
+              {t("agent.chat")}
+            </Link>
+          </Button>
+        )}
       </Card>
     </div>
   );

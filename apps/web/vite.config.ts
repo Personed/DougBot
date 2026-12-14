@@ -13,6 +13,32 @@ import { preloadRoutes } from "./vite-route-preload";
 import { screenAlone } from "./vite-screen-alone";
 import { splitCss } from "./vite-split-css";
 
+// Vertra Shield limits bursts of asset requests. Group route implementations, leaving the
+// router's guards in the initial graph. Post-boot runs even on /login, so its dependencies
+// must stay on the entry side of the boundary instead of pulling the workspace back in.
+const vertraViews = [
+  {
+    name: "entry-views",
+    includeDependenciesRecursively: true,
+    test: (id: string) =>
+      /app[\\/]post-boot\.ts$/.test(id) ||
+      (id.includes("tsr-split") && /routes[\\/](?:login|signup|index|reset-password|invite)\./.test(id)),
+    priority: 13,
+  },
+  {
+    name: "workspace-views",
+    includeDependenciesRecursively: true,
+    test: (id: string) => id.includes("tsr-split") && /routes[\\/]org\./.test(id),
+    priority: 11,
+  },
+  {
+    name: "public-views",
+    includeDependenciesRecursively: true,
+    test: (id: string) => id.includes("tsr-split"),
+    priority: 9,
+  },
+];
+
 // In development the web app runs on Vite (port 5173) and proxies /api,
 // including the WebSocket at /api/ws, to the server (port 3000). In
 // production the server serves the built files itself (WEB_DIR), so one
@@ -24,9 +50,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      // Vertra trades lazy route splitting for one large application chunk: a few large parallel requests pass
-      // its edge rate limit while dozens of small route chunks were answered 429 before the app could boot.
-      tanstackRouter({ target: "react", autoCodeSplitting: !lowMemoryBuild }),
+      tanstackRouter({ target: "react", autoCodeSplitting: true }),
       react(),
       babel({
         presets: [reactCompilerPreset()],
@@ -112,10 +136,12 @@ export default defineConfig(({ mode }) => {
                 name: "screen-shared",
                 includeDependenciesRecursively: false,
                 test: (id) =>
-                  !/\.css(?:\?|$)/.test(id) &&
-                  /(?:apps[\\/]web[\\/]src[\\/](?:components[\\/]desktop[\\/](?:link|paste)|lib[\\/]canvas)|packages[\\/]client[\\/]src[\\/](?:desktop[\\/]protocol|realtime[\\/]socket-url|lib[\\/]seat))\.(?:ts|tsx)(?:\?|$)/.test(
-                    id,
-                  ),
+                  // Both HTML entries need these Vite helpers. Keep them out of the route groups.
+                  (lowMemoryBuild && /^\0vite\/(?:modulepreload-polyfill|preload-helper)\.js$/.test(id)) ||
+                  (!/\.css(?:\?|$)/.test(id) &&
+                    /(?:apps[\\/]web[\\/]src[\\/](?:components[\\/]desktop[\\/](?:link|paste)|lib[\\/]canvas)|packages[\\/]client[\\/]src[\\/](?:desktop[\\/]protocol|realtime[\\/]socket-url|lib[\\/]seat))\.(?:ts|tsx)(?:\?|$)/.test(
+                      id,
+                    )),
                 priority: 22,
               },
               {
@@ -137,7 +163,8 @@ export default defineConfig(({ mode }) => {
                 name: "boot-shared",
                 includeDependenciesRecursively: false,
                 test: /(?:apps[\\/]web[\\/]src[\\/]lib[\\/]navigate|packages[\\/]ui[\\/]src[\\/](?:components[\\/]Logo|brand[\\/]doug-logo\.gen))\.(?:ts|tsx)(?:\?|$)/,
-                priority: 15,
+                // On Vertra, let entry-views own these instead of requesting an extra chunk.
+                priority: lowMemoryBuild ? 8 : 15,
               },
               {
                 name: "vendor-radix",
@@ -149,6 +176,7 @@ export default defineConfig(({ mode }) => {
                 test: /node_modules[\\/](?:marked|dompurify|lowlight|remark|rehype|unified|micromark|mdast|hast)[\\/]/,
                 priority: 12,
               },
+              ...(lowMemoryBuild ? vertraViews : []),
               {
                 // Consolidate tiny non-login org.$orgId shell leaves into one chunk to eliminate HTTP/1.1 RTT stalls on mobile.
                 name: "org-shell",

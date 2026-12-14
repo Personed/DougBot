@@ -16702,3 +16702,28 @@ html:not([data-pointer]) .composer-page--annotate:focus-visible {
   font-weight: 700;
   letter-spacing: 0.08em;
 }
+
+.settings__find .ac-searchfield {
+  width: 100%;
+}
+.settings__find {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .settings .settings__nav:has(.settings__find) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: center;
+  }
+  .settings__find {
+    justify-self: end;
+    max-width: 13rem;
+  }
+  .settings__nav .settings__groups {
+    margin-inline: 0;
+    padding-inline: 0;
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+}

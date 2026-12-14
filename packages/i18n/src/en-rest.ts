@@ -3,6 +3,15 @@ import { aiGovEn, type LooseWords } from "./ai-gov";
 
 export const enRest = {
   ux: {
+    recentItems: "Recent",
+    communicationTools: "Conversations and decisions",
+    teamTools: "Team and resources",
+    toolSearch: "Find a tool",
+    settingsSearch: "Find a setting",
+    emptySearch: "No results",
+    workTools: "Work",
+    allFiles: "All",
+
     planning: "Planning",
     contentData: "Content and data",
     agentKnowledge: "Knowledge",
@@ -89,7 +98,7 @@ export const enRest = {
     agentAccessReview: "Check read and write access before creating.",
     decisionPending: "Waiting for your decision",
     normalTeam: "See what the team is doing",
-    whatsappSender: "Sending from {{name}} · {{phone}}",
+    whatsappSender: "Via {{name}} · {{phone}}",
     whatsappQueues: "Service queues",
     chatUnread_one: "{{count}} unread conversation",
     chatUnread_other: "{{count}} unread conversations",

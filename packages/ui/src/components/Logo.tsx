@@ -2,6 +2,7 @@ import { type CSSProperties, type HTMLAttributes, lazy, type ReactNode, Suspense
 import { BRAND_NAME, brandName, subscribeBrand } from "../brand/doug";
 import { DOUG_LOGO_SVG } from "../brand/doug-logo.gen";
 import type { TALOSEstado } from "../brand/talos-avatar.js";
+import { TALOS_HELMET_URL } from "../brand/talos-helmet";
 import { cx } from "../cx";
 
 const LazyBotFace = lazy(() => import("./BotFace").then((m) => ({ default: m.BotFace })));
@@ -29,7 +30,7 @@ export function DougLogoImage({
 }) {
   return (
     <img
-      src={DOUG_LOGO_URL}
+      src={TALOS_HELMET_URL}
       className={cx("db-logo", className)}
       width={size}
       height={size}
@@ -151,7 +152,14 @@ export function Logo({ mono, size = 22, className, style, mark }: LogoProps & { 
           {mark}
         </span>
       ) : (
-        <DougMark />
+        <span className="ac-logo__mark" aria-hidden="true">
+          <img
+            src={TALOS_HELMET_URL}
+            className="db-logo"
+            alt=""
+            style={{ width: "100%", height: "100%", display: "block" }}
+          />
+        </span>
       )}
       <span className="ac-logo__word" aria-hidden="true">
         <SignatureName name={name} />

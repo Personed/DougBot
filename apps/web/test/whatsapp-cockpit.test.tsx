@@ -1527,7 +1527,7 @@ describe("with what breaks it", () => {
     await go({ account: main, others, chats: list, chat: group, messages: [named, word, address] });
     const head = document.querySelector(".wa-conv__head") as HTMLElement;
     expect(head.querySelector(".wa-conv__name")?.textContent).toBe(GROUP);
-    expect(head.querySelector(".wa-conv__face")?.className).toBe("wa-conv__face ac-mediarow");
+    expect(head.querySelector(".wa-conv__sender")?.textContent).toContain(main.label);
     // The header keeps its controls whatever the name's length.
     expect(within(head).getByRole("button", { name: "Voltar às conversas" })).toBeTruthy();
     expect(within(head).getByRole("button", { name: "Agente respondendo esta conversa" })).toBeTruthy();

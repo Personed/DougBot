@@ -125,7 +125,7 @@ describe("Entrar (e-mail primeiro)", () => {
     };
     const { api } = authApi(ACCOUNT, { reset: true, state });
     const { router } = await renderApp(`/login?redirect=/org/${ORG_ID}/drive`, { api, auth });
-    expect(heading()).toBe("Oi. Qual é o seu e-mail?");
+    expect(heading()).toBe("Entrar no TALOS");
     // auth-config of the fake: GitHub only.
     expect(screen().queryByRole("button", { name: /Continuar com Google/ })).toBeNull();
     expect(screen().getByRole("button", { name: /Continuar com GitHub/ })).toBeTruthy();
@@ -459,7 +459,7 @@ describe("Entrar a caminho de algum lugar: a página diz para onde", () => {
   test("from an invitation link's Sign in: its workspace, and the address typed there already filled in", async () => {
     const { api } = authApi(ACCOUNT, { state: seedState({ me: null, previews: { lnk: LINK } }) });
     await renderApp(at("/invite/lnk"), { api, auth: createFakeAuth().auth });
-    expect(heading()).toBe("Oi. Qual é o seu e-mail?");
+    expect(heading()).toBe("Entrar no TALOS");
     expect(lead()).toBe("Para pedir para entrar na Acme.");
     cleanup();
 
@@ -477,12 +477,12 @@ describe("Entrar a caminho de algum lugar: a página diz para onde", () => {
     cleanup();
 
     await renderApp(at(`/org/${ORG_ID}?connect=ai`), { api, auth: createFakeAuth().auth });
-    expect(heading()).toBe("Oi. Qual é o seu e-mail?");
+    expect(heading()).toBe("Entrar no TALOS");
     expect(lead()).toBe("Para conectar sua IA.");
     cleanup();
 
     await renderApp(at(`/org/${ORG_ID}/agents/new`), { api, auth: createFakeAuth().auth });
-    expect(heading()).toBe("Oi. Qual é o seu e-mail?");
+    expect(heading()).toBe("Entrar no TALOS");
     expect(lead()).toBe("Para criar um agente.");
     cleanup();
 
@@ -498,7 +498,7 @@ describe("Entrar a caminho de algum lugar: a página diz para onde", () => {
     // The ready email's button to the workspace itself included: it leads nowhere in particular.
     for (const redirect of ["/invite/off", "/invite/nope", `/org/${ORG_ID}/drive`, `/org/${ORG_ID}`]) {
       await renderApp(at(redirect), { api, auth: createFakeAuth().auth });
-      expect(lead()).toBe("Vale para entrar ou para criar uma conta.");
+      expect(lead()).toBe("Use seu e-mail para entrar ou criar uma conta.");
       cleanup();
     }
   });
@@ -609,7 +609,7 @@ describe("Criar conta (e-mail novo)", () => {
     // The page is its own server: no other one to pick here, only the e-mail to fix.
     expect(screen().queryByRole("button", { name: "Meu TALOS fica em outro endereço" })).toBeNull();
     await press("Corrigir o e-mail");
-    expect(heading()).toBe("Oi. Qual é o seu e-mail?");
+    expect(heading()).toBe("Entrar no TALOS");
   });
 
   test("in the desktop app, an e-mail with no account here: the server it looked on, and the way to one's own first", async () => {
@@ -632,7 +632,7 @@ describe("Criar conta (e-mail novo)", () => {
       await press("Meu TALOS fica em outro endereço");
       expect(asked).toContain("servers");
       await press("Corrigir o e-mail");
-      expect(heading()).toBe("Oi. Qual é o seu e-mail?");
+      expect(heading()).toBe("Entrar no TALOS");
     } finally {
       delete win.__agentesDesktop;
       delete win.__TAURI_INTERNALS__;
@@ -1395,7 +1395,7 @@ describe("A verificação contra robôs (TALOS Cloud)", () => {
     expect(screen().getByRole("alert").textContent).toContain(
       "A verificação não carregou. Tente outro navegador ou outra rede.",
     );
-    expect(heading()).toBe("Oi. Qual é o seu e-mail?");
+    expect(heading()).toBe("Entrar no TALOS");
   });
 
   test("sign-up refused by the check: tried once more with a fresh token, then said plainly, never as a closed sign-up", async () => {

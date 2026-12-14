@@ -1,18 +1,19 @@
 /*
  * The workspace loading in the desktop app (docs/adr/doug-0055-redesign-vidro.md, "Abrir leve"): the app's cover has
  * already played the opening (apps/desktop launch.ts), so under it the page is laid out as the workspace will stay,
- * with the shell's own classes (the conversations, the page, the rail) and shapes where their contents go. The cover
+ * with the shell's own classes (the rail, conversations when relevant, the page) and shapes where their contents go. The cover
  * thins into this, and the workspace takes its places without a jump (`ghostOnScreen`, `.shell[data-arrives]`). One
  * Doug per opening, not two, and nothing moves while it waits but three passes of the skeletons' sheen.
  */
 import { labShape, useMe } from "@talos/client/boot";
 import { membershipIn } from "@talos/client/lib/guards";
 import { Skeleton, SkeletonGroup } from "@talos/ui/boot";
-import { useParams } from "@tanstack/react-router";
+import { useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { DesktopDragStrip } from "@/components/DesktopWindow";
 import { ConversationsGhost } from "@/components/lab/ConversationsGhost";
+import { conversationPath, secondaryPath, useSidebarCollapsed } from "@/components/shell-events";
 import { inDesktopApp } from "@/lib/desktop-env";
 
 let ghostsOnScreen = 0;
@@ -21,7 +22,7 @@ let ghostsOnScreen = 0;
 export const ghostOnScreen = () => ghostsOnScreen > 0;
 
 /** The rail's two groups: the pages, then the notifications, settings and the person. */
-const RAIL_PAGES = ["home", "review", "issues", "apps", "more"];
+const RAIL_PAGES = ["home", "conversations", "decisions", "issues", "review", "drive", "tools", "more"];
 /** The title bar's pill: the sidebar, back, forward and Agora. */
 const NAV_BUTTONS = ["sidebar", "back", "forward", "agora"];
 const RAIL_END = ["settings", "bell", "me"];
@@ -37,6 +38,10 @@ function useLabShape() {
 export function ShellGhost() {
   const { t } = useTranslation();
   const lab = useLabShape();
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const [collapsed] = useSidebarCollapsed();
+  const conversation = conversationPath(path);
+  const wide = !conversation && !secondaryPath(path) && !collapsed;
   // The lab's layout is keyed on `<html data-shape>` (org.$orgId.tsx sets it): set before this paints. Left in place
   // when it goes, for the workspace that follows to keep (removing it would paint one frame of the other shape).
   useLayoutEffect(() => {
@@ -88,30 +93,16 @@ export function ShellGhost() {
         </div>
       )}
       <SkeletonGroup label={t("sky.boot")} delayMs={0} className="shell shell-ghost">
-        <div className="sidebar lab-side" aria-hidden="true">
-          <span className="lab-side__top">
-            <Skeleton shape="block" width={24} height={24} className="shell-ghost__mark" />
-            <Skeleton width={112} height={14} />
-          </span>
-          <span className="lab-side__tabs">
-            <Skeleton width={28} height={12} />
-            <Skeleton width={52} height={12} />
-          </span>
-          <div className="lab-side__scroll">
-            <ConversationsGhost />
-          </div>
-        </div>
-        <div className="shell__work">
-          <div className="shell__pages shell-ghost__page">
-            <Skeleton width={200} height={24} />
-            <Skeleton width={260} />
-          </div>
-        </div>
-        <div className="lab-rail" aria-hidden="true">
+        <div className="lab-rail" data-wide={wide || undefined} aria-hidden="true">
           <span className="lab-rail__group">
             {RAIL_PAGES.map((id) => (
               <span key={id} className="lab-rail__button">
                 <Skeleton shape="circle" width="var(--rail-icon)" height="var(--rail-icon)" />
+                {wide && (
+                  <span className="workspace-label">
+                    <Skeleton width="65%" />
+                  </span>
+                )}
               </span>
             ))}
           </span>
@@ -119,9 +110,35 @@ export function ShellGhost() {
             {RAIL_END.map((id) => (
               <span key={id} className="lab-rail__button">
                 <Skeleton shape="circle" width="var(--rail-icon)" height="var(--rail-icon)" />
+                {wide && (
+                  <span className="workspace-label">
+                    <Skeleton width="65%" />
+                  </span>
+                )}
               </span>
             ))}
           </span>
+        </div>
+        {conversation && (
+          <div className="sidebar lab-side" aria-hidden="true">
+            <span className="lab-side__top">
+              <Skeleton shape="block" width={24} height={24} className="shell-ghost__mark" />
+              <Skeleton width={112} height={14} />
+            </span>
+            <span className="lab-side__tabs">
+              <Skeleton width={28} height={12} />
+              <Skeleton width={52} height={12} />
+            </span>
+            <div className="lab-side__scroll">
+              <ConversationsGhost />
+            </div>
+          </div>
+        )}
+        <div className="shell__work">
+          <div className="shell__pages shell-ghost__page">
+            <Skeleton width={200} height={24} />
+            <Skeleton width={260} />
+          </div>
         </div>
       </SkeletonGroup>
     </>

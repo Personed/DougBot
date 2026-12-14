@@ -407,6 +407,7 @@ export function RailUsage({ rail, inline = false }: { rail?: RefObject<HTMLEleme
       onOpen={openDetails}
     >
       <Icon name="chart" />
+      <span className="workspace-label">{t("lab.usage")}</span>
       {summaryLevel !== "ok" && <span className="lab-rail-usage__dot" data-level={summaryLevel} aria-hidden="true" />}
     </RailCardButton>
   );

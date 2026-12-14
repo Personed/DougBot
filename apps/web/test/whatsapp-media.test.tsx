@@ -255,7 +255,7 @@ describe("the conversation's header", () => {
     expect(declarations(phone, ".wa-conv__actions")).toContainEqual(["flex", "100%"]);
   });
 
-  test("a name alone is a MediaRow with its face, a name with its number under it a face line", async () => {
+  test("the sender remains distinct from the contact number, including group chats", async () => {
     await go();
     const head = document.querySelector(".wa-conv__head") as HTMLElement;
     // Marina has a name and a number: the name's capitals start at the face's top, the number goes under them.
@@ -265,15 +265,12 @@ describe("the conversation's header", () => {
     expect(face.querySelector(".wa-conv__phone")?.textContent).toContain("93333-4444");
     cleanup();
 
-    // A group has its name alone: the face in the MediaRow's face box, the name its head, no line under it.
+    // A group has no contact number, but still identifies the account that will send.
     await go({ ...chat, group: true, phone: null, name: "Equipe de vendas" });
     const group = document.querySelector(".wa-conv__head .wa-conv__face") as HTMLElement;
-    expect(group.className).toBe("wa-conv__face ac-mediarow");
-    expect([...group.children].map((c) => c.className)).toEqual([
-      "ac-mediarow__face",
-      "wa-conv__name ac-mediarow__head",
-    ]);
-    expect(group.querySelector(".ac-mediarow__face > .ac-avatar")).not.toBeNull();
+    expect(group.className).toBe("wa-conv__face ac-faceline");
+    expect(group.querySelector(".ac-avatar")).not.toBeNull();
+    expect(group.querySelector(".wa-conv__sender")?.textContent).toContain("Via ");
     expect(group.querySelector(".wa-conv__name")?.textContent).toBe("Equipe de vendas");
     expect(group.querySelector(".wa-conv__phone")).toBeNull();
   });

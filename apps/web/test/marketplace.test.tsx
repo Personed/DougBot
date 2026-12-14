@@ -224,12 +224,15 @@ describe("the page", () => {
   });
 
   test("the sidebar leads here, unless the workspace hid it", async () => {
-    await open({ state: withChatPrefs(seedState(), {}) });
+    const pinned = withChatPrefs(seedState(), {});
+    pinned.sidebarView = { agentSort: "recent", showAllAgents: false, pins: null, rail: ["marketplace"] };
+    await open({ state: pinned });
     expect(document.querySelector(`.lab-rail a[href="/org/${ORG_ID}/marketplace"]`)).toBeTruthy();
     cleanup();
     const state = withChatPrefs(seedState(), {});
     const org = state.me?.organizations[0];
     if (org) org.hiddenTools = ["marketplace"];
+    state.sidebarView = pinned.sidebarView;
     await open({ state });
     expect(document.querySelector(`.lab-rail a[href="/org/${ORG_ID}/marketplace"]`)).toBeNull();
   });

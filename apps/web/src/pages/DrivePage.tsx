@@ -150,7 +150,7 @@ export function DrivePage({
   const [q, setQState] = useState(urlSearch?.q ?? "");
   const [trashOpen, setTrashOpenState] = useState(Boolean(urlSearch?.trash));
   // The lab's shape (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26): the lab's Drive, the files as a list
-  // under the search, no arranging, layout or filters to choose.
+  // under the search, with a server-side author filter and no layout chooser.
   const lab = labShape(org);
   const [view, setViewState] = useState<DriveView>(() => {
     const saved = storage.get(STORAGE_KEYS.driveView);
@@ -567,6 +567,21 @@ export function DrivePage({
 
         {!trashOpen && (
           <>
+            {lab && (
+              <Segmented<DriveWho>
+                label={t("drive.who")}
+                value={who}
+                onValueChange={(value) => {
+                  setSelected(new Set());
+                  setWho(value);
+                }}
+                options={[
+                  { value: "all", label: t("ux.allFiles") },
+                  { value: "agents", label: t("drive.agents") },
+                  { value: "people", label: t("drive.people") },
+                ]}
+              />
+            )}
             <Toolbar
               search={
                 <SearchField

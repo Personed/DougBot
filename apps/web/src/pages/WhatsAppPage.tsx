@@ -773,6 +773,7 @@ function Conversation({
   const sendFile = useSendWhatsAppFile(org.id, account.id);
   const sendSticker = useSendWhatsAppSticker(org.id, account.id);
   const emoji = useEmojiLabels();
+  const [showActions, setShowActions] = useState(false);
   const [files, setFiles] = useState<Pending[]>([]);
   const [sending, setSending] = useState(false);
   const [dropping, setDropping] = useState(false);
@@ -1030,7 +1031,10 @@ function Conversation({
   // Under a person's name, their number. How the agent stands here is said once, on its button at the header's end.
   const phoneLine = chat && !chat.group && chat.name && chat.phone ? showPhone(chat.phone) : "";
   /** The header's name has a line under it: the face then lines up with the name, else it centers on it. */
-  const twoLines = Boolean(phoneLine);
+  const senderLabel = account.phone
+    ? t("ux.whatsappSender", { name: account.label, phone: showPhone(account.phone) })
+    : "";
+  const twoLines = Boolean(phoneLine || senderLabel);
   const face = chat && (
     <Avatar name={title} size="md" imageUrl={whatsappPhotoUrl(org.id, account.id, chat) ?? undefined} />
   );
@@ -1071,7 +1075,8 @@ function Conversation({
               {face}
               <span className="wa-conv__who">
                 <strong className="wa-conv__name ac-captop">{title}</strong>
-                <span className="wa-conv__phone">{phoneLine}</span>
+                {phoneLine && <span className="wa-conv__phone">{phoneLine}</span>}
+                {senderLabel && <small className="wa-conv__sender muted">{senderLabel}</small>}
               </span>
             </span>
           ) : (
@@ -1081,7 +1086,17 @@ function Conversation({
               <strong className={face ? "wa-conv__name ac-mediarow__head" : "wa-conv__name"}>{title}</strong>
             </span>
           )}
-          <div className="wa-conv__actions">
+          <Button
+            className="wa-conv__more"
+            size="sm"
+            variant="ghost"
+            iconOnly
+            icon="more"
+            aria-label={t("shell.more")}
+            aria-expanded={showActions}
+            onClick={() => setShowActions(!showActions)}
+          />
+          <div className="wa-conv__actions" data-expanded={showActions || undefined}>
             {chat && !chat.group && (
               <Button
                 size="sm"
@@ -1221,11 +1236,6 @@ function Conversation({
               onClick={onToggleDossier}
             />
           </div>
-          {account.phone && (
-            <small className="wa-conv__sender muted">
-              {t("ux.whatsappSender", { name: account.label, phone: showPhone(account.phone) })}
-            </small>
-          )}
         </header>
         <div className="wa-conv__scroll" ref={scroller}>
           {query.isPending ? (

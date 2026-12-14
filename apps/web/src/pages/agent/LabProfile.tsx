@@ -254,132 +254,135 @@ export function LabProfile({
       <HouseAwayAlert house={agent.houseInstructions} />
       <AgentSetupCard agent={agent} place="profile" />
 
-      <Group title={t("ux.agentKnowledge")}>
-        {!rightHand && (
+      <div className="lab-prof__groups">
+        <Group title={t("ux.agentKnowledge")}>
+          {!rightHand && (
+            <Row
+              icon="document"
+              label={t("lab.agent.instructions")}
+              value={
+                houseAway
+                  ? t("dougTeam.away.row")
+                  : agent.instructions
+                    ? excerpt(agent.instructions, 60)
+                    : // A Doug team agent's own instructions are protected, never none (doug-0063).
+                      t(agent.houseInstructions ? "skills.source.house" : "lab.agent.none")
+              }
+              onClick={() => onOpen("instructions")}
+            />
+          )}
           <Row
-            icon="document"
-            label={t("lab.agent.instructions")}
+            icon="book"
+            label={t("lab.memory")}
             value={
-              houseAway
-                ? t("dougTeam.away.row")
-                : agent.instructions
-                  ? excerpt(agent.instructions, 60)
-                  : // A Doug team agent's own instructions are protected, never none (doug-0063).
-                    t(agent.houseInstructions ? "skills.source.house" : "lab.agent.none")
+              memories === undefined && pending === 0 ? undefined : (
+                <span className="lab-prof__value-group">
+                  {memories !== undefined && <span>{String(memories)}</span>}
+                  {pending > 0 && <Chip tone="waiting">{t("agentPage.memory.waitingCount", { count: pending })}</Chip>}
+                </span>
+              )
             }
-            onClick={() => onOpen("instructions")}
+            onClick={() => onOpen("memory")}
           />
-        )}
-        <Row
-          icon="book"
-          label={t("lab.memory")}
-          value={
-            memories === undefined && pending === 0 ? undefined : (
-              <span className="lab-prof__value-group">
-                {memories !== undefined && <span>{String(memories)}</span>}
-                {pending > 0 && <Chip tone="waiting">{t("agentPage.memory.waitingCount", { count: pending })}</Chip>}
-              </span>
-            )
-          }
-          onClick={() => onOpen("memory")}
-        />
-        {!rightHand && <Row icon="drive" label={t("shell.drive")} onClick={() => onOpen("files")} />}
-      </Group>
+          {!rightHand && <Row icon="drive" label={t("shell.drive")} onClick={() => onOpen("files")} />}
+        </Group>
 
-      <Group title={t("ux.agentResponsibility")}>
-        {rightHand ? (
-          <Row icon="settings" label={t("agentPage.tabs.settings")} onClick={() => onOpen("settings")} />
-        ) : (
-          <>
-            <Row
-              icon="person"
-              label={t("lab.agent.owner")}
-              value={owner ?? t("lab.agent.none")}
-              onClick={() => onOpen("settings", "owner")}
-            />
-            <Row
-              icon="channel"
-              label={t("agentPage.settings.channels")}
-              value={channelsValue}
-              onClick={() => onOpen("settings", "channels")}
-            />
-            <Row
-              icon="members"
-              label={t("lab.agent.audience")}
-              value={audienceSummary(t, agent, (id) => dir.memberById.get(id)?.name, dir.roleName, org)}
-              onClick={() => onOpen("settings", "audience")}
-            />
-          </>
-        )}
-        <Row icon="plug" label={t("agentFront.canUse")} value={String(apps)} onClick={() => onOpen("access")} />
-        {onMcp && <Row icon="link" label={t("apps.useIn.mcpLabel")} value={t("apps.useIn.mcpValue")} onClick={onMcp} />}
-      </Group>
+        <Group title={t("ux.agentResponsibility")}>
+          {rightHand ? (
+            <Row icon="settings" label={t("agentPage.tabs.settings")} onClick={() => onOpen("settings")} />
+          ) : (
+            <>
+              <Row
+                icon="person"
+                label={t("lab.agent.owner")}
+                value={owner ?? t("lab.agent.none")}
+                onClick={() => onOpen("settings", "owner")}
+              />
+              <Row
+                icon="channel"
+                label={t("agentPage.settings.channels")}
+                value={channelsValue}
+                onClick={() => onOpen("settings", "channels")}
+              />
+              <Row
+                icon="members"
+                label={t("lab.agent.audience")}
+                value={audienceSummary(t, agent, (id) => dir.memberById.get(id)?.name, dir.roleName, org)}
+                onClick={() => onOpen("settings", "audience")}
+              />
+            </>
+          )}
+          <Row icon="plug" label={t("agentFront.canUse")} value={String(apps)} onClick={() => onOpen("access")} />
+          {onMcp && (
+            <Row icon="link" label={t("apps.useIn.mcpLabel")} value={t("apps.useIn.mcpValue")} onClick={onMcp} />
+          )}
+        </Group>
 
-      <Group title={t("ux.agentUsage")}>
-        {rightHand && (
-          <RightHandMineRow
-            agent={agent}
-            row={(r) => <Row icon={r.icon} label={r.label} value={r.value} onClick={r.onOpen} />}
-          />
-        )}
-        {account && (
+        <Group title={t("ux.agentUsage")}>
+          {rightHand && (
+            <RightHandMineRow
+              agent={agent}
+              row={(r) => <Row icon={r.icon} label={r.label} value={r.value} onClick={r.onOpen} />}
+            />
+          )}
+          {account && (
+            <Row
+              icon={<ProviderLogo id={account.mark} size="xs" />}
+              label={t("agentFront.account")}
+              value={account.email ? `${account.name} (${account.email})` : account.name}
+              onClick={() => (picksAi ? setPicking(true) : onOpen("settings", "brain"))}
+            />
+          )}
           <Row
-            icon={<ProviderLogo id={account.mark} size="xs" />}
-            label={t("agentFront.account")}
-            value={account.email ? `${account.name} (${account.email})` : account.name}
+            icon={exact.mark ? <ProviderLogo id={exact.mark} size="xs" /> : "settings"}
+            label={t("agentFront.ai")}
+            value={exactModelLine(t, exact)}
             onClick={() => (picksAi ? setPicking(true) : onOpen("settings", "brain"))}
           />
-        )}
-        <Row
-          icon={exact.mark ? <ProviderLogo id={exact.mark} size="xs" /> : "settings"}
-          label={t("agentFront.ai")}
-          value={exactModelLine(t, exact)}
-          onClick={() => (picksAi ? setPicking(true) : onOpen("settings", "brain"))}
-        />
-        {!rightHand && picksAi && (
-          <Row
-            icon="layers"
-            label={t("agentFallback.title")}
-            value={fallbackSummary(
-              t,
-              brain?.fallbackMode ?? agent.brain?.fallbackMode ?? (brain?.accountPinned ? "pinned" : "inherit"),
-              brain?.fallbacks?.length ?? agent.brain?.fallbackCount ?? 0,
-            )}
-            onClick={() => onOpen("settings", "fallback")}
-          />
-        )}
-        {!rightHand && (
-          <Row
-            icon="wallet"
-            label={t("agentPage.settings.budget")}
-            value={
-              viewer === "admin" ? (
-                <AdminBudgetValue orgId={org.id} agentId={agent.id} detail={detail.data} />
-              ) : detail.data ? (
-                formatPercent(i18n.language, detail.data.budgetUsedPercent ?? 0)
-              ) : undefined
-            }
-            onClick={() => onOpen("settings", "budget")}
-          />
-        )}
-        {!rightHand && <Row icon="chart" label={t("lab.usage")} onClick={() => onOpen("usage")} />}
-      </Group>
-
-      {!rightHand && viewer !== "member" && (
-        <Group title={t("ux.agentActivity")}>
-          <Row
-            icon="routines"
-            label={t("agent.viewRuns")}
-            value={
-              failures > 0 ? (
-                <span className="lab-prof__fail">{t("agentPage.activity.failuresCount", { count: failures })}</span>
-              ) : undefined
-            }
-            onClick={() => onOpen("activity")}
-          />
+          {!rightHand && picksAi && (
+            <Row
+              icon="layers"
+              label={t("agentFallback.title")}
+              value={fallbackSummary(
+                t,
+                brain?.fallbackMode ?? agent.brain?.fallbackMode ?? (brain?.accountPinned ? "pinned" : "inherit"),
+                brain?.fallbacks?.length ?? agent.brain?.fallbackCount ?? 0,
+              )}
+              onClick={() => onOpen("settings", "fallback")}
+            />
+          )}
+          {!rightHand && (
+            <Row
+              icon="wallet"
+              label={t("agentPage.settings.budget")}
+              value={
+                viewer === "admin" ? (
+                  <AdminBudgetValue orgId={org.id} agentId={agent.id} detail={detail.data} />
+                ) : detail.data ? (
+                  formatPercent(i18n.language, detail.data.budgetUsedPercent ?? 0)
+                ) : undefined
+              }
+              onClick={() => onOpen("settings", "budget")}
+            />
+          )}
+          {!rightHand && <Row icon="chart" label={t("lab.usage")} onClick={() => onOpen("usage")} />}
         </Group>
-      )}
 
+        {!rightHand && viewer !== "member" && (
+          <Group title={t("ux.agentActivity")}>
+            <Row
+              icon="routines"
+              label={t("agent.viewRuns")}
+              value={
+                failures > 0 ? (
+                  <span className="lab-prof__fail">{t("agentPage.activity.failuresCount", { count: failures })}</span>
+                ) : undefined
+              }
+              onClick={() => onOpen("activity")}
+            />
+          </Group>
+        )}
+      </div>
       {!rightHand && (
         <div className="lab-prof__adv">
           <button

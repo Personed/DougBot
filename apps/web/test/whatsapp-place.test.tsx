@@ -27,13 +27,18 @@ async function go(path: string, overview: WhatsAppOverview, hiddenTools: string[
   const org = state.me?.organizations.find((o) => o.id === ORG_ID);
   if (org) org.hiddenTools = hiddenTools;
   const api = createFakeApi(state);
+  const chatRequests: string[] = [];
   (api as { whatsapp?: unknown }).whatsapp = {
     overview: async () => overview,
-    chats: async () => ({ chats: [], next: null }),
+    chats: async (_orgId: string, accountId: string) => {
+      chatRequests.push(accountId);
+      return { chats: [{ unread: 2 }, { unread: 0 }], next: null };
+    },
     stickers: async () => ({ stickers: [] }),
   } as unknown as ApiClient["whatsapp"];
   await renderApp(path, { api });
   await settle(8);
+  return chatRequests;
 }
 
 const places = () => [...document.querySelectorAll<HTMLElement>(".places__item")].map((a) => a.dataset.place);
@@ -69,5 +74,38 @@ describe("WhatsApp among the sidebar's places", () => {
     await go(`/org/${ORG_ID}/team`, { on: true, manage: true, accounts: [number()] }, ["whatsapp"]);
     expect(place("whatsapp")).toBeNull();
     expect(place("tools")).not.toBeNull();
+  });
+});
+
+describe("WhatsApp on the tools page", () => {
+  const badge = () => document.querySelector('[data-tool="whatsapp"] .tools-tile__count')?.textContent;
+
+  test("uses the account totals without fetching conversations, even when the total is zero", async () => {
+    for (const unreadCount of [0, 2]) {
+      const requests = await go(`/org/${ORG_ID}/tools`, {
+        on: true,
+        manage: false,
+        accounts: [number({ unreadCount }), number({ id: "second", needsPersonCount: unreadCount })],
+      });
+      expect(requests).toEqual([]);
+      expect(badge()).toBe(unreadCount ? "4" : undefined);
+      cleanup();
+    }
+  });
+
+  test("skips the legacy request for a hidden tile", async () => {
+    const requests = await go(`/org/${ORG_ID}/tools`, { on: true, manage: false, accounts: [number()] }, ["whatsapp"]);
+    expect(requests).toEqual([]);
+    expect(document.querySelector('[data-tool="whatsapp"]')).toBeNull();
+  });
+
+  test("counts unread conversations from the first number on servers without account totals", async () => {
+    const requests = await go(`/org/${ORG_ID}/tools`, {
+      on: true,
+      manage: false,
+      accounts: [number(), number({ id: "second" })],
+    });
+    expect(requests).toEqual([number().id]);
+    expect(badge()).toBe("1");
   });
 });

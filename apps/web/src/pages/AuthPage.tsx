@@ -666,7 +666,7 @@ export function AuthPage({
           {/* The official logo, the peek icon (docs/adr/doug-0055-redesign-vidro.md), at rest and at work alike: the
               work shows as its breath (`data-busy`), never the older front head. */}
           <DougMark
-            size={44}
+            size={56}
             className="auth__mark"
             data-busy={pending || step === "browser" || undefined}
             data-mood={expression}
@@ -705,7 +705,11 @@ export function AuthPage({
 
               {(step === "email" || step === "forgot") && (
                 <div className="auth__field">
+                  <label className="auth__email-label" htmlFor="auth-login-email">
+                    {t("auth.email")}
+                  </label>
                   <Input
+                    id="auth-login-email"
                     className="auth__big"
                     type="email"
                     inputMode="email"

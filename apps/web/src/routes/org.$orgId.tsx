@@ -21,7 +21,13 @@ import { PlacesTabBar } from "@/components/PlacesTabBar";
 import { RemoveMemberProvider } from "@/components/RemoveMember";
 import { ghostOnScreen, ShellGhost } from "@/components/ShellGhost";
 import { SidebarResizer } from "@/components/SidebarResizer";
-import { isPaletteShortcut } from "@/components/shell-events";
+import {
+  askSidebarRoom,
+  conversationPath,
+  isPaletteShortcut,
+  secondaryPath,
+  useSidebarCollapsed,
+} from "@/components/shell-events";
 import { useWebPushClear, useWebPushRefresh } from "@/components/web-push-hooks";
 import { DeferredHeaderSearchProvider } from "@/hooks/DeferredHeaderSearchProvider";
 import { useServerLocale } from "@/i18n";
@@ -65,10 +71,9 @@ const LazyShellWorkOverlays = lazy(() =>
   import("@/components/ShellDeferredBanners").then((m) => ({ default: m.ShellWorkOverlays })),
 );
 
-/** Mounts LabSidebar immediately on desktop and only once the mobile drawer opens on compact viewports. */
-function OrgLabSidebarSlot() {
+function OrgLabSidebarSlot({ conversation }: { conversation: boolean }) {
   const drawer = useNavDrawer();
-  if (drawer?.compact && !drawer.open) return null;
+  if (drawer?.compact ? !drawer.open : !conversation) return null;
   return (
     <Suspense fallback={drawer?.compact ? null : <nav className="sidebar lab-side" aria-hidden="true" />}>
       <LazyLabSidebar />
@@ -77,12 +82,28 @@ function OrgLabSidebarSlot() {
 }
 
 /** Mounts PageRail on desktop viewports only (hidden at compact mobile breakpoints). */
-function OrgLabRailSlot() {
+function OrgLabRailSlot({ path }: { path: string }) {
   const drawer = useNavDrawer();
+  const [collapsed] = useSidebarCollapsed();
+  const secondary = secondaryPath(path);
+  // Give a second list room by default. A manual expansion lasts until leaving the area.
+  useLayoutEffect(() => {
+    if (!secondary || drawer?.compact) return;
+    askSidebarRoom(true);
+    return () => askSidebarRoom(false);
+  }, [secondary, drawer?.compact]);
   if (drawer?.compact) return null;
   return (
-    <Suspense fallback={<nav className="lab-rail" aria-hidden="true" />}>
-      <LazyPageRail />
+    <Suspense
+      fallback={
+        <nav
+          className="lab-rail"
+          data-wide={(!collapsed && !secondary && !conversationPath(path)) || undefined}
+          aria-hidden="true"
+        />
+      }
+    >
+      <LazyPageRail conversation={conversationPath(path)} />
     </Suspense>
   );
 }
@@ -231,6 +252,7 @@ function OrgLayout() {
   // in a slim rail on the right, flat panes. Everyone's by default; Modo Dev keeps the full sidebar, and so does a
   // personal workspace (its own simpler sidebar, ADR 0159) and a server from before the choice (`showsAdvanced`).
   const lab = labShape(membership);
+  const conversation = conversationPath(path);
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (lab) root.dataset.shape = "lab";
@@ -305,14 +327,17 @@ function OrgLayout() {
                           <>
                             <NavScrim />
                             {lab ? (
-                              <OrgLabSidebarSlot />
+                              <>
+                                <OrgLabRailSlot path={path} />
+                                <OrgLabSidebarSlot conversation={conversation} />
+                              </>
                             ) : (
                               <Suspense fallback={null}>
                                 <LazySidebar />
                               </Suspense>
                             )}
                             {/* Its edge: dragged, the sidebar's width (the owner, 28 November 2026). */}
-                            <SidebarResizer shape={lab ? "lab" : "classic"} />
+                            {(!lab || conversation) && <SidebarResizer shape={lab ? "lab" : "classic"} />}
                             <ShellBar />
                             <PlacesTabBar />
                           </>
@@ -350,7 +375,6 @@ function OrgLayout() {
                             </DeferredLiveVoiceProvider>
                           </div>
                         </div>
-                        {lab && !focused && <OrgLabRailSlot />}
                       </div>
                     </NewAgentProvider>
                   </ConnectAiProvider>

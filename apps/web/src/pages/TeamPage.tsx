@@ -13,8 +13,8 @@ import { agentGrammar } from "@talos/client/lib/grammar";
 import { can, makesAgents } from "@talos/client/lib/permissions";
 import { isRightHand } from "@talos/client/lib/right-hand";
 import { modeKey } from "@talos/client/lib/workspace-mode";
-import { Button, Card, EmptyState, Icon, PageHeader, Segmented } from "@talos/ui";
-import { Link } from "@tanstack/react-router";
+import { Button, Card, EmptyState, Icon, Menu, MenuItem, PageHeader, Segmented, useMatchMedia } from "@talos/ui";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
@@ -50,7 +50,9 @@ const LazyTeamUsage = lazy(() => import("@/components/team/TeamUsage").then((m) 
 export function TeamPage({ view, onView }: { view: TeamView; onView: (view: TeamView) => void }) {
   const { t } = useTranslation();
   const { org } = useOrg();
+  const navigate = useNavigate();
   const team = useTeam(org.id);
+  const phone = useMatchMedia("(max-width: 760px)");
   const pendingCount = useDecisionsCount() ?? 0;
   const firstPending = useWaitingOnMe(org.id).data?.items[0];
   const sectors = useAgentGroups(org.id);
@@ -120,26 +122,54 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
           [
             t("team.people", { count: dir.members.length }),
             t("team.agents", { count: agents.length }),
-            t("team.sectorsCount", { count: groups.length }),
+            ...(groups.length ? [t("team.sectorsCount", { count: groups.length })] : []),
           ].join(" · ")
         }
         actions={
           !noAgents && (
             <>
-              {canEditCommon && (
-                <Button icon="document" onClick={() => setCommonOpen(true)}>
-                  {t("commonInstructions.shortTitle")}
-                </Button>
+              {phone ? (
+                <Menu
+                  align="end"
+                  label={t("shell.more")}
+                  trigger={<Button size="sm" iconOnly icon="more" aria-label={t("shell.more")} />}
+                >
+                  {canEditCommon && (
+                    <MenuItem icon="document" onSelect={() => setCommonOpen(true)}>
+                      {t("commonInstructions.shortTitle")}
+                    </MenuItem>
+                  )}
+                  <MenuItem
+                    icon="bolt"
+                    onSelect={() => void navigate({ to: "/org/$orgId/ai", params: { orgId: org.id } })}
+                  >
+                    {t("aiPanel.title")}
+                  </MenuItem>
+                </Menu>
+              ) : (
+                <>
+                  {canEditCommon && (
+                    <Button icon="document" onClick={() => setCommonOpen(true)}>
+                      {t("commonInstructions.shortTitle")}
+                    </Button>
+                  )}
+                  <Button asChild icon="bolt">
+                    <Link to="/org/$orgId/ai" params={{ orgId: org.id }}>
+                      {t("aiPanel.title")}
+                    </Link>
+                  </Button>
+                </>
               )}
-              <Button asChild icon="bolt">
-                <Link to="/org/$orgId/ai" params={{ orgId: org.id }}>
-                  {t("aiPanel.title")}
-                </Link>
-              </Button>
               {maker && <CreateAgentButton primary={pendingCount === 0} />}
             </>
           )
         }
+      />
+      <Segmented
+        value={view}
+        onValueChange={onView}
+        label={t("team.viewLabel")}
+        options={TEAM_VIEWS.map((v) => ({ value: v, label: t(`team.view.${v}`) }))}
       />
       {view === "now" && pendingCount > 0 && (
         <Card className="team-inbox">
@@ -159,12 +189,6 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
           </Button>
         </Card>
       )}
-      <Segmented
-        value={view}
-        onValueChange={onView}
-        label={t("team.viewLabel")}
-        options={TEAM_VIEWS.map((v) => ({ value: v, label: t(`team.view.${v}`) }))}
-      />
       {view !== "usage" &&
         (team.isLoading || (data && agents.length > 0 && !lookupFailed && lookups.some((q) => q.isPending))) && (
           <LoadingCards count={2} />
@@ -196,7 +220,7 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
         </EmptyState>
       )}
       {shown && view === "now" && (
-        <>
+        <div className="team-workspace">
           <TeamNow team={shown} />
           {/* Início's team agenda belongs with the team now that Equipe is the app's front. */}
           {agendaReady && (
@@ -204,7 +228,7 @@ export function TeamPage({ view, onView }: { view: TeamView; onView: (view: Team
               <LazyTeamAgenda />
             </Suspense>
           )}
-        </>
+        </div>
       )}
       {shown && view !== "now" && view !== "usage" && (
         <Suspense fallback={null}>

@@ -300,13 +300,14 @@ describe("mobile web bottom tab bar — parity with iPhone app", () => {
     expect(document.querySelector(".vd-acct")).not.toBeNull();
   });
 
-  test("desktop viewport keeps the sidebar and renders no mobile tab bar", async () => {
+  test("desktop team keeps the page rail without a second conversation list or mobile tab bar", async () => {
     const state = withChatPrefs(seedState(), {});
     await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApi(state) });
     await settle(8);
 
     expect(document.querySelector(".vd-tabbar.ac-tabbar")).toBeNull();
-    expect(document.querySelector(".sidebar")).not.toBeNull();
+    expect(document.querySelector(".lab-rail")).not.toBeNull();
+    expect(document.querySelector(".lab-side")).toBeNull();
   });
 
   test("Liquid Glass CSS has backdrop-filter fallback, reduced-transparency, reduced-motion, keyboard hiding, and zero JS scroll listeners", async () => {

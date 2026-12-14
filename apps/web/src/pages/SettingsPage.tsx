@@ -68,6 +68,7 @@ import {
   overLimit,
   PageHeader,
   ProviderLogo,
+  SearchField,
   SettingNote,
   Switch,
   TabPanel,
@@ -258,6 +259,8 @@ function Settings({
   const waiting = useJoinRequests(org.id, tabs.includes("invites")).data?.length ?? 0;
   const inAdvanced = personal && nav.advanced.some((s) => s.id === marked);
   const [opened, setOpened] = useState(inAdvanced);
+  const [filter, setFilter] = useState("");
+  const term = filter.trim().toLocaleLowerCase();
   // A section of Advanced opened by its address (⌘K, a card, a notice) shows in the list in that same render (the
   // strip centres its key then), and the list stays open after leaving it.
   const advanced = opened || inAdvanced;
@@ -393,6 +396,11 @@ function Settings({
     sections
   );
 
+  const matches = term
+    ? visible.filter((s) =>
+        [entryName(s.id), sectionName(s.id)].some((label) => label.toLocaleLowerCase().includes(term)),
+      )
+    : [];
   return (
     <div className="settings page-split">
       <nav className="settings__nav" data-scroll-restoration-id="settings-nav" aria-label={t("settings.nav")}>
@@ -419,27 +427,51 @@ function Settings({
             </span>
           )}
         </div>
+        <div className="settings__find">
+          <SearchField
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            onClear={() => setFilter("")}
+            clearLabel={t("filters.clearSearch")}
+            aria-label={t("ux.settingsSearch")}
+            placeholder={t("ux.settingsSearch")}
+          />
+        </div>
         <div className="settings__groups" ref={strip} data-sides={stripSides}>
-          <div className="settings__group">
-            <ul>{nav.main.map(link)}</ul>
-          </div>
-          {personal && nav.advanced.length > 0 && (
+          {term ? (
             <div className="settings__group">
-              <ul>
-                <li>
-                  <button
-                    type="button"
-                    className="settings__link"
-                    aria-expanded={advanced}
-                    onClick={() => setOpened(!advanced)}
-                  >
-                    <Icon name={advanced ? "chevronDown" : "chevronRight"} size={18} />
-                    {t("settings.advanced")}
-                  </button>
-                </li>
-                {advanced && nav.advanced.map(link)}
-              </ul>
+              {matches.length ? (
+                <ul>{matches.map(link)}</ul>
+              ) : (
+                <p role="status" className="muted">
+                  {t("ux.emptySearch")}
+                </p>
+              )}
             </div>
+          ) : (
+            <>
+              <div className="settings__group">
+                <ul>{nav.main.map(link)}</ul>
+              </div>
+              {personal && nav.advanced.length > 0 && (
+                <div className="settings__group">
+                  <ul>
+                    <li>
+                      <button
+                        type="button"
+                        className="settings__link"
+                        aria-expanded={advanced}
+                        onClick={() => setOpened(!advanced)}
+                      >
+                        <Icon name={advanced ? "chevronDown" : "chevronRight"} size={18} />
+                        {t("settings.advanced")}
+                      </button>
+                    </li>
+                    {advanced && nav.advanced.map(link)}
+                  </ul>
+                </div>
+              )}
+            </>
           )}
         </div>
       </nav>

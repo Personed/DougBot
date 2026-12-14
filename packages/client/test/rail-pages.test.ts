@@ -23,8 +23,8 @@ describe("the rail's pages (doug-0045's addendum of 2026-12-08)", () => {
   });
 
   test("a page goes on (at the end) and comes off; Início never moves", () => {
-    const on = withRailPage(null, "drive", true);
-    expect(on).toEqual([...RAIL_DEFAULT.filter((id) => id !== "home"), "drive"]);
+    const on = withRailPage(null, "apps", true);
+    expect(on).toEqual([...RAIL_DEFAULT.filter((id) => id !== "home"), "apps"]);
     expect(withRailPage(on, "whatsapp", false)).not.toContain("whatsapp");
     expect(withRailPage(["drive"], "home", false)).toEqual(["drive"]);
     expect(railSplit(pages("home", "drive"), []).bar.map((p) => p.id)).toEqual(["home"]);

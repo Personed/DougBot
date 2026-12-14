@@ -4,6 +4,15 @@ import type { LocaleStrings } from "./plurals";
 
 export const ptBRRest = {
   ux: {
+    recentItems: "Recentes",
+    communicationTools: "Conversas e decisões",
+    teamTools: "Equipe e recursos",
+    toolSearch: "Buscar ferramenta",
+    settingsSearch: "Buscar ajuste",
+    emptySearch: "Nenhum resultado",
+    workTools: "Trabalho",
+    allFiles: "Todos",
+
     planning: "Planejamento",
     contentData: "Conteúdo e dados",
     agentKnowledge: "Conhecimento",
@@ -90,7 +99,7 @@ export const ptBRRest = {
     agentAccessReview: "Confira os acessos de leitura e escrita antes de criar.",
     decisionPending: "Aguardando sua decisão",
     normalTeam: "Acompanhar a equipe",
-    whatsappSender: "Envio pelo número {{name}} · {{phone}}",
+    whatsappSender: "Via {{name}} · {{phone}}",
     whatsappQueues: "Filas de atendimento",
     chatUnread_one: "{{count}} conversa não lida",
     chatUnread_other: "{{count}} conversas não lidas",

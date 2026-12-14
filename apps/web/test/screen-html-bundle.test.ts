@@ -15,8 +15,8 @@ const resolved = (config as unknown as (env: { command: "build"; mode: string })
   mode: "production",
 });
 
-function codeSplittingGroups(): CodeSplittingGroup[] {
-  const rolldown = (resolved.build as { rolldownOptions?: unknown } | undefined)?.rolldownOptions as
+function codeSplittingGroups(web = resolved): CodeSplittingGroup[] {
+  const rolldown = (web.build as { rolldownOptions?: unknown } | undefined)?.rolldownOptions as
     | { output?: { codeSplitting?: { groups?: CodeSplittingGroup[] } } }
     | undefined;
   return rolldown?.output?.codeSplitting?.groups ?? [];
@@ -103,4 +103,24 @@ test("screen-shared captures pure helpers shared with /screen.html ahead of app-
   // `seat-context.ts` stays in `org-shell`, separate from pure `seat.ts`.
   expect(screenShared.test("/repo/packages/client/src/lib/seat-context.ts")).toBe(false);
   expect(orgShell.test("/repo/packages/client/src/lib/seat-context.ts")).toBe(true);
+});
+
+test("Vertra groups screen helpers, sign-in, workspace and public pages without splitting the guards", () => {
+  const web = (config as unknown as (env: { command: "build"; mode: string }) => WebConfig)({
+    command: "build",
+    mode: "vertra",
+  });
+  const groups = codeSplittingGroups(web);
+  const views = groups.filter((g) => g.name.endsWith("-views")).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+  const match = (path: string) => views.find((g) => g.test(path))?.name;
+  expect(codeSplittingGroups().some((g) => g.name.endsWith("-views"))).toBe(false);
+  expect(match("/src/routes/org.$orgId.team.tsx")).toBeUndefined();
+  expect(match("/src/routes/login.tsx?tsr-split=component")).toBe("entry-views");
+  expect(match("/src/app/post-boot.ts")).toBe("entry-views");
+  expect(match("C:\\src\\routes\\invite.$token.tsx?tsr-split=component")).toBe("entry-views");
+  expect(match("/src/routes/org.$orgId.team.tsx?tsr-split=component")).toBe("workspace-views");
+  expect(match("/src/routes/docs.index.tsx?tsr-split=component")).toBe("public-views");
+  const shared = groups.find((g) => g.name === "screen-shared");
+  expect(shared?.test("\0vite/preload-helper.js")).toBe(true);
+  expect(shared?.test("\0vite/modulepreload-polyfill.js")).toBe(true);
 });

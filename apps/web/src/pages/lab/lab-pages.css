@@ -280,3 +280,21 @@ html:not([data-pointer]) .lab-rows__action:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
+
+@media (max-width: 760px) {
+  .lab-page .lab-rows__row:has(.portal-mark) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+  }
+  .lab-page .lab-rows__row:has(.portal-mark) .lab-rows__badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .lab-review__parts .dc-head .dc-head__end {
+    order: -1;
+    flex: 1 1 100%;
+    margin: 0;
+  }
+}

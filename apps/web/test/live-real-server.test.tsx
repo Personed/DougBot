@@ -219,7 +219,7 @@ const click = async (el: Element | null | undefined) => {
   await real();
 };
 const mainText = () => document.querySelector("main")?.textContent ?? "";
-const navText = () => document.querySelector("nav")?.textContent ?? "";
+const navText = () => document.querySelector("nav.lab-side")?.textContent ?? "";
 
 describe("a channel someone else makes while my app is open", () => {
   test("private, made with me in it: it shows up, and opening it lists who is in it", async () => {
@@ -461,7 +461,9 @@ describe("a conversation shown again after another page", () => {
       json: { body: "resposta enquanto eu aprovava", threadId: root.id },
     });
     await live();
-    await click(link("general"));
+    // The conversation list now lives in Conversas, outside the task board.
+    await click(document.querySelector('nav.lab-rail a[data-page="conversations"]'));
+    await click(document.querySelector(`main a[href$="/c/${w.general}"]`));
     const again = await openThread(root.id);
     await live();
     expect(again.textContent).toContain("resposta enquanto eu aprovava");

@@ -41,7 +41,7 @@ describe("route guards", () => {
     expect(site.router.state.location.pathname).toBe("/");
     const cloud = await renderApp("/", { api: signedOut({ landingPage: false }, true) });
     expect(cloud.router.state.location.pathname).toBe("/login");
-    expect(screen().getByRole("heading", { name: "Oi. Qual é o seu e-mail?" })).toBeTruthy();
+    expect(screen().getByRole("heading", { name: "Entrar no TALOS" })).toBeTruthy();
     cleanup();
     const first = await renderApp("/", { api: signedOut({ firstRun: true }) });
     expect(first.router.state.location.pathname).toBe("/signup");

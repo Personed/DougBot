@@ -23,8 +23,7 @@ import { notification } from "./fakes/notifications";
 import { renderApp, screen, settle } from "./render";
 
 /*
- * The lab's shape (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26): the conversations on the left, a slim rail
- * of pages on the right, the pages the lab has no place for out of it, and Meu Mural Clean as the Home.
+ * TALOS workspace navigation. The rail leads, with the resizable conversation list only inside chats.
  */
 
 afterEach(() => cleanup());
@@ -44,7 +43,7 @@ const railNames = () =>
 
 describe("the shell", () => {
   test("the conversations on the left, the pages in the rail, nothing the lab doesn't have", async () => {
-    await go("dashboards/home");
+    await go(`c/${ENG_ID}`);
     expect(document.documentElement.dataset.shape).toBe("lab");
     const side = screen().getByRole("navigation", { name: "Navegação do workspace" });
     expect(side.classList.contains("lab-side")).toBe(true);
@@ -53,13 +52,15 @@ describe("the shell", () => {
     expect(within(side).queryByRole("searchbox")).toBeNull();
     expect(screen().getByRole("tab", { name: "Todas" }).getAttribute("aria-selected")).toBe("true");
     expect(side.querySelector(`a[href$="/dm/agent/${ADA_ID}"]`)).toBeTruthy();
-    // Few pages in sight, as the full app's dock was; the rest (Drive among them) in "…". WhatsApp shows only where
+    // Few pages in sight, as the full app's dock was; the rest (Apps among them) in "…". WhatsApp shows only where
     // the workspace has a number.
     expect(railNames()).toEqual([
       "Início · Equipe",
+      expect.stringMatching(/^Conversas/),
+      expect.stringMatching(/^Decisões/),
       "Tarefas",
-      "Marketplace",
-      "Apps",
+      "Drive",
+      "Ferramentas",
       "Mais",
       // From the top of its foot: connected AI ring(s), Configurações, the notifications, the face.
       expect.stringMatching(/^Uso · Uso das IAs: A conta que os seus agentes dividem/),
@@ -75,19 +76,37 @@ describe("the shell", () => {
     expect(document.querySelector(".sidebar__dock")).toBeNull();
   });
 
+  test("the main rail returns to Equipe and keeps chats out of tools, including while filtering", async () => {
+    await go("tools");
+    expect(rail().querySelector('a[data-page="home"]')?.getAttribute("href")).toBe(`/org/${ORG_ID}/team`);
+    expect(rail().querySelector('a[data-page="conversations"]')?.getAttribute("href")).toBe(
+      `/org/${ORG_ID}/conversations`,
+    );
+    expect(document.querySelector(".lab-side")).toBeNull();
+    const search = document.querySelector(".tools-page input") as HTMLInputElement;
+    await act(async () => fireEvent.change(search, { target: { value: "arquivos" } }));
+    await settle(2);
+    expect(document.querySelector('.tools-page a[href$="/drive"]')).toBeTruthy();
+    expect(document.querySelector('.tools-page a[href$="/issues"]')).toBeNull();
+    await act(async () => fireEvent.change(search, { target: { value: "sem-correspondencia-123" } }));
+    await settle(2);
+    expect(document.querySelector(".tools-page a.tools-tile")).toBeNull();
+    expect(document.querySelector(".tools-page")?.textContent).toContain("Nenhum resultado");
+  });
+
   test("Não lidas leaves only what is unread", async () => {
-    await go("dashboards/home");
+    await go(`c/${ENG_ID}`);
     await act(async () => fireEvent.click(screen().getByRole("tab", { name: "Não lidas" })));
     await settle(2);
     for (const row of document.querySelectorAll(".lab-side__row")) expect(row.getAttribute("data-unread")).toBe("true");
   });
 
-  test("a personal workspace gets the same sidebar and rail", async () => {
+  test("a personal workspace gets the rail with the conversation list reserved for chats", async () => {
     const state = withChatPrefs(seedState(), {});
     const org = state.me?.organizations[0];
     if (org) org.mode = "personal";
     await go("dashboards/home", state);
-    expect(document.querySelector(".lab-side")).toBeTruthy();
+    expect(document.querySelector(".lab-side")).toBeNull();
     expect(document.querySelector(".lab-rail")).toBeTruthy();
     expect(document.querySelector(".sidebar__end")).toBeNull();
   });
@@ -95,8 +114,16 @@ describe("the shell", () => {
   test("Modo Dev gets the same bar (one for everyone, addendum 2026-12-08)", async () => {
     await go("dashboards/home", withChatPrefs(seedState(), { advanced: true }));
     expect(document.documentElement.dataset.shape).toBe("lab");
-    expect(document.querySelector(".lab-side")).toBeTruthy();
-    expect(railNames().slice(0, 5)).toEqual(["Início · Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
+    expect(document.querySelector(".lab-side")).toBeNull();
+    expect(railNames().slice(0, 7)).toEqual([
+      "Início · Equipe",
+      expect.stringMatching(/^Conversas/),
+      expect.stringMatching(/^Decisões/),
+      "Tarefas",
+      "Drive",
+      "Ferramentas",
+      "Mais",
+    ]);
   });
 });
 
@@ -126,7 +153,7 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
     expect(labels).not.toContain("Equipe");
     expect(labels).toContain("Uso");
     expect(labels.indexOf("Calendário")).toBeLessThan(labels.indexOf("Rotinas"));
-    expect(labels.indexOf("Rotinas")).toBeLessThan(labels.indexOf("Drive"));
+    expect(labels.indexOf("Rotinas")).toBeLessThan(labels.indexOf("Memória"));
   });
 
   test("Novidades under …: a dot until opened, a side panel in people's words, never a chat message (doug-0166)", async () => {
@@ -155,7 +182,7 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
     localStorage.removeItem("talos.updates.seen");
   });
 
-  test("Personalizar a barra lateral: Drive on the bar, Marketplace under …, saved for the person", async () => {
+  test("Personalizar a barra lateral: Apps on the bar, Drive under …, saved for the person", async () => {
     const state = withChatPrefs(seedState(), {});
     await go("dashboards/home", state);
     await act(async () =>
@@ -166,29 +193,35 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
     const row = (id: string) => dialog.querySelector(`[data-page="${id}"]`) as HTMLElement;
     // Equipe always leads: no row of its own.
     expect(row("home")).toBeNull();
-    await act(async () => fireEvent.click(within(row("drive")).getByRole("radio", { name: "Sempre" })));
-    await act(async () => fireEvent.click(within(row("marketplace")).getByRole("radio", { name: "Em Mais" })));
+    await act(async () => fireEvent.click(within(row("apps")).getByRole("radio", { name: "Sempre" })));
+    await act(async () => fireEvent.click(within(row("drive")).getByRole("radio", { name: "Em Mais" })));
     await settle(4);
-    expect(state.sidebarView?.rail).toEqual(["review", "portal", "issues", "whatsapp", "apps", "drive"]);
-    expect(railNames().slice(0, 5)).toEqual(["Início · Equipe", "Tarefas", "Apps", "Drive", "Mais"]);
-    // Drive up past Apps.
-    await act(async () =>
-      fireEvent.click(within(row("drive")).getByRole("button", { name: "Mover para cima: Drive" })),
-    );
+    expect(state.sidebarView?.rail).toEqual(["whatsapp", "issues", "portal", "review", "apps"]);
+    expect(railNames().slice(3, 7)).toEqual(["Tarefas", "Apps", "Ferramentas", "Mais"]);
+    // Apps up past Tarefas.
+    await act(async () => fireEvent.click(within(row("apps")).getByRole("button", { name: "Mover para cima: Apps" })));
     await settle(4);
-    expect(railNames().slice(0, 4)).toEqual(["Início · Equipe", "Tarefas", "Drive", "Apps"]);
+    expect(railNames().slice(3, 5)).toEqual(["Apps", "Tarefas"]);
     // Back to everyone's.
     await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Restaurar o padrão" })));
     await settle(4);
     expect(state.sidebarView?.rail).toBeNull();
-    expect(railNames().slice(0, 5)).toEqual(["Início · Equipe", "Tarefas", "Marketplace", "Apps", "Mais"]);
+    expect(railNames().slice(0, 7)).toEqual([
+      "Início · Equipe",
+      expect.stringMatching(/^Conversas/),
+      expect.stringMatching(/^Decisões/),
+      "Tarefas",
+      "Drive",
+      "Ferramentas",
+      "Mais",
+    ]);
   });
 
   test("a saved choice opens as it was, a page under … still one click away", async () => {
     const state = withChatPrefs(seedState(), {});
     state.sidebarView = { agentSort: "recent", showAllAgents: false, pins: null, rail: ["routines", "issues"] };
     await go("dashboards/home", state);
-    expect(railNames().slice(0, 4)).toEqual(["Início · Equipe", "Rotinas", "Tarefas", "Mais"]);
+    expect(railNames().slice(3, 7)).toEqual(["Rotinas", "Tarefas", "Ferramentas", "Mais"]);
     const items = within(await more())
       .getAllByRole("menuitem")
       .map((i) => i.textContent);
@@ -553,7 +586,7 @@ describe("the list", () => {
       pins: { agents: [], channels: [GENERAL_ID], people: [] },
       hiddenAgents: [],
     };
-    await go("dashboards/home", state);
+    await go(`c/${ENG_ID}`, state);
     const scroll = document.querySelector(".lab-side__scroll");
     const doug = scroll?.firstElementChild;
     expect(doug?.classList.contains("lab-side__doug")).toBe(true);
@@ -584,7 +617,7 @@ describe("the list", () => {
         name: `Analista ${i + 1}`,
         handle: `analista-${i + 1}`,
       });
-    await go("dashboards/home", state);
+    await go(`c/${ENG_ID}`, state);
     expect(document.querySelectorAll(".lab-side__list--all .lab-side__item").length).toBeGreaterThanOrEqual(19);
     expect(document.querySelector(".lab-side__scroll > .lab-side__doug .lab-side__doug-name")?.textContent).toBe(
       "Doug",
@@ -600,7 +633,7 @@ describe("the list", () => {
       pins: { agents: [], channels: [], people: [] },
       hiddenAgents: [],
     };
-    await go("dashboards/home", state);
+    await go(`c/${ENG_ID}`, state);
     const row = document.querySelector(`.lab-side__list--all a[href$="/dm/agent/${ADA_ID}"]`);
     // A row has a line of words to end with its count: none on its face (that is the strip's and the rail's).
     expect(row?.querySelector(".lab-side__row-bottom > .lab-side__count")?.textContent).toBe("2");
@@ -618,7 +651,7 @@ describe("the list", () => {
       hiddenAgents: [],
       folders: [{ id: "f1", name: "Clientes", items: [`a:${ADA_ID}`] }],
     };
-    await go("dashboards/home", state);
+    await go(`c/${ENG_ID}`, state);
     // On Todas it stays in the one list, no section of its own.
     expect(screen().queryByRole("region", { name: "Clientes" })).toBeNull();
     expect(hrefs().some((h) => h.endsWith(`/dm/agent/${ADA_ID}`))).toBe(true);
@@ -634,7 +667,7 @@ describe("the list", () => {
 describe("a category of my own, made in one dialog", () => {
   test("Nova categoria: its name and the conversations it holds, then a tab with only those", async () => {
     const state = withChatPrefs(seedState(), {});
-    await go("dashboards/home", state);
+    await go(`c/${ENG_ID}`, state);
     const pressMenu = async (button: HTMLElement) =>
       act(async () => {
         fireEvent.keyDown(button, { key: "Enter" });

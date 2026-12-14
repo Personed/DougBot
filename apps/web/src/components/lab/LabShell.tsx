@@ -83,7 +83,7 @@ import {
   TIP_HOLD_SLOP,
   useAfterSkeleton,
 } from "@talos/ui";
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -103,6 +103,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useConversationInbox } from "@/hooks/useConversationInbox";
 import { useDecisionsCount } from "@/hooks/useDecisionsCount";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useAgentPresence, usePersonPresence } from "@/hooks/usePresence";
@@ -1734,12 +1735,16 @@ interface RailPage {
  * (`RailUsage`) and their face. The icons stand straight on the window's ground, no pill around either group
  * (docs/adr/doug-0045-simple-mode.md, addendum 2026-12-08).
  */
-export function PageRail({ inline = false }: { inline?: boolean }) {
+export function PageRail({ inline = false, conversation = false }: { inline?: boolean; conversation?: boolean }) {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const orgId = org.id;
   const navigate = useNavigate();
   const compact = useMediaQuery(COMPACT_QUERY);
+  const [collapsed, toggle] = useSidebarCollapsed();
+  const wide = !collapsed && !inline && !conversation;
+  const inbox = useConversationInbox();
+  const isDecision = useRouterState({ select: (s) => s.location.search.part === "decisions" });
   const hiddenTools = useHiddenTools();
   const shown = (id: string) => !hiddenTools.includes(id);
   const portalOn = usePortalOn();
@@ -1749,12 +1754,12 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
   const reviewWords = useReviewWords();
   const localAppsWords = useLocalAppsWords();
   const marketplaceWords = useMarketplaceWords();
-  // Revisão holds materials and decisions (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-27): its dot is both.
+  // Only the compact menu combines the two inboxes. Desktop links open a specific tab.
   const inReview = (reviews.data ?? []).filter((r) => r.status === "in_review").length;
   const decisions = useDecisionsCount() ?? 0;
   const reviewWaits = [
     inReview > 0 ? t("lab.review.waitingMaterials", { count: inReview }) : "",
-    decisions > 0 ? t("lab.review.waitingDecisions", { count: decisions }) : "",
+    inline && decisions > 0 ? t("lab.review.waitingDecisions", { count: decisions }) : "",
   ].filter(Boolean);
   const whatsapp = useWhatsApp(orgId).data;
   const whatsappHere = whatsappShown(whatsapp) && shown("whatsapp");
@@ -1776,22 +1781,25 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
     portalOn,
     whatsappHere,
     railChoice?.join(),
+    wide,
+    isDecision,
   ]);
   const endLens = useSlidingIndicator(endGroupRef, railSelector, "y", !inline && !compact, [unread]);
   if (!inline && compact) return null;
 
   const page = (id: string, to: string, icon: IconName, label: string, count?: number): RailPage[] =>
     shown(id) ? [{ id, to, icon, label, ...(count ? { count } : {}) }] : [];
-  // Every page here in `RAIL_PAGES`' order; the person's choice puts each on the bar or under "…" (doug-0045's
-  // addendum of 2026-12-08). The owner, 27 November 2026, for the default: Tarefas, WhatsApp and Apps on the rail,
-  // Drive and Equipe under "…".
+  // Keep the full catalog in RAIL_PAGES order. The saved preference only reorders pinned pages.
   const allPages: RailPage[] = [
-    { id: "home", to: "/org/$orgId/team", icon: "home", label: `${t("shell.home")} · ${t("team.title")}` },
+    { id: "home", to: "/org/$orgId/team", icon: "members", label: `${t("shell.home")} · ${t("team.title")}` },
     ...(reviews.isSuccess
-      ? page("review", "/org/$orgId/review", "video", reviewWords.title, inReview + decisions).map((p) => ({
-          ...p,
-          ...(reviewWaits.length > 0 ? { aria: `${p.label} · ${reviewWaits.join(", ")}` } : {}),
-        }))
+      ? page("review", "/org/$orgId/review", "video", reviewWords.title, inReview + (inline ? decisions : 0)).map(
+          (p) => ({
+            ...(!inline ? { search: { part: "materials" } } : {}),
+            ...p,
+            ...(reviewWaits.length > 0 ? { aria: `${p.label} · ${reviewWaits.join(", ")}` } : {}),
+          }),
+        )
       : []),
     ...(portalOn ? page("portal", "/org/$orgId/portal", "approve", t("shell.portal")) : []),
     ...page("issues", "/org/$orgId/issues", "issues", t("shell.issues")),
@@ -1827,7 +1835,34 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
     ...(localAppsOn ? page("localApps", "/org/$orgId/apps", "layers", localAppsWords.title) : []),
     ...(mediaOn ? page("media", "/org/$orgId/media", "image", t("shell.media")) : []),
   ];
-  const { bar: pages, more } = railSplit(allPages, railChoice);
+  const { bar: selected, more } = railSplit(allPages, railChoice);
+  const pages: RailPage[] = inline
+    ? selected
+    : [
+        ...selected.slice(0, 1),
+        {
+          id: "conversations",
+          to: "/org/$orgId/conversations",
+          icon: "message",
+          label: t("places.conversations"),
+          count: inbox.unread,
+        },
+        ...(!railChoice ? selected.filter((p) => p.id === "whatsapp") : []),
+        ...(shown("review")
+          ? [
+              {
+                id: "decisions",
+                to: "/org/$orgId/review",
+                search: { part: "decisions" },
+                icon: "approve" as const,
+                label: t("lab.review.decisions"),
+                count: decisions,
+              },
+            ]
+          : []),
+        ...selected.slice(1).filter((p) => railChoice || p.id !== "whatsapp"),
+        { id: "tools", to: "/org/$orgId/tools", icon: "grid", label: t("places.tools") },
+      ];
   // Only collapse alternate paths in More. A pinned shortcut belongs to the person who chose it.
   const secondary = more.filter((p) => p.id !== "team" && (p.id !== "usage" || !usageButton));
   const planning = ["calendar", "meetings", "routines"];
@@ -1847,14 +1882,73 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
     void navigate({ to, params: { orgId, ...params } } as never);
 
   return (
-    <nav ref={railRef} className={cx("lab-rail", inline && "lab-rail--inline")} aria-label={t("lab.pages")}>
-      {!inline && <RailLabel rail={railRef} />}
+    <nav
+      ref={railRef}
+      className={cx("lab-rail", inline && "lab-rail--inline")}
+      data-wide={wide || undefined}
+      aria-label={t("lab.pages")}
+    >
+      {!inline && !wide && <RailLabel rail={railRef} side="right" />}
+      {!inline && (
+        <div className="workspace-head">
+          <Menu
+            align="start"
+            side={wide ? "bottom" : "right"}
+            className="profile-menu"
+            trigger={
+              <button
+                type="button"
+                className="workspace-switch"
+                aria-label={t("shell.workspaceMenuOf", { name: org.name })}
+                data-rail-label={org.name}
+                data-no-tip=""
+              >
+                <DougMark size={32} />
+                {wide && (
+                  <span>
+                    <b>{t("app.name")}</b>
+                    <span>{org.name}</span>
+                  </span>
+                )}
+                {wide && <Icon name="chevronsUpDown" size={14} />}
+              </button>
+            }
+          >
+            <MenuWorkspaces />
+          </Menu>
+          {!conversation && (
+            <Button
+              size="sm"
+              variant="ghost"
+              iconOnly
+              icon="sidebar"
+              aria-label={t(collapsed ? "shell.expandNav" : "shell.collapseNav")}
+              onClick={toggle}
+            />
+          )}
+          <button
+            type="button"
+            className="workspace-search"
+            onClick={openPalette}
+            aria-label={t("places.search")}
+            data-rail-label={t("places.searchShort")}
+            data-no-tip=""
+          >
+            <Icon name="search" size={18} />
+            {wide && <span>{t("places.searchShort")}</span>}
+          </button>
+        </div>
+      )}
       <div ref={mainGroupRef} className="lab-rail__group" data-has-lens={(!inline && mainLens.active) || undefined}>
         {!inline && <RailLens lens={mainLens} />}
         {pages.map((p) => (
           <Link
             key={p.id}
             to={p.to}
+            search={p.search}
+            activeOptions={{ includeSearch: !!p.search }}
+            data-page={p.id}
+            data-current={(p.id === "conversations" && conversation) || undefined}
             params={{ orgId, ...p.params }}
             className="lab-rail__button"
             aria-label={p.aria ?? (p.count ? `${p.label} · ${p.count}` : p.label)}
@@ -1862,11 +1956,24 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
             data-no-tip=""
           >
             {p.mark ?? <Icon name={p.icon} />}
-            {p.count ? <span className="lab-rail__dot" aria-hidden="true" /> : null}
+            {wide && (
+              <span className="workspace-label">
+                {p.id === "home" ? t("team.title") : p.id === "drive" ? t("ux.filesTitle") : p.label}
+              </span>
+            )}
+            {p.count ? (
+              wide ? (
+                <span className="workspace-number" aria-hidden="true">
+                  {badgeCount(p.count)}
+                </span>
+              ) : (
+                <span className="lab-rail__dot" aria-hidden="true" />
+              )
+            ) : null}
           </Link>
         ))}
         <Menu
-          side={inline ? "top" : "left"}
+          side={inline ? "top" : "right"}
           align={inline ? "end" : "start"}
           label={t("shell.more")}
           className="profile-menu"
@@ -1879,6 +1986,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
               data-no-tip=""
             >
               <Icon name="more" />
+              {wide && <span className="workspace-label">{t("shell.more")}</span>}
               {updates.unseen > 0 && <span className="lab-rail__dot" aria-hidden="true" />}
             </button>
           }
@@ -1921,6 +2029,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
           )}
         </Menu>
       </div>
+      {!inline && !conversation && <WorkspaceRecents show={wide} inbox={inbox} />}
       {/* Doug Wallet's balance right above the foot's buttons, outside their group (the owner, 4 December 2026). */}
       <RailWallet inline={inline} />
       <div
@@ -1942,6 +2051,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
           data-no-tip=""
         >
           <Icon name="cog" />
+          {wide && <span className="workspace-label">{t("places.settingsTitle")}</span>}
         </Link>
         <Link
           to="/org/$orgId/notifications"
@@ -1952,6 +2062,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
           data-no-tip=""
         >
           <Icon name="bell" />
+          {wide && <span className="workspace-label">{t("shell.notifications")}</span>}
           {unread > 0 && <CountBadge className="lab-rail__count">{badgeCount(unread)}</CountBadge>}
         </Link>
         <AccountMenu face />
@@ -1959,6 +2070,80 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
       {showingUpdates && <UpdatesPanel orgId={orgId} onClose={() => setShowingUpdates(false)} />}
       {customizing && <RailSetupDialog orgId={orgId} pages={allPages} onClose={() => setCustomizing(false)} />}
     </nav>
+  );
+}
+
+/** Share visibility and membership checks with the conversations inbox. Do not fetch message bodies here. */
+function WorkspaceRecents({ show, inbox }: { show: boolean; inbox: ReturnType<typeof useConversationInbox> }) {
+  const { org } = useOrg();
+  const { t } = useTranslation();
+  const { dir, dms, channels, hidden } = inbox;
+  useUnreadTitle(org.id, hidden);
+  useSpecularPointer(true);
+  // A small ordered window avoids sorting every conversation on each arrival.
+  const recent = useMemo(() => {
+    type Recent = {
+      at: string;
+      name: string;
+      key: string;
+      icon: IconName;
+      to: string;
+      params: Record<string, string>;
+      count: number;
+    };
+    const rows: Recent[] = [];
+    if (!show) return rows;
+    const add = (row: Recent) => {
+      const index = rows.findIndex((item) => item.at < row.at);
+      if (index < 0) {
+        if (rows.length < 3) rows.push(row);
+      } else {
+        rows.splice(index, 0, row);
+        if (rows.length > 3) rows.pop();
+      }
+    };
+    for (const d of dms) {
+      if (!d.lastMessage || (rows[2] && d.lastMessage.createdAt <= rows[2].at)) continue;
+      const agent = d.with.type === "agent";
+      const bot = agent ? dir.agentById.get(d.with.id) : undefined;
+      const who = agent ? bot : dir.memberById.get(d.with.id);
+      if (!who || (bot && !canTalk(bot))) continue;
+      add({
+        at: d.lastMessage.createdAt,
+        name: shownName(who.name),
+        key: d.channelId,
+        icon: agent ? "agent" : "person",
+        to: agent ? "/org/$orgId/dm/agent/$agentId" : "/org/$orgId/dm/person/$userId",
+        params: agent ? { agentId: d.with.id } : { userId: d.with.id },
+        count: d.unread,
+      });
+    }
+    for (const c of channels) {
+      if (!c.lastMessage || (rows[2] && c.lastMessage.createdAt <= rows[2].at)) continue;
+      add({
+        at: c.lastMessage.createdAt,
+        name: channelTitle(c),
+        key: c.id,
+        icon: "channel",
+        to: "/org/$orgId/c/$channelId",
+        params: { channelId: c.id },
+        count: looksUnread(c) ? (c.unreadCount ?? 0) : 0,
+      });
+    }
+    return rows;
+  }, [show, dir, dms, channels]);
+  if (!recent.length) return null;
+  return (
+    <div className="workspace-recents">
+      <span>{t("ux.recentItems")}</span>
+      {recent.map((r) => (
+        <Link key={r.key} to={r.to} params={{ orgId: org.id, ...r.params }}>
+          <Icon name={r.icon} size={16} />
+          <span className="workspace-label">{r.name}</span>
+          {!!r.count && <span className="workspace-number">{badgeCount(r.count)}</span>}
+        </Link>
+      ))}
+    </div>
   );
 }
 

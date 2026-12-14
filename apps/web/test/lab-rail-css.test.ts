@@ -188,8 +188,8 @@ describe("the rail of pages, its icons straight on the window's ground", () => {
 
   test("the loading skeleton draws the rail's own sizes, never a number of its own", () => {
     const ghost = read("apps/web/src/components/ShellGhost.tsx");
-    const rail = ghost.slice(ghost.indexOf('className="lab-rail"'));
-    const shapes = [...rail.matchAll(/<Skeleton [^>]*\/>/g)].map((m) => m[0]);
+    const rail = ghost.slice(ghost.indexOf('className="lab-rail"'), ghost.indexOf("{conversation &&"));
+    const shapes = [...rail.matchAll(/<Skeleton shape="circle" [^>]*\/>/g)].map((m) => m[0]);
     expect(shapes.length).toBeGreaterThan(0);
     for (const shape of shapes) expect(shape).toContain('width="var(--rail-icon)" height="var(--rail-icon)"');
     expect(declarations(read("apps/web/src/desktop.css"), ".shell-ghost .lab-rail__button")).toEqual([

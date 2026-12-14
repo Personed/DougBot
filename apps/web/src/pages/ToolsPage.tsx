@@ -13,8 +13,8 @@ import {
 import { can } from "@talos/client/lib/permissions";
 import { type ToolTile, toolTilesHere } from "@talos/client/lib/places";
 import { badgeCount } from "@talos/client/lib/unread";
-import { whatsappShown } from "@talos/client/lib/whatsapp-shown";
-import { Icon, type IconName, PageHeader } from "@talos/ui";
+import { whatsappShown, whatsappWaiting } from "@talos/client/lib/whatsapp-shown";
+import { Icon, type IconName, PageHeader, SearchField } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +22,6 @@ import { useLocalAppsWords } from "@/components/local-apps/words";
 import { useMarketplaceWords } from "@/components/marketplace/words";
 import { useOrg } from "@/components/org-context";
 import { SIDEBAR_TOOLS, useHiddenTools, useLocalAppsOn, useMediaOn } from "@/components/SidebarSetup";
-import { openPalette } from "@/components/shell-events";
 import { WhatsAppMark } from "@/components/whatsapp/WhatsAppMark";
 import { storage, storedStrings } from "@/lib/storage";
 import "./tools.css";
@@ -59,7 +58,7 @@ const TILE_TO: Record<ToolsGridId, string> = {
   computer: "/org/$orgId/settings/devices",
 } as Record<ToolsGridId, string>;
 
-/** After the primary tools, under "Mais": the remaining tools from `@talos/client`. */
+/** Additional tools from `@talos/client`. */
 const MORE = new Set<ToolTile>([
   "kanban",
   "wiki",
@@ -102,11 +101,7 @@ function today() {
   return { from: from.toISOString(), to: to.toISOString() };
 }
 
-/**
- * Ferramentas (docs/adr/doug-0055-redesign-vidro.md): every tool as a glass tile with its name, live status line,
- * and count where something waits in it. Primary grid matches the iPhone app's tools (Tarefas, Rotinas, Arquivos,
- * Agenda, WhatsApp, Painéis, Mídia, Time, Senhas e acessos, Computador); remaining tools sit under "Mais".
- */
+/** Search the existing tool catalog, including the tools under Mais. */
 export function ToolsPage() {
   const { org: workspace } = useOrg();
   return <WorkspaceTools key={workspace.id} />;
@@ -120,6 +115,7 @@ function WorkspaceTools() {
   const openTool = (id: ToolsGridId) => {
     storage.set(recentKey, JSON.stringify([id, ...storedStrings(recentKey).filter((key) => key !== id)].slice(0, 4)));
   };
+  const [query, setQuery] = useState("");
   const localApps = useLocalAppsWords();
   const marketplace = useMarketplaceWords();
   const hidden = useHiddenTools();
@@ -138,20 +134,19 @@ function WorkspaceTools() {
   const proposals = overview?.proposalsWaitingForMe ?? 0;
   const missions = useMissionList(org.id, MISSIONS_WAITING_COUNT).data?.counts.waitingYou ?? 0;
   const tasksNew = useTasksUnread(org.id).unread;
-  const firstNumber = whatsappOn ? (whatsapp?.accounts[0]?.id ?? null) : null;
-  const chats = useWhatsAppChats(org.id, firstNumber).data?.pages.flatMap((p) => p.chats) ?? [];
-  const whatsappCounts = (whatsapp?.accounts ?? []).reduce(
-    (sum, a) => sum + (a.unreadCount ?? 0) + (a.needsPersonCount ?? 0),
-    0,
-  );
-  const hasWhatsAppCounts = (whatsapp?.accounts ?? []).some(
-    (a) => a.unreadCount !== undefined || a.needsPersonCount !== undefined,
-  );
+  // Older servers omit the totals. Only those need the first number's chat list for the badge.
+  const accounts = whatsapp?.accounts ?? [];
+  const hasWhatsAppCounts = accounts.some((a) => a.unreadCount !== undefined || a.needsPersonCount !== undefined);
+  const fallbackNumber = !hasWhatsAppCounts && whatsappOn && !hidden.includes("whatsapp") ? accounts[0]?.id : null;
+  const chats = useWhatsAppChats(org.id, fallbackNumber);
+  const whatsappCount = hasWhatsAppCounts
+    ? whatsappWaiting(whatsapp)
+    : (chats.data?.pages.reduce((sum, page) => sum + page.chats.filter((c) => c.unread > 0).length, 0) ?? 0);
   const counts: Partial<Record<ToolsGridId, number>> = {
     notifications: unread,
     proposals,
     issues: missions + tasksNew,
-    whatsapp: hasWhatsAppCounts ? whatsappCounts : chats.filter((c) => c.unread > 0).length,
+    whatsapp: whatsappCount,
   };
   const tasks = useTaskManager(org.id, { pollMs: LIVE_MS });
   const working = tasks.data?.tasks.length ?? 0;
@@ -216,7 +211,7 @@ function WorkspaceTools() {
         <Link
           to={TILE_TO[id] as never}
           params={{ orgId: org.id } as never}
-          className="tools-tile vd-card"
+          className="tools-tile"
           data-tool={id}
           onClick={() => openTool(id)}
         >
@@ -226,40 +221,51 @@ function WorkspaceTools() {
           {count > 0 && <span className="tools-tile__count">{badgeCount(count)}</span>}
           <span className="tools-tile__name">{label(id)}</span>
           <span className="tools-tile__hint">{hint(id)}</span>
+          <Icon name="chevronRight" size={16} className="tools-tile__arrow" />
         </Link>
       </li>
     );
   };
+  const term = query.trim().toLocaleLowerCase();
+  const matches = (id: ToolsGridId) =>
+    term ? [label(id), hint(id)].some((text) => text.toLocaleLowerCase().includes(term)) : !recentTiles.includes(id);
+  const primary = first.filter(matches);
+  const additional = more.filter(matches);
   return (
     <div className="page tools-page">
       <PageHeader
         title={t("places.tools")}
-        meta={t("places.toolsLead")}
         actions={
-          <button
-            type="button"
-            className="vd-home-search vd-pill"
-            aria-label={t("places.search")}
-            onClick={openPalette}
-          >
-            <Icon name="search" size={14} />
-            <span>{t("places.searchShort")}</span>
-          </button>
+          <SearchField
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onClear={() => setQuery("")}
+            clearLabel={t("filters.clearSearch")}
+            aria-label={t("ux.toolSearch")}
+            placeholder={t("ux.toolSearch")}
+          />
         }
       />
-      {recentTiles.length > 0 && (
-        <section aria-label={t("ux.recentTools")}>
-          <h2 className="vd-label tools-more">{t("ux.recentTools")}</h2>
-          <ul className="tools-grid">{recentTiles.map(tile)}</ul>
-        </section>
+      {term && primary.length + additional.length === 0 && (
+        <p className="muted" role="status">
+          {t("ux.emptySearch")}
+        </p>
       )}
-      <ul className="tools-grid">{first.filter((id) => !recentTiles.includes(id)).map(tile)}</ul>
-      {more.some((id) => !recentTiles.includes(id)) && (
-        <>
-          <h2 className="vd-label tools-more">{t("shell.more")}</h2>
-          <ul className="tools-grid">{more.filter((id) => !recentTiles.includes(id)).map(tile)}</ul>
-        </>
-      )}
+      <div className="tools-catalog">
+        {!term && recentTiles.length > 0 && (
+          <section aria-label={t("ux.recentTools")}>
+            <h2>{t("ux.recentTools")}</h2>
+            <ul className="tools-grid vd-card">{recentTiles.map(tile)}</ul>
+          </section>
+        )}
+        {primary.length > 0 && <ul className="tools-grid vd-card">{primary.map(tile)}</ul>}
+        {additional.length > 0 && (
+          <section aria-label={t("shell.more")}>
+            <h2>{t("shell.more")}</h2>
+            <ul className="tools-grid vd-card">{additional.map(tile)}</ul>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

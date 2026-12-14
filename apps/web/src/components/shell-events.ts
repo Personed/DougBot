@@ -87,7 +87,7 @@ export const loadSidebarState = () => {
 };
 /** A page asks for the sidebar's room (its rail) or lets it go; the person's stored choice is untouched. */
 export const askSidebarRoom = (asked: boolean) => {
-  if (roomAsked === asked) return;
+  if (roomAsked === asked || (asked && sidebarCollapsed)) return;
   roomAsked = asked;
   window.dispatchEvent(new Event(SIDEBAR_EVENT));
 };
@@ -108,3 +108,9 @@ export function useSidebarCollapsed(): [boolean, () => void] {
   );
   return [collapsed, toggleSidebar];
 }
+
+/** Conversations have a second, resizable pane. Everywhere else the global rail is sufficient. */
+export const conversationPath = (path: string) => /^\/org\/[^/]+\/(?:dm|c|threads)(?:\/|$)/.test(path);
+
+export const secondaryPath = (path: string) =>
+  /^\/org\/[^/]+\/(whatsapp|issues|calendar|settings|members)(?:\/|$)/.test(path);

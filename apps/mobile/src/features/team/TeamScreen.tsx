@@ -10,7 +10,7 @@ import {
   supervisorOf,
 } from "@talos/client/lib/team-views";
 import { modeKey } from "@talos/client/lib/workspace-mode";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useOrg } from "@/providers/org";
@@ -77,7 +77,7 @@ export function TeamScreen() {
     channels: channels.data ?? [],
     rightHandId: lodi?.id ?? null,
   }).filter((s) => s.group);
-  const channelName = (id: string) => channels.data?.find((c) => c.id === id)?.name ?? "";
+  const channelNames = useMemo(() => new Map(channels.data?.map((c) => [c.id, c.name])), [channels.data]);
   const arranges = can(org, "manage_agents");
   const noSectors = noSectorsCopy(arranges);
   const summary = [
@@ -132,7 +132,7 @@ export function TeamScreen() {
               <ChannelCard
                 key={r.channelId}
                 channelId={r.channelId ?? ""}
-                name={channelName(r.channelId ?? "")}
+                name={channelNames.get(r.channelId ?? "") ?? ""}
                 agents={r.agents}
                 team={agents}
               />

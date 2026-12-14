@@ -43,12 +43,19 @@ function observePage(page: HTMLElement, watch: typeof watchDoug, enter?: () => v
     if (observer) observer.observe(image);
     else show(image);
   }
+  const brand = page.querySelector(".lp-brand-mark");
+  const brandObserver =
+    brand && !constrained && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => brand.toggleAttribute("data-visible", Boolean(entry?.isIntersecting)))
+      : null;
+  if (brand && brandObserver) brandObserver.observe(brand);
   const hero = element(page, ".cl-hero");
   if (motion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     watch(hero, preference);
   }
   return () => {
     if (observer) observer.disconnect();
+    brandObserver?.disconnect();
     hero.onpointermove = hero.onpointerleave = null;
   };
 }

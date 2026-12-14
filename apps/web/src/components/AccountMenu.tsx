@@ -252,6 +252,7 @@ export function AccountMenu({
               title={who}
             >
               <MyFace size="sm" presence={presence} presenceLabel={presenceWord} />
+              <span className="workspace-label">{who}</span>
             </button>
           ) : onTop ? (
             // On top, as the workspace's header is in a team's: the face (how you appear on it) and the name.

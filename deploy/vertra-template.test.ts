@@ -109,7 +109,8 @@ describe("Vertra unified-service template", () => {
 
   test("keeps the Vertra web bundle shaped below the edge request-rate boundary", () => {
     const vite = readFileSync(resolve(root, "apps/web/vite.config.ts"), "utf8");
-    expect(vite).toContain("autoCodeSplitting: !lowMemoryBuild");
+    expect(vite).toContain("autoCodeSplitting: true");
+    expect(vite).toContain("...(lowMemoryBuild ? vertraViews : [])");
     expect(vite).toContain("...(lowMemoryBuild ? [] : [preloadRoutes()])");
     expect(vite).toContain('context.hostType === "js" ? [] : deps');
     expect(vite).toContain("cssCodeSplit: false");

@@ -63,6 +63,23 @@ describe("checkWebDist", () => {
     expect(checkWebDist(makeDist(files), { vertra: true })).toEqual([]);
   });
 
+  test("checks Vertra sign-in including post-boot, without following lazy workspace links", () => {
+    const files = validDistFiles();
+    files["index.html"] = (files["index.html"] ?? "").replace('"files":["/assets/route-chat.js"]', '"files":[]');
+    files["assets/login-1.js"] = 'import "./entry-views-1.js";';
+    files["assets/entry-views-1.js"] = 'export const open = () => import("./workspace-views-2.js");';
+    files["assets/workspace-views-2.js"] = "export const workspace=true;";
+    files["assets/post-boot-1.js"] = 'import "./entry-views-1.js";';
+    expect(checkWebDist(makeDist(files), { vertra: true })).toEqual([]);
+
+    files["assets/post-boot-1.js"] = 'import "./shared-1.js";';
+    files["assets/shared-1.js"] = 'import "./workspace-views-2.js";';
+    expect(checkWebDist(makeDist(files), { vertra: true })).toEqual([
+      "Vertra sign-in eagerly loads assets/workspace-views-2.js.",
+    ]);
+    expect(checkWebDist(makeDist(files))).toEqual([]);
+  });
+
   test("fails Vertra's asset-burst guard on route preloads or transitive asset preloads", () => {
     const files = validDistFiles();
     files["assets/lazy-1.js"] =

@@ -130,8 +130,8 @@ export const ptBRBoot = {
       unverified: "Seu provedor de login não confirmou este endereço. Confirme lá, ou cadastre-se com uma senha.",
     },
     flow: {
-      email: "Oi. Qual é o seu e-mail?",
-      emailLead: "Vale para entrar ou para criar uma conta.",
+      email: "Entrar no TALOS",
+      emailLead: "Use seu e-mail para entrar ou criar uma conta.",
       toAsk: "Para pedir para entrar na {{org}}.",
       toJoin: "Para entrar na {{org}}.",
       toConnectAi: "Para conectar sua IA.",

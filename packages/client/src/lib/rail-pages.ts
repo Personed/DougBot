@@ -26,16 +26,8 @@ export const RAIL_PAGES = [
 ] as const;
 export type RailPage = (typeof RAIL_PAGES)[number];
 
-/** On the bar for someone who never chose (the owner, 27 November 2026: Tarefas, WhatsApp and Apps on it). */
-export const RAIL_DEFAULT: readonly RailPage[] = [
-  "home",
-  "review",
-  "portal",
-  "issues",
-  "whatsapp",
-  "marketplace",
-  "apps",
-];
+/** The TALOS workspace starts with communication and work. Saved arrangements take precedence. */
+export const RAIL_DEFAULT: readonly RailPage[] = ["home", "whatsapp", "issues", "portal", "review", "drive"];
 
 /** The page that is always on the bar, first. */
 export const RAIL_FIXED: RailPage = "home";

@@ -51,6 +51,28 @@ describe("the list", () => {
     expect(marked()).toBe("Geral");
   });
 
+  test("settings search only returns sections the current membership can open", async () => {
+    const state = seedState({ authConfig: { cloud: false } });
+    const org = state.me?.organizations[0];
+    if (org) {
+      org.role = "member";
+      org.permissions = ["read"];
+    }
+    await go("settings/account", state);
+    const field = within(nav()).getByLabelText("Buscar ajuste");
+    const search = async (value: string) => {
+      await act(async () => fireEvent.change(field, { target: { value } }));
+      await settle(2);
+    };
+    await search("CONTA");
+    expect(nav().querySelector('a[href$="/settings/account"]')).toBeTruthy();
+    await search("armazenamento");
+    expect(nav().querySelector('a[href$="/settings/storage"]')).toBeNull();
+    expect(nav().querySelector('[role="status"]')?.textContent).toBe("Nenhum resultado");
+    await search("");
+    expect(rows()).toContain("Sua conta");
+  });
+
   // Quarantined upstream failure: see docs/test-quarantine.md.
   test.skip("a member keeps the entries they open, each with only their tabs", async () => {
     const state = seedState({ authConfig: { cloud: true } });

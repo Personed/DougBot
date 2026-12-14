@@ -12,7 +12,7 @@
 import type { VideoReviewStatus, VideoReviewSummary } from "@talos/client";
 import { useNotificationCount, useVideoReviews } from "@talos/client";
 import { Button, EmptyState, Icon, TabPanel, Tabs } from "@talos/ui";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
@@ -48,8 +48,9 @@ export function LabReview({ part, request }: { part?: ReviewPart; request?: stri
   const countSettled = useNotificationCount(org.id).isFetched;
   const ready = !reviews.isPending && (decisions !== null || countSettled);
   // Chosen once, when both counts are known: deciding the last decision never moves the page under the hand.
-  const [chosen, setChosen] = useState<ReviewPart | null>(part ?? null);
-  const shown = chosen ?? (ready ? openingPart(decisions ?? 0) : null);
+  const navigate = useNavigate();
+  const [chosen, setChosen] = useState<ReviewPart | null>(null);
+  const shown = part ?? chosen ?? (ready ? openingPart(decisions ?? 0) : null);
   useEffect(() => {
     if (!chosen && shown) setChosen(shown);
   }, [chosen, shown]);
@@ -124,7 +125,7 @@ export function LabReview({ part, request }: { part?: ReviewPart; request?: stri
     <div className="lab-page">
       <header className="lab-page__head">
         <div>
-          <h1 className="lab-page__title">{w.title}</h1>
+          <h1 className="lab-page__title">{shown === "decisions" ? t("lab.review.decisions") : w.title}</h1>
           <p className="lab-page__subtitle">
             {t(shown === "decisions" ? "ux.decisionContents" : "lab.review.subtitle")}
           </p>
@@ -142,7 +143,9 @@ export function LabReview({ part, request }: { part?: ReviewPart; request?: stri
         <div className="lab-review__parts">
           <Tabs
             value={shown}
-            onValueChange={setChosen}
+            onValueChange={(value) => {
+              void navigate({ to: "/org/$orgId/review", params: { orgId: org.id }, search: { part: value } });
+            }}
             label={t("lab.review.parts")}
             items={[
               { value: "materials", label: t("lab.review.materials"), count: inReview || undefined },

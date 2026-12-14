@@ -1156,3 +1156,122 @@ html:not([data-pointer]) .team-line__toggle:focus-visible {
     width: 100%;
   }
 }
+
+/* Size the decision from its content, even when the shared Card defaults to a column. */
+.team .team-inbox.ac-card {
+  flex-direction: row;
+  width: 100%;
+  max-width: none;
+  align-self: stretch;
+  margin-inline: 0;
+  padding: var(--space-4);
+}
+.team .team-inbox__request {
+  align-items: center;
+}
+.team-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+.team-workspace > .team-now,
+.team-workspace > .team-agenda {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.team-workspace .team-now__row {
+  align-items: center;
+}
+.team-workspace .team-now__text {
+  flex: 1;
+}
+.team-workspace .team-now__lead.ac-card {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
+.team-workspace .team-now__boss {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+.page.team {
+  container: team-page / inline-size;
+}
+@container team-page (min-width: 52rem) {
+  .team-workspace:has(.team-agenda) {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (max-width: 760px) {
+  .team .team-inbox__request {
+    flex: 1 1 100%;
+  }
+  .team .ac-pagehead .ac-pagehead__row {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .team .ac-pagehead .ac-pagehead__actions {
+    flex-wrap: nowrap;
+    flex: none;
+    width: auto;
+    gap: var(--space-2);
+  }
+  .team .ac-pagehead__text {
+    flex: 1 1 7rem;
+  }
+  .team .ac-pagehead__titleline {
+    display: block;
+  }
+  .team .ac-pagehead__count {
+    margin: 0;
+    font-size: var(--text-xs, 0.75rem);
+  }
+  .team .ac-pagehead__actions .ac-btn {
+    flex: none;
+    min-height: var(--touch-target);
+  }
+  .team .ac-pagehead__actions .ac-btn--icon {
+    min-width: var(--touch-target);
+  }
+  .team-workspace .team-agenda__days {
+    margin-inline: var(--space-1);
+  }
+  .team .team-now__row {
+    padding-block: var(--space-2);
+  }
+}
+
+/* As the list widens, the status can sit opposite the name and role. */
+.team-workspace .team-now__list {
+  container: agent-list / inline-size;
+}
+@container agent-list (min-width: 25rem) {
+  .team-workspace .team-now__text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 43%);
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+  .team-now__name > .muted {
+    display: block;
+    font-size: var(--text-sm);
+  }
+  .team-now__text > :last-child {
+    justify-self: end;
+    text-align: end;
+    min-width: 0;
+    font-size: var(--text-sm);
+  }
+}
+@container agent-list (width < 25rem) {
+  .team-workspace .team-now__name > .muted::before {
+    content: " · ";
+  }
+}

@@ -128,8 +128,8 @@ export const enBoot = {
       unverified: "Your sign-in provider hasn't confirmed this address. Confirm it there, or sign up with a password.",
     },
     flow: {
-      email: "Hi. What's your email?",
-      emailLead: "It works to sign in or to create an account.",
+      email: "Sign in to TALOS",
+      emailLead: "Use your email to sign in or create an account.",
       toAsk: "To ask to join {{org}}.",
       toJoin: "To join {{org}}.",
       toConnectAi: "To connect your AI.",
