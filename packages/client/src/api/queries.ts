@@ -4942,6 +4942,7 @@ export function useBlockValues(orgId: string, id: string, version: number) {
     changes: block?.changes ?? {},
     rev: block?.rev ?? 0,
     loaded: shared.loaded,
+    pending: changing.size > 0,
     set,
     draw: shared.draw,
   };

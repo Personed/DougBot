@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { eq, schema } from "@talos/db";
 import {
   addChannelMember,
+  createArtifact,
   createChannel,
   createDashboard,
   type DashboardDeps,
   listPinnableBlocks,
   pinMessageAsWidget,
   pinnedWidgetPrompt,
+  setBlockState,
 } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 
@@ -15,7 +17,7 @@ let f: Fixture;
 let deps: DashboardDeps;
 beforeEach(async () => {
   f = await setup();
-  deps = { db: f.db, pubsub: f.pubsub, context: f.context };
+  deps = { db: f.db, pubsub: f.pubsub, context: f.context, artifacts: f.artifactDeps };
 });
 afterEach(() => f.close());
 
@@ -99,6 +101,48 @@ describe("Pin (ADR 0135 §3)", () => {
       spec: { kind: "bars", labels: ["North", "South"], values: [12, 8] },
     });
     expect(bars.prompt).toContain("This week");
+  });
+
+  test("pins the server's current chart and rejects a stale revision or a private source", async () => {
+    const nina = await addMember(f.db, f.org.id, "member", "nina-live");
+    const channel = await createChannel(f.db, f.owner.id, f.org.id, {
+      name: "private-live-charts",
+      visibility: "private",
+    });
+    const made = await board(f.owner.id);
+    const artifact = await createArtifact(
+      f.artifactDeps,
+      { type: "agent", agentId: f.agent.id, channelId: channel.id },
+      f.org.id,
+      {
+        title: "Projeção",
+        content: {
+          kind: "block",
+          spec: {
+            parts: [
+              { type: "slider", name: "n", label: "Vendas", min: 1, max: 100, value: 1 },
+              { type: "chart", chart: "bar", label: "Vendas", items: [{ label: "Hoje", value: "n" }] },
+            ],
+          },
+        },
+      },
+    );
+    const state = await setBlockState(f.artifactDeps, f.owner.id, f.org.id, artifact.id, {
+      version: 1,
+      values: { n: 24 },
+    });
+    const pin = (actorId: string, rev: number) =>
+      pinMessageAsWidget(deps, actorId, f.org.id, made.id, {
+        live: { artifactId: artifact.id, version: 1, part: "parts.1", rev },
+        schedule: "manual",
+      });
+    await expect(pin(f.owner.id, 0)).rejects.toMatchObject({ code: "widget.block_changed" });
+    await expect(pin(nina.id, state.rev)).rejects.toThrow();
+    await expect(pin(f.owner.id, state.rev)).resolves.toMatchObject({
+      spec: { kind: "bars", labels: ["Hoje"], values: [24] },
+      agentId: f.agent.id,
+      title: "Vendas",
+    });
   });
 
   test("only a chart that is in the message, from an agent, where the person reads", async () => {

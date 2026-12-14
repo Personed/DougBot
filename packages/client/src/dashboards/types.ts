@@ -306,13 +306,14 @@ export interface CreateWidgetInput {
   size?: WidgetSize;
 }
 
-export interface PinWidgetInput {
-  messageId: string;
-  block: string;
+export type PinWidgetInput = {
   schedule: WidgetSchedule;
   size?: WidgetSize;
   title?: string;
-}
+} & (
+  | { messageId: string; block: string }
+  | { live: { artifactId: string; version: number; part: string; rev: number } }
+);
 
 export interface UpdateWidgetInput {
   title?: string;

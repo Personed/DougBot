@@ -76,6 +76,7 @@ export function dashboardRoutes(deps: AppDeps) {
   const boards: DashboardDeps = {
     db: deps.db,
     pubsub: deps.adapters.pubsub,
+    artifacts: deps.extras?.artifacts,
     context: deps.extras?.context,
     ai: aiCheckOf(deps),
   };

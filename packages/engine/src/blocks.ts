@@ -89,7 +89,7 @@ Copy (a post, a carousel, an ad, a script): words to read, edit and reuse, drawn
 - {"type":"slides","label","editable":true,"preview":"instagram","account","items":[{"tag":"Capa","title":"{gancho}","text","art":"visual cue for Rosa"}]} carousel slides side by side (optional inline edit, art direction note and Instagram feed preview)
 - {"type":"poster","eyebrow","title","mark","sub","button","art"} static post as it will look (inside a row with fields beside it)
 - {"type":"fields","items":[{"label":"Headline","value"}]} post or ad metadata (thesis, sources, art cues)
-- {"type":"timeline","label","pace","style","teleprompter":true,"reviewable":true,"durationSec":36,"items":[{"time":"00–02","stage":"Gancho","text":"spoken line","note":"shot/audio","screen":"words on screen"}]} reel script with Storyboard ↔ Teleprompter and scene-by-scene cut review
+- {"type":"timeline","label","pace","style","teleprompter":true,"reviewable":true,"durationSec":36,"items":[{"time":"00–02","stage":"Gancho","text":"spoken line","note":"shot/audio","screen":"words on screen"}]} reel script with Storyboard ↔ Teleprompter, cut review, and MP4/GIF previews for up to 12 scenes and 60 seconds
 - {"type":"copy","label":"Legenda","text","editable":true,"preview":"instagram"} caption with Copy button, optional inline edit and 125-char Instagram fold check
 - Studio & ops parts:
   - {"type":"schedule_grid","account","days":["Seg","Ter","Qua","Qui","Sex"],"published":[...],"items":[{"id","day","title","format","funnel","selected":true}]} weekly calendar + 3x3 feed cover grid

@@ -3035,6 +3035,12 @@ export interface ApiClient {
     reply(orgId: string, id: string, text: string, clientId: string): Promise<{ id: string }>;
     /** A card's button that runs on the server (`act`), once (doug-0020). */
     blockAct(orgId: string, id: string, act: string): Promise<{ act: string; done: true; messageId: string | null }>;
+    /** Saves a preview from a live storyboard in the file's conversation. */
+    storyboardPreview(
+      orgId: string,
+      id: string,
+      input: { version: number; part: string; format: "mp4" | "gif"; locale?: string },
+    ): Promise<ArtifactDetail>;
     /** A block's state, the same for everyone (ADR 0113). */
     blockState(orgId: string, id: string, version: number): Promise<BlockState>;
     /** A content block's next step (its stage, the suggested action and the choices), decided by the server. */

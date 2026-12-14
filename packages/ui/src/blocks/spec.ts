@@ -4001,6 +4001,17 @@ export function viewBlock(compiled: CompiledBlock, state: Record<string, unknown
   return { parts: shown, send, values, errors };
 }
 
+/** The same chart data used by the conversation and by the dashboard snapshot. */
+export function blockChartData(part: Extract<BlockViewPart, { kind: "chart" }>, fallback = "") {
+  return {
+    type: part.chart,
+    title: part.label || fallback,
+    labels: part.labels,
+    series: [{ name: "", values: part.chart === "pie" ? part.values.map((v) => Math.max(0, v)) : part.values }],
+    ...(part.unit ? { unit: part.unit } : {}),
+  };
+}
+
 /** Find the same visible part that the app used, even if another part is hidden. */
 export function blockPartAt(parts: BlockViewPart[], key: string): BlockViewPart | undefined {
   const part = parts.find((p) => key === p.key || key.startsWith(`${p.key}.`));
@@ -4137,6 +4148,10 @@ export function blockSpecText(spec: BlockSpec): string {
         for (const x of p.items) out.push(x.source, x.title, ...[x.format, x.insight].filter((y): y is string => !!y));
       }
       if (p.type === "source") out.push(p.title);
+      if (p.type === "diagram") {
+        out.push(p.label);
+        for (const node of p.nodes) out.push(node.label, node.detail ?? "");
+      }
       if (p.type === "agenda") {
         for (const x of p.items) out.push(x.title, ...(x.sub ? [x.sub] : []));
         if (p.note) out.push(p.note);

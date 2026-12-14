@@ -75,7 +75,7 @@ export function RunPane({
   const mail = useMailTab(agent);
   const tab = (chosen === "mail" && !mail.shown) || (chosen === "settings" && !settings) ? "now" : chosen;
   const run = useStreams((s) => runsAtWork(s, channelId).find((r) => r.agentId === agent.id && !r.provisional));
-  const directory = useDirectory();
+  const directory = useDirectory(org.id);
   const handoffs = useLive((s) => s.consults);
   const collaboration = consultsIn(handoffs, channelId).filter(
     (c) =>

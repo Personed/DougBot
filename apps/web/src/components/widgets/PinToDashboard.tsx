@@ -1,4 +1,4 @@
-import type { WidgetSchedule } from "@talos/client";
+import type { PinWidgetInput, WidgetSchedule } from "@talos/client";
 import { useDashboards, useHomeDashboard, usePinWidget } from "@talos/client";
 import { errorText } from "@talos/client/lib/errors";
 import {
@@ -33,22 +33,22 @@ type KeepSchedule = (typeof KEEP_SCHEDULES)[number];
  */
 export function PinToDashboard({
   orgId,
-  messageId,
-  block,
   agentId,
   onClose,
+  ...source
 }: {
   orgId: string;
-  messageId: string;
-  /** The ```chart block's JSON, as the message has it. */
-  block: string;
   agentId: string;
   onClose: () => void;
-}) {
+} & (
+  | { messageId: string; block: string }
+  | { live: Extract<PinWidgetInput, { live: unknown }>["live"]; chart: unknown }
+)) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
-  const read = useMemo(() => chartBlockToWidgetSpec(block), [block]);
+  const chart = "live" in source ? source.chart : source.block;
+  const read = useMemo(() => chartBlockToWidgetSpec(chart), [chart]);
   const home = useHomeDashboard(orgId);
   const boards = useDashboards(orgId);
   const pin = usePinWidget(orgId);
@@ -66,7 +66,12 @@ export function PinToDashboard({
   const submit = () => {
     if (!read || !target) return;
     pin.mutate(
-      { dashboardId: target.id, messageId, block, schedule: chosen, size },
+      {
+        dashboardId: target.id,
+        schedule: chosen,
+        size,
+        ...("live" in source ? { live: source.live } : { messageId: source.messageId, block: source.block }),
+      },
       {
         onSuccess: (widget) => {
           onClose();

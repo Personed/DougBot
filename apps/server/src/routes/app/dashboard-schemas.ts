@@ -337,14 +337,24 @@ export const CreateWidgetBody = z
   })
   .openapi("CreateWidget");
 
+const PinOptions = z.object({
+  schedule: WidgetSchedule,
+  size: WidgetSize.optional(),
+  title: z.string().trim().min(1).max(80).optional(),
+});
+
 export const PinWidgetBody = z
-  .object({
-    messageId: z.uuid(),
-    block: z.string().min(2).max(20_000),
-    schedule: WidgetSchedule,
-    size: WidgetSize.optional(),
-    title: z.string().trim().min(1).max(80).optional(),
-  })
+  .union([
+    PinOptions.extend({ messageId: z.uuid(), block: z.string().min(2).max(20_000) }),
+    PinOptions.extend({
+      live: z.object({
+        artifactId: z.uuid(),
+        version: z.number().int().positive(),
+        part: z.string().regex(/^parts(?:\.\d+){1,6}$/),
+        rev: z.number().int().nonnegative(),
+      }),
+    }),
+  ])
   .openapi("PinWidget");
 
 export const UpdateWidgetBody = z

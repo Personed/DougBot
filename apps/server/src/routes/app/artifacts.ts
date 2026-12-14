@@ -42,6 +42,7 @@ import { openFileConversation } from "@talos/engine/live/conversation";
 import { generationOfArtifact } from "@talos/engine/media-generation";
 import { MAX_MESSAGE_LENGTH } from "@talos/engine/messages";
 import { pressBlockButton } from "@talos/engine/push-actions";
+import { createStoryboardPreview } from "@talos/engine/storyboard";
 import { requireVideoReview } from "@talos/engine/video-reviews";
 import type { Context } from "hono";
 import { rangedResponse } from "../../http/byte-range";
@@ -1122,6 +1123,41 @@ export function artifactRoutes(deps: AppDeps) {
       const limit = await deps.adapters.rateLimiter.consume(`block:${user.id}`, { limit: 60, windowMs: 10_000 });
       if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
       return c.json(await setBlockState(artifacts(), user.id, orgId, artifactId, c.req.valid("json")), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/artifacts/{artifactId}/storyboard-preview",
+      tags,
+      security,
+      summary: "Create an MP4 or GIF from a live block's storyboard",
+      request: {
+        params: ArtifactParams,
+        body: body(
+          z.object({
+            version: z.number().int().positive(),
+            part: z.string().regex(/^parts(?:\.\d+){1,6}$/),
+            format: z.enum(["mp4", "gif"]),
+            locale: z.string().max(35).optional(),
+          }),
+        ),
+      },
+      responses: { 201: json(ArtifactDetail), ...errors, 429: errorResponse("Too many previews") },
+    }),
+    async (c) => {
+      const { orgId, artifactId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      const limit = await deps.adapters.rateLimiter.consume(`storyboard:${orgId}:${userId}`, {
+        limit: 4,
+        windowMs: 60_000,
+      });
+      if (!limit.allowed) return apiError(c, 429, "storyboard.busy", "Wait before creating another preview");
+      const created = await createStoryboardPreview(artifacts(), userId, orgId, artifactId, c.req.valid("json"), {
+        signal: c.req.raw.signal,
+      });
+      return c.json(await withFacts(userId, orgId, created), 201);
     },
   );
 

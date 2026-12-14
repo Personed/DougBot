@@ -1,3 +1,4 @@
+import { generativeWords } from "@talos/i18n";
 import type { TFunction } from "i18next";
 import { ApiError } from "../api/http";
 import type { AuthConfig, OrgStanding } from "../api/types";
@@ -1041,6 +1042,16 @@ export const sendNeedsEdit = (failure: SendFailure | undefined) => failure?.code
  */
 export function knownErrorText(t: TFunction, error: unknown, locale = "en"): string | null {
   if (!(error instanceof ApiError)) return null;
+  switch (error.code) {
+    case "widget.block_changed":
+      return generativeWords(locale).chartChanged;
+    case "storyboard.length":
+      return generativeWords(locale).renderLimit;
+    case "storyboard.busy":
+      return generativeWords(locale).renderBusy;
+    case "storyboard.render_failed":
+      return generativeWords(locale).renderFailed;
+  }
   const restriction = restrictionLine(t, error.code, error.params);
   if (restriction) return restriction;
   const limit = limitRefusalText(t, locale, error.code, error.params);

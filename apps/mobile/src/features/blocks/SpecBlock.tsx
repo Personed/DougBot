@@ -81,6 +81,7 @@ import { BlockPipeline } from "./BlockPipeline";
 import { INLINE_HEIGHT } from "./logic";
 import { PieceViewer } from "./PieceViewer";
 import { AgendaPart, SourcePart } from "./SectorParts";
+import { StoryboardExports } from "./StoryboardExports";
 import {
   AdPreviewPart,
   ArtReviewPart,
@@ -146,6 +147,7 @@ function approving<T extends { say: SayFn }>(copy: T, key: string, label: string
 
 /** Live caption text from the block's first `copy` part so feed previews follow hook switches and edits. */
 const CopyCaption = createContext<string>("");
+const StoryboardSource = createContext<{ orgId: string; id: string; version: number } | null>(null);
 
 /** Current viewer identity for collaborative block voting and change attribution. */
 const CurrentUser = createContext<{ id: string; name: string } | null>(null);
@@ -397,7 +399,9 @@ export function SpecBlock({
           >
             <CurrentUser.Provider value={me?.user ? { id: me.user.id, name: me.user.name } : null}>
               <CopyCaption.Provider value={firstCopy}>
-                <Parts parts={view.parts} values={values} accent={accent} />
+                <StoryboardSource.Provider value={{ orgId, id, version }}>
+                  <Parts parts={view.parts} values={values} accent={accent} />
+                </StoryboardSource.Provider>
               </CopyCaption.Provider>
             </CurrentUser.Provider>
           </Copy.Provider>
@@ -1055,6 +1059,7 @@ function Poster({ part }: { part: Extract<BlockViewPart, { kind: "poster" }> }) 
 /** A reel's script beat by beat with Storyboard, Teleprompter, and scene-by-scene cut review. */
 function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "timeline" }>; values: Values }) {
   const { t } = useTranslation();
+  const source = useContext(StoryboardSource);
   const c = useColors();
   const copy = useContext(Copy);
   const { fonts } = useTheme();
@@ -1272,6 +1277,7 @@ function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "t
           ))}
         </View>
       )}
+      {source && <StoryboardExports {...source} part={p.key} disabled={!values.loaded || values.pending} />}
       <PieceViewer
         visible={open !== null}
         title={p.label || t("mobile.blocks.reelTitle")}

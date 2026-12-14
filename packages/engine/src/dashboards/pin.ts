@@ -1,4 +1,5 @@
 import { and, desc, eq, gte, isNotNull, isNull, like, schema } from "@talos/db";
+import { blockChartData, blockPartAt, compileBlock, viewBlock } from "@talos/ui/blocks/spec";
 import {
   chartBlocksOf,
   chartBlockToWidgetSpec,
@@ -7,9 +8,11 @@ import {
   isWidgetSize,
 } from "@talos/ui/widgets/spec";
 import { getAgent } from "../agents";
+import { getArtifact } from "../artifacts";
 import { canTalkTo, speakerOf } from "../audience";
+import { getBlockState } from "../block-state";
 import { requireChannelAccess } from "../channels";
-import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { requireActiveMembership } from "../organizations";
 import { requireDashboard } from "./access";
 import { insertWidget, widgetView } from "./service";
@@ -67,6 +70,41 @@ const subtitleOf = (block: string): string | null => {
   }
 };
 
+type PinSource = {
+  agentId: string;
+  chart: NonNullable<ReturnType<typeof chartBlockToWidgetSpec>>;
+  subtitle: string | null;
+  body: string;
+  sourceMessageId?: string;
+};
+
+async function livePinSource(
+  deps: DashboardDeps,
+  actorId: string,
+  orgId: string,
+  input: Extract<PinWidgetInput, { live: unknown }>["live"],
+): Promise<PinSource> {
+  const artifacts = deps.artifacts;
+  if (!artifacts || !UUID.test(input.artifactId)) throw blockNotFound();
+  const source = await getArtifact(
+    artifacts,
+    { type: "person", userId: actorId },
+    orgId,
+    input.artifactId,
+    input.version,
+  );
+  if (!source.channelId || source.createdBy.type !== "agent" || source.content.kind !== "block" || !source.content.spec)
+    throw blockNotFound();
+  await requireChannelAccess(deps.db, actorId, orgId, source.channelId);
+  const { rev, state } = await getBlockState(artifacts, actorId, orgId, source.id, source.shownVersion);
+  if (rev !== input.rev) throw new ConflictError("The chart changed before it was pinned", "widget.block_changed");
+  const view = viewBlock(compileBlock(source.content.spec), state, { locale: "en", thousand: "k" });
+  const part = blockPartAt(view.parts, input.part);
+  const chart = part?.kind === "chart" ? chartBlockToWidgetSpec(blockChartData(part, source.title)) : null;
+  if (!chart) throw blockNotFound();
+  return { agentId: source.createdBy.id, chart, subtitle: source.content.subtitle ?? null, body: "" };
+}
+
 /**
  * Pins the ```chart block `input.block` of message `input.messageId` to a board the person edits: the person must read
  * the message (its channel or thread), the message must be an agent's and hold that block (`chartBlocksOf`, compared
@@ -85,6 +123,46 @@ export async function pinMessageAsWidget(
   const { board, membership } = await requireDashboard(deps.db, actorId, orgId, dashboardId, "edit");
   if (!isWidgetSchedule(input.schedule)) throw new ValidationError("Unknown schedule");
   if (input.size !== undefined && !isWidgetSize(input.size)) throw new ValidationError("Unknown size");
+  const { agentId, chart, subtitle, body, sourceMessageId } =
+    "live" in input
+      ? await livePinSource(deps, actorId, orgId, input.live)
+      : await messagePinSource(deps, actorId, orgId, input);
+  const agent = await getAgent(deps.db, orgId, agentId);
+  if (!agent) throw blockNotFound();
+  if (input.schedule !== "manual") {
+    if (agent.archivedAt) {
+      throw new ValidationError(`${agent.name} is archived`, DASHBOARD_ERRORS.agentArchived, { agentName: agent.name });
+    }
+    if (!canTalkTo(agent, actorId, speakerOf(membership))) {
+      throw new ForbiddenError(`You can't talk to ${agent.name}`, DASHBOARD_ERRORS.agentUnreachable, {
+        agentName: agent.name,
+      });
+    }
+  }
+  const title = clipText((input.title ?? "").replace(/\s+/g, " ").trim(), WIDGET_TITLE_MAX) || chart.title;
+  const row = await insertWidget(deps, {
+    orgId,
+    dashboardId: board.id,
+    agentId: agent.id,
+    title,
+    prompt: pinnedWidgetPrompt({ title: chart.title, subtitle }, body),
+    format: chart.spec.kind,
+    schedule: input.schedule,
+    ...(input.size ? { size: input.size } : {}),
+    spec: chart.spec,
+    sourceMessageId,
+    createdByUserId: actorId,
+    titleSetByUser: Boolean(input.title?.trim()),
+  });
+  return widgetView(deps.db, row);
+}
+
+async function messagePinSource(
+  deps: DashboardDeps,
+  actorId: string,
+  orgId: string,
+  input: Extract<PinWidgetInput, { messageId: string }>,
+): Promise<PinSource> {
   if (!UUID.test(input.messageId)) throw blockNotFound();
   const [message] = await deps.db
     .select()
@@ -105,36 +183,13 @@ export async function pinMessageAsWidget(
   const block = chartBlocksOf(message.body).find((b) => b.trim() === wanted);
   const chart = block ? chartBlockToWidgetSpec(block) : null;
   if (!block || !chart) throw blockNotFound();
-  const agent = await getAgent(deps.db, orgId, message.authorAgentId);
-  if (!agent) throw blockNotFound();
-  if (input.schedule !== "manual") {
-    // Updating it is asking the agent again and again: only who may talk to it (ADR 0135 §3).
-    if (agent.archivedAt) {
-      throw new ValidationError(`${agent.name} is archived`, DASHBOARD_ERRORS.agentArchived, { agentName: agent.name });
-    }
-    if (!canTalkTo(agent, actorId, speakerOf(membership))) {
-      throw new ForbiddenError(`You can't talk to ${agent.name}`, DASHBOARD_ERRORS.agentUnreachable, {
-        agentName: agent.name,
-      });
-    }
-  }
-  const title = clipText((input.title ?? "").replace(/\s+/g, " ").trim(), WIDGET_TITLE_MAX) || chart.title;
-  const row = await insertWidget(deps, {
-    orgId,
-    dashboardId: board.id,
-    agentId: agent.id,
-    title,
-    prompt: pinnedWidgetPrompt({ title: chart.title, subtitle: subtitleOf(block) }, message.body),
-    format: chart.spec.kind,
-    schedule: input.schedule,
-    ...(input.size ? { size: input.size } : {}),
-    spec: chart.spec,
+  return {
+    agentId: message.authorAgentId,
+    chart,
+    subtitle: subtitleOf(block),
+    body: message.body,
     sourceMessageId: message.id,
-    createdByUserId: actorId,
-    // A title the person typed is theirs; the chart's own is its agent's (ADR 0135 §17).
-    titleSetByUser: Boolean(input.title?.trim()),
-  });
-  return widgetView(deps.db, row);
+  };
 }
 
 /**

@@ -2378,6 +2378,8 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         request<{ id: string }>(`${org(orgId)}/artifacts/${enc(id)}/reply`, {
           json: { text, clientId },
         }),
+      storyboardPreview: (orgId, id, input) =>
+        request<ArtifactDetail>(`${org(orgId)}/artifacts/${enc(id)}/storyboard-preview`, { json: input }),
       blockState: (orgId, id, version) =>
         request<BlockState>(`${org(orgId)}/blocks/${enc(id)}/state`, { query: { version } }),
       blockPipelinePlan: (orgId, id, input) =>

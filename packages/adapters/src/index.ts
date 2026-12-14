@@ -194,3 +194,4 @@ export interface Adapters {
    */
   walletRelay?: WalletRelayClient | null;
 }
+export { renderStoryboardMedia, STORYBOARD_LIMITS, type StoryboardFormat, type StoryboardScene } from "./storyboard";

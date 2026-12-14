@@ -9,6 +9,7 @@ import type {
   WidgetStatus,
 } from "@talos/ui/widgets/spec";
 import type { AiStatusDeps } from "../ai-status";
+import type { ArtifactDeps } from "../artifacts";
 import type { ModelScope } from "../brains/select";
 import type { ContextDeps } from "../context/summaries";
 
@@ -135,6 +136,7 @@ export const WIDGET_FAILURES = {
 export interface DashboardDeps {
   db: Database;
   pubsub: PubSub;
+  artifacts?: ArtifactDeps;
   /** The cheap model for suggestions and the schedule's time zone helpers; absent: suggestions are empty. */
   context?: ContextDeps;
   /** Whether a widget's agent can think before its build is queued; absent: only the run's own check says so. */
@@ -394,14 +396,14 @@ export interface ConfirmWidgetInput {
   alert: { enabled: boolean; condition: string };
 }
 
-export interface PinWidgetInput {
-  messageId: string;
-  /** The ```chart block's JSON text, as the message has it. */
-  block: string;
+export type PinWidgetInput = {
   schedule: WidgetSchedule;
   size?: WidgetSize;
   title?: string;
-}
+} & (
+  | { messageId: string; block: string }
+  | { live: { artifactId: string; version: number; part: string; rev: number } }
+);
 
 export interface UpdateWidgetInput {
   title?: string;

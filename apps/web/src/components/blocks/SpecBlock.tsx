@@ -1,4 +1,12 @@
-import { type BlockChange, newClientId, useBlockAct, useBlockReply, useBlockValues, useMe } from "@talos/client";
+import {
+  type BlockChange,
+  newClientId,
+  type PinWidgetInput,
+  useBlockAct,
+  useBlockReply,
+  useBlockValues,
+  useMe,
+} from "@talos/client";
 import { blockOpenWeb } from "@talos/client/lib/block-open";
 import type { ChartSpec } from "@talos/client/lib/chart";
 import { formatTime } from "@talos/client/lib/format";
@@ -7,6 +15,7 @@ import {
   type BlockOpen,
   type BlockViewPart,
   type BlockWords,
+  blockChartData,
   compileBlock,
   copyStudioWords,
   inputValue,
@@ -17,11 +26,14 @@ import {
   type SlideEdit,
   viewBlock,
 } from "@talos/ui/blocks/spec";
+import { chartBlockToWidgetSpec } from "@talos/ui/widgets/spec";
 import { useNavigate } from "@tanstack/react-router";
 import {
   type CSSProperties,
   createContext,
+  lazy,
   type ReactNode,
+  Suspense,
   useContext,
   useEffect,
   useId,
@@ -42,6 +54,7 @@ import { useToast } from "@/lib/toast";
 import { BlockPipeline, useBlockPipeline } from "./BlockPipeline";
 import { DiagramPart } from "./DiagramPart";
 import { SourceMark } from "./SourceMark";
+import { StoryboardExports } from "./StoryboardExports";
 import {
   AdPreviewPart,
   ArtReviewPart,
@@ -259,7 +272,9 @@ export function SpecBlock({
             <Say.Provider value={{ say, said, busy: reply.isPending }}>
               <Acts.Provider value={{ act, busy: busyAct, open: openPlace }}>
                 <CopyCaption.Provider value={firstCopy}>
-                  <Parts parts={view.parts} values={values} />
+                  <BlockSource.Provider value={{ orgId: org.id, id, version, agentId, title }}>
+                    <Parts parts={view.parts} values={values} />
+                  </BlockSource.Provider>
                 </CopyCaption.Provider>
               </Acts.Provider>
             </Say.Provider>
@@ -303,6 +318,18 @@ export function SpecBlock({
 }
 
 type Values = ReturnType<typeof useBlockValues>;
+type LivePin = Extract<PinWidgetInput, { live: unknown }>["live"];
+
+const BlockSource = createContext<{
+  orgId: string;
+  id: string;
+  version: number;
+  agentId: string;
+  title?: string;
+} | null>(null);
+const PinChart = lazy(() =>
+  import("@/components/widgets/PinToDashboard").then(({ PinToDashboard }) => ({ default: PinToDashboard })),
+);
 
 /** A studio part's own approval button (`key`): its message goes as any, and it moves the block on to its next step. */
 function approving(
@@ -439,7 +466,7 @@ function Part({ part: p, values }: { part: BlockViewPart; values: Values }) {
         </div>
       );
     case "chart":
-      return <BlockChart part={p} />;
+      return <BlockChart part={p} values={values} />;
     case "table":
       return (
         <div className="md__table spec-block__table">
@@ -1246,6 +1273,7 @@ function CopyText({ part, values }: { part: Extract<BlockViewPart, { kind: "copy
 /** Reel script timeline with Storyboard, clean Teleprompter reading mode, and scene-by-scene cut review. */
 function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "timeline" }>; values: Values }) {
   const { t } = useTranslation();
+  const source = useContext(BlockSource);
   const [mode, setMode] = useState<"storyboard" | "teleprompter">("storyboard");
   const [copied, setCopied] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -1379,6 +1407,15 @@ function Timeline({ part: p, values }: { part: Extract<BlockViewPart, { kind: "t
           ))}
         </div>
       )}
+      {source && (
+        <StoryboardExports
+          orgId={source.orgId}
+          id={source.id}
+          version={source.version}
+          part={p.key}
+          disabled={!values.loaded || values.pending}
+        />
+      )}
     </div>
   );
 }
@@ -1422,14 +1459,11 @@ function Result({ label, text, change }: { label: string; text: string; change: 
 }
 
 /** A chart in the block, in the style of a message's chart. Too few points to draw shows nothing. */
-function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> }) {
-  const spec: ChartSpec = {
-    type: part.chart,
-    title: part.label,
-    labels: part.labels,
-    series: [{ name: "", values: part.values }],
-    ...(part.unit ? { unit: part.unit } : {}),
-  };
+function BlockChart({ part, values }: { part: Extract<BlockViewPart, { kind: "chart" }>; values: Values }) {
+  const { t } = useTranslation();
+  const source = useContext(BlockSource);
+  const spec: ChartSpec = blockChartData(part, source?.title);
+  const [pin, setPin] = useState<{ live: LivePin; chart: ChartSpec } | null>(null);
   const enough =
     part.chart === "bar"
       ? part.values.length >= 1
@@ -1438,13 +1472,28 @@ function BlockChart({ part }: { part: Extract<BlockViewPart, { kind: "chart" }> 
   return (
     <figure className="spec-block__chart">
       {part.label && <figcaption className="spec-block__title">{part.label}</figcaption>}
-      <ChartView
-        spec={
-          part.chart === "pie"
-            ? { ...spec, series: [{ name: "", values: part.values.map((v) => Math.max(0, v)) }] }
-            : spec
-        }
-      />
+      <ChartView spec={spec} />
+      {source && chartBlockToWidgetSpec(spec) && (
+        <Button
+          size="sm"
+          variant="ghost"
+          icon="pin"
+          disabled={!values.loaded || values.pending}
+          onClick={() =>
+            setPin({
+              live: { artifactId: source.id, version: source.version, part: part.key, rev: values.rev },
+              chart: spec,
+            })
+          }
+        >
+          {t("widgets.pin.label")}
+        </Button>
+      )}
+      {source && pin && (
+        <Suspense fallback={null}>
+          <PinChart orgId={source.orgId} agentId={source.agentId} {...pin} onClose={() => setPin(null)} />
+        </Suspense>
+      )}
     </figure>
   );
 }

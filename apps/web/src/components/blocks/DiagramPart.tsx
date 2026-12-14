@@ -84,6 +84,9 @@ export function DiagramPart({
                   />
                 ))}
               </fieldset>
+              <output>
+                {node.x}% · {node.y}%
+              </output>
             </div>
             <Suspense fallback={<small role="status">{words.loading}</small>}>
               <Drawing part={part} selected={node.id} onMove={move} />
