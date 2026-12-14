@@ -2770,6 +2770,13 @@ html:not([data-pointer]) .ac-menu__item:focus-visible,
 :is(.ac-menu, .ac-palette__list):has(.ac-menu__leading > .ac-avatar) .ac-menu__item :is(.ac-icon, .ac-menu__check) {
   margin-top: 0;
 }
+/* In a two-line row the row leads from the top again, so the bare glyph and check keep the one-line row's 2px onto
+   the first line's capitals. */
+:is(.ac-menu, .ac-palette__list):has(.ac-menu__leading > .ac-avatar)
+  .ac-menu__item:has(> .ac-menu__label > .ac-menu__desc)
+  > :is(.ac-icon, .ac-menu__check) {
+  margin-top: 2px;
+}
 :is(.ac-menu, .ac-palette__list):has(.ac-menu__leading > .ac-avatar) .ac-menu__label {
   flex-direction: row;
   align-items: baseline;

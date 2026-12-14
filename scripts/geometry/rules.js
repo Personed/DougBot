@@ -843,14 +843,25 @@
         if (!ownText(el) || !seen(el) || el.closest("svg,pre,code,table") || style(el).hyphens === "auto") continue;
         let rawWords = 0;
         let count = 0;
-        const wideBox = el.getBoundingClientRect().width >= 180;
         const tops = new Set();
         for (const n of el.childNodes) {
           if (n.nodeType !== 3) continue;
-          const tokens = n.textContent.trim().split(/\s+/).filter(Boolean);
+          const tokens = [...n.textContent.matchAll(/\S+/g)];
           rawWords += tokens.length;
-          for (const tok of tokens)
-            count += wideBox && tok.length >= 24 && /[/:._-]/.test(tok) ? Math.ceil(tok.length / 22) : 1;
+          for (const tok of tokens) {
+            if (tok[0].length < 24) {
+              count += 1;
+              continue;
+            }
+            // A very long token (an address, a paste with no spaces) has to take several lines however wide the box
+            // is: count the lines it really takes, so only the words around it can read as broken.
+            const range = document.createRange();
+            range.setStart(n, tok.index);
+            range.setEnd(n, tok.index + tok[0].length);
+            const tokenTops = new Set();
+            for (const r of range.getClientRects()) if (r.width > 0) tokenTops.add(Math.round(r.top));
+            count += Math.max(1, tokenTops.size);
+          }
           for (const r of textRange(n).getClientRects()) if (r.width > 0) tops.add(Math.round(r.top));
         }
         if (rawWords >= 2 && tops.size >= 3 && tops.size > count)

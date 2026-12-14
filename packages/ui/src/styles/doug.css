@@ -2275,6 +2275,18 @@ img.ac-logo__mark {
   border-radius: 3px;
   vertical-align: 0;
 }
+/* A message link is words in the message, not an inline-flex plate: its own text keeps the sentence's baseline at
+   every text size (`layout.css` `.message-ref`), with its glyphs raised to the capitals. */
+[data-theme] .channel-ref.message-ref,
+.channel-ref.message-ref {
+  display: inline;
+  padding: 0 4px;
+  line-height: inherit;
+}
+[data-theme] .channel-ref.message-ref > svg.ac-icon,
+.channel-ref.message-ref > svg.ac-icon {
+  translate: none;
+}
 .ac-palette__mark > .channel-photo {
   width: 22px;
   height: 22px;
