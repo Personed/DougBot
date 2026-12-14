@@ -5,7 +5,6 @@ import {
   HELMET_EYE_WIDTH,
   HELMET_EYE_Y,
   HELMET_EYES,
-  TALOS_HELMET_SHELL_URL,
 } from "@talos/ui/brand/talos-helmet";
 import { useTranslation } from "react-i18next";
 import { TEAM } from "./catalog";
@@ -31,8 +30,7 @@ export function Face({ bot }: { bot: Member }) {
 export function Signature() {
   return (
     <span className="lp-brand">
-      <span className="lp-brand-mark" aria-hidden="true">
-        <img src={TALOS_HELMET_SHELL_URL} alt="" width={34} height={34} />
+      <span className="lp-brand-mark" aria-hidden="true" style={{ backgroundImage: "url(/talos-helmet-shell.svg)" }}>
         <svg viewBox="0 0 120 120" aria-hidden="true">
           {HELMET_EYES.map((x) => (
             <rect

@@ -61,8 +61,6 @@ export async function buildLanding(directory: string) {
     bundle("landing/gaze.ts"),
   ]);
   const hash = (source: string) => createHash("sha256").update(source).digest("hex").slice(0, 16);
-  const icon = await Bun.file(join(import.meta.dir, "../public/apple-touch-icon.png")).bytes();
-  const favicon = await new Bun.Image(icon).resize(16).webp({ quality: 80 }).bytes();
   const fonts = `@font-face{font-family:"Funnel Display";src:url(/email/funnel-display-latin.woff2);font-weight:300 800;font-display:swap}
     @font-face{font-family:"Source Sans 3";src:url(/email/source-sans-3-latin.woff2);font-weight:200 900;font-display:swap}`;
   const formScript = `/assets/landing-actions-${hash(actions)}.js`;
@@ -87,7 +85,7 @@ export async function buildLanding(directory: string) {
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="theme-color" content="#060608" />
-          <link rel="icon" href={`data:image/webp;base64,${Buffer.from(favicon).toString("base64")}`} />
+          <link rel="icon" href="/favicon.svg" />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <title>{title}</title>
           <meta name="description" content={description} />

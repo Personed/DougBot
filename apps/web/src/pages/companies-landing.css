@@ -242,8 +242,11 @@
   width: 34px;
   height: 34px;
   flex: none;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
 }
-#lp .lp-brand-mark > :is(img, svg) {
+#lp .lp-brand-mark > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -253,7 +256,7 @@
   #lp.lp-motion .lp-brand-mark[data-visible] rect {
     transform-box: fill-box;
     transform-origin: center;
-    animation: lp-helmet-blink 6.4s ease-in-out infinite;
+    animation: lp-helmet-blink 0.42s ease-in-out;
   }
 }
 @keyframes lp-helmet-blink {
