@@ -1,5 +1,5 @@
 #!/bin/sh
-# Renders what the agents' desktops show (apps/server/runner/desktop-look.ts), from the DougBot identity's code:
+# Renders what the agents' desktops show (apps/server/runner/desktop-look.ts), from the TALOS identity's code:
 #   desktop-wallpaper.png  wall.ts bundled with the identity's avatars, one headless Chromium screenshot of
 #                          wall.html at 1280×900 (DESKTOP_SIZE), scale 1, sRGB
 #   desktop-mark.png       the Doug close up (the browser tab's icon) at 32 px, the dock's icon size
@@ -21,9 +21,9 @@ page="file:///$(native "$here" | sed 's|^/||')"
 mkdir -p "$out"
 "$bun" build "$here/wall.ts" --outfile "$out/wall.js" --format iife --target browser >/dev/null
 "$bun" build "$here/icons.ts" --outfile "$out/icons.js" --format iife --target browser >/dev/null
-# The name's font (Manrope, the identity's §5), from the web app's own dependency.
-font=$(cd "$repo/apps/web" && "$bun" -e 'console.log(require.resolve("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"))')
-cp "$font" "$out/manrope.woff2"
+# The name's font (Space Grotesk, the identity's titles), from the web app's own dependency.
+font=$(cd "$repo/apps/web" && "$bun" -e 'console.log(require.resolve("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2"))')
+cp "$font" "$out/space-grotesk.woff2"
 shot() {
   rm -rf "$out/profile"
   "$chromium" --headless --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \

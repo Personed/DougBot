@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { isAbsolute, join, normalize, relative } from "node:path";
-import { and, type Database, eq, or, schema } from "@dougbot/db";
+import { and, type Database, eq, or, schema } from "@talos/db";
 import { z } from "zod";
 import { getAgentCached } from "./agents";
 import { assertPublicHttpsUrl, type ResolveHost } from "./net-guard";
@@ -142,7 +142,7 @@ export interface AudioBankOptions {
   /** `SONY_AUDIO_BANK_DIR`: a folder on this server with `index.json`. */
   dir?: string | undefined;
   resolveHost?: ResolveHost | undefined;
-  /** Custom search backend (e.g. S3 bucket on this server, or DougBot's wallet relay on self-host). */
+  /** Custom search backend (e.g. S3 bucket on this server, or TALOS's wallet relay on self-host). */
   /** `orgId`: the workspace the agent searches for (the relay asks for one of the installation's workspaces). */
   search?:
     | ((

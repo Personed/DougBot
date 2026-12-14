@@ -1,5 +1,5 @@
-import { useDashboards, useHomeDashboard, usePinWidget, type WidgetSchedule } from "@dougbot/client";
-import { chartBlockToWidgetSpec, sizeToLayout, type WidgetSize } from "@dougbot/ui/widgets/spec";
+import { useDashboards, useHomeDashboard, usePinWidget, type WidgetSchedule } from "@talos/client";
+import { chartBlockToWidgetSpec, sizeToLayout, type WidgetSize } from "@talos/ui/widgets/spec";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";

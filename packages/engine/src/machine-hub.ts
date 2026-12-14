@@ -37,9 +37,9 @@ import {
   type ServerFrame,
   TASKS_PROTOCOL,
   type Unsubscribe,
-} from "@dougbot/adapters";
-import { and, type Database, eq, inArray, lt, schema, sql } from "@dougbot/db";
-import type { ToolImage } from "@dougbot/providers";
+} from "@talos/adapters";
+import { and, type Database, eq, inArray, lt, schema, sql } from "@talos/db";
+import type { ToolImage } from "@talos/providers";
 import { getAgentCached } from "./agents";
 import { UUID } from "./authority";
 import { isCoderRole } from "./coder-role";
@@ -524,7 +524,7 @@ type McpOutcome =
 
 /** What an agent reads where its computer's app is too old to hand it a picture or a PDF the tool returned. */
 export const MCP_IMAGES_TOO_OLD =
-  "[The picture or PDF this tool returned can't reach you: the DougBot app on this computer is too old to pass it on. Tell the person exactly that: updating the app on that computer lets it through.]";
+  "[The picture or PDF this tool returned can't reach you: the TALOS app on this computer is too old to pass it on. Tell the person exactly that: updating the app on that computer lets it through.]";
 const MCP_IMAGES_TOO_BIG =
   "[The pictures or PDF this tool returned are too big together to pass to this computer at once. Open them one at a time.]";
 

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { addShape, canvasPreview, initLiveDoc, type ShapeView } from "@dougbot/live";
+import { addShape, canvasPreview, initLiveDoc, type ShapeView } from "@talos/live";
 import { cleanup, render } from "@testing-library/react";
 import * as Y from "yjs";
 import { CanvasMini } from "@/components/live/canvas";

@@ -10,9 +10,9 @@ import {
   useRestoreAccount,
   useRestoreWorkspace,
   useServerUpdating,
-} from "@dougbot/client";
-import { billingHoldOf } from "@dougbot/client/lib/billing";
-import { computerEdition } from "@dougbot/client/lib/computer";
+} from "@talos/client";
+import { billingHoldOf } from "@talos/client/lib/billing";
+import { computerEdition } from "@talos/client/lib/computer";
 import {
   accountDeletingText,
   accountOutOfReach,
@@ -23,15 +23,15 @@ import {
   workspaceLabel,
   workspaceNotes,
   workspaceOpens,
-} from "@dougbot/client/lib/deletion";
-import { errorText, holdText, sessionEnded, supportLineOf, suspendedText } from "@dougbot/client/lib/errors";
-import { stepPermissions } from "@dougbot/client/lib/home";
-import { planHoldOf } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand, leadsWithPlan, rightHandOf } from "@dougbot/client/lib/right-hand";
-import type { FirstRunPowers } from "@dougbot/client/lib/setup-checklist";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, cx, Icon, InfoHint, Spinner } from "@dougbot/ui";
+} from "@talos/client/lib/deletion";
+import { errorText, holdText, sessionEnded, supportLineOf, suspendedText } from "@talos/client/lib/errors";
+import { stepPermissions } from "@talos/client/lib/home";
+import { planHoldOf } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand, leadsWithPlan, rightHandOf } from "@talos/client/lib/right-hand";
+import type { FirstRunPowers } from "@talos/client/lib/setup-checklist";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, cx, Icon, InfoHint, Spinner } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -102,7 +102,7 @@ export function useFirstRunPowers(): FirstRunPowers {
   };
 }
 
-/** "O DougBot está atualizando": while the server holds new agent work for an update (ADR doug-0005). */
+/** "O TALOS está atualizando": while the server holds new agent work for an update (ADR doug-0005). */
 export function UpdatingBanner() {
   const { t } = useTranslation();
   if (!useServerUpdating()) return null;
@@ -271,7 +271,7 @@ function ClosedScreen({
     <AuthShell languages={false}>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="DougBot" size="lg" />
+          <AgentAvatar name="TALOS" size="lg" />
           <div className="auth__bubble">
             <h1 className="auth__title">{title}</h1>
             <p className="auth__lead">

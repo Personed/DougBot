@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, keys } from "@dougbot/client";
-import { peekDraft } from "@dougbot/client/lib/drafts";
+import { ApiError } from "@talos/client";
+import { peekDraft } from "@talos/client/lib/drafts";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { orderAfterDrop, pansBoard } from "@/components/portal/board-parts";
 import { ADA_ID, createFakeApi, ENG_ID, fakePortalOf, meWithRole, ORG_ID, seedState } from "./fake-api";
@@ -391,7 +391,7 @@ describe("a card ready for the client's approval (docs/adr/doug-0162-manual-clie
     expect(footer.className).toContain("primary");
     // The send starts as the reel: its video as the one file, the cover apart, the brief left out.
     await click(footer);
-    const sending = screen().getByRole("dialog", { name: "Subir para aprovação" });
+    const sending = screen().getByRole("dialog", { name: "Enviar ao cliente" });
     expect(within(sending).getByText("pool.mp4")).toBeTruthy();
     expect(within(sending).queryByText("briefing.pdf")).toBeNull();
     expect(within(sending).getByRole("combobox", { name: "Tipo" }).textContent).toContain("Reel");
@@ -443,7 +443,7 @@ describe("a card the team approved in Review (ADR 9001, addendum 2026-11-18)", (
     expect(within(card("Ideia solta")).queryByRole("button", { name: "Subir para aprovação" })).toBeNull();
     expect(within(card("Reel do treino")).queryByRole("button", { name: "Subir para aprovação" })).toBeNull();
     await click(within(story).getByRole("button", { name: "Subir para aprovação" }));
-    const dialog = screen().getByRole("dialog", { name: "Subir para aprovação" });
+    const dialog = screen().getByRole("dialog", { name: "Enviar ao cliente" });
     // The approved video is the card's file, and one video goes up as a reel.
     expect(within(dialog).getByText("pool.mp4")).toBeTruthy();
     expect(within(dialog).getByRole("combobox", { name: "Tipo" }).textContent).toContain("Reel");

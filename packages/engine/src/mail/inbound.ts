@@ -5,8 +5,8 @@ import {
   MailAuthError,
   type MailPoller,
   type MailSummary,
-} from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, lt, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, eq, inArray, isNull, lt, or, schema, sql } from "@talos/db";
 import { countComposio } from "../connector-usage";
 import { markComposioAccountBroken } from "../connectors/composio";
 import { NotFoundError } from "../errors";
@@ -201,8 +201,8 @@ export async function handleComposioWebhook(
   headers: Headers,
   rawBody: string,
   /**
-   * On the server that runs DougBot's connector relay: hands on the events of other installations' accounts
-   * (docs/adr/doug-0072-connectors-via-dougbot.md). True: the event was theirs, nothing of this server's is in it.
+   * On the server that runs TALOS's connector relay: hands on the events of other installations' accounts
+   * (docs/adr/doug-0072-connectors-via-talos.md). True: the event was theirs, nothing of this server's is in it.
    */
   forward?: (event: ComposioWebhookEvent, rawBody: string) => Promise<boolean>,
 ): Promise<{ type: string; fired: number }> {

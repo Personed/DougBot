@@ -1,7 +1,7 @@
-import type { DougTeamTemplate, DougTemplateMember, TeamTemplate, WorkspaceMode } from "@dougbot/client";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { platformZoneName } from "@dougbot/client/lib/routines";
-import { webmailOf } from "@dougbot/client/lib/text";
+import type { DougTeamTemplate, DougTemplateMember, TeamTemplate, WorkspaceMode } from "@talos/client";
+import { knownErrorText } from "@talos/client/lib/errors";
+import { platformZoneName } from "@talos/client/lib/routines";
+import { webmailOf } from "@talos/client/lib/text";
 import type { TFunction } from "i18next";
 
 /**
@@ -9,7 +9,7 @@ import type { TFunction } from "i18next";
  * and its team (docs/adr/doug-0042-onboarding-curto.md); then its DM (ADR 0137). Pure: no React Native imports.
  */
 
-/** The two answers to "What will you use DougBot for?" (ADR 0159), in this order. */
+/** The two answers to "What will you use TALOS for?" (ADR 0159), in this order. */
 export const PURPOSES = ["personal", "team"] as const satisfies readonly WorkspaceMode[];
 
 /**

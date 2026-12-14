@@ -6,7 +6,7 @@ import {
   type LiveVoiceEngine,
   liveVoiceFor,
   liveVoiceLabel,
-} from "@dougbot/providers/live-voice";
+} from "@talos/providers/live-voice";
 
 /**
  * The voices an agent can have on calls and in Ouvir (ADR doug-0006; the house voice's, doug-0036; Gemini Live's,
@@ -33,7 +33,7 @@ export {
   liveVoiceFor,
   liveVoiceInfo,
   liveVoiceLabel,
-} from "@dougbot/providers/live-voice";
+} from "@talos/providers/live-voice";
 
 /** Where an agent's voice of each engine is kept: each engine has voices of its own. */
 export const VOICE_FIELD = {

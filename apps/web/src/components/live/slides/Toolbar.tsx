@@ -1,5 +1,5 @@
-import type { RichAlign, RichList } from "@dougbot/live/rich";
-import type { ShapeKind, SlideLayout, SlideTheme, ThemeId } from "@dougbot/live/slides";
+import type { RichAlign, RichList } from "@talos/live/rich";
+import type { ShapeKind, SlideLayout, SlideTheme, ThemeId } from "@talos/live/slides";
 import {
   Button,
   cx,
@@ -12,7 +12,7 @@ import {
   modKey,
   Popover,
   useScrollSides,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RichFormat, RichMarkKey } from "../rich";

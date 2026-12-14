@@ -1,8 +1,8 @@
-import type { BrainSpeed, PlanUsage } from "@dougbot/client";
-import { SPEEDS } from "@dougbot/client/lib/brain-advanced";
-import { autoContextLine, type ContextLimit, contextSize } from "@dougbot/client/lib/context-limits";
-import { planMeterText } from "@dougbot/client/lib/plan-usage";
-import { AUTO } from "@dougbot/client/lib/providers";
+import type { BrainSpeed, PlanUsage } from "@talos/client";
+import { SPEEDS } from "@talos/client/lib/brain-advanced";
+import { autoContextLine, type ContextLimit, contextSize } from "@talos/client/lib/context-limits";
+import { planMeterText } from "@talos/client/lib/plan-usage";
+import { AUTO } from "@talos/client/lib/providers";
 import {
   Icon,
   InfoHint,
@@ -14,7 +14,7 @@ import {
   RadioGroup,
   Segmented,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import {
   type CSSProperties,
   Fragment,

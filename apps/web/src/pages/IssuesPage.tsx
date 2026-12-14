@@ -7,7 +7,7 @@ import type {
   IssuePriority,
   IssueStatus,
   IssuesView,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   keys,
   useIssue,
@@ -18,10 +18,10 @@ import {
   useIssuesView,
   useSetIssuesView,
   useTaskUnread,
-} from "@dougbot/client";
-import { dueLabel, dueTone, joinNames, namesText, stoppedLine } from "@dougbot/client/lib/format";
-import { githubLinkLabel } from "@dougbot/client/lib/github-link";
-import { NO_PROJECT, projectOfFilter } from "@dougbot/client/lib/issue-projects";
+} from "@talos/client";
+import { dueLabel, dueTone, joinNames, namesText, stoppedLine } from "@talos/client/lib/format";
+import { githubLinkLabel } from "@talos/client/lib/github-link";
+import { NO_PROJECT, projectOfFilter } from "@talos/client/lib/issue-projects";
 import {
   clampColumnWidth,
   ISSUE_COLUMN_WIDTHS,
@@ -32,9 +32,9 @@ import {
   PRIORITY_ORDER,
   sortIssues,
   withColumnWidth,
-} from "@dougbot/client/lib/issues-view";
-import { can } from "@dougbot/client/lib/permissions";
-import { shownSteps } from "@dougbot/client/lib/work";
+} from "@talos/client/lib/issues-view";
+import { can } from "@talos/client/lib/permissions";
+import { shownSteps } from "@talos/client/lib/work";
 import {
   AvatarStack,
   Button,
@@ -58,7 +58,7 @@ import {
   SearchField,
   Toolbar,
   WorkSweep,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
@@ -84,6 +84,7 @@ import { ErrorState, LoadingCards, LoadingList } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { CardSky } from "@/components/Sky";
 import { TaskMentions, useTaskLive } from "@/components/TaskConversation";
+import { useMatchMedia } from "@/hooks/useMatchMedia";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { copyText } from "@/lib/context-menu";
 import { awayOf } from "@/lib/drop-away";
@@ -159,7 +160,14 @@ export function IssuesPage() {
   const { t } = useTranslation();
   const { org } = useOrg();
   const viewQuery = useIssuesView(org.id);
-  const view = viewQuery.data ?? ISSUES_VIEW_DEFAULT;
+  const narrow = useMatchMedia("(max-width: 760px)");
+  const saved = viewQuery.data ?? ISSUES_VIEW_DEFAULT;
+  const [stalledOnly, setStalledOnly] = useState(false);
+  const view = {
+    ...saved,
+    layout:
+      stalledOnly || (narrow && (saved.layoutExplicit === false || !viewQuery.data)) ? ("list" as const) : saved.layout,
+  };
   const changeView = useSetIssuesView(org.id);
   const [q, setQ] = useState("");
   // The open issue lives in the URL (`?open=131`): a reload or a shared link reopens it.
@@ -195,7 +203,8 @@ export function IssuesPage() {
   const columnsQuery = useIssueColumns(org.id);
   const columns = columnsQuery.data;
   const all = issues.data ?? [];
-  const filtered = all.filter((i) => issueInView(i, issueAssigneeKeys(i), view));
+  const stalled = all.filter((i) => isOpen(i) && isStalled(i) && i.work);
+  const filtered = stalledOnly ? stalled : all.filter((i) => issueInView(i, issueAssigneeKeys(i), view));
   const noIssues = issues.isSuccess && all.length === 0 && !search && !projectParam;
   const emptyProject = issues.isSuccess && all.length === 0 && !search && Boolean(projectParam);
   // A new task on a project's board starts in it. An archived project takes none, so its board offers none.
@@ -235,6 +244,12 @@ export function IssuesPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [adds]);
+  const projectProps = {
+    data: projectsQuery.data,
+    value: projectParam,
+    onChange: setProjectParam,
+    onNew: posts ? () => setProjectDialog("new") : undefined,
+  };
   return (
     <IssueDeleteProvider onDeleted={() => setOpenParam(null)}>
       <div className="page issues">
@@ -279,7 +294,7 @@ export function IssuesPage() {
               )
             }
           />
-          <StalledNow issues={all} onOpen={toggle} />
+          {!narrow && !stalledOnly && <StalledNow issues={all} onOpen={toggle} />}
           {!projectParam && (
             <MissionsLine
               onOpen={() =>
@@ -307,7 +322,13 @@ export function IssuesPage() {
             searchEnd={trash ? <IssueTrash dragged={dragged} /> : undefined}
             actions={
               <span className="issues-tools">
-                <DisplayButton view={view} onChange={changeView} />
+                <DisplayButton
+                  view={view}
+                  onChange={(next) => {
+                    if (next?.layout) setStalledOnly(false);
+                    changeView(next);
+                  }}
+                />
                 {(view.group === "stage" || (project && posts)) && (
                   <Menu
                     align="end"
@@ -344,13 +365,23 @@ export function IssuesPage() {
               </span>
             }
           >
-            <ProjectChip
-              data={projectsQuery.data}
-              value={projectParam}
-              onChange={setProjectParam}
-              onNew={posts ? () => setProjectDialog("new") : undefined}
+            {(stalled.length > 0 || stalledOnly) && (
+              <Button
+                size="sm"
+                aria-pressed={stalledOnly}
+                icon={stalledOnly ? "check" : "alert"}
+                onClick={() => setStalledOnly(!stalledOnly)}
+              >
+                {t("ux.pausedTasks", { count: stalled.length })}
+              </Button>
+            )}
+            {(!narrow || projectParam) && <ProjectChip {...projectProps} />}
+            <IssueFilters
+              view={view}
+              issues={all}
+              onChange={changeView}
+              projectMenu={narrow ? <ProjectChip {...projectProps} inMenu /> : undefined}
             />
-            <IssueFilters view={view} issues={all} onChange={changeView} />
           </Toolbar>
           {(issues.isLoading || viewLoading || (!columns && columnsQuery.isLoading)) &&
             (view.layout === "board" ? (
@@ -414,6 +445,7 @@ export function IssuesPage() {
                 <Button
                   onClick={() => {
                     setQ("");
+                    setStalledOnly(false);
                     changeView({ assignees: [], priorities: [], labels: [], done: "all" });
                   }}
                 >

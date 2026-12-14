@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Database, eq, schema, sql } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { type Database, eq, schema, sql } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   agentView,
   closeSetup,

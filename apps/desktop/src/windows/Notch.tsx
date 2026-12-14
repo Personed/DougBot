@@ -13,8 +13,8 @@
  *   approvals, and one-click run cancellation without leaving the active app.
  */
 import "../notch/dynamic-island.css";
-import type { ControlAgent } from "@dougbot/adapters/runner-control";
-import { DougFace, type Expression, Icon } from "@dougbot/ui";
+import type { ControlAgent } from "@talos/adapters/runner-control";
+import { Button, DougLogoImage, Icon } from "@talos/ui";
 import {
   type ComponentProps,
   type FormEvent,
@@ -62,7 +62,7 @@ import { prefersReducedMotion } from "../notch/spring-motion";
 import { AgentFace, BrandFace } from "../ui/bits";
 import { clock, since } from "../ui/time";
 
-const DOUGBOT_COMPACT_HOVER_MOTION = {
+const TALOS_COMPACT_HOVER_MOTION = {
   leadingScale: 1.22,
   trailingScale: 1.08,
   outwardTranslateX: 10,
@@ -786,7 +786,7 @@ export function Notch() {
       : `dynamic-island-${targetPresentation.mode}`;
 
   const islandClasses = [
-    "dougbot-dynamic-island",
+    "talos-dynamic-island",
     modeClassName,
     hasStatusBadge ? "dynamic-island-status" : undefined,
     isWidePanel ? "dynamic-island-panel-wide" : undefined,
@@ -843,7 +843,7 @@ export function Notch() {
         >
           <div
             ref={transitionRootRef}
-            className="dougbot-dynamic-island-transition-root"
+            className="talos-dynamic-island-transition-root"
             data-mode-transitioning={modeTransitioning ? "true" : undefined}
           >
             <DynamicIsland
@@ -862,12 +862,9 @@ export function Notch() {
               compactWidth={compactWidth}
               compactHeight={nh}
               compactContentFollowsResize={!modeTransitioning}
-              hoverBehavior={isIdle && !hasLauncher ? "grow" : "expand"}
-              pointerToggle={!isIdle || hasLauncher}
-              onCompactClick={isIdle && !hasLauncher ? openMainApp : undefined}
-              preventHoverCollapse={held}
-              hoverContentMotion={DOUGBOT_COMPACT_HOVER_MOTION}
-              hoverResetKey={hoverResetKey}
+              hoverBehavior="expand"
+              preventHoverCollapse={pinned || held}
+              hoverContentMotion={TALOS_COMPACT_HOVER_MOTION}
               onHoverChange={setHovered}
               sharedMotion={sharedMotion}
               className={islandClasses}

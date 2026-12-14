@@ -1,4 +1,4 @@
-import { toastNod } from "@dougbot/ui/motion/micro";
+import { toastNod } from "@talos/ui/motion/micro";
 import { LinearGradient } from "expo-linear-gradient";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";

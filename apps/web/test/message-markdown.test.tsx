@@ -1,11 +1,11 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { codeAndBold } from "@dougbot/ui";
+import { codeAndBold } from "@talos/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { Glob } from "bun";
 import { MessageBody } from "@/chat/MessageBody";
@@ -456,7 +456,7 @@ describe("```mermaid fences", () => {
       asked.push(`${dark ? "dark" : "light"}: ${source}`);
       return `<svg xmlns="http://www.w3.org/2000/svg"><text>${dark ? "dark" : "light"}</text></svg>`;
     });
-    // DougBot is dark unless the person picks light: the page starts on light here, then turns dark.
+    // TALOS is dark unless the person picks light: the page starts on light here, then turns dark.
     const html = document.documentElement;
     html.dataset.theme = "light";
     const el = render(<Markdown source={fence(FLOW)} />).container;

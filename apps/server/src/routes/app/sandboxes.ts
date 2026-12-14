@@ -1,14 +1,7 @@
-import {
-  getAgentBrowser,
-  getAgentComputer,
-  getSandboxSettings,
-  MAX_BROWSER_DOMAINS,
-  requirePermission,
-  SANDBOX_LIMITS,
-  setAgentBrowserDomains,
-  updateSandboxSettings,
-} from "@dougbot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
+import { getAgentBrowser, MAX_BROWSER_DOMAINS, setAgentBrowserDomains } from "@talos/engine/browser/settings";
+import { requirePermission } from "@talos/engine/organizations";
+import { getAgentComputer, getSandboxSettings, SANDBOX_LIMITS, updateSandboxSettings } from "@talos/engine/sandbox";
 import { ComputerTarget } from "../machines";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
@@ -18,6 +11,9 @@ const Computer = z
     target: ComputerTarget.openapi({
       description:
         "Which computer the agent uses (ADR 0025): a connected computer, or none. Set with `PUT …/computer/target`.",
+    }),
+    remoteSandbox: z.boolean().openapi({
+      description: "Whether this server can provide a short-lived remote sandbox when the agent has no computer.",
     }),
   })
   .openapi("AgentComputer");
@@ -82,7 +78,13 @@ export function sandboxRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId, agentId } = c.req.valid("param");
-      return c.json(await getAgentComputer(db, c.get("user").id, orgId, agentId), 200);
+      return c.json(
+        {
+          ...(await getAgentComputer(db, c.get("user").id, orgId, agentId)),
+          remoteSandbox: Boolean(deps.extras?.sandbox?.ephemeral),
+        },
+        200,
+      );
     },
   );
 

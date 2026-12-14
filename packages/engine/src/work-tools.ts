@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import { runAuthority, transcriptKeys } from "./authority";
 import { cancelRun } from "./cancel";
 import { andList } from "./format";

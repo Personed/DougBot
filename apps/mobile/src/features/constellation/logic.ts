@@ -1,5 +1,5 @@
-import type { Agent, Memory, WikiAgentReads, WikiGraph } from "@dougbot/client";
-import { layoutGraph } from "@dougbot/client/lib/wiki";
+import type { Agent, Memory, WikiAgentReads, WikiGraph } from "@talos/client";
+import { layoutGraph } from "@talos/client/lib/wiki";
 
 /** A sky of what the team knows: agents, the pages they read, what they learned, and the real links between them. */
 export type StarKind = "agent" | "page" | "memory";
@@ -267,24 +267,24 @@ export function nodeRadius(star: Pick<Star, "kind" | "weight">): number {
 export function skyInk(scheme: "dark" | "light") {
   return scheme === "dark"
     ? {
-        line: "#9CFA05",
+        line: "#D97706",
         lineDim: 0.18,
-        hot: "#C5FF52",
+        hot: "#F59E0B",
         dot: "#E6EAEE",
         dotDim: 0.7,
-        ring: "#C5FF52",
-        glow: "rgba(156, 250, 5, 0.18)",
+        ring: "#F59E0B",
+        glow: "rgba(217, 119, 6, 0.18)",
         label: "rgba(7, 8, 7, 0.78)",
-        labelInk: "#F2F3EF",
+        labelInk: "#FAFAFA",
       }
     : {
-        line: "#336B00",
+        line: "#92400e",
         lineDim: 0.22,
-        hot: "#336B00",
+        hot: "#92400e",
         dot: "#0D0E0C",
         dotDim: 0.5,
-        ring: "#336B00",
-        glow: "rgba(127, 216, 0, 0.22)",
+        ring: "#92400e",
+        glow: "rgba(216, 161, 0, 0.22)",
         label: "rgba(255, 255, 255, 0.9)",
         labelInk: "#0D0E0C",
       };

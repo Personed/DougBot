@@ -1,4 +1,4 @@
-import { Icon, type IconName } from "@dougbot/ui";
+import { Icon, type IconName } from "@talos/ui";
 import "./reply-note-line.css";
 
 /**

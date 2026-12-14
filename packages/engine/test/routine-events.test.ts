@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { MailSummary } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
+import type { MailSummary } from "@talos/adapters";
+import { asc, eq, schema } from "@talos/db";
 import {
   addChannelMember,
   closeRoutineRun,

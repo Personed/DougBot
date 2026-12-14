@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { randomBytes } from "node:crypto";
-import { eq, like, schema } from "@dougbot/db";
-import { publishOrgEvent, purgeWorkspace } from "@dougbot/engine";
+import { eq, like, schema } from "@talos/db";
+import { publishOrgEvent, purgeWorkspace } from "@talos/engine";
 import { desktopChallenge } from "../src/desktop-sign-in";
 import { currentSubscriptions } from "../src/realtime/ws";
 import {

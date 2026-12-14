@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type Message } from "@dougbot/client";
+import { ApiError, type Message } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { stepAt } from "@/components/Loading";
 import { createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
@@ -39,13 +39,13 @@ describe("loading states", () => {
     const skeleton = screen().getByRole("status", { name: "Carregando mensagens" });
     expect(skeleton.querySelectorAll(".ac-skeleton-msg").length).toBeGreaterThan(2);
     // The composer is already there: nothing jumps when the messages arrive.
-    const composer = screen().getByRole("combobox", { name: /Mensagem para|#eng/ });
+    const composer = screen().getByRole("textbox", { name: /Mensagem para|#eng/ });
     await wait(200);
     expect(skeleton.hasAttribute("data-visible")).toBe(true);
     await act(async () => held.resolve(await real(ORG_ID, ENG_ID)));
     await settle(6);
     expect(screen().queryByRole("status", { name: "Carregando mensagens" })).toBeNull();
-    expect(screen().getByRole("combobox", { name: /Mensagem para|#eng/ })).toBe(composer);
+    expect(screen().getByRole("textbox", { name: /Mensagem para|#eng/ })).toBe(composer);
   });
 
   test("an error: a friendly line and Tentar de novo", async () => {
@@ -142,12 +142,12 @@ describe("a thread opening in the panel", () => {
     const panel = screen().getByRole("complementary", { name: "Thread" });
     expect(within(panel).getByRole("button", { name: "Fechar a thread" })).toBeTruthy();
     expect(panel.querySelector('article[data-message-id="m-1"]')?.textContent).toContain("o login está devolvendo 401");
-    const composer = within(panel).getByRole("combobox", { name: "Responder na thread" });
+    const composer = within(panel).getByRole("textbox", { name: "Responder na thread" });
     expect(within(panel).queryByRole("status", { name: "Carregando mensagens" })).toBeNull();
     await release();
     await settle(6);
     // The read lands in place: the same composer, the same root, still no skeleton.
-    expect(within(panel).getByRole("combobox", { name: "Responder na thread" })).toBe(composer);
+    expect(within(panel).getByRole("textbox", { name: "Responder na thread" })).toBe(composer);
     expect(panel.querySelectorAll('article[data-message-id="m-1"]')).toHaveLength(1);
     expect(within(panel).queryByRole("status", { name: "Carregando mensagens" })).toBeNull();
   });
@@ -178,7 +178,7 @@ describe("a thread opening in the panel", () => {
     expect(waiting.querySelectorAll(".ac-skeleton-msg")).toHaveLength(1);
     // Nothing of the whole-conversation skeleton: the header and the composer are the real ones.
     expect(panel.querySelector(".channel__skeleton")).toBeNull();
-    expect(within(panel).getByRole("combobox", { name: "Responder na thread" })).toBeTruthy();
+    expect(within(panel).getByRole("textbox", { name: "Responder na thread" })).toBeTruthy();
     await release();
     await settle(6);
     expect(panel.textContent).toContain("vou olhar o refresh");
@@ -199,7 +199,7 @@ describe("a thread opening in the panel", () => {
     await release();
     await settle(8);
     expect(document.querySelector(".channel__skeleton")).toBeNull();
-    expect(screen().getByRole("combobox", { name: "Responder na thread" })).toBeTruthy();
+    expect(screen().getByRole("textbox", { name: "Responder na thread" })).toBeTruthy();
   });
 });
 

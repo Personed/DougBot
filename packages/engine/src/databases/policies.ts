@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
+import { and, type Database, eq, inArray, schema } from "@talos/db";
 import { getAgent, requireAgentManager } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

@@ -7,8 +7,8 @@ import {
   createFfmpegWhatsAppMedia,
   createMetaCloudGateway,
   type VoiceOut,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   createFileArtifact,
   createMetaWhatsAppAccount,
@@ -90,7 +90,7 @@ async function connected(media: WhatsAppDeps["media"] = ffmpeg ? createFfmpegWha
     files: createWhatsAppFileCache({ dir: await mkdtemp(join(dir, "cache-")) }),
   };
   const account = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "Comercial" });
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+  const secret = gateway.last("connect")?.token as string;
   const post = (payload: unknown) => handleWhatsAppEvent(deps, secret, payload);
   await post(event("Connected", { status: "open", jid: "5511911112222:3@s.whatsapp.net", pushName: "Ana" }));
   await post(incoming("A1", { conversation: "bom dia" }));
@@ -121,7 +121,8 @@ describe("what a file goes as", () => {
     expect(plan("video/mp4; codecs=avc1")).toEqual({ kind: "video", prep: "video", why: null });
     expect(plan("image/gif")).toEqual({ kind: "video", prep: "gif", why: null });
     expect(plan("audio/x-m4a")).toEqual({ kind: "audio", prep: "none", why: null });
-    expect(plan("application/octet-stream", 10, { voice: true })).toEqual({ kind: "audio", prep: "none", why: null });
+    expect(plan("application/octet-stream", 10, { voice: true })).toEqual({ kind: "audio", prep: "ogg", why: null });
+    expect(plan("audio/ogg", 10, { voice: true })).toEqual({ kind: "audio", prep: "none", why: null });
     expect(plan("application/pdf")).toEqual({ kind: "document", prep: "none", why: null });
     // Past what WhatsApp sends as a video or a photo: a document, and why.
     expect(plan("video/quicktime", WHATSAPP_VIDEO_MAX_BYTES + 1)).toEqual({

@@ -10,7 +10,7 @@ The iPhone app (TestFlight 1.0.1, build 81) was killed by iOS on an iPhone 13 Pr
 `0x8BADF00D`, "scene-update watchdog transgression … exhausted real (wall clock) time allowance of 10.00 seconds",
 thermal state "serious". The main thread sat in `-[UIWindowScene _prepareForSuspend]` →
 `CABackingStoreCollect`, waiting on a Core Animation lock while the app's own CPU time in those 10 s was under one
-second. The person saw "DougBot falhou".
+second. The person saw "TALOS falhou".
 
 Every decorative animation, looping mark, live Skia shader and blur or Liquid Glass view of our own keeps the render
 pipeline and the GPU busy, warms the phone and adds layers iOS must collect before it suspends the app. An earlier fix

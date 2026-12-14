@@ -7,8 +7,8 @@
  * The same login twice (same scope, website and username): the same password is skipped as a duplicate, another one
  * replaces the saved password. Within one file the first row wins.
  */
-import { MAX_SECRET_BYTES, vaultOrigin } from "@dougbot/adapters";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { MAX_SECRET_BYTES, vaultOrigin } from "@talos/adapters";
+import { and, eq, isNull, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { ConflictError, ValidationError } from "../errors";

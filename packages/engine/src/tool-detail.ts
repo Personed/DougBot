@@ -8,9 +8,9 @@ import {
   PRIVATE_KEY,
   redactCommon,
   SIGNED_SHAPES,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
-import { clipText } from "@dougbot/ui/widgets/spec";
+} from "@talos/adapters";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
+import { clipText } from "@talos/ui/widgets/spec";
 
 const MAX = 80;
 
@@ -144,6 +144,8 @@ export function toolDetail(name: string, input: Record<string, unknown> | undefi
       return short(i.title);
     case "run_code":
       return short(i.language);
+    case "execute_bash":
+      return "bash";
     case "write_file":
     case "read_file":
     case "list_files":
@@ -339,16 +341,24 @@ export function cliErrorWords(text: string): string {
 
 export const PREVIEW_CODE_CHARS = 4096;
 
-/** `run_code`'s code for the activity bar (≤ 4 KB, secrets masked). File tools show their path in `detail`. */
+/** `run_code`/`execute_bash` source for the activity bar (≤ 4 KB, secrets masked). File tools show their path in `detail`. */
 export function toolCode(
   name: string,
   input: Record<string, unknown> | undefined,
 ): { language: string; source: string } | undefined {
-  if (name !== "run_code") return undefined;
+  if (name !== "run_code" && name !== "execute_bash") return undefined;
   const i = input ?? {};
-  const code = maskSecrets(typeof i.code === "string" ? i.code : "");
+  const code = maskSecrets(
+    name === "execute_bash"
+      ? typeof i.command === "string"
+        ? i.command
+        : ""
+      : typeof i.code === "string"
+        ? i.code
+        : "",
+  );
   return {
-    language: typeof i.language === "string" ? i.language : "",
+    language: name === "execute_bash" ? "bash" : typeof i.language === "string" ? i.language : "",
     source: code.length > PREVIEW_CODE_CHARS ? `${code.slice(0, PREVIEW_CODE_CHARS)}\n…` : code,
   };
 }

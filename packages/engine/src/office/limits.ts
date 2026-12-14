@@ -1,11 +1,13 @@
 import { ValidationError } from "../errors";
-import { OFFICE_PART_BYTES } from "../file-reader";
 
 /**
  * How much of an Office file the server reads (ADR 0198): files up to 25 MB, at most 40 MB inflated out of one (the
  * same bound `file-reader.ts` keeps against zip bombs, now over all the parts read, checked before each is inflated),
  * 200,000 cells and 300 slides. Past any of them the apps offer the download instead.
  */
+/** One part of an Office file inflated, at most: also all of one an app reads (ADR 0198). */
+export const OFFICE_PART_BYTES = 40_000_000;
+
 export const OFFICE_LIMITS = {
   inputBytes: 25 * 1024 * 1024,
   unpackedBytes: OFFICE_PART_BYTES,

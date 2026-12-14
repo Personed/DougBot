@@ -3,7 +3,7 @@
  * it is read from the job, and the person who sent an invitation or let someone in is told when it didn't (a mail
  * server that refuses the sign-in or can't be reached), instead of "sent". The agent that did it reads the same.
  */
-import { and, type Database, eq, gt, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gt, inArray, isNull, schema, sql } from "@talos/db";
 import { retryDelayMs } from "../outbox";
 
 const { organizationInvitations, outbox } = schema;

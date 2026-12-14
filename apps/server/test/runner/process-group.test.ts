@@ -3,7 +3,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { RunnerFrame } from "@dougbot/adapters/machine-protocol";
+import type { RunnerFrame } from "@talos/adapters/machine-protocol";
 import { BrainManager } from "../../runner/brain";
 import { CodexThreads, handleCodexBrainTurn } from "../../runner/brain-codex";
 import { CodexAppServers } from "../../runner/brain-codex-app";
@@ -379,7 +379,8 @@ test.if(posix)(
     );
     const taskSpawn = spawnedAt(pidsFile, 1);
     pids.push(taskSpawn.mcpPid, taskSpawn.devPid);
-    expect(isAlive(taskSpawn.mcpPid)).toBe(false);
+    // The leader is done when its frame arrives; a stubborn child can still be inside the group-kill grace period.
+    await waitFor(() => !isAlive(taskSpawn.mcpPid), 2600);
     expect(isAlive(taskSpawn.devPid)).toBe(true);
 
     const shellPidFile = path.join(root, "shell.pid");

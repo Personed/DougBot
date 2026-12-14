@@ -8,7 +8,7 @@
   --tl-head: 172px;
   --tl-row: calc(var(--control-h-md) + var(--space-2));
   --tl-max-h: 52svh;
-  --tl-mono: "JetBrains Mono", ui-monospace, monospace;
+  --tl-mono: var(--font-mono);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;

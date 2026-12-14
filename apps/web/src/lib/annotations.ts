@@ -1,4 +1,4 @@
-import type { PageAnnotation, PageRef, PageViewport } from "@dougbot/client/lib/page-ref";
+import type { PageAnnotation, PageRef, PageViewport } from "@talos/client/lib/page-ref";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -146,7 +146,7 @@ export async function drawAnnotationsOnImage(
     ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = `700 ${Math.round(12 * scale)}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.font = `700 ${Math.round(12 * scale)}px Geist, -apple-system, BlinkMacSystemFont, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(pin.index), bx, by + 0.5);

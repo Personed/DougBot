@@ -43,11 +43,11 @@ Os valores escuros são outros (sombras mais fundas, luz do topo a 6%), definido
 
 ### Raios
 
-`radius-sm` 6 (inputs pequenos, código) · `radius-item` 10 (itens de menu) · `radius-btn` 12 (botões, segmentado) · `radius-lg` 14 (cards, mensagens em hover, resumo do trabalho) · `radius-xl` 18 (composer) · `radius-section` 20 (seções, paleta) · `radius-full` (pessoas, pílulas, reações) · `radius-agent` `30% 30% 30% 9%` (o símbolo do agente: o canto vivo continua no inferior esquerdo).
+`radius` 6 (grade base da identidade) · `radius-sm` 6 (inputs pequenos, código) · `radius-item` 6 (itens de menu) · `radius-btn` 6 (botões, segmentado) · `radius-lg` 8 (cards, mensagens em hover, resumo do trabalho) · `radius-xl` 14 (composer) · `radius-section` 16 (seções, paleta) · `radius-full` (pessoas, pílulas, reações) · `radius-agent` `30%` (o símbolo do agente).
 
 ### Tipo
 
-Onest com `font-feature-settings: "ss01", "tnum"`. Escala: 12 (meta) · 13 (pequeno, botões sm) · 14.5 (UI) · 15 (mensagens, linha 1.62) · 16 (busca) · 17 · 20 (títulos de seção, -0.025em) · 28 / 32 (títulos de página, -0.035em). Rótulo de seção (eyebrow) 11.5px, caixa alta, +0.08em, `faint`.
+Geist na interface com `font-feature-settings: "ss01", "tnum"`; Space Grotesk nos títulos e na marca; JetBrains Mono em código, logs e terminais. Escala: 12 (meta) · 13 (pequeno, botões sm) · 14.5 (UI) · 15 (mensagens, linha 1.62) · 16 (busca) · 17 · 20 (títulos de seção, -0.025em) · 28 / 32 (títulos de página, -0.035em). Rótulo de seção (eyebrow) 11.5px, caixa alta, +0.08em, `faint`.
 
 ### Movimento
 
@@ -57,21 +57,21 @@ Onest com `font-feature-settings: "ss01", "tnum"`. Escala: 12 (meta) · 13 (pequ
 
 ## Componentes
 
-- **Botões** (`Button`): altura 40 (sm 32), raio 12, peso 600. `primary` (b1): degradê da própria tinta (82% → 100%), luz em cima, sombra na base, `filter: brightness(1.08)` no hover. `default` (b2): `raised` + e1 + top, e2 no hover. `ghost`: transparente, texto `muted`, placa no hover. Pressionar: `scale(.97) translateY(.5px)` com mola. Foco: anel de 2px em `ink` com 2px de `raised`. `loading`: spinner, mesma largura. Atalhos com `Kbd` dentro do botão. **Split** (`SplitButton`) e **segmentado** (`Segmented`, pílula que desliza com mola).
+- **Botões** (`Button`): altura 40 (sm 32), raio 6, peso 600. `primary` (b1): degradê da própria tinta (82% → 100%), luz em cima, sombra na base, `filter: brightness(1.08)` no hover. `default` (b2): `raised` + e1 + top, e2 no hover. `ghost`: transparente, texto `muted`, placa no hover. Pressionar: `scale(.97) translateY(.5px)` com mola. Foco: anel de 2px em `ink` com 2px de `raised`. `loading`: spinner, mesma largura. Atalhos com `Kbd` dentro do botão. **Split** (`SplitButton`) e **segmentado** (`Segmented`, pílula que desliza com mola).
 - **Kbd**: 18px de altura, raio 5, fundo cinza 14%, peso 600, opacidade .75.
-- **Vidro** (`.ac-glass`): `glass` + `backdrop-filter: blur(18px) saturate(1.6)` + e3, raio 16 (paleta 20); sem suporte, `glass-solid`. Em Menu, Popover, Select, Toast e ⌘K.
+- **Vidro** (`.ac-glass`): `glass` + `backdrop-filter: blur(18px) saturate(1.6)` + e3, raio 16; sem suporte, `glass-solid`. Em Menu, Popover, Select, Toast e ⌘K.
 - **Avatar do agente**: o símbolo vivo. Degradê `agent2 → agent`, raio `radius-agent`, dois olhos brancos. Estados: `idle` (pisca a cada ~5 s), `thinking` (olhos olham em volta + halo), `writing` (olhos em traço + halo). Mapeamento do tempo real: run `queued`/`thinking`/`running` sem texto → `thinking`; texto chegando → `writing`; o resto → `idle`. Usado na conversa, barra lateral, perfil, barra de atividade e pílula do composer.
 - **Avatar de pessoa**: círculo com degradê neutro, iniciais, ponto de presença `ok` com anel `raised`.
-- **Composer**: card flutuante (raio 18, e2 + top; e3 em foco). Pílulas de contexto (agente alvo com o avatar, skill ativa). `/` abre o menu de comandos em vidro. O enviar é um quadrado de 34px apagado sem texto e cresce para "Enviar ↵" quando há texto (mola).
+- **Composer**: card flutuante (raio 14, e2 + top; e3 em foco). Pílulas de contexto (agente alvo com o avatar, skill ativa). `/` abre o menu de comandos em vidro. O enviar é um quadrado de 34px apagado sem texto e cresce para "Enviar ↵" quando há texto (mola).
 - **Mensagens**: placa de hover (`plate-soft`, raio 14). Agentes ganham o resumo do trabalho "N passos · conectores · tempo" (expansível, passos com check `ok`), cards de arquivo com miniatura e reações em pílula.
-- **Paleta ⌘K**: vidro, raio 20, busca no topo, grupos "Ir para" (canais, agentes, seções das configurações) e "Pedir a um agente" (abre a DM com o texto). Setas e Enter; Esc fecha.
+- **Paleta ⌘K**: vidro, raio 16, busca no topo, grupos "Ir para" (canais, agentes, seções das configurações) e "Pedir a um agente" (abre a DM com o texto). Setas e Enter; Esc fecha.
 - **Checkbox / switch / abas**: o check desenha o traço (`stroke-dashoffset`), o switch desliza o polegar com mola, as abas e o segmentado usam a pílula deslizante.
-- **Cards e seções**: `raised` + e1 + top, raio 14 (seções 20); interativos sobem para e2 no hover. Esqueletos usam `sunken`.
+- **Cards e seções**: `raised` + e1 + top, raio 8 (seções 16); interativos sobem para e2 no hover. Esqueletos usam `sunken`.
 
 ## Refino 2026-10-18
 
 - **Light menos cinza:** área de trabalho branca (`--pane`), menu lateral em papel quase branco (`--side`), campos brancos com contorno fino. Cinza só no trilho de campos/segmentado e no estado escolhido. Dark igual.
-- **Régua de controles:** tudo que se clica ou digita tem uma de três alturas, 32 (compacto), 40 (padrão) e 48 (só a ação principal de uma tela inteira), com raio de 30% da altura (10/12/14), lado 12/14/16, texto 13/14/15 e ícone 16/18/20 (`--control-*`). Pílula só para etiqueta que não se clica (status, contador, menção). Segmentado: itens 4px para dentro (3px no 32), raio de dentro = raio de fora − recuo.
+- **Régua de controles:** tudo que se clica ou digita tem uma de três alturas, 32 (compacto), 40 (padrão) e 48 (só a ação principal de uma tela inteira), com raio 6, lado 12/14/16, texto 13/14/15 e ícone 16/18/20 (`--control-*`). Pílula só para etiqueta que não se clica (status, contador, menção). Segmentado: itens 4px para dentro (3px no 32), raio de dentro = raio de fora − recuo.
 - **Avatar:** agente e pessoa no mesmo quadro (raio 30% do lado). O agente fica em pé dentro do próprio céu em pixel (moldura "Céu"). O recibo de 18px e as cenas grandes (xl) ficam sem quadro.
-- **Doto:** só em ocasião especial (".chat" do logo, landing, número grande de destaque). Contadores, badges, medidas e porcentagens usam a fonte normal com algarismos tabulares.
+- **Tipografia:** Funnel Display permanece apenas como face de compatibilidade em material gerado antigo; a interface usa Geist, os títulos Space Grotesk e valores mono JetBrains Mono. Contadores, badges, medidas e porcentagens usam Geist com algarismos tabulares.
 - **Conversa:** texto 15,5/1,7 em `--ink`, sem balão. Um layout só em toda conversa (canal, thread, DM com pessoa ou agente): alinhado à esquerda, o texto na largura toda da coluna (código e tabelas rolam dentro da própria caixa; uma tabela tem a largura das colunas). Os cartões de uma mensagem (ferramentas, o que o agente mudou, pedidos, arquivos) têm uma largura só, `--msg-card-w` (560px), e se destacam da placa de hover da linha: a face é `--raised-2` e um poço (código, a faixa de uma tabela, "Leu seu recado") é `--msg-well`. Numa resposta, as ferramentas vêm por último, depois do texto e do que mudou, ao vivo e salva; uma chamada só é a linha dela, sem "Usou 1 ferramenta". Na DM com agente, o chip do agente fica na linha das ferramentas do composer. Mensagens seguidas do mesmo autor se agrupam; ações aparecem ao passar o mouse. Resposta longa abre na primeira linha, com o botão "Fim da resposta".

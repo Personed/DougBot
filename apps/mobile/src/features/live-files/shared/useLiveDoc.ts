@@ -1,6 +1,6 @@
-import type { LiveKind } from "@dougbot/client";
-import { type LiveRoom, type LiveRoomView, useLiveRoom } from "@dougbot/client/live";
-import type { PeerUser } from "@dougbot/live/awareness";
+import type { LiveKind } from "@talos/client";
+import { type LiveRoom, type LiveRoomView, useLiveRoom } from "@talos/client/live";
+import type { PeerUser } from "@talos/live/awareness";
 import { useIsFocused } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";
 import { AppState } from "react-native";
@@ -21,7 +21,7 @@ import { keptChangesFor } from "./kept";
  * Changes made here the server hasn't stored yet are kept on the phone per server (`keptChangesFor`): the app closed
  * offline, they go back into the file next time it opens and are sent once it caught up.
  *
- * The slides and canvas screens use it the same way: `room.doc` with `@dougbot/live`'s edits in the `LOCAL`
+ * The slides and canvas screens use it the same way: `room.doc` with `@talos/live`'s edits in the `LOCAL`
  * origin, `room.setLocal(...)` for presence, `useLivePeers(room)` for everyone else.
  */
 export interface LiveDoc extends LiveRoomView {

@@ -1,7 +1,7 @@
-import { useUpdateAgent } from "@dougbot/client";
-import { followsWorkspace, shownApprovalsLevel } from "@dougbot/client/lib/approvals-level";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { Card } from "@dougbot/ui";
+import { useUpdateAgent } from "@talos/client";
+import { followsWorkspace, shownApprovalsLevel } from "@talos/client/lib/approvals-level";
+import { managesAgent } from "@talos/client/lib/audience";
+import { Card } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApprovalsLevelDialog } from "@/components/ApprovalsLevelDialog";

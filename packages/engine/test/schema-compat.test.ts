@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MISSION_MCP_TOOLS } from "@dougbot/adapters";
+import { MISSION_MCP_TOOLS } from "@talos/adapters";
 import { toBrainSchema, validateJson } from "../src";
 
 describe("toBrainSchema", () => {

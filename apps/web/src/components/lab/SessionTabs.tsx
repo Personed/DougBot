@@ -8,32 +8,10 @@
  * click, the menu key) renames it for everyone in the conversation (addendum 2026-12-11), as F2 and a double click do,
  * and closes it. A server without sessions shows none of it.
  */
-import {
-  type ConversationSession,
-  SESSION_TITLE_MAX,
-  sessionOfRun,
-  sessionTitle,
-  useBotsUsage,
-  useMessages,
-  useRenameSession,
-  useReopenSession,
-  useSessions,
-  useStartSession,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { sessionFresh } from "@dougbot/client/lib/session-fresh";
-import {
-  closeSessionTab,
-  FIRST_SESSION_KEY,
-  openSessionTab,
-  resolveSessionTabs,
-  type SessionTab,
-  sessionRootKey,
-} from "@dougbot/client/lib/session-tabs";
-import { usageLine } from "@dougbot/client/lib/usage";
-import { Icon, Menu, MenuItem } from "@dougbot/ui";
-import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMessages, useReopenSession, useSessions, useStartSession } from "@talos/client";
+import { formatShortDate } from "@talos/client/lib/format";
+import { sessionFresh } from "@talos/client/lib/session-fresh";
+import { Icon, Menu, MenuItem } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { RenameField } from "@/components/RenameField";

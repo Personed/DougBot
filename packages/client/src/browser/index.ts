@@ -88,8 +88,10 @@ export function handoffIsMine(
 }
 
 /** A tool of one of the agent's screens: its browser (`browser_open`, …) or its desktop (`desktop_do`, …). */
-export const isScreenTool = (tool: string | null | undefined, screen: ScreenKind) =>
-  Boolean(tool?.replace(/^mcp__agentes__/, "").startsWith(`${screen}_`));
+export const isScreenTool = (tool: string | null | undefined, screen: ScreenKind) => {
+  const bare = tool?.replace(/^mcp__agentes__/, "") ?? "";
+  return bare.startsWith(`${screen}_`) || (screen === "browser" && bare === "take_screenshot");
+};
 
 /**
  * Whether an agent's browser has a live view. The right hand's is a different browser for each person (ADR 0175), so

@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, gt, rowsOf, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, gt, rowsOf, schema, sql } from "@talos/db";
 import { activeCoversTo } from "./approval-covers";
 import { adminsDecide, decidableBySql, decidingKeys, notifiedIds } from "./approvals";
 import { personAgentDmKey } from "./dms";

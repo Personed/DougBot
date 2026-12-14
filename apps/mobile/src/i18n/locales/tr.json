@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} bir agentes.chat sunucusu değil. Adresi kontrol edin.",
       "needsHttps": "{{host}} adresinde HTTPS yok ve telefon uygulaması bunu gerektiriyor. Sunucuda yükleyiciyi yeniden çalıştırıp Tailscale veya bir alan adı seçin.",
       "serverTooOld": "{{host}} bu uygulamayla çalışmak için güncellenmeli.",
-      "appTooOld": "{{host}} sunucusunu kullanmak için DougBot uygulamasını güncelleyin.",
+      "appTooOld": "{{host}} sunucusunu kullanmak için TALOS uygulamasını güncelleyin.",
       "down": {
         "line": "{{host}} yanıt vermedi.",
         "text": "Sunucu kapalı ya da ağınızın dışında olabilir. Tekrar açıldığında uygulama kendiliğinden açılır.",
@@ -85,31 +85,31 @@
       "settings": "Ayarlar'ı aç"
     },
     "qr": {
-      "title": "DougBot'u bilgisayarda kullanıyor musunuz?",
+      "title": "TALOS'u bilgisayarda kullanıyor musunuz?",
       "scan": "QR kodunu tara",
       "where": "Bilgisayarda: fotoğrafınız › {{settings}} › {{pair}}",
       "email": "E-postayla giriş yap"
     },
     "where": {
-      "title": "Merhaba. DougBot’un nerede?",
+      "title": "Merhaba. TALOS’un nerede?",
       "lead": "Sonra değiştirebilirsin.",
       "own": "Sunucum",
       "ownText": "Şirketinin sunucusu ya da senin kurduğun bir sunucu.",
       "tagline": "İnsanlar ve yapay zekâ ajanları birlikte çalışır.",
       "ownContinue": "{{host}} ile devam et",
       "ownOther": "Başka bir sunucu",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "Yalnızca davetle.",
-      "cloudSignIn": "DougBot Cloud'a giriş yap",
+      "cloudSignIn": "TALOS Cloud'a giriş yap",
       "neither": "İkisi de yok mu?",
-      "cloudFor": "Davet edilenler ve DougBot ekibinin kurduğu şirketler için.",
-      "cloudOnly": "Şirketiniz DougBot ekibi tarafından kurulmadıysa ve davet edilmediyseniz, e-postanız burada çalışmaz.",
+      "cloudFor": "Davet edilenler ve TALOS ekibinin kurduğu şirketler için.",
+      "cloudOnly": "Şirketiniz TALOS ekibi tarafından kurulmadıysa ve davet edilmediyseniz, e-postanız burada çalışmaz.",
       "findQr": "QR kodu nerede?"
     }
   },
   "org": {
     "noneTitle": "Henüz bir çalışma alanında değilsiniz",
-    "noneSubtitle": "Ekibinizden birinden davet isteyin ya da DougBot'u kendi sunucunuzda çalıştırın.",
+    "noneSubtitle": "Ekibinizden birinden davet isteyin ya da TALOS'u kendi sunucunuzda çalıştırın.",
     "openSite": "Web sitesini aç",
     "signOut": "Çıkış yap"
   },

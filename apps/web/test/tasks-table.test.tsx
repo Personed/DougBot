@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
 import path from "node:path";
-import type { Issue, IssuesView } from "@dougbot/client";
-import { ISSUE_COLUMN_WIDTHS, ISSUES_VIEW_DEFAULT } from "@dougbot/client/lib/issues-view";
+import type { Issue, IssuesView } from "@talos/client";
+import { ISSUE_COLUMN_WIDTHS, ISSUES_VIEW_DEFAULT } from "@talos/client/lib/issues-view";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { atRule, declarations, topLevel } from "./built-css";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";

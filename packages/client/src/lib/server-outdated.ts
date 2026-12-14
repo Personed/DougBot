@@ -1,4 +1,4 @@
-import { appDocsUrl } from "@dougbot/i18n/docs";
+import { appDocsUrl } from "@talos/i18n/docs";
 import type { ServerUpdate, ServerUpdateNotice, UpdateHowTo } from "../api/types";
 
 /**
@@ -29,7 +29,7 @@ export function hiddenKey(notice: ServerUpdateNotice) {
 /** The words over the command as plain text, for a phone's system alert, which draws no code (the web draws it). */
 export const plainRunWords = (words: string) => words.replaceAll("`", "");
 
-/** A docker-compose install updated as DougBot's guide says: for a server too old to say how itself. */
+/** A docker-compose install updated as TALOS's guide says: for a server too old to say how itself. */
 export const COMPOSE_HOW_TO: UpdateHowTo = {
   command: "docker compose pull && docker compose up -d",
   guideUrl: appDocsUrl("install-on-a-server", "upgrades"),

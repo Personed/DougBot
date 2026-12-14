@@ -1,4 +1,4 @@
-import { HEALTH_PATH } from "@dougbot/client/boot";
+import { HEALTH_PATH } from "@talos/client/boot";
 import { useEffect, useRef } from "react";
 
 /** How often a screen that couldn't reach the server asks whether it's back. */

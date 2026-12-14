@@ -53,7 +53,7 @@ describe("the window's cookies a server gets", () => {
   test("read from the session's jar for one server, and removed from it", async () => {
     const jar: CookieEntry[] = [
       { name: "s", value: "1", domain: "127.0.0.1", path: "/", secure: false },
-      { name: "t", value: "2", domain: ".dougbot.app", path: "/", secure: true },
+      { name: "t", value: "2", domain: ".talos.app", path: "/", secure: true },
       { name: "u", value: "3", domain: "other.example", path: "/", secure: true },
     ];
     const removed: Array<[string, string]> = [];
@@ -63,10 +63,10 @@ describe("the window's cookies a server gets", () => {
     };
     setCookieJar(fake);
     expect(await cookiesHeaderFor(url("http://127.0.0.1:4310"))).toBe("s=1");
-    expect(await cookiesHeaderFor(url("https://dougbot.app"))).toBe("t=2");
-    await dropForOrigin("https://dougbot.app");
-    expect(removed).toEqual([["https://dougbot.app/", "t"]]);
-    expect(await cookiesHeaderFor(url("https://dougbot.app"))).toBe("");
+    expect(await cookiesHeaderFor(url("https://talos.app"))).toBe("t=2");
+    await dropForOrigin("https://talos.app");
+    expect(removed).toEqual([["https://talos.app/", "t"]]);
+    expect(await cookiesHeaderFor(url("https://talos.app"))).toBe("");
   });
 });
 
@@ -182,8 +182,8 @@ describe("workspaces across servers", () => {
 
   test("the notification's words", () => {
     const labels = {
-      serversCloud: "DougBot",
-      serverTitle: "O DougBot neste Mac",
+      serversCloud: "TALOS",
+      serverTitle: "O TALOS neste Mac",
       workspaceNewsOne: "1 notificação nova",
       workspaceNewsMany: "{count} notificações novas",
     };
@@ -191,16 +191,13 @@ describe("workspaces across servers", () => {
       "Oficina · agentes.exemplo.com.br",
       "3 notificações novas",
     ]);
-    expect(w.noticeText(labels, "https://dougbot.app", false, "Acme", 1)).toEqual([
-      "Acme · DougBot",
-      "1 notificação nova",
-    ]);
+    expect(w.noticeText(labels, "https://talos.app", false, "Acme", 1)).toEqual(["Acme · TALOS", "1 notificação nova"]);
     expect(w.noticeText(labels, "https://macbook-air.tail1234.ts.net", true, "Oficina", 1)).toEqual([
-      "Oficina · O DougBot neste Mac",
+      "Oficina · O TALOS neste Mac",
       "1 notificação nova",
     ]);
-    expect(w.noticeText({}, "https://dougbot.app", false, "Acme", 1)).toBeNull();
-    expect(w.serverName("http://127.0.0.1:4310", "DougBot", null)).toBe("127.0.0.1:4310");
+    expect(w.noticeText({}, "https://talos.app", false, "Acme", 1)).toBeNull();
+    expect(w.serverName("http://127.0.0.1:4310", "TALOS", null)).toBe("127.0.0.1:4310");
   });
 
   test("only the devices' paths go with the session", () => {

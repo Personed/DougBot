@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   CALIBRATION_AREAS,
   CALIBRATION_CAUSES,
@@ -14,64 +15,64 @@ import {
   CLI_MCP_TRANSPORTS,
   INSTALLABLE_CLIS,
   limitIp,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
+import { ARTIFACT_LIMITS } from "@talos/engine/artifacts";
+import { UUID } from "@talos/engine/authority";
+import { currentOrgLogo } from "@talos/engine/avatars";
+import { computerQueue } from "@talos/engine/computer-queue";
+import { safeEqual } from "@talos/engine/crypto";
+import { startLinkedDeviceCode } from "@talos/engine/device-links";
+import { NotFoundError, ValidationError } from "@talos/engine/errors";
+import { openFilePull } from "@talos/engine/file-pulls";
+import { hostComputerState, hostKey, restoreHostComputer, syncHostComputer } from "@talos/engine/host-computer";
+import { allowMachineTool, askMachineTool, reduceMachineAccess } from "@talos/engine/machine-access";
 import {
-  ARTIFACT_LIMITS,
-  addMachineMcp,
-  allowMachineTool,
   applyCalibrationLevel,
-  askMachineCliInstall,
-  askMachineTool,
-  authenticateMachine,
   CALIBRATION_LEVELS,
   cancelMachineCalibration,
-  checkMachineClis,
-  computerQueue,
-  computerSetup,
-  confirmDeviceCode,
-  currentOrgLogo,
-  DeviceCodeLimitError,
-  deleteMachine,
-  denyDeviceCode,
-  getDeviceCode,
   getMachineCalibration,
-  getMachineMcps,
-  hostComputerState,
-  hostKey,
+  setCalibrationArea,
+  startMachineCalibration,
+  undoCalibrationLevel,
+} from "@talos/engine/machine-calibration";
+import {
   linkAccountMachine,
   listAccountPersonalMachines,
   listMachineLinks,
-  listMachineOutages,
-  listMachines,
-  machineCliInstall,
-  moveAgentsFromMachine,
-  NotFoundError,
-  openFilePull,
+  unlinkAccountMachine,
+} from "@talos/engine/machine-channels";
+import { askMachineCliInstall, checkMachineClis, machineCliInstall } from "@talos/engine/machine-clis";
+import {
+  confirmDeviceCode,
+  DeviceCodeLimitError,
+  denyDeviceCode,
+  getDeviceCode,
+  pollDeviceToken,
+  startDeviceCode,
+} from "@talos/engine/machine-device";
+import {
+  addMachineMcp,
+  getMachineMcps,
+  removeMachineMcp,
+  setMachineMcpEnabled,
+  syncMachineMcp,
+} from "@talos/engine/machine-mcps";
+import { listMachineOutages, moveAgentsFromMachine } from "@talos/engine/machine-outages";
+import { setMachinePause } from "@talos/engine/machine-pause";
+import {
+  computerSetup,
   PROVISIONING_REASONS,
   PROVISIONING_STATES,
   PROVISIONING_STEPS,
-  pollDeviceToken,
-  receiveMachineUpload,
-  reduceMachineAccess,
-  removeMachineMcp,
+} from "@talos/engine/machine-provisioning";
+import {
+  authenticateMachine,
+  deleteMachine,
+  listMachines,
   renameMachine,
-  restoreHostComputer,
-  safeEqual,
   setAgentComputerTarget,
-  setCalibrationArea,
-  setMachineMcpEnabled,
-  setMachinePause,
-  startDeviceCode,
-  startLinkedDeviceCode,
-  startMachineCalibration,
-  syncHostComputer,
-  syncMachineMcp,
-  UUID,
-  undoCalibrationLevel,
-  unlinkAccountMachine,
-  ValidationError,
-} from "@dougbot/engine";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/machines";
+import { receiveMachineUpload } from "@talos/engine/uploads";
 import { installScript, withoutTrailingSlashes } from "../../runner/install-script";
 import { requestIp, requestLimitIp } from "../http/client-ip";
 import { apiError, domainErrorResponse, errorResponse } from "../http/errors";

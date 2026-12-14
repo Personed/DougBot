@@ -35,9 +35,9 @@ import {
   useMediaOverview,
   useMediaQuote,
   useUploadMediaRef,
-} from "@dougbot/client";
-import { errorText, isGone } from "@dougbot/client/lib/errors";
-import { dayLabel } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { errorText, isGone } from "@talos/client/lib/errors";
+import { dayLabel } from "@talos/client/lib/format";
 import {
   Button,
   Dialog,
@@ -55,7 +55,7 @@ import {
   Switch,
   Textarea,
   Tip,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -135,7 +135,7 @@ export function MediaPage() {
       {pending && <p className="media-note">{t("wallet.topup.pending")}</p>}
       {overview.isLoading && <LoadingCards count={2} />}
       {/* A server with no media generation set up says so, not that something was deleted; one that couldn't reach
-          dougbot.app says that, with a way to try again. */}
+          talos.app says that, with a way to try again. */}
       {overview.isError && !data && mediaUnreached(overview.error) ? (
         <EmptyState
           icon="image"

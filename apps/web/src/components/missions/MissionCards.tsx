@@ -9,7 +9,7 @@ import type {
   MissionReportMeta,
   MissionSetupMeta,
   MissionSuggestionMeta,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   keys,
   useAgentRepos,
@@ -26,11 +26,11 @@ import {
   useSetMissionExecutor,
   useThreadMission,
   useThreadTasks,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { folderName } from "@dougbot/client/lib/machines";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { folderName } from "@talos/client/lib/machines";
 import {
   executorName,
   findingRefUrl,
@@ -47,7 +47,7 @@ import {
   summaryParts,
   taskNoticeOf,
   viaText,
-} from "@dougbot/client/lib/missions";
+} from "@talos/client/lib/missions";
 
 export { groupAutoApproved };
 
@@ -67,7 +67,7 @@ import {
   Skeleton,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";

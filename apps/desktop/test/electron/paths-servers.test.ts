@@ -22,7 +22,7 @@ import type { ServerFile } from "../../electron/shared/types";
 
 let home = "";
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), "dougbot-paths-"));
+  home = mkdtempSync(join(tmpdir(), "talos-paths-"));
 });
 afterEach(() => {
   configurePaths(null);
@@ -33,9 +33,9 @@ afterEach(() => {
 describe("where the app keeps things, as it always has", () => {
   test("a Mac: one folder named after the identifier for settings and data, the system's log folder", () => {
     configurePaths({ home: "/Users/ana", platform: "darwin", env: {}, resources: null });
-    expect(appConfigDir()).toBe("/Users/ana/Library/Application Support/app.dougbot.desktop");
+    expect(appConfigDir()).toBe("/Users/ana/Library/Application Support/app.talos.desktop");
     expect(appDataDir()).toBe(appConfigDir());
-    expect(appLogDir()).toBe("/Users/ana/Library/Logs/app.dougbot.desktop");
+    expect(appLogDir()).toBe("/Users/ana/Library/Logs/app.talos.desktop");
     expect(serverFolder()).toBe("/Users/ana/.agentes");
     // The runners' homes are DougBot's own: the agentes.chat app reads `~/.agentes-runner/orgs` (issue #527).
     expect(orgsRoot()).toBe("/Users/ana/.dougbot-runner/orgs");
@@ -52,7 +52,7 @@ describe("where the app keeps things, as it always has", () => {
       env: { APPDATA: "C:\\Users\\ana\\AppData\\Roaming", LOCALAPPDATA: "C:\\Users\\ana\\AppData\\Local" },
       resources: null,
     });
-    expect(appConfigDir()).toContain("app.dougbot.desktop");
+    expect(appConfigDir()).toContain("app.talos.desktop");
     expect(appConfigDir()).toStartWith("C:\\Users\\ana\\AppData\\Roaming");
     expect(appDataDir()).toBe(appConfigDir());
     expect(appLogDir()).toContain("Local");
@@ -61,17 +61,17 @@ describe("where the app keeps things, as it always has", () => {
 
   test("Linux: the XDG config and data folders, apart", () => {
     configurePaths({ home: "/home/ana", platform: "linux", env: {}, resources: null });
-    expect(appConfigDir()).toBe("/home/ana/.config/app.dougbot.desktop");
-    expect(appDataDir()).toBe("/home/ana/.local/share/app.dougbot.desktop");
-    expect(appLogDir()).toBe("/home/ana/.local/share/app.dougbot.desktop/logs");
+    expect(appConfigDir()).toBe("/home/ana/.config/app.talos.desktop");
+    expect(appDataDir()).toBe("/home/ana/.local/share/app.talos.desktop");
+    expect(appLogDir()).toBe("/home/ana/.local/share/app.talos.desktop/logs");
     configurePaths({
       home: "/home/ana",
       platform: "linux",
       env: { XDG_CONFIG_HOME: "/c", XDG_DATA_HOME: "/d" },
       resources: null,
     });
-    expect(appConfigDir()).toBe("/c/app.dougbot.desktop");
-    expect(appDataDir()).toBe("/d/app.dougbot.desktop");
+    expect(appConfigDir()).toBe("/c/app.talos.desktop");
+    expect(appDataDir()).toBe("/d/app.talos.desktop");
     expect(sitePlatform()).toBe("linux");
   });
 
@@ -80,10 +80,10 @@ describe("where the app keeps things, as it always has", () => {
       home: "/h",
       platform: "darwin",
       env: {},
-      resources: "/Applications/DougBot.app/Contents/Resources",
+      resources: "/Applications/TALOS.app/Contents/Resources",
     });
-    expect(resourcesDir()).toBe("/Applications/DougBot.app/Contents/Resources");
-    expect(binDir()).toBe("/Applications/DougBot.app/Contents/Resources/bin");
+    expect(resourcesDir()).toBe("/Applications/TALOS.app/Contents/Resources");
+    expect(binDir()).toBe("/Applications/TALOS.app/Contents/Resources/bin");
     configurePaths({ home: "/h", platform: "darwin", env: {}, resources: null, appRoot: "/src/apps/desktop" });
     expect(binDir()).toBe("/src/apps/desktop/resources/binaries");
     expect(resourcesDir()).toBe("/src/apps/desktop/resources");
@@ -188,7 +188,7 @@ describe("the list of servers", () => {
   test("kept in servers.json, written whole, and read back without what the app may not open", () => {
     configurePaths({ home, platform: "linux", env: { XDG_CONFIG_HOME: join(home, "cfg") }, resources: null });
     servers.load();
-    const path = join(home, "cfg", "app.dougbot.desktop", "servers.json");
+    const path = join(home, "cfg", "app.talos.desktop", "servers.json");
     expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ current: null, servers: [] });
     servers.choose(CLOUD);
     servers.choose(TAIL);

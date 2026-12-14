@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { FetchLike } from "@modelcontextprotocol/sdk/shared/transport.js";
+import { eq, schema } from "@talos/db";
 import {
   type CustomDeps,
   connectCustomServer,

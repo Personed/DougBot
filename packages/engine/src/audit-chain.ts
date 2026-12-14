@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, desc, type Executor, eq, gt, isNotNull, isNull, lte, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@talos/adapters";
+import { and, asc, type Database, desc, type Executor, eq, gt, isNotNull, isNull, lte, schema, sql } from "@talos/db";
 import { type AuditEntry, recordAudit } from "./audit";
 import { openSecret, sealSecret } from "./crypto";
 
@@ -298,12 +298,12 @@ export const isTransaction = (db: Executor) => typeof (db as { rollback?: unknow
 export type AuditPurgeReason = "workspace_deleted" | "workspace_reset" | "retention" | "test";
 
 /**
- * Lets this transaction delete (or, for tests, change) audit rows: `SET LOCAL dougbot.audit_purge`, read by the
+ * Lets this transaction delete (or, for tests, change) audit rows: `SET LOCAL talos.audit_purge`, read by the
  * append-only trigger. The only door through it; ends with the transaction.
  */
 export async function allowAuditPurge(tx: Executor, reason: AuditPurgeReason) {
   if (!isTransaction(tx)) throw new Error("allowAuditPurge needs a transaction");
-  await tx.execute(sql`select set_config('dougbot.audit_purge', ${reason}, true)`);
+  await tx.execute(sql`select set_config('talos.audit_purge', ${reason}, true)`);
 }
 
 // ── Chaining what came before ─────────────────────────────────────────────
@@ -452,7 +452,7 @@ export async function auditSigningKey(
 
 /** The text a checkpoint signs. */
 export const checkpointMessage = (c: { orgId: string; seq: number; hash: string; signedAt: Date }) =>
-  `dougbot-audit-checkpoint\n${c.orgId}\n${c.seq}\n${c.hash}\n${c.signedAt.toISOString()}`;
+  `talos-audit-checkpoint\n${c.orgId}\n${c.seq}\n${c.hash}\n${c.signedAt.toISOString()}`;
 
 export function checkpointSignatureOk(
   publicKeyPem: string,
@@ -516,12 +516,14 @@ export async function signCheckpoints(
   const now = deps.now?.() ?? new Date();
   const due = await db.execute<{ org_id: string; seq: string | number; hash: string }>(sql`
     select h.org_id, h.seq, h.hash from (
-      select distinct on (org_id) org_id, seq, hash from audit_log where seq is not null order by org_id, seq desc
+      select org_id, seq, hash,
+        row_number() over (partition by org_id order by seq desc) as rn
+      from audit_log where seq is not null
     ) h
-    left join lateral (
-      select seq, signed_at from audit_checkpoints c where c.org_id = h.org_id order by seq desc limit 1
-    ) c on true
-    where c.seq is null or (c.seq < h.seq and c.signed_at <= ${new Date(now.getTime() - CHECKPOINT_EVERY_MS)})`);
+    left join (
+      select org_id, max(seq) as seq, max(signed_at) as signed_at from audit_checkpoints group by org_id
+    ) c on c.org_id = h.org_id
+    where h.rn = 1 and (c.seq is null or (c.seq < h.seq and c.signed_at <= ${new Date(now.getTime() - CHECKPOINT_EVERY_MS)}))`);
   const rows = (Array.isArray(due) ? due : (due as { rows: typeof due }).rows) as unknown as {
     org_id: string;
     seq: string | number;

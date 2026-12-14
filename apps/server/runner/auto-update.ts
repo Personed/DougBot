@@ -10,10 +10,10 @@ import { createHash } from "node:crypto";
 import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { StoredConfig } from "./config";
-import { DOUGBOT_BUNDLE, RUNNER_BUNDLE } from "./names";
+import { RUNNER_BUNDLE, TALOS_BUNDLE } from "./names";
 
 /** `off` (or `0`, `false`, `no`) in the service's environment keeps this runner as it is. */
-export const AUTO_UPDATE_ENV = "DOUGBOT_RUNNER_AUTO_UPDATE";
+export const AUTO_UPDATE_ENV = "TALOS_RUNNER_AUTO_UPDATE";
 
 /** How long a start waits for the server's bundle before it goes on with the one it has. */
 export const UPDATE_FETCH_MS = 30_000;
@@ -45,7 +45,7 @@ export function autoUpdateRefusal(s: UpdateSituation): string | null {
   if (s.stored?.mode === "system") return "a root runner is updated with the installer";
   if (s.compiled) return "a single executable is replaced whole";
   // A runner run from its sources (or anything but the installed bundle) is never written over with the bundle.
-  if (!s.script || ![DOUGBOT_BUNDLE, "agentes-runner.mjs"].includes(path.basename(s.script))) {
+  if (!s.script || ![TALOS_BUNDLE, "agentes-runner.mjs"].includes(path.basename(s.script))) {
     return "it doesn't run from the installed bundle";
   }
   if (!s.env.AGENTES_RUNNER_SERVICE) return "no service starts it again";

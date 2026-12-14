@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { ACCOUNTS_PROTOCOL, MACHINE_PROTOCOL_VERSION, orgTopic } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { AUTO_MODEL } from "@dougbot/providers";
+import { ACCOUNTS_PROTOCOL, MACHINE_PROTOCOL_VERSION, orgTopic } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
+import { AUTO_MODEL } from "@talos/providers";
 import {
   type Brain,
   type BrainEvent,

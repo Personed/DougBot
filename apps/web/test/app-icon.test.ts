@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { APP_ICONS } from "@dougbot/client/lib/app-icons";
+import { APP_ICONS } from "@talos/client/lib/app-icons";
 import {
   agentOf,
   appIcon,

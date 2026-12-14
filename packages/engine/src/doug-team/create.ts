@@ -1,7 +1,8 @@
-import { holdEvents } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, isNull, schema, sql } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import { holdEvents } from "@talos/adapters";
+import { and, type Database, eq, inArray, isNull, schema, sql } from "@talos/db";
+import type { AppLocale } from "@talos/i18n/locale";
+import { serverText } from "@talos/i18n/server";
+import { randomBoopAppearance } from "@talos/tokens/look";
 import { checkRoutine, giveApps, type ProposedRoutine, suggestAgentAi } from "../agent-proposals";
 import { type Agent, createAgent, freeHandle, NEW_AGENT_DEFAULTS, takenHandles } from "../agents";
 import { recordAudit } from "../audit";
@@ -198,7 +199,7 @@ async function dougParams(
         role: t(`dougTeam.agents.${dougKey(a.handle)}.role`),
         line: t(`dougTeam.agents.${dougKey(a.handle)}.line`),
         instructions: t(`dougTeam.agents.${dougKey(a.handle)}.line`),
-        appearance: null,
+        appearance: randomBoopAppearance(),
         channel: "",
         routines: read,
         firstTask: null,
@@ -258,7 +259,7 @@ async function dougParams(
       role: t(`dougTeam.agents.${dougKey(a.handle)}.role`),
       line: t(`dougTeam.agents.${dougKey(a.handle)}.line`),
       instructions: t(`dougTeam.agents.${dougKey(a.handle)}.line`),
-      appearance: null,
+      appearance: randomBoopAppearance(),
       channel: qg ? (channelOf.get(qg) ?? "") : "",
       routines: read,
       firstTask: null,
@@ -349,7 +350,9 @@ export async function dougTeamOf(db: Database, orgId: string) {
 async function cardRoutineIds(db: Database, orgId: string, cardId: string) {
   const [row] = await db
     .select({
-      routineIds: sql<string[]>`coalesce(${messages.meta}->'actionCard'->'created'->'routineIds', '[]'::jsonb)`,
+      routineIds: sql<string[]>`coalesce(${messages.meta}->'actionCard'->'created'->'routineIds', '[]'::jsonb)`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
     })
     .from(messages)
     .where(and(eq(messages.orgId, orgId), eq(messages.id, cardId)));

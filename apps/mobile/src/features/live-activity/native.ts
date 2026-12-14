@@ -1,4 +1,4 @@
-import type { LiveActivityState } from "@dougbot/client";
+import type { LiveActivityState } from "@talos/client";
 import { type EventSubscription, requireOptionalNativeModule } from "expo";
 import { Platform } from "react-native";
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { and, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { and, eq, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   addChannelMember,
   bridgeToolsFor,

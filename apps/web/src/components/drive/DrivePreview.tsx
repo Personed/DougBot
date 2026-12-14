@@ -1,8 +1,8 @@
-import type { Artifact, ArtifactContent, ArtifactFileContent } from "@dougbot/client";
-import { isLiveFileKind, useArtifact } from "@dougbot/client";
-import { parsePatch, patchCounts } from "@dougbot/client/lib/artifacts";
-import { previewKind } from "@dougbot/client/lib/files";
-import { cx } from "@dougbot/ui";
+import type { Artifact, ArtifactContent, ArtifactFileContent } from "@talos/client";
+import { isLiveFileKind, useArtifact } from "@talos/client";
+import { parsePatch, patchCounts } from "@talos/client/lib/artifacts";
+import { previewKind } from "@talos/client/lib/files";
+import { cx } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

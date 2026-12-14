@@ -712,27 +712,18 @@ html:not([data-pointer]) .team-line__toggle:focus-visible {
 }
 .team-map__hint {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
 }
-.team-map .ac-filtertoggle__text {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.team-map__swatch {
-  display: inline-block;
-  width: 12px;
-  height: 0;
+.team-map__hint > .ac-icon {
   flex: none;
-  border-top: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  /* Browsers without the lh unit: the app's 22px line. */
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
 }
-.team-map__swatch[data-kind="line"] {
-  border-top-width: 2px;
-  border-top-color: color-mix(in srgb, var(--ink) 72%, transparent);
-}
-.team-map__swatch[data-kind="ask"] {
-  border-top: 2px dashed var(--agent);
+@supports (top: 1lh) {
+  .team-map__hint > .ac-icon {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
 }
 .team-map__canvas {
   position: relative;
@@ -1140,4 +1131,28 @@ html:not([data-pointer]) .team-line__toggle:focus-visible {
 .team-sector-card__off {
   color: var(--muted);
   font-size: 13px;
+}
+
+.team-inbox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.team-inbox__request {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 13rem;
+  overflow-wrap: anywhere;
+}
+.team-inbox__request small {
+  display: block;
+}
+@media (max-width: 760px) {
+  .team-inbox > .ac-btn {
+    width: 100%;
+  }
 }

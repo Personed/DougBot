@@ -1,5 +1,5 @@
-import type { AiStatus, Message } from "@dougbot/client";
-import { aiStateOf, noAiCardShown } from "@dougbot/client/lib/no-ai";
+import type { AiStatus, Message } from "@talos/client";
+import { aiStateOf, noAiCardShown } from "@talos/client/lib/no-ai";
 
 /**
  * Which "no AI" banner the box shows, as the web's `NoAiBanner` (ADR 0061): in an agent's DM, that agent

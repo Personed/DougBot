@@ -19,7 +19,7 @@ import {
   useRoles,
   useSendDm,
   type WorkspaceActionCard,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   actionCardApplyKey,
   actionCardDetail,
@@ -29,10 +29,10 @@ import {
   actionCardSaysDone,
   actionCardWords,
   mayApplyCard,
-} from "@dougbot/client/lib/action-cards";
-import { delegateLine } from "@dougbot/client/lib/approval-words";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/action-cards";
+import { delegateLine } from "@talos/client/lib/approval-words";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
 import {
   cardDecidedBy,
   decidersOf,
@@ -41,7 +41,7 @@ import {
   removalOf,
   sentToText,
   settingLineText,
-} from "@dougbot/client/lib/proposals";
+} from "@talos/client/lib/proposals";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";

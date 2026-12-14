@@ -34,7 +34,7 @@ test("only a runner installed with the terminal's command, under its service, up
     env: SERVICE,
     stored: { mode: "user" as const },
     compiled: false,
-    script: "/home/ana/.dougbot-runner/dougbot-runner.mjs",
+    script: "/home/ana/.talos-runner/talos-runner.mjs",
   };
   expect(autoUpdateRefusal(user)).toBeNull();
   expect(autoUpdateRefusal({ ...user, stored: null })).toBeNull();

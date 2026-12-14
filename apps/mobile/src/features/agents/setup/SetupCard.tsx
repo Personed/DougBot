@@ -1,12 +1,12 @@
-import type { Agent, AgentSetupStep } from "@dougbot/client";
-import { useAgentAccess, useAgentDetail, useAiStatus, useCloseSetup, useMe } from "@dougbot/client";
-import { levelOf, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { audienceOf, editsAgent, managesAgent } from "@dougbot/client/lib/audience";
-import { firstName, NAMES_SHOWN, namesText, roleInSentence } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { aiStateOf, planHoldPhoneLine } from "@dougbot/client/lib/no-ai";
-import { addsAgentsTo, can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import type { Agent, AgentSetupStep } from "@talos/client";
+import { useAgentAccess, useAgentDetail, useAiStatus, useCloseSetup, useMe } from "@talos/client";
+import { levelOf, resourcesOf } from "@talos/client/lib/access-levels";
+import { audienceOf, editsAgent, managesAgent } from "@talos/client/lib/audience";
+import { firstName, NAMES_SHOWN, namesText, roleInSentence } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { aiStateOf, planHoldPhoneLine } from "@talos/client/lib/no-ai";
+import { addsAgentsTo, can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   askedLine,
   nextStep,
@@ -16,8 +16,8 @@ import {
   setupSteps,
   suggestedChannels,
   suggestedLevels,
-} from "@dougbot/client/lib/setup-checklist";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/setup-checklist";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

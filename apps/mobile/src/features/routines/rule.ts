@@ -1,7 +1,7 @@
-import type { ApiRule, ProposedRoutine } from "@dougbot/client";
-import { cronSaid } from "@dougbot/client/lib/cron-words";
-import { clockHour, joinNames, toYmd } from "@dougbot/client/lib/format";
-import { timezoneName } from "@dougbot/client/lib/routines";
+import type { ApiRule, ProposedRoutine } from "@talos/client";
+import { cronSaid } from "@talos/client/lib/cron-words";
+import { clockHour, joinNames, toYmd } from "@talos/client/lib/format";
+import { timezoneName } from "@talos/client/lib/routines";
 import {
   BUSINESS_DAYS,
   nextOccurrences,
@@ -9,14 +9,14 @@ import {
   type Weekday,
   weekdayOfYmd,
   zonedInstant,
-} from "@dougbot/ui/recurrence";
+} from "@talos/ui/recurrence";
 import type { TFunction } from "i18next";
 
 /**
  * A routine's "when" on the phone: the rule the API sends turned into the form's rule and back, the sentence
  * in the person's language ("Toda semana, seg, às 09:00") and the next runs, as the web says them
  * (`apps/web/src/lib/recurrence.ts`, an app module the phone can't import). The date math itself is the shared
- * `@dougbot/ui/recurrence`. Pure TypeScript, so it runs in `bun test`.
+ * `@talos/ui/recurrence`. Pure TypeScript, so it runs in `bun test`.
  */
 
 export type { RecurrenceRule };
@@ -131,7 +131,7 @@ export function upcomingLabels(locale: string, rule: RecurrenceRule, from = new 
 }
 
 /** A next run on this phone's clock: "seg 20 out, 09:00". */
-export { nextLabel } from "@dougbot/client/lib/format";
+export { nextLabel } from "@talos/client/lib/format";
 
 // ── The API's rule ⇄ the form's ────────────────────────────────────────────
 

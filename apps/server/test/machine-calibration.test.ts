@@ -4,9 +4,9 @@ import {
   MACHINE_PROTOCOL_VERSION,
   type MachineRequest,
   type ServerFrame,
-} from "@dougbot/adapters/machine-protocol";
-import { eq, schema } from "@dougbot/db";
-import { CALIBRATION_STALE_MS, calibrationText, machineCalibrationHandler } from "@dougbot/engine";
+} from "@talos/adapters/machine-protocol";
+import { eq, schema } from "@talos/db";
+import { CALIBRATION_STALE_MS, calibrationText, machineCalibrationHandler } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, pairComputer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -14,7 +14,7 @@ afterEach(async () => {
   await t.close();
 });
 
-const MAC = { hostname: "mac", os: "darwin", arch: "arm64", version: "0.1.0", workspace: "/Users/bia/DougBot" };
+const MAC = { hostname: "mac", os: "darwin", arch: "arm64", version: "0.1.0", workspace: "/Users/bia/TALOS" };
 
 /** A level of the scripts' recommendation: its limits and one task's estimate. */
 const level = (name: string, jobs: number, agents: number, time: string) => ({

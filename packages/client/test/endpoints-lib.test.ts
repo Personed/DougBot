@@ -210,4 +210,11 @@ describe("endpoint models in the pickers", () => {
       ]),
     ).toEqual({ model: `custom:${b}:chat` });
   });
+
+  test("a ChatGPT credential keeps ChatGPT models and replaces auto or another provider", () => {
+    const key = { id: "oauth", provider: "chatgpt" };
+    expect(modelOnKey(key, "auto", [])).toEqual({ model: "chatgpt/gpt-5.4" });
+    expect(modelOnKey(key, "claude-sonnet-5-5", [])).toEqual({ model: "chatgpt/gpt-5.4" });
+    expect(modelOnKey(key, "chatgpt/gpt-5.3-codex", [])).toEqual({});
+  });
 });

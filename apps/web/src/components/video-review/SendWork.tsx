@@ -1,5 +1,5 @@
-import { useChannels, useIssues, useSendWork, type VideoReviewSummary } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useChannels, useIssues, useSendWork, type VideoReviewSummary } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   Button,
   Dialog,
@@ -12,7 +12,7 @@ import {
   Segmented,
   Select,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

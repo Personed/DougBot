@@ -1,6 +1,6 @@
-import { cacheMessageMeta, type Message, useApi } from "@dougbot/client";
-import { type SignatureRequest, type SignDocumentCard, signDocumentState } from "@dougbot/client/lib/action-cards";
-import { errorText } from "@dougbot/client/lib/errors";
+import { cacheMessageMeta, type Message, useApi } from "/client";
+import { type SignatureRequest, type SignDocumentCard, signDocumentState } from "/client/lib/action-cards";
+import { errorText } from "/client/lib/errors";
 import {
   addPoint,
   exportScale,
@@ -11,7 +11,7 @@ import {
   SIGNATURE_INK,
   SIGNATURE_PEN,
   strokePath,
-} from "@dougbot/client/lib/signature-pad";
+} from "/client/lib/signature-pad";
 import { ImageFormat, PaintStyle, Skia, StrokeCap, StrokeJoin } from "@shopify/react-native-skia";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";

@@ -2,7 +2,7 @@
  * Expo config plugin: the App Intents "Falar com o agente" and "Ditar para o agente" in the app's own target
  * (docs/adr/doug-0126-talk-from-the-button.md). Apple reads the intents' and App Shortcuts' metadata from the app's
  * binary, and a static pod's is not extracted, so the Swift can't be an Expo module's. With or without the widget
- * extension (`DOUGBOT_APPLE_TARGETS`): the Action Button, Siri and Shortcuts need none.
+ * extension (`TALOS_APPLE_TARGETS`): the Action Button, Siri and Shortcuts need none.
  * - The intents and their strings come from targets/live-activity, whose extension compiles the same files.
  * - AppShortcuts.strings (Siri's phrases, from phrases.json) and the provider are the app's alone.
  * - The app's own entitlement to its group, `group.<bundle id>`: the intents read the agents and leave the press there

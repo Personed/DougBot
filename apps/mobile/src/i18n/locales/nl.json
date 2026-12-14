@@ -85,31 +85,31 @@
       "settings": "Instellingen openen"
     },
     "qr": {
-      "title": "Gebruik je DougBot al op een computer?",
+      "title": "Gebruik je TALOS al op een computer?",
       "scan": "QR-code scannen",
       "where": "Op de computer: je foto › {{settings}} › {{pair}}",
       "email": "Inloggen met e-mail"
     },
     "where": {
-      "title": "Hoi. Waar staat je DougBot?",
+      "title": "Hoi. Waar staat je TALOS?",
       "lead": "Je kunt dit later wijzigen.",
       "own": "Mijn server",
       "ownText": "Die van je bedrijf, of een die je hebt geïnstalleerd.",
       "tagline": "Waar mensen en AI-agents samenwerken.",
       "ownContinue": "Doorgaan op {{host}}",
       "ownOther": "Andere server",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "Alleen op uitnodiging.",
-      "cloudSignIn": "Inloggen bij DougBot Cloud",
+      "cloudSignIn": "Inloggen bij TALOS Cloud",
       "neither": "Geen van beide?",
-      "cloudFor": "Voor wie is uitgenodigd en bedrijven die het DougBot-team heeft ingericht.",
-      "cloudOnly": "Als het DougBot-team je bedrijf niet heeft ingericht en je niet bent uitgenodigd, werkt je e-mail hier niet.",
+      "cloudFor": "Voor wie is uitgenodigd en bedrijven die het TALOS-team heeft ingericht.",
+      "cloudOnly": "Als het TALOS-team je bedrijf niet heeft ingericht en je niet bent uitgenodigd, werkt je e-mail hier niet.",
       "findQr": "Waar is de QR-code?"
     }
   },
   "org": {
     "noneTitle": "Je zit nog niet in een werkruimte",
-    "noneSubtitle": "Vraag iemand in je team om een uitnodiging, of draai DougBot op een eigen server.",
+    "noneSubtitle": "Vraag iemand in je team om een uitnodiging, of draai TALOS op een eigen server.",
     "openSite": "De website openen",
     "signOut": "Uitloggen"
   },

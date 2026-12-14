@@ -1,6 +1,6 @@
 /**
  * Shared Composer slash-command catalog, search ranking, command parser, and inline skill trigger
- * (`/` commands + `$<skill>` / `/skill:<slug>`), shared across web, mobile, and `@dougbot/ui`.
+ * (`/` commands + `$<skill>` / `/skill:<slug>`), shared across web, mobile, and `/ui`.
  *
  * Parity with T3 Code's slash commands (`compact`, `autocompact`, `context`, `skill`, `reload-skills`,
  * `fast`, `mcp`, `watch`, `model`, `effort`, `clear`, `side`/`btw`, `usage`, `cost`, `goal`, `bug`).

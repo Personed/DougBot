@@ -1,4 +1,4 @@
-import { and, asc, type Database, eq, gte, inArray, isNotNull, lt, ne, or, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, eq, gte, inArray, isNotNull, lt, ne, or, schema, sql } from "@talos/db";
 import { auditChannelsShown, auditCsv, auditRowsShown, collectAudit } from "../agent-audit";
 import type {
   AccessReviewItemView,

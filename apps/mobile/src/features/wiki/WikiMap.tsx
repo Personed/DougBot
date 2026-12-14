@@ -1,4 +1,4 @@
-import { useWikiGraph } from "@dougbot/client";
+import { useWikiGraph } from "@talos/client";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";

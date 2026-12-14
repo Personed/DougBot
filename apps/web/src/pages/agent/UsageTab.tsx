@@ -1,5 +1,5 @@
-import type { AgentPlanUsage } from "@dougbot/client";
-import { useAgentPlanUsage, useApi, useModels } from "@dougbot/client";
+import type { AgentPlanUsage } from "@talos/client";
+import { useAgentPlanUsage, useApi, useModels } from "@talos/client";
 import {
   formatMonth,
   formatPercent,
@@ -7,8 +7,8 @@ import {
   formatTokensShort,
   formatUsd,
   joinNames,
-} from "@dougbot/client/lib/format";
-import { apiProviderOf } from "@dougbot/client/lib/providers";
+} from "@talos/client/lib/format";
+import { apiProviderOf } from "@talos/client/lib/providers";
 import {
   Card,
   CardFooter,
@@ -20,7 +20,7 @@ import {
   ProviderLogo,
   UsageDays,
   UsageSwatch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type CSSProperties, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingList } from "@/components/Loading";

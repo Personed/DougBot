@@ -1,8 +1,8 @@
-import type { Channel } from "@dougbot/client";
-import { useChannels, useSidebarView } from "@dougbot/client";
-import { canTalk, listsAgent } from "@dougbot/client/lib/audience";
-import { heldWhole, namesText } from "@dougbot/client/lib/format";
-import { Avatar, Button } from "@dougbot/ui";
+import type { Channel } from "@talos/client";
+import { useChannels, useSidebarView } from "@talos/client";
+import { canTalk, listsAgent } from "@talos/client/lib/audience";
+import { heldWhole, namesText } from "@talos/client/lib/format";
+import { Avatar, Button } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

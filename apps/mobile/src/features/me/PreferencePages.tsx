@@ -9,9 +9,9 @@ import {
   useSetNoticePref,
   useSetShowActivity,
   useSetStart,
-} from "@dougbot/client";
-import { type AppLocale, readyLocales } from "@dougbot/i18n/locale";
-import { SOUND_STYLES, type SoundStyle } from "@dougbot/ui/sfx";
+} from "@talos/client";
+import { type AppLocale, readyLocales } from "@talos/i18n/locale";
+import { SOUND_STYLES, type SoundStyle } from "@talos/ui/sfx";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

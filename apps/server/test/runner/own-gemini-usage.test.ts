@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { OWN_USAGE_ID } from "@dougbot/adapters";
+import { OWN_USAGE_ID } from "/adapters";
 import { AccountManager } from "../../runner/accounts";
 import { removeDirs, tempDir, waitFor } from "./helpers";
 

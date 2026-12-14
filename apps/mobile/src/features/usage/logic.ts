@@ -1,5 +1,5 @@
-import type { PeopleUsage } from "@dougbot/client";
-import { capitalize, formatMonth, formatUsd } from "@dougbot/client/lib/format";
+import type { PeopleUsage } from "@talos/client";
+import { capitalize, formatMonth, formatUsd } from "@talos/client/lib/format";
 import type { TFunction } from "i18next";
 
 /**

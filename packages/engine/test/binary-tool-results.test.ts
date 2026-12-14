@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { asc, eq, schema, sql } from "@dougbot/db";
+import { asc, eq, schema, sql } from "@talos/db";
 import { drainOutbox, grantScopes, postPersonMessage, type ToolDefinition, type ToolOutput } from "../src";
 import { codedErrorMessage } from "../src/errors";
 import { pgSafeText, textOfBytes } from "../src/format";
@@ -83,18 +83,12 @@ test("a tool result with NUL bytes (a binary printed as text) is saved, the mode
   expect(JSON.stringify(fx.provider.calls[1]?.request.messages)).not.toContain("\\u0000");
 });
 
-/** A trigger that makes Postgres refuse every `tool_result` step with this SQLSTATE and message. */
+/** A trigger that makes the database refuse every `tool_result` step with this SQLSTATE and message. */
 const refuseToolResults = (code: string, message: string) => (fx: Fixture) =>
-  fx.db
-    .execute(
-      sql.raw(`create function refuse_step() returns trigger language plpgsql as $$
-        begin if new.kind = 'tool_result' then raise exception '${message}' using errcode = '${code}'; end if; return new; end $$`),
-    )
-    .then(() =>
-      fx.db.execute(
-        sql`create trigger refuse_step before insert on agent_run_steps for each row execute function refuse_step()`,
-      ),
-    );
+  fx.db.execute(
+    sql.raw(`create trigger refuse_step before insert on agent_run_steps
+      when new.kind = 'tool_result' begin select raise(abort, '${code}: ${message}'); end`),
+  );
 
 test("a NUL in a JSON key (third-party structured data) is saved without it, and the run answers", async () => {
   const { run, steps } = await runWithTool({ content: "ok", data: { "a\u0000": 1 } });

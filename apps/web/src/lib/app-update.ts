@@ -1,4 +1,4 @@
-import { BRAND_SITE, DOWNLOAD_URL } from "@dougbot/i18n/docs";
+import { BRAND_SITE, DOWNLOAD_URL } from "/i18n/docs";
 import { useSyncExternalStore } from "react";
 import { inDesktopApp, thisMac } from "./desktop-env";
 
@@ -28,7 +28,7 @@ export interface AppUpdateCard {
 export const NOTES_SHOWN = 3;
 /** "Depois" puts the card away this long; the next check after it shows it again. */
 export const LATER_MS = 24 * 60 * 60 * 1000;
-const LATER_KEY = "dougbot.appUpdate.later";
+const LATER_KEY = "talos.appUpdate.later";
 const CALL = "__agentesAppUpdate";
 const PROGRESS = "__agentesAppUpdateProgress";
 

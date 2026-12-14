@@ -1,4 +1,4 @@
-import type { Issue, VideoReview } from "@dougbot/client";
+import type { Issue, VideoReview } from "@talos/client";
 import {
   useRetryFinal,
   useSendTaskVideo,
@@ -6,10 +6,10 @@ import {
   useSetReviewPost,
   useTaskVideo,
   useVideoReview,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
-import { Button, Chip, cx, DetailsSection, Icon, Input, Spinner, Textarea } from "@dougbot/ui";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { can } from "@talos/client/lib/permissions";
+import { Button, Chip, cx, DetailsSection, Icon, Input, Spinner, Textarea } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import type { MachineTask, Mission, MissionDecision, MissionReview, PlanItem } from "@dougbot/client";
+import type { MachineTask, Mission, MissionDecision, MissionReview, PlanItem } from "@talos/client";
 import type { TFunction } from "i18next";
 
 /**

@@ -1,13 +1,6 @@
-import type {
-  VaultAccess,
-  VaultContactFields,
-  VaultItem,
-  VaultItemKind,
-  VaultMatch,
-  VaultScope,
-} from "@dougbot/client";
-import { VAULT_KEY_NAME } from "@dougbot/client/lib/vault";
-import type { IconName } from "@dougbot/ui";
+import type { VaultAccess, VaultContactFields, VaultItem, VaultItemKind, VaultMatch, VaultScope } from "@talos/client";
+import { VAULT_KEY_NAME } from "@talos/client/lib/vault";
+import type { IconName } from "@talos/ui";
 
 /*
  * The Vault's words and rules as the web reads them (ADR 0144): what a row says, what a search finds, the access a new

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { type BrainTurnRequest, parseBrainEvent, type WireBrainEvent } from "@dougbot/adapters/machine-protocol";
+import { type BrainTurnRequest, parseBrainEvent, type WireBrainEvent } from "@talos/adapters/machine-protocol";
 import { BrainManager, type BrainManagerOptions, ClaudeStreamParser } from "../../runner/brain";
 import {
   CLAUDE_SILENCE,

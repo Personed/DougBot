@@ -8,7 +8,7 @@ import type {
   SkillSkipped,
   SkillSourceUpdate,
   SkillVia,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   useAgents,
   useCatalog,
@@ -20,14 +20,14 @@ import {
   useSkillSettings,
   useSkills,
   useSkillUsage,
-} from "@dougbot/client";
-import { cardInstallAgent, cardInstallOf } from "@dougbot/client/lib/action-cards";
-import { fromConnection } from "@dougbot/client/lib/connected";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes, SKILL_ASSET_MB, SKILL_TEXT_MB, SKILL_ZIP_BYTES, SKILL_ZIP_MB } from "@dougbot/client/lib/files";
-import { formatPercent, relativeTime } from "@dougbot/client/lib/format";
-import { ownerTabOf } from "@dougbot/client/lib/owner-split";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { cardInstallAgent, cardInstallOf } from "@talos/client/lib/action-cards";
+import { fromConnection } from "@talos/client/lib/connected";
+import { errorText } from "@talos/client/lib/errors";
+import { formatBytes, SKILL_ASSET_MB, SKILL_TEXT_MB, SKILL_ZIP_BYTES, SKILL_ZIP_MB } from "@talos/client/lib/files";
+import { formatPercent, relativeTime } from "@talos/client/lib/format";
+import { ownerTabOf } from "@talos/client/lib/owner-split";
+import { can } from "@talos/client/lib/permissions";
 import {
   changedByText,
   changesSinceLink,
@@ -57,7 +57,7 @@ import {
   skillViaText,
   skillWaitingChip,
   skippedSkillText,
-} from "@dougbot/client/lib/skills";
+} from "@talos/client/lib/skills";
 import {
   Alert,
   Avatar,
@@ -93,7 +93,7 @@ import {
   Tabs,
   Textarea,
   useUnsavedInDialog,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type DragEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

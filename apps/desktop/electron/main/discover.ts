@@ -1,8 +1,8 @@
 /**
- * "Found" on Connect: where a DougBot server may be. This computer first (a server installed from the terminal
+ * "Found" on Connect: where a TALOS server may be. This computer first (a server installed from the terminal
  * writes `~/.agentes/server.json`; the usual ports otherwise), then the person's Tailscale network when its
- * command-line tool answers: the setup's default name, `dougbot.<the tailnet>` (and the older `agentes.<the tailnet>`), and online devices whose name starts
- * with "dougbot" or "agentes". Only addresses: the welcome window asks each one whether it is a server. No scan of the local
+ * command-line tool answers: the setup's default name, `talos.<the tailnet>` (and the older `agentes.<the tailnet>`), and online devices whose name starts
+ * with "talos" or "agentes". Only addresses: the welcome window asks each one whether it is a server. No scan of the local
  * network: servers listen on their own machine, and plain http across it is refused.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -44,10 +44,10 @@ export function here(home: string): string[] {
   return out;
 }
 
-/** The names a server's machine goes by on a tailnet: the installer's `dougbot`, and `agentes` from the older installs. */
-const TAILNET_NAMES = ["dougbot", "agentes"];
+/** The names a server's machine goes by on a tailnet: the installer's `talos`, and `agentes` from the older installs. */
+const TAILNET_NAMES = ["talos", "agentes"];
 
-/** The tailnet, from `tailscale status --json`: `dougbot.<suffix>` then `agentes.<suffix>`, then online peers named dougbot… or agentes…. */
+/** The tailnet, from `tailscale status --json`: `talos.<suffix>` then `agentes.<suffix>`, then online peers named talos… or agentes…. */
 export function tailnetServers(status: Record<string, unknown>): string[] {
   const current = status.CurrentTailnet;
   const raw =

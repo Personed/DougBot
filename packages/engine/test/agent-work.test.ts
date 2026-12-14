@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { channelTopic, orgTopic } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { channelTopic, orgTopic } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   addChannelMember,
   agentStatuses,

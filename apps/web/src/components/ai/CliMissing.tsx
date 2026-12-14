@@ -1,15 +1,15 @@
-import type { InstallableCli, Machine, MachineAccountKind } from "@dougbot/client";
-import { useCheckMachineClis, useCliInstall } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { firstName } from "@dougbot/client/lib/format";
+import type { InstallableCli, Machine, MachineAccountKind } from "@talos/client";
+import { useCheckMachineClis, useCliInstall } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { firstName } from "@talos/client/lib/format";
 import {
   CLI_GIT_MISSING,
   cliInstallFailure,
   cliOneClick,
   GIT_FOR_WINDOWS_URL,
   installableCli,
-} from "@dougbot/client/lib/machines";
-import { Button, HintLine, Icon, SettingNote, Spinner } from "@dougbot/ui";
+} from "@talos/client/lib/machines";
+import { Button, HintLine, Icon, SettingNote, Spinner } from "@talos/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";

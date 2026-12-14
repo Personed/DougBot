@@ -1,3 +1,5 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { ValidationError } from "@talos/engine/errors";
 import {
   addCardComment,
   createBoard,
@@ -11,15 +13,12 @@ import {
   getBoard,
   getCard,
   importBoardCsv,
-  KANBAN_AUDIENCE_MAX,
-  KANBAN_AUDIENCE_MODES,
   KANBAN_BOARD_KINDS,
   KANBAN_COLORS,
   KANBAN_FIELD_TYPES,
   KANBAN_LIMITS,
   KANBAN_LINK_KINDS,
   KANBAN_STAGE_KINDS,
-  type KanbanActor,
   type KanbanDeps,
   listBoards,
   listCardActivity,
@@ -27,9 +26,8 @@ import {
   updateBoard,
   updateCard,
   updateList,
-  ValidationError,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/kanban";
+import { KANBAN_AUDIENCE_MAX, KANBAN_AUDIENCE_MODES, type KanbanActor } from "@talos/engine/kanban-access";
 import {
   type AppDeps,
   body,

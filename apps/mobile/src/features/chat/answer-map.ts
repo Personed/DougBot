@@ -1,8 +1,8 @@
-import { fitView, MAX_ZOOM, mercator, TILE } from "@dougbot/ui/answer/map";
+import { fitView, MAX_ZOOM, mercator, TILE } from "@talos/ui/answer/map";
 
 /**
  * Where a reply's map puts its tiles and pins on the phone (docs/adr/doug-0054-rich-answers.md): the shared map math
- * (`@dougbot/ui/answer/map`, the web's too), and the phone's own steps of zoom, tiles and pins.
+ * (`@talos/ui/answer/map`, the web's too), and the phone's own steps of zoom, tiles and pins.
  */
 
 export { fitView, MAX_ZOOM, mercator, TILE };

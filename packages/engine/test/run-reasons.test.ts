@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { ProviderError } from "@dougbot/providers";
+import { ProviderError } from "@talos/providers";
 import { routineFailureCode } from "../src/routine-ledger";
 import {
   brainFailureText,

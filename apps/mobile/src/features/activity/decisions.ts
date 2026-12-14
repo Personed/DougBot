@@ -1,4 +1,4 @@
-import type { AppNotification, PortalClientSummary } from "@dougbot/client";
+import type { AppNotification, PortalClientSummary } from "@talos/client";
 import { activitySections } from "./logic";
 
 /**

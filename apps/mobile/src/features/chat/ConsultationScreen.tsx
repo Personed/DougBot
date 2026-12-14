@@ -1,12 +1,6 @@
-import {
-  browserHandoffOf,
-  handoffIsMine,
-  useChannels,
-  useConsultations,
-  useExchangeConversation,
-} from "@dougbot/client";
-import { questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import { handoffAsk } from "@dougbot/client/lib/agent-work";
+import { browserHandoffOf, handoffIsMine, useChannels, useConsultations, useExchangeConversation } from "@talos/client";
+import { questionWaitsOn } from "@talos/client/lib/agent-questions";
+import { handoffAsk } from "@talos/client/lib/agent-work";
 import {
   consultChoiceKey,
   consultChoiceOf,
@@ -14,12 +8,12 @@ import {
   consultLineState,
   consultOriginKey,
   openableConsultation,
-} from "@dougbot/client/lib/consult-group";
-import { consultSubject } from "@dougbot/client/lib/consultations";
-import { namesText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { secretRequestOf } from "@dougbot/client/lib/secret-requests";
-import { groupsWith } from "@dougbot/client/lib/timeline";
+} from "@talos/client/lib/consult-group";
+import { consultSubject } from "@talos/client/lib/consultations";
+import { namesText } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { secretRequestOf } from "@talos/client/lib/secret-requests";
+import { groupsWith } from "@talos/client/lib/timeline";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";

@@ -3,7 +3,7 @@
  * list (grouped by stage, with the org's custom columns inside fixed stages, by
  * assignee or by priority; cards drag between and inside groups, issue-drag.ts),
  * and the details (the shared details dialog, or the task's own page). Pixel
- * pieces: CriteriaPixels and WorkSweep from @dougbot/ui (their holders are
+ * pieces: CriteriaPixels and WorkSweep from @talos/ui (their holders are
  * `position: relative`).
  */
 .issues {
@@ -246,6 +246,35 @@ html:not([data-pointer]) .issues-stalled__title:focus-visible {
 }
 
 /* ── Toolbar end: "Exibição" and "Mais opções" ──────────────────────────── */
+/* Keep project choices inside the phone's filter menu, leaving the other filters in reach. */
+.issues-project-options {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  flex: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-height: min(32dvh, 12rem);
+  overflow-y: auto;
+}
+/* In a menu with assignee faces, project dots sit beside text. Allow a full line for each wrap. */
+.ac-menu:has(.ac-menu__leading > .ac-avatar) .issues-project-options .ac-menu__item {
+  padding-block: calc((var(--option-h) - 20px) / 2);
+}
+@supports (top: 1lh) {
+  .ac-menu:has(.ac-menu__leading > .ac-avatar) .issues-project-options .ac-menu__item {
+    padding-block: calc((var(--option-h) - 1lh) / 2);
+  }
+}
+@media (max-width: 760px) {
+  /* Project is the toolbar's own filter. Assignees and labels live inside the filter bar. */
+  .issues .ac-toolbar__filters > .ac-filter .ac-filter__trigger {
+    max-width: min(45vw, 220px);
+  }
+}
+
 /* The toolbar's own gap between its buttons. */
 .issues-tools {
   display: inline-flex;
@@ -262,6 +291,18 @@ html:not([data-pointer]) .issues-stalled__title:focus-visible {
 /* The narrowest phones: the layout's name alone, so the toolbar keeps two lines. */
 @media (max-width: 360px) {
   .issues-display__sub {
+    display: none;
+  }
+}
+/* With a project selected, keep search and view together so the second row fits the project and its clear button.
+   At the smallest width the layout icon and chevron keep the full accessible name. */
+@media (max-width: 412px) {
+  .issues .ac-toolbar:has(.ac-toolbar__filters > .ac-filter) .issues-display__sub {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .issues .ac-toolbar:has(.ac-toolbar__filters > .ac-filter) .issues-display__trigger > span {
     display: none;
   }
 }

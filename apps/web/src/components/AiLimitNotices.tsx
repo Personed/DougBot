@@ -1,8 +1,15 @@
-import type { AiLimit } from "@dougbot/client";
-import { useAiLimits, useChooseBackup } from "@dougbot/client";
-import { aiLimitAccount, aiLimitWords, backupWay, changeAiAgent, shownAiLimits } from "@dougbot/client/lib/ai-limits";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, ProviderLogo, useNow } from "@dougbot/ui";
+import type { AiLimit } from "@talos/client";
+import { useAiLimits, useChooseBackup } from "@talos/client";
+import {
+  aiLimitAccount,
+  aiLimitWhen,
+  aiLimitWords,
+  backupWay,
+  changeAiAgent,
+  shownAiLimits,
+} from "@talos/client/lib/ai-limits";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogBody, ProviderLogo, useNow } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +17,7 @@ import { ChangeAiDialog } from "@/components/ai/ChangeAiDialog";
 import { useConnectAi } from "@/components/ConnectAi";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
+import { useMatchMedia } from "@/hooks/useMatchMedia";
 import { STORAGE_KEYS, storage, storedStrings } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
 
@@ -67,6 +75,19 @@ function AiLimitNotice({ alert: a, now, onDismiss }: { alert: AiLimit; now: numb
   const dir = useDirectory(org.id);
   const agent = agentId ? dir.agentById.get(agentId) : undefined;
   const [changing, setChanging] = useState(false);
+  const [details, setDetails] = useState(false);
+  const compact = useMatchMedia("(max-width: 760px)");
+  const activeUntil = a.until && Date.parse(a.until) > now ? a.until : null;
+  const stopped =
+    a.agents.length === 1 && a.agents[0]
+      ? t("ux.aiPausedAgent", { agent: a.agents[0].name })
+      : t("ux.aiPaused", { count: a.agents.length });
+  const summary = activeUntil
+    ? t("ux.aiPausedUntil", {
+        status: stopped,
+        when: aiLimitWhen(i18n.language, activeUntil, new Date(now)),
+      })
+    : stopped;
   const useBackup = () => {
     if (!a.backup) return;
     const account = aiLimitAccount(a.backup);
@@ -78,42 +99,67 @@ function AiLimitNotice({ alert: a, now, onDismiss }: { alert: AiLimit; now: numb
       },
     );
   };
+  const actions = (
+    <>
+      {agent ? (
+        <Button
+          size="sm"
+          variant={way ? "default" : "primary"}
+          onClick={() => {
+            setDetails(false);
+            setChanging(true);
+          }}
+        >
+          {t("aiLimit.change")}
+        </Button>
+      ) : (
+        <Button asChild size="sm" variant={way ? "default" : "primary"}>
+          <Link to="/org/$orgId/ai" params={{ orgId: org.id }} search={{ account: a.accountId }}>
+            {t("aiLimit.change")}
+          </Link>
+        </Button>
+      )}
+      {way === "use" && a.backup && (
+        <Button size="sm" variant="primary" loading={use.isPending} onClick={useBackup}>
+          {t("aiLimit.useBackup", { account: aiLimitAccount(a.backup) })}
+        </Button>
+      )}
+      {way === "add" &&
+        (connect ? (
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => {
+              setDetails(false);
+              connect.open({});
+            }}
+          >
+            {t("aiLimit.addBackup")}
+          </Button>
+        ) : (
+          <Button asChild size="sm" variant="primary">
+            <Link to="/org/$orgId/settings/$section" params={{ orgId: org.id, section: "usage" }}>
+              {t("aiLimit.addBackup")}
+            </Link>
+          </Button>
+        ))}
+    </>
+  );
   return (
     <div className="outage ai-limit" role="status">
       <ProviderLogo id={a.provider ?? a.kind} size="sm" />
       <span className="outage__text">
-        <b>{words.title}</b>
-        <span>{words.sub}</span>
+        <b>{compact ? summary : words.title}</b>
+        {!compact && <span>{words.sub}</span>}
       </span>
       <span className="outage__acts">
-        {agent ? (
-          <Button size="sm" variant={way ? "default" : "primary"} onClick={() => setChanging(true)}>
-            {t("aiLimit.change")}
+        {compact ? (
+          <Button size="sm" onClick={() => setDetails(true)}>
+            {t("ux.aiResolve")}
           </Button>
         ) : (
-          <Button asChild size="sm" variant={way ? "default" : "primary"}>
-            <Link to="/org/$orgId/ai" params={{ orgId: org.id }}>
-              {t("aiLimit.change")}
-            </Link>
-          </Button>
+          actions
         )}
-        {way === "use" && a.backup && (
-          <Button size="sm" variant="primary" loading={use.isPending} onClick={useBackup}>
-            {t("aiLimit.useBackup", { account: aiLimitAccount(a.backup) })}
-          </Button>
-        )}
-        {way === "add" &&
-          (connect ? (
-            <Button size="sm" variant="primary" onClick={() => connect.open({})}>
-              {t("aiLimit.addBackup")}
-            </Button>
-          ) : (
-            <Button asChild size="sm" variant="primary">
-              <Link to="/org/$orgId/settings/$section" params={{ orgId: org.id, section: "usage" }}>
-                {t("aiLimit.addBackup")}
-              </Link>
-            </Button>
-          ))}
       </span>
       <Button
         variant="ghost"
@@ -124,6 +170,37 @@ function AiLimitNotice({ alert: a, now, onDismiss }: { alert: AiLimit; now: numb
         aria-label={t("aiLimit.dismiss")}
         onClick={onDismiss}
       />
+      {compact && details && (
+        <Dialog open={details} onOpenChange={setDetails} title={words.title} closeLabel={t("common.close")}>
+          <DialogBody>
+            <p>{words.sub}</p>
+            {activeUntil && (
+              <time dateTime={activeUntil} className="small muted">
+                {new Intl.DateTimeFormat(i18n.language, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: "UTC",
+                  timeZoneName: "short",
+                }).format(new Date(activeUntil))}
+              </time>
+            )}
+            <div className="ac-acts">{actions}</div>
+            <Button asChild variant="link">
+              <Link
+                to="/org/$orgId/ai"
+                params={{ orgId: org.id }}
+                search={{ account: a.accountId }}
+                onClick={() => setDetails(false)}
+              >
+                {t("ux.aiAccountDetails")}
+              </Link>
+            </Button>
+          </DialogBody>
+        </Dialog>
+      )}
       {changing && agent && <ChangeAiDialog agent={agent} onClose={() => setChanging(false)} />}
     </div>
   );

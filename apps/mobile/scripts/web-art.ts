@@ -1,5 +1,5 @@
 /**
- * The web app's bitmap of the brand written FROM THE CODE of the avatar (`packages/ui/src/brand/dougbot-avatar.js`,
+ * The web app's bitmap of the brand written FROM THE CODE of the avatar (`packages/ui/src/brand/talos-avatar.js`,
  * the identity's own drawer):
  *
  *   cd apps/mobile && bun scripts/web-art.ts
@@ -12,7 +12,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
-import DougBot from "../../../packages/ui/src/brand/dougbot-avatar.js";
+import TALOS from "../../../packages/ui/src/brand/talos-avatar.js";
 
 const out = join(import.meta.dir, "..", "..", "web", "public");
 const png = (svg: string, width: number) =>
@@ -26,7 +26,7 @@ const png = (svg: string, width: number) =>
 writeFileSync(
   join(out, "push-badge.png"),
   png(
-    DougBot.avatar({ bot: "doug", tamanho: 96, peca: false, material: "chapado", cor: "#fff", brilho: false, id: "p" }),
+    TALOS.avatar({ bot: "doug", tamanho: 96, peca: false, material: "chapado", cor: "#fff", brilho: false, id: "p" }),
     96,
   ),
 );

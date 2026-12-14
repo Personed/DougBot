@@ -18,7 +18,7 @@ const icons = require("../plugins/with-app-icons") as { launcherAliases(m: Manif
 
 /** One component's opening tag, by its class. */
 const tag = (kind: string, name: string) =>
-  new RegExp(`<${kind}\\s[^>]*android:name="app\\.dougbot\\.talkentry\\.${name}"[^>]*>`).exec(manifest)?.[0] ?? "";
+  new RegExp(`<${kind}\\s[^>]*android:name="app\\.talos\\.talkentry\\.${name}"[^>]*>`).exec(manifest)?.[0] ?? "";
 
 describe("the phone's talk buttons on Android", () => {
   test("only the app opens the activity that starts the voice", () => {
@@ -31,9 +31,9 @@ describe("the phone's talk buttons on Android", () => {
   test("what any app can open is off at first and never starts the voice by itself", () => {
     for (const alias of ["TalkIcon", "TalkAssistant"]) {
       expect(tag("activity-alias", alias)).toContain('android:enabled="false"');
-      expect(tag("activity-alias", alias)).toContain('android:targetActivity="app.dougbot.talkentry.TalkAskActivity"');
+      expect(tag("activity-alias", alias)).toContain('android:targetActivity="app.talos.talkentry.TalkAskActivity"');
     }
-    const doors = readFileSync(join(MAIN, "java/app/dougbot/talkentry/TalkActivities.kt"), "utf8");
+    const doors = readFileSync(join(MAIN, "java/app/talos/talkentry/TalkActivities.kt"), "utf8");
     expect(doors).toContain("class TalkAskActivity : TalkDoorActivity(trusted = false)");
     expect([...doors.matchAll(/trusted = true/g)]).toHaveLength(1);
   });
@@ -78,8 +78,8 @@ describe("the phone's talk buttons on Android", () => {
     for (const alias of aliases) expect(alias["meta-data"]).toHaveLength(1);
     const bare: Manifest = { manifest: { application: [{ activity: [{ $: { "android:name": ".MainActivity" } }] }] } };
     expect(() => plugin.launcherShortcuts(bare)).toThrow();
-    const xml = plugin.shortcutsXml("app.dougbot.preview");
-    expect([...xml.matchAll(/targetPackage="app\.dougbot\.preview"/g)]).toHaveLength(2);
+    const xml = plugin.shortcutsXml("app.talos.preview");
+    expect([...xml.matchAll(/targetPackage="app\.talos\.preview"/g)]).toHaveLength(2);
     // The last plugin's manifest change runs first: the icons' entries must be there already.
     expect(config.indexOf("./plugins/with-talk-entry")).toBeLessThan(config.lastIndexOf("./plugins/with-app-icons"));
   });

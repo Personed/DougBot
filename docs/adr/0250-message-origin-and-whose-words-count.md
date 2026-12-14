@@ -1,7 +1,7 @@
 # 0250. Every message records how it arrived; only words typed in our apps teach or grant
 
 - Status: Accepted
-- Date: 2026-11-25 (adapted for DougBot)
+- Date: 2026-11-25 (adapted for TALOS)
 - Amends: ADR 0120 and ADR 0167 (high trust, a person's evidence and a person's preference only from typed words; only
   vouched text saved after outside content), ADR 0119 §7 (a token's or an AI app's message, already outside content, is
   also never the person's own words), ADR 0187 §3 (a message bridged from an outside chat is the person's to answer, not
@@ -22,7 +22,7 @@
 
 ## Context
 
-A person can post into a conversation without typing in DougBot's own apps: a script or an AI app with their personal
+A person can post into a conversation without typing in TALOS's own apps: a script or an AI app with their personal
 token (`send_to_agent`, ADR 0119), an outside chat bridged via `surface`, a WhatsApp bridge, or feedback from the
 external Approval Portal. Such a message is stored under the person's or outside actor's reference. A support bot or
 external relay built that way brings third-party text into an agent's channel.
@@ -44,11 +44,11 @@ standing rule or grant.
 `messages.origin` (text, not null, `DEFAULT 'unknown'`), added via `EXTRA_COLUMNS` in `packages/db/src/client.ts` (no
 numbered Drizzle migration), set by the server and never by a client:
 
-- `app`: typed in DougBot's web, desktop, or phone app through a signed-in session (channel/DM compose, block replies,
+- `app`: typed in TALOS's web, desktop, or phone app through a signed-in session (channel/DM compose, block replies,
   missions, etc.).
 - `mcp`: posted through `/mcp` with a personal token or connected AI app (also marked `meta.readOutside`).
 - `surface`: bridged from an outside surface.
-- `whatsapp`: incoming message relayed from DougBot's WhatsApp bridge (`whatsapp/contacts.ts`, `whatsapp/agent.ts`;
+- `whatsapp`: incoming message relayed from TALOS's WhatsApp bridge (`whatsapp/contacts.ts`, `whatsapp/agent.ts`;
   marked `meta.readOutside`).
 - `portal`: review comment or decision relayed from the external Approval Portal (`approval-portal-tasks.ts`; marked
   `meta.readOutside`).
@@ -70,7 +70,7 @@ origin explicitly. `insertMessageWithRuns` stores a person's message as `app` un
 - `origin === "app"`, AND
 - `meta.readOutside !== true`.
 
-DougBot enforces this strictly with **no `ownWords` carveout** for bridged or outside channels (`mcp`, `surface`,
+TALOS enforces this strictly with **no `ownWords` carveout** for bridged or outside channels (`mcp`, `surface`,
 `whatsapp`, `portal` are never `ownTyped`). Every place that took authority from a message's author checks `ownTyped` /
 `ownTypedSql`:
 
@@ -91,7 +91,7 @@ DougBot enforces this strictly with **no `ownWords` carveout** for bridged or ou
   carries `refs.relayed`.
 
 The person still stays behind the run (`personBehindCall`): permissions, approvals, and pauses belong to them, and
-DougBot's WhatsApp and Approval Portal flows keep answering and routing normally while marked relayed/`readOutside`.
+TALOS's WhatsApp and Approval Portal flows keep answering and routing normally while marked relayed/`readOutside`.
 
 ### 3. What the agent reads
 

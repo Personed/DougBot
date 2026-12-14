@@ -1,6 +1,6 @@
-import { useChannels } from "@dougbot/client";
-import { channelOptions } from "@dougbot/client/lib/channel-refs";
-import { type ComposerSuggestion, Icon } from "@dougbot/ui";
+import { useChannels } from "@talos/client";
+import { channelOptions } from "@talos/client/lib/channel-refs";
+import { type ComposerSuggestion, Icon } from "@talos/ui";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

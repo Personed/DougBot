@@ -1,10 +1,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Artifact } from "@dougbot/client";
-import { documentPreview, parsePatch, patchCounts, sideBySide, sortRows, toCsv } from "@dougbot/client/lib/artifacts";
+import type { ApiClient, Artifact } from "@talos/client";
+import { documentPreview, parsePatch, patchCounts, sideBySide, sortRows, toCsv } from "@talos/client/lib/artifacts";
 import {
   artifactPlace,
   daysLeft,
@@ -12,8 +12,8 @@ import {
   groupArtifacts,
   rangeOf,
   sortArtifacts,
-} from "@dougbot/client/lib/drive";
-import { PAGE_CSP } from "@dougbot/client/lib/isolated-page";
+} from "@talos/client/lib/drive";
+import { PAGE_CSP } from "@talos/client/lib/isolated-page";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { fileSaver } from "@/components/artifacts/ArtifactViewer";
 import { HTML_SANDBOX, HtmlFrame, withShim } from "@/components/artifacts/HtmlFrame";
@@ -21,6 +21,64 @@ import { setMermaidRenderer } from "@/components/artifacts/Mermaid";
 import { Markdown, parseMarkdown } from "@/lib/markdown";
 import { ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle, showIn } from "./render";
+
+test("Drive keeps review versions under the current file without opening the review", async () => {
+  const api = createFakeApi(seedState());
+  const make = (title: string, content: string) =>
+    api.artifacts.upload(ORG_ID, new File([content], `${title}.mp4`, { type: "video/mp4" }));
+  const previous = await make("Corte anterior", "Primeiro corte");
+  const current = await make("Entrega Aurora", "Corte atualizado");
+  await make("Entrega Aurora", "Arquivo independente");
+  const now = new Date().toISOString();
+  const unexpectedReviewRequest = () => {
+    throw new Error("Opening the Drive should only read review summaries");
+  };
+  const get = spyOn({ get: unexpectedReviewRequest }, "get");
+  api.videoReviews = {
+    get,
+    videoUrl: unexpectedReviewRequest,
+    addNote: unexpectedReviewRequest,
+    addVoiceNote: unexpectedReviewRequest,
+    deleteNote: unexpectedReviewRequest,
+    decide: unexpectedReviewRequest,
+    list: async () => ({
+      reviews: [
+        {
+          id: "review-history",
+          medium: "video",
+          title: current.title,
+          client: "Aurora",
+          status: "in_review",
+          version: 2,
+          artifactId: current.id,
+          cover: null,
+          earlierFiles: [{ id: previous.id, version: 1 }],
+          agent: null,
+          channelId: ENG_ID,
+          threadId: null,
+          openNotes: 0,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+    }),
+  };
+  await renderApp(`/org/${ORG_ID}/drive`, { api });
+  const history = (await screen().findByText("1 versão anterior")).closest("details");
+  expect(history).toBeTruthy();
+  expect(screen().queryByText(previous.title)).toBeNull();
+  expect(screen().getAllByText(current.title)).toHaveLength(2);
+  const summary = history?.querySelector("summary") ?? null;
+  summary?.focus();
+  expect(document.activeElement).toBe(summary);
+  if (history && summary) {
+    history.open = true;
+    await click(within(history).getByRole("button", { name: "Versão 1" }));
+  }
+  await settle(8);
+  expect(screen().getByRole("dialog", { name: previous.title })).toBeTruthy();
+  expect(get).not.toHaveBeenCalled();
+});
 
 const saved: { url: string; name: string }[] = [];
 const copied: string[] = [];
@@ -485,7 +543,7 @@ describe("Drive", () => {
 
   test("lists everything, newest update first; search and Tipo narrow it", async () => {
     await goDrive();
-    expect(screen().getByRole("heading", { level: 1, name: "Drive" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1, name: "Arquivos" })).toBeTruthy();
     // Grid by default, grouped by date.
     expect(document.querySelector(".drive-grid")).not.toBeNull();
     expect(names()).toEqual([
@@ -826,7 +884,12 @@ describe("Drive", () => {
   test("folders: make one, move a file into it, open it by its tile and go back by the path; search looks in all", async () => {
     const { state } = await goDrive();
     const files = () => names().filter((n) => !n?.startsWith("Aurora"));
-    await click(screen().getByRole("button", { name: "Nova pasta" }));
+    expect(screen().queryByRole("button", { name: "Nova pasta" })).toBeNull();
+    await act(async () => fireEvent.keyDown(screen().getByRole("button", { name: "Novo" }), { key: "Enter" }));
+    await settle(3);
+    const make = screen().getByRole("menuitem", { name: "Nova pasta" });
+    expect(screen().getAllByRole("menuitem")[0]).toBe(make);
+    await click(make);
     const made = screen().getByRole("dialog", { name: "Nova pasta" });
     await type(within(made).getByRole("textbox", { name: "Nome" }), "Aurora");
     await click(within(made).getByRole("button", { name: "Criar" }));
@@ -1043,7 +1106,7 @@ describe("deleting a file", () => {
   test("a chat card for a deleted file is a quiet 'Arquivo removido'", async () => {
     const { ArtifactCard } = await import("@/components/artifacts/ArtifactCard");
     expect(ArtifactCard).toBeTruthy();
-    const { artifactRefs } = await import("@dougbot/client/lib/artifacts");
+    const { artifactRefs } = await import("@talos/client/lib/artifacts");
     expect(artifactRefs({ artifacts: [{ id: "x", deleted: true, title: "Relatório" }] })).toEqual([
       { id: "x", deleted: true, title: "Relatório" },
     ]);

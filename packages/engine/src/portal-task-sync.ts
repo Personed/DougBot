@@ -1,4 +1,4 @@
-import type { PortalStatus } from "@dougbot/adapters";
+import type { PortalStatus } from "@talos/adapters";
 import type { PortalColumn } from "./approval-portal";
 import type { CardReviewStatus } from "./approval-portal-reviews";
 import type { IssueStatus } from "./issues";

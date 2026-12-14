@@ -62,7 +62,7 @@ test("markdown becomes a Word document: headings, inline styles, links, lists, q
   expect(doc).toContain("Relatório &amp; resumo");
   expect(doc).toContain('<w:b/></w:rPr><w:t xml:space="preserve">negrito</w:t>');
   expect(doc).toContain('<w:i/></w:rPr><w:t xml:space="preserve">itálico</w:t>');
-  expect(doc).toContain('w:ascii="Martian Mono"');
+  expect(doc).toContain('w:ascii="JetBrains Mono"');
   expect(doc).toContain('<w:hyperlink r:id="rLink1">');
   expect(p["word/_rels/document.xml.rels"]).toContain('Target="https://agentes.chat" TargetMode="External"');
   expect(doc).toContain('<w:numId w:val="1"/>'); // bullets
@@ -74,7 +74,7 @@ test("markdown becomes a Word document: headings, inline styles, links, lists, q
   expect(doc).toContain("<w:tbl>");
   expect(doc).toContain("<w:tblHeader/>");
   expect(doc).toContain('<w:bottom w:val="single" w:sz="6"');
-  expect(p["word/styles.xml"]).toContain('w:ascii="Onest"');
+  expect(p["word/styles.xml"]).toContain('w:ascii="Geist"');
   expect(p["docProps/core.xml"]).toContain("<dc:title>Março</dc:title>");
 });
 

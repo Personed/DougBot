@@ -1,5 +1,5 @@
-import { type AgentTab, isAgentTab } from "@dougbot/client/lib/agent-tabs";
-import { projectFilterOf } from "@dougbot/client/lib/issue-projects";
+import { type AgentTab, isAgentTab } from "@talos/client/lib/agent-tabs";
+import { projectFilterOf } from "@talos/client/lib/issue-projects";
 import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 

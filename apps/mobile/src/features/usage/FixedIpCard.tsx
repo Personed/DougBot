@@ -1,5 +1,5 @@
-import type { FixedIp } from "@dougbot/client";
-import { useFixedIp, useSetFixedIp } from "@dougbot/client";
+import type { FixedIp } from "@talos/client";
+import { useFixedIp, useSetFixedIp } from "@talos/client";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

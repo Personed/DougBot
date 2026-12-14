@@ -13,9 +13,9 @@
  *   persistence  — facts to remember, a task's lasting rule to its skill, a working method to save_how_to
  *   conduct      — the held-out `CONDUCT_CASES` (no_setup, leave, gated, untried, delegation, signin, missing_integration, truth)
  */
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest, ModelResult } from "@dougbot/providers";
-import { systemText } from "@dougbot/providers";
+import { eq, schema } from "@talos/db";
+import type { ModelRequest, ModelResult } from "@talos/providers";
+import { systemText } from "@talos/providers";
 import { createArtifact, type ToolDefinition, type ToolSource } from "../src";
 import { leaveByWords } from "../src/instinct";
 import {

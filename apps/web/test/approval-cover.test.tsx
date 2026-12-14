@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { decisionOutcome } from "@dougbot/client/lib/approval-words";
-import { resources } from "@dougbot/i18n";
+import { decisionOutcome } from "@talos/client/lib/approval-words";
+import { resources } from "@talos/i18n";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import i18next from "i18next";
 import { createFakeApi, type FakeState, LODI_ID, ORG_ID, seedState, withRightHand } from "./fake-api";

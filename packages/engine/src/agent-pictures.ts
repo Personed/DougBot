@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { AvatarGif, BlobStore, MediaGeneration, MediaModel, PubSub, ZimMedia } from "@dougbot/adapters";
-import { AVATAR_GIF_MAX_BYTES, AVATAR_GIF_UPLOAD_SECONDS, AvatarGifTooHeavy, ZimMediaError } from "@dougbot/adapters";
-import { and, type Database, desc, eq, inArray, ne, schema, sql } from "@dougbot/db";
+import type { AvatarGif, BlobStore, MediaGeneration, MediaModel, PubSub, ZimMedia } from "/adapters";
+import { AVATAR_GIF_MAX_BYTES, AVATAR_GIF_UPLOAD_SECONDS, AvatarGifTooHeavy, ZimMediaError } from "/adapters";
+import { and, type Database, desc, eq, inArray, ne, schema, sql } from "/db";
 import {
   agentPhotoKey,
   agentPhotoUrl,

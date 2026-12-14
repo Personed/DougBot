@@ -1,5 +1,5 @@
-import type { DougFaceName } from "@dougbot/ui/motion/doug-face";
 import { Canvas, Circle, Fill, Shader } from "@shopify/react-native-skia";
+import type { DougFaceName } from "@talos/ui/motion/doug-face";
 import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { Dimensions, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
@@ -193,7 +193,7 @@ export function StageBlock() {
   });
   const rippleOp = useDerivedValue(() => shockwaveEnvelope(stage.stepRipple.value).opacity * 0.78);
   const rippleW = useDerivedValue(() => shockwaveEnvelope(stage.stepRipple.value).width);
-  const rippleColor = moodFace(request?.mood ?? "idle") === "surprised" ? "#FB7185" : "#9CFA05";
+  const rippleColor = moodFace(request?.mood ?? "idle") === "surprised" ? "#FB7185" : "#D97706";
   const logoStyle = useAnimatedStyle(() => {
     const frame = logoFrame(stage.edge.value - stage.lift.value, height, top, stage.max.value);
     return {
@@ -229,7 +229,7 @@ export function StageBlock() {
             <View
               style={[
                 styles.glowFallback,
-                { backgroundColor: scheme === "dark" ? "rgba(156,250,5,0.14)" : "rgba(156,250,5,0.12)" },
+                { backgroundColor: scheme === "dark" ? "rgba(217,119,6,0.14)" : "rgba(217,119,6,0.12)" },
               ]}
             />
           )}

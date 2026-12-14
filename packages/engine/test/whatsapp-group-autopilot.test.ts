@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   answerWhatsAppChat,
   checkOutboundPolicy,
@@ -74,7 +73,7 @@ async function number(extra: Partial<WhatsAppAgentDeps> = {}) {
     gateway,
     keyWrappers: [f.keyWrapper],
     pubsub: f.pubsub,
-    hookBase: "http://dougbot:3000",
+    hookBase: "http://talos:3000",
     models: f.gateway,
     machines: null,
     sleep: async () => {},
@@ -83,7 +82,7 @@ async function number(extra: Partial<WhatsAppAgentDeps> = {}) {
     ...extra,
   };
   const account = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "Comercial" });
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+  const secret = gateway.last("connect")?.token as string;
   const post = (payload: unknown) => handleWhatsAppEvent(deps, secret, payload);
   await post({
     event: "Connected",

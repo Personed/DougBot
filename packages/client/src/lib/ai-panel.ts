@@ -1,5 +1,5 @@
-import type { ModelTier } from "@dougbot/providers";
-import { planState } from "@dougbot/ui/plan-state";
+import type { ModelTier } from "@talos/providers";
+import { planState } from "@talos/ui/plan-state";
 import type { TFunction } from "i18next";
 import type { AgentBrain, AiAccounts, MachineAccount, Model, PlanUsage, PlanWindow } from "../api/types";
 import { breakableEmail } from "./ai-accounts";

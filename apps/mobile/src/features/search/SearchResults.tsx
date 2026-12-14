@@ -1,7 +1,7 @@
-import { useChannels, useDms, useSearch } from "@dougbot/client";
-import { previewBody, searchHitText } from "@dougbot/client/lib/message-body";
-import { makesAgents } from "@dougbot/client/lib/permissions";
-import { searchTerms } from "@dougbot/client/lib/search-filters";
+import { useChannels, useDms, useSearch } from "@talos/client";
+import { previewBody, searchHitText } from "@talos/client/lib/message-body";
+import { makesAgents } from "@talos/client/lib/permissions";
+import { searchTerms } from "@talos/client/lib/search-filters";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

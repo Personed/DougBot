@@ -1,4 +1,4 @@
-import { useLiveVoice } from "@dougbot/client";
+import { useLiveVoice } from "@talos/client";
 import { useTranslation } from "react-i18next";
 import { Alert } from "react-native";
 import { useCallAction } from "../call/CallButton";

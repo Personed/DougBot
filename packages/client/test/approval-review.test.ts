@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
+import { resources } from "@talos/i18n";
 import i18next, { type TFunction } from "i18next";
 import type { ApprovalEmail, RunStep } from "../src/index";
 import { approvalEndedAt } from "../src/lib/approval-kind";
@@ -14,7 +14,7 @@ import {
   stepsAround,
   whereOnCard,
 } from "../src/lib/approval-review";
-import { approvalDoing, approvalTitle } from "../src/lib/approval-words";
+import { approvalDoing, approvalTitle, publicationFacts } from "../src/lib/approval-words";
 import { siteName } from "../src/lib/sites";
 
 const email: ApprovalEmail = {
@@ -48,6 +48,18 @@ describe("the text a request will publish", () => {
 
   test("an email shows as the email, never as its text", () => {
     expect(approvalText({ params: { body: "Thanks!" }, email })).toBeNull();
+  });
+});
+
+describe("a request's publication schedule", () => {
+  test("shows the local date, time and zone while retaining the submitted timestamp", () => {
+    const publish_at = "2026-12-13T01:00:00Z";
+    const request = { params: { account: "  @cafeaurora  ", publish_at } };
+    const local = publicationFacts(request, "pt-BR", "America/Sao_Paulo");
+    const utc = publicationFacts(request, "pt-BR", "UTC");
+    expect(local.line).toMatch(/@cafeaurora.*12 de dez\..*22:00.*(BRT|GMT-3)/);
+    expect(utc.when).toMatch(/13 de dez\..*01:00/);
+    expect(local.original).toBe(publish_at);
   });
 });
 

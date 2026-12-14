@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import { dougAgents, dougTemplateView, useDougTeam } from "../src";
 import { agentInstructions, skillBodyOf } from "../src/doug-team/protected";
 import { dougTeamTextsLoaded, setDougTeamTexts } from "../src/doug-team/texts";

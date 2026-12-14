@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
-import { modelProvider } from "@dougbot/providers";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, eq, inArray, schema } from "@talos/db";
+import { modelProvider } from "@talos/providers";
 import { getAgent } from "./agents";
 import { managesAgent } from "./audience";
 import { recordAudit } from "./audit";
@@ -10,11 +10,12 @@ import { mayStopRun, runRequester } from "./cancel";
 import { deliverNotice, publishDelivery } from "./delivery";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent } from "./events";
-import { continuedTranscript, type Transcript } from "./executor";
+import type { Transcript } from "./executor";
 import { assertRunRetryAllowed, type ModelGateway } from "./gateway";
 import { requireActiveMembership } from "./organizations";
 import { enqueue } from "./outbox";
 import { ACTIVE_RUN_STATUSES } from "./run-inbox";
+import { continuedTranscript } from "./run-transcript";
 import { replyThreadOf } from "./runs";
 
 const { agentRuns, agents, messages, channels, users, machineAccounts } = schema;

@@ -1,4 +1,4 @@
-import { mayAsk } from "@dougbot/client/lib/audience";
+import { mayAsk } from "/client/lib/audience";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

@@ -1,4 +1,4 @@
-import type { AgentStatusKind, AiLimit } from "@dougbot/client";
+import type { AgentStatusKind, AiLimit } from "@talos/client";
 import type { AppHref } from "../links/logic";
 import type { AgentRowState } from "./now";
 

@@ -6,7 +6,7 @@ import {
   HANDOFF_PROTOCOL,
   MACHINE_PROTOCOL_VERSION,
   type WireBrainEvent,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { BrainManager, type BrainManagerOptions, type BrainTurnContext } from "../../runner/brain";
 import {
   type CodexBrainEvent,

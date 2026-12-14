@@ -1,7 +1,7 @@
-import { type AppNotification, type InstallableCli, useCliInstall, useNotificationAction } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { firstName } from "@dougbot/client/lib/format";
-import { cliInstallFailure, computerKind, installableCli } from "@dougbot/client/lib/machines";
+import { type AppNotification, type InstallableCli, useCliInstall, useNotificationAction } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { firstName } from "@talos/client/lib/format";
+import { cliInstallFailure, computerKind, installableCli } from "@talos/client/lib/machines";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

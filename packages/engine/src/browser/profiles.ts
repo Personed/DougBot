@@ -1,5 +1,5 @@
-import { ACCESS_ALLOW_PROTOCOL, type AgentScope, BROWSER_PROFILE_PROTOCOL, type PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNull, notInArray, schema, sql } from "@dougbot/db";
+import { ACCESS_ALLOW_PROTOCOL, type AgentScope, BROWSER_PROFILE_PROTOCOL, type PubSub } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, notInArray, schema, sql } from "@talos/db";
 import { managesAgent, REACH_COLUMNS } from "../audience";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
@@ -577,18 +577,16 @@ export async function takeProfileTurn(
     )
     .returning({ name: p.name, machineId: p.machineId, fresh: sql<boolean>`${p.heldSince} = now()` });
   if (row) {
-    const [run] = await db
-      .update(agentRuns)
-      .set({ browserProfileTurnAt: sql`now()` })
-      .where(eq(agentRuns.id, runId))
-      .returning({
-        before: sql<Date | null>`(select r.browser_profile_turn_at from ${agentRuns} r where r.id = ${runId})`,
-      });
-    const fresh = row.fresh === true;
+    const [priorRun] = await db
+      .select({ before: agentRuns.browserProfileTurnAt })
+      .from(agentRuns)
+      .where(eq(agentRuns.id, runId));
+    await db.update(agentRuns).set({ browserProfileTurnAt: sql`now()` }).where(eq(agentRuns.id, runId));
+    const fresh = row.fresh === true || (row.fresh as unknown) === 1;
     return {
       ok: true,
       fresh,
-      lost: fresh && Boolean(run?.before),
+      lost: fresh && Boolean(priorRun?.before),
       profile: { id: profileId, name: row.name, machineId: row.machineId },
     };
   }

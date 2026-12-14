@@ -1,5 +1,5 @@
-import type { MarketplaceBotView } from "@dougbot/client";
-import { useImportMarketplaceBot, usePublishMarketplaceVersion, useSyncMarketplaceAgent } from "@dougbot/client";
+import type { MarketplaceBotView } from "@talos/client";
+import { useImportMarketplaceBot, usePublishMarketplaceVersion, useSyncMarketplaceAgent } from "@talos/client";
 import {
   Alert,
   Button,
@@ -16,7 +16,7 @@ import {
   List,
   TabPanel,
   Tabs,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

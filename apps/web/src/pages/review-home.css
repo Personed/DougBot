@@ -263,7 +263,7 @@ html:not([data-pointer]) .rh-tl__bar:focus-visible {
   background: color-mix(in srgb, var(--vd-ink) 10%, transparent);
 }
 .rh-tl__done {
-  background: linear-gradient(90deg, #e2ff8f, #9cfa05);
+  background: linear-gradient(90deg, #fbbf24, #d97706);
 }
 .rh-tl__pins {
   position: absolute;
@@ -366,14 +366,14 @@ html:not([data-pointer]) .rh-tl__bar:focus-visible {
   line-height: 18px;
   font-variant-numeric: tabular-nums;
   color: var(--vd-accent);
-  background: color-mix(in srgb, #9cfa05 10%, transparent);
+  background: color-mix(in srgb, #d97706 10%, transparent);
   white-space: nowrap;
 }
 button.rh-tc {
   cursor: pointer;
 }
 [data-theme="light"] .rh-tc {
-  background: color-mix(in srgb, #9cfa05 20%, transparent);
+  background: color-mix(in srgb, #d97706 20%, transparent);
 }
 .rh-tc--whole {
   color: var(--vd-ink-2);
@@ -622,10 +622,10 @@ button.rh-tc {
     z-index: -1;
     inset: 11px 0;
     border-radius: 7px;
-    background: color-mix(in srgb, #9cfa05 10%, transparent);
+    background: color-mix(in srgb, #d97706 10%, transparent);
   }
   [data-theme="light"] button.rh-tc::before {
-    background: color-mix(in srgb, #9cfa05 20%, transparent);
+    background: color-mix(in srgb, #d97706 20%, transparent);
   }
   /* The title link's box reaches 12 px above and under its line (44 px for one line, more for two), its words where
      they were: a layer that only takes the press, so a title on two lines never runs into the line under it. */

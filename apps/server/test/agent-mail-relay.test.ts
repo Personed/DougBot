@@ -8,9 +8,9 @@ import {
   type MailAdapters,
   type MailConnector,
   signAgentMail,
-} from "@dougbot/adapters";
-import { agentMailModeOf, agentMailRelayServing } from "@dougbot/config";
-import { and, eq, isNull, schema } from "@dougbot/db";
+} from "/adapters";
+import { agentMailModeOf, agentMailRelayServing } from "/config";
+import { and, eq, isNull, schema } from "/db";
 import {
   AGENT_MAIL_RELAY_MAX_WORKSPACES,
   agentMailPartTaken,
@@ -22,7 +22,7 @@ import {
   forgetUnusedAgentMailRelayInstallations,
   purgeExpiredRelayInbox,
   setAgentMailRelayInstallationBlocked,
-} from "@dougbot/engine";
+} from "/engine";
 import { type Browser, browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**

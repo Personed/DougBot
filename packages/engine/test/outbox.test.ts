@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { countQueries, type Database, eq, inArray, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { countQueries, type Database, eq, inArray, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   APP_JOB_KINDS,
   claimJobs,

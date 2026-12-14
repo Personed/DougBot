@@ -1,5 +1,5 @@
-import { type BlobStore, type MailAdapters, type PubSub, type RateLimiter, verifyAgentMail } from "@dougbot/adapters";
-import { and, type Database, eq, gt, inArray, isNotNull, isNull, lt, lte, or, schema, sql } from "@dougbot/db";
+import { type BlobStore, type MailAdapters, type PubSub, type RateLimiter, verifyAgentMail } from "/adapters";
+import { and, type Database, eq, gt, inArray, isNotNull, isNull, lt, lte, or, schema, sql } from "/db";
 import { randomToken, safeEqual, sha256 } from "../crypto";
 import { ConflictError, ForbiddenError, isUniqueViolation, NotFoundError, ValidationError } from "../errors";
 import {

@@ -85,31 +85,31 @@
       "settings": "Einstellungen öffnen"
     },
     "qr": {
-      "title": "Nutzt du DougBot schon am Computer?",
+      "title": "Nutzt du TALOS schon am Computer?",
       "scan": "QR-Code scannen",
       "where": "Am Computer: dein Foto › {{settings}} › {{pair}}",
       "email": "Mit E-Mail anmelden"
     },
     "where": {
-      "title": "Hallo. Wo ist dein DougBot?",
+      "title": "Hallo. Wo ist dein TALOS?",
       "lead": "Du kannst das später ändern.",
       "own": "Mein Server",
       "ownText": "Der deiner Firma oder einer, den du installiert hast.",
       "tagline": "Wo Menschen und KI-Agenten zusammenarbeiten.",
       "ownContinue": "Weiter auf {{host}}",
       "ownOther": "Anderer Server",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "Nur mit Einladung.",
-      "cloudSignIn": "Bei DougBot Cloud anmelden",
+      "cloudSignIn": "Bei TALOS Cloud anmelden",
       "neither": "Keins von beiden?",
-      "cloudFor": "Für Eingeladene und Firmen, die das DougBot-Team eingerichtet hat.",
-      "cloudOnly": "Wenn das DougBot-Team deine Firma nicht eingerichtet hat und du nicht eingeladen wurdest, funktioniert deine E-Mail hier nicht.",
+      "cloudFor": "Für Eingeladene und Firmen, die das TALOS-Team eingerichtet hat.",
+      "cloudOnly": "Wenn das TALOS-Team deine Firma nicht eingerichtet hat und du nicht eingeladen wurdest, funktioniert deine E-Mail hier nicht.",
       "findQr": "Wo ist der QR-Code?"
     }
   },
   "org": {
     "noneTitle": "Du bist noch in keinem Workspace",
-    "noneSubtitle": "Bitte jemanden aus deinem Team um eine Einladung oder betreibe DougBot auf einem eigenen Server.",
+    "noneSubtitle": "Bitte jemanden aus deinem Team um eine Einladung oder betreibe TALOS auf einem eigenen Server.",
     "openSite": "Website öffnen",
     "signOut": "Abmelden"
   },

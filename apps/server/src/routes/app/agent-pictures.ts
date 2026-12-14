@@ -1,4 +1,4 @@
-import { createFfmpegAvatarGif, ZimMediaError } from "@dougbot/adapters";
+import { createFfmpegAvatarGif, ZimMediaError } from "/adapters";
 import {
   type AgentPictureDeps,
   agentPictureStudio,
@@ -10,7 +10,7 @@ import {
   setAgentMoodFile,
   startAgentMoods,
   startAgentPortrait,
-} from "@dougbot/engine";
+} from "/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";

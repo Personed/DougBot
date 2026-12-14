@@ -4,6 +4,6 @@
     "NSCameraUsageDescription": "Sohbetlerin için, ajanlarının ve kendi fotoğrafın için fotoğraf çekmek ve QR kodlarını taramak için.",
     "NSPhotoLibraryAddUsageDescription": "Sohbetlerinizdeki resimleri Fotoğraflar'a kaydetmek için.",
     "NSMicrophoneUsageDescription": "Sesli mesaj kaydetmek ve sesli aramalarda konuşmak için.",
-    "NSLocalNetworkUsageDescription": "Ev veya ofis ağınızdaki kendi DougBot sunucunuza bağlanmak için."
+    "NSLocalNetworkUsageDescription": "Ev veya ofis ağınızdaki kendi TALOS sunucunuza bağlanmak için."
   }
 }

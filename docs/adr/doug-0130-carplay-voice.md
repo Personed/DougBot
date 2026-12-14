@@ -19,7 +19,7 @@ call already does; the car needs its own screen, under Apple's rules. Read for t
 | The audio session is held only while voice is in use | voice-based conversational, 2; Audio handling | nothing on connecting; ended on leaving the screen, on silence (60 s, 3 min while the agent works), on End |
 | No text or images in response to queries | voice-based conversational, 3 | the screen has the agent's name, one of five states and notices; captions never leave the call |
 | Recording only together with the voice control template | Audio handling, Recording | `showVoice` is up before the microphone; the list of agents ends the conversation before it opens |
-| Never tell people to pick up or manipulate the iPhone, a condition may be told | all apps, 2 | notices state the condition ("DougBot is signed out"); a test reads them |
+| Never tell people to pick up or manipulate the iPhone, a condition may be told | all apps, 2 | notices state the condition ("TALOS is signed out"); a test reads them |
 | All flows work without the iPhone | all apps, 3 | no permission is asked for in the car: without the microphone it says so |
 | Message content is never on the screen | all apps, 6 | same as above |
 | Depth of three templates | Templates | voice (root) and the list: two |
@@ -35,7 +35,7 @@ nor the phone, and the voice is told to say so. "Multiple CarPlay entitlements m
 
 ### 1. The switch
 
-`DOUGBOT_CARPLAY=1` when the config is read adds `plugins/with-carplay.js`; without it nothing of CarPlay is in the
+`TALOS_CARPLAY=1` when the config is read adds `plugins/with-carplay.js`; without it nothing of CarPlay is in the
 build: no entitlement, no scene, no Swift, no strings. The Swift goes in the app's own target, copied by the plugin: an
 Expo module in `modules/` or a pod would be in every build. JavaScript finds the native side by `NativeModules.DougCar`
 (`features/carplay/boot.ts`), absent in any other build. It stays off in every workflow: with it on, a build for a
@@ -98,7 +98,7 @@ no button, no API call, and the voice is told never to take a spoken yes. Decisi
 - Voice on the phone is GPT-Live: a workspace on the house voice with no GPT-Live key is told voice is not available.
 - An agent of another account of the phone is not offered in the car.
 - The answer to work that takes longer than the conversation stays in the chat.
-- A DougBot that is first of all a chat for teams may be asked by Apple how the car's app is "primarily" a voice
+- A TALOS that is first of all a chat for teams may be asked by Apple how the car's app is "primarily" a voice
   assistant (guide, all apps, 1). The request (docs/stores/carplay-request.en.md) answers that.
 - CarPlay draws an X of its own at the voice screen's corner once it has bar buttons. What a press on it does was not
   seen in the simulator; check it on a real car before a release.

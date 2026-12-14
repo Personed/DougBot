@@ -1,4 +1,4 @@
-import { cx } from "@dougbot/ui";
+import { cx } from "@talos/ui";
 import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";

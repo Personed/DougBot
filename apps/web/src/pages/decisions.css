@@ -31,7 +31,7 @@
 .dc-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-height: 30px;
   padding: 0 13px;
   border: 0;
@@ -51,9 +51,9 @@
   color: var(--vd-ink);
 }
 .dc-chip[aria-pressed="true"] {
-  background: var(--vd-green);
-  box-shadow: var(--vd-green-shadow);
-  color: var(--vd-on-green);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--ink);
   font-weight: 600;
 }
 html:not([data-pointer]) .dc-chip:focus-visible {
@@ -200,10 +200,6 @@ html:not([data-pointer]) .dc-row__main:focus-visible {
 .dc-row__title {
   grid-column: 2;
   grid-row: 1;
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   margin-block-start: calc(var(--cap-top) - 9.45px);
   color: var(--vd-ink);
   font-size: 14px;
@@ -222,11 +218,9 @@ html:not([data-pointer]) .dc-row__main:focus-visible {
 .dc-row__meta {
   grid-column: 1 / -1;
   grid-row: 2;
-  overflow: hidden;
   color: var(--vd-ink-2);
   font-size: 12.5px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .dc-row__act {
   display: flex;
@@ -343,7 +337,9 @@ html:not([data-pointer]) .dc-row__main:focus-visible {
   /* Then who · where · when on one line, cut at its end: a row stays about the mock's 80 px, so "Ideias do time"
      comes on the first screen. */
   .dc-row__meta {
+    overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .dc-row :is(.dc-row__act .ac-btn, .ac-btn.dc-row__act) {
     height: 44px;

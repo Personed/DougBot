@@ -1,7 +1,7 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { type PhonePairing, pairAddress, type RunnerPhone } from "@dougbot/adapters/machine-protocol";
+import { type PhonePairing, pairAddress, type RunnerPhone } from "@talos/adapters/machine-protocol";
 import {
   adbStateOf,
   androidKind,

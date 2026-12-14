@@ -100,13 +100,13 @@
   overflow: visible;
 }
 .db-stage__glow {
-  fill: #9cfa05;
+  fill: #d97706;
 }
 .db-stage__floor {
-  fill: #9cfa05;
+  fill: #d97706;
 }
 [data-theme="light"] .db-stage__floor {
-  fill: #5e9603;
+  fill: #92400e;
 }
 
 /* The Doug's small scenes (DougScenes, motion/doug-scenes.ts; docs/adr/doug-0060-animations.md, addendum 2026-11-30):
@@ -119,36 +119,36 @@
 }
 .db-scene__z,
 .db-scene__ask {
-  fill: #9cfa05;
-  font-family: var(--db-f-titulo, "Manrope Variable", sans-serif);
+  fill: #d97706;
+  font-family: var(--db-f-titulo, "Space Grotesk Variable", "Space Grotesk", sans-serif);
   font-weight: 800;
 }
 [data-theme="light"] :is(.db-scene__z, .db-scene__ask) {
-  fill: #5e9603;
+  fill: #92400e;
 }
 .db-scene__bit {
-  fill: #9cfa05;
+  fill: #d97706;
 }
 .db-scene__bit--light {
-  fill: #e2ff98;
+  fill: #fbbf24;
 }
 .db-scene__their-tile {
   fill: var(--their-color, #7c5cff);
 }
 .db-scene__initial {
   fill: #fff;
-  font-family: var(--db-f-titulo, "Manrope Variable", sans-serif);
+  font-family: var(--db-f-titulo, "Space Grotesk Variable", "Space Grotesk", sans-serif);
   font-weight: 800;
 }
 .db-scene__cable {
-  stroke: #9cfa05;
+  stroke: #d97706;
 }
 .db-scene__lens {
   fill: rgba(255, 255, 255, 0.08);
-  stroke: #9cfa05;
+  stroke: #d97706;
 }
 [data-theme="light"] :is(.db-scene__cable, .db-scene__lens) {
-  stroke: #5e9603;
+  stroke: #92400e;
 }
 
 /* A message sent (Composer, docs/adr/doug-0060-animations.md): the send button pops where it is, 1 → 1.12 → 1 in about
@@ -165,7 +165,7 @@
   inset: -10px;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(156, 250, 5, 0.55), rgba(156, 250, 5, 0));
+  background: radial-gradient(closest-side, rgba(217, 119, 6, 0.55), rgba(217, 119, 6, 0));
   opacity: 0;
   pointer-events: none;
 }

@@ -1,6 +1,6 @@
-import type { PublicMarketplaceCard } from "@dougbot/client";
-import { useMe, usePublicMarketplace } from "@dougbot/client";
-import { AGENT_GRADIENTS, Icon } from "@dougbot/ui";
+import type { PublicMarketplaceCard } from "/client";
+import { useMe, usePublicMarketplace } from "/client";
+import { AGENT_GRADIENTS, Icon } from "/ui";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";

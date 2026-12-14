@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { CLAUDE_AUTH_PROTOCOL } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { CLAUDE_AUTH_PROTOCOL } from "@talos/adapters";
+import { schema } from "@talos/db";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
 import { createTestServer, type TestServer } from "./harness";

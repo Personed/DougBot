@@ -1,4 +1,4 @@
-import { type Dashboard, useDashboard, useUpdateDashboard } from "@dougbot/client";
+import { type Dashboard, useDashboard, useUpdateDashboard } from "@talos/client";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";

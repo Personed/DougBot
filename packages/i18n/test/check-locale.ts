@@ -1,7 +1,7 @@
 /**
  * One language's strings checked against English, the source (ADR 0122): the same keys, every plural form the
  * language needs, the same placeholders, tags and `code`, nothing empty, nothing left in English, the glossary's names kept,
- * no semicolons. Shared by every surface's test (`@dougbot/i18n/testing`) and by `bun run i18n:apply`.
+ * no semicolons. Shared by every surface's test (`@talos/i18n/testing`) and by `bun run i18n:apply`.
  */
 import glossary from "../glossary.json";
 import { type AppLocale, localeInfo } from "../src/locale";

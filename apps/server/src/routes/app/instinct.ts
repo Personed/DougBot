@@ -1,5 +1,6 @@
-import { getInstinctMode, PURCHASE_LIMIT_MAX_CENTS, setInstinctMode } from "@dougbot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
+import { getInstinctMode, setInstinctMode } from "@talos/engine/instinct";
+import { PURCHASE_LIMIT_MAX_CENTS } from "@talos/engine/purchases";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Agents"];

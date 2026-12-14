@@ -7,7 +7,7 @@ const go = async (path: string, acceptLanguage?: string) => {
   return [res.status, res.headers.get("location")];
 };
 
-// DougBot: the help pages are this server's own docs (`/docs/<page>` of its app, in the reader's language).
+// TALOS: the help pages are this server's own docs (`/docs/<page>` of its app, in the reader's language).
 describe("the old help pages", () => {
   test("move for good to this server's docs, whatever the language asked", async () => {
     expect(await go("/help/memory?lang=en")).toEqual([301, "/docs/memory"]);

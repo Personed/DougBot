@@ -1,5 +1,5 @@
-import { useSetChatPrefs } from "@dougbot/client";
-import type { ChatPrefs } from "@dougbot/client/lib/chat-look";
+import { useSetChatPrefs } from "@talos/client";
+import type { ChatPrefs } from "@talos/client/lib/chat-look";
 import { useCallback, useEffect, useState } from "react";
 import { readValue, STORED, writeValue } from "@/lib/storage";
 import { useOrg } from "@/providers/org";

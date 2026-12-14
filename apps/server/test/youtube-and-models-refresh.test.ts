@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { forgetYouTube } from "@dougbot/engine";
-import { CODING_PLANS, learnPlanModels } from "@dougbot/providers/plans";
+import { forgetYouTube } from "@talos/engine";
+import { CODING_PLANS, learnPlanModels } from "@talos/providers/plans";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

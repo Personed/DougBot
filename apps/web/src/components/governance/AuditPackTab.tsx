@@ -1,4 +1,4 @@
-import { useApi } from "@dougbot/client";
+import { useApi } from "@talos/client";
 import {
   defaultEvidencePeriod,
   type EvidencePeriod,
@@ -6,8 +6,8 @@ import {
   evidencePackName,
   evidencePeriodProblem,
   useAuditEvidence,
-} from "@dougbot/client/lib/audit-evidence";
-import { Button, Card, CardHeader, DatePicker, Field, GroupHeading, SettingNote } from "@dougbot/ui";
+} from "@talos/client/lib/audit-evidence";
+import { Button, Card, CardHeader, DatePicker, Field, GroupHeading, SettingNote } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fileSaver } from "@/components/artifacts/fileSaver";

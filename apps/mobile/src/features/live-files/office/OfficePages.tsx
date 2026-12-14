@@ -1,6 +1,6 @@
-import { type ArtifactDetail, isLiveFileKind, useOfficePreview, useOpenAs } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import type { DeckData } from "@dougbot/live/office";
+import { type ArtifactDetail, isLiveFileKind, useOfficePreview, useOpenAs } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import type { DeckData } from "@talos/live/office";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";

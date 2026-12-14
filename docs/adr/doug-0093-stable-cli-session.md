@@ -120,7 +120,7 @@ accounts continue to act only for plan usage limits and provider errors.
 
 ## Addendum 2026-12-03: flagship quality defaults for computer brains
 
-Running Claude Code through DougBot with `brainModel === "auto"` + `brainEffort === "auto"` previously pinned `sonnet` + `medium`, while explicit fixed flagship choices (e.g., selecting Fable 5.2 after `auto`) defaulted effort to `medium`. Together those caused visible reasoning and craftsmanship shortfalls relative to a direct Claude Code session.
+Running Claude Code through TALOS with `brainModel === "auto"` + `brainEffort === "auto"` previously pinned `sonnet` + `medium`, while explicit fixed flagship choices (e.g., selecting Fable 5.2 after `auto`) defaulted effort to `medium`. Together those caused visible reasoning and craftsmanship shortfalls relative to a direct Claude Code session.
 
 - **Automático parity default**: `PINNED_PLAN_CHOICE` now uses tier `large` and effort `high`, and `pinnedPlanModel("claude_code")` returns `"opus"` (matching direct flagship quality while preserving per-agent prompt cache stability).
 - **Fixed Claude Code effort default**: `fixedModelDefaultEffort("claude_code")` returns `"high"` when transitioning from `"auto"` effort to a fixed model in `modelInput()` and `BrainDialog` (`saveModel`), instead of falling back to `"medium"`. Other providers keep `"medium"`.

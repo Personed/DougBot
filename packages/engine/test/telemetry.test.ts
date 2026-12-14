@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, MACHINE_STATS_PROTOCOL } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, MACHINE_STATS_PROTOCOL } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   buildTelemetryReport,
   createMachineHub,
@@ -385,11 +385,11 @@ test("the instance id is made once and kept; the switch and the Cloud decide wha
   expect(isAgentesCloud("https://www.agentes.chat")).toBe(true);
   expect(isAgentesCloud("https://agentes.chat.example.com")).toBe(false);
   expect(isAgentesCloud("https://notagentes.chat")).toBe(false);
-  // DougBot's own Cloud is `dougbot.app` (the apps' `CLOUD_SERVER`), and it reads as one here too.
-  expect(isAgentesCloud("https://dougbot.app")).toBe(true);
-  expect(isAgentesCloud("https://painel.dougbot.app")).toBe(true);
-  expect(isAgentesCloud("https://dougbot.app.example.com")).toBe(false);
-  expect(isAgentesCloud("https://notdougbot.app")).toBe(false);
+  // TALOS's own Cloud is `talos.app` (the apps' `CLOUD_SERVER`), and it reads as one here too.
+  expect(isAgentesCloud("https://talos.app")).toBe(true);
+  expect(isAgentesCloud("https://painel.talos.app")).toBe(true);
+  expect(isAgentesCloud("https://talos.app.example.com")).toBe(false);
+  expect(isAgentesCloud("https://nottalos.app")).toBe(false);
 });
 
 test("the server's own computer is one machine, however many organizations it serves", async () => {

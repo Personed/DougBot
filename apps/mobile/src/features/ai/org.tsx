@@ -1,4 +1,4 @@
-import type { OrgSummary } from "@dougbot/client";
+import type { OrgSummary } from "@talos/client";
 import { createContext, type ReactNode, useContext } from "react";
 import { useOrgMaybe } from "@/providers/org";
 

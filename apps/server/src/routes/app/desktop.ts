@@ -1,12 +1,7 @@
-import {
-  agentHoldsFor,
-  desktopPicture,
-  desktopStatus,
-  SHARED_SEAT,
-  stopAgentHold,
-  TooManyError,
-} from "@dougbot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
+import { agentHoldsFor, desktopPicture, desktopStatus, stopAgentHold } from "@talos/engine/desktop";
+import { TooManyError } from "@talos/engine/errors";
+import { SHARED_SEAT } from "@talos/engine/right-hand-seats";
 import { BrowserHandoff, SEAT_NOTE, SeatQuery } from "./browser";
 import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

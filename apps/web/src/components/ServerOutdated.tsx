@@ -1,13 +1,13 @@
-import type { ServerUpdateNotice } from "@dougbot/client";
-import { hiddenKey, latestLabel, versionLabel } from "@dougbot/client/lib/server-outdated";
-import { Button, codeAndBold, Dialog, DialogBody, DialogFooter, GroupHeading, Icon } from "@dougbot/ui";
+import type { ServerUpdateNotice } from "@talos/client";
+import { hiddenKey, latestLabel, versionLabel } from "@talos/client/lib/server-outdated";
+import { Button, codeAndBold, Dialog, DialogBody, DialogFooter, GroupHeading, Icon } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { CommandBlock } from "./machine-bits";
 
 /**
- * A newer DougBot server is out (docs/adr/doug-0071-outdated-server-notice.md): a line on top of the work area for
+ * A newer TALOS server is out (docs/adr/doug-0071-outdated-server-notice.md): a line on top of the work area for
  * whoever owns or configures a workspace here, until the server is updated. "Como atualizar" opens the one command and
  * the guide. On a phone it is one line (the short words, the button beside them). Hidden, it stays hidden until the page loads again (in memory only, so it can't be hidden for good).
  */

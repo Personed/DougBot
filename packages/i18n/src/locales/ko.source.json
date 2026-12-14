@@ -108,7 +108,7 @@
     "value": "Later"
   },
   "common.appUpdateTitle": {
-    "value": "DougBot {{version}} is here"
+    "value": "TALOS {{version}} is here"
   },
   "common.appUpdateBody": {
     "value": "Updates in seconds and reopens right where you were."
@@ -123,7 +123,7 @@
     "value": "Downloading · {{size}} MB"
   },
   "common.appUpdateReopening": {
-    "value": "Reopening DougBot…"
+    "value": "Reopening TALOS…"
   },
   "common.appUpdateFailed": {
     "value": "The update didn't download. Check your internet and try again."
@@ -411,19 +411,19 @@
     "value": "I couldn't find this email here."
   },
   "auth.flow.closedLead": {
-    "value": "Ask someone who already uses DougBot with you for an invitation."
+    "value": "Ask someone who already uses TALOS with you for an invitation."
   },
   "auth.flow.closedOn": {
     "value": "I couldn't find this email on {{server}}."
   },
   "auth.flow.closedOnDevice": {
-    "value": "I couldn't find this email on the DougBot on this {{device}}."
+    "value": "I couldn't find this email on the TALOS on this {{device}}."
   },
   "auth.flow.closedOnLead": {
-    "value": "If your DougBot lives at another address, sign in there. If not, ask someone who already uses it with you for an invitation."
+    "value": "If your TALOS lives at another address, sign in there. If not, ask someone who already uses it with you for an invitation."
   },
   "auth.flow.otherServer": {
-    "value": "My DougBot is at another address"
+    "value": "My TALOS is at another address"
   },
   "auth.flow.fixEmail": {
     "value": "Fix the email"
@@ -432,10 +432,10 @@
     "value": "To sign in to your account on {{server}}."
   },
   "auth.flow.closedInvite": {
-    "value": "Sign-up on {{server}} is by invitation only. On your own server, DougBot is free."
+    "value": "Sign-up on {{server}} is by invitation only. On your own server, TALOS is free."
   },
   "auth.flow.closedNoSignUp": {
-    "value": "This app doesn't make accounts on {{server}}. On your own server, DougBot is free."
+    "value": "This app doesn't make accounts on {{server}}. On your own server, TALOS is free."
   },
   "auth.flow.ownServer": {
     "value": "Sign in to my server"
@@ -444,7 +444,7 @@
     "value": "Set up my own, free"
   },
   "auth.flow.closedRefused": {
-    "value": "This email has no account here yet. If your DougBot is at another address, sign in there. If not, ask someone who already uses DougBot with you for an invitation."
+    "value": "This email has no account here yet. Ask someone who already uses TALOS with you for an invitation."
   },
   "auth.flow.expired": {
     "value": "This invitation expired."
@@ -537,7 +537,7 @@
     "value": "All set."
   },
   "auth.desktop.doneLead": {
-    "value": "You're signed in to the DougBot app. You can close this tab."
+    "value": "You're signed in to the TALOS app. You can close this tab."
   },
   "auth.desktop.expired": {
     "value": "This request expired."
@@ -564,7 +564,7 @@
     "value": "Go back to the app to try again."
   },
   "auth.desktop.backToApp": {
-    "value": "Back to the DougBot app"
+    "value": "Back to the TALOS app"
   },
   "auth.refused.cancelled": {
     "value": "Sign-in was cancelled."
@@ -603,7 +603,7 @@
     "value": "Signing in to the agentes.chat <b>on this {{device}}</b>"
   },
   "auth.server.intoCloud": {
-    "value": "Signing in to <b>DougBot</b>"
+    "value": "Signing in to <b>TALOS</b>"
   },
   "auth.server.change": {
     "value": "Change server"
@@ -630,7 +630,7 @@
     "value": "If it answers \"permission denied\", start the command with sudo."
   },
   "auth.forgotHere.which": {
-    "value": "Use the command with the name your docker-compose.yml has: {{current}} on today's installs, {{old}} on ones from before the DougBot name."
+    "value": "Use the command with the name your docker-compose.yml has: {{current}} on today's installs, {{old}} on ones from before the TALOS name."
   },
   "auth.forgotHere.back": {
     "value": "Back to the password"
@@ -2121,7 +2121,7 @@
     "value": "No connection. Whatever you send goes out on its own when it's back."
   },
   "channel.serverReconnecting": {
-    "value": "Reconnecting to DougBot. Whatever you send goes out on its own when it's back."
+    "value": "Reconnecting to TALOS. Whatever you send goes out on its own when it's back."
   },
   "channel.backOnline": {
     "value": "Connected again"
@@ -2136,7 +2136,7 @@
     "value": "Mention suggestions"
   },
   "home.apps.title": {
-    "value": "Use DougBot on your Mac, Windows PC and iPhone"
+    "value": "Use TALOS on your Mac, Windows PC and iPhone"
   },
   "home.apps.action": {
     "value": "See the apps"
@@ -6498,7 +6498,7 @@
     "value": "Add credits"
   },
   "liveVoice.phoneLine.houseReady": {
-    "value": "Ready to call with DougBot's built-in line."
+    "value": "Ready to call with TALOS's built-in line."
   },
   "liveVoice.phoneLine.useOwn": {
     "value": "Use my own line"
@@ -10886,7 +10886,7 @@
     "value": "<b>{{name}}</b> accepted your invitation and joined {{org}}"
   },
   "notifications.what.companyRequest": {
-    "value": "<b>{{company}}</b> asked for DougBot: a request from <b>{{name}}</b>"
+    "value": "<b>{{company}}</b> asked for TALOS: a request from <b>{{name}}</b>"
   },
   "notifications.what.invitationAcceptedAny": {
     "value": "<b>{{name}}</b> accepted your invitation"
@@ -11411,7 +11411,7 @@
     "value": "The clients who approve your posts, and the link each one opens."
   },
   "settings.sectionText.companies": {
-    "value": "Companies that asked for DougBot on the page."
+    "value": "Companies that asked for TALOS on the page."
   },
   "settings.sectionText.support": {
     "value": "Who runs this installation, and how to reach them."
@@ -11438,7 +11438,7 @@
     "value": "What agents may do, one switch to stop them, and what they tried."
   },
   "settings.sectionText.mcps": {
-    "value": "The MCP servers each CLI loads on a computer, and where they come from. Turning one off here counts only in DougBot's turns."
+    "value": "The MCP servers each CLI loads on a computer, and where they come from. Turning one off here counts only in TALOS's turns."
   },
   "settings.support.title": {
     "value": "Reach support"
@@ -12166,6 +12166,324 @@
   "settings.media.giphy.jevLink": {
     "value": "Set up Jev"
   },
+  "ux.planning": {
+    "value": "Planning"
+  },
+  "ux.contentData": {
+    "value": "Content and data"
+  },
+  "ux.agentKnowledge": {
+    "value": "Knowledge"
+  },
+  "ux.agentResponsibility": {
+    "value": "Owners and access"
+  },
+  "ux.agentUsage": {
+    "value": "AI and usage"
+  },
+  "ux.agentActivity": {
+    "value": "Activity"
+  },
+  "ux.autonomy": {
+    "value": "Autonomy"
+  },
+  "ux.technicalOptions": {
+    "value": "Technical options"
+  },
+  "ux.accountPreferences": {
+    "value": "Find your theme and notifications in Your account."
+  },
+  "ux.routineState": {
+    "value": "Status"
+  },
+  "ux.routineTrigger": {
+    "value": "Trigger"
+  },
+  "ux.bySchedule": {
+    "value": "By schedule"
+  },
+  "ux.openInReview": {
+    "value": "Open in Review"
+  },
+  "ux.decisionContents": {
+    "value": "The total includes requests and team proposals. Client changes are under Management."
+  },
+  "ux.requestNoLongerWaiting": {
+    "value": "This request is no longer waiting for a decision."
+  },
+  "ux.componentStates": {
+    "value": "Component states"
+  },
+  "ux.activeFilter": {
+    "value": "Selected filter"
+  },
+  "ux.exampleFieldError": {
+    "value": "Complete this field"
+  },
+  "ux.decisionProposals": {
+    "value": "Proposals"
+  },
+  "ux.decisionConnections": {
+    "value": "Connections"
+  },
+  "ux.decisionApprovals": {
+    "value": "Approvals"
+  },
+  "ux.decisionSpend": {
+    "value": "Spending"
+  },
+  "ux.accountsLimits": {
+    "value": "Accounts and limits"
+  },
+  "ux.aiResolve": {
+    "value": "Resolve"
+  },
+  "ux.aiAccountDetails": {
+    "value": "View account and limits"
+  },
+  "ux.aiPausedAgent": {
+    "value": "{{agent}} without AI"
+  },
+  "ux.aiPaused": {
+    "value": {
+      "one": "{{count}} agent without AI",
+      "other": "{{count}} agents without AI"
+    }
+  },
+  "ux.aiPausedUntil": {
+    "value": "{{status}} until {{when}}"
+  },
+  "ux.paletteOpen": {
+    "value": "Go to or search the workspace"
+  },
+  "ux.palettePlaceholder": {
+    "value": "Find a conversation, file or message"
+  },
+  "ux.paletteSearchMessages": {
+    "value": "Search messages"
+  },
+  "ux.paletteSearchFiles": {
+    "value": "Search files"
+  },
+  "ux.paletteDraft": {
+    "value": "Open a draft for {{name}}"
+  },
+  "ux.paletteDraftHint": {
+    "value": "Review and send in the conversation"
+  },
+  "ux.searchExample": {
+    "value": "Try a client’s name or “December report”."
+  },
+  "ux.fileShortcut": {
+    "value": "Drive and files"
+  },
+  "ux.recentTools": {
+    "value": "Recently used"
+  },
+  "ux.sendToNamedClient": {
+    "value": "Send to {{client}}"
+  },
+  "ux.filesTitle": {
+    "value": "Files"
+  },
+  "ux.fileHistory": {
+    "value": {
+      "one": "{{count}} previous version",
+      "other": "{{count}} previous versions"
+    }
+  },
+  "ux.fileVersion": {
+    "value": "Version {{version}}"
+  },
+  "ux.memoryGuide": {
+    "value": "Record what agents should remember, such as a service preference."
+  },
+  "ux.memoryAskEditor": {
+    "value": "Ask someone who can edit the wiki to create the first note."
+  },
+  "ux.wikiGuide": {
+    "value": "Keep approved team processes here, such as a customer service guide."
+  },
+  "ux.filesGuide": {
+    "value": "Find deliverables, attachments and their versions."
+  },
+  "ux.instinctAction": {
+    "value": "Act independently on reversible tasks"
+  },
+  "ux.instinctScope": {
+    "value": "Applies to the workspace. Per-agent rules and the purchase limit still apply."
+  },
+  "ux.instinctExamples": {
+    "value": "Reversible changes can go ahead. Publishing and spending follow the agent’s approval rules and the purchase limit."
+  },
+  "ux.allowFolder": {
+    "value": "Allow for {{name}}"
+  },
+  "ux.allowFolderAll": {
+    "value": "Allow for all agents"
+  },
+  "ux.showFolderPath": {
+    "value": "Show full path"
+  },
+  "ux.approvalAccount": {
+    "value": "Account"
+  },
+  "ux.approvalPublishAt": {
+    "value": "Publication time"
+  },
+  "ux.approvalMedia": {
+    "value": "Media type"
+  },
+  "ux.approvalImage": {
+    "value": "Image"
+  },
+  "ux.approvalVideo": {
+    "value": "Video"
+  },
+  "ux.approvalOriginalTime": {
+    "value": "Original time"
+  },
+  "ux.confirmClientTitle": {
+    "value": "Send to {{client}}?"
+  },
+  "ux.confirmClientMessage": {
+    "value": "The material will be available in this client’s portal."
+  },
+  "ux.pausedTasks": {
+    "value": {
+      "one": "Stalled · {{count}}",
+      "other": "Stalled · {{count}}"
+    }
+  },
+  "ux.nextRoutine": {
+    "value": "Next run"
+  },
+  "ux.openNextRoutine": {
+    "value": "Open routine"
+  },
+  "ux.newRoutine": {
+    "value": "New routine"
+  },
+  "ux.routineTimeline": {
+    "value": "Show timeline"
+  },
+  "ux.calendarAgenda": {
+    "value": "Calendar"
+  },
+  "ux.calendarList": {
+    "value": "List"
+  },
+  "ux.nextCalendarEvent": {
+    "value": "Next appointment"
+  },
+  "ux.nextCalendarTime": {
+    "value": "Next appointment at {{time}}"
+  },
+  "ux.calendarNoEvents": {
+    "value": "No appointments on this day"
+  },
+  "ux.inviteBack": {
+    "value": "Back to sign in"
+  },
+  "ux.inviteCopy": {
+    "value": "Copy a request for a new invitation"
+  },
+  "ux.inviteCopied": {
+    "value": "Request copied"
+  },
+  "ux.inviteRequest": {
+    "value": "My invitation to TALOS won’t open. Can you send me a new link?"
+  },
+  "ux.agentReady": {
+    "value": "Ready to respond"
+  },
+  "ux.agentNeedsAi": {
+    "value": "Connect AI so the agent can respond."
+  },
+  "ux.agentWaitingAi": {
+    "value": "Waiting for an AI connection"
+  },
+  "ux.agentTestMessage": {
+    "value": "Send a test message"
+  },
+  "ux.agentTemplateSearch": {
+    "value": "Search by role or name"
+  },
+  "ux.agentTemplateNone": {
+    "value": "No templates match your search."
+  },
+  "ux.agentAccessReview": {
+    "value": "Check read and write access before creating."
+  },
+  "ux.decisionPending": {
+    "value": "Waiting for your decision"
+  },
+  "ux.normalTeam": {
+    "value": "See what the team is doing"
+  },
+  "ux.whatsappSender": {
+    "value": "Sending from {{name}} · {{phone}}"
+  },
+  "ux.whatsappQueues": {
+    "value": "Service queues"
+  },
+  "ux.chatUnread": {
+    "value": {
+      "one": "{{count}} unread conversation",
+      "other": "{{count}} unread conversations"
+    }
+  },
+  "ux.chatAll": {
+    "value": "All"
+  },
+  "ux.chatNoneUnread": {
+    "value": "You’re caught up on conversations"
+  },
+  "ux.chatNone": {
+    "value": "No conversations yet"
+  },
+  "ux.chatDirect": {
+    "value": "Direct messages"
+  },
+  "ux.materialsWaiting": {
+    "value": {
+      "one": "{{count}} item in review",
+      "other": "{{count}} items in review"
+    }
+  },
+  "ux.manageTeam": {
+    "value": "Manage team"
+  },
+  "ux.reviewDecisions": {
+    "value": {
+      "one": "Review {{count}} decision",
+      "other": "Review {{count}} decisions"
+    }
+  },
+  "ux.noDecisionMatch": {
+    "value": "No decisions in {{filter}} match your search."
+  },
+  "ux.reviewWithTeam": {
+    "value": "Review with the team"
+  },
+  "ux.reviewForClient": {
+    "value": "Send to client"
+  },
+  "ux.decisionReviewPost": {
+    "value": "Review post"
+  },
+  "ux.decisionSeeSpend": {
+    "value": "Review spend"
+  },
+  "ux.decisionSendToClient": {
+    "value": "Review delivery to client"
+  },
+  "ux.agentsList": {
+    "value": "Agent list"
+  },
+  "ux.dashboardTitle": {
+    "value": "My dashboard"
+  },
   "dougTeam.away.title": {
     "value": "Doug Team without the house material"
   },
@@ -12179,16 +12497,16 @@
     "value": "The Doug Team is without the house instructions and skills while this server opens the team."
   },
   "dougTeam.away.relayUnreachable": {
-    "value": "The Doug Team is without the house instructions and skills because this server can't reach dougbot.app. It keeps trying."
+    "value": "The Doug Team is without the house instructions and skills because this server can't reach talos.app. It keeps trying."
   },
   "dougTeam.away.relayRefused": {
-    "value": "The Doug Team is without the house instructions and skills because dougbot.app didn't release the team to this server. The reason is in the server's log."
+    "value": "The Doug Team is without the house instructions and skills because talos.app didn't release the team to this server. The reason is in the server's log."
   },
   "dougTeam.away.relayRefusedRetrying": {
-    "value": "The Doug Team is without the house instructions and skills because dougbot.app didn't release the team to this server. It keeps trying."
+    "value": "The Doug Team is without the house instructions and skills because talos.app didn't release the team to this server. It keeps trying."
   },
   "dougTeam.away.relayOff": {
-    "value": "The Doug Team is without the house instructions and skills because the connection to dougbot.app is turned off on this server."
+    "value": "The Doug Team is without the house instructions and skills because the connection to talos.app is turned off on this server."
   },
   "dougTeam.away.unreadable": {
     "value": "The Doug Team is without the house instructions and skills because this server couldn't read the team's texts. The reason is in the server's log."
@@ -12200,7 +12518,7 @@
     "value": "The Doug team hasn't arrived yet"
   },
   "dougTeam.unavailable.relayRefusedRetrying": {
-    "value": "dougbot.app didn't release the team to this server. It keeps trying."
+    "value": "talos.app didn't release the team to this server. It keeps trying."
   },
   "dougTeam.unavailable.basic": {
     "value": "Basic version, without the Doug team"
@@ -12209,13 +12527,13 @@
     "value": "This server is still opening the team. It keeps trying."
   },
   "dougTeam.unavailable.relayUnreachable": {
-    "value": "This server couldn't reach dougbot.app. It keeps trying."
+    "value": "This server couldn't reach talos.app. It keeps trying."
   },
   "dougTeam.unavailable.relayRefused": {
-    "value": "dougbot.app didn't release the team to this server. The reason is in the server's log."
+    "value": "talos.app didn't release the team to this server. The reason is in the server's log."
   },
   "dougTeam.unavailable.relayOff": {
-    "value": "The team needs dougbot.app, and that connection is turned off on this server."
+    "value": "The team needs talos.app, and that connection is turned off on this server."
   },
   "dougTeam.unavailable.unreadable": {
     "value": "This server couldn't read the team's texts. The reason is in the server's log."
@@ -12906,7 +13224,7 @@
     "value": "The wallet isn't available yet"
   },
   "wallet.unreached.text": {
-    "value": "This server hasn't reached dougbot.app. It keeps trying."
+    "value": "This server hasn't reached talos.app. It keeps trying."
   },
   "wallet.available": {
     "value": "Available balance"
@@ -12966,7 +13284,7 @@
     "value": "cost + {{percent}}%"
   },
   "wallet.empty.lead": {
-    "value": "Add credits to turn on what comes with DougBot."
+    "value": "Add credits to turn on what comes with TALOS."
   },
   "wallet.empty.text": {
     "value": "{{list}}, with no key to paste."
@@ -13311,7 +13629,7 @@
     "value": "Your own key is the one used. Nothing is charged to Doug Wallet."
   },
   "standing.updating": {
-    "value": "DougBot is updating. New requests start in a minute or two, and nothing is lost."
+    "value": "TALOS is updating. New requests start in a minute or two, and nothing is lost."
   },
   "standing.paused": {
     "value": "Agents in this workspace are paused for review."
@@ -16622,7 +16940,7 @@
     "value": "looks after billing"
   },
   "companies.page.title": {
-    "value": "Bring DougBot to your company"
+    "value": "Bring TALOS to your company"
   },
   "companies.page.lead": {
     "value": "Tell us about your company and what you want to automate. The team reads every request and gets in touch on WhatsApp."
@@ -16682,7 +17000,7 @@
     "value": "Type an email like ana@company.com."
   },
   "companies.page.consent": {
-    "value": "I agree that DougBot may keep these answers to get in touch, as described in the <link>Privacy Policy</link>."
+    "value": "I agree that TALOS may keep these answers to get in touch, as described in the <link>Privacy Policy</link>."
   },
   "companies.page.consentRequired": {
     "value": "Accept the Privacy Policy to continue."
@@ -16748,10 +17066,10 @@
     "value": "Terms of Use"
   },
   "companies.landing.docTitle": {
-    "value": "DougBot · Your right hand, with an AI team"
+    "value": "TALOS · Your right hand, with an AI team"
   },
   "companies.landing.home": {
-    "value": "DougBot home"
+    "value": "TALOS home"
   },
   "companies.landing.navLabel": {
     "value": "Page sections"
@@ -16781,13 +17099,13 @@
     "value": "Install"
   },
   "companies.landing.github": {
-    "value": "DougBot on GitHub (opens in a new tab)"
+    "value": "TALOS on GitHub (opens in a new tab)"
   },
   "companies.landing.appStore.small": {
     "value": "Download on the"
   },
   "companies.landing.appStore.label": {
-    "value": "Download DougBot for iPhone on the App Store (opens in a new tab)"
+    "value": "Download TALOS for iPhone on the App Store (opens in a new tab)"
   },
   "companies.landing.self.title": {
     "value": "Prefer your own server?"
@@ -16877,7 +17195,7 @@
     "value": "Not now"
   },
   "companies.landing.screens.eyebrow": {
-    "value": "Inside DougBot"
+    "value": "Inside TALOS"
   },
   "companies.landing.screens.title": {
     "value": "The real app, not a mockup."
@@ -16934,7 +17252,7 @@
     "value": "The workspace connects each app once, and each agent gets only what it needs. Any MCP server works too."
   },
   "companies.landing.connections.label": {
-    "value": "Apps DougBot connects to"
+    "value": "Apps TALOS connects to"
   },
   "companies.landing.connections.more": {
     "value": "Any MCP server"
@@ -16949,7 +17267,7 @@
     "value": "Install it yourself, free."
   },
   "companies.landing.start.lead": {
-    "value": "DougBot is open source (AGPL-3.0). Run it on your own server, with your data, and put the app on every computer."
+    "value": "TALOS is open source (AGPL-3.0). Run it on your own server, with your data, and put the app on every computer."
   },
   "companies.landing.start.label": {
     "value": "Where to install"
@@ -16979,7 +17297,7 @@
     "value": "A personal assistant or a team for your business?"
   },
   "companies.landing.compare.lead": {
-    "value": "In DougBot, people and AI agents work in the same groups. Rosa creates the artwork, your team reviews it and you approve it right there."
+    "value": "Grok Bot and others rent catalog bots in their cloud. TALOS is set up for your business."
   },
   "companies.landing.compare.them": {
     "value": "Grok Bot"
@@ -17051,7 +17369,7 @@
     "value": "No account needed. They only see what your team approved."
   },
   "companies.landing.why.eyebrow": {
-    "value": "Why DougBot"
+    "value": "Why TALOS"
   },
   "companies.landing.why.title": {
     "value": "Everything a business needs, in one team."
@@ -17342,7 +17660,7 @@
     "value": "Want our team to implement it in your company?"
   },
   "companies.landing.join.lead": {
-    "value": "DougBot isn't a SaaS. Our team installs it on a server that is your company's alone, sets up the agents for your business and stays with you. Leave your email and we'll get in touch."
+    "value": "TALOS isn't a SaaS. Our team installs it on a server that is your company's alone, sets up the agents for your business and stays with you. Leave your email and we'll get in touch."
   },
   "companies.landing.join.points.one": {
     "value": "On a server that is your company's alone"
@@ -17351,7 +17669,7 @@
     "value": "Agents set up for your business"
   },
   "companies.landing.join.points.three": {
-    "value": "Support from the DougBot team"
+    "value": "Support from the TALOS team"
   },
   "companies.landing.join.emailLabel": {
     "value": "Your email"
@@ -17426,7 +17744,7 @@
     "value": "Company requests"
   },
   "companies.list.lead": {
-    "value": "Companies that asked for DougBot on the page."
+    "value": "Companies that asked for TALOS on the page."
   },
   "companies.list.empty": {
     "value": "No request yet."
@@ -17558,7 +17876,7 @@
     "value": "The notes are longer than fit here. Shorten them."
   },
   "companies.notice.title": {
-    "value": "{{company}} asked for DougBot"
+    "value": "{{company}} asked for TALOS"
   },
   "companies.notice.text": {
     "value": "{{name}} sent a request from the page."
@@ -18080,7 +18398,7 @@
     "value": "Next"
   },
   "onboarding.first.opening": {
-    "value": "Opening DougBot…"
+    "value": "Opening TALOS…"
   },
   "onboarding.stepsLabel": {
     "value": "Steps to get started"
@@ -19717,6 +20035,12 @@
   "onboarding.keyInvalid.opendesign": {
     "value": "Paste the whole OpenDesign key, with no spaces. Check it and paste it again."
   },
+  "onboarding.keyInvalid.nvidia": {
+    "value": "NVIDIA NIM keys start with nvapi-. Check it and paste it again."
+  },
+  "onboarding.keyInvalid.subq": {
+    "value": "Paste the whole SubQ key, with no spaces. Check it and paste it again."
+  },
   "onboarding.keyFromOther": {
     "value": "Is it from another provider?"
   },
@@ -20021,10 +20345,10 @@
     "value": "<b>Signed and checked by Apple.</b> The first time, your Mac asks the usual question about a download:"
   },
   "install.mac.open": {
-    "value": "Open DougBot and click Open."
+    "value": "Open TALOS and click Open."
   },
   "install.mac.openLong": {
-    "value": "Open DougBot from Applications. When your Mac says it was downloaded from the internet, click Open."
+    "value": "Open TALOS from Applications. When your Mac says it was downloaded from the internet, click Open."
   },
   "install.windows.why": {
     "value": "<b>The app is in beta.</b> So the first time, Windows asks you to confirm:"
@@ -20105,7 +20429,7 @@
     "value": "Install on {{system}}"
   },
   "install.page.phoneTitle": {
-    "value": "DougBot on your phone"
+    "value": "TALOS on your phone"
   },
   "install.page.phoneText": {
     "value": "Your workspace in your pocket, with notifications."
@@ -20117,13 +20441,13 @@
     "value": "Install TestFlight, Apple's app for betas, from the App Store. Then open the invitation, or type the code {{code}} there."
   },
   "install.page.phoneNoAndroid": {
-    "value": "This server offers no Android app yet. Use DougBot here in your browser."
+    "value": "This server offers no Android app yet. Use TALOS here in your browser."
   },
   "install.page.phoneNoIos": {
-    "value": "This server offers no iPhone app yet. Use DougBot here in your browser."
+    "value": "This server offers no iPhone app yet. Use TALOS here in your browser."
   },
   "install.page.phoneServer": {
-    "value": "Then open DougBot, tap “I have my own server” and type <0>{{host}}</0>."
+    "value": "Then open TALOS, tap “I have my own server” and type <0>{{host}}</0>."
   },
   "install.page.phoneNeedsHttps": {
     "value": "The phone app only connects over HTTPS, and this server has no HTTPS address yet. Ask whoever runs it to run the installer again and choose Tailscale or a domain."
@@ -20153,7 +20477,7 @@
     "value": "Signed updates"
   },
   "install.page.whyTextChecked": {
-    "value": "The Mac app is signed and notarized by Apple: your Mac only asks you to confirm that you want to open a download. DougBot is in beta, and the Windows installer doesn't carry a Microsoft certificate yet, so Windows asks you to confirm once. After that, it opens straight away and updates itself."
+    "value": "The Mac app is signed and notarized by Apple: your Mac only asks you to confirm that you want to open a download. TALOS is in beta, and the Windows installer doesn't carry a Microsoft certificate yet, so Windows asks you to confirm once. After that, it opens straight away and updates itself."
   },
   "install.scene.finder": {
     "value": "Finder"
@@ -20285,7 +20609,7 @@
     "value": "Reading package lists... Done"
   },
   "install.scene.settingUp": {
-    "value": "Setting up dougbot ({{version}}) ..."
+    "value": "Setting up talos ({{version}}) ..."
   },
   "install.scene.openTitle": {
     "value": "Open “{{app}}”?"
@@ -20582,7 +20906,7 @@
     "value": "Update"
   },
   "serverUpdate.title": {
-    "value": "Update DougBot"
+    "value": "Update TALOS"
   },
   "serverUpdate.from": {
     "value": "From version {{from}} to {{to}}"
@@ -20603,16 +20927,16 @@
     "value": "Asked. The server starts within a minute."
   },
   "serverUpdate.updating": {
-    "value": "Updating. DougBot is back in a few minutes."
+    "value": "Updating. TALOS is back in a few minutes."
   },
   "serverUpdate.done": {
-    "value": "DougBot is up to date."
+    "value": "TALOS is up to date."
   },
   "serverUpdate.failed": {
     "value": "The update didn't come up, and the server went back to the previous version."
   },
   "serverUpdate.setup": {
-    "value": "To update from here, run this once in DougBot's folder on the server:"
+    "value": "To update from here, run this once in TALOS's folder on the server:"
   },
   "agentGroups.group": {
     "value": "Department"
@@ -20714,10 +21038,10 @@
     "value": "Install <0>TestFlight</0> from the App Store."
   },
   "appsDownload.stepInvite": {
-    "value": "Open the invitation on the iPhone, or type the code <0>{{code}}</0> in TestFlight, and install DougBot."
+    "value": "Open the invitation on the iPhone, or type the code <0>{{code}}</0> in TestFlight, and install TALOS."
   },
   "appsDownload.stepServer": {
-    "value": "In DougBot, tap Change, choose On your own server and type <0>{{host}}</0>."
+    "value": "In TALOS, tap Change, choose On your own server and type <0>{{host}}</0>."
   },
   "appsDownload.openInvite": {
     "value": "Open the invitation"
@@ -20735,16 +21059,16 @@
     "value": "Download for Android (APK)"
   },
   "openOnPhone.qr": {
-    "value": "QR code to sign in to the DougBot app"
+    "value": "QR code to sign in to the TALOS app"
   },
   "openOnPhone.making": {
     "value": "Making the code…"
   },
   "openOnPhone.stepApp": {
-    "value": "Install the DougBot app on your phone."
+    "value": "Install the TALOS app on your phone."
   },
   "openOnPhone.stepAppTestflight": {
-    "value": "On an iPhone, install DougBot through TestFlight (code {{code}})."
+    "value": "On an iPhone, install TALOS through TestFlight (code {{code}})."
   },
   "openOnPhone.stepAndroidApk": {
     "value": "On Android, open <0>{{page}}</0> in the phone's browser and install the APK file."
@@ -20780,7 +21104,7 @@
     "value": "This server only opens on the computer it runs on, so your phone can't reach it."
   },
   "openOnPhone.localOnlyHow": {
-    "value": "Installed on a server? Run the installer again and choose Tailscale or a domain. Running inside the DougBot app? Turn on access from the phone and the team in Preferences › Servers. Then come back here."
+    "value": "Installed on a server? Run the installer again and choose Tailscale or a domain. Running inside the TALOS app? Turn on access from the phone and the team in Preferences › Servers. Then come back here."
   },
   "openOnPhone.localOnlyHere": {
     "value": "Turn on Reach it from your phone and teammates. Then come back here."
@@ -20789,7 +21113,7 @@
     "value": "Your phone needs an HTTPS address, and this server is at {{host}} without one."
   },
   "openOnPhone.needsHttpsHow": {
-    "value": "On the server, run the installer again and choose Tailscale (private, no domain needed) or your own domain. Then open DougBot at the new address and come back here."
+    "value": "On the server, run the installer again and choose Tailscale (private, no domain needed) or your own domain. Then open TALOS at the new address and come back here."
   },
   "team.title": {
     "value": "Team"
@@ -25470,6 +25794,9 @@
   "approval.titles.run_code": {
     "value": "Perform an action on the computer"
   },
+  "approval.titles.execute_bash": {
+    "value": "Run a shell command on the computer"
+  },
   "approval.titles.run_as_admin": {
     "value": "Perform an administrator action on the computer"
   },
@@ -27524,7 +27851,7 @@
     "value": "That's it. This page notices on its own, no reload needed."
   },
   "agentPage.work.steps.menuOpen": {
-    "value": "Open DougBot"
+    "value": "Open TALOS"
   },
   "agentPage.work.steps.menuPrefs": {
     "value": "Preferences…"
@@ -27568,6 +27895,9 @@
   "agentPage.tabs.activity": {
     "value": "Activity"
   },
+  "agentPage.tabs.screen": {
+    "value": "Screen"
+  },
   "agentPage.tabs.settings": {
     "value": "Settings"
   },
@@ -27584,7 +27914,7 @@
     "value": "Advanced"
   },
   "agentPage.advanced.elsewhere": {
-    "value": "Activity, files and usage"
+    "value": "Activity, files, usage and screen"
   },
   "agentPage.advanced.tools": {
     "value": "Tools and rules"
@@ -27982,7 +28312,7 @@
     "value": "Your connectors"
   },
   "agentPage.access.builtin": {
-    "value": "Built into DougBot"
+    "value": "Built into TALOS"
   },
   "agentPage.access.noMatch": {
     "value": "Nothing matching “{{q}}”"
@@ -28565,6 +28895,45 @@
   },
   "agentPage.leave.discard": {
     "value": "Discard and leave"
+  },
+  "agentPage.screen.title": {
+    "value": "Screen"
+  },
+  "agentPage.screen.noComputer": {
+    "value": "{{name}} has no computer"
+  },
+  "agentPage.screen.noComputerText": {
+    "value": "Connect or provision one to see its screen and workspace files."
+  },
+  "agentPage.screen.sleeping": {
+    "value": "{{name}} is resting"
+  },
+  "agentPage.screen.sleepingText": {
+    "value": " Its computer is asleep to save CPU and memory, and wakes when a message or task arrives."
+  },
+  "agentPage.screen.shotAlt": {
+    "value": "Latest screenshot from {{name}}: {{path}}"
+  },
+  "agentPage.screen.noOutput": {
+    "value": "No output yet."
+  },
+  "agentPage.screen.empty": {
+    "value": "No screenshot or command output yet."
+  },
+  "agentPage.screen.truncated": {
+    "value": "Only the first part of the file is shown."
+  },
+  "agentPage.screen.files": {
+    "value": "Workspace files"
+  },
+  "agentPage.screen.filesText": {
+    "value": "Files isolated inside {{name}}’s workspace folder."
+  },
+  "agentPage.screen.filesUnreachable": {
+    "value": "The computer is unreachable now, and files show again when it answers."
+  },
+  "agentPage.screen.noFiles": {
+    "value": "No workspace files yet."
   },
   "agentPage.files.title": {
     "value": "{{name}}'s files"
@@ -34630,7 +34999,7 @@
     "value": "Webhook URL"
   },
   "routines.setup.frameio.events": {
-    "value": "Name it DougBot, pick the workspace your clients upload to, tick comment.created and file.upload.completed, then Save."
+    "value": "Name it TALOS, pick the workspace your clients upload to, tick comment.created and file.upload.completed, then Save."
   },
   "routines.setup.frameio.secret": {
     "value": "The webhook's signing secret (if Frame.io shows one)"
@@ -37611,7 +37980,7 @@
     "value": "Jev"
   },
   "jev.about": {
-    "value": "A fast model by TypeSafe, made for quick decisions. DougBot asks it small questions, like who should answer. You pay TypeSafe directly, or through OpenRouter at the same price."
+    "value": "A fast model by TypeSafe, made for quick decisions. TALOS asks it small questions, like who should answer. You pay TypeSafe directly, or through OpenRouter at the same price."
   },
   "jev.lead": {
     "value": "Helps your agents work as a team."
@@ -37776,16 +38145,16 @@
     "value": "Agents keep working without it."
   },
   "jev.courtesy.offer": {
-    "value": "Try DougBot's Jev free for 7 days"
+    "value": "Try TALOS's Jev free for 7 days"
   },
   "jev.courtesy.offerText": {
-    "value": "Sign in with your DougBot account. Connect your own key before the week ends."
+    "value": "Sign in with your TALOS account. Connect your own key before the week ends."
   },
   "jev.courtesy.start": {
     "value": "Use 7 days free"
   },
   "jev.courtesy.keyName": {
-    "value": "DougBot's Jev, courtesy week"
+    "value": "TALOS's Jev, courtesy week"
   },
   "jev.courtesy.account": {
     "value": "Account {{email}}"
@@ -37822,18 +38191,18 @@
   },
   "jev.courtesy.banner.title": {
     "value": {
-      "one": "{{count}} day left of DougBot's Jev",
-      "other": "{{count}} days left of DougBot's Jev"
+      "one": "{{count}} day left of TALOS's Jev",
+      "other": "{{count}} days left of TALOS's Jev"
     }
   },
   "jev.courtesy.banner.today": {
-    "value": "DougBot's Jev ends today"
+    "value": "TALOS's Jev ends today"
   },
   "jev.courtesy.banner.sub": {
     "value": "Connect your own Jev key so your agents keep working as a team."
   },
   "jev.courtesy.banner.endedTitle": {
-    "value": "DougBot's Jev ended"
+    "value": "TALOS's Jev ended"
   },
   "jev.courtesy.banner.endedSub": {
     "value": "Jev is off here. Connect your key to turn it back on."
@@ -37845,7 +38214,7 @@
     "value": "Hide until tomorrow"
   },
   "jev.consent.title": {
-    "value": "Use DougBot's Jev for 7 days"
+    "value": "Use TALOS's Jev for 7 days"
   },
   "jev.consent.for": {
     "value": "For the server at {{origin}}"
@@ -37854,7 +38223,7 @@
     "value": "Jev picks which agent answers each message. It's free for 7 days, once per account. After that, connect your own key on that server."
   },
   "jev.consent.privacy": {
-    "value": "During the week, the messages Jev reads pass through DougBot. Nothing is stored."
+    "value": "During the week, the messages Jev reads pass through TALOS. Nothing is stored."
   },
   "jev.consent.confirm": {
     "value": "Start the 7 days"
@@ -38944,10 +39313,10 @@
     "value": "Update the agentes.chat program on the computer to use it."
   },
   "brain.reasons.tool_off": {
-    "value": "{{program}} is turned off on {{computer}}. Turn it on there, in the DougBot app: Preferences → Tools."
+    "value": "{{program}} is turned off on {{computer}}. Turn it on there, in the TALOS app: Preferences → Tools."
   },
   "brain.reasons.tool_offLinux": {
-    "value": "{{program}} is turned off on {{computer}}. Turn it on there, in the DougBot app or with {{command}}."
+    "value": "{{program}} is turned off on {{computer}}. Turn it on there, in the TALOS app or with {{command}}."
   },
   "brain.reasons.tool_offOne": {
     "value": "{{program}} is turned off on {{computer}}."
@@ -41274,18 +41643,18 @@
   "connectors.xReplies.description": "Reply to a post on X with @{{handle}} and an agent does the work.",
   "connectors.xReplies.howTitle": "How it works",
   "connectors.xReplies.how.1": "Reply on X. Reply to any post mentioning @{{handle}} with what you want, like “@{{handle}} summarize this”.",
-  "connectors.xReplies.how.2": "The extension sends it. DougBot for Chrome reads the post and the posts above it and sends them to the X agent. X posts your reply as usual.",
-  "connectors.xReplies.how.3": "The agent does the work. The answer waits in the X agent's chat, in DougBot's side panel. Nothing from DougBot shows on X.",
-  "connectors.xReplies.after": "Works for whoever has DougBot's Chrome extension, signed in to DougBot. No X account is connected.",
-  "connectors.xReplies.step1Title": "Add DougBot to Chrome",
+  "connectors.xReplies.how.2": "The extension sends it. TALOS for Chrome reads the post and the posts above it and sends them to the X agent. X posts your reply as usual.",
+  "connectors.xReplies.how.3": "The agent does the work. The answer waits in the X agent's chat, in TALOS's side panel. Nothing from TALOS shows on X.",
+  "connectors.xReplies.after": "Works for whoever has TALOS's Chrome extension, signed in to TALOS. No X account is connected.",
+  "connectors.xReplies.step1Title": "Add TALOS to Chrome",
   "connectors.xReplies.step1Lead": "The extension reads a post on X when you reply with @{{handle}} and sends it to your X agent.",
-  "connectors.xReplies.step1.1": "Open DougBot's page on the Chrome Web Store",
+  "connectors.xReplies.step1.1": "Open TALOS's page on the Chrome Web Store",
   "connectors.xReplies.step1.2": "Click Add to Chrome",
-  "connectors.xReplies.step1.3": "Open DougBot's side panel, sign in and allow X when it asks",
+  "connectors.xReplies.step1.3": "Open TALOS's side panel, sign in and allow X when it asks",
   "connectors.xReplies.getExtension": "Get the extension",
   "connectors.xReplies.next": "Next",
   "connectors.xReplies.step2Title": "Add the X agent",
-  "connectors.xReplies.step2Lead": "X gets the posts you send it from X. DougBot adds it to this workspace.",
+  "connectors.xReplies.step2Lead": "X gets the posts you send it from X. TALOS adds it to this workspace.",
   "connectors.xReplies.agentLine": "Does what you ask in a reply on X that mentions @{{handle}}",
   "connectors.xReplies.check.1": "Gets each post you answer on X with @{{handle}}",
   "connectors.xReplies.check.2": "Summarizes, translates, drafts replies, saves notes and sets reminders",
@@ -41361,7 +41730,7 @@
   "connectors.how.addressPassword": {
     "value": "Needs the database address and a password"
   },
-  "connectors.how.extension": "Through DougBot's Chrome extension",
+  "connectors.how.extension": "Through TALOS's Chrome extension",
   "connectors.how.composio": {
     "value": "Through Composio: you sign in on its page"
   },
@@ -41373,6 +41742,15 @@
   },
   "connectors.can.github.ask": {
     "value": "By default, merge and deploy ask for your approval"
+  },
+  "connectors.can.devin.1": {
+    "value": "Create Devin sessions and send work to them"
+  },
+  "connectors.can.devin.2": {
+    "value": "Read session status, events and outputs"
+  },
+  "connectors.can.devin.ask": {
+    "value": "Creating a session or sending it work asks first because it uses the connected plan"
   },
   "connectors.can.sentry.1": {
     "value": "See errors and events"
@@ -42186,6 +42564,9 @@
   },
   "connectors.descriptions.github": {
     "value": "Code, PRs, issues and Actions."
+  },
+  "connectors.descriptions.devin": {
+    "value": "Devin sessions, playbooks, knowledge and schedules from the connected account's plan."
   },
   "connectors.descriptions.sentry": {
     "value": "Errors, events and releases."
@@ -44695,6 +45076,9 @@
   "toolNames.label.browser_take_screenshot": {
     "value": "Take a screenshot"
   },
+  "toolNames.label.take_screenshot": {
+    "value": "Take a screenshot"
+  },
   "toolNames.label.browser_wait": {
     "value": "Wait for the page"
   },
@@ -44886,6 +45270,9 @@
   },
   "toolNames.label.run_code": {
     "value": "Run code"
+  },
+  "toolNames.label.execute_bash": {
+    "value": "Run shell command"
   },
   "toolNames.label.run_skill_script": {
     "value": "Run skill script"
@@ -45588,6 +45975,9 @@
   },
   "connectFlow.serverSaid": {
     "value": "The server answered: {{detail}}"
+  },
+  "connectFlow.devinKeyHelp": {
+    "value": "On a public HTTPS installation, prefer OAuth. With a Devin personal access token, open Request headers and add X-Org-Id if Devin asks for your organization."
   },
   "connectFlow.headers.title": {
     "value": "Request headers"
@@ -47619,7 +48009,7 @@
     "value": "This agent can't send from that address."
   },
   "errors.mail.relayUnreachable": {
-    "value": "DougBot's connector service didn't answer, so this app can't be connected now. Try again in a few minutes."
+    "value": "TALOS's connector service didn't answer, so this app can't be connected now. Try again in a few minutes."
   },
   "errors.mail.addressMismatch": {
     "value": "That Google account has a different address than this mailbox. Sign in with the right one."
@@ -49055,7 +49445,7 @@
     "value": "Waiting for {{permission}} on {{computer}}"
   },
   "devices.permission.next": {
-    "value": "Allow it in the DougBot app there."
+    "value": "Allow it in the TALOS app there."
   },
   "devices.permission.askedBy": {
     "value": "Asked by {{agent}} to run {{trigger}}"
@@ -50774,7 +51164,7 @@
     "value": "from {{sender}}"
   },
   "integrations.senderTip": {
-    "value": "Written by {{sender}} outside DougBot. {{name}} passed it on."
+    "value": "Written by {{sender}} outside TALOS. {{name}} passed it on."
   },
   "integrations.connect": {
     "value": "Connect an app"
@@ -51026,7 +51416,7 @@
     "value": "Use {{name}} in Claude or Gemini"
   },
   "apps.useIn.text": {
-    "value": "Connect DougBot to your AI app once. Then ask @{{handle}} for tasks from there, and the reply comes back to you."
+    "value": "Connect TALOS to your AI app once. Then ask @{{handle}} for tasks from there, and the reply comes back to you."
   },
   "apps.useIn.all": {
     "value": "All AI apps"
@@ -51194,10 +51584,10 @@
     "value": "Once connected, try asking:"
   },
   "apps.dialog.starter.prompt": {
-    "value": "Use DougBot to ask @{{handle}} for a summary of what's in progress, and wait for the reply."
+    "value": "Use TALOS to ask @{{handle}} for a summary of what's in progress, and wait for the reply."
   },
   "apps.dialog.starter.anyAgent": {
-    "value": "Use DougBot to list my agents and ask the right one for a summary of what's in progress."
+    "value": "Use TALOS to list my agents and ask the right one for a summary of what's in progress."
   },
   "apps.dialog.claude.lead": {
     "value": "claude.ai, Claude Desktop and phone: one connector works everywhere."
@@ -53102,7 +53492,7 @@
     "value": "Component gallery"
   },
   "gallery.subtitle": {
-    "value": "Development only: the @dougbot/ui components."
+    "value": "Development only: the @talos/ui components."
   },
   "builtinTools.ask_user.label": {
     "value": "Ask the person"
@@ -53156,7 +53546,7 @@
     "value": "Read the help pages"
   },
   "builtinTools.product_help.description": {
-    "value": "Looks up how DougBot works in its help pages, to answer questions about the app."
+    "value": "Looks up how TALOS works in its help pages, to answer questions about the app."
   },
   "builtinTools.remember.label": {
     "value": "Remember"
@@ -53554,6 +53944,12 @@
   "builtinTools.run_code.description": {
     "value": "Runs Python, Node or bash on the agent's computer."
   },
+  "builtinTools.execute_bash.label": {
+    "value": "Run shell command"
+  },
+  "builtinTools.execute_bash.description": {
+    "value": "Runs a short bash command in the agent's workspace, with strict time and memory limits."
+  },
   "builtinTools.write_file.label": {
     "value": "Write to environment"
   },
@@ -53703,6 +54099,12 @@
   },
   "builtinTools.browser_screenshot.description": {
     "value": "Saves an image of the page in the agent's folder."
+  },
+  "builtinTools.take_screenshot.label": {
+    "value": "Screenshot a URL"
+  },
+  "builtinTools.take_screenshot.description": {
+    "value": "Opens a web address on demand and saves an image of the page in the agent's workspace folder."
   },
   "builtinTools.browser_ask_person.label": {
     "value": "Ask for help in the browser"
@@ -54653,6 +55055,9 @@
   "browser.watch.step.browser_screenshot": {
     "value": "Took a screenshot"
   },
+  "browser.watch.step.take_screenshot": {
+    "value": "Took a screenshot"
+  },
   "browser.watch.step.browser_ask_person": {
     "value": "Asked for help"
   },
@@ -55527,7 +55932,7 @@
     "value": "Terminal"
   },
   "taskManager.program.agentes": {
-    "value": "DougBot"
+    "value": "TALOS"
   },
   "taskManager.program.thinking": {
     "value": "Thinking"
@@ -56583,7 +56988,7 @@
     "value": "By invitation only"
   },
   "bugReport.inviteOnlyText": {
-    "value": "This page is for invited partner developers. Ask whoever runs DougBot for an invitation link."
+    "value": "This page is for invited partner developers. Ask whoever runs TALOS for an invitation link."
   },
   "bugReport.inviteUsed": {
     "value": "This invitation was already used"
@@ -56640,7 +57045,7 @@
     "value": "Welcome to the team, partner developer"
   },
   "bugReport.tour.welcome.text": {
-    "value": "Here you tell a DougBot problem and {{name}}, a coding agent, fixes it in the official repository while you watch."
+    "value": "Here you tell a TALOS problem and {{name}}, a coding agent, fixes it in the official repository while you watch."
   },
   "bugReport.tour.welcome.p1": {
     "value": "It makes a branch, fixes it, runs the tests and opens the pull request in your name."
@@ -56649,7 +57054,7 @@
     "value": "You don't need to clone anything or have access to the code."
   },
   "bugReport.tour.welcome.p3": {
-    "value": "Merging stays with DougBot's owner, after a review."
+    "value": "Merging stays with TALOS's owner, after a review."
   },
   "bugReport.tour.tell.title": {
     "value": "Tell it the fastest way"
@@ -56844,10 +57249,10 @@
     "value": "Ask before sending"
   },
   "mediaGen.unreached.title": {
-    "value": "We couldn't talk to dougbot.app"
+    "value": "We couldn't talk to talos.app"
   },
   "mediaGen.unreached.text": {
-    "value": "Making images and videos goes through dougbot.app. Check this server's access to https://dougbot.app (port 443) and try again."
+    "value": "Making images and videos goes through talos.app. Check this server's access to https://talos.app (port 443) and try again."
   },
   "mediaGen.off.title": {
     "value": "Media isn't set up here"
@@ -62631,7 +63036,7 @@
     "value": "Join an outside meeting"
   },
   "meetings.join.description": {
-    "value": "DougBot Notes joins in plain sight and only listens. It says so in the call's chat, with <code>notes stop</code>, before transcribing, and puts the minutes and the full transcript in the Drive at the end."
+    "value": "TALOS Notes joins in plain sight and only listens. It says so in the call's chat, with <code>notes stop</code>, before transcribing, and puts the minutes and the full transcript in the Drive at the end."
   },
   "meetings.join.url": {
     "value": "Meeting link (Google Meet or Microsoft Teams)"
@@ -62778,10 +63183,10 @@
     "value": "No parentheses, so it works with Teams."
   },
   "meetings.settings.logo": {
-    "value": "DougBot's official logo on camera (1 FPS)"
+    "value": "TALOS's official logo on camera (1 FPS)"
   },
   "meetings.settings.logoHint": {
-    "value": "Shows DougBot's official icon on the call's tile, even when it joins as a guest."
+    "value": "Shows TALOS's official icon on the call's tile, even when it joins as a guest."
   },
   "meetings.settings.on": {
     "value": "On"
@@ -62868,7 +63273,7 @@
     "value": "Tomorrow"
   },
   "meetings.hub.internalCalendar": {
-    "value": "DougBot Calendar"
+    "value": "TALOS Calendar"
   },
   "meetings.hub.autoJoinMode.manual": {
     "value": "Only when I ask"
@@ -67958,7 +68363,7 @@
     "value": "New server version"
   },
   "serverOutdated.title": {
-    "value": "There's a new version of DougBot for this server: {{version}}."
+    "value": "There's a new version of TALOS for this server: {{version}}."
   },
   "serverOutdated.sub": {
     "value": "Update it to get what's new."
@@ -67976,10 +68381,10 @@
     "value": "From {{from}} to {{to}}"
   },
   "serverOutdated.run": {
-    "value": "On the server, in DougBot's folder (the one with docker-compose.yml and .env), run the command below. If it answers \"permission denied\", put `sudo` before each `docker compose`."
+    "value": "On the server, in TALOS's folder (the one with docker-compose.yml and .env), run the command below. If it answers \"permission denied\", put `sudo` before each `docker compose`."
   },
   "serverOutdated.runPinned": {
-    "value": "This server is held on a version (`DOUGBOT_IMAGE` in .env). If it answers \"permission denied\", put `sudo` before the `sed` and before each `docker compose`. In DougBot's folder, this takes that line out and updates:"
+    "value": "This server is held on a version (`TALOS_IMAGE` in .env). If it answers \"permission denied\", put `sudo` before the `sed` and before each `docker compose`. In TALOS's folder, this takes that line out and updates:"
   },
   "serverOutdated.kept": {
     "value": "Your settings stay in .env, and nothing is lost."
@@ -67991,10 +68396,10 @@
     "value": "Full guide"
   },
   "macAppOutdated.label": {
-    "value": "New DougBot app"
+    "value": "New TALOS app"
   },
   "macAppOutdated.title": {
-    "value": "There's a new DougBot app for your Mac: {{version}}."
+    "value": "There's a new TALOS app for your Mac: {{version}}."
   },
   "macAppOutdated.sub": {
     "value": "It needs macOS 13 or later. This one keeps working on your Mac as it is."
@@ -68275,7 +68680,7 @@
     "value": "{{name}}'s changes saved."
   },
   "agent.builtinName": {
-    "value": "DougBot"
+    "value": "TALOS"
   },
   "agent.builtinNote": {
     "value": "built-in permissions"
@@ -68557,7 +68962,7 @@
     "value": "The reserve AI isn't available here."
   },
   "houseAi.via": {
-    "value": "DougBot's reserve AI"
+    "value": "TALOS's reserve AI"
   },
   "reactions.react": {
     "value": "React"
@@ -68581,7 +68986,7 @@
     "value": "Photo"
   },
   "photo.agent.help": {
-    "value": "A real photo in place of the drawn bot. With no photo, the DougBot avatar stays."
+    "value": "A real photo in place of the drawn bot. With no photo, the TALOS avatar stays."
   },
   "photo.agent.dialogTitle": {
     "value": "Agent's photo"
@@ -68590,13 +68995,13 @@
     "value": "Upload photo"
   },
   "photo.agent.useBot": {
-    "value": "Use the DougBot avatar"
+    "value": "Use the TALOS avatar"
   },
   "photo.agent.saved": {
     "value": "Agent's photo updated."
   },
   "photo.agent.removed": {
-    "value": "The agent is back to the DougBot avatar."
+    "value": "The agent is back to the TALOS avatar."
   },
   "photo.studio.open": {
     "value": "Create with AI"
@@ -69061,10 +69466,10 @@
     "value": "No server in {{file}}."
   },
   "cliMcps.group.builtIn": {
-    "value": "From DougBot"
+    "value": "From TALOS"
   },
   "cliMcps.group.builtInNote": {
-    "value": "Its own tools, the browser and the computer join every DougBot turn, with no file."
+    "value": "Its own tools, the browser and the computer join every TALOS turn, with no file."
   },
   "cliMcps.status.connected": {
     "value": "Connected"
@@ -69091,7 +69496,7 @@
     "value": "See the error"
   },
   "cliMcps.toggle": {
-    "value": "Use {{name}} in DougBot's turns"
+    "value": "Use {{name}} in TALOS's turns"
   },
   "cliMcps.onOwnerOnly": {
     "value": "Only whoever connected this computer turns it back on."
@@ -69109,7 +69514,7 @@
     "value": "{{name}} is offline. Its list shows here once it's back."
   },
   "cliMcps.state.outdated": {
-    "value": "Update the DougBot app on {{name}} to see its CLIs' servers."
+    "value": "Update the TALOS app on {{name}} to see its CLIs' servers."
   },
   "cliMcps.state.systemMode": {
     "value": "{{name}} runs each agent as a user of its own, so each agent's CLI servers stay on the computer."
@@ -69238,7 +69643,7 @@
     "value": "Remove {{name}}?"
   },
   "cliMcps.removeDialog.description": {
-    "value": "It leaves the file of each chosen CLI on {{computer}}. The CLI stops loading it everywhere, not only in DougBot."
+    "value": "It leaves the file of each chosen CLI on {{computer}}. The CLI stops loading it everywhere, not only in TALOS."
   },
   "cliMcps.removeDialog.engines": {
     "value": "Remove from"
@@ -69322,7 +69727,7 @@
     "value": "Address parameters: version {{group}}"
   },
   "cliMcps.diff.turnMixed": {
-    "value": "In DougBot turns: on in {{on}}, off in {{off}}."
+    "value": "In TALOS turns: on in {{on}}, off in {{off}}."
   },
   "cliMcps.diff.copyFrom": {
     "value": "Use config from"
@@ -69352,7 +69757,7 @@
     "value": "CLI MCP servers"
   },
   "cliMcps.fromComputerSub": {
-    "value": "What its coding CLIs load, and which DougBot uses"
+    "value": "What its coding CLIs load, and which TALOS uses"
   },
   "aiGov.errors.forbidden": {
     "value": "Only owners and administrators can do this."
@@ -70059,412 +70464,7 @@
   "crossMachine.sameWorkspace": {
     "value": "This computer is already in this workspace."
   },
-  "composer.slash.skillsList": {
-    "value": "Agent skills"
-  },
-  "composer.slash.new": {
-    "value": "Open a fresh, empty session"
-  },
-  "composer.slash.compact": {
-    "value": "Compact conversation context now"
-  },
-  "composer.slash.autocompact": {
-    "value": "Toggle auto-compaction or window cap"
-  },
-  "composer.slash.context": {
-    "value": "Inspect live context window usage"
-  },
-  "composer.slash.skill": {
-    "value": "Invoke an enabled agent skill"
-  },
-  "composer.slash.reload-skills": {
-    "value": "Refresh skills from workspace and computer"
-  },
-  "composer.slash.fast": {
-    "value": "Toggle fast mode when supported"
-  },
-  "composer.slash.model": {
-    "value": "Switch or choose the agent model"
-  },
-  "composer.slash.effort": {
-    "value": "Adjust reasoning effort level"
-  },
-  "composer.slash.mcp": {
-    "value": "List connected MCPs and integrations"
-  },
-  "composer.slash.watch": {
-    "value": "Manage watches, ronda and active routines"
-  },
-  "composer.slash.clear": {
-    "value": "Start a fresh conversation session"
-  },
-  "composer.slash.side": {
-    "value": "Ask a side question in a thread"
-  },
-  "composer.slash.usage": {
-    "value": "View plan windows and quota usage"
-  },
-  "composer.slash.cost": {
-    "value": "Inspect conversation token and cost totals"
-  },
-  "composer.slash.goal": {
-    "value": "Create or manage the current goal"
-  },
-  "composer.slash.bug": {
-    "value": "Open bug report and feedback desk"
-  },
-  "composer.slash.toast.compact.scheduled": {
-    "value": "Compaction scheduled for the next turn."
-  },
-  "composer.slash.toast.compact.summarized": {
-    "value": "Conversation compacted into summary."
-  },
-  "composer.slash.toast.compact.nothing_to_compact": {
-    "value": "Not enough messages to compact yet."
-  },
-  "composer.slash.toast.compact.unavailable": {
-    "value": "Compaction is not available here yet."
-  },
-  "composer.slash.toast.autoCompactOn": {
-    "value": "Automatic compaction enabled."
-  },
-  "composer.slash.toast.autoCompactOff": {
-    "value": "Automatic compaction disabled."
-  },
-  "composer.slash.toast.skillsReloaded": {
-    "value": "Skills refreshed."
-  },
-  "composer.slash.toast.fastOn": {
-    "value": "Fast mode enabled."
-  },
-  "composer.slash.toast.fastOff": {
-    "value": "Fast mode disabled."
-  },
-  "composer.slash.toast.fastSavedNotApplied": {
-    "value": "Fast mode saved. Not supported by the active model yet."
-  },
-  "composer.slash.toast.watchRonda": {
-    "value": "Ronda updated to {{schedule}}."
-  },
-  "composer.slash.toast.modelUpdated": {
-    "value": "Model set to {{model}}."
-  },
-  "composer.slash.toast.effortUpdated": {
-    "value": "Effort set to {{effort}}."
-  },
-  "composer.slash.toast.cleared": {
-    "value": "New session started."
-  },
-  "composer.slash.toast.sideNeedText": {
-    "value": "Type your question after /side."
-  },
-  "composer.slash.toast.contextPercent": {
-    "value": "Context occupancy: {{percent}}%"
-  },
-  "composer.slash.toast.bugWebOnly": {
-    "value": "Open DougBot on the web to use the bug report desk."
-  },
-  "slashCard.common.noAgent": {
-    "value": "Select or mention an agent first."
-  },
-  "slashCard.common.on": {
-    "value": "enabled"
-  },
-  "slashCard.common.off": {
-    "value": "disabled"
-  },
-  "slashCard.context.title": {
-    "value": "Session context"
-  },
-  "slashCard.context.empty": {
-    "value": "No context details available yet."
-  },
-  "slashCard.context.occupancy": {
-    "value": "{{used}} of {{window}} tokens ({{percent}}%)"
-  },
-  "slashCard.context.activeSession": {
-    "value": "Active session ({{provider}})"
-  },
-  "slashCard.context.pausedBrake": {
-    "value": "Auto-compaction paused after repeated checks."
-  },
-  "slashCard.context.messageCount": {
-    "value": "Messages in session: {{count}}"
-  },
-  "slashCard.context.autoCompactState": {
-    "value": "Auto-compaction is {{state}}"
-  },
-  "slashCard.context.pending": {
-    "value": "Compaction queued"
-  },
-  "slashCard.context.compactNow": {
-    "value": "Compact now"
-  },
-  "slashCard.context.turnOffAuto": {
-    "value": "Pause auto-compact"
-  },
-  "slashCard.context.turnOnAuto": {
-    "value": "Resume auto-compact"
-  },
-  "slashCard.context.windowAuto": {
-    "value": "Automatic"
-  },
-  "slashCard.mcp.title": {
-    "value": "Connected MCPs and tools"
-  },
-  "slashCard.mcp.empty": {
-    "value": "No connectors or MCP servers found."
-  },
-  "slashCard.mcp.reconnect": {
-    "value": "Needs sign-in"
-  },
-  "slashCard.mcp.active": {
-    "value": "Connected"
-  },
-  "slashCard.mcp.refresh": {
-    "value": "Check servers"
-  },
-  "slashCard.mcp.manage": {
-    "value": "Manage in Settings"
-  },
-  "slashCard.watch.title": {
-    "value": "Watches and routines"
-  },
-  "slashCard.watch.ronda": {
-    "value": "Proactive check-in:"
-  },
-  "slashCard.watch.schedule.off": {
-    "value": "Off"
-  },
-  "slashCard.watch.schedule.daily": {
-    "value": "Daily"
-  },
-  "slashCard.watch.schedule.three_daily": {
-    "value": "3x daily"
-  },
-  "slashCard.watch.schedule.hourly": {
-    "value": "Hourly"
-  },
-  "slashCard.watch.emptyRoutines": {
-    "value": "No routines configured for this agent."
-  },
-  "slashCard.watch.active": {
-    "value": "Active"
-  },
-  "slashCard.watch.paused": {
-    "value": "Paused"
-  },
-  "slashCard.watch.pause": {
-    "value": "Pause"
-  },
-  "slashCard.watch.resume": {
-    "value": "Resume"
-  },
-  "slashCard.watch.openRoutines": {
-    "value": "Open routines"
-  },
-  "slashCard.usage.title": {
-    "value": "Usage and plan limits"
-  },
-  "slashCard.usage.monthTotal": {
-    "value": "Monthly agent total: {{tokens}}"
-  },
-  "slashCard.usage.conversationTotal": {
-    "value": "This conversation: {{tokens}}"
-  },
-  "slashCard.usage.empty": {
-    "value": "No usage data recorded yet."
-  },
-  "slashCard.cost.title": {
-    "value": "Conversation cost and tokens"
-  },
-  "slashCard.cost.empty": {
-    "value": "No model calls recorded yet."
-  },
-  "slashCard.effort.title": {
-    "value": "Reasoning effort"
-  },
-  "slashCard.effort.levels.auto": {
-    "value": "Automatic"
-  },
-  "slashCard.effort.levels.low": {
-    "value": "Low"
-  },
-  "slashCard.effort.levels.medium": {
-    "value": "Medium"
-  },
-  "slashCard.effort.levels.high": {
-    "value": "High"
-  },
-  "slashCard.effort.levels.max": {
-    "value": "Maximum"
-  },
-  "slashCard.effort.fastOn": {
-    "value": "Fast mode enabled"
-  },
-  "slashCard.effort.fastOff": {
-    "value": "Turn on fast mode"
-  },
-  "slashCard.skills.title": {
-    "value": "Available skills"
-  },
-  "slashCard.skills.empty": {
-    "value": "No matching skills enabled for this agent."
-  },
-  "slashCard.skills.use": {
-    "value": "Use"
-  },
-  "slashCard.skills.reload": {
-    "value": "Refresh skills"
-  },
-  "slashCard.goal.title": {
-    "value": "Goals and missions"
-  },
-  "slashCard.goal.pause": {
-    "value": "Pause"
-  },
-  "slashCard.goal.resume": {
-    "value": "Resume"
-  },
-  "slashCard.goal.stop": {
-    "value": "Stop"
-  },
-  "slashCard.goal.empty": {
-    "value": "No active missions in this conversation."
-  },
-  "slashCard.goal.open": {
-    "value": "Open"
-  },
-  "runUsage.tab": {
-    "value": "By run"
-  },
-  "runUsage.title": {
-    "value": "Usage by run"
-  },
-  "runUsage.about": {
-    "value": "Each piece of work an agent did, with its tokens by kind: new input, output, read from the cache and written to the cache. Usage caps count only new input and output."
-  },
-  "runUsage.sub": {
-    "value": "Runs: {{runs}} · Tokens: {{tokens}}"
-  },
-  "runUsage.export": {
-    "value": "Export CSV"
-  },
-  "runUsage.periodLabel": {
-    "value": "Period"
-  },
-  "runUsage.period.today": {
-    "value": "Today"
-  },
-  "runUsage.period.last7": {
-    "value": "Last 7 days"
-  },
-  "runUsage.period.month": {
-    "value": "This month"
-  },
-  "runUsage.period.lastMonth": {
-    "value": "Last month"
-  },
-  "runUsage.agentLabel": {
-    "value": "Agent"
-  },
-  "runUsage.agentAll": {
-    "value": "Agent: all"
-  },
-  "runUsage.groupLabel": {
-    "value": "Group by"
-  },
-  "runUsage.handoffFrom": {
-    "value": "Handoff from {{agent}}"
-  },
-  "runUsage.handoffs": {
-    "value": {
-      "one": "{{count}} handoff",
-      "other": "{{count}} handoffs"
-    }
-  },
-  "runUsage.group.run": {
-    "value": "Run"
-  },
-  "runUsage.group.task": {
-    "value": "Task"
-  },
-  "runUsage.group.agent": {
-    "value": "Agent"
-  },
-  "runUsage.columns.when": {
-    "value": "When"
-  },
-  "runUsage.columns.runs": {
-    "value": "Runs"
-  },
-  "runUsage.columns.input": {
-    "value": "New input"
-  },
-  "runUsage.columns.output": {
-    "value": "Output"
-  },
-  "runUsage.columns.cacheRead": {
-    "value": "Cache read"
-  },
-  "runUsage.columns.cacheWrite": {
-    "value": "Cache written"
-  },
-  "runUsage.columns.total": {
-    "value": "Total"
-  },
-  "runUsage.columns.cost": {
-    "value": "Cost"
-  },
-  "runUsage.place.dm": {
-    "value": "Direct message"
-  },
-  "runUsage.place.hidden": {
-    "value": "A conversation you don't see"
-  },
-  "runUsage.place.noTask": {
-    "value": "No task"
-  },
-  "runUsage.agents": {
-    "value": "Agents: {{n}}"
-  },
-  "runUsage.truncated": {
-    "value": "Showing the newest {{n}} runs. Pick a shorter period or one agent to see the rest."
-  },
-  "runUsage.emptyTitle": {
-    "value": "No runs in this period"
-  },
-  "runUsage.empty": {
-    "value": "When an agent works, each run shows here with its tokens."
-  },
-  "runUsage.steps.title": {
-    "value": "Run"
-  },
-  "runUsage.steps.calls": {
-    "value": "Model calls: {{n}}"
-  },
-  "runUsage.steps.noCalls": {
-    "value": "No model call with tokens."
-  },
-  "runUsage.steps.tools": {
-    "value": "Tools: {{n}}"
-  },
-  "runUsage.steps.noTools": {
-    "value": "No tool called."
-  },
-  "runUsage.steps.tool": {
-    "value": "Tool"
-  },
-  "runUsage.steps.toolCalls": {
-    "value": "Calls"
-  },
-  "runUsage.steps.images": {
-    "value": "Images"
-  },
-  "runUsage.steps.resultChars": {
-    "value": "Characters back"
-  },
-  "runUsage.steps.errors": {
-    "value": "Failed: {{n}}"
+  "agentPage.work.remoteSandbox": {
+    "value": "Run commands and code in a temporary environment (no computer needed)."
   }
 }

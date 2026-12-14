@@ -3,7 +3,7 @@ import type { TabLook, TabReply } from "./link";
 
 /**
  * The person's tab as a screen (docs/adr/doug-0079-person-browser.md): each action of a plan is one call to their
- * DougBot panel, which acts in the tab with Chrome's debugger, waits for the page to settle and reads it again in the
+ * TALOS panel, which acts in the tab with Chrome's debugger, waits for the page to settle and reads it again in the
  * same round trip, as a desktop's `desktop.act` does. The page is read by the panel in the screen layer's form, so
  * targets in words, checks and reports work as on the agent's own browser.
  */

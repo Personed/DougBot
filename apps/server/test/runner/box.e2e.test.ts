@@ -41,7 +41,7 @@ const reach = (host, port) => new Promise((resolve) => {
 (async () => {
   const out = {
     noNewPrivs: /NoNewPrivs:\\s+1/.test(status),
-    contained: process.env.DOUGBOT_RUNNER_CONTAINED,
+    contained: process.env.TALOS_RUNNER_CONTAINED,
     home: fs.readdirSync(process.env.HOME).sort(),
     serverUp: await fetch(server + "/api/health").then((r) => r.ok, () => false),
     otherLoopback: await reach("127.0.0.1", other),
@@ -126,7 +126,7 @@ describe.skipIf(!on)("the real box", () => {
         env: { PATH: "/usr/local/bin:/usr/bin:/bin", LANG: "C.UTF-8" } as NodeJS.ProcessEnv,
         log: () => undefined,
       },
-      ["/bin/sh", "-c", '[ "$DOUGBOT_RUNNER_CONTAINED" = 1 ] && exit 7; exit 1'],
+      ["/bin/sh", "-c", '[ "$TALOS_RUNNER_CONTAINED" = 1 ] && exit 7; exit 1'],
     );
     expect(code).toBe(7);
   }, 60_000);

@@ -4,10 +4,11 @@
  * card with every account, window, model quota, API spend and credits, plus a shortcut to Configurações › IA e uso;
  * clicking navigates directly there. Nothing shows while nothing is connected.
  */
-import { useAiAccounts, useCredentials, useMediaOverview, usePlanUsage, useWallet } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
-import { Icon, type PlanLevel, Popover, useHoverCard, useNow } from "@dougbot/ui";
-import { planWindows } from "@dougbot/ui/plan-state";
+import type { Credential, PlanUsage } from "@talos/client";
+import { useAiAccounts, useCredentials, useMediaOverview, useWallet } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
+import { providerLabel } from "@talos/client/lib/providers";
+import { Icon, type PlanLevel, Popover, planState, planWindows, useHoverCard } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, type RefObject, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,7 +41,7 @@ import {
   worstRowLevel,
 } from "./rail-usage-model";
 
-const LazyProviderLogo = lazy(() => import("@dougbot/ui").then((m) => ({ default: m.ProviderLogo })));
+const LazyProviderLogo = lazy(() => import("/ui").then((m) => ({ default: m.ProviderLogo })));
 const LazyRailUsageCard = lazy(() => import("./RailUsageCard").then((m) => ({ default: m.RailUsageCard })));
 
 /** As long as the lab's hover cards wait before opening. */
@@ -116,67 +117,15 @@ function UsageRingSvg({ windows, level, now }: { windows: readonly RailWindow[];
   const center = RING_GEOM.size / 2;
   const outerR = (RING_GEOM.size - RING_GEOM.stroke) / 2;
 
-  return (
-    <svg viewBox={`0 0 ${RING_GEOM.size} ${RING_GEOM.size}`} className="lab-rail-usage__ring" aria-hidden="true">
-      <g transform={`rotate(-90 ${center} ${center})`}>
-        {windows.length === 0 ? (
-          <circle
-            className="lab-rail-usage__track"
-            cx={center}
-            cy={center}
-            r={outerR}
-            strokeWidth={RING_GEOM.stroke}
-            data-level={level}
-          />
-        ) : (
-          windows.map((w, i) => {
-            const radius = outerR - i * RING_GEOM.spacing;
-            const left = Math.min(100, leftOf(w.used));
-            const wLevel = ringLevel(w.used);
-            const pace = paceOf(w, now);
-            const tick = pace !== null ? paceTick(radius, pace) : null;
-            return (
-              <g key={`${w.kind}:${w.label ?? i}`}>
-                <circle
-                  className="lab-rail-usage__track"
-                  cx={center}
-                  cy={center}
-                  r={radius}
-                  strokeWidth={RING_GEOM.stroke}
-                  data-level={left <= 0 ? "limited" : undefined}
-                />
-                {left > 0 && (
-                  <circle
-                    className="lab-rail-usage__arc"
-                    data-level={wLevel}
-                    cx={center}
-                    cy={center}
-                    r={radius}
-                    strokeWidth={RING_GEOM.stroke}
-                    pathLength={100}
-                    strokeDasharray={100}
-                    strokeDashoffset={100 - left}
-                    strokeLinecap="round"
-                  />
-                )}
-                {tick && (
-                  <line
-                    className="lab-rail-usage__pace"
-                    x1={tick.x1}
-                    y1={tick.y1}
-                    x2={tick.x2}
-                    y2={tick.y2}
-                    strokeWidth={1.25}
-                    strokeLinecap="round"
-                  />
-                )}
-              </g>
-            );
-          })
-        )}
-      </g>
-    </svg>
-  );
+/**
+ * As the lab draws it (talos-079 `usageTone`): the arc is what is left of a window, so a fresh plan is a full green
+ * ring; amber under 30% left, red under 10% left or at the limit.
+ */
+function ringLevel(used: number, limited = false): PlanLevel {
+  const left = 100 - used;
+  if (limited || left <= 0) return "limited";
+  if (left < 10) return "critical";
+  return left < 30 ? "almost" : "ok";
 }
 
 /** A ring or summary button on the rail with the breakdown hover card beside it. */
@@ -245,8 +194,8 @@ function RailCardButton({
  * quota telemetry, collapsing by maker and into +N when vertical space tightens, or a summary button when only API
  * keys, API spend, or credits exist.
  */
-export function RailUsage({ rail, inline = false }: { rail?: RefObject<HTMLElement | null>; inline?: boolean }) {
-  const { t, i18n } = useTranslation();
+export function useRailUsageButton() {
+  const { t } = useTranslation();
   const { org, me } = useOrg();
   const navigate = useNavigate();
   const dir = useDirectory(org.id);

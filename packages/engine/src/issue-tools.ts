@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import { and, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { type ActionRecord, type AgentActionParams, actWithUndo } from "./agent-actions";
 import { issueDiff, issueSnapshot } from "./agent-undo";
 import { currentHandles } from "./agents";

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { channelTopic } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import { channelTopic } from "@talos/adapters";
+import { schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   type AnswerCard,
   answerCardsAsText,
@@ -9,8 +9,8 @@ import {
   parseAnswerDirective,
   shownWhileWriting,
   withoutAnswerDirectives,
-} from "@dougbot/ui/answer/cards";
-import { parseMarkdown } from "@dougbot/ui/markdown";
+} from "@talos/ui/answer/cards";
+import { parseMarkdown } from "@talos/ui/markdown";
 import {
   addRunStep,
   answerMetaOf,

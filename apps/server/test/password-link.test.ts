@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@talos/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** ADR 0158: a new-password link made by a workspace owner on a server that sends no email. */

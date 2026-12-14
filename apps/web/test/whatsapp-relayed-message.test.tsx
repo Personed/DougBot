@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "/ui/testing/dom";
 
 setupDom();
 
-import type { Message } from "@dougbot/client";
-import { fromWhatsApp } from "@dougbot/client/lib/via";
+import type { Message } from "/client";
+import { fromWhatsApp } from "/client/lib/via";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ENG_ID, NOW, ORG_ID, seedState } from "./fake-api";
 import { renderApp, settle } from "./render";

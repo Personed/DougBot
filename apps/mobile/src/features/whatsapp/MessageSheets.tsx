@@ -1,4 +1,4 @@
-import { useWhatsAppChats, type WhatsAppMessage, whatsappPhotoUrl } from "@dougbot/client";
+import { useWhatsAppChats, type WhatsAppMessage, whatsappPhotoUrl } from "@talos/client";
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, Text as RNText, ScrollView, StyleSheet, View } from "react-native";
 import { GROUPED_ROW, Sheet } from "@/ui";

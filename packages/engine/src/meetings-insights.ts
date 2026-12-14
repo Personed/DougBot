@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { MEETING_TERMINAL_STATES, type MeetingPlatform } from "@dougbot/adapters";
-import { and, type Database, desc, eq, inArray, schema, sql } from "@dougbot/db";
+import { MEETING_TERMINAL_STATES, type MeetingPlatform } from "@talos/adapters";
+import { and, type Database, desc, eq, inArray, schema, sql } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { requireChannelAccess } from "./channels";
@@ -1488,7 +1488,7 @@ export async function getMeetingsInsights(
     eq(t.orgId, orgId),
     inArray(t.channelId, channels),
     sql`${t.status} <> 'failed'`,
-    sql`${when} >= ${since.toISOString()}`,
+    sql`${when} >= ${since}`,
   );
   const rows = await db
     .select({

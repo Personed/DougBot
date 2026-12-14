@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { orgTopic } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
+import { orgTopic } from "@talos/adapters";
+import { and, eq, schema, sql } from "@talos/db";
 import {
   AREA_PERMISSIONS,
   acceptInvitation,

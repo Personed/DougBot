@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, type Database, type Executor, eq, gt, inArray, isNull, ne, schema } from "@dougbot/db";
+import { and, type Database, type Executor, eq, gt, inArray, isNull, ne, schema } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { sha256 } from "../crypto";

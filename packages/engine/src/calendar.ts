@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gte, inArray, isNull, lte, or, schema, sql } from "@dougbot/db";
-import { localeInfo } from "@dougbot/i18n/locale";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, gte, inArray, isNull, lte, or, schema, sql } from "@talos/db";
+import { localeInfo } from "@talos/i18n/locale";
 import { currentHandles, getAgent } from "./agents";
 import { zonedParts, zonedTime } from "./cron";
 import { type EmailLocale, emailLocale, modeStamp, queueEmail } from "./email";

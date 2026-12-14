@@ -1,4 +1,4 @@
-import { and, type Database, eq, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, schema, sql } from "@talos/db";
 import { ValidationError } from "./errors";
 import { requirePermission } from "./organizations";
 import { isPersonalWorkspace } from "./workspace-mode";

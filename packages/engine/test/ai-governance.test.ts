@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { ACCOUNTS_PROTOCOL } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { and, eq, schema } from "@talos/db";
 import {
   aiGovernanceTick,
   aiInventory,

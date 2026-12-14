@@ -1,5 +1,5 @@
-import type { CalItem } from "@dougbot/client/lib/calendar";
-import { Popover, RunLane } from "@dougbot/ui";
+import type { CalItem } from "@talos/client/lib/calendar";
+import { Popover, RunLane } from "@talos/ui";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";

@@ -1,6 +1,6 @@
-import type { Agent } from "@dougbot/client";
-import { formatInt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { Agent } from "@talos/client";
+import { formatInt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   type ArrowRoute,
   CANVAS_SHAPE_KINDS,
@@ -8,8 +8,8 @@ import {
   NOTE_COLORS,
   type NoteColor,
   type ShapeView,
-} from "@dougbot/live/canvas";
-import { Button, type ButtonProps, Icon, type IconName, Menu, MenuItem, MenuSeparator, Popover } from "@dougbot/ui";
+} from "@talos/live/canvas";
+import { Button, type ButtonProps, Icon, type IconName, Menu, MenuItem, MenuSeparator, Popover } from "@talos/ui";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Size } from "./camera";

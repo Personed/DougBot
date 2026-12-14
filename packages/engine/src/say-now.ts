@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Executor, eq, gte, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Executor, eq, gte, schema, sql } from "@talos/db";
 import { publishMessageCreated } from "./events";
 import { insertMessage, messageView } from "./messages";
 import { runReadOutside } from "./outside";

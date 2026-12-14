@@ -1,4 +1,4 @@
-import type { StorageConfig, StoragePlatform, StorageProvider, StorageTestResult } from "@dougbot/client";
+import type { StorageConfig, StoragePlatform, StorageProvider, StorageTestResult } from "@talos/client";
 import {
   useSaveStorage,
   useStartMigration,
@@ -6,9 +6,9 @@ import {
   useStorageMigration,
   useTestStorage,
   useWorkspaceLimits,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { can } from "@talos/client/lib/permissions";
 import {
   AWS_REGIONS,
   awsBucketPolicy,
@@ -21,7 +21,7 @@ import {
   storageFormOf,
   storageUsageLine,
   toS3Input,
-} from "@dougbot/client/lib/storage";
+} from "@talos/client/lib/storage";
 import {
   Alert,
   Button,
@@ -43,7 +43,7 @@ import {
   RadioGroup,
   Select,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { StorageMeter } from "@/components/Limits";
@@ -63,7 +63,7 @@ type BrandedProvider = Exclude<StorageProvider, "other">;
 /** Each service's mark and color (`public/connectors`, see its README); "Other" has none. */
 const MARKS: Record<BrandedProvider, { iconUrl: string; brandColor: string }> = {
   r2: { iconUrl: "/connectors/cloudflare.svg", brandColor: "#F38020" },
-  s3: { iconUrl: "/connectors/amazons3.svg", brandColor: "#569A31" },
+  s3: { iconUrl: "/connectors/amazons3.svg", brandColor: "#9a9831" },
   b2: { iconUrl: "/connectors/backblaze.svg", brandColor: "#E21E29" },
 };
 

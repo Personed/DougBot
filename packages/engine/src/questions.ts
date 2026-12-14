@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gte, isNull, lt, ne, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, gte, isNull, lt, ne, schema, sql } from "@talos/db";
 import { runAuthorityById } from "./authority";
 import { readableChannelIds, requireChannelAccess } from "./channels";
 import { findMember, plainName } from "./chat-tools";

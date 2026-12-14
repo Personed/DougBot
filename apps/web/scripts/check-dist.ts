@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliDecompressSync, gunzipSync, zstdDecompressSync } from "node:zlib";
@@ -11,6 +11,7 @@ const INLINE_SCRIPT_BODY_RE = /(<script\b(?![^>]*\bsrc=)[^>]*>)[\s\S]*?(<\/scrip
 const TAG_RE = /<(?:script|link)\b[^>]*>/gi;
 const ASSET_REF_RE = /\/assets\/[^"'\s)<>,;]+/g;
 const STATIC_IMPORT_RE = /(?:^|[;}\n\r])\s*(?:import|export)\s*(?:[^"'`]*?\bfrom\s*)?["']([^"']+)["']/gm;
+const MAP_DEPS_FILES_RE = /m\.f\|\|\(m\.f=(\[[\s\S]*?\])\)/g;
 
 type BunLike = {
   Transpiler: new (opts: {
@@ -114,13 +115,30 @@ function checkPrecompressedCopies(distDir: string, relPath: string, rawBytes: Bu
   }
 }
 
+export interface CheckWebDistOptions {
+  /** Vertra's edge rate-limits a visitor's burst: its build never preloads a dynamic import's transitive assets. */
+  vertra?: boolean;
+}
+
+function collectFiles(dir: string, prefix = ""): string[] {
+  const files: string[] = [];
+  if (!existsSync(dir)) return files;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) files.push(...collectFiles(join(dir, entry.name), rel));
+    else if (entry.isFile()) files.push(rel);
+  }
+  return files;
+}
+
 /**
  * Verifies a built `apps/web/dist` directory on disk, independent of Vite plugins, so broken HTML
  * (missing module scripts, missing stylesheets, missing asset references, stale precompressed HTML,
  * import cycles back to an entry chunk, or `/screen.html` pulling in the main web app) fails the build
- * before packaging.
+ * before packaging. With `vertra`, it also proves that routes do not start with a burst of transitive
+ * JavaScript preloads, which Vertra Shield answers with 429 before the request reaches the app.
  */
-export function checkWebDist(distDir: string): string[] {
+export function checkWebDist(distDir: string, options: CheckWebDistOptions = {}): string[] {
   const problems: string[] = [];
   const pages: ReadonlyArray<{ html: string; app: boolean }> = [
     { html: "index.html", app: true },
@@ -166,6 +184,9 @@ export function checkWebDist(distDir: string): string[] {
         if (firstLoad.has(file)) {
           problems.push(`${page.html}'s ROUTE_FILES preloads ${file}, which the page already loads.`);
         }
+      }
+      if (options.vertra && !/"files"\s*:\s*\[\s*\]/.test(html)) {
+        problems.push(`${page.html}'s ROUTE_FILES is not empty in the Vertra build.`);
       }
     } else {
       for (const href of assetSheets) {
@@ -215,13 +236,36 @@ export function checkWebDist(distDir: string): string[] {
     }
   }
 
+  if (options.vertra) {
+    for (const rel of collectFiles(join(distDir, "assets"), "assets")) {
+      if (!rel.endsWith(".js")) continue;
+      const code = readFileSync(join(distDir, rel), "utf8");
+      MAP_DEPS_FILES_RE.lastIndex = 0;
+      for (let match = MAP_DEPS_FILES_RE.exec(code); match !== null; match = MAP_DEPS_FILES_RE.exec(code)) {
+        let files: unknown;
+        try {
+          files = JSON.parse(match[1] ?? "[]");
+        } catch {
+          problems.push(`${rel} has an unreadable __vite__mapDeps file list.`);
+          continue;
+        }
+        const preloadFiles = Array.isArray(files)
+          ? files.filter((f): f is string => typeof f === "string" && (f.endsWith(".js") || f.endsWith(".css")))
+          : [];
+        if (preloadFiles.length > 0) {
+          problems.push(`${rel} preloads ${preloadFiles.length} transitive asset dependencies in the Vertra build.`);
+        }
+      }
+    }
+  }
+
   return problems;
 }
 
 const isMain = process.argv[1] ? resolve(process.argv[1]) === fileURLToPath(import.meta.url) : false;
 if (isMain) {
   const distDir = resolve(process.argv[2] ?? "dist");
-  const problems = checkWebDist(distDir);
+  const problems = checkWebDist(distDir, { vertra: process.env.TALOS_VERTRA_BUILD === "1" });
   if (problems.length > 0) {
     console.error(`Web dist verification failed for ${distDir}:`);
     for (const problem of problems) console.error(`- ${problem}`);

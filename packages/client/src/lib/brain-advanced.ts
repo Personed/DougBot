@@ -1,4 +1,4 @@
-import { speedFits } from "@dougbot/providers/plans";
+import { speedFits } from "@talos/providers/plans";
 import type { TFunction } from "i18next";
 import type { AgentBrain, BrainKind, BrainSpeed } from "../api/types";
 import { type ContextLimit, contextSize } from "./context-limits";

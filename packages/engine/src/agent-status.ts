@@ -1,5 +1,5 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
 import { type AgentWork, agentWorkFor, bareWork, type QuotaWait, quotaWaitOf } from "./agent-work";
 import { LATER_JOB } from "./brakes";
 import { INBOX_JOB } from "./dispatch";

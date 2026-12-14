@@ -21,7 +21,7 @@ describe("the sidebar's defaults by the workspace's mode (ADR 0159)", () => {
   test("a team's stay as they were: the default when no mode is given", () => {
     expect(sidebarSections()).toEqual(SIDEBAR_SECTIONS);
     expect(sidebarItemOrder()).toEqual(SIDEBAR_ITEMS);
-    // DougBot: Equipe, Threads and Drive in More (the agents' list links Equipe; Threads is no tool, ADR doug-0018);
+    // TALOS: Equipe, Threads and Drive in More (the agents' list links Equipe; Threads is no tool, ADR doug-0018);
     // Quadros in sight (docs/adr/doug-0050-boards.md). Portal (ADR 9001) is in sight by default, and the apps list it
     // only where the server has an approval portal.
     expect(inSight(false)).toEqual(["portal", "issues", "kanban"]);

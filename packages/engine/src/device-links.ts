@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { and, type Database, eq, gt, isNull, schema } from "@dougbot/db";
+import { and, type Database, eq, gt, isNull, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import {

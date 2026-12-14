@@ -186,7 +186,7 @@ they are not compared. Haiku's two extra steps came from one turn ("file") that 
 
 ## Checks
 
-- `bun run typecheck`: every package exited 0 (`@dougbot/server`, `@dougbot/web` and the rest; EXIT 0).
+- `bun run typecheck`: every package exited 0 (`@talos/server`, `@talos/web` and the rest; EXIT 0).
 - `bun run lint`: EXIT 0. It reports 387 warnings and 17 infos, all of them repository-wide and present before this
   change.
 - `bun run check:boundaries`: `boundaries ok`.

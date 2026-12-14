@@ -124,7 +124,7 @@ test("a document artifact downloads as PDF; tables too; other kinds can't", asyn
   );
 });
 
-test("brand fonts: Onest and Martian Mono embedded as subsets, with ToUnicode; text by glyph id", () => {
+test("brand fonts: Geist and JetBrains Mono embedded as subsets, with ToUnicode; text by glyph id", () => {
   const fonts = brandFonts();
   expect(fonts).not.toBeNull();
   const onest = fonts?.F1 as TrueTypeFont;
@@ -138,9 +138,9 @@ test("brand fonts: Onest and Martian Mono embedded as subsets, with ToUnicode; t
   expect(subset.length).toBeLessThan(90_000 / 2);
 
   const pdf = latin1(markdownToPdf("# Relatório\n\nTexto *itálico* e `código`.", { title: "Marca" }));
-  expect(pdf).toContain("/BaseFont /Onest-Regular");
-  expect(pdf).toContain("/BaseFont /Onest-Bold");
-  expect(pdf).toContain("/BaseFont /MartianMono-Regular");
+  expect(pdf).toContain("/BaseFont /Geist-Regular");
+  expect(pdf).toContain("/BaseFont /Geist-Bold");
+  expect(pdf).toContain("/BaseFont /JetBrainsMono-Regular");
   expect(pdf).toContain("/Encoding /Identity-H");
   expect(pdf).toContain("/FontFile2");
   expect(pdf).toContain("/ToUnicode");

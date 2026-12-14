@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { FIRECRAWL_SOURCE_URL } from "@dougbot/client/lib/about";
-import { catalogLabel } from "@dougbot/client/lib/tool-labels";
+import { FIRECRAWL_SOURCE_URL } from "@talos/client/lib/about";
+import { catalogLabel } from "@talos/client/lib/tool-labels";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { service } from "./catalog";

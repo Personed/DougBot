@@ -1,7 +1,7 @@
-import { nextFrame } from "@dougbot/client";
-import type { LiveRoom } from "@dougbot/client/live";
-import { compareStack } from "@dougbot/live";
-import { readShape, type ShapeView, shapesMapOf } from "@dougbot/live/canvas";
+import { nextFrame } from "@talos/client";
+import type { LiveRoom } from "@talos/client/live";
+import { compareStack } from "@talos/live";
+import { readShape, type ShapeView, shapesMapOf } from "@talos/live/canvas";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import * as Y from "yjs";
 

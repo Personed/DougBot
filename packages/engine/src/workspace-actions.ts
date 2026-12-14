@@ -1,6 +1,6 @@
-import { holdEvents, type PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, gt, inArray, isNotNull, isNull, schema, sql } from "@dougbot/db";
-import { isKnownProvider, PROVIDERS } from "@dougbot/providers";
+import { holdEvents, type PubSub } from "@talos/adapters";
+import { and, asc, type Database, desc, eq, gt, inArray, isNotNull, isNull, schema, sql } from "@talos/db";
+import { isKnownProvider, PROVIDERS } from "@talos/providers";
 import {
   type ActionRecord,
   type AgentActionTarget,
@@ -308,7 +308,9 @@ const roleInUse = async (db: Database, orgId: string, roleId: string) =>
           or exists (select 1 from ${channels} where ${channels.orgId} = ${orgId}
             and ${roleId}::uuid = any(${channels.audienceRoleIds}))
           or exists (select 1 from ${organizationInvitations} where ${organizationInvitations.orgId} = ${orgId}
-            and ${organizationInvitations.acceptedAt} is null and ${roleId}::uuid = any(${organizationInvitations.roleIds}))`,
+            and ${organizationInvitations.acceptedAt} is null and ${roleId}::uuid = any(${organizationInvitations.roleIds}))`.mapWith(
+          (value) => value === true || value === 1,
+        ),
       })
       .from(orgRoles)
       .where(and(eq(orgRoles.orgId, orgId), eq(orgRoles.id, roleId)))

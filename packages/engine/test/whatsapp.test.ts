@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway, userTopic, WhatsAppGatewayError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeWhatsAppGateway, silentWav, userTopic, WhatsAppGatewayError } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   createWhatsAppAccount,
   handleWhatsAppEvent,
@@ -8,7 +8,9 @@ import {
   listWhatsAppChats,
   listWhatsAppMessages,
   listWhatsAppStickers,
+  logoutWhatsAppAccount,
   readWhatsAppChat,
+  reconcileWhatsAppGatewaySessions,
   reconnectWhatsAppAccount,
   removeWhatsAppAccount,
   requestWhatsAppHistory,
@@ -44,11 +46,11 @@ function whatsapp() {
   return { gateway, deps };
 }
 
-/** The secret in the address the gateway was told to post a number's events to. */
+/** The instance token the gateway was given for the number's events. */
 const secretOf = (gateway: ReturnType<typeof createFakeWhatsAppGateway>) => {
   const connect = gateway.last("connect");
   if (!connect) throw new Error("never connected");
-  return connect.webhookUrl.split("/").at(-1) as string;
+  return connect.token;
 };
 
 const event = (name: string, data: unknown, extra: Record<string, unknown> = {}) => ({
@@ -86,7 +88,7 @@ describe("connecting a number", () => {
     const [create, connect] = gateway.calls;
     if (create?.op !== "create" || connect?.op !== "connect") throw new Error("gateway not asked");
     expect(connect.token).toBe(create.token);
-    expect(connect.webhookUrl).toStartWith("http://agentes:3000/api/webhooks/whatsapp/");
+    expect(connect.webhookUrl).toBe("http://agentes:3000/api/webhooks/whatsapp");
     const [row] = await f.db.select().from(schema.whatsappAccounts);
     expect(JSON.stringify(row)).not.toContain(create.token);
     expect(JSON.stringify(row)).not.toContain(secretOf(gateway));
@@ -130,7 +132,7 @@ describe("connecting a number", () => {
     await expect(createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "X" })).rejects.toThrow("off");
   });
 
-  test("a number the phone logged out takes a new code at a new address; a connected one refuses", async () => {
+  test("a number the phone logged out takes a new code with a new instance token; a connected one refuses", async () => {
     f = await setup();
     const { gateway, deps, account, post } = await connected();
     await expect(reconnectWhatsAppAccount(deps, f.owner.id, f.org.id, account.id)).rejects.toThrow("connected");
@@ -142,12 +144,35 @@ describe("connecting a number", () => {
     expect(again.status).toBe("pending");
     expect(secretOf(gateway)).not.toBe(old);
     await expect(handleWhatsAppEvent(deps, old, text("A1", "oi"))).rejects.toThrow("No WhatsApp number");
-    // Evolution Go keeps a logged-out client and its connect makes no code: the number gets a new instance.
+    // The gateway keeps a logged-out client and its connect makes no code: the number gets a new instance.
     expect(gateway.last("delete")?.instanceId).toBe("instance-1");
     expect(gateway.calls.filter((call) => call.op === "create")).toHaveLength(2);
     const token = gateway.last("connect")?.token;
     expect(token).not.toBe(oldToken);
     expect(gateway.last("create")?.token).toBe(token);
+  });
+
+  test("a connected row the gateway never heard of can be paired again", async () => {
+    f = await setup();
+    const { gateway, deps, account } = await connected();
+    gateway.statusError = "instance not found";
+    expect(await reconcileWhatsAppGatewaySessions(deps)).toBe(1);
+    expect((await listWhatsAppAccounts(deps, f.owner.id, f.org.id)).accounts[0]?.status).toBe("disconnected");
+
+    // A proxy's own missing-route answer is not proof that the gateway lost the instance.
+    gateway.statusError = "not found";
+    await f.db
+      .update(schema.whatsappAccounts)
+      .set({ status: "connected" })
+      .where(eq(schema.whatsappAccounts.id, account.id));
+    expect(await reconcileWhatsAppGatewaySessions(deps)).toBe(0);
+    expect((await listWhatsAppAccounts(deps, f.owner.id, f.org.id)).accounts[0]?.status).toBe("connected");
+
+    gateway.statusError = "instance not found";
+    const again = await reconnectWhatsAppAccount(deps, f.owner.id, f.org.id, account.id);
+    expect(again.status).toBe("pending");
+    expect(gateway.calls.filter((call) => call.op === "create")).toHaveLength(2);
+    expect(gateway.last("delete")?.instanceId).toBe("instance-1");
   });
 
   test("a session the phone still holds keeps its instance when asked for a new code", async () => {
@@ -308,18 +333,25 @@ describe("sending a file", () => {
     const { chats } = await listWhatsAppChats(deps, f.owner.id, f.org.id, account.id);
     const chatId = chats[0]?.id as string;
     const bytes = new TextEncoder().encode("bytes");
-    const sendIt = (input: { mimeType: string; fileName: string; caption?: string; voice?: boolean }) =>
-      sendWhatsAppFile(deps, f.owner.id, f.org.id, account.id, { chatId, bytes, ...input });
+    const sendIt = (input: {
+      mimeType: string;
+      fileName: string;
+      caption?: string;
+      voice?: boolean;
+      bytes?: Uint8Array;
+    }) => sendWhatsAppFile(deps, f.owner.id, f.org.id, account.id, { chatId, bytes, ...input });
     expect((await sendIt({ mimeType: "image/png", fileName: "foto.png", caption: " olha " })).kind).toBe("image");
-    expect((await sendIt({ mimeType: "audio/webm;codecs=opus", fileName: "voice.webm", voice: true })).kind).toBe(
-      "audio",
-    );
+    expect(
+      (await sendIt({ mimeType: "audio/webm;codecs=opus", fileName: "voice.webm", voice: true, bytes: silentWav() }))
+        .kind,
+    ).toBe("audio");
     expect((await sendIt({ mimeType: "application/pdf", fileName: "proposta.pdf" })).kind).toBe("document");
     // A GIF or a MOV isn't one WhatsApp draws from here: it goes as a file.
     expect((await sendIt({ mimeType: "image/gif", fileName: "anim.gif" })).kind).toBe("document");
+    const voiceName = Bun.which("ffmpeg") ? "voice.ogg" : "voice.webm";
     expect(gateway.calls.filter((c) => c.op === "file").map((c) => [c.kind, c.fileName, c.caption])).toEqual([
       ["image", "foto.png", "olha"],
-      ["audio", "voice.webm", ""],
+      ["audio", voiceName, ""],
       ["document", "proposta.pdf", ""],
       ["document", "anim.gif", ""],
     ]);
@@ -343,16 +375,19 @@ describe("sending a file", () => {
 
   test("a voice message we sent plays back here as what the gateway made of it, Ogg Opus, with its length", async () => {
     f = await setup();
-    const { deps, account, post } = await connected();
+    const { gateway, deps, account, post } = await connected();
     await post(text("A1", "manda um áudio"));
     const chatId = (await listWhatsAppChats(deps, f.owner.id, f.org.id, account.id)).chats[0]?.id as string;
     await sendWhatsAppFile(deps, f.owner.id, f.org.id, account.id, {
       chatId,
-      bytes: new TextEncoder().encode("m4a"),
-      mimeType: "audio/x-m4a",
-      fileName: "voice.m4a",
+      bytes: silentWav(),
+      mimeType: "audio/wav",
+      fileName: "voice.wav",
       voice: true,
     });
+    if (Bun.which("ffmpeg")) {
+      expect(gateway.last("file")).toMatchObject({ kind: "audio", mimeType: "audio/ogg", fileName: "voice.ogg" });
+    }
     const page = await listWhatsAppMessages(deps, f.owner.id, f.org.id, account.id, chatId, { limit: 1 });
     const voice = page.messages[0];
     expect(voice?.media).toEqual({ mimeType: "audio/ogg; codecs=opus", fileName: null, seconds: 3 });
@@ -610,6 +645,25 @@ describe("who sees a number", () => {
     await expect(
       updateWhatsAppAccount(deps, f.owner.id, f.org.id, account.id, { instructions: "x".repeat(20_001) }),
     ).rejects.toThrow("at most");
+  });
+
+  test("disconnecting a number ends only its session: the number and conversations stay, and a new code can follow", async () => {
+    f = await setup();
+    const { gateway, deps, account, post } = await connected();
+    await post(text("A1", "oi"));
+    const saved = await logoutWhatsAppAccount(deps, f.owner.id, f.org.id, account.id);
+    expect(saved.status).toBe("logged_out");
+    expect(gateway.last("logout")?.token).toBe(gateway.last("connect")?.token);
+    expect((await listWhatsAppAccounts(deps, f.owner.id, f.org.id)).accounts[0]).toMatchObject({
+      status: "logged_out",
+      qr: null,
+      phone: "5511911112222",
+    });
+    expect(await listWhatsAppChats(deps, f.owner.id, f.org.id, account.id)).not.toEqual({ chats: [], next: null });
+    gateway.loggedIn = false;
+    const again = await reconnectWhatsAppAccount(deps, f.owner.id, f.org.id, account.id);
+    expect(again.status).toBe("pending");
+    expect(gateway.calls.filter((call) => call.op === "create")).toHaveLength(2);
   });
 
   test("removing a number ends its session, deletes it at the gateway and takes its conversations", async () => {

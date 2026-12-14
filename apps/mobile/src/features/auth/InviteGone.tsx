@@ -1,7 +1,7 @@
-import { invitationStateQuery, keys, useApi, useAuthConfig, useMe } from "@dougbot/client";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { sendsEmail } from "@dougbot/client/lib/join-requests";
+import { invitationStateQuery, keys, useApi, useAuthConfig, useMe } from "@talos/client";
+import { knownErrorText } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
+import { sendsEmail } from "@talos/client/lib/join-requests";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-import type { MySuggestion, OrgRole, Person, RoleMailLoss } from "@dougbot/client";
+import type { MySuggestion, OrgRole, Person, RoleMailLoss } from "@talos/client";
 import {
   useAuthConfig,
   useCancelSuggestion,
@@ -7,15 +7,15 @@ import {
   useRoles,
   useSetMemberRoles,
   useSuggestPerson,
-} from "@dougbot/client";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { formatMonth, formatPercent, formatShortDate, namesText, relativeTime } from "@dougbot/client/lib/format";
-import { JOIN_NOTE_MAX, sendsEmail } from "@dougbot/client/lib/join-requests";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { settingsSectionNameKey } from "@dougbot/client/lib/personal-view";
-import { grants, rolesOf } from "@dougbot/client/lib/roles";
-import { isEmail } from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { formatMonth, formatPercent, formatShortDate, namesText, relativeTime } from "@talos/client/lib/format";
+import { JOIN_NOTE_MAX, sendsEmail } from "@talos/client/lib/join-requests";
+import { can, makesAgents } from "@talos/client/lib/permissions";
+import { settingsSectionNameKey } from "@talos/client/lib/personal-view";
+import { grants, rolesOf } from "@talos/client/lib/roles";
+import { isEmail } from "@talos/client/lib/text";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Alert,
   Avatar,
@@ -44,7 +44,7 @@ import {
   planAttention,
   SwapLabel,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

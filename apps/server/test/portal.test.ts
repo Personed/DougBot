@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeApprovalPortal, type PortalItem } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
-import { portalAgentWork, portalTaskWaitsBehind, startPortalAgent } from "@dougbot/engine";
+import { createFakeApprovalPortal, type PortalItem } from "@talos/adapters";
+import { and, eq, schema, sql } from "@talos/db";
+import { portalAgentWork, portalTaskWaitsBehind, startPortalAgent } from "@talos/engine";
 import { portalCardFilesOf } from "../src/start";
 import {
   type Browser,

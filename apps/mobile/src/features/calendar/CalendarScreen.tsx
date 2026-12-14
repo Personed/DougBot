@@ -1,6 +1,6 @@
-import type { CalItem, DayEntry } from "@dougbot/client/lib/calendar";
-import { shortDay } from "@dougbot/client/lib/calendar";
-import { formatTime } from "@dougbot/client/lib/format";
+import type { CalItem, DayEntry } from "@talos/client/lib/calendar";
+import { shortDay } from "@talos/client/lib/calendar";
+import { formatTime } from "@talos/client/lib/format";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

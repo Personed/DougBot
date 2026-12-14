@@ -1,5 +1,5 @@
-import type { PubSub, RateLimiter } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, gt, isNull, schema, sql } from "@dougbot/db";
+import type { PubSub, RateLimiter } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, gt, isNull, schema, sql } from "@talos/db";
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError } from "./errors";
 import { publishChannelEvent } from "./events";
 import { FEEDBACK_MAX, FEEDBACK_PER_HOUR, type Feedback, queueFeedback } from "./feedback";
@@ -80,7 +80,7 @@ export async function feedbackAutoOf(db: Executor, orgId: string, userId: string
     .select({ on: sql<boolean>`coalesce((${organizationMembers.chatPrefs}->>'feedbackAuto')::boolean, false)` })
     .from(organizationMembers)
     .where(and(eq(organizationMembers.orgId, orgId), eq(organizationMembers.userId, userId)));
-  return row?.on === true;
+  return row?.on === true || (row?.on as unknown) === 1 || (row?.on as unknown) === "t";
 }
 
 /**

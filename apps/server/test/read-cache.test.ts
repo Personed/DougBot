@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { enableCaches, setUserBlocked } from "@dougbot/engine";
+import { enableCaches, setUserBlocked } from "@talos/engine";
 import { pickEncoding, readCacheRule } from "../src/http/read-cache";
 import { BOOT_PARTS } from "../src/routes/app/boot";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";

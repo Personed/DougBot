@@ -1,5 +1,5 @@
-import { type Memory, useAgentTwins, useMemoryAction } from "@dougbot/client";
-import { Button } from "@dougbot/ui";
+import { type Memory, useAgentTwins, useMemoryAction } from "@talos/client";
+import { Button } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

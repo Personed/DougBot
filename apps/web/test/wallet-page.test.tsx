@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { WalletView } from "@dougbot/client";
+import type { WalletView } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { history, service, topup, walletView, withWallet } from "./fakes/wallet";
@@ -84,14 +84,14 @@ describe("the balance card", () => {
   test("no credits yet: says in two lines what credits turn on, the packs right below", async () => {
     await open(walletView({ balance: 0, month: { since: "2026-12-01T00:00:00.000Z", credits: 0, other: [] } }));
     expect(document.querySelector(".wallet-hero__number")?.textContent).toBe("0");
-    expect(text()).toContain("Adicione créditos para ligar o que vem com o DougBot.");
+    expect(text()).toContain("Adicione créditos para ligar o que vem com o TALOS.");
     expect(text()).toContain(
       "Imagens e vídeos, voz nas chamadas, transcrição, Jev, IA reserva e IP fixo brasileiro, sem colar nenhuma chave.",
     );
     expect(document.querySelectorAll(".wallet-pack").length).toBe(4);
   });
 
-  /** What dougbot.app's relay served a self-hosted server in a test of 5 December 2026: no calls, no search. */
+  /** What talos.app's relay served a self-hosted server in a test of 5 December 2026: no calls, no search. */
   const RELAYED = {
     "house-voice": { served: false },
     "gpt-live": { served: false },
@@ -108,7 +108,7 @@ describe("the balance card", () => {
   test("with a relay serving no calls and no search, neither is promised nor listed", async () => {
     await open(walletView(EMPTY, RELAYED));
     expect(document.querySelector(".wallet-hero__sub")?.textContent).toBe(
-      "Adicione créditos para ligar o que vem com o DougBot.Imagens e vídeos, transcrição, voz no WhatsApp, Jev e IP fixo brasileiro, sem colar nenhuma chave.",
+      "Adicione créditos para ligar o que vem com o TALOS.Imagens e vídeos, transcrição, voz no WhatsApp, Jev e IP fixo brasileiro, sem colar nenhuma chave.",
     );
     expect(text()).not.toContain("chamadas no app");
     expect(text()).not.toContain("Voz nas chamadas");

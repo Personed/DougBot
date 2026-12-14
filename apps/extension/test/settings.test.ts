@@ -72,7 +72,7 @@ describe("formatDiagnosticsReport", () => {
     const snapshot: WorkerSnapshot = {
       version: "0.1.0",
       extensionId: "abcdefghijklmnop",
-      server: "https://dougbot.app",
+      server: "https://talos.app",
       connection: "connected",
       panelOpen: true,
       agentAllowed: true,
@@ -87,8 +87,8 @@ describe("formatDiagnosticsReport", () => {
       { at: "2026-11-30T00:00:00.000Z", event: "panel.connected" },
       { at: "2026-11-30T00:01:00.000Z", event: "debugger.attached", detail: { tabId: 7 } },
     ]);
-    expect(text).toContain("DougBot Extension v0.1.0");
-    expect(text).toContain("Server: https://dougbot.app");
+    expect(text).toContain("TALOS Extension v0.1.0");
+    expect(text).toContain("Server: https://talos.app");
     expect(text).toContain("Connection: connected");
     expect(text).toContain("Annotating: tab 7 (3 pins)");
     expect(text).toContain("panel.connected");

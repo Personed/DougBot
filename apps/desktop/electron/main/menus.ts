@@ -203,7 +203,7 @@ export function hereState(now: string): { state: string; up: boolean } {
 }
 
 /**
- * "Servers › DougBot on this Mac ›" (ADR 0158): its state, Open (✓ when a window is on it) and Open in a new window,
+ * "Servers › TALOS on this Mac ›" (ADR 0158): its state, Open (✓ when a window is on it) and Open in a new window,
  * then Restart, Stop for an hour and Stop until Start, or Start now.
  */
 function hereMenu(l: Say, name: string, n: number, open: boolean): Template {
@@ -236,9 +236,9 @@ export function serversMenu(l: Say = say(labelsNow), open: ReadonlySet<string> =
   const submenu: Template[] = [];
   const named: Array<[string, number]> = [];
   file.servers.forEach((server, n) => {
-    // Named as everywhere else in the app: DougBot, the server here by what it is, any other by its host.
+    // Named as everywhere else in the app: TALOS, the server here by what it is, any other by its host.
     const here = isHere(server) ? l("serverTitle") : null;
-    const name = serverName(server, "DougBot", here);
+    const name = serverName(server, "TALOS", here);
     named.push([name, n]);
     const shown = open.has(server) || (open.size === 0 && file.current === server);
     if (here !== null) {
@@ -263,7 +263,7 @@ export function appMenuTemplate(
   labelsIn: Record<string, string>,
   orgs: ReadonlyArray<readonly [string, string]>,
   agentsWork: boolean,
-  appName = "DougBot",
+  appName = "TALOS",
 ): Template[] {
   const l = say(labelsIn);
   const site = (key: string): Template => {

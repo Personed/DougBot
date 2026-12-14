@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { CALIBRATION_RESULT_MAX, type CalibrationLimits } from "@dougbot/adapters/machine-protocol";
+import { CALIBRATION_RESULT_MAX, type CalibrationLimits } from "@talos/adapters/machine-protocol";
 import { Calibrator, type CalibratorOptions, findPython, readResult, writeScripts } from "../../runner/calibrate";
 import { handleRequest } from "../../runner/handlers";
 import { removeDirs, tempDir, waitFor } from "./helpers";

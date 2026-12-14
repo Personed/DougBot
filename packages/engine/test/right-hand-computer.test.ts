@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import type { MachineRequest, ServerFrame } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import type { MachineRequest, ServerFrame } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   authorizeStream,
   deletedAgentIds,
@@ -157,7 +157,7 @@ test("one seat per person, and two people's OS user names differ", async () => {
   const listed = await machineAgents(f.db, f.org.id, machineId);
   expect(listed.find((a) => a.id === hers)).toMatchObject({
     handle: lodi.handle,
-    name: "Doug (Bia)",
+    name: "Talos (Bia)",
     containers: true,
   });
   expect(listed.some((a) => a.id === first?.id)).toBe(true);

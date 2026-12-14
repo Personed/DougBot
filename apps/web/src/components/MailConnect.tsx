@@ -1,4 +1,4 @@
-import type { Agent, MailAccount, MailConnectError, MailPolicy, MailProviders } from "@dougbot/client";
+import type { Agent, MailAccount, MailConnectError, MailPolicy, MailProviders } from "@talos/client";
 import {
   keys,
   useAgentMail,
@@ -6,12 +6,12 @@ import {
   useMailAction,
   useMailProviders,
   useMailSuggestedAddresses,
-} from "@dougbot/client";
-import { LEVELS, type Level } from "@dougbot/client/lib/access-levels";
-import { canTalk, managesAgent } from "@dougbot/client/lib/audience";
-import { connectRoutineAgents } from "@dougbot/client/lib/connect-routines";
-import { errorText, knownErrorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { LEVELS, type Level } from "@talos/client/lib/access-levels";
+import { canTalk, managesAgent } from "@talos/client/lib/audience";
+import { connectRoutineAgents } from "@talos/client/lib/connect-routines";
+import { errorText, knownErrorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
 import {
   CUSTOM_PRESET,
   choiceOf,
@@ -33,7 +33,7 @@ import {
   onlyForOwner,
   setMailLevel,
   splitEmails,
-} from "@dougbot/client/lib/mail";
+} from "@talos/client/lib/mail";
 import {
   Alert,
   Button,
@@ -50,7 +50,7 @@ import {
   Segmented,
   Select,
   useUnsavedInDialog,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

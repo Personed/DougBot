@@ -24,20 +24,20 @@ approval's decider as `ToolContext.approvedBy`, never from a call's input.
 **The server signs the exact script.** On approval the engine makes a ticket (`admin-commands.ts`, `adminTicket`): the
 computer's id, a random nonce, an expiry two minutes out, the timeout and the script, signed with HMAC-SHA256 under that
 computer's key, `adminMachineKey` (HMAC of `ADMIN_COMMAND_KEY` and the computer's id). It writes the ticket to the
-agent's folder and runs `sudo -n /usr/local/sbin/dougbot-admin <ticket>` as an approved command.
+agent's folder and runs `sudo -n /usr/local/sbin/talos-admin <ticket>` as an approved command.
 
-**The computer's administrator door checks it** (`scripts/host/dougbot-admin.py`, installed root-owned, run by sudo
-with an empty environment): the ticket names a computer with a line in `/etc/dougbot/admin.key` (`<computer id> <key>`,
+**The computer's administrator door checks it** (`scripts/host/talos-admin.py`, installed root-owned, run by sudo
+with an empty environment): the ticket names a computer with a line in `/etc/talos/admin.key` (`<computer id> <key>`,
 root, 0600), the signature matches that key, it is not expired nor dated far ahead, and its nonce was never used
-(`/var/lib/dougbot-admin/used`, kept a day). Then it writes the script to a root-only file, runs it with `/bin/bash`
+(`/var/lib/talos-admin/used`, kept a day). Then it writes the script to a root-only file, runs it with `/bin/bash`
 from `/`, no input, a fixed `PATH`, and its own process group stopped at the timeout, and passes the exit code back.
 An agent on the computer can read a ticket but can't make or reuse one: the server's key stays in the server's
 environment, and the computer holds only keys derived for its own ids.
 
-**Setting a computer up is the owner's, once:** the door at `/usr/local/sbin/dougbot-admin` (root, 0755), the key lines
+**Setting a computer up is the owner's, once:** the door at `/usr/local/sbin/talos-admin` (root, 0755), the key lines
 from `admin-key <workspace or computer id>` (`apps/server/src/main.ts`, `docker compose run --rm agentes admin-key …`)
-in `/etc/dougbot/admin.key`, and one sudoers rule naming the door alone:
-`<runner user> ALL=(root) NOPASSWD: /usr/local/sbin/dougbot-admin`. `scripts/host/install-admin-door.sh <compose folder> <workspace id>` does all of it as root, once. A computer without it answers
+in `/etc/talos/admin.key`, and one sudoers rule naming the door alone:
+`<runner user> ALL=(root) NOPASSWD: /usr/local/sbin/talos-admin`. `scripts/host/install-admin-door.sh <compose folder> <workspace id>` does all of it as root, once. A computer without it answers
 `ADMIN_DOOR_MISSING`, which tells the agent to say so in one line, never the command.
 
 The right hand reads it in "# How you resolve" (docs/adr/doug-0041-doug-defaults.md, addendum 2026-11-23).

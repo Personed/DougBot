@@ -1,20 +1,18 @@
-import { SCREEN_KINDS } from "@dougbot/adapters";
+import { createRoute, z } from "@hono/zod-openapi";
+import { SCREEN_KINDS } from "@talos/adapters";
+import { askAdmins } from "@talos/engine/admin-asks";
+import { NOTICE_CATEGORIES, noticePrefsView, setNoticePref } from "@talos/engine/notice-prefs";
 import {
-  askAdmins,
   listNotifications,
   markAllNotificationsDone,
   markAllNotificationsRead,
   markNotificationDone,
   markNotificationRead,
-  NOTICE_CATEGORIES,
   NOTIFICATION_FILTERS,
   NOTIFICATION_KINDS,
-  noticePrefsView,
   notificationCounts,
-  setNoticePref,
   snoozeNotification,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/notifications";
 import { ApprovalOrigin } from "./approvals";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
@@ -146,8 +144,7 @@ const Notification = z
         .optional()
         .openapi({ description: "`org_standing` to `agent_hold`: `network` or `operator`, never the hold's reason." }),
       cloud: z.boolean().optional().openapi({
-        description:
-          "`org_standing` on DougBot Cloud: the apps read `text` as the restriction, with how to contest it.",
+        description: "`org_standing` on TALOS Cloud: the apps read `text` as the restriction, with how to contest it.",
       }),
       still: z.number().optional().openapi({
         description:

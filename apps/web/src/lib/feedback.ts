@@ -1,4 +1,4 @@
-import type { FeedbackAbout } from "@dougbot/client";
+import type { FeedbackAbout } from "@talos/client";
 import { loadedEntry } from "./app-version";
 import { desktopPlatform } from "./desktop";
 

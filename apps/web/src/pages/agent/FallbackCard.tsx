@@ -12,7 +12,7 @@ import {
   useMachines,
   useModels,
   usePlatformKey,
-} from "@dougbot/client";
+} from "/client";
 import {
   AGENT_FALLBACKS_MAX,
   buildFallbackCandidates,
@@ -24,15 +24,15 @@ import {
   moveFallbackSlot,
   removeFallbackSlot,
   slotUsesPaidApi,
-} from "@dougbot/client/lib/agent-fallback";
-import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "@dougbot/client/lib/brain-advanced";
-import { computerNameOf } from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { planLabel, planMark, planOfAccount } from "@dougbot/client/lib/no-ai";
-import { can as canDo } from "@dougbot/client/lib/permissions";
-import { AUTO, apiProviderOf, isAuto, providerLabel } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "/client/lib/agent-fallback";
+import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "/client/lib/brain-advanced";
+import { computerNameOf } from "/client/lib/computer";
+import { errorText } from "/client/lib/errors";
+import { planLabel, planMark, planOfAccount } from "/client/lib/no-ai";
+import { can as canDo } from "/client/lib/permissions";
+import { AUTO, apiProviderOf, isAuto, providerLabel } from "/client/lib/providers";
+import { isRightHand } from "/client/lib/right-hand";
+import { isPersonal } from "/client/lib/workspace-mode";
 import {
   Button,
   Card,
@@ -47,7 +47,7 @@ import {
   Select,
   SettingNote,
   SettingRow,
-} from "@dougbot/ui";
+} from "/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, ApiClient, Artifact } from "@dougbot/client";
-import { closeAllLiveRooms, type LiveRoom, useLiveRoom } from "@dougbot/client/live";
-import { addShape, readShapes, type ShapeView } from "@dougbot/live";
-import type { PeerUser } from "@dougbot/live/awareness";
+import type { Agent, ApiClient, Artifact } from "@talos/client";
+import { closeAllLiveRooms, type LiveRoom, useLiveRoom } from "@talos/client/live";
+import { addShape, readShapes, type ShapeView } from "@talos/live";
+import type { PeerUser } from "@talos/live/awareness";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import type * as Y from "yjs";
 import { Canvas } from "@/components/live/canvas";

@@ -1,4 +1,4 @@
-import type { AppNotification } from "@dougbot/client";
+import type { AppNotification } from "@talos/client";
 import type { WorkItem } from "../agents/logic";
 import { type AppHref, chatHref, notificationHref } from "../links/logic";
 import type { ConversationRow } from "./logic";

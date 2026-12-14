@@ -6,14 +6,15 @@ import {
   type ServerFrame,
   TASK_ACCOUNTS_PROTOCOL,
   type TaskExecutor,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   createAgent,
   createMachineHub,
   drainOutbox,
   grantScopes,
   interruptOfflineMachineTasks,
+  listAgentTasks,
   listMessages,
   type MachineHub,
   NEW_AGENT_DEFAULTS,
@@ -140,6 +141,30 @@ const taskRow = async (id: string) =>
   (await f.db.select().from(schema.machineTasks).where(eq(schema.machineTasks.id, id)))[0];
 
 describe("background tasks (ADR 0029)", () => {
+  test("workspace task listing stays inside the right-hand seat's scope", async () => {
+    f = await setup({ machines: true, reply: () => ({ chunks: ["ok"] }) });
+    const paired = await pairedMachine();
+    const own = "0193ffff-0000-7000-8000-000000000101";
+    const seated = "0193ffff-0000-7000-8000-000000000102";
+    const seat = "0193ffff-0000-7000-8000-000000000103";
+    const row = (id: string, scopeId: string | null) => ({
+      id,
+      orgId: f.org.id,
+      agentId: f.agent.id,
+      scopeId,
+      machineId: paired.machineId,
+      channelId: f.general.id,
+      title: id === own ? "Own" : "Seated",
+      executor: "shell",
+      command: "ls",
+    });
+    await f.db.insert(schema.machineTasks).values([row(own, null), row(seated, seat)]);
+
+    expect((await listAgentTasks(f.db, f.org.id, f.agent.id, 5)).map((t) => t.id)).toEqual([own]);
+    expect((await listAgentTasks(f.db, f.org.id, f.agent.id, 5, null)).map((t) => t.id)).toEqual([own]);
+    expect((await listAgentTasks(f.db, f.org.id, f.agent.id, 5, seat)).map((t) => t.id)).toEqual([seated]);
+  });
+
   test("start_task returns at once; events and done update the row; the end wakes the conversation", async () => {
     f = await setup({
       machines: true,
@@ -448,7 +473,7 @@ describe("background tasks (ADR 0029)", () => {
     };
     const listed = await f.tools?.list(ctx);
     expect(listed?.some((t) => t.name === "start_task")).toBe(false);
-    expect(listed?.find((t) => t.name === "run_code")?.description).toContain("dougbot-runner update");
+    expect(listed?.find((t) => t.name === "run_code")?.description).toContain("talos-runner update");
     const error = await startMachineTask(
       { db: f.db, call: (f.machineHub as MachineHub).call },
       {
@@ -466,7 +491,7 @@ describe("background tasks (ADR 0029)", () => {
         command: "true",
       },
     ).catch((e) => e);
-    expect(String(error.message)).toContain("`dougbot-runner update`");
+    expect(String(error.message)).toContain("`talos-runner update`");
     expect(runner.sent.filter((s) => s.type === "request")).toEqual([]);
     expect(await tasks()).toEqual([]);
   });
@@ -496,7 +521,7 @@ describe("background tasks (ADR 0029)", () => {
       ).catch((e: Error) => e.message);
     for (const said of [await start(3, false), await start(4, true)]) {
       expect(said).toContain("It updates by itself, so try again later.");
-      expect(said).not.toContain("dougbot-runner update");
+      expect(said).not.toContain("talos-runner update");
     }
     expect(await tasks()).toEqual([]);
   });

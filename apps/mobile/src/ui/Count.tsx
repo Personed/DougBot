@@ -1,4 +1,4 @@
-import { formatInt } from "@dougbot/client/lib/format";
+import { formatInt } from "@talos/client/lib/format";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, View } from "react-native";
 import { useTheme } from "./theme";
@@ -16,14 +16,14 @@ export interface CountProps {
   fill?: string;
   /** Past this, shows "max+" (unread counts: the server stops counting at 100). */
   max?: number;
-  /** A rare large hero number: drawn in Doto (ROND 100). Everything else is the system font. */
+  /** A rare large hero number: drawn in Space Grotesk. Everything else is Geist. */
   hero?: boolean;
   /** The weight (default semibold; section counts are medium). */
   weight?: Weight;
 }
 
 /**
- * Every counter in the app: the system font, semibold, tabular figures (badges, section counts). Doto only
+ * Every counter in the app: Geist, semibold, tabular figures (badges, section counts). Space Grotesk only
  * for the rare hero number (`hero`).
  */
 export function Count({ value, size = 14, inverted = false, color, fill, max, hero = false, weight }: CountProps) {

@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { PermissionNeed } from "@dougbot/adapters/machine-protocol";
+import type { PermissionNeed } from "@talos/adapters/machine-protocol";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
@@ -74,7 +74,7 @@ test("Full Disk Access an agent's command waits on: what, why, who asked, one bu
       const runner = firstRunner(host);
       host.mac.disk = false;
       await act(async () => runner?.setPermissions([need("disk", "ls ~/Desktop")]));
-      await until(() => el.querySelector("h1")?.textContent === "DougBot needs Full Disk Access");
+      await until(() => el.querySelector("h1")?.textContent === "TALOS needs Full Disk Access");
       const frame = el.querySelector('[data-screen="pair"] .dk-fr__sheet');
       expect(frame).toBeTruthy();
       expect([...(frame?.querySelectorAll("p") ?? [])].map((p) => p.textContent)).toEqual([
@@ -96,7 +96,7 @@ test("Full Disk Access an agent's command waits on: what, why, who asked, one bu
       host.mac.disk = true;
       await act(async () => window.dispatchEvent(new Event("focus")));
       await until(() => runner?.permissions.length === 0);
-      await until(() => el.querySelector("h1")?.textContent !== "DougBot needs Full Disk Access");
+      await until(() => el.querySelector("h1")?.textContent !== "TALOS needs Full Disk Access");
     },
     () => writePref(PERMISSION_ASK_PREF, true),
   ));
@@ -106,7 +106,7 @@ test("Automation, which macOS never tells: its pane, and I allowed it ends the w
     async (el, host) => {
       const runner = firstRunner(host);
       await act(async () => runner?.setPermissions([need("automation", "osascript -e 'tell app \"Finder\" to quit'")]));
-      await until(() => el.querySelector("h1")?.textContent === "DougBot needs Automation");
+      await until(() => el.querySelector("h1")?.textContent === "TALOS needs Automation");
       expect(el.querySelector(".dk-lead")?.textContent).toBe("Agents need it to control other apps on this Mac.");
       expect(el.textContent).not.toContain("Quit & Reopen");
       expect(el.querySelector(".dk-path")?.textContent).toBe("osascript -e 'tell app \"Finder\" to quit'");
@@ -127,14 +127,14 @@ test("Screen Recording: the app asks before macOS, and its one button raises mac
     async (el, host) => {
       const runner = firstRunner(host);
       await act(async () => runner?.setPermissions([need("screen", "screencapture -x a.png")]));
-      await until(() => el.querySelector("h1")?.textContent === "DougBot needs Screen Recording");
+      await until(() => el.querySelector("h1")?.textContent === "TALOS needs Screen Recording");
       expect(el.textContent).toContain("Agents need it to take screenshots of this Mac.");
       expect(buttons(el.querySelector(".dk-fr__sheet") as HTMLElement)).toEqual(["Not now", "Allow"]);
       // macOS 15: the pane's new name, + for an app not in the list, then Quit & Reopen.
       expect([...el.querySelectorAll(".dk-steps li")].map((li) => li.textContent)).toEqual([
         "Open System Settings\u00a0›\u00a0Privacy & Security\u00a0›\u00a0Screen & System Audio Recording.",
-        "Turn on DougBot. Not in the list? Click +, then choose DougBot in Applications.",
-        "When macOS asks, choose Quit & Reopen: DougBot opens again here, and the agent goes on by itself.",
+        "Turn on TALOS. Not in the list? Click +, then choose TALOS in Applications.",
+        "When macOS asks, choose Quit & Reopen: TALOS opens again here, and the agent goes on by itself.",
       ]);
       expect(host.mac.screenAsks).toBe(0);
       await act(async () => button(el, "Allow")?.click());

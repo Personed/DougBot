@@ -10,7 +10,7 @@ straight on a conversation with Doug, who talks first and asks for decisions one
 it is (the signature on top, the tools, the small cards, what waits on him, the lists and the tab bar) with Doug
 pinned above it.
 
-The phone's look had also drifted from dougbot.app. The site uses round buttons, a round glass plate for floating
+The phone's look had also drifted from talos.app. The site uses round buttons, a round glass plate for floating
 controls, cards one step above the stage with a lit top line and a 1 px rim, and the lime's wash for the one thing that
 is chosen. The phone had square plates, 12-point button corners and flat cards. Its quiet text (`#6B6B6B` on
 `#0A0A0A`, 3.7:1) was below the 4.5:1 that small text needs.

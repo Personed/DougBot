@@ -1,8 +1,8 @@
-import type { LocaleStrings } from "@dougbot/i18n/plurals";
+import type { LocaleStrings } from "@talos/i18n/plurals";
 
 /**
  * The app's own strings (pt-BR; English, `keys.en.ts`, is the source), under `mobile.*`.
- * They live here until they move into `@dougbot/i18n` (packages/i18n); `./index.ts` merges them
+ * They live here until they move into `@talos/i18n` (packages/i18n); `./index.ts` merges them
  * into the shared resources at runtime. `keys.en.ts` must have exactly the same shape (typed below).
  */
 export const mobilePtBR = {
@@ -42,7 +42,7 @@ export const mobilePtBR = {
       line: "Servidor: {{host}} ·",
       change: "Trocar",
       /** The question is the title; the keyboard's return key ("ir") is the action. */
-      title: "Onde fica o seu DougBot?",
+      title: "Onde fica o seu TALOS?",
       subtitle: "O endereço que o time abre no navegador.",
       label: "Endereço do servidor",
       placeholder: "time.suaequipe.com",
@@ -65,11 +65,11 @@ export const mobilePtBR = {
       unreachableTailscale:
         "Não conseguimos falar com {{host}}. Ele está no Tailscale: abra o app do Tailscale, conecte e tente de novo. Já está conectado? O computador do servidor pode estar dormindo ou com o app fechado.",
       certificate: "O certificado de {{host}} não é válido. Fale com quem cuida do servidor.",
-      notAgentes: "{{host}} não é um servidor DougBot. Confira o endereço.",
+      notAgentes: "{{host}} não é um servidor TALOS. Confira o endereço.",
       needsHttps:
         "{{host}} não tem HTTPS, e o app do celular precisa dele. Rode o instalador no servidor de novo e escolha Tailscale ou um domínio.",
       serverTooOld: "{{host}} precisa de uma atualização para funcionar com este app.",
-      appTooOld: "Atualize o app DougBot para usar {{host}}.",
+      appTooOld: "Atualize o app TALOS para usar {{host}}.",
       down: {
         line: "{{host}} não respondeu.",
         text: "Ele pode estar fora do ar ou fora da sua rede. O app abre sozinho quando ele voltar.",
@@ -90,7 +90,7 @@ export const mobilePtBR = {
       confirm: "Conectar",
       notNow: "Agora não",
       checking: "Conferindo o servidor…",
-      notALink: "Este link não é de um servidor DougBot.",
+      notALink: "Este link não é de um servidor TALOS.",
       tokenFailed: "O código expirou ou já foi usado. Entre com seu e-mail, ou mostre um código novo no computador.",
       tokenFailedStill:
         "O código expirou ou já foi usado. Você continua conectado. Mostre um código novo no computador.",
@@ -101,7 +101,7 @@ export const mobilePtBR = {
       hint: "Aponte para o QR code do computador",
       /** Embaixo da câmera: o endereço, para quem não tem código para escanear. */
       typeAddress: "Digitar o endereço",
-      notOurs: "Esse QR code não é de um servidor DougBot.",
+      notOurs: "Esse QR code não é de um servidor TALOS.",
       cameraTitle: "Usar a câmera",
       cameraText: "Ela só serve para ler o QR code.",
       allow: "Permitir câmera",
@@ -109,7 +109,7 @@ export const mobilePtBR = {
     },
     /** A primeira tela de Entrar: o QR code do computador traz o servidor certo e a conta. */
     qr: {
-      title: "Já usa o DougBot no computador?",
+      title: "Já usa o TALOS no computador?",
       scan: "Escanear QR code",
       /** `settings` e `pair`: os nomes que o site mostra (Configurações, Parear celular). */
       where: "No computador: sua foto › {{settings}} › {{pair}}",
@@ -117,28 +117,28 @@ export const mobilePtBR = {
     },
     /** The first question on a new phone, before the QR code and the e-mail (asked once). */
     where: {
-      title: "Oi. Onde fica o seu DougBot?",
+      title: "Oi. Onde fica o seu TALOS?",
       lead: "Dá para trocar depois.",
       own: "Meu servidor",
       ownText: "O da sua empresa, ou um que você instalou.",
       tagline: "Onde pessoas e agentes de IA trabalham juntos.",
-      /** Uma das duas portas, tão grande quanto a outra: o DougBot Cloud só aceita quem foi convidado. */
+      /** Uma das duas portas, tão grande quanto a outra: o TALOS Cloud só aceita quem foi convidado. */
       ownContinue: "Continuar em {{host}}",
       ownOther: "Outro servidor",
-      cloud: "DougBot Cloud",
+      cloud: "TALOS Cloud",
       cloudText: "Só para quem foi convidado.",
-      cloudSignIn: "Entrar no DougBot Cloud",
+      cloudSignIn: "Entrar no TALOS Cloud",
       neither: "Não tem nenhum?",
       /** Under the Cloud's button on the first question: who it is for. */
-      cloudFor: "Para convidados e empresas implantadas pelo time DougBot.",
+      cloudFor: "Para convidados e empresas implantadas pelo time TALOS.",
       cloudOnly:
-        "Se a sua empresa não passou por uma implantação do time DougBot, nem você foi convidado, seu e-mail não vai funcionar aqui.",
+        "Se a sua empresa não passou por uma implantação do time TALOS, nem você foi convidado, seu e-mail não vai funcionar aqui.",
       findQr: "Onde está o código QR?",
     },
   },
   org: {
     noneTitle: "Você ainda não está em um workspace",
-    noneSubtitle: "Peça um convite a alguém do seu time, ou rode o DougBot num servidor seu.",
+    noneSubtitle: "Peça um convite a alguém do seu time, ou rode o TALOS num servidor seu.",
     openSite: "Abrir o site",
     signOut: "Sair",
   },

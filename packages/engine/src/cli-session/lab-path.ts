@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, isNotNull, isNull, schema, sql } from "@dougbot/db";
-import { isLabPathMode, type LabPathMode, labModelOf } from "@dougbot/providers/plans";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, eq, isNotNull, isNull, schema, sql } from "@talos/db";
+import { isLabPathMode, type LabPathMode, labModelOf } from "@talos/providers/plans";
 import { type Agent, getAgent, requireAgentManager } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";

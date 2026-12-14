@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { receiptFiles } from "@dougbot/client/lib/actions";
-import { joinNames } from "@dougbot/client/lib/format";
+import { receiptFiles } from "@talos/client/lib/actions";
+import { joinNames } from "@talos/client/lib/format";
 import { parseInline } from "../../src/features/chat/logic";
 import { translator } from "./fixtures";
 

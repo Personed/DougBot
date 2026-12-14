@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { FCM_URL, type fcmMessage, GOOGLE_TOKEN_URL } from "@dougbot/adapters";
-import { testConfig } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
-import { notify, relayCredentials, sha256 } from "@dougbot/engine";
+import { FCM_URL, type fcmMessage, GOOGLE_TOKEN_URL } from "/adapters";
+import { testConfig } from "/config";
+import { eq, schema } from "/db";
+import { notify, relayCredentials, sha256 } from "/engine";
 import { checkAndroidPushRelay } from "../scripts/check-push-relay";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 

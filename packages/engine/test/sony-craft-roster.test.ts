@@ -93,7 +93,7 @@ describe("the SONY's roster", () => {
 
 /** A made-up archive laid out as the house's: its standing text, its manual with rules, a recipe and the library. */
 function fakeArchive(dir: string) {
-  const root = "editor-video-dougbot";
+  const root = "editor-video-talos";
   const manual = zip([
     [
       "editor-video-zim/SKILL.md",
@@ -121,7 +121,7 @@ function fakeArchive(dir: string) {
       `${root}/1-agente/instrucoes-permanentes.md`,
       "# Instruções\n\nCole isto.\n\n---\n\nVocê é o editor. Leia a ficha (`references/clientes/`). Veja https://exemplo.com/x e o ok do Quixabeira por escrito; nada sobe antes.\n",
     ],
-    [`${root}/2-skills-dougbot/0-mestre/editor-video-zim.zip`, manual],
+    [`${root}/2-skills-talos/0-mestre/editor-video-zim.zip`, manual],
     [`${root}/3-acervo/ferramentas-nuvem/LEIA-ME.md`, "# Nuvem\n\nToken em `~/.modal.toml`. Use L40S.\n"],
   ]);
   const path = join(dir, "archive.zip");

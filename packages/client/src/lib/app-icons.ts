@@ -1,6 +1,6 @@
 /**
  * The app icons a person can pick on their device (ADR 0179), in the pickers' order: the first is the icon the apps
- * ship with. DougBot draws them all from the Doug (apps/mobile/src/brand/doug-icons.js `READY_ICONS`, files written by
+ * ship with. TALOS draws them all from the Doug (apps/mobile/src/brand/doug-icons.js `READY_ICONS`, files written by
  * `bun apps/mobile/scripts/app-icons.ts`; docs/adr/doug-0010-doug-app-icons.md): the ids are upstream's, so the
  * phone's native side and the desktop app list the same ids, and a test keeps them equal.
  */
@@ -18,7 +18,7 @@ export const isAppIcon = (value: unknown): value is AppIconId =>
 export const appIconNameKey = (id: AppIconId) => `appIcon.names.${id}` as const;
 
 /**
- * The icons a person makes on their phone (ADR 0179; DougBot's own, docs/adr/doug-0010-doug-app-icons.md): the Doug
+ * The icons a person makes on their phone (ADR 0179; TALOS's own, docs/adr/doug-0010-doug-app-icons.md): the Doug
  * on a ground (`day`: his black head on a piece of glass of the color; `night`: his head in glass of the color on a
  * dark stage), in one of the identity's colors (the brand's green, the team's bots' colors and white), with one of
  * his faces (only his eyes change), facing or leaning in from the corner. A phone takes only icons its build

@@ -52,14 +52,14 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 /**
- * "Conectar ao DougBot": the server's address, and Chrome's permission to reach it, asked on the click (a request needs
+ * "Conectar ao TALOS": the server's address, and Chrome's permission to reach it, asked on the click (a request needs
  * the person's gesture). Saved once allowed; `onSaved` gets the origin.
  */
 export function setupForm(current: string | null, onSaved: (origin: string) => void): HTMLElement {
   const input = el("input", {
     type: "url",
     id: "server",
-    value: current ?? "https://dougbot.app",
+    value: current ?? "https://talos.app",
     spellcheck: false,
   });
   const note = el("p", { className: "note", role: "alert" } as Partial<HTMLParagraphElement>);

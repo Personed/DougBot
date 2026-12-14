@@ -6,7 +6,7 @@ Extends: ADR 9001 (`docs/adr/9001-approval-portal.md`), ADR doug-0012 (`docs/adr
 
 ## Context
 
-In DougBot, every approval-portal card is backed by a workspace task (`issues`, ADR 9001 §11), and team members or agents also deliver videos and designs through Review (`video_reviews`) or by attaching final files directly to tasks. Previously:
+In TALOS, every approval-portal card is backed by a workspace task (`issues`, ADR 9001 §11), and team members or agents also deliver videos and designs through Review (`video_reviews`) or by attaching final files directly to tasks. Previously:
 
 1. Portal-to-task status updates ran primarily on the 20-second `portalTasksTick` pass, with no immediate hook on `sendForApproval`, `sendNewVersion`, `clientDecision`, `approveForClient`, `scheduleItem`, `markPublished`, `submitEditorVideo`, `sendPersonWork`, `decidePersonVideo`, `sendForReview`, `decideVideoReview`, `sendDesignForReview`, `deliverDesign`, or final-file attachments on a task.
 2. Scheduled posts closed their tasks to `done` prematurely (before `markPublished` / `published`), and automatic status transitions lacked a single pure rule table, lacked backward-from-`done` protection, lacked a manual-override grace window, and recorded generic activity events without `auto: true`, reason codes, or `audit_log` entries.
@@ -58,7 +58,7 @@ All automatic status transitions are decided deterministically by `derivePortalT
 - `teamAgenda` (`packages/engine/src/team-agenda.ts`) returns only `todo` and `in_progress` in `tasks` and separates `in_review` into `inReview`.
 - `myPortalWork` (`packages/engine/src/approval-portal-plan.ts`) uses `isCreationPortalWork(stage, review?.status)` so cards in internal review (`review.status === "in_review"`) or client approval leave `late`/`today_`/`next`/`undated` and appear in a separate `inReview` bucket.
 - `openTasksBrief` (`packages/engine/src/issues.ts`) and `teamStatus` (`packages/engine/src/team-status.ts`) keep `in_review` out of open creation lists and stuck-work alerts, placing them in a clearly separated "Already in review" section.
-- `@dougbot/client` (`agendaByAssignee`, `agendaInReview`), web (`TeamAgenda.tsx`, `LabHome.tsx`, `HomeTasks.tsx`), and mobile (`team-board.ts`, `TeamLanes.tsx`, `IssuesScreen.tsx`, `daily-bar.ts`, `HomeDailyBar.tsx`) never count `in_review` items in "today", "late", or "working" totals and display them in a separate collapsed "Em revisão" section.
+- `@talos/client` (`agendaByAssignee`, `agendaInReview`), web (`TeamAgenda.tsx`, `LabHome.tsx`, `HomeTasks.tsx`), and mobile (`team-board.ts`, `TeamLanes.tsx`, `IssuesScreen.tsx`, `daily-bar.ts`, `HomeDailyBar.tsx`) never count `in_review` items in "today", "late", or "working" totals and display them in a separate collapsed "Em revisão" section.
 
 ### 4. Safe, idempotent one-off backfill
 

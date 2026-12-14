@@ -1,6 +1,6 @@
-import { AGENT_ARROW, CURSOR_FLIP_AT, CURSOR_IDLE_MS, cursorTagLifts, glideMs } from "@dougbot/client";
-import type { Peer, PeerUser } from "@dougbot/live/awareness";
-import { PIXEL_ART } from "@dougbot/ui";
+import { AGENT_ARROW, CURSOR_FLIP_AT, CURSOR_IDLE_MS, cursorTagLifts, glideMs } from "@talos/client";
+import type { Peer, PeerUser } from "@talos/live/awareness";
+import { PIXEL_ART } from "@talos/ui";
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { PeerFace, peerWorking, usePeerLook } from "./peers";

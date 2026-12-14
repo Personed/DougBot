@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { EGRESS_SHARE, EGRESS_SHARE_PROTOCOL, STREAM_CLOSE, type StreamHello } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gte, isNull, schema, sql } from "@dougbot/db";
+import { EGRESS_SHARE, EGRESS_SHARE_PROTOCOL, STREAM_CLOSE, type StreamHello } from "@talos/adapters";
+import { and, type Database, desc, eq, gte, isNull, schema, sql } from "@talos/db";
 import { type MachineCaller, MachineRequestError } from "./machine-hub";
 import { borrowsInternet, EGRESS_VIA_SHOWN_MS, getMachineById, serverLending } from "./machines";
 import type { ClaimedStream, StreamSocket } from "./streams";

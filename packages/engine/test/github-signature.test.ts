@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   AGENT_CO_AUTHOR_EMAIL,
   addChannelMember,
@@ -22,10 +22,10 @@ const API = "https://api.github.test";
 
 describe("the line and the credit (ADR 0156)", () => {
   test("a body gets the line once, its names inert; a commit message gets the trailer in its trailer block", () => {
-    const line = "Dev, agent for @everyone <b>x</b> on DougBot";
+    const line = "Dev, agent for @everyone <b>x</b> on TALOS";
     const signed = signedBody("Fixes #1", line);
     expect(signed).toBe(
-      `Fixes #1\n\n${SIGNATURE_MARK}\n<sub>Dev, agent for &#64;everyone &#60;b&#62;x&#60;/b&#62; on DougBot</sub>`,
+      `Fixes #1\n\n${SIGNATURE_MARK}\n<sub>Dev, agent for &#64;everyone &#60;b&#62;x&#60;/b&#62; on TALOS</sub>`,
     );
     expect(signedBody(signed, "Dev")).toBe(`Fixes #1\n\n${SIGNATURE_MARK}\n<sub>Dev</sub>`);
     // An edit that wrote on after the old line keeps all it wrote; the old line goes.
@@ -42,20 +42,20 @@ describe("the line and the credit (ADR 0156)", () => {
     expect(creditedMessage("Fix\n\nRefs: #2", trailer)).toBe(`Fix\n\nRefs: #2\n${trailer}`);
     expect(creditedMessage(`Fix\n\n${trailer}`, trailer)).toBe(`Fix\n\n${trailer}`);
     // The agent's own line and the person's, each once, in any capitals, after the CLI's own.
-    const nick = "Co-authored-by: Nick <noreply@dougbot.app>";
+    const nick = "Co-authored-by: Nick <noreply@talos.app>";
     const claude = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
     expect(creditedMessage("Fix", nick, trailer)).toBe(`Fix\n\n${nick}\n${trailer}`);
     expect(creditedMessage(`Fix\n\n${claude}`, nick, trailer)).toBe(`Fix\n\n${claude}\n${nick}\n${trailer}`);
     expect(creditedMessage(`Fix\n\n${nick.toUpperCase()}`, nick)).toBe(`Fix\n\n${nick.toUpperCase()}`);
   });
 
-  test("the agent's own line: its name on one line at DougBot's address, its handle when nothing is left", () => {
-    expect(AGENT_CO_AUTHOR_EMAIL).toBe("noreply@dougbot.app");
-    expect(agentCoAuthor({ name: "Nick", handle: "nick" })).toBe("Co-authored-by: Nick <noreply@dougbot.app>");
+  test("the agent's own line: its name on one line at TALOS's address, its handle when nothing is left", () => {
+    expect(AGENT_CO_AUTHOR_EMAIL).toBe("noreply@talos.app");
+    expect(agentCoAuthor({ name: "Nick", handle: "nick" })).toBe("Co-authored-by: Nick <noreply@talos.app>");
     expect(agentCoAuthor({ name: "Li\na <x>\u0085\u2028", handle: "lia" })).toBe(
-      "Co-authored-by: Lia x <noreply@dougbot.app>",
+      "Co-authored-by: Lia x <noreply@talos.app>",
     );
-    expect(agentCoAuthor({ name: " <> ", handle: "dev" })).toBe("Co-authored-by: dev <noreply@dougbot.app>");
+    expect(agentCoAuthor({ name: " <> ", handle: "dev" })).toBe("Co-authored-by: dev <noreply@talos.app>");
   });
 
   test("a run's commits: the agent's line, then the person's credit; the agent's goes when the workspace turns it off", async () => {
@@ -65,7 +65,7 @@ describe("the line and the credit (ADR 0156)", () => {
       fetch: (async (_input: string | URL | Request) => Response.json({ login: "ana-gh" })) as typeof fetch,
     };
     const ctx = { orgId: f.org.id, agentId: f.agent.id };
-    const dev = "Co-authored-by: Dev <noreply@dougbot.app>";
+    const dev = "Co-authored-by: Dev <noreply@talos.app>";
     expect(await runCoAuthors({ db: f.db, http }, ctx)).toEqual([dev]);
     await f.db
       .insert(schema.accounts)
@@ -81,7 +81,7 @@ describe("the line and the credit (ADR 0156)", () => {
   test("in the workspace owner's language, for the person who asked, else the agent's responsável, else nobody", async () => {
     f = await setup();
     const bia = await addMember(f.db, f.org.id, "member", "bia");
-    expect(await signatureLine(f.db, { orgId: f.org.id, agentId: f.agent.id })).toBe("Dev, agente de ana no DougBot");
+    expect(await signatureLine(f.db, { orgId: f.org.id, agentId: f.agent.id })).toBe("Dev, agente de ana no TALOS");
 
     await addChannelMember(f.db, f.owner.id, f.org.id, f.general.id, { userId: bia.id });
     const msg = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, bia.id, f.org.id, f.general.id, { body: "oi" });
@@ -98,14 +98,14 @@ describe("the line and the credit (ADR 0156)", () => {
       })
       .returning();
     const ctx = { orgId: f.org.id, agentId: f.agent.id, runId: run?.id };
-    expect(await signatureLine(f.db, ctx)).toBe("Dev, agente de bia no DougBot");
+    expect(await signatureLine(f.db, ctx)).toBe("Dev, agente de bia no TALOS");
 
     await f.db.update(schema.users).set({ locale: "en" }).where(eq(schema.users.id, f.owner.id));
-    expect(await signatureLine(f.db, ctx)).toBe("Dev, agent for bia on DougBot");
+    expect(await signatureLine(f.db, ctx)).toBe("Dev, agent for bia on TALOS");
     await f.db.update(schema.agents).set({ ownerUserId: null }).where(eq(schema.agents.id, f.agent.id));
     await f.db.delete(schema.organizationMembers).where(eq(schema.organizationMembers.userId, bia.id));
     expect(await signatureLine(f.db, { orgId: f.org.id, agentId: f.agent.id, runId: run?.id })).toBe(
-      "Dev, an agent on DougBot",
+      "Dev, an agent on TALOS",
     );
   });
 

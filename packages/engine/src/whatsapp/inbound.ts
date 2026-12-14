@@ -2,9 +2,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import {
   bareJid,
   jidPhone,
-  parseEvolutionEvent,
   parseMetaCloudToken,
   parseMetaWebhookEvents,
+  parseWhatsmeowEvent,
   verifyMetaWebhookSignature,
   type WhatsAppEvent,
   type WhatsAppHistoryChat,
@@ -12,8 +12,8 @@ import {
   type WhatsAppMessage,
   whatsappFileMessage,
   whatsappWaveOf,
-} from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, desc, eq, inArray, or, schema, sql } from "@talos/db";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { can, getMembership } from "../organizations";
 import { enqueue } from "../outbox";
@@ -177,7 +177,7 @@ export function namesAgent(text: string, name: string) {
  */
 async function callsAgent(
   db: Database,
-  account: Pick<WhatsAppAccountRow, "id" | "jid" | "lid" | "agentId">,
+  account: Pick<WhatsAppAccountRow, "id" | "orgId" | "jid" | "lid" | "agentId">,
   message: WhatsAppMessage,
 ) {
   const ours = [account.jid, account.lid].filter((jid): jid is string => !!jid).map(bareJid);
@@ -186,7 +186,7 @@ async function callsAgent(
     const [agent] = await db
       .select({ name: schema.agents.name, handle: schema.agents.handle })
       .from(schema.agents)
-      .where(eq(schema.agents.id, account.agentId));
+      .where(and(eq(schema.agents.id, account.agentId), eq(schema.agents.orgId, account.orgId)));
     if (agent && (namesAgent(message.text, agent.name) || namesAgent(message.text, agent.handle))) return true;
   }
   if (message.replyTo) {
@@ -906,24 +906,47 @@ export async function whatsappHookKnown(
   return account !== undefined;
 }
 
-/**
- * One event the gateway posted to `/api/webhooks/whatsapp/{secret}`. The secret in the address says which number
- * (the gateway signs nothing), and the event must name that number's own instance. A Meta number has no events here:
- * its own address checks Meta's signature, which this one would let anyone go around. `NotFoundError`: no number
- * listens at this address.
- */
-export async function handleWhatsAppEvent(deps: InboundDeps, secret: string, payload: unknown) {
-  const [account] = await deps.db
-    .select()
-    .from(schema.whatsappAccounts)
-    .where(eq(schema.whatsappAccounts.hookHash, hookHash(secret)));
-  if (!account || account.provider === "meta") throw new NotFoundError("No WhatsApp number listens at this address");
-  const event = parseEvolutionEvent(payload);
+/** Applies one event whose account has already been authenticated. */
+async function handleAccountEvent(deps: InboundDeps, account: WhatsAppAccountRow, payload: unknown) {
+  const event = parseWhatsmeowEvent(payload);
   if (!event) return { kind: "ignored" as const };
   if (event.instanceId !== account.instanceId) throw new NotFoundError("No WhatsApp number listens at this address");
   const changed = await apply(deps, account, event);
   if (changed) await publishWhatsAppChanged(deps, account, changed);
   return { kind: event.kind };
+}
+
+/** Test/helper form for a caller already holding the instance token; the HTTP route reads it from the envelope. */
+export async function handleWhatsAppEvent(deps: InboundDeps, instanceToken: string, payload: unknown) {
+  const root =
+    payload && typeof payload === "object" && !Array.isArray(payload) ? (payload as Record<string, unknown>) : {};
+  return handleTrustedWhatsAppEvent(deps, { ...root, instanceToken });
+}
+
+/**
+ * One event at the fixed whatsmeow webhook address. The shared secret is the instance token already inside the
+ * gateway's event envelope: unlike the legacy per-number URL secret, it never appears in the request path that edge
+ * request analytics can show. The token is compared before the event is applied; a Meta number never uses this route.
+ */
+export async function handleTrustedWhatsAppEvent(deps: InboundDeps, payload: unknown) {
+  const root =
+    payload && typeof payload === "object" && !Array.isArray(payload) ? (payload as Record<string, unknown>) : {};
+  const instanceId = typeof root.instanceId === "string" ? root.instanceId : "";
+  const instanceToken = typeof root.instanceToken === "string" ? root.instanceToken : "";
+  if (!instanceId || !instanceToken || !deps.keyWrappers)
+    throw new NotFoundError("No WhatsApp number listens at this address");
+  const [account] = await deps.db
+    .select()
+    .from(schema.whatsappAccounts)
+    .where(eq(schema.whatsappAccounts.instanceId, instanceId));
+  if (!account || account.provider === "meta") throw new NotFoundError("No WhatsApp number listens at this address");
+  const expected = await accountToken({ keyWrappers: deps.keyWrappers }, account);
+  const givenBytes = Buffer.from(instanceToken);
+  const expectedBytes = Buffer.from(expected);
+  if (givenBytes.length !== expectedBytes.length || !timingSafeEqual(givenBytes, expectedBytes)) {
+    throw new NotFoundError("No WhatsApp number listens at this address");
+  }
+  return handleAccountEvent(deps, account, payload);
 }
 
 /** The Meta number listening at this address, and what Meta's console gave for it. */

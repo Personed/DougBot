@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import {
+  browser,
+  createTestServer,
+  joinByInvitation,
+  seedOrg,
+  signUp,
+  TEST_WHATSAPP_WEBHOOK_AUTH,
+  type TestServer,
+} from "./harness";
 
 /** A WhatsApp group's autopilot over HTTP (docs/adr/doug-0161-whatsapp-group-autopilot.md). */
 
@@ -18,7 +26,7 @@ async function start() {
   const gateway = createFakeWhatsAppGateway();
   const server = await createTestServer({
     whatsapp: gateway,
-    env: { WHATSAPP_HOOK_URL: "http://dougbot:3000", DOUGBOT_SECRET: "a-test-secret-that-is-long-enough-000" },
+    env: { WHATSAPP_HOOK_URL: "http://talos:3000", TALOS_SECRET: "a-test-secret-that-is-long-enough-000" },
   });
   t = server;
   const owner = browser(server);
@@ -26,12 +34,12 @@ async function start() {
   const { orgId, agentId } = await seedOrg(owner);
   const base = `/api/app/organizations/${orgId}/whatsapp`;
   const account = (await (await owner(`${base}/accounts`, { json: { label: "Comercial" } })).json()) as { id: string };
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1);
+  const token = gateway.last("connect")?.token;
   const post = async (event: string, data: unknown) => {
-    const res = await server.app.request(`/api/webhooks/whatsapp/${secret}`, {
+    const res = await server.app.request(`/api/webhooks/whatsapp`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ event, data, instanceId: "instance-1" }),
+      headers: { "content-type": "application/json", authorization: TEST_WHATSAPP_WEBHOOK_AUTH },
+      body: JSON.stringify({ event, data, instanceId: "instance-1", instanceToken: token }),
     });
     expect(res.status).toBe(200);
   };

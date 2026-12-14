@@ -1,5 +1,5 @@
-import { type CardMailRow, cardMailKey } from "@dougbot/client/lib/action-cards";
-import { Button, Icon } from "@dougbot/ui";
+import { type CardMailRow, cardMailKey } from "@talos/client/lib/action-cards";
+import { Button, Icon } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { copyText } from "@/lib/context-menu";
 import { useToast } from "@/lib/toast";

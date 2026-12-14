@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
-import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { handleRequest, type RequestScope } from "../../runner/handlers";
-import { agentFolderName, normalizeRequestPath, resolveInWorkspace } from "../../runner/paths";
+import { agentFolderName, agentWorkspace, normalizeRequestPath, resolveInWorkspace } from "../../runner/paths";
 import { errorCode, removeDirs, tempDir } from "./helpers";
 
 const dirs: string[] = [];
@@ -107,6 +107,31 @@ test("read, write and list inside the workspace", async () => {
       { path: "a/b/c.txt", isDir: false, size: 5 },
     ],
   });
+});
+
+test("a server-hosted agent folder gets a tenant-spelled workspace symlink", async () => {
+  const ws = tempDir();
+  const tenants = tempDir("runner-tenants-");
+  dirs.push(ws, tenants);
+  const tenant = "01a142cb-489d-7000-87a3-efb5adb382ca";
+  const agent = { id: "9f00aa11-0000-7000-8000-000000000000", handle: "dev" };
+  const oldRoot = process.env.AGENTES_TENANT_WORKSPACE_ROOT;
+  const oldTenant = process.env.AGENTES_TENANT_ID;
+  process.env.AGENTES_TENANT_WORKSPACE_ROOT = tenants;
+  process.env.AGENTES_TENANT_ID = tenant;
+  try {
+    const folder = await agentWorkspace(ws, agent);
+    const alias = path.join(tenants, tenant, "workspace", agent.id);
+    expect(readlinkSync(alias)).toBe(folder);
+    expect(existsSync(path.join(alias, ".keep"))).toBe(false);
+    writeFileSync(path.join(folder, "notes.txt"), "through either path");
+    expect(readFileSync(path.join(alias, "notes.txt"), "utf8")).toBe("through either path");
+  } finally {
+    if (oldRoot === undefined) delete process.env.AGENTES_TENANT_WORKSPACE_ROOT;
+    else process.env.AGENTES_TENANT_WORKSPACE_ROOT = oldRoot;
+    if (oldTenant === undefined) delete process.env.AGENTES_TENANT_ID;
+    else process.env.AGENTES_TENANT_ID = oldTenant;
+  }
 });
 
 test("each agent works in its own folder, named <handle>-<id>, kept across a rename", async () => {

@@ -53,39 +53,34 @@ describe("deploy/deploy.sh", () => {
     git(dir, "init", "--quiet", "--bare", "--initial-branch=main", origin);
     const work = join(dir, "work");
     git(dir, "clone", "--quiet", origin, work);
-    mkdirSync(join(work, "deploy/speech"), { recursive: true });
+    mkdirSync(join(work, "deploy"), { recursive: true });
     copyFileSync(join(root, "deploy/deploy.sh"), join(work, "deploy/deploy.sh"));
-    writeFileSync(join(work, "deploy/speech/Dockerfile"), "FROM scratch\n");
     writeFileSync(join(work, ".gitignore"), ".env\n");
     commits.first = commit(work, "first");
     commits.second = commit(work, "second");
     // A later version whose compose file has a service the versions before it don't have.
-    writeFileSync(join(work, "services"), "postgres\nagentes\nnewcomer\nspeech\n");
+    writeFileSync(join(work, "services"), "postgres\nagentes\nnewcomer\n");
     commits.third = commit(work, "third");
     git(work, "push", "--quiet", "origin", "HEAD:main");
 
-    // `compose config` answers as for an .env with DOUGBOT_IMAGE=agentes:current and no backup profile, or with the
-    // services in the checkout's `services`, else the state's. Files in the state make the speech image's build, the
-    // speech service's start or the app's health check fail.
+    // `compose config` answers as for an .env with TALOS_IMAGE=agentes:current and no backup profile, or with the
+    // services in the checkout's `services`, else the state's. A file in the state makes the app's health check fail.
     stub(
       bin,
       "docker",
       `#!/usr/bin/env bash
 set -euo pipefail
 state=$STUB_STATE
-printf '%s\\n' "\${DOUGBOT_IMAGE:+DOUGBOT_IMAGE=$DOUGBOT_IMAGE }docker $*" >>"$state/calls"
+printf '%s\\n' "\${TALOS_IMAGE:+TALOS_IMAGE=$TALOS_IMAGE }docker $*" >>"$state/calls"
 id_of() { awk -v tag="$1" '$1 == tag { id = $2 } END { if (id == "") exit 1; print id }' "$state/tags"; }
 tag() { { grep -v "^$1 " "$state/tags" || true; echo "$1 $2"; } >"$state/tags.new" && mv "$state/tags.new" "$state/tags"; }
 case "$*" in
 "compose config --images") printf 'pgvector/pgvector:0.8.7-pg18\\nagentes:current\\n' ;;
 "compose config --services") cat services 2>/dev/null || cat "$state/services" 2>/dev/null || printf 'postgres\\nagentes\\n' ;;
-"image inspect --format {{index"*) cat "$state/speech-label" 2>/dev/null ;;
 "image inspect --format "*) id_of "$5" ;;
 "run --rm --network none --entrypoint cat agentes:current "*) cat "$state/team" 2>/dev/null ;;
 "build "*" -") cat >"$state/dockerfile" && tag agentes:next sha256:versioned ;;
-"build "*" deploy/speech") [[ ! -f $state/speech-fails ]] && echo "\${4#*=}" >"$state/speech-label" ;;
-"compose up --detach speech") [[ ! -f $state/speech-down ]] ;;
-"compose up --detach --wait "*) [[ ! -f $state/unhealthy ]] ;;
+"compose up --detach --remove-orphans --wait "*) [[ ! -f $state/unhealthy ]] ;;
 "build "*) { [[ ! -f .source-offer/commit.tar ]] || git get-tar-commit-id <.source-offer/commit.tar >"$state/exported"; } && tag agentes:next sha256:new ;;
 "tag "*) tag "$3" "$(id_of "$2" || echo "$2")" ;;
 "compose exec -T postgres psql "*)
@@ -127,7 +122,7 @@ esac
   }
 
   const cloud = [
-    "DOUGBOT_IMAGE=agentes:current",
+    "TALOS_IMAGE=agentes:current",
     "RUN_MIGRATIONS_ON_BOOT=false",
     "MACHINE_PROVISIONING=external",
     "S3_ENDPOINT=https://account.r2.cloudflarestorage.com",
@@ -148,9 +143,9 @@ esac
     expect(readFileSync(join(at.state, "exported"), "utf8").trim()).toBe(commits.second);
     const steps = [
       "docker build --tag agentes:next --build-arg DOUG_COMMIT=",
-      "DOUGBOT_IMAGE=agentes:next docker compose run --rm dougbot migrate",
+      "TALOS_IMAGE=agentes:next docker compose run --rm talos migrate",
       "docker tag agentes:next agentes:current",
-      "docker compose up --detach --wait --wait-timeout ",
+      "docker compose up --detach --remove-orphans --wait --wait-timeout ",
     ].map((step) => calls.findIndex((call) => call.startsWith(step)));
     expect(steps.filter((index) => index < 0)).toEqual([]);
     expect(steps).toEqual([...steps].sort((a, b) => a - b));
@@ -186,12 +181,12 @@ esac
     const test = cloud.filter((line) => !line.startsWith("S3_")).concat("FILES_ON_DISK=accepted");
     expect(server(commits.first, `${test.join("\n")}\n`).deploy([commits.second]).code).toBe(0);
     // A self-hosted server keeps its files where it likes (FILES_DIR or Postgres).
-    const selfHosted = server(commits.first, "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n");
+    const selfHosted = server(commits.first, "TALOS_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n");
     expect(selfHosted.deploy([commits.second]).code).toBe(0);
   });
 
   test("a version as the second argument goes into the image as APP_VERSION, through the commit's own script", () => {
-    const env = "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
+    const env = "TALOS_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
     const at = server(commits.first, env);
     const { code, out, calls } = at.deploy([commits.second, "2026.10.31.4"]);
     expect({ code, out }).toMatchObject({ code: 0 });
@@ -199,7 +194,7 @@ esac
     const steps = [
       "docker build --tag agentes:next --build-arg DOUG_COMMIT=",
       "docker build --quiet --tag agentes:next -",
-      "DOUGBOT_IMAGE=agentes:next docker compose run --rm dougbot migrate",
+      "TALOS_IMAGE=agentes:next docker compose run --rm talos migrate",
     ].map((step) => calls.findIndex((call) => call.startsWith(step)));
     expect(steps.filter((index) => index < 0)).toEqual([]);
     expect(steps).toEqual([...steps].sort((a, b) => a - b));
@@ -219,65 +214,20 @@ esac
     expect(refused.calls).toEqual([]);
   });
 
-  test("the speech service never holds the app: built only when deploy/speech changed, started once the app is live, its failures only said", () => {
-    const env =
-      "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\nDOUGBOT_SPEECH_IMAGE=agentes-speech:current\n";
-    const withSpeech = (...trouble: string[]) => {
-      const at = server(commits.first, env);
-      writeFileSync(join(at.state, "services"), "postgres\nagentes\nspeech\n");
-      for (const file of trouble) writeFileSync(join(at.state, file), "");
-      return at;
-    };
-    const index = (calls: string[], start: string) => calls.findIndex((call) => call.startsWith(start));
-
-    const at = withSpeech();
-    const first = at.deploy([commits.second]);
-    expect({ code: first.code, out: first.out }).toMatchObject({ code: 0 });
-    const tree = git(join(dir, `server-${runs}`), "rev-parse", "HEAD:deploy/speech");
-    const build = `docker build --quiet --label agentes.speech=${tree} --tag agentes-speech:current deploy/speech`;
-    // The app's wait names its services, never speech, and the speech image builds only after the app is live.
-    expect(first.calls).toContain("docker compose up --detach --wait --wait-timeout 150 postgres agentes");
-    expect(index(first.calls, build)).toBeGreaterThan(index(first.calls, "docker compose up --detach --wait"));
-    expect(index(first.calls, "docker compose up --detach speech")).toBeGreaterThan(index(first.calls, build));
-    expect(first.out).toContain("building the speech image");
-    // The next deploy of the same folder finds its label and builds nothing.
-    const again = at.deploy([commits.second]);
-    expect(again.calls.filter((call) => call.endsWith(" deploy/speech"))).toHaveLength(1);
-
-    for (const [trouble, said] of [
-      ["speech-fails", "the speech image didn't build"],
-      ["speech-down", "the speech service didn't start"],
-    ]) {
-      const run = withSpeech(trouble).deploy([commits.second]);
-      expect({ code: run.code }).toEqual({ code: 0 });
-      expect(run.out).toContain(said);
-      expect(run.out).toContain("is live");
-    }
-
-    // An app that doesn't get healthy goes back without speech, which is neither built nor started.
-    const failed = withSpeech("unhealthy").deploy([commits.second]);
-    expect(failed.code).toBe(1);
-    expect(failed.calls.filter((call) => call.startsWith("docker compose up --detach --wait"))).toEqual([
-      "docker compose up --detach --wait --wait-timeout 150 postgres agentes",
-      "docker compose up --detach --wait --wait-timeout 150 postgres agentes",
-    ]);
-    expect(failed.calls.filter((call) => call.includes("speech"))).toEqual([]);
-  });
-
   test("a rollback brings up the previous version's own services, never ones only the new compose file has", () => {
-    const at = server(commits.second, "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n");
+    const at = server(commits.second, "TALOS_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n");
     writeFileSync(join(at.state, "unhealthy"), "");
     const run = at.deploy([commits.third]);
     expect(run.code).toBe(1);
     expect(at.head()).toBe(commits.second);
-    expect(run.calls.filter((call) => call.startsWith("docker compose up --detach --wait"))).toEqual([
-      "docker compose up --detach --wait --wait-timeout 150 postgres agentes newcomer",
-      "docker compose up --detach --wait --wait-timeout 150 postgres agentes",
+    expect(run.calls.filter((call) => call.startsWith("docker compose up --detach --remove-orphans --wait"))).toEqual([
+      "docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres agentes newcomer",
+      "docker compose up --detach --remove-orphans --wait --wait-timeout 150 postgres agentes",
     ]);
   });
 
   test("a dump in progress holds every table: the migration waits for it to end, and one that outlasts the wait stops the deploy", () => {
-    const env = "DOUGBOT_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
+    const env = "TALOS_IMAGE=agentes:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
     const looks = (calls: string[]) =>
       calls.flatMap((call) =>
         call.startsWith("docker compose exec -T postgres psql") ? ["look"] : call.startsWith("sleep ") ? [call] : [],
@@ -354,26 +304,29 @@ describe("deploy/backup/backup.sh", () => {
     }
   });
 
-  // One dump right away, with stand-ins for pg_dump, age and the bucket: what went up, and under which name.
-  function once(recipient?: string) {
+  // One dump right away, with stand-ins for sqlite3, age and the bucket: what went up, and under which name.
+  function once(recipient?: string, includeWhatsApp = false) {
     const state = mkdtempSync(join(dir, "once-"));
     const own = join(dir, "once-bin");
-    stub(
-      own,
-      "pg_dump",
-      `#!/bin/sh\nfor a in "$@"; do case "$a" in --file=*) echo plain >"\${a#--file=}" ;; esac; done\n`,
-    );
-    stub(own, "age", `#!/bin/sh\nprintf '%s' "$*" >"$STUB_STATE/age"\n{ echo encrypted; cat; }\n`);
+    stub(own, "sqlite3", `#!/bin/sh\nout=\${2#.backup }\necho plain >"$out"\n`);
+    stub(own, "age", `#!/bin/sh\nprintf '%s\n' "$*" >>"$STUB_STATE/age"\n{ echo encrypted; cat; }\n`);
     stub(
       own,
       "rclone",
       `#!/bin/sh\nprintf '%s\\n' "$*" >>"$STUB_STATE/rclone"\ncase "$1" in copyto) cat "$2" >"$STUB_STATE/uploaded" ;; esac\n`,
     );
+    writeFileSync(join(state, "talos.db"), "sqlite");
+    if (includeWhatsApp) {
+      writeFileSync(join(state, "whatsapp.db"), "sqlite");
+      mkdirSync(join(state, "whatsapp_sessions", "tenant-a"), { recursive: true });
+      writeFileSync(join(state, "whatsapp_sessions", "tenant-a", "session.db"), "session");
+    }
     const run = Bun.spawnSync(["sh", join(dir, "backup.sh"), "now"], {
       env: {
         PATH: `${own}:${process.env.PATH}`,
         STUB_STATE: state,
-        DATABASE_URL: "postgres://test",
+        SQLITE_DB: join(state, "talos.db"),
+        ...(includeWhatsApp ? { WHATSAPP_DB: join(state, "whatsapp.db") } : {}),
         S3_BACKUP_BUCKET: "backups",
         ...(recipient === undefined ? {} : { BACKUP_AGE_RECIPIENT: recipient }),
       },
@@ -386,6 +339,8 @@ describe("deploy/backup/backup.sh", () => {
       out: run.stdout.toString(),
       age: read("age"),
       uploaded: read("uploaded"),
+      state,
+      copytoAll: calls.filter((call) => call.startsWith("copyto")),
       copyto: calls.find((call) => call.startsWith("copyto")),
       // The retention, which covers both names so a bucket that switches encryption keeps its cleanup.
       retention: calls.find((call) => call.startsWith("delete")),
@@ -394,24 +349,50 @@ describe("deploy/backup/backup.sh", () => {
 
   test("BACKUP_AGE_RECIPIENT encrypts the dump to that public key and uploads it as .dump.age", () => {
     const run = once("age1test");
-    expect({ code: run.code, age: run.age, uploaded: run.uploaded }).toEqual({
+    expect({ code: run.code, uploaded: run.uploaded }).toEqual({
       code: 0,
-      age: "--encrypt --recipient age1test",
       uploaded: "encrypted\nplain\n",
     });
-    expect(run.copyto).toMatch(/^copyto \/tmp\/agentes\.dump\.age :s3:backups\/agentes-\d{8}-\d{6}\.dump\.age$/);
+    expect(run.age.trim()).toBe("--encrypt --recipient age1test");
+    expect(run.copyto).toMatch(
+      /^copyto \S+\/\.agentes-backup\.\d+\.dump\.age :s3:backups\/agentes-\d{8}-\d{6}\.dump\.age$/,
+    );
     expect(run.out).toMatch(/agentes-\d{8}-\d{6}\.dump\.age uploaded/);
     expect(run.retention).toContain("--include agentes-*.dump.age");
   });
 
-  test("without BACKUP_AGE_RECIPIENT the dump goes up as pg_dump wrote it", () => {
+  test("BACKUP_AGE_RECIPIENT encrypts the WhatsApp companion as .tar.age", () => {
+    const run = once("age1test", true);
+    expect(run.code).toBe(0);
+    expect(run.copytoAll).toHaveLength(2);
+    expect(run.copytoAll[1]).toMatch(/agentes-whatsapp-\d{8}-\d{6}\.tar\.age$/);
+    expect(run.age.split("\n").filter(Boolean)).toHaveLength(2);
+    expect(run.retention).toContain("--include agentes-whatsapp-*.tar.age");
+  });
+
+  test("the WhatsApp database and session directory go up as a companion tar archive", () => {
+    const run = once(undefined, true);
+    expect(run.code).toBe(0);
+    expect(run.copytoAll).toHaveLength(2);
+    expect(run.copytoAll[0]).toMatch(/agentes-\d{8}-\d{6}\.dump$/);
+    expect(run.copytoAll[1]).toMatch(/agentes-whatsapp-\d{8}-\d{6}\.tar$/);
+    const listing = Bun.spawnSync(["tar", "-tf", join(run.state, "uploaded")], { timeout: 10_000 });
+    expect(listing.exitCode).toBe(0);
+    const files = listing.stdout.toString();
+    expect(files).toContain("whatsapp.db");
+    expect(files).toContain("whatsapp_sessions/tenant-a/session.db");
+    expect(run.retention).toContain("--include agentes-whatsapp-*.tar ");
+    expect(run.out).toContain("WhatsApp gateway state");
+  });
+
+  test("without BACKUP_AGE_RECIPIENT the dump goes up as SQLite's backup wrote it", () => {
     const run = once();
     expect({ code: run.code, age: run.age, uploaded: run.uploaded }).toEqual({
       code: 0,
       age: "",
       uploaded: "plain\n",
     });
-    expect(run.copyto).toMatch(/^copyto \/tmp\/agentes\.dump :s3:backups\/agentes-\d{8}-\d{6}\.dump$/);
+    expect(run.copyto).toMatch(/^copyto \S+\/\.agentes-backup\.\d+\.dump :s3:backups\/agentes-\d{8}-\d{6}\.dump$/);
     expect(run.out).toMatch(/agentes-\d{8}-\d{6}\.dump uploaded/);
     expect(run.retention).toContain("--include agentes-*.dump ");
   });

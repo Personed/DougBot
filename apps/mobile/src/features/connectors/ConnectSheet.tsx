@@ -16,8 +16,8 @@ import {
   useGithubAccess,
   useMembers,
   useStartOAuth,
-} from "@dougbot/client";
-import { composioConnectText } from "@dougbot/client/lib/composio";
+} from "@talos/client";
+import { composioConnectText } from "@talos/client/lib/composio";
 import {
   type ConnectedItem,
   connectedItems,
@@ -25,11 +25,11 @@ import {
   orgAccessChange,
   outcomeText,
   personalAllowed,
-} from "@dougbot/client/lib/connected";
-import { sameServer } from "@dougbot/client/lib/custom-tools";
-import { knownErrorText, oauthReturnText } from "@dougbot/client/lib/errors";
-import { ownerSplit } from "@dougbot/client/lib/owner-split";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/connected";
+import { sameServer } from "@talos/client/lib/custom-tools";
+import { knownErrorText, oauthReturnText } from "@talos/client/lib/errors";
+import { ownerSplit } from "@talos/client/lib/owner-split";
+import { can } from "@talos/client/lib/permissions";
 import {
   BLANK_HEADER,
   connectsWithoutKey,
@@ -38,10 +38,10 @@ import {
   headerRefused,
   headersToSend,
   savedHeadersUnreadable,
-} from "@dougbot/client/lib/request-headers";
-import { connectorName, scopeText } from "@dougbot/client/lib/scopes";
-import { reviewDecisions, reviewToolsOf } from "@dougbot/client/lib/tool-review";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/request-headers";
+import { connectorName, scopeText } from "@talos/client/lib/scopes";
+import { reviewDecisions, reviewToolsOf } from "@talos/client/lib/tool-review";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import * as WebBrowser from "expo-web-browser";
@@ -99,7 +99,7 @@ import { openTools } from "./ToolsScreen";
  * opens on who uses it (its tools are a screen of their own; `item`: that connection, when the service is
  * connected more than once; `start`, back from a sign-in that finished elsewhere). `mode` starts at connecting:
  * `add`, another account of the service, or `reconnect`, a new sign-in for `item` (a toast says it, and the sheet
- * closes). `account`: GitHub's sign-in alone, without the DougBot app first (GitHub through the app alone
+ * closes). `account`: GitHub's sign-in alone, without the TALOS app first (GitHub through the app alone
  * connecting an account).
  */
 export function ConnectSheet({
@@ -532,7 +532,7 @@ export function ConnectedNote({ name, text }: { name: string; text: string | nul
  * with its own session) and/or paste a key. A catalog service that needs its server's address asks for it.
  * `item`: an account of a server by address (its address; `reconnect`: a new sign-in for it). A new account
  * goes on (`onConnected`); a new sign-in, or the same account again, ends with a toast (`onDone`). GitHub, where
- * the server has the DougBot app (ADR 0156), offers the app first and an account as the other way, unless
+ * the server has the TALOS app (ADR 0156), offers the app first and an account as the other way, unless
  * `accountOnly` (a sign-in asked for as such). A server by address the catalog doesn't list also takes request headers
  * (ADR 0186), under its key: with a key or alone.
  */
@@ -593,7 +593,8 @@ function ConnectStep({
   const how = def ? connectHow(def) : "either";
   // Reconectar: the headers the account has, by name. They stay unless new ones are typed or "Remover" drops them.
   const savedHeaders = (reconnect && item?.server?.headerNames) || [];
-  const canHeaders = byAddress && !viaComposio && (def === null || savedHeaders.length > 0);
+  // As on the web, Devin's personal access tokens can need `X-Org-Id`; other one-click services stay simpler.
+  const canHeaders = byAddress && !viaComposio && (def === null || def?.id === "devin" || savedHeaders.length > 0);
   // An account with headers opens on them: they are typed with the key.
   const [mode, setMode] = useState<"signIn" | "key">(how === "key" || savedHeaders.length > 0 ? "key" : "signIn");
   const [headerRows, setHeaderRows] = useState<HeaderRow[]>(savedHeaders.length > 0 ? [] : [BLANK_HEADER]);
@@ -895,7 +896,13 @@ function ConnectStep({
               <Locked when={busy} style={styles.fieldBox}>
                 <InfoHint
                   name={t("common.about", { label: keyLabel })}
-                  text={telegram ? t("connectFlow.telegram.steps") : t("mobile.connectors.keyHelp")}
+                  text={
+                    telegram
+                      ? t("connectFlow.telegram.steps")
+                      : def?.id === "devin"
+                        ? t("connectFlow.devinKeyHelp")
+                        : t("mobile.connectors.keyHelp")
+                  }
                   variant="footnote"
                 >
                   <Text variant="footnote" tone="faint">

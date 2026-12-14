@@ -1,5 +1,5 @@
-import type { Agent, AgentAudience, AudienceMode } from "@dougbot/client";
-import { useAgents, useAiStatus, useRoles } from "@dougbot/client";
+import type { Agent, AgentAudience, AudienceMode } from "@talos/client";
+import { useAgents, useAiStatus, useRoles } from "@talos/client";
 import {
   agentsReach,
   audienceChip,
@@ -9,12 +9,12 @@ import {
   type EditorsValue,
   offersConsultable,
   reachShortKey,
-} from "@dougbot/client/lib/audience";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { aiStateOf, onlyOwnerReplies } from "@dougbot/client/lib/no-ai";
-import { rolePicksInSight } from "@dougbot/client/lib/personal-view";
-import { isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/audience";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { aiStateOf, onlyOwnerReplies } from "@talos/client/lib/no-ai";
+import { rolePicksInSight } from "@talos/client/lib/personal-view";
+import { isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   Avatar,
   Checkbox,
@@ -34,7 +34,7 @@ import {
   Switch,
   Token,
   TokenList,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

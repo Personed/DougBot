@@ -12,42 +12,28 @@ import {
   STREAM_LIMITS,
   type Unsubscribe,
   userTopic,
-} from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import type { Config } from "@talos/config";
+import { and, type Database, eq, inArray, isNotNull, isNull, or, schema, sql } from "@talos/db";
+import { requireBrowserAccess } from "@talos/engine/browser/handoff";
+import { type BrowserLive, browserFrameBase64, browserFrameBytes, type LiveWatch } from "@talos/engine/browser/live";
+import { profileIdOfKey, requireProfileWatcher } from "@talos/engine/browser/profiles";
+import type { BrowserFrameMessage } from "@talos/engine/browser/types";
+import { requireChannelAccess } from "@talos/engine/channels";
+import { ForbiddenError, NotFoundError } from "@talos/engine/errors";
+import { type OrgEvent, publishTyping } from "@talos/engine/events";
+import { activityAudience } from "@talos/engine/follows";
+import { HOUSE_RELAY_PATH, houseRelayWaiting, type LiveVoiceDeps, openHouseRelay } from "@talos/engine/live-voice";
+import { announcePresence, isConnected } from "@talos/engine/member-status";
+import { getMembership, touchLastSeen } from "@talos/engine/organizations";
 import {
-  activityAudience,
-  adminChannelSql,
-  announcePresence,
-  type BrowserFrameMessage,
-  type BrowserLive,
-  browserFrameBase64,
-  browserFrameBytes,
-  closesWorkspace,
-  ForbiddenError,
-  fileConversationReaderSql,
-  getMembership,
-  HOUSE_RELAY_PATH,
-  houseRelayWaiting,
-  isConnected,
-  type LiveVoiceDeps,
-  type LiveWatch,
-  NotFoundError,
-  type OrgEvent,
-  openHouseRelay,
   openPhoneRelay,
   PHONE_RELAY_PATH,
   type PhoneRelayClient,
   phoneRelayWaiting,
-  profileIdOfKey,
-  publishTyping,
-  readRefusal,
-  requireBrowserAccess,
-  requireChannelAccess,
-  requireProfileWatcher,
-  taskReaderSql,
-  touchLastSeen,
-} from "@dougbot/engine";
+} from "@talos/engine/phone-call-relay";
+import { closesWorkspace, readRefusal } from "@talos/engine/standing";
+import { adminChannelSql, fileConversationReaderSql, taskReaderSql } from "@talos/engine/task-access";
 import type { Auth, SessionUser } from "../auth";
 import type { Logger } from "../logger";
 import { allowedOrigins, requestOriginAllowed } from "../routes/app/context";

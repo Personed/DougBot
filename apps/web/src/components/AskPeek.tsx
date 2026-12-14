@@ -1,4 +1,4 @@
-import { Button } from "@dougbot/ui";
+import { Button } from "@talos/ui";
 import { type MouseEvent, useEffect, useRef } from "react";
 
 /** What a press in the copy can stand for in the card: its buttons, links and the rows that open something. */

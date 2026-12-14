@@ -1,4 +1,4 @@
-import { isRoleTab, type RoleTab } from "@dougbot/client/lib/role-tab";
+import { isRoleTab, type RoleTab } from "@talos/client/lib/role-tab";
 import { createFileRoute } from "@tanstack/react-router";
 import { Main } from "@/components/Main";
 import { SettingsPage } from "@/pages/SettingsPage";

@@ -1,5 +1,5 @@
 name: Feature request
-description: Something DougBot should do
+description: Something TALOS should do
 labels: ["enhancement"]
 body:
   - type: textarea

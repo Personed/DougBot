@@ -4,7 +4,7 @@ import { ConfigError, envVars, loadConfig, mcpCallerIdentity, redactConfig, test
 import { parseFirebaseServiceAccount, parsePemKey } from "./pem";
 
 const valid = {
-  DATABASE_URL: "postgres://u:p@localhost:5432/db",
+  DATABASE_URL: "sqlite:////tmp/talos-config-test.db",
   AGENTES_SECRET: "x".repeat(48),
 };
 
@@ -28,6 +28,13 @@ describe("loadConfig", () => {
     expect(config.AGENT_DEFAULT_MODEL).toBe("claude-sonnet-5-5");
     expect(config.ROUTER_MODEL).toBe("claude-haiku-5-5");
     expect(config.AGENT_MAX_HOPS).toBe(100);
+    expect([config.REMOTE_SANDBOX, config.E2B_TEMPLATE, config.E2B_SANDBOX_TIMEOUT_SECONDS]).toEqual([
+      "off",
+      "base",
+      120,
+    ]);
+    expect(config.AGENT_WORKSPACE_MAX_MB).toBe(50);
+    expect(config.AGENT_WORKSPACES_DIR).toBeUndefined();
     // Firecrawl Local (docs/adr/doug-0113-firecrawl-local.md): off by default, free port, nothing leaves this server.
     expect([config.FIRECRAWL_LOCAL, config.FIRECRAWL_LOCAL_PORT, config.FIRECRAWL_LOCAL_CLOUD]).toEqual([
       "off",
@@ -49,6 +56,22 @@ describe("loadConfig", () => {
     expect(config.EMAIL_FROM).toBeUndefined();
   });
 
+  test("E2B remote sandboxes require an API key only when enabled", () => {
+    expect(() => loadConfig({ ...valid, REMOTE_SANDBOX: "e2b" })).toThrow(/REMOTE_SANDBOX=e2b needs E2B_API_KEY/);
+    const configured = loadConfig({ ...valid, REMOTE_SANDBOX: "e2b", E2B_API_KEY: "e2b-test-key" });
+    expect(configured.REMOTE_SANDBOX).toBe("e2b");
+    expect(configured.E2B_API_KEY).toBe("e2b-test-key");
+    expect(() => loadConfig({ ...valid, REMOTE_SANDBOX: "e2b", E2B_API_KEY: " " })).toThrow(/E2B_API_KEY/);
+    expect(() => loadConfig({ ...valid, REMOTE_SANDBOX: "local" })).toThrow(/REMOTE_SANDBOX/);
+    expect(() => loadConfig({ ...valid, E2B_SANDBOX_TIMEOUT_SECONDS: "29" })).toThrow(/E2B_SANDBOX_TIMEOUT_SECONDS/);
+    expect(() =>
+      loadConfig({ ...valid, REMOTE_SANDBOX: "e2b", E2B_API_KEY: "e2b-test-key", MACHINE_PROVISIONING: "server" }),
+    ).toThrow(/user code must not run on this server's host/);
+    expect(() =>
+      loadConfig({ ...valid, REMOTE_SANDBOX: "e2b", E2B_API_KEY: "e2b-test-key", HOST_COMPUTER_TOKEN: "x".repeat(40) }),
+    ).toThrow(/user code must not run on this server's host/);
+  });
+
   test("FILES_DIR must be absolute; SMTP_URL must be smtp:// or smtps://", () => {
     expect(loadConfig({ ...valid, FILES_DIR: "/data/files" }).FILES_DIR).toBe("/data/files");
     expect(() => loadConfig({ ...valid, FILES_DIR: "data/files" })).toThrow(/FILES_DIR/);
@@ -64,6 +87,15 @@ describe("loadConfig", () => {
     );
   });
 
+  test("agent workspace directory must be absolute and its quota defaults to 50 MiB", () => {
+    expect(loadConfig({ ...valid, AGENT_WORKSPACES_DIR: "/data/workspaces" }).AGENT_WORKSPACES_DIR).toBe(
+      "/data/workspaces",
+    );
+    expect(() => loadConfig({ ...valid, AGENT_WORKSPACES_DIR: "data/workspaces" })).toThrow(/AGENT_WORKSPACES_DIR/);
+    expect(loadConfig({ ...valid, AGENT_WORKSPACE_MAX_MB: "100" }).AGENT_WORKSPACE_MAX_MB).toBe(100);
+    expect(() => loadConfig({ ...valid, AGENT_WORKSPACE_MAX_MB: "0" })).toThrow(/AGENT_WORKSPACE_MAX_MB/);
+  });
+
   test("agentes.chat's own servers have their legal links without extra settings", () => {
     const app = loadConfig({ ...valid, PUBLIC_URL: "https://app.agentes.chat" });
     expect(app.TERMS_URL).toBe("https://app.agentes.chat/terms");
@@ -76,7 +108,7 @@ describe("loadConfig", () => {
     expect([selfHosted.TERMS_URL, selfHosted.PRIVACY_URL]).toEqual([undefined, undefined]);
   });
 
-  test("a server that names its company links DougBot's own pages, each unless it sets its own address", () => {
+  test("a server that names its company links TALOS's own pages, each unless it sets its own address", () => {
     const named = { ...valid, PUBLIC_URL: "https://chat.example.com", LEGAL_COMPANY_NAME: "Padaria Aurora Ltda." };
     const own = loadConfig(named);
     expect([own.TERMS_URL, own.PRIVACY_URL]).toEqual([
@@ -97,8 +129,8 @@ describe("loadConfig", () => {
 
   test("agentes.chat's own servers send from ping@agentes.chat, whichever of its addresses they are at", () => {
     for (const site of ["https://app.agentes.chat", "https://agentes.chat"]) {
-      // DougBot: the name a person reads is this instance's; the address stays the servers' own.
-      expect(loadConfig({ ...valid, PUBLIC_URL: site }).EMAIL_FROM).toBe("DougBot <ping@agentes.chat>");
+      // TALOS: the name a person reads is this instance's; the address stays the servers' own.
+      expect(loadConfig({ ...valid, PUBLIC_URL: site }).EMAIL_FROM).toBe("TALOS <ping@agentes.chat>");
     }
     const set = loadConfig({ ...valid, PUBLIC_URL: "https://app.agentes.chat", EMAIL_FROM: "ops@agentes.chat" });
     expect(set.EMAIL_FROM).toBe("ops@agentes.chat");
@@ -125,23 +157,45 @@ describe("loadConfig", () => {
       expect(error).toBeInstanceOf(ConfigError);
       const issues = (error as ConfigError).issues.join("\n");
       expect(issues).toContain("DATABASE_URL is required");
-      expect(issues).toContain("DOUGBOT_SECRET is required");
+      expect(issues).toContain("TALOS_SECRET is required");
       expect(issues).toContain("PORT:");
     }
   });
 
-  test("the master secret under DougBot's name, or an older install's AGENTES_SECRET: one value", () => {
+  test("the master secret under TALOS's name, or an older install's AGENTES_SECRET: one value", () => {
     const secret = "d".repeat(48);
     const { AGENTES_SECRET: _, ...bare } = valid;
-    expect(loadConfig({ ...bare, DOUGBOT_SECRET: secret }).AGENTES_SECRET).toBe(secret);
-    expect(loadConfig({ ...bare, AGENTES_SECRET: secret }).DOUGBOT_SECRET).toBe(secret);
-    expect(loadConfig({ ...bare, AGENTES_SECRET: secret, DOUGBOT_SECRET: secret }).AGENTES_SECRET).toBe(secret);
-    expect(() => loadConfig({ ...bare, AGENTES_SECRET: secret, DOUGBOT_SECRET: "e".repeat(48) })).toThrow(
+    expect(loadConfig({ ...bare, TALOS_SECRET: secret }).AGENTES_SECRET).toBe(secret);
+    expect(loadConfig({ ...bare, AGENTES_SECRET: secret }).TALOS_SECRET).toBe(secret);
+    expect(loadConfig({ ...bare, AGENTES_SECRET: secret, TALOS_SECRET: secret }).AGENTES_SECRET).toBe(secret);
+    expect(() => loadConfig({ ...bare, AGENTES_SECRET: secret, TALOS_SECRET: "e".repeat(48) })).toThrow(
       /different values/,
     );
   });
 
-  test("rejects a short secret and a non-postgres URL", () => {
+  test("reads the DougBot names as deprecated fallbacks, with TALOS first and no secret in the warning", () => {
+    const legacySecret = "l".repeat(48);
+    const canonicalSecret = "c".repeat(48);
+    const { AGENTES_SECRET: _, ...bare } = valid;
+    const warnings: string[] = [];
+    const originalWarn = console.warn;
+    console.warn = (...args: unknown[]) => warnings.push(args.join(" "));
+    try {
+      const legacy = loadConfig({ ...bare, DOUGBOT_SECRET: legacySecret, DOUGBOT_IMAGE: "example/legacy:1" });
+      expect(legacy.TALOS_SECRET).toBe(legacySecret);
+      expect(legacy.TALOS_IMAGE).toBe("example/legacy:1");
+      const precedence = loadConfig({ ...bare, TALOS_SECRET: canonicalSecret, DOUGBOT_SECRET: legacySecret });
+      expect(precedence.TALOS_SECRET).toBe(canonicalSecret);
+    } finally {
+      console.warn = originalWarn;
+    }
+    const warning = warnings.join("\n");
+    expect(warning).toContain("DOUGBOT_SECRET is deprecated");
+    expect(warning).toContain("DOUGBOT_IMAGE is deprecated");
+    expect(warning).not.toContain(legacySecret);
+  });
+
+  test("rejects a short secret and a non-SQLite URL", () => {
     expect(() => loadConfig({ ...valid, AGENTES_SECRET: "short" })).toThrow(/AGENTES_SECRET/);
     expect(() => loadConfig({ ...valid, DATABASE_URL: "mysql://x" })).toThrow(/DATABASE_URL/);
   });
@@ -161,13 +215,10 @@ describe("loadConfig", () => {
     expect(loadConfig({ ...valid, OUTBOX_MAX_IN_FLIGHT_CEILING: "48" }).OUTBOX_MAX_IN_FLIGHT_CEILING).toBe(48);
   });
 
-  test("a worker process runs jobs only, on a PostgreSQL database", () => {
+  test("a worker process runs jobs only", () => {
     expect(loadConfig(valid).SERVER_ROLE).toBe("all");
     expect(loadConfig({ ...valid, SERVER_ROLE: "worker" }).SERVER_ROLE).toBe("worker");
     expect(() => loadConfig({ ...valid, SERVER_ROLE: "web" })).toThrow(/SERVER_ROLE/);
-    expect(() => loadConfig({ ...valid, SERVER_ROLE: "worker", DATABASE_URL: "pglite:///data/db" })).toThrow(
-      /SERVER_ROLE=worker needs a PostgreSQL/,
-    );
   });
 
   test("rejects malformed model ids", () => {
@@ -182,7 +233,7 @@ describe("loadConfig", () => {
     expect(loadConfig(external).MACHINE_PROVISIONING).toBe("external");
     // This server starts each workspace's computer itself (docs/adr/doug-0068, addendum 2026-11-27).
     expect(loadConfig({ ...valid, MACHINE_PROVISIONING: "server" }).SERVER_SANDBOX_DIR).toBe(
-      "/var/lib/dougbot/sandboxes",
+      "/var/lib/talos/sandboxes",
     );
     expect(() => loadConfig({ ...valid, MACHINE_PROVISIONING: "server", HOST_COMPUTER_TOKEN: "x".repeat(40) })).toThrow(
       /HOST_COMPUTER_TOKEN/,
@@ -296,7 +347,7 @@ describe("loadConfig", () => {
 
   test("the usage report is on unless TELEMETRY says off (on/off, or any yes/no word)", () => {
     expect(loadConfig(valid).TELEMETRY).toBe("on");
-    expect(loadConfig(valid).TELEMETRY_URL).toBe("https://painel.dougbot.app/v1/report");
+    expect(loadConfig(valid).TELEMETRY_URL).toBe("https://painel.talos.app/v1/report");
     expect(loadConfig({ ...valid, TELEMETRY: "off" }).TELEMETRY).toBe("off");
     expect(loadConfig({ ...valid, TELEMETRY: "false" }).TELEMETRY).toBe("off");
     expect(loadConfig({ ...valid, TELEMETRY: "on" }).TELEMETRY).toBe("on");
@@ -425,7 +476,7 @@ describe("phone push settings", () => {
   test("auto by default, through agentes.chat's relay unless told otherwise; the relay only over https", () => {
     const config = loadConfig(valid);
     expect(config.PUSH_SENDER).toBe("auto");
-    expect(config.PUSH_RELAY_URL).toBe("https://dougbot.app/api/push-relay/v1");
+    expect(config.PUSH_RELAY_URL).toBe("https://talos.app/api/push-relay/v1");
     expect(config.PUSH_RELAY_SERVE).toBe("off");
     expect(loadConfig({ ...valid, PUSH_SENDER: "off", PUSH_RELAY_SERVE: "on" })).toMatchObject({
       PUSH_SENDER: "off",
@@ -447,7 +498,7 @@ describe("APNs key", () => {
     expect(config.APNS_KEY).toBe(p8.trim());
     expect(config.APNS_KEY_ID).toBe("ABC123DEFG");
     expect(config.APNS_TEAM_ID).toBe("XYZ987WVUT");
-    expect(config.APNS_APP_IDS).toEqual(["app.dougbot", "app.dougbot.preview", "app.dougbot.development"]);
+    expect(config.APNS_APP_IDS).toEqual(["app.talos", "app.talos.preview", "app.talos.development"]);
     expect(redactConfig(config).APNS_KEY).toBe("********");
     expect(loadConfig({ ...valid, APNS_KEY: Buffer.from(p8).toString("base64") }).APNS_KEY).toBe(p8.trim());
     expect(loadConfig({ ...valid, APNS_APP_IDS: " com.example.app , com.example.app.beta " }).APNS_APP_IDS).toEqual([

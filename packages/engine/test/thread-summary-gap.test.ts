@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { systemText } from "@dougbot/providers";
+import { systemText } from "@talos/providers";
 import {
   createJobHandlers,
   currentThreadSummary,

@@ -52,7 +52,7 @@
       "notAgentes": "{{host}} non è un server agentes.chat. Controlla l'indirizzo.",
       "needsHttps": "{{host}} non ha HTTPS, e l'app del telefono ne ha bisogno. Esegui di nuovo il programma di installazione sul server e scegli Tailscale o un dominio.",
       "serverTooOld": "{{host}} ha bisogno di un aggiornamento per funzionare con questa app.",
-      "appTooOld": "Aggiorna l'app DougBot per usare {{host}}.",
+      "appTooOld": "Aggiorna l'app TALOS per usare {{host}}.",
       "down": {
         "line": "{{host}} non ha risposto.",
         "text": "Potrebbe essere offline o fuori dalla tua rete. L'app si apre da sola appena torna disponibile.",
@@ -85,31 +85,31 @@
       "settings": "Apri Impostazioni"
     },
     "qr": {
-      "title": "Usi già DougBot sul computer?",
+      "title": "Usi già TALOS sul computer?",
       "scan": "Scansiona il codice QR",
       "where": "Sul computer: la tua foto › {{settings}} › {{pair}}",
       "email": "Accedi con l'email"
     },
     "where": {
-      "title": "Ciao. Dov’è il tuo DougBot?",
+      "title": "Ciao. Dov’è il tuo TALOS?",
       "lead": "Puoi cambiarlo dopo.",
       "own": "Il mio server",
       "ownText": "Quello della tua azienda, o uno che hai installato.",
       "tagline": "Dove persone e agenti IA lavorano insieme.",
       "ownContinue": "Continua su {{host}}",
       "ownOther": "Altro server",
-      "cloud": "DougBot Cloud",
+      "cloud": "TALOS Cloud",
       "cloudText": "Solo su invito.",
-      "cloudSignIn": "Accedi a DougBot Cloud",
+      "cloudSignIn": "Accedi a TALOS Cloud",
       "neither": "Nessuno dei due?",
-      "cloudFor": "Per chi è stato invitato e per le aziende configurate dal team DougBot.",
-      "cloudOnly": "Se la tua azienda non è stata configurata dal team DougBot e non sei stato invitato, la tua email qui non funzionerà.",
+      "cloudFor": "Per chi è stato invitato e per le aziende configurate dal team TALOS.",
+      "cloudOnly": "Se la tua azienda non è stata configurata dal team TALOS e non sei stato invitato, la tua email qui non funzionerà.",
       "findQr": "Dov'è il codice QR?"
     }
   },
   "org": {
     "noneTitle": "Non sei ancora in uno spazio di lavoro",
-    "noneSubtitle": "Chiedi un invito a qualcuno del tuo team o esegui DougBot su un server tuo.",
+    "noneSubtitle": "Chiedi un invito a qualcuno del tuo team o esegui TALOS su un server tuo.",
     "openSite": "Apri il sito",
     "signOut": "Esci"
   },

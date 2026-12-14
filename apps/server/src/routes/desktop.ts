@@ -15,9 +15,9 @@ const tags = ["Desktop app"];
  * updater), named as `desktopAssets` says; an optional line
  * `min-version: x.y.z` in the release body (the rest of the body is the notes).
  */
-// DougBot: a prefix of this fork's own. The upstream's `desktop-v*` tags arrive with every sync and name commits
+// TALOS: a prefix of this fork's own. The upstream's `desktop-v*` tags arrive with every sync and name commits
 // that are not this fork's builds, so its releases are tagged apart from them.
-export const DESKTOP_TAG_PREFIX = "dougbot-desktop-v";
+export const DESKTOP_TAG_PREFIX = "talos-desktop-v";
 const LATEST_TTL_MS = 5 * 60_000;
 const GITHUB_API = "https://api.github.com";
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -74,16 +74,15 @@ interface GitHubRelease {
   assets?: GitHubAsset[];
 }
 
-export type MacArch = "arm64" | "x64" | "universal";
-export const dmgName = (version: string, arch: MacArch = "arm64") => `DougBot_${version}_${arch}.dmg`;
-export const updaterName = (version: string, arch: MacArch = "arm64") => `DougBot_${version}_${arch}.app.tar.gz`;
+export const dmgName = (version: string) => `TALOS_${version}_universal.dmg`;
+export const updaterName = (version: string) => `TALOS_${version}_universal.app.tar.gz`;
 
 /**
- * A release file by its DougBot name, or by the name builds had before the rename (`agentes_<version>_…`), so the
+ * A release file by its TALOS name, or by the name builds had before the rename (`agentes_<version>_…`), so the
  * releases published before it keep serving.
  */
 export const findAsset = <A extends { name: string }>(assets: readonly A[], name: string): A | undefined =>
-  assets.find((a) => a.name === name) ?? assets.find((a) => a.name === name.replace(/^DougBot_/, "agentes_"));
+  assets.find((a) => a.name === name) ?? assets.find((a) => a.name === name.replace(/^TALOS_/, "agentes_"));
 
 /** First matching release file among ordered candidate names (per-arch first, universal fallback for older builds). */
 export const findAnyAsset = <A extends { name: string }>(
@@ -174,12 +173,12 @@ export function desktopAssetCandidates(key: DesktopTarget, version: string): { d
 export function desktopAssets(key: DesktopTarget, version: string): { download: string; updater: string } {
   const target = baseTarget(key);
   if (target === "windows" || target === "windows-arm64") {
-    const installer = `DougBot_${version}_${target === "windows" ? "x64" : "arm64"}-setup.exe`;
+    const installer = `TALOS_${version}_${target === "windows" ? "x64" : "arm64"}-setup.exe`;
     return { download: installer, updater: installer };
   }
   if (target === "linux" || target === "linux-arm64") {
     const arch = target === "linux" ? "amd64" : "arm64";
-    return { download: `DougBot_${version}_${arch}.deb`, updater: `DougBot_${version}_${arch}.AppImage` };
+    return { download: `TALOS_${version}_${arch}.deb`, updater: `TALOS_${version}_${arch}.AppImage` };
   }
   const macArch: MacArch = target === "darwin-x64" ? "x64" : "arm64";
   return { download: dmgName(version, macArch), updater: updaterName(version, macArch) };
@@ -309,7 +308,7 @@ function releaseReader<T, K extends string>(
     authorization: `Bearer ${options.token}`,
     accept: "application/vnd.github+json",
     "x-github-api-version": "2022-11-28",
-    "user-agent": "DougBot",
+    "user-agent": "TALOS",
   });
 
   async function getJson<R>(path: string): Promise<R | null> {
@@ -449,7 +448,7 @@ export function createDesktopReleases(options: ReleaseSource) {
  * The Electron app's update feed (`electron-updater`'s generic provider, read at
  * `/api/desktop/electron-update/<file>`): the manifest of each system, which electron-builder writes beside its
  * builds, and the builds and blockmaps those manifests name. Each manifest is read from the newest published
- * `dougbot-desktop-v*` release that has it, so a release without a system keeps the newest one that has it.
+ * `talos-desktop-v*` release that has it, so a release without a system keeps the newest one that has it.
  */
 export const ELECTRON_MANIFESTS: readonly string[] = [
   "latest-mac.yml",
@@ -458,9 +457,9 @@ export const ELECTRON_MANIFESTS: readonly string[] = [
   "latest-linux-arm64.yml",
 ];
 
-/** What a build of the app is called (`artifactName` in electron-builder.yml): `DougBot_<version>_<arch>.<ext>`, and its `.blockmap`. */
+/** What a build of the app is called (`artifactName` in electron-builder.yml): `TALOS_<version>_<arch>.<ext>`, and its `.blockmap`. */
 const ELECTRON_BUILD =
-  /^DougBot_(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)_[\w.-]+\.(?:dmg|zip|exe|AppImage|deb)(?:\.blockmap)?$/;
+  /^TALOS_(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)_[\w.-]+\.(?:dmg|zip|exe|AppImage|deb)(?:\.blockmap)?$/;
 
 /** The version a build's name carries, or null when the name is not one of an app build. */
 export function electronBuildVersion(file: string): string | null {
@@ -543,7 +542,7 @@ export function createDownloadMirror(options: { repo: string; fetch?: typeof fet
         const res = await http(url, {
           method: "HEAD",
           redirect: "follow",
-          headers: { "user-agent": "DougBot" },
+          headers: { "user-agent": "TALOS" },
           signal: AbortSignal.timeout(MIRROR_TIMEOUT_MS),
         });
         const length = Number(res.headers.get("content-length") ?? Number.NaN);
@@ -826,11 +825,11 @@ function registerElectronUpdate(
 }
 
 /**
- * DougBot: the name a downloaded desktop build is saved under. Builds are published as `DougBot_<version>_…`; the
+ * TALOS: the name a downloaded desktop build is saved under. Builds are published as `TALOS_<version>_…`; the
  * ones published before the rename (`agentes_<version>_…`) are saved under the product's name too.
  */
 export const savedName = (name: string, kind: "desktop" | "native") =>
-  kind === "desktop" ? name.replace(/^agentes_/, "DougBot_") : name;
+  kind === "desktop" ? name.replace(/^agentes_/, "TALOS_") : name;
 
 /** `GET /api/<kind>/download/{version}/{file}`: one asset of a release, streamed under our own headers. */
 function registerDownload(
@@ -877,7 +876,7 @@ const NativeLatest = z
     version: z.string().openapi({ example: "1.4.0" }),
     manifest: z.string().openapi({
       description:
-        '`native.json` as published: `{ version, pgMajor, pglite, files: { "<os>-<arch>": { name, sha256, size } } }`.',
+        '`native.json` as published: `{ version, storage, files: { "<os>-<arch>": { name, sha256, size } } }`.',
     }),
     signature: z.string().openapi({ description: "`native.json.sig`: its minisign signature (the updater's key)." }),
   })
@@ -885,7 +884,7 @@ const NativeLatest = z
 
 /**
  * `GET /api/native/latest` and `GET /api/native/download/{version}/{file}` (ADR 0060 §2): the packages
- * of DougBot without Docker, for the installer. Public, no session; 404 without `DESKTOP_RELEASES_TOKEN`.
+ * of TALOS without Docker, for the installer. Public, no session; 404 without `DESKTOP_RELEASES_TOKEN`.
  */
 export function registerNativeRoutes(api: OpenAPIHono, deps: AppDeps, releases: NativeReleases) {
   api.openapi(
@@ -893,7 +892,7 @@ export function registerNativeRoutes(api: OpenAPIHono, deps: AppDeps, releases: 
       method: "get",
       path: "/native/latest",
       tags: ["Native install"],
-      summary: "The newest DougBot packages that run without Docker, and their signature",
+      summary: "The newest TALOS packages that run without Docker, and their signature",
       responses: {
         200: json(NativeLatest),
         404: errorResponse("No packages yet (or releases are not configured)"),

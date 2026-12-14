@@ -10,9 +10,9 @@ import {
   type BrainTurnTimings,
   GEMINI_ANY_OS_PROTOCOL,
   type ProviderFailureCause,
-} from "@dougbot/adapters";
-import type { ToolImage } from "@dougbot/providers";
-import { planOf } from "@dougbot/providers/plans";
+} from "@talos/adapters";
+import type { ToolImage } from "@talos/providers";
+import { planOf } from "@talos/providers/plans";
 import type { CodeSetup } from "../git/machine";
 import type { SessionReplacement, SessionStartReason } from "./session-metrics";
 

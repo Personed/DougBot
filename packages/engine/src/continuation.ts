@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, eq, inArray, schema, sql } from "@dougbot/db";
-import type { ModelMessage } from "@dougbot/providers";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, eq, inArray, schema, sql } from "@talos/db";
+import type { ModelMessage } from "@talos/providers";
 import { type Agent, getAgentCached } from "./agents";
 import { answersOthers, audienceOf } from "./audience";
 import { accountablePerson, runAuthority } from "./authority";
@@ -1061,7 +1061,11 @@ const handedOffRun = async (db: Database, run: AgentRun) =>
 /** The `refs` of the `kind` notices `run`'s agent got in its stretch (ADR 0089), in its conversation. */
 async function stretchNoticeRefs(db: Database, run: AgentRun, kind: NoticeKind) {
   const rows = await db
-    .select({ refs: sql<Record<string, string> | null>`${schema.messages.meta}->'notice'->'refs'` })
+    .select({
+      refs: sql<Record<string, string> | null>`${schema.messages.meta}->'notice'->'refs'`.mapWith((value: unknown) =>
+        typeof value === "string" ? JSON.parse(value) : value,
+      ),
+    })
     .from(schema.messages)
     .where(
       and(

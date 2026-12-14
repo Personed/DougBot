@@ -10,7 +10,7 @@ import type { Plugin } from "vite";
  */
 function ownCopyOfShared(): Plugin {
   return {
-    name: "dougbot-own-copy-of-shared",
+    name: "talos-own-copy-of-shared",
     enforce: "pre",
     async resolveId(source, importer, options) {
       if (!importer || !/\/shared\/[\w-]+$/.test(source) || importer.includes("?copy=")) return null;
@@ -31,9 +31,7 @@ function ownCopyOfShared(): Plugin {
 export default defineConfig({
   main: {
     // The workspace's own packages are bundled in (they ship as source); every other dependency stays a `require`.
-    plugins: [
-      externalizeDepsPlugin({ exclude: ["@dougbot/adapters", "@dougbot/client", "@dougbot/i18n", "@dougbot/ui"] }),
-    ],
+    plugins: [externalizeDepsPlugin({ exclude: ["@talos/adapters", "@talos/client", "@talos/i18n", "@talos/ui"] })],
     build: {
       outDir: "out/main",
       target: "node24",

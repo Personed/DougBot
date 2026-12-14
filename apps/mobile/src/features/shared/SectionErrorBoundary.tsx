@@ -1,4 +1,4 @@
-import { ErrorBoundary } from "@dougbot/client/lib/error-boundary";
+import { ErrorBoundary } from "@talos/client/lib/error-boundary";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text as RNText, StyleSheet, View } from "react-native";

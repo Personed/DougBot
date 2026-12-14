@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   clearPlanLimits,
   clearProviderFailures,
@@ -19,8 +19,8 @@ import {
   steerFramedAsUser,
   steerNoteFor,
   withoutSteerNote,
-} from "@dougbot/engine";
-import { ProviderError } from "@dougbot/providers";
+} from "@talos/engine";
+import { ProviderError } from "@talos/providers";
 import { renderSteered } from "../../../packages/engine/src/live-steer";
 import { PERSON_CARD_TOOLS } from "../runner/mcp";
 import { browser, createTestServer, joinByInvitation, pairComputer, seedOrg, signUp, type TestServer } from "./harness";
@@ -153,7 +153,7 @@ test("Scenario 1 (Handoff contract #158): fan-out to B & C arrives in ONE turn, 
   expect(consultNotices.some((m) => JSON.stringify(m.meta).includes("@sec") || m.body.includes("@sec"))).toBe(true);
 });
 
-test("Scenario 2 (Steer policy #153): <dougbot_steer> framing for person mid-run, teammate waits, withoutSteerNote strips tags", async () => {
+test("Scenario 2 (Steer policy #153): <talos_steer> framing for person mid-run, teammate waits, withoutSteerNote strips tags", async () => {
   t = await createTestServer({ reply: () => ({ chunks: ["Ajuste aplicado."] }) });
   const owner = browser(t);
   await signUp(owner, "owner@example.com");
@@ -167,7 +167,7 @@ test("Scenario 2 (Steer policy #153): <dougbot_steer> framing for person mid-run
   const [ownerRow] = await t.db.select().from(schema.users).where(eq(schema.users.email, "owner@example.com"));
   if (!ownerRow) throw new Error("owner missing");
 
-  // 1. Mid-turn person message receives <dougbot_steer> framing for model/non-native brains.
+  // 1. Mid-turn person message receives <talos_steer> framing for model/non-native brains.
   const note = steerNoteFor("codex", "user", "Muda a porta para 8080");
   expect(note).toContain(STEER_NOTE_START);
   expect(note).toContain(STEER_NOTE_END);

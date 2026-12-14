@@ -1,4 +1,4 @@
-import { authConfigQuery, hasWallet, walletUnreached } from "@dougbot/client/boot";
+import { authConfigQuery, hasWallet, walletUnreached } from "@talos/client/boot";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Main } from "@/components/Main";
 import { WalletRouteView } from "@/pages/WalletPage";

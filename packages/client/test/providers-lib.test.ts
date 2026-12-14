@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { MODEL_CATALOG, PROVIDER_IDS } from "@dougbot/providers";
+import { MODEL_CATALOG, PROVIDER_IDS } from "@talos/providers";
 import type { TFunction } from "i18next";
 import {
   apiModelName,
@@ -70,6 +70,40 @@ describe("whose key is it", () => {
     // Both pass what is sent on to the model's maker or host.
     expect(hint("openrouter")).toBe("connectAi.key.privacy");
     expect(hint("commandcode")).toBe("connectAi.key.privacy");
+  });
+});
+
+describe("NVIDIA NIM and SubQ", () => {
+  test("an NVIDIA key fits NVIDIA alone; SubQ publishes no key shape, so its keys only need to be pasted whole", () => {
+    const nvidia = `nvapi-${"x".repeat(24)}`;
+    expect(ids(nvidia)).toEqual(["nvidia"]);
+    expect(providerGuess(nvidia, "openai")).toBe("nvidia");
+    expect(keyLooksValid("nvidia", ` ${nvidia} `)).toBe(true);
+    expect(keyLooksValid("nvidia", "nvapi-short")).toBe(false);
+    expect(keyLooksValid("subq", ` ${"s".repeat(24)} `)).toBe(true);
+    expect(keyLooksValid("subq", "has a space")).toBe(false);
+    expect(ids("s".repeat(24))).not.toContain("subq");
+    expect(providerOf("nvidia")).toMatchObject({ site: "build.nvidia.com/settings/api-keys" });
+    expect(providerOf("subq")).toMatchObject({ site: "console.subq.ai/api-keys" });
+  });
+
+  test("their catalog models show under their providers only with a key", () => {
+    const models = Object.entries(MODEL_CATALOG).map(([id, m]) => ({
+      id,
+      label: m.label,
+      provider: m.provider,
+      inputUsdPerMTok: 0,
+      outputUsdPerMTok: 0,
+      ...(m.pick !== undefined ? { pick: m.pick } : {}),
+    }));
+    const group = (provider: string, credentials: { id: string; provider: string }[]) =>
+      modelChoices(models, credentials, true).find(([g]) => g === provider)?.[1];
+    expect(group("nvidia", [])).toHaveLength(5);
+    expect(group("nvidia", [])?.every((c) => !c.available)).toBe(true);
+    expect(group("subq", [])).toHaveLength(1);
+    expect(group("subq", [])?.every((c) => !c.available)).toBe(true);
+    expect(group("nvidia", [{ id: "k1", provider: "nvidia" }])?.every((c) => c.available)).toBe(true);
+    expect(group("subq", [{ id: "k2", provider: "subq" }])?.every((c) => c.available)).toBe(true);
   });
 });
 

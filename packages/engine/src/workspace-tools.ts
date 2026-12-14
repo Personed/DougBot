@@ -1,5 +1,5 @@
-import { holdEvents, type PubSub } from "@dougbot/adapters";
-import { and, eq, isNull, schema, sql } from "@dougbot/db";
+import { holdEvents, type PubSub } from "@talos/adapters";
+import { and, eq, isNull, schema, sql } from "@talos/db";
 import { type ActionRecord, actWithUndo } from "./agent-actions";
 import { currentHandles } from "./agents";
 import { invalidateOrg } from "./cache";

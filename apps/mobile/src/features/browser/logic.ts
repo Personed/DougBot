@@ -7,13 +7,13 @@ import {
   type BrowserStep,
   pagePoint,
   type ScreenKind,
-} from "@dougbot/client";
-import { MAX_MESSAGE_LENGTH } from "@dougbot/client/lib/message-length";
+} from "@talos/client";
+import { MAX_MESSAGE_LENGTH } from "@talos/client/lib/message-length";
 import type { TFunction } from "i18next";
 
 /**
  * The agent's browser on the phone (ADR 0040): what only the app decides. The
- * request, the live connection and the input events are shared with the web (`@dougbot/client`,
+ * request, the live connection and the input events are shared with the web (`@talos/client`,
  * `browser/*`). Pure, so it is unit-tested.
  */
 

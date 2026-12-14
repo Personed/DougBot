@@ -1,18 +1,18 @@
-# Contributing to DougBot
+# Contributing to TALOS
 
 <p><b>English</b> · <a href="#português">Português</a></p>
 
-Thanks for helping. This is DougBot's official repository, and anyone can fork it and send a pull request. What lands
-here reaches every DougBot server that updates. How it sits above each company's own fork is in
-[docs/adr/doug-0044-dougbot-official-repo.md](../docs/adr/doug-0044-dougbot-official-repo.md).
+Thanks for helping. This is TALOS's official repository, and anyone can fork it and send a pull request. What lands
+here reaches every TALOS server that updates. How it sits above each company's own fork is in
+[docs/adr/doug-0044-talos-official-repo.md](../docs/adr/doug-0044-talos-official-repo.md).
 
 ## The path of a pull request
 
 1. **Fork this repository** (the Fork button at the top of the page). Pull requests come from your fork.
 2. **Clone your fork and make a branch** from `main`:
    ```sh
-   git clone https://github.com/<your-user>/dougbot.git && cd dougbot
-   git remote add upstream https://github.com/DougBotAPP/dougbot.git
+   git clone https://github.com/<your-user>/talos.git && cd talos
+   git remote add upstream https://github.com/TALOSAPP/talos.git
    git switch -c fix-something
    ```
 3. **Make the change, with tests.** The engineering rules are in [CLAUDE.md](../CLAUDE.md), for people and coding
@@ -29,7 +29,7 @@ here reaches every DougBot server that updates. How it sits above each company's
    which says you have the right to send this code under the project's license
    ([Developer Certificate of Origin](https://developercertificate.org)). Forgot? `git rebase --signoff upstream/main`,
    then `git push --force-with-lease`.
-6. **Open the pull request** from your branch to `main` of `DougBotAPP/dougbot`. Say what changed and why, and how you
+6. **Open the pull request** from your branch to `main` of `TALOSAPP/talos`. Say what changed and why, and how you
    tested it. GitHub may hold your pull request's CI until a maintainer approves the run; maintainers review and merge.
 
 ## Run it locally
@@ -39,7 +39,7 @@ database with the pgvector extension, of its own: never a production one.
 
 ```sh
 bun install
-cp .env.example .env   # set DATABASE_URL and DOUGBOT_SECRET (openssl rand -base64 48)
+cp .env.example .env   # set DATABASE_URL and TALOS_SECRET (openssl rand -base64 48)
 bun run dev
 ```
 
@@ -56,30 +56,30 @@ instance. More in [CONTRIBUTING.md](../CONTRIBUTING.md) at the root and in [SELF
 
 ## License
 
-DougBot is AGPL-3.0 (see [LICENSE](../LICENSE), and [NOTICE](../NOTICE) for where it comes from). Your contribution
+TALOS is AGPL-3.0 (see [LICENSE](../LICENSE), and [NOTICE](../NOTICE) for where it comes from). Your contribution
 comes in under the same license, with your sign-off on every commit (step 5). `CLA.md` at the root is the original
 project's agreement and does not apply to pull requests here.
 
 ## Questions and security
 
-Questions go in [issues](https://github.com/DougBotAPP/dougbot/issues) or to [dev@dougbot.app](mailto:dev@dougbot.app).
+Questions go in [issues](https://github.com/TALOSAPP/talos/issues) or to [dev@talos.app](mailto:dev@talos.app).
 Security problems never go in a public issue: see [SECURITY.md](../SECURITY.md).
 
 ---
 
 ## Português
 
-Obrigado por ajudar. Este é o repositório oficial do DougBot, e qualquer pessoa pode fazer um fork e mandar um PR. O
-que entra aqui chega a todo servidor do DougBot que se atualiza. Como ele se encaixa acima do fork de cada empresa está
-em [docs/adr/doug-0044-dougbot-official-repo.md](../docs/adr/doug-0044-dougbot-official-repo.md).
+Obrigado por ajudar. Este é o repositório oficial do TALOS, e qualquer pessoa pode fazer um fork e mandar um PR. O
+que entra aqui chega a todo servidor do TALOS que se atualiza. Como ele se encaixa acima do fork de cada empresa está
+em [docs/adr/doug-0044-talos-official-repo.md](../docs/adr/doug-0044-talos-official-repo.md).
 
 ### O caminho de um PR
 
 1. **Faça um fork** deste repositório (botão Fork, no alto da página). Os PRs vêm do seu fork.
 2. **Clone o seu fork e crie um branch** a partir do `main`:
    ```sh
-   git clone https://github.com/<seu-usuario>/dougbot.git && cd dougbot
-   git remote add upstream https://github.com/DougBotAPP/dougbot.git
+   git clone https://github.com/<seu-usuario>/talos.git && cd talos
+   git remote add upstream https://github.com/TALOSAPP/talos.git
    git switch -c corrige-algo
    ```
 3. **Faça a mudança com testes.** As regras de engenharia estão em [CLAUDE.md](../CLAUDE.md) (vale para pessoas e para
@@ -96,7 +96,7 @@ em [docs/adr/doug-0044-dougbot-official-repo.md](../docs/adr/doug-0044-dougbot-o
    você tem o direito de mandar esse código sob a licença do projeto
    ([Developer Certificate of Origin](https://developercertificate.org)). Esqueceu? `git rebase --signoff upstream/main`
    e `git push --force-with-lease`.
-6. **Abra o PR** do seu branch para o `main` de `DougBotAPP/dougbot`. Diga o que mudou e por quê, e como testou. O
+6. **Abra o PR** do seu branch para o `main` de `TALOSAPP/talos`. Diga o que mudou e por quê, e como testou. O
    GitHub pode segurar a CI do seu PR até um mantenedor aprovar; a revisão e o merge são dos mantenedores.
 
 ### Rodar na sua máquina
@@ -106,7 +106,7 @@ novo com a extensão pgvector, só para desenvolvimento: nunca um de produção.
 
 ```sh
 bun install
-cp .env.example .env   # preencha DATABASE_URL e DOUGBOT_SECRET (openssl rand -base64 48)
+cp .env.example .env   # preencha DATABASE_URL e TALOS_SECRET (openssl rand -base64 48)
 bun run dev
 ```
 
@@ -123,11 +123,11 @@ Mais no [CONTRIBUTING.md](../CONTRIBUTING.md) da raiz e no [SELF_HOSTING.md](../
 
 ### Licença
 
-O DougBot é AGPL-3.0 (veja [LICENSE](../LICENSE) e [NOTICE](../NOTICE), que diz de onde ele vem). A sua contribuição
+O TALOS é AGPL-3.0 (veja [LICENSE](../LICENSE) e [NOTICE](../NOTICE), que diz de onde ele vem). A sua contribuição
 entra sob a mesma licença, com a sua assinatura em cada commit (passo 5). O `CLA.md` da raiz é um contrato do projeto
 de origem e não vale para PRs daqui.
 
 ### Dúvidas e segurança
 
-Dúvidas vão nas [issues](https://github.com/DougBotAPP/dougbot/issues) ou para [dev@dougbot.app](mailto:dev@dougbot.app).
+Dúvidas vão nas [issues](https://github.com/TALOSAPP/talos/issues) ou para [dev@talos.app](mailto:dev@talos.app).
 Problemas de segurança nunca vão numa issue pública: veja o [SECURITY.md](../SECURITY.md).

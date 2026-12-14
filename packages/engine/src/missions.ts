@@ -4,21 +4,8 @@ import {
   type PubSub,
   TASK_OUTPUT_PROTOCOL,
   TASKS_PROTOCOL,
-} from "@dougbot/adapters";
-import {
-  and,
-  asc,
-  type Database,
-  desc,
-  type Executor,
-  eq,
-  inArray,
-  isNull,
-  or,
-  rowsOf,
-  schema,
-  sql,
-} from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, or, rowsOf, schema, sql } from "@talos/db";
 import { getAgent, getAgentCached } from "./agents";
 import type { ArtifactDeps } from "./artifacts";
 import { audienceSql, managesAgent, managesAgentSql } from "./audience";
@@ -815,7 +802,7 @@ export async function missionViews(
         commands: mayAct(role) ? (commands.get(r.id) ?? 0) : 0,
         deliveries: mayAct(role) ? (deliveriesOf.get(r.id) ?? 0) : 0,
       },
-      joinRequested: role === "none" && join?.mine === true,
+      joinRequested: role === "none" && sqlTrue(join?.mine),
       runningTasks: runningOf.get(r.id) ?? 0,
       machine: m
         ? {
@@ -1234,7 +1221,7 @@ export async function createMission(
         authorType: "person",
         authorUserId: userId,
         body: goal,
-        // Typed on the mission's form in DougBot's apps (the only caller is its route).
+        // Typed on the mission's form in TALOS's apps (the only caller is its route).
         origin: "app",
         meta: { missionStart: { title } },
       })
@@ -2524,6 +2511,7 @@ export const MISSION_TOOL_NAMES = [
   "propose_mission",
   "record_findings",
   "run_code",
+  "execute_bash",
   "upload_file",
   "read_file",
   "write_file",
@@ -3371,7 +3359,7 @@ export async function eligibleMissionAgents(deps: Pick<MissionDeps, "db">, userI
       order by agents.name`),
   );
   const list = rows.map((r): EligibleAgent => {
-    const canManage = r.manages === true || (r.owner_user_id != null && r.owner_user_id === userId);
+    const canManage = sqlTrue(r.manages) || (r.owner_user_id != null && r.owner_user_id === userId);
     const machine = r.machine_id
       ? {
           id: r.machine_id,
@@ -3482,6 +3470,8 @@ export async function getTaskOutput(
     truncated: lines.length > tail || kept.length >= RECENT_LINES,
   };
 }
+
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 
 export {
   answerers as missionAnswerers,

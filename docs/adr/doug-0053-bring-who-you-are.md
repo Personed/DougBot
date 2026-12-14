@@ -74,7 +74,7 @@ A name that already exists comes back `existing: true`, unchanged, as the `manag
 
 ### 4. The request and the wait
 
-The ready request is one sentence in the person's language: bring everything about me to DougBot, use your memory and
+The ready request is one sentence in the person's language: bring everything about me to TALOS, use your memory and
 search our past conversations, who I am, my company, clients and projects, and a skill with the steps for each thing I
 repeat. The tools' descriptions carry the rest (one call per item, `bring_done` at the end), so the request stays short
 and works on both apps. While the app sends, the screen shows counts and the last items arriving, from a user event
@@ -116,7 +116,7 @@ picks. The Doug team's agents that have only a role for a name get a person's na
 
 - The first five minutes start from what the person's AI already knows; skipping the step leaves the onboarding as
   doug-0042 has it.
-- Adding the connector by hand is the one step we can't remove until DougBot is listed in each app's own directory;
+- Adding the connector by hand is the one step we can't remove until TALOS is listed in each app's own directory;
   submitting to both is part of this work, and once listed the step becomes "Conectar" and the consent.
 - ChatGPT's custom connectors that write need its developer mode on some plans; the screen says so on ChatGPT's card.
 - New: the `bring` scope, five tools, the review sets, the `bring` step, the export job and its parsers, words in every

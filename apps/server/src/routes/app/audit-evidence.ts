@@ -1,23 +1,22 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { recordAudit } from "@talos/engine/audit";
+import { auditSigningKey } from "@talos/engine/audit-chain";
+import { CONTROLS, controlLocale, type EvidenceKey } from "@talos/engine/audit-evidence/controls";
+import { governanceEvidenceSources } from "@talos/engine/audit-evidence/governance";
 import {
-  auditSigningKey,
-  availableSources,
   buildEvidencePack,
-  CONTROLS,
-  controlLocale,
-  createEvidenceSources,
   EVIDENCE_FILES,
   EVIDENCE_MAX_DAYS,
-  type EvidenceKey,
-  type EvidenceSources,
   evidenceRangeProblem,
-  getOrganization,
-  governanceEvidenceSources,
+} from "@talos/engine/audit-evidence/pack";
+import {
+  availableSources,
+  createEvidenceSources,
+  type EvidenceSources,
   type PluggableSource,
-  recordAudit,
-  requirePermission,
-  ValidationError,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/audit-evidence/sources";
+import { ValidationError } from "@talos/engine/errors";
+import { getOrganization, requirePermission } from "@talos/engine/organizations";
 import { type AppDeps, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 /*

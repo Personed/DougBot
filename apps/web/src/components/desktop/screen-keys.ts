@@ -1,5 +1,5 @@
-import { isApple } from "@dougbot/ui";
 import type RFB from "@novnc/novnc";
+import { isApple } from "@talos/ui";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { liveCanvas } from "@/lib/canvas";
 import { composes, copies, isModifier, keyInit, locksOf, macCopy, pastes } from "@/lib/keys";

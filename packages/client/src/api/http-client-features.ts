@@ -114,6 +114,8 @@ import type {
   AgentSkill,
   AgentTwins,
   AgentUsageCapsView,
+  AgentWorkspace,
+  AgentWorkspaceFile,
   AiAccounts,
   AiCockpit,
   AiCockpitBatchResult,
@@ -860,6 +862,21 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         request<{ check: "ok" | "unchecked" }>(`${org(orgId)}/credentials/${enc(id)}/check`, { json: {} }),
       platformKeyAvailable: async (orgId) =>
         (await request<{ available: boolean }>(`${org(orgId)}/credentials/platform`)).available,
+      startOAuthCredential: (orgId, provider) =>
+        request<{
+          sessionId: string;
+          provider: "chatgpt" | "github";
+          userCode: string;
+          verificationUri: string;
+          expiresIn: number;
+          interval: number;
+        }>(`${org(orgId)}/credentials/oauth/${enc(provider)}/start`, { method: "POST" }),
+      pollOAuthCredential: (orgId, provider, input) =>
+        request<{
+          status: "pending" | "slow_down" | "expired" | "denied" | "connected";
+          credential?: Credential;
+          error?: string;
+        }>(`${org(orgId)}/credentials/oauth/${enc(provider)}/poll`, { json: input }),
       usageQueue: (orgId, agentId) => request<UsageQueue>(`${org(orgId)}/agents/${enc(agentId)}/usage-queue`),
       cancelUsageQueue: (orgId, agentId) =>
         request<{ canceled: number; skipped: number }>(`${org(orgId)}/agents/${enc(agentId)}/usage-queue/cancel`, {
@@ -1506,6 +1523,8 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       connect: (orgId, label) => request<WhatsAppAccount>(`${org(orgId)}/whatsapp/accounts`, { json: { label } }),
       reconnect: (orgId, accountId) =>
         request<WhatsAppAccount>(`${org(orgId)}/whatsapp/accounts/${enc(accountId)}/reconnect`, { json: {} }),
+      logout: (orgId, accountId) =>
+        request<WhatsAppAccount>(`${org(orgId)}/whatsapp/accounts/${enc(accountId)}/logout`, { json: {} }),
       update: (orgId, accountId, patch) =>
         request<WhatsAppAccount>(`${org(orgId)}/whatsapp/accounts/${enc(accountId)}`, { method: "PATCH", json: patch }),
       remove: (orgId, accountId) =>
@@ -1918,7 +1937,8 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
         request<void>(`${org(orgId)}/right-hand-decisions/${enc(decisionId)}/undo`, { method: "POST", json: {} }),
     },
     connectors: {
-      catalog: () => request<ConnectorCatalog>("/api/app/connectors/catalog"),
+      catalog: (orgId) =>
+        request<ConnectorCatalog>(`/api/app/connectors/catalog${orgId ? `?orgId=${encodeURIComponent(orgId)}` : ""}`),
       list: async (orgId, options) =>
         (await request<{ connections: Connection[] }>(`${org(orgId)}/connectors${othersQuery(options)}`)).connections,
       connectWithKey: (orgId, input) => request<Connection>(`${org(orgId)}/connectors`, { json: input }),
@@ -2028,6 +2048,11 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
       saveSettings: (orgId, input) =>
         request<SandboxSettings>(`${org(orgId)}/sandbox-settings`, { method: "PUT", json: input }),
       computer: (orgId, agentId) => request<AgentComputer>(`${org(orgId)}/agents/${enc(agentId)}/computer`),
+      workspace: (orgId, agentId) => request<AgentWorkspace>(`${org(orgId)}/agents/${enc(agentId)}/workspace`),
+      workspaceFile: (orgId, agentId, path) =>
+        request<AgentWorkspaceFile>(
+          `${org(orgId)}/agents/${enc(agentId)}/workspace/file?path=${encodeURIComponent(path)}`,
+        ),
       setTarget: (orgId, agentId, machineId) =>
         request<ComputerTarget>(`${org(orgId)}/agents/${enc(agentId)}/computer/target`, {
           method: "PUT",
@@ -2133,7 +2158,7 @@ export function createFeatureApis({ request, files, base, nullOn, fetch: fetchIm
             { json: input === "resume" ? {} : input },
           )
         ).paused,
-      // A self-hosted server has no builds of its own (no `DESKTOP_RELEASES_TOKEN`): the cloud server's, then (DougBot's own site; none yet is `null`).
+      // A self-hosted server has no builds of its own (no `DESKTOP_RELEASES_TOKEN`): the cloud server's, then (TALOS's own site; none yet is `null`).
       desktopLatest: async (target, arch) =>
         (await nullOn(404, () => request<DesktopRelease>("/api/desktop/latest", { query: { target, arch } }))) ??
         (await nullOn(404, () => cloud<DesktopRelease>("/api/desktop/latest", { query: { target, arch } }))),

@@ -1,5 +1,5 @@
-import { useApi, useDecideVideoReview, useVideoReviewOnce, type VideoReviewSummary } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useApi, useDecideVideoReview, useVideoReviewOnce, type VideoReviewSummary } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import {
   CAPTION_FOLD,
   feedAspect,
@@ -7,7 +7,7 @@ import {
   igInitials,
   postActions,
   postProfile,
-} from "@dougbot/client/lib/instagram-post";
+} from "@talos/client/lib/instagram-post";
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

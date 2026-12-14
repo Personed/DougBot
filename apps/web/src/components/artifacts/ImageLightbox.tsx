@@ -1,8 +1,8 @@
-import type { ArtifactDetail } from "@dougbot/client";
-import { useMediaOverview } from "@dougbot/client";
-import { formatBytes } from "@dougbot/client/lib/files";
-import { keepWhole, relativeTime } from "@dougbot/client/lib/format";
-import { Button, cx, Dialog } from "@dougbot/ui";
+import type { ArtifactDetail } from "@talos/client";
+import { useMediaOverview } from "@talos/client";
+import { formatBytes } from "@talos/client/lib/files";
+import { keepWhole, relativeTime } from "@talos/client/lib/format";
+import { Button, cx, Dialog } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode, Ref, RefObject } from "react";
 import { useState } from "react";

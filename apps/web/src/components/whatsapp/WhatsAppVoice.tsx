@@ -1,5 +1,5 @@
-import type { WhatsAppMessage } from "@dougbot/client";
-import { VoicePlayer } from "@dougbot/ui";
+import type { WhatsAppMessage } from "@talos/client";
+import { VoicePlayer } from "@talos/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { setVoiceSpeed, useVoiceSpeed } from "@/lib/voice-speed";

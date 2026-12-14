@@ -26,7 +26,7 @@ const lit = (s: string) => `'${s.replaceAll("'", "''")}'`;
 export function probeScript(out: string): string {
   return [
     '$sig = \'[DllImport("kernel32.dll")] public static extern System.IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h);\'',
-    "$w = Add-Type -MemberDefinition $sig -Name ConsoleProbe -Namespace DougBotE2E -PassThru",
+    "$w = Add-Type -MemberDefinition $sig -Name ConsoleProbe -Namespace TALOSE2E -PassThru",
     "$h = $w::GetConsoleWindow()",
     "$v = ($h -ne [IntPtr]::Zero) -and $w::IsWindowVisible($h)",
     `@{ pid = $PID; hwnd = [int64]$h; visible = [bool]$v } | ConvertTo-Json -Compress | Set-Content -LiteralPath ${lit(out)} -Encoding ASCII`,
@@ -64,7 +64,7 @@ export function watchScript(log: string, ready: string, stop: string): string {
   return `
 Add-Type -TypeDefinition @"
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
-public static class DougBotWindows {
+public static class TALOSWindows {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
@@ -87,10 +87,10 @@ public static class DougBotWindows {
 }
 "@
 $seen = @{}
-foreach ($w in [DougBotWindows]::Visible()) { $seen[$w.Split("\`t")[0]] = 1 }
+foreach ($w in [TALOSWindows]::Visible()) { $seen[$w.Split("\`t")[0]] = 1 }
 Set-Content -LiteralPath ${lit(ready)} -Value 'ready'
 while (-not (Test-Path -LiteralPath ${lit(stop)})) {
-  foreach ($w in [DougBotWindows]::Visible()) {
+  foreach ($w in [TALOSWindows]::Visible()) {
     $k = $w.Split("\`t")[0]
     if (-not $seen[$k]) { $seen[$k] = 1; Add-Content -LiteralPath ${lit(log)} -Value $w -Encoding UTF8 }
   }

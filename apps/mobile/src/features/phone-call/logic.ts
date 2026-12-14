@@ -1,8 +1,8 @@
-import { ApiError, type PhoneCall, type PhoneCallRequest } from "@dougbot/client";
+import { ApiError, type PhoneCall, type PhoneCallRequest } from "@talos/client";
 
 /**
  * The pure side of asking Doug for a phone call (docs/adr/doug-0035-phone-calls.md; the routes are the web's,
- * `POST …/phone-calls`, `GET …/phone-calls/ready`, `/account/phone`, called through `@dougbot/client`'s shared hooks):
+ * `POST …/phone-calls`, `GET …/phone-calls/ready`, `/account/phone`, called through `@talos/client`'s shared hooks):
  * the form's request, the number rule, the server's refusals in lay words and the words Doug gets from a server
  * that has no call route yet.
  */

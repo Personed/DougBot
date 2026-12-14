@@ -4,10 +4,10 @@ import type {
   MarketplaceEditableAgent,
   MarketplaceOperationView,
   MarketplaceSkillView,
-} from "@dougbot/client";
-import { searchItems } from "@dougbot/client/lib/marketplace-view";
-import type { missingDougAgents } from "@dougbot/client/lib/team-plan";
-import { matchesWords } from "@dougbot/ui/search";
+} from "/client";
+import { searchItems } from "/client/lib/marketplace-view";
+import type { missingDougAgents } from "/client/lib/team-plan";
+import { matchesWords } from "/ui/search";
 
 /**
  * The phone's Marketplace (docs/adr/doug-0114-marketplace-bots-skills.md), pure: which tab shows what, the search the

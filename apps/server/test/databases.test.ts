@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeDatabaseDriver, DatabaseError } from "@dougbot/adapters";
-import { DATABASES_SQL } from "@dougbot/engine";
 import { PGlite } from "@electric-sql/pglite";
+import { createFakeDatabaseDriver, DatabaseError } from "@talos/adapters";
+import { DATABASES_SQL } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

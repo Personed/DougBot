@@ -1,6 +1,6 @@
-import type { Actor } from "@dougbot/client";
-import { type CalItem, itemOwners } from "@dougbot/client/lib/calendar";
-import { Checkbox } from "@dougbot/ui";
+import type { Actor } from "@talos/client";
+import { type CalItem, itemOwners } from "@talos/client/lib/calendar";
+import { Checkbox } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { ActorWho } from "@/components/AgentAvatar";
 import { actorKey, useActors } from "@/components/actors";

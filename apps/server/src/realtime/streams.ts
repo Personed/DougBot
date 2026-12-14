@@ -1,14 +1,8 @@
-import { isTerminalSize, STREAM_CLOSE, type StreamRequest } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import {
-  type RunnerLink,
-  SHARED_SEAT,
-  type Stream,
-  type StreamBroker,
-  type StreamInput,
-  type StreamSocket,
-} from "@dougbot/engine";
+import { isTerminalSize, STREAM_CLOSE, type StreamRequest } from "@talos/adapters";
+import type { Config } from "@talos/config";
+import type { Database } from "@talos/db";
+import { SHARED_SEAT } from "@talos/engine/right-hand-seats";
+import type { RunnerLink, Stream, StreamBroker, StreamInput, StreamSocket } from "@talos/engine/streams";
 import type { Auth } from "../auth";
 import { allowedOrigins } from "../routes/app/context";
 import { personUpgrade, UUID } from "./ws";

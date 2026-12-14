@@ -6,26 +6,20 @@ import {
   useAiStatus,
   useApi,
   useModels,
-} from "@dougbot/client";
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import { errorText, keyRefusal } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { aiStateOf, choiceOfIntent, freePlanAccount, noAiLockedLine, PLAN_CHOICES } from "@dougbot/client/lib/no-ai";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import {
-  keyLooksValid,
-  type ProviderId,
-  providerGuess,
-  providerLabel,
-  providerOf,
-} from "@dougbot/client/lib/providers";
+} from "@talos/client";
+import { CUSTOM_PROVIDER } from "@talos/client/lib/endpoints";
+import { errorText, keyRefusal } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { aiStateOf, choiceOfIntent, freePlanAccount, noAiLockedLine, PLAN_CHOICES } from "@talos/client/lib/no-ai";
+import { can, makesAgents } from "@talos/client/lib/permissions";
+import { keyLooksValid, type ProviderId, providerGuess, providerLabel, providerOf } from "@talos/client/lib/providers";
 import {
   isRightHand,
   rightHandOnKey,
   type SavedKey,
   settleSavedKey,
   thinksWithLine,
-} from "@dougbot/client/lib/right-hand";
+} from "@talos/client/lib/right-hand";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, usePreventRemove } from "expo-router";
 import { useCallback, useState } from "react";

@@ -1,17 +1,11 @@
-import type { AppAccess, AppConsent } from "@dougbot/client";
-import { useAppConsent, useDecideAppConsent } from "@dougbot/client";
-import {
-  appName,
-  type ConsentError,
-  consentErrorOf,
-  defaultWorkspace,
-  requestedAccess,
-} from "@dougbot/client/lib/apps";
-import { workspaceLabel, workspaceNotes } from "@dougbot/client/lib/deletion";
-import { signInPath } from "@dougbot/client/lib/guards";
-import { visibleText } from "@dougbot/client/lib/text";
-import { isAppLocale } from "@dougbot/i18n/locale";
-import { Alert, Button, Card, EmptyState, Field, Icon, Locked, OptionList, Select } from "@dougbot/ui";
+import type { AppAccess, AppConsent } from "@talos/client";
+import { useAppConsent, useDecideAppConsent } from "@talos/client";
+import { appName, type ConsentError, consentErrorOf, defaultWorkspace, requestedAccess } from "@talos/client/lib/apps";
+import { workspaceLabel, workspaceNotes } from "@talos/client/lib/deletion";
+import { signInPath } from "@talos/client/lib/guards";
+import { visibleText } from "@talos/client/lib/text";
+import { isAppLocale } from "@talos/i18n/locale";
+import { Alert, Button, Card, EmptyState, Field, Icon, Locked, OptionList, Select } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
@@ -81,7 +75,7 @@ function ConsentErrorCard({ t, error, onRetry }: { t: TFunction; error: PageErro
           error === "indisponivel" && onRetry ? (
             <Button onClick={onRetry}>{t("common.retry")}</Button>
           ) : (
-            // A stale link or a refused app: a way into DougBot itself.
+            // A stale link or a refused app: a way into TALOS itself.
             <Link to="/" className="ac-link small">
               {t("apps.consent.goHome")}
             </Link>

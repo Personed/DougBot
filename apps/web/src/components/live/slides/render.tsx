@@ -1,6 +1,6 @@
-import { SLIDE_H, SLIDE_W, type SlideTheme, shapeFill, textLook, themeOf } from "@dougbot/live";
-import type { ElementView, SlideChart, SlideTable, SlideView, ThemeId } from "@dougbot/live/slides";
-import { cx, Icon } from "@dougbot/ui";
+import { SLIDE_H, SLIDE_W, type SlideTheme, shapeFill, textLook, themeOf } from "@talos/live";
+import type { ElementView, SlideChart, SlideTable, SlideView, ThemeId } from "@talos/live/slides";
+import { cx, Icon } from "@talos/ui";
 import { type CSSProperties, createContext, memo, type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { ChartAccent, ChartView } from "@/components/ChartBlock";

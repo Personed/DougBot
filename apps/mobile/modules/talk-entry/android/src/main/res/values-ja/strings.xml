@@ -3,7 +3,7 @@
   <string name="doug_talk_dictate">音声入力</string>
   <string name="doug_talk_talk_long">エージェントと話す</string>
   <string name="doug_talk_dictate_long">エージェントに音声入力</string>
-  <string name="doug_talk_icon_label">DougBot 話す</string>
+  <string name="doug_talk_icon_label">TALOS 話す</string>
   <string name="doug_talk_widget_about">ワンタップでエージェントと話したり、音声入力したりできます。</string>
   <string name="doug_talk_unlock">話すにはロックを解除</string>
 </resources>

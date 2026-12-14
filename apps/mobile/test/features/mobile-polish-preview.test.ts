@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { PlanAccountUsage, ServerUpdate, ServerUpdateNotice } from "@dougbot/client";
+import type { PlanAccountUsage, ServerUpdate, ServerUpdateNotice } from "@talos/client";
 import { MAKER_WORDS } from "../../../../packages/i18n/test/maker-words";
 import { unreadTopicsLine } from "../../src/features/chat/title-room";
 import type { LabRow } from "../../src/features/chats/lab-list";
@@ -58,7 +58,7 @@ const notice = (over: Partial<ServerUpdateNotice> = {}): ServerUpdateNotice => (
   current: { version: "1.0.0", commit: "1111111" },
   latest: { version: "1.1.0", commit: "2222222", date: "2026-12-04T00:00:00.000Z" },
   notes: ["Faster UI curtain entrance", "Header live usage ring"],
-  howTo: { guideUrl: "https://docs.dougbot.com/update", command: "docker compose pull && docker compose up -d" },
+  howTo: { guideUrl: "https://docs.talos.com/update", command: "docker compose pull && docker compose up -d" },
   ...over,
 });
 
@@ -285,7 +285,7 @@ describe("header reconnect pill & concentric AI usage ring", () => {
     const arc = ringStrokeDashoffset(50, 14);
     expect(arc.dashOffset).toBeCloseTo(arc.circumference * 0.5, 4);
     expect(ringStrokeDashoffset(Number.NaN, 14).dashOffset).toBeCloseTo(arc.circumference, 4);
-    expect(ringToneColor("ok", "dark")).toBe("#9CFA05");
+    expect(ringToneColor("ok", "dark")).toBe("#D97706");
     expect(ringToneColor("critical", "light")).not.toBe(ringToneColor("ok", "light"));
   });
 });

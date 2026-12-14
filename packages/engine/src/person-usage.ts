@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, gte, inArray, rowsOf, schema, sql } from "@dougbot/db";
-import { nanoUsdToUsd } from "@dougbot/providers";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, gte, inArray, rowsOf, schema, sql } from "@talos/db";
+import { nanoUsdToUsd } from "@talos/providers";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { caches } from "./cache";
@@ -8,7 +8,7 @@ import { ConflictError, ForbiddenError, PersonLimitError, ValidationError } from
 import { publishMessageCreated } from "./events";
 import { messageView } from "./messages";
 import { notify, resolveNotifications } from "./notifications";
-import { can, requireActiveMembership, requirePermission } from "./organizations";
+import { arraySqlValue, can, requireActiveMembership, requirePermission } from "./organizations";
 import { enqueue } from "./outbox";
 import { maySql } from "./permissions";
 import { monthStartUtc } from "./usage";
@@ -126,7 +126,9 @@ async function memberOf(db: Executor, orgId: string, userId: string) {
     .select({
       role: organizationMembers.role,
       roleIds: sql<string[]>`coalesce((select array_agg(r.role_id::text) from ${organizationMemberRoles} r
-        where r.org_id = ${organizationMembers.orgId} and r.user_id = ${organizationMembers.userId}), '{}')`,
+        where r.org_id = ${organizationMembers.orgId} and r.user_id = ${organizationMembers.userId}), '{}')`.mapWith(
+        arraySqlValue,
+      ),
     })
     .from(organizationMembers)
     .where(and(eq(organizationMembers.orgId, orgId), eq(organizationMembers.userId, userId)));

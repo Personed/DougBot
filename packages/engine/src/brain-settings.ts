@@ -17,22 +17,8 @@ import {
   PLAN_KEYS_PROTOCOL,
   type PlanUsage,
   type PubSub,
-} from "@dougbot/adapters";
-import {
-  type AgentBrainChain,
-  and,
-  asc,
-  type Database,
-  type Executor,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  type MachineAccountRole,
-  ne,
-  schema,
-  sql,
-} from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNotNull, isNull, ne, schema, sql } from "@talos/db";
 import {
   AUTO_MODEL,
   type ContextLimit,
@@ -43,7 +29,7 @@ import {
   MODEL_CATALOG,
   modelProvider,
   parseCustomModel,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import {
   ANTIGRAVITY_MODELS,
   antigravityBaseModel,
@@ -57,16 +43,7 @@ import {
   planOf,
   speedFits,
   standInEfforts,
-} from "@dougbot/providers/plans";
-import {
-  accountRoleOf,
-  isMachineAccountRole,
-  normalizeAccountPolicy,
-  normalizeAgentBrainChain,
-  type RoutineBrainSetting,
-  readAgentBrainChain,
-  routineBrainOf,
-} from "./account-policy";
+} from "@talos/providers/plans";
 import { type Agent, getAgent, rememberAgentSetup, setupOfAgent } from "./agents";
 import {
   type AgentAudience,
@@ -273,7 +250,7 @@ export const codexModels = (): BrainModelOption[] =>
 
 /**
  * The model choices of a brain (none for the model brain: it uses the agent's model). A coding plan's are in its
- * catalog (`@dougbot/providers/plans`), which the apps read.
+ * catalog (`@talos/providers/plans`), which the apps read.
  */
 export function brainModelOptions(
   kind: BrainKind,

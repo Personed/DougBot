@@ -1,40 +1,40 @@
-import { and, type Database, eq, inArray, schema, sql } from "@dougbot/db";
+import { createRoute, z } from "@hono/zod-openapi";
+import { and, type Database, eq, inArray, schema, sql } from "@talos/db";
+import { twinReachOf } from "@talos/engine/agent-twins";
+import { resolveAgentWorkspacesDir } from "@talos/engine/agent-workspaces";
+import { getAgent } from "@talos/engine/agents";
+import { isPlaybook } from "@talos/engine/audience";
 import {
-  announceMessageMemories,
-  askProposal,
   type ContextItem,
-  can,
-  decideProposal,
   editContextItem,
-  editorDecides,
-  ForbiddenError,
-  getAgent,
   isHowTo,
-  isPlaybook,
   itemVisibleIn,
   itemWords,
-  LATER_REASONS,
   listAgentMemoryRows,
   listOrgMemoryRows,
-  listProposals,
   listTeamMemories,
   makeTeamMemory,
   mayEditItem,
-  memoryScorecard,
-  NotFoundError,
+  revertMemoryChange,
+} from "@talos/engine/context/items";
+import {
+  askProposal,
+  decideProposal,
+  editorDecides,
+  LATER_REASONS,
+  listProposals,
   ownerDecides,
   type Proposal as ProposalRow,
-  requirePermission,
-  resolveNotifications,
-  revertMemoryChange,
   SERVER_REASONS,
-  SETTING_GROUP,
-  settingsGroup,
-  twinReachOf,
-  userVisibleChannels,
   WAITING_GROUP,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/context/proposals";
+import { memoryScorecard } from "@talos/engine/context/scorecard";
+import { ForbiddenError, NotFoundError } from "@talos/engine/errors";
+import { announceMessageMemories } from "@talos/engine/message-memories";
+import { resolveNotifications } from "@talos/engine/notifications";
+import { can, requirePermission } from "@talos/engine/organizations";
+import { userVisibleChannels } from "@talos/engine/search";
+import { SETTING_GROUP, settingsGroup } from "@talos/engine/settings-proposals";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Knowledge"];
@@ -820,7 +820,12 @@ export function memoryRoutes(deps: AppDeps) {
           finalText: decision === "accept" ? c.req.valid("json").text : undefined,
           pubsub: deps.adapters.pubsub,
           blobs: deps.extras?.artifacts?.blobs,
-          deletion: { hub: deps.extras?.sandbox?.machines?.hub ?? null, mail: deps.adapters.mail },
+          deletion: {
+            hub: deps.extras?.sandbox?.machines?.hub ?? null,
+            mail: deps.adapters.mail,
+            agentWorkspacesDir: resolveAgentWorkspacesDir(deps.config),
+            agentWorkspaceLog: deps.log,
+          },
         });
         const [row] = await listProposals(db, actorId, orgId, { ids: [proposalId] });
         if (!row) throw new NotFoundError("Proposal not found");

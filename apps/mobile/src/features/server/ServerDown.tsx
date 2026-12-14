@@ -1,4 +1,4 @@
-import { checkServer, isTailnet, type ServerCheck, type ServerProblem, serverHost } from "@dougbot/client/lib/server";
+import { checkServer, isTailnet, type ServerCheck, type ServerProblem, serverHost } from "@talos/client/lib/server";
 import { useNetworkState } from "expo-network";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

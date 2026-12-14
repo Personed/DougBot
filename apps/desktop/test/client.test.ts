@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ControlStatus } from "@dougbot/adapters/runner-control";
+import type { ControlStatus } from "@talos/adapters/runner-control";
 import { ControlClient, ControlError, type ControlMessage } from "../src/control/client";
 
 /** Manual timers: `fire()` runs every pending timeout. */

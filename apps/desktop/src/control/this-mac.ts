@@ -9,7 +9,7 @@
  * before a `connect` gets here.
  */
 
-import type { RunnerTools } from "@dougbot/adapters/machine-protocol";
+import type { RunnerTools } from "@talos/adapters/machine-protocol";
 import { ControlError } from "./client";
 import { filesFolder } from "./local-server";
 import { homeServer } from "./server";

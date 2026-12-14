@@ -1,4 +1,4 @@
-import { type LiveKind, useCreateLiveFile } from "@dougbot/client";
+import { type LiveKind, useCreateLiveFile } from "@talos/client";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { router } from "@/ui/navigation";

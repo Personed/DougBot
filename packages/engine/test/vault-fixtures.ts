@@ -5,8 +5,8 @@ import {
   type VaultSource,
   VaultSourceError,
   type VaultSourceItem,
-} from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+} from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   addChannelMember,
   createAgent,

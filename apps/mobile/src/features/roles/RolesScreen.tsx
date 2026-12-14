@@ -1,9 +1,9 @@
-import type { OrgRole } from "@dougbot/client";
-import { useReorderRoles } from "@dougbot/client";
-import { formatInt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isEveryone, peopleWith, roleName, sortRoles } from "@dougbot/client/lib/roles";
-import { matchesWords } from "@dougbot/ui/search";
+import type { OrgRole } from "@talos/client";
+import { useReorderRoles } from "@talos/client";
+import { formatInt } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { isEveryone, peopleWith, roleName, sortRoles } from "@talos/client/lib/roles";
+import { matchesWords } from "@talos/ui/search";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";

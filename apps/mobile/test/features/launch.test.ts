@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { png } from "../../scripts/icon-png.mjs";
-import { DougBot } from "../../src/brand/bots";
+import { TALOS } from "../../src/brand/bots";
 import { CURTAIN, curtainFrame } from "../../src/features/launch/curtain";
 import {
   LAUNCH,
@@ -89,12 +89,12 @@ describe("the native launch image & Vidro Lima entrance", () => {
       script.indexOf("// The native launch image"),
       script.indexOf("// Android's notification glyph"),
     );
-    expect(part).toContain("DougBot.avatar(");
+    expect(part).toContain("TALOS.avatar(");
     expect(part).toContain('material: "preto"');
     expect(part).toContain('olhar: "normal"');
     expect(part).toContain("peca: false");
 
-    const splashSvg = DougBot.avatar({
+    const splashSvg = TALOS.avatar({
       bot: "doug",
       tamanho: 512,
       peca: false,
@@ -214,7 +214,7 @@ describe("the native launch image & Vidro Lima entrance", () => {
     expect(splash).toContain("Easing.bezier(0.4, 0, 0.2, 1)");
     expect(splash).toContain("const gradientIn = useSharedValue(0);");
     expect(splash).toContain("const lineIn = useSharedValue(0);");
-    expect(splash).toContain('"#B8FA32"');
+    expect(splash).toContain('"#D97706"');
     expect(splash).toContain('phase === "servers"');
     expect(splash).toContain('phase === "connecting"');
     expect(splash).toContain("drive={dougDrive}");

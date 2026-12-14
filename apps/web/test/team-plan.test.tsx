@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { FormerAgent, TeamProposalCard } from "@dougbot/client";
+import type { FormerAgent, TeamProposalCard } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   createFakeApi,
@@ -489,7 +489,7 @@ describe("the ready-made teams in a company that has agents", () => {
     const dialog = await open(state);
     expect(dialog.querySelector(".tp-gallery__list > li > .doug-away")).toBeTruthy();
     expect(dialog.textContent).toContain("O Time Doug está indisponível agora");
-    expect(dialog.textContent).toContain("O dougbot.app não liberou o time para este servidor.");
+    expect(dialog.textContent).toContain("O talos.app não liberou o time para este servidor.");
     expect(dialog.textContent).toContain("Versão básica, sem o Time Doug");
     const before = calls(state, "agents.dougTemplate").length;
     await click(within(dialog).getByRole("button", { name: "Tentar de novo" }), 10);

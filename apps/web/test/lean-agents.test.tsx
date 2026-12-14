@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -64,7 +64,7 @@ describe("an agent's page opens lean", () => {
 describe("Equipe opens on Seu time agora", () => {
   test("the agents with what they do now, each opening its page", async () => {
     const { router } = await go("team");
-    expect(screen().getByRole("heading", { level: 1, name: "Seu time agora" })).toBeTruthy();
+    expect(screen().getByRole("heading", { level: 1, name: "Equipe" })).toBeTruthy();
     expect(screen().getByRole("radio", { name: "Agora" }).getAttribute("aria-checked")).toBe("true");
     const ada = screen()
       .getAllByRole("link")
@@ -81,10 +81,8 @@ describe("Equipe opens on Seu time agora", () => {
       .find((a) => /^Decisões/.test(a.textContent ?? ""));
     const count = (decisions?.textContent ?? "").replace(/\D/g, "");
     expect(count).not.toBe("");
-    const button = screen()
-      .getAllByRole("link")
-      .find((a) => /esperando você/.test(a.textContent ?? ""));
-    expect(button?.textContent).toBe(`${count} esperando você`);
+    const button = screen().getByRole("link", { name: `Revisar ${count} decisões` });
+    expect(button.getAttribute("href")).toBe(`/org/${ORG_ID}/review?part=decisions`);
     // A count of agents never reads as the count of things waiting.
     const lead = document.querySelector(".team-now__lead")?.textContent ?? "";
     expect(lead).not.toMatch(/\d+ esperam você/);
@@ -153,6 +151,6 @@ describe("an agent in Claude or Gemini (docs/adr/doug-0158-external-ai-mcp-workf
     await click(within(dialog).getByRole("button", { name: /^Gemini/ }));
     const steps = screen().getByRole("dialog");
     expect(within(steps).getByRole("heading", { name: "Gemini" })).toBeTruthy();
-    expect(steps.textContent).toContain("Use o DougBot para pedir a @ada");
+    expect(steps.textContent).toContain("Use o TALOS para pedir a @ada");
   });
 });

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import type { AgentBrainLine } from "@dougbot/client";
-import { brainLine } from "@dougbot/client/lib/brain";
-import { KEY_MARKS, PLAN_MARKS } from "@dougbot/client/lib/no-ai";
-import { keyStepHint, PROVIDERS } from "@dougbot/client/lib/providers";
-import { resources } from "@dougbot/i18n";
-import { markOf, PROVIDER_MARKS } from "@dougbot/ui/brand/marks";
+import type { AgentBrainLine } from "@talos/client";
+import { brainLine } from "@talos/client/lib/brain";
+import { KEY_MARKS, PLAN_MARKS } from "@talos/client/lib/no-ai";
+import { keyStepHint, PROVIDERS } from "@talos/client/lib/providers";
+import { resources } from "@talos/i18n";
+import { markOf, PROVIDER_MARKS } from "@talos/ui/brand/marks";
 import i18next, { type TFunction } from "i18next";
 import { featureKeysEn } from "../src/features/i18n/keys.en";
 import { featureKeysPtBR } from "../src/features/i18n/keys.pt-BR";

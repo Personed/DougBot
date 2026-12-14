@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
-import { CODEX_FOLDER_PROTOCOL, MACHINE_PROTOCOL_VERSION } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
-import { createAnthropicProvider, type ModelRequest } from "@dougbot/providers";
+import { CODEX_FOLDER_PROTOCOL, MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { asc, eq, schema } from "@talos/db";
+import { createAnthropicProvider, type ModelRequest } from "@talos/providers";
 import {
   addRunStep,
   type Brain,

@@ -8,11 +8,11 @@ When someone asks for heavy work on a Mac (exporting a Reel, transcribing, runni
 nor the agent knows what the machine handles: how long it takes, how many heavy jobs fit at once, whether a local
 model fits in the free memory. People found out from the error, with the machine frozen or idle.
 
-A measuring kit already existed outside DougBot, as a coding-agent skill: Python scripts (standard library only) that
+A measuring kit already existed outside TALOS, as a coding-agent skill: Python scripts (standard library only) that
 measure the processor, GPU, memory, disk, video export, network and the local AI models installed, then recommend one
 of four levels per kind of work, with each task's estimated time, its range and where the number comes from. On a real
 job it predicted a 44.7 s Reel's export at 6.6 s (6.2 to 7.0) and it took 6.35 s. As a skill it was tied to one
-machine and one tool: each person installed it, its result sat in a local file no DougBot agent read, the measurement
+machine and one tool: each person installed it, its result sat in a local file no TALOS agent read, the measurement
 aged and nobody measured again.
 
 ## Decision

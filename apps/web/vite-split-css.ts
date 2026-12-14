@@ -543,7 +543,7 @@ export function splitCriticalCss(css: string): { critical: string; deferred: str
 
       const h = node.header;
       if (h.startsWith("@font-face")) {
-        if (!top || /Inter Variable/i.test(node.body)) crit.push(node.raw);
+        if (!top || /Geist Variable/i.test(node.body)) crit.push(node.raw);
         else fontsDef.push(node.raw);
       } else if (h.startsWith("@property")) {
         crit.push(node.raw);
@@ -615,7 +615,7 @@ export function splitCss(): Plugin {
   let outDir = "dist";
   let replacedPairs: Array<{ oldFile: string; critFile: string }> = [];
   return {
-    name: "dougbot:split-css",
+    name: "talos:split-css",
     apply: "build",
     enforce: "post",
     configResolved(config) {

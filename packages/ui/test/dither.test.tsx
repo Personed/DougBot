@@ -32,7 +32,7 @@ describe("agent dither", () => {
     expect(ditherUrl("sky", 10).startsWith("data:image/svg+xml,")).toBe(true);
   });
 
-  test("DougBot (no pixel art): an agent is its bot drawn by code, off the live loop; people keep their letters", () => {
+  test("TALOS (no pixel art): an agent is its bot drawn by code, off the live loop; people keep their letters", () => {
     if (PIXEL_ART) return;
     const before = liveAgentCount();
     const { container } = render(

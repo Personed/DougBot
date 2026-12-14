@@ -43,7 +43,7 @@ than it gives there.
 
 **5. "Atualizar modelos".** `POST /api/app/models/refresh` reads the coding plans' lists and, while a workspace on
 this server uses it, OpenRouter's now (`refreshModelLists` in `packages/engine/src/credentials.ts`,
-`refreshOpenRouterModels` in `@dougbot/providers`), then answers as `GET /models`. A list that doesn't answer keeps
+`refreshOpenRouterModels` in `@talos/providers`), then answers as `GET /models`. A list that doesn't answer keeps
 what it said. Four a minute per person (`MODELS_REFRESH_PER_PERSON`): a button, never a loop against the makers. A
 workspace endpoint's models (ADR 0146) are the ones its admin chose, and a computer's sign-ins list their own, so
 neither is read here. The web's model picker has the button in its foot, the phone's AI sheet a line under "Mais

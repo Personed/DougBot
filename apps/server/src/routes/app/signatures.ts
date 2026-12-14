@@ -1,4 +1,4 @@
-import { declineSignature, SIGNATURE_LIMITS, signRequest } from "@dougbot/engine";
+import { declineSignature, SIGNATURE_LIMITS, signRequest } from "/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 

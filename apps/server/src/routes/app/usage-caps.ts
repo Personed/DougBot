@@ -1,3 +1,4 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   getAgentUsageCapsView,
   getUsageCapsView,
@@ -6,8 +7,7 @@ import {
   MAX_USAGE_CAP_ALERT_PERCENTS,
   setAgentUsageCaps,
   setUsageCaps,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/usage-caps";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Usage"];

@@ -1,4 +1,4 @@
-import type { Machine, MachineAccessReduce, MachinePause, MachineToolName } from "@dougbot/client";
+import type { Machine, MachineAccessReduce, MachinePause, MachineToolName } from "@talos/client";
 import {
   profilesApply,
   useAllAgents,
@@ -9,10 +9,10 @@ import {
   useMachineAction,
   useMachines,
   useReduceMachineAccess,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { clockAt, joinNames, relativeTime } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { clockAt, joinNames, relativeTime } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   allowedFolders,
   allowsInApp,
@@ -26,10 +26,10 @@ import {
   machineTitle,
   sharedFolderFacts,
   sharedFolderOf,
-} from "@dougbot/client/lib/machines";
-import { can } from "@dougbot/client/lib/permissions";
-import { type Seat, SHARED_SEAT } from "@dougbot/client/lib/seat";
-import { SeatContext, useSeat } from "@dougbot/client/lib/seat-context";
+} from "@talos/client/lib/machines";
+import { can } from "@talos/client/lib/permissions";
+import { type Seat, SHARED_SEAT } from "@talos/client/lib/seat";
+import { SeatContext, useSeat } from "@talos/client/lib/seat-context";
 import {
   AvatarStack,
   Button,
@@ -51,7 +51,7 @@ import {
   MenuItem,
   MenuSeparator,
   ProviderLogo,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -346,7 +346,7 @@ function RemoveDialog({
 }
 
 /**
- * Configurações → Computadores, first: this server's computer (`HOST_COMPUTER_TOKEN`), the machine DougBot
+ * Configurações → Computadores, first: this server's computer (`HOST_COMPUTER_TOKEN`), the machine TALOS
  * is installed on. An admin who stopped it here can use it again; with none, admins read how to make it one,
  * but only while sign-up is closed (with open sign-up the server refuses one).
  */
@@ -663,7 +663,7 @@ function GrantCard({ machine: m }: { machine: Machine }) {
   const agent = t("machines.access.agentPlaceholder");
   // In system mode the runner's settings are root's (ADR 0057): allowing takes the computer's administrator.
   const system = m.mode === "system";
-  const allowExample = `${system ? "sudo " : ""}dougbot-runner folders allow ${path} --agent ${agent}`;
+  const allowExample = `${system ? "sudo " : ""}talos-runner folders allow ${path} --agent ${agent}`;
   const app = allowsInApp(m.os);
   return (
     <Card aria-labelledby="sec-machine-grant">

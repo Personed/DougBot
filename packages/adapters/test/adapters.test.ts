@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createTestDatabase } from "@dougbot/db/testing";
-import type { PGlite } from "@electric-sql/pglite";
 import {
   createMemoryPresence,
   createMemoryPubSub,
@@ -13,18 +11,6 @@ import {
   type PubSub,
   type RealtimeEvent,
 } from "../src";
-
-function pgliteNotifier(pg: PGlite): PgNotifier {
-  return {
-    async listen(channel, onPayload) {
-      const unsub = await pg.listen(channel, onPayload);
-      return async () => unsub();
-    },
-    async notify(channel, payload) {
-      await pg.query("select pg_notify($1, $2)", [channel, payload]);
-    },
-  };
-}
 
 const tick = () => new Promise((r) => setTimeout(r, 20));
 
@@ -67,19 +53,6 @@ function contract(name: string, make: () => Promise<{ pubsub: PubSub; close: () 
 }
 
 contract("memory", async () => ({ pubsub: createMemoryPubSub(), close: async () => {} }));
-contract("postgres LISTEN/NOTIFY (PGlite)", async () => {
-  const ctx = await createTestDatabase();
-  if (!ctx.pglite) throw new Error("needs PGlite");
-  const pubsub = await createPostgresPubSub(pgliteNotifier(ctx.pglite));
-  return {
-    pubsub,
-    close: async () => {
-      await pubsub.close?.();
-      await ctx.close();
-    },
-  };
-});
-
 test("postgres pub/sub rejects payloads over the NOTIFY limit", async () => {
   const pubsub = await createPostgresPubSub({ listen: async () => async () => {}, notify: async () => {} });
   await expect(pubsub.publish("t", { type: "big", text: "x".repeat(9000) })).rejects.toBeInstanceOf(

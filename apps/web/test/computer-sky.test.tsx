@@ -1,9 +1,9 @@
 import { expect, spyOn, test } from "bun:test";
-import { canvasPage, setupDom } from "@dougbot/ui/testing";
+import { canvasPage, setupDom } from "@talos/ui/testing";
 
 setupDom();
 
-import { agentTones, EYE, PIXEL_ART, pixelOf, SKY_TONES, softTones, spriteTone } from "@dougbot/ui";
+import { agentTones, EYE, PIXEL_ART, pixelOf, SKY_TONES, softTones, spriteTone } from "@talos/ui";
 import { act, render } from "@testing-library/react";
 import { ComputerSky } from "../src/components/Sky";
 

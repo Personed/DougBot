@@ -50,7 +50,7 @@ const CELL = 4;
  * cell. Still with reduced motion. Every cell lands on whole device pixels. Decorative: the caller says it in words.
  */
 export function AgentSearching({ className }: { className?: string }) {
-  // In DougBot (`PIXEL_ART` off) nothing found is the Doug, looking around (IDENTIDADE.md §7: no pixel agents).
+  // In TALOS (`PIXEL_ART` off) nothing found is the Doug, looking around (IDENTIDADE.md §7: no pixel agents).
   return PIXEL_ART ? (
     <PixelSearching className={className} />
   ) : (

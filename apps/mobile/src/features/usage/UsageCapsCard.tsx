@@ -9,10 +9,10 @@ import {
   useSetUsageCaps,
   useUsageCaps,
   useWorkspaceUsesApi,
-} from "@dougbot/client";
-import { upcomingAt } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { usageShown } from "@dougbot/client/lib/plan-usage";
+} from "@talos/client";
+import { upcomingAt } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { usageShown } from "@talos/client/lib/plan-usage";
 import {
   CAP_FIELDS,
   capFormFromLimits,
@@ -25,7 +25,7 @@ import {
   parseCapForm,
   sameCapForm,
   type UsageCapFormValues,
-} from "@dougbot/client/lib/usage-caps";
+} from "@talos/client/lib/usage-caps";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, TextInput, View } from "react-native";

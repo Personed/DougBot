@@ -1,15 +1,14 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   createDatabaseConnection,
   type DatabaseDeps,
-  getAgentDatabases,
   listDatabaseConnections,
   listDatabaseTables,
   listServerDatabases,
   revokeDatabaseConnection,
-  setAgentDatabase,
   updateDatabaseConnection,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/databases/connections";
+import { getAgentDatabases, setAgentDatabase } from "@talos/engine/databases/policies";
 import {
   type AppDeps,
   body,

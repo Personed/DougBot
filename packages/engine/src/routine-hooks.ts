@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { KeyWrapper, PubSub, RateLimiter } from "@dougbot/adapters";
+import type { KeyWrapper, PubSub, RateLimiter } from "@talos/adapters";
 import {
   and,
   type Database,
@@ -13,7 +13,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { connectorCallPasses, connectorTriggerAllowed, sourceOf } from "./connector-triggers";
@@ -316,7 +316,7 @@ export async function sendRoutineHookTest(deps: RoutineHookDeps, routine: Routin
     throw new TooManyError("Too many calls to this routine. Try again in a minute.", "routine.webhook_rate_limited");
   }
   const body = new TextEncoder().encode(JSON.stringify(SAMPLE));
-  const headers = new Headers({ "content-type": "application/json", "user-agent": "DougBot" });
+  const headers = new Headers({ "content-type": "application/json", "user-agent": "TALOS" });
   const answer = await accept(deps, hook, { headers, body, test: true });
   return { runId: answer.runId, hook: await routineHookView(deps, routine) };
 }

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { loadStrings } from "@dougbot/i18n/load";
-import { readyLocales } from "@dougbot/i18n/locale";
+import { loadStrings } from "/i18n/load";
+import { readyLocales } from "/i18n/locale";
 import { createInstance } from "i18next";
 import { Features, transform } from "lightningcss";
 import { renderToStaticMarkup } from "react-dom/server";

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LOCALES } from "@dougbot/i18n/locale";
+import { LOCALES } from "@talos/i18n/locale";
 import { provideApi } from "../../electron/main/api";
 import {
   HOLD_MS,
@@ -22,30 +22,30 @@ import { menuLabels } from "../../src/control/menu-labels";
 import { loadDesktopI18n } from "../../src/i18n";
 
 const LABELS = {
-  moveTitle: "Move DougBot to Applications?",
+  moveTitle: "Move TALOS to Applications?",
   moveBody: "Outside Applications…",
   moveAllow: "Move to Applications",
   moveNotNow: "Not now",
   moveFailed: "Couldn't move it.",
 };
-const TRANSLOCATED = "/private/var/folders/x/T/AppTranslocation/ABC/d/DougBot.app/Contents/MacOS/DougBot";
+const TRANSLOCATED = "/private/var/folders/x/T/AppTranslocation/ABC/d/TALOS.app/Contents/MacOS/TALOS";
 
 describe("needsMove", () => {
   const base = {
     platform: "darwin" as const,
     packaged: true,
     inApplications: true,
-    execPath: "/Applications/DougBot.app/Contents/MacOS/DougBot",
+    execPath: "/Applications/TALOS.app/Contents/MacOS/TALOS",
   };
   test("a packaged Mac app in Applications is left alone", () => expect(needsMove(base)).toBe(false));
   test("outside Applications, or translocated even when macOS says it is there, it is asked", () => {
     expect(
-      needsMove({ ...base, inApplications: false, execPath: "/Users/a/Downloads/DougBot.app/Contents/MacOS/DougBot" }),
+      needsMove({ ...base, inApplications: false, execPath: "/Users/a/Downloads/TALOS.app/Contents/MacOS/TALOS" }),
     ).toBe(true);
     expect(needsMove({ ...base, execPath: TRANSLOCATED })).toBe(true);
     expect(translocated(TRANSLOCATED)).toBe(true);
   });
-  test("never with DOUGBOT_MOVE_OFFER=off (the release workflow's checks)", () => {
+  test("never with TALOS_MOVE_OFFER=off (the release workflow's checks)", () => {
     expect(needsMove({ ...base, inApplications: false, offerOff: true })).toBe(false);
     expect(needsMove({ ...base, execPath: TRANSLOCATED, offerOff: true })).toBe(false);
   });
@@ -70,7 +70,7 @@ describe("offerMove", () => {
   const platform = Object.getOwnPropertyDescriptor(process, "platform");
 
   beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "dougbot-move-test-"));
+    dir = mkdtempSync(join(tmpdir(), "talos-move-test-"));
     asks = [];
     answer = 0;
     moved = true;

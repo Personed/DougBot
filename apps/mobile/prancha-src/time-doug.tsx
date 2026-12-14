@@ -1,6 +1,6 @@
-import type { ApiClient, DougTemplateMember, TeamTemplate } from "@dougbot/client";
-import { ApiProvider } from "@dougbot/client";
-import type { CompanyAnswers } from "@dougbot/client/lib/onboarding";
+import type { ApiClient, DougTemplateMember, TeamTemplate } from "@talos/client";
+import { ApiProvider } from "@talos/client";
+import type { CompanyAnswers } from "@talos/client/lib/onboarding";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";

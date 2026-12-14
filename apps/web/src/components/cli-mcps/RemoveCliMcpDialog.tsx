@@ -4,10 +4,10 @@ import {
   type CliMcpWriteView,
   type MachineMcpsView,
   useRemoveMachineMcp,
-} from "@dougbot/client";
-import { CLI_MCP_ENGINE_NAMES, CLI_MCP_ENGINE_ORDER } from "@dougbot/client/lib/cli-mcps";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Alert, Button, CheckboxPill, Dialog, DialogBody, DialogFooter, Field } from "@dougbot/ui";
+} from "@talos/client";
+import { CLI_MCP_ENGINE_NAMES, CLI_MCP_ENGINE_ORDER } from "@talos/client/lib/cli-mcps";
+import { errorText } from "@talos/client/lib/errors";
+import { Alert, Button, CheckboxPill, Dialog, DialogBody, DialogFooter, Field } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

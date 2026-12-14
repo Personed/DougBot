@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
+import { and, type Database, eq, inArray, schema } from "@talos/db";
 import bigtableHtml from "./starters/bigtable.html" with { type: "text" };
 import cohortsHtml from "./starters/cohorts.html" with { type: "text" };
 import fleetHtml from "./starters/fleet.html" with { type: "text" };

@@ -1,7 +1,7 @@
-import { type Message, type ReportReason, useReportMessage } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { REPORT_NOTE_MAX, REPORT_REASONS } from "@dougbot/client/lib/safety";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, RadioCard, RadioGroup, Textarea } from "@dougbot/ui";
+import { type Message, type ReportReason, useReportMessage } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { REPORT_NOTE_MAX, REPORT_REASONS } from "@talos/client/lib/safety";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, RadioCard, RadioGroup, Textarea } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";

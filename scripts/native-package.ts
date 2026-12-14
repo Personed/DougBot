@@ -1,18 +1,17 @@
 /**
- * Builds DougBot to run without Docker (native mode, ADR 0060 §2):
+ * Builds TALOS to run without Docker (native mode, ADR 0060 §2):
  *
  *   bun scripts/native-package.ts folders [--out <dir>]
- *       <out>/agentes/<version>/: server/ (the bundled server, PGlite and the other packages with
- *       WebAssembly in them, the migrations), web/ (the web app and the runner bundle), bin/ (the launcher, and
- *       room for `agent-browser`, `firecrawl-local` and ffmpeg, found there by the server), LICENSE, NOTICE and
- *       licenses/. The desktop app carries server/ and web/ from here.
+ *       <out>/agentes/<version>/: server/ (the bundled server and the packages with WebAssembly in them,
+ *       the SQLite migrations), web/ (the web app and the runner bundle), bin/,
+ *       LICENSE, NOTICE and licenses/. The desktop app carries server/ and web/ from here.
  *   bun scripts/native-package.ts packages [--out <dir>] [--targets darwin-arm64,linux-x64,…]
  *       The folders, plus one package per computer, `agentes-native-<version>-<os>-<arch>.tar.gz`,
  *       each with the pinned Bun for it (install.sh's version and SHA-256), and `native.json`, which
  *       the release signs (`native.json.sig`).
  *
  * The Doug team's texts go in sealed when `.doug-texts/texts.enc` (or `--doug-texts <file>`) is one: `server/doug-team-texts.enc`,
- * opened by the server with the key DougBot's wallet relay hands it (docs/adr/doug-0063-protected-house-material.md,
+ * opened by the server with the key TALOS's wallet relay hands it (docs/adr/doug-0063-protected-house-material.md,
  * addendum 2026-12-06). `bun scripts/doug-texts-from-image.ts` takes them from the published image. Plain texts never go in.
  *
  * The server is JavaScript and WebAssembly, so one machine builds every package: only Bun differs.
@@ -37,13 +36,7 @@ import { isSealedBundle } from "../packages/engine/src/doug-team/sealed-bundle";
 const ROOT = resolve(import.meta.dir, "..");
 
 /** Packages left out of the bundle: they load WebAssembly and data files of their own, next to their code. */
-export const EXTERNAL = [
-  "@electric-sql/pglite",
-  "@electric-sql/pglite-pgvector",
-  "@electric-sql/pglite-tools",
-  "libpg-query",
-  "@resvg/resvg-wasm",
-];
+export const EXTERNAL = ["libpg-query", "@resvg/resvg-wasm"];
 
 /** Package targets, and the name of Bun's build for each (install.sh pins the same ones). */
 export const TARGETS = {
@@ -66,8 +59,7 @@ export function bunPins(installSh: string): { version: string; sha256: Record<st
 
 export interface NativeManifest {
   version: string;
-  pgMajor: number;
-  pglite: string;
+  storage: "sqlite";
   files: Partial<Record<Target, { name: string; sha256: string; size: number }>>;
 }
 
@@ -91,10 +83,10 @@ export const packageName = (version: string, target: Target) => `agentes-native-
 /**
  * The launcher people and services run: the package's own Bun on its server, with the package's `bin/` first on the
  * PATH. Programs put there beside it (`agent-browser`, `firecrawl-local`, ffmpeg) are the server's own: it finds them
- * there by itself too (`nativeSidecars` in apps/server/src/native.ts, `findSidecar` in @dougbot/adapters).
+ * there by itself too (`nativeSidecars` in apps/server/src/native.ts, `findSidecar` in /adapters).
  */
 export const LAUNCHER = `#!/bin/sh
-# DougBot without Docker: this package's Bun runs its server; programs in this folder come first.
+# TALOS without Docker: this package's Bun runs its server.
 here=$(cd "$(dirname "$0")" && pwd -P)
 PATH="$here:$PATH"
 export PATH
@@ -173,7 +165,7 @@ export async function buildFolders(out: string, version: string, dougTexts = DOU
   rmSync(base, { recursive: true, force: true });
   mkdirSync(base, { recursive: true });
 
-  sh(["bun", "run", "--filter", "@dougbot/web", "build"]);
+  sh(["bun", "run", "--filter", "@talos/web", "build"]);
   cpSync(join(ROOT, "apps/web/dist"), join(base, "web"), runtimeOnly);
   // The program that connects a computer, which every server offers for download (as the image does).
   const runner = await Bun.build({
@@ -185,8 +177,8 @@ export async function buildFolders(out: string, version: string, dougTexts = DOU
     metafile: true,
   });
   if (!runner.success) throw new AggregateError(runner.logs, "the runner didn't bundle");
-  // Under DougBot's name too (apps/server/runner/names.ts): a computer's update fetches the one it runs as.
-  cpSync(join(base, "web/runner/agentes-runner.mjs"), join(base, "web/runner/dougbot-runner.mjs"));
+  // Under TALOS's name too (apps/server/runner/names.ts): a computer's update fetches the one it runs as.
+  cpSync(join(base, "web/runner/agentes-runner.mjs"), join(base, "web/runner/talos-runner.mjs"));
 
   const server = join(base, "server");
   const built = await Bun.build({
@@ -200,7 +192,7 @@ export async function buildFolders(out: string, version: string, dougTexts = DOU
   if (!built.success) throw new AggregateError(built.logs, "the server didn't bundle");
   writeFileSync(join(server, "native.js"), ENTRY);
   // Read beside the bundle, as from the packages' own folders (`../migrations`, `../assets`).
-  cpSync(join(ROOT, "packages/db/migrations"), join(server, "migrations"), runtimeOnly);
+  cpSync(join(ROOT, "packages/db/migrations-sqlite"), join(server, "migrations-sqlite"), runtimeOnly);
   cpSync(join(ROOT, "packages/engine/assets"), join(server, "assets"), { recursive: true });
   console.log(shipDougTexts(server, dougTexts));
   const from = {
@@ -261,14 +253,12 @@ export async function buildPackages(out: string, version: string, targets: Targe
   return manifest;
 }
 
-/** The PGlite and the Postgres major of the built server, as it says them itself (so it runs). */
-function builtDatabase(base: string): { pgMajor: number; pglite: string } {
+/** The built server's storage, as it says it itself (so it runs). */
+function builtDatabase(base: string): { storage: "sqlite" } {
   const r = Bun.spawnSync(["bun", join(base, "server/native.js"), "version"], { stdout: "pipe", stderr: "inherit" });
-  const said = r.exitCode === 0 ? (JSON.parse(r.stdout.toString()) as { pgMajor?: unknown; pglite?: unknown }) : {};
-  if (typeof said.pgMajor !== "number" || typeof said.pglite !== "string") {
-    throw new Error("the built server didn't say what it runs");
-  }
-  return { pgMajor: said.pgMajor, pglite: said.pglite };
+  const said = r.exitCode === 0 ? (JSON.parse(r.stdout.toString()) as { storage?: unknown }) : {};
+  if (said.storage !== "sqlite") throw new Error("the built server doesn't say SQLite storage");
+  return { storage: "sqlite" };
 }
 
 if (import.meta.main) {

@@ -1799,6 +1799,16 @@ html:not([data-pointer]) .brw-mf-end__row:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+@media (max-width: 480px) {
+  .brw-mf-end__row > .ac-run-strip {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .brw-mf-end__sum {
+    display: none;
+  }
+}
 .brw-mf-end__row > .ac-run-strip {
   flex: none;
   align-self: center;
@@ -1912,7 +1922,7 @@ html:not([data-pointer]) .brw-mf-end__row:focus-visible {
 .brw-cur__body {
   fill: var(--cursor);
 }
-/* DougBot's arrow: one smooth path, its rim drawn as a stroke in the paper's tone. */
+/* TALOS's arrow: one smooth path, its rim drawn as a stroke in the paper's tone. */
 .brw-cur__arrow {
   stroke: var(--site-paper);
   stroke-width: 0.7;

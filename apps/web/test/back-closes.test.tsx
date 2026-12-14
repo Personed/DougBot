@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { Dialog } from "@dougbot/ui";
+import { Dialog } from "@talos/ui";
 import type { RouterHistory } from "@tanstack/react-router";
 import { act, cleanup, render } from "@testing-library/react";
 import { type ReactNode, useState } from "react";

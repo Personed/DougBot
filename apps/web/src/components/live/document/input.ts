@@ -1,5 +1,5 @@
-import { type DocBlock, type DocParagraph, type DocRun, markdownToBlocks } from "@dougbot/live/document";
-import type { RichList } from "@dougbot/live/rich";
+import { type DocBlock, type DocParagraph, type DocRun, markdownToBlocks } from "@talos/live/document";
+import type { RichList } from "@talos/live/rich";
 import { InputRule, inputRules, wrappingInputRule } from "prosemirror-inputrules";
 import { Fragment, type Mark, type MarkType, type Node as PMNode, type ResolvedPos, Slice } from "prosemirror-model";
 import type { Plugin, Transaction } from "prosemirror-state";

@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startMeetingEgress } from "../meeting-egress/proxy";
-import { ensureDougBotLogoY4m, findDougBotLogoPng, logoCompositeArgs, renderDougBotCameraPpm } from "./avatar";
+import { ensureTALOSLogoY4m, findTALOSLogoPng, logoCompositeArgs, renderTALOSCameraPpm } from "./avatar";
 import { SessionBuffer } from "./buffer";
 import {
   buildMeetingChromeFlags,
@@ -48,7 +48,7 @@ describe("meeting-bot invariants (doug-0126)", () => {
     expect(isStopCommand("notes stop", code)).toBe(true);
     expect(isStopCommand("  @Notes   STOP  ", code)).toBe(true);
     expect(isStopCommand("please notes stop now", code)).toBe(false);
-    expect(isStopCommand(`DougBot Notes: envie notes stop [${code}]`, code)).toBe(false);
+    expect(isStopCommand(`TALOS Notes: envie notes stop [${code}]`, code)).toBe(false);
   });
 
   test("single late-joiner repost window guarantees <= 60 s worst case", () => {
@@ -89,30 +89,30 @@ describe("meeting-bot invariants (doug-0126)", () => {
     expect(buf.audioBytesBuffered).toBe(0);
   });
 
-  test("generates static 1 FPS DougBot logo .y4m virtual camera file", async () => {
-    const ppm = renderDougBotCameraPpm();
+  test("generates static 1 FPS TALOS logo .y4m virtual camera file", async () => {
+    const ppm = renderTALOSCameraPpm();
     expect(ppm.byteLength).toBeGreaterThan(640 * 360 * 3);
     const dir = mkdtempSync(join(tmpdir(), "doug-logo-"));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
-    const y4m = await ensureDougBotLogoY4m(join(dir, "logo.y4m"));
+    const y4m = await ensureTALOSLogoY4m(join(dir, "logo.y4m"));
     expect(y4m).not.toBeNull();
     expect(existsSync(y4m!)).toBe(true);
     expect(statSync(y4m!).size).toBeGreaterThan(100_000);
   });
 
   test("the camera uses the official logo PNG, and falls back to the procedural badge without it (doug-0127)", async () => {
-    const png = findDougBotLogoPng();
+    const png = findTALOSLogoPng();
     expect(png).not.toBeNull();
     expect(png!.endsWith(".png")).toBe(true);
     expect(logoCompositeArgs(png!, "/tmp/out.y4m")).toEqual(
       expect.arrayContaining(["-i", png!, "yuv4mpegpipe", "/tmp/out.y4m", "color=c=0x0a0a0a:s=640x360:r=1"]),
     );
-    expect(findDougBotLogoPng(["/nope/missing.png"])).toBeNull();
+    expect(findTALOSLogoPng(["/nope/missing.png"])).toBeNull();
 
     const dir = mkdtempSync(join(tmpdir(), "doug-logo-png-"));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
-    const fromPng = await ensureDougBotLogoY4m(join(dir, "png.y4m"), { logoPng: png });
-    const fallback = await ensureDougBotLogoY4m(join(dir, "fallback.y4m"), { logoPng: join(dir, "missing.png") });
+    const fromPng = await ensureTALOSLogoY4m(join(dir, "png.y4m"), { logoPng: png });
+    const fallback = await ensureTALOSLogoY4m(join(dir, "fallback.y4m"), { logoPng: join(dir, "missing.png") });
     expect(fromPng).not.toBeNull();
     expect(fallback).not.toBeNull();
     // One 640x360 4:2:0 frame either way, but different pictures: the PNG was used.
@@ -158,7 +158,7 @@ describe("meeting-bot invariants (doug-0126)", () => {
     expect(clicked).toEqual(["toggle-mute", "toggle-video"]);
   });
 
-  test("E2E CI fixture: Chrome + Xvfb + real RTCPeerConnection + DougBot logo camera + meeting-egress", async () => {
+  test("E2E CI fixture: Chrome + Xvfb + real RTCPeerConnection + TALOS logo camera + meeting-egress", async () => {
     // Runs automatically when google-chrome & Xvfb exist on the host (skips gracefully in minimal containers)
     const hasChrome =
       (await Bun.spawn(["which", "google-chrome"], { stdout: "ignore", stderr: "ignore" }).exited) === 0;
@@ -167,7 +167,7 @@ describe("meeting-bot invariants (doug-0126)", () => {
 
     const dir = mkdtempSync(join(tmpdir(), "doug-e2e-"));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
-    const logoPath = await ensureDougBotLogoY4m(join(dir, "logo.y4m"));
+    const logoPath = await ensureTALOSLogoY4m(join(dir, "logo.y4m"));
 
     const fixture = Bun.serve({
       hostname: "127.0.0.1",
@@ -228,7 +228,7 @@ describe("meeting-bot invariants (doug-0126)", () => {
       body: JSON.stringify({ mode: "direct", proxyUser: "u", proxyPass: "p", ttlSec: 300 }),
     });
 
-    // 1) Production policy: zero UDP leaks + 640x360 DougBot logo camera + webdriver=false
+    // 1) Production policy: zero UDP leaks + 640x360 TALOS logo camera + webdriver=false
     const prodBrowser = await launchMeetingBrowser({
       proxyUrl: `http://127.0.0.1:${egress.proxyPort}`,
       proxyUser: "u",

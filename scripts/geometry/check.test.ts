@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { compactSvgDataImages } from "./capture";
 import {
   bundleCss,
   compare,
@@ -45,6 +46,24 @@ describe("geometry check", () => {
     expect(compare(["a", "b", "b"], ["b", "c"])).toEqual({ fresh: ["a"], gone: ["c"] });
   });
 
+  test("a captured SVG image keeps its intrinsic size without its painting", () => {
+    const painted = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320"><rect width="640" height="320"/>${'<circle r="8"/>'.repeat(200)}</svg>`;
+    const uri = `data:image/svg+xml;utf8,${encodeURIComponent(painted)}`;
+    const compact = compactSvgDataImages(`<img src="${uri}">`);
+    expect(compact.length).toBeLessThan(250);
+    const small = decodeURIComponent(compact.split(",")[1] as string);
+    expect(small).toContain('width="640"');
+    expect(small).toContain('height="320"');
+    expect(small).not.toContain("<circle");
+
+    const framed = compactSvgDataImages(
+      `<img src="data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100"/></svg>')}">`,
+    );
+    const empty = decodeURIComponent(framed.split(",")[1] as string);
+    expect(empty).toContain('viewBox="0 0 100 100"');
+    expect(empty).not.toContain("width=");
+  });
+
   test("with no Chrome installed, Playwright's newest Chromium will do", () => {
     const home = mkdtempSync(join(tmpdir(), "geometry-home-"));
     for (const v of ["1200", "1248"]) {
@@ -72,7 +91,11 @@ describe("geometry check", () => {
       b: '<div class="a"><span class="c"></span></div><div class="a"></div>',
       c: '<div class="a"><em></em></div>',
     };
-    expect(coverage(["c", "b", "a"], (name) => html[name] as string)).toEqual(["a", "c"]);
+    const selected = coverage(["c", "b", "a"], (name) => html[name] as string);
+    expect(selected).toEqual(["a", "c"]);
+    const all = new Set(Object.values(html).flatMap((s) => [...edgesOf(s)]));
+    const covered = new Set(selected.flatMap((name) => [...edgesOf(html[name] as string)]));
+    expect(covered).toEqual(all);
   });
 
   test("every rule the run checks has an offender and a sound twin in the fixture, the floating panes, cards' sides, icon gaps and square icon buttons too", () => {

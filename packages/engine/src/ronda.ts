@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, rowsOf, schema, sql } from "@dougbot/db";
-import { isCustomModel, isKnownModel } from "@dougbot/providers";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, rowsOf, schema, sql } from "@talos/db";
+import { isCustomModel, isKnownModel } from "@talos/providers";
 import { canTalkTo, managesRoutinesOf, speakerFor } from "./audience";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";

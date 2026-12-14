@@ -1,7 +1,7 @@
-import type { Agent, BatchInviteResult, InviteBatch, InviteLinkMade } from "@dougbot/client";
-import { keys, useAllInvitations, useApi, useAuthConfig, useChannels, useWorkspaceLimits } from "@dougbot/client";
-import { errorText, noAnswer } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
+import type { Agent, BatchInviteResult, InviteBatch, InviteLinkMade } from "@talos/client";
+import { keys, useAllInvitations, useApi, useAuthConfig, useChannels, useWorkspaceLimits } from "@talos/client";
+import { errorText, noAnswer } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
 import {
   INVITE_LINK_DEFAULTS,
   INVITE_LINK_TTL,
@@ -10,12 +10,12 @@ import {
   type LinkChoices,
   plainLink,
   sameChoices,
-} from "@dougbot/client/lib/invite-start";
-import { INVITE_NOTE_MAX, sendingNews, sendsEmail } from "@dougbot/client/lib/join-requests";
-import { membersFull } from "@dougbot/client/lib/limits";
-import { can } from "@dougbot/client/lib/permissions";
-import { playSound } from "@dougbot/client/lib/sounds";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/invite-start";
+import { INVITE_NOTE_MAX, sendingNews, sendsEmail } from "@talos/client/lib/join-requests";
+import { membersFull } from "@talos/client/lib/limits";
+import { can } from "@talos/client/lib/permissions";
+import { playSound } from "@talos/client/lib/sounds";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Avatar,
   Button,
@@ -33,7 +33,7 @@ import {
   overLimit,
   Segmented,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";

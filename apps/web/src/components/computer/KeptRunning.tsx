@@ -1,6 +1,6 @@
-import { type Hold, useAgentHolds, useStopHold } from "@dougbot/client";
-import { holdLine } from "@dougbot/client/lib/holds";
-import { Button, Icon, Menu, MenuHeading, MenuItem, MenuNote, MenuSeparator } from "@dougbot/ui";
+import { type Hold, useAgentHolds, useStopHold } from "@talos/client";
+import { holdLine } from "@talos/client/lib/holds";
+import { Button, Icon, Menu, MenuHeading, MenuItem, MenuNote, MenuSeparator } from "@talos/ui";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

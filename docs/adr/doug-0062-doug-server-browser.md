@@ -25,7 +25,7 @@ The server runs `agent-browser` (the release the runner pins, ADR 0040 §2) itse
   (`<org>:<doug>:<person>`), everything else the workspace's shared one (`runSeat`, else `SHARED_SEAT`), the same split
   as the seats. Keys become short session names (a socket's path has at most 103 bytes). Past
   `SERVER_BROWSER_SESSIONS` (default 3) the Chrome used longest ago closes; each also closes after 10 idle minutes.
-  Profiles live in `SERVER_BROWSER_DIR` (default `/tmp/dougbot-browser`, gone with the container).
+  Profiles live in `SERVER_BROWSER_DIR` (default `/tmp/talos-browser`, gone with the container).
 - **Out only through a proxy in this process** (`proxy.ts`): Chrome starts with `--proxy` to a loopback HTTP proxy with
   a random password and `--proxy-bypass <-loopback>` (loopback goes through it too). The proxy resolves each host once,
   refuses private, loopback, link-local (cloud metadata) and reserved addresses (`publicHostAddress`, the same guard as
@@ -104,3 +104,7 @@ reasoning tokens at `low`. The key is the server's: its own expense, or, where t
 the workspace's wallet while it is ready (doug-0135 §8.5, addendum 2026-12-09). A model with no key for the workspace
 hands the round to the next one (`navigate` in `web-task.ts`), so a workspace with its own OpenRouter key and an empty
 wallet still navigates.
+
+## Addendum 2026-12-12: a clean screenshot fallback for workspace agents
+
+`take_screenshot` may use the server's browser when the agent's computer is otherwise ready but its own Chrome cannot start (the common container case). That fallback is narrower than `web_task`: it opens only the public URL the agent already validated, takes an unannotated PNG, writes the bytes back through the machine sandbox of the computer the file belongs to and says the server browser has none of the computer's sign-ins. It is never used for an explicit remote `computer` or a shared browser profile. The same proxy, command whitelist, per-key profiles, session cap and idle close above still apply, so offering the tool keeps no Chromium permanently alive. ADR 9011 carries the tenant-workspace product decision.

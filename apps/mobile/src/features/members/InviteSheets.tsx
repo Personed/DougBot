@@ -1,7 +1,7 @@
-import { type InvitationWithStatus, useAuthConfig, useResendInvitation, useRevokeInvitation } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
-import { sendingNews, sendsEmail } from "@dougbot/client/lib/join-requests";
+import { type InvitationWithStatus, useAuthConfig, useResendInvitation, useRevokeInvitation } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
+import { sendingNews, sendsEmail } from "@talos/client/lib/join-requests";
 import { useTranslation } from "react-i18next";
 import { Alert, Share } from "react-native";
 import { useOrg } from "@/providers/org";

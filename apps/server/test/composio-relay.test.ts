@@ -10,14 +10,14 @@ import {
   FAKE_COMPOSIO_SIGNATURE,
   MailAuthError,
   MailError,
-} from "@dougbot/adapters";
-import { type Database, eq, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { COMPOSIO_RELAY_FORWARD_JOB, createLocalKeyWrapper, setRelayInstallationBlocked } from "@dougbot/engine";
+} from "@talos/adapters";
+import { type Database, eq, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
+import { COMPOSIO_RELAY_FORWARD_JOB, createLocalKeyWrapper, setRelayInstallationBlocked } from "@talos/engine";
 import { composioRelayRoutes } from "../src/routes/composio-relay";
 import { createTestServer, type TestServer } from "./harness";
 
-// DougBot's connector relay's HTTP side (docs/adr/doug-0072-connectors-via-dougbot.md): installations register on
+// TALOS's connector relay's HTTP side (docs/adr/doug-0072-connectors-via-talos.md): installations register on
 // their own, every other call needs their credentials, and every refusal reads back as the direct client's error.
 
 let db: Database;

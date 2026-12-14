@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Machine } from "@dougbot/client";
+import type { Machine } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, fakeMachinesOf, NOW, ORG_ID, seedState } from "./fake-api";
 import { hintOf } from "./hint";
@@ -120,7 +120,7 @@ describe("whether agents can use apps on their desktops", () => {
     await page(off);
     expect(card().textContent).toContain("Desligado");
     expect(card().querySelector(".machine-command code")?.textContent).toBe(
-      "dougbot-runner tools enable desktop && dougbot-runner tools enable commands",
+      "talos-runner tools enable desktop && talos-runner tools enable commands",
     );
 
     // Someone else's computer: one ask for both switches, never two buttons that say the same.

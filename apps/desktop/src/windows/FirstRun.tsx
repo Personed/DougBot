@@ -1,6 +1,6 @@
 /**
- * DougBot's welcome window (docs/adr/doug-0154-start-here.md): where this build carries the server, it starts on this
- * computer at once ("Monte seu time de IA": name, email, Start), one's own server and DougBot's own one as quiet lines
+ * TALOS's welcome window (docs/adr/doug-0154-start-here.md): where this build carries the server, it starts on this
+ * computer at once ("Monte seu time de IA": name, email, Start), one's own server and TALOS's own one as quiet lines
  * under it; adding a workspace, or a build without the server, asks where (one's own server, or installing one).
  * Existing servers and connect/pair links stay available; choosing one opens the main window there and closes this
  * window.
@@ -12,9 +12,9 @@ import {
   isLoopback,
   parseConnectLink,
   type ServerCheck,
-} from "@dougbot/client/lib/server";
-import { isEmail } from "@dougbot/client/lib/text";
-import { Avatar, Button, Chip, Field, Icon, Input, OptionList, Switch, useNow } from "@dougbot/ui";
+} from "@talos/client/lib/server";
+import { isEmail } from "@talos/client/lib/text";
+import { Avatar, Button, Chip, Field, Icon, Input, OptionList, Switch, useNow } from "@talos/ui";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "../app";
@@ -67,7 +67,7 @@ export function FirstRun({ start }: { start?: FirstScreen } = {}) {
   const [screen, setScreen] = useState<FirstScreen>(start ?? "choose");
   // Opened by the site's "Add a workspace" (ADR 0154): its first screen says so.
   const [adding, setAdding] = useState(false);
-  // Adding a workspace with DougBot already signed in here: making one is the big button, not signing in.
+  // Adding a workspace with TALOS already signed in here: making one is the big button, not signing in.
   const [cloudSignedIn, setCloudSignedIn] = useState(false);
   const [trail, setTrail] = useState<FirstScreen[]>(start ? ["choose"] : []);
   // `typed`: the sheet confirms an address typed or picked in Connect, so Cancel goes back there with it.
@@ -80,7 +80,7 @@ export function FirstRun({ start }: { start?: FirstScreen } = {}) {
   const [localRead, setLocalRead] = useState(false);
   // Shown again from the start: the first screen is made again, so it reads this computer's state anew.
   const [fresh, setFresh] = useState(0);
-  // The DougBot this computer runs (the app's, or one from the terminal): named as such, never by its address,
+  // The TALOS this computer runs (the app's, or one from the terminal): named as such, never by its address,
   // and its owner page opened directly while it waits for one.
   const [local, setLocal] = useState<LocalServerStatus | null>(null);
   // Connect's address: it stays when a sheet about it is cancelled (the screen comes back new).
@@ -329,12 +329,12 @@ export function FirstRun({ start }: { start?: FirstScreen } = {}) {
 }
 
 /**
- * "Onde fica o seu DougBot?" (ADR 0066 §1, docs/adr/doug-0060-animations.md addendum 2026-12-05): DougBot is launched
+ * "Onde fica o seu TALOS?" (ADR 0066 §1, docs/adr/doug-0060-animations.md addendum 2026-12-05): TALOS is launched
  * self-hosted, so the two ways are one's own server (by its address) and installing one, free: on this computer where
  * the build carries the server (the agents work while the app is open), with the always-on computer's one-command
- * install as the line under the button, or that install alone. DougBot's own server takes invited people only: it is
+ * install as the line under the button, or that install alone. TALOS's own server takes invited people only: it is
  * neither recommended nor a place to make an account, and a quiet line at the foot signs in who has one there. `adding`
- * (the site's "Add a workspace", ADR 0154): its own title, and with DougBot already signed in here that line makes a new
+ * (the site's "Add a workspace", ADR 0154): its own title, and with TALOS already signed in here that line makes a new
  * workspace there instead.
  */
 function Choose({
@@ -374,7 +374,7 @@ function Choose({
         <span className="dk-choose__hero">
           <BrandFace size="xl" />
           {/* The wordmark under the logo, one lockup as the web's opening (not a small label in the corner). */}
-          <span className="dk-choose__brand">DougBot</span>
+          <span className="dk-choose__brand">TALOS</span>
           {/* The chosen place as its drawing alone: the selected row beside it already says its name, so the badge
               under the logo doesn't say it twice (docs/adr/doug-0055-redesign-vidro.md). */}
           <span className="dk-choose__where" key={pick} data-place={pick} data-kind={kind} aria-hidden="true">
@@ -421,7 +421,7 @@ function Choose({
             </button>
           </span>
         )}
-        {/* DougBot's own server, quietly at the foot: sign in there (never sign up), or a new workspace there for who
+        {/* TALOS's own server, quietly at the foot: sign in there (never sign up), or a new workspace there for who
             is signed in already. */}
         <button
           type="button"
@@ -568,7 +568,7 @@ function Connect({
   onBack: () => void;
   /** "Don't have one yet?": the always-on install. */
   onInstall: () => void;
-  /** The DougBot this computer runs or has from the terminal (its owner claim, while it waits for one). */
+  /** The TALOS this computer runs or has from the terminal (its owner claim, while it waits for one). */
   local: LocalServerStatus | null;
   /** Its addresses (`ownAddresses`). */
   own: readonly string[];
@@ -770,7 +770,7 @@ function Connect({
 }
 
 /**
- * DougBot on this computer, inside the app: the owner's name and email (until the owner exists), reach
+ * TALOS on this computer, inside the app: the owner's name and email (until the owner exists), reach
  * through Tailscale (off), usage statistics (on; as they were, for one that ran here before), then Start, and the
  * steps as the app runs them, each problem on its own step. One installed from the terminal already runs here:
  * Use it (its owner page while it waits for one); installed but not running: it starts there. The app runs it
@@ -813,6 +813,14 @@ function RunHere({
   const [settleProblem, setSettleProblem] = useState<"held" | "failed" | null>(null);
   // Reach ended with a warning: the window stays until the person read it (the main window is already open).
   const warned = useRef(false);
+  const live = useRef(false);
+  const readSeq = useRef(0);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
 
   const mounted = useRef(true);
   useEffect(() => {
@@ -823,10 +831,12 @@ function RunHere({
   }, []);
 
   const read = useCallback(() => {
+    const seq = ++readSeq.current;
+    const still = () => live.current && seq === readSeq.current;
     void host
       .localServer()
       .then((s) => {
-        if (!mounted.current) return;
+        if (!still()) return;
         setStatus(s);
         if (s.systemName) setName((n) => n || (s.systemName ?? ""));
         // One that ran here before starts again as it was.
@@ -837,10 +847,10 @@ function RunHere({
     void host
       .checkServer("http://127.0.0.1:3000")
       .then((c) => {
-        if (mounted.current) setAnswering(c.ok ? c.server : null);
+        if (still()) setAnswering(c.ok ? c.server : null);
       })
       .catch(() => {
-        if (mounted.current) setAnswering(null);
+        if (still()) setAnswering(null);
       });
   }, [host]);
   useEffect(read, [read]);
@@ -914,7 +924,7 @@ function RunHere({
       setSettleProblem(null);
       try {
         await host.settleOtherBuild(choice);
-        // Kept on the first screen: it reads this computer again (DougBot stopped here), the way in stays.
+        // Kept on the first screen: it reads this computer again (TALOS stopped here), the way in stays.
         if (choice === "keep" && !first) onBack();
         else read();
       } catch (e) {
@@ -1083,7 +1093,7 @@ function RunHere({
         <div className="dk-choose__sky" aria-hidden="true">
           <span className="dk-choose__hero">
             <BrandFace size="xl" />
-            <span className="dk-choose__brand">DougBot</span>
+            <span className="dk-choose__brand">TALOS</span>
             <span className="dk-choose__where" data-place="install" data-kind={host.platform}>
               <Icon name={placeIcon("install", true, host.platform)} size={18} />
             </span>
@@ -1126,7 +1136,7 @@ function RunHere({
           {usageRow}
         </div>
         <p className="dk-fr__rest">
-          <Avatar kind="agent" name="DougBot" appearance={{ color: "sky" }} size="md" framed={false} state="sleeping" />
+          <Avatar kind="agent" name="TALOS" appearance={{ color: "sky" }} size="md" framed={false} state="sleeping" />
           <span>{t("desktop.here.rest")}</span>
         </p>
         <div className="dk-fr__end">
@@ -1315,7 +1325,7 @@ function HereSetup({
 }
 
 /**
- * L: a server in large type, asked about before anything changes. The DougBot this computer runs reads as such
+ * L: a server in large type, asked about before anything changes. The TALOS this computer runs reads as such
  * (at its local or its Tailscale address alike), never as an address; one on a Tailscale network says what that means.
  */
 function LinkSheet({

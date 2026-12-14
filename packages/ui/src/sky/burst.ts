@@ -10,7 +10,7 @@ import { prefersReducedMotion } from "./engine";
 /** The identity's spark colors, read from the page's tokens (lime twice as often, silver, white). */
 export function sparkTones(): string[] {
   const css = typeof document !== "undefined" ? getComputedStyle(document.documentElement) : null;
-  const lime = css?.getPropertyValue("--db-verde-acento").trim() || "#c6f432";
+  const lime = css?.getPropertyValue("--db-verde-acento").trim() || "#f59e0b";
   const silver = css?.getPropertyValue("--db-texto-3").trim() || "#a3a39e";
   return [lime, lime, silver, "#ffffff"];
 }

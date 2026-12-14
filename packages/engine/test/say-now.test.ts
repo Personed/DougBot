@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type RealtimeEvent } from "@dougbot/adapters";
-import { asc, eq, schema } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
+import { MACHINE_PROTOCOL_VERSION, type RealtimeEvent } from "@talos/adapters";
+import { asc, eq, schema } from "@talos/db";
+import { type ModelRequest, systemText } from "@talos/providers";
 import {
   AGENT_CONDUCT_POLICY,
   type AgentRun,
@@ -495,7 +495,7 @@ describe("the tool", () => {
     expect(line.threadId).toBeNull();
     expect(result.data).toEqual({ saidNow: { text: LINE, messageId: line.id, main: true } });
     expect(await runById(run.id)).toMatchObject({ replyInThread: false, threadRootId: run.triggerMessageId });
-    // DougBot keeps one say_now line per run: a second call explains it already told them.
+    // TALOS keeps one say_now line per run: a second call explains it already told them.
     expect(await sayNow(run, "Já estou nos números.")).toMatchObject({
       content: expect.stringContaining("Already told them"),
     });

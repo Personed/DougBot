@@ -1,5 +1,5 @@
 /**
- * The screen harness's empty answers (harness/README.md): every route `@dougbot/client` calls, read from its own code
+ * The screen harness's empty answers (harness/README.md): every route `@talos/client` calls, read from its own code
  * (packages/client/src/api/http-client.ts), with an answer of the right shape and nothing in it: a list for a list, a
  * zero for a count, an object with its lists empty. The fixtures (`fixtures.ts`) fill the routes the screens being
  * looked at read; everything else draws as an empty workspace would, never as an error.

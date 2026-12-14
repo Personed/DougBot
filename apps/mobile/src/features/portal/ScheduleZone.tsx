@@ -1,5 +1,5 @@
-import { PORTAL_SCHEDULE_ZONES, PORTAL_ZONE, portalSendDate, portalWhen, zoneWall } from "@dougbot/client/lib/portal";
-import { browserTimezone, isTimeZone, timezoneName } from "@dougbot/client/lib/routines";
+import { PORTAL_SCHEDULE_ZONES, PORTAL_ZONE, portalSendDate, portalWhen, zoneWall } from "@talos/client/lib/portal";
+import { browserTimezone, isTimeZone, timezoneName } from "@talos/client/lib/routines";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

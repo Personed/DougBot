@@ -1,6 +1,6 @@
-import type { PortalAgentWork, PortalClientSummary, PortalColumn, PortalPipelineEntry } from "@dougbot/client";
-import { useChannels, usePortalPipeline, usePortalTasks } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+import type { PortalAgentWork, PortalClientSummary, PortalColumn, PortalPipelineEntry } from "@talos/client";
+import { useChannels, usePortalPipeline, usePortalTasks } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
 import {
   filterPipeline,
   PORTAL_FOCI,
@@ -18,7 +18,7 @@ import {
   portalTaskWork,
   portalWhen,
   sortPipelineByProduction,
-} from "@dougbot/client/lib/portal";
+} from "@talos/client/lib/portal";
 import {
   AvatarStack,
   Button,
@@ -30,7 +30,7 @@ import {
   type IconName,
   type LineFact,
   Select,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import type { CSSProperties } from "react";

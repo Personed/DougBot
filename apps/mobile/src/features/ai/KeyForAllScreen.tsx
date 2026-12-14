@@ -1,9 +1,9 @@
-import type { AgentSetup } from "@dougbot/client";
-import { keys, useAiAccounts, useApi, useSetupPreview } from "@dougbot/client";
-import { setupOutcome, takers } from "@dougbot/client/lib/agent-setup";
-import { type KeyModel, keyModelFirst, keyModelGroups } from "@dougbot/client/lib/brain-picker";
-import { planOf } from "@dougbot/client/lib/plans";
-import { providerLabel } from "@dougbot/client/lib/providers";
+import type { AgentSetup } from "@talos/client";
+import { keys, useAiAccounts, useApi, useSetupPreview } from "@talos/client";
+import { setupOutcome, takers } from "@talos/client/lib/agent-setup";
+import { type KeyModel, keyModelFirst, keyModelGroups } from "@talos/client/lib/brain-picker";
+import { planOf } from "@talos/client/lib/plans";
+import { providerLabel } from "@talos/client/lib/providers";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

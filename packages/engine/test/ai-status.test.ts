@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { envPlatformCredentials, noPlatformCredentials, ROUTE_PROTOCOL } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { envPlatformCredentials, noPlatformCredentials, ROUTE_PROTOCOL } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   type AiRouting,
   agentAiState,

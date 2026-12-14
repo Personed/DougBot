@@ -1,7 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import type { ControlBrowser, ControlJob, ControlStatus } from "@dougbot/adapters/runner-control";
+import type { ControlBrowser, ControlJob, ControlStatus } from "@talos/adapters/runner-control";
 import {
   BROWSER_BUSY_MS,
   DONE_MIN_MS,

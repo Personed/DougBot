@@ -1,4 +1,4 @@
-import { and, type Database, desc, eq, gt, isNull, ne, or, schema, sql } from "@dougbot/db";
+import { and, type Database, desc, eq, gt, isNull, ne, or, schema, sql } from "@talos/db";
 import { cutText } from "./format";
 import { tunedBar } from "./jev-tuning";
 import type { Judge } from "./judge";

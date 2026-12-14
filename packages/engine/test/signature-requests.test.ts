@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { writeDocument } from "@dougbot/live";
-import type { ModelRequest } from "@dougbot/providers";
+import { eq, schema } from "/db";
+import { writeDocument } from "/live";
+import type { ModelRequest } from "/providers";
 import {
   createFileArtifact,
   createSignatureToolSource,

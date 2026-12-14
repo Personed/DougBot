@@ -5,7 +5,7 @@ workspace and an account), ADR 0060 (telemetry) and ADR 0100 (voice messages).
 
 ## Context
 
-DougBot is deployed as a service for each customer company, on a server of its own, and the company that runs it is
+TALOS is deployed as a service for each customer company, on a server of its own, and the company that runs it is
 the one that answers for the data. Up to here the app served the upstream project's Cloud documents (`/terms`,
 `/privacy`, in `packages/i18n/src/legal`), written for a company that is not the one deploying: its controller, its
 sub-processors, its governing law. Every installation needs its own Terms of Use and Privacy Policy, in Portuguese
@@ -48,7 +48,7 @@ installation, not committed to a public repository.
 - A new optional service that processes personal data must be added to Annex II of both Privacy Policies by whoever
   ships it.
 - The upstream project's `packages/i18n/src/legal` stays in the tree (its tests and the docs copy unchanged), but the
-  DougBot app no longer serves it: `/terms`, `/privacy`, `/termos` and `/privacidade` are this instance's documents.
+  TALOS app no longer serves it: `/terms`, `/privacy`, `/termos` and `/privacidade` are this instance's documents.
 - The `[a preencher]` pages are a draft on purpose: an installation that never fills `LEGAL_*` keeps publishing a
   document visibly waiting for legal review, which is safer than one that silently names no one.
 
@@ -76,7 +76,7 @@ The first draft promised more than the code did and changed servers already runn
 5. **Nothing changes for a server already running.** `TERMS_URL` and `PRIVACY_URL` are `https` addresses again and
    default to `/termos` and `/privacidade` only on a server that sets `LEGAL_COMPANY_NAME`; with neither the sign-in
    screen links nothing, as before. `/terms` and `/privacy` keep their guard (`legalPage`): Cloud documents on
-   agentes.chat, a redirect to an address of the server's own elsewhere, DougBot's documents only at the default
+   agentes.chat, a redirect to an address of the server's own elsewhere, TALOS's documents only at the default
    `/termos` and `/privacidade`, otherwise "no page", as before.
 6. **Draft banner** only with `LEGAL_DRAFT` (default true) or while a company field the documents need is unset.
 7. **A company's own words are neutered** (no backtick, line break or table edge) and shown in a code span, and the
@@ -86,15 +86,15 @@ The first draft promised more than the code did and changed servers already runn
 9. The language switch moves between `/termos` and `/terms` (and the policy's pair), `lang` follows the document, and
    the page shows a skeleton until the details arrive.
 
-## Addendum 2026-12-03: dougbot.app serves DougBot's own documents, as a shared hosted service
+## Addendum 2026-12-03: talos.app serves TALOS's own documents, as a shared hosted service
 
 The first decision (§4 and addendum item 5) left agentes.chat Cloud's documents on `/terms` and `/privacy` wherever the
-server says it is `cloud`, and dougbot.app is one of those hosts (`isAgentesCloud`). So the public service launched
+server says it is `cloud`, and talos.app is one of those hosts (`isAgentesCloud`). So the public service launched
 with another company's contract, its controller and its governing law. What changes:
 
 1. **No server serves another project's contract.** `legalPage` (`apps/web/src/app/guards.ts`) no longer has a `cloud`
-   answer. On DougBot's own servers (`instance.cloud`) `/terms` and `/privacy` (English) and `/termos` and
-   `/privacidade` (Portuguese) are DougBot's documents (`LegalPage`), each with a language switch that moves between
+   answer. On TALOS's own servers (`instance.cloud`) `/terms` and `/privacy` (English) and `/termos` and
+   `/privacidade` (Portuguese) are TALOS's documents (`LegalPage`), each with a language switch that moves between
    the pair; a `TERMS_URL` or `PRIVACY_URL` on another host still redirects there. `CloudLegalPage` is gone (the
    remaining "no page" view is `NoLegalPage`); `packages/i18n/src/legal` stays in the tree for its own tests but nothing
    serves it. The attribution "Based on agentes.chat by Codari Global, LLC" is untouched: the About screens, the
@@ -112,10 +112,10 @@ with another company's contract, its controller and its governing law. What chan
    servers, kept apart by workspace (`org_id` on every tenant table); the web, Mac, Windows, Linux, iPhone, Android and
    browser extension; beta with no price or quota promised beyond what the Service shows, and paid plans shown before
    acceptance; reports and moderation (section 5, kept as the acceptable-use section the apps cite when a workspace or
-   account is held, with `legal@dougbot.app` on DougBot's own servers); 18 or older; AI output can be wrong; account and
+   account is held, with `legal@talos.app` on TALOS's own servers); 18 or older; AI output can be wrong; account and
    workspace deletion after the 7-day window; and in the Privacy Policy the GDPR and UK GDPR bases, transfers and rights,
    the California rights, and the Data Processing Addendum as part of the Terms without a separate signature. The phone
-   push relay is DougBot's own (`dougbot.app`), not another project's. The placeholders, the `LEGAL_*` settings and the
+   push relay is TALOS's own (`talos.app`), not another project's. The placeholders, the `LEGAL_*` settings and the
    draft notice are unchanged, and a server that sets only `LEGAL_COMPANY_NAME` still gets whole pages, with the missing
    fields reading `[a preencher]` / `[to be filled]` and the draft notice on.
 5. **Nothing else about self-hosting changes**: the defaults for a server that names its company are still `/termos` and

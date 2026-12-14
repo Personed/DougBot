@@ -7,7 +7,7 @@ import {
   useWifiIphones,
   useXcodeFix,
   type XcodeFix,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   ANDROID_SLOW_MS,
   ANDROID_TICKABLE,
@@ -44,10 +44,10 @@ import {
   type XcodeFixStage,
   xcodeBlockedOf,
   xcodeFixStage,
-} from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { computerKind } from "@dougbot/client/lib/machines";
-import { DOWNLOAD_URL } from "@dougbot/i18n/docs";
+} from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
+import { computerKind } from "@talos/client/lib/machines";
+import { DOWNLOAD_URL } from "@talos/i18n/docs";
 import {
   Button,
   Card,
@@ -65,7 +65,7 @@ import {
   Select,
   SettingsPath,
   useNow,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CommandBlock } from "@/components/machine-bits";

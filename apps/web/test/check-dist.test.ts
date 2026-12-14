@@ -56,6 +56,24 @@ describe("checkWebDist", () => {
     expect(checkWebDist(dir)).toEqual([]);
   });
 
+  test("passes Vertra's asset-burst guard with no route table or transitive asset preloads", () => {
+    const files = validDistFiles();
+    files["index.html"] = (files["index.html"] ?? "").replace('"files":["/assets/route-chat.js"]', '"files":[]');
+    files["assets/lazy-1.js"] = "const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=[])))=>i.map(i=>d[i]);";
+    expect(checkWebDist(makeDist(files), { vertra: true })).toEqual([]);
+  });
+
+  test("fails Vertra's asset-burst guard on route preloads or transitive asset preloads", () => {
+    const files = validDistFiles();
+    files["assets/lazy-1.js"] =
+      'const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/shared-1.js","assets/app-critical-1.css"])))=>i.map(i=>d[i]);';
+    files["assets/shared-1.js"] = "export const shared=1;";
+    expect(checkWebDist(makeDist(files), { vertra: true })).toEqual([
+      "index.html's ROUTE_FILES is not empty in the Vertra build.",
+      "assets/lazy-1.js preloads 2 transitive asset dependencies in the Vertra build.",
+    ]);
+  });
+
   test("fails when index.html has no entry script or stylesheet", () => {
     const files = validDistFiles();
     files["index.html"] = '<!doctype html><html><head></head><body><div id="root"></div></body></html>';

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import type { MarketplacePartHashes } from "./marketplace-stamp";
@@ -11,7 +11,7 @@ export * from "./marketplace-stamp";
 
 /**
  * Marketplace of Bots and Skills (docs/adr/doug-0114-marketplace-bots-skills.md): workspace and instance listings and
- * their install records. Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), outside the numbered migrations.
+ * their install records. Created by the SQLite baseline (`packages/db/src/client.ts`), outside the numbered migrations.
  */
 
 export interface MarketplaceKnowledgeItem {

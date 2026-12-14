@@ -1,9 +1,9 @@
-import type { Agent, AiAccounts, Credential, OrgPlanUsage, PlanUsage } from "@dougbot/client";
-import { groupPlans } from "@dougbot/client/lib/ai-accounts";
-import { accountName, accountOwner, connectedPlanLines, groupUsageAccounts } from "@dougbot/client/lib/plan-usage";
-import { modelLimitOf, planOf } from "@dougbot/client/lib/plans";
-import { providerLabel } from "@dougbot/client/lib/providers";
-import { modelQuota, type PlanLevel, planState, planWindows } from "@dougbot/ui/plan-state";
+import type { Agent, AiAccounts, Credential, OrgPlanUsage, PlanUsage } from "/client";
+import { groupPlans } from "/client/lib/ai-accounts";
+import { accountName, accountOwner, connectedPlanLines, groupUsageAccounts } from "/client/lib/plan-usage";
+import { modelLimitOf, planOf } from "/client/lib/plans";
+import { providerLabel } from "/client/lib/providers";
+import { modelQuota, type PlanLevel, planState, planWindows } from "/ui/plan-state";
 import type { TFunction } from "i18next";
 
 export const START_RING_PLACES = 5;

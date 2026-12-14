@@ -5,8 +5,8 @@ import {
   outboundUrlProblem,
   urlCopiesPrivateText,
   urlsIn,
-} from "@dougbot/adapters";
-import { and, desc, eq, gt, inArray, isNull, not, or, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, desc, eq, gt, inArray, isNull, not, or, schema, sql } from "@talos/db";
 import { PLACE_SEARCH_TOOL } from "./places";
 import type { ToolContext, ToolOutput } from "./tools/types";
 import { IMAGE_SEARCH_TOOL, WEB_CRAWL_TOOL, WEB_FETCH_TOOL, WEB_MAP_TOOL, WEB_SEARCH_TOOL } from "./web-tools";
@@ -72,7 +72,12 @@ function cachedReads(runId: string): RunReads {
  */
 function browserPage(tool: string, data: unknown): string | null {
   const d = data as { url?: unknown; code?: unknown } | null | undefined;
-  if (!tool.startsWith("browser_") || typeof d?.url !== "string" || d.code !== undefined) return null;
+  if (
+    (!tool.startsWith("browser_") && tool !== "take_screenshot") ||
+    typeof d?.url !== "string" ||
+    d.code !== undefined
+  )
+    return null;
   return normalizeUrl(d.url);
 }
 
@@ -115,7 +120,7 @@ const stringsIn = (value: unknown): string[] =>
 
 /** A browser tool's input as `written`: its text, and what its addresses carry decoded, as an address is compared. */
 function addWritten(reads: RunReads, tool: string, input: unknown) {
-  if (!tool.startsWith("browser_")) return;
+  if (!tool.startsWith("browser_") && tool !== "take_screenshot") return;
   for (const text of stringsIn(input)) {
     reads.written.push(text, ...urlsIn(text).map((u) => [...new URL(u).searchParams.values()].join(" ")));
   }

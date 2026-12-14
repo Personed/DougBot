@@ -62,15 +62,15 @@ export function isSignInUrl(url: string): boolean {
 }
 
 /** The app's own builds ("Download version …" in Updates), whichever server it opens: served by this fork's own site. */
-export const isAppDownload = (url: string): boolean => url.startsWith("https://dougbot.app/api/desktop/download/");
+export const isAppDownload = (url: string): boolean => url.startsWith("https://talos.app/api/desktop/download/");
 
 /**
- * The help pages on the docs site ("Which one to choose?", "How folders work"), whichever server it opens: DougBot's
- * own `https://dougbot.app/docs/<page>`, or the older address with a language folder (`/pt/docs/<page>`).
+ * The help pages on the docs site ("Which one to choose?", "How folders work"), whichever server it opens: TALOS's
+ * own `https://talos.app/docs/<page>`, or the older address with a language folder (`/pt/docs/<page>`).
  */
 export function isHelpPage(url: string): boolean {
-  const rest = url.startsWith("https://dougbot.app/")
-    ? url.slice("https://dougbot.app/".length)
+  const rest = url.startsWith("https://talos.app/")
+    ? url.slice("https://talos.app/".length)
     : url.startsWith("https://agentes.chat/")
       ? url.slice("https://agentes.chat/".length)
       : null;
@@ -94,7 +94,7 @@ export function isSourceArchive(url: string, knownServers: readonly string[] = s
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
   if (!parsed.pathname.startsWith("/source/")) return false;
-  return parsed.origin === "https://dougbot.app" || knownServers.includes(parsed.origin);
+  return parsed.origin === "https://talos.app" || knownServers.includes(parsed.origin);
 }
 
 /** Static legal and attribution links in Preferences › Updates › About: always opened in the browser. */
@@ -103,7 +103,7 @@ export function isAboutUrl(url: string): boolean {
     url === "https://www.gnu.org/licenses/agpl-3.0.html" ||
     url === "https://agentes.chat" ||
     url === "https://agentes.chat/" ||
-    url === "https://github.com/DougBotAPP/dougbot"
+    url === "https://github.com/TALOSAPP/talos"
   );
 }
 
@@ -136,7 +136,7 @@ export function appInfo(readSystem: () => string | null = prepare.systemVersion)
     os: osName(),
     arch: archName(),
     system,
-    details: hooks.details() ?? `DougBot ${appVersion()} · ${osName()} ${archName()}`,
+    details: hooks.details() ?? `TALOS ${appVersion()} · ${osName()} ${archName()}`,
   };
 }
 

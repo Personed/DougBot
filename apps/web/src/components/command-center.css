@@ -1,0 +1,62 @@
+/* TALOS Command Center: the product's six operating sections in one compact grid. */
+.command-center {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.command-center__item {
+  display: flex;
+  min-width: 0;
+  min-height: 56px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, var(--line));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface, var(--pane)) 82%, transparent);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    border-color 0.12s,
+    color 0.12s,
+    background 0.12s;
+}
+.command-center__item:hover {
+  border-color: var(--primary);
+  color: var(--foreground, var(--ink));
+}
+.command-center__item--active {
+  border-color: color-mix(in srgb, var(--primary) 72%, var(--border, var(--line)));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--primary) 13%, transparent), transparent),
+    var(--surface, var(--pane));
+  color: var(--primary-hover, var(--primary));
+}
+.command-center__item small {
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .command-center {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .command-center {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { LiveRef } from "@dougbot/client";
-import type { DocBlock } from "@dougbot/live/document";
+import type { LiveRef } from "@talos/client";
+import type { DocBlock } from "@talos/live/document";
 import { appLinkFromUrl } from "../../src/features/links/app-links";
 import { fileHref, hrefForPush, hrefFromUrl, notificationHref } from "../../src/features/links/logic";
 import {

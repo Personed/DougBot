@@ -1,4 +1,4 @@
-import { safeRedirect } from "@dougbot/client/lib/guards";
+import { safeRedirect } from "@talos/client/lib/guards";
 import { createFileRoute } from "@tanstack/react-router";
 import { DesktopHandoverPage } from "@/pages/DesktopHandoverPage";
 

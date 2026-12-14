@@ -1,6 +1,6 @@
-import { type CatchUpClosed, keys, type Message, useApi, useUsageQueue } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { clockAt } from "@dougbot/client/lib/format";
+import { type CatchUpClosed, keys, type Message, useApi, useUsageQueue } from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { clockAt } from "@talos/client/lib/format";
 import {
   answerAnywayOpen,
   mayAnswerAnyway,
@@ -11,7 +11,7 @@ import {
   usagePauseText,
   usageWaitFix,
   usageWaitOf,
-} from "@dougbot/client/lib/usage-pause";
+} from "@talos/client/lib/usage-pause";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

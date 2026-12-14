@@ -1,5 +1,5 @@
-import { type ZimMedia, ZimMediaError } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, isNull, lt, rowsOf, schema, sql } from "@dougbot/db";
+import { type ZimMedia, ZimMediaError } from "@talos/adapters";
+import { and, type Database, type Executor, eq, isNull, lt, rowsOf, schema, sql } from "@talos/db";
 import type { WalletServiceId } from "./services";
 
 const { walletCharges, walletRelayHolds } = schema;

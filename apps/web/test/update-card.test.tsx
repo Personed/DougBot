@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -86,7 +86,7 @@ describe("what came since this tab's commit", () => {
   test("the page's commit comes from index.html's meta", () => {
     expect(loadedCommit()).toBeNull();
     const meta = document.createElement("meta");
-    meta.name = "dougbot-commit";
+    meta.name = "talos-commit";
     meta.content = "dafc4a6b";
     document.head.append(meta);
     expect(loadedCommit()).toBe("dafc4a6b");

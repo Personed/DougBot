@@ -6,10 +6,10 @@ import {
   type VideoReview,
   type VideoReviewNote,
   type VideoReviewSummary,
-} from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, EmptyState, Icon, PageHeader, Spinner, Textarea } from "@dougbot/ui";
+} from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Button, EmptyState, Icon, PageHeader, Spinner, Textarea } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

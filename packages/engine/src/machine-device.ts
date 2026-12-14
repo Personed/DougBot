@@ -1,6 +1,6 @@
 import { randomBytes, randomInt } from "node:crypto";
-import { type MachineOs, MIN_RUNNER_PROTOCOL, type PubSub } from "@dougbot/adapters";
-import { and, count, type Database, eq, gt, inArray, isNull, schema } from "@dougbot/db";
+import { type MachineOs, MIN_RUNNER_PROTOCOL, type PubSub } from "@talos/adapters";
+import { and, count, type Database, eq, gt, inArray, isNull, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { caches } from "./cache";

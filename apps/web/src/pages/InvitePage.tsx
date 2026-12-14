@@ -1,9 +1,9 @@
-import type { AskToJoinResult, InvitationPreview } from "@dougbot/client";
-import { ApiError, invitationQuery, invitationStateQuery, keys, useAuthConfig, useMe } from "@dougbot/client";
-import { authErrorText, errorCode, errorText, invitedErrorText, knownErrorText } from "@dougbot/client/lib/errors";
-import { formatShortDate, joinNames } from "@dougbot/client/lib/format";
-import { INVITATION_MAIL_PARAM, signInPath } from "@dougbot/client/lib/guards";
-import { type HumanAction, type HumanCheck, withHumanCheck } from "@dougbot/client/lib/human-check";
+import type { AskToJoinResult, InvitationPreview } from "@talos/client";
+import { ApiError, invitationQuery, invitationStateQuery, keys, useAuthConfig, useMe } from "@talos/client";
+import { authErrorText, errorCode, errorText, invitedErrorText, knownErrorText } from "@talos/client/lib/errors";
+import { formatShortDate, joinNames } from "@talos/client/lib/format";
+import { INVITATION_MAIL_PARAM, signInPath } from "@talos/client/lib/guards";
+import { type HumanAction, type HumanCheck, withHumanCheck } from "@talos/client/lib/human-check";
 import {
   ANSWER_POLL_MS,
   askView,
@@ -12,9 +12,9 @@ import {
   JOIN_NOTE_MAX,
   sendsEmail,
   typedCode,
-} from "@dougbot/client/lib/join-requests";
-import { legalLinkFor } from "@dougbot/client/lib/legal-links";
-import { phoneOf } from "@dougbot/client/lib/machines";
+} from "@talos/client/lib/join-requests";
+import { legalLinkFor } from "@talos/client/lib/legal-links";
+import { phoneOf } from "@talos/client/lib/machines";
 import {
   emailTypoFix,
   isEmail,
@@ -22,20 +22,9 @@ import {
   nameIsPassword,
   passwordState,
   webmailOf,
-} from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
-import {
-  Button,
-  cx,
-  type Expression,
-  Field,
-  Icon,
-  Input,
-  Locked,
-  overLimit,
-  PixelSpinner,
-  Textarea,
-} from "@dougbot/ui";
+} from "@talos/client/lib/text";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, cx, type Expression, Field, Icon, Input, Locked, overLimit, PixelSpinner, Textarea } from "@talos/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type KeyboardEvent, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
@@ -51,6 +40,7 @@ import { rememberSignIn, SocialButtons, useSocialProviders } from "@/components/
 import { useNow } from "@/hooks/useNow";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { TYPED_VALUES } from "@/i18n";
+import { copyText } from "@/lib/context-menu";
 import { inDesktopApp } from "@/lib/desktop";
 import { useHumanCheck } from "@/lib/human-check";
 import { lookOf } from "@/lib/look";
@@ -194,7 +184,7 @@ function InviteScreen({
 /** The host: the workspace's first agent, as it looks there; the product's own face when it has none. */
 function Host({ agent, expression, busy }: { agent?: Agentish | null; expression?: Expression; busy?: boolean }) {
   const state = busy ? "writing" : undefined;
-  if (!agent) return <AgentAvatar name="DougBot" size="lg" expression={expression} state={state} />;
+  if (!agent) return <AgentAvatar name="TALOS" size="lg" expression={expression} state={state} />;
   return <AgentAvatar name={agent.name} appearance={lookOf(agent)} size="lg" expression={expression} state={state} />;
 }
 
@@ -880,6 +870,28 @@ function EmailInvitation({
 }
 
 /** Closed (a link turned off or run out, a paused or deleting workspace): only that, and whom to ask (ADR 0068). */
+function InviteRecovery({ copy = true }: { copy?: boolean }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      {copy && (
+        <Button size="lg" block onClick={() => void copyText(t("ux.inviteRequest"), () => setCopied(true))}>
+          {t("ux.inviteCopy")}
+        </Button>
+      )}
+      {copied && (
+        <p role="status" className="auth__fine">
+          {t("ux.inviteCopied")}
+        </p>
+      )}
+      <Button asChild variant="link" size="lg" block>
+        <Link to="/login">{t("ux.inviteBack")}</Link>
+      </Button>
+    </>
+  );
+}
+
 function ClosedInvitation({ preview }: { preview: InvitationPreview }) {
   const { t } = useTranslation();
   return (
@@ -889,7 +901,9 @@ function ClosedInvitation({ preview }: { preview: InvitationPreview }) {
       title={t("invite.ask.closedTitle")}
       lead={t("invite.ask.closedText")}
       step="closed"
-    />
+    >
+      <InviteRecovery />
+    </InviteScreen>
   );
 }
 
@@ -904,7 +918,9 @@ function FullLink({ preview }: { preview: InvitationPreview }) {
       title={t("invite.ask.fullTitle")}
       lead={by ? t("invite.ask.fullLead", { name: by }) : t("invite.ask.fullLeadNoName")}
       step="link-full"
-    />
+    >
+      <InviteRecovery />
+    </InviteScreen>
   );
 }
 
@@ -942,7 +958,12 @@ function GoneInvitation({ token }: { token: string }) {
   if (state.isPending) return <Loading />;
   if (state.isError) return <LoadFailed retrying={state.isFetching} retry={() => void state.refetch()} />;
   const dead = state.data;
-  if (!dead) return <InviteScreen title={t("invite.goneTitle")} lead={t("invite.goneLead")} step="gone" />;
+  if (!dead)
+    return (
+      <InviteScreen title={t("invite.goneTitle")} lead={t("invite.goneLead")} step="gone">
+        <InviteRecovery />
+      </InviteScreen>
+    );
   const date = formatShortDate(i18n.language, dead.at);
 
   if (dead.state === "accepted") {
@@ -1012,6 +1033,7 @@ function GoneInvitation({ token }: { token: string }) {
           {asked && <p className="auth__fine">{t("invite.expiredComes")}</p>}
         </>
       )}
+      <InviteRecovery copy={!emails || error !== null} />
     </InviteScreen>
   );
 }

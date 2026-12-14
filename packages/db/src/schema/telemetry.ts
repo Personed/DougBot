@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, integer, jsonb, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import type { MachineLoadRecord } from "./machines";
 
 /**
@@ -32,7 +32,7 @@ export const instanceTelemetry = pgTable(
 );
 
 /**
- * The newest DougBot server, as this installation last heard it from DougBot's site (docs/adr/doug-0071-outdated-server-notice.md):
+ * The newest TALOS server, as this installation last heard it from TALOS's site (docs/adr/doug-0071-outdated-server-notice.md):
  * one row, written by the daily check and read by `GET /me` for owners and administrators. Not a tenant's, so no
  * `org_id`.
  */

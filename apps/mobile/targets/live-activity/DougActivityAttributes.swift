@@ -90,7 +90,7 @@ public struct DougActivityAttributes: ActivityAttributes {
     }
   }
 
-  /// The product's name ("DougBot", or a client's own) and the workspace's, on the card's top line.
+  /// The product's name ("TALOS", or a client's own) and the workspace's, on the card's top line.
   public var brand: String
   public var orgName: String
   public var orgId: String

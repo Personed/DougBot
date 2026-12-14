@@ -7,7 +7,7 @@ import type { DriverFailureCode, MeetingPlatformDriver } from "./types";
  * Validated against live `teams.live.com/light-meetings/launch`:
  * - Handles COOP/COEP renderer swaps transparently via `BrowserHandle`.
  * - Waits up to 90 s for Fluent UI pre-join hydration (`data-tid="prejoin-display-name-input"`).
- * - Sends display name without parentheses (`DougBot Notes`), toggles mic off, and turns the virtual logo camera on
+ * - Sends display name without parentheses (`TALOS Notes`), toggles mic off, and turns the virtual logo camera on
  *   when enabled (Teams often starts the pre-join video toggle off; docs/adr/doug-0127-meetings-hub.md).
  * - Uses Send button (never Enter) and no `@` in notice text so Teams mention picker never hijacks input.
  */
@@ -105,7 +105,7 @@ export const microsoftTeamsDriver: MeetingPlatformDriver = {
     }
     if (!ready) return { ok: false, reason: "platform_changed" };
 
-    // Mic always off; the camera on with the static DougBot logo when enabled (clicked on if it starts off), else off.
+    // Mic always off; the camera on with the static TALOS logo when enabled (clicked on if it starts off), else off.
     await browser.eval(teamsPreJoinTogglesScript(input.useLogoCamera));
 
     const clickedJoin = await browser.eval<boolean>(`(async () => {

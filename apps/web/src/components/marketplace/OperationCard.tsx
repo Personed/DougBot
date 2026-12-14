@@ -1,5 +1,5 @@
-import type { MarketplaceOperationView } from "@dougbot/client";
-import { Button, Card, Chip } from "@dougbot/ui";
+import type { MarketplaceOperationView } from "@talos/client";
+import { Button, Card, Chip } from "@talos/ui";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { Tags } from "./parts";
 import { categoryName, useMarketplaceWords } from "./words";
@@ -45,7 +45,7 @@ export function OperationCard({
       </p>
       <Tags tags={operation.tags} />
       <div className="mp-card__acts ac-acts">
-        <Button variant="primary" size="sm" aria-label={w.operation.installNamed(operation.name)} onClick={onInstall}>
+        <Button size="sm" aria-label={w.operation.installNamed(operation.name)} onClick={onInstall}>
           {canInstall ? w.operation.install : w.details}
         </Button>
       </div>

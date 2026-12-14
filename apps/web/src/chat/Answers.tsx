@@ -1,6 +1,6 @@
-import { answerPictureUrl, mapTileUrl, mayHavePicture } from "@dougbot/client/lib/answers";
-import { AnswerBlock, type AnswerViews } from "@dougbot/ui";
-import type { AnswerCard, AnswerDirective } from "@dougbot/ui/answer/cards";
+import { answerPictureUrl, mapTileUrl, mayHavePicture } from "@talos/client/lib/answers";
+import { AnswerBlock, type AnswerViews } from "@talos/ui";
+import type { AnswerCard, AnswerDirective } from "@talos/ui/answer/cards";
 import { type ReactNode, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrgIfAny } from "@/components/org-context";

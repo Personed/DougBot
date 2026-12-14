@@ -1,5 +1,5 @@
-import type { MarketplaceSkillView } from "@dougbot/client";
-import { Button, Card, Chip, Icon } from "@dougbot/ui";
+import type { MarketplaceSkillView } from "@talos/client";
+import { Button, Card, Chip, Icon } from "@talos/ui";
 import { SourceChip, Tags } from "./parts";
 import { categoryName, useMarketplaceWords } from "./words";
 
@@ -50,7 +50,7 @@ export function SkillCard({
       )}
       <Tags tags={skill.tags} />
       <div className="mp-card__acts ac-acts">
-        <Button variant="primary" size="sm" aria-label={w.sendNamed(send, skill.name)} onClick={onSend}>
+        <Button size="sm" aria-label={w.sendNamed(send, skill.name)} onClick={onSend}>
           {send}
         </Button>
         <Button size="sm" aria-label={w.detailsNamed(skill.name)} onClick={onDetails}>

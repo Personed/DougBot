@@ -1,5 +1,5 @@
-import type { Channel, DirectMessage, Machine, QueueWhere } from "@dougbot/client";
-import type { QueuePlace } from "@dougbot/client/lib/computer-queue";
+import type { Channel, DirectMessage, Machine, QueueWhere } from "@talos/client";
+import type { QueuePlace } from "@talos/client/lib/computer-queue";
 
 /**
  * A shared computer's line on the phone (ADR 0032, "Calm waits"): which computer a conversation's agents share and

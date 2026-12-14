@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, type Executor, eq, schema, sql } from "@dougbot/db";
-import { type DocBlock, readBlock, readDocument } from "@dougbot/live";
+import type { PubSub } from "/adapters";
+import { and, type Database, type Executor, eq, schema, sql } from "/db";
+import { type DocBlock, readBlock, readDocument } from "/live";
 import { type ArtifactActor, type ArtifactDeps, createFileArtifact, fileBytesOf, liveFileAccess } from "../artifacts";
 import { recordAudit } from "../audit";
 import { cardPlace, NO_PERSON_READS } from "../consultations";

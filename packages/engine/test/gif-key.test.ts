@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { GiphyKeyCheck } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import type { GiphyKeyCheck } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import { createGifKey, createLocalKeyWrapper, createOrganization, sealSecret } from "../src";
 import { type Fixture, SECRET, setup } from "./fixtures";
 

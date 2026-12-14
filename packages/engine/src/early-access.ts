@@ -12,7 +12,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { z } from "zod";
 import { randomToken, sha256 } from "./crypto";
 import { decodeCursor, encodeCursor } from "./cursor";
@@ -50,7 +50,7 @@ export const EARLY_ACCESS_TOKEN = /^(?:reportabug|[A-Za-z0-9_-]{32}|[A-Za-z0-9_-
  * server keeps a bug reports' desk (docs/adr/doug-0064-report-a-bug.md, addendum "open to anyone").
  */
 export const BUG_DESK_ACCESS = "reportabug";
-/** The password sign-up's header with the link's token (mirrored in `@dougbot/client/lib/guards`). */
+/** The password sign-up's header with the link's token (mirrored in `@talos/client/lib/guards`). */
 export const EARLY_ACCESS_HEADER = "x-early-access";
 
 export const EARLY_ACCESS_STATES = ["sent", "expired", "signed_up", "workspace_created", "revoked"] as const;

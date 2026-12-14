@@ -1,6 +1,6 @@
-import type { Peer, PeerUser } from "@dougbot/live/awareness";
-import type { DeckView, SlideTheme } from "@dougbot/live/slides";
-import { Button, cx, Icon, Menu, MenuItem, MenuSeparator, useMatchMedia } from "@dougbot/ui";
+import type { Peer, PeerUser } from "@talos/live/awareness";
+import type { DeckView, SlideTheme } from "@talos/live/slides";
+import { Button, cx, Icon, Menu, MenuItem, MenuSeparator, useMatchMedia } from "@talos/ui";
 import {
   type KeyboardEvent,
   type MouseEvent,

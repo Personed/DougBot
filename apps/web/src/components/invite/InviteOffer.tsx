@@ -1,10 +1,10 @@
-import type { Channel } from "@dougbot/client";
-import { useAuthConfig } from "@dougbot/client";
-import { sendsEmail } from "@dougbot/client/lib/join-requests";
-import { can } from "@dougbot/client/lib/permissions";
-import { isEmail } from "@dougbot/client/lib/text";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Icon } from "@dougbot/ui";
+import type { Channel } from "@talos/client";
+import { useAuthConfig } from "@talos/client";
+import { sendsEmail } from "@talos/client/lib/join-requests";
+import { can } from "@talos/client/lib/permissions";
+import { isEmail } from "@talos/client/lib/text";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Icon } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";

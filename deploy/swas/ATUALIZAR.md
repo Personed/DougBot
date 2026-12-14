@@ -1,4 +1,4 @@
-# Atualizar todos os clientes do DougBot (SWAS)
+# Atualizar todos os clientes do TALOS (SWAS)
 
 `doug-atualizar-clientes` leva **todos** os clientes de `/opt/doug-clientes/clientes.tsv` para a mesma imagem
 `agentes-zim:doug-<sha>`, um de cada vez. A imagem é a que a instância principal **está rodando agora**
@@ -260,7 +260,7 @@ comandos de root para quem tiver a regra. Uma atualização parcial se faz como 
   confere isso por cliente e, se não, troca sem avisar. Os clientes novos nascem com a imagem atual, então vale.
 - O script supõe, no `compose.yml` do cliente, os serviços `agentes` e `postgres`, o projeto `doug-<codigo>` e
   `DOUG_IMAGE` no `.env`; se o instalador usar outros nomes, ajuste `DOUG_SERVER_SERVICE` e `DOUG_DB_SERVICE` na unidade.
-  A imagem tem de ter o `bun` (a do DougBot tem: é o que o `HEALTHCHECK` usa), para o health sem porta publicada.
+  A imagem tem de ter o `bun` (a do TALOS tem: é o que o `HEALTHCHECK` usa), para o health sem porta publicada.
 
 ## Dumps com o slug, e quando um cliente sai
 

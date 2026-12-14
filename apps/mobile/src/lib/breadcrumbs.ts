@@ -1,4 +1,4 @@
-import { type Breadcrumb, pathPattern, scrubText } from "@dougbot/adapters/error-scrub";
+import { type Breadcrumb, pathPattern, scrubText } from "@talos/adapters/error-scrub";
 
 /**
  * What a person was doing just before the app died (ADR 0104 addendum of 2026-11-29): a small ring of the screens

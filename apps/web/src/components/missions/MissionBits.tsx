@@ -1,8 +1,8 @@
-import type { CommandApproval, Mission, MissionExecutor, ThreadMissionSummary } from "@dougbot/client";
-import { engineOfExecutor } from "@dougbot/client/lib/brain";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { executorOnText, type PlanCell, tickFor } from "@dougbot/client/lib/missions";
-import { Chip, type IconName, PlanStrip, ProviderLogo, Select } from "@dougbot/ui";
+import type { CommandApproval, Mission, MissionExecutor, ThreadMissionSummary } from "@talos/client";
+import { engineOfExecutor } from "@talos/client/lib/brain";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { executorOnText, type PlanCell, tickFor } from "@talos/client/lib/missions";
+import { Chip, type IconName, PlanStrip, ProviderLogo, Select } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

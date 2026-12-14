@@ -1,10 +1,10 @@
-import type { ComputerBrain, MachineOutage, MachineOutages, OutageTarget } from "@dougbot/client";
-import { useMachineOutages, useMachines, useMoveAgents } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { awayText } from "@dougbot/client/lib/computer-queue";
-import { errorText } from "@dougbot/client/lib/errors";
-import { joinNames, timeAgo } from "@dougbot/client/lib/format";
-import { computerKind } from "@dougbot/client/lib/machines";
+import type { ComputerBrain, MachineOutage, MachineOutages, OutageTarget } from "@talos/client";
+import { useMachineOutages, useMachines, useMoveAgents } from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { awayText } from "@talos/client/lib/computer-queue";
+import { errorText } from "@talos/client/lib/errors";
+import { joinNames, timeAgo } from "@talos/client/lib/format";
+import { computerKind } from "@talos/client/lib/machines";
 import {
   type BrainUnavailable,
   brainName,
@@ -14,8 +14,8 @@ import {
   targetBlock,
   targetsFor,
   waitingText,
-} from "@dougbot/client/lib/outages";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/outages";
+import { can } from "@talos/client/lib/permissions";
 import {
   Button,
   Checkbox,
@@ -31,7 +31,7 @@ import {
   type OptionListItem,
   ProviderLogo,
   useNow,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useEffect, useId, useMemo, useRef, useState } from "react";

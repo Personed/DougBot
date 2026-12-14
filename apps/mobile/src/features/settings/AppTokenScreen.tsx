@@ -1,6 +1,6 @@
-import { ApiError, type AppAccess, type PersonalTokenInput, useAppActions } from "@dougbot/client";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { errorCode, errorText, REAUTH_SIGN_IN } from "@dougbot/client/lib/errors";
+import { ApiError, type AppAccess, type PersonalTokenInput, useAppActions } from "@talos/client";
+import { settingsFrozen } from "@talos/client/lib/deletion";
+import { errorCode, errorText, REAUTH_SIGN_IN } from "@talos/client/lib/errors";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, View } from "react-native";

@@ -1,8 +1,8 @@
-import type { Proposal } from "@dougbot/client";
-import { ApiError, useDecideProposal, useDecideProposals, useProposals } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { Proposal } from "@talos/client";
+import { ApiError, useDecideProposal, useDecideProposals, useProposals } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime, whenAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   isOpen,
   proposalTarget,
@@ -11,8 +11,8 @@ import {
   proposerOf,
   sortProposals,
   staleCount,
-} from "@dougbot/client/lib/proposals";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/proposals";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Alert,
   Button,
@@ -26,7 +26,7 @@ import {
   Locked,
   PageHeader,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

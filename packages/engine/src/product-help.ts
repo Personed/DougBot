@@ -1,7 +1,7 @@
-import { brandName, brandText } from "@dougbot/i18n/brand";
-import { BRAND_SITE, docsUrl } from "@dougbot/i18n/docs";
-import { HELP, HELP_PAGES, type HelpBlock, type HelpDocument, type HelpSlug } from "@dougbot/i18n/help";
-import type { AppLocale } from "@dougbot/i18n/locale";
+import { brandName, brandText } from "@talos/i18n/brand";
+import { BRAND_SITE, docsUrl } from "@talos/i18n/docs";
+import { HELP, HELP_PAGES, type HelpBlock, type HelpDocument, type HelpSlug } from "@talos/i18n/help";
+import type { AppLocale } from "@talos/i18n/locale";
 import { lineLocale } from "./requester";
 import type { ToolDefinition, ToolSource } from "./tools/types";
 
@@ -12,10 +12,10 @@ const MAX_SECTIONS = 3;
 
 /**
  * Blocks and addresses specific to the upstream project (mirror of `apps/web/src/docs/doug-docs.ts`):
- * - `THEIRS`: npm setup package (`@dougbot/`) or upstream registry image that DougBot does not publish;
+ * - `THEIRS`: npm setup package (`@talos/`) or upstream registry image that TALOS does not publish;
  * - `INSTALL`: upstream installer URL replaced by this brand's `/install`.
  */
-const THEIRS = /@dougbot\/|ghcr\.io\/agentes-chat\//;
+const THEIRS = /@talos\/|ghcr\.io\/agentes-chat\//;
 const INSTALL = /https:\/\/agentes\.chat\/install/g;
 
 const ours = (b: HelpBlock) => !THEIRS.test(typeof b === "string" ? b : "code" in b ? b.code : b.list.join("\n"));
@@ -129,9 +129,7 @@ export function productHelp(query: string, locale: AppLocale, edition: Edition, 
  * The line "What you can do" gives every agent with `product_help`, the right hand included. The help pages are where
  * product facts live: a prompt points at them instead of copying them.
  */
-export const productHelpGuidance = (openPage: boolean) =>
-  `- Asked about ${brandName()} itself (where a setting is, what a feature does, whether something is possible): answer from \`product_help\` and link its page${openPage ? ", or open the screen with `offer_open_page`" : ""}. If it isn't there, say you're not sure rather than guess. A computer, a server or a VPS is connected under Settings › Devices.`;
-
+export { productHelpGuidance } from "./product-help-guidance";
 /** `product_help` (context:read): how the product itself works, from the help pages the server ships with. */
 export function createProductHelpToolSource(edition: Edition): ToolSource {
   const name = brandName();

@@ -1,9 +1,9 @@
-import { useAgentAccess, useCatalog, useConnections, useUpdateAgent } from "@dougbot/client";
-import { asksAt, type Level, levelOf, nextLevel, resourcesOf } from "@dougbot/client/lib/access-levels";
-import { APPROVALS_LEVELS, approvalsLevelOf } from "@dougbot/client/lib/approvals-level";
-import { managesAgent, seesDetails } from "@dougbot/client/lib/audience";
-import { can } from "@dougbot/client/lib/permissions";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+import { useAgentAccess, useCatalog, useConnections, useUpdateAgent } from "@talos/client";
+import { asksAt, type Level, levelOf, nextLevel, resourcesOf } from "@talos/client/lib/access-levels";
+import { APPROVALS_LEVELS, approvalsLevelOf } from "@talos/client/lib/approvals-level";
+import { managesAgent, seesDetails } from "@talos/client/lib/audience";
+import { can } from "@talos/client/lib/permissions";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

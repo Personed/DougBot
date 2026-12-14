@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
-import { createFakeEmailSender, createMemoryRateLimiter, type EmailSender } from "@dougbot/adapters";
-import { eq, inArray, schema } from "@dougbot/db";
+import { createFakeEmailSender, createMemoryRateLimiter, type EmailSender } from "@talos/adapters";
+import { eq, inArray, schema } from "@talos/db";
 import {
   approveJoinRequest,
   askToJoin,
@@ -470,9 +470,7 @@ describe("the code's email", () => {
     const sender = createFakeEmailSender();
     const code = await send(token, "felipe@example.com");
     await drainOutbox(fx().db, createJobHandlers({ ...fx().jobDeps, email: sender }));
-    expect(sender.sent.map((m) => [m.to, m.subject])).toEqual([
-      [["felipe@example.com"], `${code} is your DougBot code`],
-    ]);
+    expect(sender.sent.map((m) => [m.to, m.subject])).toEqual([[["felipe@example.com"], `${code} is your TALOS code`]]);
     expect(sender.sent[0]?.text).toContain(`\n\n${code}\n\n`);
     expect(await codeEmails()).toEqual([]);
 

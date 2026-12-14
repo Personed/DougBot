@@ -12,7 +12,7 @@ import {
   pushRemote,
   type RepoFacts,
   simpleCommands,
-} from "@dougbot/adapters/command-policy";
+} from "@talos/adapters/command-policy";
 import { HARDENED_GIT_ARGS } from "./git-guard";
 import { execFile } from "./spawn";
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeMeetingBridge, type SpeechEngine, SpeechError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { createFakeMeetingBridge, type SpeechEngine, SpeechError } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   activeMeetingContextLine,
   asksByChoice,
@@ -79,7 +79,7 @@ describe("Meeting Bot pure helpers (doug-0126)", () => {
     expect(urls).toHaveLength(1);
     expect(urls[0]?.urlLabel).toBe("meet.google.com/abc-defg-hij");
 
-    expect(sanitizeMeetingDisplayName("DougBot (Notes)")).toBe("DougBot Notes");
+    expect(sanitizeMeetingDisplayName("TALOS (Notes)")).toBe("TALOS Notes");
     expect(sanitizeMeetingParticipantName("Ana\nSilva\u202e")).toBe("Ana Silva");
   });
 
@@ -139,7 +139,7 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     const cfg = await meetingSettingsView(deps, ws.user.id, ws.org.id);
     expect(cfg.available).toBe(true);
     expect(cfg.speechMode).toBe("local_only");
-    expect(cfg.displayName).toBe("DougBot Notes");
+    expect(cfg.displayName).toBe("TALOS Notes");
 
     const { session, deduplicated } = await startMeetingSession(deps, {
       orgId: ws.org.id,
@@ -323,10 +323,10 @@ describe("Meeting Bot engine end-to-end (PGlite)", () => {
     // Test settings update + platform kill-switch + stopOrgActiveMeetings
     await updateMeetingSettings(deps, ws.user.id, ws.org.id, {
       platforms: { microsoft_teams: false },
-      displayName: "DougBot (Custom)",
+      displayName: "TALOS (Custom)",
     });
     const nextCfg = await meetingSettingsView(deps, ws.user.id, ws.org.id);
-    expect(nextCfg.displayName).toBe("DougBot Custom");
+    expect(nextCfg.displayName).toBe("TALOS Custom");
     expect(nextCfg.platforms.microsoft_teams).toBe(false);
 
     const { session: s2 } = await startMeetingSession(deps, {

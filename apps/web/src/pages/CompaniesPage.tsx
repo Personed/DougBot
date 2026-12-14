@@ -1,8 +1,12 @@
-import { useAuthConfig } from "@dougbot/client/boot";
-import { Button, Spinner } from "@dougbot/ui";
-import { useSearch } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { ApiError } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { withHumanCheck } from "@talos/client/lib/human-check";
+import { isStrictEmail } from "@talos/client/lib/text";
+import { Button, Input, Locked, Spinner } from "@talos/ui";
+import { Link, useSearch } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { AuthShell } from "@/components/AuthLayout";
 import { chooseLocale } from "@/i18n";
 import { useDocumentTitle } from "@/lib/desktop";

@@ -3,6 +3,115 @@ import { aiGovPtBR } from "./ai-gov";
 import type { LocaleStrings } from "./plurals";
 
 export const ptBRRest = {
+  ux: {
+    planning: "Planejamento",
+    contentData: "Conteúdo e dados",
+    agentKnowledge: "Conhecimento",
+    agentResponsibility: "Responsáveis e acessos",
+    agentUsage: "IA e consumo",
+    agentActivity: "Atividade",
+    autonomy: "Autonomia",
+    technicalOptions: "Opções técnicas",
+    accountPreferences: "Tema e notificações ficam em Sua conta.",
+    routineState: "Estado",
+    routineTrigger: "Gatilho",
+    bySchedule: "Por horário",
+    openInReview: "Abrir em Revisão",
+    decisionContents: "O total inclui pedidos e propostas da equipe. Alterações de clientes ficam em Gestão.",
+    requestNoLongerWaiting: "Este pedido já saiu da fila de decisões.",
+    componentStates: "Estados dos componentes",
+    activeFilter: "Filtro selecionado",
+    exampleFieldError: "Preencha este campo",
+    decisionProposals: "Propostas",
+    decisionConnections: "Conexões",
+    decisionApprovals: "Autorizações",
+    decisionSpend: "Gastos",
+    accountsLimits: "Contas e limites",
+    aiResolve: "Resolver",
+    aiAccountDetails: "Ver conta e limites",
+    aiPausedAgent: "{{agent}} sem IA",
+    aiPaused_one: "{{count}} agente sem IA",
+    aiPaused_other: "{{count}} agentes sem IA",
+    aiPausedUntil: "{{status}} até {{when}}",
+    paletteOpen: "Ir para ou buscar no workspace",
+    palettePlaceholder: "Busque uma conversa, arquivo ou mensagem",
+    paletteSearchMessages: "Buscar mensagens",
+    paletteSearchFiles: "Buscar arquivos",
+    paletteDraft: "Abrir rascunho para {{name}}",
+    paletteDraftHint: "Você revisa e envia no chat",
+    searchExample: "Experimente o nome de um cliente ou “relatório de dezembro”.",
+    fileShortcut: "Drive e arquivos",
+    recentTools: "Usados recentemente",
+    sendToNamedClient: "Enviar para {{client}}",
+    filesTitle: "Arquivos",
+    fileHistory_one: "{{count}} versão anterior",
+    fileHistory_other: "{{count}} versões anteriores",
+    fileVersion: "Versão {{version}}",
+    memoryGuide: "Registre o que os agentes devem lembrar, como uma preferência de atendimento.",
+    memoryAskEditor: "Peça a alguém com permissão de editar a Wiki para criar a primeira nota.",
+    wikiGuide: "Guarde os processos aprovados da equipe, como o roteiro de atendimento.",
+    filesGuide: "Encontre as entregas, os anexos e suas versões.",
+    instinctAction: "Agir sozinho em tarefas reversíveis",
+    instinctScope: "Vale para o workspace. As regras de cada agente e o limite de compras continuam valendo.",
+    instinctExamples:
+      "Alterações reversíveis podem seguir sozinhas. Publicações e gastos seguem a política de aprovação do agente e o limite de compras.",
+    allowFolder: "Liberar para {{name}}",
+    allowFolderAll: "Liberar para todos os agentes",
+    showFolderPath: "Ver caminho completo",
+    approvalAccount: "Conta",
+    approvalPublishAt: "Publicação",
+    approvalMedia: "Tipo de mídia",
+    approvalImage: "Imagem",
+    approvalVideo: "Vídeo",
+    approvalOriginalTime: "Horário original",
+    confirmClientTitle: "Enviar para {{client}}?",
+    confirmClientMessage: "O material ficará disponível no portal deste cliente.",
+    pausedTasks_one: "Paradas · {{count}}",
+    pausedTasks_other: "Paradas · {{count}}",
+    nextRoutine: "Próxima execução",
+    openNextRoutine: "Abrir rotina",
+    newRoutine: "Nova rotina",
+    routineTimeline: "Ver linha do tempo",
+    calendarAgenda: "Agenda",
+    calendarList: "Lista",
+    nextCalendarEvent: "Próximo compromisso",
+    nextCalendarTime: "Próximo compromisso às {{time}}",
+    calendarNoEvents: "Nenhum compromisso neste dia",
+    inviteBack: "Voltar para entrar",
+    inviteCopy: "Copiar pedido de novo convite",
+    inviteCopied: "Pedido copiado",
+    inviteRequest: "Meu convite para o TALOS não abre. Pode me enviar um novo link?",
+    agentReady: "Pronto para responder",
+    agentNeedsAi: "Conecte uma IA para o agente responder.",
+    agentWaitingAi: "Aguardando a conexão com a IA",
+    agentTestMessage: "Enviar mensagem de teste",
+    agentTemplateSearch: "Buscar função ou nome",
+    agentTemplateNone: "Nenhum modelo corresponde à busca.",
+    agentAccessReview: "Confira os acessos de leitura e escrita antes de criar.",
+    decisionPending: "Aguardando sua decisão",
+    normalTeam: "Acompanhar a equipe",
+    whatsappSender: "Envio pelo número {{name}} · {{phone}}",
+    whatsappQueues: "Filas de atendimento",
+    chatUnread_one: "{{count}} conversa não lida",
+    chatUnread_other: "{{count}} conversas não lidas",
+    chatAll: "Todas",
+    chatNoneUnread: "Todas as conversas estão em dia",
+    chatNone: "Nenhuma conversa por aqui ainda",
+    chatDirect: "Mensagens diretas",
+    materialsWaiting_one: "{{count}} material em revisão",
+    materialsWaiting_other: "{{count}} materiais em revisão",
+    manageTeam: "Gerenciar equipe",
+    reviewDecisions_one: "Revisar {{count}} decisão",
+    reviewDecisions_other: "Revisar {{count}} decisões",
+    noDecisionMatch: "Nenhuma decisão em {{filter}} corresponde à busca.",
+    reviewWithTeam: "Revisar com a equipe",
+    reviewForClient: "Enviar ao cliente",
+    decisionReviewPost: "Revisar publicação",
+    decisionSeeSpend: "Ver gasto",
+    decisionSendToClient: "Revisar envio ao cliente",
+    agentsList: "Lista de agentes",
+    dashboardTitle: "Meu painel",
+  },
   /** The Doug team template (docs/adr/doug-0030-time-doug.md): the gallery's first card, its channels, each agent's words and hello, and the brand step's tones. */
   dougTeam: {
     /** A server given the house's texts and without them now: what an agent made from them, and its owner, are told. */
@@ -12,13 +121,13 @@ export const ptBRRest = {
       reply: "Resposta sem o material da casa, que este servidor não consegue abrir agora.",
       opening: "O Time Doug está sem as instruções e habilidades da casa enquanto este servidor abre o time.",
       relayUnreachable:
-        "O Time Doug está sem as instruções e habilidades da casa porque este servidor não alcança o dougbot.app. Ele continua tentando.",
+        "O Time Doug está sem as instruções e habilidades da casa porque este servidor não alcança o talos.app. Ele continua tentando.",
       relayRefused:
-        "O Time Doug está sem as instruções e habilidades da casa porque o dougbot.app não liberou o time para este servidor. O motivo está no registro do servidor.",
+        "O Time Doug está sem as instruções e habilidades da casa porque o talos.app não liberou o time para este servidor. O motivo está no registro do servidor.",
       relayRefusedRetrying:
-        "O Time Doug está sem as instruções e habilidades da casa porque o dougbot.app não liberou o time para este servidor. Ele continua tentando.",
+        "O Time Doug está sem as instruções e habilidades da casa porque o talos.app não liberou o time para este servidor. Ele continua tentando.",
       relayOff:
-        "O Time Doug está sem as instruções e habilidades da casa porque a conexão com o dougbot.app está desligada neste servidor.",
+        "O Time Doug está sem as instruções e habilidades da casa porque a conexão com o talos.app está desligada neste servidor.",
       unreadable:
         "O Time Doug está sem as instruções e habilidades da casa porque este servidor não conseguiu ler os textos do time. O motivo está no registro do servidor.",
     },
@@ -27,11 +136,11 @@ export const ptBRRest = {
       title: "O Time Doug está indisponível agora",
       waiting: "O Time Doug ainda não chegou",
       opening: "Este servidor ainda está abrindo o time. Ele continua tentando.",
-      relayUnreachable: "Este servidor não alcançou o dougbot.app. Ele continua tentando.",
-      relayRefusedRetrying: "O dougbot.app não liberou o time para este servidor. Ele continua tentando.",
+      relayUnreachable: "Este servidor não alcançou o talos.app. Ele continua tentando.",
+      relayRefusedRetrying: "O talos.app não liberou o time para este servidor. Ele continua tentando.",
       basic: "Versão básica, sem o Time Doug",
-      relayRefused: "O dougbot.app não liberou o time para este servidor. O motivo está no registro do servidor.",
-      relayOff: "O time precisa do dougbot.app, e essa conexão está desligada neste servidor.",
+      relayRefused: "O talos.app não liberou o time para este servidor. O motivo está no registro do servidor.",
+      relayOff: "O time precisa do talos.app, e essa conexão está desligada neste servidor.",
       unreadable: "Este servidor não conseguiu ler os textos do time. O motivo está no registro do servidor.",
     },
     name: "Time Doug",
@@ -233,7 +342,7 @@ export const ptBRRest = {
       runner_outdated:
         "{{name}} não consegue responder agora: o programa no computador do plano precisa ser atualizado.",
       plan_tools:
-        "{{name}} parou antes de responder: a IA do plano naquele computador não ficou só nas ferramentas do DougBot.",
+        "{{name}} parou antes de responder: a IA do plano naquele computador não ficou só nas ferramentas do TALOS.",
       /** `model`: the model whose own limit it is (not the plan's); the plan's other models still work. */
       model_limit:
         "{{name}} não consegue responder agora: o {{model}} chegou ao limite dele no plano. Os outros modelos do plano continuam funcionando.",
@@ -259,20 +368,109 @@ export const ptBRRest = {
     kept: {
       title: "Guardei a sua mensagem",
       wait: {
-        payment: "Respondo aqui quando o workspace tiver um plano do DougBot.",
-        unpaid: "Respondo aqui quando o pagamento do plano do DougBot passar.",
-        ended: "Respondo aqui quando o workspace assinar o DougBot de novo.",
+        payment: "Respondo aqui quando o workspace tiver um plano do TALOS.",
+        unpaid: "Respondo aqui quando o pagamento do plano do TALOS passar.",
+        ended: "Respondo aqui quando o workspace assinar o TALOS de novo.",
       },
-      askAdmin: "Respondo aqui quando um admin resolver o plano do DougBot.",
+      askAdmin: "Respondo aqui quando um admin resolver o plano do TALOS.",
       plan: "O plano traz o computador dos agentes, sempre ligado. A IA é a que você já paga: Claude, ChatGPT e outras, ou uma chave de API.",
       activeTitle: "Plano ativo",
       activeLine: "Conecte uma IA e {{name}} responde aqui.",
       receipt: "Guardada",
-      channel: "Guardada. Os agentes respondem quando o workspace tiver um plano do DougBot.",
+      channel: "Guardada. Os agentes respondem quando o workspace tiver um plano do TALOS.",
     },
     /** Under a person's message when every plan here serves only someone else (`plans_not_yours`). */
     notYours: { receipt: "Ninguém vai responder: o {{plan}} é só de {{owner}}" },
     chip: "Sem IA",
+  },
+  oauthAi: {
+    connectLabel: "Conectar plano e modelos via OAuth:",
+    connected: "{{provider}} conectado.",
+    expired: "O código expirou. Inicie novamente.",
+    denied: "Autorização cancelada ou recusada.",
+    instructions: "Abra a página de autorização e digite o código abaixo. A conexão é concluída automaticamente.",
+    copyCode: "Copiar código",
+    copied: "Copiado",
+    authorize: "Autorizar",
+    cancel: "Cancelar",
+  },
+  boopface: {
+    view: "Visualização",
+    testExpression: "Testar expressão",
+    play: "Reproduzir",
+    headShape: "Formato da cabeça",
+    roundness: "Arredondamento ({{value}})",
+    petals: "Pétalas",
+    sides: "Lados",
+    baseColor: "Cor base",
+    customColor: "Cor personalizada",
+    skinLabel: "Visual",
+    skinSolid: "(cor sólida)",
+    useSolidColor: "Usar cor sólida",
+    solidColor: "Cor sólida",
+    searchSkin: "Buscar skin",
+    searchSkinPlaceholder: "Buscar entre 268 skins (ex: 301, glass, metal, cat)...",
+    skinSeries: "Série de skins",
+    allSeries: "Todas as séries ({{count}})",
+    skinsGallery: "Skins BoopFace",
+    eyeStyle: "Estilo dos olhos",
+    eyeColor: "Cor dos olhos",
+    eyeRound: "Arredondados",
+    eyeSharp: "Retos",
+    eyeDefault: "Padrão",
+    eyeTransparent: "Transparente",
+    eyeCustom: "Cor",
+    eyeCustomLabel: "Cor personalizada dos olhos",
+    voiceLook: "Visual de voz",
+    none: "Nenhum",
+    interactions: "Interações",
+    pointerFollow: "Seguir ponteiro",
+    idleGaze: "Olhar ao redor (ocioso)",
+    petting: "Carinho na testa",
+    pressSqueeze: "Apertar ao pressionar",
+    antenna: "Antena",
+    antennaUnavailable: "Antena (indisponível neste formato)",
+    antennaDrag: "Puxar antena",
+    motion: "Movimento",
+    motionAuto: "Automático",
+    motionReduce: "Reduzido",
+    motionFull: "Completo",
+    autoSleep: "Dormir automático",
+    sleepOff: "Desativado",
+    sleep15s: "15 segundos",
+    sleep30s: "30 segundos",
+    sleep1m: "1 minuto",
+    sleep2m: "2 minutos",
+    sleep5m: "5 minutos",
+    wakeOn: "Acordar com",
+    wakeActivity: "Atividade",
+    wakeInteraction: "Interação",
+    wakeManual: "Manualmente",
+    shapes: {
+      original: "Clássico",
+      flower: "Flor",
+      polygon: "Polígono",
+      pillow: "Almofada",
+      cloud: "Nuvem",
+      ghost: "Fantasma",
+      bot: "Robô",
+      fire: "Fogo",
+      cat: "Gato",
+      water: "Água",
+      alien: "Alienígena",
+      helmet: "Capacete",
+      "retro-bot": "Robô retrô",
+    },
+    voiceLooks: {
+      colorful: "Colorido",
+      ocean: "Oceano",
+      sunset: "Pôr do sol",
+      forest: "Floresta",
+      candy: "Doce",
+      ice: "Gelo",
+      gold: "Ouro",
+      mono: "Monocromático",
+    },
   },
   computerSetup: {
     managedNotRemovable: "Este é o computador do próprio workspace: ele não pode ser removido.",
@@ -497,7 +695,7 @@ export const ptBRRest = {
       notice: "Os programas do computador do {{name}} veem a tela e o que você digita ou cola.",
       notice_female: "Os programas do computador da {{name}} veem a tela e o que você digita ou cola.",
     },
-    /** The ⓘ beside the control line, on DougBot Cloud only (ADR 0076). */
+    /** The ⓘ beside the control line, on TALOS Cloud only (ADR 0076). */
     session: {
       check: "Verificações de segurança",
       screening:
@@ -569,7 +767,7 @@ export const ptBRRest = {
     title: "Doug Wallet",
     unreached: {
       title: "A carteira ainda não está disponível",
-      text: "Este servidor não alcançou o dougbot.app. Ele continua tentando.",
+      text: "Este servidor não alcançou o talos.app. Ele continua tentando.",
     },
     available: "Saldo disponível",
     credits_one: "crédito",
@@ -595,7 +793,7 @@ export const ptBRRest = {
       priceValue: "custo + {{percent}}%",
     },
     empty: {
-      lead: "Adicione créditos para ligar o que vem com o DougBot.",
+      lead: "Adicione créditos para ligar o que vem com o TALOS.",
       /** `{{list}}`: só o que este servidor serve (`wallet.offers`). */
       text: "{{list}}, sem colar nenhuma chave.",
       textNone: "Sem colar nenhuma chave.",
@@ -731,11 +929,11 @@ export const ptBRRest = {
   },
   standing: {
     /** While the server holds new work for an update (`/api/health` `restart`). */
-    updating: "O DougBot está atualizando. Pedidos novos começam em 1 ou 2 minutos, e nada se perde.",
+    updating: "O TALOS está atualizando. Pedidos novos começam em 1 ou 2 minutos, e nada se perde.",
     paused: "Os agentes deste workspace estão pausados para uma revisão.",
     suspended: "Este workspace está indisponível por enquanto.",
     createRefused: "Você não pode criar um workspace agora.",
-    createUnpaid: "Você já tem um workspace esperando um plano do DougBot. Escolha o plano dele antes de criar outro.",
+    createUnpaid: "Você já tem um workspace esperando um plano do TALOS. Escolha o plano dele antes de criar outro.",
     /** The button under it: into the workspace they already have. */
     createUnpaidOpen: "Abrir {{name}}",
     /** The same refusal with no call to pay, for the phone app: the stores allow paying only in their own flow. */
@@ -761,30 +959,30 @@ export const ptBRRest = {
       agentHold: "{{name}} está em pausa",
       /** A hold the billing service set (ADR 0079): its code, never shown as it comes. */
       billing: {
-        payment: "O workspace precisa de um plano do DougBot",
-        unpaid: "O pagamento do plano do DougBot não passou",
-        ended: "O plano do DougBot do workspace terminou",
+        payment: "O workspace precisa de um plano do TALOS",
+        unpaid: "O pagamento do plano do TALOS não passou",
+        ended: "O plano do TALOS do workspace terminou",
       },
     },
     /** A hold the billing service set (ADR 0079), said in place of its code. */
     billing: {
-      payment: "Este workspace ainda não tem um plano do DougBot. Os agentes começam a trabalhar quando ele tiver.",
-      unpaid: "O pagamento do plano do DougBot deste workspace não passou, e os agentes pararam.",
+      payment: "Este workspace ainda não tem um plano do TALOS. Os agentes começam a trabalhar quando ele tiver.",
+      unpaid: "O pagamento do plano do TALOS deste workspace não passou, e os agentes pararam.",
       ended:
-        "O plano do DougBot deste workspace terminou, e os agentes pararam. As conversas e os arquivos continuam aqui para ler e baixar.",
-      sub: "Dá para ler e escrever aqui. Os agentes voltam quando o plano do DougBot estiver em dia.",
+        "O plano do TALOS deste workspace terminou, e os agentes pararam. As conversas e os arquivos continuam aqui para ler e baixar.",
+      sub: "Dá para ler e escrever aqui. Os agentes voltam quando o plano do TALOS estiver em dia.",
       cta: {
-        payment: "Ver planos do DougBot",
+        payment: "Ver planos do TALOS",
         unpaid: "Atualizar o pagamento",
         ended: "Assinar de novo",
       },
       askAdmin: "Quem administra o workspace pode resolver isso.",
       /** In place of the hold's words, back from paying until the billing service lifts it. */
-      paid: "Pagamento recebido. O plano do DougBot começa em instantes.",
-      teamReady: "Seu time está pronto. Falta um plano do DougBot para ele começar.",
-      invites: "Os convites abrem com o plano do DougBot.",
+      paid: "Pagamento recebido. O plano do TALOS começa em instantes.",
+      teamReady: "Seu time está pronto. Falta um plano do TALOS para ele começar.",
+      invites: "Os convites abrem com o plano do TALOS.",
     },
-    /** DougBot Cloud only: what the restriction is, the Terms section and how to contest it (`restrictionLine`). */
+    /** TALOS Cloud only: what the restriction is, the Terms section and how to contest it (`restrictionLine`). */
     cloud: {
       review:
         "Pausado para uma análise de segurança, até a nossa equipe olhar o caso. As nossas verificações automáticas detectaram uma atividade que pode violar os nossos Termos (seção 5). Para contestar, escreva para {{email}}.",
@@ -1558,9 +1756,9 @@ export const ptBRRest = {
       lead: "Crio os agentes, conecto os apps e convido as pessoas. Nada muda sem você pedir, e eu faço só o que você pode fazer.",
       leadPersonal: "Crio os seus agentes e conecto os seus apps. Nada muda sem você pedir.",
       heldLead:
-        "Escolha o que a sua empresa faz e o time aparece aqui. Os agentes começam a trabalhar quando o workspace tiver um plano do DougBot.",
+        "Escolha o que a sua empresa faz e o time aparece aqui. Os agentes começam a trabalhar quando o workspace tiver um plano do TALOS.",
       heldLeadPersonal:
-        "Escolha com o que você quer ajuda e os seus agentes aparecem aqui. Eles começam a trabalhar quando você tiver um plano do DougBot.",
+        "Escolha com o que você quer ajuda e os seus agentes aparecem aqui. Eles começam a trabalhar quando você tiver um plano do TALOS.",
       connect: {
         title: "Conectar uma IA para o time",
         titlePersonal: "Conectar uma IA para os seus agentes",
@@ -2361,7 +2559,7 @@ export const ptBRRest = {
   },
   companies: {
     page: {
-      title: "Leve o DougBot para a sua empresa",
+      title: "Leve o TALOS para a sua empresa",
       lead: "Conte sobre a sua empresa e o que quer automatizar. O time lê cada pedido e fala com cada empresa pelo WhatsApp.",
       formTitle: "Sua empresa",
       name: "Seu nome",
@@ -2382,7 +2580,7 @@ export const ptBRRest = {
       invalidField: "Confira esta parte do formulário e tente de novo.",
       invalidEmail: "Use um e-mail como ana@empresa.com.",
       consent:
-        "Concordo que o DougBot guarde estas respostas para falar comigo, como descrito na <link>Política de Privacidade</link>.",
+        "Concordo que o TALOS guarde estas respostas para falar comigo, como descrito na <link>Política de Privacidade</link>.",
       consentRequired: "Aceite a Política de Privacidade para continuar.",
       submit: "Enviar pedido",
       sending: "Enviando…",
@@ -2406,10 +2604,10 @@ export const ptBRRest = {
       privacy: "Política de Privacidade",
       terms: "Termos de Uso",
     },
-    /** The landing around the form: how DougBot differs from cloud bot services, and the waiting list (ADR doug-0033). */
+    /** The landing around the form: how TALOS differs from cloud bot services, and the waiting list (ADR doug-0033). */
     landing: {
-      docTitle: "DougBot · Seu braço direito, com um time de IA",
-      home: "Início do DougBot",
+      docTitle: "TALOS · Seu braço direito, com um time de IA",
+      home: "Início do TALOS",
       navLabel: "Seções da página",
       nav: {
         difference: "A diferença",
@@ -2421,11 +2619,11 @@ export const ptBRRest = {
         connections: "Conexões",
         install: "Instalar",
       },
-      github: "DougBot no GitHub (abre em outra aba)",
+      github: "TALOS no GitHub (abre em outra aba)",
       /** The App Store badge: its small line over the store's name (as Apple's own badge says it), and its name for screen readers. */
       appStore: {
         small: "Baixar na",
-        label: "Baixar o DougBot para iPhone na App Store (abre em outra aba)",
+        label: "Baixar o TALOS para iPhone na App Store (abre em outra aba)",
       },
       self: {
         title: "Prefere no seu servidor?",
@@ -2494,14 +2692,14 @@ export const ptBRRest = {
         eyebrow: "Conexões",
         title: "Ligado às ferramentas que você já usa.",
         lead: "O workspace conecta cada app uma vez, e cada agente recebe só o que precisa. Qualquer servidor MCP também funciona.",
-        label: "Apps que o DougBot conecta",
+        label: "Apps que o TALOS conecta",
         more: "Qualquer servidor MCP",
         models: "Com a IA que você já paga, pelo plano ou por uma chave de API:",
       },
       start: {
         eyebrow: "Código aberto",
         title: "Instale você mesmo, grátis.",
-        lead: "O DougBot é código aberto (AGPL-3.0). Rode no seu servidor, com os seus dados, e coloque o app em cada computador.",
+        lead: "O TALOS é código aberto (AGPL-3.0). Rode no seu servidor, com os seus dados, e coloque o app em cada computador.",
         label: "Onde instalar",
         server: "Servidor",
         serverTitle: "No seu servidor ou VPS",
@@ -2512,9 +2710,9 @@ export const ptBRRest = {
       },
       manifesto: "Você fala com o Doug. Ele divide o trabalho, cobra o time e só te chama para o que importa.",
       compare: {
-        eyebrow: "Governança de IA",
-        title: "Um assistente pessoal ou um time para sua empresa?",
-        lead: "No DougBot, pessoas e agentes de IA trabalham nos mesmos grupos. A Rosa cria a arte, sua equipe revisa e você aprova ali mesmo.",
+        eyebrow: "A diferença",
+        title: "Bot alugado ou time da casa?",
+        lead: "Grok Bot e outros alugam bots de catálogo, rodando no servidor deles. O TALOS é montado para o seu negócio.",
         them: "Grok Bot",
         themNote: "Uso pessoal",
         usNote: "Uso empresarial",
@@ -2557,7 +2755,7 @@ export const ptBRRest = {
         portal: { title: "Cliente aprova por link", text: "Sem criar conta. Só chega a ele o que a equipe aprovou." },
       },
       why: {
-        eyebrow: "Por que o DougBot",
+        eyebrow: "Por que o TALOS",
         title: "Tudo o que o negócio precisa, num time só.",
       },
       scenes: {
@@ -2676,11 +2874,11 @@ export const ptBRRest = {
       join: {
         eyebrow: "Implementação",
         title: "Quer que o nosso time implemente na sua empresa?",
-        lead: "O DougBot não é um SaaS. O nosso time instala num servidor só da sua empresa, monta os agentes para o seu negócio e acompanha você. Deixe seu e-mail e a gente entra em contato.",
+        lead: "O TALOS não é um SaaS. O nosso time instala num servidor só da sua empresa, monta os agentes para o seu negócio e acompanha você. Deixe seu e-mail e a gente entra em contato.",
         points: {
           one: "Num servidor só da sua empresa",
           two: "Agentes montados para o seu negócio",
-          three: "Suporte do time do DougBot",
+          three: "Suporte do time do TALOS",
         },
         emailLabel: "Seu e-mail",
         submit: "Quero a implementação",
@@ -2715,7 +2913,7 @@ export const ptBRRest = {
     },
     list: {
       title: "Pedidos de empresas",
-      lead: "Empresas que pediram o DougBot pela página.",
+      lead: "Empresas que pediram o TALOS pela página.",
       empty: "Nenhum pedido ainda.",
       search: "Buscar empresa, pessoa ou e-mail",
       none: "Nenhum pedido encontrado.",
@@ -2765,7 +2963,7 @@ export const ptBRRest = {
       notesTooLong: "As notas são maiores do que cabem aqui. Encurte.",
     },
     notice: {
-      title: "{{company}} pediu o DougBot",
+      title: "{{company}} pediu o TALOS",
       text: "{{name}} enviou um pedido pela página.",
     },
   },
@@ -2925,7 +3123,7 @@ export const ptBRRest = {
     },
   },
   onboarding: {
-    /** The first run (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): DougBot's desktop first run on the web. */
+    /** The first run (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): TALOS's desktop first run on the web. */
     first: {
       title: "Monte sua equipe de IA.",
       lead: "Para quem é este espaço?",
@@ -2956,7 +3154,7 @@ export const ptBRRest = {
       aiTitle: "Conecte seu plano.",
       aiLead: "Entre uma vez. Seus agentes usam seu plano.",
       next: "Avançar",
-      opening: "Abrindo o DougBot…",
+      opening: "Abrindo o TALOS…",
     },
     stepsLabel: "Passos para começar",
     deleteLink: "Apagar este workspace",
@@ -3069,7 +3267,7 @@ export const ptBRRest = {
         edit: "Editar avatar",
         upload: "Enviar uma foto",
         area: "Você cuida de quê?",
-        areaHint: "Opcional. Só para a gente entender quem usa o DougBot.",
+        areaHint: "Opcional. Só para a gente entender quem usa o TALOS.",
       },
       area: {
         options: {
@@ -3235,7 +3433,7 @@ export const ptBRRest = {
         asleep: "Dormindo até o plano",
         price: "<b>Plano {{name}}</b> · {{price}} por mês",
         name: "<b>Plano {{name}}</b>",
-        generic: "Um plano do DougBot",
+        generic: "Um plano do TALOS",
         cancel: "Cancele quando quiser",
         cta: "Ligar o time",
         all: "Ver todos os planos",
@@ -3298,7 +3496,7 @@ export const ptBRRest = {
     },
     yourCompany: "sua empresa",
     purpose: {
-      title: "Para que você vai usar o DougBot?",
+      title: "Para que você vai usar o TALOS?",
       lead: "Dá para mudar depois, nada se perde.",
       personal: "Para mim",
       personalText: "Agentes que cuidam do seu dia.",
@@ -3375,7 +3573,7 @@ export const ptBRRest = {
         howTo: "Como conectar, app por app",
         paste: "Cole este pedido no app:",
         prompt:
-          "Use o servidor MCP do DougBot que você acabou de conectar ({{url}}) para trazer o que você tem para o DougBot. Primeiro chame import_summary para ver o que já existe lá e não duplicar nada. Depois, para cada agente, instrução, habilidade e tarefa que se repete que você tem, crie o equivalente com create_agent, create_skill e create_routine, e guarde o que cada agente deve lembrar com add_memory.",
+          "Use o servidor MCP do TALOS que você acabou de conectar ({{url}}) para trazer o que você tem para o TALOS. Primeiro chame import_summary para ver o que já existe lá e não duplicar nada. Depois, para cada agente, instrução, habilidade e tarefa que se repete que você tem, crie o equivalente com create_agent, create_skill e create_routine, e guarde o que cada agente deve lembrar com add_memory.",
         promptLabel: "Pedido para o seu app de IA",
         copy: "Copiar o pedido",
         copied: "Agora é só colar no seu app de IA.",
@@ -3390,7 +3588,7 @@ export const ptBRRest = {
           "Conectar pelo seu app de IA fica desligado enquanto este workspace está pausado. Por enquanto, traga os agentes por aqui.",
       },
       otherName: "Outro app",
-      agenteschatName: "DougBot",
+      agenteschatName: "TALOS",
       where: {
         openbotrun:
           "Solte o openbot-import.json (do Migrator by OpenBot) ou o openbot-transfer.json (da transferência da instância), ou o .zip em que ele veio.",
@@ -3658,9 +3856,9 @@ export const ptBRRest = {
     keyStep: {
       title: "Qual IA eles vão usar?",
       lead: "Entre com o seu plano de IA: sem\u00a0chave\u00a0de\u00a0API.",
-      paid: "Seu plano do DougBot está ativo. O computador deles está a caminho.",
+      paid: "Seu plano do TALOS está ativo. O computador deles está a caminho.",
       /** Back from paying, for a minute at most, until the billing service lifts the workspace's hold (ADR 0079). */
-      confirming: "Confirmando o pagamento do plano do DougBot deste workspace.",
+      confirming: "Confirmando o pagamento do plano do TALOS deste workspace.",
       leadNoComputer:
         "Os agentes pensam com uma chave\u00a0de\u00a0API, ou com o seu plano de IA num computador que você conectar.",
     },
@@ -3673,7 +3871,7 @@ export const ptBRRest = {
       label: "Limite mensal por agente, em dólares",
       perMonth: "/mês",
       noteKey:
-        "Vale só para o uso da API, cobrado pelo provedor da chave, não pelo DougBot. Quando um agente chega no limite, ele para e te avisa. Planos não contam aqui.",
+        "Vale só para o uso da API, cobrado pelo provedor da chave, não pelo TALOS. Quando um agente chega no limite, ele para e te avisa. Planos não contam aqui.",
       notePlatform: "Vale só para o uso da API. Quando um agente chega no limite, ele para e te avisa.",
     },
     keySite: "Crie a chave em {{site}}.",
@@ -3691,6 +3889,10 @@ export const ptBRRest = {
       openrouter: "As chaves da OpenRouter começam com sk-or-v1-. Confira e cole de novo.",
       commandcode: "Cole a chave inteira do Command Code, sem espaços. Confira e cole de novo.",
       opendesign: "Cole a chave inteira da OpenDesign, sem espaços. Confira e cole de novo.",
+      nvidia: "As chaves da NVIDIA NIM começam com nvapi-. Confira e cole de novo.",
+      subq: "Cole a chave inteira da SubQ, sem espaços. Confira e cole de novo.",
+      chatgpt: "Conecte sua assinatura do ChatGPT via OAuth para usar seu plano e os modelos.",
+      github: "Cole o token do GitHub Models sem espaços ou entre via OAuth.",
     },
     keyFromOther: "É de outro provedor?",
     anthropicWorkspace: "ID do workspace no Claude Console",
@@ -3733,7 +3935,7 @@ export const ptBRRest = {
     },
     team: {
       title: "Quem mais trabalha com você?",
-      payment: "Você convida a equipe depois de escolher o plano do DougBot.",
+      payment: "Você convida a equipe depois de escolher o plano do TALOS.",
       lead: "Convide por e-mail ou compartilhe o link.",
       leadLink: "Compartilhe o link de convite com eles.",
       emails: "E-mails",
@@ -3795,8 +3997,8 @@ export const ptBRRest = {
     copied: "Copiado. Cole no terminal.",
     mac: {
       why: "<b>O app está em beta.</b> Por isso, na primeira vez, o Mac pede uma confirmação:",
-      drag: "Arraste o DougBot para Aplicativos.",
-      dragLong: "Abra o arquivo baixado e arraste o DougBot para Aplicativos.",
+      drag: "Arraste o TALOS para Aplicativos.",
+      dragLong: "Abra o arquivo baixado e arraste o TALOS para Aplicativos.",
       blocked: "Abra o app e clique em Concluído.",
       blockedSub: "Não clique em Mover para o Lixo.",
       settings: "Em Ajustes\u00a0›\u00a0Privacidade e Segurança, clique em Abrir Mesmo Assim.",
@@ -3816,8 +4018,8 @@ export const ptBRRest = {
       oldDownload: "Baixar a {{version}}",
       whyChecked:
         "<b>Assinado e conferido pela Apple.</b> Na primeira vez, o Mac faz a pergunta normal de um download:",
-      open: "Abra o DougBot e clique em Abrir.",
-      openLong: "Abra o DougBot em Aplicativos. Quando o Mac avisar que ele foi baixado da internet, clique em Abrir.",
+      open: "Abra o TALOS e clique em Abrir.",
+      openLong: "Abra o TALOS em Aplicativos. Quando o Mac avisar que ele foi baixado da internet, clique em Abrir.",
     },
     windows: {
       why: "<b>O app está em beta.</b> Por isso, na primeira vez, o Windows pede uma confirmação:",
@@ -3834,18 +4036,18 @@ export const ptBRRest = {
       why: "Para Ubuntu, Debian e derivados (x64). O Linux não pede confirmação extra:",
       apt: "Instale o .deb com dois cliques, ou pelo terminal.",
       aptLong: "Clique duas vezes no arquivo baixado e em Instalar, ou cole no terminal:",
-      open: "Abra o DougBot nos aplicativos.",
+      open: "Abra o TALOS nos aplicativos.",
       otherTitle: "Usa Arch, Fedora ou outro sistema que não aceita .deb?",
       otherText:
         "Baixe o AppImage: ele roda em qualquer distribuição e se atualiza sozinho. Depois cole isto no terminal, na pasta onde você salvou:",
       appImage: "Baixar o AppImage",
     },
     page: {
-      docTitle: "Baixar o app · DougBot",
-      title: "Baixe o app do DougBot",
+      docTitle: "Baixar o app · TALOS",
+      title: "Baixe o app do TALOS",
       beta: "Beta",
       text: "O seu workspace numa janela própria, com os avisos do sistema. Com um clique, os agentes trabalham neste computador, em pastas só deles.",
-      open: "Abrir o DougBot",
+      open: "Abrir o TALOS",
       version: "Versão {{version}}",
       versionSize: "Versão {{version}} · {{size}}",
       soon: "Em breve para {{system}}.",
@@ -3853,14 +4055,14 @@ export const ptBRRest = {
       useX64: "Baixar a versão x64",
       unavailable: "Não dá para baixar o app daqui agora. Tente de novo em instantes.",
       installOn: "Instalar no {{system}}",
-      phoneTitle: "DougBot no seu celular",
+      phoneTitle: "TALOS no seu celular",
       phoneText: "Seu workspace no bolso, com notificações.",
       phoneApkHow: "Quando o download terminar, abra o arquivo e permita que o navegador o instale.",
       phoneTestflightHow:
         "Instale o TestFlight, o app de betas da Apple, pela App Store. Depois abra o convite, ou digite lá o código {{code}}.",
-      phoneNoAndroid: "Este servidor ainda não oferece o app para Android. Use o DougBot aqui no navegador.",
-      phoneNoIos: "Este servidor ainda não oferece o app para iPhone. Use o DougBot aqui no navegador.",
-      phoneServer: "Depois abra o DougBot, toque em “Tenho meu próprio servidor” e digite <0>{{host}}</0>.",
+      phoneNoAndroid: "Este servidor ainda não oferece o app para Android. Use o TALOS aqui no navegador.",
+      phoneNoIos: "Este servidor ainda não oferece o app para iPhone. Use o TALOS aqui no navegador.",
+      phoneServer: "Depois abra o TALOS, toque em “Tenho meu próprio servidor” e digite <0>{{host}}</0>.",
       phoneNeedsHttps:
         "O app do celular só conecta por HTTPS, e este servidor ainda não tem um endereço HTTPS. Peça a quem cuida dele para rodar o instalador de novo e escolher Tailscale ou um domínio.",
       phoneBrowser: "Usar no navegador",
@@ -3868,12 +4070,12 @@ export const ptBRRest = {
       system: "Sistema",
       whyTitle: "Por que o sistema pede uma confirmação?",
       whyText:
-        "O DougBot está em beta: a versão para Mac ainda não é notarizada pela Apple, e o instalador do Windows ainda não tem o certificado da Microsoft. Sem esses selos, o sistema pergunta uma vez antes de abrir um app baixado da internet. Depois disso, ele abre direto e se atualiza sozinho. Antes de sair do beta, esse passo deixa de existir.",
+        "O TALOS está em beta: a versão para Mac ainda não é notarizada pela Apple, e o instalador do Windows ainda não tem o certificado da Microsoft. Sem esses selos, o sistema pergunta uma vez antes de abrir um app baixado da internet. Depois disso, ele abre direto e se atualiza sozinho. Antes de sair do beta, esse passo deixa de existir.",
       openSource: "Código aberto",
       onlyHere: "Publicado só aqui",
       signedUpdates: "Atualizações assinadas",
       whyTextChecked:
-        "O app para Mac é assinado e notarizado pela Apple: o Mac só pede para confirmar que você quer abrir um download. O DougBot está em beta, e o instalador do Windows ainda não tem o certificado da Microsoft, então o Windows pede uma confirmação na primeira vez. Depois disso, ele abre direto e se atualiza sozinho.",
+        "O app para Mac é assinado e notarizado pela Apple: o Mac só pede para confirmar que você quer abrir um download. O TALOS está em beta, e o instalador do Windows ainda não tem o certificado da Microsoft, então o Windows pede uma confirmação na primeira vez. Depois disso, ele abre direto e se atualiza sozinho.",
     },
     /** As palavras do próprio sistema nos desenhos: como o macOS, o Windows e o Ubuntu mostram em português. */
     scene: {
@@ -3922,7 +4124,7 @@ export const ptBRRest = {
       runAnyway: "Executar assim mesmo",
       activities: "Atividades",
       readingLists: "Lendo listas de pacotes... Pronto",
-      settingUp: "Configurando dougbot ({{version}}) ...",
+      settingUp: "Configurando talos ({{version}}) ...",
       openTitle: "Abrir “{{app}}”?",
       openText: "Ele foi baixado da internet. A Apple verificou e não encontrou software malicioso.",
       open: "Abrir",
@@ -4042,17 +4244,17 @@ export const ptBRRest = {
   },
   serverUpdate: {
     label: "Atualizar",
-    title: "Atualizar o DougBot",
+    title: "Atualizar o TALOS",
     from: "Da versão {{from}} para a {{to}}",
     to: "Versão nova: {{to}}",
     what: "Antes de trocar, ele faz backup do banco e espera os agentes terminarem o passo em que estão.",
     changes: "O que mudou",
     now: "Atualizar agora",
     requested: "Pedido. O servidor começa em até um minuto.",
-    updating: "Atualizando. O DougBot volta em alguns minutos.",
-    done: "DougBot atualizado.",
+    updating: "Atualizando. O TALOS volta em alguns minutos.",
+    done: "TALOS atualizado.",
     failed: "A atualização não subiu, e o servidor voltou para a versão anterior.",
-    setup: "Para atualizar por aqui, rode uma vez na pasta do DougBot no servidor:",
+    setup: "Para atualizar por aqui, rode uma vez na pasta do TALOS no servidor:",
   },
   agentGroups: {
     group: "Setor",
@@ -4078,7 +4280,7 @@ export const ptBRRest = {
     instructionsPlaceholder: "Regras opcionais seguidas por todos os agentes deste setor.",
     instructionsEmpty: "Nenhuma instrução para este setor ainda.",
   },
-  /** Configurações › Apps do DougBot (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
+  /** Configurações › Apps do TALOS (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
   appsDownload: {
     computer: "Computador",
     computerText: "O workspace numa janela própria, com os avisos do sistema.",
@@ -4091,8 +4293,8 @@ export const ptBRRest = {
     iphone: "iPhone",
     iphoneText: "Pelo TestFlight, o app da Apple para versões de teste.",
     stepTestflight: "Instale o <0>TestFlight</0> pela App Store.",
-    stepInvite: "Abra o convite no iPhone, ou digite o código <0>{{code}}</0> no TestFlight, e instale o DougBot.",
-    stepServer: "No DougBot, toque em Trocar, escolha No seu servidor e digite <0>{{host}}</0>.",
+    stepInvite: "Abra o convite no iPhone, ou digite o código <0>{{code}}</0> no TestFlight, e instale o TALOS.",
+    stepServer: "No TALOS, toque em Trocar, escolha No seu servidor e digite <0>{{host}}</0>.",
     openInvite: "Abrir o convite",
     android: "Android",
     androidText: "Instalado direto pelo arquivo APK.",
@@ -4100,10 +4302,10 @@ export const ptBRRest = {
     apkLink: "Baixar para Android (APK)",
   },
   openOnPhone: {
-    qr: "QR code para entrar no app DougBot",
+    qr: "QR code para entrar no app TALOS",
     making: "Gerando o código…",
-    stepApp: "Instale o app DougBot no celular.",
-    stepAppTestflight: "No iPhone, instale o DougBot pelo TestFlight (código {{code}}).",
+    stepApp: "Instale o app TALOS no celular.",
+    stepAppTestflight: "No iPhone, instale o TALOS pelo TestFlight (código {{code}}).",
     stepAndroidApk: "No Android, abra <0>{{page}}</0> no navegador do celular e instale o arquivo APK.",
     stepIphoneSoon: "No iPhone, o app ainda não está disponível.",
     stepAndroidSoon: "No Android, o app ainda não está disponível.",
@@ -4116,11 +4318,11 @@ export const ptBRRest = {
     failed: "Não deu para gerar o código.",
     localOnly: "Este servidor só abre no computador onde ele roda, então o celular não chega a ele.",
     localOnlyHow:
-      "Instalado num servidor? Rode o instalador de novo e escolha Tailscale ou um domínio. Dentro do app do DougBot? Ligue Acessar pelo celular e pela equipe em Preferências › Servidores. Depois volte aqui.",
+      "Instalado num servidor? Rode o instalador de novo e escolha Tailscale ou um domínio. Dentro do app do TALOS? Ligue Acessar pelo celular e pela equipe em Preferências › Servidores. Depois volte aqui.",
     localOnlyHere: "Ligue Acessar pelo celular e pela equipe. Depois volte aqui.",
     needsHttps: "O celular precisa de um endereço HTTPS, e este servidor está em {{host}}, sem HTTPS.",
     needsHttpsHow:
-      "No servidor, rode o instalador de novo e escolha Tailscale (privado, sem precisar de domínio) ou um domínio seu. Depois abra o DougBot no endereço novo e volte aqui.",
+      "No servidor, rode o instalador de novo e escolha Tailscale (privado, sem precisar de domínio) ou um domínio seu. Depois abra o TALOS no endereço novo e volte aqui.",
   },
   team: {
     title: "Equipe",
@@ -4483,7 +4685,7 @@ export const ptBRRest = {
       getGit: "Baixar o Git for Windows",
       /** It is there and its own check of its version fails: `message` is its error. */
       cantStart: "O {{program}} está no {{computer}}, mas não abre: {{message}}",
-      outdated: "Atualize o app do DougBot no {{computer}} para instalar daqui.",
+      outdated: "Atualize o app do TALOS no {{computer}} para instalar daqui.",
       asked: "Pedido enviado. {{name}} recebe um botão para instalar.",
     },
     titleFor: "Conectar uma IA para o {{name}}",
@@ -4576,8 +4778,8 @@ export const ptBRRest = {
         unshare: "Só para mim",
       },
     },
-    billing: "Um plano entra no computador do workspace, e o computador vem com um plano ativo do DougBot.",
-    billingWeb: "Escolha um na web, em DougBot.",
+    billing: "Um plano entra no computador do workspace, e o computador vem com um plano ativo do TALOS.",
+    billingWeb: "Escolha um na web, em TALOS.",
     orPayGo: "Ou pague pelo uso",
     /** The two ways to pay, on a control the width of a phone: keep them short. */
     pay: {
@@ -4629,7 +4831,7 @@ export const ptBRRest = {
       testModels: "Testar modelos",
       savedUnchecked:
         "Salva, mas {{provider}} não respondeu e a chave não pôde ser testada. Se ela falhar, a conversa diz o motivo.",
-      closed: "As chaves de API abrem com o plano do DougBot do workspace.",
+      closed: "As chaves de API abrem com o plano do TALOS do workspace.",
       notPlan: "A chave de um plano de código vai na opção dele, acima.",
       billing: "Ative o faturamento no projeto da chave. Sem faturamento, o Google pode usar o que os agentes enviam.",
       privacy:
@@ -5879,7 +6081,7 @@ export const ptBRRest = {
         "Os {{count}} itens saem de Senhas e acessos e seus agentes param de usar. Nada muda no {{name}}.",
       removed: "{{name}} desconectado",
       listOf: "Conexões com {{name}}",
-      note: "Seus agentes leem o que está lá quando precisam. Nada é copiado para o DougBot além de nomes e endereços.",
+      note: "Seus agentes leem o que está lá quando precisam. Nada é copiado para o TALOS além de nomes e endereços.",
       error: {
         auth_failed: "Acesso recusado",
         locked: "Senha errada",
@@ -6239,6 +6441,7 @@ export const ptBRRest = {
     },
     titles: {
       run_code: "Executar uma ação no computador",
+      execute_bash: "Rodar um comando shell no computador",
       run_as_admin: "Executar uma ação de administrador no computador",
       run_code_keys: "Usar a chave {{keys}}",
       run_code_push: "Enviar alterações ao repositório",
@@ -6476,7 +6679,7 @@ export const ptBRRest = {
       adminAskWebhook: "<b>{{name}}</b> pede para ligar o webhook do {{service}} para tarefas que se repetem",
       adminAskConnector: "<b>{{name}}</b> pede para conectar o {{service}}",
       invitationAccepted: "<b>{{name}}</b> aceitou seu convite e entrou na {{org}}",
-      companyRequest: "<b>{{company}}</b> pediu o DougBot: um pedido de <b>{{name}}</b>",
+      companyRequest: "<b>{{company}}</b> pediu o TALOS: um pedido de <b>{{name}}</b>",
       invitationAcceptedAny: "<b>{{name}}</b> aceitou seu convite",
       reaction_one: "<b>{{names}}</b> reagiu à sua mensagem",
       reaction_other: "<b>{{names}}</b> reagiram à sua mensagem",
@@ -6733,7 +6936,7 @@ export const ptBRRest = {
       eyebrow: "Pedido de autorização",
       close: "Fechar",
       exact: "A ação exata",
-      builtIn: "Ferramenta do DougBot",
+      builtIn: "Ferramenta do TALOS",
       orgConnector: "App conectado do workspace",
       bound: "Só para estes valores: qualquer mudança precisa de nova autorização.",
       why: "Por que",
@@ -7057,6 +7260,7 @@ export const ptBRRest = {
         browser: "Navegador",
         effort: "esforço {{level}}",
       },
+      remoteSandbox: "Rodar comandos e código num ambiente temporário (sem computador).",
       browser: {
         off: "não navega em sites",
         waiting: "vai navegar em sites",
@@ -7065,7 +7269,11 @@ export const ptBRRest = {
       },
       offline: "O {{computer}} está offline. O {{name}} volta a responder quando ele voltar.",
       offline_female: "O {{computer}} está offline. A {{name}} volta a responder quando ele voltar.",
-      open: { brain: "Mudar quem pensa", computer: "Mudar onde trabalha", browser: "Mudar o navegador" },
+      open: {
+        brain: "Mudar quem pensa",
+        computer: "Mudar onde trabalha",
+        browser: "Mudar o navegador",
+      },
       saved: {
         brain: "O {{name}} agora pensa com {{brain}}.",
         brain_female: "A {{name}} agora pensa com {{brain}}.",
@@ -7429,11 +7637,11 @@ export const ptBRRest = {
       steps: {
         title: "Falta 1 passo, no próprio {{computer}}",
         waiting: "Esperando",
-        one: "Clique no ícone do DougBot perto do relógio",
+        one: "Clique no ícone do TALOS perto do relógio",
         two: "Preferências",
         three: "Ligue o Navegador",
         done: "Pronto. Esta página percebe sozinha, não precisa recarregar.",
-        menuOpen: "Abrir DougBot",
+        menuOpen: "Abrir TALOS",
         menuPrefs: "Preferências…",
         menuPause: "Pausar",
         menuQuit: "Sair",
@@ -7455,6 +7663,7 @@ export const ptBRRest = {
       files: "Arquivos",
       usage: "Uso",
       activity: "Atividade",
+      screen: "Tela",
       settings: "Configurações",
       more: "Mais",
       /** A personal workspace's bar (ADR 0159): the access tab is what it can use; Settings keeps name, look, budget. */
@@ -7465,7 +7674,7 @@ export const ptBRRest = {
     },
     /** A personal workspace's Advanced tab: the tabs its bar leaves out, then the hard settings and tools. */
     advanced: {
-      elsewhere: "Atividade, arquivos e uso",
+      elsewhere: "Atividade, arquivos, uso e tela",
       tools: "Ferramentas e regras",
     },
     /** The overview's two lists of rows: how it works, then who it works with. */
@@ -7635,7 +7844,7 @@ export const ptBRRest = {
       setAll: "Mudar todos",
       connectors: "Apps conectados da {{org}}",
       connectorsPersonal: "Os seus apps conectados",
-      builtin: "Nativos do DougBot",
+      builtin: "Nativos do TALOS",
       noMatch: "Nada com “{{q}}”",
       noneHere: "Nada neste filtro",
       library: "Biblioteca de habilidades",
@@ -7871,6 +8080,31 @@ export const ptBRRest = {
       text_other: "Há {{count}} alterações não salvas do {{name}}. Se sair agora, elas se perdem.",
       text_female_other: "Há {{count}} alterações não salvas da {{name}}. Se sair agora, elas se perdem.",
       discard: "Descartar e sair",
+    },
+    screen: {
+      title: "Tela",
+      title_female: "Tela",
+      noComputer: "{{name}} não tem computador",
+      noComputer_female: "{{name}} não tem computador",
+      noComputerText: "Conecte ou provisione um para ver a tela e os arquivos do workspace.",
+      noComputerText_female: "Conecte ou provisione um para ver a tela e os arquivos do workspace.",
+      sleeping: "{{name}} está em repouso",
+      sleeping_female: "{{name}} está em repouso",
+      sleepingText:
+        " O computador está dormindo para economizar CPU e memória, e acorda ao receber mensagens ou tarefas.",
+      sleepingText_female:
+        " O computador está dormindo para economizar CPU e memória, e acorda ao receber mensagens ou tarefas.",
+      shotAlt: "Última captura de tela do {{name}}: {{path}}",
+      shotAlt_female: "Última captura de tela da {{name}}: {{path}}",
+      noOutput: "Ainda não há saída.",
+      empty: "Ainda não há captura de tela nem saída de comando.",
+      empty_female: "Ainda não há captura de tela nem saída de comando.",
+      truncated: "Só a primeira parte do arquivo está visível.",
+      files: "Arquivos do workspace",
+      filesText: "Arquivos isolados dentro da pasta de workspace do {{name}}.",
+      filesText_female: "Arquivos isolados dentro da pasta de workspace da {{name}}.",
+      filesUnreachable: "O computador está inacessível agora, e os arquivos voltam quando ele responder.",
+      noFiles: "Ainda não há arquivos no workspace.",
     },
     files: {
       title: "Arquivos do {{name}}",
@@ -8207,10 +8441,10 @@ export const ptBRRest = {
       afterPlanNext: "É o passo seguinte ao plano.",
       plan: {
         todo: "Ligue o time.",
-        todoDesc: "Com um plano do DougBot, os agentes começam a trabalhar.",
+        todoDesc: "Com um plano do TALOS, os agentes começam a trabalhar.",
         action: "Ver planos",
         todoPersonal: "Ligue os seus agentes.",
-        todoDescPersonal: "Com um plano do DougBot, os seus agentes começam a trabalhar.",
+        todoDescPersonal: "Com um plano do TALOS, os seus agentes começam a trabalhar.",
       },
       about: {
         /** A personal workspace's row 1, its button (ADR 0159). */
@@ -10483,7 +10717,7 @@ export const ptBRRest = {
         openLink: "Abrir no Frame.io",
         url: "Webhook URL",
         events:
-          "Dê o nome DougBot, escolha o workspace onde os clientes sobem os arquivos, marque comment.created e file.upload.completed e salve.",
+          "Dê o nome TALOS, escolha o workspace onde os clientes sobem os arquivos, marque comment.created e file.upload.completed e salve.",
         secret: "Signing secret do webhook (se o Frame.io mostrar)",
         secretPlaceholder: "Cole o signing secret",
         secretSaved: "Salvo. Cole outro para trocar",
@@ -10916,7 +11150,7 @@ export const ptBRRest = {
     event: {
       "sentry.issue_created": "Erro novo no Sentry",
       "github.pr_opened": "PR aberto no GitHub",
-      "issue.created": "Tarefa criada no DougBot",
+      "issue.created": "Tarefa criada no TALOS",
       "issue.status_changed": "Status de tarefa mudou",
       "issue.assigned": "Tarefa atribuída",
       "issue.overdue": "Tarefa venceu sem concluir",
@@ -11615,7 +11849,7 @@ export const ptBRRest = {
       title: "Arquivos da missão",
       folder: "pasta",
       tabs: "Arquivo",
-      missionSub: "Plano e regras · atualizado pelo DougBot",
+      missionSub: "Plano e regras · atualizado pelo TALOS",
       decisionsSub: "Decisões aprovadas",
       notesSub: "Anotações do {{executor}}",
       notesSub_female: "Anotações da {{executor}}",
@@ -11689,7 +11923,7 @@ export const ptBRRest = {
       title: "Nova missão",
       text: "Um projeto longo para um agente. Ele propõe um plano, trabalha no computador dele e pede decisões e revisões na thread.",
       goal: "Objetivo",
-      goalPlaceholder: "Ex.: construir o app mobile do DougBot em Expo, com base no web atual.",
+      goalPlaceholder: "Ex.: construir o app mobile do TALOS em Expo, com base no web atual.",
       agent: "Agente",
       computer: "Computador",
       noMachine: "Nenhum conectado",
@@ -12398,7 +12632,7 @@ export const ptBRRest = {
   jev: {
     title: "Jev",
     about:
-      "Um modelo rápido da TypeSafe, feito para decisões rápidas. O DougBot faz perguntas pequenas a ele, como quem deve responder. Você paga direto à TypeSafe ou pelo OpenRouter, pelo mesmo preço.",
+      "Um modelo rápido da TypeSafe, feito para decisões rápidas. O TALOS faz perguntas pequenas a ele, como quem deve responder. Você paga direto à TypeSafe ou pelo OpenRouter, pelo mesmo preço.",
     lead: "Ajuda os agentes a trabalhar em equipe.",
     how: "Como o Jev funciona",
     why: {
@@ -12476,10 +12710,10 @@ export const ptBRRest = {
       text: "Os agentes continuam trabalhando sem ele.",
     },
     courtesy: {
-      offer: "Use o Jev do DougBot grátis por 7 dias",
-      offerText: "Entre com sua conta DougBot. Conecte sua própria chave antes de a semana acabar.",
+      offer: "Use o Jev do TALOS grátis por 7 dias",
+      offerText: "Entre com sua conta TALOS. Conecte sua própria chave antes de a semana acabar.",
       start: "Usar 7 dias grátis",
-      keyName: "Jev do DougBot, semana de cortesia",
+      keyName: "Jev do TALOS, semana de cortesia",
       account: "Conta {{email}}",
       daysLeft_one: "Falta {{count}} dia",
       daysLeft_other: "Faltam {{count}} dias",
@@ -12492,21 +12726,21 @@ export const ptBRRest = {
       failed: "A semana de cortesia não começou. Tente de novo.",
       banner: {
         label: "Jev de cortesia",
-        title_one: "Falta {{count}} dia do Jev do DougBot",
-        title_other: "Faltam {{count}} dias do Jev do DougBot",
-        today: "O Jev do DougBot acaba hoje",
+        title_one: "Falta {{count}} dia do Jev do TALOS",
+        title_other: "Faltam {{count}} dias do Jev do TALOS",
+        today: "O Jev do TALOS acaba hoje",
         sub: "Conecte sua própria chave do Jev para os agentes seguirem trabalhando em equipe.",
-        endedTitle: "O Jev do DougBot acabou",
+        endedTitle: "O Jev do TALOS acabou",
         endedSub: "O Jev está desligado aqui. Conecte sua chave para religar.",
         connect: "Conectar o Jev",
         hide: "Esconder até amanhã",
       },
     },
     consent: {
-      title: "Usar o Jev do DougBot por 7 dias",
+      title: "Usar o Jev do TALOS por 7 dias",
       for: "Para o servidor em {{origin}}",
       text: "O Jev escolhe qual agente responde cada mensagem. É grátis por 7 dias, uma vez por conta. Depois, conecte sua própria chave nesse servidor.",
-      privacy: "Durante a semana, as mensagens que o Jev lê passam pelo DougBot. Nada fica guardado.",
+      privacy: "Durante a semana, as mensagens que o Jev lê passam pelo TALOS. Nada fica guardado.",
       confirm: "Começar os 7 dias",
       useHere: "Usar neste servidor",
       running: "Sua semana termina em {{date}}.",
@@ -12594,10 +12828,11 @@ export const ptBRRest = {
       devin: "Devin",
       opencode: "OpenCode",
       needs: {
-        keys: "Atualize o DougBot no computador para usar a chave de um plano",
+        keys: "Atualize o TALOS no computador para usar a chave de um plano",
       },
       noComputer: "As IAs ficam no computador do agente. Conecte um seu primeiro.",
       addComputer: "Conectar um computador",
+      serverPlan: "Ou use sua assinatura do ChatGPT direto pelo TALOS, sem computador.",
       /**
        * The Cloud's: why a plan can't sign in on the workspace's computer yet (`gateLine`), with what happens next.
        * `program`: "Claude Code", "Codex", "Cursor", "Grok Build", "Antigravity CLI" or "OpenCode" (`brain.card`).
@@ -12606,7 +12841,7 @@ export const ptBRRest = {
         online: "O {{computer}} está reiniciando ou se reconectando. Isto muda sozinho quando ele voltar.",
         installing: "O {{program}} está sendo instalado no {{computer}}. Isto muda sozinho quando terminar.",
         runnerOld:
-          "O programa do DougBot no {{computer}} está desatualizado e a atualização já está a caminho. Isto muda sozinho quando ela terminar.",
+          "O programa do TALOS no {{computer}} está desatualizado e a atualização já está a caminho. Isto muda sozinho quando ela terminar.",
         execOff: "O {{computer}} ainda não consegue rodar o {{program}}. Já estamos cuidando, e isto muda sozinho.",
         toolOff:
           "O {{program}} ainda não está liberado no {{computer}}. Isso é do nosso lado: tente de novo mais tarde.",
@@ -12622,7 +12857,7 @@ export const ptBRRest = {
     },
     page: {
       title: "Seus planos",
-      hint: "Cada plano fica no computador onde foi conectado, e quem administra esse computador pode acessá-lo. O DougBot guarda só o nome, o email e o uso.",
+      hint: "Cada plano fica no computador onde foi conectado, e quem administra esse computador pode acessá-lo. O TALOS guarda só o nome, o email e o uso.",
       emptyTitle: "Use o plano de IA que você já paga",
       emptyViewer: "Quem cuida das IAs do workspace conecta um plano, e ele aparece aqui.",
       connect: "Conectar uma IA",
@@ -13088,7 +13323,7 @@ export const ptBRRest = {
         "Paga com os créditos deste workspace: {{perMinute}} créditos por minuto, cobrados por segundo. Saldo: {{balance}} créditos, uns {{minutes}} min.",
       qwenNoWallet: "Paga em créditos, cujo saldo não dá para ler agora.",
       addCredits: "Comprar créditos",
-      houseReady: "Pronto para ligar com a linha integrada do DougBot.",
+      houseReady: "Pronto para ligar com a linha integrada do TALOS.",
       useOwn: "Usar minha própria linha",
       ownLineHint: "Quer usar sua própria operadora? Conecte o seu serviço de ligações.",
       callerIdTitle: "Ligar com o seu número",
@@ -13923,11 +14158,10 @@ export const ptBRRest = {
     reasons: {
       no_computer: "Escolha o computador do agente em Computador para usar.",
       exec_off: "O computador foi conectado sem permissão para rodar programas.",
-      runner_old: "Atualize o programa do DougBot no computador para usar.",
+      runner_old: "Atualize o programa do TALOS no computador para usar.",
       /** `program`: "Claude Code" or "Codex" (`brain.card`). */
-      tool_off:
-        "O {{program}} está desligado no {{computer}}. Ligue lá, no app do DougBot: Preferências → Ferramentas.",
-      tool_offLinux: "O {{program}} está desligado no {{computer}}. Ligue lá, no app do DougBot ou com {{command}}.",
+      tool_off: "O {{program}} está desligado no {{computer}}. Ligue lá, no app do TALOS: Preferências → Ferramentas.",
+      tool_offLinux: "O {{program}} está desligado no {{computer}}. Ligue lá, no app do TALOS ou com {{command}}.",
       /** The button that turns it on follows. */
       tool_offOne: "O {{program}} está desligado no {{computer}}.",
       not_installed: "O {{program}} não está instalado no {{computer}}.",
@@ -14427,7 +14661,7 @@ export const ptBRRest = {
   storage: {
     title: "Armazenamento",
     options: "Onde guardar os arquivos",
-    agentes: "Armazenamento do DougBot",
+    agentes: "Armazenamento do TALOS",
     agentesText: "Seus arquivos ficam no nosso armazenamento, separados por workspace.",
     server: "Este servidor",
     serverText: {
@@ -14439,7 +14673,7 @@ export const ptBRRest = {
     showFolder: "Mostrar a pasta",
     // `{{place}}` in the lines below: each is built so no preposition has to merge with it ("neste", "no").
     place: {
-      agentes: "o armazenamento do DougBot",
+      agentes: "o armazenamento do TALOS",
       server: "este servidor",
     },
     s3: "Seu próprio armazenamento",
@@ -14560,7 +14794,7 @@ export const ptBRRest = {
       step: {
         bucketTitle: "Crie um bucket",
         keyTitle: "Crie a chave de acesso",
-        userTitle: "Crie um usuário só para o DougBot",
+        userTitle: "Crie um usuário só para o TALOS",
         r2Bucket: "No painel do Cloudflare, abra o <b>R2</b> e clique em <b>Create bucket</b>. Qualquer nome serve.",
         r2Key:
           "Na página do R2, em <b>API Tokens</b>, clique em <b>Manage</b> e depois em <b>Create API Token</b>. Escolha a permissão <b>Object Read & Write</b> e o seu bucket. No fim, o Cloudflare mostra os três valores abaixo uma única vez.",
@@ -14591,7 +14825,7 @@ export const ptBRRest = {
       },
       inUse: "{{provider}} · {{bucket}}",
       inUseAt: "{{bucket}} em {{host}}",
-      /** A failed test step by its code (`stepErrorText` in `@dougbot/client/lib/storage`). */
+      /** A failed test step by its code (`stepErrorText` in `@talos/client/lib/storage`). */
       stepError: {
         auth: "A chave de acesso ou a secreta não foi aceita.",
         permission: "A chave não tem permissão para esta etapa.",
@@ -14646,13 +14880,13 @@ export const ptBRRest = {
   },
   githubApp: {
     title: "Repositórios do GitHub",
-    text: "Onde o app DougBot está instalado, os agentes abrem pull requests, issues, comentários e commits como o app, com o nome do agente e de quem pediu.",
-    install: "Instalar o app DougBot",
+    text: "Onde o app TALOS está instalado, os agentes abrem pull requests, issues, comentários e commits como o app, com o nome do agente e de quem pediu.",
+    install: "Instalar o app TALOS",
     installMore: "Instalar em outra conta",
     none: "Nenhuma conta do GitHub ainda.",
     /** Nada instalado ainda, e os agentes usam a conta do GitHub do workspace: como eles aparecem hoje. */
     usingAccount:
-      "Hoje os agentes aparecem no GitHub como {{account}}. Instale o app para eles aparecerem como o app DougBot.",
+      "Hoje os agentes aparecem no GitHub como {{account}}. Instale o app para eles aparecerem como o app TALOS.",
     allRepos: "Todos os repositórios",
     someRepos: "Repositórios escolhidos",
     suspended: "Suspenso no GitHub",
@@ -14663,7 +14897,7 @@ export const ptBRRest = {
     removeName: "Remover {{account}}",
     removeTitle: "Remover o app de {{account}}?",
     removeText:
-      "O app DougBot é desinstalado de {{account}} no GitHub, e os agentes deixam de usar os repositórios dessa conta por ele.",
+      "O app TALOS é desinstalado de {{account}} no GitHub, e os agentes deixam de usar os repositórios dessa conta por ele.",
     /** Depois de removeText quando é a última conta do app e nenhuma conta do GitHub está conectada. */
     removeLast: "É a última, então os agentes ficam sem GitHub até alguém instalar o app ou conectar uma conta.",
     removed: "App removido de {{account}} e desinstalado no GitHub.",
@@ -14671,18 +14905,18 @@ export const ptBRRest = {
     notUninstalled: "App removido daqui, mas o GitHub não confirmou a desinstalação de {{account}}. Desinstale lá.",
     /** O botão desse aviso, curto para deixar espaço às palavras ao lado dele no celular. */
     openPage: "Abrir",
-    installed: "App DougBot instalado.",
+    installed: "App TALOS instalado.",
     /**
      * Someone without rights on that GitHub account asked its owner to install (`github_app_error=requested`).
-     * Approving it on GitHub never links it here: the owner installs it from DougBot.
+     * Approving it on GitHub never links it here: the owner installs it from TALOS.
      */
     requested:
       "Só o dono da conta do GitHub pode instalar o app. Peça para essa pessoa instalar em Apps conectados › GitHub neste workspace.",
     notVisible: "Sua conta do GitHub não vê essa instalação. Instale com uma conta que tenha acesso a ela.",
     otherWorkspace: "Essa conta do GitHub já está ligada a outro workspace. Remova o app de lá antes de instalar aqui.",
-    /** O app foi instalado no próprio GitHub, não pelo DougBot (`github_app_error=installed_outside`). */
+    /** O app foi instalado no próprio GitHub, não pelo TALOS (`github_app_error=installed_outside`). */
     installedOutside:
-      "O app foi instalado nessa conta do GitHub fora do DougBot. Remova o app no GitHub e instale de novo em Apps conectados › GitHub.",
+      "O app foi instalado nessa conta do GitHub fora do TALOS. Remova o app no GitHub e instale de novo em Apps conectados › GitHub.",
     /**
      * O GitHub se recusou a dizer se a pessoa é dona da organização (`github_app_error=owner_unknown`, um 403): o mais
      * provável é que o app do GitHub deste servidor tenha sido criado sem a permissão de organização Members, que só
@@ -14698,24 +14932,24 @@ export const ptBRRest = {
       "O app do GitHub está com a chave secreta errada no servidor, então a instalação não conclui. Quem cuida do servidor precisa trocar a chave nas configurações do app.",
     /** O GitHub é só o app: conectar uma conta também (os agentes usam onde o app não está e no GitHub Projects). */
     connectAccount: "Conectar uma conta do GitHub",
-    /** Para os admins que não são o dono do servidor, num servidor sem o app (nunca no DougBot). */
+    /** Para os admins que não são o dono do servidor, num servidor sem o app (nunca no TALOS). */
     ownerHint: "O dono deste servidor pode criar o app do GitHub aqui em Apps conectados.",
     /** A linha de um GitHub conectado só pelo app: as contas onde ele está instalado. */
-    viaApp: "Pelo app DougBot em {{accounts}}",
-    disconnectApp: "O app DougBot também é desinstalado de {{accounts}} no GitHub.",
-    disconnectKeepsApp: "Os agentes continuam no GitHub pelo app DougBot em {{accounts}}.",
-    keptApp: "Conta do GitHub desconectada. Os agentes continuam no GitHub pelo app DougBot.",
+    viaApp: "Pelo app TALOS em {{accounts}}",
+    disconnectApp: "O app TALOS também é desinstalado de {{accounts}} no GitHub.",
+    disconnectKeepsApp: "Os agentes continuam no GitHub pelo app TALOS em {{accounts}}.",
+    keptApp: "Conta do GitHub desconectada. Os agentes continuam no GitHub pelo app TALOS.",
     /** A linha no fim do que um agente escreve no GitHub (pull requests, issues, comentários). */
     signature: {
-      forPerson: "{{agent}}, agente de {{person}} no DougBot",
-      alone: "{{agent}}, agente no DougBot",
+      forPerson: "{{agent}}, agente de {{person}} no TALOS",
+      alone: "{{agent}}, agente no TALOS",
     },
     /** A página do servidor que leva o dono ao GitHub para criar o app (ela segue sozinha). */
     manifestPage: {
       title: "Criando o app do GitHub",
       continue: "Continuar no GitHub",
     },
-    /** Configurações › Conectores para o dono do servidor (nunca no DougBot): o app que os workspaces daqui instalam. */
+    /** Configurações › Conectores para o dono do servidor (nunca no TALOS): o app que os workspaces daqui instalam. */
     server: {
       title: "App do GitHub deste servidor",
       lead: "Com ele, os agentes aparecem no GitHub como o app, não como a conta de alguém.",
@@ -14927,7 +15161,7 @@ export const ptBRRest = {
       tileAria: "{{name}}, nativo e grátis",
       detailCan: "O que já vem ativo nativamente",
       detail:
-        "Já vem ativo nativamente no DougBot com 0 créditos e sem precisar de chave de API. Leitura em Markdown limpo (`web_fetch`), mapeamento de URLs (`web_map`), rastreamento de documentações com várias páginas (`web_crawl`), renderização JavaScript e leitura local de PDF/Office.",
+        "Já vem ativo nativamente no TALOS com 0 créditos e sem precisar de chave de API. Leitura em Markdown limpo (`web_fetch`), mapeamento de URLs (`web_map`), rastreamento de documentações com várias páginas (`web_crawl`), renderização JavaScript e leitura local de PDF/Office.",
       tip: "Basta enviar qualquer link no chat ou pedir para o Doug ler, mapear ou rastrear um site. Sem precisar instalar nada.",
     },
     xReplies: {
@@ -14936,22 +15170,22 @@ export const ptBRRest = {
       howTitle: "Como funciona",
       how: {
         "1": "Responda no X. Responda a qualquer post mencionando @{{handle}} com o que você quer, como “@{{handle}} resume isso”.",
-        "2": "A extensão envia. O DougBot para Chrome lê o post e os de cima e manda para o agente X. O X publica sua resposta como sempre.",
-        "3": "O agente faz o trabalho. A resposta espera na conversa do agente X, no painel do DougBot. Nada do DougBot aparece no X.",
+        "2": "A extensão envia. O TALOS para Chrome lê o post e os de cima e manda para o agente X. O X publica sua resposta como sempre.",
+        "3": "O agente faz o trabalho. A resposta espera na conversa do agente X, no painel do TALOS. Nada do TALOS aparece no X.",
       },
       after:
-        "Funciona para quem tem a extensão do DougBot no Chrome, com a sua conta do DougBot. Nenhuma conta do X é conectada.",
-      step1Title: "Adicione o DougBot ao Chrome",
+        "Funciona para quem tem a extensão do TALOS no Chrome, com a sua conta do TALOS. Nenhuma conta do X é conectada.",
+      step1Title: "Adicione o TALOS ao Chrome",
       step1Lead: "A extensão lê um post no X quando você responde com @{{handle}} e manda para o seu agente X.",
       step1: {
-        "1": "Abra a página do DougBot na Chrome Web Store",
+        "1": "Abra a página do TALOS na Chrome Web Store",
         "2": "Clique em Usar no Chrome",
-        "3": "Abra o painel do DougBot, entre na sua conta e permita o X quando ele pedir",
+        "3": "Abra o painel do TALOS, entre na sua conta e permita o X quando ele pedir",
       },
       getExtension: "Baixar a extensão",
       next: "Próximo",
       step2Title: "Adicione o agente X",
-      step2Lead: "O X recebe os posts que você manda para ele lá do X. O DougBot o adiciona a este workspace.",
+      step2Lead: "O X recebe os posts que você manda para ele lá do X. O TALOS o adiciona a este workspace.",
       agentLine: "Faz o que você pede numa resposta no X que menciona @{{handle}}",
       check: {
         "1": "Recebe cada post que você responde no X com @{{handle}}",
@@ -14993,7 +15227,7 @@ export const ptBRRest = {
       key: "Precisa de uma chave de API",
       appPassword: "Precisa de uma senha de app",
       addressPassword: "Precisa do endereço do banco e de uma senha",
-      extension: "Pela extensão do DougBot no Chrome",
+      extension: "Pela extensão do TALOS no Chrome",
       composio: "Pela Composio: você entra na página dela",
     },
     can: {
@@ -15001,6 +15235,11 @@ export const ptBRRest = {
         "1": "Ler código, issues e pull requests",
         "2": "Abrir pull requests e comentar",
         ask: "Por padrão, merge e deploy pedem sua autorização",
+      },
+      devin: {
+        "1": "Criar sessões do Devin e mandar trabalho para elas",
+        "2": "Ler status, eventos e resultados das sessões",
+        ask: "Criar uma sessão ou mandar trabalho pergunta antes porque usa o plano conectado",
       },
       sentry: { "1": "Ver erros e eventos", "2": "Ver releases" },
       linear: { "1": "Ler e criar issues", "2": "Mudar status, projetos e ciclos" },
@@ -15034,6 +15273,8 @@ export const ptBRRest = {
       square: { "1": "Ver pagamentos, pedidos e catálogo" },
       webflow: { "1": "Ler e editar o CMS", ask: "Publicar sempre pede sua autorização" },
       zapier: { "1": "Rodar as ações que você ligou no Zapier" },
+      composio_for_you: { "1": "Usar os apps e ações conectados na sua conta do Composio" },
+      vertra: { "1": "Faça deploy de apps, veja logs e gerencie bancos e snapshots na Vertra Cloud." },
       canva: { "1": "Ver e criar designs" },
       mail_gmail: {
         "1": "Ler e buscar emails",
@@ -15300,6 +15541,7 @@ export const ptBRRest = {
     descriptions: {
       google_workspace: "Gmail, Google Agenda e Google Drive em uma conexão direta com o Google.",
       github: "Código, PRs, issues e Actions.",
+      devin: "Sessões, playbooks, conhecimento e agendamentos do Devin pela cota do plano conectado.",
       sentry: "Erros, eventos e releases.",
       linear: "Issues, projetos e ciclos.",
       drive: "Arquivos e pastas do Google Drive: buscar, ler, criar e compartilhar.",
@@ -15326,6 +15568,8 @@ export const ptBRRest = {
       square: "Pagamentos, pedidos e catálogo.",
       webflow: "Sites, páginas e CMS.",
       zapier: "As ações que você liberou no Zapier.",
+      composio_for_you: "Seus apps e ações conectados via Composio MCP.",
+      vertra: "Faça deploy de apps, veja logs e gerencie bancos e snapshots na Vertra Cloud.",
       canva: "Designs e modelos.",
       gitlab: "Projetos, merge requests, issues e pipelines do GitLab.com.",
       neon: "Projetos, branches e consultas do Postgres.",
@@ -16147,6 +16391,7 @@ export const ptBRRest = {
       browser_snapshot: "Ler a página",
       browser_screenshot: "Tirar uma captura de tela",
       browser_take_screenshot: "Tirar uma captura de tela",
+      take_screenshot: "Tirar uma captura de tela",
       browser_wait: "Esperar a página",
       browser_wait_for: "Esperar a página",
       browser_tabs: "Trocar de aba",
@@ -16211,6 +16456,7 @@ export const ptBRRest = {
       write_file: "Escrever arquivo",
       list_files: "Listar arquivos",
       run_code: "Rodar código",
+      execute_bash: "Rodar comando shell",
       run_skill_script: "Rodar script da habilidade",
       start_task: "Iniciar tarefa no computador",
       keep_running: "Manter rodando no computador",
@@ -16444,10 +16690,10 @@ export const ptBRRest = {
         },
       },
     },
-    /** Conectar o GitHub onde o servidor tem o app DougBot: o app primeiro, uma conta depois. */
+    /** Conectar o GitHub onde o servidor tem o app TALOS: o app primeiro, uma conta depois. */
     github: {
       how: "Como os agentes entram no GitHub",
-      app: "O app DougBot",
+      app: "O app TALOS",
       recommended: "Recomendado",
       appText: "Os agentes aparecem como o app, e você escolhe os repositórios no GitHub.",
       account: "Uma conta do GitHub",
@@ -16473,8 +16719,10 @@ export const ptBRRest = {
     withKey: "Conectar com uma chave de API",
     needsKey: "Este servidor não aceita OAuth. Conecte com uma chave de API.",
     notApproved:
-      "{{name}} só deixa entrar apps que aprovou, e o DougBot ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.",
+      "{{name}} só deixa entrar apps que aprovou, e o TALOS ainda não foi aprovado. Se ele te der uma chave de API, dá para conectar com ela.",
     serverSaid: "O servidor respondeu: {{detail}}",
+    devinKeyHelp:
+      "Em uma instalação HTTPS pública, prefira OAuth. Com um token de acesso pessoal do Devin, abra Cabeçalhos da requisição e adicione X-Org-Id se o Devin pedir a sua organização.",
     headers: {
       title: "Cabeçalhos da requisição",
       help: "Para uma chave que vai em outro cabeçalho, ou um gateway na frente do servidor. A maioria dos servidores não precisa.",
@@ -17050,7 +17298,7 @@ export const ptBRRest = {
       generalKept: "O #general não pode ser apagado.",
       generalStays: "Todo mundo fica no #general.",
       mcpUnreachable: "Não foi possível conectar ao servidor MCP. Confira o endereço e tente de novo.",
-      notApproved: "Este serviço ainda não aprovou o DougBot.",
+      notApproved: "Este serviço ainda não aprovou o TALOS.",
       alreadyInvited: "Essa pessoa já tem um convite.",
       alreadyAsked: "Alguém já pediu por essa pessoa.",
       mailboxConnected: "Esta caixa de e-mail já está conectada.",
@@ -17345,7 +17593,7 @@ export const ptBRRest = {
     },
     mail: {
       relayUnreachable:
-        "O serviço de conectores do DougBot não respondeu, então este app não conecta agora. Tente de novo em alguns minutos.",
+        "O serviço de conectores do TALOS não respondeu, então este app não conecta agora. Tente de novo em alguns minutos.",
       addressMismatch: "Essa conta do Google tem outro endereço, diferente desta caixa. Entre com a conta certa.",
       googleDisabled: "Conectar o Gmail direto não está configurado aqui.",
       googleScopeMissing: "Reconecte o Google Workspace e permita o acesso ao Gmail primeiro.",
@@ -17405,7 +17653,7 @@ export const ptBRRest = {
       computerOffline: "O computador do agente está offline.",
       execDisabled: "Os comandos estão desligados nesse computador.",
       runnerOutdated:
-        "O programa no computador é antigo demais para missões: atualize o app do DougBot nele, ou rode de novo o comando de instalação.",
+        "O programa no computador é antigo demais para missões: atualize o app do TALOS nele, ou rode de novo o comando de instalação.",
       exists: "Esta thread já tem uma missão.",
       closed: "Esta missão está fechada.",
       wrongStatus: "A missão não está num estado que permita isso.",
@@ -17581,7 +17829,7 @@ export const ptBRRest = {
       /** "Pedir a um admin" from someone who may do it themselves. */
       adminAskSelf: "Você mesmo pode fazer isso aqui.",
       accountMethodUnsupported:
-        "Este computador ainda não conecta o Claude desse jeito. Atualize o programa do DougBot nele, ou use uma chave de API.",
+        "Este computador ainda não conecta o Claude desse jeito. Atualize o programa do TALOS nele, ou use uma chave de API.",
       offline: "{{name}} está fora do ar agora. Tente de novo quando ele voltar.",
       paused: "{{name}} está pausado: nada novo começa nele até ele ser retomado.",
       timeout: "O computador não respondeu a tempo. Tente de novo.",
@@ -17761,7 +18009,7 @@ export const ptBRRest = {
       ask: "Pedir a {{name}}",
       asked: "Pedido enviado. {{name}} recebe um botão para ligar.",
       done: "Ligado no {{machine}}.",
-      outdated: "Atualize o app do DougBot no {{machine}} para ligar daqui.",
+      outdated: "Atualize o app do TALOS no {{machine}} para ligar daqui.",
       /** Its computer is offline: the button turns it on once the computer is back, and waits until then. */
       offline: "O {{machine}} está offline. Assim que ele voltar, o botão liga {{tool}}.",
     },
@@ -17776,7 +18024,7 @@ export const ptBRRest = {
       byYouUntil: "Pausado por você até {{time}}.",
       byName: "Pausado por {{name}}.",
       byNameUntil: "Pausado por {{name}} até {{time}}.",
-      outdated: "Atualize o app DougBot neste computador para pausá-lo daqui.",
+      outdated: "Atualize o app TALOS neste computador para pausá-lo daqui.",
       paused: "{{name}} está pausado",
       resumed: "{{name}} voltou a trabalhar",
     },
@@ -17826,12 +18074,12 @@ export const ptBRRest = {
       noReport: "Este {{device}} ainda não informou o que libera. Atualize o app.",
       update: "Atualizar o app",
     },
-    // The server's own computer (`HOST_COMPUTER_TOKEN`): the machine DougBot is installed on.
+    // The server's own computer (`HOST_COMPUTER_TOKEN`): the machine TALOS is installed on.
     host: {
       label: "Computador deste servidor",
-      desc: "Onde o DougBot está instalado.",
-      descUsers: "Onde o DougBot está instalado, um usuário por agente.",
-      descShared: "O computador onde o DougBot está instalado. Os agentes trabalham como a pessoa que o instalou.",
+      desc: "Onde o TALOS está instalado.",
+      descUsers: "Onde o TALOS está instalado, um usuário por agente.",
+      descShared: "O computador onde o TALOS está instalado. Os agentes trabalham como a pessoa que o instalou.",
       stop: "Parar de usar neste workspace",
       stopTitle: "Parar de usar o computador deste servidor?",
       stopText: "Os agentes deste workspace deixam de usar este computador agora. Dá para voltar a usar quando quiser.",
@@ -17842,7 +18090,7 @@ export const ptBRRest = {
     },
     download: {
       title: "Conectar outro computador",
-      text: "Instale o app do DougBot no computador.",
+      text: "Instale o app do TALOS no computador.",
       mac: "Baixar o app para {{system}}",
       version: "Versão {{version}}",
       versionSize: "Versão {{version}} · {{size}}",
@@ -17853,7 +18101,7 @@ export const ptBRRest = {
       unavailable: "O app ainda não está disponível.",
       unavailableCommand: "O app ainda não está disponível. Por enquanto, use o comando abaixo.",
       firstTime: "Na primeira vez",
-      step1: "Abra o arquivo baixado e arraste o DougBot para Aplicativos.",
+      step1: "Abra o arquivo baixado e arraste o TALOS para Aplicativos.",
       step1Install: "Abra o arquivo baixado para instalar.",
       otherText: "Rode no terminal do computador e confirme o código que ele mostrar.",
       waiting: "Esperando o computador conectar…",
@@ -17882,7 +18130,7 @@ export const ptBRRest = {
       ownFolder: "Pasta de cada agente",
       ownFolderText: "Sempre. Um agente não vê a do outro.",
       noFolders: "Nenhuma pasta a mais. Cada agente usa só a própria pasta.",
-      noReport: "Este computador ainda não informou o que libera. Atualize o DougBot nele.",
+      noReport: "Este computador ainda não informou o que libera. Atualize o TALOS nele.",
       hidden: "Só admins e quem conectou veem as pastas e as ferramentas deste computador.",
       nobody: "Nenhum agente usa ainda",
       usedBy: "Quem usa {{folder}}",
@@ -17931,7 +18179,7 @@ export const ptBRRest = {
         "Os agentes deixam de usar {{tool}} neste computador. Para ligar de novo: no próprio computador, ou aqui por quem o conectou.",
       disabled: "{{tool}} desligado.",
       grantTitle: "Para liberar mais",
-      grantText: "Liberar é no próprio computador: abra o app do DougBot nele (Preferências → Pastas).",
+      grantText: "Liberar é no próprio computador: abra o app do TALOS nele (Preferências → Pastas).",
       grantTextTerminal: "Liberar é no próprio computador, no Terminal dele:",
       grantTextAdmin: "Liberar é no próprio computador, no Terminal dele, como administrador:",
       grantTerminal: "Sem o app? No terminal do computador:",
@@ -17945,7 +18193,7 @@ export const ptBRRest = {
   devices: {
     permission: {
       title: "Aguardando {{permission}} em {{computer}}",
-      next: "Permita no app DougBot nesse computador.",
+      next: "Permita no app TALOS nesse computador.",
       askedBy: "Pedido por {{agent}} para rodar {{trigger}}",
       asked: "Necessário para rodar {{trigger}}",
       names: {
@@ -18053,7 +18301,7 @@ export const ptBRRest = {
       forbidden: "Você não pode ver esta tela",
       forbiddenText: "O dono escolhe quem pode usar {{name}}.",
       outdated: "O app em {{host}} é antigo demais para isso",
-      outdatedText: "Atualize o DougBot em {{host}} e tente de novo.",
+      outdatedText: "Atualize o TALOS em {{host}} e tente de novo.",
       unavailable: "Esta tela não pode ser mostrada",
       unavailableText: "Confira se {{host}} tem o adb ou o Xcode instalado e tente de novo.",
       needsHelper: "Termine a configuração do iPhone no Mac para ter o assistente de testes que ele precisa.",
@@ -18217,7 +18465,7 @@ export const ptBRRest = {
       thisMac: "Este Mac",
       thisPc: "Este PC",
       thisComputer: "Este computador",
-      thisLine: "Pelo app DougBot",
+      thisLine: "Pelo app TALOS",
       openApp: "Abrir o app",
       server: "Um servidor ou VPS",
       serverLine: "Uma linha para colar no terminal dele",
@@ -18232,7 +18480,7 @@ export const ptBRRest = {
     },
     computer: {
       title: "Conectar outro computador",
-      step1: "Instale o app do DougBot nele:",
+      step1: "Instale o app do TALOS nele:",
       step2: "Abra e entre com a sua conta.",
       step3: "Clique em Permitir quando ele perguntar se os agentes de {{org}} podem usá-lo.",
       shows: "Ele aparece aqui sozinho, só para você até você compartilhar.",
@@ -18242,12 +18490,12 @@ export const ptBRRest = {
       noApp: "Não dá para instalar o app nele? Use uma linha no terminal",
     },
     thisApp: {
-      text: "O app do DougBot conecta com um clique, e pergunta a você antes.",
-      open: "Abrir o app do DougBot",
+      text: "O app do TALOS conecta com um clique, e pergunta a você antes.",
+      open: "Abrir o app do TALOS",
       browserAsks: "O navegador pergunta se pode abrir: escolha Abrir, e Sempre permitir se ele oferecer.",
       noApp: "Não tem o app?",
       afterInstall:
-        "Depois de instalar, clique de novo em Abrir o app do DougBot. O link funciona uma vez, por 10 minutos.",
+        "Depois de instalar, clique de novo em Abrir o app do TALOS. O link funciona uma vez, por 10 minutos.",
       waiting: "Esperando o app neste computador…",
       expired: "Este link expirou.",
       again: "Criar um novo link",
@@ -18326,7 +18574,7 @@ export const ptBRRest = {
       },
       qrLabel: "QR code que abre estes passos no celular",
       qrLine: "Faça pelo celular",
-      qrCaption: "Escaneie para abrir estes passos no app DougBot, com botões para cada configuração.",
+      qrCaption: "Escaneie para abrir estes passos no app TALOS, com botões para cada configuração.",
       buildNumber: "Número da versão",
       buildNumberSub: "BP2A.250605.031",
       usbRow: "Depuração USB",
@@ -18374,28 +18622,28 @@ export const ptBRRest = {
         mdns_off:
           "{{computer}} não consegue procurar celulares no Wi-Fi. Atualize o Android platform-tools nele, ou use um cabo.",
         mdns_offMac:
-          "{{computer}} não consegue procurar celulares no Wi-Fi. Nesse Mac, ligue o DougBot em Ajustes do Sistema\u00a0›\u00a0Privacidade e Segurança\u00a0›\u00a0Rede Local e tente de novo.",
+          "{{computer}} não consegue procurar celulares no Wi-Fi. Nesse Mac, ligue o TALOS em Ajustes do Sistema\u00a0›\u00a0Privacidade e Segurança\u00a0›\u00a0Rede Local e tente de novo.",
         same_wifi:
           "Não deu para alcançar o celular. Ele não está na mesma rede que {{computer}}. Coloque-o no mesmo Wi-Fi e tente de novo.",
         same_wifiMac:
-          "Não deu para alcançar o celular. Coloque-o no mesmo Wi-Fi que {{computer}}. Nesse Mac, ligue também o DougBot em Ajustes do Sistema\u00a0›\u00a0Privacidade e Segurança\u00a0›\u00a0Rede Local.",
+          "Não deu para alcançar o celular. Coloque-o no mesmo Wi-Fi que {{computer}}. Nesse Mac, ligue também o TALOS em Ajustes do Sistema\u00a0›\u00a0Privacidade e Segurança\u00a0›\u00a0Rede Local.",
         refused: "O celular parou o pareamento. Deixe a tela de pareamento aberta e tente de novo.",
         refusedCode: "O celular não aceitou esse código. Confira o código e o endereço, e pareie de novo.",
         timed_out:
           "Nenhum celular pareou em 2 minutos. Se a câmera escaneou o código ou o celular saiu do Wi-Fi, coloque-o no mesmo Wi-Fi que {{computer}} e escaneie pela Depuração por Wi-Fi.",
         timed_outMac:
-          "Nenhum celular pareou em 2 minutos. Se a câmera escaneou o código ou o celular saiu do Wi-Fi, coloque-o no mesmo Wi-Fi que {{computer}} e escaneie pela Depuração por Wi-Fi. Nesse Mac, ligue também o DougBot em Ajustes do Sistema\u00a0›\u00a0Privacidade e Segurança\u00a0›\u00a0Rede Local.",
+          "Nenhum celular pareou em 2 minutos. Se a câmera escaneou o código ou o celular saiu do Wi-Fi, coloque-o no mesmo Wi-Fi que {{computer}} e escaneie pela Depuração por Wi-Fi. Nesse Mac, ligue também o TALOS em Ajustes do Sistema\u00a0›\u00a0Privacidade e Segurança\u00a0›\u00a0Rede Local.",
         outdated:
           "O pareamento por Wi-Fi precisa do Android 14 ou mais novo com a atualização de segurança de maio de 2026. Atualize o celular, ou use um cabo.",
         adb_missing: "{{computer}} não tem o Android platform-tools. Instale o Android Studio nele e tente de novo.",
-        update: "O pareamento por Wi-Fi precisa de um DougBot mais novo em {{computer}}. Atualize e tente de novo.",
+        update: "O pareamento por Wi-Fi precisa de um TALOS mais novo em {{computer}}. Atualize e tente de novo.",
         canceled: "O pareamento parou. Tente de novo.",
         failed: "O pareamento não deu certo. Tente de novo, ou use um cabo.",
       },
     },
     iphone: {
       title: "Conectar um iPhone",
-      lead: "iPhones se conectam por um Mac, onde o app DougBot faz a configuração.",
+      lead: "iPhones se conectam por um Mac, onde o app TALOS faz a configuração.",
       mac: "Mac",
       noMac: "Os agentes só usam um iPhone por um Mac, e nenhum está conectado ainda.",
       noMacNote: "Sem Mac? Peça a alguém do time para conectar o seu.",
@@ -18439,9 +18687,9 @@ export const ptBRRest = {
         stillLicense:
           "A correção terminou, mas o Xcode em {{mac}} ainda espera você aceitar a licença. Tente de novo ou rode isto no Terminal, ele pede a senha do Mac.",
         outdated:
-          "Atualize o app DougBot em {{mac}} para corrigir com um clique. Ou rode isto no Terminal dele, ele pede a senha do Mac.",
+          "Atualize o app TALOS em {{mac}} para corrigir com um clique. Ou rode isto no Terminal dele, ele pede a senha do Mac.",
         follows: "Esta janela segue sozinha quando o Mac terminar.",
-        window: "O DougBot quer colocar o Xcode em uso para conectar iPhones.",
+        window: "O TALOS quer colocar o Xcode em uso para conectar iPhones.",
         ok: "OK",
       },
       getXcode: "Baixar o Xcode",
@@ -18470,7 +18718,7 @@ export const ptBRRest = {
         opened: "O Xcode abriu em {{mac}}. Veja de novo nos Ajustes do iPhone e feche o Xcode depois.",
         unlock: "Já ativou e o iPhone reiniciou? Desbloqueie. O aviso com Ativar só aparece depois disso.",
         outdated:
-          "O app DougBot em {{mac}} está desatualizado. Atualize o app, ou rode isto no Terminal se instalou por lá.",
+          "O app TALOS em {{mac}} está desatualizado. Atualize o app, ou rode isto no Terminal se instalou por lá.",
       },
       uiAutomationText: "Em Ajustes\u00a0›\u00a0Desenvolvedor, depois de reiniciar.",
       helperText: "Criado e renovado pelo Mac a cada 7 dias. Uma Conta Apple gratuita no Xcode basta.",
@@ -18628,7 +18876,7 @@ export const ptBRRest = {
     reconnectDoneText: "{{name}} voltou para a {{org}}.",
     deniedTitle: "Não conectamos",
     denied: "O computador não foi conectado. Se não foi você quem abriu, ninguém ganhou acesso.",
-    home: "Ir para o DougBot",
+    home: "Ir para o TALOS",
   },
   /** Integration apps (ADR 0251): programs an admin connects that post in channels as themselves, never as a person. */
   integrations: {
@@ -18638,7 +18886,7 @@ export const ptBRRest = {
     appTip: "{{name}} é um app conectado a este workspace. Ele posta como ele mesmo, nunca como uma pessoa.",
     /** The outside person an app passed a message on for (a customer on Discord, say). */
     sender: "de {{sender}}",
-    senderTip: "Escrito por {{sender}} fora do DougBot. {{name}} repassou.",
+    senderTip: "Escrito por {{sender}} fora do TALOS. {{name}} repassou.",
     connect: "Conectar um app",
     emptyTitle: "Nenhum app ainda",
     empty: "Um bot de atendimento, um formulário ou um monitor posta aqui como ele mesmo, com o próprio token.",
@@ -18732,7 +18980,7 @@ export const ptBRRest = {
     useIn: {
       row: "Usar no Claude ou Gemini",
       title: "Usar {{name}} no Claude ou no Gemini",
-      text: "Conecte o DougBot ao seu app de IA uma vez. Depois, peça tarefas a @{{handle}} de lá, e a resposta volta para você.",
+      text: "Conecte o TALOS ao seu app de IA uma vez. Depois, peça tarefas a @{{handle}} de lá, e a resposta volta para você.",
       all: "Todos os apps de IA",
       /** The line on an agent's compact profile that opens the same dialog. */
       mcpLabel: "MCP",
@@ -18804,15 +19052,15 @@ export const ptBRRest = {
       featured: "Recomendado",
       starter: {
         title: "Depois de conectar, experimente pedir:",
-        prompt: "Use o DougBot para pedir a @{{handle}} um resumo do que está em andamento e espere a resposta.",
-        anyAgent: "Use o DougBot para listar meus agentes e pedir ao mais indicado um resumo do que está em andamento.",
+        prompt: "Use o TALOS para pedir a @{{handle}} um resumo do que está em andamento e espere a resposta.",
+        anyAgent: "Use o TALOS para listar meus agentes e pedir ao mais indicado um resumo do que está em andamento.",
       },
       claude: {
         lead: "claude.ai, Claude Desktop e celular: um conector serve para todos.",
         step1:
           "Abra Personalizar\u00a0›\u00a0Conectores (Customize\u00a0›\u00a0Connectors) no claude.ai ou no Claude Desktop.",
         step2:
-          "Clique em + Adicionar e em Adicionar conector personalizado (Add custom connector), dê o nome DougBot, cole o endereço e clique em Continuar.",
+          "Clique em + Adicionar e em Adicionar conector personalizado (Add custom connector), dê o nome TALOS, cole o endereço e clique em Continuar.",
         step3: "Escolha Entrar agora (Sign in now), clique em Adicionar e autorize na página que abrir.",
         phone: "Ele aparece no celular depois de adicionado no computador.",
         team: "Em planos Team e Enterprise, o dono da organização no Claude adiciona o conector em Configurações da organização\u00a0›\u00a0Conectores. Depois cada pessoa clica em Conectar em Personalizar\u00a0›\u00a0Conectores.",
@@ -18857,9 +19105,9 @@ export const ptBRRest = {
         open: "Abra {{place}}.",
         click: "Clique em {{button}}.",
         clickThen: "Clique em {{button}} e depois em {{next}}.",
-        name: "Dê o nome DougBot e cole o endereço.",
-        nameDescribe: "Dê o nome DougBot e escreva uma descrição.",
-        nameConnect: "Dê o nome DougBot e clique em {{button}}.",
+        name: "Dê o nome TALOS e cole o endereço.",
+        nameDescribe: "Dê o nome TALOS e escreva uma descrição.",
+        nameConnect: "Dê o nome TALOS e clique em {{button}}.",
         paste: "Cole o endereço.",
         pasteIn: "Cole o endereço em {{field}}.",
         choosePaste: "Escolha {{option}} e cole o endereço.",
@@ -18880,8 +19128,8 @@ export const ptBRRest = {
         reload: "Depois digite <code>{{command}}</code> na conversa.",
         loginRun: "Para entrar, rode <code>{{command}}</code>.",
         loginType: "Para entrar, digite <code>{{command}}</code> no app.",
-        signIn: "Entre com sua conta do DougBot na página que abrir.",
-        signInManage: "Entre com sua conta do DougBot na página que abrir e escolha {{access}}.",
+        signIn: "Entre com sua conta do TALOS na página que abrir.",
+        signInManage: "Entre com sua conta do TALOS na página que abrir e escolha {{access}}.",
         mention: "Na conversa, digite <code>@</code> e escolha <code>{{name}}</code>.",
         signInFirst: "O app pede para você entrar na primeira vez que usar.",
         token: "Crie um token pessoal e coloque no lugar de {{placeholder}}.",
@@ -18939,7 +19187,7 @@ export const ptBRRest = {
       canManage:
         "Criar e editar agentes, tarefas que se repetem e habilidades como você. Você recebe um aviso do que ele criar.",
       never: "Nunca",
-      neverApprove: "Aprovar ações dos agentes. Quem autoriza são as pessoas no DougBot.",
+      neverApprove: "Aprovar ações dos agentes. Quem autoriza são as pessoas no TALOS.",
       neverSettings: "Mudar configurações, membros ou permissões.",
       neverHidden: "Ver o que você não vê.",
       loopbackWarning:
@@ -18954,7 +19202,7 @@ export const ptBRRest = {
       done: "Pode voltar ao {{app}}.",
       cancelledTitle: "Conexão cancelada",
       cancelled: "Nada foi compartilhado.",
-      goHome: "Ir para o DougBot",
+      goHome: "Ir para o TALOS",
       language: "Idioma",
       error: {
         app_desconhecido: "Não reconhecemos este app",
@@ -19299,7 +19547,7 @@ export const ptBRRest = {
       start: "Geral",
       developer: "Desenvolvedor",
       account: "Sua conta",
-      download: "Apps do DougBot",
+      download: "Apps do TALOS",
       general: "Geral",
       right_hand: "Braço direito",
       members: "Membros",
@@ -19324,7 +19572,7 @@ export const ptBRRest = {
       portal: "Clientes do portal",
       companies: "Pedidos de empresas",
       support: "Suporte",
-      about: "Sobre o DougBot",
+      about: "Sobre o TALOS",
       generalPersonal: "Sobre você",
       keysPersonal: "IA e apps",
       membersPersonal: "Pessoas",
@@ -19360,7 +19608,7 @@ export const ptBRRest = {
       apps: "Peça tarefas aos agentes pelo Claude, Cursor e outros apps.",
       approvals: "Quem decide por você quando um agente pede a sua autorização.",
       portal: "Os clientes que aprovam os seus posts, e o link que cada um abre.",
-      companies: "Empresas que pediram o DougBot pela página.",
+      companies: "Empresas que pediram o TALOS pela página.",
       support: "Quem cuida desta instalação, e como falar com eles.",
       about: "Quem faz, a licença e onde está o código-fonte.",
       generalPersonal: "O que os seus agentes sabem de você, e como este workspace funciona.",
@@ -19369,7 +19617,7 @@ export const ptBRRest = {
       membersPersonal: "Quem está aqui com você.",
       rolesPersonal: "O que cada pessoa daqui pode fazer. Quem é dono pode tudo.",
       governance: "O que os agentes podem fazer, um botão para pará-los e o que eles tentaram.",
-      mcps: "Os servidores MCP que cada CLI carrega no computador, e de onde vêm. Desligar aqui vale só nos turnos do DougBot.",
+      mcps: "Os servidores MCP que cada CLI carrega no computador, e de onde vêm. Desligar aqui vale só nos turnos do TALOS.",
     },
     support: {
       title: "Falar com o suporte",
@@ -19511,11 +19759,11 @@ export const ptBRRest = {
     },
     telemetry: {
       title: "Estatísticas de uso",
-      label: "Enviar estatísticas de uso anônimas ao DougBot",
+      label: "Enviar estatísticas de uso anônimas ao TALOS",
       help: "Contagens como pessoas, agentes, tamanho das máquinas, tokens de IA usados e o volume de dados que os navegadores dos agentes enviam e recebem. Nunca mensagens, arquivos, nomes ou sites.",
       envOff: "Desligado nas configurações deste servidor (TELEMETRY=off).",
-      envOffDesktop: "Desligado no app do DougBot no computador deste servidor (Preferências\u00a0›\u00a0Servidores).",
-      envOffHere: "Desligado no app do DougBot deste computador.",
+      envOffDesktop: "Desligado no app do TALOS no computador deste servidor (Preferências\u00a0›\u00a0Servidores).",
+      envOffHere: "Desligado no app do TALOS deste computador.",
       see: "Ver o que é enviado",
       dialogTitle: "O que é enviado",
       dialogText: "Uma vez por dia. Este é o próximo envio, exatamente.",
@@ -19633,7 +19881,7 @@ export const ptBRRest = {
       agentOn: "{{name}} manda GIFs e figurinhas",
       agentsNever: "Com Nunca, nenhum agente manda por conta própria. Quando alguém pede, os ligados aqui mandam.",
       noAgents: "Nenhum agente no workspace ainda.",
-      /** The installation's GIPHY key, for its owner on a server that isn't DougBot's own (ADR 0091). */
+      /** The installation's GIPHY key, for its owner on a server that isn't TALOS's own (ADR 0091). */
       giphy: {
         title: "Chave do GIPHY",
         lead: "Com ela, as pessoas mandam GIFs em todos os workspaces deste servidor.",
@@ -20051,7 +20299,7 @@ export const ptBRRest = {
   },
   gallery: {
     title: "Galeria de componentes",
-    subtitle: "Só em desenvolvimento: os componentes de @dougbot/ui.",
+    subtitle: "Só em desenvolvimento: os componentes de @talos/ui.",
   },
   builtinTools: {
     ask_user: {
@@ -20088,7 +20336,7 @@ export const ptBRRest = {
     },
     product_help: {
       label: "Ler as páginas de ajuda",
-      description: "Consulta como o DougBot funciona nas páginas de ajuda, para responder perguntas sobre o app.",
+      description: "Consulta como o TALOS funciona nas páginas de ajuda, para responder perguntas sobre o app.",
     },
     remember: {
       label: "Lembrar",
@@ -20360,6 +20608,10 @@ export const ptBRRest = {
       label: "Rodar código",
       description: "Roda Python, Node ou bash no computador do agente.",
     },
+    execute_bash: {
+      label: "Rodar comando shell",
+      description: "Roda um comando bash curto na pasta de workspace do agente, com tempo e memória limitados.",
+    },
     write_file: {
       label: "Escrever no ambiente",
       description: "Grava um arquivo no ambiente de código.",
@@ -20460,6 +20712,10 @@ export const ptBRRest = {
     browser_screenshot: {
       label: "Tirar um print",
       description: "Salva uma imagem da página na pasta do agente.",
+    },
+    take_screenshot: {
+      label: "Capturar uma URL",
+      description: "Abre um endereço web sob demanda e salva uma imagem da página na pasta de workspace do agente.",
     },
     browser_ask_person: {
       label: "Pedir ajuda no navegador",
@@ -20595,7 +20851,7 @@ export const ptBRRest = {
     machine: {
       ready: "Pronto",
       off: "Desligado",
-      offHelp: "Quem conectou o computador liga aqui ou no app do DougBot nele: Preferências → Ferramentas.",
+      offHelp: "Quem conectou o computador liga aqui ou no app do TALOS nele: Preferências → Ferramentas.",
       needsCommand: "Precisa de um comando",
       notReady: "Ainda não pronto",
       turnOff: "Desligar",
@@ -20874,6 +21130,7 @@ export const ptBRRest = {
         browser_make_password: "Criou uma senha",
         browser_wait: "Esperou a página",
         browser_screenshot: "Tirou um print",
+        take_screenshot: "Tirou um print",
         browser_ask_person: "Pediu ajuda",
         browser_close: "Fechou o navegador",
         browser_profile: "Trocou para o perfil {{detail}}",
@@ -21010,7 +21267,7 @@ export const ptBRRest = {
     open: "Abrir plano e cobrança",
     opening: "Abrindo…",
     failed: "Não deu para abrir agora. Tente de novo em instantes.",
-    adminsOnly: "Só quem é dono ou admin do workspace cuida do plano do DougBot.",
+    adminsOnly: "Só quem é dono ou admin do workspace cuida do plano do TALOS.",
     seeOptions: "Ver opções",
     people: "Pessoas",
     files: "Arquivos",
@@ -21129,7 +21386,7 @@ export const ptBRRest = {
       /** The buttons that turn them on follow. */
       screensOffOne: "As telas estão desligadas no {{computer}}.",
       screensMissing: "O {{computer}} ainda não mostra telas. Nele:",
-      outdated: "Atualize o DougBot no {{computer}} para ver a tela do {{name}}.",
+      outdated: "Atualize o TALOS no {{computer}} para ver a tela do {{name}}.",
       outdated_female: "Atualize o agentes no {{computer}} para ver a tela da {{name}}.",
       noScreen: "O {{name}} não tem tela para mostrar aqui",
       noScreen_female: "A {{name}} não tem tela para mostrar aqui",
@@ -21274,7 +21531,7 @@ export const ptBRRest = {
       browser: "Navegador",
       screen: "Tela do computador",
       terminal: "Terminal",
-      agentes: "DougBot",
+      agentes: "TALOS",
       thinking: "Pensando",
       inside: "{{program}} · {{detail}}",
     },
@@ -21705,7 +21962,7 @@ export const ptBRRest = {
     },
     action: {
       signIn: "Entrar",
-      open: "Abrir o DougBot",
+      open: "Abrir o TALOS",
       latest: "Abrir a versão mais recente",
       file: "Abrir o arquivo",
       retry: "Tentar de novo",
@@ -22013,7 +22270,7 @@ export const ptBRRest = {
     },
     inviteChecking: "Validando seu convite…",
     inviteOnlyTitle: "Acesso só por convite",
-    inviteOnlyText: "Esta página é para devs parceiros convidados. Peça um link de convite a quem cuida do DougBot.",
+    inviteOnlyText: "Esta página é para devs parceiros convidados. Peça um link de convite a quem cuida do TALOS.",
     inviteUsed: "Este convite já foi usado",
     inviteInvalid: "Este convite não vale mais",
     signedInAs: "Você entrou como {{email}}.",
@@ -22034,10 +22291,10 @@ export const ptBRRest = {
       step: "Passo {{n}} de {{total}}",
       welcome: {
         title: "Bem-vindo ao time, dev parceiro",
-        text: "Aqui você conta um problema do DougBot e o {{name}}, um agente de programação, corrige no repositório oficial enquanto você acompanha.",
+        text: "Aqui você conta um problema do TALOS e o {{name}}, um agente de programação, corrige no repositório oficial enquanto você acompanha.",
         p1: "Ele cria uma branch, corrige, roda os testes e abre a PR no seu nome.",
         p2: "Você não precisa clonar nada nem ter acesso ao código.",
-        p3: "O merge fica com o dono do DougBot, depois de revisar.",
+        p3: "O merge fica com o dono do TALOS, depois de revisar.",
       },
       tell: {
         title: "Conte do jeito mais rápido",
@@ -22073,7 +22330,7 @@ export const ptBRRest = {
     mark: "Beta",
     open: "Enviar feedback",
     ask: "O que faltou, quebrou ou incomodou?",
-    goesCloud: "O que você escrever vai por e-mail para o time do DougBot.",
+    goesCloud: "O que você escrever vai por e-mail para o time do TALOS.",
     goesServer: "O que você escrever vai por e-mail para quem administra este servidor.",
     placeholder: "Escreva do seu jeito",
     report: "Reportar um problema aqui",
@@ -22101,14 +22358,14 @@ export const ptBRRest = {
     offer: {
       group: "Relato sobre o app",
       ready: "<b>Relato pronto</b>: {{summary}}",
-      goesCloud: "Vai no seu nome para o time do DougBot",
+      goesCloud: "Vai no seu nome para o time do TALOS",
       goesServer: "Vai no seu nome para quem administra este servidor",
       see: "Ver o relato",
       hide: "Fechar o relato",
       send: "Enviar",
       notNow: "Agora não",
       answer: "A resposta chega no seu e-mail.",
-      sentCloud: "<b>Relato enviado</b> para o time do DougBot",
+      sentCloud: "<b>Relato enviado</b> para o time do TALOS",
       sentServer: "<b>Relato enviado</b> para quem administra este servidor",
       sentAuto: "<b>Relato enviado sem perguntar</b>: {{summary}}",
       view: "Ver",
@@ -22118,10 +22375,10 @@ export const ptBRRest = {
     },
   },
   mediaGen: {
-    /** Its media goes through dougbot.app, which this server couldn't reach. */
+    /** Its media goes through talos.app, which this server couldn't reach. */
     unreached: {
-      title: "Não conseguimos falar com o dougbot.app",
-      text: "Gerar imagens e vídeos passa pelo dougbot.app. Confira o acesso deste servidor a https://dougbot.app (porta 443) e tente de novo.",
+      title: "Não conseguimos falar com o talos.app",
+      text: "Gerar imagens e vídeos passa pelo talos.app. Confira o acesso deste servidor a https://talos.app (porta 443) e tente de novo.",
     },
     off: {
       title: "A Mídia não está configurada aqui",
@@ -24927,7 +25184,7 @@ export const ptBRRest = {
     join: {
       title: "Entrar em reunião externa",
       description:
-        "O DougBot Notes entra visível e só escuta. Ele anuncia no chat da chamada, com <code>notes stop</code>, antes de transcrever, e entrega a ata e a transcrição completa no Drive ao final.",
+        "O TALOS Notes entra visível e só escuta. Ele anuncia no chat da chamada, com <code>notes stop</code>, antes de transcrever, e entrega a ata e a transcrição completa no Drive ao final.",
       url: "Link da reunião (Google Meet ou Microsoft Teams)",
       name: "Título da reunião (opcional)",
       namePlaceholder: "Ex.: Sync de Produto",
@@ -24985,8 +25242,8 @@ export const ptBRRest = {
       join: "Entrar em reunião",
       displayName: "Nome exibido na reunião",
       displayNameHint: "Sem parênteses, para funcionar no Teams.",
-      logo: "Logo oficial do DougBot na câmera (1 FPS)",
-      logoHint: "Exibe o ícone oficial do DougBot no tile da chamada, mesmo entrando como convidado.",
+      logo: "Logo oficial do TALOS na câmera (1 FPS)",
+      logoHint: "Exibe o ícone oficial do TALOS no tile da chamada, mesmo entrando como convidado.",
       on: "Ligada",
       off: "Desligada",
       speech: "Transcrição (STT)",
@@ -25017,7 +25274,7 @@ export const ptBRRest = {
       due: "Prazo: {{when}}",
       today: "Hoje",
       tomorrow: "Amanhã",
-      internalCalendar: "Calendário DougBot",
+      internalCalendar: "Calendário TALOS",
       autoJoinMode: {
         manual: "Só quando eu pedir",
         ask_before: "Perguntar antes",
@@ -25220,7 +25477,7 @@ export const ptBRRest = {
     clearsAt: "Some às {{time}}",
     clearsOn: "Some {{when}}",
     help: {
-      auto: "Online enquanto o DougBot estiver aberto.",
+      auto: "Online enquanto o TALOS estiver aberto.",
       away: "Fora por um tempo: as pessoas sabem que a resposta pode demorar.",
       busy: "Todo mundo vê que é melhor não interromper agora.",
       out: "Longe do trabalho (férias, folga): todo mundo vê até o seu status sumir.",
@@ -26073,7 +26330,7 @@ export const ptBRRest = {
         commentIssue: "{{who}} comentou na issue #{{number}} ({{repo}}) no GitHub",
         commentDiscussion: "{{who}} comentou na discussão #{{number}} ({{repo}}) no GitHub",
         /** Um PR, issue ou discussão novo que menciona o app. */
-        opened: "{{who}} chamou o app DougBot em #{{number}} ({{repo}}) no GitHub",
+        opened: "{{who}} chamou o app TALOS em #{{number}} ({{repo}}) no GitHub",
         reviewed: "{{who}} revisou o PR #{{number}} ({{repo}}) no GitHub",
         approved: "{{who}} aprovou o PR #{{number}} ({{repo}}) no GitHub",
         changes: "{{who}} pediu mudanças no PR #{{number}} ({{repo}}) no GitHub",
@@ -26644,7 +26901,7 @@ export const ptBRRest = {
       no_ai_runner_outdated:
         "Agora não consigo responder: o programa no computador do meu plano precisa ser atualizado.",
       no_ai_plan_tools:
-        "Parei antes de responder: a IA do meu plano naquele computador não ficou só nas ferramentas do DougBot.",
+        "Parei antes de responder: a IA do meu plano naquele computador não ficou só nas ferramentas do TALOS.",
       no_ai_model_limit: "Agora não consigo responder: o {{model}} chegou ao limite dele no meu plano.",
       no_ai_model_region:
         "Não consigo responder: o {{model}} precisa da região Global ligada no OpenCode (Settings\u00a0›\u00a0Privacy).",
@@ -26660,7 +26917,7 @@ export const ptBRRest = {
       no_ai_commands_off: "Agora não consigo responder: os comandos estão desligados no computador do meu plano.",
       no_ai_cli_missing: "Ainda não consigo responder: o programa da minha IA não está instalado no meu computador.",
       no_ai_plan_hold:
-        "Guardei a sua mensagem. Eu respondo aqui quando o workspace tiver um plano do DougBot e uma IA conectada.",
+        "Guardei a sua mensagem. Eu respondo aqui quando o workspace tiver um plano do TALOS e uma IA conectada.",
       no_ai_no_computer: "Ainda não consigo responder: minha IA precisa de um computador e não tenho nenhum.",
       redacted: "[removido: parecia um login ou uma chave]",
       action_connect_ai: "Conectar uma IA",
@@ -26750,7 +27007,7 @@ export const ptBRRest = {
     reload: "Recarregar",
     search: "Buscar ou perguntar…",
     look: "Clique direito",
-    lookOurs: "DougBot",
+    lookOurs: "TALOS",
     lookSystem: "Do sistema",
     markRead: "Marcar como lida",
     muteChannel: "Silenciar grupo",
@@ -26978,13 +27235,13 @@ export const ptBRRest = {
   hosting: {
     title: "Onde fica o seu workspace?",
     recommended: "Recomendado",
-    /** The quiet way to sign in on DougBot's own server, for who has an account there: never a sign-up. */
+    /** The quiet way to sign in on TALOS's own server, for who has an account there: never a sign-up. */
     haveAccount: "Já tenho conta no {{host}}",
     own: {
       address: "Endereço do servidor",
       connect: "Conectar",
       invalid: "Isso não é um endereço. Escreva como no navegador, por exemplo agentes.example.com.",
-      unreachable: "Não achamos o DougBot em {{host}}. Confira o endereço e se o servidor está ligado.",
+      unreachable: "Não achamos o TALOS em {{host}}. Confira o endereço e se o servidor está ligado.",
       none: "Ainda não tem um?",
       noneLink: "Veja como ter o seu, grátis",
     },
@@ -27091,22 +27348,22 @@ export const ptBRRest = {
   },
   serverOutdated: {
     label: "Versão nova do servidor",
-    title: "Há uma versão nova do DougBot para este servidor: {{version}}.",
+    title: "Há uma versão nova do TALOS para este servidor: {{version}}.",
     sub: "Atualize para receber as novidades.",
     howTo: "Como atualizar",
     hide: "Esconder por agora",
     dialogTitle: "Atualizar este servidor",
     fromTo: "De {{from}} para {{to}}",
-    run: "No servidor, na pasta do DougBot (a que tem o docker-compose.yml e o .env), rode o comando abaixo. Se responder “permission denied”, ponha `sudo` antes de cada `docker compose`.",
+    run: "No servidor, na pasta do TALOS (a que tem o docker-compose.yml e o .env), rode o comando abaixo. Se responder “permission denied”, ponha `sudo` antes de cada `docker compose`.",
     runPinned:
-      "Este servidor está preso numa versão (`DOUGBOT_IMAGE` no .env). Se responder “permission denied”, ponha `sudo` antes do `sed` e de cada `docker compose`. Na pasta do DougBot, isto tira essa linha e atualiza:",
+      "Este servidor está preso numa versão (`TALOS_IMAGE` no .env). Se responder “permission denied”, ponha `sudo` antes do `sed` e de cada `docker compose`. Na pasta do TALOS, isto tira essa linha e atualiza:",
     kept: "Suas configurações ficam no .env e nada se perde.",
     news: "Novidades",
     guide: "Guia completo",
   },
   macAppOutdated: {
-    label: "Novo app do DougBot",
-    title: "Tem um app novo do DougBot para o seu Mac: {{version}}.",
+    label: "Novo app do TALOS",
+    title: "Tem um app novo do TALOS para o seu Mac: {{version}}.",
     sub: "Ele precisa do macOS 13 ou mais recente. Este continua funcionando no seu Mac do jeito que está.",
     download: "Ver o download",
     hide: "Ocultar por enquanto",
@@ -27229,7 +27486,7 @@ export const ptBRRest = {
       "Usa as instruções do time Doug, que ficam protegidas. O que você escrever aqui é somado a elas.",
     savedToast: "Alterações do {{name}} salvas.",
     savedToast_female: "Alterações da {{name}} salvas.",
-    builtinName: "DougBot",
+    builtinName: "TALOS",
     builtinNote: "permissões embutidas",
     connectHint: "Conectar serviços",
     subtitle: "{{role}} · de <b>{{owner}}</b> · {{model}} {{key}}",
@@ -27481,7 +27738,7 @@ export const ptBRRest = {
     },
     unavailable: "A IA reserva não está disponível aqui.",
     /** What answered, in the "Answered with …" line under the reply (`standInVia`). */
-    via: "a IA reserva do DougBot",
+    via: "a IA reserva do TALOS",
   },
   reactions: {
     react: "Reagir",
@@ -27494,12 +27751,12 @@ export const ptBRRest = {
   photo: {
     agent: {
       title: "Foto",
-      help: "Uma foto de verdade no lugar do bot desenhado. Sem foto, fica o avatar do DougBot.",
+      help: "Uma foto de verdade no lugar do bot desenhado. Sem foto, fica o avatar do TALOS.",
       dialogTitle: "Foto do agente",
       send: "Enviar foto",
-      useBot: "Usar avatar do DougBot",
+      useBot: "Usar avatar do TALOS",
       saved: "Foto do agente atualizada.",
-      removed: "O agente voltou ao avatar do DougBot.",
+      removed: "O agente voltou ao avatar do TALOS.",
     },
     studio: {
       open: "Criar com IA",
@@ -27591,8 +27848,8 @@ export const ptBRRest = {
   limits: {
     members: {
       full: "Este workspace está com {{members}} de {{limit}} pessoas.",
-      fullOne: "No plano do DougBot deste workspace cabe 1 pessoa.",
-      fullAdmin: "Para chamar mais gente, veja as opções do plano do DougBot.",
+      fullOne: "No plano do TALOS deste workspace cabe 1 pessoa.",
+      fullAdmin: "Para chamar mais gente, veja as opções do plano do TALOS.",
       fullMember: "Peça a quem administra o workspace para abrir espaço.",
       /** To whoever manages billing, below the plan's top. "Plano e cobrança" is the section in Settings. */
       fullAddSeat: "Todas as vagas pagas estão ocupadas. Adicione uma vaga em Plano e cobrança.",
@@ -27615,7 +27872,7 @@ export const ptBRRest = {
       meter: "Vocês usaram {{used}} de {{limit}}.",
       near: "Vocês usaram {{used}} de {{limit}}. Os envios pausam no limite, e nada é apagado.",
       full: "Os envios pausaram em {{limit}}. Nada foi apagado.",
-      fullAdmin: "Mude o plano do DougBot, apague arquivos que não usam mais ou conecte o seu próprio bucket.",
+      fullAdmin: "Mude o plano do TALOS, apague arquivos que não usam mais ou conecte o seu próprio bucket.",
       dailyFull: "Os envios de hoje chegaram a {{limit}}. Dá para enviar de novo em algumas horas.",
       connectBucket: "Conectar um bucket",
     },
@@ -27660,7 +27917,7 @@ export const ptBRRest = {
     beta: {
       word: "BETA",
       title: "Você chegou cedo. Que bom.",
-      text: "O DougBot está em beta: já dá para trabalhar de verdade com ele, e ainda estamos lapidando.",
+      text: "O TALOS está em beta: já dá para trabalhar de verdade com ele, e ainda estamos lapidando.",
       weekly: {
         title: "Melhora toda semana",
         text: "Novidades e correções saem o tempo todo.",
@@ -27712,8 +27969,8 @@ export const ptBRRest = {
       computer: "Deste computador",
       project: "Do projeto",
       empty: "Nenhum servidor no {{file}}.",
-      builtIn: "Do DougBot",
-      builtInNote: "As ferramentas dele, o navegador e o computador entram em todo turno do DougBot, sem arquivo.",
+      builtIn: "Do TALOS",
+      builtInNote: "As ferramentas dele, o navegador e o computador entram em todo turno do TALOS, sem arquivo.",
     },
     status: {
       connected: "Conectado",
@@ -27725,14 +27982,14 @@ export const ptBRRest = {
     },
     signIn: "Entrar",
     seeError: "Ver o erro",
-    toggle: "Usar {{name}} nos turnos do DougBot",
+    toggle: "Usar {{name}} nos turnos do TALOS",
     onOwnerOnly: "Só quem conectou este computador religa.",
     state: {
       none: "Nenhum computador conectado a este workspace ainda.",
       connect: "Ver os computadores",
       offline: "{{name}} está offline. Esta é a última lista que ele mandou.",
       offlineEmpty: "{{name}} está offline. A lista aparece aqui quando ele voltar.",
-      outdated: "Atualize o app do DougBot em {{name}} para ver os servidores das CLIs.",
+      outdated: "Atualize o app do TALOS em {{name}} para ver os servidores das CLIs.",
       systemMode:
         "{{name}} roda cada agente como um usuário próprio, então os servidores das CLIs de cada agente ficam no computador.",
       error: "Não deu para ler a lista de {{name}}.",
@@ -27788,7 +28045,7 @@ export const ptBRRest = {
     removeDialog: {
       title: "Remover {{name}}?",
       description:
-        "Ele sai do arquivo de cada CLI escolhida em {{computer}}. A CLI deixa de carregá-lo em todo lugar, não só no DougBot.",
+        "Ele sai do arquivo de cada CLI escolhida em {{computer}}. A CLI deixa de carregá-lo em todo lugar, não só no TALOS.",
       engines: "Remover de",
       removing: "Removendo…",
       someFailed: "Não saiu de todas. Veja cada CLI abaixo.",
@@ -27820,7 +28077,7 @@ export const ptBRRest = {
       valueGroup: "{{name}}: versão {{group}}",
       argsGroup: "Argumentos ocultos: versão {{group}}",
       queryGroup: "Parâmetros do endereço: versão {{group}}",
-      turnMixed: "Nos turnos do DougBot: ligado em {{on}}, desligado em {{off}}.",
+      turnMixed: "Nos turnos do TALOS: ligado em {{on}}, desligado em {{off}}.",
       copyFrom: "Usar a configuração de",
       localOnly: "Os segredos são copiados direto em {{computer}} e nunca passam pelo servidor.",
       sync: "Igualar nas outras CLIs",
@@ -27831,7 +28088,7 @@ export const ptBRRest = {
       failed: "Não igualado",
     },
     fromComputer: "MCPs das CLIs",
-    fromComputerSub: "O que as CLIs de código carregam, e o que o DougBot usa",
+    fromComputerSub: "O que as CLIs de código carregam, e o que o TALOS usa",
   },
   /** AI governance (docs/adr/doug-0152-auditable-ai-governance.md, part 2): Inventário, Revisões, Incidentes. Loosely typed: see `ai-gov.ts`. */
   aiGov: aiGovPtBR as LocaleStrings,

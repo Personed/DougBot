@@ -1,4 +1,4 @@
-import { and, asc, type Database, desc, eq, gte, inArray, lt, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, desc, eq, gte, inArray, lt, schema, sql } from "@talos/db";
 import { canTalkTo, speakerOf } from "./audience";
 import { decodeCursor } from "./cursor";
 import { audienceAllows, machineRule, mayUseDevice } from "./devices";
@@ -174,10 +174,11 @@ const ALLOWING: ReadonlySet<string> = new Set(ALLOWS);
  * `allowed` is the app's own check; `rule` retells that check step by step, to name the step that decided. Where the
  * two disagree the retelling is what's wrong: the answer stays the app's and its rule reads `unknown`.
  */
-const answered = (allowed: boolean, rule: Rule) => ({
-  allowed,
-  rule: ALLOWING.has(rule) === allowed ? rule : ("unknown" as const),
-});
+const answered = (value: boolean, rule: Rule) => {
+  // SQLite answers an `exists` or comparison in a raw projection as 1/0 where PostgreSQL answers true/false.
+  const allowed = value === true || (value as unknown) === 1;
+  return { allowed, rule: ALLOWING.has(rule) === allowed ? rule : ("unknown" as const) };
+};
 
 type Answer = ReturnType<typeof answered>;
 type Member = Membership | null;

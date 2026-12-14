@@ -55,6 +55,7 @@ async function selectorsWith(match: (property: string, value: string) => boolean
  * keeps the kit's. A new one goes here, one way or the other.
  */
 const SIDEWAYS: Record<string, "strip" | "content"> = {
+  ".approval-navigation nav": "strip",
   ".agp-subnav": "strip",
   ".ac-tabs": "strip",
   ".settings__groups": "strip",
@@ -99,7 +100,7 @@ const SIDEWAYS: Record<string, "strip" | "content"> = {
   ".mi-cmd__line": "content",
   ".ac-msg__text pre": "content",
   ".sl-chartdlg__data": "content",
-  // DougBot's own: a rich answer's pictures (docs/adr/doug-0054-rich-answers.md), the companies' page, the client
+  // TALOS's own: a rich answer's pictures (docs/adr/doug-0054-rich-answers.md), the companies' page, the client
   // portal's tabs, legend and table, a design review's strip and a live block's slides.
   ".ac-answer-images": "strip",
   "section.plan-legend": "strip",

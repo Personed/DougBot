@@ -1,4 +1,4 @@
-import type { BrainKind, Machine } from "@dougbot/client";
+import type { BrainKind, Machine } from "@talos/client";
 import {
   DESKTOP_TOOL_SCOPE,
   profilesApply,
@@ -11,12 +11,12 @@ import {
   useModels,
   useSetComputerTarget,
   useUpdateAgentBrowserSettings,
-} from "@dougbot/client";
-import { saveLevels } from "@dougbot/client/lib/access-levels";
-import type { BrainScreen } from "@dougbot/client/lib/agent-edit";
-import { ownSignInName } from "@dougbot/client/lib/ai-accounts";
-import { effortOf } from "@dougbot/client/lib/brain-advanced";
-import { computerNameOf, setupPortrait, WORKSPACE_COMPUTER_KIND } from "@dougbot/client/lib/computer";
+} from "@talos/client";
+import { saveLevels } from "@talos/client/lib/access-levels";
+import type { BrainScreen } from "@talos/client/lib/agent-edit";
+import { ownSignInName } from "@talos/client/lib/ai-accounts";
+import { effortOf } from "@talos/client/lib/brain-advanced";
+import { computerNameOf, setupPortrait, WORKSPACE_COMPUTER_KIND } from "@talos/client/lib/computer";
 import {
   allowsInApp,
   commandInReason,
@@ -24,13 +24,13 @@ import {
   computerState,
   machineReasonText,
   toolOnCommand,
-} from "@dougbot/client/lib/machines";
-import { type AiChoice, aiChoiceOf, aiStateOf, planLabel, planMark, planOfAccount } from "@dougbot/client/lib/no-ai";
-import { can as canDo } from "@dougbot/client/lib/permissions";
-import { brainModelChoice, brainModelChoices, isPlanId, planOf } from "@dougbot/client/lib/plans";
-import { apiProviderOf, isAuto } from "@dougbot/client/lib/providers";
-import { cleanSite, SITE } from "@dougbot/client/lib/sites";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/machines";
+import { type AiChoice, aiChoiceOf, aiStateOf, planLabel, planMark, planOfAccount } from "@talos/client/lib/no-ai";
+import { can as canDo } from "@talos/client/lib/permissions";
+import { brainModelChoice, brainModelChoices, isPlanId, planOf } from "@talos/client/lib/plans";
+import { apiProviderOf, isAuto } from "@talos/client/lib/providers";
+import { cleanSite, SITE } from "@talos/client/lib/sites";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Button,
   ComputerPortrait,
@@ -46,7 +46,8 @@ import {
   OptionList,
   ProviderLogo,
   SettingNote,
-} from "@dougbot/ui";
+  Switch,
+} from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -75,7 +76,7 @@ import "@/components/browser/browser.css";
  * (`brain/`), each of its screens saving its own change.
  */
 
-export type WorkDialog = "brain" | "computer" | "browser";
+export type WorkDialog = "brain" | "computer" | "browser" | "sandbox";
 
 /**
  * A cell of the memory's counts, or (`row`) a row of the overview's fact sheet (Ficha.tsx): its icon, what it is, the value; a button
@@ -308,6 +309,20 @@ export function WorkCard({
             onOpen={() => onOpen("browser")}
           />
         )}
+        {!member && work.remoteSandbox && work.machineId === NO_COMPUTER && (
+          <Cell
+            row
+            icon={<Icon name="code" size={16} />}
+            label={t("scopes.sandbox_run.label")}
+            value={t(work.sandboxGranted ? "machines.access.on" : "machines.access.off")}
+            muted={!work.sandboxGranted}
+            open={open === "sandbox"}
+            openLabel={t(work.sandboxGranted ? "machines.access.disableLabel" : "machines.access.enableLabel", {
+              tool: t("machines.access.tool.commands"),
+            })}
+            onOpen={can("levels") ? () => onOpen("sandbox") : undefined}
+          />
+        )}
         {after}
       </section>
       {machine && !machine.online && kind !== "model" && (
@@ -510,6 +525,7 @@ export function WorkDialogs({
     );
   if (open === "computer") return <ComputerDialog onClose={onClose} />;
   if (open === "browser") return <BrowserDialog onClose={onClose} />;
+  if (open === "sandbox") return <SandboxDialog onClose={onClose} />;
   return null;
 }
 
@@ -741,6 +757,75 @@ function ComputerForm({ onClose }: { onClose: () => void }) {
 
 /** The agent's own browser in its profile choice (ADR 0110): any value that isn't a profile's id. */
 const OWN_BROWSER = "own";
+
+function SandboxDialog({ onClose }: { onClose: () => void }) {
+  const work = useWork();
+  if (!work.computer.data || !work.scopes.data) return null;
+  return <SandboxForm onClose={onClose} />;
+}
+
+function SandboxForm({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const api = useApi();
+  const toast = useToast();
+  const refresh = useRefresh();
+  const { agent, can } = useAgentEdit();
+  const work = useWork();
+  const [enabled, setEnabled] = useState(work.sandboxGranted);
+  const [busy, setBusy] = useState(false);
+  const admin = can("levels");
+  const unchanged = enabled === work.sandboxGranted;
+  const use = async () => {
+    setBusy(true);
+    try {
+      const scopes = (work.scopes.data ?? []).filter(
+        (scope) => !(scope.connectionId === null && scope.scope === "sandbox:run"),
+      );
+      if (enabled) scopes.push({ connectionId: null, scope: "sandbox:run" });
+      await api.scopes.set(org.id, agent.id, scopes);
+      refresh();
+      toast.show(t("vault.access.saved"));
+      onClose();
+    } catch {
+      toast.show(t("agentPage.work.failed"), "error");
+      refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={t("scopes.sandbox_run.label")}
+      description={t("agentPage.work.remoteSandbox")}
+      closeLabel={t("common.close")}
+      width={560}
+      className="agp-wdlg"
+    >
+      <Locked when={busy}>
+        <DialogBody>
+          <div className="ac-form">
+            <div className="ac-field">
+              <label className="ac-field__label" htmlFor="agent-remote-sandbox">
+                {t("scopes.sandbox_run.label")}
+              </label>
+              <Switch id="agent-remote-sandbox" checked={enabled} onCheckedChange={setEnabled} />
+            </div>
+          </div>
+        </DialogBody>
+      </Locked>
+      <Footer
+        disabled={!admin || unchanged}
+        busy={busy}
+        primary={t("agentPage.work.use")}
+        onClose={onClose}
+        onUse={() => void use()}
+      />
+    </Dialog>
+  );
+}
 
 function BrowserDialog({ onClose }: { onClose: () => void }) {
   const work = useWork();

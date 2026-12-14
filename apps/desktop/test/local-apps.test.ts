@@ -22,7 +22,7 @@ const APP = "la_AbCdEfGhIjKlMnOp";
 
 let root = "";
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "dougbot-local-apps-"));
+  root = mkdtempSync(join(tmpdir(), "talos-local-apps-"));
 });
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
@@ -48,9 +48,9 @@ function envFor(platform: NodeJS.Platform): InstallerEnv {
 }
 
 describe("desktop local apps", () => {
-  test("parses and validates dougbot:// and legacy agenteschat:// mini-app links", () => {
+  test("parses and validates talos:// and legacy agenteschat:// mini-app links", () => {
     const link = buildLocalAppLink({ orgId: ORG, appId: APP, window: true });
-    expect(link).toBe(`dougbot://app/${ORG}/${APP}?window=1`);
+    expect(link).toBe(`talos://app/${ORG}/${APP}?window=1`);
     expect(parseLocalAppLink(link)).toEqual({ orgId: ORG, appId: APP, window: true });
     expect(parseLocalAppLink(`agenteschat://app/${ORG}/${APP}`)).toEqual({
       orgId: ORG,
@@ -59,17 +59,17 @@ describe("desktop local apps", () => {
     });
 
     expect(parseLocalAppLink("https://evil.example/app/1/2")).toBeNull();
-    expect(parseLocalAppLink(`dougbot://other/${ORG}/${APP}`)).toBeNull();
-    expect(parseLocalAppLink(`dougbot://app/bad org!/${APP}`)).toBeNull();
-    expect(parseLocalAppLink(`dougbot://app/${ORG}/not_a_local_app`)).toBeNull();
-    expect(parseLocalAppLink(`dougbot://app/${ORG}/${APP}/${"a".repeat(600)}`)).toBeNull();
+    expect(parseLocalAppLink(`talos://other/${ORG}/${APP}`)).toBeNull();
+    expect(parseLocalAppLink(`talos://app/bad org!/${APP}`)).toBeNull();
+    expect(parseLocalAppLink(`talos://app/${ORG}/not_a_local_app`)).toBeNull();
+    expect(parseLocalAppLink(`talos://app/${ORG}/${APP}/${"a".repeat(600)}`)).toBeNull();
   });
 
   test("sanitizes OS launcher names safely", () => {
     expect(sanitizeLauncherName("../../etc/passwd\u0000")).not.toContain("/");
     expect(sanitizeLauncherName("../../etc/passwd\u0000")).not.toContain("..");
     expect(sanitizeLauncherName("   CON  ")).not.toBe("CON");
-    expect(sanitizeLauncherName("")).toBe("DougBot App");
+    expect(sanitizeLauncherName("")).toBe("TALOS App");
     expect(sanitizeLauncherName("X".repeat(200)).length).toBeLessThanOrEqual(LAUNCHER_NAME_MAX);
   });
 
@@ -100,7 +100,7 @@ describe("desktop local apps", () => {
       const renamed = installLocalApp({ orgId: ORG, appId: APP, name: "Revenue Hub" }, env);
       expect(renamed.name).toBe("Revenue Hub");
       if (platform === "linux") {
-        expect(readFileSync(renamed.launcherPath, "utf8")).toContain("X-DougBot-LocalApp=");
+        expect(readFileSync(renamed.launcherPath, "utf8")).toContain("X-TALOS-LocalApp=");
       }
 
       // Cleanup removes stale entries not in keepIds.

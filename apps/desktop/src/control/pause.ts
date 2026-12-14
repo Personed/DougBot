@@ -1,6 +1,6 @@
-import type { RunnerPause } from "@dougbot/adapters/machine-protocol";
+import type { RunnerPause } from "@talos/adapters/machine-protocol";
 
-export { type PauseChoice, pauseUntil } from "@dougbot/client/lib/machines";
+export { type PauseChoice, pauseUntil } from "@talos/client/lib/machines";
 
 /** "+1 hora" on a pause: one more hour from its end (or from now when it already ended). */
 export function extendPause(pause: RunnerPause, now: Date = new Date()): string | null {

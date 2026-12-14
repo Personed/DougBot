@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
+import { schema } from "@talos/db";
 import { createWebToolSource, insertMessage, recordRead, type ToolContext } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

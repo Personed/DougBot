@@ -1,4 +1,4 @@
-import { and, type Database, eq, gt, inArray, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, gt, inArray, rowsOf, schema, sql } from "@talos/db";
 import { itemWords } from "./items";
 
 const { contextItems } = schema;

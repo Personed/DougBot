@@ -1,5 +1,5 @@
-import type { Agent } from "@dougbot/client";
-import { askKindWords } from "@dougbot/client/lib/approval-words";
+import type { Agent } from "@talos/client";
+import { askKindWords } from "@talos/client/lib/approval-words";
 import {
   cx,
   DougOutline,
@@ -11,7 +11,7 @@ import {
   Locked,
   prefersReducedMotion,
   Spinner,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import {
   createContext,
   type FormEvent,
@@ -60,16 +60,8 @@ export const sameAsk = (a: PendingAsk | undefined, b: PendingAsk | undefined) =>
  * itself here while it waits for the viewer and takes itself out after; the bar above the composer watches them
  * (`useAsksOutOfView`), so nothing has to scan the rows while an agent writes.
  */
-/**
- * Closing a request without doing it, said by its card: the agent hears it and goes on without the person (a question
- * skipped, a refusal with no reason, a browser or desktop request canceled). The dock's × calls it.
- */
-export type AskDismiss = () => unknown;
-
 export function createAskRegistry() {
   const cards = new Map<HTMLElement, PendingAsk>();
-  // By the request's id, read only when the × is pressed: a new closure redraws nothing.
-  const dismissals = new Map<string, AskDismiss>();
   const listeners = new Set<() => void>();
   const changed = () => {
     for (const listener of listeners) listener();
@@ -83,15 +75,6 @@ export function createAskRegistry() {
     },
     drop(el: HTMLElement) {
       if (cards.delete(el)) changed();
-    },
-    /** The card's way to close its request, or none (`undefined`): kept until the card says otherwise. */
-    setDismiss(id: string, dismiss: AskDismiss | undefined) {
-      if (dismiss) dismissals.set(id, dismiss);
-      else dismissals.delete(id);
-    },
-    /** How the card closes this request, if it says. */
-    dismissOf(id: string): AskDismiss | undefined {
-      return dismissals.get(id);
     },
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -116,15 +99,9 @@ export const AskRegistryProvider = AskRegistryContext.Provider;
  * A card that says a request in its own way (the conversation's approval card, ApprovalAsk.tsx) registers it as
  * RequestCard does: while it waits for the viewer, the bar above the composer says it once it leaves the screen.
  */
-export function useAskRegistration(
-  root: RefObject<HTMLElement | null>,
-  mine: boolean,
-  ask: PendingAsk,
-  dismiss?: AskDismiss,
-) {
+export function useAskRegistration(root: RefObject<HTMLElement | null>, mine: boolean, ask: PendingAsk) {
   const registry = useContext(AskRegistryContext);
   const { id, kind, agentId, runId, what } = ask;
-  useAskDismiss(registry, mine ? id : null, dismiss);
   useEffect(() => {
     const el = root.current;
     if (registry && mine && el) registry.put(el, { id, kind, agentId, runId, what });
@@ -136,17 +113,6 @@ export function useAskRegistration(
   }, [registry, mine, root]);
 }
 
-/** Keeps the card's latest way to close its request with the registry while it waits for the viewer. */
-function useAskDismiss(registry: AskRegistry | null, id: string | null, dismiss: AskDismiss | undefined) {
-  const latest = useRef(dismiss);
-  latest.current = dismiss;
-  const has = Boolean(dismiss);
-  useEffect(() => {
-    if (!registry || !id || !has) return;
-    registry.setDismiss(id, () => latest.current?.());
-    return () => registry.setDismiss(id, undefined);
-  }, [registry, id, has]);
-}
 const NO_ASKS: readonly PendingAsk[] = [];
 
 /**
@@ -319,7 +285,6 @@ export function RequestCard({
   answer,
   ended: over = false,
   peek,
-  onDismiss,
 }: {
   id: string;
   kind: RequestKind;
@@ -392,8 +357,6 @@ export function RequestCard({
   ended?: boolean | "dated";
   /** Something standing on the card's top edge (the Doug over an approval, `DougApprove`). */
   peek?: ReactNode;
-  /** Closing it without doing it, for the dock's ×: the agent goes on without the person (`AskDismiss`). */
-  onDismiss?: AskDismiss;
 }) {
   const { t, i18n } = useTranslation();
   const registry = useContext(AskRegistryContext);
@@ -429,7 +392,6 @@ export function RequestCard({
   }, [ended, id]);
   // A waiting card that left the screen for good (scrolled out of a long list) is no start for a later one.
   useEffect(() => () => void waitingHeights.delete(id), [id]);
-  useAskDismiss(registry, mine ? id : null, onDismiss);
   // Waiting for the viewer: in the conversation's list, with what the bar says (kept current in place).
   useEffect(() => {
     const el = root.current;
@@ -951,6 +913,8 @@ export function showRequest(root: HTMLElement | null, id: string, smooth: boolea
     (el) => el.dataset.askId === id,
   );
   if (!card) return;
+  card.tabIndex = -1;
+  card.focus({ preventScroll: true });
   card.scrollIntoView?.({ block: "center", behavior: smooth ? "smooth" : "auto" });
   card.classList.remove("rq--flash");
   // Restarts the animation when it is asked for again.

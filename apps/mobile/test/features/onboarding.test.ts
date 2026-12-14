@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
-import { ApiError } from "@dougbot/client";
-import { knownErrorText } from "@dougbot/client/lib/errors";
-import { planHoldPhoneLine } from "@dougbot/client/lib/no-ai";
-import { railState } from "@dougbot/client/lib/onboarding";
+import { ApiError } from "@talos/client";
+import { knownErrorText } from "@talos/client/lib/errors";
+import { planHoldPhoneLine } from "@talos/client/lib/no-ai";
+import { railState } from "@talos/client/lib/onboarding";
 import { isInviteToken } from "../../src/features/auth/links";
 import { PURPOSES, stepFailedText, workspaceAnswer, zoneCity, zoneLabel } from "../../src/features/onboarding/logic";
 import { translator } from "./fixtures";
@@ -63,7 +63,7 @@ test("a step that failed says why the server refused it, else that it didn't sav
   const refused = (params?: Record<string, unknown>) =>
     new ApiError(403, "org.create_refused", "You can't create a workspace right now", params);
   expect(stepFailedText(pt, refused({ cloud: true }))).toBe(
-    "Você não pode criar um workspace enquanto a sua conta ou um dos seus workspaces estiver com restrição. Para contestar, escreva para legal@dougbot.app.",
+    "Você não pode criar um workspace enquanto a sua conta ou um dos seus workspaces estiver com restrição. Para contestar, escreva para legal@talos.app.",
   );
   expect(stepFailedText(pt, refused())).toBe("Você não pode criar um workspace agora.");
   const inviteOnly = new ApiError(403, "org.create_invite_only", "New workspaces need an invitation for now");

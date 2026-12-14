@@ -1,8 +1,8 @@
-import type { IntegrationApp } from "@dougbot/client";
-import { useIntegrationAppActions, useIntegrationApps } from "@dougbot/client";
-import { settingsFrozen } from "@dougbot/client/lib/deletion";
-import { errorText } from "@dougbot/client/lib/errors";
-import { integrationAddresses, integrationFacts } from "@dougbot/client/lib/integrations";
+import type { IntegrationApp } from "@talos/client";
+import { useIntegrationAppActions, useIntegrationApps } from "@talos/client";
+import { settingsFrozen } from "@talos/client/lib/deletion";
+import { errorText } from "@talos/client/lib/errors";
+import { integrationAddresses, integrationFacts } from "@talos/client/lib/integrations";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { serverUrl } from "@/lib/server";

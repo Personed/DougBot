@@ -1,5 +1,5 @@
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import * as DocumentPicker from "expo-document-picker";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

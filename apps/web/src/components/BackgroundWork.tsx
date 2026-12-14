@@ -1,7 +1,7 @@
-import { type Issue, keys, type Message, useApprovals, useChannels, useMembers, type WorkView } from "@dougbot/client";
-import { approvalCardItems, asOfNow, cardDeadline, workApproval } from "@dougbot/client/lib/approval-card";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { heldBack } from "@dougbot/client/lib/issues";
+import { type Issue, keys, type Message, useApprovals, useChannels, useMembers, type WorkView } from "@talos/client";
+import { approvalCardItems, asOfNow, cardDeadline, workApproval } from "@talos/client/lib/approval-card";
+import { managesAgent } from "@talos/client/lib/audience";
+import { heldBack } from "@talos/client/lib/issues";
 import {
   type WorkChatLineView,
   workChatLine,
@@ -9,10 +9,10 @@ import {
   workLine,
   workLineText,
   workPlanProgress,
-} from "@dougbot/client/lib/long-work";
-import { can } from "@dougbot/client/lib/permissions";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
-import { Icon, Spinner, WorkLine, WorkLineAction, WorkPlan } from "@dougbot/ui";
+} from "@talos/client/lib/long-work";
+import { can } from "@talos/client/lib/permissions";
+import { calmChat } from "@talos/client/lib/simple-mode";
+import { Icon, Spinner, WorkLine, WorkLineAction, WorkPlan } from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useContext, useState } from "react";

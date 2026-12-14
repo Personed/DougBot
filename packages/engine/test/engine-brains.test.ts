@@ -1,4 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
   ACCOUNTS_PROTOCOL,
   CODEX_WINDOWS_PROTOCOL,
@@ -6,10 +8,8 @@ import {
   MACHINE_PROTOCOL_VERSION,
   OPENCODE_ACP_PROTOCOL,
   orgTopic,
-} from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+} from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   activeRunsIn,
   addChannelMember,

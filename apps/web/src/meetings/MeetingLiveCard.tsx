@@ -1,7 +1,7 @@
-import { useApi } from "@dougbot/client";
-import type { MeetingCard } from "@dougbot/client/lib/action-cards";
-import { formatDuration } from "@dougbot/client/lib/work";
-import { Button, Chip, Icon } from "@dougbot/ui";
+import { useApi } from "@talos/client";
+import type { MeetingCard } from "@talos/client/lib/action-cards";
+import { formatDuration } from "@talos/client/lib/work";
+import { Button, Chip, Icon } from "@talos/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

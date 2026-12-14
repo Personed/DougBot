@@ -3,18 +3,18 @@ import { refreshEntry } from "../scripts/refresh-feed";
 
 const FEED = `version: 0.8.20
 files:
-  - url: DougBot_0.8.20_universal.zip
+  - url: TALOS_0.8.20_universal.zip
     sha512: zip==
     size: 10
-  - url: DougBot_0.8.20_universal.dmg
+  - url: TALOS_0.8.20_universal.dmg
     sha512: old==
     size: 20
-path: DougBot_0.8.20_universal.zip
+path: TALOS_0.8.20_universal.zip
 sha512: zip==
 `;
 
 test("only the stapled .dmg's own digest and size change", () => {
-  expect(refreshEntry(FEED, "DougBot_0.8.20_universal.dmg", "new==", 25)).toBe(
+  expect(refreshEntry(FEED, "TALOS_0.8.20_universal.dmg", "new==", 25)).toBe(
     FEED.replace("sha512: old==", "sha512: new==").replace("size: 20", "size: 25"),
   );
 });

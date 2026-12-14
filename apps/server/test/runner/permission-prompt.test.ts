@@ -5,7 +5,7 @@ import {
   approvalMessage,
   DELETE_BRANCHES_POINTER,
   unaskedMessage,
-} from "@dougbot/adapters/command-policy";
+} from "@talos/adapters/command-policy";
 import {
   allowedBy,
   PERMISSION_PROMPT_TOOL,
@@ -13,7 +13,7 @@ import {
   parseRunnerFrame,
   ruleMatches,
   rulesFor,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   claudeMcpConfig,
   claudePermissionSettings,

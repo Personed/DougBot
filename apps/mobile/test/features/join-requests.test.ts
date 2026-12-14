@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { ApiError } from "@dougbot/client";
-import { invitedErrorText } from "@dougbot/client/lib/errors";
+import { ApiError } from "@talos/client";
+import { invitedErrorText } from "@talos/client/lib/errors";
 import { joinRequestLine, subtitleOf } from "../../src/features/activity/logic";
 import { afterSignIn, boldParts, signInPurpose, storedInvite, storedInviteOf } from "../../src/features/auth/links";
 import { membersByName, requestChips, roleLine } from "../../src/features/members/logic";

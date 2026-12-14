@@ -1,4 +1,4 @@
-import { PRESS_RIM } from "@dougbot/ui/motion/micro";
+import { PRESS_RIM } from "@talos/ui/motion/micro";
 import { createContext, useContext } from "react";
 import { StyleSheet } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reanimated";

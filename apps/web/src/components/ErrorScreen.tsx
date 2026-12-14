@@ -1,5 +1,5 @@
-import { noAnswer } from "@dougbot/client/boot";
-import { BootEmptyState, Button } from "@dougbot/ui/boot";
+import { noAnswer } from "@talos/client/boot";
+import { BootEmptyState, Button } from "@talos/ui/boot";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,7 @@ import { onVersionReload, reloadIfStale, reloadingForNewVersion } from "@/lib/ap
 import { inDesktopApp, pageReadyAfterPaint } from "@/lib/desktop-env";
 import { onReportTaken, reportError, reportTaken, shortErrorId } from "@/lib/error-reports";
 
-const LazyDougNap = lazy(() => import("@dougbot/ui/components/doug-scenes").then((m) => ({ default: m.DougNap })));
+const LazyDougNap = lazy(() => import("@talos/ui/components/doug-scenes").then((m) => ({ default: m.DougNap })));
 
 /**
  * A page that broke, in place of the router's own screen: a short message, a reload, and the code of its report

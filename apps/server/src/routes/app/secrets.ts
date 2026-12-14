@@ -1,13 +1,13 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { NotFoundError } from "@talos/engine/errors";
 import {
   declineSecret,
   deliverSecret,
   getSecretRequest,
   listAgentSecrets,
-  NotFoundError,
   removeAgentSecret,
-  saveSecretRequestToVault,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/secrets";
+import { saveSecretRequestToVault } from "@talos/engine/vault/requests";
 import {
   type AppDeps,
   body,

@@ -1,7 +1,7 @@
-import { type AgentGroup, useAgentGroupAction, useAgentGroups, useMembers } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { can } from "@dougbot/client/lib/permissions";
+import { type AgentGroup, useAgentGroupAction, useAgentGroups, useMembers } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { can } from "@talos/client/lib/permissions";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, StyleSheet, TextInput, View } from "react-native";

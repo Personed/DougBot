@@ -1,6 +1,6 @@
-import { canTalk } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, Textarea } from "@dougbot/ui";
+import { canTalk } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Locked, Select, Textarea } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

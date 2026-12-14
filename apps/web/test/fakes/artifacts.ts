@@ -29,8 +29,8 @@ import type {
   BlockPipelinePlan,
   BlockState,
   DriveFolder,
-} from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+} from "@talos/client";
+import { ApiError } from "@talos/client";
 import {
   type BlockSpec,
   buildPipelineSteps,
@@ -42,7 +42,7 @@ import {
   parseBlockSpec,
   pipelineWords,
   readPipelineState,
-} from "@dougbot/ui/blocks/spec";
+} from "@talos/ui/blocks/spec";
 import { clone, type MockContext, MockNotFoundError, minutesAgo, mockId, perOrg } from "./context";
 
 interface Stored {

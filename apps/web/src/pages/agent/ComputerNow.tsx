@@ -1,8 +1,8 @@
-import { isWaitingHandoff, useBrowserHandoffMutations } from "@dougbot/client";
-import { entryButton, entryLine, entryState } from "@dougbot/client/lib/agent-computer";
-import { computerName } from "@dougbot/client/lib/computer";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, Icon } from "@dougbot/ui";
+import { isWaitingHandoff, useBrowserHandoffMutations } from "@talos/client";
+import { entryButton, entryLine, entryState } from "@talos/client/lib/agent-computer";
+import { computerName } from "@talos/client/lib/computer";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, Icon } from "@talos/ui";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { stepText } from "@/components/browser/held-takeover";

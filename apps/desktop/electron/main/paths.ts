@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The app's identifier, the folder's name (`electron-builder.yml` `appId`). */
-export const APP_ID = "app.dougbot.desktop";
+export const APP_ID = "app.talos.desktop";
 
 /** The server here's data folder, under the person's home. */
 export const SERVER_FOLDER = ".agentes";
@@ -46,10 +46,7 @@ function findAppRoot(from: string): string {
   for (let dir = from; ; dir = dirname(dir)) {
     try {
       const name = (JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { name?: unknown }).name;
-      if (name === "@dougbot/desktop") {
-        cachedAppRoot = { from, dir };
-        return dir;
-      }
+      if (name === "@talos/desktop") return dir;
     } catch {
       // Not this folder.
     }
@@ -193,9 +190,9 @@ export const isLinux = (): boolean => {
 
 /**
  * Whether this build lets its pages open Chromium's developer tools: a test build (the Desktop workflow's `inspector`
- * input puts an `inspector` file among the resources) or a run with `DOUGBOT_INSPECTOR=1`. Never a release's.
+ * input puts an `inspector` file among the resources) or a run with `TALOS_INSPECTOR=1`. Never a release's.
  */
 export function inspectorBuild(): boolean {
   const s = current();
-  return s.env.DOUGBOT_INSPECTOR === "1" || existsSync(join(s.resources ?? join(s.appRoot, "resources"), "inspector"));
+  return s.env.TALOS_INSPECTOR === "1" || existsSync(join(s.resources ?? join(s.appRoot, "resources"), "inspector"));
 }

@@ -7,7 +7,7 @@ import {
   useChannels,
   useRoles,
   useWidenAudience,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   type AgentUnavailableEvent,
   audienceNotice,
@@ -18,12 +18,12 @@ import {
   opensOthersPlan,
   unavailableNotice,
   widenQuestion,
-} from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { type ReachEntry, reachKey, reachOf, reachOpens } from "@dougbot/client/lib/reach";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
+import { type ReachEntry, reachKey, reachOf, reachOpens } from "@talos/client/lib/reach";
+import { calmChat } from "@talos/client/lib/simple-mode";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";

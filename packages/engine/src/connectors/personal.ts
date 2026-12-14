@@ -1,4 +1,4 @@
-import { and, type Database, type Executor, eq, inArray, isNull, or, type SQL, schema, sql } from "@dougbot/db";
+import { and, type Database, type Executor, eq, inArray, isNull, or, type SQL, schema, sql } from "@talos/db";
 import { getAgent } from "../agents";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
@@ -9,6 +9,7 @@ import { can, type Membership, requirePermission } from "../organizations";
 import { ownerApprovers, personalUseCheck } from "../personal-use";
 import { ALL_TOOLS, grantedScopeKeys, grantKey, isAllowed, listAgentScopes, toolAccess } from "../tools/scopes";
 import type { ToolContext, ToolDefinition } from "../tools/types";
+import { isInfraAdmin, isInfraConnection } from "./infra";
 
 const { connectorConnections } = schema;
 type ConnectorConnection = typeof connectorConnections.$inferSelect;
@@ -96,7 +97,14 @@ export async function requireConnect(db: Executor, actorId: string, orgId: strin
  * A live connection of the workspace, refused as `mayConnection` says: someone else's personal connection reads as
  * missing, so even its name isn't told, unless the act is one they may do.
  */
-export async function connectionFor(db: Database, actorId: string, orgId: string, id: string, act: ConnectionAct) {
+export async function connectionFor(
+  db: Database,
+  actorId: string,
+  orgId: string,
+  id: string,
+  act: ConnectionAct,
+  options: { adminEmail?: string } = {},
+) {
   const membership = await requirePermission(db, actorId, orgId, "read");
   const [c] = await db
     .select()
@@ -109,6 +117,9 @@ export async function connectionFor(db: Database, actorId: string, orgId: string
       ),
     );
   if (!c) throw new NotFoundError("Connection not found");
+  if (isInfraConnection(c) && !(await isInfraAdmin(db, actorId, orgId, options.adminEmail))) {
+    throw new NotFoundError("Connection not found");
+  }
   if (mayConnection(c, actorId, membership, act)) return c;
   if (othersPersonal(c, actorId) && !(act === "remove" && can(membership, "manage_connectors")))
     throw new NotFoundError("Connection not found");
@@ -123,17 +134,30 @@ export async function connectionFor(db: Database, actorId: string, orgId: string
  * person is behind the run (`personalUseCheck` with `ownerOnly`): anyone else, or nobody, gets nothing of it. The
  * person and grants are read only when a personal connection is among them, so the usual run pays nothing.
  */
-export async function usableConnections(ctx: ToolContext, connections: ConnectorConnection[]) {
-  if (!connections.some((c) => c.ownerUserId)) return { connections, ownGrants: null };
+export async function usableConnections(
+  ctx: ToolContext,
+  connections: ConnectorConnection[],
+  options: { adminEmail?: string } = {},
+) {
+  const needsPerson = connections.some((c) => c.ownerUserId);
+  const needsInfra = connections.some(isInfraConnection);
+  if (!needsPerson && !needsInfra) return { connections, ownGrants: null };
   const authority = ctx.runId ? await runAuthorityById(ctx.db, ctx.orgId, ctx.runId) : null;
-  const [check, keys] = await Promise.all([
-    personalUseCheck(ctx, authority, { ownerOnly: true }),
-    grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId),
-  ]);
+  const personId = authority?.kind === "person" ? authority.personId : null;
+  const infra =
+    needsInfra && personId ? await isInfraAdmin(ctx.db, personId, ctx.orgId, options.adminEmail) : !needsInfra;
+  const [check, keys] = needsPerson
+    ? await Promise.all([
+        personalUseCheck(ctx, authority, { ownerOnly: true }),
+        grantedScopeKeys(ctx.db, ctx.orgId, ctx.agentId),
+      ])
+    : [() => false, new Set<string>()];
   const ownGrants = new Set([...keys].filter((k) => k !== grantKey(null, ALL_TOOLS)));
   const held = (id: string) => [...ownGrants].some((k) => k.startsWith(`${id}|`) && !k.includes("|deny:"));
   return {
-    connections: connections.filter((c) => !c.ownerUserId || (held(c.id) && check(c.ownerUserId))),
+    connections: connections.filter(
+      (c) => (!isInfraConnection(c) || infra) && (!c.ownerUserId || (held(c.id) && check(c.ownerUserId))),
+    ),
     ownGrants,
   };
 }
@@ -172,6 +196,7 @@ export async function takeConnectionOffAgent(
   orgId: string,
   connectionId: string,
   agentId: string,
+  options: { adminEmail?: string } = {},
 ) {
   const membership = await requirePermission(db, actorId, orgId, "read");
   const [c] = await db
@@ -186,6 +211,9 @@ export async function takeConnectionOffAgent(
     );
   const agent = await getAgent(db, orgId, agentId);
   if (!agent) throw new NotFoundError("Agent not found");
+  if (c && isInfraConnection(c) && !(await isInfraAdmin(db, actorId, orgId, options.adminEmail))) {
+    throw new NotFoundError("Connection not found");
+  }
   const may = c && (c.ownerUserId === actorId || seesOthersOnAgent(membership, agent, actorId));
   if (!c || (!may && othersPersonal(c, actorId))) throw new NotFoundError("Connection not found");
   if (!may) throw new ForbiddenError("Only an admin or the agent's owner can change its access");
@@ -250,17 +278,29 @@ export async function personalAgents(
  * `GET …/agents/{id}/scopes` as `actorId` may read it: grants on someone else's own connection or mailbox only for
  * who may take them off (`seesOthersOnAgent`).
  */
-export async function agentScopesFor(db: Database, actorId: string, orgId: string, agentId: string) {
+export async function agentScopesFor(
+  db: Database,
+  actorId: string,
+  orgId: string,
+  agentId: string,
+  options: { adminEmail?: string } = {},
+) {
   const membership = await requirePermission(db, actorId, orgId, "read");
   const agent = await getAgent(db, orgId, agentId);
   if (!agent) throw new NotFoundError("Agent not found");
   const rows = await listAgentScopes(db, orgId, agentId);
-  if (seesOthersOnAgent(membership, agent, actorId)) return rows;
+  const includeInfra = await isInfraAdmin(db, actorId, orgId, options.adminEmail);
+  if (includeInfra && seesOthersOnAgent(membership, agent, actorId)) return rows;
   const ids = [...new Set(rows.flatMap((r) => (r.connectionId ? [r.connectionId] : [])))];
   if (ids.length === 0) return rows;
   const [connections, mailboxes] = await Promise.all([
     db
-      .select({ id: connectorConnections.id, owner: connectorConnections.ownerUserId })
+      .select({
+        id: connectorConnections.id,
+        owner: connectorConnections.ownerUserId,
+        connector: connectorConnections.connector,
+        serverUrl: connectorConnections.serverUrl,
+      })
       .from(connectorConnections)
       .where(and(eq(connectorConnections.orgId, orgId), inArray(connectorConnections.id, ids))),
     db
@@ -271,5 +311,8 @@ export async function agentScopesFor(db: Database, actorId: string, orgId: strin
   const theirs = new Set(
     [...connections, ...mailboxes].filter((r) => r.owner !== null && r.owner !== actorId).map((r) => r.id),
   );
-  return rows.filter((r) => !r.connectionId || !theirs.has(r.connectionId));
+  const infra = new Set(connections.filter((r) => isInfraConnection(r)).map((r) => r.id));
+  return rows.filter(
+    (r) => !r.connectionId || (!theirs.has(r.connectionId) && (includeInfra || !infra.has(r.connectionId))),
+  );
 }

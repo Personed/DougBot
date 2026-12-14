@@ -12,7 +12,7 @@ import {
   type RunnerAccountInfo,
   type RunnerPause,
   type RunnerPhone,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   type ActivityEntry,
   CONTROL_PROTOCOL_VERSION,
@@ -26,7 +26,7 @@ import {
   type ControlOut,
   type ControlStatus,
   parseControlIn,
-} from "@dougbot/adapters/runner-control";
+} from "@talos/adapters/runner-control";
 
 /** The fake runners' server: one of the person's own, on a Tailscale network. */
 export const FAKE_SERVER = "https://agentes.tail1234.ts.net";

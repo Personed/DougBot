@@ -1,5 +1,5 @@
-import type { SearchHit, SearchKind, SearchSort } from "@dougbot/client";
-import { useChannels, useDms, useSearch } from "@dougbot/client/core-queries";
+import type { SearchHit, SearchKind, SearchSort } from "@talos/client";
+import { useChannels, useDms, useSearch } from "@talos/client/core-queries";
 import {
   formatSearch,
   hasSearch,
@@ -11,7 +11,7 @@ import {
   searchFilterInput,
   searchSortFor,
   searchWords,
-} from "@dougbot/client/lib/search-filters";
+} from "@talos/client/lib/search-filters";
 import { linkOptions } from "@tanstack/react-router";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

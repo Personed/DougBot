@@ -1,7 +1,7 @@
-import type { Agent } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { routineReachWarnings } from "@dougbot/client/lib/reach";
-import { Icon } from "@dougbot/ui";
+import type { Agent } from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { routineReachWarnings } from "@talos/client/lib/reach";
+import { Icon } from "@talos/ui";
 import { Trans } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { AllowTalkButton } from "@/components/ReachLines";

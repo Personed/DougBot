@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, eq, gt, gte, inArray, ne, schema, sql } from "@dougbot/db";
-import { planCheckedAt } from "@dougbot/ui/plan-state";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, desc, eq, gt, gte, inArray, ne, schema, sql } from "@talos/db";
+import { planCheckedAt } from "@talos/ui/plan-state";
 import { managesAgent, REACH_COLUMNS } from "./audience";
 import { cancelRun, mayStopRun, runRequester } from "./cancel";
 import { writtenSince } from "./catch-up";
@@ -311,7 +311,9 @@ async function closedRows(
       .select({
         id: messages.id,
         threadId: messages.threadId,
-        wait: sql<Record<string, unknown>>`${messages.meta}->'usageWait'`,
+        wait: sql<Record<string, unknown>>`${messages.meta}->'usageWait'`.mapWith((value: unknown) =>
+          typeof value === "string" ? JSON.parse(value) : value,
+        ),
       })
       .from(messages)
       .where(

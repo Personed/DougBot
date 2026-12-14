@@ -1,7 +1,7 @@
-import type { SidebarSection } from "@dougbot/client";
-import { useSetSidebarOrder, useSidebarOrderState } from "@dougbot/client";
-import { moveSection, sameOrder, sidebarSections } from "@dougbot/client/lib/sidebar-items";
-import { Icon } from "@dougbot/ui";
+import type { SidebarSection } from "@talos/client";
+import { useSetSidebarOrder, useSidebarOrderState } from "@talos/client";
+import { moveSection, sameOrder, sidebarSections } from "@talos/client/lib/sidebar-items";
+import { Icon } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { type DragEvent, type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

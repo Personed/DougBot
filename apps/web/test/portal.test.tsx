@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { PortalPostNote } from "@dougbot/client";
-import { ApiError, keys, PORTAL_JOB_POLL_MS } from "@dougbot/client";
+import type { PortalPostNote } from "@talos/client";
+import { ApiError, keys, PORTAL_JOB_POLL_MS } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { resolvePortalLink } from "@/components/portal/portal-link";
 import { createFakeApi, fakePortalOf, meWithRole, ORG_ID, seedState } from "./fake-api";
@@ -589,10 +589,10 @@ describe("a client's board", () => {
     portal.holdSends = true;
     const card = within(column("A produzir")).getByRole("article", { name: "Lançamento do cardápio" });
     await click(within(card).getByRole("button", { name: "Subir para aprovação" }));
-    const dialog = screen().getByRole("dialog", { name: "Subir para aprovação" });
+    const dialog = screen().getByRole("dialog", { name: "Enviar ao cliente" });
     expect((within(dialog).getByLabelText("Título") as HTMLInputElement).value).toBe("Lançamento do cardápio");
     expect(dialog.querySelector(".portal-files__name")?.textContent).toBe("capa.png");
-    await click(within(dialog).getByRole("button", { name: "Subir" }));
+    await click(within(dialog).getByRole("button", { name: /^Enviar para / }));
     const [sent] = calls(state, "portal.send");
     expect(sent?.[1]).toMatchObject({
       client: "acme-foods",
@@ -628,8 +628,8 @@ describe("a client's board", () => {
     await go("portal?client=acme-foods");
     const card = within(column("A produzir")).getByRole("article", { name: "Lançamento do cardápio" });
     await click(within(card).getByRole("button", { name: "Subir para aprovação" }));
-    const dialog = screen().getByRole("dialog", { name: "Subir para aprovação" });
-    const submit = () => within(dialog).getByRole("button", { name: "Subir" }) as HTMLButtonElement;
+    const dialog = screen().getByRole("dialog", { name: "Enviar ao cliente" });
+    const submit = () => within(dialog).getByRole("button", { name: /^Enviar para / }) as HTMLButtonElement;
     expect(submit().disabled).toBe(false);
     await click(within(dialog).getByRole("combobox", { name: "Tipo" }));
     await click(screen().getByRole("option", { name: "Reel" }));
@@ -787,8 +787,8 @@ describe("a client's board", () => {
     portal.holdSends = true;
     const card = within(column("A produzir")).getByRole("article", { name: "Lançamento do cardápio" });
     await click(within(card).getByRole("button", { name: "Subir para aprovação" }));
-    const dialog = screen().getByRole("dialog", { name: "Subir para aprovação" });
-    await click(within(dialog).getByRole("button", { name: "Subir" }));
+    const dialog = screen().getByRole("dialog", { name: "Enviar ao cliente" });
+    await click(within(dialog).getByRole("button", { name: /^Enviar para / }));
     const [job] = [...portal.jobs.keys()] as [string];
     portal.finish(job, { missing: [] });
     const madeJob = portal.jobs.get(job);
@@ -1037,7 +1037,7 @@ describe("Início: aprovados, aguardando agendamento", () => {
     meWithRole(state, []);
     const org = state.me?.organizations[0];
     if (org) org.permissions = ["read", "post"];
-    const { portal } = await go("home", state);
+    const { portal } = await go("dashboards/home", state);
     expect(portal.items.some((i) => i.title === "Antes e depois" && i.status === "approved")).toBe(true);
     expect(document.querySelector(".home")).toBeTruthy();
     expect(screen().queryByRole("button", { name: "Agendar Antes e depois" })).toBeNull();

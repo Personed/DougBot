@@ -1,4 +1,4 @@
-import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "../sqlite-core";
 import { users } from "./auth";
 import { artifacts } from "./storage";
 import { organizations } from "./tenancy";
@@ -6,7 +6,7 @@ import { organizations } from "./tenancy";
 /**
  * What a button of a card the server made does when pressed (docs/adr/doug-0020-doug-sector-cards.md): the block's
  * spec names it (`act`), this row holds what it is and what it acts on, so nothing the apps send decides the action.
- * It runs once: `doneAt` is claimed before it runs. Created by `EXTRA_COLUMNS`, outside the numbered migrations.
+ * It runs once: `doneAt` is claimed before it runs. Created by the SQLite baseline, outside the numbered migrations.
  */
 export const blockActions = pgTable(
   "block_actions",

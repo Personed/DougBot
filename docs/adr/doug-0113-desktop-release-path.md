@@ -1,12 +1,12 @@
-# ADR doug-0113: The desktop app is released from zimcontent/dougbot, with one updater key
+# ADR doug-0113: The desktop app is released from zimcontent/talos, with one updater key
 
 - Status: accepted
 - Date: 2026-12-03
 
 ## Context
 
-Production (`dougbot.app`, `DESKTOP_RELEASES_REPO=zimcontent/dougbot`) serves the desktop builds that the Desktop
-workflow of `zimcontent/dougbot` publishes. That repository holds the Apple secrets (Developer ID, App Store Connect
+Production (`talos.app`, `DESKTOP_RELEASES_REPO=zimcontent/talos`) serves the desktop builds that the Desktop
+workflow of `zimcontent/talos` publishes. That repository holds the Apple secrets (Developer ID, App Store Connect
 key) and the updater's private key. Releases 0.8.4 to 0.8.19 are all signed with it, and every installed app trusts
 its public key (minisign id `7A0F2B5B27AB4282`).
 
@@ -20,7 +20,7 @@ into the app.
 - `plugins.updater.pubkey` in `apps/desktop/src-tauri/tauri.conf.json` is the key of `7A0F2B5B27AB4282`. It changes
   only together with a plan for every installed app (an update signed by the old key that carries the new one), never
   as a side effect of a sync. `apps/desktop/test/updater-key.test.ts` holds it.
-- The Desktop workflow releases from `zimcontent/dougbot` `main`, with `release = current` (below). It has no
+- The Desktop workflow releases from `zimcontent/talos` `main`, with `release = current` (below). It has no
   `RELEASE_DEPLOY_KEY` secret, so `fix`, `feature` and `major`, which push a version commit, stop at the first step
   with an error that says so.
 - The `.dmg` is notarized and stapled as a file of its own (the `.app` inside already was): Gatekeeper checks a
@@ -28,8 +28,8 @@ into the app.
   not pass `spctl`.
 - The Windows installer is signed with Authenticode only when `WINDOWS_CERTIFICATE` (a base64 `.pfx`) and
   `WINDOWS_CERTIFICATE_PASSWORD` are set (osslsigncode, which runs on the Linux runner that builds it); without them
-  it ships unsigned, as before. Our two sidecars are not re-signed. The publisher in Installed apps is "DougBot"
-  (`bundle.publisher`); the registry key that remembers the install folder stays `Software\dougbot`
+  it ships unsigned, as before. Our two sidecars are not re-signed. The publisher in Installed apps is "TALOS"
+  (`bundle.publisher`); the registry key that remembers the install folder stays `Software\talos`
   (`installer.nsi` `MANUKEY`), so an upgrade still finds it.
 - The macOS bundle asks for speech recognition in the Mac's own words (`NSSpeechRecognitionUsageDescription`, in every
   language), because the site's dictation falls back to the browser's recognition, which ends a WebKit app without it.
@@ -39,8 +39,8 @@ into the app.
 
 ## How a release is made (0.8.20 as the example)
 
-1. Our change reaches `DougBotAPP/dougbot` `main` by pull request.
-2. It reaches `zimcontent/dougbot` `main`. The daily "Acompanhar o oficial" workflow does it, but its token cannot write
+1. Our change reaches `TALOSAPP/talos` `main` by pull request.
+2. It reaches `zimcontent/talos` `main`. The daily "Acompanhar o oficial" workflow does it, but its token cannot write
    `.github/workflows/`, so when the change touches the Desktop workflow a person does it:
 
    ```sh
@@ -48,7 +48,7 @@ into the app.
    git switch -c sync/oficial-<sha7> zim/main
    git merge origin/main        # the versions and the key are the same on both sides: nothing to resolve there
    git push zim sync/oficial-<sha7>
-   gh pr create -R zimcontent/dougbot --base main --head sync/oficial-<sha7> --title "Atualização do oficial (DougBotAPP/main <sha7>)"
+   gh pr create -R zimcontent/talos --base main --head sync/oficial-<sha7> --title "Atualização do oficial (TALOSAPP/main <sha7>)"
    ```
 
    Merge it (the gate runs on the pull request).
@@ -60,14 +60,14 @@ into the app.
 5. Dispatch it, on `main`, for every system:
 
    ```sh
-   gh workflow run desktop.yml -R zimcontent/dougbot --ref main -f release=current -f platforms=all
+   gh workflow run desktop.yml -R zimcontent/talos --ref main -f release=current -f platforms=all
    ```
 
-   The `version` job tags `dougbot-desktop-v0.8.20` on that commit with the notes as the tag's message (with its own
+   The `version` job tags `talos-desktop-v0.8.20` on that commit with the notes as the tag's message (with its own
    token, no deploy key), the `server`, `macos`, `windows` (x64, arm64) and `linux` (x64, arm64) jobs build, and
    `publish` makes the release. The macOS job takes about 35 minutes (two notarizations).
 6. The server reads the release within five minutes (`/api/desktop/latest`); installed apps update at their next check.
-   Check `GET https://dougbot.app/api/desktop/update?target=darwin&arch=aarch64&current=0.8.19` answers with 0.8.20,
+   Check `GET https://talos.app/api/desktop/update?target=darwin&arch=aarch64&current=0.8.19` answers with 0.8.20,
    and with `current=0.8.20` answers 204.
 
 A run whose builds failed leaves its tag with no release; the next `current` run takes it over. A release that is
@@ -75,7 +75,7 @@ already published cannot be run again: bump the version.
 
 ## Consequences
 
-- A version bump is a pull request on `zimcontent/dougbot`, not a button. Adding a `RELEASE_DEPLOY_KEY` there would
+- A version bump is a pull request on `zimcontent/talos`, not a button. Adding a `RELEASE_DEPLOY_KEY` there would
   bring back `release = fix`.
 - The `.dmg`'s window is drawn by `apps/desktop/scripts/dmg-art.ts` (720×500, the team's bots in `apps/desktop/art/dmg`).
   Its layout was checked on Linux only; the first release shows it on a Mac.
@@ -83,7 +83,7 @@ already published cannot be run again: bump the version.
 ## Addendum 2026-12-09: downloads from the public mirror
 
 A person downloading the app from the site waited on this server passing a 400 MB `.dmg` on from the private release.
-Every release is also mirrored to the public `DougBotAPP/dougbot` Releases, so `GET /api/desktop/download/...` now
+Every release is also mirrored to the public `TALOSAPP/talos` Releases, so `GET /api/desktop/download/...` now
 answers a whole download with a redirect to GitHub's own address for the file there (`DESKTOP_DOWNLOADS_REPO`,
 `createDownloadMirror` in `apps/server/src/routes/desktop.ts`), when the mirror has the file with the private release's
 size. A file the mirror lacks (older builds, a mirror that hasn't run yet), a ranged request and a mirror that doesn't

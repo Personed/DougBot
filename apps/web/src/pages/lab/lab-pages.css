@@ -1,5 +1,5 @@
 /* The lab's pages inside the work's pane (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26), on the lab's
-   numbers (dougbot-079 web-client.css): one column, a title and one line, sections of flat cards with a hairline. */
+   numbers (talos-079 web-client.css): one column, a title and one line, sections of flat cards with a hairline. */
 .lab-page {
   height: 100%;
   min-height: 0;

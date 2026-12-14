@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Artifact, ArtifactDetail, LiveFileStatus } from "@dougbot/client";
-import { initLiveDoc, LOCAL } from "@dougbot/live";
-import type { Peer, PeerState } from "@dougbot/live/awareness";
-import { addSheet, colIds, rowIds, sheetIds } from "@dougbot/live/spreadsheet";
+import type { Artifact, ArtifactDetail, LiveFileStatus } from "@talos/client";
+import { initLiveDoc, LOCAL } from "@talos/live";
+import type { Peer, PeerState } from "@talos/live/awareness";
+import { addSheet, colIds, rowIds, sheetIds } from "@talos/live/spreadsheet";
 import * as Y from "yjs";
 import { cardPreview, cardShape, DRIVE_TYPES, kindKey, matchesType } from "../../src/features/drive/logic";
 import { fileInfo, shareSource } from "../../src/features/files/logic";

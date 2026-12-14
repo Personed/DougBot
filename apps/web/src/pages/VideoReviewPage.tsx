@@ -18,11 +18,11 @@ import {
   type VideoReviewNoteKind,
   type VideoReviewSummary,
   voiceFailure,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { showsAdvanced } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { relativeTime } from "@talos/client/lib/format";
+import { shownName } from "@talos/client/lib/shown-name";
+import { showsAdvanced } from "@talos/client/lib/simple-mode";
 import {
   Button,
   Checkbox,
@@ -40,7 +40,7 @@ import {
   Tabs,
   Tip,
   Toolbar,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -101,8 +101,8 @@ export function VideoReviewsPage({ view }: { view?: "list" }) {
   return view === "list" ? <ReviewList /> : <ReviewHome />;
 }
 
-const VIEW_KEY = "dougbot.review.view";
-const FOLDERS_KEY = "dougbot.review.folders";
+const VIEW_KEY = "talos.review.view";
+const FOLDERS_KEY = "talos.review.folders";
 
 function ReviewList() {
   const { org, me } = useOrg();

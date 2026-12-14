@@ -4,8 +4,8 @@
  * identity's rule: the green is his). Then the Doug of the agent browser's start page, whole, as SVG. render.sh
  * bundles this file and reads what icons.html leaves as its text, a `<name> <base64>` line each.
  */
-import DougBot from "../../../packages/ui/src/brand/dougbot-avatar.js";
-import { dougFavicon } from "../../../packages/ui/src/brand/dougbot-files";
+import TALOS from "../../../packages/ui/src/brand/talos-avatar.js";
+import { dougFavicon } from "../../../packages/ui/src/brand/talos-files";
 import { extraIcons } from "../../../packages/ui/src/icons/extra";
 import type { IconShape } from "../../../packages/ui/src/icons/types";
 
@@ -68,7 +68,7 @@ async function main() {
   for (const [name, svg] of ICONS) lines.push(`${name} ${await png(svg)}`);
   // From 60 px the Doug is whole, his head with room in its piece (the identity's §2); no light on the floor on a
   // light ground.
-  const whole = DougBot.avatar({ bot: "doug", perto: false, brilho: false, id: "dbs", titulo: "DougBot" });
+  const whole = TALOS.avatar({ bot: "doug", perto: false, brilho: false, id: "dbs", titulo: "TALOS" });
   lines.push(`start-doug ${btoa(whole)}`);
   document.body.textContent =`\n${lines.join("\n")}\n`;
 }

@@ -7,7 +7,7 @@ import {
   type KanbanBoard,
   type KanbanCard,
   type KanbanFieldDef,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   cardSteps,
   cleanName,

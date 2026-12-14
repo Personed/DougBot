@@ -1,5 +1,5 @@
-import { type AccountKind, isAccountKind, type PubSub, ROUTE_PROTOCOL, ROUTE_TIMEOUT_MS } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, isNotNull, isNull, schema } from "@dougbot/db";
+import { type AccountKind, isAccountKind, type PubSub, ROUTE_PROTOCOL, ROUTE_TIMEOUT_MS } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, isNotNull, isNull, schema } from "@talos/db";
 import { recordPlanUsage, toolOff } from "./brains/claude-code";
 import { publishChannelEvent } from "./events";
 import type { MachineCaller } from "./machine-hub";

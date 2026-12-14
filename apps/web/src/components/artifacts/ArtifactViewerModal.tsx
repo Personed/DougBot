@@ -1,4 +1,4 @@
-import type { ArtifactContent, ArtifactDetail } from "@dougbot/client";
+import type { ArtifactContent, ArtifactDetail } from "@talos/client";
 import {
   isLiveFileKind,
   useArtifact,
@@ -6,11 +6,11 @@ import {
   useArtifactVersions,
   useChannels,
   useSaveArtifact,
-} from "@dougbot/client";
-import { artifactText, KIND_ICON } from "@dougbot/client/lib/artifacts";
-import { errorText } from "@dougbot/client/lib/errors";
-import { fileIcon, formatBytes, isPreviewImage, previewKind } from "@dougbot/client/lib/files";
-import { keepWhole, relativeTime } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { artifactText, KIND_ICON } from "@talos/client/lib/artifacts";
+import { errorText } from "@talos/client/lib/errors";
+import { fileIcon, formatBytes, isPreviewImage, previewKind } from "@talos/client/lib/files";
+import { keepWhole, relativeTime } from "@talos/client/lib/format";
 import {
   Alert,
   Button,
@@ -24,7 +24,7 @@ import {
   Locked,
   Menu,
   MenuItem,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";

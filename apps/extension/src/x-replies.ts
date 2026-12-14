@@ -1,18 +1,18 @@
 /*
- * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the person replies to a post on X mentioning
- * DougBot's account ("@dougbotapp resume isso"), the reply goes up on X as usual, and the extension sends the post, the
- * posts above it and the ask to the workspace's X agent, whose answer waits in the side panel. Nothing from DougBot
+ * Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the person replies to a post on X mentioning
+ * TALOS's account ("@talosapp resume isso"), the reply goes up on X as usual, and the extension sends the post, the
+ * posts above it and the ask to the workspace's X agent, whose answer waits in the side panel. Nothing from TALOS
  * shows on X. Pure rules here, shared by the content script on x.com, the service worker and the tests.
  */
 
-/** DougBot's accounts on X: a reply that mentions one of them is a call to the X agent. */
-export const X_HANDLES = ["dougbotapp"] as const;
+/** TALOS's accounts on X: a reply that mentions one of them is a call to the X agent. */
+export const X_HANDLES = ["talosapp"] as const;
 
 /** Where the content script runs, once the person allowed it (an optional host permission). */
 export const X_ORIGINS = ["https://x.com/*", "https://twitter.com/*"] as const;
 
 /** The content script's registration id (`chrome.scripting.registerContentScripts`). */
-export const X_SCRIPT_ID = "dougbot-x-replies";
+export const X_SCRIPT_ID = "talos-x-replies";
 
 /** The last reply sent (`chrome.storage.local`): the panel of that tab turns to the X agent's conversation. */
 export const X_REPLY_KEY = "xReplySent";
@@ -46,8 +46,8 @@ export interface XReply {
 
 const HANDLE = /^[A-Za-z0-9_]{1,15}$/;
 
-/** Whether a reply's text mentions one of DougBot's accounts (`@dougbotapp`, never `@dougbotappfan` or an e-mail). */
-export function mentionsDougBot(text: string, handles: readonly string[] = X_HANDLES): boolean {
+/** Whether a reply's text mentions one of TALOS's accounts (`@talosapp`, never `@talosappfan` or an e-mail). */
+export function mentionsTALOS(text: string, handles: readonly string[] = X_HANDLES): boolean {
   return handles.some((h) => new RegExp(`(^|[^A-Za-z0-9_@.])@${h}(?![A-Za-z0-9_])`, "i").test(text));
 }
 
@@ -74,7 +74,7 @@ export function cleanXReply(value: unknown): XReply | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as { ask?: unknown; posts?: unknown };
   const ask = text(raw.ask, X_MAX.ask);
-  if (!ask || !mentionsDougBot(ask)) return null;
+  if (!ask || !mentionsTALOS(ask)) return null;
   if (!Array.isArray(raw.posts)) return null;
   const posts: XPost[] = [];
   for (const p of raw.posts.slice(-X_MAX.posts)) {

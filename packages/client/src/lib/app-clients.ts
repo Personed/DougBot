@@ -4,7 +4,7 @@
  * Menu paths and button names stay in the vendor's English, as its docs write them.
  */
 
-import type { en } from "@dougbot/i18n/en";
+import type { en } from "@talos/i18n/en";
 import type { TFunction } from "i18next";
 
 type Dialog = (typeof en)["apps"]["dialog"];
@@ -129,13 +129,13 @@ export const clineCommand = (url: string) => `cline mcp add ${MCP_SERVER_NAME} $
 export const warpConfig = (url: string) => json({ [MCP_SERVER_NAME]: { url, headers: { Authorization: BEARER } } });
 
 export const gooseInstallLink = (url: string) =>
-  `goose://extension?url=${encodeURIComponent(url)}&type=streamable_http&id=${MCP_SERVER_NAME}&name=DougBot`;
+  `goose://extension?url=${encodeURIComponent(url)}&type=streamable_http&id=${MCP_SERVER_NAME}&name=TALOS`;
 
 export const gooseConfig = (url: string) =>
   [
     "extensions:",
     `  ${MCP_SERVER_NAME}:`,
-    "    name: DougBot",
+    "    name: TALOS",
     "    type: streamable_http",
     `    uri: "${url}"`,
     "    enabled: true",

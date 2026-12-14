@@ -1,4 +1,4 @@
-import { can } from "@dougbot/client/lib/permissions";
+import { can } from "@talos/client/lib/permissions";
 import { useNavigate } from "@tanstack/react-router";
 import {
   createContext,

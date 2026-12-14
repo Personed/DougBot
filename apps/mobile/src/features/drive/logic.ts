@@ -1,7 +1,7 @@
-import type { Artifact, ArtifactContent, ArtifactLiveContent } from "@dougbot/client";
-import { documentPreview, parsePatch } from "@dougbot/client/lib/artifacts";
-import { fileIcon, previewKind } from "@dougbot/client/lib/files";
-import { daysBetween } from "@dougbot/client/lib/format";
+import type { Artifact, ArtifactContent, ArtifactLiveContent } from "@talos/client";
+import { documentPreview, parsePatch } from "@talos/client/lib/artifacts";
+import { fileIcon, previewKind } from "@talos/client/lib/files";
+import { daysBetween } from "@talos/client/lib/format";
 
 /**
  * The Drive on the phone: the type chips, the sections by day

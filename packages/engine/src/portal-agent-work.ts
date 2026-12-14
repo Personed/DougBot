@@ -1,4 +1,4 @@
-import { type Database, type Executor, rowsOf, sql } from "@dougbot/db";
+import { type Database, type Executor, rowsOf, sql } from "@talos/db";
 
 /**
  * An agent put on a card of the portal (docs/adr/doug-0104-portal-agent-queue.md): where its work on the card's task

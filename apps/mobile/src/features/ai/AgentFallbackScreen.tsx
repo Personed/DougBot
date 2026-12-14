@@ -1,4 +1,4 @@
-import type { AgentBrain, AgentFallbackMode, AgentFallbackSlot, BrainEffortSetting } from "@dougbot/client";
+import type { AgentBrain, AgentFallbackMode, AgentFallbackSlot, BrainEffortSetting } from "/client";
 import {
   keys,
   useAgentBrain,
@@ -9,7 +9,7 @@ import {
   useMachines,
   useModels,
   usePlatformKey,
-} from "@dougbot/client";
+} from "/client";
 import {
   AGENT_FALLBACK_MODES,
   AGENT_FALLBACKS_MAX,
@@ -22,12 +22,12 @@ import {
   moveFallbackSlot,
   removeFallbackSlot,
   slotUsesPaidApi,
-} from "@dougbot/client/lib/agent-fallback";
-import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "@dougbot/client/lib/brain-advanced";
-import { errorText } from "@dougbot/client/lib/errors";
-import { planLabel, planMark, planOfAccount } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { AUTO, apiProviderOf, isAuto, providerLabel } from "@dougbot/client/lib/providers";
+} from "/client/lib/agent-fallback";
+import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "/client/lib/brain-advanced";
+import { errorText } from "/client/lib/errors";
+import { planLabel, planMark, planOfAccount } from "/client/lib/no-ai";
+import { can } from "/client/lib/permissions";
+import { AUTO, apiProviderOf, isAuto, providerLabel } from "/client/lib/providers";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

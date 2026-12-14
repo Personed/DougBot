@@ -12,12 +12,13 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { managesAgent, REACH_COLUMNS } from "../audience";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { caches } from "../cache";
 import { queueConnectionCheck } from "../connection-check";
+import { isInfraAdmin, isInfraConnection } from "../connectors/infra";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { requirePermission } from "../organizations";
 import { isRightHand, RIGHT_HAND_GRANTS } from "../right-hand";
@@ -414,6 +415,7 @@ export async function setAgentScopes(
   agentId: string,
   grants: ScopeGrant[],
   validate: GrantValidator = builtinOnly,
+  options: { adminEmail?: string } = {},
 ) {
   const membership = await requirePermission(db, actorId, orgId, "manage_agents");
   const [agent] = await db
@@ -424,21 +426,50 @@ export async function setAgentScopes(
   if (!managesAgent(agent, actorId, membership)) throw new ForbiddenError();
   // What is off for the right hand is kept tool by tool (`setAgentAccess`), which a plain list of scopes can't carry.
   if (isRightHand(agent)) throw new ValidationError("Set what it may use on its page, under what it can use");
+
+  // A plain scope replacement cannot name infrastructure it cannot see. As in `setAgentAccess`, a non-admin's save
+  // keeps the existing infrastructure grants exactly as they are and ignores any infrastructure grants it sent.
+  let effective = grants;
+  const preservedInfra = new Set<string>();
+  if (!(await isInfraAdmin(db, actorId, orgId, options.adminEmail))) {
+    const current = await listAgentScopes(db, orgId, agentId);
+    const related = [
+      ...new Set([...grants, ...current].flatMap((grant) => (grant.connectionId ? [grant.connectionId] : []))),
+    ];
+    const connections = related.length
+      ? await db
+          .select({
+            id: schema.connectorConnections.id,
+            connector: schema.connectorConnections.connector,
+            serverUrl: schema.connectorConnections.serverUrl,
+          })
+          .from(schema.connectorConnections)
+          .where(and(eq(schema.connectorConnections.orgId, orgId), inArray(schema.connectorConnections.id, related)))
+      : [];
+    const infra = new Set(connections.filter((row) => isInfraConnection(row)).map((row) => row.id));
+    if (infra.size > 0) {
+      const existing = current.filter((grant) => grant.connectionId && infra.has(grant.connectionId));
+      for (const grant of existing) preservedInfra.add(grantKey(grant.connectionId, grant.scope));
+      effective = [...grants.filter((grant) => !grant.connectionId || !infra.has(grant.connectionId)), ...existing];
+    }
+  }
+
   // Mail grants stay as they are (the mail API manages them); any sent back here are ignored.
   const mail = await mailConnectionIds(
     db,
     orgId,
-    grants.map((g) => g.connectionId),
+    effective.map((g) => g.connectionId),
   );
-  for (const grant of grants) {
+  for (const grant of effective) {
     if (grant.connectionId && mail.has(grant.connectionId)) continue;
+    if (preservedInfra.has(grantKey(grant.connectionId, grant.scope))) continue;
     const problem =
       (await builtinOnly(db, orgId, grant)) ?? (grant.connectionId ? await validate(db, orgId, grant) : null);
     if (problem) throw new ValidationError(problem);
   }
   // Someone else's personal connection: only its person gives it to an agent, so a grant on one it doesn't hold yet
   // is refused (taking it off is anyone's who may change the agent).
-  const ids = [...new Set(grants.flatMap((g) => g.connectionId ?? []))];
+  const ids = [...new Set(effective.flatMap((g) => g.connectionId ?? []))];
   if (ids.length > 0) {
     const theirs = await db
       .select({ id: schema.connectorConnections.id })
@@ -451,7 +482,7 @@ export async function setAgentScopes(
         ),
       );
     const held = await freshGrantedKeys(db, orgId, agentId);
-    for (const g of grants)
+    for (const g of effective)
       if (theirs.some((t) => t.id === g.connectionId) && !held.has(grantKey(g.connectionId, g.scope)))
         throw new ForbiddenError("Only its person gives a personal connection to an agent");
   }
@@ -461,7 +492,7 @@ export async function setAgentScopes(
       .delete(agentScopes)
       .where(and(eq(agentScopes.orgId, orgId), eq(agentScopes.agentId, agentId), notMailGrant(orgId)));
     const unique = new Map(
-      grants
+      effective
         .filter((g) => !g.connectionId || !mail.has(g.connectionId))
         .map((g) => [grantKey(g.connectionId, g.scope), g]),
     );

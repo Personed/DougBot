@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { asc, eq, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+import { asc, eq, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   chooseToolGroups,
   createFakeJudge,

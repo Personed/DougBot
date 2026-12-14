@@ -126,22 +126,21 @@ import type {
   UsageQueue,
   WorkspaceGuardrailsConfig,
   WorkspaceLimits,
-} from "@dougbot/client";
-import { ApiError, type MachineMcpsView, withToggle } from "@dougbot/client";
-import type { SignatureRequest } from "@dougbot/client/lib/action-cards";
-import { moveInGroups } from "@dougbot/client/lib/agent-groups";
-import { answersOthers, audienceOf, listsAllAgents } from "@dougbot/client/lib/audience";
-import type { ChatPrefs } from "@dougbot/client/lib/chat-look";
-import { DOUG_TEMPLATE } from "@dougbot/client/lib/doug-team";
-import { ISSUES_VIEW_DEFAULT } from "@dougbot/client/lib/issues-view";
-import { freeHandle, takenHandles } from "@dougbot/client/lib/new-agent";
-import { stepIndex } from "@dougbot/client/lib/onboarding";
-import type { PlanModel } from "@dougbot/client/lib/plans";
-import { type LodiPrefs, lodiPrefsOf } from "@dougbot/client/lib/right-hand-prefs";
-import { grants, rowMax, SUMMARY_ORDER, withRowHolders } from "@dougbot/client/lib/roles";
-import { sidebarItemOrder, sidebarSections } from "@dougbot/client/lib/sidebar-items";
-import { type UnreadThreads, unreadThreadsOf } from "@dougbot/client/lib/unread";
-import { driveFolder, isSecretFile } from "@dougbot/ui/names";
+} from "@talos/client";
+import { ApiError, type MachineMcpsView, withToggle } from "@talos/client";
+import { moveInGroups } from "@talos/client/lib/agent-groups";
+import { answersOthers, audienceOf, listsAllAgents } from "@talos/client/lib/audience";
+import type { ChatPrefs } from "@talos/client/lib/chat-look";
+import { DOUG_TEMPLATE } from "@talos/client/lib/doug-team";
+import { ISSUES_VIEW_DEFAULT } from "@talos/client/lib/issues-view";
+import { freeHandle, takenHandles } from "@talos/client/lib/new-agent";
+import { stepIndex } from "@talos/client/lib/onboarding";
+import type { PlanModel } from "@talos/client/lib/plans";
+import { type LodiPrefs, lodiPrefsOf } from "@talos/client/lib/right-hand-prefs";
+import { grants, rowMax, SUMMARY_ORDER, withRowHolders } from "@talos/client/lib/roles";
+import { sidebarItemOrder, sidebarSections } from "@talos/client/lib/sidebar-items";
+import { type UnreadThreads, unreadThreadsOf } from "@talos/client/lib/unread";
+import { driveFolder, isSecretFile } from "@talos/ui/names";
 import { createFakeAccess } from "./fakes/access";
 import { createFakeApps, type FakeApps } from "./fakes/apps";
 import { createMockArtifacts } from "./fakes/artifacts";
@@ -163,7 +162,7 @@ import { createFakeMissions } from "./fakes/missions";
 import { createFakeNotifications } from "./fakes/notifications";
 import { createMockPlanning } from "./fakes/planning";
 import { createFakePortal, type FakePortal } from "./fakes/portal";
-import { createFakeSandbox } from "./fakes/sandbox";
+import { createFakeSandbox, type FakeSandbox } from "./fakes/sandbox";
 import { createFakeSkills, type FakeRunSkillDraftEntry } from "./fakes/skills";
 import { createMockStorage } from "./fakes/storage";
 import { createFakeThreads } from "./fakes/threads";
@@ -530,7 +529,7 @@ export interface FakeState {
   bugInviteToken?: string;
   /** `system.jev`: the installation's Jev key; unset = I'm not its owner on a self-hosted server (null). */
   jev?: JevKey;
-  /** DougBot's consent page: this account's courtesy week of Jev (null where the site doesn't run the relay). */
+  /** TALOS's consent page: this account's courtesy week of Jev (null where the site doesn't run the relay). */
   jevCourtesy?: JevCourtesy | null;
   /**
    * What TypeSafe says of a key `system.saveJev` checks: refused (422, nothing kept) or out of credit; else it works.
@@ -1876,7 +1875,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       startJevTrial: async (redirect) => {
         log("system.startJevTrial", redirect);
         if (!state.jev?.trialOffered) throw new ApiError(404, "not_found", "Not found");
-        return { url: "https://dougbot.app/jev-cortesia?state=fake" };
+        return { url: "https://talos.app/jev-cortesia?state=fake" };
       },
       stopJevTrial: async () => {
         log("system.stopJevTrial");
@@ -2617,19 +2616,19 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.instinct = { ...now, ...input };
         return structuredClone({ purchaseLimitCents: null, ...state.instinct });
       },
-      xReplies: async () => structuredClone(state.xReplies ?? { agent: null, handles: ["dougbotapp"], canSetUp: true }),
+      xReplies: async () => structuredClone(state.xReplies ?? { agent: null, handles: ["talosapp"], canSetUp: true }),
       setUpXReplies: async (orgId) => {
         log("orgs.setUpXReplies", orgId);
         state.xReplies = {
           agent: { id: "agent-x", name: "X", handle: "x-agent" },
-          handles: ["dougbotapp"],
+          handles: ["talosapp"],
           canSetUp: true,
         };
         return structuredClone(state.xReplies);
       },
       turnOffXReplies: async (orgId) => {
         log("orgs.turnOffXReplies", orgId);
-        state.xReplies = { agent: null, handles: ["dougbotapp"], canSetUp: true };
+        state.xReplies = { agent: null, handles: ["talosapp"], canSetUp: true };
         return structuredClone(state.xReplies);
       },
       commonInstructions: async () => structuredClone(state.commonInstructions ?? { instructions: "", canEdit: true }),
@@ -3223,24 +3222,21 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (!agent) throw new Error("no agent");
         agent.photo = null;
       },
-      pictures: async () => ({
-        available: false,
-        portraitCredits: null,
-        mood: null,
-        upload: { moving: false, maxBytes: 20 * 1024 * 1024 },
-        portraits: [],
-        moods: {},
-      }),
-      drawPortrait: async () => {
-        throw new Error("no wallet");
+      startOAuthCredential: async (orgId, provider) => {
+        state.calls.push({ method: "agents.startOAuthCredential", args: [orgId, provider] });
+        return {
+          sessionId: `oauth-${provider}`,
+          provider,
+          userCode: "TEST-1234",
+          verificationUri:
+            provider === "chatgpt" ? "https://auth.openai.com/codex/device" : "https://github.com/login/device",
+          expiresIn: 900,
+          interval: 5,
+        };
       },
-      choosePortrait: async () => {
-        throw new Error("no wallet");
-      },
-      animatePhoto: async () => ({ started: [] }),
-      clearPhotoMoods: async () => {},
-      setMoodFile: async () => {
-        throw new Error("no upload");
+      pollOAuthCredential: async (orgId, provider, input) => {
+        state.calls.push({ method: "agents.pollOAuthCredential", args: [orgId, provider, input] });
+        return { status: "pending" };
       },
       planUsage: async (_orgId, agentId) => {
         const money = seesCost();
@@ -5566,6 +5562,8 @@ function newInvitation(email: string, role: Role, roleIds: string[] = []): Invit
 
 /** The connected-computers fake behind each `createFakeApi` client (tests pair machines with it). */
 export const fakeMachinesOf = new WeakMap<ApiClient, FakeMachines>();
+/** The agent-workspace fake behind each client (tests fill the workspace display with it). */
+export const fakeSandboxOf = new WeakMap<ApiClient, FakeSandbox>();
 /** The devices fake behind each client (tests set the list and move a connect link on with it). */
 export const fakeDevicesOf = new WeakMap<ApiClient, FakeDevices>();
 
@@ -5698,11 +5696,12 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
     skills,
   );
   const localApps = createFakeLocalApps(ctx, (method, ...args) => state.calls.push({ method, args }), artifacts);
+  const sandbox = createFakeSandbox(ctx, (method, ...args) => state.calls.push({ method, args }), machines);
   const client: ApiClient = {
     ...http,
     apps: apps.client,
     integrationApps: integrationApps.client,
-    sandbox: createFakeSandbox(ctx, (method, ...args) => state.calls.push({ method, args }), machines),
+    sandbox: sandbox.client,
     machines: machines.client,
     devices: devices.client,
     notifications: createFakeNotifications(
@@ -6027,6 +6026,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
     return base;
   };
   fakeMachinesOf.set(client, machines);
+  fakeSandboxOf.set(client, sandbox);
   fakeDevicesOf.set(client, devices);
   fakeMailOf.set(client, mail);
   fakeDatabasesOf.set(client, databases);

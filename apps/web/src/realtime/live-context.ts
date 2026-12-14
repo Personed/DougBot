@@ -8,7 +8,7 @@ import type {
   SecretRequest,
   StreamsState,
   TypingState,
-} from "@dougbot/client";
+} from "@talos/client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { StreamsStore } from "./context";
 

@@ -1,4 +1,4 @@
-import { useMe } from "@dougbot/client/boot";
+import { useMe } from "@talos/client/boot";
 import { useRouter } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { dougMomentNow, subscribeDougMoment } from "@/lib/doug-moments";

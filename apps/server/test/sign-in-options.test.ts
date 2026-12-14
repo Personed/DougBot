@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
+import { schema } from "@talos/db";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -37,10 +37,10 @@ test("an account linked to Google only: no password, the provider", async () => 
   });
 });
 
-test("a new e-mail: sign-up follows the policy (first account, closed, invited)", async () => {
+test("a new e-mail: sign-up follows the policy (protected first account, closed, invited)", async () => {
   expect(await (await options(undefined, "first@example.com")).json()).toMatchObject({
     account: false,
-    canSignUp: true,
+    canSignUp: false,
   });
   const owner = browser(t);
   await signUp(owner, "owner@example.com");

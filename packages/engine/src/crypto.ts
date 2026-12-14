@@ -7,7 +7,7 @@ import {
   randomBytes,
   timingSafeEqual,
 } from "node:crypto";
-import type { KeyWrapper } from "@dougbot/adapters";
+import type { KeyWrapper } from "@talos/adapters";
 
 /**
  * Purposes for keys derived from AGENTES_SECRET (docs/adr/0004-configuration.md).
@@ -29,7 +29,9 @@ export type KeyPurpose =
   | "portal-clients"
   | "google-relay"
   | "jev-trial"
-  | "connector-media";
+  | "connector-media"
+  | "owner-setup"
+  | "whatsapp-store";
 
 function deriveKey(masterSecret: string, purpose: KeyPurpose): Buffer {
   return Buffer.from(hkdfSync("sha256", masterSecret, "agentes.chat", `agentes.chat/${purpose}/v1`, 32));

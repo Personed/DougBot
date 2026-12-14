@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { createFakeWhatsAppGateway } from "/adapters";
+import { and, eq, schema } from "/db";
 import {
   answerWhatsAppChat,
   createMetaWhatsAppAccount,

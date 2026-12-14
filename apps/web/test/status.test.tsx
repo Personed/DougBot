@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { AgentStatus, StatusInput } from "@dougbot/client";
+import type { AgentStatus, StatusInput } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -26,7 +26,7 @@ const go = async (path: string, state = seedState()) => {
 const nav = () => screen().getByRole("navigation", { name: "Navegação do workspace" });
 const account = () => screen().getByRole("button", { name: /^Conta: / });
 /**
- * The account's card with its menu: DougBot's full sidebar has the person on top, whose button opens the workspace's
+ * The account's card with its menu: TALOS's full sidebar has the person on top, whose button opens the workspace's
  * full-screen menu; the rail keeps the card at its foot, my status line under my name and the menu beside it.
  */
 const inRail = async <T,>(opened: Promise<T>) => {

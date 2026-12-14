@@ -14,7 +14,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createAnthropicProvider } from "@dougbot/providers";
+import { createAnthropicProvider } from "@talos/providers";
 import type { ContextItem, NewContextItem } from "../src/context/items";
 import { similarity } from "../src/context/items";
 import { decide, judgeRelations, type Plan, RELATIONS, type Relation } from "../src/context/judgments";

@@ -1,15 +1,15 @@
-import type { PortalClientSummary, PortalPipelineEntry } from "@dougbot/client";
-import { useApi, useArtifact, useChannels, usePortalPipeline } from "@dougbot/client";
-import { previewKindOfName } from "@dougbot/client/lib/files";
-import { daysBetween, formatTime, relativeTime, whenAt } from "@dougbot/client/lib/format";
+import type { PortalClientSummary, PortalPipelineEntry } from "@talos/client";
+import { useApi, useArtifact, useChannels, usePortalPipeline } from "@talos/client";
+import { previewKindOfName } from "@talos/client/lib/files";
+import { daysBetween, formatTime, relativeTime, whenAt } from "@talos/client/lib/format";
 import {
   pipelineClients,
   pipelineFocusHas,
   pipelineSteps,
   portalClientName,
   portalWhen,
-} from "@dougbot/client/lib/portal";
-import { EmptyState, FilterToggle, Icon, SearchField } from "@dougbot/ui";
+} from "@talos/client/lib/portal";
+import { EmptyState, FilterToggle, Icon, SearchField } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { Fragment, type ReactNode, useDeferredValue, useState } from "react";

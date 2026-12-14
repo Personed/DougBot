@@ -25,7 +25,7 @@ const AGENT_ONLY = [
   /^HTML desta versão:/,
   /^Antes de entregar:/,
   /^Antes da próxima versão:/,
-  /^O DougBot já está subindo/,
+  /^O TALOS já está subindo/,
   /^Esta versão não tem as lâminas/,
   /import_file artifact_id/,
 ];

@@ -1,4 +1,4 @@
-import { Button } from "@dougbot/ui";
+import { Button } from "@talos/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 /**

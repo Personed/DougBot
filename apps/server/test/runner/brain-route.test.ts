@@ -8,7 +8,7 @@ import {
   MACHINE_PROTOCOL_VERSION,
   PLAN_IMAGE_PROTOCOL,
   ROUTE_PROTOCOL,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { BrainManager } from "../../runner/brain";
 import {
   AGY_IMAGE_AGENT,

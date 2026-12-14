@@ -1,4 +1,4 @@
-import { type LinkPill, linkPillLabel, linkPillText } from "@dougbot/client/lib/link-pills";
+import { type LinkPill, linkPillLabel, linkPillText } from "@talos/client/lib/link-pills";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet } from "react-native";

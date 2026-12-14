@@ -1,4 +1,4 @@
-import { fromBase64, initLiveDoc, type LiveKind, toBase64 } from "@dougbot/live";
+import { fromBase64, initLiveDoc, type LiveKind, toBase64 } from "@talos/live";
 import {
   type AwarenessEntry,
   awarenessUpdateMessage,
@@ -19,7 +19,7 @@ import {
   syncStep2,
   updateMessage,
   writeAwarenessUpdate,
-} from "@dougbot/live/protocol";
+} from "@talos/live/protocol";
 import * as decoding from "lib0/decoding";
 import * as Y from "yjs";
 import type { SocketFactory, SocketLike, Timers } from "../realtime/connection";
@@ -28,7 +28,7 @@ import { LIVE_SOCKET_PATH } from "./connection";
 import type { LiveFileState } from "./types";
 
 /**
- * A live files server in memory, for the apps' tests (`@dougbot/client/live/testing`). It speaks the socket's
+ * A live files server in memory, for the apps' tests (`@talos/client/live/testing`). It speaks the socket's
  * protocol as `apps/server/src/realtime/live.ts` does (ADR 0196 §3): `live.ready`, its sync step 1 and who else is in
  * when a socket opens; a step 2 for each step 1; changes applied, numbered, sent to everyone else in the file and
  * answered with `live.saved`; presence relayed, and taken back when a socket goes; `{"type":"ping"}` answered; base64

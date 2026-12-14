@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { localMeta, quoteExcerpt, replyOf } from "@dougbot/client/lib/reply";
-import { installTitleTips, TITLE_TIP_ID, TITLE_TIP_OPEN_MS } from "@dougbot/ui";
+import { localMeta, quoteExcerpt, replyOf } from "@talos/client/lib/reply";
+import { installTitleTips, TITLE_TIP_ID, TITLE_TIP_OPEN_MS } from "@talos/ui";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { objectUrls } from "@/components/artifacts/FileView";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
@@ -25,7 +25,7 @@ const open = async (state = seedState()) => {
   await settle(2);
   return { ...r, socket, state };
 };
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
 const article = (text: string) =>
   screen()
     .getAllByRole("article")
@@ -60,12 +60,12 @@ describe("composer row and formatting", () => {
     const bar = within(article("o login está devolvendo 401")).getByRole("toolbar");
     await act(async () => fireEvent.click(within(bar).getByRole("button", { name: "Responder" })));
     await settle(6);
-    const reply = screen().getByRole("combobox", { name: "Responder na thread" });
+    const reply = screen().getByRole("textbox", { name: "Responder na thread" });
     expect(rowOf(reply)).toEqual(["Anexar e mais", "Responder na thread", "Enviar"]);
     cleanup();
     await renderApp(`/org/${ORG_ID}/dm/agent/${ADA_ID}`, { api: createFakeApi(seedState()) });
     await settle(8);
-    const dm = screen().getByRole("combobox", { name: "Mensagem para Ada" });
+    const dm = screen().getByRole("textbox", { name: "Mensagem para Ada" });
     expect(rowOf(dm)).toEqual(["Anexar e mais", "Mensagem para Ada", "Enviar", "Ligar para Ada"]);
     // No chip for the DM's agent: the header and the placeholder already say who.
     expect(dm.closest(".ac-composer")?.querySelector(".ac-composer__pills")).toBeNull();

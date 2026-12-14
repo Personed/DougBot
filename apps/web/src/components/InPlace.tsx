@@ -1,4 +1,4 @@
-import { useIssue } from "@dougbot/client";
+import { useIssue } from "@talos/client";
 import {
   createContext,
   lazy,

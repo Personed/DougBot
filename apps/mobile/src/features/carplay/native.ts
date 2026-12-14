@@ -3,7 +3,7 @@ import type { CarState } from "./logic";
 
 /**
  * The car's screen (plugins/carplay, docs/adr/doug-0130-carplay-voice.md). The native side exists only in an iPhone
- * build made with `DOUGBOT_CARPLAY=1`: in any other, `carNative()` is null and nothing here runs.
+ * build made with `TALOS_CARPLAY=1`: in any other, `carNative()` is null and nothing here runs.
  */
 export interface CarStatus {
   connected: boolean;

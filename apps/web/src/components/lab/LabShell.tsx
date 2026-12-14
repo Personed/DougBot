@@ -9,7 +9,7 @@
  * anything new: it draws the lists the app already loads.
  */
 
-import type { Agent, Channel, DirectMessage, Member, SidebarFolder } from "@dougbot/client";
+import type { Agent, Channel, DirectMessage, Member, SidebarFolder } from "@talos/client";
 import {
   RECENT_PREFETCH,
   runningAgents,
@@ -25,11 +25,11 @@ import {
   useSidebarView,
   useVideoReviews,
   useWhatsApp,
-} from "@dougbot/client";
-import { canTalk, hiddenAgentIds } from "@dougbot/client/lib/audience";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { formatTime } from "@dougbot/client/lib/format";
-import { GROUP_MARK } from "@dougbot/client/lib/group-faces";
+} from "@talos/client";
+import { canTalk, hiddenAgentIds } from "@talos/client/lib/audience";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { formatTime } from "@talos/client/lib/format";
+import { GROUP_MARK } from "@talos/client/lib/group-faces";
 import {
   addFolder,
   bySector,
@@ -46,15 +46,15 @@ import {
   sectorsWith,
   sectorTab,
   setFolderItems,
-} from "@dougbot/client/lib/lab-list";
-import { previewBody } from "@dougbot/client/lib/message-body";
-import { can, makesAgents } from "@dougbot/client/lib/permissions";
-import { railSplit } from "@dougbot/client/lib/rail-pages";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { pinOfKey, placeAmong } from "@dougbot/client/lib/sidebar-view";
-import { badgeCount, looksUnread } from "@dougbot/client/lib/unread";
-import { whatsappShown, whatsappWaiting } from "@dougbot/client/lib/whatsapp-shown";
+} from "@talos/client/lib/lab-list";
+import { approvalPreviewLine, previewBody } from "@talos/client/lib/message-body";
+import { can, makesAgents } from "@talos/client/lib/permissions";
+import { railSplit } from "@talos/client/lib/rail-pages";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { shownName } from "@talos/client/lib/shown-name";
+import { pinOfKey, placeAmong } from "@talos/client/lib/sidebar-view";
+import { badgeCount, looksUnread } from "@talos/client/lib/unread";
+import { whatsappShown, whatsappWaiting } from "@talos/client/lib/whatsapp-shown";
 import {
   Avatar,
   Button,
@@ -71,6 +71,7 @@ import {
   type IconName,
   Input,
   Menu,
+  MenuHeading,
   MenuItem,
   MenuRadioGroup,
   MenuSeparator,
@@ -81,7 +82,7 @@ import {
   TIP_HOLD_MS,
   TIP_HOLD_SLOP,
   useAfterSkeleton,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   type CSSProperties,
@@ -123,6 +124,7 @@ import { UsageBadge } from "../UsageLine";
 
 const LazyNewChannelDialog = lazy(() => import("../NewChannelDialog").then((m) => ({ default: m.NewChannelDialog })));
 
+import { Fragment } from "react";
 import { AccountMenu, MenuWorkspaces } from "../AccountMenu";
 import { useOrg } from "../org-context";
 import { ChannelPhoto } from "../ProfilePhoto";
@@ -134,7 +136,7 @@ import { WhatsAppMark } from "../whatsapp/WhatsAppMark";
 import { ConversationsGhost, ConversationsLoading, GHOST_NAMES } from "./ConversationsGhost";
 import { useSlidingIndicator, useSpecularPointer } from "./lab-motion";
 import { RailSetupDialog } from "./RailSetup";
-import { RailUsage } from "./RailUsage";
+import { useRailUsageButton } from "./RailUsage";
 import { RailWallet } from "./RailWallet";
 import { attachSideDrag, type SideDrag, type SideDragOptions } from "./side-drag";
 
@@ -289,7 +291,12 @@ export function LabSidebar() {
   const dmChannels = new Set(dms.map((d) => d.channelId));
   const rightHand = dir.agents.find((a) => isRightHand(a) && a.canTalk !== false);
   const dmLine = (d: DirectMessage | undefined) =>
-    d?.lastMessage ? previewBody(t, d.lastMessage.body, d.lastMessage.meta ?? null, d.lastMessage.mediaKind) : null;
+    d?.lastMessage
+      ? approvalPreviewLine(
+          previewBody(t, d.lastMessage.body, d.lastMessage.meta ?? null, d.lastMessage.mediaKind),
+          t("approval.group"),
+        )
+      : null;
 
   const agentRows: Row[] = dir.agents
     .filter((a) => canTalk(a) && !hidden.has(a.id))
@@ -353,7 +360,10 @@ export function LabSidebar() {
       line: c.lastMessage
         ? [
             c.lastMessage.authorName,
-            previewBody(t, c.lastMessage.preview, c.lastMessage.meta ?? null, c.lastMessage.mediaKind),
+            approvalPreviewLine(
+              previewBody(t, c.lastMessage.preview, c.lastMessage.meta ?? null, c.lastMessage.mediaKind),
+              t("approval.group"),
+            ),
           ]
             .filter(Boolean)
             .join(": ")
@@ -1263,7 +1273,9 @@ function RowWords({ row: r, line, nameClass }: { row: Row; line: string | null; 
       </span>
       {(line || r.unread > 0) && (
         <span className="lab-side__row-bottom">
-          <span className="lab-side__row-line">{line}</span>
+          <span className="lab-side__row-line" title={line ?? undefined}>
+            {line}
+          </span>
           {r.unread > 0 && (
             <CountBadge className={cx("lab-side__count", !r.calls && "lab-side__count--quiet")}>
               {badgeCount(r.unread)}
@@ -1749,6 +1761,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
   const whatsappCount = whatsappHere ? whatsappWaiting(whatsapp) : 0;
   const unread = useNotificationCount(orgId).data?.unread ?? 0;
   const railChoice = useSidebarView(orgId).rail;
+  const usageButton = useRailUsageButton();
   const [customizing, setCustomizing] = useState(false);
   // Novidades (docs/adr/doug-0166-novidades.md): what changed, under "…", with a dot on "…" while some is unseen.
   const [showingUpdates, setShowingUpdates] = useState(false);
@@ -1773,7 +1786,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
   // addendum of 2026-12-08). The owner, 27 November 2026, for the default: Tarefas, WhatsApp and Apps on the rail,
   // Drive and Equipe under "…".
   const allPages: RailPage[] = [
-    { id: "home", to: "/org/$orgId/home", icon: "home", label: t("shell.home") },
+    { id: "home", to: "/org/$orgId/team", icon: "home", label: `${t("shell.home")} · ${t("team.title")}` },
     ...(reviews.isSuccess
       ? page("review", "/org/$orgId/review", "video", reviewWords.title, inReview + decisions).map((p) => ({
           ...p,
@@ -1815,6 +1828,20 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
     ...(mediaOn ? page("media", "/org/$orgId/media", "image", t("shell.media")) : []),
   ];
   const { bar: pages, more } = railSplit(allPages, railChoice);
+  // Only collapse alternate paths in More. A pinned shortcut belongs to the person who chose it.
+  const secondary = more.filter((p) => p.id !== "team" && (p.id !== "usage" || !usageButton));
+  const planning = ["calendar", "meetings", "routines"];
+  const content = ["drive", "memory", "dashboards", "media"];
+  const group = (ids: string[]) => ids.flatMap((id) => secondary.filter((p) => p.id === id));
+  const menuGroups = [
+    {
+      key: "other",
+      label: null,
+      entries: secondary.filter((p) => !planning.includes(p.id) && !content.includes(p.id)),
+    },
+    { key: "planning", label: t("ux.planning"), entries: group(planning) },
+    { key: "content", label: t("ux.contentData"), entries: group(content) },
+  ];
   const others = me.organizations.length - 1;
   const go = (to: string, params: Record<string, string> = {}) =>
     void navigate({ to, params: { orgId, ...params } } as never);
@@ -1856,12 +1883,20 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
             </button>
           }
         >
-          {more.map((p) => (
-            <MenuItem key={p.id} icon={p.icon} onSelect={() => go(p.to, p.params)}>
-              {p.label}
-            </MenuItem>
-          ))}
-          {more.length > 0 && <MenuSeparator />}
+          {menuGroups.map(
+            ({ key, label, entries }) =>
+              entries.length > 0 && (
+                <Fragment key={key}>
+                  {label && <MenuHeading>{label}</MenuHeading>}
+                  {entries.map((p) => (
+                    <MenuItem key={p.id} icon={p.icon} onSelect={() => go(p.to, p.params)}>
+                      {p.label}
+                    </MenuItem>
+                  ))}
+                  <MenuSeparator />
+                </Fragment>
+              ),
+          )}
           <MenuItem icon="edit" onSelect={() => setCustomizing(true)}>
             {t("shell.customizeSidebar")}
           </MenuItem>
@@ -1896,7 +1931,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
         {!inline && <RailLens lens={endLens} />}
         {/* From the top: the usage of every AI connected, Configurações, the notifications, the face (the owner, 27
             November 2026). */}
-        <RailUsage rail={railRef} inline={inline} />
+        {usageButton}
         {/* Configurações between the usage and the notifications (the owner, 27 November 2026). */}
         <Link
           to="/org/$orgId/settings"

@@ -1,8 +1,8 @@
-import type { Agent, Channel, OrgRole } from "@dougbot/client";
-import { channelMembersQuery, useApi, useChannelCategories, useChannels, useRoles } from "@dougbot/client";
-import { EVERYONE_AUDIENCE, listsAgent } from "@dougbot/client/lib/audience";
-import { joinNames } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
+import type { Agent, Channel, OrgRole } from "@talos/client";
+import { channelMembersQuery, useApi, useChannelCategories, useChannels, useRoles } from "@talos/client";
+import { EVERYONE_AUDIENCE, listsAgent } from "@talos/client/lib/audience";
+import { joinNames } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
 import {
   changedLists,
   type InviteAgentCase,
@@ -15,11 +15,11 @@ import {
   inviteReach,
   inviteRefusalText,
   inviteStart,
-} from "@dougbot/client/lib/invite-start";
-import { personalHelperRole } from "@dougbot/client/lib/personal-view";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { everyoneOf, isEveryone, sortRoles } from "@dougbot/client/lib/roles";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client/lib/invite-start";
+import { personalHelperRole } from "@talos/client/lib/personal-view";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { everyoneOf, isEveryone, sortRoles } from "@talos/client/lib/roles";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
 import {
   ChipField,
   type ChipFieldOption,
@@ -31,7 +31,7 @@ import {
   MenuHeading,
   RoleMark,
   Select,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueries } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";

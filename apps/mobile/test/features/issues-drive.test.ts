@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Artifact, Issue, IssueColumn } from "@dougbot/client";
-import { githubLinkLabel, isGithubLink } from "@dougbot/client/lib/github-link";
-import { conversationLine } from "@dougbot/client/lib/issues";
+import type { Artifact, Issue, IssueColumn } from "@talos/client";
+import { githubLinkLabel, isGithubLink } from "@talos/client/lib/github-link";
+import { conversationLine } from "@talos/client/lib/issues";
 import {
   cardPreview,
   cardShape,

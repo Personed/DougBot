@@ -3,8 +3,8 @@
  * or gave to a command, a line in the audit log. Never the value. A login's
  * place is kept as its origin only: a page's path or query may carry a token.
  */
-import { vaultOrigin } from "@dougbot/adapters";
-import { and, desc, type Executor, eq, inArray, type SQL, schema, sql } from "@dougbot/db";
+import { vaultOrigin } from "@talos/adapters";
+import { and, desc, type Executor, eq, inArray, type SQL, schema, sql } from "@talos/db";
 import { recordAudit } from "../audit";
 import { UUID } from "../authority";
 import { type VaultRunPerson, vaultPersonOfRun } from "./access";

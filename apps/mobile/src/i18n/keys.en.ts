@@ -1,4 +1,4 @@
-import type { Widen } from "@dougbot/i18n/widen";
+import type { Widen } from "@talos/i18n/widen";
 
 /** The app's own strings in English, the source: every other language follows this shape. */
 export const mobileEn = {
@@ -37,7 +37,7 @@ export const mobileEn = {
       line: "Server: {{host}} ·",
       change: "Change",
       /** The question is the title; the keyboard's return key ("go") is the action. */
-      title: "Where is your DougBot?",
+      title: "Where is your TALOS?",
       subtitle: "The address your team opens in the browser.",
       label: "Server address",
       placeholder: "team.yourteam.com",
@@ -60,12 +60,12 @@ export const mobileEn = {
       unreachableTailscale:
         "We can't reach {{host}}. It's on Tailscale: open the Tailscale app, connect and try again. Connected already? The computer it runs on may be asleep, or its app closed.",
       certificate: "The certificate of {{host}} isn't valid. Talk to whoever runs the server.",
-      notAgentes: "{{host}} isn't a DougBot server. Check the address.",
+      notAgentes: "{{host}} isn't a TALOS server. Check the address.",
       /** A plain http address, typed or in a QR code: the app takes https only. */
       needsHttps:
         "{{host}} has no HTTPS, and the phone app needs it. Run the installer on the server again and choose Tailscale or a domain.",
       serverTooOld: "{{host}} needs an update to work with this app.",
-      appTooOld: "Update the DougBot app to use {{host}}.",
+      appTooOld: "Update the TALOS app to use {{host}}.",
       down: {
         line: "{{host}} didn't answer.",
         text: "It may be down or outside your network. The app opens on its own once it's back.",
@@ -85,7 +85,7 @@ export const mobileEn = {
       confirm: "Connect",
       notNow: "Not now",
       checking: "Checking the server…",
-      notALink: "This link isn't from a DougBot server.",
+      notALink: "This link isn't from a TALOS server.",
       tokenFailed: "The code expired or was already used. Sign in with your email, or show a new code on the computer.",
       tokenFailedStill:
         "The code expired or was already used. You're still signed in. Show a new code on the computer.",
@@ -96,7 +96,7 @@ export const mobileEn = {
       hint: "Point at the QR code on the computer",
       /** Under the camera: the address, for whoever has no code to scan. */
       typeAddress: "Type the address",
-      notOurs: "This QR code isn't from a DougBot server.",
+      notOurs: "This QR code isn't from a TALOS server.",
       cameraTitle: "Use the camera",
       cameraText: "It's only used to read the QR code.",
       allow: "Allow camera",
@@ -104,7 +104,7 @@ export const mobileEn = {
     },
     /** Entrar's first screen: the computer's QR code brings the right server and the account. */
     qr: {
-      title: "Using DougBot on a computer?",
+      title: "Using TALOS on a computer?",
       scan: "Scan QR code",
       /** `settings` and `pair`: the names the website shows (Settings, Open on your phone). */
       where: "On the computer: your photo › {{settings}} › {{pair}}",
@@ -112,28 +112,27 @@ export const mobileEn = {
     },
     /** The first question on a new phone, before the QR code and the e-mail (asked once). */
     where: {
-      title: "Hi. Where is your DougBot?",
+      title: "Hi. Where is your TALOS?",
       lead: "You can change it later.",
       own: "My server",
       ownText: "Your company's, or one you installed.",
       tagline: "Where people and AI agents work together.",
-      /** The first question's answers: one's own server, and DougBot Cloud, which only takes who was invited. */
+      /** The first question's answers: one's own server, and TALOS Cloud, which only takes who was invited. */
       ownContinue: "Continue on {{host}}",
       ownOther: "Another server",
-      cloud: "DougBot Cloud",
+      cloud: "TALOS Cloud",
       cloudText: "Invitation only.",
-      cloudSignIn: "Sign in to DougBot Cloud",
+      cloudSignIn: "Sign in to TALOS Cloud",
       neither: "Have neither?",
       /** Under the Cloud's button on the first question: who it is for. */
-      cloudFor: "For people invited there, and companies the DougBot team set up.",
-      cloudOnly:
-        "If your company wasn't set up by the DougBot team and you weren't invited, your email won't work here.",
+      cloudFor: "For people invited there, and companies the TALOS team set up.",
+      cloudOnly: "If your company wasn't set up by the TALOS team and you weren't invited, your email won't work here.",
       findQr: "Where's the QR code?",
     },
   },
   org: {
     noneTitle: "You're not in a workspace yet",
-    noneSubtitle: "Ask someone on your team for an invitation, or run DougBot on a server of your own.",
+    noneSubtitle: "Ask someone on your team for an invitation, or run TALOS on a server of your own.",
     openSite: "Open the website",
     signOut: "Sign out",
   },

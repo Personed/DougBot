@@ -1,5 +1,5 @@
 import "i18next";
-import type { en } from "@dougbot/i18n";
+import type { en } from "@talos/i18n";
 
 // Makes `t("shell.approvals")` type-checked against the English source.
 declare module "i18next" {

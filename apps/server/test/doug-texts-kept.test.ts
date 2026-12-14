@@ -2,9 +2,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "bun:te
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { WalletRelayUnreachableError } from "@dougbot/adapters";
-import { type Database, schema } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
+import { WalletRelayUnreachableError } from "@talos/adapters";
+import { type Database, schema } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
 import {
   createLocalKeyWrapper,
   type DougTeamTexts,
@@ -14,11 +14,11 @@ import {
   sealHouseBundle,
   setDougTeamTexts,
   setDougTeamTrouble,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { unlockDougTextsThroughRelay } from "../src/doug-texts-unlock";
 import { createLogger } from "../src/logger";
 
-// The key DougBot's wallet relay hands is kept sealed, so a restart with the relay out of reach keeps the Doug team
+// The key TALOS's wallet relay hands is kept sealed, so a restart with the relay out of reach keeps the Doug team
 // (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md, addendum 2026-12-05). The relay turning the
 // installation away drops it.
 
@@ -56,7 +56,7 @@ afterEach(async () => {
 const store = (wrappers = [wrapper]) => houseKeyStore(database.db, () => wrappers);
 
 type Relay = "up" | "down" | "turned away" | "rotated" | 503;
-/** DougBot's wallet relay in the state `at.now` says. */
+/** TALOS's wallet relay in the state `at.now` says. */
 function relay(start: Relay) {
   const at = { now: start, calls: 0 };
   return {

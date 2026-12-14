@@ -1,5 +1,5 @@
-import type { SocketFactory, SocketLike } from "@dougbot/client";
-import type { FakeLiveServer } from "@dougbot/client/live/testing";
+import type { SocketFactory, SocketLike } from "@talos/client";
+import type { FakeLiveServer } from "@talos/client/live/testing";
 
 /** A WebSocket stand-in: records what the client sends, lets tests push server frames. */
 export class FakeSocket implements SocketLike {

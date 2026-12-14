@@ -1,13 +1,13 @@
-import { useCatalog, useConnections, useCustomServers } from "@dougbot/client";
-import { connectedItems } from "@dougbot/client/lib/connected";
+import { useCatalog, useConnections, useCustomServers } from "@talos/client";
+import { connectedItems } from "@talos/client/lib/connected";
 import {
   noAppWorks,
   type RoutineTemplateArea,
   type RoutineTemplateOption,
   routineTemplateOptions,
-} from "@dougbot/client/lib/routine-templates";
-import { Field, Icon, type IconName, SearchSelect, type SelectOption } from "@dougbot/ui";
-import { matchesWords } from "@dougbot/ui/search";
+} from "@talos/client/lib/routine-templates";
+import { Field, Icon, type IconName, SearchSelect, type SelectOption } from "@talos/ui";
+import { matchesWords } from "@talos/ui/search";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

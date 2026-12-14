@@ -33,7 +33,7 @@ export const DOUG_GROUND_URI = uri(DOUG_FACE_ART.logoGround);
  * for the theme turning dark.
  */
 export const DOUG_NIGHT_URI = uri(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#2A2D31"/><stop offset=".45" stop-color="#16171A"/><stop offset="1" stop-color="#08080A"/></linearGradient><radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="655" cy="740" r="560"><stop offset="0" stop-color="#9CFA05" stop-opacity=".2"/><stop offset=".5" stop-color="#9CFA05" stop-opacity=".07"/><stop offset="1" stop-color="#9CFA05" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><rect width="1024" height="1024" fill="url(#gl)"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#2A2D31"/><stop offset=".45" stop-color="#16171A"/><stop offset="1" stop-color="#08080A"/></linearGradient><radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="655" cy="740" r="560"><stop offset="0" stop-color="#D97706" stop-opacity=".2"/><stop offset=".5" stop-color="#D97706" stop-opacity=".07"/><stop offset="1" stop-color="#D97706" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><rect width="1024" height="1024" fill="url(#gl)"/></svg>',
 );
 
 /** An SVG element with its attributes, appended to `parent` when given. */

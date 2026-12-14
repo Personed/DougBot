@@ -1,4 +1,4 @@
-import { and, type Database, desc, eq, gt, isNull, lt, or, schema, sql } from "@dougbot/db";
+import { and, type Database, desc, eq, gt, isNull, lt, or, schema, sql } from "@talos/db";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { sha256 } from "../crypto";
@@ -74,7 +74,7 @@ export async function appPrincipal(
   const { grant } = row;
   let refusal: string | null = null;
   if (!row.open) {
-    refusal = "This DougBot account can't be used right now.";
+    refusal = "This TALOS account can't be used right now.";
   } else {
     const membership = await getMembership(db, grant.userId, grant.orgId);
     if (!membership) {
@@ -82,7 +82,7 @@ export async function appPrincipal(
       return null;
     }
     if (workRefusal(membership.standing))
-      refusal = "This workspace is paused in DougBot. Nothing can be read or sent through this app now.";
+      refusal = "This workspace is paused in TALOS. Nothing can be read or sent through this app now.";
   }
   const [org] = await db
     .select({ name: organizations.name })

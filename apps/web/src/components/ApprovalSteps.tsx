@@ -1,6 +1,6 @@
-import type { Approval } from "@dougbot/client";
-import { editableOf } from "@dougbot/client/lib/approval-draft";
-import { Button } from "@dougbot/ui";
+import type { Approval } from "@talos/client";
+import { editableOf } from "@talos/client/lib/approval-draft";
+import { Button } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./approval-draft.css";

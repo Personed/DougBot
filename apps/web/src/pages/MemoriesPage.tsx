@@ -1,10 +1,10 @@
-import type { Memory } from "@dougbot/client";
-import { useOrgMemories } from "@dougbot/client";
-import { relativeTime } from "@dougbot/client/lib/format";
-import { findMemories, memorySky, SKY_FACE, SKY_NARROW, skyMemories } from "@dougbot/client/lib/memory-sky";
-import { memoryLine } from "@dougbot/client/lib/proposals";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Icon, PageHeader } from "@dougbot/ui";
+import type { Memory } from "@talos/client";
+import { useOrgMemories } from "@talos/client";
+import { relativeTime } from "@talos/client/lib/format";
+import { findMemories, memorySky, SKY_FACE, SKY_NARROW, skyMemories } from "@talos/client/lib/memory-sky";
+import { memoryLine } from "@talos/client/lib/proposals";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Icon, PageHeader } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

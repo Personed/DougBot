@@ -10,7 +10,7 @@ import type {
   Member,
   OrgRole,
   Person,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   daysBetween,
   formatInt,
@@ -20,7 +20,7 @@ import {
   namesText,
   relativeTime,
   timeLeft,
-} from "@dougbot/client/lib/format";
+} from "@talos/client/lib/format";
 import {
   changedLists,
   INVITE_LINK_TTL,
@@ -31,12 +31,12 @@ import {
   invitePickable,
   inviteStart,
   type LinkChoices,
-} from "@dougbot/client/lib/invite-start";
-import { askedLabel, emailNotOut, sendingNews } from "@dougbot/client/lib/join-requests";
-import { personalHelperRole, personalRoleKey } from "@dougbot/client/lib/personal-view";
-import { everyoneOf, grants, isEveryone, rolesOf, sortRoles } from "@dougbot/client/lib/roles";
-import { addressesIn } from "@dougbot/client/lib/text";
-import { matchesWords } from "@dougbot/ui/search";
+} from "@talos/client/lib/invite-start";
+import { askedLabel, emailNotOut, sendingNews } from "@talos/client/lib/join-requests";
+import { personalHelperRole, personalRoleKey } from "@talos/client/lib/personal-view";
+import { everyoneOf, grants, isEveryone, rolesOf, sortRoles } from "@talos/client/lib/roles";
+import { addressesIn } from "@talos/client/lib/text";
+import { matchesWords } from "@talos/ui/search";
 import type { TFunction } from "i18next";
 import { channelGroups, channelMatches } from "../roles/logic";
 import type { InviteDraft } from "./draft";

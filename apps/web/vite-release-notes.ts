@@ -61,13 +61,13 @@ function readLog(root: string): string | null {
 }
 
 /** Where the built page says which commit it runs: the tab's own, against the server's `release.json`. */
-export const COMMIT_META = "dougbot-commit";
+export const COMMIT_META = "talos-commit";
 
 /** The build writes `release.json` beside index.html and names its commit in a `<meta>` of index.html. */
 export function releaseNotes(root = fileURLToPath(new URL("../..", import.meta.url))): Plugin {
   let info: ReleaseInfo | null = null;
   return {
-    name: "dougbot:release-notes",
+    name: "talos:release-notes",
     apply: "build",
     buildStart() {
       const log = readLog(root);

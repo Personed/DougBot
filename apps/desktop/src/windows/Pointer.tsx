@@ -1,4 +1,4 @@
-import { DougLogoImage } from "@dougbot/ui";
+import { DougLogoImage } from "/ui";
 import { type MouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "../app";

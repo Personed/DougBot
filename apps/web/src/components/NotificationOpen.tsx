@@ -1,14 +1,14 @@
-import type { AiStatus, AppNotification, Dashboard } from "@dougbot/client";
-import { cacheNotification, keys, useApi, useMe } from "@dougbot/client";
-import { membershipIn } from "@dougbot/client/lib/guards";
+import type { AiStatus, AppNotification, Dashboard } from "@talos/client";
+import { cacheNotification, keys, useApi, useMe } from "@talos/client";
+import { membershipIn } from "@talos/client/lib/guards";
 import {
   homeTarget,
   type OpenTarget,
   opensConnectAi,
   opensOnComputer,
   openTarget,
-} from "@dougbot/client/lib/notifications";
-import { labShape } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client/lib/notifications";
+import { labShape } from "@talos/client/lib/simple-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useContext, useEffect, useRef } from "react";
@@ -114,7 +114,7 @@ export function useNotificationOpener() {
       }
       const found = targetOf(n, orgId);
       if (!found) return null;
-      // A widget of My Home opens on Home (ADR 0135), when this tab knows which board that is.
+      // A widget of My Home opens on the home-board alias under Painéis, when this tab knows which board that is.
       const target = homeTarget(found, qc.getQueryData<Dashboard>(keys.dashboardHome(orgId))?.id);
       // A routine's trouble: its details over the page the person is on, its state and fix in view.
       const routineId = routineOf(target);

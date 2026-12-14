@@ -132,7 +132,7 @@ export interface WhatsAppAccount {
    * servers: the choice isn't offered there.
    */
   teamDoug?: boolean;
-  /** What carries the number: the gateway (`evolution`) or Meta's Cloud API (`meta`). Absent on older servers. */
+  /** What carries the number: the whatsmeow gateway (`evolution`, the legacy provider key) or Meta's Cloud API (`meta`). Absent on older servers. */
   provider?: WhatsAppProvider;
   /** Rule-based replies for this number; null when off. Absent on older servers. */
   autoReply?: WhatsAppAutoReplyConfig | null;

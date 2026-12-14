@@ -1,6 +1,5 @@
-import { and, asc, type Executor, eq, inArray, isNull, ne, schema } from "@dougbot/db";
-import { ensureOpenRouterModels, isAutoModel, routerModelOf } from "@dougbot/providers";
-import { policyViolation, readAgentBrainChain, usedPercentOf } from "./account-policy";
+import { and, asc, type Executor, eq, inArray, isNull, ne, schema } from "@talos/db";
+import { ensureOpenRouterModels, isAutoModel, routerModelOf } from "@talos/providers";
 import type { Agent } from "./agents";
 import { type AutoLine, autoLine, autoModelFor, autoProvider } from "./auto-model";
 import { brainOf } from "./brain-settings";

@@ -1,7 +1,7 @@
-import { type DirectMessage, keys, useApi, useLiveVoice, useSettings } from "@dougbot/client";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { errorText } from "@dougbot/client/lib/errors";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { type DirectMessage, keys, useApi, useLiveVoice, useSettings } from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { errorText } from "@talos/client/lib/errors";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { useQueryClient } from "@tanstack/react-query";
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
 import { type Href, useLocalSearchParams } from "expo-router";

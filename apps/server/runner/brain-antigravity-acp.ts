@@ -1,6 +1,6 @@
 import type { EventEmitter } from "node:events";
-import type { CommandProfile } from "@dougbot/adapters/command-policy";
-import type { BrainSteerReply } from "@dougbot/adapters/machine-protocol";
+import type { CommandProfile } from "@talos/adapters/command-policy";
+import type { BrainSteerReply } from "@talos/adapters/machine-protocol";
 import { ACP_METHOD_NOT_FOUND, ACP_PROTOCOL_VERSION, AcpConnection, AcpError } from "./acp";
 import { AGY_NETWORK_COMMANDS, agyLogExecutorError, agyLogHasNetworkAuthError, agyVerificationLink } from "./agy-home";
 import {
@@ -70,12 +70,12 @@ export const AGY_WAKE_SETTLE_MS = 2500;
 
 /**
  * Prepended once when an ACP session resumes after its previous turn ended cleanly (`doug-0095` §5), so a model
- * reading Antigravity's internal restart notice does not assume DougBot restarted or re-send delegated team work.
+ * reading Antigravity's internal restart notice does not assume TALOS restarted or re-send delegated team work.
  */
 export const ANTIGRAVITY_SESSION_RELOAD_NOTE = [
-  "<dougbot_session_reload>",
-  "DougBot stopped the idle process of this session and loaded the session again. No server restarted. If a notice says that your subagents and background tasks stopped because of a server restart: DougBot, your teammates and the tasks that you gave them with DougBot tools still run, and their replies still come to you. Do not send those tasks again. Start again only your own background work that you still need and that no longer runs.",
-  "</dougbot_session_reload>",
+  "<talos_session_reload>",
+  "TALOS stopped the idle process of this session and loaded the session again. No server restarted. If a notice says that your subagents and background tasks stopped because of a server restart: TALOS, your teammates and the tasks that you gave them with TALOS tools still run, and their replies still come to you. Do not send those tasks again. Start again only your own background work that you still need and that no longer runs.",
+  "</talos_session_reload>",
 ].join("\n");
 
 /** ACP chats (`<runnerHome>:<chatKey>`) whose previous turn ended cleanly (`done` without error or cancel). */

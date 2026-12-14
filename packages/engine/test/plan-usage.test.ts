@@ -1,16 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
-import type { PlanUsage } from "@dougbot/adapters";
-import { eq, schema, sql } from "@dougbot/db";
-import { catalogModelOf } from "@dougbot/providers";
-import {
-  agentPlanUsage,
-  createAgent,
-  orgPlanUsage,
-  ownSignInPrint,
-  recordPlanUsage,
-  sourceKeyOf,
-  WEB_USAGE_PROVIDER,
-} from "../src";
+import type { PlanUsage } from "@talos/adapters";
+import { eq, schema, sql } from "@talos/db";
+import { catalogModelOf } from "@talos/providers";
+import { agentPlanUsage, createAgent, orgPlanUsage, ownSignInPrint, recordPlanUsage, sourceKeyOf } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 import { pairMachine } from "./machine-fixtures";
 

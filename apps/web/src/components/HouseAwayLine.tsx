@@ -1,5 +1,5 @@
-import type { Message } from "@dougbot/client";
-import { houseAwayReplyLine } from "@dougbot/client/lib/house-texts";
+import type { Message } from "@talos/client";
+import { houseAwayReplyLine } from "@talos/client/lib/house-texts";
 import { useTranslation } from "react-i18next";
 import { ReplyNoteLine } from "./ReplyNoteLine";
 

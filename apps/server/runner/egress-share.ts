@@ -7,7 +7,7 @@ import {
   type MachineReplies,
   type MachineRequest,
   STREAM_CLOSE,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import { onOwnNetwork, publicAddress } from "./egress";
 import { RunnerError } from "./errors";
 import type { DataSocket } from "./streams";

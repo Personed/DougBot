@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SEND_POP } from "@dougbot/ui/motion/micro";
+import { SEND_POP } from "@talos/ui/motion/micro";
 
 const composer = readFileSync(join(import.meta.dir, "../../src/ui/Composer.tsx"), "utf8");
 

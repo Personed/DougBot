@@ -3,8 +3,11 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { type BrowserBatchCommand, exeName, findSidecar, type SidecarSources } from "@dougbot/adapters";
-import type { BrowserLink, BrowserReply, PageWork, ScreenImage, ServerBrowser } from "@dougbot/engine";
+import type { BrowserBatchCommand } from "@talos/adapters";
+import type { BrowserLink, BrowserReply } from "@talos/engine/browser/surface";
+import type { PageWork } from "@talos/engine/design-check";
+import type { ScreenImage } from "@talos/engine/screen/observation";
+import type { ServerBrowser } from "@talos/engine/web-task";
 import type { BrowserProxy } from "./proxy";
 
 /**
@@ -201,6 +204,13 @@ function jpegSize(bytes: Uint8Array): { width: number; height: number } | null {
   return null;
 }
 
+function pngSize(bytes: Uint8Array): { width: number; height: number } | null {
+  const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 24 || png.some((b, i) => bytes[i] !== b)) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return { width: view.getUint32(16), height: view.getUint32(20) };
+}
+
 const STALE = /stale|unknown ref|ref\b.*\b(not found|no longer|invalid)|no element (for|matches) ref/i;
 const failure = (error: string): BrowserReply => ({
   ok: false,
@@ -303,27 +313,38 @@ export function createServerBrowser(options: ServerBrowserOptions): ServerBrowse
     return r.success ? { ok: true, data: r.data } : failure(r.error || "the command failed");
   }
 
-  async function capture(session: string): Promise<ScreenImage | null> {
-    const file = path.join(dir, `capture-${randomUUID()}.jpg`);
+  async function capture(
+    session: string,
+    opts: { forAgent?: boolean; clean?: boolean; fullPage?: boolean } = {},
+  ): Promise<(ScreenImage & { url?: string }) | null> {
+    const clean = opts.clean === true;
+    const file = path.join(options.dir, `capture-${randomUUID()}.${clean ? "png" : "jpg"}`);
     try {
-      const shot = await run(
-        session,
-        "screenshot",
-        [file, "--annotate", "--screenshot-format", "jpeg", "--screenshot-quality", "70"],
-        20,
-      );
+      const args = clean
+        ? [file, ...(opts.fullPage === true ? ["--full"] : [])]
+        : [file, "--annotate", "--screenshot-format", "jpeg", "--screenshot-quality", "70"];
+      const shot = await run(session, "screenshot", args, 20);
       if (!shot.success || !existsSync(file)) return null;
       const bytes = new Uint8Array(readFileSync(file));
-      const size = jpegSize(bytes);
-      // What Jev takes: each side 280 to 1568 pixels.
-      if (!size || size.width < 280 || size.height < 280 || size.width > 1568 || size.height > 1568) return null;
-      const sized = await run(session, "eval", ["[innerWidth, innerHeight]"], 5);
+      const size = clean ? pngSize(bytes) : jpegSize(bytes);
+      // What Jev takes: each side 280 to 1568 pixels. A clean screenshot is a file, not a judge image, so its size stands.
+      if (!size || (!clean && (size.width < 280 || size.height < 280 || size.width > 1568 || size.height > 1568))) {
+        return null;
+      }
+      const sized = await run(
+        session,
+        "eval",
+        [clean ? "[innerWidth, innerHeight, location.href]" : "[innerWidth, innerHeight]"],
+        5,
+      );
       const inner = (sized.data as { result?: unknown } | null)?.result;
       const viewport =
         Array.isArray(inner) && typeof inner[0] === "number" && typeof inner[1] === "number"
           ? { width: inner[0], height: inner[1] }
           : size;
-      const annotations = (shot.data as { annotations?: unknown[] } | null)?.annotations ?? [];
+      const url =
+        Array.isArray(inner) && typeof inner[2] === "string" && /^https?:/.test(inner[2]) ? inner[2] : undefined;
+      const annotations = clean ? [] : ((shot.data as { annotations?: unknown[] } | null)?.annotations ?? []);
       const marks = annotations.flatMap((a) => {
         const m = a as { ref?: string; number?: number; role?: string; name?: string; box?: Record<string, number> };
         if (!m.ref || !m.box) return [];
@@ -337,7 +358,14 @@ export function createServerBrowser(options: ServerBrowserOptions): ServerBrowse
           },
         ];
       });
-      return { data: Buffer.from(bytes).toString("base64"), width: size.width, height: size.height, viewport, marks };
+      return {
+        data: Buffer.from(bytes).toString("base64"),
+        width: size.width,
+        height: size.height,
+        viewport,
+        marks,
+        ...(url ? { url } : {}),
+      };
     } catch (error) {
       options.log?.warn("server browser: capture failed", { error: String(error).slice(0, 200) });
       return null;
@@ -415,7 +443,7 @@ export function createServerBrowser(options: ServerBrowserOptions): ServerBrowse
           }
           return out;
         },
-        capture: () => capture(session),
+        capture: (opts) => capture(session, opts),
       };
     },
     async close() {

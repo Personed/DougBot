@@ -21,36 +21,10 @@ import { helpTr } from "./pages.tr";
 import { helpZhHans } from "./pages.zh-Hans";
 import type { HelpDocument } from "./types";
 
+export { HELP_PAGES, type HelpSlug, INSTALL_DOCS_URL, INSTALL_PAGE, isHelpSlug } from "./slugs";
 export type { HelpBlock, HelpDocument, HelpSection } from "./types";
 
-/** Each page and the edition it speaks to (tests hold a Cloud page to the Cloud's words). */
-export const HELP_PAGES = {
-  "install-on-a-server": "selfhost",
-  "run-on-your-computer": "selfhost",
-  "workspace-computer": "cloud",
-  import: "both",
-  wiki: "both",
-  memory: "both",
-  approvals: "both",
-  "who-answers": "both",
-  jev: "selfhost",
-  "apps-de-ia": "both",
-  "integration-apps": "both",
-  computers: "both",
-  "ai-plans": "both",
-} as const;
-
-export type HelpSlug = keyof typeof HELP_PAGES;
-
-/**
- * Where every self-hosted pointer sends a reader: the installer, the setup, the server's messages and settings. The
- * files that can't import this (`install.sh`, the MIT setup package, the desktop app's Rust, `.env` descriptions)
- * hold the URL as text, and a test keeps them equal.
- */
-export const INSTALL_PAGE = "install-on-a-server" satisfies HelpSlug;
-export const INSTALL_DOCS_URL = docsUrl("en", INSTALL_PAGE);
-
-export const isHelpSlug = (slug: string): slug is HelpSlug => Object.hasOwn(HELP_PAGES, slug);
+import { type HelpSlug, isHelpSlug } from "./slugs";
 
 /** Every language's pages: English has them all, another language what it translated. */
 export const HELP: Record<AppLocale, Partial<Record<HelpSlug, HelpDocument>>> = {

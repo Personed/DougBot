@@ -17,10 +17,10 @@ export interface PresenceBadgeProps {
  * "Available" in the brand's lime (the redesign's rule 7: no teal, no blue): the lime itself on the dark stage, a
  * deeper lime on the light one so the dot still stands out against white (3:1).
  */
-const AVAILABLE = { dark: "#9CFA05", light: "#5AA800" } as const;
+const AVAILABLE = { dark: "#D97706", light: "#a88600" } as const;
 
 /**
- * How each presence is drawn (DougBot):
+ * How each presence is drawn (TALOS):
  * - online (available, active): a lime dot;
  * - busy: a red dot (`colors.danger`);
  * - away: an amber dot (`colors.amber`);
@@ -52,7 +52,7 @@ function look(
 }
 
 /**
- * Presence as a round dot (ADR 0084, redrawn for DougBot: a dot is round by nature), ringed in the surface behind
+ * Presence as a round dot (ADR 0084, redrawn for TALOS: a dot is round by nature), ringed in the surface behind
  * it so it cuts cleanly into the avatar's edge. Same outer size as the old pixel badge. Decorative: the row or the
  * face around it says the presence in words.
  */

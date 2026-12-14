@@ -1,4 +1,4 @@
-import type { WidgetDetail, WidgetSchedule, WidgetUpdate } from "@dougbot/client";
+import type { WidgetDetail, WidgetSchedule, WidgetUpdate } from "@talos/client";
 import {
   useAskWidgetChange,
   useBuildOnceAi,
@@ -6,10 +6,10 @@ import {
   useUpdateWidget,
   useWidget,
   widgetCardStatus,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { upcomingAt, whenAt } from "@dougbot/client/lib/format";
-import { plainInline } from "@dougbot/client/lib/markdown";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { upcomingAt, whenAt } from "@talos/client/lib/format";
+import { plainInline } from "@talos/client/lib/markdown";
 import {
   Button,
   Composer,
@@ -22,8 +22,8 @@ import {
   Spinner,
   Switch,
   WidgetCard,
-} from "@dougbot/ui";
-import { WIDGET_SCHEDULES } from "@dougbot/ui/widgets/spec";
+} from "@talos/ui";
+import { WIDGET_SCHEDULES } from "@talos/ui/widgets/spec";
 import type { TFunction } from "i18next";
 import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,4 +1,4 @@
-# DougBot on Coolify
+# TALOS on Coolify
 
 The app and Postgres with pgvector, as one Coolify resource, with the services every Docker
 install runs: the WhatsApp gateway (`whatsapp`, its databases made by `whatsapp-db`) and the
@@ -54,7 +54,7 @@ them by hand:
 | `PUBLIC_URL` | That address without the port. The exact address people open: sign-in, the only browser origin allowed to change anything, and every link the app sends. |
 | `AGENTES_SECRET` | Signs sessions and encrypts every key an organization stores (model providers, connectors, mailboxes, databases). Never change it on a running instance. |
 | `SERVICE_PASSWORD_POSTGRES` | The database password, used only inside `DATABASE_URL`. |
-| `AGENTES_IMAGE` | The image to run. Defaults to `ghcr.io/dougbotapp/dougbot:latest`; a version tag or a digest holds a version. |
+| `AGENTES_IMAGE` | The image to run. Defaults to `ghcr.io/talosapp/talos:latest`; a version tag or a digest holds a version. |
 | `AGENTES_MEMORY` | The cap on the app's memory, swap included. Defaults to `8g`. |
 
 Coolify writes the resource's variables into `.env` in the deployment directory and passes that
@@ -94,18 +94,23 @@ docker exec $(docker ps --format '{{.Names}}' | grep agentes | head -1) printenv
 
 It must print `https://chat.example.com`, exactly as people type it: no trailing slash, no port.
 
-## 5. The first account owns the instance
+## 5. The first account is protected
 
-Sign-up is closed by default (`ALLOW_SIGNUP=false`), with one exception: while no account
-exists, the first one to sign up becomes the owner. Open your domain and create it now; after
-that, people join by invitation from **Settings → Members and invitations**.
+Sign-up is closed by default (`ALLOW_SIGNUP=false`). While no account exists, only the protected
+owner setup can create the first one. The simplest automated path is to set both
+`TALOS_ADMIN_EMAIL` and `TALOS_ADMIN_PASSWORD` before the first deploy; they seed that account
+once and are ignored after any account exists.
 
-If the instance will be reachable before you can get to it, or you want to be the only one who
-can claim it, set `OWNER_CLAIM_SHA256` before the first deploy:
+Without them, open the logs of the first boot and use the owner setup link printed there. Its
+token is derived from `TALOS_SECRET` and becomes useless after setup. After the first account,
+people join by invitation from **Settings → Members and invitations**.
+
+For an installer-generated owner link instead, set `OWNER_CLAIM_SHA256` before the first deploy:
 
 ```sh
-openssl rand -hex 32 > owner-token.txt          # keep this file
-openssl dgst -sha256 -r owner-token.txt          # the first field is the value to paste
+token=$(openssl rand -hex 32)
+printf %s "$token" > owner-token.txt             # keep this file
+printf %s "$token" | openssl dgst -sha256 -r     # the first field is the value to paste
 ```
 
 Add `OWNER_CLAIM_SHA256=<that value>` under Environment Variables and redeploy. Only the link
@@ -139,9 +144,9 @@ resets and budget alerts; without them those emails go to the container log inst
 for this instance's source, AGPL-3.0 §13 — set it if you run a modified version), `S3_*` (files
 in a bucket instead of the volume), `LOG_LEVEL`.
 
-Two defaults send data to the project that makes DougBot, the upstream DougBot builds on:
+Two defaults send data to the project that makes TALOS, the upstream TALOS builds on:
 
-- `TELEMETRY=on` posts one anonymous usage report a day to `https://painel.dougbot.app/v1/report`
+- `TELEMETRY=on` posts one anonymous usage report a day to `https://painel.talos.app/v1/report`
   (counts, sizes, tokens used; never messages, files, names or sites).
 - `FEEDBACK_RELAY=true` sends what someone types into the feedback form, when they press send.
 
@@ -150,7 +155,7 @@ telemetry` prints exactly what the report would contain.
 
 ## 8. Upgrade
 
-Change `AGENTES_IMAGE` to a version tag (`ghcr.io/dougbotapp/dougbot:1.4.0`) or leave it on
+Change `AGENTES_IMAGE` to a version tag (`ghcr.io/talosapp/talos:1.4.0`) or leave it on
 `latest` and redeploy. Migrations run on boot; no separate step.
 
 Coolify's **Rollback** page deploys older images of applications it built itself, which is not
@@ -230,7 +235,7 @@ also work on a private instance.
 
 The metadata at the top of `docker-compose.yaml` (`documentation`, `slogan`, `category`, `tags`,
 `logo`, `port`) is what Coolify's catalog reads, so this same file can also ship as a template:
-copy it into `coollabsio/coolify` as `templates/compose/dougbot.yaml`, add the logo, and a
+copy it into `coollabsio/coolify` as `templates/compose/talos.yaml`, add the logo, and a
 page in `coollabsio/coolify-docs`. Whether to publish that is the Coolify maintainers' call.
 
 The two flows differ only in how the resource is created, not in what runs — the same compose,

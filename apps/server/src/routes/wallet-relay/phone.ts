@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { and, asc, eq, gt, isNull, lt, or, schema, sql } from "@dougbot/db";
+import { and, asc, eq, gt, isNull, lt, or, schema, sql } from "/db";
 import {
   CALL_HOLD_SLACK_SECONDS,
   HOUSE_GPT_LIVE_NANO_USD_PER_MINUTE,
@@ -11,7 +11,7 @@ import {
   phoneNumberOf,
   RECORDING_MIME_EXT,
   resolvePhoneRelayWsUrl,
-} from "@dougbot/engine";
+} from "/engine";
 import type { Context } from "hono";
 import {
   payable,

@@ -1,5 +1,5 @@
-import type { NotificationEvent } from "@dougbot/client";
-import { createIsland, type OnScreen, raisesIsland, settledBy } from "@dougbot/client/lib/island";
+import type { NotificationEvent } from "@talos/client";
+import { createIsland, type OnScreen, raisesIsland, settledBy } from "@talos/client/lib/island";
 
 /**
  * The island in this tab (ADR 0071 §9): one list for the workspace on screen, fed by the socket

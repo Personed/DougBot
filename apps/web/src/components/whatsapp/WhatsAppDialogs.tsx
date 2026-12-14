@@ -7,6 +7,7 @@ import {
   useCreateAgent,
   useDraftWhatsAppInstructions,
   useKanbanBoards,
+  useLogoutWhatsApp,
   useModels,
   useReconnectWhatsApp,
   useRemoveWhatsApp,
@@ -23,10 +24,9 @@ import {
   type WhatsAppAgentMode,
   type WhatsAppPace,
   whatsappVoicePreviewUrl,
-} from "@dougbot/client";
-import { agentThinks } from "@dougbot/client/lib/brain";
-import { freeHandle, handleForName } from "@dougbot/client/lib/new-agent";
-import { whatsappQr } from "@dougbot/client/lib/whatsapp-shown";
+} from "@talos/client";
+import { agentThinks } from "@talos/client/lib/brain";
+import { freeHandle, handleForName } from "@talos/client/lib/new-agent";
 import {
   AccessDialog,
   type AccessSubject,
@@ -48,7 +48,7 @@ import {
   Spinner,
   Switch,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type BrainTarget, ModelPickerButton } from "@/components/ai/ModelPicker";
@@ -395,6 +395,7 @@ export function NumberDialog({ account, onClose }: { account: WhatsAppAccount; o
   const agents = useAllAgents(org.id);
   const update = useUpdateWhatsApp(org.id);
   const remove = useRemoveWhatsApp(org.id);
+  const logout = useLogoutWhatsApp(org.id);
   const toast = useToast();
   const say = useWhatsAppError();
   const [label, setLabel] = useState(account.label);
@@ -802,6 +803,27 @@ export function NumberDialog({ account, onClose }: { account: WhatsAppAccount; o
               onDraft={(next) => setInstructions(next.slice(0, INSTRUCTIONS_MAX))}
               onBusy={setDrafting}
             />
+          )}
+          {account.manage && account.provider !== "meta" && (
+            <SettingRow
+              title={w.settings.disconnect}
+              hint={{ name: w.settings.disconnect, text: w.settings.disconnectHint }}
+            >
+              <Button
+                size="sm"
+                variant="default"
+                loading={logout.isPending}
+                disabled={account.status === "logged_out"}
+                onClick={() =>
+                  logout.mutate(account.id, {
+                    onSuccess: () => toast.show(w.settings.disconnected),
+                    onError: (e) => toast.show(say(e), "error"),
+                  })
+                }
+              >
+                {w.settings.disconnectButton}
+              </Button>
+            </SettingRow>
           )}
           {account.manage && account.autoReply !== undefined && (
             <SettingRow

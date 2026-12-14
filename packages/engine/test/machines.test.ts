@@ -8,9 +8,9 @@ import {
   type ServerFrame,
   sealSecret,
   secretAad,
-} from "@dougbot/adapters";
-import { and, eq, isNull, schema } from "@dougbot/db";
-import { systemText } from "@dougbot/providers";
+} from "@talos/adapters";
+import { and, eq, isNull, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   authenticateMachine,
   cancelRun,
@@ -1283,7 +1283,7 @@ describe("tools on a connected machine", () => {
         handle: "dev",
         name: "Dev",
         coder: true,
-        ...(r.op === "exec" ? { coAuthors: ["Co-authored-by: Dev <noreply@dougbot.app>"] } : {}),
+        ...(r.op === "exec" ? { coAuthors: ["Co-authored-by: Dev <noreply@talos.app>"] } : {}),
       });
     }
     // A person asked to turn it off: the next command goes without it.
@@ -1357,7 +1357,7 @@ describe("tools on a connected machine", () => {
     const out = await call(ctx, "run_code", { language: "bash", code: "ls" });
     expect(out).toMatchObject({ isError: true });
     expect(out.content).toContain(
-      "Commands are turned off on the computer Ana's Mac: you can only read, write, list and upload files there. Tell the people: whoever connected Ana's Mac turns commands on with the button under your reply, or in the DougBot app there (Preferences › Tools, Commands).",
+      "Commands are turned off on the computer Ana's Mac: you can only read, write, list and upload files there. Tell the people: whoever connected Ana's Mac turns commands on with the button under your reply, or in the TALOS app there (Preferences › Tools, Commands).",
     );
     expect(out.content).not.toContain("--no-exec");
     // The reply carries the switch: the chat shows its one click under the agent's words.
@@ -1365,7 +1365,7 @@ describe("tools on a connected machine", () => {
     await f.db.update(schema.machines).set({ os: "linux" }).where(eq(schema.machines.id, paired.machineId));
     const linux = await call(ctx, "run_code", { language: "bash", code: "ls" });
     expect(linux.content).toContain(
-      "with the button under your reply, or with `dougbot-runner tools enable commands` there.",
+      "with the button under your reply, or with `talos-runner tools enable commands` there.",
     );
     expect(linux.content).not.toContain("--no-exec");
   });
@@ -1380,7 +1380,7 @@ describe("tools on a connected machine", () => {
     const ctx = await runCtx();
     const out = await call(ctx, "write_file", { path: "a.txt", content: "x" });
     expect(out).toMatchObject({ isError: true });
-    expect(out.content).toContain("dougbot-runner update");
+    expect(out.content).toContain("talos-runner update");
     expect(runner.sent.filter((s) => s.type === "request")).toEqual([]);
   });
 });
@@ -2408,7 +2408,7 @@ describe("secrets for a connected machine (ADR 0027)", () => {
     const ask = { name: "NPM_TOKEN", purpose: "publicar", target: "env" };
     const old = await f.tools?.invoke(ctx, { toolUseId: "t1", name: "request_secret", input: ask });
     expect(old).toMatchObject({ type: "result", output: { isError: true } });
-    expect(old?.type === "result" && old.output.content).toContain("dougbot-runner update");
+    expect(old?.type === "result" && old.output.content).toContain("talos-runner update");
   });
 });
 

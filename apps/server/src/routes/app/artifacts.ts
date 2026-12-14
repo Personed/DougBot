@@ -1,11 +1,11 @@
-import { and, eq, schema } from "@dougbot/db";
+import { createRoute, z } from "@hono/zod-openapi";
+import { and, eq, schema } from "@talos/db";
 import {
   ARTIFACT_LIMITS,
   ARTIFACT_PAGE_MAX,
   type ArtifactDeps,
   type ArtifactView,
   addFileVersion,
-  answerChoices,
   artifactDownload,
   artifactFile,
   artifactFileRange,
@@ -13,48 +13,36 @@ import {
   artifactsMadeByDay,
   artifactThumbnail,
   attachmentDisposition,
-  BLOCK_REPLY_CHARS,
-  BLOCK_STATE_KEYS,
   countArtifacts,
   countByFolder,
   createArtifact,
   createFileArtifact,
-  createFolder,
-  DRAW_OPTIONS,
   deleteArtifact,
-  deleteFolder,
-  drawBlock,
   FILE_BATCH_MAX,
   fileArtifacts,
-  generationOfArtifact,
   getArtifact,
-  getBlockState,
-  getChoices,
-  getPoll,
   keepBlock,
   knownTimeZone,
   listArtifacts,
   listArtifactVersions,
   listDeletedArtifacts,
-  listFolders,
-  MAX_MESSAGE_LENGTH,
-  openFileConversation,
-  pressBlockButton,
   purgeArtifactNow,
-  replyToBlock,
   requireLiveFile,
-  requireVideoReview,
   restoreArtifact,
-  setBlockState,
   setDraft,
   setFileSharing,
   updateArtifact,
-  updateFolder,
-  ValidationError,
-  votePoll,
   withPersonFacts,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/artifacts";
+import { BLOCK_STATE_KEYS, DRAW_OPTIONS, drawBlock, getBlockState, setBlockState } from "@talos/engine/block-state";
+import { answerChoices, BLOCK_REPLY_CHARS, getChoices, getPoll, replyToBlock, votePoll } from "@talos/engine/blocks";
+import { createFolder, deleteFolder, listFolders, updateFolder } from "@talos/engine/drive-folders";
+import { ValidationError } from "@talos/engine/errors";
+import { openFileConversation } from "@talos/engine/live/conversation";
+import { generationOfArtifact } from "@talos/engine/media-generation";
+import { MAX_MESSAGE_LENGTH } from "@talos/engine/messages";
+import { pressBlockButton } from "@talos/engine/push-actions";
+import { requireVideoReview } from "@talos/engine/video-reviews";
 import type { Context } from "hono";
 import { rangedResponse } from "../../http/byte-range";
 import { apiError, errorResponse } from "../../http/errors";
@@ -139,7 +127,7 @@ const FileContent = z
     description: "An uploaded file as is: metadata only; the bytes come from the download link.",
   });
 
-/** A live file's preview (`@dougbot/live`'s, typed there): what the apps draw on its card. */
+/** A live file's preview (`@talos/live`'s, typed there): what the apps draw on its card. */
 function livePreview(what: string) {
   return z.any().openapi({ type: "object", description: `What its card draws: ${what}.` });
 }

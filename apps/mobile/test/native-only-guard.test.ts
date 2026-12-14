@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { APP_PAGES } from "@dougbot/client/lib/app-pages";
+import { APP_PAGES } from "@talos/client/lib/app-pages";
 import { sourceFiles, withoutComments } from "../../../packages/i18n/test/maker-words";
 
 /**
@@ -176,7 +176,7 @@ const KEPT: Exception[] = [
     file: "src/lib/auth.ts",
     snippet: "const opened = await WebBrowser.openAuthSessionAsync(start, back);",
     rule: "openAuthSessionAsync",
-    why: "Google's sign-in through DougBot's relay, handed back to the app with a one-time code",
+    why: "Google's sign-in through TALOS's relay, handed back to the app with a one-time code",
   },
   {
     file: "src/features/connectors/ConnectSheet.tsx",

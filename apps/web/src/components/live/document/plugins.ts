@@ -1,5 +1,5 @@
-import { newId } from "@dougbot/live";
-import { isBlockId } from "@dougbot/live/document";
+import { newId } from "@talos/live";
+import { isBlockId } from "@talos/live/document";
 import type { Node as PMNode } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";

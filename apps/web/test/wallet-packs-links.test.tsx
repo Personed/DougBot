@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { FixedIp, MediaApi } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { FixedIp, MediaApi } from "@talos/client";
+import { ApiError } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";

@@ -32,8 +32,8 @@ suas abas nesta janela. Você vê cada passo e pode parar quando quiser", with P
 Chrome is asked for `debugger` (an optional permission, asked on that click). The yes holds for that panel's opening.
 Then:
 
-- each agent works in a tab of its own, in a tab group named "DougBot · Ana";
-- Chrome's own "DougBot started debugging this browser" bar shows over the page;
+- each agent works in a tab of its own, in a tab group named "TALOS · Ana";
+- Chrome's own "TALOS started debugging this browser" bar shows over the page;
 - the panel's bar says "Ana está usando suas abas" with **Parar**.
 
 Parar, or Cancel on Chrome's bar, lets every tab go at once, and every later call is refused as `stopped`, which the
@@ -174,11 +174,11 @@ tab and answered, Marcar started on the site, and the toolbar icon opened the pa
 The panel reads as the product, not a form: drawn icons (`apps/extension/src/icons.ts`) in place of type glyphs, the
 agent's photo or the Doug's own mark as its face, the page and the agent's work as cards under the head, a first look
 with the usual work as four tiles, the run's steps on a line, and the composer as a card over the conversation's foot.
-Only the identity's tokens (`dougbot-tokens.css`) and the fonts already packed; the kit's heights and radii hold.
+Only the identity's tokens (`talos-tokens.css`) and the fonts already packed; the kit's heights and radii hold.
 
-## Addendum 2026-12-09: DougBot's glass, laid out as a chat app
+## Addendum 2026-12-09: TALOS's glass, laid out as a chat app
 
-The owner found the panel of the addendum above did not read as DougBot. It now takes the app's own glass, the values
+The owner found the panel of the addendum above did not read as TALOS. It now takes the app's own glass, the values
 of `vidro.css` (docs/adr/doug-0055-redesign-vidro.md) in the person's theme, dark or light, with its grain, and a chat app's
 layout: the agent as the app's conversation head (its face with the presence dot, its name, the AI it thinks with
 under the name, no pills), a first look with one question and the usual work as chips, the person's
@@ -210,7 +210,7 @@ extension's own, where Chrome asks once; the grant holds for the panel, and the 
   agent), Automático first in each.
 - The head holds the AI as a pill: the maker's mark, the model without the maker's word ("Astra 6.2", "Opus 5.5") and,
   quieter, its effort or "Auto"; on Automático, the model it starts from. A narrow panel drops the chevron, then the
-  second word. The name's second line is the workspace. "···" holds Abrir no DougBot, the extension's settings, Idioma
+  second word. The name's second line is the workspace. "···" holds Abrir no TALOS, the extension's settings, Idioma
   (the browser's, or one of the extension's `_locales`, read by `lang.ts` before a page draws, since Chrome has no
   per-extension language) and Modo claro (`uiTheme`, else the system's). While it connects, the panel shows the Doug
   floating and where it is connecting to.

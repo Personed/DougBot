@@ -1,7 +1,7 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import type { RealtimeEvent } from "@dougbot/adapters";
-import { and, asc, eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
+import type { RealtimeEvent } from "@talos/adapters";
+import { and, asc, eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   activeRunsIn,
   addChannelMember,
@@ -161,7 +161,7 @@ test("nothing waiting is what closes it: another run at work in the thread or a 
   expect(await closeDoneTurnThread(f.db, undefined, run.id)).toBeNull();
   await f.db.delete(schema.agentRuns).where(eq(schema.agentRuns.id, other?.id as string));
 
-  // DougBot doug-0018: a task living in this thread keeps it open even when nothing else is waiting.
+  // TALOS doug-0018: a task living in this thread keeps it open even when nothing else is waiting.
   const [issue] = await f.db
     .insert(schema.issues)
     .values({

@@ -1,5 +1,5 @@
-import type { SecretRequest, SecretToVaultInput } from "@dougbot/client";
-import { Checkbox } from "@dougbot/ui";
+import type { SecretRequest, SecretToVaultInput } from "@talos/client";
+import { Checkbox } from "@talos/ui";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,7 +1,7 @@
-import type { SidebarItem } from "@dougbot/client";
-import { useAuthConfig, usePortalOverview } from "@dougbot/client";
-import { portalHere } from "@dougbot/client/lib/sidebar-items";
-import type { IconName } from "@dougbot/ui";
+import type { SidebarItem } from "@talos/client";
+import { useAuthConfig, usePortalOverview } from "@talos/client";
+import { portalHere } from "@talos/client/lib/sidebar-items";
+import type { IconName } from "@talos/ui";
 import { useOrgIfAny } from "./org-context";
 
 /** The tools at the top of the sidebar: the page each opens and its icon. */

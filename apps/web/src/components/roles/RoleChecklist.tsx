@@ -1,5 +1,5 @@
-import type { OrgRole } from "@dougbot/client";
-import { Checkbox, RoleMark } from "@dougbot/ui";
+import type { OrgRole } from "@talos/client";
+import { Checkbox, RoleMark } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 
 /** Roles to tick, each with its mark and how many hold it: an agent's audience and a channel's (ADR 0125). */

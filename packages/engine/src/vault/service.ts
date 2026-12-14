@@ -7,10 +7,10 @@
  * (§2): agents get one only through `releaseVaultLogin`/`releaseVaultKeys`, on their way into a box sealed for their
  * own computer.
  */
-import type { KeyWrapper, PubSub, VaultMatch, VaultOriginRule, VaultSources } from "@dougbot/adapters";
-import type { Database } from "@dougbot/db";
+import type { KeyWrapper, PubSub, VaultMatch, VaultOriginRule, VaultSources } from "@talos/adapters";
+import type { Database } from "@talos/db";
 
-export type { VaultMatch, VaultOriginRule } from "@dougbot/adapters";
+export type { VaultMatch, VaultOriginRule } from "@talos/adapters";
 
 export interface VaultDeps {
   db: Database;

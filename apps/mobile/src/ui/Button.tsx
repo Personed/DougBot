@@ -41,8 +41,8 @@ export interface ButtonProps {
 
 /** `.b.p`'s glow: lime under it in dark, a deeper green in light (`body.light .b.p`). */
 const GLOW = {
-  dark: "0px 10px 24px -10px rgba(156, 250, 5, 0.7)",
-  light: "0px 10px 22px -12px rgba(110, 200, 0, 0.55)",
+  dark: "0px 10px 24px -10px rgba(217, 119, 6, 0.7)",
+  light: "0px 10px 22px -12px rgba(217, 119, 6, 0.55)",
 } as const;
 
 /**
@@ -55,7 +55,7 @@ export const BUTTON_LABEL = { allowFontScaling: true } as const;
 /** In a card or a row: 32 tall and round (the mockups' `.sbn`), its target grown to 44 past it (`slopOf`). */
 const SMALL = { height: TOOL_H, radius: TOOL_H / 2, padding: 14, text: "subhead", icon: 16 } as const;
 
-/** The redesign's button (the mockups' `.b`): 44 tall and round (full touch target), 18 at its sides, Inter 600. */
+/** The redesign's button (the mockups' `.b`): 44 tall and round (full touch target), 18 at its sides, Geist 600. */
 export const BUTTON_SIZES = {
   md: { height: 44, radius: 22, padding: 18, text: "subhead", icon: 18 },
   // A request's footer in the conversation: the in-card small button, so the card stays a message.
@@ -81,9 +81,9 @@ export function primaryLook(theme: Pick<Theme, "colors">) {
     locations: VERDE_BOTAO.locations,
     // The site's lime button: its own rim and a soft glow under it (`.ac-btn--primary`).
     shadow:
-      "0px 0px 0px 1px rgba(156, 250, 5, 0.5), 0px 10px 30px -8px rgba(156, 250, 5, 0.55), 0px 0px 22px -6px rgba(156, 250, 5, 0.45)",
+      "0px 0px 0px 1px rgba(217, 119, 6, 0.5), 0px 10px 30px -8px rgba(217, 119, 6, 0.55), 0px 0px 22px -6px rgba(217, 119, 6, 0.45)",
     highlight: "rgba(255, 255, 255, 0.35)",
-    lowlight: "rgba(77, 145, 8, 0.35)",
+    lowlight: "rgba(145, 122, 8, 0.35)",
     text: theme.colors.greenInk,
   };
 }

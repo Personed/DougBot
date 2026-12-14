@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -173,9 +173,9 @@ describe("a personal workspace's sidebar", () => {
     expect(within(dialog).getByRole("option", { name: /Clara/ }).getAttribute("aria-selected")).toBe("true");
     expect((within(dialog).getByRole("textbox", { name: "Nome" }) as HTMLInputElement).value).toBe("Clara");
     expect(dialog.textContent).toContain("Oi, eu sou a");
-    // "Vai usar" holds only what is connected here (GitHub), at write; her starter's apps wait for the chat.
+    // GitHub is connected but Clara's starter only suggests apps for her role.
     const uses = within(dialog).getByRole("region", { name: "Vai usar" });
-    expect(within(uses).getByRole("button", { name: /GitHub/ }).textContent).toContain("Lê e escreve");
+    expect(within(uses).queryByRole("button", { name: /GitHub/ })).toBeNull();
     expect(uses.textContent).not.toContain("Todoist");
     // How she works: her own instructions, editable in place; the first tasks stay in the chat.
     const how = within(dialog).getByRole("textbox", { name: "Como ele trabalha" }) as HTMLTextAreaElement;
@@ -196,7 +196,7 @@ describe("a personal workspace's sidebar", () => {
     expect(input.setup.starter).toBe("clara");
     expect(input.setup.hello).toContain("agenda");
     // The checklist suggests her starter's apps not connected yet, and keeps the card's (ADR 0164).
-    expect(input.setup.apps).toMatchObject({ "google-calendar": "write", todoist: "write", github: "write" });
+    expect(input.setup.apps).toMatchObject({ "google-calendar": "write", todoist: "write" });
   });
 
   test("the agent being made never reads as taken: its @ stays the one shown, though the list has it before Criar is answered", async () => {
@@ -259,9 +259,7 @@ describe("a personal workspace's sidebar", () => {
     await click([...agents.querySelectorAll(".sidebar__item")].at(-1) as HTMLElement);
     const dialog = screen().getByRole("dialog", { name: "Novo agente" });
     await click(within(dialog).getByRole("option", { name: /Gabi/ }));
-    // Taken off the card, GitHub is one click away again.
-    await click(within(dialog).getByRole("button", { name: /GitHub/ }));
-    await click(screen().getByRole("button", { name: "Tirar GitHub" }));
+    // GitHub stays unselected until explicitly added.
     const uses = within(dialog).getByRole("region", { name: "Vai usar" });
     expect(uses.textContent).toContain("Nada por enquanto.");
     await click(within(uses).getByRole("button", { name: "Escolher apps" }));
@@ -435,15 +433,15 @@ describe("a personal workspace's sidebar", () => {
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
     await settle(10);
     expect(nav().querySelector(".sidebar__end")).toBeNull();
-    // The workspace switcher as the mock's brand block: "DougBot" over the workspace's name, the count in its tip.
+    // The workspace switcher as the mock's brand block: "TALOS" over the workspace's name, the count in its tip.
     const pill = nav().querySelector(".vd-wspill") as HTMLElement;
-    expect(pill.querySelector(".vd-wspill__text b")?.textContent).toBe("DougBot");
+    expect(pill.querySelector(".vd-wspill__text b")?.textContent).toBe("TALOS");
     expect(pill.querySelector(".vd-wspill__text small")?.textContent).toBe("Acme");
-    expect(pill.getAttribute("title")).toMatch(/DougBot · \d+ workspaces?/);
+    expect(pill.getAttribute("title")).toMatch(/TALOS · \d+ workspaces?/);
     expect(nav().querySelector(".sidebar__search")).not.toBeNull();
     // Portal and Revisão show where the workspace has them; these three always.
     const places = [...nav().querySelectorAll(".sidebar__top .places__item")].map((a) => a.getAttribute("href"));
-    for (const path of ["/home", "/waiting", "/tools"]) expect(places).toContain(`/org/${ORG_ID}${path}`);
+    for (const path of ["/conversations", "/waiting", "/tools"]) expect(places).toContain(`/org/${ORG_ID}${path}`);
     expect(nav().querySelector(".sidebar__foot .sidebar__person")).not.toBeNull();
     expect(nav().querySelector(".sidebar__dock")).toBeNull();
     expect(blocks()).toEqual(["channels", "agents"]);
@@ -461,7 +459,7 @@ describe("the workspace switcher (docs/adr/doug-0055-redesign-vidro.md, the appr
       ];
     await go(state);
     const pill = nav().querySelector(".vd-wspill") as HTMLElement;
-    expect(pill.getAttribute("title")).toBe("DougBot · 2 workspaces");
+    expect(pill.getAttribute("title")).toBe("TALOS · 2 workspaces");
     await act(async () => fireEvent.click(pill));
     await settle(2);
     const list = screen().getByRole("dialog", { name: "Seus workspaces" });

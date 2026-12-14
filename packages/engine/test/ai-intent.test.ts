@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { PROVIDERS } from "@dougbot/providers";
+import { eq, schema } from "@talos/db";
+import { PROVIDERS } from "@talos/providers";
 import {
   aiConnectIntent,
   type ConnectIntent,

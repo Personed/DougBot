@@ -6,7 +6,7 @@ import { CURSOR_CELLS } from "./pixel-cursor";
 export const CURSOR_SIZE = { width: CURSOR_CELLS.width * 2, height: CURSOR_CELLS.height * 2 };
 
 /**
- * The person's pointer, drawn by the app over the agent's screen (ADR 0098): a clean arrow in the DougBot ink with a
+ * The person's pointer, drawn by the app over the agent's screen (ADR 0098): a clean arrow in the TALOS ink with a
  * white rim (no pixel art). Fixed colors, whatever the app's theme: it draws over the agent's desktop, never over the
  * app. Its tip is the box's top-left corner, where a click lands.
  */

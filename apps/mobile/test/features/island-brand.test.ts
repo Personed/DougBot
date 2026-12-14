@@ -22,7 +22,7 @@ describe("the top of the screen", () => {
   });
 });
 
-describe("DougBot's signature resting in the island", () => {
+describe("TALOS's signature resting in the island", () => {
   test("out of the camera: the camera inside it 6 from its edges, concentric, the name under it", () => {
     const b = brandBox("camera", 59);
     expect(b.top).toBe(CAMERA.top - BRAND_RING);

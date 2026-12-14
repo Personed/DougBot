@@ -1,5 +1,5 @@
-import type { MarketplaceBotView } from "@dougbot/client";
-import { Button, Card, Chip } from "@dougbot/ui";
+import type { MarketplaceBotView } from "@talos/client";
+import { Button, Card, Chip } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
@@ -63,7 +63,7 @@ export function BotCard({
       <Tags tags={bot.tags} />
       <div className="mp-card__acts ac-acts">
         {bot.installed && bot.installedAgentId ? (
-          <Button asChild variant="primary" size="sm">
+          <Button asChild size="sm">
             <Link
               to="/org/$orgId/dm/agent/$agentId"
               params={{ orgId: org.id, agentId: bot.installedAgentId }}
@@ -75,7 +75,6 @@ export function BotCard({
         ) : (
           canImport && (
             <Button
-              variant="primary"
               size="sm"
               loading={importing}
               disabled={busy}

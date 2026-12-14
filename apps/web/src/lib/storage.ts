@@ -1,4 +1,4 @@
-import { seenList } from "@dougbot/client/lib/seen-list";
+import { seenList } from "@talos/client/lib/seen-list";
 
 const safe = (area: () => Storage) => ({
   get(key: string): string | null {
@@ -41,11 +41,9 @@ export function storedStrings(key: string): string[] {
 
 export const STORAGE_KEYS = {
   theme: "agentes.theme",
-  lastOrg: "dougbot.lastOrg",
+  lastOrg: "talos.lastOrg",
   /** "1" after "Agora não" on "Suas rotinas param quando este computador dorme" (docs/adr/doug-0154-start-here.md). */
-  sleepsNotice: "dougbot.sleepsNotice",
-  /** The last page shown in each workspace (JSON, by workspace id): where "Onde você parou" opens (ADR 0108). */
-  lastPlace: "agentes.lastPlace",
+  sleepsNotice: "talos.sleepsNotice",
   /** How this browser signed in last ("google", "github", "apple" or "email"): marked on the sign-in screen. */
   lastSignIn: "agentes.lastSignIn",
   /**
@@ -160,7 +158,7 @@ export const STORAGE_KEYS = {
   searchRecent: "agentes.search.recent",
   /**
    * Prefix (`.<user id>`): what that person typed in each conversation and didn't send (JSON by conversation,
-   * `@dougbot/client/lib/composer-drafts`), forgotten on sign-out.
+   * `@talos/client/lib/composer-drafts`), forgotten on sign-out.
    */
   composerDrafts: "agentes.drafts",
   /**
@@ -169,7 +167,7 @@ export const STORAGE_KEYS = {
    */
   sessionTabs: "agentes.session.tabs",
   /** The newest app version the "new app for your Mac" line was hidden for, in the older Mac app. */
-  macAppNoticeHidden: "dougbot.macAppNoticeHidden",
+  macAppNoticeHidden: "talos.macAppNoticeHidden",
 } as const;
 
 /** The right hand's DM opened, here or from any other way in (`rightHandSeenKey`): its row's "Novo" is gone. */

@@ -1,4 +1,4 @@
-import type { SearchHit } from "@dougbot/client";
+import type { SearchHit } from "@talos/client";
 import {
   dedupe,
   formatSearch,
@@ -11,7 +11,7 @@ import {
   searchSortFor,
   searchWords,
   typingOperator,
-} from "@dougbot/client/lib/search-filters";
+} from "@talos/client/lib/search-filters";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, type TextInputInstance, View } from "react-native";

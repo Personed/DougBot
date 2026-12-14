@@ -153,7 +153,7 @@ describe("Button", () => {
 });
 
 describe("Avatar", () => {
-  test("people keep the framed tile; agents are their DougBot, drawn by code (no tile, no canvas, no image)", () => {
+  test("people keep the framed tile; agents are their TALOS, drawn by code (no tile, no canvas, no image)", () => {
     const { container } = render(
       <>
         <Avatar name="Marina" />
@@ -167,8 +167,8 @@ describe("Avatar", () => {
     expect(agent?.className).toContain("ac-avatar--agent");
     expect(agent?.className).not.toContain("ac-avatar--framed");
     expect(person?.textContent).toBe("M");
-    // The bot (IDENTIDADE.md §8): an SVG from dougbot-avatar.js, its state from the agent's (running = at work).
-    expect(agent?.querySelector(".ac-bot > svg")).not.toBeNull();
+    // Agents render BoopFace (<boop-face>), with state derived from running/mood.
+    expect(agent?.querySelector(".ac-bot > boop-face")).not.toBeNull();
     expect(agent?.querySelector("canvas, img")).toBeNull();
     expect(agent?.getAttribute("data-state")).toBe("thinking");
     expect(agent?.getAttribute("data-estado")).toBe("trabalhando");
@@ -176,26 +176,21 @@ describe("Avatar", () => {
     expect(person?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  test("agents are never framed, at any size; the Doug is the green piece; a person's tile can be turned off", () => {
+  test("agents are never framed, at any size; a person's tile can be turned off", () => {
     const { container } = render(
       <>
         <Avatar kind="agent" name="Ada" size="xs" />
         <Avatar kind="agent" name="Ada" size="xl" />
-        <Avatar kind="agent" name="Doug BOSS" who={{ name: "Doug BOSS", handle: "doug" }} size="xl" framed />
+        <Avatar kind="agent" name="Talos" who={{ name: "Talos", handle: "talos" }} size="xl" framed />
         <Avatar name="Marina" size="sm" framed={false} />
       </>,
     );
-    const [xs, xl, doug, person] = Array.from(container.querySelectorAll(".ac-avatar"));
+    const [xs, xl, talos, person] = Array.from(container.querySelectorAll(".ac-avatar"));
     expect(xs?.className).not.toContain("ac-avatar--framed");
     expect(xl?.className).not.toContain("ac-avatar--framed");
-    expect(doug?.className).not.toContain("ac-avatar--framed");
-    // Only the Doug is green: he is the official logo, the green piece with his head peeking from its corner
-    // (docs/adr/doug-0055-redesign-vidro.md), an image of it; a free bot never is.
-    const logo = doug?.querySelector("img.db-logo");
-    expect(logo?.getAttribute("src")).toBe(DOUG_LOGO_URL);
-    expect(decodeURIComponent(logo?.getAttribute("src") ?? "")).toContain("#9CFA05");
-    expect(xs?.querySelector("img.db-logo")).toBeNull();
-    expect(xs?.innerHTML).not.toContain("#9CFA05");
+    expect(talos?.className).not.toContain("ac-avatar--framed");
+    expect(talos?.querySelector(".ac-bot > boop-face")).not.toBeNull();
+    expect(xs?.querySelector(".ac-bot > boop-face")).not.toBeNull();
     expect(person?.className).not.toContain("ac-avatar--framed");
   });
 
@@ -977,14 +972,14 @@ describe("Logo, Icon, Meter", () => {
         <Logo variant="expanded" />
       </>,
     );
-    const logos = body().getAllByRole("img", { name: "DougBot" });
+    const logos = body().getAllByRole("img", { name: "TALOS" });
     expect(logos.length).toBe(2);
     // The signature: the official logo (the green piece with the Doug peeking, docs/adr/doug-0055-redesign-vidro.md)
     // beside the name in live text; the logo is decoration, the name is the text.
-    expect(logos[0]?.textContent).toBe("DougBot");
-    expect(logos[0]?.querySelector("b")?.textContent).toBe("Doug");
+    expect(logos[0]?.textContent).toBe("TALOS");
+    expect(logos[0]?.querySelector("b")?.textContent).toBe("TALOS");
     // A server with no client (ADR doug-0032): the identity's markup, word for word, and not a name split at a space.
-    expect(logos[0]?.querySelector(".ac-logo__word")?.innerHTML).toBe("<b>Doug</b>Bot");
+    expect(logos[0]?.querySelector(".ac-logo__word")?.innerHTML).toBe("<b>TALOS</b>");
     const mark = container.querySelector(".ac-logo__mark img.db-logo");
     expect(mark?.getAttribute("src")).toBe(DOUG_LOGO_URL);
     expect(mark?.getAttribute("alt")).toBe("");

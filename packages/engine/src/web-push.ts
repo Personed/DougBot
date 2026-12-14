@@ -1,5 +1,5 @@
-import { generateVapidKeys, type KeyWrapper, type VapidKeys } from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+import { generateVapidKeys, type KeyWrapper, type VapidKeys } from "@talos/adapters";
+import { and, type Database, eq, isNull, schema } from "@talos/db";
 import { openSecret, type SealedSecret, SealedValueError, sealSecret } from "./crypto";
 import { isPublicHostName } from "./net-guard";
 import { withoutTrailingSlashes } from "./url-text";
@@ -27,7 +27,7 @@ export const VAPID_RECHECK_MS = 60_000;
 export const VAPID_KEEP_NEW_MS = 10 * 60_000;
 
 /** The contact push services get from a server with no public address or sender of its own. */
-export const VAPID_FALLBACK_SUBJECT = "https://dougbot.app";
+export const VAPID_FALLBACK_SUBJECT = "https://talos.app";
 
 export interface VapidConfig {
   PUBLIC_URL: string;

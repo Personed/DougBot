@@ -1,9 +1,4 @@
-import {
-  parseStreamControl,
-  STREAM_CLOSE,
-  STREAM_LIMITS,
-  type StreamControl,
-} from "@dougbot/adapters/machine-protocol";
+import { parseStreamControl, STREAM_CLOSE, STREAM_LIMITS, type StreamControl } from "@talos/adapters/machine-protocol";
 import { RunnerError } from "./errors";
 import { writeJson } from "./json-file";
 

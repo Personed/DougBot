@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -14,7 +14,7 @@ const BOOK = "agentes.drafts.u-walter";
 beforeEach(() => localStorage.clear());
 afterEach(() => cleanup());
 
-const box = (name: string) => screen().getByRole("combobox", { name }) as HTMLTextAreaElement;
+const box = (name: string) => screen().getByRole("textbox", { name }) as HTMLTextAreaElement;
 const type = (el: HTMLTextAreaElement, value: string) => act(async () => fireEvent.change(el, { target: { value } }));
 const wait = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)));
 

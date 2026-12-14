@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# doug-cliente: sobe, lista, para, inicia e remove os clientes do DougBot numa máquina
+# doug-cliente: sobe, lista, para, inicia e remove os clientes do TALOS numa máquina
 # (uma stack Docker isolada por cliente, atrás de um Caddy só). Passo a passo: deploy/swas/README.md.
 #
 #   doug-cliente novo <codigo> <slug> "<nome>" [--imagem <tag>] [--reusar-codigo]
@@ -22,7 +22,7 @@
 # dele; na conf é ignorado, com aviso).
 #   DOUG_CLIENTES_DIR        raiz dos clientes (padrão /opt/doug-clientes; só no ambiente)
 #   DOUG_CADDY_DIR           pasta do Caddy (padrão: caddy/ ao lado deste script)
-#   DOUG_DOMINIO             domínio dos clientes (padrão dougbot.app)
+#   DOUG_DOMINIO             domínio dos clientes (padrão talos.app)
 #   DOUG_PROXY_MODE          externo (padrão): o proxy que já existe na máquina, num contêiner, importa
 #                            os arquivos da pasta dos sites e fala com cada cliente pela rede dele;
 #                            proprio: o Caddy de deploy/swas/caddy, numa máquina dedicada
@@ -118,7 +118,7 @@ valor() {
 }
 
 CADDY_DIR=$(valor DOUG_CADDY_DIR "$SWAS_DIR/caddy")
-DOMINIO=$(valor DOUG_DOMINIO dougbot.app)
+DOMINIO=$(valor DOUG_DOMINIO talos.app)
 COTA_GB=$(valor DOUG_CLIENT_QUOTA_GB 40)
 PORTA_INICIAL=$(valor DOUG_PORTA_INICIAL 3100)
 PORTA_FINAL=$(valor DOUG_PORTA_FINAL 3999)
@@ -228,7 +228,7 @@ ler_argumentos() {
 
 # ─── validação ───────────────────────────────────────────────────────────────
 
-RESERVADOS=" www app api admin mail caddy doug dougbot status suporte painel "
+RESERVADOS=" www app api admin mail caddy doug talos status suporte painel "
 
 # O código vira o uid (DOUG_UID_BASE + código) e a rede (10.64.<código>.0/24) do cliente: a rede só tem
 # um terceiro número de 0 a 255, e por isso o código acaba em 255.
@@ -477,7 +477,7 @@ $2.$DOMINIO {
 	handle_errors 502 503 504 {
 		header Cache-Control no-store
 		header Content-Type "text/plain; charset=utf-8"
-		respond "O DougBot já volta: o servidor não está respondendo agora. Tente de novo em instantes." 503
+		respond "O TALOS já volta: o servidor não está respondendo agora. Tente de novo em instantes." 503
 	}
 }
 EOT

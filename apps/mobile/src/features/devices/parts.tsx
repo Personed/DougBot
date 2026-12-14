@@ -1,7 +1,7 @@
-import type { ComputerDevice, DeviceStatus, PhoneDevice } from "@dougbot/client";
-import { useRoles } from "@dougbot/client";
-import { lendsInternet, permissionWaitLines } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
+import type { ComputerDevice, DeviceStatus, PhoneDevice } from "@talos/client";
+import { useRoles } from "@talos/client";
+import { lendsInternet, permissionWaitLines } from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
 });
 
 /**
- * The OS permissions a computer waits on, under its state: what and where, that it is allowed in the DougBot app
+ * The OS permissions a computer waits on, under its state: what and where, that it is allowed in the TALOS app
  * there (the only place it can be), and which agent asked it for what. Nothing while none waits.
  */
 export function PermissionWaits({ device }: { device: ComputerDevice }) {

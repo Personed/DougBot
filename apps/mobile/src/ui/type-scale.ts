@@ -1,6 +1,6 @@
 /**
  * The app's type scale (pure: no React Native import, so it is unit-tested): the redesign's sizes (`GLASS` below), in
- * Inter and Manrope. Counts, badges, times and countdowns are semibold and tabular (`countStyle`). Every style scales
+ * Geist and Space Grotesk. Counts, badges, times and countdowns are semibold and tabular (`countStyle`). Every style scales
  * with the person's text size setting; dense chrome caps its growth with `CHROME_MAX_SCALE`.
  */
 export type OS = "ios" | "android";
@@ -11,7 +11,7 @@ export const weights = {
   medium: "500",
   semibold: "600",
   bold: "700",
-  /** Manrope 800: DougBot's titles. */
+  /** Space Grotesk: TALOS's titles. */
   extrabold: "800",
 } as const;
 
@@ -47,7 +47,7 @@ const m = (fontSize: number, lineHeight: number, fontWeight: Weight = weights.re
 
 /**
  * The redesign's type (docs/adr/doug-0057-redesign-vidro-celular.md): the mockups' sizes, one scale on both platforms
- * (the owner's "igual ao mockup"), Inter for text and Manrope 800 for titles. A page's title 22, a sheet's 18, a
+ * (the owner's "igual ao mockup"), Geist for text and Space Grotesk for titles. A page's title 22, a sheet's 18, a
  * conversation's name 16, a row's name 15, text 14.5, a conversation's words 15.5, previews 13.5, small facts 12.5
  * and 12, section labels 10.5. It grows with the person's text size as the system's styles did.
  */
@@ -100,7 +100,7 @@ export function typeStyle(os: OS, style: TypeStyle, fontWeight?: Weight): TypeMe
 
 /**
  * A number in the chrome (unread badges, section counts, times, "expira em", the undo countdown): the system
- * font, semibold, tabular figures so it doesn't jump as it changes. Doto is only for a rare hero number.
+ * font, semibold, tabular figures so it doesn't jump as it changes. Space Grotesk is only for a rare hero number.
  */
 export function countStyle(fontSize: number, fontWeight: Weight = weights.semibold) {
   return {

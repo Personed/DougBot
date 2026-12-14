@@ -1,9 +1,9 @@
-import { type ConnectorCategory, type ConnectorDef, instanceQuery } from "@dougbot/client";
-import { composioOffText, hiddenWithoutComposio } from "@dougbot/client/lib/composio";
-import type { MailChoice } from "@dougbot/client/lib/mail";
-import { can } from "@dougbot/client/lib/permissions";
-import { connectorDescription, connectorName, scopeText } from "@dougbot/client/lib/scopes";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import { type ConnectorCategory, type ConnectorDef, instanceQuery } from "@talos/client";
+import { composioOffText, hiddenWithoutComposio } from "@talos/client/lib/composio";
+import type { MailChoice } from "@talos/client/lib/mail";
+import { can } from "@talos/client/lib/permissions";
+import { connectorDescription, connectorName, scopeText } from "@talos/client/lib/scopes";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   AgentSearching,
   Button,
@@ -16,7 +16,7 @@ import {
   type IconName,
   SearchField,
   Segmented,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
@@ -83,7 +83,7 @@ interface Entry {
   category: ConnectorCategory | "email";
   connected: boolean;
   available: boolean;
-  /** Not connected, and the vendor hasn't approved DougBot yet: greyed out with a lock, its tile opens nothing. */
+  /** Not connected, and the vendor hasn't approved TALOS yet: greyed out with a lock, its tile opens nothing. */
   soon: boolean;
   /** Built into the server with zero setup: no Connect/OAuth flow, only status and usage guidance. */
   native?: boolean;

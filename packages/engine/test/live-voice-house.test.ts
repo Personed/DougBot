@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { ZimMedia } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
-import { CREDIT_NANO_USD, houseVoiceFor, isHouseVoice } from "@dougbot/providers/live-voice";
+import type { ZimMedia } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
+import { CREDIT_NANO_USD, houseVoiceFor, isHouseVoice } from "@talos/providers/live-voice";
 import {
   addAgentsToLiveRoom,
   endLiveSession,

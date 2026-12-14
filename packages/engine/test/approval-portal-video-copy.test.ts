@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFile, writeFile } from "node:fs/promises";
-import { type BlobStore, PORTAL_FILE_BYTES, type VideoCopies } from "@dougbot/adapters";
+import { type BlobStore, PORTAL_FILE_BYTES, type VideoCopies } from "@talos/adapters";
 import { type ArtifactDeps, PORTAL_VIDEO_COPY_FROM, portalFileBytes, ValidationError } from "../src";
 
 // A large video goes to the approval portal as its post copy, made from disk and kept beside its bytes; a small file

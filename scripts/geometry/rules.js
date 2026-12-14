@@ -190,6 +190,7 @@
         tag === "svg" ||
         tag === "img" ||
         tag === "canvas" ||
+        tag === "boop-face" ||
         !node.childNodes.length ||
         (hasSurface(style(node)) && !node.matches("[class*='remove']"))
       ) {
@@ -248,6 +249,7 @@
   const glyphOf = (el) => {
     if (el.tagName.toLowerCase() === "svg") return el;
     if (el.matches("button,a,[role=button]") || visibleText(el) || hasSurface(style(el))) return null;
+    if (el.querySelector("boop-face")) return null;
     const svgs = [...el.querySelectorAll("svg")].filter(seen);
     if (svgs.length !== 1) return null;
     for (let p = svgs[0].parentElement; p && p !== el; p = p.parentElement) if (hasSurface(style(p))) return null;

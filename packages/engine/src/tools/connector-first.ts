@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, or, schema, sql } from "@dougbot/db";
+import { and, desc, eq, gt, isNull, or, schema, sql } from "@talos/db";
 import { type ConnectorState, connectorStates, type ServerCatalog } from "../connectors/listing";
 import { connectorsForUrl } from "../connectors/sites";
 import { ownTypedSql } from "../message-origin";

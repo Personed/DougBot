@@ -6,13 +6,13 @@ import {
   useMessages,
   useSetAgentStyle,
   useTeamAnswered,
-} from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { aiStateOf, noAiCardShown } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { introCards, introLeadKey, isRightHand, offersTeamSetup, welcomeOpen } from "@dougbot/client/lib/right-hand";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { WAVE_SECONDS } from "@dougbot/ui/agent/stickers";
+} from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { aiStateOf, noAiCardShown } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { introCards, introLeadKey, isRightHand, offersTeamSetup, welcomeOpen } from "@talos/client/lib/right-hand";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { WAVE_SECONDS } from "@talos/ui/agent/stickers";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

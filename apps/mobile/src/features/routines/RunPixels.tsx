@@ -1,4 +1,4 @@
-import { type AgentColorName, mixHex } from "@dougbot/ui/agent/engine";
+import { type AgentColorName, mixHex } from "@talos/ui/agent/engine";
 import { memo, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Animated, usePulse } from "@/sky/Dither";
@@ -19,7 +19,7 @@ import {
 } from "./run-pixels";
 
 /**
- * A routine's runs drawn as clean vectors (DougBot: no pixel art): each run a small bar with rounded corners, as tall
+ * A routine's runs drawn as clean vectors (TALOS: no pixel art): each run a small bar with rounded corners, as tall
  * as its cost, neutral when it went well, red when it failed, amber when it was skipped, a stub when it found nothing
  * new. The boxes keep the old pixel drawings' sizes (./run-pixels.ts), so nothing moves.
  */

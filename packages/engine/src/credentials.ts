@@ -1,5 +1,5 @@
-import type { KeyWrapper } from "@dougbot/adapters";
-import { and, asc, type Database, type Executor, eq, inArray, isNull, like, schema, sql } from "@dougbot/db";
+import type { KeyWrapper } from "@talos/adapters";
+import { and, asc, type Database, type Executor, eq, inArray, isNull, like, schema, sql } from "@talos/db";
 import {
   checkOpenRouterKey,
   customModelId,
@@ -19,7 +19,7 @@ import {
   type ProviderId,
   parseCustomModel,
   refreshOpenRouterModels,
-} from "@dougbot/providers";
+} from "@talos/providers";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { caches } from "./cache";
@@ -199,7 +199,7 @@ function passedCheck(providerId: string, result: KeyCheck | undefined) {
 /** A key is no way around a billing hold: it would only sit there reading as ready. */
 async function assertKeysOpen(db: Database, orgId: string) {
   if (await billingHold(db, orgId)) {
-    throw new ForbiddenError("API keys open with the workspace's DougBot plan", "credentials.plan_hold");
+    throw new ForbiddenError("API keys open with the workspace's TALOS plan", "credentials.plan_hold");
   }
 }
 
@@ -255,7 +255,12 @@ export async function createCredential(
           key: { apiKey, ...(workspaceId ? { workspaceId } : {}), ...options },
         }),
       );
-  const keyHint = apiKey === ENDPOINT_NO_KEY ? "" : apiKey.slice(-4);
+  const keyHint =
+    apiKey === ENDPOINT_NO_KEY
+      ? ""
+      : apiKey.startsWith("talos-oauth-v1:")
+        ? (input.workspaceId?.slice(-4) ?? "auth")
+        : apiKey.slice(-4);
   const fresh = {
     provider: input.provider,
     keyHint,
@@ -688,6 +693,26 @@ export async function decryptCredential(
     ...(row.workspaceId ? { workspaceId: row.workspaceId } : {}),
     options: row.options ?? {},
   };
+}
+
+/** Re-seals a credential's encrypted secret in place (used for OAuth refresh token rotation). */
+export async function updateCredentialSecret(
+  db: Database,
+  keyWrapper: KeyWrapper,
+  orgId: string,
+  credentialId: string,
+  newSecret: string,
+): Promise<void> {
+  const sealed = await sealSecret(keyWrapper, newSecret, aadFor(orgId, credentialId));
+  await db
+    .update(providerCredentials)
+    .set({
+      secretCiphertext: sealed.ciphertext,
+      wrappedDataKey: sealed.wrappedDataKey,
+      kekId: sealed.kekId,
+    })
+    .where(and(eq(providerCredentials.id, credentialId), eq(providerCredentials.orgId, orgId)));
+  caches.credentials.delete(`${orgId}:${credentialId}`);
 }
 
 /**

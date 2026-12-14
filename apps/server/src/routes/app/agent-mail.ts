@@ -1,16 +1,16 @@
+import { createRoute, z } from "@hono/zod-openapi";
+import { attachmentDisposition } from "@talos/engine/artifacts";
+import type { MailDeps } from "@talos/engine/mail/accounts";
 import {
   agentMailAttachment,
   agentMailboxView,
-  attachmentDisposition,
   createAgentMailbox,
   listAgentMail,
-  type MailDeps,
-  type RoutineDeps,
   readAgentMail,
   removeAgentMailbox,
   restoreAgentMailRoutine,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/mail/agent-mailbox";
+import type { RoutineDeps } from "@talos/engine/routines";
 import {
   type AppDeps,
   body,

@@ -1,12 +1,12 @@
-import { useApi } from "@dougbot/client";
+import { useApi } from "@talos/client";
 import {
   type DocBlock,
   type DocParagraph,
   type DocRun,
   type DocumentPreview,
   markdownToBlocks,
-} from "@dougbot/live/document";
-import { cx } from "@dougbot/ui";
+} from "@talos/live/document";
+import { cx } from "@talos/ui";
 import { type CSSProperties, type ReactNode, useMemo } from "react";
 import { useOrg } from "@/components/org-context";
 import "./doc-cover.css";

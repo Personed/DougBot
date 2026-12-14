@@ -1,5 +1,5 @@
 import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
-import type { schema } from "@dougbot/db";
+import type { schema } from "@talos/db";
 import { looksLikeSecret } from "../context/items";
 import { sha256 } from "../crypto";
 import { ValidationError } from "../errors";
@@ -15,8 +15,8 @@ import { MARKETPLACE_CATEGORIES } from "./types";
 
 export type MarketplaceFeedContent = schema.MarketplaceFeedContent;
 
-/** DougBot's own feed key (SPKI, base64): what a server checks the feed with unless `MARKETPLACE_FEED_PUBLIC_KEY`. */
-export const DOUGBOT_FEED_PUBLIC_KEY = "MCowBQYDK2VwAyEAHOgZC7hU2vgxWBO0h86/VtxIuVzKwLa9xL/pCl6s6z4=";
+/** TALOS's own feed key (SPKI, base64): what a server checks the feed with unless `MARKETPLACE_FEED_PUBLIC_KEY`. */
+export const TALOS_FEED_PUBLIC_KEY = "MCowBQYDK2VwAyEAHOgZC7hU2vgxWBO0h86/VtxIuVzKwLa9xL/pCl6s6z4=";
 
 /** Where the feed lives on the serving server, under `/api`. */
 export const MARKETPLACE_FEED_PATH = "/marketplace-feed/v1";

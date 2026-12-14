@@ -1,18 +1,18 @@
 #!/bin/sh
-# DougBot installer: a self-hosted DougBot on this computer, in one command.
+# TALOS installer: a self-hosted TALOS on this computer, in one command.
 #
-#   curl -fsSL https://dougbot.app/install | sh
-#   curl -fsSL https://dougbot.app/install | sh -s -- --plan      prints what it would do, does nothing
+#   curl -fsSL https://talos.app/install | sh
+#   curl -fsSL https://talos.app/install | sh -s -- --plan      prints what it would do, does nothing
 #
 # --plan (--dry-run too) is this installer's own plan: it runs nothing, the setup included. The setup
 # writes and starts nothing until its last question is answered: for its plan, stop it at its first
 # question (Ctrl-C), then run the setup command this printed again with --dry-run (with sudo if this
 # ran itself again with sudo).
 #
-# To read it before it runs: curl -fsSLo install.sh https://dougbot.app/install, then sh install.sh.
+# To read it before it runs: curl -fsSLo install.sh https://talos.app/install, then sh install.sh.
 #
-# It and the setup speak Brazilian Portuguese or English (docs/adr/doug-0044-dougbot-official-repo.md, addendum
-# 2026-12-04): --lang pt|en, else DOUGBOT_LANG, else this computer's locale, Portuguese when the locale names none.
+# It and the setup speak Brazilian Portuguese or English (docs/adr/doug-0044-talos-official-repo.md, addendum
+# 2026-12-04): --lang pt|en, else TALOS_LANG, else this computer's locale, Portuguese when the locale names none.
 # Every line a person reads is written in both, side by side: pick "English" "Português".
 #
 # It gets this computer ready, then hands over to the setup (packages/setup, the build the server at INSTALL_URL
@@ -33,12 +33,12 @@ main() {
   BUN_VERSION=1.4.4
   COMPOSE_VERSION=5.5.1
   MIN_COMPOSE=2.23.1
-  INSTALL_URL=https://dougbot.app/install
-  # DougBot's image is public (since 2026-11-23; the repository stays by invitation, docs/adr/doug-0044-dougbot-official-repo.md):
+  INSTALL_URL=https://talos.app/install
+  # TALOS's image is public (since 2026-11-23; the repository stays by invitation, docs/adr/doug-0044-talos-official-repo.md):
   # nobody signs in to pull it. 1 asks for a GitHub token first, as when the image was private; --github still signs in.
   REGISTRY=ghcr.io
   REGISTRY_PRIVATE=0
-  GUIDE=https://dougbot.app/docs/install-on-a-server
+  GUIDE=https://talos.app/docs/install-on-a-server
   DOCKER_DOCS=https://docs.docker.com/engine/install/
   BREW_INSTALL=https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh
 
@@ -56,12 +56,12 @@ main() {
   case $LANG_ASKED in
     '' | [Pp][Tt] | [Pp][Tt][-_][A-Za-z][A-Za-z] | [Ee][Nn] | [Ee][Nn][-_][A-Za-z][A-Za-z]) ;;
     *)
-      die "$(pick "--lang (or DOUGBOT_LANG) is pt or en, and it is $LANG_ASKED." \
-        "--lang (ou DOUGBOT_LANG) é pt ou en, e veio $LANG_ASKED.")"
+      die "$(pick "--lang (or TALOS_LANG) is pt or en, and it is $LANG_ASKED." \
+        "--lang (ou TALOS_LANG) é pt ou en, e veio $LANG_ASKED.")"
       ;;
   esac
   PLAN=0 YES=0 DIR='' DIR_FLAG='' OUT=1 COMPUTER='' prev=''
-  GITHUB_LOGIN=${DOUGBOT_GITHUB:-}
+  GITHUB_LOGIN=${TALOS_GITHUB:-}
   n=$#
   while [ "$n" -gt 0 ]; do
     arg=$1
@@ -75,14 +75,14 @@ main() {
       --plan | --dry-run) PLAN=1 ;;
       --yes | -y) YES=1 ;;
       --native)
-        die "$(pick "This installer can't run DougBot without Docker yet (--native)." \
-          "Este instalador ainda não roda o DougBot sem Docker (--native).")" \
-          "$(pick "On a Mac or Windows, the DougBot app runs it without Docker: open the app and it starts on that computer. Or use Docker: Docker Desktop, OrbStack or Colima on a Mac. On Linux, this installer sets it up." \
-            "No Mac e no Windows, o app do DougBot roda sem Docker: abra o app e ele começa naquele computador. Ou use o Docker: Docker Desktop, OrbStack ou Colima no Mac. No Linux, este instalador prepara tudo.")"
+        die "$(pick "This installer can't run TALOS without Docker yet (--native)." \
+          "Este instalador ainda não roda o TALOS sem Docker (--native).")" \
+          "$(pick "On a Mac or Windows, the TALOS app runs it without Docker: open the app and it starts on that computer. Or use Docker: Docker Desktop, OrbStack or Colima on a Mac. On Linux, this installer sets it up." \
+            "No Mac e no Windows, o app do TALOS roda sem Docker: abra o app e ele começa naquele computador. Ou use o Docker: Docker Desktop, OrbStack ou Colima no Mac. No Linux, este instalador prepara tudo.")"
         ;;
       --dir)
-        [ "$n" -gt 0 ] || die "$(pick "--dir needs a folder, like --dir /srv/dougbot." \
-          "--dir precisa de uma pasta, como --dir /srv/dougbot.")"
+        [ "$n" -gt 0 ] || die "$(pick "--dir needs a folder, like --dir /srv/talos." \
+          "--dir precisa de uma pasta, como --dir /srv/talos.")"
         DIR=$1 DIR_FLAG=$1
         shift
         n=$((n - 1))
@@ -145,8 +145,8 @@ main() {
       BUN_SHA256=c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc510
       ;;
     *)
-      die "$(pick "DougBot installs on macOS or Linux, on x64 or arm64, and this is $OS on $ARCH." \
-        "O DougBot é instalado em macOS ou Linux, em x64 ou arm64, e este computador é $OS em $ARCH.")" \
+      die "$(pick "TALOS installs on macOS or Linux, on x64 or arm64, and this is $OS on $ARCH." \
+        "O TALOS é instalado em macOS ou Linux, em x64 ou arm64, e este computador é $OS em $ARCH.")" \
         "$(pick "On Windows, run it in WSL 2. Elsewhere, the manual steps: $GUIDE" \
           "No Windows, rode dentro do WSL 2. Em outros sistemas, siga o passo a passo manual: $GUIDE")"
       ;;
@@ -194,7 +194,7 @@ main() {
   if [ "$PLAN" = 1 ]; then
     WORK='<tmp>'
   else
-    WORK=$(mktemp -d "${TMPDIR:-/tmp}/dougbot-install.XXXXXX")
+    WORK=$(mktemp -d "${TMPDIR:-/tmp}/talos-install.XXXXXX")
     T_LOGS=$WORK
     trap 'rm -rf "$WORK"' EXIT
   fi
@@ -239,13 +239,13 @@ main() {
   fi
 
   if [ -z "$DIR" ]; then
-    # DougBot's folder; one installed before the rename keeps its own (docs/adr/doug-0044-dougbot-official-repo.md).
-    if [ "$IS_ROOT" = 1 ]; then DIR=/opt/dougbot OLD_DIR=/opt/agentes; else DIR=$HOME/dougbot OLD_DIR=$HOME/agentes; fi
-    if [ ! -f "$DIR/.env" ] && dougbot_folder "$OLD_DIR"; then
+    # TALOS's folder; one installed before the rename keeps its own (docs/adr/doug-0044-talos-official-repo.md).
+    if [ "$IS_ROOT" = 1 ]; then DIR=/opt/talos OLD_DIR=/opt/agentes; else DIR=$HOME/talos OLD_DIR=$HOME/agentes; fi
+    if [ ! -f "$DIR/.env" ] && talos_folder "$OLD_DIR"; then
       DIR=$OLD_DIR
-    elif [ -f "$OLD_DIR/.env" ] && ! dougbot_folder "$OLD_DIR"; then
-      t_step "$(pick "$OLD_DIR is an install of agentes.chat, the original project: it stays as it is, and DougBot goes in $DIR" \
-        "$OLD_DIR é uma instalação do agentes.chat, o projeto original: ela fica como está, e o DougBot vai para $DIR")"
+    elif [ -f "$OLD_DIR/.env" ] && ! talos_folder "$OLD_DIR"; then
+      t_step "$(pick "$OLD_DIR is an install of agentes.chat, the original project: it stays as it is, and TALOS goes in $DIR" \
+        "$OLD_DIR é uma instalação do agentes.chat, o projeto original: ela fica como está, e o TALOS vai para $DIR")"
     fi
   fi
   case $DIR in /*) ;; *) DIR=$PWD/$DIR ;; esac
@@ -253,13 +253,13 @@ main() {
   registry_login
 
   SETUP=''
-  # AGENTES_INSTALL_SETUP: its name before DougBot's, still read.
-  LOCAL_SETUP=${DOUGBOT_INSTALL_SETUP:-${AGENTES_INSTALL_SETUP:-}}
+  # AGENTES_INSTALL_SETUP: its name before TALOS's, still read.
+  LOCAL_SETUP=${TALOS_INSTALL_SETUP:-${AGENTES_INSTALL_SETUP:-}}
   if [ -n "$LOCAL_SETUP" ]; then
     case $LOCAL_SETUP in /*) ;; *) LOCAL_SETUP=$PWD/$LOCAL_SETUP ;; esac
     [ -f "$LOCAL_SETUP" ] ||
-      die "$(pick "DOUGBOT_INSTALL_SETUP is $LOCAL_SETUP, which isn't a file." \
-        "DOUGBOT_INSTALL_SETUP é $LOCAL_SETUP, que não é um arquivo.")" \
+      die "$(pick "TALOS_INSTALL_SETUP is $LOCAL_SETUP, which isn't a file." \
+        "TALOS_INSTALL_SETUP é $LOCAL_SETUP, que não é um arquivo.")" \
         "$(pick "Point it at a build of the setup (packages/setup/dist/index.js), or unset it." \
           "Aponte para um setup já construído (packages/setup/dist/index.js), ou apague a variável.")"
     SETUP=$LOCAL_SETUP
@@ -299,11 +299,11 @@ main() {
   exec "$@" <"$SETUP_IN"
 }
 
-# SAY, pt or en: LANG_FLAG (--lang), else DOUGBOT_SETUP_LANG or DOUGBOT_LANG (LANG_ASKED), else the locale as POSIX
+# SAY, pt or en: LANG_FLAG (--lang), else TALOS_SETUP_LANG or TALOS_LANG (LANG_ASKED), else the locale as POSIX
 # reads it (LC_ALL, LC_MESSAGES, LANG): English for a locale of another language, Portuguese for a Portuguese one and
 # for one that names none (unset, C, POSIX). The setup chooses the same way (packages/setup/src/lang.ts).
 choose_language() {
-  LANG_ASKED=${LANG_FLAG:-${DOUGBOT_SETUP_LANG:-${DOUGBOT_LANG:-}}}
+  LANG_ASKED=${LANG_FLAG:-${TALOS_SETUP_LANG:-${TALOS_LANG:-}}}
   case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
     '' | C | C.* | POSIX | POSIX.* | [Pp][Tt]*) SAY=pt ;;
     *) SAY=en ;;
@@ -327,7 +327,7 @@ pick() {
   if [ "$SAY" = pt ]; then printf '%s' "$2"; else printf '%s' "$1"; fi
 }
 
-# Signs Docker in to DougBot's registry with a GitHub token (--github, DOUGBOT_GITHUB, or asked for while the image is
+# Signs Docker in to TALOS's registry with a GitHub token (--github, TALOS_GITHUB, or asked for while the image is
 # private), once: Docker keeps it in this user's ~/.docker/config.json for every pull after, updates included.
 registry_login() {
   if [ "$REGISTRY_PRIVATE" != 1 ] && [ -z "$GITHUB_LOGIN" ]; then return 0; fi
@@ -343,8 +343,8 @@ registry_login() {
     done <"$HOME/.docker/config.json"
   fi
   if [ -z "$GITHUB_LOGIN" ] && [ "$TTY" = /dev/tty ] && [ "$PLAN" = 0 ]; then
-    t_info "$(pick "DougBot's image is for invited people: your GitHub user and a token with read:packages (github.com/settings/tokens)" \
-      "A imagem do DougBot é para convidados: informe o seu usuário do GitHub e um token com read:packages (github.com/settings/tokens)")"
+    t_info "$(pick "TALOS's image is for invited people: your GitHub user and a token with read:packages (github.com/settings/tokens)" \
+      "A imagem do TALOS é para convidados: informe o seu usuário do GitHub e um token com read:packages (github.com/settings/tokens)")"
     printf '%s  %s ' "$T_B" "$(pick "GitHub user:" "Usuário do GitHub:")" >/dev/tty
     read -r gh_user </dev/tty || gh_user=''
     printf '%s  %s ' "$T_B" "$(pick "Token (not shown):" "Token (não aparece):")" >/dev/tty
@@ -357,8 +357,8 @@ registry_login() {
   case $GITHUB_LOGIN in
     ?*:?*) ;;
     *)
-      die "$(pick "DougBot's image needs a GitHub sign-in, and none was given." \
-        "A imagem do DougBot precisa de uma entrada do GitHub, e nenhuma foi informada.")" \
+      die "$(pick "TALOS's image needs a GitHub sign-in, and none was given." \
+        "A imagem do TALOS precisa de uma entrada do GitHub, e nenhuma foi informada.")" \
         "$(pick "Run this again with --github you:ghp_… (a token with read:packages), or sign in yourself: docker login $REGISTRY" \
           "Rode de novo com --github voce:ghp_… (um token com read:packages), ou entre você mesmo: docker login $REGISTRY")"
       ;;
@@ -371,25 +371,25 @@ registry_login() {
     t_tail "$WORK/login.log"
     die "$(pick "GitHub didn't accept that user and token for $REGISTRY." \
       "O GitHub não aceitou esse usuário e token no $REGISTRY.")" \
-      "$(pick "Check that the token has read:packages and that your account was invited to DougBot, then run this again." \
-        "Confira se o token tem read:packages e se a sua conta foi convidada para o DougBot, e rode de novo.")"
+      "$(pick "Check that the token has read:packages and that your account was invited to TALOS, then run this again." \
+        "Confira se o token tem read:packages e se a sua conta foi convidada para o TALOS, e rode de novo.")"
   }
   GITHUB_LOGIN=''
   t_step "$(pick "Docker signed in to $REGISTRY" "Docker conectado ao $REGISTRY")"
 }
 
 usage() {
-  printf '%s\n' "$(pick "DougBot installer: a self-hosted DougBot on this computer, in one command.
+  printf '%s\n' "$(pick "TALOS installer: a self-hosted TALOS on this computer, in one command.
 
-Usage: curl -fsSL https://dougbot.app/install | sh -s -- [options] [setup options]
+Usage: curl -fsSL https://talos.app/install | sh -s -- [options] [setup options]
        sh install.sh [options] [setup options]
 
-  --dir <folder>      Where DougBot lives: /opt/dougbot as root, ~/dougbot otherwise.
-  --lang <pt|en>      The language of this installer and the setup. Without it: DOUGBOT_LANG, else this
+  --dir <folder>      Where TALOS lives: /opt/talos as root, ~/talos otherwise.
+  --lang <pt|en>      The language of this installer and the setup. Without it: TALOS_LANG, else this
                       computer's locale, Portuguese when the locale names none.
   --github <user:token>
-                      Signs Docker in to DougBot's registry with your GitHub user and a token
-                      that reads packages (read:packages); DOUGBOT_GITHUB does the same. Not
+                      Signs Docker in to TALOS's registry with your GitHub user and a token
+                      that reads packages (read:packages); TALOS_GITHUB does the same. Not
                       needed: the image is public.
   --yes               Start or install Docker without asking first: on Linux with Docker's own
                       script; on a Mac the Docker Desktop, OrbStack or Colima it finds, or
@@ -404,18 +404,18 @@ Every other option goes to the setup, like --network local or --email skip (the 
 --help lists them). On Linux, --computer yes (this machine as your agents' computer) needs root:
 without it, this runs itself again with sudo. The guide: $GUIDE
 
-DOUGBOT_INSTALL_SETUP=<file> runs that build of the setup instead of the published one." \
-    "Instalador do DougBot: o seu próprio DougBot neste computador, com um comando só.
+TALOS_INSTALL_SETUP=<file> runs that build of the setup instead of the published one." \
+    "Instalador do TALOS: o seu próprio TALOS neste computador, com um comando só.
 
-Uso: curl -fsSL https://dougbot.app/install | sh -s -- [opções] [opções do assistente]
+Uso: curl -fsSL https://talos.app/install | sh -s -- [opções] [opções do assistente]
      sh install.sh [opções] [opções do assistente]
 
-  --dir <pasta>       Onde o DougBot fica: /opt/dougbot como root, ~/dougbot nos outros casos.
-  --lang <pt|en>      O idioma deste instalador e do assistente. Sem a opção: DOUGBOT_LANG, senão o
+  --dir <pasta>       Onde o TALOS fica: /opt/talos como root, ~/talos nos outros casos.
+  --lang <pt|en>      O idioma deste instalador e do assistente. Sem a opção: TALOS_LANG, senão o
                       idioma deste computador, e português quando ele não diz nenhum.
   --github <usuario:token>
-                      Conecta o Docker ao repositório do DougBot com o seu usuário do GitHub e um
-                      token que lê pacotes (read:packages); DOUGBOT_GITHUB faz o mesmo. Não é
+                      Conecta o Docker ao repositório do TALOS com o seu usuário do GitHub e um
+                      token que lê pacotes (read:packages); TALOS_GITHUB faz o mesmo. Não é
                       necessário: a imagem é pública.
   --yes               Liga ou instala o Docker sem perguntar antes: no Linux, com o script do
                       próprio Docker; no Mac, o Docker Desktop, OrbStack ou Colima que achar, ou o
@@ -430,7 +430,7 @@ Todas as outras opções vão para o assistente, como --network local ou --email
 dele mostra todas). No Linux, --computer yes (esta máquina como o computador dos seus agentes)
 precisa de root: sem ele, este instalador se roda de novo com sudo. O guia: $GUIDE
 
-DOUGBOT_INSTALL_SETUP=<arquivo> roda esse assistente no lugar do publicado.")"
+TALOS_INSTALL_SETUP=<arquivo> roda esse assistente no lugar do publicado.")"
 }
 
 die() {
@@ -479,8 +479,8 @@ verify() {
     rm -f "$1"
     die "$(pick "The download of ${1##*/} isn't the file this installer expects (its SHA-256 differs), so it was deleted, not run." \
       "O arquivo baixado ${1##*/} não é o que este instalador esperava (o SHA-256 é diferente), então foi apagado sem rodar.")" \
-      "$(pick "Run this again. If it happens again, open an issue: https://github.com/DougBotAPP/dougbot/issues" \
-        "Rode de novo. Se acontecer outra vez, abra um chamado: https://github.com/DougBotAPP/dougbot/issues")"
+      "$(pick "Run this again. If it happens again, open an issue: https://github.com/TALOSAPP/talos/issues" \
+        "Rode de novo. Se acontecer outra vez, abra um chamado: https://github.com/TALOSAPP/talos/issues")"
   fi
 }
 
@@ -551,8 +551,8 @@ linux_docker() {
   else
     t_gap
     t_ask "$(pick "Docker isn't installed. Install it now with Docker's own script (get.docker.com)?" \
-      "O DougBot precisa do Docker, um programa gratuito que ainda não está aqui. Instalar agora com o script do próprio Docker (get.docker.com)?")" ||
-      die "$(pick "DougBot runs on Docker here." "Aqui o DougBot roda em cima do Docker.")" \
+      "O TALOS precisa do Docker, um programa gratuito que ainda não está aqui. Instalar agora com o script do próprio Docker (get.docker.com)?")" ||
+      die "$(pick "TALOS runs on Docker here." "Aqui o TALOS roda em cima do Docker.")" \
         "$(pick "Install Docker yourself ($DOCKER_DOCS) and run this again." \
           "Instale o Docker você mesmo ($DOCKER_DOCS) e rode de novo.")"
   fi
@@ -678,8 +678,8 @@ mac_compose() {
     return 0
   fi
   if [ -n "$have" ]; then
-    c_what=$(pick "Compose $have is older than the $MIN_COMPOSE DougBot needs." \
-      "O Compose $have é mais antigo que o $MIN_COMPOSE que o DougBot precisa.")
+    c_what=$(pick "Compose $have is older than the $MIN_COMPOSE TALOS needs." \
+      "O Compose $have é mais antigo que o $MIN_COMPOSE que o TALOS precisa.")
   else
     c_what=$(pick "This Mac's Docker has no Compose." "O Docker deste Mac não tem o Compose.")
   fi
@@ -744,10 +744,10 @@ mac_start() {
 mac_colima() {
   agree "$(pick "This Mac has no Docker. Install Colima (Docker's engine, open source, no window) with Homebrew and start it?" \
     "Este Mac não tem o Docker. Instalar o Colima (o motor do Docker, de código aberto, sem janela) pelo Homebrew e ligar?")" \
-    "$(pick "This installer runs DougBot on Docker, and this Mac doesn't have it." \
-      "Este instalador roda o DougBot em cima do Docker, e este Mac não tem o Docker.")" \
-    "$(pick "Install Docker Desktop, OrbStack or Colima, start it, and run this again (--yes installs Colima with Homebrew). Or, with no Docker, open the DougBot app: Use your own server, then Run DougBot on this Mac." \
-      "Instale o Docker Desktop, o OrbStack ou o Colima, abra e rode de novo (com --yes o Colima é instalado pelo Homebrew). Ou, sem Docker, abra o app do DougBot e escolha rodar o DougBot neste Mac.")"
+    "$(pick "This installer runs TALOS on Docker, and this Mac doesn't have it." \
+      "Este instalador roda o TALOS em cima do Docker, e este Mac não tem o Docker.")" \
+    "$(pick "Install Docker Desktop, OrbStack or Colima, start it, and run this again (--yes installs Colima with Homebrew). Or, with no Docker, open the TALOS app: Use your own server, then Run TALOS on this Mac." \
+      "Instale o Docker Desktop, o OrbStack ou o Colima, abra e rode de novo (com --yes o Colima é instalado pelo Homebrew). Ou, sem Docker, abra o app do TALOS e escolha rodar o TALOS neste Mac.")"
   find_brew
   if [ "$PLAN" = 1 ]; then
     t_step "$(pick "No Docker: installing Colima with Homebrew and starting it, once you say yes (--yes doesn't ask)" \
@@ -801,8 +801,8 @@ compose_plugin() {
   fi
   if [ "$PLAN" = 0 ]; then
     if [ -n "$have" ]; then
-      t_warn "$(pick "Compose $have is older than the $MIN_COMPOSE DougBot needs" \
-        "O Compose $have é mais antigo que o $MIN_COMPOSE que o DougBot precisa")"
+      t_warn "$(pick "Compose $have is older than the $MIN_COMPOSE TALOS needs" \
+        "O Compose $have é mais antigo que o $MIN_COMPOSE que o TALOS precisa")"
     fi
   elif [ -n "$have" ]; then
     t_step "$(pick "Compose $have is older than $MIN_COMPOSE: installing Compose $COMPOSE_VERSION (SHA-256 checked) in $plugins" \
@@ -846,11 +846,11 @@ as_root() {
       "baixando o instalador para rodar de novo como root")"
     fetch "$INSTALL_URL" "$script" "$(pick "Downloading this installer" "Baixando o instalador")"
   fi
-  # The root run speaks the same language: sudo may drop the locale, and DOUGBOT_LANG with it.
+  # The root run speaks the same language: sudo may drop the locale, and TALOS_LANG with it.
   if [ -z "$LANG_FLAG" ]; then set -- --lang "$SAY" "$@"; fi
   # An install this user has keeps its folder: as root, the default folder is another one.
-  if [ -z "$DIR_FLAG" ] && [ -f "${HOME:-}/dougbot/.env" ]; then DIR_FLAG=$HOME/dougbot; fi
-  if [ -z "$DIR_FLAG" ] && dougbot_folder "${HOME:-}/agentes"; then DIR_FLAG=$HOME/agentes; fi
+  if [ -z "$DIR_FLAG" ] && [ -f "${HOME:-}/talos/.env" ]; then DIR_FLAG=$HOME/talos; fi
+  if [ -z "$DIR_FLAG" ] && talos_folder "${HOME:-}/agentes"; then DIR_FLAG=$HOME/agentes; fi
   if [ -n "$DIR_FLAG" ]; then set -- --dir "$DIR_FLAG" "$@"; fi
   if [ "$YES" = 1 ]; then set -- --yes "$@"; fi
   t_shell "sudo sh $script $*${GITHUB_LOGIN:+ --github ${GITHUB_LOGIN%%:*}:…}"
@@ -869,7 +869,7 @@ as_root() {
   while IFS= read -r line; do
     name=${line#export }
     name=${name#declare -x }
-    case $name in DOUGBOT_SETUP_*=* | DOUGBOT_INSTALL_SETUP=*) kept=${kept:+$kept,}${name%%=*} ;; esac
+    case $name in TALOS_SETUP_*=* | TALOS_INSTALL_SETUP=*) kept=${kept:+$kept,}${name%%=*} ;; esac
   done <<NAMES
 $(export -p)
 NAMES
@@ -883,10 +883,10 @@ NAMES
   exit "$status"
 }
 
-# Whether $1 is a DougBot install from before the rename, which keeps its folder: one the original project (agentes.chat)
-# made names that project's image in its compose file, and DougBot never opens its database (the two migration histories
-# split in 2026-11), so it is left as it is (docs/adr/doug-0044-dougbot-official-repo.md, addendum of 2026-12-08).
-dougbot_folder() {
+# Whether $1 is a TALOS install from before the rename, which keeps its folder: one the original project (agentes.chat)
+# made names that project's image in its compose file, and TALOS never opens its database (the two migration histories
+# split in 2026-11), so it is left as it is (docs/adr/doug-0044-talos-official-repo.md, addendum of 2026-12-08).
+talos_folder() {
   [ -f "$1/.env" ] || return 1
   for compose in compose.yaml compose.yml docker-compose.yml docker-compose.yaml; do
     [ -f "$1/$compose" ] || continue
@@ -902,7 +902,7 @@ dougbot_folder() {
 is_installer() {
   [ -f "$1" ] || return 1
   { IFS= read -r _ && IFS= read -r second; } <"$1" || return 1
-  [ "$second" = "# DougBot installer: a self-hosted DougBot on this computer, in one command." ]
+  [ "$second" = "# TALOS installer: a self-hosted TALOS on this computer, in one command." ]
 }
 
 get_bun() {
@@ -948,7 +948,7 @@ get_bun() {
 }
 
 # --- term.sh: packages/setup/src/term-sh.ts, kept equal by a test ---
-# The DougBot look for the POSIX installers, as packages/setup/src/term.ts draws it: plain where a
+# The TALOS look for the POSIX installers, as packages/setup/src/term.ts draws it: plain where a
 # terminal can't take it (no color with NO_COLOR or TERM=dumb, ASCII marks and no logo on the Linux console), and
 # no line, logo or animation when the output isn't a terminal (cloud-init, CI, the setup reading it). Only
 # function definitions, so a download cut short runs nothing.
@@ -998,9 +998,9 @@ t_style() {
   if [ "$T_DEPTH" != 0 ]; then
     C_BOLD="${E}[1m" C_DIM="${E}[2m" C_OK="${E}[32m" C_WARN="${E}[33m" C_FAIL="${E}[31m" C_OFF="${E}[0m"
     case $T_DEPTH in
-      24) C_ACC="${E}[38;2;63;127;0m" C_BADGE="${E}[48;2;156;250;5;38;2;10;10;10m" ;;
-      256) C_ACC="${E}[38;5;64m" C_BADGE="${E}[48;5;118;38;5;16m" ;;
-      *) C_ACC="${E}[32m" C_BADGE="${E}[102;30m" ;;
+      24) C_ACC="${E}[38;2;180;83;9m" C_BADGE="${E}[48;2;217;119;6;38;2;5;5;5m" ;;
+      256) C_ACC="${E}[38;5;130m" C_BADGE="${E}[48;5;166;38;5;16m" ;;
+      *) C_ACC="${E}[33m" C_BADGE="${E}[103;30m" ;;
     esac
   fi
   T_B=' '
@@ -1068,12 +1068,12 @@ t_end() {
 # t_intro TITLE: the logo where it fits, then ┌ and the badge, and the line from here on. A log gets the title.
 t_intro() {
   if [ "$T_FRAME" = 0 ]; then
-    printf 'DougBot %s\n' "$1" >&"$T_FD"
+    printf 'TALOS %s\n' "$1" >&"$T_FD"
     return 0
   fi
-  if [ "$T_UNI" = 1 ] && [ "$T_COLS" -ge 64 ]; then t_logo; fi
-  t_b=DougBot
-  if [ "$T_DEPTH" != 0 ]; then t_b="$C_BADGE DougBot $C_OFF"; fi
+  if [ "$T_UNI" = 1 ] && [ "$T_COLS" -ge 47 ]; then t_logo; fi
+  t_b=TALOS
+  if [ "$T_DEPTH" != 0 ]; then t_b="$C_BADGE TALOS $C_OFF"; fi
   T_OPEN=1
   t_style
   # The title beside the badge's columns, its wrap under the line.
@@ -1086,18 +1086,13 @@ t_intro() {
 }
 
 # The logo. The mark: the Doug's head on the 12×12 grid of term.ts's LOGO_MARK, rows of pixels where 0-4 are its
-# greens (deep to light), w its eyes and . nothing. Beside it, "DougBot" in pixels as term.ts's wordLines draws it,
-# "Bot" muted. Two rows of pixels make one line of ▀▄█.
+# bronzes (deep to light), w its eyes and . nothing. Beside it, TALOS in pixels as term.ts's wordLines draws it.
+# Two rows of pixels make one line of ▀▄█.
 t_logo() {
   printf '\n' >&"$T_FD"
-  set -- .....4343... ....434343.. '▄▄▄▄                    ' '▄▄▄▄         ▄' \
-    .....434343. ....3232323. '█   █  ▄▄▄  ▄   ▄  ▄▄▄▄ ' '█   █  ▄▄▄  ▄█▄▄' \
-    ..232323232. .1212121212. '█   █ █   █ █   █ █   █ ' '█▀▀▀▄ █   █  █' \
-    .21ww21ww21. .12ww12ww12. '█   █ █   █ █   █ █   █ ' '█   █ █   █  █' \
-    .10ww10ww10. .0101010101. '▀▀▀▀   ▀▀▀   ▀▀▀▀  ▀▀▀█ ' '▀▀▀▀   ▀▀▀    ▀▀' \
-    .0000000000. ...000000... '                   ▀▀▀' ''
+  set -- '.....4343...' '....434343..' '▄▄▄▄▄  ▄▄▄  ▄      ▄▄▄   ▄▄▄▄' ''     '.....434343.' '....3232323.' '  █   █   █ █     █   █ █' ''     '..232323232.' '.1212121212.' '  █   █▄▄▄█ █     █   █ ▀▄▄▄' ''     '.21ww21ww21.' '.12ww12ww12.' '  █   █   █ █     █   █     █' ''     '.10ww10ww10.' '.0101010101.' '  ▀   ▀   ▀ ▀▀▀▀▀  ▀▀▀  ▀▀▀▀' ''     '.0000000000.' '...000000...' '' ''
   while [ $# -ge 4 ]; do
-    t_top=$1 t_bot=$2 t_doug=$3 t_botw=$4
+    t_top=$1 t_bot=$2 t_word=$3 t_rest=$4
     shift 4
     t_line=''
     while [ -n "$t_top" ]; do
@@ -1105,10 +1100,10 @@ t_logo() {
       t_line=$t_line$t_c
       t_top=${t_top#?} t_bot=${t_bot#?}
     done
-    if [ -n "$t_botw" ]; then
-      printf '  %s%s   %s%s%s%s\n' "$t_line" "$C_OFF" "$t_doug" "$C_DIM" "$t_botw" "$C_OFF" >&"$T_FD"
+    if [ -n "$t_rest" ]; then
+      printf '  %s%s   %s%s%s%s\n' "$t_line" "$C_OFF" "$t_word" "$C_DIM" "$t_rest" "$C_OFF" >&"$T_FD"
     else
-      printf '  %s%s   %s\n' "$t_line" "$C_OFF" "$t_doug" >&"$T_FD"
+      printf '  %s%s   %s\n' "$t_line" "$C_OFF" "$t_word" >&"$T_FD"
     fi
   done
   printf '\n' >&"$T_FD"
@@ -1149,19 +1144,19 @@ t_tone() {
   case $T_DEPTH in
     24)
       case $2 in
-        0) t_n='62;120;0' ;; 1) t_n='100;180;0' ;; 2) t_n='132;228;7' ;; 3) t_n='156;250;5' ;;
-        4) t_n='197;255;82' ;; *) t_n='10;10;10' ;;
+        0) t_n='124;45;18' ;; 1) t_n='180;83;9' ;; 2) t_n='217;119;6' ;; 3) t_n='245;158;11' ;;
+        4) t_n='251;191;36' ;; *) t_n='10;10;10' ;;
       esac
       t_n="$1;2;$t_n"
       ;;
     256)
-      case $2 in 0) t_n=64 ;; 1) t_n=70 ;; 2) t_n=112 ;; 3) t_n=118 ;; 4) t_n=155 ;; *) t_n=16 ;; esac
+      case $2 in 0) t_n=94 ;; 1) t_n=130 ;; 2) t_n=166 ;; 3) t_n=208 ;; 4) t_n=214 ;; *) t_n=16 ;; esac
       t_n="$1;5;$t_n"
       ;;
     *)
-      # Green for the deep tones, bright green for the light ones, black for the eyes.
+      # Yellow for the deep bronze tones, bright yellow for the light ones, black for the eyes.
       case $1$2 in
-        380 | 381) t_n=32 ;; 38w) t_n=30 ;; 38?) t_n=92 ;; 480 | 481) t_n=42 ;; 48w) t_n=40 ;; *) t_n=102 ;;
+        380 | 381) t_n=33 ;; 38w) t_n=30 ;; 38?) t_n=93 ;; 480 | 481) t_n=43 ;; 48w) t_n=40 ;; *) t_n=103 ;;
       esac
       ;;
   esac
@@ -1197,7 +1192,7 @@ t_run() {
     "$@" >&"$T_FD" 2>&1 </dev/null
     return
   fi
-  T_LOG=$(mktemp "${T_LOGS:-${TMPDIR:-/tmp}}/dougbot-log.XXXXXX" 2>/dev/null) || T_LOG=/dev/null
+  T_LOG=$(mktemp "${T_LOGS:-${TMPDIR:-/tmp}}/talos-log.XXXXXX" 2>/dev/null) || T_LOG=/dev/null
   t_spin "$$" "$t_label" &
   t_sp=$!
   trap 't_unspin; t_say "$C_FAIL$M_FAIL$C_OFF" "" "${T_WORD_CANCELED:-Canceled}"; t_end; exit 130' INT TERM HUP

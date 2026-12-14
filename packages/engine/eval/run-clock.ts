@@ -15,9 +15,9 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { eq, schema } from "@dougbot/db";
-import { createModelProviders, type ModelResult } from "@dougbot/providers";
-import { MODEL_CATALOG } from "@dougbot/providers/catalog";
+import { eq, schema } from "/db";
+import { createModelProviders, type ModelResult } from "/providers";
+import { MODEL_CATALOG } from "/providers/catalog";
 import { createJobHandlers, drainOutbox, postPersonMessage } from "../src";
 import { turnsWorld } from "./turns";
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { grantScopes, type ToolSource } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { grantScopes, type ToolSource } from "@talos/engine";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 const WHY = "The reporter confirmed it works now: closing the ticket ends the follow-up.";

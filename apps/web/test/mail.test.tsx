@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type MailAccount, type RoutineInput } from "@dougbot/client";
-import { defaultPolicy } from "@dougbot/client/lib/mail";
+import { ApiError, type MailAccount, type RoutineInput } from "@talos/client";
+import { defaultPolicy } from "@talos/client/lib/mail";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { setNavigateAway } from "@/lib/navigate";
 import { openConnected, pick, service } from "./catalog";
@@ -737,7 +737,7 @@ describe("Rotinas: quando chegar um email", () => {
     };
     await renderApp(`/org/${ORG_ID}/routines`, { api });
     await settle(8);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     await click(within(dialog).getByRole("radio", { name: "Email" }));
@@ -774,7 +774,7 @@ describe("Rotinas: quando chegar um email", () => {
     };
     await renderApp(`/org/${ORG_ID}/routines`, { api });
     await settle(8);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     await click(within(dialog).getByRole("radio", { name: "Email" }));
@@ -801,7 +801,7 @@ describe("Rotinas: quando chegar um email", () => {
     const none = mailApi([{ address: "ana@example.com" }]);
     await renderApp(`/org/${ORG_ID}/routines`, { api: none.api });
     await settle(8);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const again = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     await click(within(again).getByRole("radio", { name: "Email" }));
@@ -873,7 +873,7 @@ describe("Rotinas: quando chegar um email no MillionSend (ADR 0130)", () => {
     };
     await renderApp(`/org/${ORG_ID}/routines`, { api });
     await settle(8);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     await click(within(dialog).getByRole("radio", { name: "Email no MillionSend" }));
@@ -913,7 +913,7 @@ describe("Rotinas: quando chegar um email no MillionSend (ADR 0130)", () => {
     ];
     await renderApp(`/org/${ORG_ID}/routines`, { api });
     await settle(8);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     await click(within(dialog).getByRole("radio", { name: "Email no MillionSend" }));
@@ -930,7 +930,7 @@ describe("Rotinas: quando chegar um email no MillionSend (ADR 0130)", () => {
     const { api } = mailApi([]);
     await renderApp(`/org/${ORG_ID}/routines`, { api });
     await settle(8);
-    await click(screen().getByRole("button", { name: "Nova tarefa que se repete" }));
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
     const dialog = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await settle(4);
     expect(within(dialog).queryByRole("radio", { name: "Email no MillionSend" })).toBeNull();

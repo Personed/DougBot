@@ -12,7 +12,7 @@
  * - the listed tools carry the source's description and dictionary, so agents read the business's own words.
  */
 
-import { and, type Database, type Executor, eq, isNull, schema } from "@dougbot/db";
+import { and, type Database, type Executor, eq, isNull, schema } from "@talos/db";
 import { z } from "zod";
 import { recordAudit } from "./audit";
 import { caches } from "./cache";

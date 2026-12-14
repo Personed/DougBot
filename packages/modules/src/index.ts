@@ -1,8 +1,8 @@
-import type { Adapters } from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import type { ModelProvider } from "@dougbot/providers";
 import type { OpenAPIHono } from "@hono/zod-openapi";
+import type { Adapters } from "@talos/adapters";
+import type { Config } from "@talos/config";
+import type { Database } from "@talos/db";
+import type { ModelProvider } from "@talos/providers";
 
 export {
   ACCENT_MIN_CONTRAST,
@@ -23,7 +23,7 @@ export {
 } from "./clients";
 
 /**
- * Which build of DougBot is running.
+ * Which build of TALOS is running.
  * - `selfhost`: the open-source server, started by `apps/server/src/main.ts`.
  * - `cloud`: our hosted service: this same server, with Cloud-only behavior
  *   switched on by environment variables (ADR 0002 §5).
@@ -58,9 +58,9 @@ export interface AdapterOverrides extends Partial<Adapters> {
  * private may run in this process (ADR 0002 §5, ADR 0180).
  *
  * Rule enforced by `bun run check:boundaries`: nothing under `apps/` or
- * `packages/` may import `@dougbot/cloud` or `@dougbot/ee`.
+ * `packages/` may import `@talos/cloud` or `@talos/ee`.
  */
-export interface DougBotModule {
+export interface TALOSModule {
   /** Stable identifier, e.g. `cloud-billing`. Shown in logs and `/api/health`. */
   name: string;
   /**
@@ -81,7 +81,7 @@ export interface DougBotModule {
 
 /** Applies each module's overrides over the defaults, in order. */
 export async function resolveAdapters(
-  modules: DougBotModule[],
+  modules: TALOSModule[],
   ctx: Omit<ModuleContext, "adapters">,
   defaults: Adapters,
   defaultProviders: Record<string, ModelProvider>,

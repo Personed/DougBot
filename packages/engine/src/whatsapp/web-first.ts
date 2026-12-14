@@ -1,4 +1,4 @@
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { appPageLink } from "../message-links";
 import type { ToolContext } from "../tools/types";
 

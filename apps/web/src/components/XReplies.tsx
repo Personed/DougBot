@@ -1,7 +1,7 @@
-import type { Agent } from "@dougbot/client";
-import { useSetXReplies, useXReplies } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Chip, Dialog, DialogBody, DialogFooter, Icon } from "@dougbot/ui";
+import type { Agent } from "@talos/client";
+import { useSetXReplies, useXReplies } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Chip, Dialog, DialogBody, DialogFooter, Icon } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,15 +13,15 @@ import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";
 
 /**
- * Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the catalog's "Respostas no X", its two steps
- * (add DougBot to Chrome, add the X agent) and the connected row. The person replies to a post on X with @dougbotapp; the
+ * Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the catalog's "Respostas no X", its two steps
+ * (add TALOS to Chrome, add the X agent) and the connected row. The person replies to a post on X with @talosapp; the
  * extension sends the post to the X agent, whose answer waits in Chrome's side panel. Nothing goes up on X from here.
  */
 
-/** DougBot's account on X, until the server says which (`X_REPLY_HANDLES`, docs/adr/doug-0148-x-replies.md). */
-export const X_HANDLE = "dougbotapp";
+/** TALOS's account on X, until the server says which (`X_REPLY_HANDLES`, docs/adr/doug-0148-x-replies.md). */
+export const X_HANDLE = "talosapp";
 
-/** DougBot's extension on the Chrome Web Store (docs/adr/doug-0078-browser-extension.md, addendum 2026-12-04). */
+/** TALOS's extension on the Chrome Web Store (docs/adr/doug-0078-browser-extension.md, addendum 2026-12-04). */
 export const CHROME_EXTENSION_URL = "https://chromewebstore.google.com/detail/faacnnilogpdgohkdemnppmmbfjnfkgf";
 
 const X_MARK = { iconUrl: "/connectors/x.svg", brandColor: null };
@@ -30,7 +30,7 @@ export function XRepliesIcon({ size = "md" }: { size?: "md" | "lg" }) {
   return <ConnectorIcon def={X_MARK} label="X" size={size} />;
 }
 
-/** DougBot's mark, a dotted line, X's: what the two steps join. */
+/** TALOS's mark, a dotted line, X's: what the two steps join. */
 function Joined({ step }: { step: 0 | 1 }) {
   const { t } = useTranslation();
   return (

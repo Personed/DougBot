@@ -311,3 +311,9 @@ export function searchHitText(
   if (typeof hit.meta?.bodyCode === "string") return previewBody(t, hit.snippet, hit.meta, hit.mediaKind);
   return hitText(t, { snippet: hit.snippet, mediaKind: mediaKindOf(hit.mediaKind) ?? undefined });
 }
+
+/** A pending request already reads as part of a conversation. Lead with what it will do. */
+export function approvalPreviewLine(preview: string, genericLabel: string) {
+  const prefix = `${genericLabel}: `;
+  return preview.toLocaleLowerCase().startsWith(prefix.toLocaleLowerCase()) ? preview.slice(prefix.length) : preview;
+}

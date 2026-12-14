@@ -1,4 +1,4 @@
-import { isRichColor, RICH_MAX_LEVEL, type RichAlign, type RichDoc, type RichList } from "@dougbot/live/rich";
+import { isRichColor, RICH_MAX_LEVEL, type RichAlign, type RichDoc, type RichList } from "@talos/live/rich";
 import * as Y from "yjs";
 import type { RichFormat, RichMarkKey } from "./commands";
 

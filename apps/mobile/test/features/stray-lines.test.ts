@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { LiveRun } from "@dougbot/client";
+import type { LiveRun } from "@talos/client";
 import { draftMessageOf } from "../../src/features/chat/logic";
 
 const BLOCK = "::block[01a2429e-2db1-7442-9689-0e0fce13ae73]";

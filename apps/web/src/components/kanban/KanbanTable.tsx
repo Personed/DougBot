@@ -1,5 +1,5 @@
-import { formatFieldValue, isCardStale, type KanbanBoard, type KanbanCard, useUpdateKanbanCard } from "@dougbot/client";
-import { Button, Chip, Icon, Select } from "@dougbot/ui";
+import { formatFieldValue, isCardStale, type KanbanBoard, type KanbanCard, useUpdateKanbanCard } from "@talos/client";
+import { Button, Chip, Icon, Select } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { dueWords, KanbanFaces, KanbanLabelChip, useKanbanFailed } from "./parts";

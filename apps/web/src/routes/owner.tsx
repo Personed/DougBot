@@ -1,4 +1,4 @@
-import { meQuery } from "@dougbot/client/boot";
+import { meQuery } from "@talos/client/boot";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { takeFragmentParam } from "@/lib/fragment";

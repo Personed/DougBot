@@ -1,6 +1,6 @@
-import type { Agent, Approval, Member } from "@dougbot/client";
-import { useCancelApproval, useDecideApproval, useDecideApprovals } from "@dougbot/client";
-import { useApprovalDraftsState } from "@dougbot/client/lib/approval-draft";
+import type { Agent, Approval, Member } from "@talos/client";
+import { useCancelApproval, useDecideApproval, useDecideApprovals } from "@talos/client";
+import { useApprovalDraftsState } from "@talos/client/lib/approval-draft";
 import {
   type ApprovalAction,
   aheadPhase,
@@ -8,16 +8,16 @@ import {
   approvalRisk,
   approvalTraits,
   approveAlwaysOffered,
-} from "@dougbot/client/lib/approval-kind";
+} from "@talos/client/lib/approval-kind";
 import {
   alwaysRoutineName,
   approveAlwaysHint,
   approveAlwaysLabel,
   decisionOutcome,
-} from "@dougbot/client/lib/approval-words";
-import { nextLabel, whenAt } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { Button, cx, Icon, Tip } from "@dougbot/ui";
+} from "@talos/client/lib/approval-words";
+import { nextLabel, whenAt } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { Button, cx, Icon, Tip } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useContext } from "react";
@@ -36,7 +36,7 @@ export {
   approvalReadsOnly,
   approvalTitle,
   approvalValues,
-} from "@dougbot/client/lib/approval-words";
+} from "@talos/client/lib/approval-words";
 export { type ApprovalAction, approvalAction, approvalRisk, approvalTraits };
 
 /** "Aprovado por você · agora" / "Recusado por João · ontem 18:02" / "Expirou · ontem". */

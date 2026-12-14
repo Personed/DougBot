@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { mentionsEveryone } from "@dougbot/i18n/everyone";
+import { and, eq, schema } from "@talos/db";
+import { mentionsEveryone } from "@talos/i18n/everyone";
 import {
   addChannelMember,
   answersForEveryone,

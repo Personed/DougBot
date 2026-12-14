@@ -3,7 +3,7 @@
   <string name="doug_talk_dictate">Dicteren</string>
   <string name="doug_talk_talk_long">Praat met je agent</string>
   <string name="doug_talk_dictate_long">Dicteer aan je agent</string>
-  <string name="doug_talk_icon_label">DougBot Praten</string>
+  <string name="doug_talk_icon_label">TALOS Praten</string>
   <string name="doug_talk_widget_about">Praat met of dicteer aan je agent met één tik.</string>
   <string name="doug_talk_unlock">Ontgrendel om te praten</string>
 </resources>

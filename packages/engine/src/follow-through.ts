@@ -1,4 +1,4 @@
-import type { PubSub } from "@dougbot/adapters";
+import type { PubSub } from "@talos/adapters";
 import {
   and,
   type Database,
@@ -12,7 +12,7 @@ import {
   rowsOf,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { announceAgentStatus } from "./agent-status";
 import { agentsOnlyIn } from "./agent-work";
 import { managesAgent, managesAgentSql, REACH_COLUMNS } from "./audience";
@@ -64,6 +64,8 @@ export type FollowUpState = "pending" | "done" | "canceled";
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 /** An ISO 8601 time that says its offset ("Z", "-03:00"). */
 const WITH_OFFSET = /(?:z|[+-]\d{2}:?\d{2})$/i;
+
+const sqlTrue = (v: unknown) => v === true || v === 1 || v === "t";
 
 // ── After a decision ─────────────────────────────────────────────────────────
 
@@ -676,7 +678,7 @@ export async function pendingReturns(
         canCancel: mayCancelReturn(
           { personId: refs.personId ?? null, ownerUserId: r.owner_user_id },
           viewerId,
-          r.manages === true,
+          sqlTrue(r.manages),
         ),
       };
     })

@@ -1,4 +1,4 @@
-import { light } from "@dougbot/tokens";
+import { light } from "@talos/tokens";
 import { androidGlassBarTint, barTint } from "../ui/glass-look";
 import type { Scheme } from "../ui/palette";
 
@@ -23,7 +23,7 @@ export function needsHeaderBlur(os: string, version: string | number): boolean {
   return Number.isFinite(major) && major < 26;
 }
 
-export { contrastRatio } from "@dougbot/ui/sky/math";
+export { contrastRatio } from "@talos/ui/sky/math";
 
 /**
  * The unread badge of the tab bar: a classic red with white text in both themes. iOS always draws badge

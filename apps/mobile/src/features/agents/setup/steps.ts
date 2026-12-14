@@ -1,4 +1,4 @@
-import type { AgentAudience, AgentSetupStep } from "@dougbot/client";
+import type { AgentAudience, AgentSetupStep } from "@talos/client";
 
 /**
  * A new agent's checklist steps as the person sees them (ADR 0159): alone in a personal workspace (`solo`), "Who talks

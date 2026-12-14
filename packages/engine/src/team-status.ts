@@ -1,4 +1,4 @@
-import { and, type Database, eq, inArray, isNull, rowsOf, schema, sql } from "@dougbot/db";
+import { and, type Database, eq, inArray, isNull, rowsOf, schema, sql } from "@talos/db";
 import { lineInEnglish, loadAgentStatuses } from "./agent-status";
 import { readerOfRun } from "./agents-dm-reads";
 import { listApprovals } from "./approvals";
@@ -10,7 +10,7 @@ import { oneLine } from "./mail/text";
 import { appPageLink } from "./message-links";
 import { getMembership } from "./organizations";
 import { personBehindCall } from "./requester";
-import { isRightHand, isRightHandId, readsAlone, rightHandReader } from "./right-hand";
+import { isRightHandId, readsAlone, rightHandReader } from "./right-hand";
 import { loadTeam } from "./team";
 import { incidentReader } from "./team-incident-reader";
 import type { ToolDefinition, ToolSource } from "./tools/types";

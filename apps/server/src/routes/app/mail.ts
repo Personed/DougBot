@@ -1,24 +1,23 @@
-import { connectorOAuthApps } from "@dougbot/config";
+import { createRoute, z } from "@hono/zod-openapi";
+import { connectorOAuthApps } from "@talos/config";
+import { desktopMailRedirect } from "@talos/engine/connectors/oauth-return";
+import { ValidationError } from "@talos/engine/errors";
 import {
   completeComposioConnect,
   createImapAccount,
-  desktopMailRedirect,
-  getAgentMail,
   listMailAccounts,
   listMailFolders,
   type MailDeps,
   mailProviders,
   migrateComposioGmailToGoogle,
-  requirePermission,
   revokeMailAccount,
-  setAgentMail,
   startComposioConnect,
   startGoogleMailConnect,
   suggestMailAddresses,
   updateMailAccount,
-  ValidationError,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/mail/accounts";
+import { getAgentMail, setAgentMail } from "@talos/engine/mail/policies";
+import { requirePermission } from "@talos/engine/organizations";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";
 import type { Logger } from "../../logger";
@@ -306,7 +305,7 @@ export function mailRoutes(deps: AppDeps, log: Logger) {
       tags,
       summary: "Where Composio sends the person back (browser navigation, no session needed)",
       description:
-        "Reads the connected account, then redirects to the connectors screen with `mail=connected` or `mail=failed`, and `account=<id>`. Started in the desktop app (`from=desktop`): to the app's link instead (`dougbot://desktop/connectors/oauth?org=…&state=mail&code=connected|failed`), which opens the connectors screen in its window.",
+        "Reads the connected account, then redirects to the connectors screen with `mail=connected` or `mail=failed`, and `account=<id>`. Started in the desktop app (`from=desktop`): to the app's link instead (`talos://desktop/connectors/oauth?org=…&state=mail&code=connected|failed`), which opens the connectors screen in its window.",
       request: { query: z.object({ account: z.uuid(), from: z.enum(["desktop"]).optional() }) },
       responses: {
         302: { description: "Back to the web app, or to the desktop app" },

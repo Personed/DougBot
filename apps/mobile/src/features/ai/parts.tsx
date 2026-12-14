@@ -1,10 +1,10 @@
-import type { OrgSummary } from "@dougbot/client";
-import { useComputerSetup } from "@dougbot/client";
-import { computerEdition } from "@dougbot/client/lib/computer";
-import type { keyRefusal } from "@dougbot/client/lib/errors";
-import { planHoldOf, planHoldPhoneLine } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { type CodingPlan, planReplies } from "@dougbot/client/lib/plans";
+import type { OrgSummary } from "@talos/client";
+import { useComputerSetup } from "@talos/client";
+import { computerEdition } from "@talos/client/lib/computer";
+import type { keyRefusal } from "@talos/client/lib/errors";
+import { planHoldOf, planHoldPhoneLine } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { type CodingPlan, planReplies } from "@talos/client/lib/plans";
 import * as Clipboard from "expo-clipboard";
 import { openBrowserAsync } from "expo-web-browser";
 import type { TFunction } from "i18next";

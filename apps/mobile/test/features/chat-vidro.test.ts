@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ConversationSession } from "@dougbot/client";
-import type { ToolItem, ToolLine } from "@dougbot/client/lib/work";
+import type { ConversationSession } from "@talos/client";
+import type { ToolItem, ToolLine } from "@talos/client/lib/work";
 import { bubbleGlass } from "../../src/features/chat/bubble-glass";
 import { liveVoiceReady } from "../../src/features/chat/live-voice";
 import {
@@ -205,10 +205,10 @@ describe("the steps sheet's timeline", () => {
 });
 
 describe("the conversation's glass", () => {
-  test("mine is neutral in dark and pale green in light, flat; a bubble's rim is a border", () => {
+  test("mine is bronze-washed in dark and light, flat; a bubble's rim is a border", () => {
     // One solid surface each (docs/adr/doug-0070-native-chrome.md, §5): mine a step lighter than theirs in dark.
     expect(bubbleGlass("dark", true).base).not.toBe(bubbleGlass("dark", false).base);
-    expect(bubbleGlass("light", true).look.solid).toBe("#E6F5CB");
+    expect(bubbleGlass("light", true).look.solid).toBe("#F8E7C9");
     for (const scheme of ["dark", "light"] as const)
       for (const mine of [true, false]) {
         const g = bubbleGlass(scheme, mine);
@@ -231,7 +231,7 @@ describe("the conversation's glass", () => {
     const mine = bubbleGlass("dark", true);
     const theirs = bubbleGlass("dark", false);
     expect(contrast(mine.base, "#0A0A0A")).toBeGreaterThan(contrast(theirs.base, "#0A0A0A"));
-    expect(contrast("#F2F3EF", under(mine.base))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#FAFAFA", under(mine.base))).toBeGreaterThanOrEqual(4.5);
     expect(contrast(mine.stamp ?? "", under(mine.base))).toBeGreaterThanOrEqual(4.5);
     // The light theme keeps its pale green and the theme's own muted time.
     expect(bubbleGlass("light", true).base).toBe("#E6F5CB");

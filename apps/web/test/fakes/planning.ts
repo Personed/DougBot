@@ -37,8 +37,8 @@ import type {
   ScheduleParse,
   WebhookProvider,
   WebhookSetup,
-} from "@dougbot/client";
-import { nextOccurrences } from "@dougbot/ui";
+} from "@talos/client";
+import { nextOccurrences } from "@talos/ui";
 import { fromApiRule } from "@/lib/recurrence";
 import { clone, type MockContext, MockNotFoundError, minutesAgo, mockId, perOrg } from "./context";
 

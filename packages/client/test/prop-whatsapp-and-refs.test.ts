@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
-import { isStrayDirective, parseAnswerDirective, withoutStrayDirectives } from "@dougbot/ui/answer/cards";
+import { resources } from "@talos/i18n";
+import { isStrayDirective, parseAnswerDirective, withoutStrayDirectives } from "@talos/ui/answer/cards";
 import i18next, { type TFunction } from "i18next";
 import {
   type Arb,

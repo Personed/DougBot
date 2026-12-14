@@ -14,12 +14,12 @@ test("identifies critical selectors across login, home, channel, and global root
   expect(isCriticalSelector("[data-text-size=lg] body")).toBe(false);
 });
 
-test("keeps Inter Variable @font-face subsets in critical without splitting, defers secondary fonts and grain, and deduplicates @keyframes", () => {
+test("keeps Geist Variable @font-face subsets in critical without splitting, defers secondary fonts and grain, and deduplicates @keyframes", () => {
   const sampleCss = [
     "@layer base;",
-    "@font-face{font-family:Inter Variable;src:url(/assets/inter-latin.woff2) format('woff2');unicode-range:U+??,U+2000;}",
-    "@font-face{font-family:Inter Variable;src:url(/assets/inter-cyrillic.woff2) format('woff2');unicode-range:U+400-45F;}",
-    "@font-face{font-family:Manrope Variable;src:url(/assets/manrope-latin.woff2) format('woff2');unicode-range:U+??;}",
+    "@font-face{font-family:Geist Variable;src:url(/assets/geist-latin.woff2) format('woff2');unicode-range:U+??,U+2000;}",
+    "@font-face{font-family:Geist Variable;src:url(/assets/geist-cyrillic.woff2) format('woff2');unicode-range:U+400-45F;}",
+    "@font-face{font-family:Space Grotesk Variable;src:url(/assets/space-grotesk-latin.woff2) format('woff2');unicode-range:U+??;}",
     "@font-face{font-family:JetBrains Mono Variable;src:url(/assets/jb-latin.woff2) format('woff2');unicode-range:U+??;}",
     '@layer base{:root,[data-theme=dark]{--vd-grain:url("/assets/grain.png");--bg:#000}.rare-widget{color:red}.ac-btn{padding:8px}}',
     "@keyframes boot-pulse{0%{opacity:.5}100%{opacity:1}}",
@@ -36,19 +36,19 @@ test("keeps Inter Variable @font-face subsets in critical without splitting, def
   expect(critical).toContain(".ac-btn{padding:8px}");
   expect(critical).toContain("@keyframes boot-pulse");
   expect(critical).toContain(".boot{animation:boot-pulse 1s infinite}");
-  expect(critical).toContain("inter-latin.woff2");
-  expect(critical).toContain("inter-cyrillic.woff2");
+  expect(critical).toContain("geist-latin.woff2");
+  expect(critical).toContain("geist-cyrillic.woff2");
 
-  expect(critical).not.toContain("manrope-latin.woff2");
+  expect(critical).not.toContain("space-grotesk-latin.woff2");
   expect(critical).not.toContain("jb-latin.woff2");
   expect(critical).not.toContain("grain.png");
   expect(critical).not.toContain(".rare-widget");
   expect(critical).not.toContain("unused-spin");
   expect(critical).not.toContain(".unused-page");
 
-  expect(deferred).not.toContain("inter-latin.woff2");
-  expect(deferred).not.toContain("inter-cyrillic.woff2");
-  expect(deferred).toContain("manrope-latin.woff2");
+  expect(deferred).not.toContain("geist-latin.woff2");
+  expect(deferred).not.toContain("geist-cyrillic.woff2");
+  expect(deferred).toContain("space-grotesk-latin.woff2");
   expect(deferred).toContain("jb-latin.woff2");
   expect(deferred).not.toContain("@keyframes boot-pulse");
   expect(deferred).toContain('@media (min-width:769px){:root,[data-theme=dark]{--vd-grain:url("/assets/grain.png")}}');
@@ -144,7 +144,7 @@ test("splitCss rewrites removed initial CSS references in JS chunks and ROUTE_FI
 
 test("splitCss keeps @font-face in app-critical without emitting competing font preloads", () => {
   const emitted: Array<{ fileName: string; source: string }> = [];
-  const bigCss = `@font-face{font-family:Inter Variable;src:url(/assets/inter-latin-wght-normal-XYZ.woff2) format("woff2")}.auth{display:grid}.unused{${"color:blue;".repeat(4000)}}`;
+  const bigCss = `@font-face{font-family:Geist Variable;src:url(/assets/geist-latin-wght-normal-XYZ.woff2) format("woff2")}.auth{display:grid}.unused{${"color:blue;".repeat(4000)}}`;
   const bundle: Record<string, unknown> = {
     "index.html": {
       type: "asset",
@@ -178,7 +178,7 @@ test("splitCss keeps @font-face in app-critical without emitting competing font 
 
   const crit = emitted.find((e) => e.fileName.includes("app-critical-"));
   expect(crit).toBeDefined();
-  expect(crit!.source).toContain("inter-latin-wght-normal-XYZ.woff2");
+  expect(crit!.source).toContain("geist-latin-wght-normal-XYZ.woff2");
   const outHtml = (bundle["index.html"] as { source: string }).source;
   const critTag = `<link rel="stylesheet" crossorigin href="/${crit!.fileName}" fetchpriority="high">`;
   expect(outHtml).toContain(critTag);

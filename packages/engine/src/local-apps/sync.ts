@@ -1,19 +1,19 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, desc, eq, inArray, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, desc, eq, inArray, schema } from "@talos/db";
 import type { ArtifactContent, ArtifactDeps } from "../artifacts";
 import { publishListChanged } from "../events";
 import { LOCAL_APP_HTML_MAX_BYTES, LOCAL_APP_VERSIONS, validateUses } from "./types";
 
 const { localApps, localAppVersions } = schema;
 
-const USES_COMMENT_RE = /<!--\s*dougbot-uses:(\[[\s\S]*?\])\s*-->/i;
-const USES_META_RE = /<meta\s+name=["']dougbot-uses["']\s+content=(["'])(.*?)\1/i;
+const USES_COMMENT_RE = /<!--\s*talos-uses:(\[[\s\S]*?\])\s*-->/i;
+const USES_META_RE = /<meta\s+name=["']talos-uses["']\s+content=(["'])(.*?)\1/i;
 
 function utf8Bytes(text: string): number {
   return new TextEncoder().encode(text).byteLength;
 }
 
-/** Parses optional declared `uses` embedded in raw HTML (via comment or `<meta name="dougbot-uses">`). */
+/** Parses optional declared `uses` embedded in raw HTML (via comment or `<meta name="talos-uses">`). */
 export function parseUsesFromHtml(html: string): string[] {
   const comment = USES_COMMENT_RE.exec(html);
   if (comment?.[1]) {

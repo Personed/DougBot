@@ -1,12 +1,12 @@
-import { type CliMcpEngineId, type CliMcpWriteView, type MachineMcpsView, useSyncMachineMcp } from "@dougbot/client";
+import { type CliMcpEngineId, type CliMcpWriteView, type MachineMcpsView, useSyncMachineMcp } from "@talos/client";
 import {
   CLI_MCP_ENGINE_NAMES,
   CLI_MCP_FILES,
   CLI_MCP_LOGOS,
   divergencesOf,
   workspaceToggleMix,
-} from "@dougbot/client/lib/cli-mcps";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client/lib/cli-mcps";
+import { errorText } from "@talos/client/lib/errors";
 import {
   Alert,
   Button,
@@ -18,7 +18,7 @@ import {
   FormStack,
   ProviderLogo,
   Select,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -9,7 +9,7 @@ import { openConnected, service } from "./catalog";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
-/** Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md): the catalog's entry, its two steps, its row. */
+/** Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md): the catalog's entry, its two steps, its row. */
 
 afterEach(() => cleanup());
 
@@ -28,13 +28,13 @@ describe("Respostas no X", () => {
     // The service: how it works in three steps, through the extension, and its button.
     const detail = service("Respostas no X");
     expect(detail.textContent).toContain("Como funciona");
-    expect(detail.textContent).toContain("“@dougbotapp resume isso”");
-    expect(detail.textContent).toContain("Nada do DougBot aparece no X.");
-    expect(detail.textContent).toContain("Pela extensão do DougBot no Chrome");
+    expect(detail.textContent).toContain("“@talosapp resume isso”");
+    expect(detail.textContent).toContain("Nada do TALOS aparece no X.");
+    expect(detail.textContent).toContain("Pela extensão do TALOS no Chrome");
     await click(within(detail).getByRole("button", { name: "Conectar Respostas no X" }));
 
     // Step 1: the Chrome extension, from the store.
-    const one = screen().getByRole("dialog", { name: "Adicione o DougBot ao Chrome" });
+    const one = screen().getByRole("dialog", { name: "Adicione o TALOS ao Chrome" });
     expect(one.querySelectorAll(".xr-steps li")).toHaveLength(3);
     const opened: string[] = [];
     const before = window.open;
@@ -60,14 +60,14 @@ describe("Respostas no X", () => {
     const state = seedState({ connections: [] });
     state.xReplies = {
       agent: { id: "agent-x", name: "X", handle: "x-agent" },
-      handles: ["dougbotapp"],
+      handles: ["talosapp"],
       canSetUp: true,
     };
     await renderApp(`/org/${ORG_ID}/settings/connectors`, { api: createFakeApi(state) });
     await settle(8);
     await openConnected();
     const row = [...document.querySelectorAll(".connected-row")].find((r) => r.textContent?.includes("Respostas no X"));
-    expect(row?.textContent).toContain("X responde às respostas com @dougbotapp");
+    expect(row?.textContent).toContain("X responde às respostas com @talosapp");
     await click(within(row as HTMLElement).getByRole("button", { name: "Desconectar Respostas no X" }));
     const manage = screen().getByRole("dialog", { name: "Respostas no X" });
     await click(within(manage).getByRole("button", { name: "Desligar" }));

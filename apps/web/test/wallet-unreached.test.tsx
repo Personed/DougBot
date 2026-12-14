@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ptBR } from "@dougbot/i18n";
+import { ptBR } from "@talos/i18n";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 /**
- * `/wallet` on a server that never reached DougBot's wallet relay answered "page not found" (a self-hosted test of 5
+ * `/wallet` on a server that never reached TALOS's wallet relay answered "page not found" (a self-hosted test of 5
  * December 2026). It says what is true, asks again, and nothing else offers credits meanwhile.
  */
 afterEach(() => cleanup());

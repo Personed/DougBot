@@ -1,4 +1,5 @@
-import { and, type Database, eq, isNotNull, schema } from "@dougbot/db";
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { and, type Database, eq, isNotNull, schema } from "@talos/db";
 import {
   boundedObject,
   cutBytes,
@@ -9,8 +10,7 @@ import {
   type McpAppInfo,
   uiResourceUri,
   utf8Bytes,
-} from "@dougbot/ui/mcp-apps";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+} from "@talos/ui/mcp-apps";
 import { z } from "zod";
 import { type ArtifactDeps, createMcpAppArtifact } from "../artifacts";
 import { cutText, pgSafeText } from "../format";

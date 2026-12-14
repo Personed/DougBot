@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
+import { resources } from "@talos/i18n";
 import i18next, { type TFunction } from "i18next";
 import type { Approval } from "../src/index";
 import { digestCounts, digestGroups, digestRows, workApproval } from "../src/lib/approval-card";

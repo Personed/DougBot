@@ -1,4 +1,4 @@
-import { THEME_IDS, type ThemeId, themeOf } from "@dougbot/live/slides";
+import { THEME_IDS, type ThemeId, themeOf } from "@talos/live/slides";
 import type { TFunction } from "i18next";
 import { Alert, StyleSheet, View } from "react-native";
 import { type IconName, useTheme } from "@/ui";

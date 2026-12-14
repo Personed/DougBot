@@ -5,8 +5,8 @@ import type {
   LineWidgetSpec,
   ListWidgetSpec,
   TextWidgetSpec,
-} from "@dougbot/client";
-import { widgetCardStatus } from "@dougbot/client";
+} from "@talos/client";
+import { widgetCardStatus } from "@talos/client";
 import { LinearGradient } from "expo-linear-gradient";
 import { createContext, type ReactNode, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +38,7 @@ import type { WidgetCardData } from "./WidgetView";
 
 /**
  * A widget on a board as the iPhone's own widgets (ADR 0135): a colored tile (its color from its id, `tileHue`: never
- * an alert), the title small on top, the data in big Manrope numbers with a mini chart (bars, a goal's ring, a trend),
+ * an alert), the title small on top, the data in big Space Grotesk numbers with a mini chart (bars, a goal's ring, a trend),
  * and under it when it last updated ("atualizado há 5 min"), or that it is updating, waiting or didn't update. Every
  * kind has its shape in each size: S is half a row, M the whole row, L the whole row twice as tall. A tap opens the
  * widget's own screen (its data in full, where it comes from, its routine).
@@ -634,7 +634,7 @@ function Waiting({ text, still }: { text: string; still: boolean }) {
   );
 }
 
-const manrope = (size: number, track = -0.03): TextStyle => ({
+const displayType = (size: number, track = -0.03): TextStyle => ({
   fontFamily: DB_FONTES.titulo800,
   fontWeight: "800",
   fontSize: size,
@@ -662,25 +662,25 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   center: { alignItems: "center", justifyContent: "center" },
   mRow: { flex: 1, flexDirection: "row", alignItems: "flex-start", gap: 12, marginTop: 6 },
-  big: { ...manrope(46), lineHeight: 48 },
-  big2: { ...manrope(40), lineHeight: 44, marginTop: 10 },
-  huge: { ...manrope(60), lineHeight: 64, marginTop: 12 },
+  big: { ...displayType(46), lineHeight: 48 },
+  big2: { ...displayType(40), lineHeight: 44, marginTop: 10 },
+  huge: { ...displayType(60), lineHeight: 64, marginTop: 12 },
   change: { fontFamily: DB_FONTES.texto600, fontWeight: "600", fontSize: 13, lineHeight: 17, color: SOFT },
-  mid: { ...manrope(20, -0.02), lineHeight: 24, marginTop: "auto" },
+  mid: { ...displayType(20, -0.02), lineHeight: 24, marginTop: "auto" },
   sm: { fontFamily: DB_FONTES.texto500, fontWeight: "500", fontSize: 12, lineHeight: 15, color: SOFT },
   trendFoot: { marginTop: "auto", paddingTop: 6, gap: 4 },
   ends: { flexDirection: "row", justifyContent: "space-between" },
   axis: { fontFamily: DB_FONTES.texto500, fontWeight: "500", fontSize: 9.5, lineHeight: 12, color: SOFT },
   endLabel: { textAlign: "left" },
   ringBoxS: { marginTop: 6, marginBottom: 2 },
-  ringS: manrope(15, -0.02),
-  ringM: manrope(19, -0.02),
-  ringL: manrope(30, -0.02),
+  ringS: displayType(15, -0.02),
+  ringM: displayType(19, -0.02),
+  ringL: displayType(30, -0.02),
   goalM: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 4 },
   goalL: { gap: 14, marginTop: 12 },
   goalWords: { gap: 2 },
-  goalLineM: { ...manrope(24, -0.02), lineHeight: 28 },
-  goalLineL: { ...manrope(30, -0.02), lineHeight: 34 },
+  goalLineM: { ...displayType(24, -0.02), lineHeight: 28 },
+  goalLineL: { ...displayType(30, -0.02), lineHeight: 34 },
   columns: { flexDirection: "row", alignItems: "flex-end" },
   column: { alignItems: "center", justifyContent: "flex-end", height: "100%" },
   labels: { flexDirection: "row", flexGrow: 1, flexShrink: 1, minWidth: 0 },

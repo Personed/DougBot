@@ -1,5 +1,5 @@
-import { useNotificationCount, usePortalToSchedule } from "@dougbot/client";
-import { can } from "@dougbot/client/lib/permissions";
+import { useNotificationCount, usePortalToSchedule } from "@talos/client";
+import { can } from "@talos/client/lib/permissions";
 import { useEffect } from "react";
 import { useOrg } from "./org-context";
 import { countToSchedule } from "./phone-places";

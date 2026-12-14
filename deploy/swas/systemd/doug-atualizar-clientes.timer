@@ -1,5 +1,5 @@
 [Unit]
-Description=DougBot SWAS: atualiza os clientes toda madrugada
+Description=TALOS SWAS: atualiza os clientes toda madrugada
 
 [Timer]
 # 04:30 no horário da máquina, depois da atualização da instância principal; o atraso aleatório evita pico de disco.

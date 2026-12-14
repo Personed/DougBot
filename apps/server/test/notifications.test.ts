@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { grantScopes, notify, type ToolSource } from "@dougbot/engine";
+import { schema } from "@talos/db";
+import { grantScopes, notify, type ToolSource } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

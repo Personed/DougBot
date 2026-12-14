@@ -1,4 +1,4 @@
-import { ACCOUNTS_PROTOCOL, type MailAdapters, type PubSub, type RateLimiter } from "@dougbot/adapters";
+import { ACCOUNTS_PROTOCOL, type MailAdapters, type PubSub, type RateLimiter } from "@talos/adapters";
 import {
   and,
   asc,
@@ -14,8 +14,9 @@ import {
   ne,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { enqueueAccountContact } from "./account-contacts";
+import { removeOrganizationWorkspaces } from "./agent-workspaces";
 import { recordAudit } from "./audit";
 import { actingFor, allowAuditPurge } from "./audit-chain";
 import { orgMessageCount } from "./billing-link";
@@ -503,6 +504,7 @@ export interface PurgeDeps {
     info(message: string, data?: Record<string, unknown>): void;
     warn(message: string, data?: Record<string, unknown>): void;
   };
+  agentWorkspacesDir?: string;
 }
 
 /**
@@ -592,6 +594,7 @@ export async function purgeWorkspace(deps: PurgeDeps, orgId: string, options: { 
   for (const install of gone.installs) forgetInstallationTokens(install.id);
   caches.standing.delete(`${orgId}:`);
   caches.membership.deletePrefix(`${orgId}:`);
+  await removeOrganizationWorkspaces(deps.agentWorkspacesDir, orgId, deps.log);
   // On a server without the operator API, the only trace it leaves.
   deps.log?.info("workspace deleted", { orgId, requestedBy: gone.requestedBy, via: gone.via });
   return true;

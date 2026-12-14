@@ -2,10 +2,13 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  type AuthServerMetadata,
   CONNECTOR_BRANDS,
   type ConnectorDeps,
   catalogConnector,
+  cimdClientId,
   completeOAuth,
+  connectCustomServer,
   connectorListing,
   createApiKeyConnection,
   MCP_PRESETS,
@@ -15,6 +18,7 @@ import {
   revokeAtProvider,
   startOAuth,
 } from "../src";
+import { connectorsForUrl } from "../src/connectors/sites";
 import { type Fixture, setup } from "./fixtures";
 
 let f: Fixture;
@@ -30,8 +34,117 @@ describe("one-click MCP connectors", () => {
     // HubSpot has no server that registers us: it is a service through Composio (ADR 0107).
     expect(mcpPreset("hubspot")?.serverUrl).toBe("https://backend.composio.dev/api/v3.1/toolkits/hubspot");
     expect(mcpPreset("linear")?.serverUrl).toBe("https://mcp.linear.app/mcp");
+    expect(mcpPreset("composio-for-you")).toMatchObject({
+      label: "Composio for You",
+      category: "automation",
+      serverUrl: "https://connect.composio.dev/mcp",
+    });
+    expect(presetForServer("https://connect.composio.dev/mcp/")?.id).toBe("composio-for-you");
+    expect(catalogConnector("composio")?.id).toBe("composio-for-you");
+    expect(mcpPreset("vertra")).toMatchObject({
+      label: "Vertra Cloud",
+      category: "dev",
+      serverUrl: "https://mcp.vertracloud.app/mcp",
+      aliases: ["vertra cloud", "vertracloud"],
+    });
+    expect(presetForServer("https://mcp.vertracloud.app/mcp/")?.id).toBe("vertra");
+    expect(catalogConnector("vertracloud")?.id).toBe("vertra");
+    expect(connectorsForUrl("https://vertracloud.app")).toEqual(["vertra"]);
+    expect(connectorsForUrl("https://console.vertracloud.app")).toEqual(["vertra"]);
     expect(presetForServer("https://mcp.linear.app/mcp/")?.id).toBe("linear");
     expect(presetForServer("https://example.com/mcp")).toBeNull();
+  });
+
+  test("Devin is the official first-class server, takes a key and OAuth, and protects metered session work", () => {
+    expect(mcpPreset("devin")).toMatchObject({
+      category: "dev",
+      label: "Devin",
+      serverUrl: "https://mcp.devin.ai/mcp",
+      costlyTools: [
+        "devin_session_create",
+        "devin_session_interact",
+        "devin_schedule_manage",
+        "devin_automation_manage",
+        "devin_review_manage",
+        "devin_code_scan_manage",
+      ],
+    });
+    expect(catalogConnector("coding agent")?.id).toBe("devin");
+    const entry = connectorListing({ oauthApps: {} }).find((e) => e.id === "devin");
+    expect(entry).toMatchObject({
+      kind: "remote_mcp",
+      auth: ["oauth", "api_key"],
+      available: true,
+      soon: false,
+      iconUrl: "/connectors/devin.svg",
+      brandColor: null,
+    });
+  });
+
+  test("Devin's issuer is first-class for CIMD; other issuers still need MCP_CIMD_ISSUERS and https redirects", () => {
+    const before = process.env.MCP_CIMD_ISSUERS;
+    try {
+      delete process.env.MCP_CIMD_ISSUERS;
+      const meta = {
+        issuer: "https://api.devin.ai",
+        authorization_endpoint: "https://app.devin.ai/oauth/authorize",
+        token_endpoint: "https://api.devin.ai/oauth/token",
+        client_id_metadata_document_supported: true,
+      } as AuthServerMetadata;
+      const callback = "https://chat.example.com/api/app/connectors/oauth/callback";
+      expect(cimdClientId("https://api.devin.ai", meta, callback)).toBe(
+        "https://chat.example.com/oauth/client-metadata.json",
+      );
+      expect(cimdClientId("https://api.devin.ai/", meta, callback)).toBe(
+        "https://chat.example.com/oauth/client-metadata.json",
+      );
+      expect(cimdClientId("https://api.devin.ai", meta, "http://localhost:3000/callback")).toBeNull();
+      expect(cimdClientId("https://auth.example.com", meta, callback)).toBeNull();
+    } finally {
+      if (before === undefined) delete process.env.MCP_CIMD_ISSUERS;
+      else process.env.MCP_CIMD_ISSUERS = before;
+    }
+  });
+
+  test("Devin's OAuth sign-in uses our metadata document as the client, with its resource and scope", async () => {
+    const authMeta = {
+      issuer: "https://api.devin.ai",
+      authorization_endpoint: "https://app.devin.ai/oauth/authorize",
+      token_endpoint: "https://api.devin.ai/oauth/token",
+      client_id_metadata_document_supported: true,
+      code_challenge_methods_supported: ["S256"],
+      scopes_supported: ["devin"],
+    };
+    const http = (async (url: string | URL, init: RequestInit = {}) => {
+      const address = String(url);
+      if (address === "https://mcp.devin.ai/mcp" && init.method === "POST") {
+        return new Response("", { status: 401, headers: { "www-authenticate": 'Bearer realm="OAuth"' } });
+      }
+      if (address === "https://mcp.devin.ai/.well-known/oauth-protected-resource/mcp") {
+        return Response.json({
+          resource: "https://mcp.devin.ai/mcp",
+          authorization_servers: ["https://api.devin.ai"],
+          scopes_supported: ["devin"],
+        });
+      }
+      if (address === "https://api.devin.ai/.well-known/oauth-authorization-server") return Response.json(authMeta);
+      return new Response("not found", { status: 404 });
+    }) as unknown as typeof fetch;
+    f = await setup();
+    const deps = {
+      db: f.db,
+      keyWrappers: [f.keyWrapper],
+      publicUrl: "https://chat.example.com",
+      http,
+      resolveHost: async () => ["93.184.216.34"],
+    };
+    const started = await connectCustomServer(deps, f.owner.id, f.org.id, { serverUrl: "https://mcp.devin.ai/mcp" });
+    if (started.status !== "oauth") throw new Error(`expected oauth, got ${started.status}`);
+    const authorize = new URL(started.authorizeUrl);
+    expect(authorize.origin).toBe("https://app.devin.ai");
+    expect(authorize.searchParams.get("client_id")).toBe("https://chat.example.com/oauth/client-metadata.json");
+    expect(authorize.searchParams.get("resource")).toBe("https://mcp.devin.ai/mcp");
+    expect(authorize.searchParams.get("scope")).toBe("devin");
   });
 
   test("an agent asks for a kind of service and gets the preset that answers to it, accents or not", () => {

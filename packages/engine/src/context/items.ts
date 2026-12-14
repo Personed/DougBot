@@ -13,8 +13,8 @@ import {
   or,
   schema,
   sql,
-} from "@dougbot/db";
-import { setsCredential } from "@dougbot/ui/names";
+} from "@talos/db";
+import { setsCredential } from "@talos/ui/names";
 import { getAgent } from "../agents";
 import { agentIdsSeen, isPlaybook, readsPlaybook, seesAgentDetails } from "../audience";
 import { caches, rulesPresenceKey } from "../cache";

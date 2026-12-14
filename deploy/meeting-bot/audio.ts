@@ -254,8 +254,8 @@ export class SpeakerAudioCapturer {
 }
 
 /** Starts a dedicated PulseAudio daemon with `module-suspend-on-idle` disabled and a null-sink. */
-export async function ensurePulseNullSink(sinkName = "dougbot_meeting"): Promise<string | null> {
-  const pulseDir = join(tmpdir(), "dougbot-pulse");
+export async function ensurePulseNullSink(sinkName = "talos_meeting"): Promise<string | null> {
+  const pulseDir = join(tmpdir(), "talos-pulse");
   try {
     const check = Bun.spawn(["which", "pulseaudio"], { stdout: "ignore", stderr: "ignore" });
     if ((await check.exited) !== 0) return null;

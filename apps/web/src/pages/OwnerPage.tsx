@@ -1,6 +1,6 @@
-import { authErrorText } from "@dougbot/client/lib/errors";
-import { isEmail, nameIsPassword, passwordState } from "@dougbot/client/lib/text";
-import { Button, Icon, Input, Locked } from "@dougbot/ui";
+import { authErrorText } from "@talos/client/lib/errors";
+import { isEmail, nameIsPassword, passwordState } from "@talos/client/lib/text";
+import { Button, Icon, Input, Locked } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useRef, useState } from "react";
@@ -64,7 +64,7 @@ export function OwnerPage({ claim }: { claim: string | null }) {
     <AuthShell>
       <form className="auth__form" onSubmit={submit} noValidate>
         <header className="auth__ask" ref={header} data-burst>
-          <AgentAvatar name="DougBot" size="lg" state={pending ? "writing" : undefined} />
+          <AgentAvatar name="TALOS" size="lg" state={pending ? "writing" : undefined} />
           <div className="auth__bubble" key={problem ?? "form"} aria-live="polite">
             <h1 className="auth__title">{title}</h1>
             <p className="auth__lead">{lead}</p>

@@ -1,4 +1,4 @@
-import { useAnswerChoices, useArtifact, useChoices } from "@dougbot/client";
+import { useAnswerChoices, useArtifact, useChoices } from "@talos/client";
 import {
   answeredFirst,
   type ChoiceDraft,
@@ -9,9 +9,9 @@ import {
   moveStep,
   otherChoice,
   pickChoice,
-} from "@dougbot/client/lib/choices";
-import { MAX_MESSAGE_LENGTH, tooLongRefusal } from "@dougbot/client/lib/message-length";
-import { Button, codeAndBold, overLimit, Spinner, Textarea } from "@dougbot/ui";
+} from "@talos/client/lib/choices";
+import { MAX_MESSAGE_LENGTH, tooLongRefusal } from "@talos/client/lib/message-length";
+import { Button, codeAndBold, overLimit, Spinner, Textarea } from "@talos/ui";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

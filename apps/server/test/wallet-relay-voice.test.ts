@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { testConfig } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
+import { testConfig } from "@talos/config";
+import { eq, schema } from "@talos/db";
 import {
   bunDialSocket,
   createDougWallet,
@@ -13,13 +13,13 @@ import {
   type RelayVoiceDeps,
   relayWalletKey,
   startLiveSession,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import {
   HOUSE_VOICE_MODEL,
   LIVE_VOICE_MODEL,
   LIVE_VOICE_NANO_USD_PER_SECOND,
   liveVoiceCost,
-} from "@dougbot/providers/live-voice";
+} from "@talos/providers/live-voice";
 import { type Fixture, setup } from "../../../packages/engine/test/fixtures";
 import type { WalletRelayServiceDeps } from "../src/routes/wallet-relay/kit";
 import {
@@ -29,7 +29,7 @@ import {
 } from "../src/routes/wallet-relay/voice";
 import { createWalletRelayPair, RELAY_URL, type WalletRelayPair } from "./wallet-relay-harness";
 
-// The voices through DougBot's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3), end to end: an installation's
+// The voices through TALOS's wallet relay (docs/adr/doug-0135-doug-wallet.md §8.2, §8.3), end to end: an installation's
 // live voice opens its sessions at the relay over real sockets, the relay meters and charges them, and the installation
 // records what the relay charged.
 
@@ -234,7 +234,7 @@ describe("the house voice through the relay", () => {
     });
     const { id, secret } = (await other.json()) as { id: string; secret: string };
     const read = await w.relay.app.request(`/voice/sessions/${session.id}`, {
-      headers: { authorization: `Bearer ${id}.${secret}`, "x-dougbot-org": fx.org.id },
+      headers: { authorization: `Bearer ${id}.${secret}`, "x-talos-org": fx.org.id },
     });
     expect(read.status).toBe(404);
   }, 60_000);

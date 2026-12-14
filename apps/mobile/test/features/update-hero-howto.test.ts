@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { ServerUpdate, ServerUpdateNotice } from "@dougbot/client";
-import { howToAlert } from "@dougbot/client/lib/server-outdated";
-import { type en, ptBR } from "@dougbot/i18n";
+import type { ServerUpdate, ServerUpdateNotice } from "@talos/client";
+import { howToAlert } from "@talos/client/lib/server-outdated";
+import { type en, ptBR } from "@talos/i18n";
 import { resolveUpdateHero } from "../../src/features/chats/update-hero";
 
 // The server is behind and the daily check hasn't said so yet (`GET /me` without `updateAvailable`), with no updater
@@ -36,16 +36,16 @@ describe("Atualizar with no updater and no daily notice yet", () => {
     expect(how.message).toContain("\n\ndocker compose pull && docker compose up -d\n\n");
     expect(how.message).toContain(ptBR.serverOutdated.kept);
     expect(how.message).not.toContain("`");
-    expect(how.guideUrl).toBe("https://dougbot.app/docs/install-on-a-server#upgrades");
+    expect(how.guideUrl).toBe("https://talos.app/docs/install-on-a-server#upgrades");
   });
 
   test("the server's own answer wins: a held version gets the command that takes the pin out", () => {
-    const command = "sed -i.bak '/^DOUGBOT_IMAGE=/d' .env && docker compose pull && docker compose up -d";
+    const command = "sed -i.bak '/^TALOS_IMAGE=/d' .env && docker compose pull && docker compose up -d";
     const how = press({
       serverUpdate: behind({ howTo: { command, guideUrl: "https://example.org/guide", pinned: true } }),
     });
     expect(how.message).toContain(command);
-    expect(how.message).toContain("DOUGBOT_IMAGE");
+    expect(how.message).toContain("TALOS_IMAGE");
     expect(how.guideUrl).toBe("https://example.org/guide");
   });
 });

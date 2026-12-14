@@ -1,4 +1,4 @@
-import { and, asc, type Executor, eq, inArray, type SQL, schema, sql } from "@dougbot/db";
+import { and, asc, type Executor, eq, inArray, type SQL, schema, sql } from "@talos/db";
 import { ValidationError } from "./errors";
 import { queueEndSql } from "./task-queue";
 

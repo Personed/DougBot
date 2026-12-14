@@ -1,3 +1,4 @@
+import { createRoute, z } from "@hono/zod-openapi";
 import {
   ApprovalPortalError,
   createFfmpegVideoCopies,
@@ -8,75 +9,77 @@ import {
   PORTAL_STATUSES,
   PORTAL_TYPES,
   type PortalCard,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 import {
-  AFTER_APPROVE,
   approveForClient,
-  can,
-  cancelPortalTask,
-  cardReviews,
-  fileRefOf,
-  getMembership,
+  PORTAL_COLUMNS,
+  PORTAL_SEND_FILES,
+  PORTAL_WHEN,
+  personPortalReader,
+  portalAuthorOf,
+  portalBoard,
+  portalOverview,
+  portalToSchedule,
+  sendForApproval,
+  TEAM_APPROVAL_NOTE,
+} from "@talos/engine/approval-portal";
+import {
   getPortalClient,
   listPortalClients,
   makeClientLink,
   makePortalBoard,
   memberPortalPicture,
-  myPortalWork,
-  NotFoundError,
   PORTAL_BOARD_MODES,
-  PORTAL_COLUMNS,
   PORTAL_MADE_AS,
-  PORTAL_SEND_FILES,
-  PORTAL_WHEN,
-  personPortalReader,
-  portalAgentWork,
-  portalAuthorOf,
   portalBelongsTo,
-  portalBoard,
-  portalCardThread,
-  portalClientLogoFile,
   portalClientNaming,
-  portalClientSettingsOf,
-  portalHere,
-  portalItemThumbnail,
-  portalLogoPath,
-  portalNoticeActorOf,
-  portalNoticeSettingsOf,
-  portalOverview,
-  portalPipeline,
-  portalPlan,
   portalPostPictures,
-  portalQueueOf,
-  portalTaskRefs,
-  portalToSchedule,
-  realDay,
-  recordAudit,
   removePortalClient,
-  removePortalClientLogo,
-  requireChangePermission,
-  requirePermission,
   revokeClientLink,
-  safeDeleteCard,
-  sendForApproval,
-  setAfterApprove,
   setPortalClientHidden,
-  setPortalClientLogo,
   setPortalClientMode,
   setPortalClientName,
+  upsertPortalClient,
+} from "@talos/engine/approval-portal-clients";
+import {
+  portalNoticeActorOf,
+  portalNoticeSettingsOf,
   setPortalNoticeNumber,
+} from "@talos/engine/approval-portal-notice-settings";
+import { myPortalWork, portalPipeline, portalPlan } from "@talos/engine/approval-portal-plan";
+import { withoutFinance } from "@talos/engine/approval-portal-private";
+import { cardReviews } from "@talos/engine/approval-portal-reviews";
+import {
+  cancelPortalTask,
+  portalHere,
+  portalTaskRefs,
   startPortalAgent,
   syncPortalTaskForItem,
   syncPortalTasks,
-  TEAM_APPROVAL_NOTE,
-  teamNoteFile,
-  teamPostHistory,
+} from "@talos/engine/approval-portal-tasks";
+import { fileRefOf } from "@talos/engine/artifacts";
+import { recordAudit } from "@talos/engine/audit";
+import {
+  portalClientLogoFile,
+  portalLogoPath,
+  removePortalClientLogo,
+  setPortalClientLogo,
+} from "@talos/engine/avatars";
+import { AFTER_APPROVE, portalClientSettingsOf, setAfterApprove } from "@talos/engine/design-delivery";
+import { NotFoundError } from "@talos/engine/errors";
+import {
+  can,
+  getMembership,
+  requireChangePermission,
+  requirePermission,
   USER_LOCALES,
-  upsertPortalClient,
-  verifyDonePortalJob,
-  withoutFinance,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/organizations";
+import { portalAgentWork } from "@talos/engine/portal-agent-work";
+import { safeDeleteCard } from "@talos/engine/portal-card-backup";
+import { teamNoteFile, teamPostHistory } from "@talos/engine/portal-client-page";
+import { realDay } from "@talos/engine/portal-list-weeks";
+import { portalItemThumbnail } from "@talos/engine/portal-thumbnails";
+import { portalQueueOf } from "@talos/engine/task-queue";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";
 import { imageFile } from "../../http/image-file";

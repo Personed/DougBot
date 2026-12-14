@@ -8,7 +8,7 @@ import {
   type SpeechEngine,
   StorageError,
   speechEnginesFor,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 import {
   and,
   type Database,
@@ -24,10 +24,10 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
-import type { LiveMode } from "@dougbot/live/protocol";
-import { type BlockSpec, BlockSpecError, blockSpecText, dryRunBlock, parseBlockSpec } from "@dougbot/ui/blocks/spec";
-import type { McpAppInfo } from "@dougbot/ui/mcp-apps";
+} from "@talos/db";
+import type { LiveMode } from "@talos/live/protocol";
+import { type BlockSpec, BlockSpecError, blockSpecText, dryRunBlock, parseBlockSpec } from "@talos/ui/blocks/spec";
+import type { McpAppInfo } from "@talos/ui/mcp-apps";
 import * as Y from "yjs";
 import { type AgentsDmReads, agentsDmReads, readerOfRun } from "./agents-dm-reads";
 import { recordAudit } from "./audit";
@@ -96,6 +96,10 @@ import {
   fileSharedSql,
   taskReaderSql,
 } from "./task-access";
+
+function sqlRawTrue(value: unknown) {
+  return value === true || value === 1 || value === "t";
+}
 
 const { artifacts, artifactVersions, channels, channelMembers, driveFolders } = schema;
 
@@ -496,8 +500,8 @@ function encode(content: TextContent): { body: Uint8Array; contentType: string }
   switch (content.kind) {
     case "html": {
       const html =
-        content.uses?.length && !/dougbot-uses/i.test(content.html)
-          ? `<!-- dougbot-uses:${JSON.stringify(content.uses)} -->\n${content.html}`
+        content.uses?.length && !/talos-uses/i.test(content.html)
+          ? `<!-- talos-uses:${JSON.stringify(content.uses)} -->\n${content.html}`
           : content.html;
       return text(html, "text/html; charset=utf-8");
     }
@@ -890,7 +894,7 @@ async function memberReadsTeamAttachment(
     await db.execute(sql`select exists (select 1 from organization_members rm
       where rm.org_id = ${orgId}::uuid and rm.user_id = ${userId}) as yes`),
   );
-  if (member?.yes !== true && member?.yes !== "t") return false;
+  if (!sqlRawTrue(member?.yes)) return false;
   return onTeamWork(db, orgId, artifactId, channelId);
 }
 
@@ -923,7 +927,7 @@ async function sharedByRole(db: Database, userId: string, orgId: string, roleIds
       or exists (select 1 from organization_member_roles sr where sr.org_id = ${orgId}::uuid and sr.user_id = ${userId}
         and sr.role_id = any(${`{${roleIds.join(",")}}`}::uuid[]))) as yes`),
   );
-  return row?.yes === true || row?.yes === "t";
+  return sqlRawTrue(row?.yes);
 }
 
 /** Of these files, the ones whose sharing shows them to this person (`fileSharedSql`), deleted ones included. */
@@ -956,14 +960,9 @@ async function readsWhereItLives(db: Database, userId: string, orgId: string, ch
     .leftJoin(channelMembers, and(eq(channelMembers.channelId, channels.id), eq(channelMembers.userId, userId)))
     .where(and(eq(channels.id, channelId), eq(channels.orgId, orgId)));
   if (!row) return false;
-  if (row.kind === "task") return row.taskReader === true || String(row.taskReader) === "t";
-  if (row.kind === "file") return row.fileReader === true || String(row.fileReader) === "t";
-  return (
-    row.memberId !== null ||
-    (row.visibility === "public" && row.kind === "channel") ||
-    row.admin === true ||
-    String(row.admin) === "t"
-  );
+  if (row.kind === "task") return sqlRawTrue(row.taskReader);
+  if (row.kind === "file") return sqlRawTrue(row.fileReader);
+  return row.memberId !== null || (row.visibility === "public" && row.kind === "channel") || sqlRawTrue(row.admin);
 }
 
 /**
@@ -2287,7 +2286,7 @@ export type ArtifactSort = "recent" | "name" | "kind";
 /** The longest page a list returns. */
 export const ARTIFACT_PAGE_MAX = 200;
 
-/** The order of `sort: "kind"`, as the apps list the kinds (mirror of `ARTIFACT_KINDS` in `@dougbot/client`). */
+/** The order of `sort: "kind"`, as the apps list the kinds (mirror of `ARTIFACT_KINDS` in `@talos/client`). */
 const KIND_ORDER = ["document", "spreadsheet", "slides", "canvas", "table", "diff", "diagram", "html", "file"];
 
 /** The files the actor can see that pass `filters` (all but the kinds), as SQL, and what an agent's DM reads. */

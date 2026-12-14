@@ -1,6 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, isNull, notInArray, schema, sql } from "@dougbot/db";
-import { WIDGET_HISTORY_KEPT } from "@dougbot/ui/widgets/spec";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, isNull, notInArray, schema, sql } from "@talos/db";
+import { WIDGET_HISTORY_KEPT } from "@talos/ui/widgets/spec";
 import { notifyWidgetFailed, resolveWidgetNotices } from "../notification-producers";
 import { getMembership } from "../organizations";
 import type { RoutineRunEndStatus } from "../routine-ledger";

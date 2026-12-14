@@ -1,4 +1,4 @@
-import { and, desc, type Executor, eq, inArray, isNull, or, schema, sql } from "@dougbot/db";
+import { and, desc, type Executor, eq, inArray, isNull, or, schema, sql } from "@talos/db";
 import { type AuthorityRun, fedByRoutine, type RunAuthority, runAuthority, transcriptKeys } from "./authority";
 import { caches, cachesEnabled } from "./cache";
 import { inSessionSql, sessionWindowAt } from "./conversation-sessions";
@@ -166,7 +166,7 @@ const PERSON_WORDS_LIMIT = 200;
 
 /**
  * What people wrote in a conversation (its thread and the channel's top level), newest first, joined: an address,
- * handle or credential found here was written by a person, not read from outside. Only what they typed in DougBot's
+ * handle or credential found here was written by a person, not read from outside. Only what they typed in TALOS's
  * own apps counts (`ownTyped`, ADR 0250): a message posted with a token, sent through an AI app (ADR 0119), relayed
  * from WhatsApp or the Approval Portal, or bridged in is left out.
  */

@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { type StickerMood, WAVE_SECONDS } from "../agent/stickers";
-import type { AgenteParaBot } from "../brand/dougbot-time";
+import type { AgenteParaBot } from "../brand/talos-time";
 import { cx } from "../cx";
 import { Icon, type IconName } from "../icons/Icon";
 import type { MeterSegment } from "../plan-state";
@@ -150,7 +150,7 @@ export interface EmptyStateProps {
   size?: "page" | "panel" | "inline";
   /** The agent standing over the words, in its light: a place's own agent's look, or `true` for the default one. */
   agent?: AgentAppearance | true;
-  /** Who that agent is, for its DougBot (`brand/dougbot-time.ts`); left out, the Doug. */
+  /** Who that agent is, for its TALOS (`brand/talos-time.ts`); left out, the Doug. */
   who?: AgenteParaBot;
   /** What the agent does. A wave plays once and holds, the other moods loop. */
   mood?: StickerMood;

@@ -15,8 +15,8 @@ import {
   isAppsCommand,
   type OsPermission,
   type RunnerTerminalInfo,
-} from "@dougbot/adapters/machine-protocol";
-import type { ControlAppUse } from "@dougbot/adapters/runner-control";
+} from "@talos/adapters/machine-protocol";
+import type { ControlAppUse } from "@talos/adapters/runner-control";
 import { RunnerError } from "./errors";
 import { spawn } from "./spawn";
 
@@ -28,14 +28,14 @@ import { spawn } from "./spawn";
  *
  * - Only `APPS_COMMANDS`, only the flags in `FLAGS`: never `--headed` (real input), coordinates, `--force`, a window
  *   by id, `--activate`, sessions, the clipboard.
- * - DougBot (and agentes.chat) is never read or acted on (an agent must never click its own approval): an app named so
- *   is refused, and so is the person's web browser, where DougBot runs signed in as them (agents browse in their own
- *   browser). A snapshot of either is dropped, and so is one whose window shows DougBot or agentes.chat.
+ * - TALOS (and agentes.chat) is never read or acted on (an agent must never click its own approval): an app named so
+ *   is refused, and so is the person's web browser, where TALOS runs signed in as them (agents browse in their own
+ *   browser). A snapshot of either is dropped, and so is one whose window shows TALOS or agentes.chat.
  * - A ref acts only when this agent's own snapshot of an allowed app gave it.
  * - Text to type goes on the CLI's stdin, never in its arguments. Nothing it prints is logged.
  * - Each agent has a state root of its own (its snapshots), under the runner's home.
  * - Binary: the desktop app's sidecar next to the runner (signed with the app, so macOS credits Accessibility to
- *   DougBot), else the pinned release archive in `<runner home>/bin/`, checked against its SHA-256 first.
+ *   TALOS), else the pinned release archive in `<runner home>/bin/`, checked against its SHA-256 first.
  */
 
 /** Flags a command may carry, and what follows each: a value, a ref of the agent's, or nothing. */
@@ -94,8 +94,8 @@ const TAKES_TEXT: ReadonlySet<AppsCommand> = new Set(["type", "set-value"]);
 /** Commands that only read: they don't mark the agent as using the app. */
 const READS: ReadonlySet<AppsCommand> = new Set(["list-apps", "list-windows", "snapshot", "find", "get", "is"]);
 
-/** DougBot itself (and agentes.chat), by display name, bundle id (`app.dougbot.desktop`) or executable. */
-const OURS = /dougbot|agentes/i;
+/** TALOS itself (and agentes.chat), by display name, bundle id (`app.talos.desktop`) or executable. */
+const OURS = /talos|agentes/i;
 /**
  * The person's web browsers, by the names `list-apps` and `launch` take (macOS, Windows, Linux) and bundle ids. Our web
  * app runs in them signed in as the person, and its tab titles don't name us ("#general · Acme"), so a window title
@@ -104,7 +104,7 @@ const OURS = /dougbot|agentes/i;
 const BROWSERS =
   /chrome|chromium|safari|firefox|microsoft edge|msedge|edgemac|\bbrave\b|\bopera\b|vivaldi|\barc\b|thebrowser|\borion\b|zen browser|app\.zen|duckduckgo|yandex|tor browser|waterfox|librewolf|floorp|thorium|sidekick|sigmaos|epiphany|falkon|midori|konqueror|\bcomet\b|chatgpt atlas|iexplore|internet explorer/i;
 /** A window showing our web app where its title still names us (the default tab title, a page's own). */
-const OUR_WINDOW = /dougbot|agentes\.chat/i;
+const OUR_WINDOW = /talos|agentes\.chat/i;
 const REF = /^@([a-z0-9]{1,40}):e\d{1,6}$/;
 const ACT_TIMEOUT_MS = 60_000;
 /** `launch` waits up to 30 s for the app on its own. */
@@ -165,7 +165,7 @@ export interface AppControlOptions {
   log: (line: string) => void;
   /** Each agent works as its own OS user here: the person's session isn't theirs to drive. */
   systemMode?: boolean;
-  /** The DougBot app runs this runner: a missing OS permission becomes a wait the app asks the person for. */
+  /** The TALOS app runs this runner: a missing OS permission becomes a wait the app asks the person for. */
   needs?: (permission: OsPermission, trigger: string, agentId: string) => void;
   /** Whether Accessibility is already granted (prevents an unnecessary wait if something else returned PERM_DENIED). */
   accessibility?: () => Promise<boolean | null>;
@@ -332,7 +332,7 @@ export class AppControl {
   }
 
   private allowedApp(name: string): string {
-    if (OURS.test(name)) throw new RunnerError("not_allowed", "DougBot itself is never used by agents");
+    if (OURS.test(name)) throw new RunnerError("not_allowed", "TALOS itself is never used by agents");
     if (BROWSERS.test(name)) {
       throw new RunnerError(
         "not_allowed",
@@ -357,7 +357,7 @@ export class AppControl {
     return app;
   }
 
-  /** A snapshot of an allowed app: its refs may act. One of DougBot (or a window showing it) never leaves. */
+  /** A snapshot of an allowed app: its refs may act. One of TALOS (or a window showing it) never leaves. */
   private keepSnapshot(s: AgentState, reply: Extract<AppsRunReply, { ok: true }>, asked?: string): AppsRunReply {
     const data = isRecord(reply.data) ? reply.data : {};
     const app = typeof data.app === "string" ? data.app : asked;
@@ -366,7 +366,7 @@ export class AppControl {
         ok: false,
         error: {
           code: "NOT_ALLOWED",
-          message: "That window is DougBot itself, which agents never use",
+          message: "That window is TALOS itself, which agents never use",
           retry: "safe",
         },
       };
@@ -529,7 +529,7 @@ export class AppControl {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
-/** Keeps DougBot (and any window showing it) out of `list-apps` and `list-windows` replies too. */
+/** Keeps TALOS (and any window showing it) out of `list-apps` and `list-windows` replies too. */
 function filterOwnEntries(
   reply: Extract<AppsRunReply, { ok: true }>,
   command: "list-apps" | "list-windows",

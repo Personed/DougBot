@@ -1,6 +1,6 @@
-import type { EndedTask, ManagedTask } from "@dougbot/client";
-import { endedState, endedText, linePlace, taskState, taskTitle } from "@dougbot/client/lib/task-manager";
-import { formatDuration } from "@dougbot/client/lib/work";
+import type { EndedTask, ManagedTask } from "@talos/client";
+import { endedState, endedText, linePlace, taskState, taskTitle } from "@talos/client/lib/task-manager";
+import { formatDuration } from "@talos/client/lib/work";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";

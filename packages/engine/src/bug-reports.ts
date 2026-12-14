@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { PubSub } from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, gt, inArray, isNotNull, isNull, like, lt, or, schema } from "@dougbot/db";
+import type { PubSub } from "@talos/adapters";
+import { and, asc, type Database, desc, eq, gt, inArray, isNotNull, isNull, like, lt, or, schema } from "@talos/db";
 import { caches } from "./cache";
 import { currentSessionTitle } from "./conversation-sessions";
 import { openDm, personAgentDmKey } from "./dms";
@@ -131,7 +131,7 @@ export async function openBugReport(
  * The repository the desk's agent fixes, and whose pull requests the page lists. Read without a key while it is
  * public; a private one answers only with `BUG_REPORTS_GITHUB_TOKEN`, else every pull request reads `unknown`.
  */
-export const BUG_REPORTS_REPO = "DougBotAPP/dougbot";
+export const BUG_REPORTS_REPO = "TALOSAPP/talos";
 
 /**
  * A pull request the agent opened for the person, as the page lists it (docs/adr/doug-0064-report-a-bug.md, addendum
@@ -168,7 +168,7 @@ async function gitHubJson<T>(
     const res = await fetcher(`https://api.github.com/repos/${BUG_REPORTS_REPO}${path}`, {
       headers: {
         accept: "application/vnd.github+json",
-        "user-agent": "dougbot-bug-reports",
+        "user-agent": "talos-bug-reports",
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
       signal: AbortSignal.timeout(8000),
@@ -363,7 +363,7 @@ export async function enterBugDesk(
   return "joined";
 }
 
-/** DougBot's Android build while Google Play doesn't list it (the APK the apps' download pages offer). */
+/** TALOS's Android build while Google Play doesn't list it (the APK the apps' download pages offer). */
 export const ANDROID_APK_URL = "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk";
 
 let apkSeen: { at: number; value: string | null } | null = null;

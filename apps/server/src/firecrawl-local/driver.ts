@@ -3,7 +3,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { createServer } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { exeName, findSidecar, type SidecarSources } from "@dougbot/adapters";
+import { exeName, findSidecar, type SidecarSources } from "/adapters";
 import { findChromeExecutable } from "../chrome-path";
 
 /**
@@ -12,8 +12,8 @@ import { findChromeExecutable } from "../chrome-path";
  * when it crashes, and never outlives this process.
  */
 
-/** A folder in the system's temporary one as its home: the image's root filesystem is read-only. */
-export const firecrawlHome = (tmp: string = os.tmpdir()) => path.join(tmp, "dougbot-firecrawl-local");
+/** A folder `/tmp` gives it as its home: the image's root filesystem is read-only. */
+const HOME = "/tmp/talos-firecrawl-local";
 /** How long it may take to answer `/health` after it starts, and how often it is asked. */
 const START_MS = 10_000;
 const HEALTH_EVERY_MS = 100;

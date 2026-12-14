@@ -1,5 +1,4 @@
-import { NEXT_ACCOUNT_KINDS, type StandInEffort, standInEfforts } from "@dougbot/providers/plans";
-import { planState } from "@dougbot/ui/plan-state";
+import { NEXT_ACCOUNT_KINDS, type StandInEffort, standInEfforts } from "@talos/providers/plans";
 import type { TFunction } from "i18next";
 import type {
   Agent,

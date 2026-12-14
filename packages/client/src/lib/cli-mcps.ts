@@ -37,7 +37,7 @@ export const CLI_MCP_FILES: Readonly<Record<CliMcpEngineId, { user: string; proj
   opencode: { user: "~/.config/opencode/opencode.json", project: "opencode.json" },
 };
 
-/** A server's name, a variable's and a header's, as the computer accepts them (mirror of `@dougbot/adapters`). */
+/** A server's name, a variable's and a header's, as the computer accepts them (mirror of `@talos/adapters`). */
 const NAME = /^[A-Za-z0-9_.-]{1,64}$/;
 const VAR = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const HEADER = /^[A-Za-z0-9-]{1,64}$/;

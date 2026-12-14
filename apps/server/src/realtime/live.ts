@@ -5,23 +5,17 @@ import {
   type PubSub,
   type RateLimiter,
   type Unsubscribe,
-} from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import { and, type Database, eq, inArray, schema } from "@dougbot/db";
-import {
-  type ArtifactDeps,
-  closesWorkspace,
-  ForbiddenError,
-  getMembership,
-  type LiveDocs,
-  type LiveSession,
-  liveFileAccess,
-  NotFoundError,
-  type OrgEvent,
-  readRefusal,
-} from "@dougbot/engine";
-import { LIVE_LIMITS } from "@dougbot/live";
-import { isLivePing, LIVE_CLOSE, LIVE_PONG, LIVE_PONG_UNSAVED, type LiveMode } from "@dougbot/live/protocol";
+} from "@talos/adapters";
+import type { Config } from "@talos/config";
+import { and, type Database, eq, inArray, schema } from "@talos/db";
+import { type ArtifactDeps, liveFileAccess } from "@talos/engine/artifacts";
+import { ForbiddenError, NotFoundError } from "@talos/engine/errors";
+import type { OrgEvent } from "@talos/engine/events";
+import type { LiveDocs, LiveSession } from "@talos/engine/live/docs";
+import { getMembership } from "@talos/engine/organizations";
+import { closesWorkspace, readRefusal } from "@talos/engine/standing";
+import { LIVE_LIMITS } from "@talos/live";
+import { isLivePing, LIVE_CLOSE, LIVE_PONG, LIVE_PONG_UNSAVED, type LiveMode } from "@talos/live/protocol";
 import type { Auth } from "../auth";
 import type { Logger } from "../logger";
 import { allowedOrigins } from "../routes/app/context";

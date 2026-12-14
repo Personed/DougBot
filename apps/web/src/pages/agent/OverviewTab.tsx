@@ -1,9 +1,9 @@
-import { useAgentDetail, useChannels, useProposals, useRuns } from "@dougbot/client";
-import { whenAt } from "@dougbot/client/lib/format";
-import { pendingOnAgent, proposalTitle } from "@dougbot/client/lib/proposals";
-import { excerpt } from "@dougbot/client/lib/text";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, Card, Icon } from "@dougbot/ui";
+import { useAgentDetail, useChannels, useProposals, useRuns } from "@talos/client";
+import { whenAt } from "@talos/client/lib/format";
+import { pendingOnAgent, proposalTitle } from "@talos/client/lib/proposals";
+import { excerpt } from "@talos/client/lib/text";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, Card, Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentSetupCard } from "@/components/AgentSetup";

@@ -1,5 +1,5 @@
-import { notifyOncePerFrame } from "@dougbot/client";
-import { LiveQueryClient } from "@dougbot/client/lib/live-query-client";
+import { notifyOncePerFrame } from "@talos/client";
+import { LiveQueryClient } from "@talos/client/lib/live-query-client";
 import { focusManager, notifyManager } from "@tanstack/react-query";
 import { AppState, type AppStateStatus } from "react-native";
 

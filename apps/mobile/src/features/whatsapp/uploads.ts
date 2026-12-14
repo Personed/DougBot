@@ -1,4 +1,4 @@
-import type { WhatsAppFileInput, WhatsAppFileSent } from "@dougbot/client";
+import type { WhatsAppFileInput, WhatsAppFileSent } from "@talos/client";
 import type { OutgoingFile } from "./media-rules";
 
 /**

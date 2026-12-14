@@ -1,7 +1,7 @@
-import { bareJid } from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
-import { parseBlockSpec } from "@dougbot/ui/blocks/spec";
+import { bareJid } from "@talos/adapters";
+import { and, eq, schema, sql } from "@talos/db";
+import { appLocale } from "@talos/i18n/locale";
+import { parseBlockSpec } from "@talos/ui/blocks/spec";
 import { type ArtifactDeps, createConversationArtifact } from "../artifacts";
 import { openPersonAgentDm } from "../dms";
 import { ConflictError, NotFoundError } from "../errors";

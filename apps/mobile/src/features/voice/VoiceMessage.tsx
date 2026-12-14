@@ -1,5 +1,5 @@
-import type { Message } from "@dougbot/client";
-import { voiceAudioGone, voiceAudioUrl, voiceExpired, voiceOf } from "@dougbot/client/lib/voice";
+import type { Message } from "@talos/client";
+import { voiceAudioGone, voiceAudioUrl, voiceExpired, voiceOf } from "@talos/client/lib/voice";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet } from "react-native";

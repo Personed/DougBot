@@ -1,4 +1,4 @@
-import { type Database, rowsOf, schema, sql } from "@dougbot/db";
+import { type Database, rowsOf, schema, sql } from "/db";
 import { csvCell } from "./agent-audit";
 import { managesAgentSql } from "./audience";
 import { seesRunSql } from "./computer-queue";

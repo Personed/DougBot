@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { schema } from "@dougbot/db";
-import { runMigration } from "@dougbot/db/testing";
+import { schema } from "@talos/db";
+import { runMigration } from "@talos/db/testing";
 import { COMPOSIO_EXECUTOR, composioToolkitUrl } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

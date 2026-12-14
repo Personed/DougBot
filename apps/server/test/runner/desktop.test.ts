@@ -13,7 +13,7 @@ import {
   parseServerFrame,
   type RunnerFrame,
   type RunnerTools,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   type AgentUids,
   DesktopManager,

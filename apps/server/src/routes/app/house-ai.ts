@@ -1,5 +1,5 @@
-import { houseAiView, setHouseAi } from "@dougbot/engine";
 import { createRoute, z } from "@hono/zod-openapi";
+import { houseAiView, setHouseAi } from "@talos/engine/house-ai";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["House AI"];

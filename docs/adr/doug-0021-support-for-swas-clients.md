@@ -4,7 +4,7 @@ Status: accepted. This instance's own. 2026-11-18.
 
 ## Context
 
-DougBot is sold as a service: a team deploys it for each company (one client code, its own Docker stack, its own
+TALOS is sold as a service: a team deploys it for each company (one client code, its own Docker stack, its own
 subdomain), and the company's people use it without ever meeting the team who runs it. When something breaks, they
 have no way to reach that team from inside the app, and an agent that could help has no way to hand a problem over to
 a person. `SUPPORT_EMAIL` already existed, but only for a workspace's hold notice and its computer's errors.

@@ -59,7 +59,7 @@ const KEPT = [
   "TMP",
 ];
 // Empty HOME / BUN_INSTALL + `--install=disable` ensure Bun never masks missing `server/node_modules` via global cache or npm.
-const serverHome = mkdtempSync(join(tmpdir(), "dougbot-login-server-home-"));
+const serverHome = mkdtempSync(join(tmpdir(), "talos-login-server-home-"));
 const serverEnv: Record<string, string> = {
   BUN_BE_BUN: "1",
   HOME: serverHome,
@@ -71,7 +71,7 @@ for (const key of KEPT) {
   const value = process.env[key];
   if (value !== undefined) serverEnv[key] = value;
 }
-const data = mkdtempSync(join(tmpdir(), "dougbot-login-server-"));
+const data = mkdtempSync(join(tmpdir(), "talos-login-server-"));
 const server = Bun.spawn(
   [runner, "--install=disable", join(native, "server", "native.js"), "--until-stdin-ends", "--data", data],
   {
@@ -208,12 +208,12 @@ async function freePort(): Promise<number> {
   return port;
 }
 
-const home = mkdtempSync(join(tmpdir(), "dougbot-login-"));
+const home = mkdtempSync(join(tmpdir(), "talos-login-"));
 profiles.push(home);
 const configDir = (() => {
-  if (process.platform === "darwin") return join(home, "Library", "Application Support", "app.dougbot.desktop");
-  if (process.platform === "win32") return join(home, "AppData", "Roaming", "app.dougbot.desktop");
-  return join(home, ".config", "app.dougbot.desktop");
+  if (process.platform === "darwin") return join(home, "Library", "Application Support", "app.talos.desktop");
+  if (process.platform === "win32") return join(home, "AppData", "Roaming", "app.talos.desktop");
+  return join(home, ".config", "app.talos.desktop");
 })();
 mkdirSync(configDir, { recursive: true });
 writeFileSync(join(configDir, "servers.json"), JSON.stringify({ current: url, servers: [url] }));
@@ -261,13 +261,11 @@ async function quit(run: Run): Promise<boolean> {
     for (const page of await pages(run.port)) {
       if (page.url.startsWith(url)) continue;
       // A page listed a moment ago may be gone by now (the cover closes once it has faded): it isn't the popover.
-      const label = await evaluate(page, "window.__dougbotElectron && window.__dougbotElectron.window").catch(
-        () => null,
-      );
+      const label = await evaluate(page, "window.__talosElectron && window.__talosElectron.window").catch(() => null);
       if (label !== "popover") continue;
       const answer = await evaluate(
         page,
-        "window.__dougbotElectron.invoke('quit_app').then(() => 'ok', (e) => 'refused ' + (e && e.message || e))",
+        "window.__talosElectron.invoke('quit_app').then(() => 'ok', (e) => 'refused ' + (e && e.message || e))",
       );
       console.log(`  quit_app: ${String(answer)}`);
       asked = true;

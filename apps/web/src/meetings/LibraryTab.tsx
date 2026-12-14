@@ -1,7 +1,7 @@
-import type { MeetingLibraryItem, MeetingSessionItem } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Chip, EmptyState, Icon, SearchField, Segmented, Skeleton, Toolbar } from "@dougbot/ui";
+import type { MeetingLibraryItem, MeetingSessionItem } from "@talos/client";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Chip, EmptyState, Icon, SearchField, Segmented, Skeleton, Toolbar } from "@talos/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useDeferredValue, useEffect, useRef, useState } from "react";

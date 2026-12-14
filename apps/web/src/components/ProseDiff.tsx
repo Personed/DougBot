@@ -1,4 +1,4 @@
-import { Diff, type DiffLine } from "@dougbot/ui";
+import { Diff, type DiffLine } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { Markdown } from "@/lib/markdown";
 

@@ -1,6 +1,6 @@
-import type { RunUsage } from "@dougbot/client";
-import { useApi, useRunsUsage, useRunUsage } from "@dougbot/client";
-import { clockAt, formatInt, formatTokensShort, formatUsd } from "@dougbot/client/lib/format";
+import type { RunUsage } from "/client";
+import { useApi, useRunsUsage, useRunUsage } from "/client";
+import { clockAt, formatInt, formatTokensShort, formatUsd } from "/client/lib/format";
 import {
   groupRuns,
   RUN_USAGE_GROUPS,
@@ -11,8 +11,8 @@ import {
   type RunUsageTotals,
   runsTotals,
   runUsageRange,
-} from "@dougbot/client/lib/run-usage";
-import { Button, Card, Dialog, DialogBody, EmptyState, Icon, InfoHint, Segmented, Select, Toolbar } from "@dougbot/ui";
+} from "/client/lib/run-usage";
+import { Button, Card, Dialog, DialogBody, EmptyState, Icon, InfoHint, Segmented, Select, Toolbar } from "/ui";
 import type { TFunction } from "i18next";
 import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

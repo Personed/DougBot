@@ -4,16 +4,16 @@ import type {
   AiCockpit,
   MachineAccount,
   MachineAccountRole,
-} from "@dougbot/client";
-import { keys, useAiAccounts, useApi, useSetAccountPolicy } from "@dougbot/client";
-import { breakableEmail, standInLevels, standInLevelText, stuckAtLimit } from "@dougbot/client/lib/ai-accounts";
+} from "/client";
+import { keys, useAiAccounts, useApi, useSetAccountPolicy } from "/client";
+import { breakableEmail, standInLevels, standInLevelText, stuckAtLimit } from "/client/lib/ai-accounts";
 import {
   ceilingReservedPercent,
   escalationLadderSteps,
   partitionAccountSlots,
   type SlottedAccount,
-} from "@dougbot/client/lib/ai-cockpit";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "/client/lib/ai-cockpit";
+import { errorText } from "/client/lib/errors";
 import {
   ANTIGRAVITY_MODELS,
   DEVIN_CLI_MODELS,
@@ -23,8 +23,8 @@ import {
   planOf,
   type StandInEffort,
   standInEfforts,
-} from "@dougbot/client/lib/plans";
-import { Button, Card, CardHeader, Checkbox, Field, PlanMeter, ProviderLogo, Select } from "@dougbot/ui";
+} from "/client/lib/plans";
+import { Button, Card, CardHeader, Checkbox, Field, PlanMeter, ProviderLogo, Select } from "/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { Fragment, useId, useState } from "react";

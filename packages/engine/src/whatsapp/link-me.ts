@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { bareJid } from "@dougbot/adapters";
-import { and, type Database, eq, gt, like, schema } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
+import { bareJid } from "@talos/adapters";
+import { and, type Database, eq, gt, like, schema } from "@talos/db";
+import { appLocale } from "@talos/i18n/locale";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { NotFoundError } from "../errors";

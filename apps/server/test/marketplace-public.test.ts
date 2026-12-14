@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { builtinBotId, builtinSkillId, catalogForLocale, createAgent, PREVIEW_CHARS } from "@dougbot/engine";
+import { eq, schema } from "/db";
+import { builtinBotId, builtinSkillId, catalogForLocale, createAgent, PREVIEW_CHARS } from "/engine";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 /** The public Marketplace over HTTP (docs/adr/doug-0114-marketplace-bots-skills.md, addendum 2026-12-10). */

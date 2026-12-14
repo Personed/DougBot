@@ -14,7 +14,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
-} from "drizzle-orm/pg-core";
+} from "../sqlite-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 import { channels } from "./chat";
@@ -38,7 +38,7 @@ export const connectorSignIns = pgTable("connector_sign_ins", {
 /**
  * An organization's connection to an MCP server (layer 1 of ADR 0016: the org
  * connects once; agents get subsets of its scopes in `agent_scopes`).
- * `connector` is a key of the catalog in `@dougbot/engine`
+ * `connector` is a key of the catalog in `@talos/engine`
  * (`CONNECTOR_CATALOG`), which maps each tool to one of our scopes.
  * Credentials (OAuth tokens or an API key, as JSON) are envelope-encrypted
  * like provider credentials and bound to (org_id, id). One active connection
@@ -176,7 +176,7 @@ export const oauthStates = pgTable(
     composioAccountId: text(),
     /** The connection it makes is its person's own (`user_id`), not the team's. */
     personal: boolean().notNull().default(false),
-    /** Incremental OAuth: requested scope string kept across the authorization round trip (`EXTRA_COLUMNS`). */
+    /** Incremental OAuth: requested scope string kept across the authorization round trip (the SQLite baseline). */
     oauthScopes: text(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     usedAt: timestamp({ withTimezone: true }),
@@ -186,7 +186,7 @@ export const oauthStates = pgTable(
 );
 
 /**
- * OAuth clients DougBot registered with an MCP server's authorization
+ * OAuth clients TALOS registered with an MCP server's authorization
  * server (Dynamic Client Registration, RFC 7591), one per org and issuer.
  * A client secret, when the server issues one, is sealed like other secrets.
  */
@@ -212,7 +212,7 @@ export const oauthClients = pgTable(
      */
     tokenAuthMethod: text(),
     /**
-     * The redirect URI and the name it was registered with (this instance's own, `EXTRA_COLUMNS`). A server holds a
+     * The redirect URI and the name it was registered with (this instance's own, the SQLite baseline). A server holds a
      * client to the redirect URIs it registered, and shows its name on the consent screen: when either is no longer
      * ours (the server's address or the product's name changed) we register again in a row of its own, and the
      * connections still on the old row keep renewing with it (their refresh tokens belong to that client). Null:

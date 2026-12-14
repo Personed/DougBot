@@ -1,25 +1,24 @@
-import { SCREEN_KINDS } from "@dougbot/adapters";
+import { createRoute, z } from "@hono/zod-openapi";
+import { SCREEN_KINDS } from "@talos/adapters";
 import {
-  ANNOTATION_FRAMEWORKS,
   cancelHandoff,
   claimHandoff,
   finishHandoff,
   getHandoff,
   type HandoffDeps,
   handoffViewFor,
-  MAX_MESSAGE_LENGTH,
   openHandoffOf,
   openPageInControl,
   PAGE_MOVES,
   requireBrowserAccess,
   requireBrowserControl,
-  SHARED_SEAT,
   startTakeover,
   stopAgentBrowser,
-  ValidationError,
-  viewerSeat,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/browser/handoff";
+import { ValidationError } from "@talos/engine/errors";
+import { MAX_MESSAGE_LENGTH } from "@talos/engine/messages";
+import { ANNOTATION_FRAMEWORKS } from "@talos/engine/page-ref";
+import { SHARED_SEAT, viewerSeat } from "@talos/engine/right-hand-seats";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const tags = ["Agent browser"];

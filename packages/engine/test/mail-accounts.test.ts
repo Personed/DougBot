@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MailError } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { MailError } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   ConflictError,
   completeComposioConnect,

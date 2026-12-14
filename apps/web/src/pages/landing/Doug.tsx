@@ -1,4 +1,4 @@
-import { Icon } from "@dougbot/ui";
+import { Icon } from "/ui";
 import { useTranslation } from "react-i18next";
 import { TEAM } from "./catalog";
 

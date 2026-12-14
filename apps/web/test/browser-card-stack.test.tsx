@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { resetHeldPlaces } from "@dougbot/client";
+import { resetHeldPlaces } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, settle } from "./render";
@@ -30,7 +30,7 @@ async function twoTurns() {
   for (const runId of ["r-first", "r-second"]) {
     const run = { threadId: null, runId, agentId: ADA_ID };
     await ev({ type: "agent.thinking", ...run });
-    await ev({ type: "agent.tool", ...run, tool: "browser_open", detail: "https://dougbot.app/portal" });
+    await ev({ type: "agent.tool", ...run, tool: "browser_open", detail: "https://talos.app/portal" });
     await settle();
   }
   await settle(3);
@@ -46,7 +46,7 @@ describe("one browser per conversation: an agent's earlier live cards fold", () 
     // The line comes first (the earlier turn), the page after it (the newest).
     const card = cards()[0] as HTMLElement;
     expect(line.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(line.textContent).toContain("Navegador · dougbot.app/portal");
+    expect(line.textContent).toContain("Navegador · talos.app/portal");
     const open = within(line).getByRole("button", { name: /Mostrar a tela/ });
     expect(open.getAttribute("aria-expanded")).toBe("false");
     // Opened on request: its page too, under the line.

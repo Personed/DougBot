@@ -1,5 +1,5 @@
 import { expect } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   addChannelMember,
   answerQuestion,

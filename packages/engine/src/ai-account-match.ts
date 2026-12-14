@@ -1,4 +1,4 @@
-import { planOf } from "@dougbot/providers/plans";
+import { planOf } from "/providers/plans";
 import { BRAIN_NAMES, BRAIN_PLAN_NAMES, isComputerBrain } from "./brains/types";
 
 /**

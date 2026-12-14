@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@dougbot/adapters";
-import { completeMission, getMissionRow, startSessionTask } from "@dougbot/engine";
+import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@talos/adapters";
+import { completeMission, getMissionRow, startSessionTask } from "@talos/engine";
 import { browser, createTestServer, pairComputer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;

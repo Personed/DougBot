@@ -1,10 +1,10 @@
-import type { ApiClient } from "@dougbot/client";
-import { type AppPresence, createVitals, type StartupPhases, type VitalsHost } from "@dougbot/client/lib/vitals";
+import type { ApiClient } from "@talos/client";
+import { type AppPresence, createVitals, type StartupPhases, type VitalsHost } from "@talos/client/lib/vitals";
 import type { QueryClient } from "@tanstack/react-query";
 import { desktopPlatform } from "./desktop-env";
 
 /**
- * Web and desktop-renderer vitals adapter for `@dougbot/client/lib/vitals` (ADR 0268): reports navigation cold start,
+ * Web and desktop-renderer vitals adapter for `@talos/client/lib/vitals` (ADR 0268): reports navigation cold start,
  * first rows rendered, event-loop lag, JS heap, return-from-away reads, and realtime reconnects to
  * `POST /api/app/client-vitals`.
  */

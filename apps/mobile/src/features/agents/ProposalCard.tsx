@@ -12,7 +12,7 @@ import {
   useDenyAgentProposal,
   useMembers,
   useRoles,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   agentProposalEnd,
   agentProposalOf,
@@ -21,14 +21,14 @@ import {
   proposalStatus,
   routineLeft,
   suggestedAiText,
-} from "@dougbot/client/lib/action-cards";
-import { delegateLine, delegateUndoLine } from "@dougbot/client/lib/approval-words";
-import { createsRoutinesFor } from "@dougbot/client/lib/audience";
-import { connectedItems, itemName } from "@dougbot/client/lib/connected";
-import { can } from "@dougbot/client/lib/permissions";
-import { sentToText } from "@dougbot/client/lib/proposals";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { holdersOf } from "@dougbot/client/lib/roles";
+} from "@talos/client/lib/action-cards";
+import { delegateLine, delegateUndoLine } from "@talos/client/lib/approval-words";
+import { createsRoutinesFor } from "@talos/client/lib/audience";
+import { connectedItems, itemName } from "@talos/client/lib/connected";
+import { can } from "@talos/client/lib/permissions";
+import { sentToText } from "@talos/client/lib/proposals";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { holdersOf } from "@talos/client/lib/roles";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

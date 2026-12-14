@@ -1,10 +1,10 @@
-import type { ArtifactContent, ArtifactLiveContent, LivePresent, PresenceSummary } from "@dougbot/client";
-import { useApi, useLivePresence } from "@dougbot/client";
-import { joinNames } from "@dougbot/client/lib/format";
-import { colName } from "@dougbot/live";
-import { type SlidesPreview, THEMES } from "@dougbot/live/slides";
-import { type SheetPreview, sheetList, sheetLocale } from "@dougbot/live/spreadsheet";
-import { AvatarStack, cx } from "@dougbot/ui";
+import type { ArtifactContent, ArtifactLiveContent, LivePresent, PresenceSummary } from "@talos/client";
+import { useApi, useLivePresence } from "@talos/client";
+import { joinNames } from "@talos/client/lib/format";
+import { colName } from "@talos/live";
+import { type SlidesPreview, THEMES } from "@talos/live/slides";
+import { type SheetPreview, sheetList, sheetLocale } from "@talos/live/spreadsheet";
+import { AvatarStack, cx } from "@talos/ui";
 import { type CSSProperties, createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

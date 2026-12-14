@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import {
   allowAuditPurge,
   CURSOR_CALLBACK,
@@ -9,7 +9,7 @@ import {
   restoreAccount,
   scheduleAccountDeletion,
   sha256,
-} from "@dougbot/engine";
+} from "@talos/engine";
 import { authorize, callTool, connectApp, LOOPBACK, mcp, pkce, registerClient, requestIdOf, token } from "./ai-apps";
 import { browser, createTestServer, joinByInvitation, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -68,7 +68,7 @@ describe("discovery", () => {
         authorization_servers: [ORIGIN],
         scopes_supported: ["read", "write", "manage"],
         bearer_methods_supported: ["header"],
-        resource_name: "DougBot",
+        resource_name: "TALOS",
         resource_documentation: `${ORIGIN}/docs/apps-de-ia`,
       });
     }

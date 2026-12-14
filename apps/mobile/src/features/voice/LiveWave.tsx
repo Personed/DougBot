@@ -14,7 +14,7 @@ import { useStillMotion } from "@/ui/motion/still";
 import { BAR_FLOOR, BAR_GAP, BAR_W, LIVE_BARS } from "./player-rules";
 
 /** The lime that is ours: the brand's in dark, its deep green in light (4.5:1 on the ice). */
-export const playedLime = (scheme: "dark" | "light") => (scheme === "dark" ? "#9CFA05" : "#3E6B00");
+export const playedLime = (scheme: "dark" | "light") => (scheme === "dark" ? "#D97706" : "#B45309");
 
 /**
  * The microphone's level as it records (docs/adr/doug-0057-redesign-vidro-celular.md, the recording strip): rounded

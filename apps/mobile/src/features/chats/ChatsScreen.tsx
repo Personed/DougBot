@@ -9,15 +9,15 @@ import {
   useMuteChannel,
   usePortalOverview,
   useServerUpdate,
-} from "@dougbot/client";
-import { canTalk } from "@dougbot/client/lib/audience";
-import { FOLDER_LIMIT, sectorFolders, sectorOfTab, sectorTab } from "@dougbot/client/lib/lab-list";
-import { waitingComputerByAgent } from "@dougbot/client/lib/machine-outages";
-import { groupsAreClients } from "@dougbot/client/lib/portal";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { WORKING_POLL_MS } from "@dougbot/client/lib/working";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+} from "@talos/client";
+import { canTalk } from "@talos/client/lib/audience";
+import { FOLDER_LIMIT, sectorFolders, sectorOfTab, sectorTab } from "@talos/client/lib/lab-list";
+import { waitingComputerByAgent } from "@talos/client/lib/machine-outages";
+import { groupsAreClients } from "@talos/client/lib/portal";
+import { rightHandOf } from "@talos/client/lib/right-hand";
+import { labShape } from "@talos/client/lib/simple-mode";
+import { WORKING_POLL_MS } from "@talos/client/lib/working";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -111,7 +111,7 @@ import { useWaitingItems } from "./useWaitingItems";
 export const openKindList = (kind: ListKind | `category-${string}`) => router.push(`/conversations/${kind}`);
 
 /**
- * Início, the home (docs/adr/doug-0014-latest-first.md): no large title and no greeting, the bar holds DougBot's
+ * Início, the home (docs/adr/doug-0014-latest-first.md): no large title and no greeting, the bar holds TALOS's
  * signature alone. First the tools (WhatsApp, Mídia, Buscar, Tarefas, and "Mais" with "Novo agente" and the rest),
  * small cards of what the team asks about all day, the agents waiting on your reply, then Agentes, Canais and Pessoas,
  * each collapsible (remembered), five rows and "Ver todos". Agents and people go by their latest message alone, the
@@ -154,7 +154,7 @@ function Home() {
   const focused = useIsFocused();
   // What the person chose to open when the app starts goes over Conversas, once (ADR 0108).
   useOpenStart(focused);
-  // The bar holds DougBot's signature alone: Buscar is one of the tools, "+" is in their "Mais".
+  // The bar holds TALOS's signature alone: Buscar is one of the tools, "+" is in their "Mais".
   const header = useTabHeader();
   const places = useTabPlaces();
   // Procurar in place: the roster and the messages that match, as the words come; a chip keeps one kind.
@@ -431,8 +431,8 @@ function Home() {
       </CollapsibleSection>
     );
   };
-  const unreadPillBg = scheme === "dark" ? "#9CFA05" : "#CFF57F";
-  const unreadPillInk = scheme === "dark" ? "#0A0A0A" : "#173A00";
+  const unreadPillBg = scheme === "dark" ? "#D97706" : "#f5cc7f";
+  const unreadPillInk = scheme === "dark" ? "#0A0A0A" : "#050505";
   const labReady = lab && !org?.deletion && !failed && !empty && !list.loading;
   const labChips = labReady ? (
     <View style={styles.chips}>

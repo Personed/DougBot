@@ -1,9 +1,7 @@
 import type { ArtifactRef } from "../../../packages/client/src/api/types";
 import { kitSvg, stillFaceSpec } from "../../../packages/ui/src/brand/bot-still";
-import { DOUG_LOGO_SVG } from "../../../packages/ui/src/brand/doug-logo.gen";
-import { DOUG_OUTLINE_PATH } from "../../../packages/ui/src/brand/doug-outline";
-import { botDoAgente } from "../../../packages/ui/src/brand/dougbot-time";
 import { markOf, PROVIDER_MARKS } from "../../../packages/ui/src/brand/marks";
+import { botDoAgente } from "../../../packages/ui/src/brand/talos-time";
 import { callOf, createAgents } from "./agents";
 import { installAnnotator } from "./annotate-script";
 import {
@@ -308,7 +306,7 @@ function photoOf(a: Agent): string | null {
 }
 
 /**
- * An agent with no photo is its DougBot, drawn as the app draws it (`BotFace`): the avatar kit's still face, its form
+ * An agent with no photo is its TALOS, drawn as the app draws it (`BotFace`): the avatar kit's still face, its form
  * from its trade or the look picked for it. Kept per agent and theme.
  */
 const botPictures = new Map<string, string>();
@@ -331,7 +329,7 @@ function botPicture(a: Agent): string {
   return url;
 }
 
-/** An agent's face: its photo, the Doug's own mark, else its DougBot. */
+/** An agent's face: its photo, the Doug's own mark, else its TALOS. */
 function face(a: Agent, size: "s" | "m" | "l"): HTMLElement {
   const initial = (a.name.trim()[0] ?? "?").toUpperCase();
   const node = el("span", { className: `face face--${size}`, ariaHidden: "true" });
@@ -2569,7 +2567,7 @@ function onUserEvent(event: LiveEvent) {
 
 // ── Marking spots on the page (docs/adr/doug-0087-browser-annotation-mode.md) ───────────────────────────────────────
 
-const ANNOTATE_MSG_TAG = "__dougbotAnnotate";
+const ANNOTATE_MSG_TAG = "__talosAnnotate";
 const marking = {
   on: false,
   url: "",
@@ -2694,13 +2692,13 @@ chrome.runtime.onMessage.addListener((raw, sender) => {
   }
 });
 
-// ── Replies on X that call DougBot (docs/adr/doug-0148-x-replies.md) ──────────────────────────────────────────────
+// ── Replies on X that call TALOS (docs/adr/doug-0148-x-replies.md) ──────────────────────────────────────────────
 
 const isX = (url: string) => /^https:\/\/(www\.)?(x|twitter)\.com\//.test(url);
 
 /**
  * On x.com, in a workspace with the X agent and before the person allowed it: one bar that asks to see their replies
- * that mention DougBot there. Allowed, the script on x.com starts on this tab at once and on every X tab from then on.
+ * that mention TALOS there. Allowed, the script on x.com starts on this tab at once and on every X tab from then on.
  */
 async function drawXOffer() {
   const bar = ui.xBar;
@@ -2731,7 +2729,7 @@ async function drawXOffer() {
   bar.dataset.tone = "neutral";
   bar.replaceChildren(
     el("span", { className: "bar__dot" }),
-    el("span", { className: "bar__text" }, t("xAllowAsk", `@${view.handles[0] ?? "dougbotapp"}`)),
+    el("span", { className: "bar__text" }, t("xAllowAsk", `@${view.handles[0] ?? "talosapp"}`)),
     el("span", { className: "bar__actions" }, allow),
   );
   bar.hidden = false;

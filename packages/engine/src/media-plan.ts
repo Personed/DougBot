@@ -1,5 +1,5 @@
-import { GEMINI_ROUTE_PROTOCOL, PLAN_IMAGE_PROTOCOL, PLAN_IMAGE_TIMEOUT_MS } from "@dougbot/adapters/machine-protocol";
-import { and, type Database, eq, isNull, schema, sql } from "@dougbot/db";
+import { GEMINI_ROUTE_PROTOCOL, PLAN_IMAGE_PROTOCOL, PLAN_IMAGE_TIMEOUT_MS } from "@talos/adapters/machine-protocol";
+import { and, type Database, eq, isNull, schema, sql } from "@talos/db";
 import type { Agent, MediaImageVia } from "./agents";
 import { recordPlanUsage, toolOff } from "./brains/claude-code";
 import { planRoom } from "./machine-accounts";

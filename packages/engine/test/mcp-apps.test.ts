@@ -1,7 +1,4 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import type { ModelRequest } from "@dougbot/providers";
-import { MCP_APP_LIMITS, MCP_APP_MIME, MCP_UI_EXTENSION } from "@dougbot/ui/mcp-apps";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import {
@@ -10,6 +7,9 @@ import {
   ListToolsRequestSchema,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
+import { MCP_APP_LIMITS, MCP_APP_MIME, MCP_UI_EXTENSION } from "@talos/ui/mcp-apps";
 import {
   acceptCustomSuggestion,
   type CustomDeps,

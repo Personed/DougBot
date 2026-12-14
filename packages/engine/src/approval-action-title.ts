@@ -5,7 +5,7 @@
  * wants to "run bash/python code".
  */
 
-export const CODE_APPROVAL_TOOLS = new Set(["run_code", "run_skill_script", "run_as_admin"]);
+export const CODE_APPROVAL_TOOLS = new Set(["run_code", "execute_bash", "run_skill_script", "run_as_admin"]);
 
 export type HeldCommandKind = "merge" | "deploy" | "rollback" | "delete" | "publish" | "push" | "github";
 

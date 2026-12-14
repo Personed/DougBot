@@ -1,5 +1,5 @@
-import { importFcmSigningKey, readCapped } from "@dougbot/adapters";
-import { type Config, loadConfig } from "@dougbot/config";
+import { importFcmSigningKey, readCapped } from "/adapters";
+import { type Config, loadConfig } from "/config";
 
 async function probe(origin: string, http: typeof fetch): Promise<string | null> {
   try {

@@ -1,9 +1,8 @@
-import type { ArtifactDetail } from "@dougbot/client";
-import { filesShown, MESSAGE_FILES_SHOWN, MESSAGE_VIDEOS_SHOWN } from "@dougbot/client/lib/artifacts";
-import { formatBytes, pictureRatio } from "@dougbot/client/lib/files";
-import { keepWhole } from "@dougbot/client/lib/format";
-import type { GenerationLook } from "@dougbot/client/lib/generation-look";
-import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@dougbot/client/lib/preview-wait";
+import type { ArtifactDetail } from "@talos/client";
+import { filesShown, MESSAGE_FILES_SHOWN, MESSAGE_VIDEOS_SHOWN } from "@talos/client/lib/artifacts";
+import { formatBytes, pictureRatio } from "@talos/client/lib/files";
+import { keepWhole } from "@talos/client/lib/format";
+import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@talos/client/lib/preview-wait";
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -485,7 +484,7 @@ function SavedLine({ count }: { count: number }) {
   const { t } = useTranslation();
   const { scheme } = useTheme();
   const ink = glassInk(scheme);
-  const lime = scheme === "dark" ? "#9CFA05" : ink.green;
+  const lime = scheme === "dark" ? "#D97706" : ink.green;
   return (
     <View style={styles.saved}>
       <View style={[styles.savedDot, { borderColor: lime }]}>
@@ -656,7 +655,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     borderRadius: 13,
-    borderColor: "#9CFA05",
+    borderColor: "#D97706",
     borderWidth: 2,
   },
   check: {
@@ -666,7 +665,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: "#9CFA05",
+    backgroundColor: "#D97706",
     alignItems: "center",
     justifyContent: "center",
   },

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema, sql } from "@dougbot/db";
+import { eq, schema, sql } from "@talos/db";
 import {
   BAND,
   createAgent,

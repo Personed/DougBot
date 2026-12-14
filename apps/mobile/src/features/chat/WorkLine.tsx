@@ -1,7 +1,7 @@
-import { type Issue, keys, type Message, useApi, useApprovals, useChannels, type WorkView } from "@dougbot/client";
-import { workApproval } from "@dougbot/client/lib/approval-card";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { heldBack } from "@dougbot/client/lib/issues";
+import { type Issue, keys, type Message, useApi, useApprovals, useChannels, type WorkView } from "@talos/client";
+import { workApproval } from "@talos/client/lib/approval-card";
+import { managesAgent } from "@talos/client/lib/audience";
+import { heldBack } from "@talos/client/lib/issues";
 import {
   blockedText,
   type WorkTone,
@@ -9,9 +9,9 @@ import {
   workIsOver,
   workLine,
   workPlanProgress,
-} from "@dougbot/client/lib/long-work";
-import { can } from "@dougbot/client/lib/permissions";
-import { calmChat } from "@dougbot/client/lib/simple-mode";
+} from "@talos/client/lib/long-work";
+import { can } from "@talos/client/lib/permissions";
+import { calmChat } from "@talos/client/lib/simple-mode";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";

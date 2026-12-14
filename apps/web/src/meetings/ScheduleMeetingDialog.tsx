@@ -1,7 +1,7 @@
-import type { MeetingCalendarConnectionItem, UpcomingMeetingItem } from "@dougbot/client";
-import { useApi } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Segmented, Select, Textarea } from "@dougbot/ui";
+import type { MeetingCalendarConnectionItem, UpcomingMeetingItem } from "@talos/client";
+import { useApi } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Segmented, Select, Textarea } from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

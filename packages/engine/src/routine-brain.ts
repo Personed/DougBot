@@ -1,10 +1,6 @@
-import type { PubSub } from "@dougbot/adapters";
-import { type AccountRunOrigin, and, type Database, type Executor, eq, isNull, schema } from "@dougbot/db";
-import { AUTO_MODEL, isAutoModel, parseCustomModel } from "@dougbot/providers";
-import {
-  routineBrainOf as parseRoutineBrain,
-  type RoutineBrainSetting as StoredRoutineBrainSetting,
-} from "./account-policy";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, isNull, schema } from "@talos/db";
+import { AUTO_MODEL, isAutoModel, parseCustomModel } from "@talos/providers";
 import { type Agent, getAgent } from "./agents";
 import { managesRoutinesOf, ownsOrManagesAgent } from "./audience";
 import { recordAudit } from "./audit";

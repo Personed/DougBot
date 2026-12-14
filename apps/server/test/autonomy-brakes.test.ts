@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { costlyGate } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { costlyGate } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** Autonomy brakes over the API (ADR 0131): an agent's `brakes`, and a proposal card decided by its person. */

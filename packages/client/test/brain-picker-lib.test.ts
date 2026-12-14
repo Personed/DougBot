@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { resources } from "@dougbot/i18n";
-import { matchesWords } from "@dougbot/ui/search";
+import { resources } from "@talos/i18n";
+import { matchesWords } from "@talos/ui/search";
 import i18next, { type TFunction } from "i18next";
 import type { AiAccounts, BrainMachine, BrainOption, Model } from "../src/api/types";
 import {

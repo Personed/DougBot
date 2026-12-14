@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { afterEach, describe, expect, test } from "bun:test";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -8,16 +8,10 @@ setupDom();
  * says whether live voice works here waits for that answer, and never reads the wait as "this workspace has no key".
  */
 let sync: ((api: import("../src/live-voice/live-voice-context").LiveVoiceApi) => void) | null = null;
-// The real module's other exports stay, so later test files in the same process still get them.
-const liveVoicePath = new URL("../src/live-voice/LiveVoice.tsx", import.meta.url).pathname;
-const realLiveVoice = await import(liveVoicePath);
-mock.module(liveVoicePath, () => ({
-  ...realLiveVoice,
-  LiveVoiceBridge: ({ onSync }: { onSync: typeof sync }) => {
-    sync = onSync;
-    return null;
-  },
-}));
+const TestLiveVoiceBridge = ({ onSync }: { onSync: typeof sync }) => {
+  sync = onSync;
+  return null;
+};
 
 import { act, cleanup, render } from "@testing-library/react";
 import { DeferredLiveVoiceProvider } from "../src/live-voice/DeferredLiveVoiceProvider";
@@ -58,7 +52,7 @@ async function mounted() {
     return null;
   }
   render(
-    <DeferredLiveVoiceProvider>
+    <DeferredLiveVoiceProvider bridge={TestLiveVoiceBridge}>
       <Probe />
     </DeferredLiveVoiceProvider>,
   );

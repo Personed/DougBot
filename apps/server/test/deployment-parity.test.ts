@@ -13,9 +13,9 @@ import {
   createMemoryBlobStore,
   findFfmpeg,
   noPlatformCredentials,
-} from "@dougbot/adapters";
-import { agentMailModeOf, agentMailRelayServing, type Config, loadConfig } from "@dougbot/config";
-import { eq, schema } from "@dougbot/db";
+} from "/adapters";
+import { agentMailModeOf, agentMailRelayServing, type Config, loadConfig } from "/config";
+import { eq, schema } from "/db";
 import {
   createCredential,
   createModelGateway,
@@ -29,8 +29,8 @@ import {
   requestPhoneCall,
   savePhoneLine,
   WALLET_SERVICES,
-} from "@dougbot/engine";
-import { en, ptBR } from "@dougbot/i18n";
+} from "/engine";
+import { en, ptBR } from "/i18n";
 import {
   envEntries,
   IMAGE,
@@ -39,7 +39,7 @@ import {
   secretEntries,
   WHATSAPP_GATEWAY_IMAGE,
   wayIn,
-} from "@dougbot/setup/src/lib";
+} from "/setup/src/lib";
 import { type Fixture, setup } from "../../../packages/engine/test/fixtures";
 import { LAUNCHER } from "../../../scripts/native-package";
 import { findChromeExecutable } from "../src/chrome-path";

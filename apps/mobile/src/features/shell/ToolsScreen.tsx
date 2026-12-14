@@ -1,5 +1,5 @@
-import { useIssues, useOverview, useRoutines } from "@dougbot/client";
-import { labShape } from "@dougbot/client/lib/simple-mode";
+import { useIssues, useOverview, useRoutines } from "@talos/client";
+import { labShape } from "@talos/client/lib/simple-mode";
 import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet, View } from "react-native";

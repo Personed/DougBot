@@ -1,6 +1,6 @@
 # Voz ao vivo com uma chave OpenRouter
 
-Relatório de pesquisa, 2026-11-18. Não muda código. Responde a uma pergunta só: **a voz ao vivo do DougBot
+Relatório de pesquisa, 2026-11-18. Não muda código. Responde a uma pergunta só: **a voz ao vivo do TALOS
 (ADR [doug-0006](../adr/doug-0006-live-voice.md)) poderia rodar com uma chave OpenRouter no lugar da chave OpenAI?**
 
 Resposta curta: **não**, não como ela está hoje. Não é uma troca de endereço nem de modelo: a voz ao vivo é construída
@@ -163,7 +163,7 @@ Mapa do que mudaria, arquivo a arquivo:
 | Prompts | `packages/engine/src/live-voice-prompt.ts` (todo) | Reaproveitável: texto puro. Só as semânticas de "comece a falar ao conectar" (`listen`, `sample`) não se sustentam num pedido de TTS. |
 | Banco | `packages/db/src/schema/live-voice.ts`, `EXTRA_COLUMNS` | Reaproveitável; `providerSessionId`, `seconds` e `endReason` passam a significar menos (ou guardariam ids de geração da OpenRouter). |
 
-Achado menor e positivo: a OpenRouter **pode** fazer as metades não-tempo-real que o DougBot já tem — transcrição para
+Achado menor e positivo: a OpenRouter **pode** fazer as metades não-tempo-real que o TALOS já tem — transcrição para
 as mensagens de voz (ADR 0100) e síntese para as notas de voz do WhatsApp — e o `openai/gpt-audio` aceita `tools`, então
 um turno "áudio entra → ferramentas + resposta falada" é possível. Só não é conversa ao vivo com interrupção.
 

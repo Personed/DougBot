@@ -1,4 +1,4 @@
-import { and, type Executor, eq, inArray, schema } from "@dougbot/db";
+import { and, type Executor, eq, inArray, schema } from "@talos/db";
 import { ForbiddenError } from "./errors";
 import { can, getMembership, requireActiveMembership } from "./organizations";
 import { AUDIENCE_MAX } from "./task-access";

@@ -1,5 +1,5 @@
-import { type ArtifactDetail, useApi } from "@dougbot/client";
-import { usePreviewGivesWay, VIEW_WAIT_MS } from "@dougbot/client/lib/preview-wait";
+import { type ArtifactDetail, useApi } from "@talos/client";
+import { usePreviewGivesWay, VIEW_WAIT_MS } from "@talos/client/lib/preview-wait";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";

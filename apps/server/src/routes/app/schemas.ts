@@ -1,10 +1,9 @@
-import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@dougbot/adapters";
+import { z } from "@hono/zod-openapi";
+import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@talos/adapters";
+import { AGENT_ACTION_KINDS } from "@talos/engine/agent-actions";
+import { AGENT_STYLES } from "@talos/engine/agent-style";
+import { CHANNEL_BROWSER_MODES, CHANNEL_LEAD_MODES } from "@talos/engine/channel-policies";
 import {
-  AGENT_ACTION_KINDS,
-  AGENT_FALLBACK_MODES,
-  AGENT_STYLES,
-  CHANNEL_BROWSER_MODES,
-  CHANNEL_LEAD_MODES,
   CHAT_OPEN_AT,
   CHAT_STYLES,
   CHAT_TEXT_SIZES,
@@ -12,13 +11,11 @@ import {
   GROUPS_NAME_MAX,
   HOME_SECTIONS,
   HOME_WIDGETS,
-  ONBOARDING_STEPS,
-  STANDING_STATES,
-  START_PAGES,
-  WORKSPACE_MODES,
-} from "@dougbot/engine";
-import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@dougbot/providers";
-import { z } from "@hono/zod-openapi";
+} from "@talos/engine/chat-prefs";
+import { ONBOARDING_STEPS, START_PAGES } from "@talos/engine/organizations";
+import { STANDING_STATES } from "@talos/engine/standing";
+import { WORKSPACE_MODES } from "@talos/engine/workspace-mode";
+import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@talos/providers";
 
 /** Provenance and 3-way sync status for an agent or skill installed from the Marketplace (ADR doug-0114). */
 export const MarketplaceOrigin = z
@@ -258,7 +255,7 @@ export const Organization = z
         reason: z.string().nullable().openapi({ description: "Only when the workspace is told why; else null." }),
         cloud: z.literal(true).optional().openapi({
           description:
-            "DougBot Cloud: the apps read `review` as the automatic review hold's line (`review.<category>` naming what was flagged), and add how to contest a reason.",
+            "TALOS Cloud: the apps read `review` as the automatic review hold's line (`review.<category>` naming what was flagged), and add how to contest a reason.",
         }),
       })
       .optional()
@@ -519,7 +516,7 @@ export const AgentAppearance = z
     shape: z
       .enum(["squircle", "quadrado", "petala", "monitor", "torre", "moeda", "hexagono"])
       .optional()
-      .openapi({ description: "The DougBot's form; set, the bot draws as picked (color, eyes, accessory)." }),
+      .openapi({ description: "The TALOS's form; set, the bot draws as picked (color, eyes, accessory)." }),
     figure: z
       .enum([
         "balao",
@@ -549,6 +546,55 @@ export const AgentAppearance = z
       .enum(["vidro", "pelucia", "chapado"])
       .optional()
       .openapi({ description: "The body's material: glass (the default), plush or flat." }),
+    boop: z
+      .object({
+        view: z.enum(["2d", "3d"]).optional(),
+        skin: z
+          .string()
+          .regex(/^\d{3,4}$/)
+          .nullable()
+          .optional(),
+        headShape: z
+          .enum([
+            "original",
+            "flower",
+            "polygon",
+            "pillow",
+            "cloud",
+            "ghost",
+            "bot",
+            "fire",
+            "cat",
+            "water",
+            "alien",
+            "helmet",
+            "retro-bot",
+          ])
+          .optional(),
+        petals: z.number().int().min(4).max(8).optional(),
+        sides: z.number().int().min(3).max(6).optional(),
+        headRoundness: z.number().int().min(0).max(100).optional(),
+        eyeColor: z
+          .union([z.literal("transparent"), z.string().regex(/^#[0-9a-fA-F]{6}$/)])
+          .nullable()
+          .optional(),
+        eyeStyle: z.enum(["round", "sharp"]).optional(),
+        voiceLook: z
+          .enum(["colorful", "ocean", "sunset", "forest", "candy", "ice", "gold", "mono"])
+          .nullable()
+          .optional(),
+        antenna: z.boolean().optional(),
+        antennaDrag: z.boolean().optional(),
+        pointerFollow: z.boolean().optional(),
+        idleGaze: z.boolean().optional(),
+        petting: z.boolean().optional(),
+        pressSqueeze: z.boolean().optional(),
+        motion: z.enum(["auto", "reduce", "full"]).optional(),
+        autoSleep: z.number().int().min(0).max(600_000).optional(),
+        wakeOn: z.enum(["activity", "interaction", "manual"]).optional(),
+      })
+      .optional()
+      .openapi({ description: "BoopFace avatar configuration." }),
   })
   .openapi("AgentAppearance");
 

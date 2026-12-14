@@ -1,8 +1,8 @@
 # Doug: acompanha o nível de cima todo dia, sozinho (fluxo em SYNC-DOUG.md; os três níveis em
-# docs/adr/doug-0044-dougbot-official-repo.md):
-#   - no repositório oficial do DougBot (OFICIAL abaixo), o de cima é o agentes.chat;
-#   - num fork dele (o DougBot de uma empresa, ou o de qualquer um), o de cima é o DougBot oficial. Ele é privado: o fork
-#     guarda um token que o lê no segredo DOUGBOT_OFICIAL_TOKEN (fine-grained, só Contents: read do oficial).
+# docs/adr/doug-0044-talos-official-repo.md):
+#   - no repositório oficial do TALOS (OFICIAL abaixo), o de cima é o agentes.chat;
+#   - num fork dele (o TALOS de uma empresa, ou o de qualquer um), o de cima é o TALOS oficial. Ele é privado: o fork
+#     guarda um token que o lê no segredo TALOS_OFICIAL_TOKEN (fine-grained, só Contents: read do oficial).
 #
 #   1. Se o upstream/main já está contido no main, termina.
 #   2. Mistura o upstream/main num branch `atualizacao/oficial-AAAA-MM-DD` a partir do main.
@@ -46,9 +46,9 @@ defaults:
     shell: bash
 
 env:
-  OFICIAL: DougBotAPP/dougbot
-  UPSTREAM_URL: ${{ github.repository == 'DougBotAPP/dougbot' && 'https://github.com/agentes-chat/agentes-chat.git' || 'https://github.com/DougBotAPP/dougbot.git' }}
-  UPSTREAM_TOKEN: ${{ github.repository != 'DougBotAPP/dougbot' && secrets.DOUGBOT_OFICIAL_TOKEN || '' }}
+  OFICIAL: TALOSAPP/talos
+  UPSTREAM_URL: ${{ github.repository == 'TALOSAPP/talos' && 'https://github.com/agentes-chat/agentes-chat.git' || 'https://github.com/TALOSAPP/talos.git' }}
+  UPSTREAM_TOKEN: ${{ github.repository != 'TALOSAPP/talos' && secrets.TALOS_OFICIAL_TOKEN || '' }}
   BASE: ${{ inputs.base || 'main' }}
   # Grava só quando roda a partir do main, sem ensaio e com base main.
   ENSAIO: ${{ (inputs.ensaio || github.ref != 'refs/heads/main' || (inputs.base || 'main') != 'main') && 'true' || 'false' }}
@@ -73,7 +73,7 @@ jobs:
         timeout-minutes: 5
         run: |
           git config user.name "Doug (acompanhar oficial)"
-          git config user.email "info@dougbot.app"
+          git config user.email "info@talos.app"
           git remote add upstream "$UPSTREAM_URL"
           if [ -n "$UPSTREAM_TOKEN" ]; then
             # O oficial privado, lido pelo fork com o token dele (só neste remoto, nunca impresso).
@@ -296,7 +296,7 @@ jobs:
           etapa install 10m bun install --frozen-lockfile
           etapa typecheck 30m bash -c typecheck_todos
           etapa migracoes 5m bun run check:migrations
-          etapa build-web 10m bun run --filter '@dougbot/web' build
+          etapa build-web 10m bun run --filter '@talos/web' build
           etapa testes 25m bash -c 'testes "$@"' _ "${TESTES[@]}"
 
       - name: Resumo do portão

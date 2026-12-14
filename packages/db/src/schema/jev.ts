@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, real, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, real, text, timestamp, uuid } from "../sqlite-core";
 import { organizations } from "./tenancy";
 
 /** One question's answer as kept: numbers and a listed option, never text (docs/adr/doug-0135-jev-outcomes.md). */
@@ -19,7 +19,7 @@ export interface JudgmentAnswerRow {
 /**
  * Every judgment the judge was asked (docs/adr/doug-0135-jev-outcomes.md): which kind, which judge answered or why it
  * failed, how long it took and the answers as numbers. No message text, no question text: what decides is kept, not
- * what was read. Kept 30 days (`purgeJudgments`). Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`).
+ * what was read. Kept 30 days (`purgeJudgments`). Created by the SQLite baseline (`packages/db/src/client.ts`).
  */
 export const jevJudgments = pgTable(
   "jev_judgments",
@@ -56,7 +56,7 @@ export const jevJudgments = pgTable(
 /**
  * The bars Jev's judgments are read at, tuned from what turned out true (docs/adr/doug-0135-jev-outcomes.md, addendum
  * 2026-12-04): one row per judgment kind, for the whole installation (Jev's questions are the server's own, ADR 0073).
- * A kind with no row is read at the code's bar. Created by `EXTRA_COLUMNS`.
+ * A kind with no row is read at the code's bar. Created by the SQLite baseline.
  */
 export const jevThresholds = pgTable("jev_thresholds", {
   kind: text().primaryKey(),

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { AiAccounts, Credential, OrgPlanUsage, PlanAccountUsage, PlanUsage } from "@dougbot/client";
+import type { AiAccounts, Credential, OrgPlanUsage, PlanAccountUsage, PlanUsage } from "/client";
 import type { TFunction } from "i18next";
 import {
   apiBudgetLevel,

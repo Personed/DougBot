@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { eq, schema } from "@dougbot/db";
-import { deleteAccount } from "@dougbot/engine";
+import { eq, schema } from "@talos/db";
+import { deleteAccount } from "@talos/engine";
+import { fallbackOwnerClaimToken } from "../src/owner-claim";
 import { type Browser, browser, createTestServer, joinByInvitation, signUp, type TestServer } from "./harness";
 
 /**
@@ -44,7 +45,7 @@ describe("the owner link (OWNER_CLAIM_SHA256)", () => {
   test("the first account waits for it, by email and by any other sign-up", async () => {
     t = await createTestServer({ env: { OWNER_CLAIM_SHA256: sha256(CLAIM) } });
     expect(await instance()).toMatchObject({ ownerClaim: true, signup: "invite" });
-    expect(await authConfig()).toMatchObject({ ownerClaim: true, firstRun: false, signupOpen: false });
+    expect(await authConfig()).toMatchObject({ ownerClaim: true, firstRun: true, signupOpen: false });
 
     const res = await browser(t)("/api/auth/sign-up/email", {
       json: { name: "Ana", email: "ana@example.com", password: PASSWORD },
@@ -107,18 +108,91 @@ describe("the owner link (OWNER_CLAIM_SHA256)", () => {
     expect(await t.db.select().from(schema.users)).toHaveLength(1);
   });
 
-  test("without it nothing changes: the first account to sign up owns the installation", async () => {
+  test("without it the first account waits for the boot-derived setup token", async () => {
     t = await createTestServer();
-    expect(await instance()).toMatchObject({ ownerClaim: false, signup: "open" });
-    expect(await authConfig()).toMatchObject({ ownerClaim: false, firstRun: true });
+    expect(await instance()).toMatchObject({ ownerClaim: true, signup: "invite" });
+    expect(await authConfig()).toMatchObject({ ownerClaim: true, firstRun: true, signupOpen: false });
     expect(
       (
         await browser(t)("/api/auth/owner-claim", {
           json: { token: CLAIM, name: "A", email: "a@x.io", password: PASSWORD },
         })
       ).status,
-    ).toBe(404);
+    ).toBe(401);
+    expect(
+      (
+        await browser(t)("/api/auth/sign-up/email", {
+          json: { name: "Ana", email: "ana@example.com", password: PASSWORD },
+        })
+      ).status,
+    ).toBe(403);
     await signUp(browser(t), "ana@example.com");
+  });
+
+  test("the boot-derived token admits the first email sign-up by header, then expires with setup", async () => {
+    t = await createTestServer();
+    const token = fallbackOwnerClaimToken(t.config);
+    const wrong = await browser(t)("/api/auth/sign-up/email", {
+      json: { name: "Ana", email: "ana@example.com", password: PASSWORD },
+      headers: { "x-talos-owner-token": "wrong-token" },
+    });
+    expect(wrong.status).toBe(403);
+
+    const first = browser(t);
+    const byHeader = await first("/api/auth/sign-up/email", {
+      json: { name: "Ana", email: "ana@example.com", password: PASSWORD },
+      headers: { "x-talos-owner-token": token },
+    });
+    expect(byHeader.status).toBe(200);
+    expect((await first("/api/app/me")).status).toBe(200);
+
+    const second = browser(t);
+    const again = await second(`/api/auth/sign-up/email?owner_token=${encodeURIComponent(token)}`, {
+      json: { name: "Bia", email: "bia@example.com", password: PASSWORD },
+    });
+    expect(again.status).toBe(403);
+  });
+  test("the owner setup endpoint accepts the boot-derived token in its header", async () => {
+    t = await createTestServer();
+    const owner = browser(t);
+    const claimed = await owner("/api/auth/owner-claim", {
+      json: { name: "Ana", email: "ana@example.com", password: PASSWORD },
+      headers: { "x-talos-owner-token": fallbackOwnerClaimToken(t.config) },
+    });
+    expect(claimed.status).toBe(201);
+    expect((await owner("/api/app/me")).status).toBe(200);
+  });
+
+  test("an installer's owner proof turns the boot-derived fallback off", async () => {
+    t = await createTestServer({ env: { OWNER_CLAIM_SHA256: sha256(CLAIM) } });
+    const fallback = fallbackOwnerClaimToken(t.config);
+    expect(
+      (
+        await browser(t)("/api/auth/sign-up/email", {
+          json: { name: "Ana", email: "ana@example.com", password: PASSWORD },
+          headers: { "x-talos-owner-token": fallback },
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await browser(t)("/api/auth/owner-claim", {
+          json: { name: "Ana", email: "ana@example.com", password: PASSWORD },
+          headers: { "x-talos-owner-token": fallback },
+        })
+      ).status,
+    ).toBe(401);
+  });
+
+  test("the boot-derived token admits the first email sign-up by query", async () => {
+    t = await createTestServer();
+    const token = fallbackOwnerClaimToken(t.config);
+    const first = browser(t);
+    const byQuery = await first(`/api/auth/sign-up/email?owner_token=${encodeURIComponent(token)}`, {
+      json: { name: "Ana", email: "ana@example.com", password: PASSWORD },
+    });
+    expect(byQuery.status).toBe(200);
+    expect((await first("/api/app/me")).status).toBe(200);
   });
 });
 

@@ -1,4 +1,4 @@
-import { and, asc, type Database, eq, isNull, schema } from "@dougbot/db";
+import { and, asc, type Database, eq, isNull, schema } from "@talos/db";
 import { othersPersonalTools } from "./agent-audit";
 import { getAgent } from "./agents";
 import { requireChannelAccess } from "./channels";
@@ -120,7 +120,7 @@ export async function draftRunSkill(
 }
 
 /**
- * Turns a run into a real DougBot Skill (`source: "manual"`) with `workflow.json` attached,
+ * Turns a run into a real TALOS Skill (`source: "manual"`) with `workflow.json` attached,
  * auto-enabling it on the originating agent when the caller has edit permission.
  */
 export async function saveRunSkill(

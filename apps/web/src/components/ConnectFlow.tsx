@@ -1,4 +1,4 @@
-import type { ConnectOutcome, ConnectorDef, CustomConnectStart, CustomServer, RequestHeader } from "@dougbot/client";
+import type { ConnectOutcome, ConnectorDef, CustomConnectStart, CustomServer, RequestHeader } from "@talos/client";
 import {
   keys,
   useAgents,
@@ -13,7 +13,7 @@ import {
   useInstallGitHubApp,
   useRenameConnection,
   useStartOAuth,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   catalogToolClass,
   LEVELS,
@@ -23,9 +23,9 @@ import {
   resourcesOf,
   saveLevels,
   sharedLevel,
-} from "@dougbot/client/lib/access-levels";
-import { canEditAudience, managesAgent } from "@dougbot/client/lib/audience";
-import { composioConnectText } from "@dougbot/client/lib/composio";
+} from "@talos/client/lib/access-levels";
+import { canEditAudience, managesAgent } from "@talos/client/lib/audience";
+import { composioConnectText } from "@talos/client/lib/composio";
 import {
   accountUnchecked,
   asksCount,
@@ -37,13 +37,13 @@ import {
   orgAccessChange,
   outcomeText,
   personalAllowed,
-} from "@dougbot/client/lib/connected";
-import { humanize, isHttpsUrl, sameServer } from "@dougbot/client/lib/custom-tools";
-import { errorText, oauthReturnText } from "@dougbot/client/lib/errors";
-import { safeRedirect } from "@dougbot/client/lib/guards";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { pastedOAuthReturn } from "@dougbot/client/lib/oauth-paste";
-import { can } from "@dougbot/client/lib/permissions";
+} from "@talos/client/lib/connected";
+import { humanize, isHttpsUrl, sameServer } from "@talos/client/lib/custom-tools";
+import { errorText, oauthReturnText } from "@talos/client/lib/errors";
+import { safeRedirect } from "@talos/client/lib/guards";
+import { useHeldWhile } from "@talos/client/lib/hold";
+import { pastedOAuthReturn } from "@talos/client/lib/oauth-paste";
+import { can } from "@talos/client/lib/permissions";
 import {
   BLANK_HEADER,
   connectsWithoutKey,
@@ -56,9 +56,9 @@ import {
   MAX_REQUEST_HEADERS,
   savedHeadersLine,
   savedHeadersUnreadable,
-} from "@dougbot/client/lib/request-headers";
-import { connectorBrand, connectorDescription, connectorName } from "@dougbot/client/lib/scopes";
-import { partsOf, type ReviewTool, reviewDecisions, reviewToolsOf, toolName } from "@dougbot/client/lib/tool-review";
+} from "@talos/client/lib/request-headers";
+import { connectorBrand, connectorDescription, connectorName } from "@talos/client/lib/scopes";
+import { partsOf, type ReviewTool, reviewDecisions, reviewToolsOf, toolName } from "@talos/client/lib/tool-review";
 import {
   Alert,
   Button,
@@ -76,7 +76,7 @@ import {
   OptionList,
   Segmented,
   Skeleton,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
@@ -108,7 +108,7 @@ export type FlowState =
   /**
    * Step 1: a catalog entry, or `null` for any MCP server by address. `add`: another account of `item`'s server
    * (an MCP server takes several); `reconnect`: a new sign-in for `item`, whose name, tools and agents stay. `url`: the
-   * address already typed in (an agent's card). `account`: GitHub's sign-in alone, without the DougBot app first.
+   * address already typed in (an agent's card). `account`: GitHub's sign-in alone, without the TALOS app first.
    * `personal`: where "Para quem" starts (Pessoal for who may not add the team's, whatever this says).
    */
   | {
@@ -243,7 +243,7 @@ export function ConnectFlow({
 /**
  * Step 1: OAuth ("Continuar no Linear"), or an API key. A service through Composio signs in on Composio's page
  * ("Continuar na Composio"): no key field of ours. A new account goes on to its confirmation; a new sign-in for an account,
- * or the same account again, ends here with a toast saying which. GitHub, where the server has the DougBot app
+ * or the same account again, ends here with a toast saying which. GitHub, where the server has the TALOS app
  * (ADR 0156), offers the app first (installed on GitHub's page, which comes back to Conectores) and an account second.
  * A server by address the catalog doesn't list also takes request headers (ADR 0186), with a key or alone.
  * Where the workspace has more than one person, a new connection asks "Para quem": the person's own (Pessoal, which
@@ -277,7 +277,7 @@ function ConnectStep({
   const admin = can(org, "manage_connectors");
   const members = useDirectory(org.id).members.length;
   const [scope, setScope] = useState<OwnerTab>((startPersonal ?? !admin) ? "personal" : "team");
-  const catalog = useCatalog();
+  const catalog = useCatalog(org.id);
   // The lists Conectores reads (others' rows for who manages connectors): already in hand, and `sameOwner` skips them.
   const connections = useConnections(org.id, true, { others: admin });
   const servers = useCustomServers(org.id, true, { others: admin });
@@ -346,7 +346,8 @@ function ConnectStep({
       ? def
       : (catalog.data?.connectors.find((c) => c.kind === "remote_mcp" && sameServer(c.serverUrl, fixed)) ?? null);
   const canKey = !viaComposio && (listed === null || listed.auth.includes("api_key") || needsKey !== null);
-  const canHeaders = byAddress && !viaComposio && (listed === null || savedHeaders.length > 0);
+  // Devin's personal access tokens need `X-Org-Id`; other one-click services stay simpler without header fields.
+  const canHeaders = byAddress && !viaComposio && (listed === null || listed.id === "devin" || savedHeaders.length > 0);
   const headers = canHeaders ? headersToSend(headerRows, dropSaved) : undefined;
   const sendsHeaders = canHeaders && (headers ? headers.length > 0 : savedHeaders.length > 0);
   // Headers alone connect, and an account's saved ones are removed with no key: with none typed, the key's button
@@ -544,7 +545,11 @@ function ConnectStep({
   // A Telegram bot connects with the token @BotFather gives, not an API key.
   const telegram = def?.id === "telegram";
   const keyLabel = telegram ? t("connectFlow.telegram.token") : t("connectors.apiKey");
-  const keyHelp = telegram ? t("connectFlow.telegram.steps") : t("connectors.apiKeyHelp");
+  const keyHelp = telegram
+    ? t("connectFlow.telegram.steps")
+    : def?.id === "devin"
+      ? t("connectFlow.devinKeyHelp")
+      : t("connectors.apiKeyHelp");
   const keyForm = (
     <form
       className="cflow__key"
@@ -1174,7 +1179,7 @@ function ToolsStep({
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const toast = useToast();
-  const catalog = useCatalog();
+  const catalog = useCatalog(org.id);
   const { save, refresh } = useCustomServerAction(org.id);
   const rename = useRenameConnection(org.id);
   const [server, setServer] = useState(item.server);

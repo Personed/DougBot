@@ -1,10 +1,10 @@
-import type { Approval } from "@dougbot/client";
-import { approvalCards } from "@dougbot/client/lib/approval-card";
-import { approvalAction as actionOf } from "@dougbot/client/lib/approval-kind";
-import { approvalWhy } from "@dougbot/client/lib/approval-origin";
-import { type ApprovalChangeKind, approvalChange } from "@dougbot/client/lib/approval-review";
-import { approvalLetter, approvalValues } from "@dougbot/client/lib/approval-words";
-import { plainLine } from "@dougbot/client/lib/markdown";
+import type { Approval } from "@talos/client";
+import { approvalCards } from "@talos/client/lib/approval-card";
+import { approvalAction as actionOf } from "@talos/client/lib/approval-kind";
+import { approvalWhy } from "@talos/client/lib/approval-origin";
+import { type ApprovalChangeKind, approvalChange } from "@talos/client/lib/approval-review";
+import { approvalLetter, approvalValues } from "@talos/client/lib/approval-words";
+import { plainLine } from "@talos/client/lib/markdown";
 import type { TFunction } from "i18next";
 import { genderOf } from "../shared/logic";
 
@@ -14,7 +14,7 @@ import { genderOf } from "../shared/logic";
  * of what waits on you.
  */
 
-// The verb, the risk and the chips are the web's own rules (`@dougbot/client/lib/approval-kind`).
+// The verb, the risk and the chips are the web's own rules (`@talos/client/lib/approval-kind`).
 export {
   type ApprovalAction,
   type ApprovalTrait,
@@ -22,8 +22,8 @@ export {
   approvalRisk,
   approvalTraits,
   approveAlwaysOffered,
-} from "@dougbot/client/lib/approval-kind";
-export { approveAlwaysHint, approveAlwaysLabel } from "@dougbot/client/lib/approval-words";
+} from "@talos/client/lib/approval-kind";
+export { approveAlwaysHint, approveAlwaysLabel } from "@talos/client/lib/approval-words";
 
 /**
  * The toast after "Aprovar sempre": the agent won't ask for this again, and where to undo it (its profile). With

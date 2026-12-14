@@ -1,8 +1,8 @@
-import { type InvitationPreview, useAuthConfig } from "@dougbot/client";
-import { INVITATION_MAIL_HEADER, INVITATION_MAIL_PARAM, INVITATION_TOKEN_HEADER } from "@dougbot/client/lib/guards";
-import { humanCheckHeaders, withHumanCheck } from "@dougbot/client/lib/human-check";
-import { nameIsPassword, passwordState, webmailOf } from "@dougbot/client/lib/text";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { type InvitationPreview, useAuthConfig } from "@talos/client";
+import { INVITATION_MAIL_HEADER, INVITATION_MAIL_PARAM, INVITATION_TOKEN_HEADER } from "@talos/client/lib/guards";
+import { humanCheckHeaders, withHumanCheck } from "@talos/client/lib/human-check";
+import { nameIsPassword, passwordState, webmailOf } from "@talos/client/lib/text";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";

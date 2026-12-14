@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "/ui/testing/dom";
 
 setupDom();
 
-import { CHANGELOG } from "@dougbot/client/lib/changelog";
+import { CHANGELOG } from "/client/lib/changelog";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ABOUT_CHANGELOG_INITIAL } from "@/components/AboutSettings";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";

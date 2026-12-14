@@ -12,7 +12,7 @@ import type {
   RoutineRun,
   RoutineTarget,
   RoutineTargetInput,
-} from "@dougbot/client";
+} from "@talos/client";
 import {
   ROUTINE_HOOK_METHODS,
   useAgentBrain,
@@ -33,14 +33,14 @@ import {
   useRuleParse,
   useScheduleParse,
   useSetRoutineBrain,
-} from "@dougbot/client";
-import { approvalTitle, ownActionName, routineVaultKey, splitOwnActions } from "@dougbot/client/lib/approval-words";
-import { createsRoutinesFor, managesAgent } from "@dougbot/client/lib/audience";
-import { agentThinks } from "@dougbot/client/lib/brain";
-import type { RunStatus } from "@dougbot/client/lib/calendar";
-import { errorText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { formatBytes } from "@dougbot/client/lib/files";
+} from "@talos/client";
+import { approvalTitle, ownActionName, routineVaultKey, splitOwnActions } from "@talos/client/lib/approval-words";
+import { createsRoutinesFor, managesAgent } from "@talos/client/lib/audience";
+import { agentThinks } from "@talos/client/lib/brain";
+import type { RunStatus } from "@talos/client/lib/calendar";
+import { errorText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { formatBytes } from "@talos/client/lib/files";
 import {
   capitalize,
   clockAt,
@@ -55,10 +55,10 @@ import {
   relativeTime,
   toYmd,
   whenAt,
-} from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { can } from "@dougbot/client/lib/permissions";
-import { blankLeft, ownWords, type RoutineTemplateOption, templateRule } from "@dougbot/client/lib/routine-templates";
+} from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { can } from "@talos/client/lib/permissions";
+import { blankLeft, ownWords, type RoutineTemplateOption, templateRule } from "@talos/client/lib/routine-templates";
 import {
   busyOnComputer,
   eventWebhook,
@@ -85,7 +85,7 @@ import {
   usageParts,
   type Words,
   whereItRuns,
-} from "@dougbot/client/lib/routine-view";
+} from "@talos/client/lib/routine-view";
 import {
   browserTimezone,
   hookCurl,
@@ -95,8 +95,8 @@ import {
   routineHookUrl,
   routineKindOf,
   timezoneName,
-} from "@dougbot/client/lib/routines";
-import { shownNamesIn } from "@dougbot/client/lib/shown-name";
+} from "@talos/client/lib/routines";
+import { shownNamesIn } from "@talos/client/lib/shown-name";
 import {
   Button,
   CheckboxPill,
@@ -122,6 +122,7 @@ import {
   Locked,
   limitShown,
   Menu,
+  MenuRadioGroup,
   overLimit,
   PageHeader,
   RecurrencePicker,
@@ -142,7 +143,7 @@ import {
   Toolbar,
   useAutoGrow,
   zonedInstant,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   type CSSProperties,
@@ -188,6 +189,7 @@ import { useComputerEdition, useNamesComputers } from "@/components/WorkspaceCom
 import { ZoneSelect } from "@/components/ZoneSelect";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useEdited } from "@/hooks/useEdited";
+import { useMatchMedia } from "@/hooks/useMatchMedia";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { copyText, type MenuEntry } from "@/lib/context-menu";
@@ -325,9 +327,11 @@ function useLook() {
 import {
   ROUTINE_KINDS,
   ROUTINE_STATUSES,
+  ROUTINE_TRIGGERS,
   type RoutineKindTab,
   type RoutineStatusFilter,
   type RoutinesSearchState,
+  type RoutineTriggerFilter,
 } from "./routines-search";
 
 export { ROUTINE_KINDS, ROUTINE_STATUSES, type RoutineKindTab, type RoutineStatusFilter, type RoutinesSearchState };
@@ -393,7 +397,7 @@ export function RoutinesPage({
   urlSearch?: RoutinesSearchState;
   onSearchChange?: (next: Partial<RoutinesSearchState>) => void;
 } = {}) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const routines = useRoutines(org.id);
@@ -406,6 +410,8 @@ export function RoutinesPage({
   );
   const [history, setHistory] = useState<{ id: string; runId?: string } | null>(null);
   const [showDone, setShowDoneState] = useState(() => Boolean(urlSearch?.done));
+  const compact = useMatchMedia("(max-width: 760px)");
+  const [trigger, setTriggerState] = useState<RoutineTriggerFilter>(() => urlSearch?.trigger ?? "all");
   const [status, setStatusState] = useState<RoutineStatusFilter>(() => urlSearch?.status ?? "all");
   const [kind, setKindState] = useState<RoutineKindTab>(() => urlSearch?.kind ?? "all");
   const [q, setQState] = useState(() => urlSearch?.q ?? "");
@@ -418,6 +424,7 @@ export function RoutinesPage({
   const mayCreate = dir.agents.some((a) => createsRoutinesFor(a));
   const [agents, setAgentsState] = useState<string[]>(() => parseAgents(urlSearch?.agent));
   const hasUrlSearch = Boolean(urlSearch);
+  const urlTrigger = urlSearch?.trigger ?? "all";
   const urlStatus = urlSearch?.status ?? "all";
   const urlKind = urlSearch?.kind ?? "all";
   const urlQ = urlSearch?.q ?? "";
@@ -425,14 +432,16 @@ export function RoutinesPage({
   const urlDone = Boolean(urlSearch?.done);
   useEffect(() => {
     if (!hasUrlSearch) return;
+    setTriggerState(urlTrigger);
     setStatusState(urlStatus);
     setKindState(urlKind);
     setQState(urlQ);
     setShowDoneState(urlDone);
-  }, [hasUrlSearch, urlStatus, urlKind, urlQ, urlDone]);
-  useEffect(() => {
-    if (hasUrlSearch) setAgentsState(parseAgents(urlAgent));
-  }, [hasUrlSearch, urlAgent]);
+  }, [hasUrlSearch, urlTrigger, urlStatus, urlKind, urlQ, urlAgent, urlDone]);
+  const setTrigger = (next: RoutineTriggerFilter) => {
+    setTriggerState(next);
+    onSearchChange?.({ trigger: next });
+  };
   const setStatus = (next: RoutineStatusFilter) => {
     setStatusState(next);
     onSearchChange?.({ status: next });
@@ -466,9 +475,10 @@ export function RoutinesPage({
   const clearFilters = () => {
     setAgentsState([]);
     setQState("");
+    setTriggerState("all");
     setStatusState("all");
     setKindState("all");
-    onSearchChange?.({ agent: undefined, q: undefined, status: undefined, kind: undefined });
+    onSearchChange?.({ agent: undefined, q: undefined, status: undefined, trigger: undefined, kind: undefined });
   };
   const copy = useFilterCopy();
   const agentOptions = useActorFilterOptions().filter((o) => o.value.startsWith("agent:"));
@@ -489,41 +499,33 @@ export function RoutinesPage({
     );
   };
   const shown = list.filter(matches);
-  const unfinished = shown.filter((r) => !isDoneOnce(r));
-  const done = shown.filter(isDoneOnce);
-  // One-off tasks apart from routines that repeat (docs/adr/doug-0153-one-off-scheduled-tasks.md).
-  const kindCounts = {
-    all: unfinished.length + done.length,
-    recurring: unfinished.filter((r) => matchesRoutineKind(r, "recurring")).length,
-    once: unfinished.filter((r) => matchesRoutineKind(r, "once")).length,
-    done: done.length,
-  };
-  const current = kind === "done" ? [] : unfinished.filter((r) => matchesRoutineKind(r, kind === "all" ? "all" : kind));
-  const counts = {
-    all: current.length,
-    active: current.filter((r) => r.active).length,
-    paused: current.filter(isPaused).length,
-    event: current.filter(isEventDriven).length,
-    attention: current.filter(routineNeedsAttention).length,
-  };
+  const upcoming = shown
+    .filter((r) => r.active && r.nextRunAt)
+    .sort((a, b) => (a.nextRunAt ?? "").localeCompare(b.nextRunAt ?? ""))[0];
+  const byTrigger = (r: Routine) => trigger === "all" || (trigger === "event") === isEventDriven(r);
   const byStatus = (r: Routine) =>
-    status === "all" ||
-    (status === "active" && r.active) ||
-    (status === "paused" && isPaused(r)) ||
-    (status === "event" && isEventDriven(r)) ||
-    (status === "attention" && routineNeedsAttention(r));
-  const live = current.filter((r) => byStatus(r) && !isPaused(r));
-  const paused = current.filter((r) => byStatus(r) && isPaused(r));
+    status === "all" || (status === "done" ? isDoneOnce(r) : status === "active" ? r.active : isPaused(r));
+  const matching = shown.filter((r) => byTrigger(r) && byStatus(r));
+  const kinds = ROUTINE_KINDS.map((value) => ({
+    value,
+    label: t(`routines.kind.${value}`),
+    count: matching.filter((r) => matchesRoutineKind(r, value)).length,
+  }));
+  const statuses = ROUTINE_STATUSES.map((value) => ({
+    value,
+    label: value === "done" ? t("routines.kind.done") : t(`routines.status.${value}`),
+  }));
+  const triggers = ROUTINE_TRIGGERS.map((value) => ({
+    value,
+    label: value === "schedule" ? t("ux.bySchedule") : t(`routines.status.${value}`),
+  }));
+  const selected = matching.filter((r) => matchesRoutineKind(r, kind));
+  const done = selected.filter(isDoneOnce);
+  const live = selected.filter((r) => !isDoneOnce(r) && !isPaused(r));
+  const paused = selected.filter(isPaused);
   const open = list.find((r) => r.id === openId) ?? null;
-  const showRoutine = useCallback(
-    (id: string | null, runs?: { runId?: string }) => {
-      setHistory(id && runs ? { id, ...runs } : null);
-      setOpenId(id);
-    },
-    [setOpenId],
-  );
-  const includeDone = done.length > 0 && status === "all" && (kind === "all" || kind === "once");
-  const filtered = agents.length > 0 || query.length > 0 || status !== "all" || kind !== "all";
+  const toggleOpen = (id: string) => setOpenId(openId === id ? null : id);
+  const filtered = agents.length > 0 || query.length > 0 || status !== "all" || trigger !== "all" || kind !== "all";
   // "N" opens "New routine" (not while typing), for who may make one.
   useEffect(() => {
     if (!mayCreate) return;
@@ -586,7 +588,7 @@ export function RoutinesPage({
             mayCreate &&
             !noRoutines && (
               <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
-                {t("routines.new")}
+                {t("ux.newRoutine")}
               </Button>
             )
           }
@@ -606,7 +608,7 @@ export function RoutinesPage({
               mayCreate && (
                 <>
                   <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
-                    {t("routines.new")}
+                    {t("ux.newRoutine")}
                   </Button>
                   <AskAgentButton draft={t("routines.askText")} />
                 </>
@@ -618,7 +620,37 @@ export function RoutinesPage({
         )}
         {list.length > 0 && (
           <>
-            <RoutineHorizon routines={list} now={now} picked={agents} onPick={pickAgent} onOpen={showRoutine} />
+            {upcoming?.nextRunAt && (
+              <div className="routines__next ac-actline">
+                <span>
+                  <b>{t("ux.nextRoutine")}</b>
+                  <br />
+                  {upcoming.name} · {dir.agentById.get(upcoming.agentId)?.name} ·{" "}
+                  {nextLabel(i18n.language, upcoming.nextRunAt)}
+                  <br />
+                  <small>
+                    {when(upcoming)} · {t("routines.status.active")}
+                  </small>
+                </span>
+                <Button size="sm" onClick={() => toggleOpen(upcoming.id)}>
+                  {t("ux.openNextRoutine")}
+                </Button>
+              </div>
+            )}
+            <details className="routines__timeline">
+              <summary>{t("ux.routineTimeline")}</summary>
+              <RoutineHorizon
+                routines={list}
+                now={now}
+                picked={agents}
+                onPick={(id) => setAgents(agents.length === 1 && agents[0] === `agent:${id}` ? [] : [`agent:${id}`])}
+              />
+            </details>
+            {!compact && (
+              <div>
+                <Segmented label={t("routines.kindLabel")} value={kind} onValueChange={setKind} options={kinds} />
+              </div>
+            )}
             <Toolbar
               actions={
                 <Segmented<RoutineLayout>
@@ -653,11 +685,105 @@ export function RoutinesPage({
                 />
               }
             >
+              {compact && (
+                <Menu
+                  align="end"
+                  label={t("routines.filters")}
+                  trigger={
+                    <Button
+                      size="sm"
+                      icon="filter"
+                      aria-pressed={kind !== "all" || status !== "all" || trigger !== "all"}
+                    >
+                      {t("routines.filters")}
+                    </Button>
+                  }
+                >
+                  <MenuRadioGroup
+                    label={t("routines.kindLabel")}
+                    value={kind}
+                    onValueChange={(v) => setKind(v as RoutineKindTab)}
+                    options={kinds.map((o) => ({ ...o, hint: String(o.count) }))}
+                  />
+                  <MenuRadioGroup
+                    label={t("ux.routineState")}
+                    value={status}
+                    onValueChange={(v) => setStatus(v as RoutineStatusFilter)}
+                    options={statuses}
+                  />
+                  <MenuRadioGroup
+                    label={t("ux.routineTrigger")}
+                    value={trigger}
+                    onValueChange={(v) => setTrigger(v as RoutineTriggerFilter)}
+                    options={triggers}
+                  />
+                </Menu>
+              )}
               <FilterBar
                 label={t("routines.filters")}
                 clearText={copy.clearAll}
                 onClear={clearFilters}
                 filters={[
+                  ...(compact && kind !== "all"
+                    ? [
+                        {
+                          key: "kind",
+                          active: true,
+                          node: (
+                            <Button
+                              size="sm"
+                              icon="close"
+                              aria-label={copy.clearOf(t("routines.kindLabel"))}
+                              onClick={() => setKind("all")}
+                            >
+                              {t(`routines.kind.${kind}`)}
+                            </Button>
+                          ),
+                        },
+                      ]
+                    : []),
+                  ...(!compact || status !== "all"
+                    ? [
+                        {
+                          key: "state",
+                          active: status !== "all",
+                          node: (
+                            <FilterChip
+                              label={t("ux.routineState")}
+                              icon="filter"
+                              options={statuses.slice(1)}
+                              value={status === "all" ? [] : [status]}
+                              onChange={(values) =>
+                                setStatus(statuses.find((o) => o.value === values[0])?.value ?? "all")
+                              }
+                              valueText={(o) => o.label}
+                              clearLabel={copy.clearOf(t("ux.routineState"))}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
+                  ...(!compact || trigger !== "all"
+                    ? [
+                        {
+                          key: "trigger",
+                          active: trigger !== "all",
+                          node: (
+                            <FilterChip
+                              label={t("ux.routineTrigger")}
+                              icon="clock"
+                              options={triggers.slice(1)}
+                              value={trigger === "all" ? [] : [trigger]}
+                              onChange={(values) =>
+                                setTrigger(triggers.find((o) => o.value === values[0])?.value ?? "all")
+                              }
+                              valueText={(o) => o.label}
+                              clearLabel={copy.clearOf(t("ux.routineTrigger"))}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
                   {
                     key: "kind",
                     active: kind !== "all",
@@ -720,31 +846,14 @@ export function RoutinesPage({
               />
             </Toolbar>
             <div className="ac-groups">
-              {layout === "grid" && live.length > 0 && paused.length > 0 ? (
-                <section className="routines-group" aria-label={t("routines.title")}>
-                  <GroupHeading
-                    title={t("routines.groupLive")}
-                    count={live.length}
-                    note={`${t("routines.groupPaused")} ${paused.length}`}
-                  />
-                  <RoutineRows filterKey={filterKey} rows={[...live, ...paused]} render={renderRow} />
-                </section>
-              ) : (
-                <>
-                  {group(t("routines.groupLive"), live)}
-                  {group(t("routines.groupPaused"), paused)}
-                </>
+              {group(status === "paused" ? t("routines.groupPaused") : t("routines.groupLive"), live)}
+              {group(t("routines.groupPaused"), paused)}
+              {selected.length === 0 && filtered && (
+                <EmptyState size="panel" actions={<Button onClick={clearFilters}>{copy.clearAll}</Button>}>
+                  {t("routines.noResults")}
+                </EmptyState>
               )}
-              {live.length === 0 &&
-                paused.length === 0 &&
-                filtered &&
-                !includeDone &&
-                !(kind === "done" && done.length > 0) && (
-                  <EmptyState size="panel" actions={<Button onClick={clearFilters}>{copy.clearAll}</Button>}>
-                    {t("routines.noResults")}
-                  </EmptyState>
-                )}
-              {includeDone && (
+              {done.length > 0 && status === "all" && (
                 <section className="routines-group" aria-label={t("routines.done")}>
                   <GroupHeading
                     title={
@@ -764,7 +873,23 @@ export function RoutinesPage({
                   )}
                 </section>
               )}
-              {kind === "done" && group(t("routines.done"), done)}
+              {status === "done" && done.length > 0 && (
+                <section className="routines-group" aria-label={t("routines.done")}>
+                  <GroupHeading title={t("routines.done")} count={done.length} />
+                  <div className="routines-list">
+                    {done.map((r) => (
+                      <RoutineRow
+                        key={r.id}
+                        routine={r}
+                        now={now}
+                        selected={r.id === openId}
+                        onOpen={() => toggleOpen(r.id)}
+                        onEdit={() => setOpenId(r.id)}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           </>
         )}

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Publishes DougBot's image, ghcr.io/dougbotapp/dougbot, for amd64 and arm64 at once, from the checkout this script is
-# in, tagged doug-<commit> and latest (docs/adr/doug-0063-update-from-the-app.md). dougbot.app's update runs it after
+# Publishes TALOS's image, ghcr.io/talosapp/talos, for amd64 and arm64 at once, from the checkout this script is
+# in, tagged doug-<commit> and latest (docs/adr/doug-0063-update-from-the-app.md). talos.app's update runs it after
 # the new build runs healthy there, in place of pushing the one-platform image it built for itself
-# (docs/adr/doug-0044-dougbot-official-repo.md, addendum 2026-11-23).
+# (docs/adr/doug-0044-talos-official-repo.md, addendum 2026-11-23).
 #   deploy/publish-image.sh [--dry-run]    --dry-run builds every platform and pushes nothing
 #
 # One machine builds both platforms: the Dockerfile runs Bun only on this machine's platform and installs each
@@ -15,12 +15,12 @@
 # Without it, or with a file the build refuses (broken, incomplete, the original), the image is published WITHOUT the
 # team and the run says so at the start and at the end.
 #
-# IMAGE (ghcr.io/dougbotapp/dougbot) and PLATFORMS (linux/amd64,linux/arm64) change where and what.
+# IMAGE (ghcr.io/talosapp/talos) and PLATFORMS (linux/amd64,linux/arm64) change where and what.
 set -euo pipefail
 
-IMAGE=${IMAGE:-ghcr.io/dougbotapp/dougbot}
+IMAGE=${IMAGE:-ghcr.io/talosapp/talos}
 PLATFORMS=${PLATFORMS:-linux/amd64,linux/arm64}
-BUILDER=${BUILDER:-dougbot-multiarch}
+BUILDER=${BUILDER:-talos-multiarch}
 push=true
 case "${1:-}" in
 "") ;;

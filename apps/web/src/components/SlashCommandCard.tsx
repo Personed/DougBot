@@ -20,14 +20,14 @@ import {
   useRoutines,
   useSetRonda,
   useSkills,
-} from "@dougbot/client";
-import { effortLevelsOf, viewSpeedFits } from "@dougbot/client/lib/brain-advanced";
-import { CONTEXT_LIMITS, type ContextLimit } from "@dougbot/client/lib/context-limits";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatInt, formatTokensShort } from "@dougbot/client/lib/format";
-import { isOpenMission } from "@dougbot/client/lib/missions";
-import { formatUsageUsd, usageDetail, usageHasData } from "@dougbot/client/lib/usage";
-import { Button, Icon, type IconName, Skeleton } from "@dougbot/ui";
+} from "/client";
+import { effortLevelsOf, viewSpeedFits } from "/client/lib/brain-advanced";
+import { CONTEXT_LIMITS, type ContextLimit } from "/client/lib/context-limits";
+import { errorText } from "/client/lib/errors";
+import { formatInt, formatTokensShort } from "/client/lib/format";
+import { isOpenMission } from "/client/lib/missions";
+import { formatUsageUsd, usageDetail, usageHasData } from "/client/lib/usage";
+import { Button, Icon, type IconName, Skeleton } from "/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";

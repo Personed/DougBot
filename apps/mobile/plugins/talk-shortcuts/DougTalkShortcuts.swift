@@ -12,7 +12,7 @@ struct DougTalkShortcuts: AppShortcutsProvider {
         "Talk to \(\.$agent) in \(.applicationName)",
       ],
       // Listed by the Action Button's Shortcut picker under this name, as the control is (doug-0155).
-      shortTitle: LocalizedStringResource("control.talk", defaultValue: "Talk to DougBot", table: "DougTalk"),
+      shortTitle: LocalizedStringResource("control.talk", defaultValue: "Talk to TALOS", table: "DougTalk"),
       systemImageName: "waveform"
     )
     AppShortcut(
@@ -21,7 +21,7 @@ struct DougTalkShortcuts: AppShortcutsProvider {
         "Dictate to my agent in \(.applicationName)",
         "Dictate to \(\.$agent) in \(.applicationName)",
       ],
-      shortTitle: LocalizedStringResource("control.dictate", defaultValue: "Dictate to DougBot", table: "DougTalk"),
+      shortTitle: LocalizedStringResource("control.dictate", defaultValue: "Dictate to TALOS", table: "DougTalk"),
       systemImageName: "mic"
     )
   }

@@ -65,7 +65,7 @@ describe("the shared player", () => {
     expect(player).toMatch(/\{playing \? \(\s*<Pressable[\s\S]*voice\.speed/);
     // A speed picked on any row reaches the one playing.
     expect(player).toContain("if (playing) setPlaybackSpeed(id, rate);");
-    expect(src("features/voice/LiveWave.tsx")).toContain('"#9CFA05" : "#3E6B00"');
+    expect(src("features/voice/LiveWave.tsx")).toContain('"#D97706" : "#B45309"');
     // No pixel wave left in the players.
     expect(player).not.toContain("PixelWave");
   });

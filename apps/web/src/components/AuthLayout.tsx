@@ -1,5 +1,5 @@
-import { isAppLocale } from "@dougbot/i18n/locale";
-import { Logo } from "@dougbot/ui/boot";
+import { isAppLocale } from "@talos/i18n/locale";
+import { Logo } from "@talos/ui/boot";
 import { lazy, type ReactNode, Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { detectedLocale, locales, readLocaleState } from "@/i18n";

@@ -2,7 +2,7 @@
  * Draws the Windows installer's pictures (build/installer/installer.nsh, electron-builder.yml `nsis`). Run by CI
  * before packaging on Windows (`bun apps/desktop/scripts/installer-art.ts`).
  *
- * DougBot: the pictures are the brand's own, drawn from the identity's code (the Doug, as in icons.ts) and the
+ * TALOS: the pictures are the brand's own, drawn from the identity's code (the Doug, as in icons.ts) and the
  * name in curves, on the brand's dark stage; the sky, the pixel agent and the wordmark of pixel-art.ts are not used.
  *
  * Outputs (ignored by git), 24-bit BMPs at twice the size Windows shows them at 100% (the installer scales them

@@ -1,4 +1,4 @@
-import type { BlobStoreResolver } from "@dougbot/adapters";
+import type { BlobStoreResolver } from "@talos/adapters";
 import { z } from "zod";
 import { redactCredentials, scrubSignIns } from "../tool-detail";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "../tools/types";

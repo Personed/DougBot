@@ -5,8 +5,8 @@ import {
   useChannelTopics,
   useDms,
   useMarkChannelTopicsRead,
-} from "@dougbot/client";
-import { previewBody } from "@dougbot/client/lib/message-body";
+} from "/client";
+import { previewBody } from "/client/lib/message-body";
 import { LegendList } from "@legendapp/list/react-native";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View } from "react-native";

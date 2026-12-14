@@ -1,5 +1,5 @@
-import type { MarketplaceEditableAgent, MarketplacePermissions, MarketplaceSkillView } from "@dougbot/client";
-import { useImportMarketplaceSkill, useSkills } from "@dougbot/client";
+import type { MarketplaceEditableAgent, MarketplacePermissions, MarketplaceSkillView } from "@talos/client";
+import { useImportMarketplaceSkill, useSkills } from "@talos/client";
 import {
   Alert,
   Button,
@@ -11,7 +11,7 @@ import {
   matchesWords,
   SearchField,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

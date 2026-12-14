@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@talos/i18n/brand";
 
 /**
  * How a computer too old for something gets its update, said to the agent that tells the person. The workspace's own
@@ -12,11 +12,11 @@ export const runnerUpdateWay = (
     ? "It updates by itself, so try again later."
     : computer?.kind === "host" || computer?.executors?.mode === "system"
       ? "Its owner updates it by running the install command again, as root."
-      : `Its owner updates the ${BRAND_NAME} app there, or runs \`dougbot-runner update\`.`;
+      : `Its owner updates the ${BRAND_NAME} app there, or runs \`talos-runner update\`.`;
 
 /**
  * Where the person at a computer changes what agents may use there, said to the agent that tells them: the
- * DougBot app's Preferences (`pane`) on a Mac or a PC, else the runner's `commands` (a server may have no app).
+ * TALOS app's Preferences (`pane`) on a Mac or a PC, else the runner's `commands` (a server may have no app).
  */
 export const personAtComputerWay = (
   computer: { os: string; executors?: { mode?: string } | null },
@@ -24,5 +24,5 @@ export const personAtComputerWay = (
   commands: string[],
 ) =>
   computer.os === "darwin" || computer.os === "windows"
-    ? `in the DougBot app there (Preferences › ${pane})`
-    : `with ${commands.map((c) => `\`${computer.executors?.mode === "system" ? "sudo " : ""}dougbot-runner ${c}\``).join(" and ")} there`;
+    ? `in the TALOS app there (Preferences › ${pane})`
+    : `with ${commands.map((c) => `\`${computer.executors?.mode === "system" ? "sudo " : ""}talos-runner ${c}\``).join(" and ")} there`;

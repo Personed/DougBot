@@ -5,6 +5,6 @@
  * runs with full access inside the box, as the lab's agents do. The box, never this flag, is what keeps the computer
  * safe: the flag is set by the box's own launcher and by nothing else.
  */
-export const RUNNER_CONTAINED_ENV = "DOUGBOT_RUNNER_CONTAINED";
+export const RUNNER_CONTAINED_ENV = "TALOS_RUNNER_CONTAINED";
 
 export const runnerContained = (env: NodeJS.ProcessEnv = process.env): boolean => env[RUNNER_CONTAINED_ENV] === "1";

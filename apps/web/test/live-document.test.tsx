@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Artifact, ArtifactDetail } from "@dougbot/client";
-import { closeAllLiveRooms, type LiveRoomView } from "@dougbot/client/live";
-import { agentClientId, SYSTEM } from "@dougbot/live";
+import type { Artifact, ArtifactDetail } from "@talos/client";
+import { closeAllLiveRooms, type LiveRoomView } from "@talos/client/live";
+import { agentClientId, SYSTEM } from "@talos/live";
 import {
   DOC_BODY,
   type DocBlock,
@@ -13,7 +13,7 @@ import {
   insertBlocks,
   readDocument,
   writeDocument,
-} from "@dougbot/live/document";
+} from "@talos/live/document";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";

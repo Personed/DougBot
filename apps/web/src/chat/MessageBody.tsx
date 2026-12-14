@@ -1,5 +1,5 @@
-import { isEveryoneWord } from "@dougbot/client/lib/everyone";
-import { type AgentColor, Mention } from "@dougbot/ui";
+import { isEveryoneWord } from "@talos/client/lib/everyone";
+import { type AgentColor, Mention } from "@talos/ui";
 import { type ReactNode, useCallback } from "react";
 import { type ReplyAnswers, useAnswerRenderer } from "@/chat/Answers";
 import { ChannelRef } from "@/chat/ChannelRef";

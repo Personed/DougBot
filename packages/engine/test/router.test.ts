@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema, sql } from "@dougbot/db";
-import { ProviderError, systemText, textOf } from "@dougbot/providers";
+import { eq, schema, sql } from "@talos/db";
+import { ProviderError, systemText, textOf } from "@talos/providers";
 import {
   buildRunContext,
   createAgent,

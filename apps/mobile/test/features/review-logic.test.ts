@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { reviewLinksIn, type VideoReviewNote } from "@dougbot/client";
+import { reviewLinksIn, type VideoReviewNote } from "@talos/client";
 import {
   FILE_PART_MAX_BYTES,
   fitsFilePart,
@@ -67,7 +67,7 @@ describe("the phone's Revisor", () => {
   });
 
   test("a message points at the reviews it links to in this workspace, and at the one it decided", () => {
-    const body = `Pronto: https://dougbot.app/org/${O}/review/${R} e de novo /org/${O}/review/${R}`;
+    const body = `Pronto: https://talos.app/org/${O}/review/${R} e de novo /org/${O}/review/${R}`;
     expect(reviewIdsOf(reviewLinksIn(body), O, null)).toEqual([R]);
     expect(reviewIdsOf(reviewLinksIn(body), "other-org", null)).toEqual([]);
     expect(reviewIdsOf([], O, { videoReview: { id: R, version: 1 } })).toEqual([R]);

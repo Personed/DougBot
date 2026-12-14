@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { fakeMicrophone } from "@dougbot/ui/testing";
+import { fakeMicrophone } from "@talos/ui/testing";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -33,7 +33,7 @@ const frame = (userId: string, kind?: "voice") => ({
   ...(kind ? { kind } : {}),
 });
 const pill = () => document.querySelector(".ac-typing") as HTMLElement;
-const composer = () => screen().getByRole("combobox", { name: /Mensagem para/ });
+const composer = () => screen().getByRole("textbox", { name: /Mensagem para/ });
 const typed = (text: string) => act(async () => fireEvent.change(composer(), { target: { value: text } }));
 const record = () =>
   act(async () => {

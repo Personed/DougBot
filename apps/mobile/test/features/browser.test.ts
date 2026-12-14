@@ -12,7 +12,7 @@ import {
   machineProfiles,
   pointerInView,
   pointerShare,
-} from "@dougbot/client";
+} from "@talos/client";
 import { sortWaiting, waitingCardOf } from "../../src/features/activity/logic";
 import {
   browserGranted,

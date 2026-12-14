@@ -8,8 +8,8 @@ import {
   type BlobStore,
   createAgentMailRelaySender,
   type KeyWrapper,
-} from "@dougbot/adapters";
-import { and, type Database, eq, isNull, schema } from "@dougbot/db";
+} from "/adapters";
+import { and, type Database, eq, isNull, schema } from "/db";
 import { openSecret, type SealedSecret, SealedValueError, sealSecret } from "../crypto";
 import { ConflictError, ForbiddenError, ValidationError } from "../errors";
 import { AGENT_MAIL_VIA, createAgentMailConnector, storeAgentMailMessage } from "./agent-mailbox";

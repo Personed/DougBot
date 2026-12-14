@@ -1,8 +1,8 @@
-import { keys } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { matchesName } from "@dougbot/client/lib/text";
-import { Button, Dialog, DialogBody, DialogFooter, Field, Icon, Input, Locked } from "@dougbot/ui";
+import { keys } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { matchesName } from "@talos/client/lib/text";
+import { Button, Dialog, DialogBody, DialogFooter, Field, Icon, Input, Locked } from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

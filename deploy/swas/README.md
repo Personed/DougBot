@@ -1,8 +1,8 @@
-# DougBot como serviço: um cliente por stack
+# TALOS como serviço: um cliente por stack
 
-Cada empresa cliente roda numa stack Docker só dela: o servidor do DougBot, um Postgres só dela e uma
+Cada empresa cliente roda numa stack Docker só dela: o servidor do TALOS, um Postgres só dela e uma
 rede só dela, com os dados numa pasta só (`dados/`). Um proxy no host (Caddy) dá a cada cliente o seu
-endereço, `<slug>.dougbot.app`, com TLS automático. Tudo se faz com um comando, o `doug-cliente`.
+endereço, `<slug>.talos.app`, com TLS automático. Tudo se faz com um comando, o `doug-cliente`.
 
 ```
 /opt/doug-clientes/                 root, 711
@@ -41,9 +41,9 @@ vira o subdomínio. O servidor do cliente recebe `DOUG_CLIENT_CODE=064`.
 
 ## Pré-requisitos
 
-1. **DNS curinga.** Um registro `*.dougbot.app` (tipo A, e AAAA se a máquina tiver IPv6) apontando
+1. **DNS curinga.** Um registro `*.talos.app` (tipo A, e AAAA se a máquina tiver IPv6) apontando
    para o IP público da máquina. Com ele, cada cliente novo já nasce com o endereço resolvendo, sem
-   mexer no DNS de novo. Confira: `dig +short qualquer-coisa.dougbot.app`.
+   mexer no DNS de novo. Confira: `dig +short qualquer-coisa.talos.app`.
 2. **Portas 80 e 443** abertas no firewall da máquina e do provedor, no proxy que atende os clientes
    (ele pede e renova os certificados do Let's Encrypt por elas). O Let's Encrypt limita a quantidade de certificados por
    domínio por semana: ao subir muitos clientes de uma vez, espalhe-os em dias.
@@ -127,7 +127,7 @@ Exemplo: o cliente nº 64, a Padaria Aurora.
    8. registra o cliente em `clientes.tsv`.
 
 3. **Entregue o link do primeiro acesso.** No fim, o comando mostra
-   `https://padaria-aurora.dougbot.app/owner#claim=…` (também fica em `link-do-dono.txt`). O cadastro
+   `https://padaria-aurora.talos.app/owner#claim=…` (também fica em `link-do-dono.txt`). O cadastro
    do cliente nasce fechado: só quem tem esse link cria a primeira conta, a dona ou o dono do
    espaço. Depois da primeira conta, o link não serve mais.
 
@@ -208,7 +208,7 @@ com ela ocupada, esperam até `DOUG_TRAVA_ESPERA` s (120) e saem com erro.
 
 ## O proxy
 
-O proxy dá a cada cliente o endereço `<slug>.dougbot.app`. O `doug-cliente` escreve um arquivo por
+O proxy dá a cada cliente o endereço `<slug>.talos.app`. O `doug-cliente` escreve um arquivo por
 cliente, `<slug>.caddy`, com o bloco do site, e faz o proxy lê-lo. `DOUG_PROXY_MODE` escolhe como
 (na `doug-cliente.conf`; padrão `externo`):
 
@@ -220,7 +220,7 @@ do proxy à rede de cada cliente** e usa, como upstream, o alias que o `compose.
 nessa rede (não o nome do contêiner, que o Compose escolhe e muda de versão para versão):
 
 ```
-padaria-aurora.dougbot.app {
+padaria-aurora.talos.app {
 	reverse_proxy doug-064-agentes:3000
 	...
 }
@@ -249,7 +249,7 @@ services:
 configs:
   caddyfile:
     content: |
-      # ...os blocos que já existem (dougbot.app, www.dougbot.app)...
+      # ...os blocos que já existem (talos.app, www.talos.app)...
       import /etc/caddy/clientes/*.caddy                     # NOVO, no fim
 ```
 
@@ -284,7 +284,7 @@ registrar o cliente. Sem `DOUG_PROXY_RELOAD`, o script só avisa.
 
 **O `novo` confere que o proxy enxerga o arquivo.** Depois do reload ele roda `docker exec
 <contêiner> caddy adapt --config <DOUG_PROXY_CADDYFILE> --adapter caddyfile` e procura nele o endereço
-`<slug>.dougbot.app`. Se o endereço não aparece (a pasta dos sites montada no lugar errado, o
+`<slug>.talos.app`. Se o endereço não aparece (a pasta dos sites montada no lugar errado, o
 Caddyfile sem o `import`, um arquivo que o usuário do proxy não lê), o arquivo é desfeito como no
 reload que falha, e o cliente não é registrado. A pasta dos sites e os arquivos são do root, `700` e
 `600` (a lista dos sites é a lista dos clientes; o proxy, no contêiner, roda como root e os lê). Se o
@@ -353,7 +353,7 @@ DOUG_PROXY_MODE=externo
 DOUG_PROXY_CONTAINER=agentes-chat-caddy-1
 DOUG_PROXY_SITES_DIR=/opt/doug-clientes/proxy
 DOUG_PROXY_RELOAD="docker exec agentes-chat-caddy-1 caddy reload --config /etc/caddy/Caddyfile"
-DOUG_DOMINIO=dougbot.app
+DOUG_DOMINIO=talos.app
 DOUG_CLIENT_QUOTA_GB=40
 DOUG_UID_BASE=1000000000
 ```

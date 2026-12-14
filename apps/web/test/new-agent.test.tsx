@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { type AgentInput, ApiError, keys } from "@dougbot/client";
-import { en, ptBR } from "@dougbot/i18n";
+import { type AgentInput, ApiError, keys } from "@talos/client";
+import { en, ptBR } from "@talos/i18n";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   freeHandle,
@@ -75,6 +75,27 @@ const groupNames = (list: HTMLElement) =>
     .map((g) => g.getAttribute("aria-label"));
 const optionsIn = (list: HTMLElement, group: string) =>
   within(within(list).getByRole("group", { name: group })).getAllByRole("option");
+
+test("the team's quick-create dialog searches by role and saves the access reviewed on the card", async () => {
+  const state = seedState();
+  await renderApp(`/org/${ORG_ID}/team`, { api: createFakeApi(state) });
+  await click(screen().getByRole("button", { name: "Criar agente" }));
+  await settle(8);
+
+  const search = screen().getByRole("searchbox", { name: "Buscar função ou nome" });
+  await typeIn(search, "QA");
+  const templates = screen().getByRole("listbox", { name: ptBR.newAgentCard.list });
+  const qa = within(templates).getByRole("option", { name: /QA/ });
+  await press(search, "ArrowDown");
+  expect(document.activeElement).toBe(qa);
+  await click(qa);
+
+  await click(screen().getByRole("button", { name: /GitHub.*Lê/ }));
+  await click(screen().getByRole("button", { name: /Tirar GitHub/ }));
+  await click(screen().getByRole("button", { name: "Criar Iris" }));
+  await settle(8);
+  expect(createdWith(state)?.connectorLevels).toEqual({});
+});
 
 describe("Criar agente: steps", () => {
   test("a focused flow: the rail with its steps instead of the sidebar; × and Cancelar leave", async () => {
@@ -212,13 +233,12 @@ describe("Criar agente: steps", () => {
     expect(title()).toBe("Quem é");
     expect((screen().getByLabelText("Nome") as HTMLInputElement).value).toBe("Iris");
     expect((screen().getByLabelText("No chat") as HTMLInputElement).value).toBe("iris");
-    // The look starts from the bot the role draws (no shape picked: it comes from the name and the role), one choice
-    // marked in each of the picker's groups.
-    for (const group of ["Formato", "Cor", "Olhos", "Acessório"])
-      expect([
-        group,
-        within(screen().getByRole("group", { name: group })).getAllByRole("button", { pressed: true }).length,
-      ]).toEqual([group, 1]);
+    // The look starts with a random BoopFace head shape and skin, so Formato has one active choice and Cor is rendered.
+    expect(
+      within(screen().getByRole("group", { name: "Formato" })).getAllByRole("button", { pressed: true }).length,
+    ).toBe(1);
+    expect(within(screen().getByRole("group", { name: "Cor" })).getAllByRole("button").length).toBeGreaterThan(0);
+    expect(screen().getByRole("group", { name: "Olhos" })).toBeTruthy();
     const preview = screen().getByRole("complementary", { name: "Prévia do agente" });
     expect(preview.textContent).toContain("Iris");
     expect(preview.textContent).toContain("@iris");
@@ -282,14 +302,14 @@ describe("Criar agente: steps", () => {
     expect(screen().getByRole("checkbox", { name: "#general" }).getAttribute("aria-checked")).toBe("true");
   });
 
-  test("roles for any team, in groups (tech, customers, operations); Do zero first", async () => {
+  test("roles for any team, with client roles first; Do zero stays first", async () => {
     await open();
     const step = screen().getByRole("group", { name: "Função" });
     expect(
       within(step)
         .getAllByRole("heading", { level: 2 })
         .map((h) => h.textContent),
-    ).toEqual(["Produto e tecnologia", "Clientes", "Operação"]);
+    ).toEqual(["Clientes", "Produto e tecnologia", "Operação"]);
     const names = (heading: string) =>
       within(within(step).getByRole("region", { name: heading }))
         .getAllByRole("button")
@@ -520,7 +540,7 @@ describe("Criar agente: steps", () => {
 });
 
 describe("Criar agente: what gets created", () => {
-  test("levels: one access write after creation, the chosen connectors kept", async () => {
+  test("levels: the chosen connectors are saved with creation", async () => {
     const state = await open();
     await startAs("QA");
     await proceed(2);
@@ -535,10 +555,29 @@ describe("Criar agente: what gets created", () => {
     await proceed(3);
     await click(screen().getByRole("button", { name: "Criar Iris" }));
     await settle(8);
-    const puts = state.calls.filter((c) => c.method === "access.set");
-    expect(puts).toHaveLength(1);
-    const body = puts[0]?.args[2] as { connectors: Record<string, boolean> };
-    expect(body.connectors).toEqual({ "conn-gh": true });
+    expect(createdWith(state)?.connectorLevels).toMatchObject({ "conn-gh": "write" });
+    expect(state.calls.some((c) => c.method === "access.set")).toBe(false);
+  });
+
+  test("turning off all apps after choosing read clears the saved levels", async () => {
+    const state = await open();
+    await startAs("QA");
+    await proceed(2);
+    const all = document.querySelector(".newag__quick") as HTMLElement;
+    await click(within(all).getByRole("radio", { name: "Ler" }));
+    await click(within(all).getByRole("radio", { name: "Sem acesso" }));
+    const apps = screen().getByRole("list", { name: "Apps conectados e níveis" });
+    expect(
+      within(apps)
+        .getAllByRole("radio", { name: "Sem acesso" })
+        .every((radio) => radio.getAttribute("aria-checked") === "true"),
+    ).toBe(true);
+    await proceed(3);
+    await click(screen().getByRole("button", { name: "Criar Iris" }));
+    await settle(8);
+    expect(createdWith(state)?.connectorLevels).toMatchObject({ "conn-gh": "none" });
+    expect(Object.values(createdWith(state)?.connectorLevels ?? {}).every((level) => level === "none")).toBe(true);
+    expect(state.calls.some((c) => c.method === "access.set" || c.method === "mail.setAgent")).toBe(false);
   });
 
   test("model: a fixed model can replace Automático; it is what gets created and reviewed", async () => {
@@ -820,7 +859,7 @@ describe("Criar agente: what gets created", () => {
     ]);
   });
 
-  test("no AI yet: the agent is created all the same, and Connect opens for it", async () => {
+  test("no AI yet: the created screen offers to connect it", async () => {
     const state = noAi();
     await open(state);
     await startAs("Assistente");
@@ -828,6 +867,8 @@ describe("Criar agente: what gets created", () => {
     await click(screen().getByRole("button", { name: "Criar Eva" }));
     await settle(8);
     expect(createdWith(state)?.name).toBe("Eva");
+    expect(screen().getByText("Conecte uma IA para o agente responder.")).toBeTruthy();
+    await click(screen().getByRole("button", { name: /Conectar.*IA/ }));
     expect(screen().getByRole("dialog", { name: "Conectar uma IA para a Eva" })).toBeTruthy();
   });
 
@@ -1551,8 +1592,8 @@ describe("Criar agente: what gets created", () => {
     expect(document.body.textContent).toContain(
       "Adicione Iris a um grupo e mencione @iris numa conversa para começar.",
     );
-    // What came after the channels was still saved.
-    expect(state.calls.some((c) => c.method === "access.set")).toBe(true);
+    expect(createdWith(state)?.connectorLevels).toBeDefined();
+    expect(state.calls.some((c) => c.method === "access.set")).toBe(false);
     expect(state.agents.filter((a) => a.handle === "iris")).toHaveLength(1);
   });
 });
@@ -1569,7 +1610,7 @@ describe("Criar agente: nothing leaves the steps", () => {
     // It opens the import: not one of the roles to choose, so it is never pressed-in.
     expect(other?.hasAttribute("aria-pressed")).toBe(false);
     expect([...(other?.querySelectorAll(".newag__marks img") ?? [])].map((i) => i.getAttribute("src"))).toEqual([
-      // DougBot opens dark: the dark mark of Grok.
+      // TALOS opens dark: the dark mark of Grok.
       "/brands/grok-bot-dark.svg",
       "/brands/chatgpt-dots.svg",
       "/brands/openbotrun.svg",

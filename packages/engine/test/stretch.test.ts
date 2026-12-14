@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { and, asc, eq, inArray, schema, sql } from "@dougbot/db";
-import { type ModelRequest, systemText } from "@dougbot/providers";
+import { and, asc, eq, inArray, schema, sql } from "@talos/db";
+import { type ModelRequest, systemText } from "@talos/providers";
 import {
   answerNow,
   continueStretch,

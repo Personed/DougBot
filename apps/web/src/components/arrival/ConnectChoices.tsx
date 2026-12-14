@@ -1,6 +1,6 @@
-import { joinNames } from "@dougbot/client/lib/format";
-import { type AiChoice, PLAN_CHOICES, type PlanChoice, planLabel, planMark } from "@dougbot/client/lib/no-ai";
-import { Icon, ProviderLogo } from "@dougbot/ui";
+import { joinNames } from "@talos/client/lib/format";
+import { type AiChoice, PLAN_CHOICES, type PlanChoice, planLabel, planMark } from "@talos/client/lib/no-ai";
+import { Icon, ProviderLogo } from "@talos/ui";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 

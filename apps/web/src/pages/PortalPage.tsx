@@ -1,4 +1,4 @@
-import type { Channel, PortalCard } from "@dougbot/client";
+import type { Channel, PortalCard } from "@talos/client";
 import {
   isPortalOff,
   useChannels,
@@ -6,11 +6,11 @@ import {
   usePortalOverview,
   usePortalPlan,
   useSetPortalClientMode,
-} from "@dougbot/client";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { can } from "@dougbot/client/lib/permissions";
-import { portalClientName, portalCountWords, portalTotals } from "@dougbot/client/lib/portal";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@talos/client";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { can } from "@talos/client/lib/permissions";
+import { portalClientName, portalCountWords, portalTotals } from "@talos/client/lib/portal";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   Button,
   Dialog,
@@ -22,7 +22,7 @@ import {
   MenuSeparator,
   PageHeader,
   Segmented,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactElement, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorState, LoadingCards } from "@/components/Loading";

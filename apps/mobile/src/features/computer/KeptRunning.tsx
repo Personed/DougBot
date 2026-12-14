@@ -1,5 +1,5 @@
-import { type Hold, useAgentHolds, useStopHold } from "@dougbot/client";
-import { holdLine } from "@dougbot/client/lib/holds";
+import { type Hold, useAgentHolds, useStopHold } from "@talos/client";
+import { holdLine } from "@talos/client/lib/holds";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";

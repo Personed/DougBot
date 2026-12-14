@@ -1,9 +1,9 @@
-import type { AppNotification } from "@dougbot/client";
-import { type DeviceNotice, deviceNoticeOf, joinFacts } from "@dougbot/client/lib/devices";
-import { errorText } from "@dougbot/client/lib/errors";
-import { firstName } from "@dougbot/client/lib/format";
-import { installableCli, toolWords } from "@dougbot/client/lib/machines";
-import { Button, cx, ProviderLogo } from "@dougbot/ui";
+import type { AppNotification } from "@talos/client";
+import { type DeviceNotice, deviceNoticeOf, joinFacts } from "@talos/client/lib/devices";
+import { errorText } from "@talos/client/lib/errors";
+import { firstName } from "@talos/client/lib/format";
+import { installableCli, toolWords } from "@talos/client/lib/machines";
+import { Button, cx, ProviderLogo } from "@talos/ui";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

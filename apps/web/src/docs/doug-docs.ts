@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import {
   type HelpBlock,
   type HelpDocument,
@@ -7,11 +7,11 @@ import {
   helpDocument,
   helpInline,
   isHelpSlug,
-} from "@dougbot/i18n/help";
+} from "@talos/i18n/help";
 
 /**
- * DougBot's own docs (`/docs`): the help pages this repository already holds (`@dougbot/i18n/help`), shown under
- * DougBot's name. The pages' text stays as the original project wrote it, in every language, so its updates keep
+ * TALOS's own docs (`/docs`): the help pages this repository already holds (`@talos/i18n/help`), shown under
+ * TALOS's name. The pages' text stays as the original project wrote it, in every language, so its updates keep
  * arriving: the name is swapped as a page is read (`brandProse`), and the one page that says where the work comes
  * from (`open-source`, the attribution the NOTICE asks for) is written here.
  */
@@ -37,7 +37,7 @@ export const DOC_GROUPS: { id: "using" | "cloud" | "selfhost" | "about"; pages: 
     ],
   },
   { id: "selfhost", pages: ["install-on-a-server", "run-on-your-computer", "jev"] },
-  // DougBot is run on one's own server: the Cloud, which takes accounts by invitation only, comes after and says so.
+  // TALOS is run on one's own server: the Cloud, which takes accounts by invitation only, comes after and says so.
   { id: "cloud", pages: ["workspace-computer"] },
   { id: "about", pages: [ABOUT_SLUG] },
 ];
@@ -51,8 +51,8 @@ export function docSlug(slug: string): DocSlug | undefined {
 }
 
 /**
- * Sections that keep the original project's name. None now: the usage report goes to DougBot's own address
- * (`TELEMETRY_URL`), so the "data" section reads under DougBot's name like the rest.
+ * Sections that keep the original project's name. None now: the usage report goes to TALOS's own address
+ * (`TELEMETRY_URL`), so the "data" section reads under TALOS's name like the rest.
  */
 const NAMED: Partial<Record<DocSlug, string[]>> = {};
 
@@ -61,13 +61,13 @@ const NAME = /agentes\.chat/g;
 const INSTALL = /https:\/\/agentes\.chat\/install/g;
 
 /**
- * A setup package on npm (`npx @dougbot/setup`) and the other project's container registry: DougBot publishes
- * neither (its image is `ghcr.io/dougbotapp/dougbot`, for invited people), so those blocks stay out.
+ * A setup package on npm (`npx @talos/setup`) and the other project's container registry: TALOS publishes
+ * neither (its image is `ghcr.io/talosapp/talos`, for invited people), so those blocks stay out.
  */
-const THEIRS = /@dougbot\/|ghcr\.io\/agentes-chat\//;
+const THEIRS = /@talos\/|ghcr\.io\/agentes-chat\//;
 const ours = (block: HelpBlock) => !THEIRS.test(typeof block === "string" ? block : "code" in block ? block.code : "");
 
-/** Words a person reads: the product's name becomes DougBot. */
+/** Words a person reads: the product's name becomes TALOS. */
 export const brandProse = (text: string) => text.replace(NAME, BRAND);
 
 /**
@@ -79,7 +79,7 @@ export const brandCode = (text: string, origin: string) => text.replace(INSTALL,
 /** Where a link of the pages goes here: `/help/<page>` is `/docs/<page>`, the rest as written. */
 export const docHref = (href: string) => href.replace(/^\/help(?=\/|$)/, "/docs");
 
-/** A line as pieces to draw, already under DougBot's name. */
+/** A line as pieces to draw, already under TALOS's name. */
 export function docInline(line: string, origin: string, named = false): HelpInline[] {
   const words = (text: string) => (named ? text : brandProse(text));
   return helpInline(line).map((part) =>
@@ -105,7 +105,7 @@ export interface DocPage {
   sections: DocSection[];
 }
 
-/** A docs page in `locale` (English where that language has none), its headings under DougBot's name. */
+/** A docs page in `locale` (English where that language has none), its headings under TALOS's name. */
 export function docPage(slug: DocSlug, locale: string): DocPage {
   const doc: HelpDocument = slug === ABOUT_SLUG ? aboutPage(locale) : helpDocument(slug, locale);
   const named = slug === ABOUT_SLUG ? doc.sections.map((s) => s.id) : (NAMED[slug] ?? []);
@@ -158,7 +158,7 @@ export function docsWords(locale: string) {
       };
 }
 
-/** Where DougBot comes from: the attribution of the NOTICE (AGPL-3.0 section 7(b)), with our name beside it. */
+/** Where TALOS comes from: the attribution of the NOTICE (AGPL-3.0 section 7(b)), with our name beside it. */
 function aboutPage(locale: string): HelpDocument {
   return portuguese(locale)
     ? {

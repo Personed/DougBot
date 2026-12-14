@@ -1,11 +1,11 @@
-import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, pgTable, text, timestamp, uuid } from "../sqlite-core";
 import { organizations } from "./tenancy";
 
 /**
  * An AI account at its plan's limit with agents stopped on it (ADR doug-0003, addendum 2026-11-27): one row per
  * episode, from the first refusal (or a reading at the limit) until its reset passes, a turn on it goes through or a
  * newer reading has room (`ended_at`). What the alert on its owner's screen and the one notice per episode read.
- * Created by `EXTRA_COLUMNS` (`packages/db/src/client.ts`), not by a numbered migration.
+ * Created by the SQLite baseline (`packages/db/src/client.ts`), not by a numbered migration.
  */
 export const aiLimitAlerts = pgTable(
   "ai_limit_alerts",

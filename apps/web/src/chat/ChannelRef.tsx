@@ -1,8 +1,8 @@
-import { useArchivedChannels, useChannelCard, useChannels, useJoinChannel } from "@dougbot/client";
-import { joinable } from "@dougbot/client/lib/channel-access";
-import { channelTitle } from "@dougbot/client/lib/channel-name";
-import { channelCardFacts, resolveChannelRef } from "@dougbot/client/lib/channel-refs";
-import { Button, Chip, Icon, movesByKeys, Popover, useHoverCard } from "@dougbot/ui";
+import { useArchivedChannels, useChannelCard, useChannels, useJoinChannel } from "@talos/client";
+import { joinable } from "@talos/client/lib/channel-access";
+import { channelTitle } from "@talos/client/lib/channel-name";
+import { channelCardFacts, resolveChannelRef } from "@talos/client/lib/channel-refs";
+import { Button, Chip, Icon, movesByKeys, Popover, useHoverCard } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FocusEvent, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

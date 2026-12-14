@@ -1,4 +1,4 @@
-import { type Message, useConsultations, useExchangeConversation } from "@dougbot/client";
+import { type Message, useConsultations, useExchangeConversation } from "@talos/client";
 import {
   type ConsultLineState,
   type ConsultPairItem,
@@ -8,12 +8,12 @@ import {
   consultLineState,
   consultOriginKey,
   openableConsultation,
-} from "@dougbot/client/lib/consult-group";
-import { consultSubject } from "@dougbot/client/lib/consultations";
-import { dayLabel, formatTime, joinNames, namesText } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { buildTimeline } from "@dougbot/client/lib/timeline";
-import { AvatarStack, Button, DayDivider, Dialog, DialogFooter, Icon, PixelSpinner, Segmented } from "@dougbot/ui";
+} from "@talos/client/lib/consult-group";
+import { consultSubject } from "@talos/client/lib/consultations";
+import { dayLabel, formatTime, joinNames, namesText } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { buildTimeline } from "@talos/client/lib/timeline";
+import { AvatarStack, Button, DayDivider, Dialog, DialogFooter, Icon, PixelSpinner, Segmented } from "@talos/ui";
 import { Fragment, type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MessageBody } from "@/chat/MessageBody";

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { type ApiClient, keys, type WebhookSetup } from "@dougbot/client";
+import { type ApiClient, keys, type WebhookSetup } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -27,7 +27,7 @@ const pick = async (combobox: HTMLElement, option: RegExp) => {
 async function newRoutineForm(api: ApiClient) {
   const { services } = await renderApp(`/org/${ORG_ID}/routines`, { api });
   await settle(8);
-  await click(screen().getAllByRole("button", { name: "Nova tarefa que se repete" })[0] as HTMLElement);
+  await click(screen().getAllByRole("button", { name: "Nova rotina" })[0] as HTMLElement);
   await settle(4);
   const form = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
   await click(within(form).getByRole("radio", { name: "Evento" }));

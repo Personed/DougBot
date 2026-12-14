@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-31
-- Code: `packages/adapters/src/speech.ts`, `packages/engine/src/speech-settings.ts`, `packages/engine/src/voice.ts`, `packages/db/src/schema/voice.ts`, `apps/server/src/routes/app/voice.ts`, `deploy/speech/server.py`
+- Code: `packages/adapters/src/speech.ts`, `packages/engine/src/speech-settings.ts`, `packages/engine/src/voice.ts`, `packages/db/src/schema/voice.ts`, `apps/server/src/routes/app/voice.ts`
 
 ## Context
 
@@ -20,7 +20,7 @@ On the message itself, one line of the words sits under the wave, in the player'
 
 ### 3. One interface, swappable engines
 
-`SpeechEngine` is a small adapter per provider: AssemblyAI, ElevenLabs, Soniox, and the OpenAI format for OpenAI, Groq and a server of one's own. Engines are tried in order (`SPEECH_ENGINES`), the next one taking over when one fails. The workspace's names (agents, people, channels) go with every call, so nobody keeps a vocabulary list. With no engine, the microphone stays hidden and the server still needs only Postgres.
+`SpeechEngine` is a small adapter per provider: AssemblyAI, ElevenLabs, Soniox, and the OpenAI format for OpenAI, Groq and a server of one's own, with an optional local whisper.cpp subprocess as the fallback. Engines are tried in order (`SPEECH_ENGINES`), the next one taking over when one fails. The workspace's names (agents, people, channels) go with every call, so nobody keeps a vocabulary list. With no engine, the microphone stays hidden and the server still needs only Postgres.
 
 A server of one's own is told more than a provider ever is: the workspace each recording comes from (`X-Agentes-Org`), so one server can route or count by workspace, and, with `LOCAL_SPEECH_WARM=on`, that someone is about to record (`POST /warm` when the app asks whether it may), so a model loaded on demand is ready when the recording arrives. Every server of the OpenAI format gets half a minute plus twice the recording's length to answer; past that it counts as busy and the next engine tries.
 
@@ -148,7 +148,7 @@ still dropped; with either, the message goes.
 
 **What reads what.** Agents get the body as before, typed part first, with no prompt change, so mentions, routing,
 context and search see both. The apps show `meta.voice.text` as text above the player and the rest of the body as the
-player's words (`voiceParts` in `@dougbot/client`). Lists, notifications, push, thread titles and quotes show the
+player's words (`voiceParts` in `@talos/client`). Lists, notifications, push, thread titles and quotes show the
 typed part (`readableBody`, `listedText`), and name the message a voice message only when nothing was typed: such a
 message's preview carries no `voice` and no `mediaKind`, and its quote no `mediaKind`.
 
@@ -211,13 +211,31 @@ The web's microphone already recorded voice messages and is unchanged.
 
 ## Addendum (2026-12-09): Groq is the default engine
 
-The owner chose Groq's `whisper-large-v3-turbo` as DougBot's speech engine everywhere: DougBot's own servers, the
-servers people run themselves, and the Doug Wallet, which transcribes on DougBot's server with its engines. Measured on
+The owner chose Groq's `whisper-large-v3-turbo` as TALOS's speech engine everywhere: TALOS's own servers, the
+servers people run themselves, and the Doug Wallet, which transcribes on TALOS's server with its engines. Measured on
 one 9 s Portuguese note: Groq answered in 0.3 to 0.4 s and, with the workspace's names as its prompt, wrote them right;
 ElevenLabs' Scribe v2 took 0.5 s with the names right and costs about six times more ($0.04 against about $0.25 an
 audio hour with key terms); Qwen Audio 3.1 ASR through Empirio Labs cost $0.014 an hour but took 6 to 11 s and took no
 names ("Junin" came back "Juninho").
 
 So `SPEECH_KEY_PROVIDERS` lists Groq first: with `SPEECH_ENGINES` empty, a server with Groq's key and others tries
-Groq first, and the owner's picker in Settings › Voz offers it first. DougBot's own server sets
+Groq first, and the owner's picker in Settings › Voz offers it first. TALOS's own server sets
 `SPEECH_ENGINES=groq,elevenlabs`, ElevenLabs taking a recording Groq refuses or can't take.
+
+## Addendum (2026-12-10): whisper.cpp subprocesses replace the Python speech service
+
+**The decision.** The `speech` compose service and `deploy/speech` are removed. They ran a Python daemon with its own
+worker queue, model memory and health lifecycle; on the small self-hosted instances this fork targets, that service cost
+more memory than the application itself. There is no replacement daemon.
+
+Voice transcription now has two deployment shapes. The principal provider is a direct HTTPS call to a Whisper-compatible
+transcription API (Groq or OpenAI, with the existing configurable keys). The optional local fallback is
+`createWhisperCppEngine`: one short-lived whisper.cpp subprocess per recording, configured by `WHISPER_CPP_BIN` and
+`WHISPER_CPP_MODEL` and bounded by `WHISPER_CPP_THREADS`. Non-WAV input is converted by the image's existing `ffmpeg`
+binary first; temporary files live only for the subprocess call. The fallback has no Python dependency, no queue and no
+long-lived model resident in memory. Operators who still choose an external OpenAI-format speech server may keep
+`LOCAL_SPEECH_URL`, but the compose file no longer ships or orchestrates one.
+
+**Consequences.** A quiet instance carries no speech memory at all. Memory is spent only while a recording is being
+transcribed, and the operator chooses the quantized model size (`ggml-tiny.bin` or `ggml-base.bin`) and thread count.
+Without whisper.cpp configured, behavior is unchanged except that the removed Parakeet service is no longer an option.

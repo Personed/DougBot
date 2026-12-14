@@ -231,7 +231,7 @@ export function workspaceHeadline(n: Pick<AppNotification, "kind" | "latest">) {
   // The Doug Wallet runs low or ran out (docs/adr/doug-0135-doug-wallet.md, addendum 2026-12-06): `{{credits}}` left.
   if (n.kind === "wallet_credits")
     return n.latest.statusTo === "empty" ? ("wallet.alert.emptyNotice" as const) : ("wallet.alert.lowNotice" as const);
-  // A company asked for DougBot on the installation's page (its owner alone hears it): the company and who asked.
+  // A company asked for TALOS on the installation's page (its owner alone hears it): the company and who asked.
   if (n.kind === "company_request") return "companies.notice.title" as const;
   if (n.kind === "computer_disk_full") return "machines.shared.diskFullNotice" as const;
   if (n.kind === "computer_no_chrome") return "machines.chromeMissingNotice" as const;
@@ -490,7 +490,6 @@ export type OpenTarget =
       params: { section: "governance" };
       search: { tab: "inventory" | "reviews" };
     }
-  | { to: "/org/$orgId/home"; search?: { widget: string } }
   | { to: "/org/$orgId/dashboards" }
   | { to: "/org/$orgId/dashboards/$dashboardId"; params: { dashboardId: string }; search?: { widget: string } }
   | { to: "/org/$orgId/settings/$section"; params: { section: "skills" }; search?: { skill: string } };
@@ -702,14 +701,11 @@ export function openTarget(
   return null;
 }
 
-/**
- * A board's target on the person's own home board goes to Home instead (`homeId`: their home board's id, when
- * known): My Home has no page of its own among the boards.
- */
+/** A widget of the person's home board opens through the stable home-board alias under Painéis. */
 export function homeTarget(target: OpenTarget, homeId: string | null | undefined): OpenTarget {
   if (target.to !== "/org/$orgId/dashboards/$dashboardId" || !homeId || target.params.dashboardId !== homeId)
     return target;
-  return target.search ? { to: "/org/$orgId/home", search: target.search } : { to: "/org/$orgId/home" };
+  return { ...target, params: { dashboardId: "home" } };
 }
 
 /**

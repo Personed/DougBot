@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -20,7 +20,7 @@ const click = async (el: Element) => {
 };
 
 /**
- * DougBot opens an agent's DM with its side panel beside it on a wide screen, whose Como pensa says the model: the
+ * TALOS opens an agent's DM with its side panel beside it on a wide screen, whose Como pensa says the model: the
  * header's button is there once the panel is closed.
  */
 const closeSide = async () => {

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import { createPersonBrowserToolSource, grantScopes, paymentStepOf, setTabLink, type ToolContext } from "../src";
 import type { Navigator, NavigatorPlace } from "../src/web-task";
 import { runAskedBy, type VaultFixture, vaultSetup } from "./vault-fixtures";

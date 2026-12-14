@@ -1,8 +1,8 @@
-import type { Agent } from "@dougbot/client";
-import { entryLine, entryState } from "@dougbot/client/lib/agent-computer";
-import { computerName } from "@dougbot/client/lib/computer";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, gradientOf } from "@dougbot/ui";
+import type { Agent } from "@talos/client";
+import { entryLine, entryState } from "@talos/client/lib/agent-computer";
+import { computerName } from "@talos/client/lib/computer";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, gradientOf } from "@talos/ui";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { type EntrySignal, QueueButton, useAgentMachineId } from "@/components/ComputerQueue";

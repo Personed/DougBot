@@ -11,14 +11,14 @@ import {
   useApproval,
   useBrowserHandoff,
   useCardProposals,
-} from "@dougbot/client";
-import { agentProposalOf, proposalStatus } from "@dougbot/client/lib/action-cards";
-import { questionWaitsOn } from "@dougbot/client/lib/agent-questions";
-import { askKindWords } from "@dougbot/client/lib/approval-words";
-import { capitalize } from "@dougbot/client/lib/format";
-import { can } from "@dougbot/client/lib/permissions";
-import { isOpen, messageProposalCards, proposalTarget, proposerOf } from "@dougbot/client/lib/proposals";
-import { secretLabel } from "@dougbot/client/lib/secret-requests";
+} from "@talos/client";
+import { agentProposalOf, proposalStatus } from "@talos/client/lib/action-cards";
+import { questionWaitsOn } from "@talos/client/lib/agent-questions";
+import { askKindWords } from "@talos/client/lib/approval-words";
+import { capitalize } from "@talos/client/lib/format";
+import { can } from "@talos/client/lib/permissions";
+import { isOpen, messageProposalCards, proposalTarget, proposerOf } from "@talos/client/lib/proposals";
+import { secretLabel } from "@talos/client/lib/secret-requests";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   type ComponentRef,

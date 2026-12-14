@@ -1,6 +1,6 @@
-import { useClientLook } from "@dougbot/client";
-import { productName } from "@dougbot/client/lib/client-custom";
 import { Canvas, Fill, ImageShader, Shader, type SkImage } from "@shopify/react-native-skia";
+import { useClientLook } from "@talos/client";
+import { productName } from "@talos/client/lib/client-custom";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNetworkState } from "expo-network";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -40,10 +40,10 @@ const SPLASH_HEAD = CURTAIN.splashHead;
 const CURTAIN_EASE = Easing.bezier(0.4, 0, 0.2, 1);
 
 const CURTAIN_FILL = {
-  darkLime: ["#D9FF7A", "#B8FA32", "#8CE606"] as const,
-  lightLime: ["#E6FFAA", "#C8FA56", "#A4E816"] as const,
-  darkWait: ["#141615", "#0B0D0B", "#070807"] as const,
-  lightWait: ["#F4F6F2", "#EEF0EC", "#E5E8E2"] as const,
+  darkLime: ["#F59E0B", "#D97706", "#B45309"] as const,
+  lightLime: ["#FEF3C7", "#F59E0B", "#B45309"] as const,
+  darkWait: ["#141615", "#09090B", "#050505"] as const,
+  lightWait: ["#FAFAFA", "#F4F4F5", "#E4E4E7"] as const,
 };
 
 export interface LaunchSplashProps {
@@ -98,7 +98,7 @@ export function LaunchSplash({
   const light = useLightMotion();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const product = productName(useClientLook(), "DougBot");
+  const product = productName(useClientLook(), "TALOS");
   const network = useNetworkState();
   const offline = network.isConnected === false || network.isInternetReachable === false;
   const words = launchWords(i18n.language);
@@ -416,8 +416,8 @@ export function LaunchSplash({
       ? CURTAIN_FILL.darkLime
       : CURTAIN_FILL.lightLime;
 
-  const baseColor = asking ? (scheme === "dark" ? "#0B0D0B" : "#EEF0EC") : "#B8FA32";
-  const statusColor = asking ? c.muted : "rgba(33, 66, 0, 0.78)";
+  const baseColor = asking ? (scheme === "dark" ? "#09090B" : "#F4F4F5") : "#D97706";
+  const statusColor = asking ? c.muted : "rgba(66, 55, 0, 0.78)";
 
   return (
     <View

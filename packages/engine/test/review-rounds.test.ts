@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { type ApprovalPortal, createFakeWhatsAppGateway, type PortalItem, type PortalJob } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { type ApprovalPortal, createFakeWhatsAppGateway, type PortalItem, type PortalJob } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   bringClientNotes,
   createFileArtifact,
@@ -104,23 +104,13 @@ async function world(options: { meta?: boolean } = {}) {
     });
   };
   // Doug's number, connected, with the editor's group among its conversations.
-  const account = options.meta
-    ? (
-        await createMetaWhatsAppAccount(whatsapp, f.owner.id, f.org.id, {
-          label: "Doug",
-          phoneNumberId: "12345678",
-          accessToken: "meta-token",
-        })
-      ).account
-    : await createWhatsAppAccount(whatsapp, f.owner.id, f.org.id, { label: "Doug" });
-  if (!options.meta) {
-    const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
-    await handleWhatsAppEvent(whatsapp, secret, {
-      event: "Connected",
-      data: { status: "open", jid: "5511911112222:3@s.whatsapp.net", pushName: "Doug" },
-      instanceId: "instance-1",
-    });
-  }
+  const account = await createWhatsAppAccount(whatsapp, f.owner.id, f.org.id, { label: "Doug" });
+  const secret = gateway.last("connect")?.token as string;
+  await handleWhatsAppEvent(whatsapp, secret, {
+    event: "Connected",
+    data: { status: "open", jid: "5511911112222:3@s.whatsapp.net", pushName: "Doug" },
+    instanceId: "instance-1",
+  });
   const [chat] = await f.db
     .insert(schema.whatsappChats)
     .values({ orgId: f.org.id, accountId: account.id, jid: GROUP, name: "Rony Demandas", group: true })

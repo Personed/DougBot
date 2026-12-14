@@ -1,7 +1,7 @@
-import { useHouseAway } from "@dougbot/client";
-import { type HouseAway, houseAwayKey, houseNoticeShows, mayAskHouseAgain } from "@dougbot/client/lib/house-texts";
-import { can } from "@dougbot/client/lib/permissions";
-import { Alert, Button, Icon } from "@dougbot/ui";
+import { useHouseAway } from "@talos/client";
+import { type HouseAway, houseAwayKey, houseNoticeShows, mayAskHouseAgain } from "@talos/client/lib/house-texts";
+import { can } from "@talos/client/lib/permissions";
+import { Alert, Button, Icon } from "@talos/ui";
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

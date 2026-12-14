@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { brotliDecompressSync, gunzipSync } from "node:zlib";
-import { readyLocales } from "@dougbot/i18n/locale";
+import { readyLocales } from "/i18n/locale";
 import { buildLanding } from "../scripts/build-landing";
 import { SCREENS, TEAM } from "../src/pages/landing/catalog";
 

@@ -1,7 +1,7 @@
-import { ApiError, instanceQuery, keys } from "@dougbot/client";
-import { formatTimeLeft } from "@dougbot/client/lib/actions";
-import { appPairsWith, connectLink, isLoopback, isTailnet, serverHost } from "@dougbot/client/lib/server";
-import { Alert, Button, Chip, Dialog, DialogBody, PixelSpinner, ProviderLogo, QrCode } from "@dougbot/ui";
+import { ApiError, instanceQuery, keys } from "@talos/client";
+import { formatTimeLeft } from "@talos/client/lib/actions";
+import { appPairsWith, connectLink, isLoopback, isTailnet, serverHost } from "@talos/client/lib/server";
+import { Alert, Button, Chip, Dialog, DialogBody, PixelSpinner, ProviderLogo, QrCode } from "@talos/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";

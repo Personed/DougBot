@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { channelTopic, listenResumedTopic, orgTopic } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
+import { channelTopic, listenResumedTopic, orgTopic } from "@talos/adapters";
+import { schema } from "@talos/db";
 import { createLogger } from "../src/logger";
 import {
   authorizeSubscription,

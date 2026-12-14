@@ -1,18 +1,16 @@
+import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   issueManagedMachine,
   listMachineRequests,
-  OPERATOR_MACHINE_ACCOUNTS,
-  operatorMachine,
-  operatorMachines,
   PROVISIONING_REASONS,
   PROVISIONING_STATES,
   PROVISIONING_STEPS,
   revokeManagedMachine,
-  setMachineEgressWaiting,
-  setMachineStandby,
   setProvisioning,
-} from "@dougbot/engine";
-import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+} from "@talos/engine/machine-provisioning";
+import { setMachineStandby } from "@talos/engine/machine-wake";
+import { setMachineEgressWaiting } from "@talos/engine/machines";
+import { OPERATOR_MACHINE_ACCOUNTS, operatorMachine, operatorMachines } from "@talos/engine/operator-machines";
 import { apiError, errorResponse } from "../http/errors";
 import { body, iso, json, noContent, OrgParams } from "../routes/app/context";
 import type { OperatorDeps } from "./app";

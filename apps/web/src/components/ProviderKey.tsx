@@ -1,7 +1,7 @@
-import { CUSTOM_PROVIDER } from "@dougbot/client/lib/endpoints";
-import type { keyRefusal } from "@dougbot/client/lib/errors";
-import { PROVIDERS, type ProviderId, providerOf, providersForKey } from "@dougbot/client/lib/providers";
-import { Button, ProviderLogo, SearchSelect, type SearchSelectProps, SettingNote } from "@dougbot/ui";
+import { CUSTOM_PROVIDER } from "@talos/client/lib/endpoints";
+import type { keyRefusal } from "@talos/client/lib/errors";
+import { PROVIDERS, type ProviderId, providerOf, providersForKey } from "@talos/client/lib/providers";
+import { Button, ProviderLogo, SearchSelect, type SearchSelectProps, SettingNote } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 
 /** One provider from a list, by its logo and name, with a search: every AI picker's select. */

@@ -1,7 +1,7 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
-import { serverText } from "@dougbot/i18n";
-import type { ModelRequest } from "@dougbot/providers";
+import { eq, schema } from "@talos/db";
+import { serverText } from "@talos/i18n";
+import type { ModelRequest } from "@talos/providers";
 import {
   addChannelMember,
   type Brain,

@@ -1,11 +1,11 @@
-import type { SocketFactory, SocketLike } from "@dougbot/client";
-import { type PageAnnotation, type PageRef, type PageViewport, pageRefOf } from "@dougbot/client/lib/page-ref";
+import type { SocketFactory, SocketLike } from "@talos/client";
+import { type PageAnnotation, type PageRef, type PageViewport, pageRefOf } from "@talos/client/lib/page-ref";
 import { useSyncExternalStore } from "react";
 import { setPendingAnnotatedPage } from "./annotations";
 import { extensionOrigin, inExtension } from "./extension-env";
 
 /**
- * The site inside the DougBot browser extension's side panel (docs/adr/doug-0078-browser-extension.md). The panel
+ * The site inside the TALOS browser extension's side panel (docs/adr/doug-0078-browser-extension.md). The panel
  * loads the site with `?surface=extension` in a frame; the site remembers it for the frame's life and talks to the
  * panel with `postMessage`, only with its parent and only when that parent is an extension page. The site never reads
  * a tab itself: it asks, and the panel reads the tab in the person's browser and answers with the page.

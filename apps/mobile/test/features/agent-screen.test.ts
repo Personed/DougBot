@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pointerInView, pointerShare, CURSOR_TAG_BELOW as TAG_BELOW } from "@dougbot/client";
-import { opaque } from "@dougbot/ui/sky/math";
+import { pointerInView, pointerShare, CURSOR_TAG_BELOW as TAG_BELOW } from "@talos/client";
+import { opaque } from "@talos/ui/sky/math";
 import { pointerStep, watchView } from "../../src/features/computer/agent-pointer";
 import {
   DOCK_CAPSULE_HEIGHT,
@@ -700,7 +700,7 @@ describe("computer control dock geometry and glassmorphic Pronto pill", () => {
     expect(dark.tint).toMatch(/^rgba\(/);
     expect(dark.opaque).toMatch(/^rgba\(/);
     expect(dark.rim.borderTopColor).not.toBe(dark.rim.borderBottomColor);
-    for (const base of ["#070807", "#1c1e1d"]) {
+    for (const base of ["#050505", "#1c1e1d"]) {
       expect(contrastRatio(dark.ink, opaque(dark.tint, base))).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(dark.ink, opaque(dark.opaque, base))).toBeGreaterThanOrEqual(4.5);
     }

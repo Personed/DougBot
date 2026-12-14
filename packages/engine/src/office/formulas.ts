@@ -1,4 +1,4 @@
-import { colIndexOf, colName, MAX_A1_COLS, MAX_A1_ROWS } from "@dougbot/live";
+import { colIndexOf, colName, MAX_A1_COLS, MAX_A1_ROWS } from "@talos/live";
 
 /**
  * Excel's formulas as files hold them (ADR 0198): A1 references, English names, `,` between arguments, no "=". A

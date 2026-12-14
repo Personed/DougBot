@@ -1,10 +1,10 @@
-import { type ComposioClient, composioFile, FileTooLargeError } from "@dougbot/adapters";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { FetchLike, Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 import type { jsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/types.js";
+import { type ComposioClient, composioFile, FileTooLargeError } from "@talos/adapters";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { z } from "zod";
 import { ARTIFACT_LIMITS, type ArtifactDeps, createFileArtifact, fileReach } from "../artifacts";
 import { recordAudit } from "../audit";
@@ -238,7 +238,7 @@ export async function mcpSessionOver(transport: Transport, opts?: { mcpApps?: bo
     readUiResource: (uri) => readAppResource(client, uri),
     serverInfo: () => (client.getServerVersion() as McpServerInfo | undefined) ?? null,
     close: () => {
-      // DougBot: `client.close()` only stops our side; a stateful server keeps the session (and whatever it holds for
+      // TALOS: `client.close()` only stops our side; a stateful server keeps the session (and whatever it holds for
       // it, like a bridge's process or SSH connection) until it times out, or forever. End it on the server first
       // (streamable HTTP's DELETE), in the background and for at most `END_SESSION_MS`, so no caller waits on it.
       const end = (transport as { terminateSession?: () => Promise<void> }).terminateSession;
@@ -251,7 +251,7 @@ export async function mcpSessionOver(transport: Transport, opts?: { mcpApps?: bo
   };
 }
 
-/** DougBot: how long ending a session on the server may take before our side closes anyway. */
+/** TALOS: how long ending a session on the server may take before our side closes anyway. */
 export const END_SESSION_MS = 2000;
 
 const pause = (ms: number) =>
@@ -507,7 +507,7 @@ const LIST_TTL_MS = 60_000;
 export const EMPTY_RETRY_MS = 5_000;
 const believedFor = (misses: number) => Math.min(EMPTY_RETRY_MS * 3 ** (misses - 1), LIST_TTL_MS);
 /**
- * DougBot: a server that doesn't list its tools in this time is skipped for the run (its tools are missing, nothing
+ * TALOS: a server that doesn't list its tools in this time is skipped for the run (its tools are missing, nothing
  * else waits), and its failure is kept a while (`EMPTY_RETRY_MS`, longer each time): an unreachable server (a bridge
  * whose far end is off) held every run's start for the MCP client's own 60 s.
  */
@@ -1022,7 +1022,8 @@ export function createConnectorToolSource(
       classified = await classifiedTools(deps.db, connection.id);
     }
     const byName = new Map(listed.map((t) => [t.name, t]));
-    const preset = presetForServer(connection.serverUrl)?.id;
+    const presetEntry = presetForServer(connection.serverUrl);
+    const preset = presetEntry?.id;
     const composio = composioServiceOf(connection.serverUrl);
     const prefix = toolPrefixOfConnection(connection);
     const named = auditLabel(connection);
@@ -1033,6 +1034,10 @@ export function createConnectorToolSource(
       if (!tool || tool.appOnly) return [];
       const executor = tool.name === COMPOSIO_EXECUTOR;
       const sqlArg = composio ? null : sqlArgOf(tool, preset);
+      // A preset's metered tool is locked by our current rule even when the row was classified before the rule
+      // shipped (or written around the API): cost never depends on a stale stored decision.
+      const costly = presetEntry?.costlyTools?.includes(tool.name) === true;
+      const effectiveAccess = costly ? "approval" : access;
       // Our rules for a Composio action as they are now (its entry's `ask`, its tags at the pinned version), not only
       // as the row stored them at the last sync: an action they make ask asks on every connection at once.
       const asks = composio !== null && tool.destructiveHint === true;
@@ -1047,7 +1052,7 @@ export function createConnectorToolSource(
         name: exposedToolName(prefix, tool.name),
         description: `${cutText(`[${named}] ${row.label}: ${said}`, 1024 - notes.length)}${notes}`,
         inputSchema: toolInputSchema(tool.inputSchema),
-        scope: customScope(connection.id, access),
+        scope: customScope(connection.id, effectiveAccess),
         connectionId: connection.id,
         // Through Composio, counted under the toolkit's alias as ADR 0103 §7 says.
         connector: composio
@@ -1058,7 +1063,7 @@ export function createConnectorToolSource(
         serviceIcon: connection.icon ?? undefined,
         toolPrefix: prefix,
         // A sensitive tool never runs without approval, whatever is stored.
-        sensitive: access === "approval" || row.sensitive || asks || COMPOSIO_ANY_ACTION.has(tool.name),
+        sensitive: effectiveAccess === "approval" || row.sensitive || asks || COMPOSIO_ANY_ACTION.has(tool.name),
         // Its exact call may be approved ahead, except a tool that runs whatever its input says.
         ahead: !COMPOSIO_ANY_ACTION.has(tool.name),
         external: true, // whatever the server returns is third-party text
@@ -1081,7 +1086,7 @@ export function createConnectorToolSource(
           };
         },
         execute: async (input, ctx) => {
-          const readOnly = access === "read" && !row.sensitive && tool.destructiveHint !== true && !executor;
+          const readOnly = effectiveAccess === "read" && !row.sensitive && tool.destructiveHint !== true && !executor;
           let result: McpCallResult & Pick<McpSession, "redact">;
           try {
             let args = input;
@@ -1201,7 +1206,9 @@ export function createConnectorToolSource(
     name: "connectors",
     async tools(ctx) {
       // Only the connections this run may use: the team's, and its person's own (ADR 0099 addendum).
-      const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId));
+      const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId), {
+        ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}),
+      });
       // The tool rows of every custom connection in one read, not one or three per connection.
       const rows = await connectionToolRows(
         deps.db,
@@ -1219,7 +1226,9 @@ export function createConnectorToolSource(
    * is believed, so the call goes on in this turn.
    */
   async function reload(ctx: ToolContext, names: readonly string[]): Promise<ToolReload> {
-    const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId));
+    const run = await usableConnections(ctx, await activeConnections(ctx.db, ctx.orgId), {
+      ...(deps.adminEmail ? { adminEmail: deps.adminEmail } : {}),
+    });
     const out: ToolReload = { reloaded: false, problems: [] };
     await Promise.all(
       run.connections.map(async (connection) => {

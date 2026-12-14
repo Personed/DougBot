@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, DougTeamTemplate, DougTemplateMember, MarketplaceOperationView } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
+import type { Agent, MarketplaceOperationView } from "@talos/client";
+import { ApiError } from "@talos/client";
 import { cleanup, fireEvent, within } from "@testing-library/react";
 import { tagsOf } from "@/components/marketplace/PublishMarketplaceDialog";
 import { marketplaceWords } from "@/components/marketplace/words";
@@ -107,7 +107,7 @@ const PILOT: MarketplaceOperationView = {
   description: "Planeja, publica, mede e cuida do caixa.",
   category: "operations",
   tags: ["operação"],
-  authorName: "DougBot",
+  authorName: "TALOS",
   connectors: ["instagram"],
   members: [
     {
@@ -461,7 +461,7 @@ describe("publishing", () => {
     card("Maia");
   });
 
-  test("to every DougBot server in one step, signed with the name the person chose", async () => {
+  test("to every TALOS server in one step, signed with the name the person chose", async () => {
     const state = seedState();
     state.instance = { ...state.instance, marketplaceFeed: true };
     const { fake } = await open({ state });
@@ -631,7 +631,7 @@ describe("publishing", () => {
     expect(screen().queryByText("Template do Marketplace")).toBeNull();
   });
 
-  test("from LabProfile Regras row, any member with details opens locked publish dialog", async () => {
+  test("from the profile's actions, a member who sees details can open the agent-only publish dialog", async () => {
     const state = withChatPrefs(seedState(), {});
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     const ada = state.agents.find((a) => a.id === ADA_ID);
@@ -639,8 +639,11 @@ describe("publishing", () => {
     const api = createFakeApi(state);
     await renderApp(`/org/${ORG_ID}/agents/${ADA_ID}`, { api });
     await settle(8);
-    const rules = screen().getByRole("region", { name: "Regras" });
-    await press(within(rules), /Publicar no Marketplace/);
+    expect(screen().queryByRole("button", { name: /Publicar no Marketplace/ })).toBeNull();
+    const more = screen().getByRole("button", { name: "Mais ações" });
+    fireEvent.pointerDown(more, { button: 0, ctrlKey: false });
+    await settle(4);
+    await press(within(screen().getByRole("menu")), "Publicar no Marketplace", "menuitem");
     expect(inDialog().getByText("O que vai ser publicado")).toBeTruthy();
     expect(inDialog().queryByRole("tab", { name: /Publicar skill/ })).toBeNull();
   });
@@ -766,7 +769,7 @@ describe("provenance and safe 3-way updates", () => {
       listingId: null,
       source: "builtin",
       sourceName: "Ops Mentor",
-      authorName: "DougBot",
+      authorName: "TALOS",
       visibility: "curated",
       installedVersion: 1,
       latestVersion: 2,

@@ -1,4 +1,4 @@
-import { and, asc, desc, type Executor, eq, isNull, schema, sql } from "@dougbot/db";
+import { and, asc, desc, type Executor, eq, isNull, schema, sql } from "@talos/db";
 import { LEARN_JOB } from "../context/learn";
 import { memoryReviewSettingsOf } from "../context/memory-review";
 import { enqueue } from "../outbox";

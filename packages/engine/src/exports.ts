@@ -1,4 +1,4 @@
-import { and, arrayContained, asc, type Database, desc, eq, inArray, isNull, ne, or, schema } from "@dougbot/db";
+import { and, arrayContained, asc, type Database, desc, eq, inArray, isNull, ne, or, schema } from "@talos/db";
 import { managesAgent } from "./audience";
 import { type BundleRoutine, type BundleRule, IMPORT_LIMITS, type MigrationBundle, NOTE_KINDS } from "./imports";
 import { requirePermission } from "./organizations";

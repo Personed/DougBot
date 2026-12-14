@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeGifs, createKeyedGifs, createMemoryBlobStore, createRelayedGifs } from "@dougbot/adapters";
-import { eq, isNull, schema } from "@dougbot/db";
+import { createFakeGifs, createKeyedGifs, createMemoryBlobStore, createRelayedGifs } from "/adapters";
+import { eq, isNull, schema } from "/db";
 import {
   bunDialSocket,
   clearHouseLineCache,
@@ -19,9 +19,9 @@ import {
   startPhoneCallerIdVerification,
   takeOverPhoneCall,
   walletRelayModelAccess,
-} from "@dougbot/engine";
-import { costNanoUsd } from "@dougbot/providers/catalog";
-import { GEMINI_LIVE_MODEL } from "@dougbot/providers/live-voice";
+} from "/engine";
+import { costNanoUsd } from "/providers/catalog";
+import { GEMINI_LIVE_MODEL } from "/providers/live-voice";
 import { type Fixture, setup } from "../../../packages/engine/test/fixtures";
 import { walletRelayAiSettled } from "../src/routes/wallet-relay/ai";
 import { WALLET_RELAY_GIFS_SEARCH_LIMIT } from "../src/routes/wallet-relay/gifs";

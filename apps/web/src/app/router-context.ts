@@ -1,4 +1,4 @@
-import type { ApiClient } from "@dougbot/client";
+import type { ApiClient } from "@talos/client";
 import type { QueryClient } from "@tanstack/react-query";
 
 /** What route guards (`beforeLoad`) get from the router. */

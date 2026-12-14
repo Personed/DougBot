@@ -1,6 +1,6 @@
-import type { ErrorTags } from "@dougbot/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, lte, ne, or, schema, sql } from "@dougbot/db";
-import { modelInfo } from "@dougbot/providers";
+import type { ErrorTags } from "@talos/adapters";
+import { and, type Database, desc, type Executor, eq, inArray, isNull, lte, ne, or, schema, sql } from "@talos/db";
+import { modelInfo } from "@talos/providers";
 import { recordAgentActions } from "../agent-actions";
 import { steeredByOthers } from "../authority";
 import { isChannelIsolated } from "../channel-policies";
@@ -126,12 +126,13 @@ const OUTSIDE_MARK = /<\s*(?:external_data|page_content|email_content|database_r
 export const readsOutside = (c: RunCall) =>
   OUTSIDE_TOOLS.has(c.name) ||
   c.name.startsWith("browser_") ||
+  c.name === "take_screenshot" ||
   c.result?.external === true ||
   OUTSIDE_MARK.test(c.result?.content ?? "");
 
 /**
  * How far what a run learns is trusted (ADR 0120): high only with a person behind it whose request they typed in
- * DougBot's own apps (`typedPersonBehindCall`, ADR 0250: not one posted with a token, WhatsApp, Approval Portal, or
+ * TALOS's own apps (`typedPersonBehindCall`, ADR 0250: not one posted with a token, WhatsApp, Approval Portal, or
  * bridged in) and no outside content read so far (the web, a page, mail, a connected app, a computer brain's own
  * fetches, a screen, or a conversation relaying any of these: `runReadOutside`, ADR 0117). Everything else stays low:
  * data, never shared, never promoted.
@@ -521,7 +522,9 @@ export async function learnRun(
       slug: skills.slug,
       ownerAgentId: skills.ownerAgentId,
       body: sql<string>`coalesce(${skillRevisions.body}, ${skills.body})`,
-      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`,
+      metadata: sql<Record<string, unknown>>`coalesce(${skillRevisions.metadata}, ${skills.metadata})`.mapWith(
+        (value: unknown) => (typeof value === "string" ? JSON.parse(value) : value),
+      ),
     })
     .from(agentSkills)
     .innerJoin(skills, eq(skills.id, agentSkills.skillId))

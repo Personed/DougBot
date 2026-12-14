@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Issue, IssuesView } from "@dougbot/client";
-import { ISSUES_VIEW_DEFAULT } from "@dougbot/client/lib/issues-view";
-import { box, place } from "@dougbot/ui/testing";
+import type { Issue, IssuesView } from "@talos/client";
+import { ISSUES_VIEW_DEFAULT } from "@talos/client/lib/issues-view";
+import { box, place } from "@talos/ui/testing";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, ATLAS_ID, createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -87,7 +87,9 @@ describe("Tarefas: how I left it", () => {
     await settle(5);
     expect(within(dialog).getByRole("button", { name: "Voltar ao padrão" })).toBeTruthy();
     const fields = { ...ISSUES_VIEW_DEFAULT.fields, due: false };
-    expect(state.issuesView).toEqual(view({ layout: "list", group: "priority", showCanceled: true, fields }));
+    expect(state.issuesView).toEqual(
+      view({ layout: "list", layoutExplicit: true, group: "priority", showCanceled: true, fields }),
+    );
     // Grouped by priority in the list, without the due dates.
     expect(screen().getByRole("region", { name: "Alta" }).textContent).toContain("#131");
     expect(screen().getByRole("region", { name: "Normal" }).textContent).toContain("#132");

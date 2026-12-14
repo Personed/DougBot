@@ -10,7 +10,7 @@ When an agent completes a task with real tool steps (connected apps, shell comma
 
 ### 1. Storage in existing Skill tables (zero schema migrations)
 
-Saved run workflows reuse DougBot's existing `skills` and `skill_files` tables through `saveSkill` (`packages/engine/src/skills.ts`):
+Saved run workflows reuse TALOS's existing `skills` and `skill_files` tables through `saveSkill` (`packages/engine/src/skills.ts`):
 
 - `source` remains `"manual"` so mobile (`apps/mobile`), web (`Skills.tsx`), and CLI consumers handle saved skills uniformly without expanding the source enum.
 - Provenance lives in `skills.metadata`: `{ workflow: true, tags: ["workflow"], fromRunId, fromAgentId }`.
@@ -37,7 +37,7 @@ Adapted in part from `milind-soni/OpenMausBot` (`shared/skill-burger/*`, PRs `#7
 - Endpoints on `apps/server/src/routes/app/skills.ts`:
   - `GET /api/app/organizations/{orgId}/runs/{runId}/skill-draft`
   - `POST /api/app/organizations/{orgId}/runs/{runId}/skill`
-- Client SDK & React Query hooks in `@dougbot/client`: `useRunSkillDraft`, `useSaveRunSkill`.
+- Client SDK & React Query hooks in `@talos/client`: `useRunSkillDraft`, `useSaveRunSkill`.
 - UI (`apps/web/src/components/SaveRunSkillDialog.tsx`, `ChannelPage.tsx`, `MessageMore.tsx`):
   - One discreet **"Save as Skill"** action on `ReplyCard`, as a sibling in `.reply-line-row` beside `ReplyLine` (preserving `.reply-line` text assertions), in `workShown`, and in the agent message `…`/context menu for finished runs with real work. In calm chat (the addendum of 2026-12-04 to doug-0046), everyone's default, a finished reply shows no card or line, so the action is the menu's alone; with "Mostrar o que os agentes fizeram em cada resposta" on, it stays under the reply too.
   - Clicking opens a single compact dialog (suggested name, trigger description, checkable step list, optional simple variable rows, optional personal toggle for admins in multi-member workspaces) — zero multi-step wizards. Saving closes the dialog and raises a toast with **Open** (`?skill=<id>` in Settings → Skills) and **Undo**.

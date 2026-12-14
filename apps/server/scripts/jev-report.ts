@@ -9,9 +9,9 @@
  * `docker compose exec agentes bun run report:jev`.
  */
 import { parseArgs } from "node:util";
-import { loadConfig } from "@dougbot/config";
-import { createDatabase } from "@dougbot/db";
-import { jevReport, jevTable, tuningTable } from "@dougbot/engine";
+import { loadConfig } from "@talos/config";
+import { createDatabase } from "@talos/db";
+import { jevReport, jevTable, tuningTable } from "@talos/engine";
 
 const { values } = parseArgs({ options: { days: { type: "string" }, org: { type: "string" } } });
 const days = Number(values.days ?? 7);

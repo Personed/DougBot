@@ -3,7 +3,7 @@
  * (Folders, Tools, Activity, Advanced). Everything about this computer acts through the runners; nothing is
  * granted from the site.
  */
-import { CountChip, Icon, type IconName } from "@dougbot/ui";
+import { CountChip, Icon, type IconName } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSnapshot } from "../app";

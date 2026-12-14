@@ -1,7 +1,7 @@
-import { MailError, OutboundAddressError } from "@dougbot/adapters";
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 import { StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
+import { MailError, OutboundAddressError } from "@talos/adapters";
 import type { McpSession } from "./mcp";
 
 /**

@@ -1,5 +1,5 @@
-import { type SignInProvider, useAuthConfig } from "@dougbot/client/boot";
-import { Button, Chip } from "@dougbot/ui/boot";
+import { type SignInProvider, useAuthConfig } from "@talos/client/boot";
+import { Button, Chip } from "@talos/ui/boot";
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/context";
@@ -43,7 +43,7 @@ export const rememberSignIn = (method: SignInProvider | "email") => {
 };
 
 /**
- * Google through DougBot's site (docs/adr/doug-0061-google-relay.md): on a server with no Google client of its own.
+ * Google through TALOS's site (docs/adr/doug-0061-google-relay.md): on a server with no Google client of its own.
  * The Mac app's window offers it too and signs in through the browser as for any provider, whose page then goes
  * through the relay (`DesktopSignInPage`; addendum 2026-12-07).
  */

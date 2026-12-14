@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import type { Agent, AiComputer, MachineAccount } from "@dougbot/client";
-import { keys } from "@dougbot/client";
-import { LOGIN_PER_AGENT } from "@dougbot/client/lib/plans";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import type { Agent, AiComputer, MachineAccount } from "@talos/client";
+import { keys } from "@talos/client";
+import { LOGIN_PER_AGENT } from "@talos/client/lib/plans";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 

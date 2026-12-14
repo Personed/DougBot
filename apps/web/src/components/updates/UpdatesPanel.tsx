@@ -6,8 +6,8 @@ import {
   changeWords,
   dayMark,
   unseenChanges,
-} from "@dougbot/client/lib/changelog";
-import { Button, Icon, type IconName } from "@dougbot/ui";
+} from "@talos/client/lib/changelog";
+import { Button, Icon, type IconName } from "@talos/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -42,7 +42,7 @@ export function useUpdatesWords(): UpdatesWords {
 }
 
 /** The last entry this person saw, in this browser (a convenience: forgetting it only shows the dot again). */
-const SEEN_KEY = "dougbot.updates.seen";
+const SEEN_KEY = "talos.updates.seen";
 
 function readSeen(): string | null {
   try {

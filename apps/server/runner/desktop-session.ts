@@ -24,7 +24,7 @@ import {
   DESKTOP_SIZE,
   type MachineReplies,
   type RunnerDesktopInfo,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import type { Launcher } from "./agent-users";
 import { BROWSER_SOCKET, closeBrowser, serveBrowser } from "./desktop-browser";
 import {
@@ -1459,7 +1459,7 @@ export class DesktopSessions {
           );
         }
         const preparedAt = this.now();
-        // The DougBot look (desktop-look.ts), as the agent, while the screen server starts: it writes only
+        // The TALOS look (desktop-look.ts), as the agent, while the screen server starts: it writes only
         // into HOME, which XFCE reads and Xtigervnc doesn't. Without it the desktop starts as its HOME has it.
         const look = lookCommand(user.home, this.lookOptions(agent, user, files.passwd));
         const looking = this.step(
@@ -1486,7 +1486,7 @@ export class DesktopSessions {
         const { code: looked, ms: lookMs } = await looking;
         if (looked !== 0) {
           this.opts.log(
-            `the desktop of ${agent.handle} keeps the look its home has: writing the DougBot look ${looked === "late" ? `was stopped after ${this.stepMs / 1000} s` : `failed (exit ${looked})`}`,
+            `the desktop of ${agent.handle} keeps the look its home has: writing the TALOS look ${looked === "late" ? `was stopped after ${this.stepMs / 1000} s` : `failed (exit ${looked})`}`,
           );
         }
         const sessionAt = this.now();

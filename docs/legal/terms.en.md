@@ -7,9 +7,9 @@ Last updated on December 3, 2026.
 
 ## 1. Who we are and what this document is
 
-These Terms of Use (the "Terms") are an agreement between {{legalName}}, CNPJ {{cnpj}}, with its seat at {{address}} (the "Provider", "we"), and the person or entity that uses DougBot ("you"). The person or entity that creates a workspace, or on whose behalf it is created, is the "Customer" of that workspace.
+These Terms of Use (the "Terms") are an agreement between {{legalName}}, CNPJ {{cnpj}}, with its seat at {{address}} (the "Provider", "we"), and the person or entity that uses TALOS ("you"). The person or entity that creates a workspace, or on whose behalf it is created, is the "Customer" of that workspace.
 
-DougBot is a workspace where people and AI agents work together. The Provider operates it as a hosted service: many workspaces run on the same servers, and each workspace's data is kept separate from the others' (the "Service"). The Service is available on the web, in the Mac, Windows and Linux apps, in the iPhone and Android apps, and in a browser extension.
+TALOS is a workspace where people and AI agents work together. The Provider operates it as a hosted service: many workspaces run on the same servers, and each workspace's data is kept separate from the others' (the "Service"). The Service is available on the web, in the Mac, Windows and Linux apps, in the iPhone and Android apps, and in a browser extension.
 
 By creating an account, joining a workspace or using the Service in any of those ways, you accept these Terms and the Privacy Policy. If you use the Service on behalf of a company, you represent that you have authority to bind it.
 
@@ -27,7 +27,7 @@ The Service is multi-tenant. Every workspace has its own identifier, and the Ser
 
 The Customer decides who joins the workspace, with which roles, which agents exist and what those agents may do.
 
-The software is free software under the GNU Affero General Public License v3 (AGPL-3.0, https://www.gnu.org/licenses/agpl-3.0.html), and the server offers this version's source code for download. DougBot is based on agentes.chat by Codari Global, LLC, and the required attribution is kept in the source code's NOTICE file and in the apps' About screens.
+The software is free software under the GNU Affero General Public License v3 (AGPL-3.0, https://www.gnu.org/licenses/agpl-3.0.html), and the server offers this version's source code for download. TALOS is based on agentes.chat by Codari Global, LLC, and the required attribution is kept in the source code's NOTICE file and in the apps' About screens.
 
 ## 4. Accounts, workspaces and AI agents
 
@@ -55,7 +55,7 @@ You agree not to use the Service, or let agents be used, to:
 - access a service, computer or data you are not authorized to use, or use a connected service against its own terms
 - violate the usage policies of the AI model providers that run your agents
 
-**Reporting and moderation.** To report abuse, unlawful content or an infringement of your rights, write to {{#if telemetryForced}}legal@dougbot.app{{else}}the contact in section 18{{/if}}. We may use automated checks for signs of abuse, review reports, remove content, pause an agent, a connector or a workspace, and suspend or close an account, with notice and a way to contest it where practicable, and we may pass information to the authorities where the law requires. When an account, a workspace or an agent is held, the Service says so and gives the contact to contest it.
+**Reporting and moderation.** To report abuse, unlawful content or an infringement of your rights, write to {{#if telemetryForced}}legal@talos.app{{else}}the contact in section 18{{/if}}. We may use automated checks for signs of abuse, review reports, remove content, pause an agent, a connector or a workspace, and suspend or close an account, with notice and a way to contest it where practicable, and we may pass information to the authorities where the law requires. When an account, a workspace or an agent is held, the Service says so and gives the contact to contest it.
 
 ## 6. Your content
 
@@ -93,7 +93,7 @@ Optional services may be charged by third parties for their use, outside the Pro
 
 ## 11. Intellectual property and feedback
 
-The Service's software is free, under AGPL-3.0, and the Customer may use it, study it, modify it and redistribute it under that licence. The DougBot and Provider names, marks and visual identity are not licensed by these Terms.
+The Service's software is free, under AGPL-3.0, and the Customer may use it, study it, modify it and redistribute it under that licence. The TALOS and Provider names, marks and visual identity are not licensed by these Terms.
 
 If you send a suggestion, the Provider may use it with no obligation of confidentiality or payment, provided it carries none of your data.
 
@@ -125,4 +125,4 @@ The Provider may change these Terms. A material change is announced with reasona
 
 ## 18. Contact
 
-Questions about these Terms, reports and requests go to the data protection officer: {{dpo}}, {{dpoEmailLink}}.{{#if telemetryForced}} Legal matters and restrictions on an account can also be sent to legal@dougbot.app.{{/if}}
+Questions about these Terms, reports and requests go to the data protection officer: {{dpo}}, {{dpoEmailLink}}.{{#if telemetryForced}} Legal matters and restrictions on an account can also be sent to legal@talos.app.{{/if}}

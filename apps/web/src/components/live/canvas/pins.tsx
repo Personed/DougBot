@@ -1,5 +1,5 @@
-import { type Artifact, keys, type Message, messageLiveRef, useThreadMessages } from "@dougbot/client";
-import type { Point } from "@dougbot/live/canvas";
+import { type Artifact, keys, type Message, messageLiveRef, useThreadMessages } from "@talos/client";
+import type { Point } from "@talos/live/canvas";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";

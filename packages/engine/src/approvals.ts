@@ -1,4 +1,4 @@
-import { MAIL_PRESETS, type PubSub } from "@dougbot/adapters";
+import { MAIL_PRESETS, type PubSub } from "@talos/adapters";
 import {
   and,
   asc,
@@ -16,7 +16,7 @@ import {
   type SQL,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { approvalActionTitle } from "./approval-action-title";
 import { type ActiveCover, activeCoversFrom, activeCoversTo } from "./approval-covers";
 import {

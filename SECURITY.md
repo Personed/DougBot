@@ -1,6 +1,6 @@
 # Security policy
 
-DougBot keeps organizations' model keys and connector credentials, and its agents act with
+TALOS keeps organizations' model keys and connector credentials, and its agents act with
 real permissions. We take reports seriously and appreciate coordinated disclosure.
 
 ## Reporting a vulnerability
@@ -9,16 +9,16 @@ real permissions. We take reports seriously and appreciate coordinated disclosur
 
 1. Use GitHub's private vulnerability reporting: in this repository, go to
    **Security → Report a vulnerability**.
-2. If that's not possible, email [dev@dougbot.app](mailto:dev@dougbot.app).
+2. If that's not possible, email [dev@talos.app](mailto:dev@talos.app).
 
 You'll get an acknowledgment within 72 hours. Please include reproduction steps, the version (the
-image tag, or `version` from `/api/health`) and the deployment type (dougbot.app or
+image tag, or `version` from `/api/health`) and the deployment type (talos.app or
 self-hosted).
 
 ## Scope
 
 This repository (the server, the web app, the runner, and the phone and desktop apps) and
-dougbot.app. Most wanted: anything that crosses an organization's boundary, gets past a
+talos.app. Most wanted: anything that crosses an organization's boundary, gets past a
 person's role, an agent's scopes or an approval, or exposes a stored key. A prompt that only makes
 an agent misuse access it was given is a known limit of agents; report it when our defaults make it
 easier than they should.

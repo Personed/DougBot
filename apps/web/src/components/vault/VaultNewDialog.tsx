@@ -1,5 +1,5 @@
-import type { VaultAccess, VaultItem, VaultItemKind, VaultScope } from "@dougbot/client";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
+import type { VaultAccess, VaultItem, VaultItemKind, VaultScope } from "@talos/client";
+import { modeKey } from "@talos/client/lib/workspace-mode";
 import {
   Button,
   DetailsDialog,
@@ -11,7 +11,7 @@ import {
   Segmented,
   Select,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

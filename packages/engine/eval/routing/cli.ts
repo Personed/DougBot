@@ -3,7 +3,7 @@
  * signed in on this computer; no API keys). Each call is one print-mode turn in a working folder, read as a stream so
  * the first words' time is known, isolated from this computer's own settings, MCP servers and skills.
  */
-import { costNanoUsd } from "@dougbot/providers";
+import { costNanoUsd } from "@talos/providers";
 
 export interface CliResult {
   text: string;

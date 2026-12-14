@@ -13,7 +13,7 @@ voice, or say exactly why it can't.
 
 ### 1. One press, one path
 
-`dougbot://talk?org=&agent=&mode=voice|dictate` (every part optional) and the system's own intents both become a press
+`talos://talk?org=&agent=&mode=voice|dictate` (every part optional) and the system's own intents both become a press
 (`features/shortcuts/pending.ts`), answered by one screen, `/talk` (`TalkScreen`): it opens the right account and
 workspace, checks what is in the way, and goes to the agent's conversation already talking (`callAgent` with `stay`)
 or recording (`dictation-request.ts`, the microphone's hands-free take). With nothing named, the choice in Você ›
@@ -26,7 +26,7 @@ failed (retry or dictate from its bar).
 
 ### 2. A link alone never turns the microphone on
 
-Any site can open `dougbot://talk`. A press is trusted only when it came from a system intent (which leaves it in the
+Any site can open `talos://talk`. A press is trusted only when it came from a system intent (which leaves it in the
 app's own storage, not in a URL), from a link with a proof this phone made (`k`, checked by `TalkEntry.consume`), or
 from a tap inside the app. Any other press shows the agent's name and a button, the microphone off. On iOS the proof
 is a random key kept in the app group, read only by the app and its widget, and removed on signing out of every
@@ -53,7 +53,7 @@ Talking without unlocking was looked at and left out, on purpose:
 - `AudioRecordingIntent` (iOS 18) records in the background only while a Live Activity is up, which needs the widget
   extension; without it iOS stops the recording.
 
-### 5. Behind `DOUGBOT_APPLE_TARGETS`
+### 5. Behind `TALOS_APPLE_TARGETS`
 
 The widget extension (`targets/live-activity`) gets lock screen and home screen widgets for Talk and Dictate, the same
 two as controls (iOS 18), and the call's Live Activity with its microphone and end buttons (iOS 17). It shows who, the
@@ -69,8 +69,8 @@ captions, kept only while it lasts. What the agent was asked to do is in the con
 
 ## What the owner must create at Apple
 
-1. Identifiers: `app.dougbot.live` and `app.dougbot.notice` (App IDs of the app's team), both with App Groups and the
-   existing group `group.app.dougbot`. Then build with `DOUGBOT_APPLE_TARGETS=1`.
+1. Identifiers: `app.talos.live` and `app.talos.notice` (App IDs of the app's team), both with App Groups and the
+   existing group `group.app.talos`. Then build with `TALOS_APPLE_TARGETS=1`.
 2. Nothing for the Action Button, Siri, Shortcuts and Spotlight.
 3. An app of our own in CarPlay: request a CarPlay entitlement at developer.apple.com/carplay, in the category Apple
    offers for voice-based conversational apps. Approval is Apple's, and the CarPlay screen is separate work.

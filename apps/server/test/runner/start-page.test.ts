@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isStartPage, START_FILE } from "@dougbot/adapters/browser-start";
+import { isStartPage, START_FILE } from "@talos/adapters/browser-start";
 import { chromeLaunchArgs, domainAllowed, isWebPage } from "../../runner/browser";
 import { START_WORDS } from "../../runner/page-words";
 import { prepareStartPage, startPageHtml, unsafeStartFolder } from "../../runner/start-page";
@@ -39,7 +39,7 @@ test("the start page is one self-contained file: no network, no other file, the 
   expect(html).toContain('<meta name="google" content="notranslate">');
   expect(html).toContain('aria-hidden="true"');
   expect(html).not.toMatch(/<a\b|<button\b/);
-  // The desktop's counter right below the window shows the DougBot signature: the page carries no second one, only
+  // The desktop's counter right below the window shows the TALOS signature: the page carries no second one, only
   // the Doug (drawn by the identity's code, an SVG inside the page) on the identity's light stage, no gradient.
   expect(html).not.toContain("<b>Doug</b>");
   expect(html).not.toContain("wallpaper.png");

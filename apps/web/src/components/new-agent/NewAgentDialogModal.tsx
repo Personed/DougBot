@@ -1,4 +1,4 @@
-import type { ConnectorDef } from "@dougbot/client";
+import type { ConnectorDef } from "@talos/client";
 import {
   keys,
   useAllAgents,
@@ -9,8 +9,8 @@ import {
   useMembers,
   useSkill,
   useSkills,
-} from "@dougbot/client";
-import { type Level, saveLevels } from "@dougbot/client/lib/access-levels";
+} from "@talos/client";
+import { matchesAgentTemplate, suggestedConnectorLevel } from "@talos/client/lib/new-agent";
 import type { ComponentType } from "react";
 import { NEW_AGENT_STEPS_QUERY } from "./NewAgentDialog";
 import {
@@ -27,20 +27,21 @@ import {
 } from "./new-agent-resume";
 import "../team-plan.css";
 import "./new-agent-card.css";
-import { personalAllowed } from "@dougbot/client/lib/connected";
-import { errorText as failureText } from "@dougbot/client/lib/errors";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { useHeldWhile } from "@dougbot/client/lib/hold";
-import { addsAgentsTo, can } from "@dougbot/client/lib/permissions";
-import { connectorName, scopeText } from "@dougbot/client/lib/scopes";
-import { skillsToGive } from "@dougbot/client/lib/skills";
-import { isPersonal, modeKey } from "@dougbot/client/lib/workspace-mode";
+import { itemName, personalAllowed } from "@talos/client/lib/connected";
+import { errorText as failureText } from "@talos/client/lib/errors";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { useHeldWhile } from "@talos/client/lib/hold";
+import { addsAgentsTo, can } from "@talos/client/lib/permissions";
+import { connectorName, scopeText } from "@talos/client/lib/scopes";
+import { skillsToGive } from "@talos/client/lib/skills";
+import { isPersonal, modeKey } from "@talos/client/lib/workspace-mode";
 import {
   type AgentColor,
   agentTones,
   Button,
   ChipButton,
+  composes,
   Dialog,
   DialogBody,
   DialogFooter,
@@ -54,9 +55,11 @@ import {
   playAgentReaction,
   prefersReducedMotion,
   randomAppearance,
+  randomBoopConfig,
+  SearchField,
   setGaze,
   spriteTone,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -89,7 +92,6 @@ import { useStillBusy } from "@/hooks/useStillBusy";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { showAgentMade } from "@/lib/doug-moments";
 import {
-  BLANK_LOOK,
   type CardLevel,
   freeHandle,
   handleForName,
@@ -114,10 +116,12 @@ import "./new-agent-card.css";
 /** "Ver modelos de time", loaded when it opens: the team's screens open this dialog too. */
 const TeamTemplatesDialog = lazy(() => import("../TeamPlan").then((m) => ({ default: m.TeamTemplatesDialog })));
 
-function cardLevelFor(personal: boolean, role: RoleId | null, appId: string): CardLevel | null {
-  if (personal) return "write";
-  const level = (ROLE_DEFAULTS[role ?? "custom"].levels as Record<string, Level>)[appId];
-  return level === "none" ? null : level === "write" ? "write" : "read";
+function cardLevelFor(pick: Pick, appId: string): CardLevel {
+  const suggestion = suggestedConnectorLevel(
+    { role: roleOf(pick), starter: starterOf(pick)?.id },
+    { def: { id: appId } },
+  );
+  return suggestion === "none" ? "read" : suggestion;
 }
 
 const isStarter = (pick: Pick): pick is PersonalStarter["id"] => PERSONAL_STARTERS.some((s) => s.id === pick);
@@ -214,6 +218,7 @@ export function NewAgentDialog({
     [personal],
   );
   const back = request.resume && picks.includes(request.resume.sel) ? request.resume : null;
+  const [templateQuery, setTemplateQuery] = useState("");
   const [sel, setSel] = useState<Pick>(back?.sel ?? picks[1] ?? "zero");
   const [drafts, setDrafts] = useState<Partial<Record<Pick, Draft>>>(() => {
     // Back from connecting an app: the cards as they were, that app on the one being made.
@@ -222,7 +227,7 @@ export function NewAgentDialog({
       Object.entries(back.drafts).map(([k, d]) => [k, { ...d, instructions: d?.instructions ?? "" }]),
     ) as Partial<Record<Pick, Draft>>;
     const d = all[back.sel];
-    const level = back.connected ? (cardLevelFor(personal, roleOf(back.sel), back.connected) ?? "read") : null;
+    const level = back.connected ? cardLevelFor(back.sel, back.connected) : null;
     if (d && back.connected && level) all[back.sel] = { ...d, apps: { ...d.apps, [back.connected]: level } };
     return all;
   });
@@ -264,30 +269,42 @@ export function NewAgentDialog({
   const items = useMemo(() => [...connected.values()], [connected]);
   const connectedApps = useMemo(() => {
     const out = new Map<string, string>();
-    for (const item of items) if (item.def && !item.custom && !out.has(item.def.id)) out.set(item.def.id, item.id);
+    for (const item of items) {
+      if (item.ownerUserId && item.ownerUserId !== me.user.id) continue;
+      if (item.def && !item.custom && !out.has(item.def.id)) out.set(item.def.id, item.id);
+    }
     return out;
-  }, [items]);
+  }, [items, me.user.id]);
 
   /**
    * A starting point's card as it opens: its name, its voice, its look, its instructions and the apps it gets at once:
    * only the ones connected here, each at its level (who doesn't manage agents gives none). Its starting point's other
    * apps are suggested by its chat's checklist.
    */
+  const initialLooksRef = useRef<Record<string, Look>>({});
+  const initialLookFor = (pick: Pick, fallback?: Look): Look => {
+    const existing = initialLooksRef.current[pick];
+    if (existing) return existing;
+    const generated = fallback ? { ...fallback, boop: randomBoopConfig() } : (randomAppearance() as Look);
+    initialLooksRef.current[pick] = generated;
+    return generated;
+  };
   const fresh = (pick: Pick): Draft => {
     const role = roleOf(pick);
     const starter = starterOf(pick);
     const apps: Record<string, CardLevel> = {};
     if (managesAgents)
       for (const appId of connectedApps.keys()) {
-        const level = cardLevelFor(personal, role, appId);
-        if (level) apps[appId] = level;
+        const level = suggestedConnectorLevel({ role, starter: starter?.id }, { def: { id: appId } });
+        if (level !== "none") apps[appId] = level;
       }
-    if (pick === "zero") return { name: "", what: "", look: { ...BLANK_LOOK }, apps, skills: null, instructions: "" };
+    if (pick === "zero")
+      return { name: "", what: "", look: initialLookFor(pick), apps, skills: null, instructions: "" };
     if (starter)
       return {
         name: starter.name,
         what: tt(`newAgent.hello.${starter.id}`),
-        look: { ...starter.look },
+        look: initialLookFor(pick, starter.look),
         apps,
         skills: null,
         instructions: tt(`newAgent.starters.${starter.id}.instructions`),
@@ -296,7 +313,7 @@ export function NewAgentDialog({
     return {
       name: tt(`newAgent.roles.${id}.agent`),
       what: tt(`newAgent.hello.${id}`),
-      look: { ...ROLE_DEFAULTS[id].look } as Look,
+      look: initialLookFor(pick, ROLE_DEFAULTS[id].look as Look),
       apps,
       skills: null,
       instructions: tt(`newAgent.roles.${id}.instructions`),
@@ -535,6 +552,16 @@ export function NewAgentDialog({
         instructions,
         ...brain.input,
         // Its checklist suggests what its card said (ADR 0164).
+        ...(managesAgents
+          ? {
+              connectorLevels: Object.fromEntries(
+                Object.entries(draft.apps).flatMap(([id, level]) => {
+                  const connectionId = connectedApps.get(id);
+                  return connectionId ? [[connectionId, level]] : [];
+                }),
+              ),
+            }
+          : {}),
         setup: {
           role,
           ...(starter ? { starter: starter.id } : {}),
@@ -560,15 +587,6 @@ export function NewAgentDialog({
             joins.map((c) => ({ channelId: c.id })),
           ),
         );
-      // The connected apps at the card's levels; one taken off the card goes to none.
-      if (managesAgents) {
-        const chosen: Record<string, Level> = {};
-        for (const item of items) {
-          if (!item.def || item.custom) continue;
-          chosen[`connector:${item.id}`] = draft.apps[item.def.id] ?? "none";
-        }
-        if (Object.keys(chosen).length > 0) await savePart(failures, () => saveLevels(api, org.id, agent.id, chosen));
-      }
       const skills = library.data ?? [];
       if (skills.length > 0)
         await savePart(failures, () =>
@@ -591,13 +609,34 @@ export function NewAgentDialog({
     }
   };
 
+  const matchesTemplate = (id: Pick) =>
+    matchesAgentTemplate(templateQuery, [
+      nameOf(id),
+      ...(isStarter(id)
+        ? [tt(`teamTemplates.agents.${id}.role`)]
+        : id !== "zero"
+          ? [tt(`newAgent.roles.${id}.name`), tt(`newAgent.roles.${id}.desc`)]
+          : []),
+    ]);
+  const visiblePicks = picks.filter((id) => id === "zero" || matchesTemplate(id));
+  const tabPick = visiblePicks.includes(sel) ? sel : (visiblePicks[1] ?? "zero");
   const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
+    if (composes(e.nativeEvent)) return;
     const target = e.target as HTMLElement;
     const typing = target.matches("input, textarea");
+    if (target.matches("input[type=search]")) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        list.current?.querySelector<HTMLElement>('[data-pick][tabindex="0"]')?.focus();
+      }
+      return;
+    }
     if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !typing && list.current?.contains(target)) {
       e.preventDefault();
-      const i = picks.indexOf(sel);
-      const next = picks[Math.max(0, Math.min(picks.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))] ?? sel;
+      const current = target.closest<HTMLElement>("[data-pick]")?.dataset.pick as Pick | undefined;
+      const i = visiblePicks.indexOf(current ?? tabPick);
+      const index = Math.max(0, Math.min(visiblePicks.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)));
+      const next = visiblePicks[index] ?? sel;
       pick(next);
       list.current?.querySelector<HTMLElement>(`[data-pick="${next}"]`)?.focus();
     } else if (e.key === "Enter" && !e.shiftKey && !target.matches("button")) {
@@ -611,7 +650,7 @@ export function NewAgentDialog({
   };
 
   const appIds = Object.keys(draft.apps);
-  const levelFor = (appId: string): CardLevel => cardLevelFor(personal, role, appId) ?? "read";
+  const levelFor = (appId: string): CardLevel => cardLevelFor(sel, appId);
   const takeApp = (appId: string) => {
     update({ apps: { ...draft.apps, [appId]: levelFor(appId) } });
     react();
@@ -637,6 +676,9 @@ export function NewAgentDialog({
   }, [pending, connectedApps]);
   const skillsLeft = lib.filter((s) => !chosenSkills.includes(s.id));
   const appName = (id: string) => {
+    const connectionId = connectedApps.get(id);
+    const connection = connectionId ? connected.get(connectionId) : undefined;
+    if (connection) return itemName(t, connection);
     const def = defs.get(id);
     return def ? connectorName(t, def) : id;
   };
@@ -694,63 +736,82 @@ export function NewAgentDialog({
         <DialogBody>
           <div className="nac__grid">
             {onList && (
-              <div className="nac__list" role="listbox" aria-label={t("newAgentCard.list")} ref={list}>
-                <ListRow
-                  pick="zero"
-                  on={sel === "zero"}
-                  face={
-                    drafts.zero?.name.trim() || drafts.zero?.what.trim() ? (
-                      <AgentAvatar appearance={drafts.zero.look} name={nameOf("zero")} />
-                    ) : (
-                      <span className="nac__blank">
-                        <Icon name="plus" size={16} />
-                      </span>
-                    )
-                  }
-                  title={drafts.zero?.name.trim() || t("newAgentCard.zero")}
-                  sub={drafts.zero?.what.trim() || t("newAgentCard.zeroSub")}
-                  onPick={choose}
+              <div className="nac__picker">
+                <SearchField
+                  type="search"
+                  value={templateQuery}
+                  onChange={(e) => setTemplateQuery(e.target.value)}
+                  onClear={() => setTemplateQuery("")}
+                  clearLabel={t("filters.clearSearch")}
+                  aria-label={t("ux.agentTemplateSearch")}
+                  placeholder={t("ux.agentTemplateSearch")}
                 />
-                {personal ? (
-                  <>
-                    <p className="nac__group">{t("newAgent.roleGroups.personal")}</p>
-                    {PERSONAL_STARTERS.map((s) => (
-                      <ListRow
-                        key={s.id}
-                        pick={s.id}
-                        on={sel === s.id}
-                        face={<AgentAvatar appearance={drafts[s.id]?.look ?? s.look} name={nameOf(s.id)} />}
-                        title={nameOf(s.id)}
-                        sub={tt(`teamTemplates.agents.${s.id}.role`)}
-                        onPick={choose}
-                      />
-                    ))}
-                  </>
-                ) : (
-                  ROLE_GROUPS.map((group) => (
-                    <div key={group.id} className="nac__groupbox">
-                      <p className="nac__group">
-                        <Icon name={GROUP_ICON[group.id]} size={14} />
-                        {tt(`newAgent.roleGroups.${group.id}`)}
-                      </p>
-                      {group.roles.map((id) => (
+                <div className="nac__list" role="listbox" aria-label={t("newAgentCard.list")} ref={list}>
+                  <ListRow
+                    pick="zero"
+                    on={sel === "zero"}
+                    tabStop={tabPick === "zero"}
+                    face={
+                      drafts.zero?.name.trim() || drafts.zero?.what.trim() ? (
+                        <AgentAvatar appearance={drafts.zero.look} name={nameOf("zero")} />
+                      ) : (
+                        <span className="nac__blank">
+                          <Icon name="plus" size={16} />
+                        </span>
+                      )
+                    }
+                    title={drafts.zero?.name.trim() || t("newAgentCard.zero")}
+                    sub={drafts.zero?.what.trim() || t("newAgentCard.zeroSub")}
+                    onPick={choose}
+                  />
+                  {personal ? (
+                    <>
+                      <p className="nac__group">{t("newAgent.roleGroups.personal")}</p>
+                      {PERSONAL_STARTERS.filter((s) => matchesTemplate(s.id)).map((s) => (
                         <ListRow
-                          key={id}
-                          pick={id}
-                          on={sel === id}
-                          face={
-                            <AgentAvatar
-                              appearance={(drafts[id]?.look ?? ROLE_DEFAULTS[id].look) as Look}
-                              name={nameOf(id)}
-                            />
-                          }
-                          title={nameOf(id)}
-                          sub={tt(`newAgent.roles.${id}.name`)}
+                          key={s.id}
+                          pick={s.id}
+                          on={sel === s.id}
+                          tabStop={tabPick === s.id}
+                          face={<AgentAvatar appearance={drafts[s.id]?.look ?? s.look} name={nameOf(s.id)} />}
+                          title={tt(`teamTemplates.agents.${s.id}.role`)}
+                          sub={nameOf(s.id)}
                           onPick={choose}
                         />
                       ))}
-                    </div>
-                  ))
+                    </>
+                  ) : (
+                    ROLE_GROUPS.filter((group) => group.roles.some(matchesTemplate)).map((group) => (
+                      <div key={group.id} className="nac__groupbox">
+                        <p className="nac__group">
+                          <Icon name={GROUP_ICON[group.id]} size={14} />
+                          {tt(`newAgent.roleGroups.${group.id}`)}
+                        </p>
+                        {group.roles.filter(matchesTemplate).map((id) => (
+                          <ListRow
+                            key={id}
+                            pick={id}
+                            on={sel === id}
+                            tabStop={tabPick === id}
+                            face={
+                              <AgentAvatar
+                                appearance={(drafts[id]?.look ?? ROLE_DEFAULTS[id].look) as Look}
+                                name={nameOf(id)}
+                              />
+                            }
+                            title={tt(`newAgent.roles.${id}.name`)}
+                            sub={nameOf(id)}
+                            onPick={choose}
+                          />
+                        ))}
+                      </div>
+                    ))
+                  )}
+                </div>
+                {templateQuery && visiblePicks.length === 1 && (
+                  <p className="muted" role="status">
+                    {t("ux.agentTemplateNone")}
+                  </p>
                 )}
               </div>
             )}
@@ -1196,6 +1257,7 @@ const pointerFace = (e: ReactMouseEvent<HTMLButtonElement>) =>
 function ListRow({
   pick,
   on,
+  tabStop,
   face,
   title,
   sub,
@@ -1203,6 +1265,7 @@ function ListRow({
 }: {
   pick: Pick;
   on: boolean;
+  tabStop: boolean;
   face: ReactNode;
   title: string;
   sub: string;
@@ -1213,7 +1276,7 @@ function ListRow({
       type="button"
       role="option"
       aria-selected={on}
-      tabIndex={on ? 0 : -1}
+      tabIndex={tabStop ? 0 : -1}
       data-pick={pick}
       // A face beside two lines: the name's capitals start at its top (`ac-faceline`), never centred on both lines;
       // an accessory drawn above the tile is ink, not layout, so it moves nothing.

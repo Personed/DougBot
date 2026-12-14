@@ -17,7 +17,7 @@ export const queryTrace = new AsyncLocalStorage<QueryTrace>();
 export const queryTotals = { count: 0 };
 
 export const tracingLogger = {
-  logQuery() {
+  logQuery(_query?: string, _params?: unknown[]) {
     queryTotals.count++;
     for (let store = queryTrace.getStore(); store; store = store.parent) store.count++;
   },

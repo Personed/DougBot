@@ -3,7 +3,7 @@
  * access reviews, human oversight, data to providers and the incident register.
  */
 
-import { and, eq, isNull, schema } from "@dougbot/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import type { NotificationDeps } from "../notifications";
 import { openOrg } from "../standing";
 import { openDueAccessReviews } from "./access-reviews";

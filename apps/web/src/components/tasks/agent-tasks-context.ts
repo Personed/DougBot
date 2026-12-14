@@ -1,4 +1,4 @@
-import type { ManagedTask } from "@dougbot/client";
+import type { ManagedTask } from "@talos/client";
 import { createContext, useContext } from "react";
 
 /**

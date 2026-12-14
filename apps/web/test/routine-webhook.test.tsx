@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient } from "@dougbot/client";
+import type { ApiClient } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { hintOf, shownText } from "./hint";
@@ -50,7 +50,7 @@ describe("Rotinas: started by a webhook", () => {
       },
     };
     await open(undefined, api);
-    await click(screen().getAllByRole("button", { name: "Nova tarefa que se repete" })[0] as HTMLElement);
+    await click(screen().getAllByRole("button", { name: "Nova rotina" })[0] as HTMLElement);
     await settle(4);
     const form = screen().getByRole("dialog", { name: "Nova tarefa que se repete" });
     await type(within(form).getByLabelText("O que fazer"), "Confira o pedido que chegou.");

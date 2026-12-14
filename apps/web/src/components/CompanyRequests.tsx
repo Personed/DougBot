@@ -1,4 +1,4 @@
-import type { CompanyRequest, CompanyRequestStatus } from "@dougbot/client";
+import type { CompanyRequest, CompanyRequestStatus } from "@talos/client";
 import {
   COMPANY_REQUEST_STATUSES,
   useCompanyRequests,
@@ -7,9 +7,9 @@ import {
   useSaveCompanyClientCode,
   useSaveCompanyNotes,
   useSetCompanyStatus,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatShortDate } from "@dougbot/client/lib/format";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatShortDate } from "@talos/client/lib/format";
 import {
   Button,
   Card,
@@ -25,7 +25,7 @@ import {
   Segmented,
   Spinner,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/lib/toast";
@@ -44,7 +44,7 @@ const STATUS_TONE: Record<CompanyRequestStatus, ChipTone | undefined> = {
 };
 
 /**
- * Settings › Company requests (this instance's own): the companies that asked for DougBot on the page, read and moved
+ * Settings › Company requests (this instance's own): the companies that asked for TALOS on the page, read and moved
  * through their steps by the installation's owner. Each card shows the form, the team's notes, the client's code and
  * the Invite that sends the early-access link. `null` from the API to everyone else: the section isn't offered to them.
  */

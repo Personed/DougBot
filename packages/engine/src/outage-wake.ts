@@ -1,4 +1,4 @@
-import { and, type Database, type Executor, eq, inArray, schema, sql } from "@dougbot/db";
+import { and, type Database, type Executor, eq, inArray, schema, sql } from "@talos/db";
 import { forgetSpentModels } from "./model-quota";
 import { enqueue } from "./outbox";
 import { type AgentRun, outageParkedOf } from "./runs";

@@ -19,7 +19,7 @@ every frame: builds 20 to 25 stalled the GPU with three inset shadows on Início
    their names (`/activity` is Decisões, `/reviews` Revisão), Ferramentas is new (`/tools`), the old Ajustes tab stays
    reachable by address (`href: null`). Portal shows only where the approval portal is this workspace's, as before.
 2. **The top of every place** (`features/shell/TabScreen.tsx`): the official logo (`DougLogo`, the peek icon drawn by
-   `iconSvg`), "DougBot", "+" (new) and the person's face, which opens Settings as a sheet (`/settings-sheet`); under it
+   `iconSvg`), "TALOS", "+" (new) and the person's face, which opens Settings as a sheet (`/settings-sheet`); under it
    the small title and the small search field. Doug's face everywhere is that logo (`AgentAvatar`).
 3. **Real blur on four fixed layers only:** the tab bar, the top bar (fading in as the list passes under it; in a
    conversation the header's whole height is that glass, so a message under the back button reads frosted, never as
@@ -38,7 +38,7 @@ every frame: builds 20 to 25 stalled the GPU with three inset shadows on Início
    the row; until it has, its figure is "—", never a 0. Agenda is the workspace's own calendar (`GET …/calendar`, the
    web's), read once for its widget, its Ferramentas tile ("2 hoje") and its screen (today and the next days).
 6. **The web's routes, through the web's own client.** Sessions (doug-0056-conversation-sessions) and a person's call
-   request (doug-0055) are called through `@dougbot/client`'s shared `api.sessions` and `api.phoneCalls` and the
+   request (doug-0055) are called through `@talos/client`'s shared `api.sessions` and `api.phoneCalls` and the
    `conversation/` hooks, the same files as the web's (merged as they are): `GET`/`POST …/channels/{id}/sessions`,
    `POST …/sessions/{id}/reopen`; `GET …/phone-calls/ready`, `POST …/phone-calls` (`{ target, to, name, about,
    channelId }` → `{ call, channelId, messageId }`), `GET …/phone-calls/{id}`, `GET`/`PUT /account/phone`. Only a server
@@ -70,7 +70,7 @@ every frame: builds 20 to 25 stalled the GPU with three inset shadows on Início
    and the trash shows only once the list comes down into the board's lower half: a list carried along the row has
    nothing under it.
 10. **Portal where the workspace has none.** The server keeps its approval portal for one workspace (ADR 9001 §18),
-    and the one check is `portalHere` in `@dougbot/client/lib/sidebar-items`, read by the web and the phone alike (the
+    and the one check is `portalHere` in `@talos/client/lib/sidebar-items`, read by the web and the phone alike (the
     owner's decision of 2026-11-21). Where it is false the Portal tab stays in the bar, with no dot, and opens
     "Em breve": its small title, one glass card with the Doug, one line of what it will be and the "Em breve" pill,
     with no data, search or button (`PortalSoon`). What only the portal fills doesn't show: Alterações and Portal

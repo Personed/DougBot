@@ -12,8 +12,8 @@ import { recordEvent } from "./diagnostics";
  *   that focuses the waiting tab and window on click.
  */
 
-const DEBUG_BAR_NOTIFICATION_ID = "dougbot-debugging-bar-canceled";
-const HANDOFF_NOTIFICATION_PREFIX = "dougbot-approval-";
+const DEBUG_BAR_NOTIFICATION_ID = "talos-debugging-bar-canceled";
+const HANDOFF_NOTIFICATION_PREFIX = "talos-approval-";
 const handoffTabs = new Map<string, number>();
 
 export interface BadgeState {

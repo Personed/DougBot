@@ -10,9 +10,9 @@ import {
   useDesktopLatest,
   useMe,
   workingSinceOf,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import { formatBytes } from "@dougbot/client/lib/files";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import { formatBytes } from "@talos/client/lib/files";
 import {
   Alert,
   Button,
@@ -25,7 +25,7 @@ import {
   Logo,
   type VoiceNotice,
   type VoiceTake,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -241,7 +241,7 @@ function ReportSessionList({
             <>
               <span className="t3-thread__meta">
                 <Monogram />
-                <span className="t3-thread__project">DougBotAPP/dougbot</span>
+                <span className="t3-thread__project">TALOSAPP/talos</span>
                 <span className="t3-thread__working">
                   <Icon name="spinner" size={14} />
                   {t("bugReport.groupWorking")} {clock(Math.floor(elapsed / 1000))}
@@ -368,7 +368,7 @@ function ReportVersions({
       icon: "globe",
       label: t("bugReport.versionSite"),
       value: site,
-      href: commit ? `https://github.com/DougBotAPP/dougbot/commit/${commit}` : undefined,
+      href: commit ? `https://github.com/TALOSAPP/talos/commit/${commit}` : undefined,
     },
     { key: "mac", icon: "computerMac", label: t("bugReport.versionMac"), value: mac?.version ?? none },
     { key: "windows", icon: "computerWindows", label: t("bugReport.versionWindows"), value: windows?.version ?? none },
@@ -778,7 +778,7 @@ export function ReportBugPage() {
           </button>
           <span className="t3-crumb">
             <Monogram />
-            <span className="t3-crumb__project">DougBotAPP/dougbot</span>
+            <span className="t3-crumb__project">TALOSAPP/talos</span>
           </span>
           <span className="t3-crumb__sep" aria-hidden="true">
             /
@@ -887,7 +887,7 @@ export function ReportBugPage() {
       <aside className="t3-panel" aria-label={t("bugReport.panel")}>
         <div className="t3-card">
           <div className="t3-card__group">
-            <a className="t3-row" href="https://github.com/DougBotAPP/dougbot" target="_blank" rel="noreferrer">
+            <a className="t3-row" href="https://github.com/TALOSAPP/talos" target="_blank" rel="noreferrer">
               <Icon name="repo" size={16} />
               <span className="t3-row__text">{t("bugReport.repository")}</span>
               <Icon name="external" size={14} />

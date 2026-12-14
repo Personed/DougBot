@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError } from "@dougbot/client";
+import { ApiError } from "@talos/client";
 import { cleanup } from "@testing-library/react";
 import { createI18n } from "@/i18n";
 import { showReturnNotices } from "@/lib/return-notices";
@@ -38,7 +38,7 @@ describe("back from a provider's sign-in that didn't connect", () => {
         other_workspace:
           "Essa conta do GitHub já está ligada a outro workspace. Remova o app de lá antes de instalar aqui.",
         installed_outside:
-          "O app foi instalado nessa conta do GitHub fora do DougBot. Remova o app no GitHub e instale de novo em Apps conectados › GitHub.",
+          "O app foi instalado nessa conta do GitHub fora do TALOS. Remova o app no GitHub e instale de novo em Apps conectados › GitHub.",
         owner_required:
           "Só o dono da conta do GitHub pode instalar o app. Peça para essa pessoa instalar em Apps conectados › GitHub neste workspace.",
         owner_unknown:
@@ -57,7 +57,7 @@ describe("back from a provider's sign-in that didn't connect", () => {
         other_workspace:
           "That GitHub account is already linked to another workspace. Remove the app there before installing it here.",
         installed_outside:
-          "The app was installed on that GitHub account outside DougBot. Remove it on GitHub and install it again from Connected apps › GitHub.",
+          "The app was installed on that GitHub account outside TALOS. Remove it on GitHub and install it again from Connected apps › GitHub.",
         owner_required:
           "Only the GitHub account's owner can install the app. Ask them to install it from Connected apps › GitHub in this workspace.",
         owner_unknown:
@@ -139,7 +139,7 @@ describe("back from a provider's sign-in that didn't connect", () => {
 
   test("GitHub's return that worked: the app installed, or the server's own app made, on whatever page it lands", () => {
     expect(open(`${CONNECTORS}?github_app=installed&tab=apps`)).toEqual({
-      shown: [["App DougBot instalado.", undefined]],
+      shown: [["App TALOS instalado.", undefined]],
       left: `${CONNECTORS}?tab=apps`,
     });
     expect(open(`/org/${ORG_ID}/settings/skills?github_app=created`, "en")).toEqual({

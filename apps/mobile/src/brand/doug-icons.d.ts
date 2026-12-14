@@ -1,6 +1,6 @@
-/** Types for doug-icons.js, the DougBot app icons drawn by the identity's drawer (SVG). */
+/** Types for doug-icons.js, the TALOS app icons drawn by the identity's drawer (SVG). */
 
-import type { DougBotOlhar } from "./dougbot-avatar.js";
+import type { TALOSOlhar } from "./talos-avatar.js";
 
 export type IconGround = "day" | "night";
 export type IconColor = "green" | "yellow" | "orange" | "pink" | "violet" | "blue" | "cyan" | "white";
@@ -33,7 +33,7 @@ export const ICON_COLORS: IconColor[];
 export const ICON_FACES: IconFace[];
 export const ICON_POSES: IconPose[];
 export const ICON_HEX: Record<IconColor, string>;
-export const ICON_LOOKS: Record<IconFace, DougBotOlhar>;
+export const ICON_LOOKS: Record<IconFace, TALOSOlhar>;
 export const SHIPPED_ICON: DougIcon;
 export const READY_ICONS: Record<ReadyIconId, { light: DougIcon; dark: DougIcon }>;
 

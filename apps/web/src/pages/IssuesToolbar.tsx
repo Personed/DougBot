@@ -1,4 +1,4 @@
-import type { Actor, Issue, IssuePriority, IssuesView } from "@dougbot/client";
+import type { Actor, Issue, IssuePriority, IssuesView } from "@talos/client";
 import {
   DONE_RECENT_DAYS,
   ISSUE_CARD_FIELDS,
@@ -9,7 +9,7 @@ import {
   isDefaultIssuesView,
   issueAssigneeKeys,
   PRIORITY_ORDER,
-} from "@dougbot/client/lib/issues-view";
+} from "@talos/client/lib/issues-view";
 import {
   Button,
   Icon,
@@ -21,7 +21,7 @@ import {
   Popover,
   Segmented,
   Switch,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActorAvatar } from "@/components/AgentAvatar";
@@ -40,10 +40,12 @@ const toggled = <V extends string>(list: V[], value: V) =>
  * by priority and by label (the ones the tasks here have); each filter in use shows as a chip that opens the same menu, with a × to take it off.
  */
 export function IssueFilters({
+  projectMenu,
   view,
   issues,
   onChange,
 }: {
+  projectMenu?: ReactNode;
   view: IssuesView;
   /** The tasks loaded: who has one is who the menu offers. */
   issues: Issue[];
@@ -77,6 +79,7 @@ export function IssueFilters({
   ];
   const items = (
     <>
+      {projectMenu}
       <MenuHeading>{t("issues.assigneeFilter")}</MenuHeading>
       {who.map((o) => (
         <MenuCheckboxItem

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { WalletRelayError } from "@dougbot/adapters";
-import { schema } from "@dougbot/db";
-import { setWalletRelayBlocked, walletRelayInstallationFacts } from "@dougbot/engine";
+import { WalletRelayError } from "@talos/adapters";
+import { schema } from "@talos/db";
+import { setWalletRelayBlocked, walletRelayInstallationFacts } from "@talos/engine";
 import {
   WALLET_RELAY_CRAFT_LIMIT,
   WALLET_RELAY_CRAFT_TOTAL,
@@ -9,7 +9,7 @@ import {
 } from "../src/routes/wallet-relay/craft";
 import { createWalletRelayPair, type WalletRelayPair } from "./wallet-relay-harness";
 
-// The house craft's unlock at DougBot's wallet relay (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): a
+// The house craft's unlock at TALOS's wallet relay (docs/adr/doug-0136-sony-video-studio-and-encrypted-craft.md): a
 // registered installation that isn't cut off gets the key that opens the sealed texts its image carries, for one of its
 // workspaces, held per installation and for all of them, counted for the operator, never stored on the way.
 

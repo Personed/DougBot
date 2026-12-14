@@ -1,17 +1,10 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type {
-  ApiClient,
-  Routine,
-  TaskQueueMove,
-  TeamAgenda,
-  TeamAgendaTask,
-  VideoReviewSummary,
-} from "@dougbot/client";
-import { localDay } from "@dougbot/client/lib/team-agenda";
+import type { ApiClient, Routine, TaskQueueMove, TeamAgenda, TeamAgendaTask, VideoReviewSummary } from "@talos/client";
+import { localDay } from "@talos/client/lib/team-agenda";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,
@@ -158,8 +151,18 @@ describe("LabHome (Meu Mural Clean)", () => {
       return { order: rest.map((t) => t.id) };
     };
 
-    await renderApp(`/org/${ORG_ID}/home`, { api });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
+
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Meu painel");
+    expect([...document.querySelectorAll(".command-center__item > span")].map((item) => item.textContent)).toEqual([
+      "Equipe",
+      "Lista de agentes",
+      "Tarefas",
+      "Painel de IA",
+      "Notificações",
+      "Configurações",
+    ]);
 
     const hero = screen().getByRole("region", { name: "Agenda da equipe" });
     expect(within(hero).getByRole("radio", { name: /^Hoje/ }).getAttribute("aria-checked")).toBe("true");
@@ -207,7 +210,7 @@ describe("LabHome (Meu Mural Clean)", () => {
       portalCard({ id: "c-4", client: "zeta", title: "Sem data definida", members: ["u-walter"] }),
     ];
 
-    await renderApp(`/org/${ORG_ID}/home`, { api });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
 
     const tasksTile = screen().getByRole("region", { name: "Suas tarefas" });
@@ -266,7 +269,7 @@ describe("LabHome (Meu Mural Clean)", () => {
       }),
     );
 
-    const { router } = await renderApp(`/org/${ORG_ID}/home`, { api });
+    const { router } = await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
 
     const tile = screen().getByRole("region", { name: "Esperando você" });
@@ -305,7 +308,7 @@ describe("LabHome (Meu Mural Clean)", () => {
       {},
     );
     seedDm(state, { type: "agent", id: ATLAS_ID }, { unread: 2, body: "Como deseja prosseguir?" });
-    await renderApp(`/org/${ORG_ID}/home`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api: createFakeApi(state) });
     await settle(8);
     const tile = screen().getByRole("region", { name: "Esperando você" });
     const rows = within(tile).getAllByRole("button", { name: /Como deseja prosseguir/ });
@@ -334,7 +337,7 @@ describe("LabHome (Meu Mural Clean)", () => {
       {},
     );
     const api = createFakeApi(state);
-    await renderApp(`/org/${ORG_ID}/home`, { api });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
     const tile = screen().getByRole("region", { name: "Esperando você" });
     const row = within(tile).getByRole("button", { name: /Semana sem posts/ });
@@ -357,7 +360,7 @@ describe("LabHome (Meu Mural Clean)", () => {
     const api = createFakeApi(state) as ApiClient;
     api.videoReviews = { ...api.videoReviews, list: async () => ({ reviews }) } as ApiClient["videoReviews"];
 
-    await renderApp(`/org/${ORG_ID}/home`, { api });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
 
     const tile = screen().getByRole("region", { name: "Em revisão" });
@@ -415,7 +418,7 @@ describe("LabHome (Meu Mural Clean)", () => {
       list: async () => [todayRoutine({ id: "rt-today", name: "Conferência diária de clientes" })],
     };
 
-    await renderApp(`/org/${ORG_ID}/home`, { api });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
 
     const tile = screen().getByRole("region", { name: "Agentes trabalhando" });
@@ -427,7 +430,7 @@ describe("LabHome (Meu Mural Clean)", () => {
 
   test("Personalizar toggles section visibility and + Widget opens NewWidgetDialog", async () => {
     const state = withChatPrefs(seedState(), {});
-    await renderApp(`/org/${ORG_ID}/home`, { api: createFakeApi(state) });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api: createFakeApi(state) });
     await settle(8);
 
     expect(screen().getByRole("region", { name: "Esperando você" })).toBeTruthy();

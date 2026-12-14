@@ -66,9 +66,9 @@ The workspace's computer and its provisioning row stay, so a provisioner never s
 untouched, so the onboarding's plan step (shown only while a workspace waits for its first payment) doesn't appear
 again.
 
-## Addendum 2026-11-20: this instance's own tables (DougBot)
+## Addendum 2026-11-20: this instance's own tables (TALOS)
 
-Brought to DougBot from the original project's PR #882 (its migration `0307_workspace_reset` is two `EXTRA_COLUMNS`
+Brought to TALOS from the original project's PR #882 (its migration `0307_workspace_reset` is two `EXTRA_COLUMNS`
 lines in `packages/db/src/client.ts`). The original project knows only its own tables; this instance has many more, most
 made by `EXTRA_COLUMNS` outside the numbered migrations. The test that reads every table with `org_id` from the test
 database (which runs both) now checks four lists, each table in exactly one: a new table fails it until someone decides.

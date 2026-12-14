@@ -351,7 +351,7 @@ describe("small motions", () => {
     expect(checkDrawn(0)).toBe(0);
     expect(checkDrawn(CHECK_DRAW_MS / 2)).toBeGreaterThan(0.5);
     expect(checkDrawn(CHECK_DRAW_MS)).toBe(1);
-    for (const c of CONFETTI_COLORS) expect(c).toMatch(/^#(9CFA05|C5FF52|E2FF98)$/);
+    for (const c of CONFETTI_COLORS) expect(c).toMatch(/^#(D97706|F59E0B|FBBF24)$/);
     const start = confettiPiece(3, 0);
     expect(Math.abs(start.x) + Math.abs(start.y)).toBe(0);
     expect(start.opacity).toBe(1);

@@ -8,13 +8,13 @@ import type {
   ComputerSetup,
   Machine,
   MachineAccount,
-} from "@dougbot/client";
-import { ApiError, applyMachineEvent, keys } from "@dougbot/client";
-import { LOGIN_RECONNECT_MS } from "@dougbot/client/lib/machines";
-import { LOGIN_PER_AGENT } from "@dougbot/client/lib/plans";
-import { en } from "@dougbot/i18n";
-import { icons } from "@dougbot/ui";
-import { setupDom } from "@dougbot/ui/testing/dom";
+} from "@talos/client";
+import { ApiError, applyMachineEvent, keys } from "@talos/client";
+import { LOGIN_RECONNECT_MS } from "@talos/client/lib/machines";
+import { LOGIN_PER_AGENT } from "@talos/client/lib/plans";
+import { en } from "@talos/i18n";
+import { icons } from "@talos/ui";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -914,7 +914,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     await choose("ChatGPT");
     expect(dialog.textContent).toContain("O Codex ainda não está no MacBook.");
     await choose("Kimi Code");
-    expect(dialog.textContent).toContain("Atualize o DougBot no computador para usar a chave de um plano");
+    expect(dialog.textContent).toContain("Atualize o TALOS no computador para usar a chave de um plano");
     await click(within(dialog).getByRole("button", { name: "Usar uma chave de API agora" }));
     expect(payWith(dialog, "Com chave de API").getAttribute("aria-checked")).toBe("true");
   });
@@ -1040,9 +1040,9 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(calls(p.state, "machines.askTool")).toHaveLength(1);
     // An app too old to switch from afar: update it there. On a server, the command too, behind "Prefiro no Terminal".
     p = await panel({ os: "linux", mode: "system" }, "Servidor");
-    expect(p.dialog.textContent).toContain("Atualize o app do DougBot no Servidor para ligar daqui.");
+    expect(p.dialog.textContent).toContain("Atualize o app do TALOS no Servidor para ligar daqui.");
     expect(p.dialog.textContent).toContain("Prefiro no Terminal");
-    expect(p.dialog.textContent).toContain("sudo dougbot-runner tools enable codex");
+    expect(p.dialog.textContent).toContain("sudo talos-runner tools enable codex");
     expect(p.button("Ligar o Codex")).toBeNull();
   });
 
@@ -1057,6 +1057,68 @@ describe("Conectar uma IA: one picker, plans first", () => {
     // In place, over the plan's panel, which signs in there once the computer pairs.
     expect(screen().getByRole("dialog", { name: "Conectar um dispositivo" })).toBeTruthy();
     expect(dialog.isConnected).toBe(true);
+  });
+
+  test("ChatGPT without a computer signs in through the server and assigns a ChatGPT model to the agent", async () => {
+    const { state, api, dialog, choose } = await connect({
+      computers: [],
+      brain: { computer: null, machines: [], model: "claude-sonnet-5-5" },
+    });
+    await choose("ChatGPT");
+    const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
+    expect(panel.textContent).toContain("Ou use sua assinatura do ChatGPT direto pelo TALOS, sem computador.");
+    expect(within(panel).queryByRole("button", { name: "GitHub (OAuth)" })).toBeNull();
+
+    const credential = {
+      id: "cred_chatgpt_oauth",
+      provider: "chatgpt",
+      label: "ChatGPT",
+      keyHint: "",
+      createdAt: new Date().toISOString(),
+      revokedAt: null,
+    };
+    const start = api.agents.startOAuthCredential;
+    api.agents.startOAuthCredential = async (orgId, provider) => ({
+      ...(await start(orgId, provider)),
+      interval: 1,
+    });
+    const poll = api.agents.pollOAuthCredential;
+    api.agents.pollOAuthCredential = async (orgId, provider, input) => {
+      await poll(orgId, provider, input);
+      state.credentials.push(credential);
+      return { status: "connected", credential };
+    };
+
+    await click(within(panel).getByRole("button", { name: "ChatGPT (OAuth)" }));
+    expect(calls(state, "agents.startOAuthCredential").map((call) => call.args)).toEqual([[ORG_ID, "chatgpt"]]);
+    expect(within(panel).getByText("TEST-1234")).toBeTruthy();
+    await waitFor(
+      () =>
+        expect(calls(state, "agents.update").map((call) => call.args)).toContainEqual([
+          ORG_ID,
+          ADA_ID,
+          { credentialId: "cred_chatgpt_oauth", model: "chatgpt/gpt-5.4" },
+        ]),
+      { timeout: 10_000 },
+    );
+  });
+
+  test("Claude without a computer does not offer ChatGPT server sign-in", async () => {
+    const { dialog } = await connect({ computers: [], brain: { computer: null, machines: [] } });
+    await click(payWith(dialog, "Com um plano"));
+    expect(dialog.textContent).not.toContain("Ou use sua assinatura do ChatGPT direto pelo TALOS, sem computador.");
+    expect(within(dialog).queryByRole("button", { name: "ChatGPT (OAuth)" })).toBeNull();
+  });
+
+  test("a non-admin cannot see ChatGPT server sign-in", async () => {
+    const { dialog, choose } = await connect({
+      computers: [],
+      brain: { computer: null, machines: [] },
+      role: "member",
+    });
+    await choose("ChatGPT");
+    expect(dialog.textContent).not.toContain("Ou use sua assinatura do ChatGPT direto pelo TALOS, sem computador.");
+    expect(within(dialog).queryByRole("button", { name: "ChatGPT (OAuth)" })).toBeNull();
   });
 
   test("before the server says which edition this is: a wait, never a computer to connect", async () => {
@@ -1313,6 +1375,10 @@ describe("Conectar uma IA: one picker, plans first", () => {
       "MiniMax",
       "Command Code",
       "OpenDesign",
+      "NVIDIA NIM",
+      "SubQ",
+      "ChatGPT",
+      "GitHub Models",
       expect.stringContaining("Outro provedor"),
     ]);
     await closeAiSelect();

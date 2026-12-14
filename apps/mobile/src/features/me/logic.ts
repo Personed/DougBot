@@ -1,5 +1,5 @@
-import { ApiError, type StartChoice } from "@dougbot/client";
-import { startPlace } from "@dougbot/client/lib/home";
+import { ApiError, type StartChoice } from "@talos/client";
+import { startPlace } from "@talos/client/lib/home";
 
 /**
  * Você's pure logic: the Conta form (what changed, what is wrong with it, the server's error as our

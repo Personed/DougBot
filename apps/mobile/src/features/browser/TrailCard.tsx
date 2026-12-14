@@ -10,11 +10,11 @@ import {
   isHeldTakeover,
   type ScreenKind,
   useAgentBrowserHandoff,
-} from "@dougbot/client";
-import { lowerFirst } from "@dougbot/client/lib/format";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import { stopperName, stopperOf } from "@dougbot/client/lib/notices";
-import { formatDuration } from "@dougbot/client/lib/work";
+} from "@talos/client";
+import { lowerFirst } from "@talos/client/lib/format";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { stopperName, stopperOf } from "@talos/client/lib/notices";
+import { formatDuration } from "@talos/client/lib/work";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

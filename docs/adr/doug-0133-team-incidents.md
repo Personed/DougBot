@@ -12,7 +12,7 @@ Inspired by `milind-soni/OpenMausBot` (`docs/team-incidents.md`, `server/inciden
 
 ### 1. Persistent Postgres state (`team_incidents`) — no Drizzle numbered migration, no Redis
 
-Instead of an in-memory map (unsafe across multiple worker replicas or restarts) or Redis (unsupported by DougBot's PostgreSQL-only architecture), incident state and anti-loop counters live in `team_incidents` (`packages/db/src/schema/incidents.ts`), provisioned idempotently via `EXTRA_COLUMNS` (`packages/db/src/client.ts`) and listed in `RESET_ERASES` (`packages/engine/src/workspace-reset.ts`).
+Instead of an in-memory map (unsafe across multiple worker replicas or restarts) or Redis (unsupported by TALOS's PostgreSQL-only architecture), incident state and anti-loop counters live in `team_incidents` (`packages/db/src/schema/incidents.ts`), provisioned idempotently via `EXTRA_COLUMNS` (`packages/db/src/client.ts`) and listed in `RESET_ERASES` (`packages/engine/src/workspace-reset.ts`).
 
 ### 2. Dedicated `"Problemas para olhar"` thread & privacy isolation
 

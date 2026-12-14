@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { like, schema } from "@dougbot/db";
+import { like, schema } from "@talos/db";
 import { browser, createTestServer, ORIGIN, signUp, type TestServer } from "./harness";
 
 /**
@@ -120,26 +120,24 @@ describe("GET /api/instance", () => {
     expect(first.status).toBe(200);
     expect(first.headers.get("access-control-allow-origin")).toBe("*");
     expect(await first.json()).toEqual({
-      name: "dougbot",
+      name: "talos",
       version: "test",
       api: 1,
       minApi: 1,
       url: ORIGIN,
-      sourceUrl: "https://github.com/DougBotAPP/dougbot",
+      sourceUrl: "https://github.com/TALOSAPP/talos",
       // The iPhone app's public beta (`IOS_TESTFLIGHT_URL`, docs/adr/doug-0055-plug-and-play-install.md): its default.
       testflight: { code: "AEMk4kub", url: "https://testflight.apple.com/join/AEMk4kub" },
       // The Android APK before Google Play lists it (`ANDROID_APK_URL`): its default.
       androidApk: "https://pub-d5869872b1f7426ba9aacb30ed325b04.r2.dev/doug-android.apk",
       signIn: { email: true, google: true, github: false, apple: false },
-      // Nobody yet: the first account signs up.
-      signup: "open",
-      ownerClaim: false,
+      // Nobody yet: the first account waits for protected owner setup.
+      signup: "invite",
+      ownerClaim: true,
       cloud: false,
       // Firecrawl Local runs only where the server started it (docs/adr/doug-0113-firecrawl-local.md).
       firecrawlLocal: false,
-      // A test server reads no Marketplace feed (`MARKETPLACE_FEED_URL` is off outside production, doug-0151).
       marketplaceFeed: false,
-      // Not inside a person's own computer: no native mode here (docs/adr/doug-0154-start-here.md).
       personalComputer: false,
       // The Doug team's texts, loaded here by the tests' stand-ins (`dougTextsState`, doug-0136 addenda 2026-12-05).
       houseTexts: { state: "ready" },

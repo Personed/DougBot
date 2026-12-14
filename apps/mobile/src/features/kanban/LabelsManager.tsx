@@ -1,4 +1,4 @@
-import { KANBAN_COLORS, type KanbanColor, useKanbanBoard, useUpdateKanbanBoard } from "@dougbot/client";
+import { KANBAN_COLORS, type KanbanColor, useKanbanBoard, useUpdateKanbanBoard } from "@talos/client";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";

@@ -1,4 +1,4 @@
-import { schema, sql } from "@dougbot/db";
+import { schema, sql } from "@talos/db";
 
 const { portalPosts } = schema;
 

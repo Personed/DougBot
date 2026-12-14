@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { AgentScope } from "@dougbot/adapters/machine-protocol";
-import { observeSnapshot } from "@dougbot/engine";
+import type { AgentScope } from "@talos/adapters/machine-protocol";
+import { observeSnapshot } from "@talos/engine";
 import {
   formatMacLook,
   type MacDesktopHelper,

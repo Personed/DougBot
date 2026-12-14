@@ -15,19 +15,19 @@ import {
   useNotifications,
   useProposals,
   useRoutines,
-} from "@dougbot/client";
-import { approvalOriginWords } from "@dougbot/client/lib/approval-origin";
-import { approvalDoing } from "@dougbot/client/lib/approval-words";
-import { errorText, restrictionLine } from "@dougbot/client/lib/errors";
-import { upperFirst } from "@dougbot/client/lib/format";
-import { mediaWord } from "@dougbot/client/lib/media";
-import { latestText } from "@dougbot/client/lib/message-body";
-import { canClearAll, canReadAll, teamWatchOf } from "@dougbot/client/lib/notifications";
-import { usageLimitLine } from "@dougbot/client/lib/person-usage";
-import { portalClientName } from "@dougbot/client/lib/portal";
-import { isOpen, proposalWhy } from "@dougbot/client/lib/proposals";
-import { labShape } from "@dougbot/client/lib/simple-mode";
-import { usageCapNoticeLine } from "@dougbot/client/lib/usage-caps";
+} from "@talos/client";
+import { approvalOriginWords } from "@talos/client/lib/approval-origin";
+import { approvalDoing } from "@talos/client/lib/approval-words";
+import { errorText, restrictionLine } from "@talos/client/lib/errors";
+import { upperFirst } from "@talos/client/lib/format";
+import { mediaWord } from "@talos/client/lib/media";
+import { latestText } from "@talos/client/lib/message-body";
+import { canClearAll, canReadAll, teamWatchOf } from "@talos/client/lib/notifications";
+import { usageLimitLine } from "@talos/client/lib/person-usage";
+import { portalClientName } from "@talos/client/lib/portal";
+import { isOpen, proposalWhy } from "@talos/client/lib/proposals";
+import { labShape } from "@talos/client/lib/simple-mode";
+import { usageCapNoticeLine } from "@talos/client/lib/usage-caps";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import type { TFunction } from "i18next";

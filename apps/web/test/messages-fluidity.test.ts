@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import type { ChannelEvent, Message } from "@dougbot/client";
-import { ApiError } from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
-import type { TimelineItem } from "@dougbot/client/lib/timeline";
+import type { ChannelEvent, Message } from "@talos/client";
+import { ApiError } from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
+import type { TimelineItem } from "@talos/client/lib/timeline";
 import type { TFunction } from "i18next";
 import { failedOffline } from "@/chat/offline";
 import { dividerIsFar, earlierKey, firstNewKey, landedKey, pillParts, unseenOf } from "@/chat/unseen";

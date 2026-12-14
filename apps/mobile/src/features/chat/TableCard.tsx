@@ -1,4 +1,4 @@
-import { TABLE_PREVIEW_ROWS, tablePreviewed, tableTsv } from "@dougbot/client/lib/table";
+import { TABLE_PREVIEW_ROWS, tablePreviewed, tableTsv } from "@talos/client/lib/table";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { memo, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";

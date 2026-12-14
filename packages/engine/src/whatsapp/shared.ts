@@ -1,6 +1,6 @@
-import { bareJid, isGroupJid } from "@dougbot/adapters";
-import { and, asc, type Database, eq, inArray, isNotNull, ne, or, schema } from "@dougbot/db";
-import { appLocale } from "@dougbot/i18n/locale";
+import { bareJid, isGroupJid } from "/adapters";
+import { and, asc, type Database, eq, inArray, isNotNull, ne, or, schema } from "/db";
+import { appLocale } from "/i18n/locale";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";

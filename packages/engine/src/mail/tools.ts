@@ -6,8 +6,8 @@ import {
   type MailSummary,
   type OutgoingAttachment,
   type OutgoingMail,
-} from "@dougbot/adapters";
-import { and, type Database, eq, gte, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, type Database, eq, gte, schema, sql } from "@talos/db";
 import { type ArtifactDeps, createFileArtifact, fileForModel, fileReach } from "../artifacts";
 import { recordAudit } from "../audit";
 import { fedByRoutine, runAuthorityById } from "../authority";

@@ -1,6 +1,6 @@
-import type { PortalCard, PortalCardFile, PortalJob, PortalType } from "@dougbot/client";
-import { usePortalJob, useSendForApproval } from "@dougbot/client";
-import { previewKindOfName } from "@dougbot/client/lib/files";
+import type { PortalCard, PortalCardFile, PortalJob, PortalType } from "@talos/client";
+import { usePortalJob, useSendForApproval } from "@talos/client";
+import { previewKindOfName } from "@talos/client/lib/files";
 import {
   PORTAL_SEND_FILES,
   PORTAL_TYPES,
@@ -8,7 +8,7 @@ import {
   portalErrorText,
   portalSendInitial,
   portalSendProblem,
-} from "@dougbot/client/lib/portal";
+} from "@talos/client/lib/portal";
 import {
   Button,
   Chip,
@@ -22,7 +22,7 @@ import {
   PixelSpinner,
   Select,
   Textarea,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
@@ -60,7 +60,7 @@ export function SendDialog({
     <Dialog
       open={open}
       onOpenChange={(o) => !o && onClose()}
-      title={t("portal.send")}
+      title={t("ux.reviewForClient")}
       description={t("portal.sending.description")}
       closeLabel={t("common.close")}
       width={600}
@@ -200,7 +200,7 @@ function SendBody({
       <DialogFooter>
         <Button onClick={onClose}>{t("common.cancel")}</Button>
         <Button type="submit" variant="primary" icon="send" disabled={!ready} loading={send.isPending}>
-          {t("portal.sending.submit")}
+          {client ? t("ux.sendToNamedClient", { client: portalClientName(client) }) : t("ux.reviewForClient")}
         </Button>
       </DialogFooter>
     </form>

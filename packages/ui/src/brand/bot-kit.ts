@@ -3,12 +3,12 @@
  *
  * One source of truth for the web (`BotVivo.tsx`) and the phone (`apps/mobile`): every team figure (`flor`,
  * `monitor-mesa`, `megafone`, `torre-xadrez`, `saco`, `chip`), the Doug (`doug`: green glass piece with the centered
- * black head), free figures and classic forms come straight from `dougbot-avatares.js` (`ficha`), with zero DOM
+ * black head), free figures and classic forms come straight from `talos-avatares.js` (`ficha`), with zero DOM
  * dependency.
  */
 
 import type { KitFaceSpec, KitFoneSpec, KitPathBox } from "./bot-still";
-import type { DougBotForma, DougBotOpcoes } from "./dougbot-avatar.js";
+import type { TALOSForma, TALOSOpcoes } from "./talos-avatar.js";
 import {
   type AcessorioDoKit,
   type EstadoDoKit,
@@ -17,7 +17,7 @@ import {
   mix,
   type OlhoDoKit,
   type OpcoesDoAvatar,
-} from "./dougbot-avatares.js";
+} from "./talos-avatares.js";
 
 export * from "./bot-still";
 
@@ -25,10 +25,10 @@ export type { AcessorioDoKit, EstadoDoKit, FormaDoKit, OlhoDoKit, OpcoesDoAvatar
 export { mix };
 
 /**
- * A free agent's form (picked from its trade in `brand/dougbot-time.ts`) as the kit's figure of the same trade, the
+ * A free agent's form (picked from its trade in `brand/talos-time.ts`) as the kit's figure of the same trade, the
  * one the team's bot of that trade has. `squircle` (no trade found) stays as it is.
  */
-export const FIGURA_DA_FORMA: Record<DougBotForma, FormaDoKit> = {
+export const FIGURA_DA_FORMA: Record<TALOSForma, FormaDoKit> = {
   petala: "flor",
   monitor: "monitor-mesa",
   quadrado: "megafone",
@@ -42,7 +42,7 @@ export const FIGURA_DA_FORMA: Record<DougBotForma, FormaDoKit> = {
  * Who is drawn, in the kit's words. Every key is always there: `atualizar` merges, so a key left out would keep the
  * value of the bot drawn before.
  */
-export function opcoesDoBot(bot: DougBotOpcoes, classico = false): OpcoesDoAvatar {
+export function opcoesDoBot(bot: TALOSOpcoes, classico = false): OpcoesDoAvatar {
   if (bot.bot) {
     return { bot: bot.bot, classico, forma: undefined, cor: undefined, olho: undefined, acessorio: undefined };
   }
@@ -76,10 +76,10 @@ interface RawRosto {
 }
 
 /**
- * Resolves the exact avatar kit 0.3 face geometry and colors for `bot` from `dougbot-avatares.js` (`ficha`).
+ * Resolves the exact avatar kit 0.3 face geometry and colors for `bot` from `talos-avatares.js` (`ficha`).
  * Both Skia (live) and SVG (still fallback) draw from this same spec.
  */
-export function kitFaceSpec(bot: DougBotOpcoes, classico = false): KitFaceSpec {
+export function kitFaceSpec(bot: TALOSOpcoes, classico = false): KitFaceSpec {
   const opcoes = opcoesDoBot(bot, classico);
   const f = ficha(opcoes);
   const r = f.rosto as RawRosto;

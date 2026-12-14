@@ -1,5 +1,5 @@
-import { readableOn } from "@dougbot/live";
-import type { NoteColor } from "@dougbot/live/canvas";
+import { readableOn } from "@talos/live";
+import type { NoteColor } from "@talos/live/canvas";
 import type { CSSProperties } from "react";
 
 /**

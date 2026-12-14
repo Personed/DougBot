@@ -1,4 +1,4 @@
-import { type Agent, type Approval, type Member, useApprovalsDeciding, useDecideApproval } from "@dougbot/client";
+import { type Agent, type Approval, type Member, useApprovalsDeciding } from "@talos/client";
 import {
   approvalLine,
   approvalRuns,
@@ -8,11 +8,11 @@ import {
   itemOwnWords,
   type LinePlace,
   runKeys,
-} from "@dougbot/client/lib/approval-card";
-import { editableOf, useApprovalDraft } from "@dougbot/client/lib/approval-draft";
-import { aheadPhase, approvalEndedAt } from "@dougbot/client/lib/approval-kind";
-import { approvalLead, approvalLeadRest, CODE_APPROVAL_TOOLS } from "@dougbot/client/lib/approval-lead";
-import { approvalOriginShort, approvalWords } from "@dougbot/client/lib/approval-origin";
+} from "@talos/client/lib/approval-card";
+import { editableOf, useApprovalDraft } from "@talos/client/lib/approval-draft";
+import { aheadPhase, approvalEndedAt } from "@talos/client/lib/approval-kind";
+import { approvalLead, approvalLeadRest, CODE_APPROVAL_TOOLS } from "@talos/client/lib/approval-lead";
+import { approvalOriginShort, approvalWords } from "@talos/client/lib/approval-origin";
 import {
   type ApprovalWarning,
   approvalChange,
@@ -20,7 +20,7 @@ import {
   approvalPlace,
   approvalWarning,
   whereOnCard,
-} from "@dougbot/client/lib/approval-review";
+} from "@talos/client/lib/approval-review";
 import {
   aheadEndLine,
   approvalAskLine,
@@ -30,14 +30,15 @@ import {
   approvalTitle,
   approvalWaitsFor,
   decisionOutcome,
+  publicationFacts,
   requesterDecidesLine,
-} from "@dougbot/client/lib/approval-words";
-import { changesWhenAsks } from "@dougbot/client/lib/approvals-level";
-import { daysBetween, formatTime, nextLabel, whenAt } from "@dougbot/client/lib/format";
-import { postDraftsOf } from "@dougbot/client/lib/post-drafts";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Button, cx, DougApprove, type IconName } from "@dougbot/ui";
-import { importantApproval } from "@dougbot/ui/motion/micro";
+} from "@talos/client/lib/approval-words";
+import { changesWhenAsks } from "@talos/client/lib/approvals-level";
+import { daysBetween, formatTime, nextLabel, whenAt } from "@talos/client/lib/format";
+import { postDraftsOf } from "@talos/client/lib/post-drafts";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Button, cx, DougApprove, type IconName } from "@talos/ui";
+import { importantApproval } from "@talos/ui/motion/micro";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -138,7 +139,7 @@ function approvalGroupKey(approval: Approval, pending: boolean) {
 export function ApprovalAsk(props: Parameters<typeof OneApprovalAsk>[0]) {
   // A post or a direct message drafted on a social network is drawn as the post it will be (doug-0140).
   const drafts = postDraftsOf([props.approval]);
-  if (drafts && !props.summary) return <PostDraftsAsk items={drafts} agent={props.agent} />;
+  if (drafts && !props.summary && !props.reviewAction) return <PostDraftsAsk items={drafts} agent={props.agent} />;
   return <OneApprovalAsk {...props} />;
 }
 
@@ -148,6 +149,7 @@ function OneApprovalAsk({
   members,
   who,
   tail,
+  reviewAction,
   summary = false,
   headless = false,
 }: {
@@ -158,6 +160,8 @@ function OneApprovalAsk({
   who?: ReactNode;
   /** After the fuse at the footer's end (the notifications' Remind me later and Done). */
   tail?: ReactNode;
+  /** Inbox only. The full decision, editing and rule controls live in Review. */
+  reviewAction?: ReactNode;
   /** One of a summary's cards: the line over them says what they are, so it has no header and no asking line. */
   summary?: boolean;
   /** Inside the conversation card's "Ver antes": the dialog's title says what it is, so no header. */
@@ -166,7 +170,6 @@ function OneApprovalAsk({
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const deciding = useApprovalsDeciding(org.id, [row.id]);
-  const decide = useDecideApproval(org.id);
   // Past its deadline it has expired, even before the server's event says so.
   const expired = useExpired(row.status === "pending" ? row.expiresAt : null);
   const approval: Approval = expired && row.status === "pending" ? { ...row, status: "expired" } : row;
@@ -187,11 +190,15 @@ function OneApprovalAsk({
   const letter = approvalLetter(approval);
   // An outbound message its reader may edit shows its words, with "Editar" under them.
   const editable = editableOf(approval);
-  const editing = Boolean(useApprovalDraft(approval.id) && editable);
+  const editing = Boolean(useApprovalDraft(approval.id) && editable && !reviewAction);
   const previewed = Boolean(email || letter || editable);
   // Waiting, the card shows what will change; decided, only what it was and how it ended, the rest behind "Ver …".
   const preview = !pending ? undefined : previewed ? (
-    <ApprovalDraftBlock approval={approval} read={<ApprovalPreview approval={approval} />} />
+    reviewAction ? (
+      <ApprovalPreview approval={approval} />
+    ) : (
+      <ApprovalDraftBlock approval={approval} read={<ApprovalPreview approval={approval} />} />
+    )
   ) : glance.change ? (
     <ApprovalChange change={glance.change} />
   ) : undefined;
@@ -207,13 +214,11 @@ function OneApprovalAsk({
       mine={approval.canDecide}
       waitingFor={waits ? t("ask.waitingFor", { name: waits }) : t("approval.waitingAdmin")}
       answer={pending ? undefined : approvalAnswer(t, i18n.language, approval, me.user.id, members)}
-      // The dock's ×: refused with no reason, the agent goes on without it.
-      onDismiss={() => decide.mutateAsync({ id: approval.id, decision: "refuse" })}
       // No kind line: the title says what it asks.
       kindless
       heading={{
         title: glance.title,
-        where: glance.card.card ?? undefined,
+        where: publicationFacts(approval, i18n.language).line || glance.card.card || undefined,
         mark: glance.card.marked ? <ConnectorMark approval={approval} /> : undefined,
       }}
       // The agent's why under what it will do; a card with no why of its own says nothing generic there.
@@ -243,22 +248,25 @@ function OneApprovalAsk({
       }
       body={<AheadLine approval={approval} className="ap-ask__ahead" />}
       actions={
-        !pending || !approval.canDecide ? undefined : refusing ? (
-          <RefuseBox approval={approval} agent={agent} onCancel={() => setRefusing(false)} />
-        ) : (
-          <>
-            <ApproveButton approval={approval} />
-            <Button size="sm" onClick={() => setRefusing(true)}>
-              {t("approval.refuse")}
-            </Button>
-            <ApproveAlways approval={approval} agent={agent} />
-          </>
-        )
+        !pending || !approval.canDecide
+          ? undefined
+          : (reviewAction ??
+            (refusing ? (
+              <RefuseBox approval={approval} agent={agent} onCancel={() => setRefusing(false)} />
+            ) : (
+              <>
+                <ApproveButton approval={approval} />
+                <Button size="sm" onClick={() => setRefusing(true)}>
+                  {t("approval.refuse")}
+                </Button>
+                <ApproveAlways approval={approval} agent={agent} />
+              </>
+            )))
       }
       // No countdown (ADR 0273): when it runs out shows in its details and on the card once it has.
       end={tail}
       under={
-        !refusing && agent && changesWhenAsks(agent, approval) ? (
+        !reviewAction && !refusing && agent && changesWhenAsks(agent, approval) ? (
           <WhenAsksLink approval={approval} agent={agent} />
         ) : undefined
       }

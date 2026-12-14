@@ -6,8 +6,8 @@ import {
   type VaultConnection,
   type VaultScope,
   type VaultSourceInfo,
-} from "@dougbot/client";
-import { vaultConnectRefusal } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { vaultConnectRefusal } from "@talos/client/lib/errors";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";

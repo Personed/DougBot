@@ -9,13 +9,13 @@ import {
   useDougTemplate,
   useDougUnavailable,
   useTeamTemplates,
-} from "@dougbot/client";
-import { billingHoldOf } from "@dougbot/client/lib/billing";
-import { accountOutOfReach } from "@dougbot/client/lib/deletion";
-import { errorCode, errorText } from "@dougbot/client/lib/errors";
-import { settingUp } from "@dougbot/client/lib/guards";
-import { sendsEmail } from "@dougbot/client/lib/join-requests";
-import { teamThinks } from "@dougbot/client/lib/no-ai";
+} from "@talos/client";
+import { billingHoldOf } from "@talos/client/lib/billing";
+import { accountOutOfReach } from "@talos/client/lib/deletion";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { settingUp } from "@talos/client/lib/guards";
+import { sendsEmail } from "@talos/client/lib/join-requests";
+import { teamThinks } from "@talos/client/lib/no-ai";
 import {
   type CompanyAnswers,
   companyContext,
@@ -23,12 +23,12 @@ import {
   type OnboardingStepId,
   railState,
   stepIndex,
-} from "@dougbot/client/lib/onboarding";
-import { finishOnboarding, isRightHand } from "@dougbot/client/lib/right-hand";
-import { browserTimezone } from "@dougbot/client/lib/routines";
-import { aboutContext, teamFailureText } from "@dougbot/client/lib/team-plan";
-import { isPersonal } from "@dougbot/client/lib/workspace-mode";
-import { Avatar, Button, Field, Icon, Input, Locked, Logo, Menu, MenuItem, Textarea } from "@dougbot/ui";
+} from "@talos/client/lib/onboarding";
+import { finishOnboarding, isRightHand } from "@talos/client/lib/right-hand";
+import { browserTimezone } from "@talos/client/lib/routines";
+import { aboutContext, teamFailureText } from "@talos/client/lib/team-plan";
+import { isPersonal } from "@talos/client/lib/workspace-mode";
+import { Avatar, Button, Field, Icon, Input, Locked, Logo, Menu, MenuItem, Textarea } from "@talos/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -78,7 +78,7 @@ const AI_POLL_MS = 10_000;
 type Screen = "type" | "company" | "template" | "plan" | "ai" | "people";
 
 /**
- * The first run (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): DougBot's desktop first run on the web,
+ * The first run (docs/adr/doug-0042-onboarding-curto.md, addendum 2026-11-26): TALOS's desktop first run on the web,
  * one question a screen, centered under the team, with what a workspace on a shared server needs besides.
  *
  * 1. **Pessoal or Profissional**, two cards (ADR 0159's `mode`). Pessoal makes the workspace at once: the person and
@@ -87,7 +87,7 @@ type Screen = "type" | "company" | "template" | "plan" | "ai" | "people";
  *    saved as the workspace's context (`companyContext`).
  * 3. **A ready-made team**, optional: the Doug team whole or a business's (docs/adr/doug-0051-team-by-business.md),
  *    or a personal workspace's own templates; one tap makes it, "Pular" leaves the Doug alone.
- * 4. **The plan**, only where the workspace waits for its first one (DougBot Cloud).
+ * 4. **The plan**, only where the workspace waits for its first one (TALOS Cloud).
  * 5. **The AI**: the arrival's choices (ADR 0160) and "Conectar depois". A workspace that thinks already skips it.
  * 6. **The people** (Profissional only), optional.
  *
@@ -213,7 +213,7 @@ export function OnboardingPage() {
   const picking = !personal && (doug.data?.members.length ?? 0) > 0;
   const [applying, setApplying] = useState<string | null>(null);
 
-  // On DougBot Cloud, while sign-up is by invitation, only accounts early access allowed make workspaces (ADR 0078).
+  // On TALOS Cloud, while sign-up is by invitation, only accounts early access allowed make workspaces (ADR 0078).
   const inviteOnly = me.data?.user.canCreateWorkspace === false && orgId === null;
   const emails = sendsEmail(authConfig);
   const email = me.data?.user.email ?? "";

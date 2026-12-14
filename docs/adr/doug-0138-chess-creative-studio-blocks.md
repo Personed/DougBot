@@ -5,7 +5,7 @@
 
 ## Context
 
-`ADR 0113` established declarative live blocks (`@dougbot/ui/blocks/spec`, `show_block`) with first-class copy primitives (`tags`, `hook`, `slides`, `poster`, `fields`, `copy`, `timeline`, `actions`) rendered natively by the web and phone apps in the Vidro design system (`doug-0055`, `doug-0057`).
+`ADR 0113` established declarative live blocks (`@talos/ui/blocks/spec`, `show_block`) with first-class copy primitives (`tags`, `hook`, `slides`, `poster`, `fields`, `copy`, `timeline`, `actions`) rendered natively by the web and phone apps in the Vidro design system (`doug-0055`, `doug-0057`).
 
 In practice, `@chess` (the marketing strategist of the Doug team, `packages/engine/src/doug-team/agents/chess.md`) supports a broader creative workflow that those initial V1 copy parts only covered partially:
 
@@ -17,7 +17,7 @@ In practice, `@chess` (the marketing strategist of the Doug team, `packages/engi
 
 ## Decision
 
-Extend the existing declarative `BlockSpec` contract backward-compatibly across `@dougbot/ui/blocks/spec`, `packages/engine`, `apps/web`, and `apps/mobile` — keeping zero LLM-generated HTML and full cross-platform Vidro parity:
+Extend the existing declarative `BlockSpec` contract backward-compatibly across `@talos/ui/blocks/spec`, `packages/engine`, `apps/web`, and `apps/mobile` — keeping zero LLM-generated HTML and full cross-platform Vidro parity:
 
 1. **Pre-production ideation part (`type: "ideas"`)**:
    - Supports 1 to 12 `IdeaItem` cards (`id`, `format`, `funnel`, `title`, `thesis`, `signal`, `owner`, `selected`), optional `name`, `label`, `note`, and batch action labels (`developLabel`, `scheduleLabel`, `actions`).

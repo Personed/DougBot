@@ -4,7 +4,7 @@
  * signature both sides make, and the raw message read into what the engine keeps. No sockets, no database.
  */
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { type AddressObject, type EmailAddress, simpleParser } from "mailparser";
+import type { AddressObject, EmailAddress } from "mailparser";
 import { htmlToText } from "./html-text";
 import { MAX_TEXT_CHARS, snippetOf, toAddress } from "./imap-parse";
 import type { MailAddress } from "./mail";
@@ -115,7 +115,10 @@ const cap = (text: string) => (text.length > MAX_TEXT_CHARS ? `${text.slice(0, M
 
 /** Reads a raw message (RFC 5322). Never throws on a malformed one: what can't be read is left empty. */
 export async function parseInboundMail(raw: Uint8Array, receivedAt: Date = new Date()): Promise<InboundMail> {
-  const parsed = await simpleParser(Buffer.from(raw), { skipImageLinks: true, skipTextToHtml: true });
+  const parsed = await (await import("mailparser")).simpleParser(Buffer.from(raw), {
+    skipImageLinks: true,
+    skipTextToHtml: true,
+  });
   // The HTML part when there is one: it is what people see, and a text part may say something else.
   const plain =
     typeof parsed.html === "string" ? htmlToText(parsed.html.slice(0, MAX_TEXT_CHARS * 4)) : (parsed.text ?? "");
@@ -151,7 +154,10 @@ export async function inboundAttachment(
   raw: Uint8Array,
   index: number,
 ): Promise<{ filename: string; contentType: string; data: Uint8Array } | null> {
-  const parsed = await simpleParser(Buffer.from(raw), { skipImageLinks: true, skipTextToHtml: true });
+  const parsed = await (await import("mailparser")).simpleParser(Buffer.from(raw), {
+    skipImageLinks: true,
+    skipTextToHtml: true,
+  });
   const listed = (parsed.attachments ?? []).filter((a) => a.contentDisposition !== "inline" || !a.contentId);
   const a = listed[index];
   if (!a) return null;

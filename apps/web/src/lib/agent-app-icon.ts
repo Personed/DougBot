@@ -1,7 +1,7 @@
-import { type AgentAppearance, botDoAgente, DougBot } from "@dougbot/ui";
+import { type AgentAppearance, botDoAgente, TALOS } from "@talos/ui";
 
 /**
- * A workspace's agent as the app icon (ADR 0179, redrawn for DougBot in doug-0010): the agent's own DougBot (the
+ * A workspace's agent as the app icon (ADR 0179, redrawn for TALOS in doug-0010): the agent's own TALOS (the
  * identity's bot for its name, or its free bot), drawn by the identity's code on the brand's black stage, as the
  * Doug's own icons are. No pixel art. The desktop app can't draw: it is sent the Dock's and the windows' pictures.
  */
@@ -25,7 +25,7 @@ function canvas(px: number) {
 /** The agent's bot as SVG text, `px` wide (no title: an icon has no words). */
 function botSvg(look: AgentAppearance, name: string | undefined, px: number) {
   const bot = botDoAgente({ name: name ?? "", look: look.shape ? look : null });
-  return DougBot.avatar({ ...bot, estado: "ok", tamanho: px, brilho: false, id: `icon${px}` }).replace(
+  return TALOS.avatar({ ...bot, estado: "ok", tamanho: px, brilho: false, id: `icon${px}` }).replace(
     /<title>[^<]*<\/title>/,
     "",
   );

@@ -161,7 +161,7 @@ The terminal and the card stay short, and the full explanation lives in one publ
 
 ### 6. The first account: a claim or the owner key
 
-"The first account owns the installation" lets whoever reaches a new server first take it, which on a public domain meant keeping it on localhost behind an SSH tunnel until the owner signed up. An install that leaves a secret for its owner closes that gap; an install by hand keeps the first-account rule.
+"The first account owns the installation" lets whoever reaches a new server first take it, which on a public domain meant keeping it on localhost behind an SSH tunnel until the owner signed up. An install that leaves a secret for its owner closes that gap. Amended by ADR 9012: an install by hand no longer keeps the first-account rule when sign-up is closed; its boot log prints a protected owner setup link instead.
 
 - **A claim, from the setup:** `OWNER_CLAIM_SHA256` in `.env` is the SHA-256 of a one-time token (32 random bytes, base64url). The setup prints it as a link, `<server>/owner#claim=<token>` (and in the apps' `agenteschat://connect?…&claim=`), and keeps the token in `owner-claim` (mode 600) beside `.env` to show the same link again. `POST /api/auth/owner-claim { token, name, email, password }` makes the owner once, with a password, and signs them in (201); a wrong token is 401 and an existing account 409, so the claim is inert afterwards. The password is required: whoever opens the link is on another computer or a phone, and nothing else could sign that owner in again once the session ends (7 days without use). The web's `/owner` page reads the token from the fragment, which browsers never send to a server, and drops it from the history at once. The link works once and is kept like a password.
 - **The owner key, from the desktop app** (the server it runs on the same computer): `OWNER_KEY_SHA256` is the SHA-256 of a key only the app holds (`~/.agentes/owner-key`, mode 600, in the 700 folder that already holds `.env` and the database). `POST /api/auth/owner-key { key, name?, email? }` makes the owner the first time, with no password, then, on every call, answers a one-time sign-in for the installation's first account (single use, 3 minutes), which a window trades at `POST /api/auth/sign-in/one-time-token` for a session of its own. So the app signs its owner back in whenever the session ends, and the key never reaches a web view; **Add a password** in the account menu (`POST /api/app/me/password`, only for an account without one) is for signing in from other browsers. It refuses with 409 and a code the app acts on: `OWNER_NONE` when no account exists and the key came without a name and email (never made, or the last account deleted), so the app opens its welcome window on the account step to make the new owner; `OWNER_GONE` when the pinned owner's account is gone while others remain, so nothing is minted and the sign-in page sends the person to their own email.
@@ -176,7 +176,7 @@ The terminal and the card stay short, and the full explanation lives in one publ
 - On Linux, the server's computer runs agents' commands on the host. Their isolation is the system mode's OS users, not a container.
 - The server's computer holds the agents of every organization it serves, and so of different people, on one machine. Fixed browser debugging and stream ports are guarded before any worker starts. Other local listeners are still discovered every 2 seconds; their startup and stale-port windows mean arbitrary local ports are not a hard boundary between agents.
 - The first install is longer: the agent browser and the command-line tools come with the computer.
-- The installer needs `@dougbot/setup` on npm; until then, `AGENTES_INSTALL_SETUP` and locally built images are how it's tested.
+- The installer needs `@talos/setup` on npm; until then, `AGENTES_INSTALL_SETUP` and locally built images are how it's tested.
 - The wizard's compose download needs agentes.chat to run a release that serves `/install/docker-compose.yml`, so the wizard ships after agentes.chat does.
 
 ## Alternatives considered
@@ -196,16 +196,16 @@ The terminal and the card stay short, and the full explanation lives in one publ
   reason is read from Caddy's log.
 - **The mail server is tried** (connect, STARTTLS, sign-in; nothing sent) before `SMTP_URL` is written. One already in
   `.env` that fails is only said.
-- **The server's public address** shown for a domain's DNS record comes from `GET /install/ip` on dougbot.app, which
+- **The server's public address** shown for a domain's DNS record comes from `GET /install/ip` on talos.app, which
   answers the caller's own address and keeps nothing; out of reach, from the machine's interfaces.
 
 ## Addendum (2026-12-06): a database another build migrated
 
-- **Its own exit code.** `~/.agentes` is also where agentes.chat keeps its server, so DougBot's can meet a database
+- **Its own exit code.** `~/.agentes` is also where agentes.chat keeps its server, so TALOS's can meet a database
   whose migrations share a prefix with its own and then go another way. The migration guard names that case
   (`other_build`, `migrationMismatch` in `packages/db/src/migration-guard.ts`), and `agentes-server` exits 6 for it
   before migrating anything (`EXIT_OTHER_BUILD` in `apps/server/src/start.ts`); a service isn't started again after it.
 - **The desktop app asks.** After a 6 it doesn't try again or go back to a previous copy, since no version of this
-  build opens that database. The welcome window asks instead: start DougBot with a new database (the folder's `db`
+  build opens that database. The welcome window asks instead: start TALOS with a new database (the folder's `db`
   is renamed `db-other-app-<date>` beside it, kept whole, and the setup makes a new owner on a fresh one), or keep
-  using the other app (DougBot stops running a server there). Nothing is deleted either way.
+  using the other app (TALOS stops running a server there). Nothing is deleted either way.

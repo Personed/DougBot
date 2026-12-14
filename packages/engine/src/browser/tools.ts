@@ -27,9 +27,10 @@ import {
   VAULT_TYPE_REFUSALS,
   vaultAad,
   vaultRuleLabel,
-} from "@dougbot/adapters";
-import { and, type Database, desc, eq, isNull, schema, sql } from "@dougbot/db";
-import { BRAND_NAME } from "@dougbot/i18n/brand";
+  webDomainAllowed,
+} from "@talos/adapters";
+import { and, type Database, desc, eq, isNull, schema, sql } from "@talos/db";
+import { BRAND_NAME } from "@talos/i18n/brand";
 import { getAgentCached } from "../agents";
 import { channelBrowserVerdict } from "../channel-policies";
 import {
@@ -46,11 +47,16 @@ import { ToolOffError } from "../errors";
 import { createLookScreen, hiddenData, screenPageText } from "../hidden-instructions";
 import type { Judge } from "../judge";
 import { callWhenBack, type MachineCaller, MachineRequestError } from "../machine-hub";
-import { requestMadePassword, requestVaultKey, vaultUpdateText } from "../machine-provider";
+import {
+  createMachineSandboxProvider,
+  requestMadePassword,
+  requestVaultKey,
+  vaultUpdateText,
+} from "../machine-provider";
 import { MachineOfflineError, MachinePausedError } from "../machines";
 import { missionOfRun } from "../mission-context";
 import { isRightHand } from "../right-hand";
-import { machineScope, screenKey } from "../right-hand-seats";
+import { machineScope, runSeat, SHARED_SEAT, screenKey } from "../right-hand-seats";
 import { getSandboxSettings, SANDBOX_SCOPE, SandboxUnavailableError, withConnectedMachine } from "../sandbox";
 import {
   actsBeforeOpening,
@@ -330,6 +336,11 @@ export interface BrowserToolDeps {
   vault?: VaultDeps;
   /** Drive storage: lets `browser_screenshot` on a shared browser profile persist a shared screenshot when `share: true`. */
   artifacts?: ArtifactDeps;
+  /**
+   * The server's own headless browser (doug-0062), used by `take_screenshot` only when the computer's browser itself
+   * cannot start. Its pages have none of the computer's sign-ins.
+   */
+  serverBrowser?: { link(key: string, orgId?: string): BrowserLink } | null;
 }
 
 /** One report per computer and kind of Chrome failure this often, at most: an agent may try again and again. */
@@ -934,6 +945,8 @@ export function createBrowserToolSource(
         emulated: () => NonNullable<BrowserViewport> | undefined;
         /** Its tabs at its last answer; undefined from a runner that doesn't say. */
         tabs: () => BrowserTabs | undefined;
+        /** The sandbox scope file writes for this browser belong to. */
+        scope: AgentScope;
       }
     | { ok: false; text: string; noComputer?: true }
   > {
@@ -1131,7 +1144,7 @@ export function createBrowserToolSource(
         await reachedOnce();
         return reply.answers.map((a) => (a.success ? { ok: true, data: a.data } : failed(a.error, a.code)));
       },
-      async capture(opts?: { forAgent?: boolean }) {
+      async capture(opts?: { forAgent?: boolean; clean?: boolean; fullPage?: boolean }) {
         if (!fast || (!opts?.forAgent && !deps.vision?.(ctx.orgId))) return null;
         try {
           if (await renew()) return null;
@@ -1186,6 +1199,7 @@ export function createBrowserToolSource(
       remoteMachineId,
       emulated: () => emulated,
       tabs: () => tabs,
+      scope,
     };
   }
 
@@ -1677,6 +1691,95 @@ export function createBrowserToolSource(
     additionalProperties: false,
   });
 
+  /** Whether a failure is the computer's browser itself, where the server's headless browser can still take a public page. */
+  const computerBrowserDown = (text: string) => text.includes("The browser isn't available on the computer");
+
+  /**
+   * `take_screenshot` when the computer's Chrome itself cannot start: capture the public URL in the server's headless
+   * browser, then write the PNG through the same machine sandbox the computer's browser would have written it in.
+   */
+  async function captureServerWorkspaceScreenshot(
+    ctx: ToolContext,
+    input: Record<string, unknown>,
+    computer: string | undefined,
+    path: string,
+    cause: string,
+  ): Promise<ToolOutput | null> {
+    if (computer || !deps.serverBrowser || !hub || !computerBrowserDown(cause)) return null;
+    if (await runBrowserProfile(ctx.db, ctx)) return null;
+    const linked = await linkFor(ctx, {});
+    if (!linked.ok) return null;
+    const url = str(input.url);
+    const domains = (await getAgentCached(ctx.db, ctx.orgId, ctx.agentId))?.browserAllowedDomains ?? null;
+    const outside = (page: string) => {
+      try {
+        return `${new URL(page).hostname} is outside the sites this agent may use`;
+      } catch {
+        return "That address is outside the sites this agent may use";
+      }
+    };
+    if (domains && !webDomainAllowed(url, domains)) return { content: outside(url), isError: true };
+    const owner = (await runSeat(ctx).catch(() => null)) ?? SHARED_SEAT;
+    const server = deps.serverBrowser.link(`${ctx.orgId}:${ctx.agentId}:${owner}`, ctx.orgId);
+    const opened = await server.act({ command: "open", args: [url], timeoutSeconds: OPEN_SECONDS });
+    if (!opened.ok) return { content: neutralizeUntrusted(opened.text), isError: true };
+    const shot = await server.capture({ forAgent: true, clean: true, fullPage: input.full_page === true });
+    if (!shot?.data) return { content: "The server browser could not capture that page.", isError: true };
+    const finalPage = shot.url ?? urlOf(opened.data) ?? url;
+    if (domains && !webDomainAllowed(finalPage, domains)) {
+      return {
+        content: `The page ended on a site this agent may not use, so no screenshot was saved. ${outside(finalPage)}`,
+        isError: true,
+      };
+    }
+    const bytes = Buffer.from(shot.data, "base64");
+    try {
+      await createMachineSandboxProvider(hub, linked.scope).writeFile(linked.status.machineId, path, bytes);
+    } catch (error) {
+      return { content: error instanceof Error ? error.message : String(error), isError: true };
+    }
+    const images: ToolOutput["images"] =
+      bytes.byteLength <= MODEL_IMAGE_BYTES ? [{ mediaType: "image/png", data: shot.data }] : undefined;
+    const finalUrl = finalPage;
+    const saved: ToolOutput = {
+      content: `Saved ${path} in your folder using your browser on the server. It has none of the computer's sign-ins.`,
+      data: { url: finalUrl, path, serverBrowser: true },
+      ...(images ? { images } : {}),
+    };
+    if (input.share !== true) return { ...saved, content: `${saved.content} ${SHARE_HINT}` };
+    return shareSavedFile(deps, ctx, linked.status.machineId, path, saved);
+  }
+
+  /** Save the current page as a PNG in the agent's own workspace folder and optionally share that file. */
+  async function captureWorkspaceScreenshot(
+    ctx: ToolContext,
+    input: Record<string, unknown>,
+    computer: string | undefined,
+    path: string,
+  ): Promise<ToolOutput> {
+    if (!computer && (await runBrowserProfile(ctx.db, ctx))) {
+      return { content: PROFILE_FILES_TEXT, isError: true };
+    }
+    const linked = await linkFor(ctx, { computer });
+    if (!linked.ok) return { content: linked.text, isError: true };
+    const r = await linked.link.act({
+      command: "screenshot",
+      args: [path, ...(input.full_page === true ? ["--full"] : [])],
+      timeoutSeconds: COMMAND_SECONDS,
+    });
+    if (!r.ok) return { content: neutralizeUntrusted(r.text), isError: true };
+    const url = urlOf(r.data);
+    const preview = await linked.link.capture({ forAgent: true }).catch(() => null);
+    const images = previewImageOf(preview);
+    const saved: ToolOutput = {
+      content: `Saved ${path} in your folder.${emulatedLine(linked.emulated())}`,
+      data: { ...(url ? { url } : {}), path },
+      ...(images ? { images } : {}),
+    };
+    if (input.share !== true) return { ...saved, content: `${saved.content} ${SHARE_HINT}` };
+    return shareSavedFile(deps, ctx, linked.status.machineId, path, saved);
+  }
+
   const buildDefinitions = (devices: boolean): ToolDefinition[] => [
     tool(
       "browser_do",
@@ -2164,6 +2267,51 @@ export function createBrowserToolSource(
       },
     ),
     tool(
+      "take_screenshot",
+      `${BROWSER_TOOL_INFO.take_screenshot.description} Never answer that screenshots are unavailable while this tool is listed.`,
+      {
+        type: "object",
+        properties: {
+          url: { type: "string", description: "Address to capture.", maxLength: 2048 },
+          path: {
+            type: "string",
+            description: "Workspace PNG path (default `screenshots/<time>.png`).",
+            maxLength: 1000,
+          },
+          full_page: { type: "boolean", description: "The whole page." },
+          share: SHARE_INPUT,
+          ...computerProp(devices),
+        },
+        required: ["url"],
+        additionalProperties: false,
+      },
+      async (input, ctx) => {
+        const url = str(input.url).trim();
+        if (!/^https?:\/\//i.test(url)) return { content: "Give a full http(s) URL.", isError: true };
+        const computer = str(input.computer).trim() || undefined;
+        const given = str(input.path);
+        const chosen = given
+          ? agentFolderPath(given)
+          : `screenshots/${new Date().toISOString().replace(/[:.]/g, "-")}.png`;
+        if (!chosen)
+          return { content: "Give a path inside your own workspace folder (relative, without `..`).", isError: true };
+        const path = /\.png$/i.test(chosen) ? chosen : `${chosen.replace(/\.[^./]*$/, "")}.png`;
+        const opened = await plan(ctx, [{ do: "open", url }], { computer });
+        if (opened.isError) {
+          return (await captureServerWorkspaceScreenshot(ctx, input, computer, path, opened.content)) ?? opened;
+        }
+        const captured = await captureWorkspaceScreenshot(ctx, input, computer, path);
+        return {
+          ...captured,
+          data: {
+            ...(opened.data ?? {}),
+            ...(captured.data ?? {}),
+            url: (captured.data?.url as string | undefined) ?? (opened.data?.url as string | undefined) ?? url,
+          },
+        };
+      },
+    ),
+    tool(
       "browser_screenshot",
       `${BROWSER_TOOL_INFO.browser_screenshot.description} For checking how something looks; to know what the page says, browser_read is faster and exact. When people want to see it (a screenshot here, in the chat), give \`share\`: in the same call it goes to the Drive and shows in this conversation with your reply.`,
       {
@@ -2261,24 +2409,7 @@ export function createBrowserToolSource(
             ...(images ? { images } : {}),
           };
         }
-        const linked = await linkFor(ctx, { computer });
-        if (!linked.ok) return { content: linked.text, isError: true };
-        const r = await linked.link.act({
-          command: "screenshot",
-          args: [path, ...(input.full_page === true ? ["--full"] : [])],
-          timeoutSeconds: COMMAND_SECONDS,
-        });
-        if (!r.ok) return { content: neutralizeUntrusted(r.text), isError: true };
-        const url = urlOf(r.data);
-        const preview = await linked.link.capture({ forAgent: true }).catch(() => null);
-        const images = previewImageOf(preview);
-        const saved: ToolOutput = {
-          content: `Saved ${path} in your folder.${emulatedLine(linked.emulated())}`,
-          data: { ...(url ? { url } : {}), path },
-          ...(images ? { images } : {}),
-        };
-        if (input.share !== true) return { ...saved, content: `${saved.content} ${SHARE_HINT}` };
-        return shareSavedFile(deps, ctx, linked.status.machineId, path, saved);
+        return captureWorkspaceScreenshot(ctx, input, computer, path);
       },
     ),
     tool(

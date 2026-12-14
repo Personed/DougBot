@@ -6,8 +6,8 @@ import {
   MACHINE_PROTOCOL_VERSION,
   PERMISSION_TIMEOUT_MESSAGE,
   type ServerFrame,
-} from "@dougbot/adapters";
-import { and, eq, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, eq, schema, sql } from "@talos/db";
 import {
   addChannelMember,
   afterMissionRunEnded,

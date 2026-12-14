@@ -5,8 +5,8 @@ import {
   type PortalType,
   type SpeechEngine,
   speechEnginesFor,
-} from "@dougbot/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNull, lt, schema, sql } from "@dougbot/db";
+} from "@talos/adapters";
+import { and, asc, type Database, desc, eq, inArray, isNull, lt, schema, sql } from "@talos/db";
 import { ConflictError, NotFoundError, ValidationError } from "./errors";
 import { notArchivedSql } from "./portal-archive";
 import { fireRoutineEvent } from "./routines";

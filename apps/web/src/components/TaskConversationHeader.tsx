@@ -1,6 +1,6 @@
-import type { ThreadInfo } from "@dougbot/client";
-import { joinNames, relativeTime } from "@dougbot/client/lib/format";
-import { AvatarStack, Button, cx, Icon } from "@dougbot/ui";
+import type { ThreadInfo } from "@talos/client";
+import { joinNames, relativeTime } from "@talos/client/lib/format";
+import { AvatarStack, Button, cx, Icon } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { useActors } from "@/components/actors";
 import { NavToggle } from "@/components/NavDrawer";

@@ -7,10 +7,8 @@ import {
   type KeyWrapper,
   type LiveActivitySender,
   type PushSender,
-} from "@dougbot/adapters";
-import type { Config } from "@dougbot/config";
-import type { Database } from "@dougbot/db";
-import { relayCredentials } from "@dougbot/engine";
+} from "@talos/adapters";
+import type { Config } from "@talos/config";
 
 /** The config a server's own phone credentials come from. */
 type PushConfig = Pick<

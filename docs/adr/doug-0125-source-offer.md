@@ -10,7 +10,7 @@ The owner decided: the source is downloaded from the server itself; the reposito
 
 ## Decision
 
-1. The image carries `dougbot-source-<commit>.tar.gz`, the source of the commit it was built from, with its SHA-256.
+1. The image carries `talos-source-<commit>.tar.gz`, the source of the commit it was built from, with its SHA-256.
 2. `SOURCE_ARCHIVE` is `on` by default (`off` turns it off). The server then serves `/source/<name>` and
    `/source/<name>.sha256`, without an account, and `sourceUrl` in `GET /api/instance` points at it. `SOURCE_URL` keeps
    its other uses (update notes). Off, or without an archive of exactly `DOUG_COMMIT`, everything is as before and
@@ -36,7 +36,7 @@ The owner decided: the source is downloaded from the server itself; the reposito
    everybody, then `429` with `Retry-After`. `HEAD`, the SHA-256 and a copy already current (`304`) count nothing.
 7. Whoever uses the server over a network is offered the source where they are: `sourceDownload` in
    `GET /api/app/auth-config` (null when not offered) puts one quiet "Source code" link on sign-in and in the browser
-   extension's options, and shows About (web and phone) on DougBot's own servers too, which otherwise hide it; the
+   extension's options, and shows About (web and phone) on TALOS's own servers too, which otherwise hide it; the
    client's page (`/p/<token>`) gets the same link from its own data. About's source line reads `sourceUrl`.
 
 ## Consequences

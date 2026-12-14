@@ -1,4 +1,4 @@
-import { isAppLocale, readyLocales } from "@dougbot/i18n/locale";
+import { isAppLocale, readyLocales } from "/i18n/locale";
 import type { MiddlewareHandler } from "hono";
 import { setCookie } from "hono/cookie";
 import { firstRun, mayHaveSession } from "../auth";

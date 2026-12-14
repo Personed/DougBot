@@ -1,16 +1,15 @@
-import type { AgentStatus, Team } from "@dougbot/client";
-import { useAgentStatuses, useAiStatus, useChannels } from "@dougbot/client";
-import { agentWork, WORK_TICK_MS, workLine } from "@dougbot/client/lib/agent-work";
-import { agentFaceOf, agentFaceWord, agentStatusText } from "@dougbot/client/lib/presence";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
-import { shownName } from "@dougbot/client/lib/shown-name";
-import { Button, Card } from "@dougbot/ui";
+import type { AgentStatus, Team } from "@talos/client";
+import { useAgentStatuses, useAiStatus, useChannels } from "@talos/client";
+import { agentWork, WORK_TICK_MS, workLine } from "@talos/client/lib/agent-work";
+import { agentFaceOf, agentFaceWord, agentStatusText } from "@talos/client/lib/presence";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { shownName } from "@talos/client/lib/shown-name";
+import { Card } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentWorkLine } from "@/components/AgentWorkLine";
 import { useOrg } from "@/components/org-context";
-import { useDecisionsCount } from "@/hooks/useDecisionsCount";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useNow } from "@/hooks/useNow";
 import "./team-now.css";
@@ -70,8 +69,6 @@ export function TeamNow({ team }: { team: Team }) {
 
   const working = rows.filter((r) => r.rank === RANK.working).length;
   const waiting = rows.filter((r) => r.rank === RANK.you).length;
-  // What waits on me, Decisões' own count (`useDecisionsCount`): the button and Decisões never disagree.
-  const waitsTotal = useDecisionsCount() ?? 0;
 
   return (
     <div className="team-now">
@@ -91,13 +88,6 @@ export function TeamNow({ team }: { team: Team }) {
             </span>
           </span>
         </span>
-        {waitsTotal > 0 && (
-          <Button asChild size="sm" icon="question">
-            <Link to="/org/$orgId/waiting" params={{ orgId: org.id }}>
-              {t("teamNow.waitingButton", { count: waitsTotal })}
-            </Link>
-          </Button>
-        )}
       </Card>
       <Card className="team-now__list">
         <ul>

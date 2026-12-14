@@ -33,7 +33,7 @@ export function Toggle({ value, onChange, label }: ToggleProps) {
 }
 
 /** The brand's lime, the switch's track when on (the system draws the rest: knob, motion, haptics' feel). */
-const ON = "#A6F516";
+const ON = "#f5af16";
 
 /**
  * Only the switch, for rows that bring their own press and label (a sheet action with an icon and a hint): the

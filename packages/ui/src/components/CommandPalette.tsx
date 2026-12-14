@@ -68,6 +68,8 @@ export function CommandPalette({
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const viaKey = useRef(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const chose = useRef(false);
   useEffect(() => {
     if (open) {
       setQ("");
@@ -80,6 +82,7 @@ export function CommandPalette({
   const current = Math.min(active, Math.max(0, shown.length - 1));
   const choose = (item: PaletteItem | undefined) => {
     if (!item) return;
+    chose.current = true;
     onOpenChange(false);
     item.onSelect();
   };
@@ -97,8 +100,15 @@ export function CommandPalette({
           className="ac-palette ac-glass"
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => {
+            opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            chose.current = false;
             e.preventDefault();
             input.current?.focus();
+          }}
+          onCloseAutoFocus={(e) => {
+            if (chose.current || !opener.current?.isConnected) return;
+            e.preventDefault();
+            opener.current.focus({ preventScroll: true });
           }}
         >
           <RDialog.Title className="ac-visually-hidden">{label}</RDialog.Title>

@@ -48,6 +48,6 @@ only be added to an account that had none.
 
 The app shows the command of point 3 with the compose service the server runs as: the compose files say it in
 `DOUG_COMPOSE_SERVICE`, and sign-in's configuration carries it (`composeService`). A server that isn't told (a compose
-file from before this, or one of someone's own) shows both names the service has had, `dougbot` and `agentes`, and says
+file from before this, or one of someone's own) shows both names the service has had, `talos` and `agentes`, and says
 to pick by the compose file, rather than guess one and have the command fail.
 

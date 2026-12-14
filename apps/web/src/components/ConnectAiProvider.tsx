@@ -1,6 +1,6 @@
-import type { ConnectIntent } from "@dougbot/client";
-import { useApi } from "@dougbot/client/boot";
-import type { AiChoice, PlanChoice } from "@dougbot/client/lib/no-ai";
+import type { ConnectIntent } from "@talos/client";
+import { useApi } from "@talos/client/boot";
+import type { AiChoice, PlanChoice } from "@talos/client/lib/no-ai";
 import {
   createContext,
   lazy,
@@ -128,7 +128,7 @@ export function ConnectAiProvider({
         await api.chat.answerNow(org.id, from);
         setAnswered((a) => ({ ...a, [from]: "answering" }));
       } catch (error) {
-        const { errorCode, errorText } = await import("@dougbot/client/lib/errors");
+        const { errorCode, errorText } = await import("@talos/client/lib/errors");
         const missing = errorCode(error) === "ai.still_missing";
         setAnswered((a) => {
           const { [from]: _pending, ...rest } = a;

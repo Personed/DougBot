@@ -1,5 +1,5 @@
-import { type AgentSkill, keys, useAgentSkills, useSkillAction } from "@dougbot/client";
-import { editsAgent, managesAgent, seesDetails } from "@dougbot/client/lib/audience";
+import { type AgentSkill, keys, useAgentSkills, useSkillAction } from "@talos/client";
+import { editsAgent, managesAgent, seesDetails } from "@talos/client/lib/audience";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

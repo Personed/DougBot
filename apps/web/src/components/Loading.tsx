@@ -1,5 +1,5 @@
-import { errorCode, errorText, isGone, knownErrorText } from "@dougbot/client/lib/errors";
-import { BootEmptyState, Button } from "@dougbot/ui/boot";
+import { errorCode, errorText, isGone, knownErrorText } from "@talos/client/lib/errors";
+import { BootEmptyState, Button } from "@talos/ui/boot";
 import { useTranslation } from "react-i18next";
 
 export { LoadingPage } from "./LoadingPage";

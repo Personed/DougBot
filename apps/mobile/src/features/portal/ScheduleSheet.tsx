@@ -1,5 +1,5 @@
-import type { PortalItem } from "@dougbot/client";
-import { useSchedulePortalItem } from "@dougbot/client";
+import type { PortalItem } from "@talos/client";
+import { useSchedulePortalItem } from "@talos/client";
 import {
   PORTAL_ZONE,
   portalAhead,
@@ -9,8 +9,8 @@ import {
   portalWhen,
   zoneInstant,
   zoneToday,
-} from "@dougbot/client/lib/portal";
-import { timezoneName } from "@dougbot/client/lib/routines";
+} from "@talos/client/lib/portal";
+import { timezoneName } from "@talos/client/lib/routines";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";

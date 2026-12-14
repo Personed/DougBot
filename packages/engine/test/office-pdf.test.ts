@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { inflateSync } from "node:zlib";
-import type { DeckView, ElementView, SlideView } from "@dougbot/live";
+import type { DeckView, ElementView, SlideView } from "@talos/live";
 import { slidesPdf } from "../src/office";
 import { gifImage, jpegImage, pdfImage, pngImage } from "../src/office/pdf-images";
 import { gif, jpeg, png } from "./office-fixtures";

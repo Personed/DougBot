@@ -99,7 +99,7 @@ with one rule more: only an account that serves everyone, or the person it think
 The right hand's turns are locked to our server's tools (ADR 0137 §4), and the runner stops one whose CLI offers tools
 of its own (`tools_not_locked`). The Antigravity CLI from 1.5.9 lists all of its own tools in a locked turn whatever its
 agent's `tools: []` says. On 2026-11-17 the right hand's Claude account passed 90%, its owner's order had Gemini next,
-and every one of its turns stopped with "não ficou só nas ferramentas do DougBot" while the account after it had room.
+and every one of its turns stopped with "não ficou só nas ferramentas do TALOS" while the account after it had room.
 
 - `chainStandIn` with `answers` (the right hand) skips the brains in `RIGHT_HAND_UNLOCKED` (Antigravity) and any brain
   whose CLI broke the lock on that computer in the last `UNLOCKED_MS` (6 hours, `noteUnlocked`, kept per process). Any
@@ -265,7 +265,7 @@ The owner's ask: an agent on GPT-6.1 Sol at extra high doesn't mean its backup O
 1. **Each account of the order keeps its level** (`machine_accounts.stand_in_effort`, made by `EXTRA_COLUMNS`; null is
    automatic). It is its owner's, set with the order (`efforts` in `PUT …/ai-accounts/stand-in-order`; an account left
    out keeps its own, one out of the order loses it), and only its owner reads it.
-2. **Only levels its AI takes** (`standInEfforts` in `@dougbot/providers/plans`): Claude Code low to max; ChatGPT and
+2. **Only levels its AI takes** (`standInEfforts` in `@talos/providers/plans`): Claude Code low to max; ChatGPT and
    Grok low, medium and high (their runner sends anything above as high); Gemini low to extra high, as the name of the
    model at that level (`geminiAtEffort`), since its CLI reads the level there; Cursor and OpenCode none, so no choice.
 3. **The level rides on the account** (`BrainAccount.standInEffort`), set only where an account stands in:

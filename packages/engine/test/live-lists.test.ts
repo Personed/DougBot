@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { orgTopic, type RealtimeEvent, userTopic } from "@dougbot/adapters";
+import { orgTopic, type RealtimeEvent, userTopic } from "@talos/adapters";
 import {
   createArtifact,
   createCalendarEvent,

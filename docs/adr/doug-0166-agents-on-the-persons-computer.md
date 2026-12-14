@@ -42,5 +42,5 @@ competitors, a report, a conversion. They ask the Doug to "run my scripts on my 
 - "Roda meus scripts no meu PC todo dia" becomes, with no question to the person: the Doug finds and runs them once in
   their conversation, then proposes an agent on that PC with the routine; one tap creates it.
 - On Linux the runner's box still hides folders not shown to it: `request_folder_access` there still points to
-  `dougbot-runner box allow`. Granting a folder from the app on a boxed computer is the next step, a runner change.
+  `talos-runner box allow`. Granting a folder from the app on a boxed computer is the next step, a runner change.
 - The review path ("Editar antes", the create-agent screen) does not carry the computer yet; the one-tap path does.

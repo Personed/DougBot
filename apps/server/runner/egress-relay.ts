@@ -10,8 +10,8 @@ import {
   isEgressHost,
   isEgressTarget,
   STREAM_CLOSE,
-} from "@dougbot/adapters/machine-protocol";
-import { dialUpstream, upstreamFailures } from "@dougbot/adapters/upstream-proxy";
+} from "@talos/adapters/machine-protocol";
+import { dialUpstream, upstreamFailures } from "@talos/adapters/upstream-proxy";
 import { publicAddress } from "./egress";
 import { pipeSocket } from "./egress-share";
 import type { NetworkConfig } from "./network-state";

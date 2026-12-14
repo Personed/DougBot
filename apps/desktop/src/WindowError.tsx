@@ -1,4 +1,4 @@
-import { Button, EmptyState } from "@dougbot/ui";
+import { Button, EmptyState } from "/ui";
 import { useTranslation } from "react-i18next";
 
 /** A window that broke while drawing (`main.tsx`'s boundary): what happened, and drawn again from the start. */

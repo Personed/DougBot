@@ -1,13 +1,6 @@
-import type { ManagedTask } from "@dougbot/client";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import {
-  agentCardLine,
-  helpersOf,
-  hiddenCount,
-  taskPlace,
-  taskTime,
-  taskTitle,
-} from "@dougbot/client/lib/task-manager";
+import type { ManagedTask } from "@talos/client";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import { agentCardLine, helpersOf, hiddenCount, taskPlace, taskTime, taskTitle } from "@talos/client/lib/task-manager";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";

@@ -1,7 +1,8 @@
-import { MEDIA_MODE_PATTERN, type ZimMedia, ZimMediaError } from "@dougbot/adapters";
+import { createRoute, z } from "@hono/zod-openapi";
+import { MEDIA_MODES, ZimMediaError } from "@talos/adapters";
+import { workspaceReturnPath } from "@talos/engine/billing-link";
+import { ValidationError } from "@talos/engine/errors";
 import {
-  can,
-  catalogModeNames,
   driveMediaRef,
   listMediaGenerations,
   MEDIA_REF_LIMITS,
@@ -11,13 +12,10 @@ import {
   mediaRowView,
   quoteCredits,
   refreshPersonGeneration,
-  requirePermission,
   startGeneration,
   uploadMediaRef,
-  ValidationError,
-  workspaceReturnPath,
-} from "@dougbot/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine/media-generation";
+import { can, requirePermission } from "@talos/engine/organizations";
 import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
@@ -188,10 +186,10 @@ export function mediaRoutes(deps: AppDeps) {
           observeWallet: deps.extras.wallet?.wallet.observe ?? null,
         }
       : null;
-  /** `unreached`: its media goes through DougBot's wallet relay, which never answered: said as that, not as unset. */
+  /** `unreached`: its media goes through TALOS's wallet relay, which never answered: said as that, not as unset. */
   const mediaOff = <C extends Context>(c: C, unreached = false) =>
     unreached
-      ? apiError(c, 404, "media.off", "This server couldn't reach DougBot's wallet relay", { reason: "unreached" })
+      ? apiError(c, 404, "media.off", "This server couldn't reach TALOS's wallet relay", { reason: "unreached" })
       : apiError(c, 404, "media.off", "This server has no media generation");
   /** The service's own refusal as an answer: its words when it said no, 502 when it didn't answer. */
   const refused = <C extends Context>(c: C, error: unknown) => {

@@ -1,4 +1,4 @@
-import type { Message, MessageReceipt } from "@dougbot/client";
+import type { Message, MessageReceipt } from "@talos/client";
 import {
   type ConversationWait,
   fanChipText,
@@ -10,7 +10,7 @@ import {
   queueStoppable,
   queueStopText,
   waitingFor,
-} from "@dougbot/client/lib/computer-queue";
+} from "@talos/client/lib/computer-queue";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { Button, Chip, LineIcon, Text } from "@/ui";

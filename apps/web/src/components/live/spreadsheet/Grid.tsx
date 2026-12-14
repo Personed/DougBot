@@ -1,4 +1,4 @@
-import { onThemeChange } from "@dougbot/ui";
+import { onThemeChange } from "@talos/ui";
 import {
   forwardRef,
   type ReactNode,
@@ -136,7 +136,7 @@ function readTheme(el: Element): GridTheme {
   return {
     dark,
     cell: v("--raised", dark ? "#1c1c1b" : "#ffffff"),
-    header: v("--sunken", dark ? "#0a0a09" : "#f3f3f0"),
+    header: v("--sunken", dark ? "#050505" : "#f4f4f5"),
     line: v("--line2", dark ? "rgba(255, 255, 255, 0.15)" : "rgba(23, 23, 22, 0.12)"),
     lineStrong: v("--line-strong", "#82827d"),
     ink,

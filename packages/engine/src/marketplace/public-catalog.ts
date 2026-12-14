@@ -1,4 +1,4 @@
-import { and, count, type Database, desc, eq, inArray, schema } from "@dougbot/db";
+import { and, count, type Database, desc, eq, inArray, schema } from "/db";
 import { openOrg } from "../standing";
 import { catalogForLocale } from "./catalog";
 import { feedItemKey } from "./feed";

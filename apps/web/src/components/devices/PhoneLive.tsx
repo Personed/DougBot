@@ -1,5 +1,5 @@
-import type { DesktopMode, PhoneDevice, SocketLike } from "@dougbot/client";
-import { desktopRetryMs } from "@dougbot/client";
+import type { DesktopMode, PhoneDevice, SocketLike } from "@talos/client";
+import { desktopRetryMs } from "@talos/client";
 import {
   controlRefusalText,
   mayTakePhone,
@@ -11,9 +11,9 @@ import {
   phoneScreenCover,
   phoneScreenUrl,
   screenGesture,
-} from "@dougbot/client/lib/devices";
-import { firstName } from "@dougbot/client/lib/format";
-import { Button, Card, CardHeader, PixelSpinner } from "@dougbot/ui";
+} from "@talos/client/lib/devices";
+import { firstName } from "@talos/client/lib/format";
+import { Button, Card, CardHeader, PixelSpinner } from "@talos/ui";
 import {
   type CSSProperties,
   type KeyboardEvent,

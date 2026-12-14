@@ -1,4 +1,4 @@
-import { and, type Database, desc, eq, inArray, isNull, schema } from "@dougbot/db";
+import { and, type Database, desc, eq, inArray, isNull, schema } from "@talos/db";
 import { cutText } from "./format";
 import { MISSION_RULES } from "./mission-rules";
 import { missionCwd, onlyReadsWhileWriting, shortSha } from "./mission-worktree";

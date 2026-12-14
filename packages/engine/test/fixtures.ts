@@ -10,11 +10,11 @@ import {
   noPlatformCredentials,
   type PlatformCredentials,
   type RealtimeEvent,
-} from "@dougbot/adapters";
-import { and, arrayContains, type Database, eq, schema, sql } from "@dougbot/db";
-import { createTestDatabase } from "@dougbot/db/testing";
-import { PROVIDER_IDS } from "@dougbot/providers";
-import { createFakeEmbeddings, createFakeProvider, type FakeProvider } from "@dougbot/providers/testing";
+} from "@talos/adapters";
+import { and, arrayContains, type Database, eq, schema, sql } from "@talos/db";
+import { createTestDatabase } from "@talos/db/testing";
+import { PROVIDER_IDS } from "@talos/providers";
+import { createFakeEmbeddings, createFakeProvider, type FakeProvider } from "@talos/providers/testing";
 import {
   type AgentRun,
   type ArtifactDeps,
@@ -284,6 +284,10 @@ export async function setup(
     quietMs?: number;
     /** Add long work's tools (work_in_background, post_update, steer_work, stop_work; ADR 0121). */
     workTools?: boolean;
+    /** A fake remote sandbox for agents without a connected computer. */
+    ephemeral?: SandboxDeps["ephemeral"];
+    ephemeralTimeoutSeconds?: SandboxDeps["ephemeralTimeoutSeconds"];
+    ephemeralExclusive?: SandboxDeps["ephemeralExclusive"];
     /** Long work's safety net (ADR 0121 §1). None: off (no test moves by accident). */
     workAuto?: { afterMs?: number; afterCalls?: number; minMs?: number; tickMs?: number };
     /** Brains the jobs think with besides the model brain (computer brains). None: a computer brain's turn waits. */
@@ -372,9 +376,17 @@ export async function setup(
   };
   const artifactDeps: ArtifactDeps = { db, blobs: createBlobStoreResolver(storage), pubsub };
   const machineHub = options.machines ? createMachineHub({ db, pubsub, replicaId: "replica-a" }) : null;
-  const sandboxDeps: SandboxDeps | null = machineHub
-    ? { db, machines: { hub: machineHub }, publicUrl: "http://localhost:3000" }
-    : null;
+  const sandboxDeps: SandboxDeps | null =
+    machineHub || options.ephemeral
+      ? {
+          db,
+          ...(machineHub ? { machines: { hub: machineHub } } : {}),
+          publicUrl: "http://localhost:3000",
+          ...(options.ephemeral ? { ephemeral: options.ephemeral } : {}),
+          ...(options.ephemeralTimeoutSeconds ? { ephemeralTimeoutSeconds: options.ephemeralTimeoutSeconds } : {}),
+          ...(options.ephemeralExclusive ? { ephemeralExclusive: true } : {}),
+        }
+      : null;
   const missionDeps = {
     pubsub,
     hub: machineHub,

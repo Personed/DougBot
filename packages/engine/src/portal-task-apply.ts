@@ -1,4 +1,4 @@
-import { and, asc, type Database, desc, eq, inArray, schema, sql } from "@dougbot/db";
+import { and, asc, type Database, desc, eq, inArray, schema, sql } from "@talos/db";
 import { type IssueActor, type IssueDeps, updateIssue } from "./issues";
 import {
   derivePortalTaskTransition,

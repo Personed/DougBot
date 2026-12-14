@@ -1,5 +1,5 @@
-import type { Agent, AgentBrain, AiComputer } from "@dougbot/client";
-import { keys, useAgentBrain, useAiAccounts, useApi, useCredentials, useModels, usePlatformKey } from "@dougbot/client";
+import type { Agent, AgentBrain, AiComputer } from "@talos/client";
+import { keys, useAgentBrain, useAiAccounts, useApi, useCredentials, useModels, usePlatformKey } from "@talos/client";
 import {
   agentModelChip,
   type Intent,
@@ -10,21 +10,21 @@ import {
   limitedHere,
   movesAccount,
   pricesInReais,
-} from "@dougbot/client/lib/ai-panel";
-import { managesAgent } from "@dougbot/client/lib/audience";
+} from "@talos/client/lib/ai-panel";
+import { managesAgent } from "@talos/client/lib/audience";
 import {
   mayChangeAi,
   modelPickerSave,
   modelPickerUndo,
   ownSignedOut,
   type PickerBefore,
-} from "@dougbot/client/lib/brain-picker";
-import { agentGrammar } from "@dougbot/client/lib/grammar";
-import type { PlanChoice } from "@dougbot/client/lib/no-ai";
-import { can } from "@dougbot/client/lib/permissions";
-import { planMeterText } from "@dougbot/client/lib/plan-usage";
-import { modelChoices } from "@dougbot/client/lib/providers";
-import { isRightHand } from "@dougbot/client/lib/right-hand";
+} from "@talos/client/lib/brain-picker";
+import { agentGrammar } from "@talos/client/lib/grammar";
+import type { PlanChoice } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { planMeterText } from "@talos/client/lib/plan-usage";
+import { modelChoices } from "@talos/client/lib/providers";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import {
   Button,
   Dialog,
@@ -36,7 +36,7 @@ import {
   PlanMeter,
   ProviderLogo,
   SettingNote,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

@@ -14,7 +14,7 @@ import { choose } from "./graphics";
 import { APP_ID, appDataDir } from "./paths";
 import { privilegedScheme } from "./protocol";
 
-app.setName("DougBot");
+app.setName("TALOS");
 app.setPath("userData", appDataDir());
 crashReporter.start({ submitURL: "", uploadToServer: false, compress: false });
 // Windows groups the taskbar button and shows toasts under this name: the identifier of the package (`appId`).

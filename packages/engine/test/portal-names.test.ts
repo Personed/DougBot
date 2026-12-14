@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { createFakeApprovalPortal } from "@dougbot/adapters";
+import { createFakeApprovalPortal } from "@talos/adapters";
 import { makePortalBoard, PORTAL_NAMES_BLOCK, portalClientNaming, portalNamesBlock, portalOverview } from "../src";
 import { type Fixture, setup } from "./fixtures";
 

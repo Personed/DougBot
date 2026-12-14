@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { DESKTOP_TEXT_PROTOCOL, type MachineReplies, type MachineRequest, type StreamRequest } from "@dougbot/adapters";
-import { eq, rowsOf, schema, sql } from "@dougbot/db";
+import { DESKTOP_TEXT_PROTOCOL, type MachineReplies, type MachineRequest, type StreamRequest } from "@talos/adapters";
+import { eq, rowsOf, schema, sql } from "@talos/db";
 import {
   createSessionScreening,
   enableOperatorEvents,
@@ -218,9 +218,13 @@ test("a segment's text is read until 10 minutes after it ends, then it is gone, 
   expect(tables.length).toBeGreaterThan(50);
   const holding: string[] = [];
   for (const { name } of tables) {
+    const columns = rowsOf<{ name: string }>(
+      await t.f.db.execute(sql`select name from pragma_table_info(${name})`),
+    ).map((column) => sql`coalesce(cast(${sql.identifier(column.name)} as text), '')`);
+    if (!columns.length) continue;
     const [row] = rowsOf<{ n: number }>(
       await t.f.db.execute(
-        sql`select count(*)::int as n from ${sql.identifier(name)} t where t::text like ${"%Sintético%"}`,
+        sql`select count(*)::int as n from ${sql.identifier(name)} where ${sql.join(columns, sql` || ' ' || `)} like ${"%Sintético%"}`,
       ),
     );
     if (row?.n) holding.push(name);

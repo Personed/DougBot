@@ -1,8 +1,8 @@
-import type { ImportCard } from "@dougbot/client/lib/import/flow";
+import type { ImportCard } from "@talos/client/lib/import/flow";
 import type { PickedFile } from "@/lib/import";
 import { filesFromDrop } from "@/lib/obsidian";
 
-export * from "@dougbot/client/lib/import/flow";
+export * from "@talos/client/lib/import/flow";
 
 /**
  * Each card's tile: the app's official mark (apps/web/public/brands/README.md), and the maker's own dark

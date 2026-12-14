@@ -9,7 +9,7 @@ import {
   sheetIds,
   sheetLocale,
   type WorkbookData,
-} from "@dougbot/live";
+} from "@talos/live";
 import {
   addFileVersion,
   artifactFile,

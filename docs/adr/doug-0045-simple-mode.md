@@ -253,7 +253,7 @@ the middle, slim floating rail on the right) and keeping Modo Dev (`vidro.css`) 
 `apps/web/src/pages/lab-home.css` refine the glass material in both themes:
 
 1. **Explicit light and dark specular tokens.** Previously `--lab-silver-rim` derived from `--dg-luz`, which flips to
-   `#0a0a0a` in `[data-theme="light"]` (`packages/ui/src/styles/dougbot-tokens.css`), turning light-mode reflections dark
+   `#0a0a0a` in `[data-theme="light"]` (`packages/ui/src/styles/talos-tokens.css`), turning light-mode reflections dark
    grey. `html[data-shape="lab"][data-theme="light"]` now declares crisp `#ffffff` specular bevels (`--lab-glass-rim`,
    `--lab-pane-rim`, `--lab-lens-shadow`, `--lab-card-rim`) over a cool silver-ice ground (`#dfe5ea`).
 2. **Directional `border-box` bevels without scrolling blur.** Chrome containers (`.lab-side`, `.lab-rail__group`,
@@ -337,7 +337,7 @@ The owner sent a picture of the home as a reference (not to copy), then, in fron
 glass and no black fills on the light stage, the faces without squares behind them, no AI account beside the title, and
 a widget over the list that is useful and each person's own. This replaces points 1 to 3 above:
 
-1. **The top bar** (every tab root, `TabTop`): one line, the workspace's own logo (DougBot's where it has none) and its
+1. **The top bar** (every tab root, `TabTop`): one line, the workspace's own logo (TALOS's where it has none) and its
    name in bold with its chevron (a little smaller before it is cut on a narrow phone), then what waits on the person
    and their face, both on the system's Liquid Glass (`Glass liquid`). What waits left the tab bar for this bar at the
    owner's word (the notifications out of the bottom bar, up top): Notificações' bell (Decisões' check with Modo

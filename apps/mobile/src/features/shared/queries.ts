@@ -10,7 +10,7 @@ import {
   useThreadList,
   useUnreadThreads as useThreadMarksOf,
   useWorkingRuns,
-} from "@dougbot/client";
+} from "@talos/client";
 import * as Notifications from "expo-notifications";
 import { useEffect, useMemo } from "react";
 import { useOrg } from "@/providers/org";

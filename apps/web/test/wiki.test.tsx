@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import { ApiError, type WikiGraph } from "@dougbot/client";
+import { ApiError, type WikiGraph } from "@talos/client";
 import {
   outlineOf,
   prefixLines,
@@ -14,9 +14,9 @@ import {
   wikiSlug,
   wikiTree,
   wrapSelection,
-} from "@dougbot/client/lib/wiki";
-import { readZip } from "@dougbot/client/lib/zip";
-import { HOVER_CLOSE_MS, trackInput } from "@dougbot/ui";
+} from "@talos/client/lib/wiki";
+import { readZip } from "@talos/client/lib/zip";
+import { HOVER_CLOSE_MS, trackInput } from "@talos/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { setMermaidRenderer } from "@/components/artifacts/Mermaid";
 import { graphWidth, layoutGraph, neighborsOf } from "@/components/WikiGraph";
@@ -483,7 +483,7 @@ describe("links everywhere", () => {
     expect(within(row).getByRole("link", { name: "Onboarding" }).getAttribute("href")).toBe(
       `/org/${ORG_ID}/wiki/onboarding`,
     );
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ }) as HTMLTextAreaElement;
     await type(box, "leia [[Onb");
     const list = screen().getByRole("listbox", { name: "Páginas" });
     expect(within(list).getAllByRole("option")[0]?.textContent).toContain("Onboarding");
@@ -510,7 +510,7 @@ describe("links everywhere", () => {
       createdAt: new Date().toISOString(),
     });
     await go(`c/${ENG_ID}`, state);
-    const box = screen().getByRole("combobox", { name: /Mensagem para/ });
+    const box = screen().getByRole("textbox", { name: /Mensagem para/ });
     box.focus();
     const row = screen()
       .getAllByRole("article")
@@ -574,7 +574,7 @@ describe("links everywhere", () => {
     await go("issues");
     await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
     await settle(4);
-    await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "glossário");
+    await type(screen().getByRole("combobox", { name: "Ir para ou buscar no workspace" }), "glossário");
     const list = screen().getByRole("listbox", { name: "Resultados" });
     expect(within(list).getAllByRole("option")[0]?.textContent).toContain("Glossário");
   });
@@ -865,7 +865,7 @@ describe("the wiki's header", () => {
       "O que a empresa sabe, em páginas ligadas. Como a wiki funciona",
     );
     const how = within(head).getByRole("link", { name: "Como a wiki funciona" });
-    expect(how.getAttribute("href")).toBe("https://dougbot.app/docs/wiki");
+    expect(how.getAttribute("href")).toBe("https://talos.app/docs/wiki");
     expect(how.getAttribute("target")).toBe("_blank");
     expect(how.getAttribute("rel")).toBe("noopener noreferrer");
     expect(how.className).toBe("ac-link ac-link--muted");

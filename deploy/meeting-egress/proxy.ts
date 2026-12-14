@@ -6,11 +6,11 @@ import { connect, createServer, isIP, type Server, type Socket } from "node:net"
  * Isolated egress & control gateway for the Meeting Bot (docs/adr/doug-0126-meeting-bot.md).
  *
  * Bridges the three-network topology:
- *   dougbot --(meeting-control, internal)--> meeting-egress --(meeting-media, internal)--> meeting-bot
+ *   talos --(meeting-control, internal)--> meeting-egress --(meeting-media, internal)--> meeting-bot
  *                                                  \--(egress net)--> internet / strict fixed IP
  *
  * - Control plane (`controlPort`, Bearer `bridgeKey`) manages per-session tunnels and reverse-proxies
- *   `/health` and `/v1/sessions/*` to `meeting-bot`, so `meeting-bot` never shares a network with `dougbot`.
+ *   `/health` and `/v1/sessions/*` to `meeting-bot`, so `meeting-bot` never shares a network with `talos`.
  * - Proxy plane (`proxyPort`) enforces per-session Basic auth, SSRF guard (`isPublicIp`), allowed TCP ports
  *   (`80,443`), no 60 s idle timeout, and fail-closed `strict_upstream` (never silently falls back to direct).
  */

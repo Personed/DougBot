@@ -48,7 +48,7 @@ export function sendPop(ms: number, reduced: boolean): { scale: number; glow: nu
 export const CHECK_DRAW_MS = 260;
 export const CONFETTI_MS = 620;
 /** Lime only (the brand): a few small pieces, never a shower. */
-export const CONFETTI_COLORS = ["#9CFA05", "#C5FF52", "#E2FF98"] as const;
+export const CONFETTI_COLORS = ["#D97706", "#F59E0B", "#FBBF24"] as const;
 export const CONFETTI_PIECES = 10;
 
 export function checkDrawn(ms: number): number {

@@ -1,4 +1,4 @@
-import type { Me, OrgSummary } from "@dougbot/client";
+import type { Me, OrgSummary } from "@talos/client";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { DirectoryProvider } from "@/hooks/useDirectory";
 

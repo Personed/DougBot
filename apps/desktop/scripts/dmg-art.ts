@@ -33,20 +33,20 @@ const INK = "#0B0B0B";
 const TEAM = ["rosa", "sony", "kiara", "chess", "junin", "mark"];
 
 const DEFS = `<defs>
-  <radialGradient id="green" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(360 0) scale(648 468)"><stop offset="0" stop-color="#EAFFB5"/><stop offset=".48" stop-color="#C2FB4C"/><stop offset="1" stop-color="#9CF005"/></radialGradient>
+  <radialGradient id="green" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(360 0) scale(648 468)"><stop offset="0" stop-color="#EAFFB5"/><stop offset=".48" stop-color="#fbbf4c"/><stop offset="1" stop-color="#f0a705"/></radialGradient>
   <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0FFC9" stop-opacity=".8"/><stop offset="1" stop-color="#F0FFC9" stop-opacity="0"/></linearGradient>
   <linearGradient id="card" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".55" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".61"/></linearGradient>
-  <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#8EE000" stop-opacity="0"/><stop offset="1" stop-color="#8EE000" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#e09d00" stop-opacity="0"/><stop offset="1" stop-color="#e09d00" stop-opacity=".4"/></linearGradient>
   <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
   <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
-  <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#2F5A00" flood-opacity=".46"/></filter>
+  <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#5a4900" flood-opacity=".46"/></filter>
   <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter>
   <mask id="sky"><rect width="${W}" height="${H}" fill="#fff"/><ellipse cx="360" cy="480" rx="440" ry="130" fill="#000"/></mask>
 </defs>`;
 
 /** The hill the cards stand on, a soft shade behind its edge. */
 function hill(): string {
-  return `<g mask="url(#sky)"><ellipse cx="360" cy="466" rx="440" ry="130" fill="#4D8A00" fill-opacity=".3" filter="url(#soft)"/></g>
+  return `<g mask="url(#sky)"><ellipse cx="360" cy="466" rx="440" ry="130" fill="#8a6b00" fill-opacity=".3" filter="url(#soft)"/></g>
   <ellipse cx="360" cy="480" rx="440" ry="130" fill="url(#hill)"/>
   <path d="M-80 480A440 130 0 0 1 800 480" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2"/>`;
 }
@@ -59,7 +59,7 @@ function dots(): string {
       const r = Math.min(3.6, (Math.hypot((x - 360) / 400, (y - 190) / 270) - 0.5) * 5.4);
       if (r > 0.3) out += `<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}"/>`;
     }
-  return `<g fill="#4D9A00" fill-opacity=".34">${out}</g>`;
+  return `<g fill="#9a8000" fill-opacity=".34">${out}</g>`;
 }
 
 /** A bot of the team, `i`th along the arc, leaning with it. */
@@ -75,8 +75,8 @@ function bot(id: string, i: number): string {
 /** The glass card under an icon and its name. */
 function card([cx, cy]: readonly [number, number]): string {
   const box = `x="${cx - 76}" y="${cy - 72}" width="152" height="168" rx="34"`;
-  return `<rect x="${cx - 62}" y="${cy - 36}" width="124" height="140" rx="30" fill="#2F5A00" fill-opacity=".45" filter="url(#soft)"/>
-  <rect ${box} fill="#CDFB6B"/><rect ${box} fill="url(#card)"/><rect ${box} fill="url(#foot)"/>
+  return `<rect x="${cx - 62}" y="${cy - 36}" width="124" height="140" rx="30" fill="#5a4900" fill-opacity=".45" filter="url(#soft)"/>
+  <rect ${box} fill="#fbc96b"/><rect ${box} fill="url(#card)"/><rect ${box} fill="url(#foot)"/>
   <rect x="${cx - 75.25}" y="${cy - 71.25}" width="150.5" height="166.5" rx="33.25" fill="none" stroke="url(#rim)" stroke-width="1.5"/>`;
 }
 
@@ -104,7 +104,7 @@ function background(k: number) {
     card(APPS),
     arrow(),
   ].join("");
-  return picture(W, H, "#C2FB4C", body, k);
+  return picture(W, H, "#fbbf4c", body, k);
 }
 
 const dir = join(root, "build", "dmg");

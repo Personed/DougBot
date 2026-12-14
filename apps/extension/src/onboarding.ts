@@ -12,7 +12,7 @@ import { brandHeader, createStatusRelay, openSidePanelFromCurrentWindow } from "
 
 const root = document.getElementById("root") as HTMLElement;
 document.documentElement.lang = chrome.i18n.getUILanguage();
-document.title = `DougBot — ${t("onboardingPage")}`;
+document.title = `TALOS — ${t("onboardingPage")}`;
 await loadLanguage();
 reloadOnLanguageChange();
 followTheme();
@@ -63,24 +63,41 @@ function stepItem(
   return item;
 }
 
+let serverDraft: string | undefined;
+
 function renderServerForm(current: string | null): HTMLElement {
   const input = el("input", {
     type: "url",
+    id: "setup-server-address",
     className: "text-input",
-    value: current ?? "https://dougbot.app",
-    placeholder: "https://dougbot.app",
+    value: serverDraft ?? current ?? "",
+    placeholder: "https://talos.app",
     spellcheck: false,
   });
-  const note = el("p", { className: "note" }, serverNote);
+  const note = el("p", { className: "note", id: "setup-server-feedback" }, serverNote);
+  note.setAttribute("role", "status");
+  input.setAttribute("aria-describedby", note.id);
+  input.addEventListener("input", () => {
+    serverDraft = input.value;
+    input.removeAttribute("aria-invalid");
+  });
   note.dataset.tone = serverNoteTone;
 
   const submitBtn = el("button", { type: "submit", className: "btn btn--primary" }, t("setupConnect"));
-  const form = el("form", {}, el("div", { className: "inline-form" }, input, submitBtn), note);
+  const form = el(
+    "form",
+    { noValidate: true },
+    el("label", { htmlFor: input.id }, t("setupField")),
+    el("div", { className: "inline-form" }, input, submitBtn),
+    note,
+  );
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const origin = serverOrigin(input.value);
     if (!origin) {
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
       serverNote = t("setupBadAddress");
       serverNoteTone = "warn";
       note.textContent = serverNote;
@@ -89,18 +106,27 @@ function renderServerForm(current: string | null): HTMLElement {
     }
     serverNote = "";
     // Requested synchronously in the click handler so Chrome honours the user gesture.
-    void chrome.permissions.request({ origins: [originPattern(origin)] }).then(async (granted) => {
-      if (!granted) {
+    void chrome.permissions
+      .request({ origins: [originPattern(origin)] })
+      .then(async (granted) => {
+        if (!granted) {
+          serverNote = t("setupDenied");
+          serverNoteTone = "warn";
+          note.textContent = serverNote;
+          note.dataset.tone = "warn";
+          return;
+        }
+        editingServer = false;
+        serverDraft = undefined;
+        await chrome.storage.local.set({ [SERVER_KEY]: origin });
+        relay.send({ type: "refresh" });
+      })
+      .catch(() => {
         serverNote = t("setupDenied");
         serverNoteTone = "warn";
         note.textContent = serverNote;
         note.dataset.tone = "warn";
-        return;
-      }
-      editingServer = false;
-      await chrome.storage.local.set({ [SERVER_KEY]: origin });
-      relay.send({ type: "refresh" });
-    });
+      });
   });
 
   return form;

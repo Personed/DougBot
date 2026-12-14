@@ -1,5 +1,5 @@
-import { splitAtNames } from "@dougbot/client/lib/text";
-import { codeAndBold, Icon } from "@dougbot/ui/boot";
+import { splitAtNames } from "@talos/client/lib/text";
+import { codeAndBold, Icon } from "@talos/ui/boot";
 import { lazy, Suspense } from "react";
 import type { Toast, ToastStore } from "./toast";
 

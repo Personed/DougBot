@@ -1,4 +1,4 @@
-import type { Database } from "@dougbot/db";
+import type { Database } from "@talos/db";
 import { orgMailAccounts } from "../mail/accounts";
 import { CONNECTOR_CATALOG } from "./catalog";
 import { activeConnections } from "./connections";
@@ -6,7 +6,7 @@ import { type ConnectorListingEntry, connectorListing, connectorStates, type Ser
 import { MCP_PRESETS, type McpPreset } from "./presets";
 
 /**
- * Every app DougBot connects, as one agent reads it (docs/adr/doug-0072-connectors-via-dougbot.md, §5): what each does,
+ * Every app TALOS connects, as one agent reads it (docs/adr/doug-0072-connectors-via-talos.md, §5): what each does,
  * whether this workspace has it, and how to get it. The prompt carries one line pointing here instead of the whole
  * catalog (about 100 apps): the Doug and the agents ask `apps_catalog` when a person names an app or asks what can be
  * connected, so an app is never called off or missing on a guess.
@@ -20,7 +20,7 @@ export interface CatalogApp {
   category: string;
   description: string;
   state: AppState;
-  /** Through Composio (by this server's own key or DougBot's connector relay). */
+  /** Through Composio (by this server's own key or TALOS's connector relay). */
   viaComposio: boolean;
   /** What it does, in a few words each: its actions (Composio) or its scopes (our connectors). */
   can: string[];
@@ -49,12 +49,12 @@ function capabilities(entry: Pick<ConnectorListingEntry, "id" | "label">): strin
 
 /**
  * Why an app can't be connected on this installation, and who does what about it: the exact reason, so the agent
- * never guesses. Composio's apps need this server's own key or DougBot's connector relay, both chosen by whoever runs
+ * never guesses. Composio's apps need this server's own key or TALOS's connector relay, both chosen by whoever runs
  * the server; our own connectors need the server's OAuth app for them.
  */
 export function unavailableWhy(label: string, viaComposio: boolean): string {
   if (viaComposio) {
-    return `${label} connects through DougBot's connector relay, which this installation turned off (COMPOSIO_RELAY_URL=off), and it has no Composio key of its own (COMPOSIO_API_KEY). Whoever runs this server turns either back on (SELF_HOSTING.md, "Apps through Composio"); nobody in the workspace can do it from the app. Meanwhile use ${label}'s web version in your browser, the person signing in.`;
+    return `${label} connects through TALOS's connector relay, which this installation turned off (COMPOSIO_RELAY_URL=off), and it has no Composio key of its own (COMPOSIO_API_KEY). Whoever runs this server turns either back on (SELF_HOSTING.md, "Apps through Composio"); nobody in the workspace can do it from the app. Meanwhile use ${label}'s web version in your browser, the person signing in.`;
   }
   if (IMAP_MAILBOXES.has(slug(label))) {
     return `${label} mailboxes are turned off on this server (MAIL_IMAP_ENABLED=false): whoever runs it turns them back on.`;
@@ -101,7 +101,7 @@ const STATE_WORDS: Record<AppState, string> = {
   needs_reconnect: "Connected, but its sign-in stopped working: someone who manages apps clicks Reconnect on its row",
   not_connected: "Not connected yet, ready in one tap: request_connection (service",
   unavailable: "Not available on this installation",
-  soon: "Not open to DougBot yet (its vendor hasn't approved one-click apps)",
+  soon: "Not open to TALOS yet (its vendor hasn't approved one-click apps)",
 };
 
 /** One app in full: what it does and exactly what to do now. */
@@ -110,7 +110,7 @@ export function describeApp(app: CatalogApp): string {
   if (app.can.length > 0) lines.push(`Can: ${app.can.join("; ")}.`);
   if (app.state === "not_connected") {
     lines.push(
-      `${STATE_WORDS.not_connected} "${app.label}"): a Connect card here; whoever can connect apps signs in on ${app.label}'s own page and you go on by yourself.${app.viaComposio ? " It connects through Composio, on DougBot's account when this server has no key of its own: nothing to set up." : ""}`,
+      `${STATE_WORDS.not_connected} "${app.label}"): a Connect card here; whoever can connect apps signs in on ${app.label}'s own page and you go on by yourself.${app.viaComposio ? " It connects through Composio, on TALOS's account when this server has no key of its own: nothing to set up." : ""}`,
     );
   } else if (app.state === "unavailable")
     lines.push(`${STATE_WORDS.unavailable}. ${unavailableWhy(app.label, app.viaComposio)}`);
@@ -136,14 +136,14 @@ export function catalogSummary(apps: CatalogApp[]): string {
     parts.push(`Ready to connect in one tap (request_connection with the app's name):\n${byCategory(ready)}`);
   }
   const soon = of("soon");
-  if (soon.length > 0) parts.push(`Not open to DougBot yet: ${soon.map((a) => a.label).join(", ")}.`);
+  if (soon.length > 0) parts.push(`Not open to TALOS yet: ${soon.map((a) => a.label).join(", ")}.`);
   const off = of("unavailable");
   if (off.length > 0) {
     const composio = off.filter((a) => a.viaComposio);
     const rest = off.filter((a) => !a.viaComposio);
     if (composio.length > 0) {
       parts.push(
-        `Unavailable on this installation: ${composio.map((a) => a.label).join(", ")}. They connect through DougBot's connector relay, which this installation turned off (COMPOSIO_RELAY_URL=off), and it has no Composio key of its own (COMPOSIO_API_KEY): whoever runs the server turns either back on (SELF_HOSTING.md); nobody can from the app.`,
+        `Unavailable on this installation: ${composio.map((a) => a.label).join(", ")}. They connect through TALOS's connector relay, which this installation turned off (COMPOSIO_RELAY_URL=off), and it has no Composio key of its own (COMPOSIO_API_KEY): whoever runs the server turns either back on (SELF_HOSTING.md); nobody can from the app.`,
       );
     }
     for (const a of rest) parts.push(`Unavailable: ${unavailableWhy(a.label, false)}`);

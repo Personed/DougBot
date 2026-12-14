@@ -1,4 +1,4 @@
-import { durations, motion as motionCurves, type ShadowLayer, radius as tokenRadii } from "@dougbot/tokens";
+import { durations, motion as motionCurves, type ShadowLayer, radius as tokenRadii } from "@talos/tokens";
 import * as SystemUI from "expo-system-ui";
 import {
   createContext,
@@ -25,7 +25,7 @@ import {
 } from "./theme-pref";
 
 /**
- * The radii, DougBot's (IDENTIDADE.md §6: 8 small items, 12 buttons and fields, 16 rows and notices, 22 panels, 34
+ * The radii, TALOS's (IDENTIDADE.md §6: 8 small items, 12 buttons and fields, 16 rows and notices, 22 panels, 34
  * windows). No pills: `full` stays only for what is round by nature (a face, a dot, a switch's knob).
  */
 const radii = {
@@ -42,10 +42,10 @@ const radii = {
 } as const;
 
 /**
- * The theme for React Native, from `@dougbot/tokens` (tokens.css is the source of truth), with the light
+ * The theme for React Native, from `@talos/tokens` (tokens.css is the source of truth), with the light
  * theme made native like iOS (`palette.ts`). Rules (design system): neutral cards, chips with icons (never
  * colored dots), the brand blue only for agent identity, amber only for what waits on you, names in ink,
- * the mono font only for code; counts in the system font (Doto only for a rare hero number).
+ * the mono font only for code; counts in Geist (Space Grotesk only for a rare hero number).
  */
 export type { AppColors, Scheme } from "./palette";
 export {
@@ -63,16 +63,16 @@ export const boxShadow = (layers: readonly ShadowLayer[]) =>
 
 /**
  * Brand font families as loaded by `useAppFonts` (static files: React Native has no variable axes).
- * Body and UI text use the system font (SF Pro / Roboto) through `Text` and `systemText`, with `weights`.
+ * Body and UI text use Geist through `Text` and `systemText`, with `weights`.
  */
 export const fonts = {
-  /** Manrope 800: titles, the name DougBot and the bots' names (DougBot's type, IDENTIDADE.md §5). */
+  /** Space Grotesk: titles, the name TALOS and the bots' names (TALOS's type, IDENTIDADE.md §5). */
   display: DB_FONTES.titulo800,
-  /** A rare hero number: Manrope 800 too (the dotted Doto was the old brand's). */
+  /** A rare hero number: Space Grotesk too. */
   dot: DB_FONTES.titulo800,
   /** Values and code: JetBrains Mono 400. */
   mono: DB_FONTES.codigo400,
-  /** Interface and conversation: Inter. */
+  /** Interface and conversation: Geist. */
   text: DB_FONTES.texto400,
 } as const;
 

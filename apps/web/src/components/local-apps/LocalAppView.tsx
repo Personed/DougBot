@@ -1,4 +1,4 @@
-import { useAuthConfig, useLocalApp, useLocalAppDocument, useRemoveLocalApp, useUpdateLocalApp } from "@dougbot/client";
+import { useAuthConfig, useLocalApp, useLocalAppDocument, useRemoveLocalApp, useUpdateLocalApp } from "@talos/client";
 import {
   Alert,
   Button,
@@ -11,7 +11,7 @@ import {
   Popover,
   Select,
   Spinner,
-} from "@dougbot/ui";
+} from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorState } from "@/components/Loading";

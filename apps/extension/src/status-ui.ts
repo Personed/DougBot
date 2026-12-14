@@ -64,7 +64,7 @@ export function brandHeader(pageLabel: string, rightLink?: { label: string; href
     "header",
     { className: "brand" },
     el("img", { className: "brand__icon", src: "icons/icon-48.png", width: 24, height: 24, alt: "" }),
-    el("span", { className: "brand__name" }, "DougBot"),
+    el("span", { className: "brand__name" }, "TALOS"),
     el("span", { className: "brand__page" }, pageLabel),
     end,
   );

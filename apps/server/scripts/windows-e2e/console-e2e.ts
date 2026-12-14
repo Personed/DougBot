@@ -34,7 +34,7 @@ if (process.platform !== "win32") {
 }
 
 const runner = process.argv[2] ? path.resolve(process.argv[2]) : null;
-const root = mkdtempSync(path.join(tmpdir(), "dougbot console e2e "));
+const root = mkdtempSync(path.join(tmpdir(), "talos console e2e "));
 const reportFile = path.resolve(process.env.CONSOLE_E2E_REPORT ?? "console-e2e-report.json");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

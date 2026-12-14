@@ -1,8 +1,8 @@
-import { useComputerSetup, useMachines, useSetComputerTarget } from "@dougbot/client";
-import { managesAgent } from "@dougbot/client/lib/audience";
-import { setupView } from "@dougbot/client/lib/computer";
-import { errorText } from "@dougbot/client/lib/errors";
-import { machineTitle } from "@dougbot/client/lib/machines";
+import { useComputerSetup, useMachines, useSetComputerTarget } from "@talos/client";
+import { managesAgent } from "@talos/client/lib/audience";
+import { setupView } from "@talos/client/lib/computer";
+import { errorText } from "@talos/client/lib/errors";
+import { machineTitle } from "@talos/client/lib/machines";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/providers/org";
 import { useToast } from "@/ui";

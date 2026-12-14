@@ -9,7 +9,7 @@ import {
   StorageError,
   type StorageHost,
   StorageHostError,
-} from "@dougbot/adapters";
+} from "@talos/adapters";
 import {
   and,
   asc,
@@ -25,7 +25,7 @@ import {
   or,
   schema,
   sql,
-} from "@dougbot/db";
+} from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { openSecret, randomToken, sealSecret, sha256 } from "./crypto";
@@ -285,7 +285,7 @@ function failedAtFirstStep(error: string, code: string): StorageTestResult {
 /** Write, read, list and delete a small probe object. */
 async function probe(store: BlobStore, prefix: string): Promise<StorageTestResult> {
   const key = `${keyPrefix(prefix)}.agentes-probe/${randomToken(9)}`;
-  const body = new TextEncoder().encode(`DougBot storage check ${new Date().toISOString()}`);
+  const body = new TextEncoder().encode(`TALOS storage check ${new Date().toISOString()}`);
   const steps: StorageTestResult["steps"] = [];
   const step = async (name: StorageStep, run: () => Promise<void>) => {
     if (steps.some((s) => !s.ok)) {

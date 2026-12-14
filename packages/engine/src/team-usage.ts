@@ -1,4 +1,4 @@
-import { type Database, rowsOf, schema, sql } from "@dougbot/db";
+import { type Database, rowsOf, schema, sql } from "/db";
 import { seesAgentDetailsSql } from "./audience";
 import { zoneOf } from "./context";
 import { isRightHandId, rightHandReader } from "./right-hand";

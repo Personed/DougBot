@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { DocsPage } from "@/pages/DocsPage";
 
-/** A page of DougBot's docs, public. An address that names no page goes to the list. */
+/** A page of TALOS's docs, public. An address that names no page goes to the list. */
 export const Route = createFileRoute("/docs/$slug")({
   // The docs' text is this page's alone: read as the page opens, so the app doesn't carry it on every start.
   loader: async ({ params }) => {

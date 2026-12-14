@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, Artifact } from "@dougbot/client";
-import { closeAllLiveRooms, LiveRoom, liveSocketUrl, useLiveRoom } from "@dougbot/client/live";
-import type { FakeLiveServer } from "@dougbot/client/live/testing";
-import { addShape, canvasPreview, initLiveDoc, readShapes, type ShapeView } from "@dougbot/live";
-import type { Peer, PeerUser } from "@dougbot/live/awareness";
+import type { ApiClient, Artifact } from "@talos/client";
+import { closeAllLiveRooms, LiveRoom, liveSocketUrl, useLiveRoom } from "@talos/client/live";
+import type { FakeLiveServer } from "@talos/client/live/testing";
+import { addShape, canvasPreview, initLiveDoc, readShapes, type ShapeView } from "@talos/live";
+import type { Peer, PeerUser } from "@talos/live/awareness";
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
 import * as Y from "yjs";
 import { Canvas, CanvasMini } from "@/components/live/canvas";
@@ -432,7 +432,7 @@ describe("the canvas editor", () => {
       { api, org: true },
     );
     expect(document.querySelectorAll(".cnv-mini__frame")).toHaveLength(1);
-    // The note's pink in the theme drawn: DougBot opens dark (doug.css), the original light.
+    // The note's pink in the theme drawn: TALOS opens dark (doug.css), the original light.
     const pink = document.documentElement.dataset.theme === "dark" ? "#4d2633" : "#fbd8e3";
     expect(document.querySelector(`rect[fill="${pink}"]`)).toBeTruthy();
     expect(document.querySelector(".cnv-mini image")?.getAttribute("href")).toBe(

@@ -7,7 +7,7 @@
 #   gh secret set MACOS_SELF_SIGNED_PASSWORD < <out-dir>/signing.password
 set -eu
 OUT=${1:-.}
-NAME="DougBot Signing"
+NAME="TALOS Signing"
 mkdir -p "$OUT"
 umask 077
 openssl rand -hex 24 > "$OUT/signing.password"

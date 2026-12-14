@@ -57,7 +57,7 @@ export function appsUrls(publicUrl: string) {
     register: `${issuer}/api/oauth/register`,
     revoke: `${issuer}/api/oauth/revoke`,
     consentPage: `${issuer}/autorizar`,
-    // DougBot: this server's own docs page (`/docs/<page>` of its app), not the original project's site.
+    // TALOS: this server's own docs page (`/docs/<page>` of its app), not the original project's site.
     docs: `${issuer}/docs/apps-de-ia`,
     /** PNG first: clients that draw icons must support PNG, SVG only should (and directories ask for 512 px). */
     icon: `${issuer}/icon-512.png`,

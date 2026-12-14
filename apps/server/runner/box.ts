@@ -24,7 +24,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import type { Readable } from "node:stream";
-import { appArmorRestricts, type BoxReason, type BoxStatusJson, pastaRefused } from "@dougbot/setup/src/box";
+import { appArmorRestricts, type BoxReason, type BoxStatusJson, pastaRefused } from "@talos/setup/src/box";
 import {
   afterRun,
   BOX_CONTROL_ENV,
@@ -83,7 +83,7 @@ import { execFile, spawn, spawnSync } from "./spawn";
  * The runner's box, run (docs/adr/doug-0108-contained-runner-everywhere.md): `box-plan.ts` says what it is; this
  * gathers what the computer has, checks that a box works here and that the server is reachable from it, runs the
  * runner inside it and keeps watch. Anything that stops the box from coming up leaves the runner running as it was
- * before the box, with the CLIs' own sandboxes: `DOUGBOT_RUNNER_CONTAINED` is set only inside a box that is up.
+ * before the box, with the CLIs' own sandboxes: `TALOS_RUNNER_CONTAINED` is set only inside a box that is up.
  */
 
 type Log = (line: string) => void;
@@ -162,7 +162,7 @@ const readText = (file: string) => {
   }
 };
 
-/** Whether the owner turned the box off: `DOUGBOT_RUNNER_BOX=off` for this run, or `box off` for good. */
+/** Whether the owner turned the box off: `TALOS_RUNNER_BOX=off` for this run, or `box off` for good. */
 export function boxSwitch(env: NodeJS.ProcessEnv, home: string): { off: false } | { off: true; why: string } {
   if (env[BOX_ENV]?.trim().toLowerCase() === "off") return { off: true, why: `${BOX_ENV}=off` };
   if (existsSync(boxFile(home, BOX_OFF_FILE))) return { off: true, why: "turned off with `box off`" };
@@ -1196,7 +1196,7 @@ export async function checkBox(ctx: BoxContext, mode: "start" | "look"): Promise
     probe.reason ?? "failed",
     `${probe.why ?? "it failed"}${said}`,
     probe.exit === PROBE_EXITS.server
-      ? "The server is reachable from this computer but not from the box: a server on this computer's own network address, or behind a proxy, can't be reached from it. `dougbot-runner box off` turns the box off."
+      ? "The server is reachable from this computer but not from the box: a server on this computer's own network address, or behind a proxy, can't be reached from it. `talos-runner box off` turns the box off."
       : undefined,
     probe.names ? { names: probe.names } : {},
   );
@@ -1445,7 +1445,7 @@ export async function boxReport(ctx: BoxContext): Promise<BoxReport> {
   }
   if (runnerContained(env)) return { on: true, lines: ["Box: this runner runs inside one."] };
   const off = boxSwitch(env, ctx.home);
-  if (off.off) return not("off", off.why, [`Box: off (${off.why}). \`dougbot-runner box on\` turns it back on.`]);
+  if (off.off) return not("off", off.why, [`Box: off (${off.why}). \`talos-runner box on\` turns it back on.`]);
   if (ctx.selinux ?? selinuxEnforcing()) {
     const why = "SELinux is enforcing here, and under it the runner in the box stops as soon as it starts";
     return not("selinux", why, [`Box: not used (${why}). The CLIs keep their own sandboxes.`]);
@@ -1502,5 +1502,5 @@ export function boxLine(
   if (refused()) {
     return "Box: not used: AppArmor lets only the programs a profile names make a user namespace here, and none is pasta's. Run the computers' installer as root with `--requirements box`, then restart the runner.";
   }
-  return "Box: this computer has what the runner's box needs (bubblewrap, passt, nftables). The runner checks it at every start and runs in it when it works: `dougbot-runner box status` says whether it does now, `dougbot-runner box off` turns it off.";
+  return "Box: this computer has what the runner's box needs (bubblewrap, passt, nftables). The runner checks it at every start and runs in it when it works: `talos-runner box status` says whether it does now, `talos-runner box off` turns it off.";
 }

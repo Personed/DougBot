@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { CLI_MCP_PROTOCOL, type CliMcpSnapshot, type MachineRequest } from "@dougbot/adapters";
-import { eq, schema } from "@dougbot/db";
+import { CLI_MCP_PROTOCOL, type CliMcpSnapshot, type MachineRequest } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   addMachineMcp,
   cliMcpEngineOfBrain,

@@ -1,4 +1,4 @@
-import { and, type Database, eq, schema } from "@dougbot/db";
+import { and, type Database, eq, schema } from "@talos/db";
 import { requirePermission } from "./organizations";
 
 const { organizationMembers } = schema;
@@ -61,6 +61,7 @@ export const ISSUE_LIST_COLUMNS = Object.keys(ISSUE_COLUMN_WIDTHS) as IssueListC
 
 /** A type, not an interface: the row's jsonb column takes it as a plain record. */
 export type IssuesView = {
+  layoutExplicit?: boolean;
   layout: IssuesLayout;
   group: IssuesGroup;
   sort: IssuesSort;
@@ -84,6 +85,7 @@ export type IssuesView = {
 /** What someone who never changed the screen sees: today's board by stage, every field, no filter. */
 export const ISSUES_VIEW_DEFAULT: IssuesView = {
   layout: "board",
+  layoutExplicit: false,
   group: "stage",
   sort: "manual",
   fields: { project: true, assignee: true, priority: true, due: true, criteria: true, pullRequest: true, label: true },
@@ -132,6 +134,10 @@ export function issuesViewOf(raw: unknown): IssuesView {
   const collapsed = Array.isArray(v.collapsed) ? v.collapsed : [];
   return {
     layout: pick(ISSUES_LAYOUTS, v.layout, ISSUES_VIEW_DEFAULT.layout),
+    layoutExplicit:
+      typeof v.layoutExplicit === "boolean"
+        ? v.layoutExplicit
+        : ISSUES_LAYOUTS.includes(v.layout as IssuesView["layout"]),
     group: pick(ISSUES_GROUPS, v.group, ISSUES_VIEW_DEFAULT.group),
     sort: pick(ISSUES_SORTS, v.sort, ISSUES_VIEW_DEFAULT.sort),
     fields: Object.fromEntries(

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -60,11 +60,11 @@ describe("Portal where the workspace has no approval portal (ADR 9001 §18)", ()
   });
 
   test("the home's widgets leave Alterações out, Decisões has no clients' changes", async () => {
-    await go("home", false);
+    await go("dashboards/home", false);
     expect(widgets()).toEqual(["decisions", "working", "agenda", "tasks"]);
     cleanup();
     await go("waiting", false);
-    expect(screen().queryByRole("region", { name: "Pedidos de alteração dos clientes" })).toBeNull();
+    expect(screen().queryByRole("region", { name: "Gestão · Pedidos de alteração dos clientes" })).toBeNull();
   });
 });
 
@@ -74,10 +74,10 @@ describe("Portal where the workspace has it", () => {
     expect(screen().queryByText("Em breve")).toBeNull();
     expect(portalPlace()).not.toBeNull();
     cleanup();
-    await go("home", true);
+    await go("dashboards/home", true);
     expect(widgets()).toEqual(["decisions", "changes", "working", "agenda"]);
     cleanup();
     await go("waiting", true);
-    expect(screen().getByRole("region", { name: "Pedidos de alteração dos clientes" })).toBeTruthy();
+    expect(screen().getByRole("region", { name: "Gestão · Pedidos de alteração dos clientes" })).toBeTruthy();
   });
 });

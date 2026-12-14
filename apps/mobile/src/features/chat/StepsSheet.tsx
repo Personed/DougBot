@@ -1,6 +1,6 @@
-import type { LiveRun } from "@dougbot/client";
-import { simpleScreens } from "@dougbot/client/lib/simple-mode";
-import { toolPhrase } from "@dougbot/client/lib/work";
+import type { LiveRun } from "@talos/client";
+import { simpleScreens } from "@talos/client/lib/simple-mode";
+import { toolPhrase } from "@talos/client/lib/work";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text as RNText, StyleSheet, View } from "react-native";
@@ -17,7 +17,7 @@ import { type PlanStep, planTimeline, stepsTimeline, type TimelineStep } from ".
 import { TurnTools } from "./ToolCalls";
 import { turnItems } from "./turn";
 
-type Tab = "now" | "screen" | "files";
+type Tab = "now" | "files";
 
 /**
  * A working agent's steps, opened from the working line's "ver" (rule 12 of the redesign, the `passos` mockup): what
@@ -99,7 +99,6 @@ export function StepsSheet({
           onChange={(v) => setTab(v as Tab)}
           items={[
             { key: "now", label: t("mobile.vidro.chat.tabNow") },
-            { key: "screen", label: t("mobile.vidro.chat.tabScreen") },
             { key: "files", label: t("mobile.vidro.chat.tabFiles") },
           ]}
         />
@@ -113,18 +112,6 @@ export function StepsSheet({
             agentName={agentName}
             color={agentLook(dir.agentById.get(agentId)).color}
           />
-        ) : tab === "screen" ? (
-          <GlassCard radius={20} style={styles.panel}>
-            <RNText style={[styles.panelWords, { color: ink.ink2 }]}>
-              {t("mobile.vidro.chat.screenText", { name: agentName })}
-            </RNText>
-            <Button
-              variant="secondary"
-              size="sm"
-              label={t("mobile.vidro.chat.screenOpen")}
-              onPress={() => close(() => router.push(`/computer/${agentId}`))}
-            />
-          </GlassCard>
         ) : (
           <GlassCard radius={20} style={styles.panel}>
             <RNText style={[styles.panelWords, { color: ink.ink2 }]}>{t("mobile.vidro.chat.filesText")}</RNText>
@@ -160,7 +147,7 @@ const Timeline = memo(function Timeline({ steps }: { steps: TimelineStep[] }) {
   const { scheme } = useTheme();
   const ink = glassInk(scheme);
   const dark = scheme === "dark";
-  const lime = dark ? "#9CFA05" : "#7FD800";
+  const lime = dark ? "#D97706" : "#d8a100";
   return (
     <View style={styles.timeline}>
       {steps.map((s, i) => (
@@ -174,8 +161,8 @@ const Timeline = memo(function Timeline({ steps }: { steps: TimelineStep[] }) {
                 styles.dot,
                 s.state === "done"
                   ? {
-                      backgroundColor: dark ? "#1B2A08" : "#ECFCD0",
-                      borderColor: dark ? "rgba(156, 250, 5, 0.4)" : "transparent",
+                      backgroundColor: dark ? "#2a2208" : "#ECFCD0",
+                      borderColor: dark ? "rgba(217, 119, 6, 0.4)" : "transparent",
                     }
                   : s.state === "now"
                     ? { backgroundColor: dark ? "#111111" : "#FFFFFF", borderColor: lime, borderWidth: 1.5 }
@@ -183,7 +170,7 @@ const Timeline = memo(function Timeline({ steps }: { steps: TimelineStep[] }) {
               ]}
             >
               {s.state === "done" ? (
-                <RNText style={[styles.check, { color: dark ? "#9CFA05" : "#336B00" }]}>✓</RNText>
+                <RNText style={[styles.check, { color: dark ? "#D97706" : "#92400e" }]}>✓</RNText>
               ) : s.state === "now" ? (
                 <View style={[styles.nowDot, { backgroundColor: lime }]} />
               ) : null}

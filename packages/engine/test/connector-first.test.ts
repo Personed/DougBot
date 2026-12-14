@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "@dougbot/db";
+import { eq, schema } from "@talos/db";
 import {
   type ConnectorDeps,
   createApiKeyConnection,
@@ -198,7 +198,7 @@ test("a customer's site on a service's domain isn't the service", async () => {
 
 test("a service this server can't connect goes as today", async () => {
   const ctx = await world();
-  // Its vendor hasn't approved DougBot yet (`soon`): a key is the way in.
+  // Its vendor hasn't approved TALOS yet (`soon`): a key is the way in.
   expect(await ask(ctx, { ...KEY, name: "ASANA_TOKEN", purpose: "Read the tasks" })).toBe(CARD);
 });
 
@@ -277,6 +277,7 @@ test("a service's sites and other names find its connector", () => {
   expect(connectorsForUrl("https://docs.google.com/spreadsheets/d/1")).toEqual(["google-sheets", "google-workspace"]);
   expect(connectorsForUrl("https://docs.google.com/document/d/1")).toEqual(["google-docs", "google-workspace"]);
   expect(connectorsForUrl("https://acme.atlassian.net/jira")).toEqual(["atlassian"]);
+  expect(connectorsForUrl("https://app.devin.ai/sessions/example")).toEqual(["devin"]);
   expect(connectorsForUrl("https://mail.google.com/mail/u/0/?view=cm")).toEqual(["gmail", "google-workspace"]);
   expect(connectorsForUrl("https://outlook.office.com/mail")).toEqual(["outlook"]);
   expect(connectorsForUrl("https://acme.github.io/")).toEqual([]);

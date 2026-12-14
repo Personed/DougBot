@@ -4,11 +4,11 @@ Status: accepted, 2026-11-29. This instance's own.
 
 ## Context
 
-In a hybrid DougBot topology — a VPS hosting the server and workspace agents alongside a user's personal Mac running the DougBot Desktop app — the VPS could already tunnel commands and file operations to a connected Mac through the runner's outbound WebSocket (`connected` machine). However, seven concrete architectural gaps prevented seamless, secure direct use of a user's Mac from VPS-hosted agents:
+In a hybrid TALOS topology — a VPS hosting the server and workspace agents alongside a user's personal Mac running the TALOS Desktop app — the VPS could already tunnel commands and file operations to a connected Mac through the runner's outbound WebSocket (`connected` machine). However, seven concrete architectural gaps prevented seamless, secure direct use of a user's Mac from VPS-hosted agents:
 
 1. **Right Hand (`@doug`) was locked out of personal connected Macs**: `seatOn` in `packages/engine/src/right-hand-seats.ts` refused any machine other than the workspace's own Linux host (`not_home`). As a result, a user's personal assistant running on the VPS could not act on their own connected Mac even when `mayUseDevice` explicitly allowed it.
 2. **Incomplete `computer` parameter parity**: `run_code`, `read_file`, `write_file`, and `list_files` supported `computer`, but `request_folder_access`, `export_file`, `run_skill_script`, and the `browser_*` tools remained bound exclusively to the agent's own host machine.
-3. **No background persistence or AC-only energy controls on macOS**: Closing the DougBot Desktop app stopped the paired runner child processes, cutting the VPS off from the Mac; meanwhile, there was no opt-in way to prevent idle sleep while plugged into AC power.
+3. **No background persistence or AC-only energy controls on macOS**: Closing the TALOS Desktop app stopped the paired runner child processes, cutting the VPS off from the Mac; meanwhile, there was no opt-in way to prevent idle sleep while plugged into AC power.
 4. **Incomplete macOS TCC permission visibility and entitlements**: The Desktop app surfaced Screen Recording and Full Disk Access, but neither requested nor guided users through Accessibility (`AXIsProcessTrusted` / `Privacy_Accessibility`) or Automation / AppleEvents (`NSAppleEventsUsageDescription`, `com.apple.security.automation.apple-events`, `Privacy_Automation`), which native macOS automation and Computer Use require.
 5. **No first-class native macOS automation layer**: Automating macOS apps, Shortcuts, AppleScript, or the clipboard required raw shell commands (`run_code`), bypassing typed per-app approvals, argument validation, and `untrustedBlock` wrapping.
 6. **No native macOS Computer Use surface**: `desktop_do`, `desktop_read`, and `desktop_screenshot` only worked on Linux Xvnc/XFCE isolated agent desktops (`ADR 0062`), leaving `ADR 0031 §7` (native macOS `ScreenSurface` over Accessibility + CoreGraphics + `screencapture` without Xvnc/XFCE) unimplemented.
@@ -74,4 +74,4 @@ In a hybrid DougBot topology — a VPS hosting the server and workspace agents a
 ## Not Yet
 
 - Live video streaming (`stream.open`) of a personal Mac screen back to the web UI (intentionally excluded for privacy; Notch indicator + physical interruption + Stop button cover local supervision).
-- Fine-grained per-Shortcut allowlists beyond macOS's own Shortcuts TCC gate and DougBot's device access rules.
+- Fine-grained per-Shortcut allowlists beyond macOS's own Shortcuts TCC gate and TALOS's device access rules.

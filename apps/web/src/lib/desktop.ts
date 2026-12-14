@@ -1,10 +1,10 @@
-import type { AppNotification } from "@dougbot/client";
-import { deviceNoticeOf } from "@dougbot/client/lib/devices";
-import { firstName } from "@dougbot/client/lib/format";
-import { noticeLine } from "@dougbot/client/lib/island";
-import { mediaWord } from "@dougbot/client/lib/media";
-import { openTarget, targetPath } from "@dougbot/client/lib/notifications";
-import { clipWhole } from "@dougbot/ui/clip";
+import type { AppNotification } from "@talos/client";
+import { deviceNoticeOf } from "@talos/client/lib/devices";
+import { firstName } from "@talos/client/lib/format";
+import { noticeLine } from "@talos/client/lib/island";
+import { mediaWord } from "@talos/client/lib/media";
+import { openTarget, targetPath } from "@talos/client/lib/notifications";
+import { clipWhole } from "@talos/ui/clip";
 import { useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useEffect, useRef } from "react";

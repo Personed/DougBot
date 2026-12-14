@@ -10,9 +10,9 @@ import {
   useDesktopStatus,
   useMachines,
   useWorkingRuns,
-} from "@dougbot/client";
-import type { AgentComputerFacts } from "@dougbot/client/lib/agent-computer";
-import { computerEdition, setupView } from "@dougbot/client/lib/computer";
+} from "@talos/client";
+import type { AgentComputerFacts } from "@talos/client/lib/agent-computer";
+import { computerEdition, setupView } from "@talos/client/lib/computer";
 import { useQuery } from "@tanstack/react-query";
 import { useOrg } from "@/providers/org";
 import { browserGranted } from "../browser/logic";

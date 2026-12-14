@@ -184,12 +184,12 @@ export function tabTriggerAccessibilityLabel(fullLabel: string, barLabel: string
 }
 
 /** The selected tab in the brand's lime, readable on each theme's bar. */
-export const TAB_LIME = { dark: "#C5FF52", light: "#3F8500" } as const;
+export const TAB_LIME = { dark: "#F59E0B", light: "#92400e" } as const;
 
 /** The active tab's soft lime pill highlight, shared between the native and web bars. */
 export const TAB_INDICATOR = {
-  dark: "rgba(197, 255, 82, 0.16)",
-  light: "rgba(63, 133, 0, 0.12)",
+  dark: "rgba(245, 158, 11, 0.16)",
+  light: "rgba(217, 119, 6, 0.12)",
 } as const;
 
 /** Floating bottom tab bar metrics on web, matching iOS 26's floating pill proportions. */

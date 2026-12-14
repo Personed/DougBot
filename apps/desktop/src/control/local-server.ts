@@ -1,10 +1,10 @@
 /**
- * The server here ("Run DougBot on this computer") as the windows see it: `local-server.ts` keeps it and
+ * The server here ("Run TALOS on this computer") as the windows see it: `local-server.ts` keeps it and
  * says how it is; this decides what each window shows (the first run's steps and screens, the popover's
  * banners, the cover's line, Preferences' words). Pure, so it is tested without the app.
  */
 
-import { CLOUD_SERVER } from "@dougbot/client/lib/server";
+import { CLOUD_SERVER } from "@talos/client/lib/server";
 import type { Platform } from "./platform";
 
 /** `restarting`: it stopped by itself and starts again in a moment (nobody has to start it). */
@@ -54,11 +54,11 @@ export interface LocalServerStatus {
   /** Where an erase moved its folder, until a new setup makes one again. */
   erased: string | null;
   /**
-   * Another build (agentes.chat, a fork) migrated the folder's database, so DougBot can't open it: the welcome window
-   * asks whether DougBot starts with a new database or the other app keeps this one.
+   * Another build (agentes.chat, a fork) migrated the folder's database, so TALOS can't open it: the welcome window
+   * asks whether TALOS starts with a new database or the other app keeps this one.
    */
   otherBuild: boolean;
-  /** Where "Start DougBot with a new database" kept the other build's database. */
+  /** Where "Start TALOS with a new database" kept the other build's database. */
   keptDb: string | null;
 }
 
@@ -231,9 +231,9 @@ export const FAIL_TEXT: Record<SetupStep, string> = {
   reach: "desktop.common.error",
 };
 
-/** What "Run DougBot on this computer" shows. */
+/** What "Run TALOS on this computer" shows. */
 export type HereView =
-  /** Another build migrated the folder's database: a new one for DougBot, or the other app keeps it. */
+  /** Another build migrated the folder's database: a new one for TALOS, or the other app keeps it. */
   | { kind: "otherBuild" }
   /** The form; `ask`: the owner's name and email (no owner yet). */
   | { kind: "form"; ask: boolean }
@@ -251,7 +251,7 @@ export type HereView =
 export const ownerless = (status: LocalServerStatus) => status.installed === "app" && status.run && !status.owner;
 
 /**
- * `answering`: a DougBot server that answered on this computer's loopback (Connect's discovery), when the
+ * `answering`: a TALOS server that answered on this computer's loopback (Connect's discovery), when the
  * app doesn't run one itself.
  */
 export function hereView(status: LocalServerStatus, answering: string | null): HereView {

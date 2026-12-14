@@ -10,23 +10,9 @@ import {
   OPENCODE_ACP_PROTOCOL,
   OPENCODE_PROTOCOL,
   type PlanUsage,
-} from "@dougbot/adapters";
-import {
-  type AccountRunOrigin,
-  type AgentBrainChain,
-  and,
-  desc,
-  type Executor,
-  eq,
-  isNotNull,
-  type MachineAccountPolicy,
-  ne,
-  or,
-  rowsOf,
-  schema,
-  sql,
-} from "@dougbot/db";
-import { AUTO_MODEL, isAutoModel, isCustomModel } from "@dougbot/providers";
+} from "@talos/adapters";
+import { and, desc, type Executor, eq, isNotNull, ne, or, rowsOf, schema, sql } from "@talos/db";
+import { AUTO_MODEL, isAutoModel } from "@talos/providers";
 import {
   autoPlanModel,
   claudeCodeModel,
@@ -38,17 +24,8 @@ import {
   planOf,
   speedFits,
   standInEfforts,
-} from "@dougbot/providers/plans";
-import { ownPoolModel, PLAN_CRITICAL, planFull, planState, usageForModel } from "@dougbot/ui/plan-state";
-import {
-  accountRoleOf,
-  type PolicyViolationKind,
-  policyViolation,
-  readAccountPolicy,
-  readAgentBrainChain,
-  usedPercentOf,
-  windowResetsAtOf,
-} from "../account-policy";
+} from "@talos/providers/plans";
+import { PLAN_CRITICAL, planFull, planState } from "@talos/ui/plan-state";
 import type { Agent } from "../agents";
 import { bindSession, boundSession } from "../cli-session/bindings";
 import { pieceOf } from "../cli-session/pieces";

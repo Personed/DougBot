@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -63,7 +63,7 @@ describe("a new webhook secret", () => {
     await click(section().getByRole("button", { name: "Conectar um app" }));
     await act(async () => fireEvent.change(dialog().getByLabelText("Nome"), { target: { value: "Bot de suporte" } }));
     await act(async () =>
-      fireEvent.change(dialog().getByPlaceholderText("https://relay.example.com/dougbot"), {
+      fireEvent.change(dialog().getByPlaceholderText("https://relay.example.com/talos"), {
         target: { value: "https://relay.example.com/hook" },
       }),
     );

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { OPENCODE_PROTOCOL } from "@dougbot/adapters";
-import { and, eq, schema } from "@dougbot/db";
+import { OPENCODE_PROTOCOL } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   applyLabPath,
   type Brain,

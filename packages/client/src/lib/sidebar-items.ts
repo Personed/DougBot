@@ -24,7 +24,7 @@ export const SIDEBAR_DEFAULTS: Record<SidebarItem, SidebarPlace> = {
   waiting: "auto",
   // Listed only where the server has an approval portal (ADR 9001): the apps leave it out elsewhere.
   portal: "always",
-  // Listed only where the server generates media (ADR doug-0011). DougBot keeps the list to the five the team opens
+  // Listed only where the server generates media (ADR doug-0011). TALOS keeps the list to the five the team opens
   // all day (Início, Portal, Revisão, Tarefas, Configurações): Mídia, Threads and Drive start in the tools' grid.
   media: "more",
   approvals: "auto",
@@ -37,7 +37,7 @@ export const SIDEBAR_DEFAULTS: Record<SidebarItem, SidebarPlace> = {
   drive: "more",
   routines: "more",
   calendar: "more",
-  // DougBot: in More; the agents' list already ends with "Mais N agentes na Equipe".
+  // TALOS: in More; the agents' list already ends with "Mais N agentes na Equipe".
   team: "more",
   dashboards: "more",
   taskManager: "more",

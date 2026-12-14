@@ -45,7 +45,8 @@
   overflow-wrap: anywhere;
 }
 
-.lab-home__subtitle {
+.lab-home__subtitle,
+.lab-home__status {
   margin: 4px 0 0;
   color: var(--muted);
   font-size: 14px;

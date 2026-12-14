@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { OsPermission, PermissionNeed } from "@dougbot/adapters/machine-protocol";
+import type { OsPermission, PermissionNeed } from "@talos/adapters/machine-protocol";
 import {
   fullDiskAccess,
   PermissionNeeds,

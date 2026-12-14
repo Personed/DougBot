@@ -3,7 +3,7 @@ import { LOCAL_APP_CHANNELS } from "../shared/local-apps";
 
 /**
  * Sandboxed preload for standalone Mini-App windows (adapted from OpenMausBot, Apache-2.0).
- * Exposes ONLY frozen `window.__dougbotLocalApp`, requiring nothing outside `electron`.
+ * Exposes ONLY frozen `window.__talosLocalApp`, requiring nothing outside `electron`.
  */
 
 type Answer = { ok: true; value: unknown } | { ok: false; error: string };
@@ -32,7 +32,7 @@ const api = Object.freeze({
   listInstalled: (input: { orgId: string }) => call(LOCAL_APP_CHANNELS.listInstalled, { orgId: input?.orgId }),
 });
 
-contextBridge.exposeInMainWorld("__dougbotLocalApp", api);
+contextBridge.exposeInMainWorld("__talosLocalApp", api);
 
 try {
   contextBridge.executeInMainWorld({
@@ -40,7 +40,7 @@ try {
       const value = (window as unknown as Record<string, unknown>)[name];
       if (value && typeof value === "object") Object.freeze(value);
     },
-    args: ["__dougbotLocalApp"],
+    args: ["__talosLocalApp"],
   });
 } catch {
   // Already read-only across contextIsolation boundary.

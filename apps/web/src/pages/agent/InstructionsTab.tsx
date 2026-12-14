@@ -1,8 +1,8 @@
-import { useAgentGroups, useCommonInstructions, useProposals } from "@dougbot/client";
-import { groupOf } from "@dougbot/client/lib/agent-groups";
-import { FIELD_LIMITS } from "@dougbot/client/lib/field-limits";
-import { modeKey } from "@dougbot/client/lib/workspace-mode";
-import { Button, Card, diffLines, Icon, InfoHint, Switch, Textarea } from "@dougbot/ui";
+import { useAgentGroups, useCommonInstructions, useProposals } from "@talos/client";
+import { groupOf } from "@talos/client/lib/agent-groups";
+import { FIELD_LIMITS } from "@talos/client/lib/field-limits";
+import { modeKey } from "@talos/client/lib/workspace-mode";
+import { Button, Card, diffLines, Icon, InfoHint, Switch, Textarea } from "@talos/ui";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { InstructionTips } from "@/components/AgentFields";

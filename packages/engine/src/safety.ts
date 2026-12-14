@@ -1,4 +1,4 @@
-import { and, type Database, desc, eq, schema } from "@dougbot/db";
+import { and, type Database, desc, eq, schema } from "@talos/db";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import { requireChannelAccess } from "./channels";

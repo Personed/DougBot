@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { SheetData, WorkbookData } from "@dougbot/live";
+import type { SheetData, WorkbookData } from "@talos/live";
 import { readWorkbook, readXlsx, writeXlsx } from "../src/office";
 import { shiftA1, stripFunctionPrefixes } from "../src/office/formulas";
 import { readZip, zip } from "../src/zip";

@@ -1,6 +1,6 @@
 import "@/lib/crypto-global";
-import { mayAsk } from "@dougbot/client/lib/audience";
-import { rightHandOf } from "@dougbot/client/lib/right-hand";
+import { mayAsk } from "@talos/client/lib/audience";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import { createApi } from "@/lib/api";
 import { readCookie } from "@/lib/auth";
 import { chooseOrg, openOrgs } from "@/lib/org-choice";

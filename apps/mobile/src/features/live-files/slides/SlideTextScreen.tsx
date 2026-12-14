@@ -1,9 +1,9 @@
-import { useArtifact } from "@dougbot/client";
-import type { LiveRoom } from "@dougbot/client/live";
-import { LOCAL } from "@dougbot/live";
-import { readShapeById, shapeTextFragment, updateShape } from "@dougbot/live/canvas";
-import { editParagraphTexts, type RichDoc } from "@dougbot/live/rich";
-import { deckTheme, elementTextFragment, readSlide, updateElement } from "@dougbot/live/slides";
+import { useArtifact } from "@talos/client";
+import type { LiveRoom } from "@talos/client/live";
+import { LOCAL } from "@talos/live";
+import { readShapeById, shapeTextFragment, updateShape } from "@talos/live/canvas";
+import { editParagraphTexts, type RichDoc } from "@talos/live/rich";
+import { deckTheme, elementTextFragment, readSlide, updateElement } from "@talos/live/slides";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";

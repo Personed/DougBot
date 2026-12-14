@@ -4,8 +4,8 @@ import {
   useVideoReview,
   type VideoReviewNote,
   type VideoReviewSummary,
-} from "@dougbot/client";
-import { errorText } from "@dougbot/client/lib/errors";
+} from "@talos/client";
+import { errorText } from "@talos/client/lib/errors";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { memo, useEffect, useState } from "react";
@@ -138,7 +138,7 @@ export const FeaturedReview = memo(function FeaturedReview({
             style={[styles.track, { backgroundColor: dark ? "rgba(255, 255, 255, 0.1)" : "rgba(13, 14, 12, 0.1)" }]}
           />
           <LinearGradient
-            colors={["#E2FF8F", "#9CFA05"]}
+            colors={["#FBBF24", "#D97706"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={[styles.progress, { width: `${Math.round(lastHandled(pins) * 100)}%` }]}
@@ -146,7 +146,7 @@ export const FeaturedReview = memo(function FeaturedReview({
           {pins.map((p, i) => (
             <View key={p.id} style={[styles.pin, { left: `${Math.round(p.at * 100)}%` }]}>
               <LinearGradient
-                colors={["#F4F6F8", "#8D949C"]}
+                colors={["#FAFAFA", "#71717A"]}
                 start={{ x: 0.1, y: 0 }}
                 end={{ x: 0.9, y: 1 }}
                 style={StyleSheet.absoluteFill}
@@ -223,7 +223,7 @@ function NoteRow({
   return (
     <View style={[styles.note, first ? null : { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: ink.hair }]}>
       <View style={[styles.tc, dark ? styles.tcDark : styles.tcLight]}>
-        <RNText style={[styles.tcWord, { color: dark ? "#C5FF52" : "#1F4A00" }]}>
+        <RNText style={[styles.tcWord, { color: dark ? "#F59E0B" : "#92400e" }]}>
           {note.atMs === null ? whole : noteTime(note.atMs)}
         </RNText>
       </View>
@@ -273,8 +273,8 @@ const styles = StyleSheet.create({
   none: { paddingVertical: 12 },
   note: { flexDirection: "row", gap: 10, paddingVertical: 10 },
   tc: { borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2, alignSelf: "flex-start" },
-  tcDark: { backgroundColor: "rgba(156, 250, 5, 0.1)" },
-  tcLight: { backgroundColor: "rgba(156, 250, 5, 0.45)", borderWidth: 1, borderColor: "#FFFFFF" },
+  tcDark: { backgroundColor: "rgba(217, 119, 6, 0.1)" },
+  tcLight: { backgroundColor: "rgba(217, 119, 6, 0.45)", borderWidth: 1, borderColor: "#FFFFFF" },
   tcWord: { fontFamily: DB_FONTES.titulo800, fontSize: 12 },
   noteWords: { flex: 1, minWidth: 0, gap: 2 },
   noteBody: { fontFamily: DB_FONTES.texto400, fontSize: 14.5, lineHeight: 20 },

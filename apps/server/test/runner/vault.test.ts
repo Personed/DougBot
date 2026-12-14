@@ -11,7 +11,7 @@ import {
   VAULT_PASSWORD_PROTOCOL,
   VAULT_PROTOCOL,
   VAULT_TYPE_REFUSALS,
-} from "@dougbot/adapters/machine-protocol";
+} from "@talos/adapters/machine-protocol";
 import {
   generateSecretKeyPair,
   madePasswordAad,
@@ -20,7 +20,7 @@ import {
   sealSecret,
   secretAad,
   vaultAad,
-} from "@dougbot/adapters/secret-box";
+} from "@talos/adapters/secret-box";
 import { describeRequest, handleRequest, NEW_WORK_OPS, OP_ROUTES, type RequestScope } from "../../runner/handlers";
 import { agentSecrets, dropStoredSiteSecrets, handleSecret, secretValue } from "../../runner/secrets";
 import {

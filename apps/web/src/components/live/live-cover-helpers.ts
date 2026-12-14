@@ -1,4 +1,4 @@
-import { booleanFromText, booleanText, errorFromText, errorText, type SheetLocale } from "@dougbot/live/spreadsheet";
+import { booleanFromText, booleanText, errorFromText, errorText, type SheetLocale } from "@talos/live/spreadsheet";
 
 /** A number as English writes it ("1,234.5", "-12%", "R$ 1,234.00", "(7.25)"): its digits, signs and symbols. */
 const EN_NUMBER = /^([^\d\s.,+\-−(]{0,4}\s?)?([(+\-−]?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?([)%]?)(\s?[^\d\s.,]{0,4})?$/;

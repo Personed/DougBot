@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { and, eq, schema } from "@dougbot/db";
-import { copiesHouseMaterial, dougAgent, dougSkills, houseInstructions } from "@dougbot/engine";
+import { and, eq, schema } from "@talos/db";
+import { copiesHouseMaterial, dougAgent, dougSkills, houseInstructions } from "@talos/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /*

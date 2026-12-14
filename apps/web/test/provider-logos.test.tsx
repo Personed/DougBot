@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@dougbot/ui/testing/dom";
+import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
@@ -14,7 +14,7 @@ afterEach(() => cleanup());
 const open = async (path: string, state = seedState()) => {
   await renderApp(`/org/${ORG_ID}/${path}`, { api: createFakeApi(state) });
   await settle(8);
-  // DougBot opens an agent's DM with its side panel beside it, whose Como pensa says how it thinks: the header's own
+  // TALOS opens an agent's DM with its side panel beside it, whose Como pensa says how it thinks: the header's own
   // line is there once the panel is closed.
   const toggle = document.querySelector(".dm-side-toggle");
   if (toggle?.getAttribute("aria-pressed") === "true") {
@@ -69,10 +69,18 @@ describe("provider marks where a provider is named", () => {
       "MiniMax",
       "Command Code",
       "OpenDesign",
+      "NVIDIA NIM",
+      "SubQ",
+      "ChatGPT",
+      "GitHub Models",
       // A workspace's own endpoint (ADR 0146), its line under its name.
       expect.stringContaining("Outro provedor"),
     ]);
     expect(marks(screen().getByRole("option", { name: "OpenDesign" }))).toEqual(["opendesign"]);
+    expect(marks(screen().getByRole("option", { name: "NVIDIA NIM" }))).toEqual(["nvidia"]);
+    expect(marks(screen().getByRole("option", { name: "SubQ" }))).toEqual(["subq"]);
+    expect(marks(screen().getByRole("option", { name: "ChatGPT" }))).toEqual(["chatgpt"]);
+    expect(marks(screen().getByRole("option", { name: "GitHub Models" }))).toEqual(["github"]);
     const gemini = screen().getByRole("option", { name: "Gemini" });
     expect(marks(gemini)).toEqual(["gemini"]);
     expect(gemini.querySelector(".ac-brand img")?.getAttribute("src")).toBe("/brands/gemini.png");
