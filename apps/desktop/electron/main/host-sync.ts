@@ -1,7 +1,7 @@
 /**
  * This computer as the server here's own computer for agents, with no code: the server knows `HOST_COMPUTER_TOKEN`
  * (`local-server.ts` wrote it), and `agentes-runner host --once` trades it for one connection per organization the
- * server serves here, written as homes in `~/.dougbot-runner/orgs/<orgId>` (`managedBy: "host"`, pointing at the
+ * server serves here, written as homes in `~/.agentes-runner/orgs/<orgId>` (`managedBy: "host"`, pointing at the
  * loopback address) without starting anything. The app then runs each home's runner itself, as it runs every home
  * (`Runners.rescan`). It syncs when the server answers, every minute, at once when the site reports a new
  * organization, and with `--rotate` for a home whose token the server refused. A new home gets the app's first

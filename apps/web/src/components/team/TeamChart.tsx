@@ -20,9 +20,10 @@ import {
   reportsTo,
   sectorLineChanges,
   sectorSupervisor,
+  stepChartZoom,
 } from "@talos/client/lib/team-views";
 import { isPersonal } from "@talos/client/lib/workspace-mode";
-import { CountChip, RoleMark, Segmented } from "@talos/ui";
+import { Button, CountChip, Icon, RoleMark, Segmented } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type DragEvent, Fragment, type HTMLAttributes, useState } from "react";
 import { useTranslation } from "react-i18next";

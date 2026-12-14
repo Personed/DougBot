@@ -1,4 +1,4 @@
-/* DougBot Floating Screen Pointer & Inline Mini-Chat — Premium Glass UI */
+/* TALOS Floating Screen Pointer & Inline Mini-Chat — Premium Glass UI */
 
 html:has(body[data-window="pointer"]),
 html[data-theme]:has(body[data-window="pointer"]),
@@ -650,7 +650,6 @@ body[data-window="pointer"] {
   height: 6px;
   border-radius: 999px;
   background: var(--pt-accent-bright);
-  animation: pt-wave 1.1s ease-in-out infinite;
 }
 
 .pt-dots span:nth-child(2) {
@@ -894,7 +893,6 @@ body[data-window="pointer"] {
 .pt-mic-btn--rec {
   background: rgba(22, 163, 74, 0.16);
   color: var(--pt-accent);
-  animation: pt-pulse 1.2s ease-in-out infinite;
 }
 
 .pt-mic-btn--rec:hover {
@@ -1018,4 +1016,13 @@ body[data-window="pointer"] {
   background: rgba(22, 163, 74, 0.14);
   border-color: rgba(22, 163, 74, 0.32);
   color: var(--pt-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pt-dots span {
+    animation: pt-wave 1.1s ease-in-out infinite;
+  }
+
+  .pt-mic-btn--rec {
+    animation: pt-pulse 1.2s ease-in-out infinite;
+  }
 }

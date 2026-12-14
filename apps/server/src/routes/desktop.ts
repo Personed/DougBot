@@ -74,8 +74,9 @@ interface GitHubRelease {
   assets?: GitHubAsset[];
 }
 
-export const dmgName = (version: string) => `TALOS_${version}_universal.dmg`;
-export const updaterName = (version: string) => `TALOS_${version}_universal.app.tar.gz`;
+export type MacArch = "arm64" | "x64" | "universal";
+export const dmgName = (version: string, arch: MacArch = "arm64") => `TALOS_${version}_${arch}.dmg`;
+export const updaterName = (version: string, arch: MacArch = "arm64") => `TALOS_${version}_${arch}.app.tar.gz`;
 
 /**
  * A release file by its TALOS name, or by the name builds had before the rename (`agentes_<version>_…`), so the

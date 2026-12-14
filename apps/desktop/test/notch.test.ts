@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { ControlBrowser, ControlJob, ControlStatus } from "@talos/adapters/runner-control";
 import {
   BROWSER_BUSY_MS,
@@ -292,7 +294,7 @@ describe("obsidian notch readability & animation contracts", () => {
     expect(notchTsx).toContain("if (isUrgentArrival) haptic();");
     expect(notchTsx).toMatch(/`dynamic-island-\$\{targetPresentation\.mode\}`/);
     expect(notchTsx).not.toContain('targetPresentation.mode === "done" || targetPresentation.mode === "paused"');
-    expect(notchTsx).toContain("DOUG");
+    expect(notchTsx).toContain("TALOS");
     expect(notchTsx).toContain("IS WORKING");
     expect(notchTsx).toContain('data-island-spatial-anchor="center"');
     expect(notchTsx).toContain('data-island-spatial-anchor="end"');

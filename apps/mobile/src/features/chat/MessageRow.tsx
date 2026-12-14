@@ -69,7 +69,7 @@ import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from
 import { calmChat, simpleScreens } from "@talos/client/lib/simple-mode";
 import { replyChipsOf } from "@talos/client/lib/team-plan";
 import { usagePauseCardOf, usageWaitOf } from "@talos/client/lib/usage-pause";
-import { appAuthor, appVia } from "@talos/client/lib/via";
+import { appAuthor, appVia, fromWhatsApp } from "@talos/client/lib/via";
 import { listedText, voiceOf } from "@talos/client/lib/voice";
 import { type ReplyStop, showsActivity, splitCanceled } from "@talos/client/lib/work";
 import type { AgentColorName } from "@talos/ui/agent/engine";

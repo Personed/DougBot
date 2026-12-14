@@ -1,3 +1,4 @@
+import { AGENT_MAIL_RELAY_LIMITS } from "@talos/engine";
 import { ARTIFACT_LIMITS } from "@talos/engine/artifacts";
 import { DESIGN_SOURCE_BYTES } from "@talos/engine/design-reviews";
 import { FEEDBACK_INBOX_BYTES } from "@talos/engine/feedback";

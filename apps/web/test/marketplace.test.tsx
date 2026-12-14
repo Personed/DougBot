@@ -3,7 +3,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { Agent, MarketplaceOperationView } from "@talos/client";
+import type { Agent, DougTeamTemplate, DougTemplateMember, MarketplaceOperationView } from "@talos/client";
 import { ApiError } from "@talos/client";
 import { cleanup, fireEvent, within } from "@testing-library/react";
 import { tagsOf } from "@/components/marketplace/PublishMarketplaceDialog";

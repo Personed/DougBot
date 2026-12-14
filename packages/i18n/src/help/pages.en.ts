@@ -622,10 +622,10 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
           {
             list: [
               "**Claude** (claude.ai, Claude Desktop and phone): in **Customize\u00a0›\u00a0Connectors**, click **+ Add**, then **Add custom connector**, name it agentes.chat, paste the address and click **Continue**. Choose **Sign in now**, click **Add** and authorize. On Team and Enterprise plans, the Claude organization's Owner adds the connected app in Organization settings\u00a0›\u00a0Connectors, and each person clicks **Connect** in Customize\u00a0›\u00a0Connectors. Claude's free plan has room for one custom connected app.",
-              '**Claude Desktop without the connector:** in `claude_desktop_config.json`, add `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` under `mcpServers` and reopen the app (needs Node.js). Sign-in opens in the browser.',
+              '**Claude Desktop without the connector:** in `claude_desktop_config.json`, add `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` under `mcpServers` and reopen the app (needs Node.js). Sign-in opens in the browser.',
               "**Gemini** (gemini.google.com): open its developer mode at `gemini.google.com/devmode`, click **+ Create new**, paste the address in **MCP Server URL**, leave the secret empty, accept the warning, click **Connect** and sign in.",
-              "**Gemini CLI:** run `gemini mcp add --transport http doug <address>`, then type `/mcp auth doug` and sign in.",
-              "**Claude Code:** run `claude mcp add --transport http --scope user doug <address>`, then type `/mcp`, pick doug and **Authenticate**. For the current folder only, drop `--scope user`.",
+              "**Gemini CLI:** run `gemini mcp add --transport http agentes <address>`, then type `/mcp auth agentes` and sign in.",
+              "**Claude Code:** run `claude mcp add --transport http --scope user agentes <address>`, then type `/mcp`, pick agentes and **Authenticate**. For the current folder only, drop `--scope user`.",
               "**Cursor:** **Add to Cursor** in **Settings\u00a0›\u00a0AI apps**, or the address in `~/.cursor/mcp.json`. Cursor asks you to sign in the first time you use it.",
               '**VS Code:** **Add to VS Code**, or the address in `.vscode/mcp.json` with `"type": "http"`.',
               "**Other apps:** ChatGPT, Grok, Perplexity, Codex, Zed, JetBrains and more each have their own steps in **Connect an app**, with your address filled in.",

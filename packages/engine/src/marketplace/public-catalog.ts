@@ -1,4 +1,4 @@
-import { and, count, type Database, desc, eq, inArray, schema } from "/db";
+import { and, count, type Database, desc, eq, inArray, schema } from "@talos/db";
 import { openOrg } from "../standing";
 import { catalogForLocale } from "./catalog";
 import { feedItemKey } from "./feed";

@@ -436,14 +436,14 @@ export function createFakeHost(
     listRunners: async (): Promise<RunnerInfo[]> =>
       [...runners.keys()].map((homeId) => ({
         homeId,
-        dir: `/Users/voce/.dougbot-runner/orgs/${homeId}`,
+        dir: `/Users/voce/.agentes-runner/orgs/${homeId}`,
         running: true,
         hello: {
           type: "hello",
           control: 1,
           version: "0.1.0",
           protocol: 10,
-          home: `/Users/voce/.dougbot-runner/orgs/${homeId}`,
+          home: `/Users/voce/.agentes-runner/orgs/${homeId}`,
         },
       })),
     send: async (homeId, line) => {

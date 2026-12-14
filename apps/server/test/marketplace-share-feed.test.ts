@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { eq, schema } from "/db";
-import { createAgent, refreshMarketplaceFeed } from "/engine";
+import { eq, schema } from "@talos/db";
+import { createAgent, refreshMarketplaceFeed } from "@talos/engine";
 import { marketplaceFeedSourceOf } from "../src/marketplace-feed";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 

@@ -1,4 +1,4 @@
-import type { AgentBrain, AgentFallbackMode, AgentFallbackSlot, BrainEffortSetting } from "/client";
+import type { AgentBrain, AgentFallbackMode, AgentFallbackSlot, BrainEffortSetting } from "@talos/client";
 import {
   keys,
   useAgentBrain,
@@ -9,7 +9,7 @@ import {
   useMachines,
   useModels,
   usePlatformKey,
-} from "/client";
+} from "@talos/client";
 import {
   AGENT_FALLBACK_MODES,
   AGENT_FALLBACKS_MAX,
@@ -22,12 +22,12 @@ import {
   moveFallbackSlot,
   removeFallbackSlot,
   slotUsesPaidApi,
-} from "/client/lib/agent-fallback";
-import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "/client/lib/brain-advanced";
-import { errorText } from "/client/lib/errors";
-import { planLabel, planMark, planOfAccount } from "/client/lib/no-ai";
-import { can } from "/client/lib/permissions";
-import { AUTO, apiProviderOf, isAuto, providerLabel } from "/client/lib/providers";
+} from "@talos/client/lib/agent-fallback";
+import { EFFORT_LEVELS, KEY_EFFORT_LEVELS, modelSetsEffort } from "@talos/client/lib/brain-advanced";
+import { errorText } from "@talos/client/lib/errors";
+import { planLabel, planMark, planOfAccount } from "@talos/client/lib/no-ai";
+import { can } from "@talos/client/lib/permissions";
+import { AUTO, apiProviderOf, isAuto, providerLabel } from "@talos/client/lib/providers";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

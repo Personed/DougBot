@@ -1,4 +1,4 @@
-import { type ApiClient, useAgentInboxMessage, useApi } from "/client";
+import { type ApiClient, useAgentInboxMessage, useApi } from "@talos/client";
 import { Directory, File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useState } from "react";

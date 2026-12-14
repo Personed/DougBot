@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { BrowserBatchCommand } from "@talos/adapters";
+import { type BrowserBatchCommand, exeName, findSidecar, type SidecarSources } from "@talos/adapters";
 import type { BrowserLink, BrowserReply } from "@talos/engine/browser/surface";
 import type { PageWork } from "@talos/engine/design-check";
 import type { ScreenImage } from "@talos/engine/screen/observation";

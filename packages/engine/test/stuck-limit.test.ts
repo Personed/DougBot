@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION, type MachineRequest, type PlanUsage } from "/adapters";
-import { and, eq, isNull, schema } from "/db";
+import { MACHINE_PROTOCOL_VERSION, type MachineRequest, type PlanUsage } from "@talos/adapters";
+import { and, eq, isNull, schema } from "@talos/db";
 import {
   accountFailureKey,
   accountLoginStatus,

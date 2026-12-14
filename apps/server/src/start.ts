@@ -41,9 +41,9 @@ import {
   type KeyWrapper,
   MAIL_PRESETS,
   type MailAdapters,
+  type WalletRelayClient,
   type WebPushSender,
 } from "@talos/adapters";
-import { type Config, ConfigError, composioAuthConfigs, loadConfig, redactConfig } from "@talos/config";
 import {
   agentMailModeOf,
   agentMailRelayServing,
@@ -52,7 +52,7 @@ import {
   composioAuthConfigs,
   loadConfig,
   redactConfig,
-} from "/config";
+} from "@talos/config";
 import {
   asc,
   createDatabase,
@@ -60,7 +60,9 @@ import {
   type DatabaseHandle,
   ensureMessagePartitions,
   MigrationMismatchError,
+  schema,
 } from "@talos/db";
+import { agentMailRelayCredentials, createRelayedAgentMailAdapter } from "@talos/engine";
 import { enableAccountContacts } from "@talos/engine/account-contacts";
 import { fileTwinLoopIncidents } from "@talos/engine/ai-governance/twin-loop";
 import { createEmbeddedApprovalPortal } from "@talos/engine/approval-portal-embedded";
@@ -140,7 +142,15 @@ import { checkHumanCheckAtBoot, createHumanCheck } from "./http/human-check";
 import { createRouteTimings } from "./http/route-timings";
 import { createLogger, type Logger } from "./logger";
 import { marketplaceFeedSourceOf } from "./marketplace-feed";
-import { apnsKeyGaps, directPushSenders, liveActivitySender, phonePushMode, relayServeSender } from "./push-senders";
+import { isLoopbackUrl, peopleUrl } from "./people-url";
+import {
+  apnsKeyGaps,
+  createServerPushSenders,
+  directPushSenders,
+  liveActivitySender,
+  phonePushMode,
+  relayServeSender,
+} from "./push-senders";
 import { createLiveSockets } from "./realtime/live";
 import { createMachineSockets } from "./realtime/machines";
 import { createStreamSockets } from "./realtime/streams";
@@ -1413,6 +1423,24 @@ function gifProvider(
       fallback: relay ? createRelayedGifs({ relay, orgIdProvider: firstWorkspace(db) }) : null,
     });
   return config.GIPHY_API_KEY ? createGiphyGifs({ apiKey: config.GIPHY_API_KEY }) : null;
+}
+
+/**
+ * The installation's oldest workspace, which a free relayed call names (`x-talos-org`, required by the relay and
+ * charged nothing): read once it exists, then kept.
+ */
+function firstWorkspace(db: Database): () => Promise<string | null> {
+  let found: string | null = null;
+  return async () => {
+    if (found) return found;
+    const [row] = await db
+      .select({ id: schema.organizations.id })
+      .from(schema.organizations)
+      .orderBy(asc(schema.organizations.createdAt))
+      .limit(1);
+    found = row?.id ?? null;
+    return found;
+  };
 }
 
 /**

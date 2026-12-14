@@ -1,6 +1,4 @@
-import { Button, EmptyState } from "@talos/ui";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useHost } from "./app";
 import { IPHONE_SETUP_PREF } from "./control/devices";
 import { PAIR_OFFER_PREF, type PairTarget, targetKey } from "./control/pair";

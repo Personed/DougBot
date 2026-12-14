@@ -1,5 +1,5 @@
-import { DOCS_SITE, MAUSBOT_SITE } from "/i18n/docs";
-import { Button, Logo, ProviderLogo } from "/ui";
+import { DOCS_SITE, MAUSBOT_SITE } from "@talos/i18n/docs";
+import { Button, Logo, ProviderLogo } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { LanguageSelect } from "@/components/LanguageSelect";

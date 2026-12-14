@@ -15,8 +15,22 @@ import {
   REMOTE_PAUSE_PROTOCOL,
   RUNNER_STOPPED_CLOSE,
 } from "@talos/adapters";
-import { and, type Database, desc, type Executor, eq, inArray, isNotNull, isNull, or, schema, sql } from "@talos/db";
+import {
+  and,
+  type Database,
+  desc,
+  type Executor,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  schema,
+  sql,
+} from "@talos/db";
 import { appLocale } from "@talos/i18n/locale";
+import { readAgentBrainChain } from "./account-policy";
 import { getAgent, workspaceHomeId } from "./agents";
 import { listsAgentSql, managesAgent, managesAgentSql, REACH_COLUMNS } from "./audience";
 import { type AuditEntry, recordAudit } from "./audit";

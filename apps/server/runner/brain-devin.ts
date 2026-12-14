@@ -2,9 +2,9 @@ import type { EventEmitter } from "node:events";
 import { mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { CommandProfile } from "/adapters/command-policy";
-import type { AgentScope } from "/adapters/machine-protocol";
-import { isAccountId } from "/adapters/machine-protocol";
+import type { CommandProfile } from "@talos/adapters/command-policy";
+import type { AgentScope } from "@talos/adapters/machine-protocol";
+import { isAccountId } from "@talos/adapters/machine-protocol";
 import {
   ACCOUNT_MISSING_MESSAGE,
   ACCOUNT_SIGNED_OUT,

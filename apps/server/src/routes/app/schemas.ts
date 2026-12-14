@@ -1,5 +1,6 @@
 import { z } from "@hono/zod-openapi";
 import { ACCOUNT_KINDS, BRAIN_EFFORTS, BRAIN_SPEEDS } from "@talos/adapters";
+import { AGENT_FALLBACK_MODES } from "@talos/engine";
 import { AGENT_ACTION_KINDS } from "@talos/engine/agent-actions";
 import { AGENT_STYLES } from "@talos/engine/agent-style";
 import { CHANNEL_BROWSER_MODES, CHANNEL_LEAD_MODES } from "@talos/engine/channel-policies";

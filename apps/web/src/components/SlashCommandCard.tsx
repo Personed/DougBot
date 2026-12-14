@@ -20,14 +20,14 @@ import {
   useRoutines,
   useSetRonda,
   useSkills,
-} from "/client";
-import { effortLevelsOf, viewSpeedFits } from "/client/lib/brain-advanced";
-import { CONTEXT_LIMITS, type ContextLimit } from "/client/lib/context-limits";
-import { errorText } from "/client/lib/errors";
-import { formatInt, formatTokensShort } from "/client/lib/format";
-import { isOpenMission } from "/client/lib/missions";
-import { formatUsageUsd, usageDetail, usageHasData } from "/client/lib/usage";
-import { Button, Icon, type IconName, Skeleton } from "/ui";
+} from "@talos/client";
+import { effortLevelsOf, viewSpeedFits } from "@talos/client/lib/brain-advanced";
+import { CONTEXT_LIMITS, type ContextLimit } from "@talos/client/lib/context-limits";
+import { errorText } from "@talos/client/lib/errors";
+import { formatInt, formatTokensShort } from "@talos/client/lib/format";
+import { isOpenMission } from "@talos/client/lib/missions";
+import { formatUsageUsd, usageDetail, usageHasData } from "@talos/client/lib/usage";
+import { Button, Icon, type IconName, Skeleton } from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";

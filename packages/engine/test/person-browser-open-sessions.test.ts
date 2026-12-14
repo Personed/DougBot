@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { userTopic } from "/adapters";
-import { and, eq, schema } from "/db";
+import { userTopic } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   answerTabCall,
   createPersonBrowserToolSource,

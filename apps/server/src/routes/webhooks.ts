@@ -8,7 +8,7 @@ import {
   WhatsAppGatewayError,
   whatsmeowWebhookAuthorization,
 } from "@talos/adapters";
-import { connectorOAuthApps } from "@talos/config";
+import { agentMailRelayServing, connectorOAuthApps } from "@talos/config";
 import { portalTasksNow } from "@talos/engine/approval-portal-tasks";
 import { forwardRelayEvent } from "@talos/engine/composio-relay";
 import { handleMetaCallback, handleTelegramWebhook } from "@talos/engine/connectors/native/index";
@@ -71,6 +71,7 @@ const PHONE_REPORT_MAX = 1024 * 1024;
 const PHONE_EVENT_MAX = 256 * 1024;
 const PHONE_VERIFY_MAX = 16 * 1024;
 
+import { enqueueRelayedAgentMail } from "@talos/engine";
 import { githubAccess } from "./github-app";
 import { readWebhookBytes, readWebhookText } from "./webhook-body";
 

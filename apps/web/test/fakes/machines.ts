@@ -265,7 +265,7 @@ export function createFakeMachines(ctx: MockContext, log: (method: string, ...ar
       },
       desktopLatest: async (target, arch) => {
         log("machines.desktopLatest", target, arch);
-        const build = arch === "aarch64" && target !== "darwin" ? `${target}-arm64` : target;
+        const build = target === "darwin" ? (arch === "x86_64" ? "darwin-x64" : "darwin") : arch === "aarch64" ? `${target}-arm64` : target;
         return release && (!releaseTargets || releaseTargets.includes(build)) ? clone(release) : null;
       },
       // Read on every workspace page (the notice): not logged, so tests' call lists stay as they were.

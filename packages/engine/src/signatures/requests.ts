@@ -1,6 +1,6 @@
-import type { PubSub } from "/adapters";
-import { and, type Database, type Executor, eq, schema, sql } from "/db";
-import { type DocBlock, readBlock, readDocument } from "/live";
+import type { PubSub } from "@talos/adapters";
+import { and, type Database, type Executor, eq, schema, sql } from "@talos/db";
+import { type DocBlock, readBlock, readDocument } from "@talos/live";
 import { type ArtifactActor, type ArtifactDeps, createFileArtifact, fileBytesOf, liveFileAccess } from "../artifacts";
 import { recordAudit } from "../audit";
 import { cardPlace, NO_PERSON_READS } from "../consultations";

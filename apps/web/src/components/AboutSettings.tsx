@@ -10,6 +10,8 @@ import { LoadingLine } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { UpdatesPanel, useUpdatesWords } from "@/components/updates/UpdatesPanel";
 import "./about-changelog.css";
+import { CHANGELOG, changesByDay, changeWords, dayMark } from "@talos/client/lib/changelog";
+import { Button, Card, CardHeader, Icon, type IconName } from "@talos/ui";
 
 /** How many recent release notes are shown inline before toggling the full history. */
 export const ABOUT_CHANGELOG_INITIAL = 5;

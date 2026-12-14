@@ -1,14 +1,14 @@
-import { type BrainEffort, isBrainEffort, type PlanUsage } from "/adapters";
+import { type BrainEffort, isBrainEffort, type PlanUsage } from "@talos/adapters";
 import type {
   AccountRunOrigin,
   AgentBrainChain,
   AgentBrainChainStep,
   MachineAccountPolicy,
   MachineAccountRole,
-} from "/db";
-import { ACCOUNT_RUN_ORIGINS, MACHINE_ACCOUNT_ROLES } from "/db";
-import { AUTO_MODEL, isAutoModel } from "/providers";
-import { ownPoolModel, planState, usageForModel } from "/ui/plan-state";
+} from "@talos/db";
+import { ACCOUNT_RUN_ORIGINS, MACHINE_ACCOUNT_ROLES } from "@talos/db";
+import { AUTO_MODEL, isAutoModel } from "@talos/providers";
+import { ownPoolModel, planState, usageForModel } from "@talos/ui/plan-state";
 import { BRAIN_KINDS, type BrainKind } from "./brains/types";
 import { ValidationError } from "./errors";
 

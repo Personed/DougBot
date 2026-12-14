@@ -20,6 +20,7 @@ import {
   pictureWhen,
   surfaceOf,
 } from "@talos/client/lib/agent-computer";
+import type { AgentTab } from "@talos/client/lib/agent-edit";
 import { managesAgent, seesDetails } from "@talos/client/lib/audience";
 import { computerName } from "@talos/client/lib/computer";
 import { ErrorBoundary } from "@talos/client/lib/error-boundary";
@@ -146,6 +147,26 @@ export function AgentSidebar({
       idle={body}
       elsewhere={(runId) => <AgentNow agent={agent} except={runId} />}
       onClose={onClose ?? onHide}
+      {...(settings
+        ? {
+            activeTab: paneTab,
+            onTabChange: pickTab,
+            settings: settings.open ? (
+              <AgentPanelPage
+                key={`${agent.id}:${settings.item ?? ""}`}
+                agentId={agent.id}
+                tab={settings.tab}
+                item={settings.item}
+                closeRequest={settings.closeRequest}
+                onTab={settings.onTab}
+                onClose={settings.onClose}
+                embedded
+              />
+            ) : (
+              <span hidden />
+            ),
+          }
+        : {})}
     />
   ) : (
     body

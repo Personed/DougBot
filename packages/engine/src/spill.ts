@@ -2,6 +2,7 @@ import type { PlanUsage } from "@talos/adapters";
 import { and, type Executor, eq, inArray, isNull, ne, or, schema, sql } from "@talos/db";
 import { isAutoModel } from "@talos/providers";
 import { autoPlanModel, claudeCodeModel, NEXT_ACCOUNT_KINDS, planOf } from "@talos/providers/plans";
+import { policyViolation, usedPercentOf } from "./account-policy";
 import type { Agent } from "./agents";
 import { effectiveFallbackMode } from "./brains/fallback-chain";
 import {

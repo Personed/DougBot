@@ -1,5 +1,6 @@
 import type { MarketplaceOperationView } from "@talos/client";
 import { useCatalog, useInstallMarketplaceOperation } from "@talos/client";
+import { handleExample } from "@talos/client/lib/marketplace-view";
 import {
   Alert,
   Button,

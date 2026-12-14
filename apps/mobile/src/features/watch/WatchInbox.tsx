@@ -1,8 +1,8 @@
-import { useAgentStatuses, useDms, useLiveVoice, useMe, useSettings } from "/client";
-import { mayAsk } from "/client/lib/audience";
-import { previewBody } from "/client/lib/message-body";
-import { isRightHand } from "/client/lib/right-hand";
-import { brandName } from "/i18n/brand";
+import { useAgentStatuses, useDms, useLiveVoice, useMe, useSettings } from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { previewBody } from "@talos/client/lib/message-body";
+import { isRightHand } from "@talos/client/lib/right-hand";
+import { brandName } from "@talos/i18n/brand";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { readCookie } from "@/lib/auth";

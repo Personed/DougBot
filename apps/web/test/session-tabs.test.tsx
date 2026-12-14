@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { domWindow, setupDom } from "/ui/testing/dom";
+import { domWindow, setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
-import type { ApiClient, ConversationSession, Message, WorkView } from "/client";
+import type { ApiClient, ConversationSession, Message, WorkView } from "@talos/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import {
   ADA_ID,

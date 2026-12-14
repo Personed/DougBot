@@ -1,5 +1,5 @@
-import { importFcmSigningKey, readCapped } from "/adapters";
-import { type Config, loadConfig } from "/config";
+import { importFcmSigningKey, readCapped } from "@talos/adapters";
+import { type Config, loadConfig } from "@talos/config";
 
 async function probe(origin: string, http: typeof fetch): Promise<string | null> {
   try {

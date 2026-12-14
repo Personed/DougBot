@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "/db";
+import { eq, schema } from "@talos/db";
 import {
   createAgent,
   createOrganization,

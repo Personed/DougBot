@@ -28,7 +28,7 @@ import {
   servesText,
   splitUsage,
 } from "@talos/client/lib/plan-usage";
-import { planName } from "@talos/client/lib/plans";
+import { planName, planOf } from "@talos/client/lib/plans";
 import { parseAmount } from "@talos/client/lib/text";
 import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { gradientOf } from "@talos/ui/agent/engine";

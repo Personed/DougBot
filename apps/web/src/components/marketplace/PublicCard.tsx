@@ -1,6 +1,6 @@
-import type { PublicMarketplaceCard } from "/client";
-import { useMe, usePublicMarketplace } from "/client";
-import { AGENT_GRADIENTS, Icon } from "/ui";
+import type { PublicMarketplaceCard } from "@talos/client";
+import { useMe, usePublicMarketplace } from "@talos/client";
+import { AGENT_GRADIENTS, Icon } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";

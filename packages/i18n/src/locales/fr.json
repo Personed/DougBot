@@ -14958,7 +14958,8 @@
       "attention": "À surveiller",
       "active": "Actives",
       "paused": "En pause",
-      "event": "Sur événement"
+      "event": "Sur événement",
+      "done": "Terminées"
     },
     "moreRows": "Afficher {{count}} de plus",
     "openHistory": "Voir les exécutions de {{name}}",
@@ -21739,7 +21740,9 @@
       "row": "Utiliser dans Claude ou Gemini",
       "title": "Utiliser {{name}} dans Claude ou Gemini",
       "text": "Connectez TALOS à votre app d’IA une seule fois. Ensuite, demandez des tâches à @{{handle}} depuis là-bas, et la réponse vous revient.",
-      "all": "Toutes les apps d’IA"
+      "all": "Toutes les apps d’IA",
+      "mcpLabel": "MCP",
+      "mcpValue": "Claude, Gemini…"
     },
     "view": {
       "label": "À qui",
@@ -21822,7 +21825,7 @@
       },
       "claudeCode": {
         "step1": "Exécutez dans le terminal :",
-        "step2": "Dans Claude Code, tapez <code>/mcp</code>, choisissez doug puis Authenticate.",
+        "step2": "Dans Claude Code, tapez <code>/mcp</code>, choisissez agentes puis Authenticate.",
         "scope": "Il fonctionne dans tous les dossiers. Pour le dossier actuel seulement, retirez <code>--scope user</code>."
       },
       "cursor": {
@@ -21840,7 +21843,7 @@
       "t3code": {
         "lead": "T3 Code utilise les serveurs MCP de Claude Code et de Codex de l'ordinateur où il tourne. Ajoutez-y DougBot dans le terminal de cet ordinateur.",
         "claude": "Pour les fils avec Claude, exécutez :",
-        "signIn": "Ouvrez ensuite <code>claude</code>, tapez <code>/mcp</code>, choisissez doug puis Authenticate.",
+        "signIn": "Ouvrez ensuite <code>claude</code>, tapez <code>/mcp</code>, choisissez agentes puis Authenticate.",
         "codex": "Pour les fils avec Codex, exécutez ceci. Codex ouvre la page pour que vous vous connectiez :",
         "thread": "Ouvrez un nouveau fil dans T3 Code. Les outils de DougBot y sont déjà."
       },
@@ -21951,7 +21954,7 @@
       "language": "Langue",
       "error": {
         "app_desconhecido": "Nous ne reconnaissons pas cette app",
-        "app_desconhecidoText": "L'app a gardé un enregistrement qui n'est plus valide. Effacez sa connexion enregistrée et reconnectez-vous. Dans Claude Code, tapez /mcp, choisissez doug puis Clear authentication. Dans Cursor, déconnectez-vous du serveur doug dans Settings › MCP.",
+        "app_desconhecidoText": "L'app a gardé un enregistrement qui n'est plus valide. Effacez sa connexion enregistrée et reconnectez-vous. Dans Claude Code, tapez /mcp, choisissez agentes puis Clear authentication. Dans Cursor, déconnectez-vous du serveur agentes dans Settings › MCP.",
         "endereco_de_retorno": "Adresse de retour non enregistrée",
         "endereco_de_retornoText": "Cette app a demandé à revenir à une adresse qu'elle n'a pas enregistrée. Par sécurité, nous nous sommes arrêtés ici.",
         "pedido_invalido": "Nous n'avons pas pu utiliser cette demande",
@@ -29931,5 +29934,189 @@
     "copied": "Copié",
     "authorize": "Autoriser",
     "cancel": "Annuler"
+  },
+  "slashCard": {
+    "common": {
+      "noAgent": "Sélectionnez ou mentionnez d'abord un agent.",
+      "on": "activée",
+      "off": "désactivée"
+    },
+    "context": {
+      "title": "Contexte de la session",
+      "empty": "Aucun détail de contexte disponible pour le moment.",
+      "occupancy": "{{used}} sur {{window}} jetons ({{percent}} %)",
+      "activeSession": "Session active ({{provider}})",
+      "pausedBrake": "Compaction automatique suspendue après plusieurs essais.",
+      "messageCount": "Messages dans la session : {{count}}",
+      "autoCompactState": "Compaction automatique {{state}}",
+      "pending": "Compaction en file d'attente",
+      "compactNow": "Compacter maintenant",
+      "turnOffAuto": "Suspendre auto-compaction",
+      "turnOnAuto": "Reprendre auto-compaction",
+      "windowAuto": "Automatique"
+    },
+    "mcp": {
+      "title": "MCPs et outils connectés",
+      "empty": "Aucun connecteur ni serveur MCP trouvé.",
+      "reconnect": "Connexion requise",
+      "active": "Connecté",
+      "refresh": "Vérifier les serveurs",
+      "manage": "Gérer dans Paramètres"
+    },
+    "watch": {
+      "title": "Veilles et routines",
+      "ronda": "Fréquence ronde :",
+      "schedule": {
+        "off": "Désactivée",
+        "daily": "Quotidienne",
+        "three_daily": "3 fois par jour",
+        "hourly": "Toutes les heures"
+      },
+      "emptyRoutines": "Aucune routine configurée pour cet agent.",
+      "active": "En cours",
+      "paused": "En pause",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "openRoutines": "Ouvrir les routines"
+    },
+    "usage": {
+      "title": "Utilisation et limites du forfait",
+      "monthTotal": "Total mensuel de l'agent : {{tokens}}",
+      "conversationTotal": "Cette conversation : {{tokens}}",
+      "empty": "Aucune donnée d'utilisation enregistrée."
+    },
+    "cost": {
+      "title": "Coût et jetons de la conversation",
+      "empty": "Aucun appel au modèle enregistré."
+    },
+    "effort": {
+      "title": "Effort de raisonnement",
+      "levels": {
+        "auto": "Automatique",
+        "low": "Faible",
+        "medium": "Moyen",
+        "high": "Élevé",
+        "max": "Maximal"
+      },
+      "fastOn": "Mode rapide activé",
+      "fastOff": "Activer le mode rapide"
+    },
+    "skills": {
+      "title": "Compétences disponibles",
+      "empty": "Aucune compétence correspondante activée pour cet agent.",
+      "use": "Utiliser",
+      "reload": "Actualiser les compétences"
+    },
+    "goal": {
+      "title": "Objectifs et missions",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "stop": "Arrêter",
+      "empty": "Aucune mission active dans cette conversation.",
+      "open": "Ouvrir"
+    }
+  },
+  "runUsage": {
+    "tab": "Par exécution",
+    "title": "Utilisation par exécution",
+    "about": "Chaque travail d'un agent, avec ses tokens par type : nouvelle entrée, sortie, lus dans le cache et écrits dans le cache. Les plafonds d'utilisation ne comptent que la nouvelle entrée et la sortie.",
+    "sub": "Exécutions : {{runs}} · Tokens : {{tokens}}",
+    "export": "Exporter en CSV",
+    "periodLabel": "Période",
+    "period": {
+      "today": "Aujourd'hui",
+      "last7": "7 derniers jours",
+      "month": "Ce mois-ci",
+      "lastMonth": "Le mois dernier"
+    },
+    "agentLabel": "Agent",
+    "agentAll": "Agent : tous",
+    "groupLabel": "Regrouper par",
+    "group": {
+      "run": "Exécution",
+      "task": "Tâche",
+      "agent": "Agent"
+    },
+    "columns": {
+      "when": "Quand",
+      "runs": "Exécutions",
+      "input": "Nouvelle entrée",
+      "output": "Sortie",
+      "cacheRead": "Cache lu",
+      "cacheWrite": "Cache écrit",
+      "total": "Total",
+      "cost": "Coût"
+    },
+    "place": {
+      "dm": "Message direct",
+      "hidden": "Une conversation que vous ne voyez pas",
+      "noTask": "Sans tâche"
+    },
+    "agents": "Agents : {{n}}",
+    "handoffs_one": "{{count}} relais",
+    "handoffs_many": "{{count}} relais",
+    "handoffs_other": "{{count}} relais",
+    "handoffFrom": "Relais de {{agent}}",
+    "truncated": "Les {{n}} exécutions les plus récentes sont affichées. Choisissez une période plus courte ou un agent pour voir le reste.",
+    "emptyTitle": "Aucune exécution sur cette période",
+    "empty": "Quand un agent travaille, chaque exécution apparaît ici avec ses tokens.",
+    "steps": {
+      "title": "Exécution",
+      "calls": "Appels au modèle : {{n}}",
+      "noCalls": "Aucun appel au modèle avec des tokens.",
+      "tools": "Outils : {{n}}",
+      "noTools": "Aucun outil appelé.",
+      "tool": "Outil",
+      "toolCalls": "Appels",
+      "images": "Images",
+      "resultChars": "Caractères renvoyés",
+      "errors": "Échecs : {{n}}"
+    }
+  },
+  "agentFallback": {
+    "title": "Priorité et secours d'IA",
+    "subtitle": "Choisissez quoi faire si l'IA principale échoue, est hors ligne ou atteint sa limite.",
+    "modeLabel": "Comportement de secours",
+    "modeInherit": "Suivre l'ordre de l'espace",
+    "modeInheritDesc": "Utilise les comptes de secours de l'espace et les bascules automatiques",
+    "modeCustom": "Ordre personnalisé",
+    "modeCustomDesc": "Utilise uniquement les fournisseurs et forfaits ci-dessous dans cet ordre",
+    "modePinned": "IA principale uniquement",
+    "modePinnedDesc": "Attend l'IA principale au lieu de basculer",
+    "primaryBadge": "Principal",
+    "slotIndex": "#{{index}}",
+    "addProvider": "Ajouter un fournisseur ou forfait",
+    "groupApis": "Clés API",
+    "groupPlans": "Forfaits connectés",
+    "defaultKey": "Clé par défaut de l'espace",
+    "modelLabel": "Modèle",
+    "effortLabel": "Niveau d'effort",
+    "autoLabel": "Automatique",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "remove": "Retirer",
+    "emptyCustom": "Ajoutez au moins un fournisseur ou forfait ci-dessous, sinon cet agent s'arrête si l'IA principale échoue.",
+    "maxReached": "Limite maximale de {{max}} secours atteinte.",
+    "paidApiHint": "Les secours par clé API payante ne tournent que si le forfait principal échoue, atteint sa limite ou est indisponible.",
+    "paidApiBadge": "Clé API",
+    "planBadge": "Forfait",
+    "readyBadge": "Prêt",
+    "reasonCredentialMissing": "Clé révoquée ou absente",
+    "reasonCredentialRefused": "Clé refusée",
+    "reasonComputerMissing": "Ordinateur supprimé",
+    "reasonSystemMode": "Ordinateur mono-utilisateur",
+    "reasonAccountMissing": "Compte absent",
+    "reasonSignedOut": "Déconnecté",
+    "save": "Enregistrer l'ordre",
+    "saving": "Enregistrement...",
+    "saved": "Ordre enregistré",
+    "rowAction": "Configurer l'ordre",
+    "summaryInherit": "Par défaut de l'espace",
+    "summaryPinned": "Principal uniquement",
+    "summaryCustom": "Personnalisé (+{{total}})",
+    "summaryCustomEmpty": "Personnalisé (aucun)",
+    "errSystemMode": "Les ordinateurs en mode mono-utilisateur ne prennent pas en charge les secours",
+    "errDuplicate": "Ce fournisseur ou forfait figure déjà dans la liste de cet agent",
+    "errLimit": "Au plus 7 secours peuvent être configurés par agent"
   }
 }

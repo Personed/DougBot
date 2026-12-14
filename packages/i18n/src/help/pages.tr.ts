@@ -631,10 +631,10 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Claude** (claude.ai, Claude Desktop ve telefon): **Customize › Connectors** içinde **+ Add**'e, ardından **Add custom connector**'a tıklayın, adını agentes.chat koyun, adresi yapıştırın ve **Continue**'ya tıklayın. **Sign in now** seçeneğini seçin, **Add**'e tıklayın ve yetki verin. Team ve Enterprise planlarında bağlayıcıyı Claude organizasyonunun Owner'ı Organization settings › Connectors içinden ekler ve her kişi Customize › Connectors içinde **Connect**'e tıklar. Claude'un ücretsiz planında bir özel bağlayıcıya yer vardır.",
-              '**Bağlayıcı olmadan Claude Desktop:** `claude_desktop_config.json` dosyasında `mcpServers` altına `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` ekle ve uygulamayı yeniden aç (Node.js gerekir). Giriş tarayıcıda açılır.',
+              '**Bağlayıcı olmadan Claude Desktop:** `claude_desktop_config.json` dosyasında `mcpServers` altına `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` ekle ve uygulamayı yeniden aç (Node.js gerekir). Giriş tarayıcıda açılır.',
               "**Gemini** (gemini.google.com): `gemini.google.com/devmode` adresinde geliştirici modunu aç, **+ Create new** düğmesine tıkla, adresi **MCP Server URL** alanına yapıştır, gizli anahtarı boş bırak, uyarıyı kabul et, **Connect** düğmesine tıkla ve giriş yap.",
-              "**Gemini CLI:** `gemini mcp add --transport http doug <address>` komutunu çalıştır, sonra `/mcp auth doug` yazıp giriş yap.",
-              "**Claude Code:** `claude mcp add --transport http --scope user doug <address>` komutunu çalıştırın, ardından `/mcp` yazın, doug'u seçin ve **Authenticate**'e tıklayın. Yalnızca geçerli klasör için `--scope user` kısmını çıkarın.",
+              "**Gemini CLI:** `gemini mcp add --transport http agentes <address>` komutunu çalıştır, sonra `/mcp auth agentes` yazıp giriş yap.",
+              "**Claude Code:** `claude mcp add --transport http --scope user agentes <address>` komutunu çalıştırın, ardından `/mcp` yazın, agentes'u seçin ve **Authenticate**'e tıklayın. Yalnızca geçerli klasör için `--scope user` kısmını çıkarın.",
               "**Cursor:** **Ayarlar › Yapay zeka uygulamaları** içindeki **Cursor'a ekle** ya da adresi `~/.cursor/mcp.json` dosyasına ekleyin. Cursor ilk kullanımda giriş yapmanızı ister.",
               '**VS Code:** **VS Code\'a ekle** ya da adresi `"type": "http"` ile `.vscode/mcp.json` dosyasına ekleyin.',
               "**Diğer uygulamalar:** ChatGPT, Gemini, Grok, Perplexity, Codex, Zed, JetBrains ve daha fazlasının adımları, adresiniz önceden doldurulmuş olarak **Uygulama bağla** içinde.",

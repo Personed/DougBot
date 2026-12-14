@@ -1,5 +1,5 @@
 import { useRemoveAgentPhoto, useSetAgentPhoto } from "@talos/client";
-import { Button } from "@talos/ui";
+import { Button, type PhotoMood } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";

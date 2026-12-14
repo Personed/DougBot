@@ -1,5 +1,13 @@
-import type { PlanCard, PortalCardInput, PortalComment, PortalPlan, PortalType } from "@talos/client";
-import { usePortalComments, usePortalPlan, usePortalTasks, useSavePortalCard } from "@talos/client";
+import type { Agent, PlanCard, PortalCardInput, PortalComment, PortalPlan, PortalType } from "@talos/client";
+import {
+  usePortalCardThread,
+  usePortalComments,
+  usePortalPlan,
+  usePortalTasks,
+  useSavePortalCard,
+} from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
+import { setDraftFor } from "@talos/client/lib/drafts";
 import { daysBetween, formatFullDate, formatShortDate, relativeTime } from "@talos/client/lib/format";
 import { linkPill } from "@talos/client/lib/link-pills";
 import { can } from "@talos/client/lib/permissions";
@@ -44,7 +52,7 @@ import {
   TimeSelect,
   useAutoGrow,
 } from "@talos/ui";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LinkPill } from "@/chat/LinkPill";

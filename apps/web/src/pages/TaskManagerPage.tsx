@@ -87,6 +87,7 @@ import { useNow } from "@/hooks/useNow";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useToast } from "@/lib/toast";
 import "./task-manager.css";
+import { usageLine } from "@talos/client/lib/usage";
 
 /*
  * The task manager (ADR 0128), one page: the agents as cards with their last half hour (one chosen shows only its

@@ -436,6 +436,7 @@ export function RoutinesPage({
     setStatusState(urlStatus);
     setKindState(urlKind);
     setQState(urlQ);
+    setAgentsState(parseAgents(urlAgent));
     setShowDoneState(urlDone);
   }, [hasUrlSearch, urlTrigger, urlStatus, urlKind, urlQ, urlAgent, urlDone]);
   const setTrigger = (next: RoutineTriggerFilter) => {
@@ -504,12 +505,38 @@ export function RoutinesPage({
     .sort((a, b) => (a.nextRunAt ?? "").localeCompare(b.nextRunAt ?? ""))[0];
   const byTrigger = (r: Routine) => trigger === "all" || (trigger === "event") === isEventDriven(r);
   const byStatus = (r: Routine) =>
-    status === "all" || (status === "done" ? isDoneOnce(r) : status === "active" ? r.active : isPaused(r));
+    status === "all" ||
+    (status === "done" && isDoneOnce(r)) ||
+    (status === "active" && r.active) ||
+    (status === "paused" && isPaused(r)) ||
+    (status === "event" && isEventDriven(r)) ||
+    (status === "attention" && routineNeedsAttention(r));
   const matching = shown.filter((r) => byTrigger(r) && byStatus(r));
+  const kindCounts = {
+    all: matching.length,
+    recurring: matching.filter((r) => matchesRoutineKind(r, "recurring")).length,
+    once: matching.filter((r) => matchesRoutineKind(r, "once")).length,
+    done: matching.filter(isDoneOnce).length,
+  };
+  const counts = {
+    all: matching.length,
+    active: matching.filter((r) => r.active).length,
+    paused: matching.filter(isPaused).length,
+    event: matching.filter(isEventDriven).length,
+    attention: matching.filter(routineNeedsAttention).length,
+    done: matching.filter(isDoneOnce).length,
+  };
+  const showRoutine = useCallback(
+    (id: string | null, runs?: { runId?: string }) => {
+      setHistory(id && runs ? { id, ...runs } : null);
+      setOpenId(id);
+    },
+    [setOpenId],
+  );
   const kinds = ROUTINE_KINDS.map((value) => ({
     value,
     label: t(`routines.kind.${value}`),
-    count: matching.filter((r) => matchesRoutineKind(r, value)).length,
+    count: kindCounts[value],
   }));
   const statuses = ROUTINE_STATUSES.map((value) => ({
     value,
@@ -519,7 +546,7 @@ export function RoutinesPage({
     value,
     label: value === "schedule" ? t("ux.bySchedule") : t(`routines.status.${value}`),
   }));
-  const selected = matching.filter((r) => matchesRoutineKind(r, kind));
+  const selected = kind === "done" ? matching.filter(isDoneOnce) : matching.filter((r) => matchesRoutineKind(r, kind));
   const done = selected.filter(isDoneOnce);
   const live = selected.filter((r) => !isDoneOnce(r) && !isPaused(r));
   const paused = selected.filter(isPaused);
@@ -639,12 +666,7 @@ export function RoutinesPage({
             )}
             <details className="routines__timeline">
               <summary>{t("ux.routineTimeline")}</summary>
-              <RoutineHorizon
-                routines={list}
-                now={now}
-                picked={agents}
-                onPick={(id) => setAgents(agents.length === 1 && agents[0] === `agent:${id}` ? [] : [`agent:${id}`])}
-              />
+              <RoutineHorizon routines={list} now={now} picked={agents} onPick={pickAgent} onOpen={showRoutine} />
             </details>
             {!compact && (
               <div>
@@ -876,18 +898,7 @@ export function RoutinesPage({
               {status === "done" && done.length > 0 && (
                 <section className="routines-group" aria-label={t("routines.done")}>
                   <GroupHeading title={t("routines.done")} count={done.length} />
-                  <div className="routines-list">
-                    {done.map((r) => (
-                      <RoutineRow
-                        key={r.id}
-                        routine={r}
-                        now={now}
-                        selected={r.id === openId}
-                        onOpen={() => toggleOpen(r.id)}
-                        onEdit={() => setOpenId(r.id)}
-                      />
-                    ))}
-                  </div>
+                  <div className="routines-list">{done.map((r) => renderRow(r))}</div>
                 </section>
               )}
             </div>

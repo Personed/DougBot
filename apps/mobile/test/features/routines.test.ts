@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Routine, RoutineRun } from "@talos/client";
+import { futureRunsByRoutine } from "@talos/client/lib/routine-view";
 import {
   cleanFilter,
   draftChanges,

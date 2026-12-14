@@ -22,6 +22,7 @@ import { canDrawPortraits, PersonPortrait } from "../person/PersonPortrait";
 import { type AgentAppearance, appearanceStyle, pickedLook } from "./AgentLook";
 import { breathPhase, markLoaded, watchAvatarMotion } from "./avatar-motion";
 import { BoopFaceAvatar } from "./BoopFaceAvatar";
+import { reduced } from "./canvas-kit";
 import { type BadgePresence, PresenceBadge } from "./PresenceBadge";
 
 export type AvatarKind = "person" | "agent";
@@ -39,7 +40,7 @@ export type AgentState = "idle" | "thinking" | "writing" | "waiting" | "sleeping
 export type PhotoMood = "idle" | "working" | "waiting" | "sleeping";
 
 /** The animated photo a bot's state shows: at work it works, asking it waits, asleep it sleeps, else it is available. */
-export function photoMoodOf(estado: DougBotEstado): PhotoMood {
+export function photoMoodOf(estado: TALOSEstado): PhotoMood {
   if (estado === "trabalhando") return "working";
   if (estado === "pedindo") return "waiting";
   if (estado === "dormindo") return "sleeping";
@@ -293,6 +294,8 @@ export function Avatar({
   const look: TALOSEstado = estado === "pensando" ? "trabalhando" : (estado ?? botEstado(mood, presence));
   // The avatar kit says one state more than the SVG drawer: thinking is its own (eyes up and to the side).
   const vivo: EstadoDoKit = estado ?? (mood === "thinking" ? "pensando" : look);
+  // `staticSvg` stays accepted for callers from the SVG implementation; BoopFace already degrades safely.
+  void staticSvg;
   const [photoFailed, setPhotoFailed] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new address gets a new try
   useEffect(() => setPhotoFailed(false), [imageUrl]);
@@ -349,7 +352,12 @@ export function Avatar({
     >
       {bot ? (
         imageUrl && !photoFailed ? (
-          <BotPhoto url={imageUrl} bot={spec} estado={look} onFail={() => setPhotoFailed(true)} />
+          <BotPhoto
+            url={photoUrl ?? imageUrl}
+            bot={spec}
+            estado={look}
+            onFail={() => (photoUrl !== imageUrl && photoUrl ? setMoodFailed(photoUrl) : setPhotoFailed(true))}
+          />
         ) : (
           <BoopFaceAvatar
             appearance={appearance}

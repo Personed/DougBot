@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "/db";
+import { eq, schema } from "@talos/db";
 import { botsUsage, conversationUsage, sectionsUsage, sidebarUsage, usageForRuns } from "../src";
 import { addMember, type Fixture, setup } from "./fixtures";
 

@@ -1,5 +1,5 @@
-import { type BrainEffort, isBrainEffort, type PlanUsage } from "/adapters";
-import { and, asc, type Executor, eq, inArray, schema } from "/db";
+import { type BrainEffort, isBrainEffort, type PlanUsage } from "@talos/adapters";
+import { and, asc, type Executor, eq, inArray, schema } from "@talos/db";
 import {
   AUTO_MODEL,
   type ContentBlock,
@@ -13,7 +13,7 @@ import {
   type ProviderId,
   parseCustomModel,
   withoutImages,
-} from "/providers";
+} from "@talos/providers";
 import type { Agent } from "../agents";
 import { autoLine, autoModelFor, orgAutoModels } from "../auto-model";
 import { modelInfoFor, usableCredentialRow } from "../credentials";

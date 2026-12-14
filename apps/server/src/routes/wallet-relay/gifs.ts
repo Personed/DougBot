@@ -5,7 +5,7 @@ import {
   type GifProvider,
   type GifRating,
   type GifSize,
-} from "/adapters";
+} from "@talos/adapters";
 import type { Context } from "hono";
 import { relayError, requireOrg, type WalletRelayDeps, type WalletRelayEnv, walletRelayRouter } from "./kit";
 

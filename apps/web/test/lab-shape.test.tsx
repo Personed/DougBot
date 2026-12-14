@@ -114,7 +114,9 @@ describe("the rail, as each person wants it (addendum 2026-12-08)", () => {
   test("More groups secondary destinations and keeps Usage when there is no meter", async () => {
     const state = withChatPrefs(seedState(), {});
     state.credentials = [];
-    await go("team", state);
+    const api = withPlanUsage(state, { month: "2026-10", money: false, accounts: [], api: [] });
+    await renderApp(`/org/${ORG_ID}/team`, { api });
+    await settle(8);
     const menu = await more();
     expect(menu.textContent).toContain("Planejamento");
     expect(menu.textContent).toContain("Conteúdo e dados");
@@ -311,7 +313,9 @@ describe("the usage rings and summary above Configurações", () => {
   test("nothing connected and no usage or credits: no button", async () => {
     const state = withChatPrefs(seedState(), {});
     state.credentials = [];
-    await go("dashboards/home", state);
+    const api = withPlanUsage(state, { month: "2026-10", money: false, accounts: [], api: [] });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
+    await settle(8);
     expect(usage()).toBeNull();
   });
 
@@ -374,7 +378,7 @@ describe("the usage rings and summary above Configurações", () => {
       },
       [TEAM, CODEX],
     );
-    const { router } = await renderApp(`/org/${ORG_ID}/home`, { api });
+    const { router } = await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
 
     const buttons = usageButtons();
@@ -439,7 +443,7 @@ describe("the usage rings and summary above Configurações", () => {
       agents: [],
     }));
     const api = withPlanUsage(state, { month: "2026-10", money: false, accounts, api: [] });
-    await renderApp(`/org/${ORG_ID}/home`, { api });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
     expect(rail().querySelectorAll(".lab-rail-usage--ring")).toHaveLength(4);
     const more = rail().querySelector<HTMLElement>(".lab-rail-usage--more");
@@ -452,7 +456,7 @@ describe("the usage rings and summary above Configurações", () => {
     const okState = withChatPrefs(seedState(), {});
     okState.credentials = [key("openai")];
     const okApi = withPlanUsage(okState, { month: "2026-10", money: false, accounts: [], api: [] });
-    await renderApp(`/org/${ORG_ID}/home`, { api: okApi });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api: okApi });
     await settle(8);
     const okSummary = rail().querySelector<HTMLElement>(".lab-rail-usage--summary");
     expect(okSummary).not.toBeNull();
@@ -468,7 +472,7 @@ describe("the usage rings and summary above Configurações", () => {
       accounts: [],
       api: [{ agentId: "a1", name: "Atlas", tokens: 500_000, budgetPercent: 95 }],
     });
-    await renderApp(`/org/${ORG_ID}/home`, { api });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
     const tightSummary = rail().querySelector<HTMLElement>(".lab-rail-usage--summary");
     expect(tightSummary?.querySelector(".lab-rail-usage__dot")?.getAttribute("data-level")).toBe("critical");
@@ -511,7 +515,7 @@ describe("the usage rings and summary above Configurações", () => {
       ],
       api: [],
     });
-    await renderApp(`/org/${ORG_ID}/home`, { api });
+    await renderApp(`/org/${ORG_ID}/dashboards/home`, { api });
     await settle(8);
     const card = await hoverCard(usage() as HTMLElement);
     expect(card.querySelector(".lab-usage__open")?.textContent).toContain("Ver detalhes");
@@ -681,14 +685,6 @@ describe("an agent's page", () => {
     expect(
       within(screen().getByRole("region", { name: "Responsáveis e acessos" })).getByRole("button", { name: /Grupos/ }),
     ).toBeTruthy();
-    // Claude or Gemini through this server's MCP address: a line of Faz that opens the same dialog as before.
-    const mcp = within(screen().getByRole("region", { name: "Faz" })).getByRole("button", { name: /^MCP/ });
-    expect(mcp.textContent).toContain("Claude, Gemini…");
-    await act(async () => fireEvent.click(mcp));
-    await settle(2);
-    expect(screen().getByRole("dialog", { name: "Usar Ada no Claude ou no Gemini" })).toBeTruthy();
-    await act(async () => fireEvent.keyDown(screen().getByRole("dialog"), { key: "Escape" }));
-    await settle(2);
     const memRow = screen().getByRole("button", { name: /^Memória/ });
     expect(memRow.textContent).toContain("1 proposta esperando");
     await act(async () => fireEvent.click(screen().getByRole("button", { name: /Instruções/ })));
@@ -716,7 +712,7 @@ describe("an agent's page", () => {
     expect(items).not.toContain("Ver execuções");
     expect(items).not.toContain("Ajustes");
     expect(items).toContain("Publicar no Marketplace");
-    expect(items).toContain("Copiar @ada");
+    expect(items).toContain("Copiar menção (@ada)");
     expect(items).toContain("Arquivar ou apagar");
   });
 

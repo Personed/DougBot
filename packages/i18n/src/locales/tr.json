@@ -14382,7 +14382,8 @@
       "attention": "İlgi gerektirenler",
       "active": "Etkin",
       "paused": "Duraklatılmış",
-      "event": "Olaylarda"
+      "event": "Olaylarda",
+      "done": "Tamamlananlar"
     },
     "moreRows": "{{count}} tane daha göster",
     "openHistory": "{{name}} çalıştırmalarını görüntüle",
@@ -21032,7 +21033,9 @@
       "row": "Claude veya Gemini’de kullan",
       "title": "{{name}} ajanını Claude veya Gemini’de kullan",
       "text": "TALOS’u yapay zekâ uygulamana bir kez bağla. Sonra oradan @{{handle}} ajanına görev ver, yanıt sana geri gelsin.",
-      "all": "Tüm yapay zekâ uygulamaları"
+      "all": "Tüm yapay zekâ uygulamaları",
+      "mcpLabel": "MCP",
+      "mcpValue": "Claude, Gemini…"
     },
     "view": {
       "label": "Kimin",
@@ -21115,7 +21118,7 @@
       },
       "claudeCode": {
         "step1": "Terminalde çalıştırın:",
-        "step2": "Claude Code'da <code>/mcp</code> yazın, doug'u seçin ve Authenticate'e tıklayın.",
+        "step2": "Claude Code'da <code>/mcp</code> yazın, agentes'u seçin ve Authenticate'e tıklayın.",
         "scope": "Her klasörde çalışır. Yalnızca geçerli klasör için <code>--scope user</code> kısmını çıkarın."
       },
       "cursor": {
@@ -21133,7 +21136,7 @@
       "t3code": {
         "lead": "T3 Code, çalıştığı bilgisayardaki Claude Code ve Codex'in MCP sunucularını kullanır. DougBot'u o bilgisayarın terminalinde bunlara ekleyin.",
         "claude": "Claude ile yazışmalar için çalıştırın:",
-        "signIn": "Sonra <code>claude</code>'u açın, <code>/mcp</code> yazın, doug'u seçin ve Authenticate'e tıklayın.",
+        "signIn": "Sonra <code>claude</code>'u açın, <code>/mcp</code> yazın, agentes'u seçin ve Authenticate'e tıklayın.",
         "codex": "Codex ile yazışmalar için bunu çalıştırın. Codex, giriş yapmanız için sayfayı açar:",
         "thread": "T3 Code'da yeni bir yazışma başlatın. DougBot'un araçları zaten orada."
       },
@@ -21244,7 +21247,7 @@
       "language": "Dil",
       "error": {
         "app_desconhecido": "Bu uygulamayı tanımıyoruz",
-        "app_desconhecidoText": "Uygulama artık geçerli olmayan bir kaydı saklamış. Kayıtlı bağlantısını temizleyip yeniden bağlanın. Claude Code'da /mcp yazın, doug'u seçin ve Clear authentication'a tıklayın. Cursor'da Settings › MCP bölümünden doug sunucusundan çıkış yapın.",
+        "app_desconhecidoText": "Uygulama artık geçerli olmayan bir kaydı saklamış. Kayıtlı bağlantısını temizleyip yeniden bağlanın. Claude Code'da /mcp yazın, agentes'u seçin ve Clear authentication'a tıklayın. Cursor'da Settings › MCP bölümünden agentes sunucusundan çıkış yapın.",
         "endereco_de_retorno": "Dönüş adresi kayıtlı değil",
         "endereco_de_retornoText": "Bu uygulama kaydetmediği bir adrese dönmek istedi. Güvenlik için burada durduk.",
         "pedido_invalido": "Bu isteği kullanamadık",
@@ -29019,5 +29022,188 @@
     "copied": "Kopyalandı",
     "authorize": "Yetkilendir",
     "cancel": "İptal"
+  },
+  "slashCard": {
+    "common": {
+      "noAgent": "Önce bir ajan seçin veya etiketleyin.",
+      "on": "açık",
+      "off": "kapalı"
+    },
+    "context": {
+      "title": "Oturum bağlamı",
+      "empty": "Henüz bağlam bilgisi yok.",
+      "occupancy": "{{window}} içinde {{used}} token (%{{percent}})",
+      "activeSession": "Etkin oturum ({{provider}})",
+      "pausedBrake": "Tekrarlanan kontrollerden sonra otomatik sıkıştırma duraklatıldı.",
+      "messageCount": "Oturumdaki mesaj: {{count}}",
+      "autoCompactState": "Otomatik sıkıştırma {{state}}",
+      "pending": "Sıkıştırma sırada",
+      "compactNow": "Şimdi sıkıştır",
+      "turnOffAuto": "Otomatiği duraklat",
+      "turnOnAuto": "Otomatiği sürdür",
+      "windowAuto": "Otomatik"
+    },
+    "mcp": {
+      "title": "Bağlı MCP ve araçlar",
+      "empty": "Bağlayıcı veya MCP sunucusu bulunamadı.",
+      "reconnect": "Giriş gerekli",
+      "active": "Bağlı",
+      "refresh": "Sunucuları kontrol et",
+      "manage": "Ayarlarda yönet"
+    },
+    "watch": {
+      "title": "İzlemeler ve rutinler",
+      "ronda": "Ronda sıklığı:",
+      "schedule": {
+        "off": "Kapalı",
+        "daily": "Günlük",
+        "three_daily": "Günde 3 kez",
+        "hourly": "Saatlik"
+      },
+      "emptyRoutines": "Bu ajan için ayarlanmış rutin yok.",
+      "active": "Etkin",
+      "paused": "Duraklatıldı",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "openRoutines": "Rutinleri aç"
+    },
+    "usage": {
+      "title": "Kullanım ve plan sınırları",
+      "monthTotal": "Ajan aylık toplamı: {{tokens}}",
+      "conversationTotal": "Bu sohbet: {{tokens}}",
+      "empty": "Henüz kullanım verisi kaydedilmedi."
+    },
+    "cost": {
+      "title": "Sohbet maliyeti ve tokenler",
+      "empty": "Henüz model çağrısı kaydedilmedi."
+    },
+    "effort": {
+      "title": "Akıl yürütme düzeyi",
+      "levels": {
+        "auto": "Otomatik",
+        "low": "Düşük",
+        "medium": "Orta",
+        "high": "Yüksek",
+        "max": "Maksimum"
+      },
+      "fastOn": "Hızlı mod açık",
+      "fastOff": "Hızlı modu aç"
+    },
+    "skills": {
+      "title": "Kullanılabilir beceriler",
+      "empty": "Bu ajan için eşleşen etkin beceri yok.",
+      "use": "Kullan",
+      "reload": "Becerileri yenile"
+    },
+    "goal": {
+      "title": "Hedefler ve görevler",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "stop": "Durdur",
+      "empty": "Bu sohbette etkin bir görev yok.",
+      "open": "Aç"
+    }
+  },
+  "runUsage": {
+    "tab": "Çalıştırmaya göre",
+    "title": "Çalıştırmaya göre kullanım",
+    "about": "Bir ajanın her işi, türe göre tokenlarıyla: yeni giriş, çıkış, önbellekten okunan ve önbelleğe yazılan. Kullanım sınırları yalnızca yeni girişi ve çıkışı sayar.",
+    "sub": "Çalıştırmalar: {{runs}} · Token: {{tokens}}",
+    "export": "CSV dışa aktar",
+    "periodLabel": "Dönem",
+    "period": {
+      "today": "Bugün",
+      "last7": "Son 7 gün",
+      "month": "Bu ay",
+      "lastMonth": "Geçen ay"
+    },
+    "agentLabel": "Ajan",
+    "agentAll": "Ajan: tümü",
+    "groupLabel": "Gruplama",
+    "group": {
+      "run": "Çalıştırma",
+      "task": "Görev",
+      "agent": "Ajan"
+    },
+    "columns": {
+      "when": "Ne zaman",
+      "runs": "Çalıştırmalar",
+      "input": "Yeni giriş",
+      "output": "Çıkış",
+      "cacheRead": "Önbellekten okunan",
+      "cacheWrite": "Önbelleğe yazılan",
+      "total": "Toplam",
+      "cost": "Maliyet"
+    },
+    "place": {
+      "dm": "Doğrudan mesaj",
+      "hidden": "Göremediğiniz bir konuşma",
+      "noTask": "Görev yok"
+    },
+    "agents": "Ajanlar: {{n}}",
+    "handoffs_one": "{{count}} aktarım",
+    "handoffs_other": "{{count}} aktarım",
+    "handoffFrom": "{{agent}} aktarımı",
+    "truncated": "En yeni {{n}} çalıştırma gösteriliyor. Gerisini görmek için daha kısa bir dönem ya da bir ajan seçin.",
+    "emptyTitle": "Bu dönemde çalıştırma yok",
+    "empty": "Bir ajan çalıştığında her çalıştırma tokenlarıyla birlikte burada görünür.",
+    "steps": {
+      "title": "Çalıştırma",
+      "calls": "Model çağrıları: {{n}}",
+      "noCalls": "Tokenlı model çağrısı yok.",
+      "tools": "Araçlar: {{n}}",
+      "noTools": "Hiç araç çağrılmadı.",
+      "tool": "Araç",
+      "toolCalls": "Çağrılar",
+      "images": "Görseller",
+      "resultChars": "Dönen karakter",
+      "errors": "Başarısız: {{n}}"
+    }
+  },
+  "agentFallback": {
+    "title": "Yapay zekâ önceliği ve yedek",
+    "subtitle": "Ana yapay zekâ başarısız olursa, çevrimdışı kalırsa veya sınırına ulaşırsa ne yapılacağını seçin.",
+    "modeLabel": "Yedek davranışı",
+    "modeInherit": "Çalışma alanı sırasını izle",
+    "modeInheritDesc": "Çalışma alanı yedek hesaplarını ve otomatik geçişleri kullanır",
+    "modeCustom": "Özel sıra",
+    "modeCustomDesc": "Yalnızca aşağıdaki sağlayıcıları ve planları sırayla kullanır",
+    "modePinned": "Yalnızca ana yapay zekâ",
+    "modePinnedDesc": "Değiştirmek yerine ana yapay zekâyı bekler",
+    "primaryBadge": "Ana",
+    "slotIndex": "#{{index}}",
+    "addProvider": "Sağlayıcı veya plan ekle",
+    "groupApis": "API anahtarları",
+    "groupPlans": "Bağlı planlar",
+    "defaultKey": "Varsayılan API anahtarı",
+    "modelLabel": "Model seçimi",
+    "effortLabel": "Çaba",
+    "autoLabel": "Otomatik",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "remove": "Kaldır",
+    "emptyCustom": "Aşağıya en az bir sağlayıcı veya plan ekleyin, aksi halde ana yapay zekâ durduğunda ajan durur.",
+    "maxReached": "En fazla {{max}} yedek sınırına ulaşıldı.",
+    "paidApiHint": "Ücretli API anahtarı yedekleri yalnızca ana plan başarısız olduğunda, sınırına ulaştığında veya çevrimdışı olduğunda çalışır.",
+    "paidApiBadge": "API anahtarı",
+    "planBadge": "Yapay zekâ planı",
+    "readyBadge": "Hazır",
+    "reasonCredentialMissing": "Anahtar iptal edildi veya eksik",
+    "reasonCredentialRefused": "Anahtar reddedildi",
+    "reasonComputerMissing": "Bilgisayar kaldırıldı",
+    "reasonSystemMode": "Tek kullanıcılı bilgisayar",
+    "reasonAccountMissing": "Hesap eksik",
+    "reasonSignedOut": "Oturum kapalı",
+    "save": "Sırayı kaydet",
+    "saving": "Kaydediliyor...",
+    "saved": "Sıra kaydedildi",
+    "rowAction": "Sırayı ayarla",
+    "summaryInherit": "Çalışma alanı varsayılanı",
+    "summaryPinned": "Yalnızca ana",
+    "summaryCustom": "Özel (+{{total}})",
+    "summaryCustomEmpty": "Özel (boş)",
+    "errSystemMode": "Tek kullanıcı modundaki bilgisayarlar yedek yuva çalıştıramaz",
+    "errDuplicate": "Bu sağlayıcı veya plan zaten bu ajanın sırasında",
+    "errLimit": "Ajan başına en fazla 7 yedek sağlayıcı ayarlanabilir"
   }
 }

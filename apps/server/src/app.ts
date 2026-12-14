@@ -2,6 +2,8 @@ import { isIP } from "node:net";
 import { join } from "node:path";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { Scalar } from "@scalar/hono-api-reference";
+import { agentMailRelayServing } from "@talos/config";
+import { sharedMarketplaceItem, shareUrl } from "@talos/engine";
 import { MisconfiguredError } from "@talos/engine/errors";
 import { isHelpSlug } from "@talos/i18n/help/slugs";
 import type { ClientOverrides, Edition, ModuleContext, TALOSModule } from "@talos/modules";
@@ -477,6 +479,23 @@ export function createApp(options: AppOptions) {
           rateLimiter: deps.adapters.rateLimiter,
           keyWrappers: () => [deps.adapters.keyWrapper, ...deps.adapters.legacyKeyWrappers],
           monthlyCap: deps.config.COMPOSIO_RELAY_CALLS_PER_MONTH,
+          trustedProxies: deps.config.TRUSTED_PROXIES,
+          log,
+        }),
+      );
+    }
+    // TALOS's mail relay for other installations (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): only
+    // where this server has its own agent mail domain and Worker.
+    const ownAgentMail = deps.adapters.mail?.agentMail;
+    if (agentMailRelayServing(deps.config) && ownAgentMail && ownAgentMail.mode !== "relay" && ownAgentMail.secret) {
+      api.route(
+        "/agent-mail-relay/v1",
+        agentMailRelayRoutes({
+          db: deps.db,
+          agentMail: ownAgentMail,
+          email: deps.adapters.email,
+          pubsub: deps.adapters.pubsub,
+          rateLimiter: deps.adapters.rateLimiter,
           trustedProxies: deps.config.TRUSTED_PROXIES,
           log,
         }),

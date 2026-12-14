@@ -10,7 +10,7 @@ import {
   type WhatsAppMessage,
 } from "@talos/adapters";
 import { and, desc, eq, gt, inArray, isNotNull, isNull, ne, schema, sql } from "@talos/db";
-import { isAutoModel, ProviderError } from "@talos/providers";
+import { isAutoModel, modelProvider, ProviderError } from "@talos/providers";
 import { type Agent, getAgent } from "../agents";
 import type { ArtifactDeps } from "../artifacts";
 import { autoModelFor, autoProvider, orgAutoModels } from "../auto-model";

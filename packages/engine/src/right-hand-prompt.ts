@@ -1,5 +1,6 @@
 import { and, type Database, eq, inArray, isNotNull, isNull, or, schema } from "@talos/db";
 import { BRAND_NAME } from "@talos/i18n/brand";
+import { planTitle } from "./ai-account-match";
 import { type AiStatusDeps, agentAiStates, orgHasAi } from "./ai-status";
 import { portalDigest, portalZone } from "./approval-portal-watch";
 import { seesAgentDetails } from "./audience";

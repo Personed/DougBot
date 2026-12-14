@@ -1,4 +1,4 @@
-import { elapsedClock, type LiveRun, type TypingWho, usesBrowser } from "@talos/client";
+import { elapsedClock, type LiveRun, type TypingWho, usesBrowser, type WorkView } from "@talos/client";
 import {
   type ActivityEntry,
   activitySentence,
@@ -18,7 +18,7 @@ import {
 import { agentGrammar } from "@talos/client/lib/grammar";
 import { isRightHand } from "@talos/client/lib/right-hand";
 import { calmChat, simpleScreens } from "@talos/client/lib/simple-mode";
-import { barStep } from "@talos/client/lib/work";
+import { barStep, liveCalmSummary } from "@talos/client/lib/work";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

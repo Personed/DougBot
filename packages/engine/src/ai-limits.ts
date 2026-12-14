@@ -1,6 +1,6 @@
 import type { PlanUsage, PubSub } from "@talos/adapters";
 import { and, type Database, eq, inArray, isNull, or, rowsOf, schema, sql } from "@talos/db";
-import { planState } from "@talos/ui/plan-state";
+import { ownPoolModel, planState } from "@talos/ui/plan-state";
 import { recordAudit } from "./audit";
 import { actingFor } from "./audit-chain";
 import {

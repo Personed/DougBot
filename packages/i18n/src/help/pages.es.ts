@@ -633,10 +633,10 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Claude** (claude.ai, Claude Desktop y el teléfono): en **Personalizar › Conectores**, haz clic en **+ Agregar**, luego en **Agregar conector personalizado**, llámalo agentes.chat, pega la dirección y haz clic en **Continuar**. Elige **Iniciar sesión ahora**, haz clic en **Agregar** y autoriza. En los planes Team y Enterprise, el propietario de la organización de Claude agrega el conector en Configuración de la organización › Conectores, y cada persona hace clic en **Conectar** en Personalizar › Conectores. El plan gratuito de Claude tiene lugar para un conector personalizado.",
-              '**Claude Desktop sin el conector:** en `claude_desktop_config.json`, añade `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` dentro de `mcpServers` y vuelve a abrir la app (requiere Node.js). El inicio de sesión se abre en el navegador.',
+              '**Claude Desktop sin el conector:** en `claude_desktop_config.json`, añade `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` dentro de `mcpServers` y vuelve a abrir la app (requiere Node.js). El inicio de sesión se abre en el navegador.',
               "**Gemini** (gemini.google.com): abre su modo de desarrollador en `gemini.google.com/devmode`, haz clic en **+ Create new**, pega la dirección en **MCP Server URL**, deja el secreto vacío, acepta el aviso, haz clic en **Connect** e inicia sesión.",
-              "**Gemini CLI:** ejecuta `gemini mcp add --transport http doug <address>`, luego escribe `/mcp auth doug` e inicia sesión.",
-              "**Claude Code:** ejecuta `claude mcp add --transport http --scope user doug <address>`, luego escribe `/mcp`, elige doug y **Authenticate**. Solo para la carpeta actual, quita `--scope user`.",
+              "**Gemini CLI:** ejecuta `gemini mcp add --transport http agentes <address>`, luego escribe `/mcp auth agentes` e inicia sesión.",
+              "**Claude Code:** ejecuta `claude mcp add --transport http --scope user agentes <address>`, luego escribe `/mcp`, elige agentes y **Authenticate**. Solo para la carpeta actual, quita `--scope user`.",
               "**Cursor:** **Agregar a Cursor** en **Configuración › Apps de IA**, o la dirección en `~/.cursor/mcp.json`. Cursor te pide iniciar sesión la primera vez que lo usas.",
               '**VS Code:** **Agregar a VS Code**, o la dirección en `.vscode/mcp.json` con `"type": "http"`.',
               "**Otras apps:** ChatGPT, Gemini, Grok, Perplexity, Codex, Zed, JetBrains y más tienen cada una sus pasos en **Conectar una app**, con tu dirección ya puesta.",

@@ -12,7 +12,7 @@ import {
   workStatusText,
   workWaitsOnPerson,
 } from "@talos/client/lib/long-work";
-import { serverBody } from "@talos/client/lib/message-body";
+import { previewBody, serverBody } from "@talos/client/lib/message-body";
 import { workingNow } from "@talos/client/lib/working";
 import { translator } from "./fixtures";
 

@@ -131,7 +131,8 @@ describe("packaged server node_modules resources", () => {
     expect(yml).toContain('"$R/server/migrations-sqlite/0000_sqlite_baseline.sql"');
     expect(yml).toContain("/resources/server/migrations-sqlite/0000_sqlite_baseline.sql");
     expect(yml).toContain('"$dir/squashfs-root/resources/server/migrations-sqlite/0000_sqlite_baseline.sql"');
-    expect(yml).not.toContain("libpg-query/package.json");
+    expect(yml).toContain("libpg-query/package.json");
+    expect(yml).not.toContain("@electric-sql/pglite");
 
     // Linux must also smoke-test the server directly from the extracted AppImage resources.
     expect(yml).toContain(

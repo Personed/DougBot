@@ -16,6 +16,7 @@ import {
 import { errorText } from "@talos/client/lib/errors";
 import { serverBody } from "@talos/client/lib/message-body";
 import { sessionFresh } from "@talos/client/lib/session-fresh";
+import { usageLine } from "@talos/client/lib/usage";
 import {
   Alert,
   Button,

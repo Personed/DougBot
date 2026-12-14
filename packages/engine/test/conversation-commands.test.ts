@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { and, eq, isNull, schema } from "/db";
+import { and, eq, isNull, schema } from "@talos/db";
 import { compactConversationNow, getConversationContextStatus, postPersonMessage, startSession } from "../src";
 import { addUser, type Fixture, setup } from "./fixtures";
 

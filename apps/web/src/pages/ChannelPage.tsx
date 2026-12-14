@@ -113,7 +113,8 @@ import { answerCardsOf, answerSourcesOf } from "@talos/client/lib/answers";
 import { looksLikeApiKey } from "@talos/client/lib/api-key-text";
 import { approvalCardItems, asOfNow, cardDeadline } from "@talos/client/lib/approval-card";
 import { artifactRefs } from "@talos/client/lib/artifacts";
-import { canTalk, unavailableNotice } from "@talos/client/lib/audience";
+import { canTalk, seesDetails, unavailableNotice } from "@talos/client/lib/audience";
+import { viewSpeedFits } from "@talos/client/lib/brain-advanced";
 import { accessInput, accessOf, accessValid, type ChannelAccess } from "@talos/client/lib/channel-access";
 import { channelTitle } from "@talos/client/lib/channel-name";
 import { channelRefsOf } from "@talos/client/lib/channel-refs";
@@ -132,6 +133,7 @@ import { choiceReplyLine } from "@talos/client/lib/choices";
 import { draftKeyOf } from "@talos/client/lib/composer-drafts";
 import { type ConsultPairItem, consultsForLine, type RelayedAnswer } from "@talos/client/lib/consult-group";
 import { consultationsOf } from "@talos/client/lib/consultations";
+import type { ContextLimit } from "@talos/client/lib/context-limits";
 import { deviceWaitOf } from "@talos/client/lib/devices";
 import { clearDraft, draftJoins, onDraftFor, peekDraft } from "@talos/client/lib/drafts";
 import { ErrorBoundary } from "@talos/client/lib/error-boundary";
@@ -197,10 +199,13 @@ import { isRightHand } from "@talos/client/lib/right-hand";
 import { isReminderMessage, reminderBody, routineReplyOf, routineReportOf } from "@talos/client/lib/routines";
 import { picksForMe, replyAloneKey } from "@talos/client/lib/routing";
 import { planPosition } from "@talos/client/lib/run-plan";
+import { screenRefOf } from "@talos/client/lib/screen-ref";
 import { ConversationSeat } from "@talos/client/lib/seat-context";
 import { seenMessageId } from "@talos/client/lib/seen";
+import { FIRST_SESSION_KEY, sessionRootKey } from "@talos/client/lib/session-tabs";
 import { shortRole, shownName } from "@talos/client/lib/shown-name";
-import { calmChat, simpleScreens } from "@talos/client/lib/simple-mode";
+import { calmChat, labShape, simpleScreens } from "@talos/client/lib/simple-mode";
+import { COMPOSER_SLASH_COMMANDS, parseChatCommand, type SlashCommandId } from "@talos/client/lib/slash-commands";
 import { hiddenCount, tasksOf, todayStart } from "@talos/client/lib/task-manager";
 import { teamChecksOf } from "@talos/client/lib/team-checks";
 import {
@@ -212,7 +217,7 @@ import {
 } from "@talos/client/lib/threads";
 import { buildTimeline, lastPostedId, mergeTimeline, type TimelineItem } from "@talos/client/lib/timeline";
 import { usageWaitOf } from "@talos/client/lib/usage-pause";
-import { appAuthor, appVia } from "@talos/client/lib/via";
+import { appAuthor, appVia, fromWhatsApp } from "@talos/client/lib/via";
 import { listedText, voiceOf } from "@talos/client/lib/voice";
 import { waitingAway, waitingNotification } from "@talos/client/lib/waiting";
 import {
@@ -5595,6 +5600,7 @@ function StoppedLine({
       who={{ notice: stop?.notice, at: stop?.at, byUserId, byAgentId }}
       fallback={fallback}
       cont={go}
+      channelId={owner?.channelId ?? message?.channelId ?? ""}
       className="run-canceled"
     />
   );

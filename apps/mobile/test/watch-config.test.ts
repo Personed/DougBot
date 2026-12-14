@@ -1,4 +1,4 @@
-// The Apple Watch app's switch (docs/adr/doug-0170-apple-watch.md): `DOUGBOT_WATCH=1` passes `watch` before
+// The Apple Watch app's switch (docs/adr/doug-0170-apple-watch.md): `TALOS_WATCH=1` passes `watch` before
 // `watch-widget` through a single `./plugins/with-apple-targets` run; without it the build keeps only what was before.
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -10,10 +10,10 @@ const WRAPPER = "./plugins/with-apple-targets";
 type Plugin = string | [string, unknown?];
 
 /** The config read in a process of its own, so each switch is read as a build reads it. */
-function config(env: { DOUGBOT_APPLE_TARGETS?: string; DOUGBOT_WATCH?: string }): { plugins: Plugin[] } {
+function config(env: { TALOS_APPLE_TARGETS?: string; TALOS_WATCH?: string }): { plugins: Plugin[] } {
   const vars = { ...process.env };
-  delete vars.DOUGBOT_APPLE_TARGETS;
-  delete vars.DOUGBOT_WATCH;
+  delete vars.TALOS_APPLE_TARGETS;
+  delete vars.TALOS_WATCH;
   for (const [key, value] of Object.entries(env)) if (value) vars[key] = value;
   const out = Bun.spawnSync({
     cmd: ["bun", "-e", "const c=require('./app.config.ts').default;console.log(JSON.stringify(c({config:{}})))"],
@@ -35,20 +35,20 @@ function targetList(plugins: Plugin[]): string[] {
   return Array.isArray(entry) ? ((entry[1] as { targets?: string[] } | undefined)?.targets ?? []) : [];
 }
 
-describe("DOUGBOT_WATCH", () => {
+describe("TALOS_WATCH", () => {
   test("off, no target plugin unless the lock screen's, and never the watch's", () => {
     expect(targetList(config({}).plugins)).toEqual([]);
-    const lockScreen = targetList(config({ DOUGBOT_APPLE_TARGETS: "1" }).plugins);
+    const lockScreen = targetList(config({ TALOS_APPLE_TARGETS: "1" }).plugins);
     expect(lockScreen).toEqual(["live-activity", "notification-service"]);
     for (const value of ["0", "true"]) {
-      const out = JSON.stringify(config({ DOUGBOT_APPLE_TARGETS: "1", DOUGBOT_WATCH: value }));
-      expect(out).toBe(JSON.stringify(config({ DOUGBOT_APPLE_TARGETS: "1" })));
+      const out = JSON.stringify(config({ TALOS_APPLE_TARGETS: "1", TALOS_WATCH: value }));
+      expect(out).toBe(JSON.stringify(config({ TALOS_APPLE_TARGETS: "1" })));
     }
   });
 
   test("on, single wrapper plugin with watch strictly before watch-widget", () => {
     for (const appleTargets of ["", "1"]) {
-      const targets = targetList(config({ DOUGBOT_APPLE_TARGETS: appleTargets, DOUGBOT_WATCH: "1" }).plugins);
+      const targets = targetList(config({ TALOS_APPLE_TARGETS: appleTargets, TALOS_WATCH: "1" }).plugins);
       expect(targets.indexOf("watch")).toBeGreaterThanOrEqual(0);
       expect(targets.indexOf("watch")).toBeLessThan(targets.indexOf("watch-widget"));
       expect(targets).toEqual([
@@ -61,8 +61,8 @@ describe("DOUGBOT_WATCH", () => {
 
   test("on, the only difference is adding the two watch targets", () => {
     for (const appleTargets of ["", "1"]) {
-      const off = config({ DOUGBOT_APPLE_TARGETS: appleTargets });
-      const on = config({ DOUGBOT_APPLE_TARGETS: appleTargets, DOUGBOT_WATCH: "1" });
+      const off = config({ TALOS_APPLE_TARGETS: appleTargets });
+      const on = config({ TALOS_APPLE_TARGETS: appleTargets, TALOS_WATCH: "1" });
       const stripWatch = (plugins: Plugin[]) =>
         plugins.flatMap((p) => {
           if (!Array.isArray(p) || p[0] !== WRAPPER) return [p];

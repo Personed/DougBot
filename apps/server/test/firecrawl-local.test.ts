@@ -245,9 +245,9 @@ test("its home is in the system's temporary folder, and on Windows so are its pe
   const secrets = { DATABASE_URL: "postgres://secret", FIRECRAWL_API_KEY: "fc-secret", PATH: "/usr/bin" };
   expect(
     firecrawlLocalEnv({ chrome: null, cloud: "off" }, { platform: "darwin", env: secrets, tmp: "/var/t" }),
-  ).toEqual({ PATH: "/usr/bin", HOME: "/var/t/dougbot-firecrawl-local", TMPDIR: "/var/t", FIRECRAWL_CLOUD: "off" });
+  ).toEqual({ PATH: "/usr/bin", HOME: "/var/t/talos-firecrawl-local", TMPDIR: "/var/t", FIRECRAWL_CLOUD: "off" });
   const tmp = "C:\\Users\\ana\\AppData\\Local\\Temp";
-  const home = `${tmp}\\dougbot-firecrawl-local`;
+  const home = `${tmp}\\talos-firecrawl-local`;
   const win = firecrawlLocalEnv(
     { chrome: "C:\\Chrome\\chrome.exe", cloud: "auto" },
     {

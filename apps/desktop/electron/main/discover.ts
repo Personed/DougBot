@@ -73,7 +73,7 @@ export function tailnetServers(status: Record<string, unknown>): string[] {
 
 /**
  * The servers the setup's service for this computer's own agents works for, by the loopback address its homes keep
- * (on a Mac it keeps them in `~/.agentes-runner/host`, or `~/.dougbot-runner/host` under DougBot's names).
+ * (on a Mac it keeps them in `~/.agentes-runner/host`, or `~/.dougbot-runner/host` under upstream DougBot's names).
  */
 export function hostServers(): string[] {
   const out: string[] = [];

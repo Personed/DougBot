@@ -1,5 +1,5 @@
 import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
-import { eq, schema } from "/db";
+import { eq, schema } from "@talos/db";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /** Inventário, Revisões and Incidentes over the API (docs/adr/doug-0152-auditable-ai-governance.md, part 2). */

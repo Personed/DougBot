@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { FCM_URL, type fcmMessage, GOOGLE_TOKEN_URL } from "/adapters";
-import { testConfig } from "/config";
-import { eq, schema } from "/db";
-import { notify, relayCredentials, sha256 } from "/engine";
+import { FCM_URL, type fcmMessage, GOOGLE_TOKEN_URL } from "@talos/adapters";
+import { testConfig } from "@talos/config";
+import { eq, schema } from "@talos/db";
+import { notify, relayCredentials, sha256 } from "@talos/engine";
 import { checkAndroidPushRelay } from "../scripts/check-push-relay";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 

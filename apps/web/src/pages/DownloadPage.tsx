@@ -1,6 +1,6 @@
 import { instanceQuery, useDesktopLatest } from "@talos/client";
 import { formatBytes } from "@talos/client/lib/files";
-import { downloadHref, phoneOf } from "@talos/client/lib/machines";
+import { latestDownloadHref, phoneOf } from "@talos/client/lib/machines";
 import { PHONE_STORES } from "@talos/client/lib/phone-stores";
 import { appPairsWith, serverHost } from "@talos/client/lib/server";
 import { Button, DougMark, Icon, Logo, ProviderLogo, Segmented } from "@talos/ui";

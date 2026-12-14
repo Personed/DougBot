@@ -11,10 +11,10 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 const project = { project_number: "123456", project_id: "demo-test", storage_bucket: "test.invalid" };
 const client = {
-  client_info: { android_client_info: { package_name: "app.dougbot" }, mobilesdk_app_id: "1:123456:android:abc" },
+  client_info: { android_client_info: { package_name: "app.talos" }, mobilesdk_app_id: "1:123456:android:abc" },
   api_key: [{ current_key: `A${"0".repeat(38)}` }],
 };
-const other = { client_info: { android_client_info: { package_name: "app.dougbot.preview" } } };
+const other = { client_info: { android_client_info: { package_name: "app.talos.preview" } } };
 function fixture(name: string, contents: unknown) {
   const file = join(dir, name);
   writeFileSync(file, typeof contents === "string" ? contents : JSON.stringify(contents));
@@ -43,14 +43,14 @@ describe("Android Firebase config", () => {
       expect(build[profile].env.APP_VARIANT).toBe("production");
       expect(build[profile].environment).toBe("production");
       expect(androidConfig(profile, "android", valid)).toMatchObject({
-        package: "app.dougbot",
+        package: "app.talos",
         googleServicesFile: valid,
       });
       for (const missing of ["", "PLACEHOLDER", join(dir, "missing.json")]) {
         expect(() => androidConfig(profile, "android", missing)).toThrow("GOOGLE_SERVICES_JSON");
       }
-      expect(() => androidConfig(profile, "android", wrong)).toThrow("no Android client for app.dougbot");
-      expect(() => androidConfig(profile, "android", wrong, "preview")).toThrow("must use app.dougbot");
+      expect(() => androidConfig(profile, "android", wrong)).toThrow("no Android client for app.talos");
+      expect(() => androidConfig(profile, "android", wrong, "preview")).toThrow("must use app.talos");
     });
   }
 
@@ -101,7 +101,7 @@ describe("Android release artifacts", () => {
     project_id: project.project_id,
     google_storage_bucket: project.storage_bucket,
   };
-  const table = `Package name=app.dougbot id=7f\n${Object.entries(expected)
+  const table = `Package name=app.talos id=7f\n${Object.entries(expected)
     .map(([name, value], index) => `    resource 0x7f01000${index} string/${name}\n      () "${value}"`)
     .join("\n")}`;
 
@@ -109,7 +109,7 @@ describe("Android release artifacts", () => {
     expect(firebaseResources(valid)).toEqual(expected);
     verifyFirebaseResources(`Binary APK\n${table}`, expected);
     verifyFirebaseResources(`Proto APK\n${table.replaceAll(/"$/gm, '" src=values.xml:1')}`, expected);
-    expect(() => verifyFirebaseResources(table.replace("app.dougbot ", "app.dougbot.preview "), expected)).toThrow(
+    expect(() => verifyFirebaseResources(table.replace("app.talos ", "app.talos.preview "), expected)).toThrow(
       "resource table",
     );
     for (const [name, value] of Object.entries(expected)) {

@@ -1,6 +1,7 @@
-import { cacheMessageMeta, type Message, useApi } from "/client";
-import { type SignatureRequest, type SignDocumentCard, signDocumentState } from "/client/lib/action-cards";
-import { errorText } from "/client/lib/errors";
+import { ImageFormat, PaintStyle, Skia, StrokeCap, StrokeJoin } from "@shopify/react-native-skia";
+import { cacheMessageMeta, type Message, useApi } from "@talos/client";
+import { type SignatureRequest, type SignDocumentCard, signDocumentState } from "@talos/client/lib/action-cards";
+import { errorText } from "@talos/client/lib/errors";
 import {
   addPoint,
   exportScale,
@@ -11,8 +12,7 @@ import {
   SIGNATURE_INK,
   SIGNATURE_PEN,
   strokePath,
-} from "/client/lib/signature-pad";
-import { ImageFormat, PaintStyle, Skia, StrokeCap, StrokeJoin } from "@shopify/react-native-skia";
+} from "@talos/client/lib/signature-pad";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

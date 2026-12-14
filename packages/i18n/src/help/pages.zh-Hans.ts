@@ -613,10 +613,10 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Claude**（claude.ai、Claude Desktop 和手机）：在 **Customize › Connectors** 中点 **+ Add**，再点 **Add custom connector**，命名为 agentes.chat，粘贴地址后点 **Continue**。选择 **Sign in now**，点 **Add** 并授权。在 Team 和 Enterprise 套餐中，由 Claude 组织的 Owner 在 Organization settings › Connectors 中添加连接器，每个人再在 Customize › Connectors 中点 **Connect**。Claude 免费版可以添加一个自定义连接器。",
-              '**不用连接器的 Claude Desktop：** 在 `claude_desktop_config.json` 的 `mcpServers` 中加入 `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }`，然后重新打开应用（需要 Node.js）。登录会在浏览器中打开。',
+              '**不用连接器的 Claude Desktop：** 在 `claude_desktop_config.json` 的 `mcpServers` 中加入 `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }`，然后重新打开应用（需要 Node.js）。登录会在浏览器中打开。',
               "**Gemini**（gemini.google.com）：在 `gemini.google.com/devmode` 打开开发者模式，点击 **+ Create new**，把地址粘贴到 **MCP Server URL**，密钥留空，接受提示，点击 **Connect** 并登录。",
-              "**Gemini CLI：** 运行 `gemini mcp add --transport http doug <address>`，然后输入 `/mcp auth doug` 并登录。",
-              "**Claude Code：** 运行 `claude mcp add --transport http --scope user doug <address>`，然后输入 `/mcp`，选择 doug 并点 **Authenticate**。只用于当前文件夹时，去掉 `--scope user`。",
+              "**Gemini CLI：** 运行 `gemini mcp add --transport http agentes <address>`，然后输入 `/mcp auth agentes` 并登录。",
+              "**Claude Code：** 运行 `claude mcp add --transport http --scope user agentes <address>`，然后输入 `/mcp`，选择 agentes 并点 **Authenticate**。只用于当前文件夹时，去掉 `--scope user`。",
               "**Cursor：** 在 **设置 › AI 应用** 中点 **添加到 Cursor**，或把地址写进 `~/.cursor/mcp.json`。第一次使用时，Cursor 会请你登录。",
               '**VS Code：** 点 **添加到 VS Code**，或把地址写进 `.vscode/mcp.json`，并加上 `"type": "http"`。',
               "**其他应用：** ChatGPT, Gemini, Grok, Perplexity, Codex, Zed, JetBrains 等在 **连接应用** 里都有各自的步骤，地址已经填好。",

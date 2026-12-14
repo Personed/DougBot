@@ -1,4 +1,4 @@
-import { eq, isNotNull, or, schema } from "/db";
+import { eq, isNotNull, or, schema } from "@talos/db";
 
 const { marketplaceListings } = schema;
 

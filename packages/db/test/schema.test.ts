@@ -33,7 +33,7 @@ describe("migrations", () => {
           and t.name not like '%drizzle%'
           and substr(t.name, 1, 3) <> 'pg_'
           and t.name not like 'information\_schema\_%'
-          and t.name not in ('users', 'sessions', 'accounts', 'verifications', 'organizations', 'waitlist_entries', 'partner_waitlist_entries', 'company_requests', 'push_devices', 'instance_telemetry', 'instance_server_update', 'instance_secrets', 'instance_push', 'push_relay_instances', 'composio_relay_installations', 'composio_relay_accounts', 'composio_relay_triggers', 'composio_relay_usage_days', 'instance_composio_relay', 'jev_relay_trials', 'instance_jev_trial', 'jev_thresholds', 'signup_settings', 'claude_auth_settings', 'early_access_invitations', 'oauth_app_clients', 'connector_sign_ins', 'agent_twins', 'phone_lines', 'person_phones', 'wallet_relay_installations', 'instance_wallet_relay', 'instance_house_key', 'wallet_charges', 'wallet_relay_ai_charges', 'wallet_relay_sessions', 'wallet_relay_holds', 'marketplace_feed_submissions', 'marketplace_feed_items', 'marketplace_feed_remote', 'instance_marketplace_feed')
+          and t.name not in ('users', 'sessions', 'accounts', 'verifications', 'organizations', 'waitlist_entries', 'partner_waitlist_entries', 'company_requests', 'push_devices', 'instance_telemetry', 'instance_server_update', 'instance_secrets', 'instance_push', 'push_relay_instances', 'composio_relay_installations', 'composio_relay_accounts', 'composio_relay_triggers', 'composio_relay_usage_days', 'instance_composio_relay', 'jev_relay_trials', 'instance_jev_trial', 'jev_thresholds', 'signup_settings', 'claude_auth_settings', 'early_access_invitations', 'oauth_app_clients', 'connector_sign_ins', 'agent_twins', 'phone_lines', 'person_phones', 'wallet_relay_installations', 'instance_wallet_relay', 'instance_house_key', 'wallet_charges', 'wallet_relay_ai_charges', 'wallet_relay_sessions', 'wallet_relay_holds', 'marketplace_feed_submissions', 'marketplace_feed_items', 'marketplace_feed_remote', 'instance_marketplace_feed', 'instance_media_catalog', 'agent_mail_relay_installations', 'agent_mail_relay_workspaces', 'agent_mail_relay_addresses', 'agent_mail_relay_inbox', 'instance_agent_mail_relay', 'wallet_relay_phone_calls', 'wallet_relay_phone_events', 'wallet_relay_phone_verifications')
           and not exists (
             select 1 from pragma_table_info(t.name) c
             where c.name = 'org_id'
@@ -194,6 +194,87 @@ describe("whatsapp tenant ownership", () => {
     await db
       .insert(schema.whatsappGroupConfigs)
       .values({ orgId: orgA.id, accountId: accountA.id, chatId: chatA.id, agentId: agentA.id });
+  });
+
+  test("an explicit account share allows the shared workspace's bindings and agent attribution only", async () => {
+    const { org: orgA } = await seed();
+    const [orgB] = await db.insert(schema.organizations).values({ name: "Shared" }).returning();
+    const [orgC] = await db.insert(schema.organizations).values({ name: "Unshared" }).returning();
+    if (!orgB || !orgC) throw new Error("no orgs");
+    const agentOf = async (orgId: string, handle: string) => {
+      const [agent] = await db
+        .insert(schema.agents)
+        .values({ orgId, name: handle, handle, model: "claude-sonnet-5-5" })
+        .returning();
+      if (!agent) throw new Error("no agent");
+      return agent;
+    };
+    const agentA = await agentOf(orgA.id, "agent-a");
+    const agentB = await agentOf(orgB.id, "agent-b");
+    const agentC = await agentOf(orgC.id, "agent-c");
+    const [account] = await db
+      .insert(schema.whatsappAccounts)
+      .values({
+        orgId: orgA.id,
+        agentId: agentA.id,
+        label: "shared",
+        instanceId: "shared",
+        tokenCiphertext: "cipher-shared",
+        wrappedDataKey: "wrapped-shared",
+        kekId: "kek-shared",
+        hookHash: "hook-shared",
+      })
+      .returning();
+    if (!account) throw new Error("no account");
+    const [chat] = await db
+      .insert(schema.whatsappChats)
+      .values({ orgId: orgA.id, accountId: account.id, jid: "group@g.us", group: true })
+      .returning();
+    if (!chat) throw new Error("no chat");
+
+    await expect(
+      Promise.resolve(
+        db.insert(schema.whatsappGroupConfigs).values({
+          orgId: orgB.id,
+          accountId: account.id,
+          chatId: chat.id,
+          agentId: agentB.id,
+        }),
+      ),
+    ).rejects.toThrow();
+    await db.insert(schema.whatsappAccountShares).values({ accountId: account.id, orgId: orgB.id });
+    await db.insert(schema.whatsappGroupConfigs).values({
+      orgId: orgB.id,
+      accountId: account.id,
+      chatId: chat.id,
+      agentId: agentB.id,
+    });
+    await db.insert(schema.whatsappMessages).values({
+      orgId: orgA.id,
+      accountId: account.id,
+      chatId: chat.id,
+      waId: "wa-shared-agent",
+      fromMe: true,
+      senderJid: "me@s.whatsapp.net",
+      status: "sent",
+      sentByAgentId: agentB.id,
+      at: new Date(),
+    });
+    await expect(
+      Promise.resolve(
+        db.insert(schema.whatsappMessages).values({
+          orgId: orgA.id,
+          accountId: account.id,
+          chatId: chat.id,
+          waId: "wa-unshared-agent",
+          fromMe: true,
+          senderJid: "me@s.whatsapp.net",
+          status: "sent",
+          sentByAgentId: agentC.id,
+          at: new Date(),
+        }),
+      ),
+    ).rejects.toThrow();
   });
 });
 

@@ -435,7 +435,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     );
     await settle(4);
     const dialog = screen().getByRole("dialog", { name: "Conectar outro computador" });
-    const download = within(dialog).getByRole("link", { name: "Baixar para macOS" });
+    const download = within(dialog).getByRole("link", { name: "Baixar para macOS (Apple Silicon)" });
     expect(download.getAttribute("href")).toBe(
       "http://localhost:3000/api/desktop/download/0.2.0/agentes_0.2.0_aarch64.dmg",
     );
@@ -474,7 +474,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
 
   test("download: a system with no build yet is offered disabled, marked Em breve, in the menu", async () => {
     const dialog = await computerFlow(MAC_UA);
-    expect(within(dialog).getByRole("link", { name: "Baixar para macOS" })).toBeTruthy();
+    expect(within(dialog).getByRole("link", { name: "Baixar para macOS (Apple Silicon)" })).toBeTruthy();
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Outros sistemas" }));
     expect(menuItems(menu)).toEqual([
       ["Baixar para WindowsEm breve", true],
@@ -488,7 +488,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     expect([mine.disabled, mine.nextElementSibling?.textContent]).toEqual([true, "Em breve"]);
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Outros sistemas" }));
     expect(menuItems(menu)).toEqual([
-      ["Baixar para macOS", false],
+      ["Baixar para macOS (Apple Silicon)", false],
       ["Baixar para Linux", false],
     ]);
   });
@@ -501,7 +501,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     expect([mine.disabled, mine.getAttribute("aria-busy")]).toEqual([true, "true"]);
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Outros sistemas" }));
     expect(menuItems(menu)).toEqual([
-      ["Baixar para macOS", true],
+      ["Baixar para macOS (Apple Silicon)", true],
       ["Baixar para Linux", true],
     ]);
     expect(screen().queryByText("Em breve")).toBeNull();
@@ -514,7 +514,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     expect(mine.nextElementSibling?.textContent).toBe("Binnenkort");
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Andere systemen" }));
     expect(menuItems(menu)).toEqual([
-      ["Downloaden voor macOS", false],
+      ["Downloaden voor macOS (Apple Silicon)", false],
       ["Downloaden voor Linux", false],
     ]);
   });
@@ -525,7 +525,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     expect(within(dialog).queryByRole("button", { name: /^Downloaden voor/ })).toBeNull();
     const menu = await openMenu(within(dialog).getByRole("button", { name: "De app downloaden" }));
     expect(menuItems(menu)).toEqual([
-      ["Downloaden voor macOS", false],
+      ["Downloaden voor macOS (Apple Silicon)", false],
       ["Downloaden voor WindowsBinnenkort", true],
       ["Downloaden voor Linux", false],
     ]);
@@ -539,7 +539,7 @@ describe("Configurações → Dispositivos (self-host)", () => {
     const menu = await openMenu(within(dialog).getByRole("button", { name: "Outros sistemas" }));
     // No Windows on ARM release yet: not listed; Windows itself says Em breve.
     expect(menuItems(menu)).toEqual([
-      ["Baixar para macOS", false],
+      ["Baixar para macOS (Apple Silicon)", false],
       ["Baixar para WindowsEm breve", true],
       ["Baixar para Linux", false],
     ]);

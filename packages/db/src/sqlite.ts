@@ -23,8 +23,12 @@ import { SQLiteSelectQueryBuilderBase } from "drizzle-orm/sqlite-core/query-buil
 import { drizzle as drizzleSqliteProxy } from "drizzle-orm/sqlite-proxy";
 import sqliteBaselineFile from "../migrations-sqlite/0000_sqlite_baseline.sql" with { type: "file" };
 import sqliteTenantOwnershipFile from "../migrations-sqlite/0001_whatsapp_tenant_ownership.sql" with { type: "file" };
+import sqliteSharedWhatsAppOwnershipFile from "../migrations-sqlite/0002_shared_whatsapp_tenant_ownership.sql" with {
+  type: "file",
+};
 import * as schema from "./schema";
 import { executeModifyingCte } from "./sqlite-cte";
+import { SQLITE_COMPAT_STATEMENTS } from "./sqlite-extra";
 import { clearSqliteLocalSettings, pinSqliteNow, registerSqliteFunctions } from "./sqlite-functions";
 import { sqliteParameterRepeat, sqliteParamRotation, translatePostgresSql } from "./sqlite-sql";
 import { tracingLogger } from "./trace";
@@ -1074,6 +1078,7 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
       } catch {
         const sqliteBaselineSql = readFileSync(sqliteBaselineFile, "utf8");
         const sqliteTenantOwnershipSql = readFileSync(sqliteTenantOwnershipFile, "utf8");
+        const sqliteSharedWhatsAppOwnershipSql = readFileSync(sqliteSharedWhatsAppOwnershipFile, "utf8");
         migrations = [
           {
             sql: sqliteBaselineSql.split("--> statement-breakpoint"),
@@ -1087,9 +1092,21 @@ export function openSqliteDatabase(file: string): SqliteDatabaseHandle {
             folderMillis: 1797203455559,
             hash: createHash("sha256").update(sqliteTenantOwnershipSql).digest("hex"),
           },
+          {
+            sql: sqliteSharedWhatsAppOwnershipSql.split("--> statement-breakpoint"),
+            bps: true,
+            folderMillis: 1797227634285,
+            hash: createHash("sha256").update(sqliteSharedWhatsAppOwnershipSql).digest("hex"),
+          },
         ];
       }
       await db.dialect.migrate(migrations, db.session, { migrationsFolder: sqliteMigrationsFolder });
+      for (const statement of SQLITE_COMPAT_STATEMENTS) await db.execute(sql.raw(statement));
+      // The repair replay is hundreds of one-off DDL statements. Don't let them fill this connection's
+      // statement and translation caches ahead of the application's hot queries.
+      statements.clear();
+      translations.clear();
+      originals.clear();
     },
     ping: async () => {
       sqlite.query("select 1").get();

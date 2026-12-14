@@ -629,10 +629,10 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Claude** (claude.ai、Claude Desktop、スマートフォン): **カスタマイズ › コネクタ** で **+ 追加**、続けて **カスタムコネクタを追加** をクリックし、名前を agentes.chat にしてアドレスを貼り付け、**続ける** をクリックします。**今すぐログイン** を選び、**追加** をクリックして認可します。Team と Enterprise のプランでは、Claude の組織のオーナーが 組織設定 › コネクタ でコネクタを追加し、各自が カスタマイズ › コネクタ で **接続** をクリックします。Claude の無料プランでは、カスタムコネクタを1つまで追加できます。",
-              '**コネクタを使わない Claude Desktop：** `claude_desktop_config.json` の `mcpServers` に `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` を追加し、アプリを開き直します（Node.js が必要）。サインインはブラウザで開きます。',
+              '**コネクタを使わない Claude Desktop：** `claude_desktop_config.json` の `mcpServers` に `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` を追加し、アプリを開き直します（Node.js が必要）。サインインはブラウザで開きます。',
               "**Gemini**（gemini.google.com）：`gemini.google.com/devmode` で開発者モードを開き、**+ Create new** をクリックし、**MCP Server URL** にアドレスを貼り付け、シークレットは空のまま、注意事項に同意して **Connect** をクリックし、サインインします。",
-              "**Gemini CLI：** `gemini mcp add --transport http doug <address>` を実行し、`/mcp auth doug` と入力してサインインします。",
-              "**Claude Code:** `claude mcp add --transport http --scope user doug <address>` を実行し、`/mcp` と入力して doug を選び、**Authenticate** を選びます。今のフォルダだけで使う場合は `--scope user` を外してください。",
+              "**Gemini CLI：** `gemini mcp add --transport http agentes <address>` を実行し、`/mcp auth agentes` と入力してサインインします。",
+              "**Claude Code:** `claude mcp add --transport http --scope user agentes <address>` を実行し、`/mcp` と入力して agentes を選び、**Authenticate** を選びます。今のフォルダだけで使う場合は `--scope user` を外してください。",
               "**Cursor:** **設定 › AIアプリ** の **Cursorに追加** を使うか、`~/.cursor/mcp.json` にアドレスを書きます。初めて使うときに Cursor がログインを求めます。",
               '**VS Code:** **VS Codeに追加** を使うか、`.vscode/mcp.json` に `"type": "http"` と一緒にアドレスを書きます。',
               "**ほかのアプリ:** ChatGPT, Gemini, Grok, Perplexity, Codex, Zed, JetBrainsなどは、**アプリを接続** にそれぞれの手順があり、アドレスも入力済みです。",

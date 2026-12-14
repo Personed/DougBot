@@ -2,6 +2,7 @@ import type { ArtifactDetail } from "@talos/client";
 import { filesShown, MESSAGE_FILES_SHOWN, MESSAGE_VIDEOS_SHOWN } from "@talos/client/lib/artifacts";
 import { formatBytes, pictureRatio } from "@talos/client/lib/files";
 import { keepWhole } from "@talos/client/lib/format";
+import type { GenerationLook } from "@talos/client/lib/generation-look";
 import { PREVIEW_WAIT_MS, usePreviewGivesWay } from "@talos/client/lib/preview-wait";
 import { Image } from "expo-image";
 import { useMemo, useState } from "react";

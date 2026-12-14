@@ -2693,7 +2693,7 @@ export const enRest = {
           hosting: {
             label: "Hosting and data",
             them: "Your bot and chats live in the platform’s cloud.",
-            us: "You control DougBot and your data on your own server.",
+            us: "You control TALOS and your data on your own server.",
           },
           models: {
             label: "AI models",
@@ -10795,7 +10795,14 @@ export const enRest = {
     },
     search: "Search recurring tasks",
     statusLabel: "Show",
-    status: { all: "All", attention: "Needs attention", active: "Active", paused: "Paused", event: "On events" },
+    status: {
+      all: "All",
+      attention: "Needs attention",
+      active: "Active",
+      paused: "Paused",
+      event: "On events",
+      done: "Done",
+    },
     moreRows: "Show {{count}} more",
     openHistory: "View runs of {{name}}",
     attentionShort: "Needs attention",
@@ -14430,7 +14437,7 @@ export const enRest = {
     /** A card's button that ran on the server (docs/adr/doug-0020-doug-sector-cards.md). */
     done: "Done",
     actFailed: "That didn't go through. Try again.",
-    /** A connected app's interactive view on a message (docs/adr/doug-0133-mcp-apps-inline-cards.md). */
+    /** A connected app's interactive view on a message (docs/adr/agentes-0133-mcp-apps-inline-cards.md). */
     app: {
       /** The view's name for screen readers: the tool, then the connection. */
       label: "{{title}} from {{server}}",
@@ -19049,7 +19056,7 @@ export const enRest = {
     notNotified: "The person isn't notified.",
     footer: "Each connection covers one workspace. For another workspace, connect again from it.",
     help: "How AI apps work",
-    /** An agent's "Use in Claude or Gemini" (docs/adr/doug-0158-external-ai-mcp-workflow.md). */
+    /** An agent's "Use in Claude or Gemini" (docs/adr/agentes-0158-external-ai-mcp-workflow.md). */
     useIn: {
       row: "Use in Claude or Gemini",
       title: "Use {{name}} in Claude or Gemini",
@@ -19141,7 +19148,7 @@ export const enRest = {
       },
       claudeCode: {
         step1: "Run in the terminal:",
-        step2: "In Claude Code, type <code>/mcp</code>, pick doug and Authenticate.",
+        step2: "In Claude Code, type <code>/mcp</code>, pick agentes and Authenticate.",
         scope: "It works in every folder. For the current folder only, drop <code>--scope user</code>.",
       },
       cursor: {
@@ -19160,7 +19167,7 @@ export const enRest = {
       t3code: {
         lead: "T3 Code uses the MCP servers of Claude Code and Codex on the computer it runs on. Add DougBot to them in that computer's terminal.",
         claude: "For threads with Claude, run:",
-        signIn: "Then open <code>claude</code>, type <code>/mcp</code>, pick doug and Authenticate.",
+        signIn: "Then open <code>claude</code>, type <code>/mcp</code>, pick agentes and Authenticate.",
         codex: "For threads with Codex, run this. Codex opens the page for you to sign in:",
         thread: "Start a new thread in T3 Code. DougBot's tools are already in it.",
       },
@@ -19288,7 +19295,7 @@ export const enRest = {
       error: {
         app_desconhecido: "We don't recognize this app",
         app_desconhecidoText:
-          "The app kept a registration that's no longer valid. Clear its saved connection and connect again. In Claude Code, type /mcp, pick doug and Clear authentication. In Cursor, log out of the doug server in Settings\u00a0›\u00a0MCP.",
+          "The app kept a registration that's no longer valid. Clear its saved connection and connect again. In Claude Code, type /mcp, pick agentes and Clear authentication. In Cursor, log out of the agentes server in Settings\u00a0›\u00a0MCP.",
         endereco_de_retorno: "Return address not registered",
         endereco_de_retornoText:
           "This app asked to return to an address it didn't register. For safety, we stopped here.",
@@ -28187,7 +28194,7 @@ export const enRest = {
       later: "Not now",
     },
   },
-  /** A computer's coding CLIs and the MCP servers each loads (docs/adr/doug-0152-cli-mcps.md). */
+  /** A computer's coding CLIs and the MCP servers each loads (docs/adr/agentes-0152-cli-mcps.md). */
   cliMcps: {
     computer: "Computer",
     check: "Check status",

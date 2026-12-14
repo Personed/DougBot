@@ -9,7 +9,15 @@ import {
   servesText,
 } from "@talos/client/lib/plan-usage";
 import { planName } from "@talos/client/lib/plans";
-import { PLAN_ALMOST, planLevel, planLine, planState, planWindows } from "@talos/ui/plan-state";
+import {
+  modelQuota,
+  PLAN_ALMOST,
+  planLevel,
+  planLine,
+  planState,
+  planWindowSections,
+  planWindows,
+} from "@talos/ui/plan-state";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";

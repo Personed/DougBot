@@ -15,6 +15,13 @@
       "when": 1797203455559,
       "tag": "0001_whatsapp_tenant_ownership",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797227634285,
+      "tag": "0002_shared_whatsapp_tenant_ownership",
+      "breakpoints": true
     }
   ]
 }

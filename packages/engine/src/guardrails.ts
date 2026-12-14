@@ -13,6 +13,15 @@ import { actingFor } from "./audit-chain";
 
 import type { PubSub } from "@talos/adapters";
 import { and, type Database, type Executor, eq, inArray, isNull, rowsOf, schema, sql } from "@talos/db";
+import {
+  customModelOf,
+  isAutoModel,
+  isCustomModel,
+  isOpenRouterModel,
+  type ModelInfo,
+  modelInfo,
+} from "@talos/providers";
+import { isOpencodeFreeModel, planOf } from "@talos/providers/plans";
 import { z } from "zod";
 import { ACCESS_COLUMNS, listsAgentTo, managesAgent } from "./audience";
 import { recordAudit } from "./audit";

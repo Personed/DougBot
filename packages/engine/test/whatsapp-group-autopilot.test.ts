@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createFakeWhatsAppGateway } from "@talos/adapters";
 import { and, eq, schema } from "@talos/db";
+import type { ModelRequest } from "@talos/providers";
 import {
   answerWhatsAppChat,
   checkOutboundPolicy,

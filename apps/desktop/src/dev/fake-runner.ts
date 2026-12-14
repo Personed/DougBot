@@ -338,7 +338,7 @@ export class FakeRunner {
       control: CONTROL_PROTOCOL_VERSION,
       version: VERSION,
       protocol: this.protocol,
-      home: `/Users/voce/.dougbot-runner/orgs/${this.homeId}`,
+      home: `/Users/voce/.agentes-runner/orgs/${this.homeId}`,
     });
   }
 

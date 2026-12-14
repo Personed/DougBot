@@ -200,6 +200,22 @@ export const consultLineLabel = (
 
 const NO_ITEMS: ConsultPairItem[] = [];
 
+/** `pairItemOf` builds a new object for a reply's saved `meta.consulted`; the row's store compares what it says. */
+const samePairItem = (a: ConsultPairItem, b: ConsultPairItem) =>
+  a.id === b.id &&
+  a.kind === b.kind &&
+  a.agentId === b.agentId &&
+  a.consultedAgentId === b.consultedAgentId &&
+  a.consultedRunId === b.consultedRunId &&
+  a.status === b.status &&
+  a.waiting === b.waiting &&
+  a.waitingSince === b.waitingSince &&
+  a.question === b.question &&
+  a.answer === b.answer &&
+  a.expiresAt === b.expiresAt &&
+  a.createdAt === b.createdAt &&
+  a.answeredAt === b.answeredAt;
+
 /**
  * The questions a reply's pair row stands for: its run's (`runId`, null: none) and those its `meta.consulted` names
  * that the list doesn't have. `saved`: a saved message; one its run posted while it still works shows none, they wait
@@ -231,7 +247,7 @@ export function useReplyConsults(
   const getSnapshot = () => {
     const next = computeReplyConsults(store.get(), runId, consulted, saved, reached);
     const prev = prevRef.current;
-    if (prev.length === next.length && prev.every((item, idx) => item === next[idx])) {
+    if (prev.length === next.length && prev.every((item, idx) => samePairItem(item, next[idx] as ConsultPairItem))) {
       return prev;
     }
     prevRef.current = next;

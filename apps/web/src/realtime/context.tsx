@@ -96,14 +96,17 @@ import {
   useIssueLive,
   useSendWaiting,
 } from "@talos/client";
-import { type AgentUnavailableEvent, isAgentUnavailable } from "@talos/client/lib/audience";
+import { type AgentUnavailableEvent, canTalk, isAgentUnavailable } from "@talos/client/lib/audience";
 import { newerBlockState } from "@talos/client/lib/blocks";
 import { deviceWaitEventOf } from "@talos/client/lib/devices";
 import { knownErrorText } from "@talos/client/lib/errors";
 import { formatPercent } from "@talos/client/lib/format";
+import { settledBy } from "@talos/client/lib/island";
 import { isReturnLine } from "@talos/client/lib/notices";
 import { nextMonthIso, usageWhen } from "@talos/client/lib/plan-usage";
+import { isRightHand } from "@talos/client/lib/right-hand";
 import { useSeat } from "@talos/client/lib/seat-context";
+import { shownName } from "@talos/client/lib/shown-name";
 import { playSound, soundForEvent } from "@talos/client/lib/sounds";
 import { playAgentReaction } from "@talos/ui";
 import { useQueryClient } from "@tanstack/react-query";

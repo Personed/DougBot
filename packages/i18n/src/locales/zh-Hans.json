@@ -13996,7 +13996,8 @@
       "attention": "需要关注",
       "active": "运行中",
       "paused": "已暂停",
-      "event": "事件触发"
+      "event": "事件触发",
+      "done": "已完成"
     },
     "moreRows": "再显示 {{count}} 条",
     "openHistory": "查看{{name}}的运行记录",
@@ -20553,7 +20554,9 @@
       "row": "在 Claude 或 Gemini 中使用",
       "title": "在 Claude 或 Gemini 中使用 {{name}}",
       "text": "把 TALOS 连接到你的 AI 应用一次。之后就能在那里请 @{{handle}} 做事，回复也会回到你那里。",
-      "all": "所有 AI 应用"
+      "all": "所有 AI 应用",
+      "mcpLabel": "MCP",
+      "mcpValue": "Claude、Gemini…"
     },
     "view": {
       "label": "归属",
@@ -20636,7 +20639,7 @@
       },
       "claudeCode": {
         "step1": "在终端中运行：",
-        "step2": "在 Claude Code 中输入 <code>/mcp</code>，选择 doug，然后选择 Authenticate。",
+        "step2": "在 Claude Code 中输入 <code>/mcp</code>，选择 agentes，然后选择 Authenticate。",
         "scope": "它在所有文件夹中都有效。如只用于当前文件夹，请去掉 <code>--scope user</code>。"
       },
       "cursor": {
@@ -20654,7 +20657,7 @@
       "t3code": {
         "lead": "T3 Code 使用它所在电脑上 Claude Code 和 Codex 的 MCP 服务器。在那台电脑的终端里把 DougBot 加到两者中。",
         "claude": "用于和 Claude 的会话，运行：",
-        "signIn": "然后打开 <code>claude</code>，输入 <code>/mcp</code>，选择 doug，然后选择 Authenticate。",
+        "signIn": "然后打开 <code>claude</code>，输入 <code>/mcp</code>，选择 agentes，然后选择 Authenticate。",
         "codex": "用于和 Codex 的会话，运行下面的命令。Codex 会打开页面让你登录：",
         "thread": "在 T3 Code 中开始一个新会话。DougBot 的工具已经在里面了。"
       },
@@ -20765,7 +20768,7 @@
       "language": "语言",
       "error": {
         "app_desconhecido": "无法识别这个应用",
-        "app_desconhecidoText": "该应用保存的注册信息已失效。请清除它保存的连接后重新连接。在 Claude Code 中，输入 /mcp，选择 doug，然后选择 Clear authentication。在 Cursor 中，前往 设置 › MCP 退出 doug 服务器的登录。",
+        "app_desconhecidoText": "该应用保存的注册信息已失效。请清除它保存的连接后重新连接。在 Claude Code 中，输入 /mcp，选择 agentes，然后选择 Clear authentication。在 Cursor 中，前往 设置 › MCP 退出 agentes 服务器的登录。",
         "endereco_de_retorno": "返回地址未注册",
         "endereco_de_retornoText": "该应用请求返回到一个未注册的地址。为了安全，我们在这里停止了。",
         "pedido_invalido": "无法使用这个请求",
@@ -28501,5 +28504,187 @@
     "copied": "已复制",
     "authorize": "授权",
     "cancel": "取消"
+  },
+  "slashCard": {
+    "common": {
+      "noAgent": "请先选择或 @ 提及一个智能体。",
+      "on": "已开启",
+      "off": "已关闭"
+    },
+    "context": {
+      "title": "会话上下文",
+      "empty": "暂无可用的上下文详情。",
+      "occupancy": "已使用 {{used}} / {{window}} Tokens（{{percent}}%）",
+      "activeSession": "活跃会话（{{provider}}）",
+      "pausedBrake": "连续检查后已暂停自动压缩。",
+      "messageCount": "当前会话消息数：{{count}}",
+      "autoCompactState": "自动压缩状态：{{state}}",
+      "pending": "压缩已加入队列",
+      "compactNow": "立即压缩",
+      "turnOffAuto": "暂停自动压缩",
+      "turnOnAuto": "恢复自动压缩",
+      "windowAuto": "自动"
+    },
+    "mcp": {
+      "title": "已连接的 MCP 与工具",
+      "empty": "未找到连接器或 MCP 服务器。",
+      "reconnect": "需要重新登录",
+      "active": "已连接",
+      "refresh": "检查服务器",
+      "manage": "在设置中管理"
+    },
+    "watch": {
+      "title": "监控与定时任务",
+      "ronda": "巡检计划：",
+      "schedule": {
+        "off": "关闭",
+        "daily": "每天",
+        "three_daily": "每天 3 次",
+        "hourly": "每小时"
+      },
+      "emptyRoutines": "该智能体暂未配置定时任务。",
+      "active": "运行中",
+      "paused": "已暂停",
+      "pause": "暂停",
+      "resume": "继续",
+      "openRoutines": "打开定时任务"
+    },
+    "usage": {
+      "title": "用量与套餐限额",
+      "monthTotal": "智能体本月总用量：{{tokens}}",
+      "conversationTotal": "本次对话：{{tokens}}",
+      "empty": "暂无用量记录。"
+    },
+    "cost": {
+      "title": "对话费用与 Token",
+      "empty": "暂无模型调用记录。"
+    },
+    "effort": {
+      "title": "推理深度",
+      "levels": {
+        "auto": "自动",
+        "low": "低",
+        "medium": "中",
+        "high": "高",
+        "max": "最高"
+      },
+      "fastOn": "快速模式已开启",
+      "fastOff": "开启快速模式"
+    },
+    "skills": {
+      "title": "可用技能",
+      "empty": "该智能体没有匹配的已启用技能。",
+      "use": "使用",
+      "reload": "刷新技能"
+    },
+    "goal": {
+      "title": "目标与任务",
+      "pause": "暂停",
+      "resume": "继续",
+      "stop": "停止",
+      "empty": "当前对话没有进行中的任务。",
+      "open": "打开"
+    }
+  },
+  "runUsage": {
+    "tab": "按运行",
+    "title": "按运行查看用量",
+    "about": "智能体的每项工作，按类型列出 token：新输入、输出、从缓存读取和写入缓存。用量上限只计算新输入和输出。",
+    "sub": "运行: {{runs}} · Token: {{tokens}}",
+    "export": "导出 CSV",
+    "periodLabel": "时间段",
+    "period": {
+      "today": "今天",
+      "last7": "最近 7 天",
+      "month": "本月",
+      "lastMonth": "上月"
+    },
+    "agentLabel": "智能体",
+    "agentAll": "智能体:全部",
+    "groupLabel": "分组方式",
+    "group": {
+      "run": "运行",
+      "task": "任务",
+      "agent": "智能体"
+    },
+    "columns": {
+      "when": "时间",
+      "runs": "运行次数",
+      "input": "新输入",
+      "output": "输出",
+      "cacheRead": "缓存读取",
+      "cacheWrite": "缓存写入",
+      "total": "合计",
+      "cost": "费用"
+    },
+    "place": {
+      "dm": "私信",
+      "hidden": "你看不到的对话",
+      "noTask": "无任务"
+    },
+    "agents": "智能体: {{n}}",
+    "handoffs_other": "{{count}} 次转交",
+    "handoffFrom": "由 {{agent}} 转交",
+    "truncated": "显示最近的 {{n}} 次运行。选择更短的时间段或一个智能体以查看其余部分。",
+    "emptyTitle": "此时间段内没有运行",
+    "empty": "智能体工作时，每次运行都会连同其 token 显示在这里。",
+    "steps": {
+      "title": "运行",
+      "calls": "模型调用: {{n}}",
+      "noCalls": "没有带 token 的模型调用。",
+      "tools": "工具: {{n}}",
+      "noTools": "没有调用工具。",
+      "tool": "工具",
+      "toolCalls": "调用",
+      "images": "图片",
+      "resultChars": "返回字符数",
+      "errors": "失败: {{n}}"
+    }
+  },
+  "agentFallback": {
+    "title": "AI 优先级与备用顺序",
+    "subtitle": "设置主 AI 故障、离线或达到限额时的处理方式。",
+    "modeLabel": "备用行为",
+    "modeInherit": "跟随工作区顺序",
+    "modeInheritDesc": "使用工作区备用账号和自动切换",
+    "modeCustom": "自定义顺序",
+    "modeCustomDesc": "仅按以下顺序使用所选的提供商和套餐",
+    "modePinned": "仅限主 AI",
+    "modePinnedDesc": "等待主 AI 恢复而不切换",
+    "primaryBadge": "主 AI",
+    "slotIndex": "#{{index}}",
+    "addProvider": "添加提供商或套餐",
+    "groupApis": "API 密钥",
+    "groupPlans": "已连接的套餐",
+    "defaultKey": "工作区默认 API 密钥",
+    "modelLabel": "模型",
+    "effortLabel": "思考深度",
+    "autoLabel": "自动",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "移除",
+    "emptyCustom": "请在下方至少添加一个提供商或套餐，否则主 AI 失败时智能体将停止。",
+    "maxReached": "已达到最多 {{max}} 个备用的上限。",
+    "paidApiHint": "付费 API 密钥备用仅在主套餐失败、达到限额或不可用时运行。",
+    "paidApiBadge": "API 密钥",
+    "planBadge": "套餐",
+    "readyBadge": "就绪",
+    "reasonCredentialMissing": "密钥已吊销或缺失",
+    "reasonCredentialRefused": "密钥被拒绝",
+    "reasonComputerMissing": "电脑已移除",
+    "reasonSystemMode": "单用户电脑",
+    "reasonAccountMissing": "账号缺失",
+    "reasonSignedOut": "已退出登录",
+    "save": "保存顺序",
+    "saving": "保存中...",
+    "saved": "顺序已保存",
+    "rowAction": "配置顺序",
+    "summaryInherit": "工作区默认",
+    "summaryPinned": "仅主 AI",
+    "summaryCustom": "自定义 (+{{total}})",
+    "summaryCustomEmpty": "自定义 (空)",
+    "errSystemMode": "单用户模式电脑不能用于备用顺序",
+    "errDuplicate": "该提供商或套餐已在此智能体的顺序中",
+    "errLimit": "每个智能体最多可配置 7 个备用提供商"
   }
 }

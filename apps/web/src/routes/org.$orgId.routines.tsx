@@ -1,4 +1,4 @@
-import { routinesQuery } from "/client/boot";
+import { routinesQuery } from "@talos/client/boot";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { Main } from "@/components/Main";
@@ -59,6 +59,7 @@ export const Route = createFileRoute("/org/$orgId/routines")({
           search: (s) => ({
             ...s,
             ...("status" in next ? { status: next.status && next.status !== "all" ? next.status : undefined } : {}),
+            ...("trigger" in next ? { trigger: next.trigger === "all" ? undefined : next.trigger } : {}),
             ...("kind" in next ? { kind: next.kind && next.kind !== "all" ? next.kind : undefined } : {}),
             ...("q" in next ? { q: next.q || undefined } : {}),
             ...("agent" in next ? { agent: next.agent || undefined } : {}),
@@ -69,23 +70,7 @@ export const Route = createFileRoute("/org/$orgId/routines")({
     );
     return (
       <Main>
-        <RoutinesPage
-          urlSearch={{ status, trigger, kind, q, agent, done }}
-          onSearchChange={(next: Partial<RoutinesSearchState>) =>
-            void navigate({
-              replace: true,
-              search: (s) => ({
-                ...s,
-                ...("status" in next ? { status: next.status && next.status !== "all" ? next.status : undefined } : {}),
-                ...("trigger" in next ? { trigger: next.trigger === "all" ? undefined : next.trigger } : {}),
-                ...("kind" in next ? { kind: next.kind && next.kind !== "all" ? next.kind : undefined } : {}),
-                ...("q" in next ? { q: next.q || undefined } : {}),
-                ...("agent" in next ? { agent: next.agent || undefined } : {}),
-                ...("done" in next ? { done: next.done ? true : undefined } : {}),
-              }),
-            })
-          }
-        />
+        <RoutinesPage urlSearch={{ status, trigger, kind, q, agent, done }} onSearchChange={changeSearch} />
       </Main>
     );
   },

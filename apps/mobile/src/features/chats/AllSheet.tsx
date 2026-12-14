@@ -1,4 +1,5 @@
 import { useIssues, useOverview, useVideoReviews, useWhatsApp, useWhatsAppChats } from "@talos/client";
+import { marketplaceWords } from "@talos/client/lib/marketplace-words";
 import { can } from "@talos/client/lib/permissions";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";

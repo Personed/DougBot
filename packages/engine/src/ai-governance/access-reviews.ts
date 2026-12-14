@@ -6,6 +6,7 @@
  */
 
 import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, schema, sql } from "@talos/db";
+import { isFullyDeniedBuiltinScope } from "../access";
 import { ACCESS_COLUMNS, listsAgentTo, managesAgent } from "../audience";
 import { recordAudit } from "../audit";
 import { withAuditOperation } from "../audit-chain";

@@ -7,7 +7,7 @@
  * The types mirror `guardrails.ts` structurally (kept apart so this file never depends on the settings' storage).
  */
 
-import { backstageVerdict, badActorCode, type CommandScope, secretRead } from "/adapters";
+import { backstageVerdict, badActorCode, type CommandScope, secretRead } from "@talos/adapters";
 
 export type DlpMode = "off" | "audit" | "approve" | "block" | "redact";
 export type DlpScope = "outbound" | "all_tools";
@@ -835,6 +835,16 @@ const CODE_TOOLS = new Set([
   "exec",
   "shell",
 ]);
+/** Computer tools under `sandbox:run` that only read files or inspect status (never execute code). */
+const SANDBOX_READ_ONLY_TOOLS = new Set(["read_file", "list_files", "computer_status", "list_tasks", "task_status"]);
+const ALWAYS_RISKY_CODE_TOOLS = new Set(["run_as_admin", "mac_applescript", "mac_run_shortcut"]);
+const SANDBOX_FILE_TOOLS = new Set(["write_file", "export_file", "upload_file", "import_file"]);
+const SANDBOX_BACKSTAGE_SCOPE: CommandScope = { cwd: "/workspace", folders: ["/workspace"], home: "/home/agent" };
+/** Patterns in Python/Node scripts that perform destructive, host/system, remote or external network operations. */
+const RISKY_SCRIPT_CODE =
+  /\b(?:shutil\.rmtree|os\.remove|os\.unlink|fs\.rmSync|fs\.rm|fs\.unlinkSync|rimraf|subprocess\.|os\.system|os\.popen|child_process|requests\.|urllib\.request|httpx\.|axios\.|socket\.connect|paramiko|fabric)\b|\bfetch\s*\(|\bhttps?\.request\s*\(|\b(?:sudo|su|systemctl|launchctl|ssh|scp|rsync|curl|wget)\b|\bgit\s+push\b/i;
+const OUTSIDE_HOST_PATH =
+  /(?:^|['"`\s])(?:\/(?:etc|usr|srv|root|boot|sys|proc|dev|opt|Library|System)\/|\/var\/(?!tmp\/|folders\/)|~\/\.ssh|~\/\.aws|~\/\.gnupg|\.\.\/)/;
 const BROWSER_ACTS = new Set([
   "browser_click",
   "browser_type",

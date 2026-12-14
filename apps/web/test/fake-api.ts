@@ -128,6 +128,7 @@ import type {
   WorkspaceLimits,
 } from "@talos/client";
 import { ApiError, type MachineMcpsView, withToggle } from "@talos/client";
+import type { SignatureRequest } from "@talos/client/lib/action-cards";
 import { moveInGroups } from "@talos/client/lib/agent-groups";
 import { answersOthers, audienceOf, listsAllAgents } from "@talos/client/lib/audience";
 import type { ChatPrefs } from "@talos/client/lib/chat-look";
@@ -3221,6 +3222,25 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         const agent = state.agents.find((a) => a.id === agentId);
         if (!agent) throw new Error("no agent");
         agent.photo = null;
+      },
+      pictures: async () => ({
+        available: false,
+        portraitCredits: null,
+        mood: null,
+        upload: { moving: false, maxBytes: 20 * 1024 * 1024 },
+        portraits: [],
+        moods: {},
+      }),
+      drawPortrait: async () => {
+        throw new Error("no wallet");
+      },
+      choosePortrait: async () => {
+        throw new Error("no wallet");
+      },
+      animatePhoto: async () => ({ started: [] }),
+      clearPhotoMoods: async () => {},
+      setMoodFile: async () => {
+        throw new Error("no upload");
       },
       startOAuthCredential: async (orgId, provider) => {
         state.calls.push({ method: "agents.startOAuthCredential", args: [orgId, provider] });

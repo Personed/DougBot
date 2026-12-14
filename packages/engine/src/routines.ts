@@ -959,20 +959,19 @@ async function views(
   const closed = closedRefusal(await orgStanding(db, orgId)) !== null;
   const ids = rows.map((r) => r.id);
   const since = new Date(now.getTime() - ROUTINE_WEEK_MS);
-  const selected = db
-    .select({ id: routines.id })
-    .from(routines)
-    .where(and(eq(routines.orgId, orgId), inArray(routines.id, ids)))
-    .as("selected");
-  const latest = db
-    .select()
-    .from(routineRuns)
-    .where(and(eq(routineRuns.orgId, orgId), eq(routineRuns.routineId, selected.id), NOT_HELD))
-    .orderBy(desc(routineRuns.createdAt))
-    .limit(RECENT_RUNS)
-    .as("latest");
-  const result = await db.select().from(selected).innerJoinLateral(latest, sql`true`).orderBy(desc(latest.createdAt));
-  const recentRows = result.map((row) => row.latest);
+  // SQLite has no LATERAL. One bounded read per routine keeps the same shape through its index;
+  // the embedded database makes these in-process reads cheap.
+  const recentGroups = await Promise.all(
+    ids.map((routineId) =>
+      db
+        .select()
+        .from(routineRuns)
+        .where(and(eq(routineRuns.orgId, orgId), eq(routineRuns.routineId, routineId), NOT_HELD))
+        .orderBy(desc(routineRuns.createdAt))
+        .limit(RECENT_RUNS),
+    ),
+  );
+  const recentRows = recentGroups.flat();
   const recent = new Map<string, RunRow[]>();
   for (const run of recentRows) {
     const group = recent.get(run.routineId);

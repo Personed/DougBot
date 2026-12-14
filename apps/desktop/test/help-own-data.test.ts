@@ -51,7 +51,7 @@ describe("the help page on starting over and uninstalling", () => {
       const text = brandText(linesOf("uninstall").join("\n"));
       const d = desktopStrings(code as AppLocale);
       // Erase deletes the agents' homes for that server instead of moving them.
-      expect(linesOf("uninstall").find((l) => l.includes(`**${d.server.erase}**`))).toContain("`.dougbot-runner`");
+      expect(linesOf("uninstall").find((l) => l.includes(`**${d.server.erase}**`))).toContain("`.agentes-runner`");
       // Deleting an account belongs with signing in, and restoring it takes the screen's button.
       const restore = `**${serverText(code as AppLocale, "accountDeleting.restore")}**`;
       expect(text).not.toContain(restore);

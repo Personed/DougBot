@@ -1,5 +1,6 @@
 import type { AgentBrain, AgentBrainInput, BrainSpeed } from "@talos/client";
 import { keys, useAgentBrain, useAiAccounts, useApi, useModels } from "@talos/client";
+import { fallbackSummary } from "@talos/client/lib/agent-fallback";
 import { signInPlan } from "@talos/client/lib/ai-accounts";
 import { EVERYONE_AUDIENCE } from "@talos/client/lib/audience";
 import {

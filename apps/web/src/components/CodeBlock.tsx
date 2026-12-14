@@ -1,6 +1,6 @@
 import { type CodeToken, codeLabel, formatJson, highlightCode, isJsonLang } from "@talos/client/lib/code";
 import { Button, Dialog, DialogBody } from "@talos/ui";
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, memo, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useGrowFrom } from "@/lib/grow";
 

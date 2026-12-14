@@ -1,6 +1,6 @@
-import type { PublicMarketplaceCard } from "/client";
-import { useImportPublicMarketplace, useMe, usePublicMarketplace, usePublicMarketplaceItem } from "/client";
-import { Button, FilterToggle, matchesWords, PixelSpinner, SearchField, Segmented, Toolbar } from "/ui";
+import type { PublicMarketplaceCard } from "@talos/client";
+import { useImportPublicMarketplace, useMe, usePublicMarketplace, usePublicMarketplaceItem } from "@talos/client";
+import { Button, FilterToggle, matchesWords, PixelSpinner, SearchField, Segmented, Toolbar } from "@talos/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

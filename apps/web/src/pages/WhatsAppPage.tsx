@@ -106,6 +106,7 @@ function StatusDot({ status }: { status: WhatsAppAccount["status"] }) {
 
 /** Info bar for a shared Doug WhatsApp number adopted from another workspace (`doug-0172`). */
 function SharedNumberBar({ orgId, account, manage }: { orgId: string; account: WhatsAppAccount; manage: boolean }) {
+  const w = useWords();
   const linkCode = useWhatsAppLinkCode(orgId);
   const unshare = useUnshareWhatsAppAccount(orgId, account.id);
   const toast = useToast();
@@ -125,7 +126,7 @@ function SharedNumberBar({ orgId, account, manage }: { orgId: string; account: W
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         <span style={{ color: "var(--ac-text-muted)" }}>
-          Número do Doug compartilhado{account.sharedFromOrgName ? ` de ${account.sharedFromOrgName}` : ""}
+          {w.shared.barTitle(account.sharedFromOrgName)}
         </span>
         {manage && (
           <Button
@@ -134,12 +135,12 @@ function SharedNumberBar({ orgId, account, manage }: { orgId: string; account: W
             loading={unshare.isPending}
             onClick={() =>
               unshare.mutate(orgId, {
-                onSuccess: () => toast.show("Número desvinculado deste workspace"),
+                onSuccess: () => toast.show(w.shared.unshared),
                 onError: (e) => toast.show(say(e), "error"),
               })
             }
           >
-            Desvincular
+            {w.shared.unshare}
           </Button>
         )}
       </div>
@@ -153,18 +154,16 @@ function SharedNumberBar({ orgId, account, manage }: { orgId: string; account: W
               onSuccess: (res) => {
                 setCode(res.code);
                 void navigator.clipboard?.writeText(res.code);
-                toast.show(
-                  `Código ${res.code} copiado — envie no WhatsApp para ${showPhone(account.phone) || account.label}`,
-                );
+                toast.show(w.shared.copied(res.code, showPhone(account.phone) || account.label));
               },
               onError: (e) => toast.show(say(e), "error"),
             })
           }
         >
-          {code ? `Código: ${code}` : "Vincular meu WhatsApp"}
+          {code ? w.shared.code(code) : w.shared.link}
         </Button>
         <span style={{ color: "var(--ac-text-muted)" }}>
-          Use <strong>/ws</strong> no 1:1 ou em grupos para trocar de workspace.
+          {w.shared.useWs}
         </span>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema } from "/db";
-import { createAgent } from "/engine";
+import { eq, schema } from "@talos/db";
+import { createAgent } from "@talos/engine";
 import { previewLine, withSharedPreview } from "../src/http/shared-page";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 

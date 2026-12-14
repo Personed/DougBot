@@ -12,7 +12,7 @@ import {
   type ZimMedia,
   ZimMediaError,
 } from "@talos/adapters";
-import { and, type Database, eq, gte, isNull, lt, ne, or, schema, sql } from "@talos/db";
+import { and, type Database, eq, gte, inArray, isNull, lt, ne, or, schema, sql } from "@talos/db";
 import { getAgentCached } from "./agents";
 import {
   type ArtifactActor,

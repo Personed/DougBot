@@ -41,7 +41,7 @@ import {
   Switch,
   Textarea,
 } from "@talos/ui";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CommonInstructionsCard } from "@/components/CommonInstructionsCard";
 import { InstinctModeCard } from "@/components/InstinctModeCard";

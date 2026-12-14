@@ -40,6 +40,7 @@ import { agentGrammar } from "@talos/client/lib/grammar";
 import { MAX_MESSAGE_LENGTH } from "@talos/client/lib/message-length";
 import { postDraftsOf } from "@talos/client/lib/post-drafts";
 import { calmChat } from "@talos/client/lib/simple-mode";
+import { unreadReplies } from "@talos/client/lib/unread-threads";
 import { importantApproval } from "@talos/ui/motion/micro";
 import { type ComponentRef, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

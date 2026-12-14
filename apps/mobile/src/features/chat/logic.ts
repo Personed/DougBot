@@ -25,6 +25,7 @@ import type { ChatStyle, ChatTextSize } from "@talos/client/lib/chat-look";
 import type { RelayedAnswer } from "@talos/client/lib/consult-group";
 import { consultsForLine } from "@talos/client/lib/consult-group";
 import { agentsByAnyHandle } from "@talos/client/lib/directory";
+import { type GenerationLook, generationLookOf } from "@talos/client/lib/generation-look";
 import { loneIdRef, splitIdRefs } from "@talos/client/lib/id-refs";
 import { issueWorkOf } from "@talos/client/lib/issues";
 import { detailsAt, MENTION, plainLine, type TableAlign, tableAt } from "@talos/client/lib/markdown";

@@ -109,7 +109,7 @@ test("a folder request answered: with none left, the popover goes after its toas
     await act(async () => runner?.raiseRequest());
     await until(() => el.querySelectorAll(".dk-req").length === 2);
     const allow = () =>
-      [...(el.querySelector(".dk-req")?.querySelectorAll("button") ?? [])].find((b) => b.textContent === "Allow");
+      [...(el.querySelector(".dk-req")?.querySelectorAll("button") ?? [])].find((b) => b.textContent?.startsWith("Allow"));
     await act(async () => allow()?.click());
     await until(() => el.querySelectorAll(".dk-req").length === 1);
     await act(() => new Promise((resolve) => setTimeout(resolve, 1600)));

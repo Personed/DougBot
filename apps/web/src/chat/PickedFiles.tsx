@@ -2,6 +2,7 @@ import type { ArtifactRef, Message } from "@talos/client";
 import { useArtifact } from "@talos/client";
 import { filesShown } from "@talos/client/lib/artifacts";
 import { offersOptions, pickOf, savedFilesOf } from "@talos/client/lib/file-pick";
+import { generationLookOf } from "@talos/client/lib/generation-look";
 import { Button, Icon } from "@talos/ui";
 import { createContext, lazy, Suspense, useContext } from "react";
 import { useTranslation } from "react-i18next";

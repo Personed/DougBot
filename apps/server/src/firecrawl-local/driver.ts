@@ -3,7 +3,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { createServer } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { exeName, findSidecar, type SidecarSources } from "/adapters";
+import { exeName, findSidecar, type SidecarSources } from "@talos/adapters";
 import { findChromeExecutable } from "../chrome-path";
 
 /**
@@ -12,8 +12,9 @@ import { findChromeExecutable } from "../chrome-path";
  * when it crashes, and never outlives this process.
  */
 
-/** A folder `/tmp` gives it as its home: the image's root filesystem is read-only. */
-const HOME = "/tmp/talos-firecrawl-local";
+/** A folder in the system's temporary one as its home: the image's root filesystem is read-only. */
+export const firecrawlHome = (tmp: string = os.tmpdir(), platform: NodeJS.Platform = process.platform) =>
+  (platform === "win32" ? path.win32 : path.posix).join(tmp, "talos-firecrawl-local");
 /** How long it may take to answer `/health` after it starts, and how often it is asked. */
 const START_MS = 10_000;
 const HEALTH_EVERY_MS = 100;
@@ -94,7 +95,7 @@ export function firecrawlLocalEnv(
   const source = system.env ?? process.env;
   const tmp = system.tmp ?? os.tmpdir();
   const p = platform === "win32" ? path.win32 : path.posix;
-  const home = p.join(tmp, "dougbot-firecrawl-local");
+  const home = firecrawlHome(tmp, platform);
   const env: Record<string, string> = {
     PATH: source.PATH ?? source.Path ?? (platform === "win32" ? "" : "/usr/local/bin:/usr/bin:/bin"),
     HOME: home,

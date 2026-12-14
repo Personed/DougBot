@@ -1,6 +1,12 @@
 import { createRoute, z } from "@hono/zod-openapi";
+import { NotFoundError, TooManyError } from "@talos/engine/errors";
 import { submitListingToFeed } from "@talos/engine/marketplace/feed-client";
 import { installMarketplaceOperation, OPERATION_PROJECT_MAX } from "@talos/engine/marketplace/operations";
+import {
+  PUBLIC_ITEM_ID,
+  publicMarketplaceCatalog,
+  publicMarketplaceItem,
+} from "@talos/engine/marketplace/public-catalog";
 import {
   deleteMarketplaceListing,
   importMarketplaceBot,
@@ -8,12 +14,21 @@ import {
   listMarketplaceCatalog,
   type MarketplaceDeps,
   previewBotPublish,
-  previewOf,
-  publicMarketplaceCatalog,
-  publicMarketplaceItem,
   publishBotToMarketplace,
   publishSkillToMarketplace,
 } from "@talos/engine/marketplace/service";
+import {
+  importSharedMarketplaceItem,
+  type MarketplaceShare as MarketplaceShareResult,
+  previewOf,
+  reportSharedItem,
+  shareAddress,
+  sharedMarketplaceItem,
+  shareMarketplaceListing,
+  shareMarketplaceSource,
+  unshareMarketplaceListing,
+} from "@talos/engine/marketplace/share";
+import { SHARE_ID_PATTERN } from "@talos/engine/marketplace/share-id";
 import {
   publishMarketplaceListingVersion,
   setMarketplaceAgentAutoUpdate,
@@ -23,6 +38,8 @@ import {
   syncOrgMarketplaceInstalls,
 } from "@talos/engine/marketplace/sync";
 import { MARKETPLACE_CATEGORIES } from "@talos/engine/marketplace/types";
+import { sessionUser } from "../../auth";
+import { requestLimitIp } from "../../http/client-ip";
 import { marketplaceFeedSourceOf } from "../../marketplace-feed";
 import {
   type AppDeps,

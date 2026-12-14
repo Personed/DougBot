@@ -10,6 +10,7 @@ import {
   PORTAL_TYPES,
   type PortalCard,
 } from "@talos/adapters";
+import { portalCardThread, verifyDonePortalJob } from "@talos/engine";
 import {
   approveForClient,
   PORTAL_COLUMNS,

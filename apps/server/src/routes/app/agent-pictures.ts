@@ -1,4 +1,5 @@
-import { createFfmpegAvatarGif, ZimMediaError } from "/adapters";
+import { createRoute, z } from "@hono/zod-openapi";
+import { createFfmpegAvatarGif, ZimMediaError } from "@talos/adapters";
 import {
   type AgentPictureDeps,
   agentPictureStudio,
@@ -10,8 +11,7 @@ import {
   setAgentMoodFile,
   startAgentMoods,
   startAgentPortrait,
-} from "/engine";
-import { createRoute, z } from "@hono/zod-openapi";
+} from "@talos/engine";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";

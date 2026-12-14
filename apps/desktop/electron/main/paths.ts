@@ -2,9 +2,9 @@
  * Where the app keeps and finds things. Most folders are the ones the app has always used, so people who update keep
  * their server list, their server here's record, their window's place and their settings: `~/.agentes` (the server
  * here) and the app's own folder named after its identifier in the system's per-user data place, which the config and
- * data folders both are on a Mac and Windows (Linux splits them as the XDG folders do). The runners' homes are DougBot's
- * own, `~/.dougbot-runner/orgs`: the agentes.chat app reads `~/.agentes-runner/orgs`, and with both apps on one
- * computer the one that opened first ran every home there (`runner-move.ts` brings DougBot's out). Everything is
+ * data folders both are on a Mac and Windows (Linux splits them as the XDG folders do). The runners' homes stay in their historical
+ * folder, `~/.agentes-runner/orgs`, so people who update keep their agents. `~/.dougbot-runner/orgs` is read only as
+ * the upstream DougBot folder its homes may move from (`runner-move.ts`). Everything is
  * computed from the environment, not from Electron, so the tests set it.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -18,12 +18,12 @@ export const APP_ID = "app.talos.desktop";
 /** The server here's data folder, under the person's home. */
 export const SERVER_FOLDER = ".agentes";
 /** The runners' state folder, under the person's home. */
-export const RUNNER_FOLDER = ".dougbot-runner";
+export const RUNNER_FOLDER = ".agentes-runner";
 /**
- * The runners' folder the app shared with the agentes.chat app, which still reads it: DougBot's homes move out of it
- * once (`runner-move.ts`), and a terminal install on a Mac keeps its own there.
+ * The upstream DougBot runners' folder: TALOS's homes move out of it once (`runner-move.ts`), and a terminal
+ * install on a Mac may keep its own there.
  */
-export const SHARED_RUNNER_FOLDER = ".agentes-runner";
+export const SHARED_RUNNER_FOLDER = ".dougbot-runner";
 /** The agentes.chat app's identifier, its config folder's name: whether it is on this computer, and the servers it opens. */
 export const AGENTES_APP_ID = "chat.agentes.desktop";
 
@@ -113,22 +113,22 @@ export const agentesAppConfigDir = (): string => join(configRoot(current()), AGE
 /** `~/.agentes`, the server here's folder. */
 export const serverFolder = (): string => join(current().home, SERVER_FOLDER);
 
-/** `~/.dougbot-runner`, the runners' state. */
+/** `~/.agentes-runner`, the runners' state. */
 export const runnerRoot = (): string => join(current().home, RUNNER_FOLDER);
 
 /** One home per organization the app's runners serve. */
 export const orgsRoot = (): string => join(runnerRoot(), "orgs");
 
-/** `~/.agentes-runner/orgs`, the homes the app shared with the agentes.chat app: read only to move DougBot's out. */
+/** `~/.dougbot-runner/orgs`, upstream DougBot's homes: read only to move TALOS's out. */
 export const sharedOrgsRoot = (): string => join(current().home, SHARED_RUNNER_FOLDER, "orgs");
 
 /**
  * Where the homes a terminal install's host wrote may be (the app only reads them): on a Mac its runner keeps the
- * older name's folder, `~/.agentes-runner/host`, and one installed under DougBot's names `~/.dougbot-runner/host`.
+ * folder, `~/.agentes-runner/host`, and one installed under upstream DougBot's names `~/.dougbot-runner/host`.
  */
 export const hostOrgsRoots = (): string[] => [
-  join(current().home, SHARED_RUNNER_FOLDER, "host", "orgs"),
   join(runnerRoot(), "host", "orgs"),
+  join(current().home, SHARED_RUNNER_FOLDER, "host", "orgs"),
 ];
 
 /** The app's resources: the packaged app's `Resources` folder, or `resources/` of the source tree (what CI fills in). */

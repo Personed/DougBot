@@ -76,7 +76,7 @@ describe("the link handler of a copy no package registered", () => {
     expect(readFileSync(join(root, "applications", ENTRY_NAME), "utf8")).toContain("/b/D.AppImage");
   });
 
-  test("packaged macOS reclaims dougbot:// and agenteschat:// unless already default", () => {
+  test("packaged macOS reclaims talos:// and agenteschat:// unless already default", () => {
     const calls: unknown[][] = [];
     const setAsDefaultProtocolClient = (...args: unknown[]) => {
       calls.push(args);
@@ -89,12 +89,12 @@ describe("the link handler of a copy no package registered", () => {
       } as never,
     });
     registerLinkHandler("darwin", false);
-    expect(calls).toEqual([["dougbot"], ["agenteschat"]]);
+    expect(calls).toEqual([["talos"], ["agenteschat"]]);
 
     calls.length = 0;
     provideApi({
       app: {
-        isDefaultProtocolClient: (scheme: string) => scheme === "dougbot",
+        isDefaultProtocolClient: (scheme: string) => scheme === "talos",
         setAsDefaultProtocolClient,
       } as never,
     });

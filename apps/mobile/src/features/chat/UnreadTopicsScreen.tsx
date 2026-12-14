@@ -1,3 +1,4 @@
+import { LegendList } from "@legendapp/list/react-native";
 import {
   type ThreadInfo,
   useApi,
@@ -5,9 +6,8 @@ import {
   useChannelTopics,
   useDms,
   useMarkChannelTopicsRead,
-} from "/client";
-import { previewBody } from "/client/lib/message-body";
-import { LegendList } from "@legendapp/list/react-native";
+} from "@talos/client";
+import { previewBody } from "@talos/client/lib/message-body";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

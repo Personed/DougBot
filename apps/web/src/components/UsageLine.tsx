@@ -1,8 +1,8 @@
-import type { UsageSummary } from "/client";
-import { useConversationUsage } from "/client";
-import { formatInt, formatTokensShort } from "/client/lib/format";
-import { formatUsageUsd, usageDetail, usageHasData, usageLine } from "/client/lib/usage";
-import { cx, Icon, type IconName, Popover, Tip } from "/ui";
+import type { UsageSummary } from "@talos/client";
+import { useConversationUsage } from "@talos/client";
+import { formatInt, formatTokensShort } from "@talos/client/lib/format";
+import { formatUsageUsd, usageDetail, usageHasData, usageLine } from "@talos/client/lib/usage";
+import { cx, Icon, type IconName, Popover, Tip } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";

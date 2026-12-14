@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import { createFakeZimMedia, createZimMediaOver, type FakeZimMedia, type ZimMedia } from "@talos/adapters";
-import { forgetMediaCatalog } from "@talos/engine";
+import { forgetMediaCatalog, WALLET_SERVICES } from "@talos/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 // Doug Wallet's routes in the app (docs/adr/doug-0135-doug-wallet.md §9): the page any member reads, the switches of

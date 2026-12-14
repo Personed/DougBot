@@ -1,4 +1,4 @@
-import { BRAND_SITE, DOWNLOAD_URL } from "/i18n/docs";
+import { BRAND_SITE, DOWNLOAD_URL } from "@talos/i18n/docs";
 import { useSyncExternalStore } from "react";
 import { inDesktopApp, thisMac } from "./desktop-env";
 

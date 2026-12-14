@@ -19,6 +19,7 @@ import {
   BOOP_WAKE_ONS,
   type BoopFaceConfig,
 } from "@talos/tokens/look";
+import { ACESSORIOS_DO_PICKER, type AgenteParaBot, lookDoBot } from "@talos/ui/brand/talos-time";
 import { type Agent, getAgent } from "./agents";
 import { ownsOrManagesAgent } from "./audience";
 import { recordAudit } from "./audit";

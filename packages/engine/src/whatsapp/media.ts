@@ -266,7 +266,9 @@ export async function prepareWhatsAppFile(
       const out = join(dir, "voice.ogg");
       if (!(await tools.oggVoice(file.path, out))) {
         await done();
-        const rawAudio = isMeta && META_AUDIO_AS_IS.has(bareType(file.mimeType));
+        const type = bareType(file.mimeType);
+        // The native gateway sends an ordinary audio file as it is; only Meta needs the Ogg/Opus form.
+        const rawAudio = (!isMeta && type.startsWith("audio/")) || (isMeta && META_AUDIO_AS_IS.has(type));
         return asIs(rawAudio ? "audio" : "document", rawAudio ? null : "format");
       }
       const size = Bun.file(out).size;

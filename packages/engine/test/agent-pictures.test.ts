@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { type AvatarGif, AvatarGifTooHeavy, createFakeZimMedia, type MediaModel } from "/adapters";
-import { eq, schema } from "/db";
+import { type AvatarGif, AvatarGifTooHeavy, createFakeZimMedia, type MediaModel } from "@talos/adapters";
+import { eq, schema } from "@talos/db";
 import {
   type AgentPictureDeps,
   agentPhotoKey,

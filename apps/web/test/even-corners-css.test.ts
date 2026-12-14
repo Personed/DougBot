@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { Glob } from "bun";
 
 // Every corner alike; only what points at something (a pin, a cursor's name, a bubble's tail) keeps a cut one.
-const POINTERS = /dr-pin|cnv-pin|lf-cur|brw-cur|ni__reply/;
+const POINTERS = /dr-pin|cnv-pin|lf-cur|brw-cur|ni__reply|lp-chat/;
 const root = resolve(import.meta.dir, "../../..");
 
 test("no tile, card or button has a cut bottom-left corner", () => {

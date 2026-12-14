@@ -184,5 +184,5 @@ test("a server without agent mailboxes has no E-mail tab in the pane", async () 
     within(pane)
       .getAllByRole("radio")
       .map((r) => r.textContent),
-  ).toEqual(["Agora", "Arquivos"]);
+  ).toEqual(["Agora", "Arquivos", "Ajustes"]);
 });

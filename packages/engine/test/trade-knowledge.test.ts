@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { eq, schema } from "/db";
-import { systemText } from "/providers";
+import { eq, schema } from "@talos/db";
+import { systemText } from "@talos/providers";
 import {
   defaultKnowledgeBySlug,
   defaultKnowledgeCliSkills,

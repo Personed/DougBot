@@ -1,6 +1,7 @@
 import type { AgentBrain, AgentBrainInput, AgentSetup, BrainKind, MachineAccount } from "@talos/client";
 import { keys, useAgents, useApi, useSetComputerTarget, useUpdateAgent } from "@talos/client";
 import type { BrainScreen } from "@talos/client/lib/agent-edit";
+import { fallbackSummary } from "@talos/client/lib/agent-fallback";
 import { autonomyWords, setupOutcome } from "@talos/client/lib/agent-setup";
 import { signInPlan } from "@talos/client/lib/ai-accounts";
 import { EVERYONE_AUDIENCE, setupPlanQuestion } from "@talos/client/lib/audience";
@@ -75,7 +76,6 @@ import {
 import { SetupCopyDialog } from "./SetupCopyDialog";
 import { type BrainRow, useBrainState } from "./state";
 import { useRefresh, useWork } from "./work";
-import "./brain-dialog.css";
 
 /*
  * "Quem pensa" (ADR 0032 §5, addendum 2026-11-10): the same dialog as Connect from a conversation (ADR 0160,

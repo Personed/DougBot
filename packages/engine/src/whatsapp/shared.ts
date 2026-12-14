@@ -1,6 +1,6 @@
-import { bareJid, isGroupJid } from "/adapters";
-import { and, asc, type Database, eq, inArray, isNotNull, ne, or, schema } from "/db";
-import { appLocale } from "/i18n/locale";
+import { bareJid, isGroupJid } from "@talos/adapters";
+import { and, asc, type Database, eq, inArray, isNotNull, ne, or, schema } from "@talos/db";
+import { appLocale } from "@talos/i18n/locale";
 import { recordAudit } from "../audit";
 import { actingFor } from "../audit-chain";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
@@ -469,6 +469,14 @@ async function sendCommandReply(
   }
 }
 
+/** The active right hand's display name in a workspace, for shared-number answers. */
+async function rightHandName(db: Database, orgId: string): Promise<string | null> {
+  const id = await rightHandId(db, orgId);
+  if (!id) return null;
+  const [agent] = await db.select({ name: schema.agents.name }).from(schema.agents).where(eq(schema.agents.id, id));
+  return agent?.name ?? null;
+}
+
 const WS_COMMAND = /^\/(?:ws|workspace)(?:\s+(.*))?$/i;
 
 function matchWorkspace(orgs: { id: string; name: string }[], query: string) {
@@ -554,9 +562,10 @@ export async function handleSharedWorkspaceCommand(
     }
 
     await setSharedMemberOrg(deps.db, account.id, userId, picked.id);
+    const assistant = (await rightHandName(deps.db, picked.id)) ?? (pt ? "o assistente" : "the assistant");
     const reply = pt
-      ? `Pronto! Agora você está falando com o Doug do workspace *${picked.name}*.`
-      : `Done! You are now talking to the Doug of workspace *${picked.name}*.`;
+      ? `Pronto! Agora você está falando com *${assistant}* no workspace *${picked.name}*.`
+      : `Done! You're now talking to *${assistant}* in workspace *${picked.name}*.`;
     await sendCommandReply(deps, account, chat, reply).catch(() => {});
     return true;
   }
@@ -606,9 +615,10 @@ export async function handleSharedWorkspaceCommand(
   }
 
   await setSharedGroupWorkspace(deps, userId, picked.id, account.id, chat.id, picked.id);
+  const assistant = (await rightHandName(deps.db, picked.id)) ?? (pt ? "o assistente" : "the assistant");
   const reply = pt
-    ? `Pronto! Este grupo agora está conectado ao Doug do workspace *${picked.name}*.`
-    : `Done! This group is now connected to the Doug of workspace *${picked.name}*.`;
+    ? `Pronto! Este grupo agora está conectado a *${assistant}* no workspace *${picked.name}*.`
+    : `Done! This group is now connected to *${assistant}* in workspace *${picked.name}*.`;
   await sendCommandReply(deps, account, chat, reply).catch(() => {});
   return true;
 }

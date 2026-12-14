@@ -1,6 +1,6 @@
 import { type AccountKind, isAccountKind, type PlanUsage, type PlanWindow, type PlanWindowKind } from "@talos/adapters";
 import { and, type Database, eq, gte, inArray, isNull, or, schema, sql } from "@talos/db";
-import { catalogModelOf, nanoUsdToUsd, summedCostNanoUsd } from "@talos/providers";
+import { catalogModelOf, nanoUsdToUsd, planModelCostNanoUsd, summedCostNanoUsd } from "@talos/providers";
 import { modelLimitOf } from "@talos/providers/plans";
 import { agentIdsWithDetails, canTalkTo, speakerFor } from "./audience";
 import { ownSignInProven, pickOwnSignInStandIn } from "./brains/select";

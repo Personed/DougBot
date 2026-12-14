@@ -1,5 +1,5 @@
-import { useShareMarketplace, useUnshareMarketplace } from "/client";
-import { Button } from "/ui";
+import { useShareMarketplace, useUnshareMarketplace } from "@talos/client";
+import { Button } from "@talos/ui";
 import { useOrg } from "@/components/org-context";
 import { useToast } from "@/lib/toast";
 import { useMarketplaceError, useMarketplaceWords } from "./words";

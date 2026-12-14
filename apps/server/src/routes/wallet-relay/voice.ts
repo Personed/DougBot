@@ -1,4 +1,5 @@
 import type { Config } from "@talos/config";
+import { openPhoneRelay, phoneRelayWaiting } from "@talos/engine";
 import {
   RELAY_VOICE_LIMITS,
   type RelayPipe,
@@ -6,7 +7,13 @@ import {
   type RelayVoiceRefusal,
 } from "@talos/engine/live-voice-wallet";
 import { authenticateWalletRelay, isUuid, relayWalletKey, walletRelayRequestAllowed } from "@talos/engine/wallet/relay";
-import { HOUSE_VOICE_MODEL, LIVE_VOICE_MODEL, LIVE_VOICE_NANO_USD_PER_SECOND } from "@talos/providers/live-voice";
+import {
+  GEMINI_LIVE_MODEL,
+  geminiVoiceCostForSeconds,
+  HOUSE_VOICE_MODEL,
+  LIVE_VOICE_MODEL,
+  LIVE_VOICE_NANO_USD_PER_SECOND,
+} from "@talos/providers/live-voice";
 import { relayError, requireOrg, type WalletRelayDeps, type WalletRelayHints, walletRelayRouter } from "./kit";
 import { WALLET_RELAY_PHONE_AUDIO_PATH } from "./phone";
 

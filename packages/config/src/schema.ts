@@ -631,7 +631,7 @@ export const envVars = {
     section: "Agents",
   },
   SERVER_BROWSER_DIR: {
-    schema: z.string().regex(/^\//, "must be an absolute path").default("/tmp/talos-browser"),
+    schema: z.string().regex(ABSOLUTE_PATH, "must be an absolute path").default("/tmp/talos-browser"),
     description:
       "Where the server's browser keeps each Doug browser's profile (its cookies and sign-ins): one per person who asked it, one shared per workspace. Under `/tmp` they go with the container; a volume keeps them. On Windows native installs, defaults to `dougbot-browser` under the OS temp folder.",
     section: "Agents",
@@ -1810,15 +1810,15 @@ export const envVars = {
           .refine((u) => u.startsWith("https://"), "must be an https URL")
           .transform((u) => u.replace(/\/+$/, "")),
       ])
-      .default("https://dougbot.app/api/agent-mail-relay/v1"),
+      .default("https://talos.app/api/agent-mail-relay/v1"),
     description:
-      "Agents' own mailboxes with no domain of your own (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): a server without `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` gives its agents addresses at DougBot's mail domain through DougBot's mail relay, which works behind NAT or on `127.0.0.1` (this server only ever calls out). The server registers there the first time someone opens an agent's mailbox, no account needed, sending its `PUBLIC_URL` and version; the relay keeps which addresses are this server's, holds arriving messages until this server takes them (at most 7 days) and sends its agents' replies, keeping none of their text once taken. Default: `https://dougbot.app/api/agent-mail-relay/v1` with `NODE_ENV=production` (the image, the installer's compose file, the desktop app); `off` otherwise, so a test or a development server registers nowhere unless this is set. `off` turns it off; a domain of your own always takes its place.",
+      "Agents' own mailboxes with no domain of your own (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11): a server without `AGENT_MAIL_DOMAIN` and `AGENT_MAIL_SECRET` gives its agents addresses at TALOS's mail domain through TALOS's mail relay, which works behind NAT or on `127.0.0.1` (this server only ever calls out). The server registers there the first time someone opens an agent's mailbox, no account needed, sending its `PUBLIC_URL` and version; the relay keeps which addresses are this server's, holds arriving messages until this server takes them (at most 7 days) and sends its agents' replies, keeping none of their text once taken. Default: `https://talos.app/api/agent-mail-relay/v1` with `NODE_ENV=production` (the image, the installer's compose file, the desktop app); `off` otherwise, so a test or a development server registers nowhere unless this is set. `off` turns it off; a domain of your own always takes its place.",
     section: "Email for agents",
   },
   AGENT_MAIL_RELAY_SERVE: {
     schema: z.enum(["auto", "on", "off"]).default("auto"),
     description:
-      "Runs DougBot's mail relay at `/api/agent-mail-relay/v1` for other installations (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), with this server's `AGENT_MAIL_DOMAIN`, `AGENT_MAIL_SECRET` and email sender: DougBot's own servers. `auto` (default): served where this server also runs the wallet relay (`WALLET_RELAY_SERVE=on`). `on`: served whenever the domain and its secret are set. `off`: never.",
+      "Runs TALOS's mail relay at `/api/agent-mail-relay/v1` for other installations (docs/adr/doug-0134-agent-mailbox.md, addendum 2026-12-11), with this server's `AGENT_MAIL_DOMAIN`, `AGENT_MAIL_SECRET` and email sender: TALOS's own servers. `auto` (default): served where this server also runs the wallet relay (`WALLET_RELAY_SERVE=on`). `on`: served whenever the domain and its secret are set. `off`: never.",
     section: "Email for agents",
   },
   MAIL_POLL_SECONDS: {

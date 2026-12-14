@@ -626,10 +626,10 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Claude**(claude.ai, Claude Desktop, 휴대폰): **맞춤 설정 › 커넥터**(Customize › Connectors)에서 **+ 추가**를 클릭하고 **사용자 지정 커넥터 추가**(Add custom connector)를 클릭하세요. 이름을 agentes.chat으로 정하고 주소를 붙여넣은 뒤 **계속**을 클릭하세요. **지금 로그인**(Sign in now)을 고르고 **추가**를 클릭한 다음 권한을 허용하세요. Team과 Enterprise 요금제에서는 Claude 조직의 소유자가 조직 설정 › 커넥터에서 커넥터를 추가하고, 각자 맞춤 설정 › 커넥터에서 **연결**을 클릭해요. Claude 무료 요금제에서는 사용자 지정 커넥터를 하나 추가할 수 있어요.",
-              '**커넥터 없이 Claude Desktop 사용:** `claude_desktop_config.json`의 `mcpServers` 안에 `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<주소>"] }`를 추가하고 앱을 다시 여세요(Node.js 필요). 로그인은 브라우저에서 열려요.',
+              '**커넥터 없이 Claude Desktop 사용:** `claude_desktop_config.json`의 `mcpServers` 안에 `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<주소>"] }`를 추가하고 앱을 다시 여세요(Node.js 필요). 로그인은 브라우저에서 열려요.',
               "**Gemini**(gemini.google.com): `gemini.google.com/devmode`에서 개발자 모드를 열고 **+ Create new**를 클릭한 뒤, **MCP Server URL**에 주소를 붙여 넣고 시크릿은 비워 두고, 경고에 동의한 다음 **Connect**를 클릭하고 로그인하세요.",
-              "**Gemini CLI:** `gemini mcp add --transport http doug <주소>`를 실행한 뒤 `/mcp auth doug`를 입력하고 로그인하세요.",
-              "**Claude Code:** `claude mcp add --transport http --scope user doug <주소>`를 실행한 다음 `/mcp`를 입력하고 doug를 골라 **Authenticate**를 선택하세요. 현재 폴더에서만 쓰려면 `--scope user`를 빼세요.",
+              "**Gemini CLI:** `gemini mcp add --transport http agentes <주소>`를 실행한 뒤 `/mcp auth agentes`를 입력하고 로그인하세요.",
+              "**Claude Code:** `claude mcp add --transport http --scope user agentes <주소>`를 실행한 다음 `/mcp`를 입력하고 agentes를 골라 **Authenticate**를 선택하세요. 현재 폴더에서만 쓰려면 `--scope user`를 빼세요.",
               "**Cursor:** **설정 › AI 앱**에서 **Cursor에 추가**를 누르거나, `~/.cursor/mcp.json`에 주소를 넣으세요. 처음 쓸 때 Cursor가 로그인을 요청해요.",
               '**VS Code:** **VS Code에 추가**를 누르거나, `.vscode/mcp.json`에 `"type": "http"`와 함께 주소를 넣으세요.',
               "**다른 앱:** ChatGPT, Gemini, Grok, Perplexity, Codex, Zed, JetBrains 등은 **앱 연결**에 각자의 단계가 있고, 주소도 미리 채워져 있어요.",

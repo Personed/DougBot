@@ -1,5 +1,5 @@
-import type { PlanCard, PortalLabel, PortalList, PortalListKind, PortalPlan } from "@talos/client";
-import { keys, useMovePortalCard, usePortalLists, useSavePortalCard } from "@talos/client";
+import type { PlanCard, PortalJob, PortalLabel, PortalList, PortalListKind, PortalPlan } from "@talos/client";
+import { keys, useMovePortalCard, usePortalJob, usePortalLists, useSavePortalCard } from "@talos/client";
 import { portalClientName, portalDayOf, portalOrderAt, portalPlaceAt, portalWhen } from "@talos/client/lib/portal";
 import { outsideWeek, type WeekMove, weekMoveFor } from "@talos/client/lib/portal-week";
 import { useQueryClient } from "@tanstack/react-query";

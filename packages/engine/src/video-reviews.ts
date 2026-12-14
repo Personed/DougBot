@@ -14,7 +14,7 @@ import {
   speechEnginesFor,
   type VideoCopies,
 } from "@talos/adapters";
-import { and, asc, type Database, desc, eq, inArray, isNull, schema, sql } from "@talos/db";
+import { and, asc, type Database, desc, eq, inArray, isNull, ne, schema, sql } from "@talos/db";
 import { type ArtifactActor, type ArtifactDeps, storedFileOfArtifact } from "./artifacts";
 import { recordAudit } from "./audit";
 import { rangePart } from "./byte-range";

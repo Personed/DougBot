@@ -3,9 +3,16 @@ import { useAgentGroups, useApprovals, useProposeChannelMove, useRoutines } from
 import { managesAgent } from "@talos/client/lib/audience";
 import { errorText } from "@talos/client/lib/errors";
 import { shownName } from "@talos/client/lib/shown-name";
-import { mapColumns, mayReportTo, sharedSupervisor, supervisorOf, supervisors } from "@talos/client/lib/team-views";
+import {
+  filterMapAgents,
+  mapColumns,
+  mayReportTo,
+  NO_SECTOR_FILTER,
+  sharedSupervisor,
+  supervisorOf,
+} from "@talos/client/lib/team-views";
 import { excerpt } from "@talos/client/lib/text";
-import { Button, EmptyState, HintLine, Icon } from "@talos/ui";
+import { Button, CountChip, EmptyState, FilterToggle, HintLine, Icon, SearchField, Select, Toolbar } from "@talos/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type DragEvent, type MouseEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

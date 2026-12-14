@@ -2712,7 +2712,7 @@ export const ptBRRest = {
       compare: {
         eyebrow: "A diferença",
         title: "Bot alugado ou time da casa?",
-        lead: "Grok Bot e outros alugam bots de catálogo, rodando no servidor deles. O TALOS é montado para o seu negócio.",
+        lead: "Grok Bot e outros alugam bots prontos. O TALOS é montado para o seu negócio.",
         them: "Grok Bot",
         themNote: "Uso pessoal",
         usNote: "Uso empresarial",
@@ -2720,7 +2720,7 @@ export const ptBRRest = {
           hosting: {
             label: "Servidor e dados",
             them: "Bot e conversas nos servidores da plataforma.",
-            us: "Você controla o DougBot e os dados no seu próprio servidor.",
+            us: "Você controla o TALOS e os dados no seu próprio servidor.",
           },
           models: {
             label: "Modelos de IA",
@@ -10780,6 +10780,7 @@ export const ptBRRest = {
       active: "Ativas",
       paused: "Pausadas",
       event: "Por evento",
+      done: "Concluídas",
     },
     moreRows: "Mostrar mais {{count}}",
     openHistory: "Ver execuções de {{name}}",
@@ -18976,7 +18977,7 @@ export const ptBRRest = {
     notNotified: "A pessoa não é avisada.",
     footer: "Cada conexão vale para um workspace. Para outro workspace, conecte de novo a partir dele.",
     help: "Como funcionam os apps de IA",
-    /** An agent's "Use in Claude or Gemini" (docs/adr/doug-0158-external-ai-mcp-workflow.md). */
+    /** An agent's "Use in Claude or Gemini" (docs/adr/agentes-0158-external-ai-mcp-workflow.md). */
     useIn: {
       row: "Usar no Claude ou Gemini",
       title: "Usar {{name}} no Claude ou no Gemini",
@@ -19070,7 +19071,7 @@ export const ptBRRest = {
       },
       claudeCode: {
         step1: "Rode no terminal:",
-        step2: "No Claude Code, digite <code>/mcp</code>, escolha doug e Authenticate.",
+        step2: "No Claude Code, digite <code>/mcp</code>, escolha agentes e Authenticate.",
         scope: "Ele fica disponível em todas as pastas. Para só a pasta atual, tire <code>--scope user</code>.",
       },
       cursor: {
@@ -19089,7 +19090,7 @@ export const ptBRRest = {
       t3code: {
         lead: "O T3 Code usa os servidores MCP do Claude Code e do Codex do computador onde ele roda. Adicione o DougBot neles, no terminal desse computador.",
         claude: "Para as conversas com o Claude, rode:",
-        signIn: "Depois abra o <code>claude</code>, digite <code>/mcp</code>, escolha doug e Authenticate.",
+        signIn: "Depois abra o <code>claude</code>, digite <code>/mcp</code>, escolha agentes e Authenticate.",
         codex: "Para as conversas com o Codex, rode o comando abaixo. O Codex abre a página para você entrar:",
         thread: "Abra uma conversa nova no T3 Code. As ferramentas do DougBot já estão nela.",
       },
@@ -19207,7 +19208,7 @@ export const ptBRRest = {
       error: {
         app_desconhecido: "Não reconhecemos este app",
         app_desconhecidoText:
-          "O app guardou um registro que não vale mais. Apague a conexão salva nele e conecte de novo. No Claude Code, digite /mcp, escolha doug e Clear authentication. No Cursor, saia do servidor doug em Configurações\u00a0›\u00a0MCP.",
+          "O app guardou um registro que não vale mais. Apague a conexão salva nele e conecte de novo. No Claude Code, digite /mcp, escolha agentes e Clear authentication. No Cursor, saia do servidor agentes em Configurações\u00a0›\u00a0MCP.",
         endereco_de_retorno: "Endereço de retorno não registrado",
         endereco_de_retornoText:
           "Este app pediu para voltar a um endereço que ele não registrou. Por segurança, paramos aqui.",
@@ -27948,7 +27949,7 @@ export const ptBRRest = {
       later: "Agora não",
     },
   },
-  /** A computer's coding CLIs and the MCP servers each loads (docs/adr/doug-0152-cli-mcps.md). */
+  /** A computer's coding CLIs and the MCP servers each loads (docs/adr/agentes-0152-cli-mcps.md). */
   cliMcps: {
     computer: "Computador",
     check: "Verificar estado",

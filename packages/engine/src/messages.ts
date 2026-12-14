@@ -1579,6 +1579,11 @@ export async function postPersonMessage(
      */
     page?: PageRefInput | null;
     /**
+     * An element or region pointed at on the person's screen from the desktop floating overlay:
+     * checked and cut by `cleanScreenRef`, stored as `meta.screen`.
+     */
+    screen?: ScreenRefInput | null;
+    /**
      * Typed in the TALOS panel of the person's own Chrome (docs/adr/doug-0079-person-browser.md, addendum
      * 2026-12-07): stored as `meta.fromBrowser`, read by the agent as "do this turn's web work in their browser".
      */
@@ -1646,6 +1651,7 @@ export async function postPersonMessage(
   }
   const comment = input.comment && liveRef ? OPEN_COMMENT : null;
   const page = input.page ? cleanPageRef(input.page) : null;
+  const screen = input.screen ? cleanScreenRef(input.screen) : null;
   // Only what the person typed in TALOS's own apps can say it came from their browser.
   const fromBrowser = input.fromBrowser === true && (input.origin ?? "app") === "app";
   const qa = fromBrowser && input.qa === true;

@@ -1,7 +1,8 @@
-import { type BotKitState, resolveBotState } from "@talos/client/lib/bot-state";
+import { type BotKitState, photoMoodOfState, resolveBotState } from "@talos/client/lib/bot-state";
 import { bodyTones, drawAccessory, drawAgent, drawSleep, type Expression, EYE_COLOR } from "@talos/ui/agent/engine";
 import { kitFaceSpec } from "@talos/ui/brand/bot-kit";
 import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@talos/ui/sky/avatar";
+import { Image as MovingImage } from "expo-image";
 import { memo, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, View } from "react-native";

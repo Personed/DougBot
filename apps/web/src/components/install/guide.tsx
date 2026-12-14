@@ -1,5 +1,5 @@
 import type { DesktopRelease } from "@talos/client";
-import { downloadHref, platformOf } from "@talos/client/lib/machines";
+import { latestDownloadHref, platformOf } from "@talos/client/lib/machines";
 import { Button, Icon } from "@talos/ui";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

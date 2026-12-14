@@ -632,10 +632,10 @@ export const helpRu: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Claude** (claude.ai, Claude Desktop и телефон): в **Customize › Connectors** нажмите **+ Add**, затем **Add custom connector**, назовите его agentes.chat, вставьте адрес и нажмите **Continue**. Выберите **Sign in now**, нажмите **Add** и разрешите доступ. В тарифах Team и Enterprise коннектор добавляет Owner организации Claude в Organization settings › Connectors, а каждый человек нажимает **Connect** в Customize › Connectors. В бесплатном тарифе Claude есть место для одного своего коннектора.",
-              '**Claude Desktop без коннектора:** в `claude_desktop_config.json` добавьте `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<адрес>"] }` в `mcpServers` и откройте приложение заново (нужен Node.js). Вход откроется в браузере.',
+              '**Claude Desktop без коннектора:** в `claude_desktop_config.json` добавьте `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<адрес>"] }` в `mcpServers` и откройте приложение заново (нужен Node.js). Вход откроется в браузере.',
               "**Gemini** (gemini.google.com): откройте режим разработчика на `gemini.google.com/devmode`, нажмите **+ Create new**, вставьте адрес в **MCP Server URL**, оставьте секрет пустым, примите предупреждение, нажмите **Connect** и войдите.",
-              "**Gemini CLI:** выполните `gemini mcp add --transport http doug <адрес>`, затем введите `/mcp auth doug` и войдите.",
-              "**Claude Code:** выполните `claude mcp add --transport http --scope user doug <адрес>`, затем введите `/mcp`, выберите doug и **Authenticate**. Только для текущей папки уберите `--scope user`.",
+              "**Gemini CLI:** выполните `gemini mcp add --transport http agentes <адрес>`, затем введите `/mcp auth agentes` и войдите.",
+              "**Claude Code:** выполните `claude mcp add --transport http --scope user agentes <адрес>`, затем введите `/mcp`, выберите agentes и **Authenticate**. Только для текущей папки уберите `--scope user`.",
               "**Cursor:** **Добавить в Cursor** в **Настройки › Приложения ИИ** или адрес в `~/.cursor/mcp.json`. Cursor попросит войти при первом использовании.",
               '**VS Code:** **Добавить в VS Code** или адрес в `.vscode/mcp.json` с `"type": "http"`.',
               "**Другие приложения:** у ChatGPT, Gemini, Grok, Perplexity, Codex, Zed, JetBrains и других есть свои шаги в **Подключить приложение**, ваш адрес уже подставлен.",

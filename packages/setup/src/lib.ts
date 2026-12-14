@@ -587,6 +587,10 @@ export function secretEntries(content: string | null): Record<string, string> {
     ...(envValue(content, "TALOS_SECRET") || envValue(content, "DOUGBOT_SECRET") || envValue(content, "AGENTES_SECRET")
       ? {}
       : { TALOS_SECRET: randomBytes(48).toString("base64") }),
+    // Optional sidecars authenticate to the app with a key of their own, never the master secret.
+    ...(envValue(content, "SERVICES_SECRET") || envValue(content, "POSTGRES_PASSWORD")
+      ? {}
+      : { SERVICES_SECRET: randomBytes(24).toString("hex") }),
   };
 }
 
@@ -727,6 +731,18 @@ export const appImageOf = (content: string | null): string =>
   ) ?? IMAGE;
 
 /**
+ * The original project's images of the compose file's backup and speech services, which TALOS publishes as its own
+ * since its update does (docs/adr/doug-0044-talos-official-repo.md, addendum 2026-12-07).
+ */
+const UPSTREAM_SERVICE_IMAGE = /agentes-chat\/(backup|speech)(?![\w/-])/;
+const namesUpstreamServiceImage = (text: string | null): boolean => text !== null && UPSTREAM_SERVICE_IMAGE.test(text);
+/** TALOS's image of each of those services, under the .env name that holds it. */
+export const SERVICE_IMAGES = {
+  DOUGBOT_BACKUP_IMAGE: "ghcr.io/talosapp/backup:latest",
+  DOUGBOT_SPEECH_IMAGE: "ghcr.io/talosapp/speech:latest",
+} as const;
+
+/**
  * The WhatsApp gateway's image, which TALOS publishes since its old instructions' hand-built one stopped receiving
  * (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-07), and the name those instructions gave the hand-built one.
  */
@@ -740,6 +756,9 @@ const HAND_BUILT_WHATSAPP_IMAGE = "evolution-go:local";
 export const ownImageEntries = (content: string | null): Record<string, string> => {
   const entries: Record<string, string> = {};
   if (namesUpstreamImage(envValue(content, "TALOS_IMAGE"))) entries.TALOS_IMAGE = IMAGE;
+  for (const [key, image] of Object.entries(SERVICE_IMAGES)) {
+    if (namesUpstreamServiceImage(envValue(content, key))) entries[key] = image;
+  }
   if (envValue(content, "WHATSAPP_GATEWAY_IMAGE") === HAND_BUILT_WHATSAPP_IMAGE) {
     entries.WHATSAPP_GATEWAY_IMAGE = WHATSAPP_GATEWAY_IMAGE;
   }
@@ -747,7 +766,7 @@ export const ownImageEntries = (content: string | null): Record<string, string> 
 };
 
 /** The .env names an older compose file read, each with the one the current file reads. */
-const RENAMED_KEYS = ["IMAGE", "MEMORY"].flatMap((key) => [
+const RENAMED_KEYS = ["IMAGE", "MEMORY", "BACKUP_IMAGE", "SPEECH_IMAGE"].flatMap((key) => [
   [`AGENTES_${key}`, `TALOS_${key}`],
   [`DOUGBOT_${key}`, `TALOS_${key}`],
 ]);
@@ -763,7 +782,11 @@ export function legacyEntries(content: string | null, legacy: boolean): Record<s
   for (const [before, now] of RENAMED_KEYS) {
     const value = envValue(content, before as string);
     // The original project's images are never carried over: they would run that project's code instead of TALOS's.
-    if (value && !envValue(content, now as string) && !namesUpstreamImage(value)) {
+    if (
+      value &&
+      !envValue(content, now as string) &&
+      !(namesUpstreamImage(value) || namesUpstreamServiceImage(value))
+    ) {
       entries[now as string] = value;
     }
   }

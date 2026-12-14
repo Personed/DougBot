@@ -22,7 +22,8 @@ import { useAgentPresence } from "@/hooks/usePresence";
 import { AgentMailPane, useMailTab } from "@/pages/agent/AgentInbox";
 import { useStreams } from "@/realtime/context";
 
-type Tab = "now" | "files" | "mail";
+export type RunPaneTab = "now" | "files" | "mail" | "settings";
+type Tab = RunPaneTab;
 
 /**
  * The conversation's right glass pane (docs/adr/doug-0055-redesign-vidro.md): Agora, the run at work here, its steps as

@@ -28,7 +28,10 @@ export const locales = readyLocales().map((l) => ({ code: l.code, label: l.nativ
  * `escapeValue: false` leaves escaping to React, but `<Trans>` parses the interpolated string first, so a typed
  * `<strong>` would become an element.
  */
-export const TYPED_VALUES = { tOptions: { interpolation: { escapeValue: true } }, shouldUnescape: true };
+export const TYPED_VALUES = {
+  tOptions: { context: undefined, interpolation: { escapeValue: true } },
+  shouldUnescape: true,
+};
 
 /** This browser's language choice: a code, or "auto" (the browser's own). */
 const STORAGE_KEY = "agentes.locale";

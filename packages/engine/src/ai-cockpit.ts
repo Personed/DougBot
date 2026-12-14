@@ -1,4 +1,4 @@
-import { type BrainEffort, type BrainSpeed, isBrainSpeed, type PlanUsage, type PubSub } from "/adapters";
+import { type BrainEffort, type BrainSpeed, isBrainSpeed, type PlanUsage, type PubSub } from "@talos/adapters";
 import {
   type AccountRunOrigin,
   type AgentBrainChain,
@@ -9,7 +9,7 @@ import {
   isNull,
   schema,
   sql,
-} from "/db";
+} from "@talos/db";
 import {
   type ContextLimit,
   isAutoModel,
@@ -17,8 +17,8 @@ import {
   isCustomModel,
   modelProvider,
   PROVIDERS,
-} from "/providers";
-import { autoPlanModel, claudeCodeModel, modelLimitOf, ownLimitsModel, planOf } from "/providers/plans";
+} from "@talos/providers";
+import { autoPlanModel, claudeCodeModel, modelLimitOf, ownLimitsModel, planOf } from "@talos/providers/plans";
 import {
   accountRoleOf,
   policyViolation,

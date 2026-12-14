@@ -1,6 +1,6 @@
 import { type Routine, useCalendar } from "@talos/client";
 import { clockHour, whenAt } from "@talos/client/lib/format";
-import { runPixels } from "@talos/client/lib/routine-view";
+import { futureRunsByRoutine, runPixels } from "@talos/client/lib/routine-view";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";

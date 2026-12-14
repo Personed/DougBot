@@ -1,4 +1,4 @@
-import { planOf } from "/providers/plans";
+import { planOf } from "@talos/providers/plans";
 import { BRAIN_NAMES, BRAIN_PLAN_NAMES, isComputerBrain } from "./brains/types";
 
 /**

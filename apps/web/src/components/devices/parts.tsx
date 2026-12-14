@@ -1,7 +1,7 @@
 import type { ComputerDevice, DeviceStatus, PhoneDevice } from "@talos/client";
 import { useDesktopLatest } from "@talos/client";
 import { type AudienceIcon, audienceWords, portraitOf, statusLook, statusPill } from "@talos/client/lib/devices";
-import { downloadHref } from "@talos/client/lib/machines";
+import { desktopBuildDisplayName, latestDownloadHref } from "@talos/client/lib/machines";
 import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { Avatar, Button, Chip, ComputerPortrait, Icon, Menu, MenuItem, PixelSpinner, ProviderLogo } from "@talos/ui";
 import type { ReactNode } from "react";

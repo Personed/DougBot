@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
+import { ACCOUNTS_PROTOCOL } from "@talos/adapters";
 import { and, eq, schema } from "@talos/db";
 import {
   aiGovernanceTick,

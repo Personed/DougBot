@@ -1,4 +1,4 @@
-import { elapsedClock } from "@talos/client";
+import { elapsedClock, type LiveRun } from "@talos/client";
 import {
   type ActivityEntry,
   activityVerb,
@@ -22,6 +22,8 @@ import { StopButton } from "@/components/StopRun";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useIsDarkTheme } from "@/lib/theme";
 import "./reply-card.css";
+import { simpleScreens } from "@talos/client/lib/simple-mode";
+import { liveCalmSummary } from "@talos/client/lib/work";
 
 /**
  * The working line's pieces: the

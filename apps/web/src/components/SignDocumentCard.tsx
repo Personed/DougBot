@@ -1,7 +1,7 @@
-import type { Message } from "/client";
-import { cacheMessageMeta } from "/client";
-import { type SignatureRequest, type SignDocumentCard, signDocumentState } from "/client/lib/action-cards";
-import { errorText } from "/client/lib/errors";
+import type { Message } from "@talos/client";
+import { cacheMessageMeta } from "@talos/client";
+import { type SignatureRequest, type SignDocumentCard, signDocumentState } from "@talos/client/lib/action-cards";
+import { errorText } from "@talos/client/lib/errors";
 import {
   addPoint,
   exportScale,
@@ -13,8 +13,8 @@ import {
   SIGNATURE_INK,
   SIGNATURE_PEN,
   strokePath,
-} from "/client/lib/signature-pad";
-import { Button, Dialog, DialogBody, DialogFooter, EventPillAction } from "/ui";
+} from "@talos/client/lib/signature-pad";
+import { Button, Dialog, DialogBody, DialogFooter, EventPillAction } from "@talos/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";

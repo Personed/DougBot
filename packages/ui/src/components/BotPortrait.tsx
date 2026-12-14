@@ -96,6 +96,7 @@ function revokePortrait(entry: Portrait | "failed" | undefined): void {
  */
 function drawPortrait(
   k: Kit,
+  key: string,
   bot: TALOSOpcoes,
   o: { estado: EstadoDoKit; px: number; fundo: FundoDoKit; material: MaterialDoKit },
 ): "async" | Portrait | null {

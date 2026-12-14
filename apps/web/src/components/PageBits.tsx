@@ -1,4 +1,5 @@
 import { type PageAnnotation, type PageRef, pageHost } from "@talos/client/lib/page-ref";
+import { type ScreenRef, screenSnippet } from "@talos/client/lib/screen-ref";
 import { Button, Icon } from "@talos/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

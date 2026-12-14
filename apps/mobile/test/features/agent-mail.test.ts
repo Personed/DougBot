@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { resources } from "/i18n";
+import { resources } from "@talos/i18n";
 import {
   addressTail,
   cleanLocal,

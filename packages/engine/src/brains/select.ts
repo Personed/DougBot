@@ -11,8 +11,22 @@ import {
   OPENCODE_PROTOCOL,
   type PlanUsage,
 } from "@talos/adapters";
-import { and, desc, type Executor, eq, isNotNull, ne, or, rowsOf, schema, sql } from "@talos/db";
-import { AUTO_MODEL, isAutoModel } from "@talos/providers";
+import {
+  type AccountRunOrigin,
+  type AgentBrainChain,
+  and,
+  desc,
+  type Executor,
+  eq,
+  isNotNull,
+  type MachineAccountPolicy,
+  ne,
+  or,
+  rowsOf,
+  schema,
+  sql,
+} from "@talos/db";
+import { AUTO_MODEL, isAutoModel, isCustomModel } from "@talos/providers";
 import {
   autoPlanModel,
   claudeCodeModel,
@@ -25,7 +39,16 @@ import {
   speedFits,
   standInEfforts,
 } from "@talos/providers/plans";
-import { PLAN_CRITICAL, planFull, planState } from "@talos/ui/plan-state";
+import { ownPoolModel, PLAN_CRITICAL, planFull, planState, usageForModel } from "@talos/ui/plan-state";
+import {
+  accountRoleOf,
+  type PolicyViolationKind,
+  policyViolation,
+  readAccountPolicy,
+  readAgentBrainChain,
+  usedPercentOf,
+  windowResetsAtOf,
+} from "../account-policy";
 import type { Agent } from "../agents";
 import { bindSession, boundSession } from "../cli-session/bindings";
 import { pieceOf } from "../cli-session/pieces";

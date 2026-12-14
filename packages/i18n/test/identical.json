@@ -1474,7 +1474,12 @@
       "mediaGen.images",
       "mediaGen.viewerFormat",
       "ux.fileVersion",
-      "ux.approvalImage"
+      "ux.approvalImage",
+      "runUsage.agentLabel",
+      "runUsage.group.agent",
+      "runUsage.columns.total",
+      "runUsage.steps.images",
+      "team.chart.layoutHorizontal"
     ],
     "de": [
       "photo.studio.styles.animated",
@@ -2093,7 +2098,10 @@
       "mediaGen.viewerFormat",
       "look.material",
       "ux.fileVersion",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "runUsage.agentLabel",
+      "runUsage.group.agent",
+      "team.chart.layoutHorizontal"
     ],
     "it": [
       "photo.studio.styles.animated",
@@ -2604,7 +2612,10 @@
       "governance.data.catalog.kindDatabase",
       "liveVoice.settings.gemini",
       "ux.approvalAccount",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "usageSummary.input",
+      "usageSummary.output",
+      "runUsage.columns.output"
     ],
     "nl": [
       "photo.studio.styles.animated",
@@ -3417,7 +3428,10 @@
       "mediaGen.viewerPrompt",
       "mediaGen.viewerModel",
       "ux.approvalAccount",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "runUsage.agentLabel",
+      "runUsage.group.agent",
+      "runUsage.agents"
     ],
     "ja": [
       "photo.studio.styles.animated",
@@ -4608,7 +4622,9 @@
       "mediaGen.viewerPrompt",
       "mediaGen.viewerModel",
       "mediaGen.viewerFormat",
-      "ux.approvalVideo"
+      "ux.approvalVideo",
+      "runUsage.columns.total",
+      "team.chart.layoutHorizontal"
     ],
     "tr": [
       "photo.studio.styles.animated",

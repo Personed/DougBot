@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeWhatsAppGateway } from "/adapters";
-import { and, eq, schema } from "/db";
+import { createFakeWhatsAppGateway } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   answerWhatsAppChat,
   createMetaWhatsAppAccount,
@@ -66,7 +66,7 @@ async function setupSharedEnv() {
       postPersonMessage({ db: f.db, pubsub: f.pubsub }, userId, orgId, channelId, input),
   };
   const account = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "Doug Central" });
-  const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+  const secret = gateway.last("connect")?.token as string;
   const post = (payload: unknown) => handleWhatsAppEvent(deps, secret, payload);
   await post({
     event: "Connected",
@@ -219,7 +219,7 @@ describe("shared Doug WhatsApp across workspaces (doug-0172)", () => {
     expect(orgBChats.chats.some((c) => c.id === bindCmd.chatId && c.group)).toBe(true);
 
     // Mentioning Doug in the group enqueues autopilot under Org B!
-    const groupMsg = await hears(GROUP_JID, "Doug, resume as tarefas de hoje", MEMBER_JID);
+    const groupMsg = await hears(GROUP_JID, "Talos, resume as tarefas de hoje", MEMBER_JID);
     expect(groupMsg.job?.orgId).toBe(orgB.id);
 
     const outcome = await runGroupAutopilot(deps, {

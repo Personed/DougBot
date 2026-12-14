@@ -1,4 +1,4 @@
-import { Icon } from "/ui";
+import { Icon } from "@talos/ui";
 import { useTranslation } from "react-i18next";
 import { TEAM } from "./catalog";
 
@@ -25,7 +25,7 @@ export function Signature() {
     <span className="lp-brand">
       <Face bot="doug" />
       <span>
-        <b>Doug</b>Bot
+        <b>TALOS</b>
       </span>
     </span>
   );

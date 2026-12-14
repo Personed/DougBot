@@ -126,7 +126,7 @@
 .usage-caps__preset[aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--surface, #fff);
+  color: var(--on-ink, var(--bg));
 }
 
 .usage-caps__preset:disabled {

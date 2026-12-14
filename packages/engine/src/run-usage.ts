@@ -1,4 +1,4 @@
-import { type Database, rowsOf, schema, sql } from "/db";
+import { type Database, rowsOf, schema, sql } from "@talos/db";
 import { csvCell } from "./agent-audit";
 import { managesAgentSql } from "./audience";
 import { seesRunSql } from "./computer-queue";
@@ -81,7 +81,7 @@ export interface RunUsageFilter {
 }
 
 const iso = (v: string | Date | null) => (v === null ? null : new Date(v).toISOString());
-const truthy = (v: unknown) => v === true || v === "t";
+const truthy = (v: unknown) => v === true || v === 1 || v === "t";
 
 /** The columns of a run `r` on channel `c` and agent `a`, as `seesRunSql` reads them. */
 const RUN_COLUMNS = {

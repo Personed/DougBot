@@ -301,7 +301,7 @@ describe("finding the settings", () => {
     const direct = await go("settings/general");
     await click(screen().getByRole("button", { name: "Voltar" }));
     await settle(6);
-    expect(direct.router.state.location.pathname).toBe(`/org/${ORG_ID}/home`);
+    expect(direct.router.state.location.pathname).toBe(`/org/${ORG_ID}/team`);
   });
 });
 

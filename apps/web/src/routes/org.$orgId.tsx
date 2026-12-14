@@ -29,6 +29,7 @@ import { useAfterBoot } from "@/lib/after-boot";
 import { inDesktopApp } from "@/lib/desktop-env";
 import { inExtension } from "@/lib/extension-env";
 import { notePlace } from "@/lib/return-to";
+import { rememberNonSettings } from "@/lib/settings-return";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
 import { markFirstRows } from "@/lib/vitals";
 import { DeferredLiveVoiceProvider } from "@/live-voice/DeferredLiveVoiceProvider";

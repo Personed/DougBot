@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
 import { AskPeek } from "./AskPeek";
-import { type DockOption, sameOptions, touchesOptions } from "./ask-dock-options";
+import { type DockOption, touchesOptions } from "./ask-dock-options";
 import type { AskRegistry, PendingAsk } from "./RequestCard";
 import "./ask-dock.css";
 
@@ -60,7 +60,7 @@ export function AskDock({
   const ask = dockedAsk(asks.filter((a) => !closed.has(a.id)));
   const root = useRef<HTMLFieldSetElement>(null);
   const head = useRef<HTMLButtonElement>(null);
-  const [read, setRead] = useState<{ id: string; options: Option[] } | null>(null);
+  const [read, setRead] = useState<{ id: string; options: DockOption[] } | null>(null);
   const reminder = ask?.kind === "approval";
   const options = !reminder && read?.id === ask?.id ? (read?.options ?? []) : [];
   // The option chosen, for this request only: another one starts with none.
@@ -107,8 +107,8 @@ export function AskDock({
 
   // ↑ from the empty composer beside it comes to the dock. One listener while it has options, reading this draw's
   // state through a ref: not one taken off and put back on the document at every draw.
-  const keyState = useRef({ count, selected, composer, choose });
-  keyState.current = { count, selected, composer, choose };
+  const keyState = useRef({ count, selected, reminder, composer, choose });
+  keyState.current = { count, selected, reminder, composer, choose };
   const listening = count > 0;
   useEffect(() => {
     if (!listening) return;
@@ -120,8 +120,8 @@ export function AskDock({
         key: e.key,
         composerEmpty: box.value.trim() === "",
         inDock: false,
-        count,
-        selected: reminder ? -1 : selected,
+        count: now.count,
+        selected: now.reminder ? -1 : now.selected,
         mods: { alt: e.altKey, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey },
       });
       if (action?.type !== "focus") return;

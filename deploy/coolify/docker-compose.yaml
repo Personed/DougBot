@@ -5,7 +5,7 @@
 # logo: svgs/talos.svg
 # port: 3000
 #
-# TALOS on Coolify: the app and Postgres with pgvector, and nothing else.
+# TALOS on Coolify: the app with its embedded SQLite database, and nothing else.
 #
 # The metadata above is what a Coolify one-click template needs, so this file can be copied
 # into coollabsio/coolify as templates/compose/talos.yaml (SELF_HOSTING.md and the
@@ -19,7 +19,7 @@
 #   SERVICE_HEX_64_...        AGENTES_SECRET, which signs sessions and encrypts the model keys
 #                             organizations store. Keep it: a database restored without it has
 #                             every stored key unreadable.
-#   SERVICE_PASSWORD_POSTGRES the database password, used only by the URL below.
+#   SERVICE_HEX_64_SERVICESSECRET the internal key shared by the optional WhatsApp and meeting sidecars.
 #
 # Most of what the app reads is not here: every setting it knows is listed, annotated, in the
 # repository's .env.example. Coolify writes the resource's variables into .env and passes that
@@ -28,33 +28,12 @@
 #
 # By hand, without Coolify: SELF_HOSTING.md ("This machine only, and by hand").
 services:
-  postgres:
-    # pgvector: the first migration creates the vector extension.
-    image: pgvector/pgvector:0.8.7-pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
-    # Docker gives a container 64 MB of /dev/shm, where Postgres keeps its statistics and parallel queries' memory;
-    # past that, any statement can fail with "could not resize shared memory segment". A ceiling, not an allocation.
-    shm_size: 1gb
-    environment:
-      POSTGRES_USER: agentes
-      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
-      POSTGRES_DB: agentes
-    volumes:
-      # Postgres 18 images keep their data in /var/lib/postgresql/18/docker, under this mount.
-      - pgdata:/var/lib/postgresql
-    restart: unless-stopped
-    healthcheck:
-      # Over TCP: on first start the init server listens only on the Unix socket, then restarts.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U agentes -d agentes"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   agentes:
     image: ${AGENTES_IMAGE:-ghcr.io/talosapp/talos:latest}
     environment:
       - SERVICE_URL_AGENTES_3000
       - PUBLIC_URL=${SERVICE_URL_AGENTES}
-      - DATABASE_URL=postgres://agentes:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/agentes
+      - DATABASE_URL=sqlite:////data/talos.db
       - AGENTES_SECRET=${SERVICE_HEX_64_AGENTESSECRET}
       - FILES_DIR=/data/files
       - DOUG_COMPOSE_SERVICE=agentes
@@ -63,19 +42,16 @@ services:
       # docs/adr/doug-0113-firecrawl-local.md, addenda 2026-12-10). A variable set in Coolify wins.
       - FIRECRAWL_LOCAL=${FIRECRAWL_LOCAL:-on}
       - WHATSAPP_GATEWAY_URL=${WHATSAPP_GATEWAY_URL:-http://whatsapp:8080}
-      - WHATSAPP_GATEWAY_KEY=${WHATSAPP_GATEWAY_KEY:-${SERVICE_PASSWORD_POSTGRES}}
+      - WHATSAPP_GATEWAY_KEY=${WHATSAPP_GATEWAY_KEY:-${SERVICE_HEX_64_SERVICESSECRET}}
       - WHATSAPP_HOOK_URL=http://agentes:3000
       - MEETING_BRIDGE_URL=http://meeting-egress:8090
-      - MEETING_BRIDGE_KEY=${MEETING_BRIDGE_KEY:-${SERVICE_PASSWORD_POSTGRES}}
+      - MEETING_BRIDGE_KEY=${MEETING_BRIDGE_KEY:-${SERVICE_HEX_64_SERVICESSECRET}}
     volumes:
-      - files:/data/files
+      - data:/data
     # No ports: the Coolify proxy reaches this container on the resource's network. Publishing
     # a port would put the app on the host, past any firewall, in plain http.
     expose:
       - "3000"
-    depends_on:
-      postgres:
-        condition: service_healthy
     restart: unless-stopped
     # Runs in progress get 20 s to finish on SIGTERM (RUN_DRAIN_MS, apps/server/src/start.ts);
     # beyond that the kernel does not wait.
@@ -93,69 +69,37 @@ services:
     mem_limit: ${AGENTES_MEMORY:-8g}
     memswap_limit: ${AGENTES_MEMORY:-8g}
 
-  whatsapp-db:
-    # The WhatsApp gateway's two databases, beside the app's on the same Postgres: made once, left alone after.
-    image: pgvector/pgvector:0.8.7-pg18@sha256:2358fcba361ed2233a5ed81b5fe4ca779ccb304120ce531a3bf51c0ed7e2bc11
-    environment:
-      - PGHOST=postgres
-      - PGUSER=agentes
-      - PGPASSWORD=${SERVICE_PASSWORD_POSTGRES}
-      - PGDATABASE=agentes
-    entrypoint:
-      - sh
-      - -c
-      - |
-        for name in evogo_auth evogo_users; do
-          psql -d "$${PGDATABASE}" -tAc "select 1 from pg_database where datname = '$$name'" | grep -q 1 || createdb "$$name"
-        done
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: "no"
-    # A one-shot: Coolify would otherwise wait for it to be healthy.
-    exclude_from_hc: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-
   whatsapp:
-    # WhatsApp numbers in the app: Evolution Go (Apache-2.0) keeps each number's WhatsApp Web session and
-    # posts its events to the app, which stores the conversations. No port and no domain: only the app reaches it.
-    image: ${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/dougbotapp/whatsapp:latest}
+    # WhatsApp numbers in the app: the whatsmeow gateway keeps each number's WhatsApp Web session in SQLite
+    # and posts its events to the app, which stores the conversations. No port and no domain: only the app reaches it.
+    image: ${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}
     environment:
-      - SERVER_PORT=8080
-      - GLOBAL_API_KEY=${WHATSAPP_GATEWAY_KEY:-${SERVICE_PASSWORD_POSTGRES}}
-      - POSTGRES_AUTH_DB=postgresql://agentes:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/evogo_auth?sslmode=disable
-      - POSTGRES_USERS_DB=postgresql://agentes:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/evogo_users?sslmode=disable
-      - DATABASE_SAVE_MESSAGES=false
-      - WEBHOOK_FILES=false
-      - EVENT_IGNORE_STATUS=true
-      - CONNECT_ON_STARTUP=true
-      - OS_NAME=${WHATSAPP_DEVICE_NAME:-DougBot}
-      - CLIENT_NAME=evolution
-      - LOGTYPE=console
-      - WADEBUG=INFO
+      - DATA_DIR=/data
+      - WHATSAPP_DB=/data/whatsapp.db
+      - WHATSAPP_GATEWAY_KEY=${WHATSAPP_GATEWAY_KEY:-${SERVICE_HEX_64_SERVICESSECRET}}
+      - LISTEN_ADDR=:8080
+      - GOGC=${WHATSAPP_GOGC:-20}
+      - GOMEMLIMIT=${WHATSAPP_GOMEMLIMIT:-180MiB}
     volumes:
-      - whatsapp-data:/app/dbdata
-    depends_on:
-      whatsapp-db:
-        condition: service_completed_successfully
+      - data:/data
     restart: unless-stopped
-    mem_limit: ${WHATSAPP_MEMORY:-1g}
-    memswap_limit: ${WHATSAPP_MEMORY:-1g}
+    mem_limit: ${WHATSAPP_MEMORY:-256m}
+    memswap_limit: ${WHATSAPP_MEMORY:-256m}
     init: true
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
 
   meeting-egress:
     # Egress proxy and control gateway of the meeting bot (docs/adr/doug-0126-meeting-bot.md): the app reaches
     # it on the resource's network, and it reaches meeting-bot on meeting-media.
-    image: ${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/dougbotapp/meeting-egress:latest}
+    image: ${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}}
     environment:
-      - MEETING_BRIDGE_KEY=${MEETING_BRIDGE_KEY:-${SERVICE_PASSWORD_POSTGRES}}
+      - MEETING_BRIDGE_KEY=${MEETING_BRIDGE_KEY:-${SERVICE_HEX_64_SERVICESSECRET}}
       - MEETING_BOT_URL=http://meeting-bot:8092
       - MEETING_EGRESS_PORTS=${MEETING_EGRESS_PORTS:-80,443}
       - CONTROL_PORT=8090
@@ -178,7 +122,7 @@ services:
     # internal meeting-media network alone: it reaches the internet only through meeting-egress's proxy and
     # holds no key. Coolify also joins every service to the resource's own network; leave "Connect To
     # Predefined Network" off so it joins nothing more.
-    image: ${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/dougbotapp/meeting-bot:latest}
+    image: ${TALOS_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}}
     environment:
       - PORT=8092
       - MEETING_EGRESS_PROXY_URL=http://meeting-egress:8091
@@ -204,6 +148,4 @@ networks:
     internal: true
 
 volumes:
-  pgdata:
-  files:
-  whatsapp-data:
+  data:

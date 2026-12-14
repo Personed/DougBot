@@ -1,5 +1,5 @@
 import { type BrainCompactionStatus, type BrainCompactionTrigger, SESSION_COMPACTION_PROTOCOL } from "@talos/adapters";
-import { and, type Executor, eq, schema } from "@talos/db";
+import { and, desc, type Executor, eq, isNull, schema } from "@talos/db";
 import type { BrainKind } from "./types";
 
 /**

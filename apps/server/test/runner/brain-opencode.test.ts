@@ -5,6 +5,7 @@ import path from "node:path";
 import type { MachineRequest } from "@talos/adapters";
 import { accountCodeAad, OPENCODE_KEY_PROVIDER } from "@talos/adapters/machine-protocol";
 import { sealSecret } from "@talos/adapters/secret-box";
+import { OPENCODE_DEFAULT_MODEL, OPENCODE_GO_DEFAULT_MODEL } from "@talos/providers/plans";
 import { setTool } from "../../runner/access";
 import { AccountManager, accountEnv, opencodeKeyOf } from "../../runner/accounts";
 import { AcpError } from "../../runner/acp";

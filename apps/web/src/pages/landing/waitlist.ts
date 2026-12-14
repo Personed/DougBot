@@ -1,5 +1,5 @@
-import { isStrictEmail } from "/client/lib/auth-text";
-import { humanCheckHeaders, withHumanCheck } from "/client/lib/human-check";
+import { isStrictEmail } from "@talos/client/lib/auth-text";
+import { humanCheckHeaders, withHumanCheck } from "@talos/client/lib/human-check";
 import { browserCheck } from "../../lib/turnstile";
 import { element } from "./element";
 

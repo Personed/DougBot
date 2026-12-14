@@ -1,6 +1,6 @@
 import { useAuthConfig } from "@talos/client/boot";
-import { createHumanCheck, type HumanAction, type HumanCheck } from "@talos/client/lib/human-check";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import type { HumanAction, HumanCheck } from "@talos/client/lib/human-check";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { browserCheck } from "./turnstile";

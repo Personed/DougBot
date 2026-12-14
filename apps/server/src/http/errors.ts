@@ -1,6 +1,6 @@
 import type { Hook } from "@hono/zod-openapi";
 import { z } from "@hono/zod-openapi";
-import { ComposioRelayUnreachableError } from "@talos/adapters";
+import { AgentMailRelayUnreachableError, ComposioRelayUnreachableError } from "@talos/adapters";
 import {
   BudgetExceededError,
   ConflictError,

@@ -1,6 +1,7 @@
 import type { PlanUsage } from "@talos/adapters";
 import { and, type Executor, eq, schema, sql } from "@talos/db";
 import { AUTO_MODEL } from "@talos/providers";
+import { policyViolation, usedPercentOf } from "../account-policy";
 import type { Agent } from "../agents";
 import type { MachineStatus } from "../machine-hub";
 import { isRightHand } from "../right-hand";

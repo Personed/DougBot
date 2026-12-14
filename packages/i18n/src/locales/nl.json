@@ -14537,7 +14537,8 @@
       "attention": "Aandacht nodig",
       "active": "Actief",
       "paused": "Gepauzeerd",
-      "event": "Bij gebeurtenissen"
+      "event": "Bij gebeurtenissen",
+      "done": "Voltooide"
     },
     "moreRows": "Nog {{count}} tonen",
     "openHistory": "Uitvoeringen van {{name}} bekijken",
@@ -21208,7 +21209,9 @@
       "row": "Gebruiken in Claude of Gemini",
       "title": "{{name}} gebruiken in Claude of Gemini",
       "text": "Verbind TALOS één keer met je AI-app. Vraag daarna vanuit die app taken aan @{{handle}}, en het antwoord komt bij je terug.",
-      "all": "Alle AI-apps"
+      "all": "Alle AI-apps",
+      "mcpLabel": "MCP",
+      "mcpValue": "Claude, Gemini…"
     },
     "view": {
       "label": "Van wie",
@@ -21291,7 +21294,7 @@
       },
       "claudeCode": {
         "step1": "Voer uit in de terminal:",
-        "step2": "Typ in Claude Code <code>/mcp</code>, kies doug en Authenticate.",
+        "step2": "Typ in Claude Code <code>/mcp</code>, kies agentes en Authenticate.",
         "scope": "Het werkt in elke map. Alleen voor de huidige map? Laat <code>--scope user</code> weg."
       },
       "cursor": {
@@ -21309,7 +21312,7 @@
       "t3code": {
         "lead": "T3 Code gebruikt de MCP-servers van Claude Code en Codex op de computer waarop het draait. Voeg DougBot daaraan toe in de terminal van die computer.",
         "claude": "Voor threads met Claude, voer uit:",
-        "signIn": "Open daarna <code>claude</code>, typ <code>/mcp</code>, kies doug en Authenticate.",
+        "signIn": "Open daarna <code>claude</code>, typ <code>/mcp</code>, kies agentes en Authenticate.",
         "codex": "Voor threads met Codex, voer dit uit. Codex opent de pagina waar je inlogt:",
         "thread": "Begin een nieuwe thread in T3 Code. De tools van DougBot zitten er al in."
       },
@@ -21420,7 +21423,7 @@
       "language": "Taal",
       "error": {
         "app_desconhecido": "We herkennen deze app niet",
-        "app_desconhecidoText": "De app bewaarde een registratie die niet meer geldig is. Wis de opgeslagen koppeling en maak opnieuw verbinding. Typ in Claude Code /mcp, kies doug en Clear authentication. Log in Cursor uit bij de agentes-server in Settings › MCP.",
+        "app_desconhecidoText": "De app bewaarde een registratie die niet meer geldig is. Wis de opgeslagen koppeling en maak opnieuw verbinding. Typ in Claude Code /mcp, kies agentes en Clear authentication. Log in Cursor uit bij de agentes-server in Settings › MCP.",
         "endereco_de_retorno": "Terugkeeradres niet geregistreerd",
         "endereco_de_retornoText": "Deze app wilde terug naar een adres dat hij niet heeft geregistreerd. Voor de veiligheid zijn we hier gestopt.",
         "pedido_invalido": "We konden dit verzoek niet gebruiken",
@@ -29275,5 +29278,188 @@
     "copied": "Gekopieerd",
     "authorize": "Autoriseren",
     "cancel": "Annuleren"
+  },
+  "slashCard": {
+    "common": {
+      "noAgent": "Selecteer of noem eerst een agent.",
+      "on": "ingeschakeld",
+      "off": "uitgeschakeld"
+    },
+    "context": {
+      "title": "Sessiecontext",
+      "empty": "Nog geen contextgegevens beschikbaar.",
+      "occupancy": "{{used}} van {{window}} tokens ({{percent}}%)",
+      "activeSession": "Actieve sessie ({{provider}})",
+      "pausedBrake": "Automatisch comprimeren gepauzeerd na herhaalde controles.",
+      "messageCount": "Berichten in sessie: {{count}}",
+      "autoCompactState": "Automatisch comprimeren {{state}}",
+      "pending": "Comprimeren in wachtrij",
+      "compactNow": "Nu comprimeren",
+      "turnOffAuto": "Automatisch pauzeren",
+      "turnOnAuto": "Automatisch hervatten",
+      "windowAuto": "Automatisch"
+    },
+    "mcp": {
+      "title": "Verbonden MCPs en tools",
+      "empty": "Geen koppelingen of MCP-servers gevonden.",
+      "reconnect": "Opnieuw inloggen nodig",
+      "active": "Verbonden",
+      "refresh": "Servers controleren",
+      "manage": "Beheren in Instellingen"
+    },
+    "watch": {
+      "title": "Controles en routines",
+      "ronda": "Rondaschema:",
+      "schedule": {
+        "off": "Uit",
+        "daily": "Dagelijks",
+        "three_daily": "3x per dag",
+        "hourly": "Elk uur"
+      },
+      "emptyRoutines": "Geen routines ingesteld voor deze agent.",
+      "active": "Actief",
+      "paused": "Gepauzeerd",
+      "pause": "Pauzeren",
+      "resume": "Hervatten",
+      "openRoutines": "Routines openen"
+    },
+    "usage": {
+      "title": "Verbruik en abonnementslimieten",
+      "monthTotal": "Maandtotaal agent: {{tokens}}",
+      "conversationTotal": "Dit gesprek: {{tokens}}",
+      "empty": "Nog geen verbruik geregistreerd."
+    },
+    "cost": {
+      "title": "Kosten en tokens van het gesprek",
+      "empty": "Nog geen modelaanroepen geregistreerd."
+    },
+    "effort": {
+      "title": "Redeneerinspanning",
+      "levels": {
+        "auto": "Automatisch",
+        "low": "Laag",
+        "medium": "Normaal",
+        "high": "Hoog",
+        "max": "Maximaal"
+      },
+      "fastOn": "Snelle modus actief",
+      "fastOff": "Snelle modus aanzetten"
+    },
+    "skills": {
+      "title": "Beschikbare vaardigheden",
+      "empty": "Geen passende vaardigheden ingeschakeld voor deze agent.",
+      "use": "Gebruiken",
+      "reload": "Vaardigheden vernieuwen"
+    },
+    "goal": {
+      "title": "Doelen en missies",
+      "pause": "Pauzeren",
+      "resume": "Hervatten",
+      "stop": "Stoppen",
+      "empty": "Geen actieve missies in dit gesprek.",
+      "open": "Openen"
+    }
+  },
+  "runUsage": {
+    "tab": "Per uitvoering",
+    "title": "Gebruik per uitvoering",
+    "about": "Elk werk van een agent, met de tokens per soort: nieuwe invoer, uitvoer, uit de cache gelezen en in de cache geschreven. Gebruikslimieten tellen alleen nieuwe invoer en uitvoer.",
+    "sub": "Uitvoeringen: {{runs}} · Tokens: {{tokens}}",
+    "export": "CSV exporteren",
+    "periodLabel": "Periode",
+    "period": {
+      "today": "Vandaag",
+      "last7": "Afgelopen 7 dagen",
+      "month": "Deze maand",
+      "lastMonth": "Vorige maand"
+    },
+    "agentLabel": "Agent",
+    "agentAll": "Agent: alle",
+    "groupLabel": "Groeperen op",
+    "group": {
+      "run": "Uitvoering",
+      "task": "Taak",
+      "agent": "Agent"
+    },
+    "columns": {
+      "when": "Wanneer",
+      "runs": "Uitvoeringen",
+      "input": "Nieuwe invoer",
+      "output": "Uitvoer",
+      "cacheRead": "Cache gelezen",
+      "cacheWrite": "Cache geschreven",
+      "total": "Totaal",
+      "cost": "Kosten"
+    },
+    "place": {
+      "dm": "Direct bericht",
+      "hidden": "Een gesprek dat je niet ziet",
+      "noTask": "Zonder taak"
+    },
+    "agents": "Agents: {{n}}",
+    "handoffs_one": "{{count}} overdracht",
+    "handoffs_other": "{{count}} overdrachten",
+    "handoffFrom": "Overdracht van {{agent}}",
+    "truncated": "De {{n}} nieuwste uitvoeringen worden getoond. Kies een kortere periode of één agent om de rest te zien.",
+    "emptyTitle": "Geen uitvoeringen in deze periode",
+    "empty": "Als een agent werkt, verschijnt hier elke uitvoering met haar tokens.",
+    "steps": {
+      "title": "Uitvoering",
+      "calls": "Modelaanroepen: {{n}}",
+      "noCalls": "Geen modelaanroep met tokens.",
+      "tools": "Hulpmiddelen: {{n}}",
+      "noTools": "Geen hulpmiddel aangeroepen.",
+      "tool": "Hulpmiddel",
+      "toolCalls": "Aanroepen",
+      "images": "Afbeeldingen",
+      "resultChars": "Tekens terug",
+      "errors": "Mislukt: {{n}}"
+    }
+  },
+  "agentFallback": {
+    "title": "AI-prioriteit en fallback",
+    "subtitle": "Kies wat er gebeurt als de primaire AI faalt, offline is of zijn limiet bereikt.",
+    "modeLabel": "Fallback-gedrag",
+    "modeInherit": "Werkruimtevolgorde volgen",
+    "modeInheritDesc": "Gebruikt reserveaccounts van de werkruimte en automatische wissels",
+    "modeCustom": "Eigen volgorde",
+    "modeCustomDesc": "Gebruikt alleen de onderstaande providers en abonnementen in volgorde",
+    "modePinned": "Alleen primaire AI",
+    "modePinnedDesc": "Wacht op de primaire AI in plaats van te wisselen",
+    "primaryBadge": "Primair",
+    "slotIndex": "#{{index}}",
+    "addProvider": "Provider of abonnement toevoegen",
+    "groupApis": "API-sleutels",
+    "groupPlans": "Gekoppelde abonnementen",
+    "defaultKey": "Standaardsleutel van werkruimte",
+    "modelLabel": "Model naam",
+    "effortLabel": "Denkniveau",
+    "autoLabel": "Automatisch",
+    "moveUp": "Omhoog verplaatsen",
+    "moveDown": "Omlaag verplaatsen",
+    "remove": "Verwijderen",
+    "emptyCustom": "Voeg hieronder minstens één provider of abonnement toe, anders stopt deze agent als de primaire AI uitvalt.",
+    "maxReached": "Maximum van {{max}} reserveopties bereikt.",
+    "paidApiHint": "Betaalde API-reserves draaien alleen als het primaire abonnement faalt, vol zit of niet beschikbaar is.",
+    "paidApiBadge": "API-sleutel",
+    "planBadge": "Abonnement",
+    "readyBadge": "Klaar",
+    "reasonCredentialMissing": "Sleutel ingetrokken of ontbreekt",
+    "reasonCredentialRefused": "Sleutel geweigerd",
+    "reasonComputerMissing": "Computer verwijderd",
+    "reasonSystemMode": "Computer voor één gebruiker",
+    "reasonAccountMissing": "Account ontbreekt",
+    "reasonSignedOut": "Uitgelogd",
+    "save": "Volgorde opslaan",
+    "saving": "Opslaan...",
+    "saved": "Volgorde opgeslagen",
+    "rowAction": "Volgorde instellen",
+    "summaryInherit": "Werkruimtestandaard",
+    "summaryPinned": "Alleen primair",
+    "summaryCustom": "Eigen (+{{total}})",
+    "summaryCustomEmpty": "Eigen (leeg)",
+    "errSystemMode": "Computers in eengebruikersmodus kunnen geen fallback uitvoeren",
+    "errDuplicate": "Deze provider of dit abonnement staat al in de volgorde van deze agent",
+    "errLimit": "Er kunnen maximaal 7 reserveopties per agent worden ingesteld"
   }
 }

@@ -13,7 +13,13 @@ import type {
 } from "@talos/client";
 import { createsRoutinesFor } from "@talos/client/lib/audience";
 import type { RunStatus } from "@talos/client/lib/calendar";
-import { pausedFix, type RoutineFix, runPixels } from "@talos/client/lib/routine-view";
+import {
+  foldRoutineSearch,
+  pausedFix,
+  type RoutineFix,
+  routineNeedsAttention,
+  runPixels,
+} from "@talos/client/lib/routine-view";
 import { matchesRoutineKind } from "@talos/client/lib/routines";
 import type { IconName } from "@/ui";
 import { defaultRule, fromApiRule, onceAt, onceRule, type RecurrenceRule, toApiRule } from "./rule";
@@ -54,7 +60,7 @@ export const ROUTINE_EVENTS: RoutineEvent[] = [
 export const isEventDriven = (r: Pick<Routine, "trigger">) =>
   r.trigger.type !== "schedule" && r.trigger.type !== "once";
 /** An email routine whose mailbox needs reconnecting (or whose watch fails, or that MillionSend refused). */
-export { routineMailTrouble as mailTrouble } from "/client/lib/routine-view";
+export { routineMailTrouble as mailTrouble } from "@talos/client/lib/routine-view";
 /** A run of it is working now (Parar stops it). */
 export const isRunning = (r: Pick<Routine, "state">) => r.state === "running";
 /** A run of it is at work: working, waiting for a person or its computer, or paused near its plan's limit. */

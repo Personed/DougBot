@@ -629,10 +629,10 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Claude** (claude.ai, Claude Desktop, dan ponsel): di **Sesuaikan › Konektor**, klik **+ Tambah**, lalu **Tambahkan konektor kustom**, beri nama agentes.chat, tempel alamatnya, lalu klik **Lanjutkan**. Pilih **Masuk sekarang**, klik **Tambah**, lalu beri izin. Di paket Team dan Enterprise, Pemilik organisasi Claude menambahkan konektornya di Pengaturan organisasi › Konektor, dan tiap orang mengklik **Hubungkan** di Sesuaikan › Konektor. Paket gratis Claude punya tempat untuk satu konektor kustom.",
-              '**Claude Desktop tanpa konektor:** di `claude_desktop_config.json`, tambahkan `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` di dalam `mcpServers` lalu buka ulang aplikasinya (perlu Node.js). Login terbuka di browser.',
+              '**Claude Desktop tanpa konektor:** di `claude_desktop_config.json`, tambahkan `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` di dalam `mcpServers` lalu buka ulang aplikasinya (perlu Node.js). Login terbuka di browser.',
               "**Gemini** (gemini.google.com): buka mode developernya di `gemini.google.com/devmode`, klik **+ Create new**, tempel alamat di **MCP Server URL**, biarkan secret kosong, setujui peringatannya, klik **Connect** lalu masuk.",
-              "**Gemini CLI:** jalankan `gemini mcp add --transport http doug <address>`, lalu ketik `/mcp auth doug` dan masuk.",
-              "**Claude Code:** jalankan `claude mcp add --transport http --scope user doug <address>`, lalu ketik `/mcp`, pilih doug dan **Authenticate**. Untuk folder saat ini saja, hapus `--scope user`.",
+              "**Gemini CLI:** jalankan `gemini mcp add --transport http agentes <address>`, lalu ketik `/mcp auth agentes` dan masuk.",
+              "**Claude Code:** jalankan `claude mcp add --transport http --scope user agentes <address>`, lalu ketik `/mcp`, pilih agentes dan **Authenticate**. Untuk folder saat ini saja, hapus `--scope user`.",
               "**Cursor:** **Tambahkan ke Cursor** di **Pengaturan › Aplikasi AI**, atau tulis alamatnya di `~/.cursor/mcp.json`. Cursor memintamu masuk saat pertama kali dipakai.",
               '**VS Code:** **Tambahkan ke VS Code**, atau tulis alamatnya di `.vscode/mcp.json` dengan `"type": "http"`.',
               "**Aplikasi lain:** ChatGPT, Gemini, Grok, Perplexity, Codex, Zed, JetBrains, dan lainnya punya langkah masing-masing di **Hubungkan aplikasi**, dengan alamatmu sudah terisi.",

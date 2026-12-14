@@ -586,6 +586,34 @@ export async function reply(
   if (answer.status < 200 || answer.status >= 300) throw `status ${answer.status}`;
 }
 
+/** The JSON body of a question answer from the island: either a quick choice or typed text. */
+export function answerBody(words: string, choice: boolean): string {
+  const trimmed = words.trim();
+  if (trimmed === "" || Array.from(trimmed).length > REPLY_MAX) throw "bad_answer";
+  return choice ? JSON.stringify({ choice: take(trimmed, 200) }) : JSON.stringify({ text: trimmed });
+}
+
+/** Answers an agent's pending question directly from the notch using the server window's session. */
+export async function answer(
+  server: string,
+  orgId: string,
+  questionId: string,
+  words: string,
+  choice: boolean,
+): Promise<void> {
+  if (!goodId(orgId) || !goodId(questionId)) throw "bad_question";
+  const body = answerBody(words, choice);
+  const res = await withSession(server, "POST", `/api/app/organizations/${orgId}/questions/${questionId}/answer`, body);
+  if (res.status < 200 || res.status >= 300) throw `status ${res.status}`;
+}
+
+/** Stops an active agent run directly from the notch using the server window's session. */
+export async function stopRun(server: string, orgId: string, runId: string): Promise<void> {
+  if (!goodId(orgId) || !goodId(runId)) throw "bad_run";
+  const res = await withSession(server, "POST", `/api/app/organizations/${orgId}/runs/${runId}/cancel`, "{}");
+  if (res.status < 200 || res.status >= 300) throw `status ${res.status}`;
+}
+
 /** Registers the island's commands, which answer the notch alone. `open` takes the main window to a conversation; `openApp` brings TALOS forward when the idle notch is clicked. */
 export function registerCommands(
   open: (url: URL) => Promise<void>,

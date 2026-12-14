@@ -13995,7 +13995,8 @@
       "attention": "Perlu perhatian",
       "active": "Aktif",
       "paused": "Dijeda",
-      "event": "Saat ada peristiwa"
+      "event": "Saat ada peristiwa",
+      "done": "Selesai"
     },
     "moreRows": "Tampilkan {{count}} lagi",
     "openHistory": "Lihat riwayat eksekusi {{name}}",
@@ -20539,7 +20540,9 @@
       "row": "Pakai di Claude atau Gemini",
       "title": "Pakai {{name}} di Claude atau Gemini",
       "text": "Hubungkan TALOS ke aplikasi AI kamu sekali saja. Setelah itu, minta tugas ke @{{handle}} dari sana, dan balasannya kembali ke kamu.",
-      "all": "Semua aplikasi AI"
+      "all": "Semua aplikasi AI",
+      "mcpLabel": "MCP",
+      "mcpValue": "Claude, Gemini…"
     },
     "view": {
       "label": "Milik siapa",
@@ -20622,7 +20625,7 @@
       },
       "claudeCode": {
         "step1": "Jalankan di terminal:",
-        "step2": "Di Claude Code, ketik <code>/mcp</code>, pilih doug, lalu Authenticate.",
+        "step2": "Di Claude Code, ketik <code>/mcp</code>, pilih agentes, lalu Authenticate.",
         "scope": "Berfungsi di semua folder. Untuk folder saat ini saja, hapus <code>--scope user</code>."
       },
       "cursor": {
@@ -20640,7 +20643,7 @@
       "t3code": {
         "lead": "T3 Code memakai server MCP milik Claude Code dan Codex di komputer tempat ia berjalan. Tambahkan DougBot ke keduanya di terminal komputer itu.",
         "claude": "Untuk thread dengan Claude, jalankan:",
-        "signIn": "Lalu buka <code>claude</code>, ketik <code>/mcp</code>, pilih doug, lalu Authenticate.",
+        "signIn": "Lalu buka <code>claude</code>, ketik <code>/mcp</code>, pilih agentes, lalu Authenticate.",
         "codex": "Untuk thread dengan Codex, jalankan ini. Codex membuka halaman untuk kamu masuk:",
         "thread": "Mulai thread baru di T3 Code. Alat DougBot sudah ada di sana."
       },
@@ -20751,7 +20754,7 @@
       "language": "Bahasa",
       "error": {
         "app_desconhecido": "Kami tidak mengenali aplikasi ini",
-        "app_desconhecidoText": "Aplikasi menyimpan pendaftaran yang sudah tidak berlaku. Hapus koneksi yang tersimpan lalu hubungkan lagi. Di Claude Code, ketik /mcp, pilih doug, lalu Clear authentication. Di Cursor, keluar dari server doug di Settings › MCP.",
+        "app_desconhecidoText": "Aplikasi menyimpan pendaftaran yang sudah tidak berlaku. Hapus koneksi yang tersimpan lalu hubungkan lagi. Di Claude Code, ketik /mcp, pilih agentes, lalu Clear authentication. Di Cursor, keluar dari server agentes di Settings › MCP.",
         "endereco_de_retorno": "Alamat kembali tidak terdaftar",
         "endereco_de_retornoText": "Aplikasi ini meminta kembali ke alamat yang tidak didaftarkannya. Demi keamanan, kami berhenti di sini.",
         "pedido_invalido": "Kami tidak bisa memakai permintaan ini",
@@ -28418,5 +28421,187 @@
     "copied": "Disalin",
     "authorize": "Otorisasi",
     "cancel": "Batal"
+  },
+  "slashCard": {
+    "common": {
+      "noAgent": "Pilih atau sebutkan agen terlebih dahulu.",
+      "on": "aktif",
+      "off": "nonaktif"
+    },
+    "context": {
+      "title": "Konteks sesi",
+      "empty": "Belum ada detail konteks yang tersedia.",
+      "occupancy": "{{used}} dari {{window}} token ({{percent}}%)",
+      "activeSession": "Sesi aktif ({{provider}})",
+      "pausedBrake": "Peringkasan otomatis dijeda setelah pemeriksaan berulang.",
+      "messageCount": "Pesan dalam sesi: {{count}}",
+      "autoCompactState": "Peringkasan otomatis {{state}}",
+      "pending": "Peringkasan dalam antrean",
+      "compactNow": "Ringkas sekarang",
+      "turnOffAuto": "Jeda otomatis",
+      "turnOnAuto": "Lanjutkan otomatis",
+      "windowAuto": "Otomatis"
+    },
+    "mcp": {
+      "title": "MCP dan alat terhubung",
+      "empty": "Tidak ada konektor atau server MCP ditemukan.",
+      "reconnect": "Perlu masuk ulang",
+      "active": "Terhubung",
+      "refresh": "Periksa server",
+      "manage": "Kelola di Pengaturan"
+    },
+    "watch": {
+      "title": "Pemantauan dan rutinitas",
+      "ronda": "Jadwal ronda:",
+      "schedule": {
+        "off": "Mati",
+        "daily": "Harian",
+        "three_daily": "3x sehari",
+        "hourly": "Setiap jam"
+      },
+      "emptyRoutines": "Belum ada rutinitas untuk agen ini.",
+      "active": "Aktif",
+      "paused": "Dijeda",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "openRoutines": "Buka rutinitas"
+    },
+    "usage": {
+      "title": "Pemakaian dan batas paket",
+      "monthTotal": "Total bulanan agen: {{tokens}}",
+      "conversationTotal": "Percakapan ini: {{tokens}}",
+      "empty": "Belum ada data pemakaian tercatat."
+    },
+    "cost": {
+      "title": "Biaya dan token percakapan",
+      "empty": "Belum ada panggilan model tercatat."
+    },
+    "effort": {
+      "title": "Tingkat penalaran",
+      "levels": {
+        "auto": "Otomatis",
+        "low": "Rendah",
+        "medium": "Sedang",
+        "high": "Tinggi",
+        "max": "Maksimal"
+      },
+      "fastOn": "Mode cepat aktif",
+      "fastOff": "Aktifkan mode cepat"
+    },
+    "skills": {
+      "title": "Skill tersedia",
+      "empty": "Tidak ada skill aktif yang cocok untuk agen ini.",
+      "use": "Pakai",
+      "reload": "Muat ulang skill"
+    },
+    "goal": {
+      "title": "Target dan misi",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "stop": "Hentikan",
+      "empty": "Tidak ada misi aktif di percakapan ini.",
+      "open": "Buka"
+    }
+  },
+  "runUsage": {
+    "tab": "Per eksekusi",
+    "title": "Penggunaan per eksekusi",
+    "about": "Setiap pekerjaan agen, dengan token per jenis: masukan baru, keluaran, dibaca dari cache, dan ditulis ke cache. Batas penggunaan hanya menghitung masukan baru dan keluaran.",
+    "sub": "Eksekusi: {{runs}} · Token: {{tokens}}",
+    "export": "Ekspor CSV",
+    "periodLabel": "Periode",
+    "period": {
+      "today": "Hari ini",
+      "last7": "7 hari terakhir",
+      "month": "Bulan ini",
+      "lastMonth": "Bulan lalu"
+    },
+    "agentLabel": "Agen",
+    "agentAll": "Agen: semua",
+    "groupLabel": "Kelompokkan menurut",
+    "group": {
+      "run": "Eksekusi",
+      "task": "Tugas",
+      "agent": "Agen"
+    },
+    "columns": {
+      "when": "Kapan",
+      "runs": "Eksekusi",
+      "input": "Masukan baru",
+      "output": "Keluaran",
+      "cacheRead": "Cache dibaca",
+      "cacheWrite": "Cache ditulis",
+      "total": "Total",
+      "cost": "Biaya"
+    },
+    "place": {
+      "dm": "Pesan langsung",
+      "hidden": "Percakapan yang tidak kamu lihat",
+      "noTask": "Tanpa tugas"
+    },
+    "agents": "Agen: {{n}}",
+    "handoffs_other": "{{count}} pengalihan",
+    "handoffFrom": "Pengalihan dari {{agent}}",
+    "truncated": "Menampilkan {{n}} eksekusi terbaru. Pilih periode yang lebih pendek atau satu agen untuk melihat sisanya.",
+    "emptyTitle": "Tidak ada eksekusi pada periode ini",
+    "empty": "Saat agen bekerja, setiap eksekusi muncul di sini beserta tokennya.",
+    "steps": {
+      "title": "Eksekusi",
+      "calls": "Panggilan model: {{n}}",
+      "noCalls": "Tidak ada panggilan model dengan token.",
+      "tools": "Alat: {{n}}",
+      "noTools": "Tidak ada alat yang dipanggil.",
+      "tool": "Alat",
+      "toolCalls": "Panggilan",
+      "images": "Gambar",
+      "resultChars": "Karakter kembali",
+      "errors": "Gagal: {{n}}"
+    }
+  },
+  "agentFallback": {
+    "title": "Prioritas & cadangan AI",
+    "subtitle": "Pilih tindakan jika AI utama gagal, offline, atau mencapai batas.",
+    "modeLabel": "Perilaku cadangan",
+    "modeInherit": "Ikuti urutan ruang kerja",
+    "modeInheritDesc": "Menggunakan akun cadangan ruang kerja dan pergantian otomatis",
+    "modeCustom": "Urutan khusus",
+    "modeCustomDesc": "Hanya menggunakan penyedia dan paket di bawah ini sesuai urutan",
+    "modePinned": "Hanya AI utama",
+    "modePinnedDesc": "Menunggu AI utama daripada berpindah",
+    "primaryBadge": "Utama",
+    "slotIndex": "#{{index}}",
+    "addProvider": "Tambah penyedia atau paket",
+    "groupApis": "Kunci API",
+    "groupPlans": "Paket terhubung",
+    "defaultKey": "Kunci API default ruang kerja",
+    "modelLabel": "Model ai",
+    "effortLabel": "Upaya",
+    "autoLabel": "Otomatis",
+    "moveUp": "Naikkan",
+    "moveDown": "Turunkan",
+    "remove": "Hapus",
+    "emptyCustom": "Tambahkan setidaknya satu penyedia atau paket di bawah, jika tidak agen ini berhenti saat AI utama gagal.",
+    "maxReached": "Batas maksimum {{max}} cadangan tercapai.",
+    "paidApiHint": "Cadangan kunci API berbayar hanya berjalan saat paket utama gagal, mencapai batas, atau tidak tersedia.",
+    "paidApiBadge": "Kunci API",
+    "planBadge": "Paket",
+    "readyBadge": "Siap",
+    "reasonCredentialMissing": "Kunci dicabut atau hilang",
+    "reasonCredentialRefused": "Kunci ditolak",
+    "reasonComputerMissing": "Komputer dihapus",
+    "reasonSystemMode": "Komputer pengguna tunggal",
+    "reasonAccountMissing": "Akun tidak ada",
+    "reasonSignedOut": "Keluar",
+    "save": "Simpan urutan",
+    "saving": "Menyimpan...",
+    "saved": "Urutan tersimpan",
+    "rowAction": "Atur urutan",
+    "summaryInherit": "Default ruang kerja",
+    "summaryPinned": "Utama saja",
+    "summaryCustom": "Khusus (+{{total}})",
+    "summaryCustomEmpty": "Khusus (kosong)",
+    "errSystemMode": "Komputer mode pengguna tunggal tidak bisa menjalankan cadangan",
+    "errDuplicate": "Penyedia atau paket itu sudah ada dalam urutan agen ini",
+    "errLimit": "Maksimal 7 penyedia cadangan dapat diatur per agen"
   }
 }

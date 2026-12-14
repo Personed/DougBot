@@ -3,6 +3,7 @@ import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
 
+import { ApiError } from "@talos/client";
 import { canDeleteIssue } from "@talos/client/lib/issues";
 import { box, place } from "@talos/ui/testing";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";

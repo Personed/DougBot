@@ -3,6 +3,7 @@ import {
   type BrainTurnRequest,
   type CliMcpEngine,
   createE2bSandboxes,
+  createFfmpegAvatarGif,
   createFfmpegImagePreview,
   createFfmpegLightCopy,
   createFfmpegVideoCopies,
@@ -18,13 +19,14 @@ import {
 } from "@talos/adapters";
 import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@talos/config";
 import type { Database } from "@talos/db";
+import { DevinBrain } from "@talos/engine";
+import { AGENT_PICTURE_JOB, agentPicturePollHandler } from "@talos/engine/agent-pictures";
 import { resolveAgentWorkspacesDir } from "@talos/engine/agent-workspaces";
 import { getAgentCached } from "@talos/engine/agents";
 import { withoutFinance } from "@talos/engine/approval-portal-private";
 import { type ArtifactDeps, blockSpecAt, setLiveExporter } from "@talos/engine/artifacts";
 import { agentScopeFromDb, createClaudeCodeBrain } from "@talos/engine/brains/claude-code";
 import {
-  AGENT_PICTURE_JOB,
   AntigravityBrain,
   CodexBrain,
   CursorBrain,
@@ -1823,6 +1825,15 @@ export function buildEngine(o: EngineOptions) {
     );
   };
   handlers[MEDIA_POLL_JOB] = mediaPollHandler(media);
+  // An agent's portraits and animated states (docs/adr/doug-0167-animated-agent-pictures.md).
+  handlers[AGENT_PICTURE_JOB] = agentPicturePollHandler({
+    db,
+    zimMedia: adapters.zimMedia ?? null,
+    blobs: adapters.platformBlobs,
+    pubsub: adapters.pubsub,
+    avatarGif: createFfmpegAvatarGif(),
+    observeWallet: media.observeWallet ?? null,
+  });
   // TALOS's connector relay hands Composio's events on to the installation they are for, only at public addresses
   // (docs/adr/doug-0072-connectors-via-talos.md).
   handlers[COMPOSIO_RELAY_FORWARD_JOB] = composioRelayForwardHandler({

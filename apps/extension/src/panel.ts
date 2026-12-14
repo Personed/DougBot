@@ -1,5 +1,7 @@
 import type { ArtifactRef } from "../../../packages/client/src/api/types";
 import { kitSvg, stillFaceSpec } from "../../../packages/ui/src/brand/bot-still";
+import { DOUG_LOGO_SVG } from "../../../packages/ui/src/brand/doug-logo.gen";
+import { DOUG_OUTLINE_PATH } from "../../../packages/ui/src/brand/doug-outline";
 import { markOf, PROVIDER_MARKS } from "../../../packages/ui/src/brand/marks";
 import { botDoAgente } from "../../../packages/ui/src/brand/talos-time";
 import { callOf, createAgents } from "./agents";

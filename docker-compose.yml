@@ -58,6 +58,14 @@ services:
       TALOS_ADMIN_PASSWORD: "${TALOS_ADMIN_PASSWORD:-}"
       # This service's name, for the commands the apps show to be run here (a new-password link, ADR 0158).
       DOUG_COMPOSE_SERVICE: talos
+      # WhatsApp, meetings and the image's page reader are part of every Docker install. Their key is the
+      # compose-only SERVICES_SECRET of a new install, or the POSTGRES_PASSWORD an older one already has.
+      FIRECRAWL_LOCAL: "${FIRECRAWL_LOCAL:-on}"
+      WHATSAPP_GATEWAY_URL: "${WHATSAPP_GATEWAY_URL:-http://whatsapp:8080}"
+      WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
+      WHATSAPP_HOOK_URL: "${WHATSAPP_HOOK_URL:-http://talos:3000}"
+      MEETING_BRIDGE_URL: "${MEETING_BRIDGE_URL:-http://meeting-egress:8090}"
+      MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
     volumes:
       - talos-data:/app/data
       # Pre-rebrand installs kept this same directory in the dougbot-data volume. Mount it read-only
@@ -167,11 +175,10 @@ services:
   meeting-egress:
     # Isolated egress proxy and control gateway for external meetings (docs/adr/doug-0126-meeting-bot.md).
     # Keeps `meeting-bot` off the app's and database's networks and never exposes fixed-IP credentials to Chromium.
-    # On with `meetings` in COMPOSE_PROFILES, MEETING_BRIDGE_URL=http://meeting-egress:8090 and MEETING_BRIDGE_KEY.
+    # On in every install; its key is the install's internal-services secret.
     image: "${TALOS_MEETING_EGRESS_IMAGE:-${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}}"
-    profiles: ["meetings"]
     environment:
-      MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${POSTGRES_PASSWORD}}"
+      MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
       MEETING_BOT_URL: "http://meeting-bot:8092"
       MEETING_EGRESS_PORTS: "${MEETING_EGRESS_PORTS:-80,443}"
       CONTROL_PORT: "8090"
@@ -194,7 +201,6 @@ services:
     # Lives on `meeting-media` (`internal: true`) alone: reaches neither `talos` nor raw UDP.
     # Holds zero provider API keys; buffers WebM/Opus in tmpfs (<= 64 MiB) for unidirectional pull by `talos`.
     image: "${TALOS_MEETING_BOT_IMAGE:-${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}}"
-    profiles: ["meetings"]
     environment:
       PORT: "8092"
       MEETING_EGRESS_PROXY_URL: "http://meeting-egress:8091"
@@ -219,14 +225,12 @@ services:
   whatsapp:
     # The WhatsApp Web gateway built from gateway/whatsmeow (docs/adr/9007-native-whatsmeow-gateway.md): one static Go
     # process, no database service. Its whatsmeow session store is SQLite in the same /app/data volume as the app,
-    # so restarts and updates keep paired numbers. On with `whatsapp` in COMPOSE_PROFILES, plus WHATSAPP_GATEWAY_URL
-    # and WHATSAPP_GATEWAY_KEY in .env.
+    # so restarts and updates keep paired numbers. On in every install, with the key the app shares with it.
     image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"
-    profiles: ["whatsapp"]
     environment:
       DATA_DIR: /app/data
       WHATSAPP_DB: /app/data/whatsapp.db
-      WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-}"
+      WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
       LISTEN_ADDR: ":8080"
       GOGC: "${WHATSAPP_GOGC:-20}"
       GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"
@@ -566,7 +570,10 @@ configs:
 
       # Every core service except this one, the meeting sidecars (updated in their own idle-only pass, doug-0126) and the
       # WhatsApp gateway (its own pass below).
-      services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress|whatsapp|whatsapp-db'; }
+      services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress|whatsapp'; }
+
+      # A rollback moves the app and the WhatsApp gateway back together: the pair's versions are read as one.
+      rollback_services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress|whatsapp-db'; }
 
       # The WhatsApp gateway, on in every install (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-10), comes up
       # after the app in a pass of its own: a gateway that doesn't start never sends the app back to the version before.
@@ -706,10 +713,10 @@ configs:
         printf '%s\n' "$$new" >"$$STATE/skip"
         # shellcheck disable=SC2046 # one word per service
         if [ -n "$$whatsapp_running" ]; then
-          TALOS_IMAGE=$$running WHATSAPP_GATEWAY_IMAGE=$$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(services) ||
+          TALOS_IMAGE=$$running WHATSAPP_GATEWAY_IMAGE=$$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(rollback_services) ||
             say "the version before is not healthy either"
         else
-          TALOS_IMAGE=$$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(services) ||
+          TALOS_IMAGE=$$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $$(rollback_services) ||
             say "the version before is not healthy either"
         fi
       }
@@ -754,7 +761,7 @@ configs:
           return
         fi
         # Core and gateway move together: a new core can speak a gateway protocol the image already on disk doesn't know.
-        if services | grep -qx whatsapp && ! held_ref "$$WHATSAPP_REF"; then
+        if docker compose config --services | grep -qx whatsapp && ! held_ref "$$WHATSAPP_REF"; then
           if ! docker compose pull --quiet whatsapp >/dev/null; then
             say "couldn't reach $$WHATSAPP_REF, trying again in $$EVERY minutes"
             return

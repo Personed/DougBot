@@ -1,9 +1,10 @@
-import { LOCKED_BRAIN_PROTOCOL } from "@talos/adapters";
-import { and, type Database, type Executor, eq, inArray, isNull, type SQL, schema, sql } from "@talos/db";
+import { LOCKED_BRAIN_PROTOCOL, type PlanUsage } from "@talos/adapters";
+import { and, type Database, type Executor, eq, inArray, isNull, ne, type SQL, schema, sql } from "@talos/db";
 import { appLocale } from "@talos/i18n/locale";
 import { serverText } from "@talos/i18n/server";
-import { AUTO_MODEL } from "@talos/providers";
+import { AUTO_MODEL, isAutoModel, isCustomModel } from "@talos/providers";
 import { randomBoopConfig } from "@talos/tokens/look";
+import { policyViolation, readAgentBrainChain, usedPercentOf } from "./account-policy";
 import type { Agent } from "./agents";
 import { recordAudit } from "./audit";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthorityById } from "./authority";

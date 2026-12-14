@@ -31,6 +31,7 @@ export {
   signAgentMail,
   verifyAgentMail,
 } from "./agent-mail";
+export * from "./agent-mail-relay";
 export * from "./approval-portal";
 export * from "./audio-length";
 export * from "./avatar-gif";
@@ -65,7 +66,15 @@ export {
 } from "./html-text";
 export * from "./human-check";
 export * from "./image-preview";
-export { forwardBody, forwardSubject, replyHeaders, replySubject } from "./imap-parse";
+export {
+  forwardBody,
+  forwardSubject,
+  mailAttachmentFilename,
+  mailAttachmentType,
+  replyHeaders,
+  replySubject,
+  trimReferences,
+} from "./imap-parse";
 export * from "./keys";
 export * from "./machine-protocol";
 export * from "./mail";

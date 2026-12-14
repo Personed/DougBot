@@ -51617,7 +51617,7 @@
     "value": "Run in the terminal:"
   },
   "apps.dialog.claudeCode.step2": {
-    "value": "In Claude Code, type <code>/mcp</code>, pick doug and Authenticate."
+    "value": "In Claude Code, type <code>/mcp</code>, pick agentes and Authenticate."
   },
   "apps.dialog.claudeCode.scope": {
     "value": "It works in every folder. For the current folder only, drop <code>--scope user</code>."
@@ -51647,7 +51647,7 @@
     "value": "For threads with Claude, run:"
   },
   "apps.dialog.t3code.signIn": {
-    "value": "Then open <code>claude</code>, type <code>/mcp</code>, pick doug and Authenticate."
+    "value": "Then open <code>claude</code>, type <code>/mcp</code>, pick agentes and Authenticate."
   },
   "apps.dialog.t3code.codex": {
     "value": "For threads with Codex, run this. Codex opens the page for you to sign in:"
@@ -51932,7 +51932,7 @@
     "value": "We don't recognize this app"
   },
   "apps.consent.error.app_desconhecidoText": {
-    "value": "The app kept a registration that's no longer valid. Clear its saved connection and connect again. In Claude Code, type /mcp, pick doug and Clear authentication. In Cursor, log out of the doug server in Settings › MCP."
+    "value": "The app kept a registration that's no longer valid. Clear its saved connection and connect again. In Claude Code, type /mcp, pick agentes and Clear authentication. In Cursor, log out of the agentes server in Settings › MCP."
   },
   "apps.consent.error.endereco_de_retorno": {
     "value": "Return address not registered"
@@ -70466,5 +70466,413 @@
   },
   "agentPage.work.remoteSandbox": {
     "value": "Run commands and code in a temporary environment (no computer needed)."
+  },
+  "composer.slash.skillsList": {
+    "value": "Agent skills"
+  },
+  "composer.slash.new": {
+    "value": "Open a fresh, empty session"
+  },
+  "composer.slash.compact": {
+    "value": "Compact conversation context now"
+  },
+  "composer.slash.autocompact": {
+    "value": "Toggle auto-compaction or window cap"
+  },
+  "composer.slash.context": {
+    "value": "Inspect live context window usage"
+  },
+  "composer.slash.skill": {
+    "value": "Invoke an enabled agent skill"
+  },
+  "composer.slash.reload-skills": {
+    "value": "Refresh skills from workspace and computer"
+  },
+  "composer.slash.fast": {
+    "value": "Toggle fast mode when supported"
+  },
+  "composer.slash.model": {
+    "value": "Switch or choose the agent model"
+  },
+  "composer.slash.effort": {
+    "value": "Adjust reasoning effort level"
+  },
+  "composer.slash.mcp": {
+    "value": "List connected MCPs and integrations"
+  },
+  "composer.slash.watch": {
+    "value": "Manage watches, ronda and active routines"
+  },
+  "composer.slash.clear": {
+    "value": "Start a fresh conversation session"
+  },
+  "composer.slash.side": {
+    "value": "Ask a side question in a thread"
+  },
+  "composer.slash.usage": {
+    "value": "View plan windows and quota usage"
+  },
+  "composer.slash.cost": {
+    "value": "Inspect conversation token and cost totals"
+  },
+  "composer.slash.goal": {
+    "value": "Create or manage the current goal"
+  },
+  "composer.slash.bug": {
+    "value": "Open bug report and feedback desk"
+  },
+  "composer.slash.toast.compact.scheduled": {
+    "value": "Compaction scheduled for the next turn."
+  },
+  "composer.slash.toast.compact.summarized": {
+    "value": "Conversation compacted into summary."
+  },
+  "composer.slash.toast.compact.nothing_to_compact": {
+    "value": "Not enough messages to compact yet."
+  },
+  "composer.slash.toast.compact.unavailable": {
+    "value": "Compaction is not available here yet."
+  },
+  "composer.slash.toast.autoCompactOn": {
+    "value": "Automatic compaction enabled."
+  },
+  "composer.slash.toast.autoCompactOff": {
+    "value": "Automatic compaction disabled."
+  },
+  "composer.slash.toast.skillsReloaded": {
+    "value": "Skills refreshed."
+  },
+  "composer.slash.toast.fastOn": {
+    "value": "Fast mode enabled."
+  },
+  "composer.slash.toast.fastOff": {
+    "value": "Fast mode disabled."
+  },
+  "composer.slash.toast.fastSavedNotApplied": {
+    "value": "Fast mode saved. Not supported by the active model yet."
+  },
+  "composer.slash.toast.watchRonda": {
+    "value": "Ronda updated to {{schedule}}."
+  },
+  "composer.slash.toast.modelUpdated": {
+    "value": "Model set to {{model}}."
+  },
+  "composer.slash.toast.effortUpdated": {
+    "value": "Effort set to {{effort}}."
+  },
+  "composer.slash.toast.cleared": {
+    "value": "New session started."
+  },
+  "composer.slash.toast.sideNeedText": {
+    "value": "Type your question after /side."
+  },
+  "composer.slash.toast.contextPercent": {
+    "value": "Context occupancy: {{percent}}%"
+  },
+  "composer.slash.toast.bugWebOnly": {
+    "value": "Open DougBot on the web to use the bug report desk."
+  },
+  "slashCard.common.noAgent": {
+    "value": "Select or mention an agent first."
+  },
+  "slashCard.common.on": {
+    "value": "enabled"
+  },
+  "slashCard.common.off": {
+    "value": "disabled"
+  },
+  "slashCard.context.title": {
+    "value": "Session context"
+  },
+  "slashCard.context.empty": {
+    "value": "No context details available yet."
+  },
+  "slashCard.context.occupancy": {
+    "value": "{{used}} of {{window}} tokens ({{percent}}%)"
+  },
+  "slashCard.context.activeSession": {
+    "value": "Active session ({{provider}})"
+  },
+  "slashCard.context.pausedBrake": {
+    "value": "Auto-compaction paused after repeated checks."
+  },
+  "slashCard.context.messageCount": {
+    "value": "Messages in session: {{count}}"
+  },
+  "slashCard.context.autoCompactState": {
+    "value": "Auto-compaction is {{state}}"
+  },
+  "slashCard.context.pending": {
+    "value": "Compaction queued"
+  },
+  "slashCard.context.compactNow": {
+    "value": "Compact now"
+  },
+  "slashCard.context.turnOffAuto": {
+    "value": "Pause auto-compact"
+  },
+  "slashCard.context.turnOnAuto": {
+    "value": "Resume auto-compact"
+  },
+  "slashCard.context.windowAuto": {
+    "value": "Automatic"
+  },
+  "slashCard.mcp.title": {
+    "value": "Connected MCPs and tools"
+  },
+  "slashCard.mcp.empty": {
+    "value": "No connectors or MCP servers found."
+  },
+  "slashCard.mcp.reconnect": {
+    "value": "Needs sign-in"
+  },
+  "slashCard.mcp.active": {
+    "value": "Connected"
+  },
+  "slashCard.mcp.refresh": {
+    "value": "Check servers"
+  },
+  "slashCard.mcp.manage": {
+    "value": "Manage in Settings"
+  },
+  "slashCard.watch.title": {
+    "value": "Watches and routines"
+  },
+  "slashCard.watch.ronda": {
+    "value": "Proactive check-in:"
+  },
+  "slashCard.watch.schedule.off": {
+    "value": "Off"
+  },
+  "slashCard.watch.schedule.daily": {
+    "value": "Daily"
+  },
+  "slashCard.watch.schedule.three_daily": {
+    "value": "3x daily"
+  },
+  "slashCard.watch.schedule.hourly": {
+    "value": "Hourly"
+  },
+  "slashCard.watch.emptyRoutines": {
+    "value": "No routines configured for this agent."
+  },
+  "slashCard.watch.active": {
+    "value": "Active"
+  },
+  "slashCard.watch.paused": {
+    "value": "Paused"
+  },
+  "slashCard.watch.pause": {
+    "value": "Pause"
+  },
+  "slashCard.watch.resume": {
+    "value": "Resume"
+  },
+  "slashCard.watch.openRoutines": {
+    "value": "Open routines"
+  },
+  "slashCard.usage.title": {
+    "value": "Usage and plan limits"
+  },
+  "slashCard.usage.monthTotal": {
+    "value": "Monthly agent total: {{tokens}}"
+  },
+  "slashCard.usage.conversationTotal": {
+    "value": "This conversation: {{tokens}}"
+  },
+  "slashCard.usage.empty": {
+    "value": "No usage data recorded yet."
+  },
+  "slashCard.cost.title": {
+    "value": "Conversation cost and tokens"
+  },
+  "slashCard.cost.empty": {
+    "value": "No model calls recorded yet."
+  },
+  "slashCard.effort.title": {
+    "value": "Reasoning effort"
+  },
+  "slashCard.effort.levels.auto": {
+    "value": "Automatic"
+  },
+  "slashCard.effort.levels.low": {
+    "value": "Low"
+  },
+  "slashCard.effort.levels.medium": {
+    "value": "Medium"
+  },
+  "slashCard.effort.levels.high": {
+    "value": "High"
+  },
+  "slashCard.effort.levels.max": {
+    "value": "Maximum"
+  },
+  "slashCard.effort.fastOn": {
+    "value": "Fast mode enabled"
+  },
+  "slashCard.effort.fastOff": {
+    "value": "Turn on fast mode"
+  },
+  "slashCard.skills.title": {
+    "value": "Available skills"
+  },
+  "slashCard.skills.empty": {
+    "value": "No matching skills enabled for this agent."
+  },
+  "slashCard.skills.use": {
+    "value": "Use"
+  },
+  "slashCard.skills.reload": {
+    "value": "Refresh skills"
+  },
+  "slashCard.goal.title": {
+    "value": "Goals and missions"
+  },
+  "slashCard.goal.pause": {
+    "value": "Pause"
+  },
+  "slashCard.goal.resume": {
+    "value": "Resume"
+  },
+  "slashCard.goal.stop": {
+    "value": "Stop"
+  },
+  "slashCard.goal.empty": {
+    "value": "No active missions in this conversation."
+  },
+  "slashCard.goal.open": {
+    "value": "Open"
+  },
+  "runUsage.tab": {
+    "value": "By run"
+  },
+  "runUsage.title": {
+    "value": "Usage by run"
+  },
+  "runUsage.about": {
+    "value": "Each piece of work an agent did, with its tokens by kind: new input, output, read from the cache and written to the cache. Usage caps count only new input and output."
+  },
+  "runUsage.sub": {
+    "value": "Runs: {{runs}} · Tokens: {{tokens}}"
+  },
+  "runUsage.export": {
+    "value": "Export CSV"
+  },
+  "runUsage.periodLabel": {
+    "value": "Period"
+  },
+  "runUsage.period.today": {
+    "value": "Today"
+  },
+  "runUsage.period.last7": {
+    "value": "Last 7 days"
+  },
+  "runUsage.period.month": {
+    "value": "This month"
+  },
+  "runUsage.period.lastMonth": {
+    "value": "Last month"
+  },
+  "runUsage.agentLabel": {
+    "value": "Agent"
+  },
+  "runUsage.agentAll": {
+    "value": "Agent: all"
+  },
+  "runUsage.groupLabel": {
+    "value": "Group by"
+  },
+  "runUsage.handoffFrom": {
+    "value": "Handoff from {{agent}}"
+  },
+  "runUsage.handoffs": {
+    "value": {
+      "one": "{{count}} handoff",
+      "other": "{{count}} handoffs"
+    }
+  },
+  "runUsage.group.run": {
+    "value": "Run"
+  },
+  "runUsage.group.task": {
+    "value": "Task"
+  },
+  "runUsage.group.agent": {
+    "value": "Agent"
+  },
+  "runUsage.columns.when": {
+    "value": "When"
+  },
+  "runUsage.columns.runs": {
+    "value": "Runs"
+  },
+  "runUsage.columns.input": {
+    "value": "New input"
+  },
+  "runUsage.columns.output": {
+    "value": "Output"
+  },
+  "runUsage.columns.cacheRead": {
+    "value": "Cache read"
+  },
+  "runUsage.columns.cacheWrite": {
+    "value": "Cache written"
+  },
+  "runUsage.columns.total": {
+    "value": "Total"
+  },
+  "runUsage.columns.cost": {
+    "value": "Cost"
+  },
+  "runUsage.place.dm": {
+    "value": "Direct message"
+  },
+  "runUsage.place.hidden": {
+    "value": "A conversation you don't see"
+  },
+  "runUsage.place.noTask": {
+    "value": "No task"
+  },
+  "runUsage.agents": {
+    "value": "Agents: {{n}}"
+  },
+  "runUsage.truncated": {
+    "value": "Showing the newest {{n}} runs. Pick a shorter period or one agent to see the rest."
+  },
+  "runUsage.emptyTitle": {
+    "value": "No runs in this period"
+  },
+  "runUsage.empty": {
+    "value": "When an agent works, each run shows here with its tokens."
+  },
+  "runUsage.steps.title": {
+    "value": "Run"
+  },
+  "runUsage.steps.calls": {
+    "value": "Model calls: {{n}}"
+  },
+  "runUsage.steps.noCalls": {
+    "value": "No model call with tokens."
+  },
+  "runUsage.steps.tools": {
+    "value": "Tools: {{n}}"
+  },
+  "runUsage.steps.noTools": {
+    "value": "No tool called."
+  },
+  "runUsage.steps.tool": {
+    "value": "Tool"
+  },
+  "runUsage.steps.toolCalls": {
+    "value": "Calls"
+  },
+  "runUsage.steps.images": {
+    "value": "Images"
+  },
+  "runUsage.steps.resultChars": {
+    "value": "Characters back"
+  },
+  "runUsage.steps.errors": {
+    "value": "Failed: {{n}}"
   }
 }

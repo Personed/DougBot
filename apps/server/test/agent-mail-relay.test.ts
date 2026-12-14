@@ -8,9 +8,9 @@ import {
   type MailAdapters,
   type MailConnector,
   signAgentMail,
-} from "/adapters";
-import { agentMailModeOf, agentMailRelayServing } from "/config";
-import { and, eq, isNull, schema } from "/db";
+} from "@talos/adapters";
+import { agentMailModeOf, agentMailRelayServing } from "@talos/config";
+import { and, eq, isNull, schema } from "@talos/db";
 import {
   AGENT_MAIL_RELAY_MAX_WORKSPACES,
   agentMailPartTaken,
@@ -22,7 +22,7 @@ import {
   forgetUnusedAgentMailRelayInstallations,
   purgeExpiredRelayInbox,
   setAgentMailRelayInstallationBlocked,
-} from "/engine";
+} from "@talos/engine";
 import { type Browser, browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 /**

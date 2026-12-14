@@ -1,10 +1,10 @@
-import { and, type Executor, eq, schema } from "/db";
+import { and, type Executor, eq, schema } from "@talos/db";
 import {
   isOpencodeFreeModel,
   MODEL_LIMIT_HOLD_MS,
   OPENCODE_DEFAULT_MODEL,
   OPENCODE_FREE_MODELS,
-} from "/providers/plans";
+} from "@talos/providers/plans";
 
 /**
  * OpenCode's free models stand in for each other (docs/adr/doug-0122, addendum 2026-12-10): a free model at its limit

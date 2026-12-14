@@ -371,6 +371,23 @@ describe("composer in a DM", () => {
       expect.stringContaining("/repetir"),
       expect.stringContaining("/pc"),
       expect.stringContaining("/mission"),
+      expect.stringContaining("/new"),
+      expect.stringContaining("/compact"),
+      expect.stringContaining("/autocompact"),
+      expect.stringContaining("/context"),
+      expect.stringContaining("/skill"),
+      expect.stringContaining("/reload-skills"),
+      expect.stringContaining("/fast"),
+      expect.stringContaining("/model"),
+      expect.stringContaining("/effort"),
+      expect.stringContaining("/mcp"),
+      expect.stringContaining("/watch"),
+      expect.stringContaining("/clear"),
+      expect.stringContaining("/side"),
+      expect.stringContaining("/usage"),
+      expect.stringContaining("/cost"),
+      expect.stringContaining("/goal"),
+      expect.stringContaining("/bug"),
     ]);
     await act(async () => fireEvent.keyDown(composer, { key: "Enter" }));
     expect(composer.value).toBe("monte um relatório sobre ");

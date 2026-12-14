@@ -1,9 +1,9 @@
-import type { Agent, AiAccounts, Credential, OrgPlanUsage, PlanUsage } from "/client";
-import { groupPlans } from "/client/lib/ai-accounts";
-import { accountName, accountOwner, connectedPlanLines, groupUsageAccounts } from "/client/lib/plan-usage";
-import { modelLimitOf, planOf } from "/client/lib/plans";
-import { providerLabel } from "/client/lib/providers";
-import { modelQuota, type PlanLevel, planState, planWindows } from "/ui/plan-state";
+import type { Agent, AiAccounts, Credential, OrgPlanUsage, PlanUsage } from "@talos/client";
+import { groupPlans } from "@talos/client/lib/ai-accounts";
+import { accountName, accountOwner, connectedPlanLines, groupUsageAccounts } from "@talos/client/lib/plan-usage";
+import { modelLimitOf, planOf } from "@talos/client/lib/plans";
+import { providerLabel } from "@talos/client/lib/providers";
+import { modelQuota, type PlanLevel, planState, planWindows } from "@talos/ui/plan-state";
 import type { TFunction } from "i18next";
 
 export const START_RING_PLACES = 5;

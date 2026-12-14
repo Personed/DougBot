@@ -1,10 +1,17 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { listSessions, reopenSession, sessionMessages, startSession } from "@talos/engine/conversation-sessions";
+import { compactConversationNow, getConversationContextStatus } from "@talos/engine/conversation-commands";
+import {
+  listSessions,
+  renameSession,
+  reopenSession,
+  SESSION_TITLE_MAX,
+  sessionMessages,
+  startSession,
+} from "@talos/engine/conversation-sessions";
 import { NotFoundError } from "@talos/engine/errors";
 import {
   CALL_ABOUT_MAX,
   CALL_TARGETS,
-  compactConversationNow,
   endPhoneCall,
   myPhoneNumber,
   myPhoneProfile,
@@ -13,7 +20,6 @@ import {
   phoneCallRecording,
   phoneCallView,
   requestPhoneCall,
-  SESSION_TITLE_MAX,
   saveMyPhoneNumber,
   setUseMyCallerId,
   startPhoneCallerIdVerification,

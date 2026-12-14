@@ -26,6 +26,7 @@ import {
 import os from "node:os";
 import { join, resolve, win32 } from "node:path";
 import { format, parseArgs } from "node:util";
+import { exeName, sidecarDirs } from "@talos/adapters";
 import { loadConfig } from "@talos/config";
 import { createDatabase, openSqliteDatabase, sqliteUrl } from "@talos/db";
 import { passwordLinkByEmail, passwordLinkNobody, passwordLinkNote } from "@talos/engine/password-link";

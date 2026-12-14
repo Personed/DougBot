@@ -18,6 +18,7 @@ import {
   useUsage,
 } from "@talos/client";
 import { levelsOf, resourcesOf } from "@talos/client/lib/access-levels";
+import { fallbackSummary } from "@talos/client/lib/agent-fallback";
 import { audienceSummary, editorsSummary, opensDm, seesDetails } from "@talos/client/lib/audience";
 import { formatPercent, formatUsd } from "@talos/client/lib/format";
 import { pendingOnAgent } from "@talos/client/lib/proposals";
@@ -311,9 +312,16 @@ export function LabProfile({
           </>
         )}
         <Row icon="plug" label={t("agentFront.canUse")} value={String(apps)} onClick={() => onOpen("access")} />
+        {onMcp && <Row icon="link" label={t("apps.useIn.mcpLabel")} value={t("apps.useIn.mcpValue")} onClick={onMcp} />}
       </Group>
 
       <Group title={t("ux.agentUsage")}>
+        {rightHand && (
+          <RightHandMineRow
+            agent={agent}
+            row={(r) => <Row icon={r.icon} label={r.label} value={r.value} onClick={r.onOpen} />}
+          />
+        )}
         {account && (
           <Row
             icon={<ProviderLogo id={account.mark} size="xs" />}
@@ -328,6 +336,18 @@ export function LabProfile({
           value={exactModelLine(t, exact)}
           onClick={() => (picksAi ? setPicking(true) : onOpen("settings", "brain"))}
         />
+        {!rightHand && picksAi && (
+          <Row
+            icon="layers"
+            label={t("agentFallback.title")}
+            value={fallbackSummary(
+              t,
+              brain?.fallbackMode ?? agent.brain?.fallbackMode ?? (brain?.accountPinned ? "pinned" : "inherit"),
+              brain?.fallbacks?.length ?? agent.brain?.fallbackCount ?? 0,
+            )}
+            onClick={() => onOpen("settings", "fallback")}
+          />
+        )}
         {!rightHand && (
           <Row
             icon="wallet"

@@ -2,7 +2,16 @@ import { reviewLinksIn } from "@talos/client";
 import { splitChannelRefs } from "@talos/client/lib/channel-refs";
 import { loneIdRef, splitIdRefs } from "@talos/client/lib/id-refs";
 import { linkPill } from "@talos/client/lib/link-pills";
-import { headingId, INLINE, MENTION, parseMarkdown, parseWikiToken, SAFE_URL } from "@talos/client/lib/markdown";
+import {
+  DETAILS_CLOSE,
+  DETAILS_OPEN,
+  headingId,
+  INLINE,
+  MENTION,
+  parseMarkdown,
+  parseWikiToken,
+  SAFE_URL,
+} from "@talos/client/lib/markdown";
 import { parseFileLink, parseMessageLink } from "@talos/client/lib/message-links";
 import type { AnswerDirective } from "@talos/ui/answer/cards";
 import { Link, useRouter } from "@tanstack/react-router";

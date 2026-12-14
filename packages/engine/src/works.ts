@@ -1,5 +1,5 @@
 import type { PubSub } from "@talos/adapters";
-import { and, asc, type Database, desc, type Executor, eq, gte, inArray, isNull, schema, sql } from "@talos/db";
+import { and, asc, type Database, desc, type Executor, eq, gte, inArray, isNull, or, schema, sql } from "@talos/db";
 import type { AppLocale } from "@talos/i18n/locale";
 import { serverText } from "@talos/i18n/server";
 import { runAuthority } from "./authority";

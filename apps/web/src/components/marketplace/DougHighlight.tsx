@@ -1,6 +1,5 @@
-import { useApplyTeamTemplate, useDougTemplate } from "@talos/client";
+import { useApplyTeamTemplate, useDougTemplate, useDougUnavailable } from "@talos/client";
 import { missingDougAgents } from "@talos/client/lib/team-plan";
-import { isPersonal } from "@talos/client/lib/workspace-mode";
 import { Button, Card, Chip, GroupHeading, matchesWords } from "@talos/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

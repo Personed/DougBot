@@ -1,4 +1,4 @@
-import { AUTO_MODEL, isAutoModel, modelProvider } from "/providers";
+import { AUTO_MODEL, isAutoModel, modelProvider } from "@talos/providers";
 import type { TFunction } from "i18next";
 import type {
   AgentBrain,

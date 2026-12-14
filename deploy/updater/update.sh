@@ -68,7 +68,10 @@ mkdir -p "$STATE"
 
 # Every core service except this one, the meeting sidecars (updated in their own idle-only pass, doug-0126) and the
 # WhatsApp gateway (its own pass below).
-services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress|whatsapp|whatsapp-db'; }
+services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress|whatsapp'; }
+
+# A rollback moves the app and the WhatsApp gateway back together: the pair's versions are read as one.
+rollback_services() { docker compose config --services | grep -vxE 'updater|meeting-bot|meeting-egress|whatsapp-db'; }
 
 # The WhatsApp gateway, on in every install (docs/adr/doug-0001-whatsapp-numbers.md, addendum 2026-12-10), comes up
 # after the app in a pass of its own: a gateway that doesn't start never sends the app back to the version before.
@@ -208,10 +211,10 @@ update() {
   printf '%s\n' "$new" >"$STATE/skip"
   # shellcheck disable=SC2046 # one word per service
   if [ -n "$whatsapp_running" ]; then
-    TALOS_IMAGE=$running WHATSAPP_GATEWAY_IMAGE=$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
+    TALOS_IMAGE=$running WHATSAPP_GATEWAY_IMAGE=$whatsapp_running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(rollback_services) ||
       say "the version before is not healthy either"
   else
-    TALOS_IMAGE=$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(services) ||
+    TALOS_IMAGE=$running docker compose up --detach --remove-orphans --wait --wait-timeout 150 $(rollback_services) ||
       say "the version before is not healthy either"
   fi
 }
@@ -256,7 +259,7 @@ check() {
     return
   fi
   # Core and gateway move together: a new core can speak a gateway protocol the image already on disk doesn't know.
-  if services | grep -qx whatsapp && ! held_ref "$WHATSAPP_REF"; then
+  if docker compose config --services | grep -qx whatsapp && ! held_ref "$WHATSAPP_REF"; then
     if ! docker compose pull --quiet whatsapp >/dev/null; then
       say "couldn't reach $WHATSAPP_REF, trying again in $EVERY minutes"
       return

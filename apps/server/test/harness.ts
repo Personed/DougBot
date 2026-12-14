@@ -59,6 +59,7 @@ import { buildEngine } from "../src/engine";
 import { createHumanCheck } from "../src/http/human-check";
 import { createLogger } from "../src/logger";
 import { fallbackOwnerClaimToken } from "../src/owner-claim";
+import { createServerPushSenders } from "../src/push-senders";
 import { createLiveSockets } from "../src/realtime/live";
 import { createMachineSockets } from "../src/realtime/machines";
 import { createStreamSockets } from "../src/realtime/streams";

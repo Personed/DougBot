@@ -391,6 +391,7 @@ export function Message({
         {headed && (
           <div className="ac-msg__own-head">
             <span aria-hidden="true">{ownHead}</span>
+            {viaMark(true)}
             {!statusNode && aside && <span className="ac-msg__aside">{aside}</span>}
           </div>
         )}

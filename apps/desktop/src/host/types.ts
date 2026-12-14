@@ -499,13 +499,13 @@ export interface Host {
   pointerTargets(): Promise<PointerTargets>;
   /** Sends a question from the floating overlay with optional screen context (single or multi-pin) and cropped screenshot. */
   pointerAsk(input: PointerAskInput): Promise<PointerAskResult>;
-  /** Transcribes a voice clip recorded in the floating pill via DougBot's dictation route. */
+  /** Transcribes a voice clip recorded in the floating pill via TALOS's dictation route. */
   pointerTranscribe(input: PointerTranscribeInput): Promise<{ text: string; channelId: string }>;
   /** Hands the active floating conversation off to the macOS Dynamic Island / Notch and hides the overlay. */
   pointerHandoffNotch(input: PointerHandoffInput): Promise<{ handedOff: boolean }>;
   /** Copies the reply to clipboard, hides the overlay, and pastes into the app behind when permitted. */
   pointerPasteReply(text: string): Promise<{ copied: boolean; pasted: boolean }>;
-  /** Creates a DougBot task/issue directly from the pointed context and reply. */
+  /** Creates a TALOS task/issue directly from the pointed context and reply. */
   pointerCreateTask(input: PointerCreateTaskInput): Promise<PointerCreateTaskResult>;
   /** Polls the floating mini-chat DM for replies and live agent status. */
   pointerPoll(
@@ -515,7 +515,7 @@ export interface Host {
     agentId: string,
     since?: string,
   ): Promise<PointerPollResult>;
-  /** Opens the full conversation (or a specific `/org/{orgId}/…` path) in the main DougBot window and hides the overlay. */
+  /** Opens the full conversation (or a specific `/org/{orgId}/…` path) in the main TALOS window and hides the overlay. */
   pointerOpenChat(
     server: string,
     orgId: string,

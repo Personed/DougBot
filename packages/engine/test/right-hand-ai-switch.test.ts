@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { MACHINE_PROTOCOL_VERSION } from "/adapters";
-import { and, eq, schema } from "/db";
+import { MACHINE_PROTOCOL_VERSION } from "@talos/adapters";
+import { and, eq, schema } from "@talos/db";
 import {
   actionsFor,
   aiInspection,

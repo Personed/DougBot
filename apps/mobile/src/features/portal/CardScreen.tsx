@@ -10,6 +10,7 @@ import {
   usePortalTasks,
   useSavePortalCard,
 } from "@talos/client";
+import { mayAsk } from "@talos/client/lib/audience";
 import { linkPill } from "@talos/client/lib/link-pills";
 import {
   PORTAL_SEND_FILES,
@@ -28,6 +29,7 @@ import {
   portalWhen,
   portalWriterName,
 } from "@talos/client/lib/portal";
+import { rightHandOf } from "@talos/client/lib/right-hand";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
 import { useHeaderHeight } from "expo-router/react-navigation";

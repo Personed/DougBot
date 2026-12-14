@@ -629,10 +629,10 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
           {
             list: [
               "**Claude** (claude.ai, Claude Desktop en telefoon): klik in **Customize › Connectors** op **+ Add** en dan op **Add custom connector**, noem hem agentes.chat, plak het adres en klik op **Continue**. Kies **Sign in now**, klik op **Add** en geef toestemming. In de abonnementen Team en Enterprise voegt de Owner van de Claude-organisatie de connector toe in Organization settings › Connectors, en klikt elke persoon op **Connect** in Customize › Connectors. Het gratis abonnement van Claude heeft ruimte voor één eigen connector.",
-              '**Claude Desktop zonder de connector:** zet in `claude_desktop_config.json` onder `mcpServers` `"doug": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` en open de app opnieuw (Node.js nodig). Het inloggen opent in de browser.',
+              '**Claude Desktop zonder de connector:** zet in `claude_desktop_config.json` onder `mcpServers` `"agentes": { "command": "npx", "args": ["-y", "mcp-remote", "<address>"] }` en open de app opnieuw (Node.js nodig). Het inloggen opent in de browser.',
               "**Gemini** (gemini.google.com): open de ontwikkelaarsmodus op `gemini.google.com/devmode`, klik op **+ Create new**, plak het adres bij **MCP Server URL**, laat het secret leeg, accepteer de waarschuwing, klik op **Connect** en log in.",
-              "**Gemini CLI:** voer `gemini mcp add --transport http doug <address>` uit, typ daarna `/mcp auth doug` en log in.",
-              "**Claude Code:** voer `claude mcp add --transport http --scope user doug <address>` uit, typ dan `/mcp`, kies doug en **Authenticate**. Alleen voor de huidige map laat je `--scope user` weg.",
+              "**Gemini CLI:** voer `gemini mcp add --transport http agentes <address>` uit, typ daarna `/mcp auth agentes` en log in.",
+              "**Claude Code:** voer `claude mcp add --transport http --scope user agentes <address>` uit, typ dan `/mcp`, kies agentes en **Authenticate**. Alleen voor de huidige map laat je `--scope user` weg.",
               "**Cursor:** **Toevoegen aan Cursor** in **Instellingen › AI-apps**, of het adres in `~/.cursor/mcp.json`. Cursor vraagt je in te loggen als je hem voor het eerst gebruikt.",
               '**VS Code:** **Toevoegen aan VS Code**, of het adres in `.vscode/mcp.json` met `"type": "http"`.',
               "**Andere apps:** ChatGPT, Gemini, Grok, Perplexity, Codex, Zed, JetBrains en meer hebben elk hun eigen stappen in **App koppelen**, met je adres al ingevuld.",

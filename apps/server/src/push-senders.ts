@@ -9,6 +9,8 @@ import {
   type PushSender,
 } from "@talos/adapters";
 import type { Config } from "@talos/config";
+import type { Database } from "@talos/db";
+import { relayCredentials } from "@talos/engine";
 
 /** The config a server's own phone credentials come from. */
 type PushConfig = Pick<

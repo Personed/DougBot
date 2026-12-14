@@ -1,12 +1,7 @@
-import { ApiError } from "@talos/client";
-import { errorText } from "@talos/client/lib/errors";
-import { withHumanCheck } from "@talos/client/lib/human-check";
-import { isStrictEmail } from "@talos/client/lib/text";
-import { Button, Input, Locked, Spinner } from "@talos/ui";
-import { Link, useSearch } from "@tanstack/react-router";
-import type { TFunction } from "i18next";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { Button, Spinner } from "@talos/ui";
+import { useSearch } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AuthShell } from "@/components/AuthLayout";
 import { chooseLocale } from "@/i18n";
 import { useDocumentTitle } from "@/lib/desktop";
@@ -14,6 +9,7 @@ import { CompaniesLanding } from "./CompaniesLanding";
 import "./companies-landing.css";
 import "./landing/scenes.css";
 import "./companies.css";
+import { useAuthConfig } from "@talos/client/boot";
 
 type State =
   | { step: "form" }

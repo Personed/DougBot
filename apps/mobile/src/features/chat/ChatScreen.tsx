@@ -61,10 +61,12 @@ import {
 import { activityVerb, consultDetails, lineStep, listNames } from "@talos/client/lib/activity";
 import { handoffAsk } from "@talos/client/lib/agent-work";
 import { canTalk, managesAgent } from "@talos/client/lib/audience";
+import { viewSpeedFits } from "@talos/client/lib/brain-advanced";
 import { runPosition, screenAboveEnd } from "@talos/client/lib/chat";
 import { CHAT_RHYTHM, firstUnreadId, opensAtLastRead, unreadThreadRootId } from "@talos/client/lib/chat-look";
 import { type ConversationWait, conversationWaits } from "@talos/client/lib/computer-queue";
 import { asExchanges, consultBlocksNearEnd, consultNoticeFolds, relayedAnswers } from "@talos/client/lib/consult-group";
+import type { ContextLimit } from "@talos/client/lib/context-limits";
 import { errorText, sendNeedsEdit } from "@talos/client/lib/errors";
 import { mentionsReader, offersEveryone } from "@talos/client/lib/everyone";
 import { capitalize } from "@talos/client/lib/format";

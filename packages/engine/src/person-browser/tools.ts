@@ -1,4 +1,5 @@
 import type { PubSub } from "@talos/adapters";
+import { and, eq, isNull, schema } from "@talos/db";
 import { getAgentCached } from "../agents";
 import { ACCESS_COLUMNS, canTalkTo, type Speaker, speakerFor } from "../audience";
 import { CONTACT_STEP_PROPS, MAX_PLAN_STEPS, wrapPage } from "../browser/tools";

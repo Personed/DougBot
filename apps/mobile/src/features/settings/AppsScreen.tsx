@@ -1,5 +1,6 @@
 import type { ConnectedApp, PersonalToken } from "@talos/client";
 import { useAppActions, useApps } from "@talos/client";
+import { APP_CLIENTS, QUICK_APP_CLIENTS } from "@talos/client/lib/app-clients";
 import { appFacts, appMark, isAppsEmpty, tokenFacts } from "@talos/client/lib/apps";
 import { settingsFrozen } from "@talos/client/lib/deletion";
 import { errorText } from "@talos/client/lib/errors";

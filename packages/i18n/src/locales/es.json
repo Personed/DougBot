@@ -14904,7 +14904,8 @@
       "attention": "Necesitan atención",
       "active": "Activas",
       "paused": "En pausa",
-      "event": "Por eventos"
+      "event": "Por eventos",
+      "done": "Concluidas"
     },
     "moreRows": "Mostrar {{count}} más",
     "openHistory": "Ver ejecuciones de {{name}}",
@@ -21667,7 +21668,9 @@
       "row": "Usar en Claude o Gemini",
       "title": "Usar a {{name}} en Claude o Gemini",
       "text": "Conecta TALOS a tu app de IA una vez. Después, pídele tareas a @{{handle}} desde allí, y la respuesta te llega de vuelta.",
-      "all": "Todas las apps de IA"
+      "all": "Todas las apps de IA",
+      "mcpLabel": "MCP",
+      "mcpValue": "Claude, Gemini…"
     },
     "view": {
       "label": "De quién",
@@ -21750,7 +21753,7 @@
       },
       "claudeCode": {
         "step1": "Ejecuta en la terminal:",
-        "step2": "En Claude Code, escribe <code>/mcp</code>, elige doug y Authenticate.",
+        "step2": "En Claude Code, escribe <code>/mcp</code>, elige agentes y Authenticate.",
         "scope": "Funciona en todas las carpetas. Solo para la carpeta actual, quita <code>--scope user</code>."
       },
       "cursor": {
@@ -21768,7 +21771,7 @@
       "t3code": {
         "lead": "T3 Code usa los servidores MCP de Claude Code y Codex de la computadora donde se ejecuta. Agrega DougBot a ellos en la terminal de esa computadora.",
         "claude": "Para los hilos con Claude, ejecuta:",
-        "signIn": "Después abre <code>claude</code>, escribe <code>/mcp</code>, elige doug y Authenticate.",
+        "signIn": "Después abre <code>claude</code>, escribe <code>/mcp</code>, elige agentes y Authenticate.",
         "codex": "Para los hilos con Codex, ejecuta esto. Codex abre la página para que inicies sesión:",
         "thread": "Abre un hilo nuevo en T3 Code. Las herramientas de DougBot ya están ahí."
       },
@@ -21879,7 +21882,7 @@
       "language": "Idioma",
       "error": {
         "app_desconhecido": "No reconocemos esta app",
-        "app_desconhecidoText": "La app guardó un registro que ya no es válido. Borra su conexión guardada y vuelve a conectar. En Claude Code, escribe /mcp, elige doug y Clear authentication. En Cursor, cierra sesión del servidor doug en Settings › MCP.",
+        "app_desconhecidoText": "La app guardó un registro que ya no es válido. Borra su conexión guardada y vuelve a conectar. En Claude Code, escribe /mcp, elige agentes y Clear authentication. En Cursor, cierra sesión del servidor agentes en Settings › MCP.",
         "endereco_de_retorno": "Dirección de retorno no registrada",
         "endereco_de_retornoText": "Esta app pidió volver a una dirección que no registró. Por seguridad, nos detuvimos aquí.",
         "pedido_invalido": "No pudimos usar esta solicitud",
@@ -29782,5 +29785,189 @@
     "copied": "Copiado",
     "authorize": "Autorizar",
     "cancel": "Cancelar"
+  },
+  "slashCard": {
+    "common": {
+      "noAgent": "Selecciona o menciona un agente primero.",
+      "on": "activada",
+      "off": "desactivada"
+    },
+    "context": {
+      "title": "Contexto de la sesión",
+      "empty": "Aún no hay detalles de contexto disponibles.",
+      "occupancy": "{{used}} de {{window}} tokens ({{percent}} %)",
+      "activeSession": "Sesión activa ({{provider}})",
+      "pausedBrake": "Autocompactación pausada tras verificaciones repetidas.",
+      "messageCount": "Mensajes en la sesión: {{count}}",
+      "autoCompactState": "Autocompactación {{state}}",
+      "pending": "Compactación en cola",
+      "compactNow": "Compactar ahora",
+      "turnOffAuto": "Pausar autocompactación",
+      "turnOnAuto": "Reanudar autocompactación",
+      "windowAuto": "Automático"
+    },
+    "mcp": {
+      "title": "MCPs y herramientas conectadas",
+      "empty": "No se encontraron conectores ni servidores MCP.",
+      "reconnect": "Requiere iniciar sesión",
+      "active": "Conectado",
+      "refresh": "Comprobar servidores",
+      "manage": "Gestionar en Ajustes"
+    },
+    "watch": {
+      "title": "Vigilancias y rutinas",
+      "ronda": "Ronda programada:",
+      "schedule": {
+        "off": "Desactivada",
+        "daily": "Diaria",
+        "three_daily": "3 veces al día",
+        "hourly": "Cada hora"
+      },
+      "emptyRoutines": "No hay rutinas configuradas para este agente.",
+      "active": "Activa",
+      "paused": "Pausada",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "openRoutines": "Abrir rutinas"
+    },
+    "usage": {
+      "title": "Uso y límites del plan",
+      "monthTotal": "Total mensual del agente: {{tokens}}",
+      "conversationTotal": "Esta conversación: {{tokens}}",
+      "empty": "Aún no hay datos de uso registrados."
+    },
+    "cost": {
+      "title": "Costo y tokens de la conversación",
+      "empty": "Aún no hay llamadas al modelo registradas."
+    },
+    "effort": {
+      "title": "Esfuerzo de razonamiento",
+      "levels": {
+        "auto": "Automático",
+        "low": "Bajo",
+        "medium": "Medio",
+        "high": "Alto",
+        "max": "Máximo"
+      },
+      "fastOn": "Modo rápido activado",
+      "fastOff": "Activar modo rápido"
+    },
+    "skills": {
+      "title": "Habilidades disponibles",
+      "empty": "No hay habilidades compatibles activadas para este agente.",
+      "use": "Usar",
+      "reload": "Actualizar habilidades"
+    },
+    "goal": {
+      "title": "Objetivos y misiones",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "stop": "Detener",
+      "empty": "No hay misiones activas en esta conversación.",
+      "open": "Abrir"
+    }
+  },
+  "runUsage": {
+    "tab": "Por ejecución",
+    "title": "Uso por ejecución",
+    "about": "Cada trabajo de un agente, con los tokens por tipo: entrada nueva, salida, leídos de la caché y escritos en la caché. Los límites de uso cuentan solo la entrada nueva y la salida.",
+    "sub": "Ejecuciones: {{runs}} · Tokens: {{tokens}}",
+    "export": "Exportar CSV",
+    "periodLabel": "Periodo",
+    "period": {
+      "today": "Hoy",
+      "last7": "Últimos 7 días",
+      "month": "Este mes",
+      "lastMonth": "Mes pasado"
+    },
+    "agentLabel": "Agente",
+    "agentAll": "Agente: todos",
+    "groupLabel": "Agrupar por",
+    "group": {
+      "run": "Ejecución",
+      "task": "Tarea",
+      "agent": "Agente"
+    },
+    "columns": {
+      "when": "Cuándo",
+      "runs": "Ejecuciones",
+      "input": "Entrada nueva",
+      "output": "Salida",
+      "cacheRead": "Caché leída",
+      "cacheWrite": "Caché escrita",
+      "total": "Total",
+      "cost": "Costo"
+    },
+    "place": {
+      "dm": "Mensaje directo",
+      "hidden": "Una conversación que no ves",
+      "noTask": "Sin tarea"
+    },
+    "agents": "Agentes: {{n}}",
+    "handoffs_one": "{{count}} traspaso",
+    "handoffs_many": "{{count}} traspasos",
+    "handoffs_other": "{{count}} traspasos",
+    "handoffFrom": "Traspaso de {{agent}}",
+    "truncated": "Se muestran las {{n}} ejecuciones más recientes. Elige un periodo más corto o un agente para ver el resto.",
+    "emptyTitle": "No hay ejecuciones en este periodo",
+    "empty": "Cuando un agente trabaja, cada ejecución aparece aquí con sus tokens.",
+    "steps": {
+      "title": "Ejecución",
+      "calls": "Llamadas al modelo: {{n}}",
+      "noCalls": "Ninguna llamada al modelo con tokens.",
+      "tools": "Herramientas: {{n}}",
+      "noTools": "No se llamó ninguna herramienta.",
+      "tool": "Herramienta",
+      "toolCalls": "Llamadas",
+      "images": "Imágenes",
+      "resultChars": "Caracteres devueltos",
+      "errors": "Fallidas: {{n}}"
+    }
+  },
+  "agentFallback": {
+    "title": "Prioridad y respaldo de IA",
+    "subtitle": "Elige qué pasa si la IA principal falla, se desconecta o llega a su límite.",
+    "modeLabel": "Comportamiento de respaldo",
+    "modeInherit": "Seguir el orden del espacio",
+    "modeInheritDesc": "Usa las cuentas de respaldo del espacio y cambios automáticos",
+    "modeCustom": "Orden personalizado",
+    "modeCustomDesc": "Usa solo los proveedores y planes de abajo en este orden",
+    "modePinned": "Solo la IA principal",
+    "modePinnedDesc": "Espera a la IA principal en lugar de cambiar",
+    "primaryBadge": "Principal",
+    "slotIndex": "#{{index}}",
+    "addProvider": "Agregar proveedor o plan",
+    "groupApis": "Claves de API",
+    "groupPlans": "Planes conectados",
+    "defaultKey": "Clave predeterminada del espacio",
+    "modelLabel": "Modelo",
+    "effortLabel": "Nivel de esfuerzo",
+    "autoLabel": "Automático",
+    "moveUp": "Subir prioridad",
+    "moveDown": "Bajar prioridad",
+    "remove": "Quitar",
+    "emptyCustom": "Agrega al menos un proveedor o plan abajo, si no el agente se detiene cuando falle la IA principal.",
+    "maxReached": "Límite máximo de {{max}} respaldos alcanzado.",
+    "paidApiHint": "Los respaldos con clave de API de pago solo actúan si el plan principal falla, se llena o no está disponible.",
+    "paidApiBadge": "Clave de API",
+    "planBadge": "Plan de IA",
+    "readyBadge": "Listo",
+    "reasonCredentialMissing": "Clave revocada o faltante",
+    "reasonCredentialRefused": "Clave rechazada",
+    "reasonComputerMissing": "Computadora eliminada",
+    "reasonSystemMode": "Computadora de usuario único",
+    "reasonAccountMissing": "Cuenta faltante",
+    "reasonSignedOut": "Sesión cerrada",
+    "save": "Guardar orden",
+    "saving": "Guardando...",
+    "saved": "Orden guardado",
+    "rowAction": "Configurar orden",
+    "summaryInherit": "Predeterminado del espacio",
+    "summaryPinned": "Solo principal",
+    "summaryCustom": "Propio (+{{total}})",
+    "summaryCustomEmpty": "Propio (vacío)",
+    "errSystemMode": "Las computadoras en modo de usuario único no pueden ejecutar respaldos",
+    "errDuplicate": "Ese proveedor o plan ya está en el orden de este agente",
+    "errLimit": "Se pueden configurar como máximo 7 respaldos por agente"
   }
 }

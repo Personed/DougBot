@@ -13891,7 +13891,8 @@
       "attention": "확인 필요",
       "active": "활성",
       "paused": "일시 중지됨",
-      "event": "이벤트 기반"
+      "event": "이벤트 기반",
+      "done": "완료됨"
     },
     "moreRows": "{{count}}개 더 보기",
     "openHistory": "{{name}} 실행 기록 보기",
@@ -20431,7 +20432,9 @@
       "row": "Claude 또는 Gemini에서 사용",
       "title": "Claude 또는 Gemini에서 {{name}} 사용",
       "text": "TALOS을 AI 앱에 한 번만 연결하세요. 그다음 그곳에서 @{{handle}}에게 작업을 요청하면 답이 다시 돌아옵니다.",
-      "all": "모든 AI 앱"
+      "all": "모든 AI 앱",
+      "mcpLabel": "MCP",
+      "mcpValue": "Claude, Gemini…"
     },
     "view": {
       "label": "소유자",
@@ -20514,7 +20517,7 @@
       },
       "claudeCode": {
         "step1": "터미널에서 실행하세요:",
-        "step2": "Claude Code에서 <code>/mcp</code>를 입력하고 doug를 고른 다음 Authenticate를 선택하세요.",
+        "step2": "Claude Code에서 <code>/mcp</code>를 입력하고 agentes를 고른 다음 Authenticate를 선택하세요.",
         "scope": "모든 폴더에서 작동해요. 현재 폴더에서만 쓰려면 <code>--scope user</code>를 빼세요."
       },
       "cursor": {
@@ -20532,7 +20535,7 @@
       "t3code": {
         "lead": "T3 Code는 실행 중인 컴퓨터의 Claude Code와 Codex에 있는 MCP 서버를 써요. 그 컴퓨터의 터미널에서 두 곳에 DougBot을 추가하세요.",
         "claude": "Claude와의 스레드용으로 실행하세요:",
-        "signIn": "그다음 <code>claude</code>를 열고 <code>/mcp</code>를 입력한 뒤 doug를 고르고 Authenticate를 선택하세요.",
+        "signIn": "그다음 <code>claude</code>를 열고 <code>/mcp</code>를 입력한 뒤 agentes를 고르고 Authenticate를 선택하세요.",
         "codex": "Codex와의 스레드용으로 이걸 실행하세요. Codex가 로그인 페이지를 열어 줘요:",
         "thread": "T3 Code에서 새 스레드를 시작하세요. DougBot 도구가 이미 들어 있어요."
       },
@@ -20643,7 +20646,7 @@
       "language": "언어",
       "error": {
         "app_desconhecido": "알 수 없는 앱이에요",
-        "app_desconhecidoText": "앱이 더 이상 유효하지 않은 등록 정보를 갖고 있어요. 저장된 연결을 지우고 다시 연결하세요. Claude Code에서는 /mcp를 입력하고 doug를 고른 다음 Clear authentication을 선택하세요. Cursor에서는 설정 › MCP에서 doug 서버에서 로그아웃하세요.",
+        "app_desconhecidoText": "앱이 더 이상 유효하지 않은 등록 정보를 갖고 있어요. 저장된 연결을 지우고 다시 연결하세요. Claude Code에서는 /mcp를 입력하고 agentes를 고른 다음 Clear authentication을 선택하세요. Cursor에서는 설정 › MCP에서 agentes 서버에서 로그아웃하세요.",
         "endereco_de_retorno": "등록되지 않은 반환 주소예요",
         "endereco_de_retornoText": "이 앱이 등록하지 않은 주소로 돌아가려고 했어요. 안전을 위해 여기서 멈췄어요.",
         "pedido_invalido": "이 요청은 사용할 수 없어요",
@@ -28307,5 +28310,187 @@
     "copied": "복사됨",
     "authorize": "인증",
     "cancel": "취소"
+  },
+  "slashCard": {
+    "common": {
+      "noAgent": "먼저 에이전트를 선택하거나 멘션하세요.",
+      "on": "켜짐",
+      "off": "꺼짐"
+    },
+    "context": {
+      "title": "세션 컨텍스트",
+      "empty": "아직 컨텍스트 정보가 없습니다.",
+      "occupancy": "{{window}} 중 {{used}} 토큰 ({{percent}}%)",
+      "activeSession": "활성 세션 ({{provider}})",
+      "pausedBrake": "반복 확인 후 자동 압축이 일시 중지되었습니다.",
+      "messageCount": "세션 메시지 수: {{count}}",
+      "autoCompactState": "자동 압축 상태: {{state}}",
+      "pending": "압축 대기 중",
+      "compactNow": "지금 압축",
+      "turnOffAuto": "자동 압축 일시 중지",
+      "turnOnAuto": "자동 압축 다시 켜기",
+      "windowAuto": "자동"
+    },
+    "mcp": {
+      "title": "연결된 MCP 및 도구",
+      "empty": "연결된 커넥터나 MCP 서버가 없습니다.",
+      "reconnect": "다시 로그인 필요",
+      "active": "연결됨",
+      "refresh": "서버 확인",
+      "manage": "설정에서 관리"
+    },
+    "watch": {
+      "title": "감시 및 루틴",
+      "ronda": "순찰 주기:",
+      "schedule": {
+        "off": "끄기",
+        "daily": "매일",
+        "three_daily": "하루 3회",
+        "hourly": "매시간"
+      },
+      "emptyRoutines": "이 에이전트에 설정된 루틴이 없습니다.",
+      "active": "활성",
+      "paused": "일시 중지됨",
+      "pause": "일시 중지",
+      "resume": "재개",
+      "openRoutines": "루틴 열기"
+    },
+    "usage": {
+      "title": "사용량 및 요금제 한도",
+      "monthTotal": "에이전트 월간 합계: {{tokens}}",
+      "conversationTotal": "이 대화: {{tokens}}",
+      "empty": "아직 기록된 사용량이 없습니다."
+    },
+    "cost": {
+      "title": "대화 비용 및 토큰",
+      "empty": "아직 기록된 모델 호출이 없습니다."
+    },
+    "effort": {
+      "title": "추론 깊이",
+      "levels": {
+        "auto": "자동",
+        "low": "낮음",
+        "medium": "보통",
+        "high": "높음",
+        "max": "최대"
+      },
+      "fastOn": "빠른 모드 켜짐",
+      "fastOff": "빠른 모드 켜기"
+    },
+    "skills": {
+      "title": "사용 가능한 스킬",
+      "empty": "이 에이전트에 활성화된 일치 스킬이 없습니다.",
+      "use": "사용",
+      "reload": "스킬 새로고침"
+    },
+    "goal": {
+      "title": "목표 및 미션",
+      "pause": "일시 중지",
+      "resume": "재개",
+      "stop": "중지",
+      "empty": "이 대화에 진행 중인 미션이 없습니다.",
+      "open": "열기"
+    }
+  },
+  "runUsage": {
+    "tab": "실행별",
+    "title": "실행별 사용량",
+    "about": "에이전트의 작업마다 종류별 토큰을 보여줍니다: 새 입력, 출력, 캐시에서 읽음, 캐시에 씀. 사용 한도는 새 입력과 출력만 셉니다.",
+    "sub": "실행: {{runs}} · 토큰: {{tokens}}",
+    "export": "CSV 내보내기",
+    "periodLabel": "기간",
+    "period": {
+      "today": "오늘",
+      "last7": "최근 7일",
+      "month": "이번 달",
+      "lastMonth": "지난달"
+    },
+    "agentLabel": "에이전트",
+    "agentAll": "에이전트: 전체",
+    "groupLabel": "묶는 기준",
+    "group": {
+      "run": "실행",
+      "task": "작업",
+      "agent": "에이전트"
+    },
+    "columns": {
+      "when": "시간",
+      "runs": "실행 수",
+      "input": "새 입력",
+      "output": "출력",
+      "cacheRead": "캐시 읽기",
+      "cacheWrite": "캐시 쓰기",
+      "total": "합계",
+      "cost": "비용"
+    },
+    "place": {
+      "dm": "다이렉트 메시지",
+      "hidden": "볼 수 없는 대화",
+      "noTask": "작업 없음"
+    },
+    "agents": "에이전트: {{n}}",
+    "handoffs_other": "전달 {{count}}건",
+    "handoffFrom": "{{agent}}에서 전달됨",
+    "truncated": "최근 실행 {{n}}개를 보여줍니다. 나머지를 보려면 기간을 줄이거나 에이전트 하나를 고르세요.",
+    "emptyTitle": "이 기간에 실행이 없습니다",
+    "empty": "에이전트가 일하면 실행마다 토큰과 함께 여기에 나타납니다.",
+    "steps": {
+      "title": "실행",
+      "calls": "모델 호출: {{n}}",
+      "noCalls": "토큰이 있는 모델 호출이 없습니다.",
+      "tools": "도구: {{n}}",
+      "noTools": "호출한 도구가 없습니다.",
+      "tool": "도구",
+      "toolCalls": "호출",
+      "images": "이미지",
+      "resultChars": "돌려받은 글자 수",
+      "errors": "실패: {{n}}"
+    }
+  },
+  "agentFallback": {
+    "title": "AI 우선순위 및 폴백",
+    "subtitle": "기본 AI가 실패하거나 오프라인이거나 한도에 도달했을 때 동작을 정합니다.",
+    "modeLabel": "폴백 동작",
+    "modeInherit": "워크스페이스 순서 따르기",
+    "modeInheritDesc": "워크스페이스 예비 계정과 자동 전환을 사용합니다",
+    "modeCustom": "사용자 지정 순서",
+    "modeCustomDesc": "아래에 지정한 제공자와 요금제만 순서대로 사용합니다",
+    "modePinned": "기본 AI만 사용",
+    "modePinnedDesc": "전환하지 않고 기본 AI를 기다립니다",
+    "primaryBadge": "기본",
+    "slotIndex": "#{{index}}",
+    "addProvider": "제공자 또는 요금제 추가",
+    "groupApis": "API 키",
+    "groupPlans": "연결된 요금제",
+    "defaultKey": "워크스페이스 기본 API 키",
+    "modelLabel": "모델",
+    "effortLabel": "추론 강도",
+    "autoLabel": "자동",
+    "moveUp": "위로 이동",
+    "moveDown": "아래로 이동",
+    "remove": "삭제",
+    "emptyCustom": "아래에 제공자나 요금제를 하나 이상 추가하세요. 비어 있으면 기본 AI 실패 시 중단됩니다.",
+    "maxReached": "최대 {{max}}개의 예비 항목에 도달했습니다.",
+    "paidApiHint": "유료 API 키 폴백은 기본 요금제가 실패하거나 한도 초과 또는 오프라인일 때만 실행됩니다.",
+    "paidApiBadge": "API 키",
+    "planBadge": "요금제",
+    "readyBadge": "준비됨",
+    "reasonCredentialMissing": "키가 취소되었거나 없음",
+    "reasonCredentialRefused": "키가 거부됨",
+    "reasonComputerMissing": "컴퓨터가 삭제됨",
+    "reasonSystemMode": "단일 사용자 컴퓨터",
+    "reasonAccountMissing": "계정 없음",
+    "reasonSignedOut": "로그아웃됨",
+    "save": "순서 저장",
+    "saving": "저장 중...",
+    "saved": "순서가 저장되었습니다",
+    "rowAction": "순서 설정",
+    "summaryInherit": "워크스페이스 기본",
+    "summaryPinned": "기본 AI만",
+    "summaryCustom": "사용자 지정 (+{{total}})",
+    "summaryCustomEmpty": "사용자 지정 (없음)",
+    "errSystemMode": "단일 사용자 모드 컴퓨터에서는 폴백 슬롯을 사용할 수 없습니다",
+    "errDuplicate": "해당 제공자 또는 요금제가 이미 이 에이전트 순서에 있습니다",
+    "errLimit": "에이전트당 최대 7개의 예비 제공자만 설정할 수 있습니다"
   }
 }

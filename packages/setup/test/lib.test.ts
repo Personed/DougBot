@@ -546,7 +546,8 @@ describe(".env", () => {
       "# Required.\nAGENTES_SECRET=\nPUBLIC_URL=http://localhost:3000\nX=1\nAGENTES_SECRET=real-secret\nPUBLIC_URL=https://chat.example.com\n";
     expect(envValue(env, "AGENTES_SECRET")).toBe("real-secret");
     expect(envValue(env, "PUBLIC_URL")).toBe("https://chat.example.com");
-    expect(secretEntries(env)).toEqual({});
+    expect(secretEntries(env)).not.toHaveProperty("TALOS_SECRET");
+    expect(secretEntries(env).SERVICES_SECRET?.length).toBe(48);
     expect(wayIn(env, networkOf(env) ?? "tailscale", null).entries).toEqual({});
   });
 
@@ -644,10 +645,11 @@ describe(".env", () => {
     expect(fresh.TALOS_SECRET?.length).toBe(64);
     expect(fresh).not.toHaveProperty("AGENTES_SECRET");
     expect(secretEntries("TALOS_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
-    expect(secretEntries("TALOS_SECRET=kept\nPOSTGRES_PASSWORD=\n")).toEqual({});
+    expect(secretEntries("TALOS_SECRET=kept\nPOSTGRES_PASSWORD=\n").SERVICES_SECRET?.length).toBe(48);
     // An install from before the TALOS name: its secret under the old name is the secret, never a second one beside it.
     expect(secretEntries("AGENTES_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
     expect(secretEntries("DOUGBOT_SECRET=kept\nPOSTGRES_PASSWORD=kept\n")).toEqual({});
+    expect(secretEntries("TALOS_SECRET=kept\nSERVICES_SECRET=kept\n")).toEqual({});
   });
 
   test("the app's memory limit fits a machine with less than Compose's 1g, and is never replaced", () => {

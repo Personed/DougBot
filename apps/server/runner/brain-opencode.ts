@@ -6,7 +6,12 @@ import type { CommandProfile } from "@talos/adapters/command-policy";
 import type { AgentScope, BrainSteerReply, CliMcpTurnPolicy } from "@talos/adapters/machine-protocol";
 import { isAccountId } from "@talos/adapters/machine-protocol";
 import { redactSecrets } from "@talos/adapters/secret-box";
-import { OPENCODE_DEFAULT_MODEL, OPENCODE_KEY_PROVIDERS, opencodeKeyReaches } from "@talos/providers/plans";
+import {
+  OPENCODE_DEFAULT_MODEL,
+  OPENCODE_GO_DEFAULT_MODEL,
+  OPENCODE_KEY_PROVIDERS,
+  opencodeKeyReaches,
+} from "@talos/providers/plans";
 import { ACCOUNT_MISSING_MESSAGE, accountEnv, opencodeKeyOf, withoutSignIns } from "./accounts";
 import { ACP_METHOD_NOT_FOUND, ACP_PROTOCOL_VERSION, AcpConnection, AcpError } from "./acp";
 import {

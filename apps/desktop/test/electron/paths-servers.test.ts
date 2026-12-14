@@ -37,9 +37,9 @@ describe("where the app keeps things, as it always has", () => {
     expect(appDataDir()).toBe(appConfigDir());
     expect(appLogDir()).toBe("/Users/ana/Library/Logs/app.talos.desktop");
     expect(serverFolder()).toBe("/Users/ana/.agentes");
-    // The runners' homes are DougBot's own: the agentes.chat app reads `~/.agentes-runner/orgs` (issue #527).
-    expect(orgsRoot()).toBe("/Users/ana/.dougbot-runner/orgs");
-    expect(sharedOrgsRoot()).toBe("/Users/ana/.agentes-runner/orgs");
+    // The runners' homes stay in TALOS's historical folder; upstream DougBot's is only a migration source.
+    expect(orgsRoot()).toBe("/Users/ana/.agentes-runner/orgs");
+    expect(sharedOrgsRoot()).toBe("/Users/ana/.dougbot-runner/orgs");
     expect(agentesAppConfigDir()).toBe("/Users/ana/Library/Application Support/chat.agentes.desktop");
     expect(hostOrgsRoots()).toEqual(["/Users/ana/.agentes-runner/host/orgs", "/Users/ana/.dougbot-runner/host/orgs"]);
     expect(sitePlatform()).toBe("mac");

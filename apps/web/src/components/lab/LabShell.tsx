@@ -136,7 +136,7 @@ import { WhatsAppMark } from "../whatsapp/WhatsAppMark";
 import { ConversationsGhost, ConversationsLoading, GHOST_NAMES } from "./ConversationsGhost";
 import { useSlidingIndicator, useSpecularPointer } from "./lab-motion";
 import { RailSetupDialog } from "./RailSetup";
-import { useRailUsageButton } from "./RailUsage";
+import { RailUsage, useRailUsageShown } from "./RailUsage";
 import { RailWallet } from "./RailWallet";
 import { attachSideDrag, type SideDrag, type SideDragOptions } from "./side-drag";
 
@@ -1761,7 +1761,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
   const whatsappCount = whatsappHere ? whatsappWaiting(whatsapp) : 0;
   const unread = useNotificationCount(orgId).data?.unread ?? 0;
   const railChoice = useSidebarView(orgId).rail;
-  const usageButton = useRailUsageButton();
+  const usageButton = useRailUsageShown();
   const [customizing, setCustomizing] = useState(false);
   // Novidades (docs/adr/doug-0166-novidades.md): what changed, under "…", with a dot on "…" while some is unseen.
   const [showingUpdates, setShowingUpdates] = useState(false);
@@ -1931,7 +1931,7 @@ export function PageRail({ inline = false }: { inline?: boolean }) {
         {!inline && <RailLens lens={endLens} />}
         {/* From the top: the usage of every AI connected, Configurações, the notifications, the face (the owner, 27
             November 2026). */}
-        {usageButton}
+        <RailUsage rail={railRef} inline={inline} />
         {/* Configurações between the usage and the notifications (the owner, 27 November 2026). */}
         <Link
           to="/org/$orgId/settings"

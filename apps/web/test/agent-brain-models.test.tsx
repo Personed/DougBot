@@ -546,7 +546,7 @@ describe("Quem pensa: Automático", () => {
     expect(brainCalls(state)).toEqual([{ brain: "claude_code", model: "auto", effort: "auto" }]);
     // The model picks the effort too: no ramp to set, and the place says so and how to set it.
     expect(lineOf(d, "Modelo")).toBe("Automático");
-    expect(lineOf(d, "Mais opções")).toBe("Janela de contexto e quem atende");
+    expect(lineOf(d, "Mais opções")).toBe("Velocidade, janela de contexto e quem atende");
     await toScreen(d, "Mais opções");
     expect(lineOf(d, "Esforço")).toBe("Automático");
     await toScreen(d, "Esforço");

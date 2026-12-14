@@ -1,5 +1,5 @@
-import { errorCode, errorText } from "/client/lib/errors";
-import { type MarketplaceWords, marketplaceWords } from "/client/lib/marketplace-words";
+import { errorCode, errorText } from "@talos/client/lib/errors";
+import { type MarketplaceWords, marketplaceWords } from "@talos/client/lib/marketplace-words";
 import { useTranslation } from "react-i18next";
 
 /** The Marketplace's words, the web's own (`/client/lib/marketplace-words`), in the person's language. */

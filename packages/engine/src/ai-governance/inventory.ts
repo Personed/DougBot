@@ -6,8 +6,8 @@
  */
 
 import { createHash } from "node:crypto";
-import { and, type Database, desc, type Executor, eq, inArray, isNull, schema } from "@talos/db";
-import { modelInfo } from "@talos/providers";
+import { and, asc, type Database, desc, type Executor, eq, inArray, isNull, schema } from "@talos/db";
+import { isAutoModel, modelInfo } from "@talos/providers";
 import { auditRowsShown } from "../agent-audit";
 import { ACCESS_COLUMNS, listsAgentTo } from "../audience";
 import { providerKeyOf } from "../credentials";

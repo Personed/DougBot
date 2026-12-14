@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { setupDom } from "@talos/ui/testing/dom";
 
 setupDom();
@@ -235,7 +235,7 @@ describe("the landing and its waiting list", () => {
       });
       expect(screen().getByRole("heading", { level: 1, name: /Seu braço direito/ })).toBeDefined();
       const comparison = document.querySelector("#diferenca") as HTMLElement;
-      expect(comparison.textContent).toContain("pessoas e agentes de IA trabalham nos mesmos grupos");
+      expect(comparison.textContent).toContain("O TALOS é montado para o seu negócio");
       expect(comparison.textContent).not.toMatch(/como paga|assinatura|preço|certificad[oa]/i);
       const columns = [...comparison.querySelectorAll("article")];
       expect(columns).toHaveLength(2);

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { latestDownloadHref } from "/client/lib/machines";
+import { latestDownloadHref } from "@talos/client/lib/machines";
 
 const SRC = join(import.meta.dir, "../src");
 

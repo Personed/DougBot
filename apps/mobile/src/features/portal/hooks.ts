@@ -1,4 +1,4 @@
-import type { PlanCard } from "@talos/client";
+import type { PlanCard, PortalJob } from "@talos/client";
 import { useAuthConfig, usePortalToSchedule, useSendForApproval } from "@talos/client";
 import { can } from "@talos/client/lib/permissions";
 import { portalClientName, portalErrorText } from "@talos/client/lib/portal";

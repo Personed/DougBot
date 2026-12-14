@@ -31,6 +31,13 @@ const appleTargets = process.env.TALOS_APPLE_TARGETS === "1";
 // The app in CarPlay (docs/adr/doug-0130-carplay-voice.md). Off until Apple gives the team the entitlement: with it on, a
 // device build asks for a provisioning profile that has it.
 const carPlay = process.env.TALOS_CARPLAY === "1";
+// The app on Apple Watch and its complications (docs/adr/doug-0170-apple-watch.md): targets/watch and
+// targets/watch-widget. Off until app.talos.watchkitapp and app.talos.watchkitapp.widgets exist on the Apple team.
+const watchApp = process.env.TALOS_WATCH === "1";
+const enabledTargets = [
+  ...(appleTargets ? ["live-activity", "notification-service"] : []),
+  ...(watchApp ? ["watch", "watch-widget"] : []),
+];
 const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? "https://talos.app";
 // Links to this host open the app (universal links / App Links); the server publishes the matching /.well-known
 // files (apps/server/src/app-links.ts).

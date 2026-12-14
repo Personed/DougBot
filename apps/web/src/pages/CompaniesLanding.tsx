@@ -1,10 +1,9 @@
-import { useDesktopLatest } from "@talos/client";
-import { downloadHref } from "@talos/client/lib/machines";
+import { desktopBuildDisplayName } from "@talos/client/lib/machines";
 import { PHONE_STORES } from "@talos/client/lib/phone-stores";
 import { DOCS_SITE, MAUSBOT_SITE } from "@talos/i18n/docs";
-import { Avatar, BotFace, Button, Icon, Logo, ProviderLogo, type TALOSNome, type TALOSOpcoes } from "@talos/ui";
-import { Link } from "@tanstack/react-router";
-import { type CSSProperties, type KeyboardEvent, type ReactNode, useCallback, useRef, useState } from "react";
+import { type AppLocale, isAppLocale, readyLocales } from "@talos/i18n/locale";
+import { Button, Icon, Input, ProviderLogo } from "@talos/ui";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { install } from "./landing/actions";
 import { CONNECTIONS, DESKTOP, GITHUB_URL, MODELS, SCREENS, SUPPORT_EMAIL, TEAM, WAYS } from "./landing/catalog";
@@ -13,156 +12,16 @@ import { watchDoug } from "./landing/gaze";
 import { bindLanding } from "./landing/interactions";
 import { bindWaitlist } from "./landing/waitlist";
 
-/** The team as the identity draws it (IDENTIDADE.md §6), in the order the page shows them. */
-const TEAM: TALOSNome[] = ["doug", "rosa", "sony", "mark", "chess", "kiara", "junin"];
-/** One drawing option per bot, made once: `BotFace` redraws when its `bot` changes. */
-const BOTS = Object.fromEntries(TEAM.map((b) => [b, { bot: b }])) as Record<TALOSNome, TALOSOpcoes>;
-/** The names stay the identity's own in every language. */
-const NAMES: Record<TALOSNome, string> = {
-  doug: "Doug",
-  rosa: "Rosa",
-  sony: "Sony",
-  mark: "Mark",
-  chess: "Chess",
-  kiara: "Kiara",
-  junin: "Junin",
-};
-
-/** The comparison's rows: what a cloud bot service does (from its own page), and what TALOS does instead. */
-const ROWS = ["where", "talk", "setup", "price"] as const;
-const STEPS = ["join", "talk", "install"] as const;
-/**
- * The one line that installs TALOS on a server of one's own. The installer speaks Portuguese where the server's
- * locale names no language (most fresh servers, install.sh), so a page in any other language asks it for English.
- */
 const SELF_HOST_COMMAND = "curl -fsSL https://talos.app/install | sh";
-const SELF_HOST_COMMAND_EN = `${SELF_HOST_COMMAND} -s -- --lang en`;
-/** The official repository: the code, the issues and the pull requests (docs/adr/doug-0044-talos-official-repo.md). */
-const GITHUB_URL = "https://github.com/TALOSAPP/TALOS";
-/** Where people who run TALOS on their own server, and developers, write to the team. */
-const SUPPORT_EMAIL = "dev@talos.app";
+const NAV = { telas: "screens", time: "team", conexoes: "connections", instalar: "install" } as const;
+const prefix = "companies.landing";
+const cast = {
+  "--lp-cast": "url(/landing/bots.webp)",
+  "--lp-compact": "url(/landing/bots-small.webp)",
+} as CSSProperties;
+type JoinState = "open" | "joined" | "confirmed";
 
-/**
- * Real screens of the app, the same set the repository's README shows, served from `/landing/<en|pt>-<file>.webp`:
- * Portuguese for a page in Portuguese, English for every other language.
- */
-const SCREENS = [
-  { key: "channel", file: "channel" },
-  { key: "doug", file: "doug" },
-  { key: "team", file: "team" },
-  { key: "video", file: "video-review" },
-  { key: "portal", file: "portal" },
-  { key: "whatsapp", file: "whatsapp" },
-] as const;
-type ScreenKey = (typeof SCREENS)[number]["key"];
-
-/**
- * Connections the catalog offers (`packages/engine/src/connectors/presets.ts`, the native ones and the mailboxes), by
- * their one-color icon in `/connectors` and the service's own name, which stays the same in every language.
- */
-const CONNECTIONS: { icon: string; name: string }[] = [
-  { icon: "whatsapp", name: "WhatsApp" },
-  { icon: "gmail", name: "Gmail" },
-  { icon: "googlecalendar", name: "Google Calendar" },
-  { icon: "googledrive", name: "Google Drive" },
-  { icon: "googledocs", name: "Google Docs" },
-  { icon: "googlesheets", name: "Google Sheets" },
-  { icon: "notion", name: "Notion" },
-  { icon: "github", name: "GitHub" },
-  { icon: "linear", name: "Linear" },
-  { icon: "jira", name: "Jira" },
-  { icon: "asana", name: "Asana" },
-  { icon: "clickup", name: "ClickUp" },
-  { icon: "monday", name: "monday.com" },
-  { icon: "airtable", name: "Airtable" },
-  { icon: "hubspot", name: "HubSpot" },
-  { icon: "stripe", name: "Stripe" },
-  { icon: "mercadopago", name: "Mercado Pago" },
-  { icon: "instagram", name: "Instagram" },
-  { icon: "facebook", name: "Facebook" },
-  { icon: "meta", name: "Meta Ads" },
-  { icon: "tiktok", name: "TikTok" },
-  { icon: "youtube", name: "YouTube" },
-  { icon: "linkedin", name: "LinkedIn" },
-  { icon: "x", name: "X" },
-  { icon: "threads", name: "Threads" },
-  { icon: "telegram", name: "Telegram" },
-  { icon: "figma", name: "Figma" },
-  { icon: "miro", name: "Miro" },
-  { icon: "calendly", name: "Calendly" },
-  { icon: "dropbox", name: "Dropbox" },
-  { icon: "zendesk", name: "Zendesk" },
-  { icon: "intercom", name: "Intercom" },
-  { icon: "supabase", name: "Supabase" },
-  { icon: "vercel", name: "Vercel" },
-  { icon: "sentry", name: "Sentry" },
-  { icon: "zapier", name: "Zapier" },
-  { icon: "webflow", name: "Webflow" },
-  { icon: "frameio", name: "Frame.io" },
-  { icon: "klaviyo", name: "Klaviyo" },
-  { icon: "todoist", name: "Todoist" },
-  { icon: "posthog", name: "PostHog" },
-];
-
-/** The AI a workspace brings (a plan or an API key), by the maker's mark (`brand/marks.ts`) and name. */
-const MODELS: { id: string; name: string }[] = [
-  { id: "claude", name: "Claude" },
-  { id: "openai", name: "ChatGPT" },
-  { id: "gemini", name: "Gemini" },
-  { id: "deepseek", name: "DeepSeek" },
-  { id: "kimi", name: "Kimi" },
-  { id: "zai", name: "Z.ai" },
-  { id: "minimax", name: "MiniMax" },
-  { id: "openrouter", name: "OpenRouter" },
-];
-
-/** Where TALOS installs, the install block's tabs: a server of one's own, or the desktop app on each system. */
-type Way = "server" | "mac" | "windows" | "linux";
-const WAYS: Way[] = ["server", "mac", "windows", "linux"];
-/** Each system's build (`/api/app/desktop/latest`'s target, as `/download` asks for it) and its maker's mark. */
-const DESKTOP: Record<Exclude<Way, "server">, { target: "darwin" | "windows" | "linux"; logo: string }> = {
-  mac: { target: "darwin", logo: "apple" },
-  windows: { target: "windows", logo: "windows" },
-  linux: { target: "linux", logo: "linux" },
-};
-
-/** What the team is doing, on the moving strip under the hero: who, which line, and in which state. */
-type State = "done" | "working" | "waiting";
-const ACTIVITY: { bot: TALOSNome; key: string; state: State }[] = [
-  { bot: "rosa", key: "a", state: "done" },
-  { bot: "sony", key: "b", state: "working" },
-  { bot: "mark", key: "c", state: "waiting" },
-  { bot: "kiara", key: "d", state: "done" },
-  { bot: "junin", key: "e", state: "working" },
-  { bot: "chess", key: "f", state: "done" },
-  { bot: "doug", key: "g", state: "working" },
-];
-
-/** The glass cards that float around the hero's window, each at its own depth (`z`) so they part as the page moves. */
-const FLOATERS: { bot: TALOSNome; key: string; state: State; className: string; z: number }[] = [
-  { bot: "rosa", key: "a", state: "done", className: "cl-float--a", z: 1 },
-  { bot: "mark", key: "c", state: "waiting", className: "cl-float--b", z: 1.6 },
-  { bot: "sony", key: "b", state: "working", className: "cl-float--c", z: 0.7 },
-];
-
-/** The bots that circle the Doug's icon in the hero, the team that comes with him. */
-const ORBIT: TALOSNome[] = ["rosa", "sony", "mark", "chess", "kiara", "junin"];
-
-/**
- * The public landing of `/empresas` (ADR doug-0033): what the team does that a chat of bots doesn't, the app's real
- * screens, the team that comes with it, the connections, how TALOS differs from cloud bot services, how to install it
- * for free (the open-source code on GitHub, a server's one-line install and the desktop apps), and the list for an
- * implementation by the TALOS team (`form`, one email field): TALOS is installed in each company by the team, not
- * sold as a cloud subscription. Always on the identity's dark stage, in glass: the Doug's icon comes in over the hero and scrolls away
- * with it (the bar keeps its own mark), a field of shards swirls around the pointer, a window the scroll brings
- * level, a sentence that lights up word by word, a camera that travels between four scenes, the team sliding by, and
- * pieces that come in as they reach the screen. Every piece that moves by itself stops with less motion. The window,
- * the scenes and the cards are drawings of the product, not live data.
- */
-/** Where the waiting list stands on this visit: the field, the address just sent, or the address just confirmed. */
-export type JoinState = "open" | "joined" | "confirmed";
-
-export function CompaniesLanding({ form, join }: { form: ReactNode; join: JoinState }) {
+function Top({ onLocale }: { onLocale?: (code: AppLocale) => void }) {
   const { t, i18n } = useTranslation();
   return (
     <header className="lp-top">
@@ -314,36 +173,27 @@ function Story() {
   );
 }
 
-/** Grok Bot beside TALOS, row by row: the rows come in one after another, the team's side lit. */
-function Compare() {
+function Crew() {
   const { t } = useTranslation();
-  const side = (us: boolean) => (
-    <div
-      className={`cl-versus__col cl-glass ${us ? "cl-versus__col--us cl-glass--thick" : "cl-versus__col--them"}`}
-      data-reveal
-      style={{ "--d": us ? 1 : 0 } as CSSProperties}
-    >
-      <span className="cl-versus__name">
-        {us ? (
-          <>
-            <BotFace bot={BOTS.doug} guess={28} className="cl-versus__face" />
-            TALOS
-          </>
-        ) : (
-          <>
-            {t("companies.landing.compare.them")}
-            <small>{t("companies.landing.compare.themNote")}</small>
-          </>
-        )}
-      </span>
-      <dl className="cl-versus__rows">
-        {ROWS.map((row, i) => (
-          <div key={row} className="cl-versus__row" data-reveal style={{ "--d": i + (us ? 2 : 1) } as CSSProperties}>
-            <dt>{t(`companies.landing.compare.rows.${row}.label` as never)}</dt>
-            <dd>
-              <Icon name={us ? "check" : "dash"} size={16} />
-              {t(`companies.landing.compare.rows.${row}.${us ? "us" : "them"}` as never)}
-            </dd>
+  const lineup = ["chess", "mark", "sony", "doug", "rosa", "kiara", "junin"] as const;
+  return (
+    <section id="time" className="lp-block">
+      <Intro section="team" />
+      <div className="lp-crew">
+        {lineup.map((bot) => (
+          <article key={bot}>
+            <button type="button" data-member={bot} aria-pressed={bot === "doug"} aria-controls="lp-bio">
+              <Face bot={bot} />
+              {TEAM[bot]}
+            </button>
+          </article>
+        ))}
+      </div>
+      <div id="lp-bio" aria-live="polite">
+        {lineup.map((bot) => (
+          <div key={bot} data-bio={bot} hidden={bot !== "doug"}>
+            <h3>{t(`${prefix}.team.members.${bot}.role`)}</h3>
+            <p>{t(`${prefix}.team.members.${bot}.text`)}</p>
           </div>
         ))}
       </div>
@@ -393,7 +243,6 @@ function Screens({ standalone }: { standalone: boolean }) {
   );
 }
 
-/** What TALOS connects to: the catalog's apps as a grid of marks, any MCP server, and the AI each workspace brings. */
 function Connections() {
   const { t } = useTranslation();
   return (
@@ -429,62 +278,25 @@ function Connections() {
 function Compare() {
   const { t } = useTranslation();
   return (
-    <section className="cl-section cl-start" id="instalar" aria-labelledby="cl-start">
-      <SectionHead
-        id="cl-start"
-        eyebrow={t("companies.landing.start.eyebrow")}
-        title={t("companies.landing.start.title")}
-        lead={t("companies.landing.start.lead")}
-      />
-      <div className="cl-start__card cl-glass cl-glass--thick" data-reveal>
-        <div
-          className="cl-tabs"
-          role="tablist"
-          aria-label={t("companies.landing.start.label")}
-          onKeyDown={tabKeys(WAYS, way, setWay, "data-way")}
-        >
-          {WAYS.map((w) => (
-            <button
-              key={w}
-              type="button"
-              role="tab"
-              className="cl-tab"
-              id={`cl-way-${w}`}
-              data-way={w}
-              aria-selected={w === way}
-              aria-controls="cl-way-panel"
-              tabIndex={w === way ? 0 : -1}
-              onClick={() => setWay(w)}
-            >
-              {w === "server" ? <Icon name="cloud" size={16} /> : <ProviderLogo id={DESKTOP[w].logo} size="xs" />}
-              {w === "server" ? t("companies.landing.start.server") : t(`machines.os.${DESKTOP[w].target}`)}
-            </button>
-          ))}
-        </div>
-        <div className="cl-start__panel" role="tabpanel" id="cl-way-panel" aria-labelledby={`cl-way-${way}`}>
-          {way === "server" ? <ServerWay /> : <DesktopWay key={way} system={way} />}
-        </div>
-      </div>
-      <div className="cl-start__more" data-reveal>
-        <div className="cl-start__get">
-          <a className="cl-repo cl-glass" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-            <ProviderLogo id="github" size="sm" />
-            <span className="cl-repo__name">TALOSAPP/TALOS</span>
-            <Icon name="external" size={16} />
-          </a>
-          <AppStoreBadge />
-        </div>
-        <p className="cl-start__links">
-          <Link className="ac-link" to="/docs">
-            {t("companies.landing.start.docs")}
-          </Link>
-          <Link className="ac-link" to="/docs/$slug" params={{ slug: "install-on-a-server" }}>
-            {t("companies.landing.self.guide")}
-          </Link>
-          <a className="ac-link" href={`mailto:${SUPPORT_EMAIL}`}>
-            {SUPPORT_EMAIL}
-          </a>
-        </p>
+    <section className="lp-block" id="diferenca">
+      <Intro section="compare" />
+      <div className="lp-compare">
+        {(["them", "us"] as const).map((side) => (
+          <article key={side}>
+            <h3>
+              {side === "us" ? <Signature /> : t(`${prefix}.compare.them`)}
+              <small>{t(`${prefix}.compare.${side}Note`)}</small>
+            </h3>
+            <dl>
+              {(["hosting", "models", "security", "audit"] as const).map((row) => (
+                <div key={row}>
+                  <dt>{t(`${prefix}.compare.rows.${row}.label`)}</dt>
+                  <dd>{t(`${prefix}.compare.rows.${row}.${side}`)}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))}
       </div>
     </section>
   );
