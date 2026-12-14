@@ -31,7 +31,7 @@ describe("route guards", () => {
       createFakeApi(seedState({ me: null, authConfig: { landingPage: true, ...authConfig }, instance: { cloud } }));
     const { router } = await renderApp("/", { api: signedOut({}) });
     expect(router.state.location.pathname).toBe("/");
-    expect(screen().getAllByRole("heading", { name: /Seu braço direito/ }).length).toBeGreaterThan(0);
+    expect(screen().getAllByRole("heading", { name: /Forged for autonomy/ }).length).toBeGreaterThan(0);
     cleanup();
     const own = await renderApp("/", { api: signedOut({ landingPage: false }) });
     expect(own.router.state.location.pathname).toBe("/login");
