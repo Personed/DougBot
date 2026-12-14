@@ -729,6 +729,7 @@ async function pruneOldPortraits(deps: AgentPictureDeps, orgId: string, agentId:
     .from(agentPictures)
     .where(and(eq(agentPictures.agentId, agentId), eq(agentPictures.orgId, orgId), eq(agentPictures.kind, "portrait")))
     .orderBy(desc(agentPictures.createdAt))
+    .limit(1_000_000_000)
     .offset(PORTRAITS_KEPT);
   if (old.length === 0) return;
   for (const r of old)

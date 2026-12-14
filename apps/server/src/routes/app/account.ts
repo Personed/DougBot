@@ -87,7 +87,6 @@ import {
   confirmsOnThisMac,
   deletionProof,
   deviceAccountsOf,
-  firstRun,
   mintPhoneSignIn,
   replacePassword,
   sessionOf,

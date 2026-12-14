@@ -60,7 +60,7 @@ export function SendDialog({
     <Dialog
       open={open}
       onOpenChange={(o) => !o && onClose()}
-      title={t("ux.reviewForClient")}
+      title={t("portal.send")}
       description={t("portal.sending.description")}
       closeLabel={t("common.close")}
       width={600}
@@ -200,7 +200,7 @@ function SendBody({
       <DialogFooter>
         <Button onClick={onClose}>{t("common.cancel")}</Button>
         <Button type="submit" variant="primary" icon="send" disabled={!ready} loading={send.isPending}>
-          {client ? t("ux.sendToNamedClient", { client: portalClientName(client) }) : t("ux.reviewForClient")}
+          {t("portal.sending.submit")}
         </Button>
       </DialogFooter>
     </form>

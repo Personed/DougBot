@@ -366,9 +366,8 @@ export function walletRelayAiRoutes(deps: WalletRelayDeps) {
       {
         "content-type": "application/json",
         accept: "text/event-stream",
-        authorization: `Bearer ${slot.navigatorKey}`,
-        "HTTP-Referer": "https://talos.app",
-        "X-OpenRouter-Title": "TALOS",
+        authorization: `Bearer ${providerKey}`,
+        ...(mercury ? {} : { "HTTP-Referer": "https://talos.app", "X-OpenRouter-Title": "TALOS" }),
       },
       body,
     );

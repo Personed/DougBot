@@ -95,8 +95,13 @@ case "$*" in
     fi
     ;;
   *" ps "*) for ((i = 0; i < ${FAKE_RUNNING:-2}; i++)); do echo "contêiner$i"; done ;;
-  *"pg_isready"*) ;;
-  *"pg_dump"*) [[ -z ${FAKE_DUMP_FAIL:-} ]] || exit 1; printf 'PGDMP falso\n' ;;
+  *" run --rm"*"--entrypoint bun"*)
+    [[ -z ${FAKE_DUMP_FAIL:-} ]] || exit 1
+    pasta=$(sed -nE 's/.*--project-directory ([^ ]+) .*/\1/p' <<<"$*")
+    [[ -n $pasta ]] || exit 1
+    mkdir -p "$pasta/dados/app"
+    printf 'SQLITE falso\n' >"$pasta/dados/app/.backup-talos.db"
+    ;;
   *"caddy reload"*) [[ -z ${FAKE_CADDY_FAIL:-} ]] || exit 1 ;;
   *"caddy adapt"*)
     # O que o proxy enxerga: os <slug>.caddy da pasta que ele monta (FAKE_ADAPT_CEGO: nada).
@@ -243,33 +248,32 @@ SCHEMA=$REPO/packages/config/src/schema.ts
 MODELO=$SWAS/cliente.env.example
 desconhecidas=""
 while read -r nome; do
-  case $nome in DOUG_* | POSTGRES_PASSWORD) continue ;; esac
+  case $nome in DOUG_* | POSTGRES_PASSWORD | SERVICES_SECRET) continue ;; esac
   grep -qE "^  $nome: \{" "$SCHEMA" || desconhecidas="$desconhecidas $nome"
 done < <(sed -nE 's/^#? ?([A-Z][A-Z0-9_]+)=.*/\1/p' "$MODELO" | sort -u)
 if [[ -z $desconhecidas ]]; then ok "cliente.env.example só tem variáveis do schema (e as do TALOS/compose)"; else falha "variáveis fora do schema:" "$desconhecidas"; fi
 arquivo_tem_linha "$MODELO" '^DOUG_CLIENT_CODE=' && ok "o modelo tem DOUG_CLIENT_CODE" || falha "o modelo tem DOUG_CLIENT_CODE"
 arquivo_tem_linha "$MODELO" '^DOUG_IMAGE=' && ok "o modelo tem DOUG_IMAGE" || falha "o modelo tem DOUG_IMAGE"
-arquivo_tem_linha "$SWAS/compose.cliente.yml" '^  agentes:' && arquivo_tem_linha "$SWAS/compose.cliente.yml" '^  postgres:' \
-  && ok "o compose tem os serviços agentes e postgres" || falha "o compose tem os serviços agentes e postgres"
-arquivo_contem "$SWAS/compose.cliente.yml" './dados/postgres:' && arquivo_contem "$SWAS/compose.cliente.yml" './dados/files:' \
+arquivo_tem_linha "$SWAS/compose.cliente.yml" '^  agentes:' && ! arquivo_tem_linha "$SWAS/compose.cliente.yml" '^  postgres:' \
+  && ok "o compose tem o servidor com SQLite embutido, sem postgres" || falha "o compose tem o servidor com SQLite embutido, sem postgres"
+arquivo_contem "$SWAS/compose.cliente.yml" './dados/app:' && arquivo_contem "$SWAS/compose.cliente.yml" './dados/files:' \
   && ok "os volumes ficam em dados/" || falha "os volumes ficam em dados/"
 arquivo_contem "$SWAS/compose.cliente.yml" '${DOUG_MEMORY:-' && ok "o limite de memória vem de variável com padrão" || falha "o limite de memória vem de variável com padrão"
 # Os serviços de toda instalação Docker (docker-compose.yml da raiz) também no cliente: o WhatsApp, o bot de
 # reuniões e o Firecrawl Local, ligados sem configurar nada.
 C=$SWAS/compose.cliente.yml
-for s in whatsapp-db whatsapp meeting-egress meeting-bot; do
+for s in whatsapp meeting-egress meeting-bot; do
   arquivo_tem_linha "$C" "^  $s:\$" && arquivo_tem_linha "$REPO/docker-compose.yml" "^  $s:\$" && ok "o compose tem o serviço $s, como o docker-compose.yml" || falha "o compose tem o serviço $s, como o docker-compose.yml"
 done
 for v in 'FIRECRAWL_LOCAL: "${FIRECRAWL_LOCAL:-on}"' \
   'WHATSAPP_GATEWAY_URL: "${WHATSAPP_GATEWAY_URL:-http://whatsapp:8080}"' \
-  'WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-${POSTGRES_PASSWORD}}"' \
+  'WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"' \
   'WHATSAPP_HOOK_URL: "${WHATSAPP_HOOK_URL:-http://agentes:3000}"' \
   'MEETING_BRIDGE_URL: "${MEETING_BRIDGE_URL:-http://meeting-egress:8090}"' \
-  'MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${POSTGRES_PASSWORD}}"' \
-  'GLOBAL_API_KEY: "${WHATSAPP_GATEWAY_KEY:-${POSTGRES_PASSWORD}}"'; do
+  'MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"'; do
   arquivo_contem "$C" "$v" && ok "o compose liga ${v%%:*}" || falha "o compose liga ${v%%:*}"
 done
-arquivo_contem "$C" './dados/whatsapp:/app/dbdata' && ok "a sessão do WhatsApp fica em dados/ (dentro da cota)" || falha "a sessão do WhatsApp fica em dados/"
+arquivo_contem "$C" './dados/whatsapp:/data' && ok "a sessão do WhatsApp fica em dados/ (dentro da cota)" || falha "a sessão do WhatsApp fica em dados/"
 ! arquivo_tem_linha "$C" '^volumes:' && ok "nenhum volume nomeado: tudo do cliente fica em dados/" || falha "nenhum volume nomeado: tudo do cliente fica em dados/"
 if python3 -c 'import yaml' 2>/dev/null; then
   confere "o meeting-bot só está na rede interna meeting-media, sem porta" python3 -c '
@@ -278,10 +282,10 @@ c = yaml.safe_load(open(sys.argv[1]))
 s, n = c["services"], c["networks"]
 assert s["meeting-bot"]["networks"] == ["meeting-media"] and n["meeting-media"]["internal"] is True
 assert set(s["meeting-egress"]["networks"]) == {"cliente", "meeting-media"}
-for nome in ("whatsapp-db", "whatsapp"): assert s[nome]["networks"] == ["cliente"]
+assert s["whatsapp"]["networks"] == ["cliente"]
 for nome, v in s.items():
     assert nome == "agentes" or "ports" not in v, nome
-    assert nome == "whatsapp-db" or ("mem_limit" in v and v["mem_limit"] == v["memswap_limit"]), nome
+    assert "mem_limit" in v and v["mem_limit"] == v["memswap_limit"], nome
     assert "cpus" in v, nome
 ' "$C"
 fi
@@ -309,7 +313,7 @@ rodar novo 064 padaria-aurora "Padaria Aurora" --imagem agentes-zim:doug-abc1234
 [[ $CODIGO_SAIDA == 0 ]] && ok "novo termina bem" || falha "novo termina bem" "$SAIDA"
 P=$DOUG_CLIENTES_DIR/064-padaria-aurora
 confere "criou compose.yml igual ao modelo" cmp -s "$SWAS/compose.cliente.yml" "$P/compose.yml"
-confere "criou dados/postgres" test -d "$P/dados/postgres"
+confere "criou dados/app" test -d "$P/dados/app"
 confere "criou dados/files" test -d "$P/dados/files"
 confere "criou dados/whatsapp" test -d "$P/dados/whatsapp"
 [[ -f $P/.env ]] && ok "criou o .env" || falha "criou o .env"
@@ -318,7 +322,7 @@ arquivo_contem "$P/.env" "DOUG_CLIENT_CODE=064" && ok ".env tem o código" || fa
 arquivo_contem "$P/.env" "DOUG_IMAGE=agentes-zim:doug-abc1234" && ok ".env tem a imagem" || falha ".env tem a imagem"
 arquivo_contem "$P/.env" "PUBLIC_URL=https://padaria-aurora.talos.app" && ok ".env tem o PUBLIC_URL do subdomínio" || falha ".env tem o PUBLIC_URL do subdomínio"
 arquivo_tem_linha "$P/.env" '^AGENTES_SECRET=segredoB64/mais\+[0-9]+$' && ok "AGENTES_SECRET vem de openssl rand (com / e + intactos)" || falha "AGENTES_SECRET vem de openssl rand"
-arquivo_tem_linha "$P/.env" '^POSTGRES_PASSWORD=segredohex[0-9]+$' && ok "POSTGRES_PASSWORD vem de openssl rand" || falha "POSTGRES_PASSWORD vem de openssl rand"
+arquivo_tem_linha "$P/.env" '^SERVICES_SECRET=segredohex[0-9]+$' && ok "SERVICES_SECRET vem de openssl rand" || falha "SERVICES_SECRET vem de openssl rand"
 arquivo_tem_linha "$P/.env" '^DOUG_HOST_PORT=47100$' && ok "a porta é a primeira livre" || falha "a porta é a primeira livre"
 ! grep -q '__[A-Z_]*__' "$P/.env" && ok ".env não ficou com campo por preencher" || falha ".env não ficou com campo por preencher"
 LINK=$P/link-do-dono.txt
@@ -418,7 +422,7 @@ rodar parar 099
 [[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "não está em" && ok "parar recusa cliente que não existe" || falha "parar recusa cliente que não existe" "$SAIDA"
 rodar backup 064
 B=$(ls "$DOUG_CLIENTES_DIR"/backups/064/manual-*.dump 2>/dev/null | head -1)
-[[ -n $B && $(stat -c %a "$B") == 600 && $(cat "$B") == "PGDMP falso" ]] && ok "backup grava o dump em backups/<codigo>/ (chmod 600)" || falha "backup grava o dump em backups/<codigo>/" "$SAIDA"
+[[ -n $B && $(stat -c %a "$B") == 600 && $(cat "$B") == "SQLITE falso" ]] && ok "backup grava o banco em backups/<codigo>/ (chmod 600)" || falha "backup grava o banco em backups/<codigo>/" "$SAIDA"
 [[ $(stat -c %a "$DOUG_CLIENTES_DIR/backups") == 700 && $(stat -c %a "$DOUG_CLIENTES_DIR/backups/064") == 700 ]] && ok "backups/ e backups/<codigo>/ são 700" || falha "backups/ e backups/<codigo>/ são 700"
 [[ ! -e $DOUG_CLIENTES_DIR/064-padaria-aurora/dados/backups ]] && ok "o backup não vai para dentro de dados/" || falha "o backup não vai para dentro de dados/"
 
@@ -441,21 +445,21 @@ ls -d "$DOUG_CLIENTES_DIR"/removidos/064-padaria-aurora-*/dados/files >/dev/null
 [[ ! -e $DOUG_CADDY_DIR/clientes/padaria-aurora.caddy ]] && [[ -e $DOUG_CADDY_DIR/clientes/cafe-sol.caddy ]] && ok "tirou só o 064 do Caddy" || falha "tirou só o 064 do Caddy"
 arquivo_tem_linha "$FAKE_LOG" '^compose -p doug-064 .* down' && ok "derrubou a stack do cliente" || falha "derrubou a stack do cliente"
 # O backup vem antes de derrubar.
-dump_linha=$(grep -n 'pg_dump' "$FAKE_LOG" | tail -1 | cut -d: -f1)
+copia_linha=$(grep -n 'vacuum into' "$FAKE_LOG" | tail -1 | cut -d: -f1)
 down_linha=$(grep -n ' down' "$FAKE_LOG" | tail -1 | cut -d: -f1)
-((dump_linha < down_linha)) && ok "o backup acontece antes de derrubar" || falha "o backup acontece antes de derrubar"
-# A janela de escrita: o servidor para antes do dump (o Postgres fica no ar para ele).
+((copia_linha < down_linha)) && ok "o backup acontece antes de derrubar" || falha "o backup acontece antes de derrubar"
+# A janela de escrita: o servidor para antes da cópia SQLite, que usa uma cópia nova do serviço com os mesmos volumes.
 stop_linha=$(grep -n 'compose -p doug-064 .* stop agentes$' "$FAKE_LOG" | tail -1 | cut -d: -f1)
-[[ -n $stop_linha ]] && ((stop_linha < dump_linha)) && ok "remover para o servidor (stop agentes) antes do dump" || falha "remover para o servidor (stop agentes) antes do dump" "$stop_linha $dump_linha"
-! grep -q 'compose -p doug-064 .* stop$\|compose -p doug-064 .* stop postgres' "$FAKE_LOG" && ok "só o servidor para antes do dump, o Postgres fica no ar" || falha "só o servidor para antes do dump, o Postgres fica no ar"
+[[ -n $stop_linha ]] && ((stop_linha < copia_linha)) && ok "remover para o servidor (stop agentes) antes do dump" || falha "remover para o servidor (stop agentes) antes do dump" "$stop_linha $copia_linha"
+! grep -q 'compose -p doug-064 .* stop$\|compose -p doug-064 .* stop whatsapp' "$FAKE_LOG" && ok "só o servidor para antes da cópia SQLite" || falha "só o servidor para antes da cópia SQLite"
 # Backup que falha: não remove, e o servidor volta antes de sair.
 : >"$FAKE_LOG"
 FAKE_DUMP_FAIL=1 rodar remover 065 --sim
 [[ $CODIGO_SAIDA != 0 && -d $DOUG_CLIENTES_DIR/065-cafe-sol ]] && grep -q '^065' "$REGISTRO" && ok "se o backup falha, nada é removido" || falha "se o backup falha, nada é removido" "$SAIDA"
 stop_l=$(grep -n 'compose -p doug-065 .* stop agentes$' "$FAKE_LOG" | head -1 | cut -d: -f1)
-dump_l=$(grep -n 'pg_dump' "$FAKE_LOG" | head -1 | cut -d: -f1)
+copia_l=$(grep -n 'vacuum into' "$FAKE_LOG" | head -1 | cut -d: -f1)
 volta_l=$(grep -n 'compose -p doug-065 .* up -d agentes$' "$FAKE_LOG" | tail -1 | cut -d: -f1)
-[[ -n $stop_l && -n $dump_l && -n $volta_l ]] && ((stop_l < dump_l && dump_l < volta_l)) && ! grep -q 'compose -p doug-065 .* down' "$FAKE_LOG" && ok "backup que falha: o servidor é religado (up -d agentes) e nada é derrubado" || falha "backup que falha: o servidor é religado" "$stop_l $dump_l $volta_l"
+[[ -n $stop_l && -n $copia_l && -n $volta_l ]] && ((stop_l < copia_l && copia_l < volta_l)) && ! grep -q 'compose -p doug-065 .* down' "$FAKE_LOG" && ok "backup que falha: o servidor é religado (up -d agentes) e nada é derrubado" || falha "backup que falha: o servidor é religado" "$stop_l $copia_l $volta_l"
 contem "$SAIDA" "religuei o servidor" && ok "a saída diz que religou o servidor" || falha "a saída diz que religou o servidor" "$SAIDA"
 # Cliente parado de propósito: se a remoção falhar, ele não volta ao ar sozinho.
 : >"$FAKE_LOG"
@@ -496,9 +500,9 @@ arquivo_tem_linha "$MODELO" '^TRUSTED_PROXIES=__REDE__\.0/24$' && ok "TRUSTED_PR
 ! arquivo_contem "$MODELO" '172.16.0.0/12' && ! arquivo_tem_linha "$MODELO" '^TRUSTED_PROXIES=.*10\.64\.0\.0/10' && ok "o modelo não confia em todo o pool do Docker" || falha "o modelo não confia em todo o pool do Docker"
 arquivo_tem_linha "$SWAS/compose.cliente.yml" 'user: "\$\{DOUG_UID:\?[^}]*\}:\$\{DOUG_UID\}"' && ok "o compose roda o servidor com o uid do cliente (DOUG_UID)" || falha "o compose roda o servidor com o uid do cliente (DOUG_UID)"
 arquivo_contem "$SWAS/compose.cliente.yml" 'subnet: "${DOUG_REDE' && arquivo_contem "$SWAS/compose.cliente.yml" '.0/24"' && ok "o compose fixa a sub-rede do cliente (ipam, DOUG_REDE)" || falha "o compose fixa a sub-rede do cliente (ipam, DOUG_REDE)"
-# Um serviço por linha: o postgres define a âncora (max-size), os outros cinco a usam.
+# Um serviço por linha: o servidor define a âncora (max-size), os outros três a usam.
 servicos_compose=$(grep -cE '^  [a-z-]+:$' <(sed -n '/^services:/,/^networks:/p' "$SWAS/compose.cliente.yml"))
-[[ $servicos_compose == 6 && $(grep -c 'max-size: "10m"\|logging: \*logs' "$SWAS/compose.cliente.yml") == "$servicos_compose" ]] && ok "o compose limita o log de todos os $servicos_compose serviços (max-size)" || falha "o compose limita o log de todos os serviços (max-size)" "$servicos_compose serviços"
+[[ $servicos_compose == 4 && $(grep -c 'max-size: "10m"\|logging: \*logs' "$SWAS/compose.cliente.yml") == "$servicos_compose" ]] && ok "o compose limita o log de todos os $servicos_compose serviços (max-size)" || falha "o compose limita o log de todos os serviços (max-size)" "$servicos_compose serviços"
 arquivo_contem "$SWAS/caddy/Caddyfile" 'admin unix//run/caddy-admin/admin.sock' && ! arquivo_contem "$SWAS/caddy/Caddyfile" 'localhost:2019' && ok "o admin do Caddy é um socket Unix, não uma porta" || falha "o admin do Caddy é um socket Unix, não uma porta"
 arquivo_contem "$SWAS/caddy/compose.yml" 'caddy-admin:/run/caddy-admin' && ok "o socket fica num volume do Docker" || falha "o socket fica num volume do Docker"
 if [[ -n $REAL_DOCKER ]] && "$REAL_DOCKER" compose version >/dev/null 2>&1; then
@@ -614,6 +618,7 @@ sem_escrita_de_outros() { (( (8#$(modo "$1") & 8#022) == 0 )); }
 [[ $(modo "$DOUG_CLIENTES_DIR") == 711 ]] && ok "a raiz fica 711 (mesmo com umask 000)" || falha "a raiz fica 711" "$(modo "$DOUG_CLIENTES_DIR")"
 [[ $(modo "$P") == 711 ]] && ok "a pasta do cliente fica 711" || falha "a pasta do cliente fica 711" "$(modo "$P")"
 [[ $(modo "$P/dados") == 711 ]] && ok "dados/ fica 711" || falha "dados/ fica 711" "$(modo "$P/dados")"
+[[ $(modo "$P/dados/app") == 700 ]] && ok "dados/app fica 700" || falha "dados/app fica 700"
 [[ $(modo "$P/dados/files") == 700 ]] && ok "dados/files fica 700" || falha "dados/files fica 700" "$(modo "$P/dados/files")"
 [[ $(modo "$P/dados/whatsapp") == 700 ]] && ok "dados/whatsapp fica 700" || falha "dados/whatsapp fica 700" "$(modo "$P/dados/whatsapp")"
 [[ $(modo "$P/.env") == 600 ]] && ok ".env fica 600" || falha ".env fica 600"
@@ -767,18 +772,18 @@ echo "# compose velho" >>"$P/compose.yml"
 chmod 666 "$P/compose.yml"
 rodar compose 064 --dry-run
 contem "$SAIDA" "MODEL_ENDPOINTS_PRIVATE" && ! arquivo_contem "$P/.env" "MODEL_ENDPOINTS_PRIVATE" && arquivo_contem "$P/compose.yml" "compose velho" && ok "compose --dry-run diz o que acrescentaria e não escreve" || falha "compose --dry-run" "$SAIDA"
-senha_antes=$(grep '^POSTGRES_PASSWORD=' "$P/.env")
+senha_antes=$(grep '^SERVICES_SECRET=' "$P/.env")
 rodar compose 064
 [[ $CODIGO_SAIDA == 0 ]] && arquivo_tem_linha "$P/.env" '^MODEL_ENDPOINTS_PRIVATE=false$' && ok "compose acrescenta ao .env a variável que faltava" || falha "compose acrescenta ao .env a variável que faltava" "$SAIDA"
-arquivo_tem_linha "$P/.env" '^SHUTDOWN_DELAY_MS=9999$' && [[ $(grep '^POSTGRES_PASSWORD=' "$P/.env") == "$senha_antes" ]] && [[ $(grep -c '^MODEL_ENDPOINTS_PRIVATE=' "$P/.env") == 1 ]] && ok "compose não mexe nas variáveis que existem" || falha "compose não mexe nas variáveis que existem"
+arquivo_tem_linha "$P/.env" '^SHUTDOWN_DELAY_MS=9999$' && [[ $(grep '^SERVICES_SECRET=' "$P/.env") == "$senha_antes" ]] && [[ $(grep -c '^MODEL_ENDPOINTS_PRIVATE=' "$P/.env") == 1 ]] && ok "compose não mexe nas variáveis que existem" || falha "compose não mexe nas variáveis que existem"
 confere "compose reinstala o compose.yml a partir do modelo" cmp -s "$SWAS/compose.cliente.yml" "$P/compose.yml"
 [[ $(stat -c %a "$P/compose.yml") == 644 && $(stat -c %a "$P/.env") == 600 ]] && ok "compose deixa os modos do compose.yml e do .env certos" || falha "compose deixa os modos do compose.yml e do .env certos"
 rodar compose 064
 contem "$SAIDA" "já tem todas as variáveis" && ok "rodar compose de novo não acrescenta de novo" || falha "rodar compose de novo não acrescenta de novo" "$SAIDA"
 # Sem o segredo do banco o .env não é deste cliente: não inventa.
-grep -v '^POSTGRES_PASSWORD=' "$P/.env" >"$P/.env.t" && cat "$P/.env.t" >"$P/.env" && rm -f "$P/.env.t"
+grep -v '^SERVICES_SECRET=\|^POSTGRES_PASSWORD=' "$P/.env" >"$P/.env.t" && cat "$P/.env.t" >"$P/.env" && rm -f "$P/.env.t"
 rodar compose 064
-[[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "não invento segredos" && ! arquivo_contem "$P/.env" "POSTGRES_PASSWORD" && ok "compose não inventa o segredo que faltar" || falha "compose não inventa o segredo que faltar" "$SAIDA"
+[[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "não invento segredos" && ! arquivo_contem "$P/.env" "SERVICES_SECRET" && ok "compose não inventa o segredo que faltar" || falha "compose não inventa o segredo que faltar" "$SAIDA"
 rodar compose 099
 [[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "não está em" && ok "compose recusa cliente que não existe" || falha "compose recusa cliente que não existe" "$SAIDA"
 
@@ -796,7 +801,8 @@ echo "disco: a cota de todos os clientes"
 novo_ambiente disco
 livre=$(df -Pk "$TMP" | awk 'NR == 2 { print $4 }')
 # Uma cota de 60% do que há livre: um cliente cabe, o segundo (o prometido soma 120%) não.
-export DOUG_CLIENT_QUOTA_GB=$(awk -v l="$livre" 'BEGIN { printf "%.6f", l * 0.6 / 1048576 }')
+DOUG_CLIENT_QUOTA_GB=$(awk -v l="$livre" 'BEGIN { printf "%.6f", l * 0.6 / 1048576 }')
+export DOUG_CLIENT_QUOTA_GB
 rodar novo 064 padaria-aurora "Padaria Aurora" --imagem agentes-zim:doug-abc1234
 [[ $CODIGO_SAIDA == 0 ]] && ok "o primeiro cliente cabe na cota" || falha "o primeiro cliente cabe na cota" "$SAIDA"
 rodar novo 065 cafe-sol "Café Sol" --imagem agentes-zim:doug-abc1234
@@ -844,12 +850,12 @@ arquivo_tem_linha "$P64/.env" '^TRUSTED_PROXIES=10\.64\.64\.0/24$' && arquivo_te
 arquivo_tem_linha "$P64/.env" '^TRUSTED_PROXIES=' && [[ $(grep -c '^TRUSTED_PROXIES=' "$P64/.env") == 1 ]] && ok ".env tem uma linha só de TRUSTED_PROXIES" || falha ".env tem uma linha só de TRUSTED_PROXIES"
 # chown: o root fica com a pasta e os arquivos, o uid do cliente com dados/files.
 grep -qE "^root:root $P64 $P64/dados $P64/compose.yml $P64/.env" "$FAKE_CHOWN_LOG" && ok "chown dá a pasta, dados/, compose.yml e .env ao root:root" || falha "chown dá a pasta, dados/, compose.yml e .env ao root:root" "$(cat "$FAKE_CHOWN_LOG")"
-grep -qxF "1000000064:1000000064 $P64/dados/files" "$FAKE_CHOWN_LOG" && grep -qxF "1000000065:1000000065 $P65/dados/files" "$FAKE_CHOWN_LOG" && ok "chown dá dados/files ao uid do cliente (1000000064, 1000000065), não ao 1000" || falha "chown dá dados/files ao uid do cliente" "$(cat "$FAKE_CHOWN_LOG")"
+grep -qxF "1000000064:1000000064 $P64/dados/app $P64/dados/files" "$FAKE_CHOWN_LOG" && grep -qxF "1000000065:1000000065 $P65/dados/app $P65/dados/files" "$FAKE_CHOWN_LOG" && ok "chown dá dados/app e dados/files ao uid do cliente (1000000064, 1000000065), não ao 1000" || falha "chown dá dados/app e dados/files ao uid do cliente" "$(cat "$FAKE_CHOWN_LOG")"
 ! grep -qE '(^| )1000(:| )' "$FAKE_CHOWN_LOG" && ok "nenhum chown usa o uid 1000 (um login da máquina)" || falha "nenhum chown usa o uid 1000"
-grep -qxF "1000000064:1000000064 $P64/dados/files" <(grep '/dados/files$' "$FAKE_CHOWN_LOG" | sort -u | grep 064-) && [[ $(grep -c "dados/files$" "$FAKE_CHOWN_LOG" | head -1) -ge 5 ]] && ok "cada cliente leva o chown de dados/files" || falha "cada cliente leva o chown de dados/files"
+grep -qxF "1000000064:1000000064 $P64/dados/app $P64/dados/files" <(grep '/dados/files$' "$FAKE_CHOWN_LOG" | sort -u | grep 064-) && [[ $(grep -c "dados/files$" "$FAKE_CHOWN_LOG" | head -1) -ge 5 ]] && ok "cada cliente leva o chown de dados/app e dados/files" || falha "cada cliente leva o chown de dados/app e dados/files"
 : >"$FAKE_CHOWN_LOG"
 rodar compose 064
-grep -qxF -- "-hR 1000000064:1000000064 $P64/dados/files" "$FAKE_CHOWN_LOG" && ok "compose refaz o dono de todo o dados/files (chown -hR, sem seguir links)" || falha "compose refaz o dono de dados/files" "$(cat "$FAKE_CHOWN_LOG")"
+grep -qxF -- "-hR 1000000064:1000000064 $P64/dados/app $P64/dados/files" "$FAKE_CHOWN_LOG" && ok "compose refaz o dono de todo o dados/app e dados/files (chown -hR, sem seguir links)" || falha "compose refaz o dono de dados/app e dados/files" "$(cat "$FAKE_CHOWN_LOG")"
 # Um .env de antes do uid ganha as variáveis com `compose`.
 grep -v '^DOUG_UID=\|^DOUG_REDE=' "$P64/.env" >"$P64/.env.t" && cat "$P64/.env.t" >"$P64/.env" && rm -f "$P64/.env.t"
 rodar compose 064
@@ -959,7 +965,8 @@ rodar novo 070 mercado-lua "Mercado Lua" --imagem agentes-zim:doug-abc1234
 [[ $CODIGO_SAIDA == 0 ]] && ok "o mesmo código e slug continuam o cliente começado" || falha "o mesmo código e slug continuam o cliente começado" "$SAIDA"
 novo_ambiente reserva2
 livre=$(df -Pk "$TMP" | awk 'NR == 2 { print $4 }')
-export DOUG_CLIENT_QUOTA_GB=$(awk -v l="$livre" 'BEGIN { printf "%.6f", l * 0.6 / 1048576 }')
+DOUG_CLIENT_QUOTA_GB=$(awk -v l="$livre" 'BEGIN { printf "%.6f", l * 0.6 / 1048576 }')
+export DOUG_CLIENT_QUOTA_GB
 FAKE_HEALTH_FAIL=1 rodar novo 064 padaria-aurora "Padaria Aurora" --imagem agentes-zim:doug-abc1234
 [[ ! -s $REGISTRO ]] && ok "o primeiro cliente caiu antes do registro" || falha "o primeiro cliente caiu antes do registro"
 rodar novo 065 cafe-sol "Café Sol" --imagem agentes-zim:doug-abc1234
@@ -1099,14 +1106,14 @@ P=$DOUG_CLIENTES_DIR/064-padaria-aurora
 printf 'ubuntu:1000000000:1000\n' >"$DOUG_ETC_DIR/subuid"
 : >"$FAKE_CHOWN_LOG"
 DOUG_UID_BASE=100000 rodar compose 064
-[[ $CODIGO_SAIDA == 0 ]] && arquivo_tem_linha "$P/.env" '^DOUG_UID=1000000064$' && grep -qxF -- "-hR 1000000064:1000000064 $P/dados/files" "$FAKE_CHOWN_LOG" && ok "compose lê o uid do .env: não o recalcula nem o confere de novo (base e subuid mudaram)" || falha "compose lê o uid do .env" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
+[[ $CODIGO_SAIDA == 0 ]] && arquivo_tem_linha "$P/.env" '^DOUG_UID=1000000064$' && grep -qxF -- "-hR 1000000064:1000000064 $P/dados/app $P/dados/files" "$FAKE_CHOWN_LOG" && ok "compose lê o uid do .env: não o recalcula nem o confere de novo (base e subuid mudaram)" || falha "compose lê o uid do .env" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
 awk -F'\t' '$1 != "064"' "$REGISTRO" >"$REGISTRO.x" && mv "$REGISTRO.x" "$REGISTRO"
 DOUG_UID_BASE=100000 rodar novo 064 padaria-aurora "Padaria Aurora"
 [[ $CODIGO_SAIDA == 0 ]] && arquivo_tem_linha "$P/.env" '^DOUG_UID=1000000064$' && ok "a retomada do novo também lê o uid do .env" || falha "a retomada do novo também lê o uid do .env" "$SAIDA"
 sed -i 's/^DOUG_UID=.*/DOUG_UID=4242/' "$P/.env"
 : >"$FAKE_CHOWN_LOG"
 rodar compose 064
-arquivo_tem_linha "$P/.env" '^DOUG_UID=4242$' && grep -qxF -- "-hR 4242:4242 $P/dados/files" "$FAKE_CHOWN_LOG" && ok "o uid que está no .env (4242) é o que vale, em qualquer comando" || falha "o uid do .env é o que vale" "$(cat "$FAKE_CHOWN_LOG")"
+arquivo_tem_linha "$P/.env" '^DOUG_UID=4242$' && grep -qxF -- "-hR 4242:4242 $P/dados/app $P/dados/files" "$FAKE_CHOWN_LOG" && ok "o uid que está no .env (4242) é o que vale, em qualquer comando" || falha "o uid do .env é o que vale" "$(cat "$FAKE_CHOWN_LOG")"
 # Um .env de antes do uid, no meio de um novo que caiu: o uid conferido entra nele.
 grep -v '^DOUG_UID=' "$P/.env" >"$P/.env.t" && cat "$P/.env.t" >"$P/.env" && rm -f "$P/.env.t"
 awk -F'\t' '$1 != "064"' "$REGISTRO" >"$REGISTRO.x" && mv "$REGISTRO.x" "$REGISTRO"
@@ -1255,11 +1262,11 @@ echo "chown: o ramo root"
 novo_ambiente root8
 FAKE_ID_ROOT=1 rodar novo 064 padaria-aurora "Padaria Aurora" --imagem agentes-zim:doug-abc1234
 P=$DOUG_CLIENTES_DIR/064-padaria-aurora
-grep -qF "root:root $P $P/dados $P/compose.yml $P/.env" "$FAKE_CHOWN_LOG" && grep -qxF "1000000064:1000000064 $P/dados/files" "$FAKE_CHOWN_LOG" && ok "como root: a pasta, dados/, o compose.yml e o .env vão a root:root e dados/files ao uid do cliente" || falha "como root: os chown" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
+grep -qF "root:root $P $P/dados $P/compose.yml $P/.env" "$FAKE_CHOWN_LOG" && grep -qxF "1000000064:1000000064 $P/dados/app $P/dados/files" "$FAKE_CHOWN_LOG" && ok "como root: a pasta, dados/, o compose.yml e o .env vão a root:root e dados/app/files ao uid do cliente" || falha "como root: os chown" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
 ! grep -q -- '-hR' "$FAKE_CHOWN_LOG" && ok "o novo não faz chown recursivo (a pasta é nova)" || falha "o novo não faz chown recursivo"
 : >"$FAKE_CHOWN_LOG"
 FAKE_ID_ROOT=1 rodar compose 064
-grep -qxF -- "-hR 1000000064:1000000064 $P/dados/files" "$FAKE_CHOWN_LOG" && grep -qF "root:root $P $P/dados" "$FAKE_CHOWN_LOG" && ok "como root, o compose passa todo o dados/files ao uid do .env (chown -hR: um cliente com os dados de outro uid fica certo)" || falha "como root, o compose faz chown -hR" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
+grep -qxF -- "-hR 1000000064:1000000064 $P/dados/app $P/dados/files" "$FAKE_CHOWN_LOG" && grep -qF "root:root $P $P/dados" "$FAKE_CHOWN_LOG" && ok "como root, o compose passa todo o dados/app e dados/files ao uid do .env (chown -hR: um cliente com os dados de outro uid fica certo)" || falha "como root, o compose faz chown -hR" "$SAIDA $(cat "$FAKE_CHOWN_LOG")"
 FAKE_ID_ROOT=1 FAKE_CHOWN_FAIL=1 rodar compose 064
 [[ $CODIGO_SAIDA != 0 ]] && contem "$SAIDA" "não consegui dar" && ok "como root, um chown que falha para o comando (não é ignorado)" || falha "como root, um chown que falha para o comando" "$SAIDA"
 FAKE_CHOWN_FAIL=1 rodar compose 064

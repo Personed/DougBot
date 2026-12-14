@@ -391,7 +391,7 @@ describe("a card ready for the client's approval (docs/adr/doug-0162-manual-clie
     expect(footer.className).toContain("primary");
     // The send starts as the reel: its video as the one file, the cover apart, the brief left out.
     await click(footer);
-    const sending = screen().getByRole("dialog", { name: "Enviar ao cliente" });
+    const sending = screen().getByRole("dialog", { name: "Subir para aprovação" });
     expect(within(sending).getByText("pool.mp4")).toBeTruthy();
     expect(within(sending).queryByText("briefing.pdf")).toBeNull();
     expect(within(sending).getByRole("combobox", { name: "Tipo" }).textContent).toContain("Reel");
@@ -443,7 +443,7 @@ describe("a card the team approved in Review (ADR 9001, addendum 2026-11-18)", (
     expect(within(card("Ideia solta")).queryByRole("button", { name: "Subir para aprovação" })).toBeNull();
     expect(within(card("Reel do treino")).queryByRole("button", { name: "Subir para aprovação" })).toBeNull();
     await click(within(story).getByRole("button", { name: "Subir para aprovação" }));
-    const dialog = screen().getByRole("dialog", { name: "Enviar ao cliente" });
+    const dialog = screen().getByRole("dialog", { name: "Subir para aprovação" });
     // The approved video is the card's file, and one video goes up as a reel.
     expect(within(dialog).getByText("pool.mp4")).toBeTruthy();
     expect(within(dialog).getByRole("combobox", { name: "Tipo" }).textContent).toContain("Reel");

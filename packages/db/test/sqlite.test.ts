@@ -339,6 +339,25 @@ describe("embedded SQLite PostgreSQL compatibility", () => {
     }
   });
 
+  test("PostgreSQL JSON boolean comparisons stay distinct from JSON strings", async () => {
+    expect(translatePostgresSql("select meta->'longWork'->'silent' = 'true'::jsonb from messages")).toBe(
+      "select pg_json_get(pg_json_get(meta, 'longWork'), 'silent') = 'true' from messages",
+    );
+    const handle = openSqliteDatabase(":memory:");
+    try {
+      handle.sqlite.exec("create table messages (meta text)");
+      const insert = handle.sqlite.prepare("insert into messages values (?)");
+      insert.run(JSON.stringify({ longWork: { silent: true } }));
+      insert.run(JSON.stringify({ longWork: { silent: "true" } }));
+      const rows = handle.sqlite
+        .query(translatePostgresSql("select meta->'longWork'->'silent' = 'true'::jsonb as matched from messages"))
+        .all() as { matched: number }[];
+      expect(rows.map((row) => row.matched)).toEqual([1, 0]);
+    } finally {
+      await handle.close();
+    }
+  });
+
   test("PostgreSQL locking clauses and bare unnest aliases are translated away", () => {
     expect(translatePostgresSql("select * from runs for update of runs")).toBe("select * from runs ");
     expect(translatePostgresSql("select a.id from x cross join lateral unnest(x.ids) as a(id)")).toBe(

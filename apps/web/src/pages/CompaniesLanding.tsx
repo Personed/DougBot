@@ -484,7 +484,7 @@ export function CompaniesLanding({
     if (join !== "open") page.current?.querySelector<HTMLElement>("#lista h2")?.focus();
   }, [i18n.language, join, onJoined, siteKey]);
   return (
-    <div className="lp" data-theme="dark" ref={page} lang={i18n.language} style={cast}>
+    <div id="lp" className="lp" data-theme="dark" ref={page} lang={i18n.language} style={cast}>
       <Top onLocale={onLocale} />
       <main>
         <Hero />

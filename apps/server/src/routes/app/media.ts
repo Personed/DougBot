@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { MEDIA_MODE_PATTERN, MEDIA_MODES, type ZimMedia, ZimMediaError } from "@talos/adapters";
+import { MEDIA_MODE_PATTERN, type ZimMedia, ZimMediaError } from "@talos/adapters";
 import { catalogModeNames } from "@talos/engine";
 import { workspaceReturnPath } from "@talos/engine/billing-link";
 import { ValidationError } from "@talos/engine/errors";

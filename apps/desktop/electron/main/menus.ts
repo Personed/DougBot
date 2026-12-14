@@ -365,6 +365,7 @@ export function rebuild(): void {
   if (!isMac()) return;
   if (Object.keys(labelsNow).length === 0) return; // the popover hasn't sent them yet
   const { Menu, app } = api();
+  if (!Menu || !app) return;
   const orgs = orgsOf();
   const agentsWork = runners.anyPaired();
   const appName = app.getName();

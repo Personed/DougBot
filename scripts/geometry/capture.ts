@@ -54,14 +54,20 @@ if (OUT) {
     try {
       const html = document.body?.innerHTML;
       if (!html || html.length < 200) return;
-      // A screen in another language is another screen: its longer words are what the check measures there.
-      const id = Bun.hash(document.documentElement.lang + shapeOf(html)).toString(36);
+      // A screen in another language or under another document shape is another screen: its longer words and its
+      // document-scoped CSS are what the check measures there.
+      const htmlAttrs = Object.fromEntries(
+        [...document.documentElement.attributes].map((attr) => [attr.name, attr.value]),
+      );
+      const id = Bun.hash(JSON.stringify(htmlAttrs) + shapeOf(html)).toString(36);
       if (seen.has(id)) return;
       seen.add(id);
       const file = `${OUT}/${id}.html`;
       if (existsSync(file)) return;
       const body = compactSvgDataImages(html.replace(/<script[\s\S]*?<\/script>/g, ""));
-      writeFileSync(file, `<!--${JSON.stringify({ screen: screenName() })}-->\n${body}`);
+      // Layout rules hang on the document element (`html[data-shape="lab"]`, a desktop app's `data-desktop`), which
+      // the body's HTML alone would lose.
+      writeFileSync(file, `<!--${JSON.stringify({ screen: screenName(), htmlAttrs })}-->\n${body}`);
     } catch {
       // A screen that can't be read is one state fewer, never a failed test.
     }

@@ -147,10 +147,10 @@ test("latest: the newest desktop-v* release with its dmg and checksum, cached, o
 
 test("download/latest: a link with no version brings the newest build whenever it is opened", async () => {
   const deb = (v: string) => [
-    asset(`DougBot_${v}_amd64.deb`),
-    asset(`DougBot_${v}_amd64.deb.sha256`),
-    asset(`DougBot_${v}_amd64.AppImage`),
-    asset(`DougBot_${v}_amd64.AppImage.sha256`),
+    asset(`TALOS_${v}_amd64.deb`),
+    asset(`TALOS_${v}_amd64.deb.sha256`),
+    asset(`TALOS_${v}_amd64.AppImage`),
+    asset(`TALOS_${v}_amd64.AppImage.sha256`),
   ];
   // 0.4.0 was a Mac-only build: Linux's newest is 0.3.0.
   const github = fakeGithub([
@@ -175,11 +175,11 @@ test("download/latest: a link with no version brings the newest build whenever i
   };
   expect(await open(latest.latestUrl)).toEqual({
     status: 302,
-    location: "http://localhost:3000/api/desktop/download/0.3.0/DougBot_0.3.0_amd64.deb",
+    location: "http://localhost:3000/api/desktop/download/0.3.0/TALOS_0.3.0_amd64.deb",
     cache: "no-store",
   });
   expect((await open(latest.appImage.latestUrl)).location).toBe(
-    "http://localhost:3000/api/desktop/download/0.3.0/DougBot_0.3.0_amd64.AppImage",
+    "http://localhost:3000/api/desktop/download/0.3.0/TALOS_0.3.0_amd64.AppImage",
   );
   expect((await open("/api/desktop/download/latest?target=darwin&arch=aarch64")).location).toBe(
     "http://localhost:3000/api/desktop/download/0.4.0/agentes_0.4.0_universal.dmg",
@@ -1005,32 +1005,32 @@ test("electron-update: a whole build goes to the public mirror's copy, and sever
   const sized = (name: string, size: number) => ({ ...asset(name), size });
   const github = fakeGithub([
     release("0.4.0", {
-      assets: [sized("DougBot_0.4.0_x64.exe", 9), sized("DougBot_0.4.0_x64.exe.blockmap", 9)],
+      assets: [sized("TALOS_0.4.0_x64-setup.exe", 9), sized("TALOS_0.4.0_x64-setup.exe.blockmap", 9)],
     }),
   ]);
-  const MIRROR = "https://github.com/DougBotAPP/dougbot/releases/download/dougbot-desktop-v0.4.0/";
+  const MIRROR = "https://github.com/TALOSAPP/talos/releases/download/talos-desktop-v0.4.0/";
   const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
     if (!url.startsWith("https://github.com/")) return github.fetch(input, init);
-    if (url === `${MIRROR}DougBot_0.4.0_x64.exe`) return new Response(null, { headers: { "content-length": "9" } });
+    if (url === `${MIRROR}TALOS_0.4.0_x64-setup.exe`) return new Response(null, { headers: { "content-length": "9" } });
     return new Response(null, { status: 404 });
   }) as typeof globalThis.fetch;
   t = await createTestServer({ env: { DESKTOP_RELEASES_TOKEN: "ghp_test" }, desktopFetch: fetch });
   const feed = (file: string, init?: RequestInit) => server().app.request(`/api/desktop/electron-update/${file}`, init);
 
   // The whole installer: a redirect to the mirror, never 240 MB through this server.
-  const whole = await feed("DougBot_0.4.0_x64.exe");
+  const whole = await feed("TALOS_0.4.0_x64-setup.exe");
   expect(whole.status).toBe(302);
-  expect(whole.headers.get("location")).toBe(`${MIRROR}DougBot_0.4.0_x64.exe`);
+  expect(whole.headers.get("location")).toBe(`${MIRROR}TALOS_0.4.0_x64-setup.exe`);
   // A file the mirror doesn't have is streamed as before.
-  const blockmap = await feed("DougBot_0.4.0_x64.exe.blockmap");
+  const blockmap = await feed("TALOS_0.4.0_x64-setup.exe.blockmap");
   expect(blockmap.status).toBe(200);
   expect(await blockmap.text()).toBe("DMG-BYTES");
   // One range is a part of a differential download, served from here.
-  expect((await feed("DougBot_0.4.0_x64.exe", { headers: { range: "bytes=0-1" } })).status).toBe(206);
+  expect((await feed("TALOS_0.4.0_x64-setup.exe", { headers: { range: "bytes=0-1" } })).status).toBe(206);
   // Several at once (builds before 0.8.35): refused at once, so the updater takes the whole file instead.
   const before = github.calls.length;
-  const several = await feed("DougBot_0.4.0_x64.exe", { headers: { range: "bytes=0-1, 4-5" } });
+  const several = await feed("TALOS_0.4.0_x64-setup.exe", { headers: { range: "bytes=0-1, 4-5" } });
   expect(several.status).toBe(416);
   expect(several.headers.get("accept-ranges")).toBe("bytes");
   expect(github.calls).toHaveLength(before);
@@ -1054,25 +1054,25 @@ test("electron-update: without a token it answers 404, and a build's version is 
 test("split macOS releases serve arm64 and x64 builds independently while keeping Tauri legacy on both", async () => {
   const split = release("0.9.0", {
     assets: [
-      asset("DougBot_0.9.0_arm64.dmg"),
-      asset("DougBot_0.9.0_arm64.dmg.sha256"),
-      asset("DougBot_0.9.0_arm64.app.tar.gz"),
-      asset("DougBot_0.9.0_arm64.app.tar.gz.sig"),
-      asset("DougBot_0.9.0_x64.dmg"),
-      asset("DougBot_0.9.0_x64.dmg.sha256"),
-      asset("DougBot_0.9.0_x64.app.tar.gz"),
-      asset("DougBot_0.9.0_x64.app.tar.gz.sig"),
-      asset("DougBot_0.9.0_arm64.zip"),
-      asset("DougBot_0.9.0_x64.zip"),
+      asset("TALOS_0.9.0_arm64.dmg"),
+      asset("TALOS_0.9.0_arm64.dmg.sha256"),
+      asset("TALOS_0.9.0_arm64.app.tar.gz"),
+      asset("TALOS_0.9.0_arm64.app.tar.gz.sig"),
+      asset("TALOS_0.9.0_x64.dmg"),
+      asset("TALOS_0.9.0_x64.dmg.sha256"),
+      asset("TALOS_0.9.0_x64.app.tar.gz"),
+      asset("TALOS_0.9.0_x64.app.tar.gz.sig"),
+      asset("TALOS_0.9.0_arm64.zip"),
+      asset("TALOS_0.9.0_x64.zip"),
       asset("latest-mac.yml"),
     ],
   });
   const tauri = release("0.8.19", {
     assets: [
-      asset("DougBot_0.8.19_universal.dmg"),
-      asset("DougBot_0.8.19_universal.dmg.sha256"),
-      asset("DougBot_0.8.19_universal.app.tar.gz"),
-      asset("DougBot_0.8.19_universal.app.tar.gz.sig"),
+      asset("TALOS_0.8.19_universal.dmg"),
+      asset("TALOS_0.8.19_universal.dmg.sha256"),
+      asset("TALOS_0.8.19_universal.app.tar.gz"),
+      asset("TALOS_0.8.19_universal.app.tar.gz.sig"),
     ],
   });
   t = await createTestServer({
@@ -1084,38 +1084,36 @@ test("split macOS releases serve arm64 and x64 builds independently while keepin
     url: string;
     legacy?: { url: string };
   };
-  expect(armLatest.url).toBe("http://localhost:3000/api/desktop/download/0.9.0/DougBot_0.9.0_arm64.dmg");
-  expect(armLatest.legacy?.url).toBe("http://localhost:3000/api/desktop/download/0.8.19/DougBot_0.8.19_universal.dmg");
+  expect(armLatest.url).toBe("http://localhost:3000/api/desktop/download/0.9.0/TALOS_0.9.0_arm64.dmg");
+  expect(armLatest.legacy?.url).toBe("http://localhost:3000/api/desktop/download/0.8.19/TALOS_0.8.19_universal.dmg");
 
   const x64Latest = (await (await server().app.request("/api/desktop/latest?target=darwin&arch=x86_64")).json()) as {
     url: string;
     legacy?: { url: string };
   };
-  expect(x64Latest.url).toBe("http://localhost:3000/api/desktop/download/0.9.0/DougBot_0.9.0_x64.dmg");
-  expect(x64Latest.legacy?.url).toBe("http://localhost:3000/api/desktop/download/0.8.19/DougBot_0.8.19_universal.dmg");
+  expect(x64Latest.url).toBe("http://localhost:3000/api/desktop/download/0.9.0/TALOS_0.9.0_x64.dmg");
+  expect(x64Latest.legacy?.url).toBe("http://localhost:3000/api/desktop/download/0.8.19/TALOS_0.8.19_universal.dmg");
 
   // Default arch when omitted stays ARM64 on macOS.
   const redirDefault = await server().app.request("/api/desktop/download/latest?target=darwin");
   expect(redirDefault.headers.get("location")).toBe(
-    "http://localhost:3000/api/desktop/download/0.9.0/DougBot_0.9.0_arm64.dmg",
+    "http://localhost:3000/api/desktop/download/0.9.0/TALOS_0.9.0_arm64.dmg",
   );
   const redirX64 = await server().app.request("/api/desktop/download/latest?target=darwin&arch=x64");
-  expect(redirX64.headers.get("location")).toBe(
-    "http://localhost:3000/api/desktop/download/0.9.0/DougBot_0.9.0_x64.dmg",
-  );
+  expect(redirX64.headers.get("location")).toBe("http://localhost:3000/api/desktop/download/0.9.0/TALOS_0.9.0_x64.dmg");
 
   // Tauri bridge updater serves per-arch .app.tar.gz too.
   const updArm = (await (
     await server().app.request("/api/desktop/update?target=darwin&arch=aarch64&bundle=app&current=0.8.19")
   ).json()) as { url: string };
-  expect(updArm.url).toBe("http://localhost:3000/api/desktop/download/0.9.0/DougBot_0.9.0_arm64.app.tar.gz");
+  expect(updArm.url).toBe("http://localhost:3000/api/desktop/download/0.9.0/TALOS_0.9.0_arm64.app.tar.gz");
   const updX64 = (await (
     await server().app.request("/api/desktop/update?target=darwin&arch=x86_64&bundle=app&current=0.8.19")
   ).json()) as { url: string };
-  expect(updX64.url).toBe("http://localhost:3000/api/desktop/download/0.9.0/DougBot_0.9.0_x64.app.tar.gz");
+  expect(updX64.url).toBe("http://localhost:3000/api/desktop/download/0.9.0/TALOS_0.9.0_x64.app.tar.gz");
 
   // Electron updater endpoint streams both arch zips and latest-mac.yml.
   expect((await server().app.request("/api/desktop/electron-update/latest-mac.yml")).status).toBe(200);
-  expect((await server().app.request("/api/desktop/electron-update/DougBot_0.9.0_arm64.zip")).status).toBe(200);
-  expect((await server().app.request("/api/desktop/electron-update/DougBot_0.9.0_x64.zip")).status).toBe(200);
+  expect((await server().app.request("/api/desktop/electron-update/TALOS_0.9.0_arm64.zip")).status).toBe(200);
+  expect((await server().app.request("/api/desktop/electron-update/TALOS_0.9.0_x64.zip")).status).toBe(200);
 });

@@ -50,8 +50,8 @@ function stub(bin: string, name: string, body: string) {
 //   migrate-sinal     the migration drops the restart hold (the 30 minutes ran out); migrate-sinal-ignora: and the server
 //                     then ignores the signal, so `ready` never comes back
 //   removidos         the containers `docker rm -f` was asked to remove
-//   slow-dump         the next pg_dump takes a while, once; slow-migrate: the same for the migration
-//   dump-count        what each pg_dump found in the client's backups folder (the .dump files), one number per line
+//   slow-dump         the next SQLite backup takes a while, once; slow-migrate: the same for the migration
+//   dump-count        what each SQLite backup found in the client's backups folder (the .dump files), one number per line
 //   stdin-calls       what every compose call had as stdin
 //   df-livre-kb       the free KB that `df` says
 //   awk-falha         the awk that rewrites the registry fails
@@ -87,11 +87,12 @@ case "$*" in
   path=/api/health
   [[ $* == *"/api/openapi.json"* ]] && path=/api/openapi.json
   apistub "$here" "$path" ;;
-"compose exec -T postgres pg_dump -Fc -U agentes agentes")
-  if grep -qx "$here" "$state/dump-fails" 2>/dev/null; then echo "pg_dump: erro" >&2; exit 1; fi
+"compose run --rm --no-deps -T --entrypoint bun agentes -e "*)
+  if grep -qx "$here" "$state/dump-fails" 2>/dev/null; then echo "sqlite: erro" >&2; exit 1; fi
   ls "$DOUG_CLIENTES_DIR/backups/\${here%%-*}" 2>/dev/null | grep -c '[.]dump$' >>"$state/dump-count" || true
   if [[ -e $state/slow-dump ]]; then rm -f "$state/slow-dump"; touch "$state/dump-started"; sleep 1.5; fi
-  echo "PGDMP de $here" ;;
+  mkdir -p "$dir/dados/app"
+  printf 'SQLITE de %s\n' "$here" >"$dir/dados/app/.backup-talos.db" ;;
 "compose up -d")
   n=$(( $(cat "$state/up-count-$here" 2>/dev/null || echo 0) + 1 )); echo "$n" >"$state/up-count-$here"
   if [[ -e $state/up-falha-$n ]]; then echo "Error response from daemon: port is already allocated" >&2; exit 1; fi
@@ -206,7 +207,7 @@ interface Opcoes {
 
 /** The default .env of a client, on the image given. */
 const envDe = (c: Cliente, imagem: string, semPorta = false) =>
-  `POSTGRES_PASSWORD=segredo-${c.codigo}\nDOUG_IMAGE=${imagem}\nOUTRA=1\n${semPorta ? "" : `DOUG_HOST_PORT=${c.porta}\n`}`;
+  `SERVICES_SECRET=segredo-${c.codigo}\nDOUG_IMAGE=${imagem}\nOUTRA=1\n${semPorta ? "" : `DOUG_HOST_PORT=${c.porta}\n`}`;
 
 /** A root of clients, all on OLD and healthy, and the fakes on the PATH. */
 function ambiente(clientes: Cliente[] = trio, opcoes: Opcoes = {}) {
@@ -287,7 +288,7 @@ const todas = (chamadas: string[], c: Cliente) =>
     (l) => l.startsWith(`docker[${c.codigo}-${c.slug}] `) || l.startsWith(`curl[${c.codigo}-${c.slug}] `),
   );
 const tocou = (a: Ambiente, c: Cliente) =>
-  deste(a.chamadas(), c).some((l) => /kill|up -d|pg_dump|restart|migrate/.test(l));
+  deste(a.chamadas(), c).some((l) => /kill|up -d|vacuum into|restart|migrate/.test(l));
 const sobras = (a: Ambiente, c: Cliente) =>
   readdirSync(a.pasta(c)).filter((n) => n.startsWith(".env.") || n.endsWith(".parcial"));
 
@@ -312,7 +313,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       // notice, then the stopping point, then the dump, then the swap
       const c1x = todas(a.chamadas(), c);
       const kill = c1x.findIndex((l) => l.includes("kill -s SIGUSR2"));
-      const dump = c1x.findIndex((l) => l.includes("pg_dump"));
+      const dump = c1x.findIndex((l) => l.includes("vacuum into"));
       const up = c1x.findIndex((l) => l.endsWith("compose up -d"));
       expect(kill).toBeGreaterThanOrEqual(0);
       expect(kill).toBeLessThan(dump);
@@ -370,7 +371,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
     const { code } = a.rodar([NEW], { DOUG_PARADA_TIMEOUT_S: "30" });
     expect(code).toBe(0);
     const t = todas(a.chamadas(), c1);
-    const dump = t.findIndex((l) => l.includes("pg_dump"));
+    const dump = t.findIndex((l) => l.includes("vacuum into"));
     const antes = t.slice(0, dump).filter((l) => l.endsWith("health"));
     expect(antes).toHaveLength(4); // three waiting, then ready
     expect(t.findIndex((l) => l.includes("kill"))).toBeLessThan(t.findIndex((l) => l.endsWith("health")));
@@ -386,7 +387,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
     expect(out).not.toContain("não responde");
     expect(out).toContain("ponto de parada: nada roda mais ali");
     const t = todas(a.chamadas(), c1);
-    expect(t.findIndex((l) => l.includes("pg_dump"))).toBeGreaterThan(t.findIndex((l) => l.endsWith("health")));
+    expect(t.findIndex((l) => l.includes("vacuum into"))).toBeGreaterThan(t.findIndex((l) => l.endsWith("health")));
   });
 
   test("três falhas seguidas: o servidor não responde, nada a esperar", () => {
@@ -531,7 +532,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       a
         .chamadas()
         .slice(feitas)
-        .some((l) => /kill|up -d|pg_dump/.test(l)),
+        .some((l) => /kill|up -d|vacuum into/.test(l)),
     ).toBe(false);
     // another image is not marked
     a.marca("images", `agentes-zim:doug-ddd444\n${NEW}\n${OLD}\n`);
@@ -586,7 +587,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
     }
     expect(existsSync(join(a.raiz, "logs"))).toBe(false);
     expect(existsSync(join(a.raiz, ".atualizar.lock"))).toBe(false);
-    expect(a.chamadas().filter((l) => /pg_dump|kill|up -d|restart/.test(l))).toEqual([]);
+    expect(a.chamadas().filter((l) => /vacuum into|kill|up -d|restart/.test(l))).toEqual([]);
   });
 
   test("--so e --exceto escolhem os clientes", () => {
@@ -615,7 +616,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       const { code, out } = a.rodar([...args, NEW]);
       expect(code).toBe(2);
       expect(out).toContain("pedem ao menos um código");
-      expect(a.chamadas().filter((l) => /pg_dump|kill|up -d/.test(l))).toEqual([]);
+      expect(a.chamadas().filter((l) => /vacuum into|kill|up -d/.test(l))).toEqual([]);
       expect(a.env(c1)).toContain(`DOUG_IMAGE=${OLD}`);
     }
   });
@@ -717,7 +718,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
     expect(a.env(c1)).toContain(`DOUG_IMAGE=${OLD}`);
     expect(existsSync(`${env}.antes-atualizar`)).toBe(false);
     expect(readFileSync(join(a.state, `running-${c1.codigo}-${c1.slug}`), "utf8").trim()).toBe(OLD);
-    expect(deste(a.chamadas(), c1).some((l) => l.includes("pg_dump"))).toBe(false);
+    expect(deste(a.chamadas(), c1).some((l) => l.includes("vacuum into"))).toBe(false);
   });
 
   test("guarda órfão de uma troca que já deu certo (morreu depois do health): só o guarda sai e o registro é gravado; nada volta atrás", () => {
@@ -806,7 +807,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
     expect(out).toContain("código inválido");
     expect(out).toContain("slug inválido");
     expect(out).toContain("porta inválida");
-    expect(a.chamadas().filter((l) => /^docker\[(?!001)/.test(l) && /kill|up -d|pg_dump/.test(l))).toEqual([]);
+    expect(a.chamadas().filter((l) => /^docker\[(?!001)/.test(l) && /kill|up -d|vacuum into/.test(l))).toEqual([]);
   });
 
   test("pasta do cliente que é um link simbólico, ou que sai da raiz: falha", () => {
@@ -1075,14 +1076,14 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       expect(tres.rodar([NEW], { DOUG_FOLGA_GB: "3" }).code).toBe(0);
     });
 
-    test("o tamanho de dados/postgres entra na conta", () => {
+    test("o tamanho de dados/app entra na conta", () => {
       const a = ambiente([c1]);
-      mkdirSync(join(a.pasta(c1), "dados", "postgres"), { recursive: true });
-      writeFileSync(join(a.pasta(c1), "dados", "postgres", "base.bin"), Buffer.alloc(3 * 1024 * 1024));
-      a.marca("df-livre-kb", "2000"); // ~2 MB livres para um banco de 3 MB, sem folga
+      mkdirSync(join(a.pasta(c1), "dados", "app"), { recursive: true });
+      writeFileSync(join(a.pasta(c1), "dados", "app", "base.bin"), Buffer.alloc(3 * 1024 * 1024));
+      a.marca("df-livre-kb", "2000"); // ~2 MB livres para um dados/app de 3 MB, sem folga
       const { code, out } = a.rodar([NEW]);
       expect(code).toBe(1);
-      expect(out).toContain("dados/postgres tem 3 MB");
+      expect(out).toContain("dados/app tem 3 MB");
       expect(tocou(a, c1)).toBe(false);
       // with room for it, the same client goes on
       a.marca("df-livre-kb", "100000");
@@ -1166,7 +1167,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       for (const c of [c1, c3]) {
         const t = todas(a.chamadas(), c);
         const kill = t.findIndex((l) => l.includes("kill -s SIGUSR2"));
-        const dump = t.findIndex((l) => l.includes("pg_dump"));
+        const dump = t.findIndex((l) => l.includes("vacuum into"));
         const up = t.findIndex((l) => l.endsWith("compose up -d"));
         expect(kill).toBeGreaterThanOrEqual(0);
         expect(kill).toBeLessThan(dump);
@@ -1203,7 +1204,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
         t
           .slice(
             0,
-            t.findIndex((l) => l.includes("pg_dump")),
+            t.findIndex((l) => l.includes("vacuum into")),
           )
           .filter((l) => l.endsWith("health")),
       ).toHaveLength(3);
@@ -1282,7 +1283,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       const t = todas(a.chamadas(), c1);
       const idx = (re: RegExp) => t.flatMap((l, i) => (re.test(l) ? [i] : []));
       const kills = idx(/kill -s SIGUSR2/);
-      const dumps = idx(/pg_dump/);
+      const dumps = idx(/vacuum into/);
       const up = t.findIndex((l) => l.endsWith("compose up -d"));
       expect(kills).toHaveLength(2);
       expect(dumps).toHaveLength(2);
@@ -1295,7 +1296,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       expect(t.slice(kills[1] as number, dumps[1] as number).some((l) => l.endsWith("health"))).toBe(true);
       // the server took both: the second came after the first notice had let go
       expect(sinais(a)).toEqual(["aceito", "aceito"]);
-      // never two dumps on the disk: the second pg_dump started with none (its .parcial is not a .dump)
+      // never two dumps on the disk: the second vacuum into started with none (its .parcial is not a .dump)
       expect(dumpsVistos(a)).toEqual([0, 0]);
       expect(a.backups(c1)).toHaveLength(1);
       expect(a.env(c1)).toContain(`DOUG_IMAGE=${NEW}`);
@@ -1308,7 +1309,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       expect(code).toBe(0);
       expect(out).not.toContain("mando o sinal de novo");
       expect(deste(a.chamadas(), c1).filter((l) => l.includes("kill -s SIGUSR2"))).toHaveLength(1);
-      expect(deste(a.chamadas(), c1).filter((l) => l.includes("pg_dump"))).toHaveLength(1);
+      expect(deste(a.chamadas(), c1).filter((l) => l.includes("vacuum into"))).toHaveLength(1);
       expect(sinais(a)).toEqual(["aceito"]);
     });
 
@@ -1320,7 +1321,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       expect(code).toBe(0);
       expect(out).toContain("refazendo o backup");
       expect(sinais(a)).toEqual(["aceito", "ignorado"]);
-      expect(deste(a.chamadas(), c1).filter((l) => l.includes("pg_dump"))).toHaveLength(2);
+      expect(deste(a.chamadas(), c1).filter((l) => l.includes("vacuum into"))).toHaveLength(2);
       expect(dumpsVistos(a)).toEqual([0, 0]);
       expect(a.backups(c1)).toHaveLength(1);
     });
@@ -1332,7 +1333,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       expect(code).toBe(0);
       expect(out).toContain("o ponto de parada não veio");
       expect(sinais(a)).toEqual(["aceito"]);
-      expect(deste(a.chamadas(), c1).filter((l) => l.includes("pg_dump"))).toHaveLength(1);
+      expect(deste(a.chamadas(), c1).filter((l) => l.includes("vacuum into"))).toHaveLength(1);
     });
 
     test("o segundo sinal não chega ao servidor (parado depois do backup): troca com o backup que há", () => {
@@ -1345,7 +1346,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       expect(code).toBe(0);
       expect(out).toContain("o servidor não recebeu o aviso de novo");
       expect(a.backups(c1)).toHaveLength(1);
-      expect(deste(a.chamadas(), c1).filter((l) => l.includes("pg_dump"))).toHaveLength(1);
+      expect(deste(a.chamadas(), c1).filter((l) => l.includes("vacuum into"))).toHaveLength(1);
     });
   });
 
@@ -1392,7 +1393,7 @@ describe("deploy/swas/doug-atualizar-clientes", () => {
       // work is running there: it is not restarted; the notice lets go by itself
       expect(out).toContain("se solta sozinho em 30 minutos");
       const d = deste(a.chamadas(), c1);
-      expect(d.some((l) => l.includes("restart") || l.includes("up -d") || l.includes("pg_dump"))).toBe(false);
+      expect(d.some((l) => l.includes("restart") || l.includes("up -d") || l.includes("vacuum into"))).toBe(false);
       expect(a.backups(c1)).toEqual([]);
     });
 
@@ -1565,7 +1566,7 @@ exec /usr/bin/awk "$@"
       // --forcar goes over it: the marked client is tried again
       const forcada = a.rodar(["--forcar", "--so", "001", NEW]);
       expect(forcada.out).not.toContain("DISJUNTOR");
-      expect(deste(a.chamadas().slice(feitas), c1).some((l) => l.includes("pg_dump"))).toBe(true);
+      expect(deste(a.chamadas().slice(feitas), c1).some((l) => l.includes("vacuum into"))).toBe(true);
     });
 
     test("uma marca de antes e uma volta nesta rodada fazem o limite: os outros ficam sem iniciar", () => {
@@ -1582,7 +1583,7 @@ exec /usr/bin/awk "$@"
       expect(out).toContain("Sem iniciar (2): 003-oficina-lua 004-livraria-mar");
       expect(tocou(a, c3)).toBe(false);
       expect(tocou(a, c4)).toBe(false);
-      expect(deste(a.chamadas().slice(feitas), c1).some((l) => l.includes("pg_dump"))).toBe(false);
+      expect(deste(a.chamadas().slice(feitas), c1).some((l) => l.includes("vacuum into"))).toBe(false);
     });
 
     test("marcas de uma imagem não contam para outra, nem as de um cliente que saiu do registro", () => {
@@ -1640,7 +1641,7 @@ exec /usr/bin/awk "$@"
       expect(out).toContain("o /api/health não disse ok em 1s");
     });
 
-    test("a saída do kill, do restart e do pg_dump também vai para o log", () => {
+    test("a saída do kill, do restart e do vacuum into também vai para o log", () => {
       const a = ambiente([c1]);
       a.marca("dump-fails", `${c1.codigo}-${c1.slug}\n`);
       const { code, out } = a.rodar([NEW]);
@@ -1649,7 +1650,7 @@ exec /usr/bin/awk "$@"
       expect(out).not.toContain("stub-restart");
       const log = logDe(a, c1);
       expect(log).toContain("stub-kill: SIGUSR2 entregue");
-      expect(log).toContain("pg_dump: erro");
+      expect(log).toContain("sqlite: erro");
       expect(log).toContain("stub-restart: reiniciado");
     });
 
@@ -1678,7 +1679,7 @@ exec /usr/bin/awk "$@"
 
   // ─── prazo nos comandos ──────────────────────────────────────────────────────────────────────────────────────────
 
-  describe("prazo no migrate, no pg_dump e no up -d", () => {
+  describe("prazo no migrate, no vacuum into e no up -d", () => {
     test("um up -d que estoura o prazo é falha: a volta age e o motivo diz o prazo", () => {
       const a = ambiente([c1]);
       a.marca("slow-up-1", "1"); // the swap hangs; the way back is quick
@@ -1700,12 +1701,12 @@ exec /usr/bin/awk "$@"
       expect(deste(a.chamadas(), c1).filter((l) => l === "compose up -d")).toHaveLength(1); // the way back only
     });
 
-    test("um pg_dump que estoura o prazo: o cliente não é tocado, nada fica pela metade e o servidor sai do aviso", () => {
+    test("um vacuum into que estoura o prazo: o cliente não é tocado, nada fica pela metade e o servidor sai do aviso", () => {
       const a = ambiente([c1]);
       a.marca("slow-dump", "1");
       const { code, out } = a.rodar([NEW], { DOUG_BACKUP_TIMEOUT_S: "1" });
       expect(code).toBe(1);
-      expect(out).toContain("o pg_dump estourou o prazo de 1s (DOUG_BACKUP_TIMEOUT_S)");
+      expect(out).toContain("a cópia SQLite estourou o prazo de 1s (DOUG_BACKUP_TIMEOUT_S)");
       expect(a.env(c1)).toBe(envDe(c1, OLD));
       expect(a.backups(c1)).toEqual([]);
       const d = deste(a.chamadas(), c1);
@@ -1900,7 +1901,7 @@ exec /usr/bin/awk "$@"
       expect(out).toContain("Atualizados (1)");
       const d = deste(a.chamadas(), c1);
       expect(kills(a, c1)).toHaveLength(2);
-      expect(d.filter((l) => l.includes("pg_dump"))).toHaveLength(1);
+      expect(d.filter((l) => l.includes("vacuum into"))).toHaveLength(1);
       // the second signal comes after the migration and before the up -d of the swap
       const ultimoKill = d.lastIndexOf("compose kill -s SIGUSR2 agentes");
       expect(ultimoKill).toBeGreaterThan(d.findIndex((l) => l.includes("migrate")));
@@ -1917,7 +1918,7 @@ exec /usr/bin/awk "$@"
       expect(out).not.toContain("volta 3");
       expect(out).toContain("depois de 2 voltas");
       expect(kills(a, c1)).toHaveLength(3); // the first one + two
-      expect(deste(a.chamadas(), c1).filter((l) => l.includes("pg_dump"))).toHaveLength(1);
+      expect(deste(a.chamadas(), c1).filter((l) => l.includes("vacuum into"))).toHaveLength(1);
       expect(a.env(c1)).toBe(envDe(c1, NEW));
     });
 
@@ -1925,7 +1926,7 @@ exec /usr/bin/awk "$@"
       const a = ambiente([c1]);
       a.marca("slow-migrate", "1");
       a.rodar([NEW], { DOUG_MIGRATE_TIMEOUT_S: "1" });
-      const run = deste(a.chamadas(), c1).find((l) => l.startsWith("compose run "));
+      const run = deste(a.chamadas(), c1).find((l) => l.startsWith("compose run ") && l.endsWith(" migrate"));
       const nome = /--name (\S+)/.exec(run ?? "")?.[1];
       expect(nome).toMatch(/^doug-001-migrate-\d+$/);
       expect(readFileSync(join(a.state, "removidos"), "utf8").trim()).toBe(nome as string);

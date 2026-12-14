@@ -224,6 +224,8 @@ describe("multi-display Dynamic Island placement", () => {
       expect(info).toEqual({ width: 192, height: 32, mode: "island" });
     } finally {
       notch.resetNotch();
+      provideApi(null);
+      configurePaths(null);
     }
   });
 });

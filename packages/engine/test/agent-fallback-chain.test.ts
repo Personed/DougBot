@@ -603,7 +603,7 @@ describe("per-agent multi-LLM fallback chain", () => {
       sleep: async () => {},
     };
     const wa = await createWhatsAppAccount(deps, f.owner.id, f.org.id, { label: "Support" });
-    const secret = gateway.last("connect")?.webhookUrl.split("/").at(-1) as string;
+    const secret = gateway.last("connect")?.token as string;
     await handleWhatsAppEvent(deps, secret, {
       event: "Connected",
       data: { status: "open", jid: "5511999991111@s.whatsapp.net", pushName: "Bot" },

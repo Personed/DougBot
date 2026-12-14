@@ -1862,7 +1862,7 @@ html:not([data-pointer])
   padding: 4px 8px;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -2459,21 +2459,17 @@ html:not([data-pointer]) .lab-sessions__close:focus-visible {
   /* The name gives way by wrapping inside its pill, which keeps its place after the way back: never cut or dropped. */
   html[data-shape="lab"] .lab-head .dm-who {
     flex: 0 1 auto;
-    min-width: 0;
   }
   html[data-shape="lab"] .lab-head__pill {
-    min-width: 0;
     height: auto;
     min-height: 40px;
     padding-block: 2px;
     padding-inline-end: 12px;
   }
   html[data-shape="lab"] .lab-head__name {
-    min-width: 0;
     font-size: 16px;
     line-height: 18px;
     white-space: normal;
-    overflow-wrap: anywhere;
   }
   html[data-shape="lab"] .ac-composer__row {
     padding: 6px 8px;

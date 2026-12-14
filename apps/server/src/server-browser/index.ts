@@ -1,4 +1,3 @@
-import { existsSync } from "node:fs";
 import type { Config } from "@talos/config";
 import type { ServerBrowser } from "@talos/engine/web-task";
 import { findChromeExecutable } from "../chrome-path";

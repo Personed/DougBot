@@ -125,9 +125,7 @@ function SharedNumberBar({ orgId, account, manage }: { orgId: string; account: W
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ color: "var(--ac-text-muted)" }}>
-          {w.shared.barTitle(account.sharedFromOrgName)}
-        </span>
+        <span style={{ color: "var(--ac-text-muted)" }}>{w.shared.barTitle(account.sharedFromOrgName)}</span>
         {manage && (
           <Button
             variant="ghost"
@@ -162,9 +160,7 @@ function SharedNumberBar({ orgId, account, manage }: { orgId: string; account: W
         >
           {code ? w.shared.code(code) : w.shared.link}
         </Button>
-        <span style={{ color: "var(--ac-text-muted)" }}>
-          {w.shared.useWs}
-        </span>
+        <span style={{ color: "var(--ac-text-muted)" }}>{w.shared.useWs}</span>
       </div>
     </div>
   );

@@ -8,11 +8,12 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";
-import { EventPill, EventPillAction, PixelStop } from "@/ui";
+import { Button, EventPill, EventPillAction, PixelStop, useToast } from "@/ui";
 import { openAgentAi } from "../ai/AgentAiScreen";
 import { openChangeAi } from "../ai/ChangeAiSheet";
 import { openKeyForAll } from "../ai/KeyForAllScreen";
-import { useColors, useDirectory, useMeId, useWhen } from "../shared/hooks";
+import { useColors, useDirectory, useMeId, useOrgId, useWhen } from "../shared/hooks";
+import { ReasonField } from "../task-manager/parts";
 import { useQuietInset } from "./look";
 import { useStoppedRun } from "./stopped-runs";
 
@@ -51,19 +52,69 @@ export function StopPill({
   const dir = useDirectory();
   const when = useWhen();
   const meId = useMeId();
+  const orgId = useOrgId();
+  const toast = useToast();
+  const say = useStopReason(orgId);
+  const [writing, setWriting] = useState(false);
+  const [why, setWhy] = useState("");
+  // Sent from here: shown at once, before the notice itself comes back with it.
+  const [sent, setSent] = useState<string | null>(null);
   const by = notice?.byUserId || byUserId || null;
   const stopper = stopperOf({ byUserId: by, byAgentId: notice?.byAgentId || byAgentId }, meId);
-  const reason = notice?.reason;
+  const reason = notice?.reason ?? sent;
   const sentence =
     stopLine(t, agent, stopper, {
       agent: (id) => notice?.byAgentName || dir.nameOf({ type: "agent", id }),
       person: (id) => notice?.byName || dir.nameOf({ type: "person", id }),
     }) ?? fallback;
+  // The person it was stopped for says why, also when the right hand did it at their word.
+  const sayWhy = Boolean(notice) && Boolean(meId) && by === meId && !reason && !writing;
+  const send = () => {
+    const text = why.trim();
+    if (!text || !notice) return;
+    say.mutate(
+      { runId: notice.runId, reason: text },
+      {
+        onSuccess: () => {
+          setSent(text);
+          setWriting(false);
+        },
+        onError: () => toast({ title: t("mobile.app.failed"), icon: "x" }),
+      },
+    );
+  };
   return (
     <EventPill
       mark={<PixelStop size={12} color={c.faint} moving={false} />}
       time={at ? when.time(at) : undefined}
-      actions={cont ? [cont] : undefined}
+      actions={[
+        cont,
+        sayWhy ? (
+          <EventPillAction key="why" label={t("taskManager.stopped.sayWhy")} onPress={() => setWriting(true)} />
+        ) : null,
+      ]}
+      below={
+        notice && writing && !reason ? (
+          <View style={styles.form}>
+            <View style={styles.grow}>
+              <ReasonField
+                value={why}
+                onChange={setWhy}
+                placeholder={t("taskManager.stopped.whyPlaceholder")}
+                autoFocus
+              />
+            </View>
+            <Button
+              variant="secondary"
+              size="sm"
+              label={t("taskManager.stopped.send")}
+              loading={say.isPending}
+              disabled={!why.trim()}
+              onPress={send}
+            />
+          </View>
+        ) : null
+      }
     >
       {sentence}
       {reason ? ` · ${t("taskManager.stopped.reason", { reason })}` : null}
@@ -150,4 +201,6 @@ export function ModelStandInLine({ message, text }: { message: Message; text: st
 const styles = StyleSheet.create({
   // Aligned with the messages' words, as the other automatic events (`EventLine`). The list sets its top.
   line: { paddingRight: 16 },
+  form: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
+  grow: { flex: 1 },
 });

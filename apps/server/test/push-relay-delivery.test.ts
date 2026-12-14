@@ -7,7 +7,7 @@ import { notify, relayCredentials, sha256 } from "@talos/engine";
 import { checkAndroidPushRelay } from "../scripts/check-push-relay";
 import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
-const site = "https://dougbot.app";
+const site = "https://talos.app";
 const base = `${site}/api/push-relay/v1`;
 const token = `android:APA91b${"x".repeat(140)}`;
 const account = {

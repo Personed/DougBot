@@ -111,7 +111,7 @@ describe("GIFs through the relay", () => {
     let refused = 0;
     for (let i = 0; i < WALLET_RELAY_GIFS_SEARCH_LIMIT.limit + 2; i++) {
       const res = await relay.app.request("/gifs/trending?limit=1", {
-        headers: { authorization: `Bearer ${key}`, "x-dougbot-org": ORG },
+        headers: { authorization: `Bearer ${key}`, "x-talos-org": ORG },
       });
       await res.body?.cancel();
       if (res.status === 429) refused++;
@@ -490,7 +490,7 @@ describe("the house phone line through the relay", () => {
     });
     const { id, secret } = (await other.json()) as { id: string; secret: string };
     const read = await p.relay.app.request(`/phone/calls/${relayCall?.id}/events`, {
-      headers: { authorization: `Bearer ${id}.${secret}`, "x-dougbot-org": fx.org.id },
+      headers: { authorization: `Bearer ${id}.${secret}`, "x-talos-org": fx.org.id },
     });
     expect(read.status).toBe(404);
   }, 30_000);

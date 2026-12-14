@@ -492,6 +492,10 @@ jobs:
       # The names docker-compose.yml reads, so compose runs the images built here, not the published ones.
       TALOS_IMAGE: talos:ci
       TALOS_BACKUP_IMAGE: talos-backup:ci
+      # The fork does not publish talosapp's sidecars; the boot test uses the public upstream images for them.
+      WHATSAPP_GATEWAY_IMAGE: ghcr.io/dougbotapp/whatsapp:latest
+      TALOS_MEETING_EGRESS_IMAGE: ghcr.io/dougbotapp/meeting-egress:latest
+      TALOS_MEETING_BOT_IMAGE: ghcr.io/dougbotapp/meeting-bot:latest
       URL: http://localhost:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

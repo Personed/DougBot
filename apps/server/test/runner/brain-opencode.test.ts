@@ -250,6 +250,7 @@ test("updates: text streamed, a paragraph after a tool, OpenCode's own calls exe
       executed: { content: "a.txt <redacted>" },
     },
     { type: "tool_call", id: "c2", name: "read", input: {}, executed: { content: "no such file", isError: true } },
+    { type: "reasoning_delta", text: "thinking" },
     { type: "text_delta", text: "\n\nAll good." },
   ]);
   expect(reader.streamed).toBe("Let me check.\n\nAll good.");

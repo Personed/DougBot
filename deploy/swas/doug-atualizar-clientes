@@ -17,18 +17,18 @@
 #      sem link simbólico, DOUG_HOST_PORT do .env igual à porta do registro) e as duas imagens (a atual e a nova
 #      têm de existir aqui); um cliente parado de propósito (nada rodando) fica de fora, sem erro;
 #   2. confere a cota de disco (aviso; com DOUG_QUOTA_ESTRITA=1 passar dela impede a atualização) e se o disco
-#      comporta o dump: o tamanho de dados/postgres mais DOUG_FOLGA_GB livres, senão recusa o cliente sem tocá-lo;
+#      comporta a cópia do SQLite: o tamanho de dados/app mais DOUG_FOLGA_GB livres, senão recusa o cliente sem tocá-lo;
 #   3. prepara o .env novo ao lado e guarda o atual em .env.antes-atualizar;
 #   4. pede o ponto de parada (ADR doug-0005): SIGUSR2 ao servidor, só se ele conhece o aviso, e espera
 #      `restart: ready` no /api/health, até DOUG_PARADA_TIMEOUT_S; passado o limite troca assim mesmo;
-#   5. faz o backup do Postgres (`pg_dump -Fc`) em <raiz>/backups/<codigo>/, já com nada rodando. O servidor solta o
+#   5. faz a cópia consistente do SQLite (`VACUUM INTO`) em <raiz>/backups/<codigo>/, já com nada rodando. O servidor solta o
 #      aviso sozinho em 30 min e um segundo SIGUSR2 não faz nada enquanto o aviso vale, então o script não mede tempo:
 #      depois do backup lê o health e, se `restart` não for `ready`, manda o sinal de novo (o aviso já tinha caído, e
 #      o sinal agora pega), espera o `ready`, apaga o primeiro backup e o refaz: o disco nunca guarda dois dumps;
 #   6. troca o .env (um mv), roda as migrações (`migrate`, que é idempotente) e `docker compose up -d`;
 #   7. espera o /api/health dizer `ok` e confere que o servidor roda a imagem nova, até DOUG_SAUDE_TIMEOUT_S;
 #   8. se não, volta para a imagem anterior (restaura o .env, `up -d`, espera o health de novo).
-# A saída do migrate, do up -d, do kill e do restart vai para o log do cliente; migrate, pg_dump e up -d têm prazo
+# A saída do migrate, do up -d, do kill e do restart vai para o log do cliente; migrate, a cópia SQLite e up -d têm prazo
 # (DOUG_MIGRATE_TIMEOUT_S, DOUG_BACKUP_TIMEOUT_S, DOUG_UP_TIMEOUT_S): estourar é falha, e a volta age.
 # O health é lido pela porta do cliente no loopback (a de DOUG_HOST_PORT). O instalador SEMPRE publica
 # 127.0.0.1:<porta>:3000 e exige uma porta numérica no registro e no .env: o caminho sem porta (um `docker compose
@@ -51,18 +51,16 @@
 #   DOUG_PRINCIPAL_CONTAINER container da instância principal (padrão agentes-chat-agentes-1)
 #   DOUG_PRINCIPAL_UNIT      unidade que atualiza a instância principal (padrão doug-atualizar.service)
 #   DOUG_SERVER_SERVICE      serviço do servidor no compose do cliente (padrão agentes)
-#   DOUG_DB_SERVICE          serviço do Postgres no compose do cliente (padrão postgres)
-#   DOUG_DB_USER, DOUG_DB_NAME  usuário e banco do Postgres (padrão agentes e agentes)
 #   DOUG_PARADA_TIMEOUT_S    espera pelo ponto de parada (padrão 900, os 15 minutos da instância principal)
 #   DOUG_SAUDE_TIMEOUT_S     espera pelo health depois da troca e depois da volta (padrão 300)
 #   DOUG_MIGRATE_TIMEOUT_S   prazo do `migrate` (padrão 900; 0 sem prazo)
-#   DOUG_BACKUP_TIMEOUT_S    prazo do `pg_dump` (padrão 3600; 0 sem prazo)
+#   DOUG_BACKUP_TIMEOUT_S    prazo da cópia SQLite (padrão 3600; 0 sem prazo)
 #   DOUG_UP_TIMEOUT_S        prazo de cada `docker compose up -d` (padrão 600; 0 sem prazo)
 #   DOUG_POLL_S              intervalo entre duas conferências (padrão 5)
 #   DOUG_FALHAS_SEGUIDAS     leituras seguidas sem resposta até dar o servidor por parado (padrão 3)
 #   DOUG_BACKUPS_GUARDADOS   quantos backups de atualizações boas (pre-*) ficam por cliente (padrão 3)
 #   DOUG_FALHOU_GUARDADOS    quantos backups de trocas que falharam (falhou-*) ficam por cliente (padrão 2)
-#   DOUG_FOLGA_GB            folga de disco, além do tamanho de dados/postgres, para fazer o dump (padrão 5)
+#   DOUG_FOLGA_GB            folga de disco, além do tamanho de dados/app, para a cópia SQLite (padrão 5)
 #   DOUG_DISJUNTOR           voltas ou falhas com a mesma imagem (as marcas de antes e as desta rodada) que param a
 #                            rodada (padrão 2; no mínimo 1: 0 sai com 2). Um cliente recuperado de uma execução
 #                            interrompida (o .env restaurado) não conta
@@ -80,9 +78,6 @@ REPO=${DOUG_IMAGE_REPO:-agentes-zim}
 PRINCIPAL=${DOUG_PRINCIPAL_CONTAINER:-agentes-chat-agentes-1}
 UNIDADE_PRINCIPAL=${DOUG_PRINCIPAL_UNIT:-doug-atualizar.service}
 SERVICO_SERVIDOR=${DOUG_SERVER_SERVICE:-agentes}
-SERVICO_BANCO=${DOUG_DB_SERVICE:-postgres}
-BANCO_USUARIO=${DOUG_DB_USER:-agentes}
-BANCO_NOME=${DOUG_DB_NAME:-agentes}
 PARADA_S=${DOUG_PARADA_TIMEOUT_S:-900}
 SAUDE_S=${DOUG_SAUDE_TIMEOUT_S:-300}
 MIGRATE_S=${DOUG_MIGRATE_TIMEOUT_S:-900}
@@ -530,7 +525,7 @@ conferir_cota() {
   diz "cota: ${gb} GB de ${COTA_GB} GB"
 }
 
-# O disco comporta o dump? O pg_dump -Fc nunca passa do tamanho de dados/postgres; pede-se esse tanto mais a folga
+# O disco comporta a cópia do SQLite? Ela não passa do tamanho de dados/app; pede-se esse tanto mais a folga
 # (DOUG_FOLGA_GB) livres onde ficam os backups. Sem espaço, o cliente é recusado antes de qualquer toque.
 conferir_disco() {
   local dir=$1 livre usado folga
@@ -540,19 +535,19 @@ conferir_disco() {
     return 1
   fi
   usado=0
-  if [[ -d $dir/dados/postgres ]]; then
-    usado=$(du -skP "$dir/dados/postgres" 2>/dev/null | cut -f1)
+  if [[ -d $dir/dados/app ]]; then
+    usado=$(du -skP "$dir/dados/app" 2>/dev/null | cut -f1)
     if [[ ! $usado =~ ^[0-9]+$ ]]; then
-      diz "FALHOU: não medi $dir/dados/postgres"
+      diz "FALHOU: não medi $dir/dados/app"
       return 1
     fi
   fi
   folga=$((FOLGA_GB * 1024 * 1024))
   if ((livre < usado + folga)); then
-    diz "FALHOU: sem espaço para o backup: $((livre / 1024)) MB livres em $RAIZ; dados/postgres tem $((usado / 1024)) MB e a folga é de ${FOLGA_GB} GB (DOUG_FOLGA_GB). Não toquei no cliente"
+    diz "FALHOU: sem espaço para o backup: $((livre / 1024)) MB livres em $RAIZ; dados/app tem $((usado / 1024)) MB e a folga é de ${FOLGA_GB} GB (DOUG_FOLGA_GB). Não toquei no cliente"
     return 1
   fi
-  diz "disco: $((livre / 1024)) MB livres, o dump pede até $((usado / 1024)) MB e ${FOLGA_GB} GB de folga"
+  diz "disco: $((livre / 1024)) MB livres, a cópia pede até $((usado / 1024)) MB e ${FOLGA_GB} GB de folga"
 }
 
 tag_de() { printf '%s' "${1//[!A-Za-z0-9._-]/_}"; }
@@ -570,10 +565,11 @@ dumps_do_cliente() { # <pasta> <tipo> <slug>
   done < <(find "$1" -maxdepth 1 -name "$2-$3-*.dump" -type f -printf '%T@ %p\n' | sort -rn | cut -d' ' -f2-)
 }
 
-# pg_dump -Fc do banco do cliente em <raiz>/backups/<codigo>/pre-<slug>-<imagem>-<data>.dump (nunca dentro de dados/, que o
-# cliente escreve). Não apaga nada: quem rotaciona é `rotacionar_backups`, depois de uma troca boa.
+# Cópia consistente do SQLite do cliente (`VACUUM INTO`, dentro da imagem) em
+# <raiz>/backups/<codigo>/pre-<slug>-<imagem>-<data>.dump (nunca dentro de dados/, que o cliente escreve). Não apaga
+# nada: quem rotaciona é `rotacionar_backups`, depois de uma troca boa.
 fazer_backup() {
-  local codigo=$1 nova=$2 slug=$3 pasta destino parcial
+  local codigo=$1 nova=$2 slug=$3 pasta destino parcial no_container
   pasta_segura "$BACKUPS" || return 1
   pasta=$BACKUPS/$codigo
   pasta_segura "$pasta" || return 1
@@ -584,20 +580,28 @@ fazer_backup() {
     return 1
   fi
   C_PARCIAL=$parcial
+  no_container=$RAIZ/$codigo-$slug/dados/app/.backup-talos.db
+  rm -f "$no_container"
   local rc
-  compose_prazo "$BACKUP_S" exec -T "$SERVICO_BANCO" pg_dump -Fc -U "$BANCO_USUARIO" "$BANCO_NOME" >"$parcial" 2>>"${LOG_ATUAL:-/dev/null}"
+  compose_prazo "$BACKUP_S" run --rm --no-deps -T --entrypoint bun "$SERVICO_SERVIDOR" -e \
+    'const {Database}=require("bun:sqlite"); const db=new Database("/data/talos.db"); db.exec("vacuum into \"/data/.backup-talos.db\""); db.close();' \
+    >>"${LOG_ATUAL:-/dev/null}" 2>&1
   rc=$?
-  if ((rc)) || [[ ! -s $parcial ]]; then
-    rm -f "$parcial"
+  if ((rc)) || [[ ! -s $no_container ]]; then
+    rm -f "$no_container" "$parcial"
     C_PARCIAL=
     if ((rc == 124 || rc == 137)); then
-      diz "backup FALHOU: o pg_dump estourou o prazo de ${BACKUP_S}s (DOUG_BACKUP_TIMEOUT_S): nada foi trocado"
+      diz "backup FALHOU: a cópia SQLite estourou o prazo de ${BACKUP_S}s (DOUG_BACKUP_TIMEOUT_S): nada foi trocado"
     else
-      diz "backup FALHOU: o pg_dump não deu um dump (código $rc; a saída está neste log): nada foi trocado"
+      diz "backup FALHOU: a cópia SQLite não deu um arquivo (código $rc; a saída está neste log): nada foi trocado"
     fi
     return 1
   fi
-  mv -f "$parcial" "$destino" || { rm -f "$parcial"; C_PARCIAL=; return 1; }
+  if ! { mv -f "$no_container" "$parcial" && chmod 600 "$parcial" && mv -f "$parcial" "$destino"; }; then
+    rm -f "$parcial" "$no_container"
+    C_PARCIAL=
+    return 1
+  fi
   C_PARCIAL=
   BACKUP_FEITO=$destino
   diz "backup: $destino ($(du -h "$destino" | cut -f1))"

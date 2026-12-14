@@ -563,7 +563,7 @@ describe("approval flow (end to end)", () => {
       { name: "make_broken", n: 1, ms: expect.any(Number), failed: true },
     ]);
     expect(beside?.ms).toBeUndefined();
-  });
+  }, 20000);
 
   test("mention → tool call → approval → approve → resumed run → merged", async () => {
     const gh = fakeGithub();

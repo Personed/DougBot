@@ -2953,7 +2953,11 @@
 
   window.geometry = {
     /** Puts a captured screen in the page and waits for the type its words use. */
-    async load(html) {
+    async load(html, htmlAttrs = {}) {
+      const wanted = { lang: "pt-BR", "data-theme": "light", "data-pointer": "", ...htmlAttrs };
+      for (const attr of [...document.documentElement.attributes])
+        if (!(attr.name in wanted)) document.documentElement.removeAttribute(attr.name);
+      for (const [name, value] of Object.entries(wanted)) document.documentElement.setAttribute(name, value);
       document.body.innerHTML = html;
       // The tests' DOM measures nothing, so a captured popover says it has no room (-24px) and its cap folds it to
       // nothing: it gets the window's, as Radix gives a card on a side with the room.

@@ -404,6 +404,11 @@ const CORE_TOOLS: ReadonlySet<string> = new Set([
   "search_wiki",
   "vault_list",
   "web_task",
+  // Talos's door to every screen of the app (ADR 0137 amendment of 2026-11-07), listed to it alone: what a person
+  // tells it in its DM to change is in hand from the first turn. Behind a search it depended on the tool-groups judge,
+  // which on a server without Jev (a small model, `TOOL_GROUPS_TIMEOUT_MS`) often answers too late, and a self-hosted
+  // Talos told to put an agent on a WhatsApp number said it had no such tool.
+  "workspace_action",
   // The person's own browser (docs/adr/doug-0079-person-browser.md): offered only while their TALOS panel is open
   // beside the page, so in hand from the first turn when it is.
   "person_browser_task",

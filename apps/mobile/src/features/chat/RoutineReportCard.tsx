@@ -1,4 +1,4 @@
-import { type Routine, useRoutineById, useRoutines } from "@talos/client";
+import { type Routine, useRoutineById } from "@talos/client";
 import { ROUTINE_REPORT_SECTIONS, type RoutineMetric, type RoutineReportParts } from "@talos/client/lib/routines";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

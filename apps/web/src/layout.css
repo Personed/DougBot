@@ -16078,6 +16078,25 @@ html:not([data-pointer]) .voice-tile:has(.voice-tile__radio:focus-visible) {
   background: none;
   box-shadow: none;
 }
+/* Bare, the icon of a row with a line under its name is a glyph beside the first line rather than a tile beside the
+   whole media row: its middle is the first line's capitals' middle even when the name wraps. */
+.rh-flat .settings-row--lead:has(> .settings-row__text > :nth-child(2)) {
+  align-items: start;
+}
+.rh-flat .settings-row--lead:has(> .settings-row__text > :nth-child(2)) > .settings-row__text > :first-child {
+  align-self: start;
+  margin-block-start: 0;
+}
+.rh-flat
+  .settings-row--lead:has(> .settings-row__text > :nth-child(2))
+  > .settings-row__icon:not(:has(> .ac-avatar, > .ac-brand, > .ac-rolemark)) {
+  align-self: start;
+  margin-block-start: -3px;
+}
+.rh-flat .settings-row--lead.settings-row--open:has(> .settings-row__text > :nth-child(2)) > .settings-row__chevron {
+  align-self: start;
+  margin-block-start: 3px;
+}
 /* What a switch holds while it is on (the approvals' kinds, budget and guidance): under it, indented to its words. */
 .rh-flat__sub {
   display: flex;

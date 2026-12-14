@@ -68,6 +68,13 @@ const VOID = /^(area|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 /** Every parent and child pair of tags with their classes: what CSS selectors and flex and grid rows act on. */
 export function edgesOf(html: string) {
   const edges = new Set<string>();
+  try {
+    const meta = html.match(/^<!--([\s\S]*?)-->/)?.[1];
+    const attrs = meta ? (JSON.parse(meta) as { htmlAttrs?: Record<string, string> }).htmlAttrs : undefined;
+    if (attrs) edges.add(`html@${JSON.stringify(attrs)}`);
+  } catch {
+    // An older capture has no document metadata.
+  }
   const stack = ["root"];
   for (const [, close, tag, attrs] of html.matchAll(/<(\/?)([a-z][\w-]*)([^>]*)>/g)) {
     if (close) {
@@ -520,8 +527,11 @@ async function main() {
         for (let name = queue.pop(); name; name = queue.pop()) {
           const raw = read(name);
           const cut = raw.indexOf("-->");
-          const { screen } = JSON.parse(raw.slice(4, cut)) as { screen: string };
-          const load = `geometry.load(${JSON.stringify(raw.slice(cut + 4))})`;
+          const { screen, htmlAttrs } = JSON.parse(raw.slice(4, cut)) as {
+            screen: string;
+            htmlAttrs?: Record<string, string>;
+          };
+          const load = `geometry.load(${JSON.stringify(raw.slice(cut + 4))}, ${JSON.stringify(htmlAttrs ?? {})})`;
           await Promise.all([tab.run(load), reverse.run(load)]);
           for (const width of WIDTHS) {
             for (const size of ["", ...(raw.includes("ac-msg") ? textSizes : [])]) {

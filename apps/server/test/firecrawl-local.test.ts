@@ -137,7 +137,7 @@ test("it serves on loopback, on a port of its own, and sees nothing of this serv
   expect(start?.args).toEqual(["serve", "--host", "127.0.0.1", "--port", new URL(local.url).port]);
   expect(start?.env).toEqual({
     PATH: process.env.PATH as string,
-    HOME: "/tmp/talos-firecrawl-local",
+    HOME: firecrawlHome(),
     TMPDIR: "/tmp",
     FIRECRAWL_CLOUD: "search",
     FIRECRAWL_CHROME_PATH: fake.bin,

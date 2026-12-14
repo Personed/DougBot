@@ -190,7 +190,7 @@ html:not([data-pointer]) .lab-prof__row:focus-visible {
   color: var(--muted);
   font-size: 14px;
   text-align: end;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 /* The AI and the account it runs on, one row (Cérebro): the model, then the account under it in quieter type. */
 .lab-prof__brain-val {
@@ -259,8 +259,8 @@ html:not([data-pointer]) .lab-prof__row:focus-visible {
   min-width: 0;
 }
 
-/* On the narrowest phones a long value goes under its label, both from the same edge. */
-@media (max-width: 360px) {
+/* On a phone a long value goes under its label, both from the same edge. */
+@media (max-width: 480px) {
   .lab-prof__row {
     flex-wrap: wrap;
   }

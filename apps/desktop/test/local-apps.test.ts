@@ -82,9 +82,11 @@ describe("desktop local apps", () => {
       expect(listInstalledApps(ORG, env)).toHaveLength(1);
 
       const withShortcut = addLocalAppToDesktop({ orgId: ORG, appId: APP, name: "Sales Tracker" }, env);
-      expect(withShortcut.desktopPath).toBeTruthy();
-      expect(existsSync(withShortcut.desktopPath!)).toBe(true);
-      expect(desktopOwnedBy(env, withShortcut.desktopPath!, ORG, APP)).toBe(true);
+      const shortcutPath = withShortcut.desktopPath;
+      expect(shortcutPath).toBeTruthy();
+      if (!shortcutPath) throw new Error("no desktop shortcut");
+      expect(existsSync(shortcutPath)).toBe(true);
+      expect(desktopOwnedBy(env, shortcutPath, ORG, APP)).toBe(true);
 
       // Ownership guard: never deletes an unrelated user file placed on Desktop.
       const userFile = join(env.desktopDir, "notes.txt");
@@ -94,7 +96,7 @@ describe("desktop local apps", () => {
 
       const removedShortcut = removeLocalAppFromDesktop(ORG, APP, env);
       expect(removedShortcut?.desktopPath).toBeNull();
-      expect(existsSync(withShortcut.desktopPath!)).toBe(false);
+      expect(existsSync(shortcutPath)).toBe(false);
 
       // Rename cleanly replaces prior launcher.
       const renamed = installLocalApp({ orgId: ORG, appId: APP, name: "Revenue Hub" }, env);

@@ -222,8 +222,7 @@ function assertDockerParity(file: string, app: string, dotenv: Record<string, st
   const whatsappEnv = Object.fromEntries(
     Object.entries(environmentOf(whatsapp)).map(([k, v]) => [k, interpolate(v, dotenv)]),
   );
-  expect([file, whatsapp?.image]).toEqual([file, expect.stringContaining("WHATSAPP_GATEWAY_IMAGE")]);
-  expect([file, whatsapp?.image]).toEqual([file, expect.stringContaining("ghcr.io/talosapp/whatsapp:latest")]);
+  expect([file, whatsapp?.image]).toEqual([file, `\${WHATSAPP_GATEWAY_IMAGE:-${WHATSAPP_GATEWAY_IMAGE}}`]);
   const listen = whatsappEnv.LISTEN_ADDR ?? `:${whatsappEnv.SERVER_PORT}`;
   const port = listen.startsWith(":") ? listen.slice(1) : new URL(`http://${listen}`).port;
   expect(config.WHATSAPP_GATEWAY_URL).toBe(`http://whatsapp:${port}`);

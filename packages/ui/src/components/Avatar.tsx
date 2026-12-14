@@ -22,8 +22,50 @@ import { canDrawPortraits, PersonPortrait } from "../person/PersonPortrait";
 import { type AgentAppearance, appearanceStyle, pickedLook } from "./AgentLook";
 import { breathPhase, markLoaded, watchAvatarMotion } from "./avatar-motion";
 import { BoopFaceAvatar } from "./BoopFaceAvatar";
+import { BotFace } from "./BotFace";
+import { BotPortrait } from "./BotPortrait";
 import { reduced } from "./canvas-kit";
 import { type BadgePresence, PresenceBadge } from "./PresenceBadge";
+
+function isMacDesktop(): boolean {
+  return typeof document !== "undefined" && Boolean(document.documentElement.dataset.desktop);
+}
+
+function isCpuDesktopRenderer(): boolean {
+  return typeof document !== "undefined" && document.documentElement.dataset.desktopRenderer === "cpu";
+}
+
+function isHeadlessDom(): boolean {
+  return typeof navigator !== "undefined" && /HappyDOM|jsdom/i.test(navigator.userAgent);
+}
+
+let hardwareWebGL2: boolean | undefined;
+/** Cached check for hardware WebGL2 acceleration; software rasterizers (SwiftShader/llvmpipe) stay on a still face. */
+function hasHardwareWebGL2(): boolean {
+  if (hardwareWebGL2 !== undefined) return hardwareWebGL2;
+  try {
+    if (typeof document === "undefined") {
+      hardwareWebGL2 = false;
+      return false;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true }) as WebGL2RenderingContext | null;
+    if (!gl) {
+      hardwareWebGL2 = false;
+      return false;
+    }
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const raw = String((dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "") || gl.getParameter(gl.RENDERER) || "");
+    const software =
+      /swiftshader|llvmpipe|softpipe|software rasterizer|subzero|basic render driver|microsoft basic|warp/i.test(raw);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    hardwareWebGL2 = !software;
+  } catch {
+    hardwareWebGL2 = false;
+  }
+  return hardwareWebGL2;
+}
 
 export type AvatarKind = "person" | "agent";
 
@@ -294,8 +336,15 @@ export function Avatar({
   const look: TALOSEstado = estado === "pensando" ? "trabalhando" : (estado ?? botEstado(mood, presence));
   // The avatar kit says one state more than the SVG drawer: thinking is its own (eyes up and to the side).
   const vivo: EstadoDoKit = estado ?? (mood === "thinking" ? "pensando" : look);
-  // `staticSvg` stays accepted for callers from the SVG implementation; BoopFace already degrades safely.
-  void staticSvg;
+  // Where a face may not move (the desktop app at rest, a processor-drawn screen) it stands still in its material;
+  // BoopFace is the live face, the kit's portrait/SVG the still one. Headless DOM tests stay on the live element
+  // because their canvas/WebGL surface is intentionally incomplete.
+  const stillOnly =
+    !staticSvg &&
+    parado !== false &&
+    (isCpuDesktopRenderer() ||
+      (isMacDesktop() && (vivo === "ok" || vivo === "dormindo" || vivo === "pedindo")) ||
+      (!isHeadlessDom() && !hasHardwareWebGL2()));
   const [photoFailed, setPhotoFailed] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new address gets a new try
   useEffect(() => setPhotoFailed(false), [imageUrl]);
@@ -358,6 +407,10 @@ export function Avatar({
             estado={look}
             onFail={() => (photoUrl !== imageUrl && photoUrl ? setMoodFailed(photoUrl) : setPhotoFailed(true))}
           />
+        ) : staticSvg ? (
+          <BotFace bot={spec} estado={look} guess={GUESS[size]} />
+        ) : stillOnly ? (
+          <BotPortrait bot={spec} estado={vivo} guess={GUESS[size]} />
         ) : (
           <BoopFaceAvatar
             appearance={appearance}

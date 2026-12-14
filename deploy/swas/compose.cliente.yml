@@ -4,7 +4,7 @@
 # e rode `doug-cliente compose <codigo>`, que reinstala o compose.yml do cliente e acrescenta ao
 # .env as variáveis novas.
 #
-# Os dados ficam em ./dados (o SQLite em dados/talos.db, os arquivos em dados/files), para a
+# Os dados ficam em ./dados (o SQLite em dados/app/talos.db, os arquivos em dados/files), para a
 # cota de disco do cliente ser uma pasta só. A porta do servidor só abre no loopback (o doug-cliente
 # e o doug-atualizar-clientes conferem o /api/health por ela); quem publica o cliente é o proxy,
 # com TLS: o Caddy de deploy/swas/caddy (por essa porta) ou o proxy que já existe na máquina (pela
@@ -39,7 +39,8 @@ services:
       MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
     volumes:
       # Do uid DOUG_UID: o doug-cliente ajusta ao criar. O SQLite e os arquivos ficam na mesma cota.
-      - ./dados:/data
+      - ./dados/app:/data
+      - ./dados/files:/data/files
     ports:
       # Só no loopback: o Docker publica portas pelo iptables, por cima de qualquer firewall do host.
       - "127.0.0.1:${DOUG_HOST_PORT:?defina DOUG_HOST_PORT no .env}:3000"
@@ -84,7 +85,7 @@ services:
       GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"
     volumes:
       # Do uid DOUG_UID, na mesma cota do servidor: a sessão sobrevive a reinícios e atualizações.
-      - ./dados:/data
+      - ./dados/whatsapp:/data
     networks: [cliente]
     restart: unless-stopped
     cpus: "${DOUG_WHATSAPP_CPUS:-0.5}"

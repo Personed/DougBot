@@ -22,7 +22,6 @@ import {
   createMemoryRateLimiter,
   createMillionSendSender,
   createOnePasswordSource,
-  createPhonePushSender,
   createPostgresDatabaseDriver,
   createPostgresSearchResolver,
   createProcessSandboxLauncher,
@@ -101,7 +100,6 @@ import { allowPrivateOutbound, isBlockedAddress, publicHttpsFetch, resolveHostDn
 import { adoptRestoredOperatorEvents, enableOperatorEvents } from "@talos/engine/operator-events";
 import { countUsers } from "@talos/engine/organizations";
 import { APP_JOB_KINDS, memoryBudget } from "@talos/engine/outbox";
-import { relayCredentials } from "@talos/engine/push-relay-client";
 import { archiveReviewsWithRemovedFiles } from "@talos/engine/review-files";
 import { ensureRightHands } from "@talos/engine/right-hand";
 import { queueEmbeddingBackfill } from "@talos/engine/search";
@@ -143,14 +141,7 @@ import { createRouteTimings } from "./http/route-timings";
 import { createLogger, type Logger } from "./logger";
 import { marketplaceFeedSourceOf } from "./marketplace-feed";
 import { isLoopbackUrl, peopleUrl } from "./people-url";
-import {
-  apnsKeyGaps,
-  createServerPushSenders,
-  directPushSenders,
-  liveActivitySender,
-  phonePushMode,
-  relayServeSender,
-} from "./push-senders";
+import { apnsKeyGaps, createServerPushSenders, liveActivitySender } from "./push-senders";
 import { createLiveSockets } from "./realtime/live";
 import { createMachineSockets } from "./realtime/machines";
 import { createStreamSockets } from "./realtime/streams";

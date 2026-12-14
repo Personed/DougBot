@@ -397,6 +397,7 @@ export async function listChannels(db: Database, userId: string, orgId: string):
           and not (m.author_type = 'person' and m.meta->'routine' is not null)
           and not ${quietNoticeSql(sql`m.meta`)}
           and m.meta->>'mediaAfter' is null
+          and not ${silentAutoWorkSql(sql`m.meta`)}
         order by m.created_at desc, m.id desc
         limit 1) as last_row,
         ${channelCanSql(orgId, userId, "post")} as can_post,

@@ -469,7 +469,8 @@ const ptBR: typeof en = {
   },
   tick: { sent: "Enviada", delivered: "Entregue", read: "Lida", received: "", failed: "Não enviada" },
   shared: {
-    barTitle: (org?: string | null) => (org ? `Número do TALOS compartilhado de ${org}` : "Número do TALOS compartilhado"),
+    barTitle: (org?: string | null) =>
+      org ? `Número do TALOS compartilhado de ${org}` : "Número do TALOS compartilhado",
     unshare: "Desvincular",
     unshared: "Número desvinculado deste workspace",
     link: "Vincular meu WhatsApp",
