@@ -1,0 +1,70 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": false
+  },
+  "files": {
+    "maxSize": 2097152,
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/out",
+      "!**/release",
+      "!**/migrations/meta",
+      "!**/*.html",
+      "!apps/server/runner/calibrate",
+      "!docs/design",
+      "!**/routeTree.gen.ts",
+      "!packages/engine/src/doug-team/files.gen.ts",
+      "!packages/engine/eval/out",
+      "!packages/engine/eval/routing/fixture",
+      "!packages/engine/eval/routing/hidden",
+      "!apps/mobile/src/brand/talos-avatar.js",
+      "!packages/ui/src/brand/talos-avatar.js",
+      "!packages/ui/src/brand/talos-avatares.js"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  },
+  "linter": {
+    "enabled": true
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/public/brands/**/*.svg"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noSvgWithoutTitle": "off"
+          }
+        }
+      }
+    }
+  ]
+}

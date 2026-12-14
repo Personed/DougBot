@@ -1,0 +1,668 @@
+/*
+ * Live voice (ADR doug-0006). The room is laid out like a video meeting: a dark stage, a tile per person and agent, the one
+ * speaking lit by its own voice (`--lv-level`, written each frame), captions above a round control bar.
+ */
+
+.lv-stage {
+  --lv-bg: #202124;
+  --lv-tile: #3c4043;
+  --lv-ink: #e8eaed;
+  --lv-muted: #9aa0a6;
+  --lv-glow: #8ab4f8;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--lv-bg);
+  color: var(--lv-ink);
+  font-family: var(--font-sans);
+}
+
+.lv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 40px;
+}
+.lv-top__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  min-width: 0;
+}
+.lv-top__time,
+.lv-top__note {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--lv-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lv-top__acts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.lv-stage .ac-btn--ghost {
+  color: var(--lv-ink);
+}
+
+.lv-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--lv-cols, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.lv-tile {
+  --lv-level: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border-radius: var(--radius-xl);
+  background: var(--lv-tile);
+  overflow: hidden;
+  outline: 3px solid transparent;
+  outline-offset: -3px;
+  transition: outline-color 160ms ease;
+}
+/* The one speaking: a ring that breathes with its voice, as a meeting app lights who talks. */
+.lv-tile[data-speaking] {
+  outline-color: var(--lv-glow);
+  box-shadow:
+    0 0 0 calc(var(--lv-level) * 6px) color-mix(in srgb, var(--lv-glow) 45%, transparent),
+    0 0 calc(12px + var(--lv-level) * 36px) color-mix(in srgb, var(--lv-glow) 55%, transparent);
+}
+.lv-tile__face {
+  border-radius: var(--radius-full);
+  transition: transform 120ms ease;
+  transform: scale(calc(1 + var(--lv-level) * 0.06));
+}
+.lv-tile[data-speaking] .lv-tile__face {
+  box-shadow: 0 0 0 calc(4px + var(--lv-level) * 10px) color-mix(in srgb, var(--lv-glow) 35%, transparent);
+}
+.lv-tile__name {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+  min-width: 0;
+}
+.lv-tile__role {
+  font-weight: 400;
+  color: var(--lv-muted);
+  overflow-wrap: anywhere;
+}
+.lv-tile__muted {
+  color: #f28b82;
+  flex: none;
+}
+.lv-tile__chip {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--lv-glow);
+  color: #202124;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.lv-tile__chip--muted {
+  background: rgb(255 255 255 / 14%);
+  color: var(--lv-ink);
+}
+.lv-tile__chip--bad {
+  background: #f28b82;
+}
+.lv-tile__acts {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.lv-tile__give,
+.lv-tile__remove {
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 45%);
+  color: var(--lv-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.lv-tile__give {
+  padding: 0 var(--space-3);
+}
+.lv-tile__remove {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  padding: 0;
+}
+.lv-tile__remove:hover {
+  background: rgb(234 67 53 / 75%);
+}
+.lv-tile:hover .lv-tile__acts,
+.lv-tile__acts:focus-within {
+  opacity: 1;
+}
+@media (hover: none) {
+  .lv-tile__acts {
+    opacity: 1;
+  }
+}
+
+.lv-captions {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-height: 48px;
+}
+.lv-captions__line {
+  max-width: min(900px, 100%);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 55%);
+  font-size: var(--text-md);
+  line-height: 1.4;
+}
+.lv-captions__line--live {
+  color: var(--lv-muted);
+}
+
+.lv-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+}
+.lv-bar__side {
+  font-size: var(--text-sm);
+  color: var(--lv-muted);
+  min-width: 0;
+}
+.lv-bar__side--end {
+  justify-self: end;
+}
+.lv-bar__main {
+  display: flex;
+  gap: var(--space-3);
+}
+.lv-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--lv-tile);
+  color: var(--lv-ink);
+  cursor: pointer;
+}
+.lv-round:hover:not(:disabled) {
+  background: #4a4e52;
+}
+.lv-round:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lv-round[data-off] {
+  background: #ea4335;
+}
+.lv-round[data-on] {
+  background: #8ab4f8;
+  color: #202124;
+}
+.lv-round--leave {
+  width: 64px;
+  background: #ea4335;
+}
+.lv-round--leave:hover:not(:disabled) {
+  background: #d93025;
+}
+.lv-stage--done {
+  display: grid;
+  place-items: center;
+}
+.lv-done {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 420px;
+  text-align: center;
+}
+.lv-done h2 {
+  margin: 0;
+  font-size: var(--text-h3);
+}
+.lv-done p {
+  margin: 0;
+  color: var(--lv-muted);
+}
+
+@media (max-width: 640px) {
+  .lv-stage {
+    padding: var(--space-3);
+  }
+  .lv-grid {
+    grid-template-columns: repeat(min(var(--lv-cols, 2), 2), minmax(0, 1fr));
+  }
+  .lv-bar {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .lv-bar__side {
+    display: none;
+  }
+  .lv-bar__side--end {
+    display: block;
+    justify-self: center;
+  }
+}
+
+/* The call while the person works elsewhere in the app. */
+.lv-pill,
+.lv-listen {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-floating);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  box-shadow: var(--raised-2);
+  max-width: calc(100vw - 2 * var(--space-4));
+}
+.lv-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--ok);
+  animation: lv-pulse 1.6s ease-in-out infinite;
+}
+.lv-pill__text,
+.lv-listen__text {
+  font-size: var(--text-sm);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.lv-listen__face {
+  --lv-level: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 calc(var(--lv-level) * 8px) color-mix(in srgb, #8ab4f8 50%, transparent);
+  transition: box-shadow 80ms linear;
+}
+@keyframes lv-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-pill__dot {
+    animation: none;
+  }
+  .lv-tile__face {
+    transform: none;
+  }
+}
+
+.lv-pick {
+  display: grid;
+  gap: var(--space-1);
+}
+.lv-pick__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--row-py) var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.lv-pick__row:hover {
+  background: var(--surface-sunken);
+}
+.lv-pick__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.lv-pick__name {
+  font-weight: 600;
+}
+.lv-pick__role {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Every agent's voice select one width, so the rows' play buttons line up. */
+/* The voice picker: a row per voice, chosen by its border; its preview button beside it. */
+.lv-voices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  max-height: min(52vh, 440px);
+  overflow-y: auto;
+}
+.lv-voice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-right: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+.lv-voice:hover {
+  background: var(--plate-soft);
+}
+.lv-voice[data-picked] {
+  border-color: var(--line-strong);
+  background: var(--chosen-bg);
+}
+.lv-voice__pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lv-voice__pick:disabled {
+  cursor: default;
+}
+.lv-voice__name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.lv-voice__tag,
+.lv-voice__desc {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.lv-voice__desc[data-refused] {
+  color: var(--warn);
+}
+
+.lv-stage--done {
+  grid-template-rows: 1fr;
+}
+.lv-round--sm {
+  width: 32px;
+  height: 32px;
+}
+.lv-round--sm.lv-round--leave {
+  width: 40px;
+}
+.lv-pill .lv-round:not(.lv-round--leave):not([data-off]) {
+  background: transparent;
+  color: var(--ink);
+}
+.lv-tile__muted {
+  display: inline-grid;
+  place-items: center;
+}
+.lv-tile__muted svg {
+  width: 16px;
+  height: 16px;
+}
+.lv-join svg {
+  flex: none;
+}
+
+/* The call bar of a call with one agent: at the top, the conversation in sight under it; dragged anywhere by the
+   person (--float-x/--float-y from useFloatDrag). */
+.lv-callbar {
+  position: fixed;
+  top: 104px;
+  left: 50%;
+  transform: translate(calc(-50% + var(--float-x, 0px)), var(--float-y, 0px));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  z-index: var(--z-floating);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(520px, calc(100vw - 2 * var(--space-4)));
+  min-height: 56px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  box-shadow: var(--raised-2);
+}
+.lv-callbar[data-dragging] {
+  cursor: grabbing;
+}
+.lv-callbar button {
+  cursor: pointer;
+}
+.lv-callbar__face {
+  --lv-level: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 calc(var(--lv-level) * 8px) color-mix(in srgb, #8ab4f8 50%, transparent);
+  transition: box-shadow 80ms linear;
+}
+.lv-callbar__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.lv-callbar__name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.lv-callbar__time {
+  font-weight: 400;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lv-callbar__line {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lv-callbar__line[data-who="agent"] {
+  color: var(--ink);
+}
+.lv-callbar .lv-round:not(.lv-round--leave):not([data-off]) {
+  background: transparent;
+  color: var(--ink);
+}
+.lv-keywhere {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.lv-topic {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+.lv-topic__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+/* The workspace's notes for calls: the field inside the card's padding, its button at the end. */
+.lv-notes {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+.lv-notes .ac-acts {
+  justify-content: flex-end;
+}
+/* On a phone its lone Save takes the card's width (rule 23). */
+@media (max-width: 639px) {
+  .lv-notes {
+    padding-inline: 0;
+  }
+  .lv-notes .ac-acts > .ac-btn--primary:only-child {
+    flex: 1 1 auto;
+  }
+}
+
+/* The house voice's monthly limit: the number and its Save on one line, both 40 tall. */
+.lv-limit {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.lv-limit .ac-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 240px;
+}
+
+/* Someone calls this person into a call: a card at the bottom right (clear of the notices up top) until they answer. */
+.lv-ring {
+  position: fixed;
+  bottom: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-floating);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  box-shadow: var(--raised-2);
+  max-width: calc(100vw - 2 * var(--space-4));
+}
+.lv-ring__text {
+  display: grid;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.lv-ring__text b,
+.lv-ring__text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lv-ring__text span {
+  color: var(--ink-muted);
+}
+.lv-pick__none {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/*
+ * The voice wave (`voice-wave.ts`): LED dots along a call's bottom edge, lit by the voices. The glow is the lit dots drawn
+ * again and blurred here; it sits behind the call's words and controls and never takes a click.
+ */
+.lv-wave {
+  /* Only the Doug's colors: its green for the others' voices, the text's color for one's own. */
+  --lv-wave-them: var(--db-verde-acento);
+  --lv-wave-me: var(--db-texto);
+  --lv-wave-off: color-mix(in srgb, var(--ink) 9%, transparent);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.lv-wave canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lv-wave__glow {
+  filter: blur(6px);
+  opacity: 0.7;
+}
+.lv-wave--stage {
+  /* The stage is dark in either theme: the dark theme's green and white. */
+  --lv-wave-them: #d97706;
+  --lv-wave-me: #fafafa;
+  --lv-wave-off: rgb(255 255 255 / 0.07);
+  height: 140px;
+  /* The dots fade into the stage at the top, so the wave reads as light from below, not as a box. */
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+.lv-wave--stage .lv-wave__glow {
+  filter: blur(10px);
+  opacity: 0.9;
+  mix-blend-mode: screen;
+}
+.lv-stage > :not(.lv-wave) {
+  position: relative;
+  z-index: 1;
+}
+.lv-wave--bar {
+  height: 16px;
+}
+.lv-callbar,
+.lv-listen {
+  padding-bottom: calc(var(--space-2) + 12px);
+}
+.lv-callbar > :not(.lv-wave),
+.lv-listen > :not(.lv-wave) {
+  position: relative;
+  z-index: 1;
+}

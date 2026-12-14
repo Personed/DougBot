@@ -1,0 +1,171 @@
+/* MCPs das CLIs (docs/adr/doug-0152-cli-mcps.md): one computer's coding CLIs, each folded under its line, with the
+   servers it loads in groups by where they come from. Only the kit's tokens. */
+
+/* Keep FoldRow's narrow wrap inside the CLI list, and match its face axis to the 24px tile so narrow rows keep even padding. */
+.cmcp-engines {
+  container-type: inline-size;
+}
+.cmcp-engine > .ac-foldrow__head.ac-mediarow {
+  --mediarow-face: 24px;
+}
+
+/* A CLI's fold: its groups 16 apart, as far in as the line's words, and 16 under the last one (the fold's own room). */
+.cmcp-fold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block-end: var(--space-4);
+}
+.cmcp-group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A group's servers: rows a hairline apart, inside a quiet plate the group's heading sits over. */
+.cmcp-rows {
+  margin: 0;
+  padding: 0 var(--space-3);
+  list-style: none;
+  border-radius: var(--radius-item);
+  background: var(--plate-soft);
+}
+.cmcp-row {
+  padding-block: var(--row-py);
+}
+.cmcp-row + .cmcp-row {
+  border-top: 1px solid var(--vd-hair, var(--line));
+}
+.cmcp-row__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* The command or address the server runs: whole, in the code face, wrapping where it must (rule 17). */
+.cmcp-row__target {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+.cmcp-row__state {
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+/* An empty group or a CLI not installed: a quiet plate, never a dashed cut-out (rule 6c). */
+.cmcp-empty {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-item);
+  background: var(--plate-soft);
+  color: var(--faint);
+  font-size: var(--text-sm);
+}
+
+/* What the product adds to every turn, with no file: the fold's last line. */
+.cmcp-builtin {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-item);
+  background: var(--plate-soft);
+  color: var(--ink2);
+  font-size: var(--text-sm);
+  gap: var(--icon-gap);
+}
+.cmcp-builtin > .ac-icon {
+  color: var(--faint);
+  flex-shrink: 0;
+}
+
+/* A state over the list (offline, outdated, system mode) and its retry share a line while they fit. */
+.cmcp-note {
+  gap: var(--space-2);
+}
+
+/* The form's command, address, variables and headers in the code face. */
+.cmcp-mono {
+  font-family: var(--font-mono);
+}
+.cmcp-engines-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* What a write did on each CLI. */
+.cmcp-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.cmcp-results__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.cmcp-results__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cmcp-results__why {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* The CLI's words on a failure and the sign-in command: whole, wrapping, in the code face. */
+.cmcp-error,
+.cmcp-command {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-item);
+  background: var(--plate);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Cross-CLI divergence comparison inside CliMcpDiffDialog. */
+.cmcp-diff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.cmcp-diff__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.cmcp-diff__cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.cmcp-diff__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-item);
+  background: var(--plate-soft);
+}
+.cmcp-diff__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cmcp-diff__meta {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}

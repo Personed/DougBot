@@ -1,0 +1,86 @@
+/* Ephemeral cards for composer slash commands (`SlashCommandCard.tsx`). Uses `.mi-card.mi-ephemeral` layout. */
+.sc-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sc-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.sc-card__bar {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.sc-card__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.sc-card__fill[data-warn] {
+  background: var(--amber, #d97706);
+}
+
+.sc-card__fill[data-high] {
+  background: var(--danger, #dc2626);
+}
+
+.sc-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.sc-card__quote {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink2);
+  white-space: pre-wrap;
+}
+
+.sc-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.sc-card__row-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.sc-card__row-main b {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sc-card__row-main span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.sc-card__num {
+  font-variant-numeric: tabular-nums;
+}

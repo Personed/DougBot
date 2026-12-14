@@ -1,0 +1,453 @@
+/* Painel de IA e cockpit cirúrgico (`docs/adr/doug-0017-agents-lean.md`, `docs/adr/doug-0171-surgical-plan-control.md`). */
+.aip-head-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.aip-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.aip-list.ac-card {
+  padding-block: var(--space-1);
+}
+
+.aip-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "who role model change";
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  padding-block: var(--row-py);
+}
+
+.aip-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.aip-who:hover b {
+  text-decoration: underline;
+}
+
+.aip-who__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aip-selall {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.aip-batch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--card-pad);
+  margin-bottom: var(--space-3);
+  border-radius: var(--r-md);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+}
+
+.aip-batch__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.aip-batch__count {
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.aip-batch__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+}
+
+.aip-batch__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.aip-matrix {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aip-agent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.aip-agent + .aip-agent {
+  border-top: 1px solid var(--line);
+}
+
+.aip-agent__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.aip-agent__id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.aip-agent__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aip-agent__role {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.aip-agent__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.aip-agent__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: var(--space-3);
+}
+
+/* "Sem cota agora" (ADR doug-0003, addendum 2026-11-28): the agents stopped at a limit and one place to move them to. */
+.aip-quota.ac-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.aip-quota__sub {
+  margin: 0;
+  color: var(--muted);
+}
+
+.aip-quota__agents {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aip-quota__agent {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  padding-block: var(--row-py);
+}
+
+.aip-quota__agent + .aip-quota__agent {
+  border-top: 1px solid var(--line);
+}
+
+.aip-quota__who {
+  display: contents;
+  cursor: pointer;
+}
+
+.aip-quota__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.aip-quota__line,
+.aip-quota__outcome {
+  grid-column: 2 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.aip-quota__outcome[data-ok] {
+  color: var(--ink2);
+}
+
+.aip-quota .ac-optrow--lead {
+  align-items: flex-start;
+}
+
+.aip-quota .ac-optrow--lead > .ac-optrow__lead {
+  font-size: 14px;
+  translate: 0 calc(11px - var(--cap-mid) - 50%);
+}
+@supports (top: 1lh) {
+  .aip-quota .ac-optrow--lead > .ac-optrow__lead {
+    translate: 0 calc(0.5lh - var(--cap-mid) - 50%);
+  }
+}
+
+.aip-quota__label {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.aip-quota__acts {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .aip-quota__acts {
+    flex-direction: column;
+    align-items: stretch;
+    row-gap: var(--space-2);
+  }
+
+  .aip-quota__acts > .ac-btn {
+    width: 100%;
+  }
+}
+
+/* Fontes de IA permitidas + simulador dry-run de fila de reserva. */
+.aip-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.aip-sim {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.aip-sim__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.aip-sim__action {
+  display: flex;
+  align-items: center;
+}
+
+.aip-sim__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--card-pad);
+  border-radius: var(--r-md);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+}
+
+.aip-sim__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.aip-sim__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.aip-sim__pill[data-outcome="ready"] {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.aip-sim__pill[data-outcome="stand_in"] {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.aip-sim__pill[data-outcome="waiting"] {
+  color: var(--muted);
+}
+
+.aip-sim__pill[data-outcome="blocked"] {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.aip-sim__reason {
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+
+.aip-sim__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.aip-sim__facts dt {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.aip-sim__facts dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 550;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.aip-sim__steps-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.aip-sim__steps-title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.aip-sim__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.aip-sim__steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aip-sim__step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.aip-sim__step + .aip-sim__step {
+  border-top: 1px solid var(--line);
+}
+
+.aip-sim__step-idx {
+  font-size: var(--text-xs);
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.aip-sim__step-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.aip-sim__step-meta {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.aip-sim__step-status {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.aip-sim__step-status[data-status="selected"] {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.aip-sim__step-status[data-status="skipped_blocked_paid_api"] {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.aip-sim__step-status[data-status="skipped_ceiling"],
+.aip-sim__step-status[data-status="skipped_limited"] {
+  color: var(--warn);
+}
+
+@media (max-width: 640px) {
+  .aip-sim__controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aip-sim__action,
+  .aip-sim__action > .ac-btn {
+    width: 100%;
+  }
+
+  .aip-sim__step {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .aip-sim__step-status {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

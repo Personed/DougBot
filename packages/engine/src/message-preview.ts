@@ -1,0 +1,228 @@
+import { formatList } from "@talos/i18n/format";
+import { serverText } from "@talos/i18n/server";
+import { withoutAnswerDirectives } from "@talos/ui/answer/cards";
+import { clipWhole } from "@talos/ui/clip";
+import { type MessageFile, messageFileOf } from "@talos/ui/message-file";
+import { hiddenHostsOf } from "./hidden-instructions";
+import { appAuthorOf } from "./integrations/author";
+import { type MessageMedia, mediaOf } from "./media";
+
+/** `meta.voice` of a message (ADR 0100): all the apps need to draw and play it. */
+export interface MessageVoice {
+  clipId: string;
+  durationMs: number;
+  peaks: number[];
+  /** When the recording stops playing (ISO); absent: it stays. */
+  expiresAt?: string;
+  /** `body` is our placeholder, not what was said: never offered as the message's words. */
+  noWords?: true;
+  /**
+   * `noWords` for a message with typed text: apps that predate `text` hide a `noWords` body, which holds the typed text
+   * too, so they show it whole in the transcript instead. Read as `noWords`.
+   */
+  unheard?: true;
+  /** What the person typed beside the take: `body` starts with it, then a blank line, then the words. */
+  text?: string;
+}
+
+/** A message's voice recording, if it is one. */
+export function voiceOf(meta: Record<string, unknown> | null | undefined): MessageVoice | null {
+  const v = meta?.voice as Partial<MessageVoice> | undefined;
+  return v && typeof v.clipId === "string" && typeof v.durationMs === "number"
+    ? {
+        clipId: v.clipId,
+        durationMs: v.durationMs,
+        peaks: Array.isArray(v.peaks) ? v.peaks : [],
+        ...(typeof v.expiresAt === "string" ? { expiresAt: v.expiresAt } : {}),
+        ...(v.noWords === true || v.unheard === true ? { noWords: true as const } : {}),
+        ...(typeof v.text === "string" && v.text ? { text: v.text } : {}),
+      }
+    : null;
+}
+
+/**
+ * What a message whose run read pages that hid instructions for agents (ADR 0117, addendum) says of it in plain text,
+ * where no app draws the line: on WhatsApp and in `readableBody`, in Portuguese like the other words the server writes
+ * there. Null for any other message.
+ */
+export function hiddenInstructionsText(meta: Record<string, unknown> | null | undefined): string | null {
+  const sites = hiddenHostsOf(meta?.hiddenInstructions);
+  if (sites.length === 0) return null;
+  return serverText("pt-BR", "hiddenInstructions.line", {
+    count: String(sites.length),
+    sites: formatList("pt-BR", sites),
+  });
+}
+
+/** A message's words with that line after them, when it has both. */
+const withHiddenLine = (words: string, meta: Record<string, unknown> | null | undefined) => {
+  const line = words ? hiddenInstructionsText(meta) : null;
+  return line ? `${words}\n\n${line}` : words;
+};
+
+/**
+ * The file of a message that is only files: no words of its own, no voice recording, no GIF or sticker. Without it a
+ * list had nothing to say of the message, and read as an empty conversation.
+ */
+export function fileOnlyOf(
+  body: string | null | undefined,
+  meta: Record<string, unknown> | null | undefined,
+): MessageFile | null {
+  if ((body ?? "").trim() !== "" || voiceOf(meta) || mediaOf(meta)) return null;
+  return messageFileOf(meta);
+}
+
+/**
+ * A message's text for what lists it (previews, notifications, quotes, snippets): its words (`readableWords`), and of
+ * a message of only files the first one's name, which an app that knows no better shows as it is.
+ */
+export const readableBody = (body: string, meta: Record<string, unknown> | null | undefined) =>
+  readableWords(body, meta) || (fileOnlyOf(body, meta)?.name ?? "");
+
+/**
+ * What a person wrote or reads in a message, for what must never take a file's name for words (what a voice says
+ * aloud): of a voice message only what was typed beside it, never its words (ADR 0100).
+ * A notice's body is written for the agent, in English: only what people may read of it (a routine's report, a fast
+ * reply, another agent's own answer), else nothing, as the chat's `noticeView` does. What happened on GitHub lists as
+ * its line with who wrote it (the apps word it by `previewMeta`): the words alone, under the agent's name, would read
+ * as the agent's.
+ */
+export const readableWords = (body: string, meta: Record<string, unknown> | null | undefined) =>
+  withHiddenLine(listedBody(body, meta), meta);
+
+const listedBody = (body: string, meta: Record<string, unknown> | null | undefined) => {
+  const voice = voiceOf(meta);
+  if (voice) return voice.text ?? "";
+  // A review's decision: its body is the agent's instructions; people read the decision and their own words.
+  const review = meta?.videoReview as
+    | { decision?: unknown; title?: unknown; version?: unknown; said?: unknown }
+    | undefined;
+  if (review && typeof review.title === "string" && (review.decision === "approve" || review.decision === "changes")) {
+    const head = `${review.decision === "approve" ? "Aprovado:" : "Ajustes em"} «${review.title}» V${String(review.version)}`;
+    return typeof review.said === "string" && review.said ? `${head}\n\n${review.said}` : head;
+  }
+  const notice = meta?.notice as { kind?: unknown; refs?: { answer?: unknown } } | undefined;
+  // A reply's card lines (docs/adr/doug-0054-rich-answers.md) are drawn only in the conversation.
+  if (!notice || typeof notice !== "object") return withoutAnswerDirectives(body);
+  if (notice.kind === "routine_handoff" || notice.kind === "talker_reply" || notice.kind === "github_event")
+    return body;
+  return notice.kind === "consult_reply" && typeof notice.refs?.answer === "string" ? notice.refs.answer : "";
+};
+
+/** What a GitHub event's line says (`chat.notice.github.*`): the refs the apps word it by. */
+const GITHUB_LINE_REFS = ["event", "item", "state", "who", "number", "repo", "agent", "asker", "answerFor"] as const;
+
+/** One line of at most `max` chars (a preview's text). */
+function oneLine(text: string, max = 200): string {
+  // Doug: cut on a whole character, never half of an emoji.
+  return clipWhole(text.replace(/\s+/g, " ").trim(), max);
+}
+
+/**
+ * What a last-message preview needs to show a server-written body in the reader's language (the same
+ * `meta` keys the chat reads: `bodyCode`/`bodyParams`, a cut-off run's notes, memory lines, why an
+ * agent has no AI, a GIF or a sticker), or null for a plain message. Long texts are cut: a preview is one line.
+ */
+export interface PreviewMeta {
+  bodyCode?: string;
+  bodyParams?: Record<string, unknown>;
+  interrupted?: { text: string };
+  brainInterrupted?: { brain?: string; text: string; tools?: string[] };
+  memoryUpdates?: { action: string; text: string }[];
+  noAi?: { reason: string; own?: string; why?: string };
+  /** What a computer brain's wait is on, and a usage wait's state: the chat's words depend on them. */
+  brainUnavailable?: Record<string, unknown>;
+  usageWait?: Record<string, unknown>;
+  /** A GIF or a sticker (ADR 0091), as `meta.media`: a message of only that has no text to preview. */
+  media?: MessageMedia;
+  /** A voice message with nothing typed beside it (ADR 0100): its length, never its words. */
+  voice?: { durationMs: number };
+  /** An integration app's message (ADR 0251): the line names the app, which no directory lists. */
+  app?: { name: string };
+  /** The first file of a message with files: of one with no words, the line is this (`mediaKind` photo or file). */
+  file?: MessageFile;
+}
+
+/** What a message with no words of its own is: a GIF, a sticker, a voice message, a picture or another file. */
+export type PreviewMediaKind = MessageMedia["kind"] | "voice" | MessageFile["kind"];
+
+/**
+ * A message of only a GIF or a sticker (ADR 0091), a recording (ADR 0100) or files: which, so a preview with no text
+ * says it in the reader's language ("GIF", "Figurinha", "📷 Foto"); null for a message with text or with none of these.
+ */
+export function previewMediaKind(
+  body: string | null | undefined,
+  meta: Record<string, unknown> | null | undefined,
+): PreviewMediaKind | null {
+  const voice = voiceOf(meta);
+  if (voice) return voice.text ? null : "voice";
+  if ((body ?? "").trim() !== "") return null;
+  return mediaOf(meta)?.kind ?? fileOnlyOf(body, meta)?.kind ?? null;
+}
+
+export function previewMeta(meta: Record<string, unknown> | null | undefined): PreviewMeta | null {
+  if (!meta) return null;
+  const out: PreviewMeta = {};
+  if (typeof meta.bodyCode === "string") out.bodyCode = meta.bodyCode;
+  const media = mediaOf(meta);
+  if (media) out.media = media;
+  // With typed text the list shows that text, in apps that predate it too.
+  const voice = voiceOf(meta);
+  if (voice && !voice.text) out.voice = { durationMs: voice.durationMs };
+  const app = appAuthorOf(meta);
+  if (app) out.app = { name: app.name };
+  const file = messageFileOf(meta);
+  if (file) out.file = { kind: file.kind, name: oneLine(file.name) };
+  if (meta.bodyParams && typeof meta.bodyParams === "object") {
+    out.bodyParams = meta.bodyParams as Record<string, unknown>;
+  }
+  const noAi = meta.noAi as { reason?: unknown; own?: unknown; why?: unknown } | undefined;
+  if (out.bodyCode === "no_ai" && typeof noAi?.reason === "string") {
+    out.noAi = {
+      reason: noAi.reason,
+      ...(typeof noAi.own === "string" ? { own: noAi.own } : {}),
+      ...(typeof noAi.why === "string" ? { why: noAi.why } : {}),
+    };
+  }
+  if (out.bodyCode && meta.brainUnavailable && typeof meta.brainUnavailable === "object") {
+    out.brainUnavailable = meta.brainUnavailable as Record<string, unknown>;
+  }
+  if (out.bodyCode && meta.usageWait && typeof meta.usageWait === "object") {
+    out.usageWait = meta.usageWait as Record<string, unknown>;
+  }
+  const cut = (v: unknown) => (typeof v === "string" ? oneLine(v) : null);
+  const interrupted = meta.interrupted as { text?: unknown } | undefined;
+  const iText = interrupted && typeof interrupted === "object" ? cut(interrupted.text) : null;
+  if (iText !== null) out.interrupted = { text: iText };
+  const b = meta.brainInterrupted as { brain?: unknown; text?: unknown; tools?: unknown } | undefined;
+  const bText = b && typeof b === "object" ? cut(b.text) : null;
+  if (b && bText !== null) {
+    out.brainInterrupted = {
+      text: bText,
+      ...(typeof b.brain === "string" ? { brain: b.brain } : {}),
+      ...(Array.isArray(b.tools) ? { tools: b.tools.filter((x): x is string => typeof x === "string") } : {}),
+    };
+  }
+  if (out.bodyCode === "memory" && Array.isArray(meta.memoryUpdates)) {
+    out.memoryUpdates = (meta.memoryUpdates as { action?: unknown; text?: unknown }[])
+      .flatMap((u) =>
+        u && typeof u.action === "string" && typeof u.text === "string"
+          ? [{ action: u.action, text: oneLine(u.text) }]
+          : [],
+      )
+      .slice(0, 3);
+  }
+  // A server-written body, so a push never quotes it as the agent's words (`pushQuote`).
+  const notice = meta.notice as { kind?: unknown; text?: unknown; refs?: Record<string, unknown> } | undefined;
+  if (notice?.kind === "github_event") {
+    const said = cut(notice.text);
+    out.bodyCode = "github_event";
+    out.bodyParams = {
+      ...Object.fromEntries(
+        GITHUB_LINE_REFS.flatMap((k) => (typeof notice.refs?.[k] === "string" ? [[k, notice.refs[k]]] : [])),
+      ),
+      ...(said ? { said } : {}),
+    };
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}

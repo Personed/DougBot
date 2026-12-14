@@ -1,0 +1,133 @@
+/* Fallback & priority order card inside each agent's settings (`FallbackCard.tsx`). */
+
+.fb-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.fb-mode {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fb-mode__desc {
+  margin: 0;
+}
+
+.fb-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.fb-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.fb-row + .fb-row {
+  border-top: 1px solid var(--line);
+}
+
+.fb-row--primary {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.fb-row__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.fb-row__rank {
+  min-width: 24px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.fb-row__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.fb-row__titleline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.fb-row__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.fb-row__sub {
+  overflow-wrap: anywhere;
+}
+
+.fb-row__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.fb-row__acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.fb-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-top: var(--space-1);
+}
+
+.fb-footer__start,
+.fb-footer__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.fb-footer__end {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .fb-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .fb-row__controls {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}

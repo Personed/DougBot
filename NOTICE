@@ -1,0 +1,111 @@
+agentes.chat — Copyright (C) 2026 Codari Global, LLC and contributors
+
+Unless a file or package says otherwise, this repository is licensed under the
+GNU Affero General Public License version 3 only (SPDX: AGPL-3.0-only), in
+LICENSE. Packages with their own LICENSE file and package.json "license"
+(published SDKs, CLIs) are licensed as stated there. Third-party components
+keep their licenses (below).
+
+ADDITIONAL PERMISSION UNDER AGPL-3.0 SECTION 7 (application stores)
+You may convey object code of the client applications in apps/mobile and
+apps/desktop, including the parts of this repository they contain, through an
+application store or marketplace whose terms restrict recipients (usage rules,
+device limits, DRM); those terms alone are not treated as further restrictions
+under section 10, provided you otherwise comply with this License, including by
+offering the Corresponding Source under this License, at no charge, through a
+means not subject to those terms.
+
+ADDITIONAL TERM UNDER AGPL-3.0 SECTION 7(b) (attribution)
+Every copy of this work, and every modified version or work based on it, that has
+an interactive user interface must keep this attribution in its Appropriate
+Legal Notices (section 0), where everyone who uses it, including remotely over a
+network, can find it from its settings or menus (such as an About screen):
+
+    Based on agentes.chat by Codari Global, LLC (https://agentes.chat)
+
+You may show your own name, product name and branding next to it, and translate
+it, but you may not remove it, hide it, change its meaning or present the work as
+made only by you. Keeping it uses the name only to say where the work comes
+from; it grants no other right to the trademarks below.
+
+TRADEMARKS: this License grants no rights to "agentes", "agentes.chat" or their
+logos (section 7(e)). See TRADEMARKS.md.
+
+--------------------------------------------------------------------------------
+
+"agentes", "agentes.chat" and the agentes logo are trademarks of Codari Global, LLC (TRADEMARKS.md).
+Source: https://github.com/agentes-chat/agentes-chat. Release images and desktop app releases
+are built from the tag of their version.
+
+Third-party software keeps its own license. The license texts are next to what they cover:
+
+- apps/desktop/resources/licenses/bun: the desktop app's runner is compiled with Bun (MIT),
+  which statically links JavaScriptCore and WebCore from WebKit (LGPL-2.0 or later) and tinycc
+  (LGPL-2.1). The README there gives the source of those libraries and how to rebuild the
+  runner from this repository with a modified one.
+- apps/desktop/resources/licenses/agent-browser: agent-browser (Apache-2.0), bundled with the
+  desktop app, and axe-core (MPL-2.0), embedded in it.
+- apps/desktop/resources/licenses/agent-desktop: agent-desktop (Apache-2.0), bundled with the
+  desktop app (on macOS with its agent-desktop-macos-helper).
+- apps/web/src/fonts, apps/web/public/email and apps/desktop/src/fonts: the Funnel Display
+  font (SIL Open Font License 1.1), kept for existing generated material; apps/web/public/email
+  also has the Doto, Source Sans 3, Inter, Manrope, Geist, JetBrains Mono and Space Grotesk fonts
+  (SIL Open Font License 1.1).
+- apps/desktop/build/installer/installer.nsh: the Windows installer's own words, added to
+  electron-builder's NSIS template (MIT); apps/desktop/scripts/installer-art.ts holds the outlines
+  of a few Funnel Display glyphs (SIL Open Font License 1.1).
+- The desktop app runs on Electron (MIT) and Chromium, whose licenses (LICENSE.electron.txt,
+  LICENSES.chromium.html) are shipped beside the app's own files in every build.
+- packages/engine/assets/fonts: the Geist and JetBrains Mono fonts (SIL Open Font License 1.1),
+  embedded in exported PDFs.
+- apps/server/runner/assets/start/clock.woff2.b64: a subset of the JetBrains Mono font (SIL Open
+  Font License 1.1, Copyright 2020 The JetBrains Mono Project Authors), the clock of the agent
+  browser's start page.
+- apps/web/public/connectors: icons from Simple Icons (CC0 1.0).
+- packages/ui/src/brand/talos-avatares.js: the TALOS avatar kit, which bundles Open Bot Avatar
+  0.5.1 (MIT, Copyright (c) 2026 Dominik Scholz). The license text is at the top of the file.
+- packages/ui/src/brand/marks.ts: the marks of Claude, OpenAI, Gemini, DeepSeek, Kimi, Z.ai,
+  MiniMax and OpenCode, Gemini's as gemini.png in apps/web/public/brands and
+  apps/mobile/assets/images/brands. apps/web/public/brands/postgresql.svg: PostgreSQL's
+  elephant. apps/desktop/src/ui/here.tsx: Tailscale's icon. Each is drawn from its maker's own
+  files (a press kit, a brand page, the maker's repository or the icon its own site serves),
+  named in the code or the README beside it.
+- apps/web/public/brands, apps/mobile/assets/images/brands and
+  apps/web/test/fixtures/agent-import: the logos of Grok Bot (SpaceXAI LLC), ChatGPT dots
+  (OpenAI) and OpenBot.run, without any of their code. Logos and sample files of OpenMausBot
+  (Apache-2.0, "OpenMausBot, Copyright 2026 Milind Soni and OpenMausBot contributors"), Hermes
+  Agent (MIT, Copyright (c) 2025 Nous Research), OpenClaw (MIT, Copyright (c) 2026 OpenClaw
+  Foundation) and Paperclip (MIT, Copyright (c) 2025 Paperclip AI. Its logo is Lucide's
+  paperclip icon, ISC), and sample files of OpenBot (MIT, Copyright (c) 2026 CopilotKit). The
+  README in apps/web/public/brands gives each logo's source, and the license texts are in
+  apps/web/test/fixtures/agent-import.
+- Parts changed or adapted from OpenMausBot (Apache-2.0, "Copyright 2026 Milind Soni and OpenMausBot
+  contributors", https://github.com/milind-soni/OpenMausBot), modified by TALOS. The license text is
+  in apps/web/test/fixtures/agent-import:
+  - PR #8427 same-turn task-rule skill patching, duplicate task detection, review-note preservation,
+    memory deduplication, and reply-format scoring (packages/engine/src/context/skill-rules.ts and
+    packages/engine/eval/learned-skill-scorer.ts).
+  - Installable Mini-Apps: packages/engine/src/local-apps/ (types, service, starters and
+    ledger/cohorts/fleet/bigtable HTML apps, RPC gate), apps/server/src/routes/app/local-apps.ts,
+    packages/client/src/local-apps/, packages/client/src/lib/local-app-page.ts,
+    apps/web/src/components/local-apps/, apps/web/src/pages/LocalApp*.tsx,
+    apps/web/src/pages/LocalAppsPage.tsx, apps/web/src/routes/local-app.$orgId.$appId.tsx,
+    apps/desktop/electron/main/local-apps/, and apps/desktop/electron/preload/local-app-window.ts.
+  - Marketplace bots and skills 3-way hash stamping (`r`/`w`), provenance tracking, and safe update
+    pattern (`docs/org-library.md`, `server/package-parts.ts`, `server/org-library-releases.ts`,
+    `server/package-import.ts` -> `packages/db/src/schema/marketplace-stamp.ts`,
+    `packages/engine/src/marketplace/parts.ts`, `origin.ts`, `sync.ts`).
+  - 1-click workflow skill drafting (`packages/engine/src/run-skill-draft.ts`, adapted from
+    Skill Burger's `shared/skill-burger/*` modules).
+  - Automatic team incident triage, loop bounds, and Right-Hand incident notices
+    (`docs/team-incidents.md`, `server/incidents.ts`, `server/chief-of-staff.ts`, and
+    `server/host/chief-notices.ts` -> `packages/engine/src/team-incidents.ts`,
+    `docs/adr/doug-0133-team-incidents.md`).
+  - Daily and monthly usage cap evaluation, UTC reset windows, and `unattended` vs. `everything`
+    gate semantics (`docs/usage-caps.md`, `server/usage-caps.ts`, `server/usage-caps-config.ts`,
+    and `server/host/usage-cap-gate.ts` -> `packages/engine/src/usage-caps.ts`).
+- Packages installed from npm and crates.io: the license in each package. The container
+  image is built on the oven/bun image (Debian and Bun), whose parts keep their licenses.
+
+Every mark and logo listed here is a trademark of its owner, used only to name its product or
+service; none of these licenses grants trademark rights.

@@ -1,0 +1,162 @@
+{
+ "escopo": "Calibrado em MacBook Pro M5 Pro (GPU 16 núcleos, 24 GB), mlx-lm 0.32.2, Qwen3 0.6B/1.7B/4B 4 bits; 20 células, 59 linhas. Unidades: GB decimal, s, GB/s.",
+ "geracao": {
+  "formula": "t_token_s = k_regime * max(piso_s, (pesos_ativos_gb + c_kv * kv_gb) / banda_gbps); tok_s = 1/t_token_s",
+  "kv_gb": "(prompt_tokens + tokens_gerados/2) * kv_bytes_por_token / 1e9",
+  "piso_s": {
+   "valor": 0.0033,
+   "ic95": [
+    0.0032,
+    0.0047
+   ],
+   "nota": "identificado só por 2 células do 0.6B (28 camadas); escala com camadas não testada"
+  },
+  "banda_gbps": {
+   "valor": 222.7,
+   "ic95": [
+    217.2,
+    230.6
+   ]
+  },
+  "c_kv": {
+   "valor": 0.8704,
+   "ic95": [
+    0.8145,
+    0.9372
+   ]
+  },
+  "k_regime": {
+   "tomada_alto_desempenho": 1.0,
+   "bateria_pouca_energia": {
+    "valor": 1.6676,
+    "ic95": [
+     1.5613,
+     1.7568
+    ]
+   }
+  },
+  "fator_moe_velocidade": {
+   "central": 0.67,
+   "faixa": [
+    0.44,
+    0.87
+   ],
+   "nota": "multiplica tok_s previsto com pesos ativos; 4 números publicados não conferidos"
+  },
+  "teto_fisico_gbps": 307.0
+ },
+ "leitura_prompt": {
+  "formula": "t_prefill_s = k_regime * (c0_s + n * a * N_sem_embedding + q * n^2 * camadas*cabecas*dim_cabeca); tok_s = n / t_prefill_s",
+  "a_s_por_token_param": {
+   "valor": 8.93839211530859e-14,
+   "ic95": [
+    8.479821226948422e-14,
+    9.328646521517062e-14
+   ]
+  },
+  "q_s_por_token2_LHd": {
+   "valor": 1.0518692792207111e-13,
+   "ic95": [
+    9.990139678194615e-14,
+    1.1693006404740807e-13
+   ]
+  },
+  "c0_s": {
+   "valor": 0.0173,
+   "ic95": [
+    0.0129,
+    0.0267
+   ]
+  },
+  "k_regime": {
+   "tomada_alto_desempenho": 1.0,
+   "bateria_pouca_energia": {
+    "valor": 2.1334,
+    "ic95": [
+     1.9018,
+     2.3841
+    ],
+    "erro_celula_pct": [
+     -24.5,
+     29.3
+    ]
+   }
+  },
+  "fallback_sem_arquitetura": "N_sem_embedding ~ 0.85..1.0 * ativos; camadas*cabecas*dim_cabeca ~ g * kv_bytes_por_token/4 com g = cabecas/cabecas_kv em 1..8",
+  "fator_moe_velocidade": {
+   "central": 0.54,
+   "faixa": [
+    0.47,
+    0.76
+   ],
+   "nota": "2 modelos publicados, não conferidos"
+  }
+ },
+ "memoria_pico": {
+  "formula": "pico_gb = pesos_gb + c_m * (prompt_tokens + tokens_gerados) * kv_bytes_por_token/1e9 + folga_gb",
+  "ajustado": {
+   "c_m": 0.9404,
+   "c_m_ic95": [
+    0.9214,
+    1.0043
+   ],
+   "folga_gb": 0.7214,
+   "folga_ic95": [
+    0.6764,
+    0.7727
+   ],
+   "erro_gb": [
+    -0.103,
+    0.095
+   ]
+  },
+  "conservador": {
+   "c_m": 1.0,
+   "folga_gb": 0.7569,
+   "erro_gb": [
+    0.0,
+    0.283
+   ],
+   "nota": "nunca subestima nas 12 configurações"
+  },
+  "independe_do_regime": true
+ },
+ "faixas_de_erro_para_exibir_pct": {
+  "geracao_denso_dentro_0.34_2.26_gb": [
+   -7,
+   7
+  ],
+  "geracao_denso_ate_5_gb": [
+   -10,
+   15
+  ],
+  "geracao_denso_acima_5_gb": [
+   -10,
+   30
+  ],
+  "prefill_denso_dentro": [
+   -9,
+   8
+  ],
+  "prefill_denso_fora_com_arquitetura_incompleta": [
+   -20,
+   30
+  ],
+  "prefill_bateria": [
+   -30,
+   35
+  ],
+  "geracao_moe_apos_fator_0.67": [
+   -35,
+   30
+  ],
+  "prefill_moe_apos_fator_0.54": [
+   -15,
+   40
+  ],
+  "geracao_bateria_dentro_da_amostra": [
+   -6,
+   9
+  ]
+ }
+}

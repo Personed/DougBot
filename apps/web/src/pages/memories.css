@@ -1,0 +1,295 @@
+/*
+ * Memória (docs/adr/doug-0055-redesign-vidro.md): glass panels, smooth SVG, the brand's colors only (the ink's silver,
+ * the lime for what was used today). Nothing blurs here: the panels are vidro.css's faked glass.
+ */
+.vd-mem {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.vd-mem .ac-pagehead__row {
+  align-items: center;
+  gap: 12px;
+}
+.vd-mem .ac-pagehead__title {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+/* The small search beside the title. */
+.vd-mem__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(260px, 52vw);
+  height: 34px;
+  padding: 0 12px;
+  color: var(--vd-ink-3);
+}
+.vd-mem__search input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  color: var(--vd-ink);
+  font-size: 13px;
+}
+.vd-mem__search input::placeholder {
+  color: var(--vd-ink-3);
+}
+.vd-mem__search:focus-within {
+  box-shadow:
+    var(--vd-pill-shadow),
+    0 0 0 2px color-mix(in srgb, var(--vd-accent) 55%, transparent);
+}
+
+.vd-mem__chips {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vd-mem__chip {
+  all: unset;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vd-mem__chip[aria-pressed="true"] {
+  background: var(--vd-green);
+  box-shadow: var(--vd-green-shadow);
+  color: var(--vd-on-green);
+}
+html:not([data-pointer]) .vd-mem__chip:focus-visible {
+  outline: 2px solid var(--vd-accent);
+  outline-offset: 2px;
+}
+
+/* The constellation. */
+.vd-mem__sky {
+  padding: 16px 16px 12px;
+}
+.vd-mem__sky-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.vd-mem h2 {
+  margin: 0;
+  font-family: var(--db-f-titulo);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: var(--vd-ink);
+}
+.vd-mem__sky-head span {
+  font-size: 12px;
+  color: var(--vd-ink-3);
+}
+.vd-mem__field {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(60% 70% at 50% 45%, color-mix(in srgb, var(--vd-ink) 5%, transparent), transparent 75%),
+    color-mix(in srgb, var(--vd-ink) 2%, transparent);
+  box-shadow: inset 0 0 0 1px var(--vd-hair);
+}
+.vd-mem__lines {
+  position: absolute;
+  inset: 0;
+  shape-rendering: geometricPrecision;
+}
+.vd-mem__link {
+  stroke: color-mix(in srgb, var(--vd-ink) 16%, transparent);
+  stroke-width: 1;
+}
+.vd-mem__link[data-recent] {
+  stroke: color-mix(in srgb, var(--vd-accent) 45%, transparent);
+}
+.vd-mem__link[data-picked] {
+  stroke: var(--vd-accent);
+  stroke-width: 1.5;
+}
+.vd-mem__dot {
+  fill: color-mix(in srgb, var(--vd-ink) 55%, transparent);
+}
+.vd-mem__dot[data-recent] {
+  fill: var(--vd-accent);
+}
+.vd-mem__dot[data-picked] {
+  fill: var(--vd-accent);
+  stroke: color-mix(in srgb, var(--vd-accent) 35%, transparent);
+  stroke-width: 6;
+}
+.vd-mem__hit {
+  all: unset;
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+html:not([data-pointer]) .vd-mem__hit:focus-visible {
+  box-shadow: 0 0 0 2px var(--vd-accent);
+}
+.vd-mem__face {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vd-base) 80%, transparent);
+  pointer-events: none;
+}
+.vd-mem__face .ac-avatar {
+  width: 100%;
+  height: 100%;
+}
+/* A name: a small glass pill, one line, never wider than the box `memorySky` gave it. */
+.vd-mem__label {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--vd-base) 78%, transparent);
+  box-shadow: inset 0 0 0 1px var(--vd-hair);
+  color: var(--vd-ink-2);
+  font-size: 11.5px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.vd-mem__label[data-agent] {
+  padding: 0 2px;
+  background: none;
+  box-shadow: none;
+  color: var(--vd-ink);
+  font-family: var(--db-f-titulo);
+  font-weight: 800;
+  font-size: 12px;
+}
+.vd-mem__label[data-picked] {
+  color: var(--vd-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vd-accent) 60%, transparent);
+}
+.vd-mem__picked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.vd-mem__open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  color: var(--vd-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The lists. */
+.vd-mem__lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.vd-mem__list {
+  padding: 14px 8px 8px;
+}
+.vd-mem__list h2 {
+  padding: 0 8px 6px;
+}
+.vd-mem__list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vd-mem__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.vd-mem__row:hover {
+  background: var(--vd-pill);
+}
+html:not([data-pointer]) .vd-mem__row:focus-visible {
+  outline: 2px solid var(--vd-accent);
+  outline-offset: -2px;
+}
+.vd-mem__row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vd-mem__row-line {
+  color: var(--vd-ink);
+  font-size: 13.5px;
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-block-start: calc(var(--cap-top) - 9px);
+}
+@supports (top: 1lh) {
+  .vd-mem__row-line {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.vd-mem__row-meta {
+  color: var(--vd-ink-3);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vd-mem__row-go {
+  flex: none;
+  align-self: center;
+  color: var(--vd-ink-3);
+}
+.vd-mem__empty,
+.vd-mem__none {
+  margin: 0;
+  padding: 20px;
+  color: var(--vd-ink-2);
+  font-size: 14px;
+}
+
+@media (max-width: 560px) {
+  .vd-mem .ac-pagehead__row {
+    flex-wrap: nowrap;
+  }
+  .vd-mem__search {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 210px;
+  }
+}

@@ -1,0 +1,12 @@
+[test]
+# Browser DOM for the web app and design system tests, attached only while
+# those files run (see packages/ui/testing/dom.ts). The db preload raises the
+# default test timeout of a run's first test file (see there). The memory guard stops a test process that
+# passes TEST_MAX_RSS_MB (see there). The Doug team's texts are not in the repository: tests get stand-ins
+# (packages/engine/test/doug-team-texts.ts).
+preload = ["./packages/db/test/preload.ts", "./packages/db/test/memory-guard.ts", "./packages/engine/test/doug-team-texts.ts", "./packages/ui/testing/preload.ts", "./packages/ui/testing/preload-done.ts"]
+
+[install]
+# Each package sees only its own dependencies. Bun picks this for workspaces only in lockfiles
+# made from Bun 1.3.2 on; ours is older, so without this line it would hoist everything.
+linker = "isolated"

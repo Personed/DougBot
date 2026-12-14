@@ -1,0 +1,66 @@
+export const GITHUB_URL = "https://github.com/TALOSAPP/TALOS";
+export const SUPPORT_EMAIL = "dev@talos.app";
+export const TEAM = {
+  doug: "Doug",
+  rosa: "Rosa",
+  sony: "Sony",
+  mark: "Mark",
+  chess: "Chess",
+  kiara: "Kiara",
+  junin: "Junin",
+};
+export const SCREENS = [
+  { key: "channel", file: "channel" },
+  { key: "doug", file: "doug" },
+  { key: "team", file: "team" },
+  { key: "video", file: "video-review" },
+  { key: "portal", file: "portal" },
+  { key: "whatsapp", file: "whatsapp" },
+] as const;
+export const CONNECTIONS: { icon: string; name: string }[] = [
+  { icon: "whatsapp", name: "WhatsApp" },
+  { icon: "gmail", name: "Gmail" },
+  { icon: "googlecalendar", name: "Google Calendar" },
+  { icon: "googledrive", name: "Google Drive" },
+  { icon: "googledocs", name: "Google Docs" },
+  { icon: "googlesheets", name: "Google Sheets" },
+  { icon: "notion", name: "Notion" },
+  { icon: "github", name: "GitHub" },
+  { icon: "linear", name: "Linear" },
+  { icon: "jira", name: "Jira" },
+  { icon: "asana", name: "Asana" },
+  { icon: "clickup", name: "ClickUp" },
+  { icon: "monday", name: "monday.com" },
+  { icon: "airtable", name: "Airtable" },
+  { icon: "hubspot", name: "HubSpot" },
+  { icon: "stripe", name: "Stripe" },
+  { icon: "mercadopago", name: "Mercado Pago" },
+  { icon: "instagram", name: "Instagram" },
+  { icon: "facebook", name: "Facebook" },
+  { icon: "meta", name: "Meta Ads" },
+  { icon: "tiktok", name: "TikTok" },
+  { icon: "youtube", name: "YouTube" },
+  { icon: "linkedin", name: "LinkedIn" },
+  { icon: "x", name: "X" },
+  { icon: "threads", name: "Threads" },
+  { icon: "telegram", name: "Telegram" },
+  { icon: "figma", name: "Figma" },
+  { icon: "miro", name: "Miro" },
+  { icon: "calendly", name: "Calendly" },
+  { icon: "dropbox", name: "Dropbox" },
+  { icon: "zendesk", name: "Zendesk" },
+  { icon: "intercom", name: "Intercom" },
+  { icon: "supabase", name: "Supabase" },
+  { icon: "vercel", name: "Vercel" },
+  { icon: "sentry", name: "Sentry" },
+  { icon: "zapier", name: "Zapier" },
+  { icon: "webflow", name: "Webflow" },
+  { icon: "frameio", name: "Frame.io" },
+  { icon: "klaviyo", name: "Klaviyo" },
+  { icon: "todoist", name: "Todoist" },
+  { icon: "posthog", name: "PostHog" },
+];
+
+export const MODELS = ["Claude", "ChatGPT", "Gemini", "DeepSeek", "Kimi", "Z.ai", "MiniMax", "OpenRouter"];
+export const WAYS = ["server", "mac", "windows", "linux"] as const;
+export const DESKTOP = { mac: "darwin", windows: "windows", linux: "linux" } as const;

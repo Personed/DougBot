@@ -1,0 +1,61 @@
+/* App styles: fonts, the design system, and page layout. No component visuals here: those live in @talos/ui. */
+/* The kit, then the app's base sheets, in one cascade layer. Page sheets (a component's own CSS) stay unlayered, so a
+   page rule beats the kit and the base whatever order the build links the chunks in: the production build links the
+   shared chunks' CSS before the main sheet, where a tie went to the kit, while dev links the main sheet first. One
+   layer, not two: the kit's rules for a context (an own message's code, a consult's paragraphs) outrank the base
+   sheets' general ones by specificity, which a layer between them would undo. The fonts and the variables below stay
+   unlayered, as they were. */
+@layer base;
+@import "@fontsource-variable/jetbrains-mono/index.css";
+/* TALOS: Geist for the interface, Space Grotesk for titles, all self-hosted. */
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "./fonts.css";
+@import "@talos/ui/styles.css" layer(base);
+@import "./layout.css" layer(base);
+@import "./responsive.css" layer(base);
+@import "./chat/looks.css" layer(base);
+/* Unlayered, as the page sheets are: app rules that must win over a page's own, by specificity (the desktop app's
+   `html[data-desktop]` ones too). */
+@import "./desktop.css";
+@import "./over-pages.css";
+/* Doug's dark theme and glass, over everything above (unlayered, last). */
+@import "@talos/ui/doug.css";
+/* The redesign's glass (docs/adr/doug-0055-redesign-vidro.md), over Doug's look, last. */
+@import "@talos/ui/vidro.css";
+/* The lab's shape and light layer, last (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26): only under
+   `html[data-shape="lab"]`. */
+@import "./lab.css";
+
+:root {
+  /* Geist for the app and UI, Space Grotesk for titles, JetBrains Mono for code and logs. */
+  --font-sans: "Geist Variable", Geist, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", var(--font-sans);
+  --font-display-weight: 600;
+  --font-size-adjust: none;
+  /* A dialog title's capitals' middle above its line's middle (18px on 24px), measured in this face: its baseline lands
+     on a whole pixel, so it is 1.19px where --cap-mid says 0.37. A title in another type measures its own. */
+  --title-cap-mid: 1.19px;
+  /* The wordmark, and its dot-matrix ".chat". */
+  --font-brand: var(--font-display);
+  --font-dot: var(--font-mono);
+}
+
+/* Japanese, Korean and Chinese read in each system's own face after the Latin one (no web font to download). */
+:lang(ja) {
+  --font-sans:
+    "Geist Variable", Geist, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans JP",
+    system-ui, sans-serif;
+}
+:lang(ko) {
+  --font-sans: "Geist Variable", Geist, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+:lang(zh-Hans) {
+  --font-sans: "Geist Variable", Geist, "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+}
+:lang(ja),
+:lang(ko),
+:lang(zh-Hans) {
+  --font-size-adjust: none;
+}

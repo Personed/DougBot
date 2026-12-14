@@ -1,0 +1,40 @@
+.git
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+.data
+.claude
+CLAUDE.md
+AGENTS.md
+SYNC-DOUG.md
+# The Doug team's texts go in on purpose when they are there (docs/adr/doug-0063, addendum 2026-12-03).
+!.doug-texts
+coverage
+# docs/ stays out of the image, but the web app bundles the terms and privacy texts from docs/legal
+# (apps/web/src/legal/text.ts imports them with ?raw).
+docs/*
+!docs/legal
+# deploy/ stays out of the image, except the host updater script served at /install/doug-update.sh.
+deploy/*
+!deploy/update
+deploy/update/*
+!deploy/update/doug-update.sh
+*.log
+# Backups as SELF_HOSTING.md takes them.
+*.dump
+files-*.tar.gz
+.DS_Store
+apps/desktop/out
+apps/desktop/release
+apps/desktop/resources/binaries
+apps/desktop/resources/native
+apps/mobile/ios
+apps/mobile/android
+apps/mobile/.expo
+**/*.p8
+**/*.p12
+**/*.jks
+**/*.keystore
+**/credentials.json

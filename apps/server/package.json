@@ -1,0 +1,45 @@
+{
+  "name": "@talos/server",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "dev": "bun --env-file=../../.env --watch src/main.ts",
+    "start": "bun --env-file=../../.env src/main.ts",
+    "build": "bun build src/main.ts --target=bun --outdir=dist --sourcemap=linked"
+  },
+  "dependencies": {
+    "@talos/adapters": "workspace:*",
+    "@talos/client": "workspace:*",
+    "@talos/config": "workspace:*",
+    "@talos/db": "workspace:*",
+    "@talos/engine": "workspace:*",
+    "@talos/i18n": "workspace:*",
+    "@talos/live": "workspace:*",
+    "@talos/modules": "workspace:*",
+    "@talos/providers": "workspace:*",
+    "@talos/setup": "workspace:*",
+    "@talos/tokens": "workspace:*",
+    "@talos/ui": "workspace:*",
+    "@better-auth/expo": "^1.7.7",
+    "@hono/zod-openapi": "^1.6.3",
+    "@scalar/hono-api-reference": "^0.12.9",
+    "better-auth": "^1.7.7",
+    "hono": "^4.13.13",
+    "lib0": "0.2.120",
+    "y-protocols": "1.0.7",
+    "yjs": "13.6.33",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@modelcontextprotocol/sdk": "^1.32.1"
+  },
+  "license": "AGPL-3.0-only"
+}

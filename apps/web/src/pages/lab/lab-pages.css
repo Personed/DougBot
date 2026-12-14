@@ -1,0 +1,282 @@
+/* The lab's pages inside the work's pane (docs/adr/doug-0045-simple-mode.md, addendum 2026-11-26), on the lab's
+   numbers (talos-079 web-client.css): one column, a title and one line, sections of flat cards with a hairline. */
+.lab-page {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 32px 24px;
+}
+.lab-page > * {
+  max-width: 960px;
+  margin-inline: auto;
+}
+.lab-page__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.lab-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lab-page__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 650;
+}
+.lab-page__subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.lab-page__section {
+  margin-bottom: 24px;
+}
+.lab-page__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+.lab-page__count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--lab-control, var(--raised));
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.lab-page__card {
+  border-radius: 16px;
+  background: var(--lab-raised, var(--surface-raised));
+  box-shadow: inset 0 0 0 1px var(--lab-hair, var(--line));
+}
+
+/* Revisão's two parts, Materiais and Decisões (addendum 2026-11-27): the kit's tabs, 16 above what each holds. The
+   Decisões list keeps its own head (chips and search) and its page's column of 16 (`.page`), not its room at the foot. */
+.lab-review__parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.lab-review__parts .ac-tabpanel {
+  gap: 0;
+}
+.lab-review__parts .dc--part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: 0;
+}
+/* With no title beside it on a phone, the search takes its row (the chips under it), never a lone small field. */
+@media (max-width: 760px) {
+  .lab-review__parts .dc-head__end {
+    flex: 1 1 100%;
+  }
+  /* Over the glass's 148 px phone search (vidro.css), which sits at the end of a title's row this part doesn't have. */
+  [data-theme] .lab-review__parts .dc--part .dc-head__end .dc-search.ac-searchfield:is(*, :hover, :focus-within) {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Revisão: the pieces as a grid of cards, the picture on top. */
+.lab-pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-piece {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 16px;
+  background: var(--lab-raised, var(--surface-raised));
+  box-shadow: inset 0 0 0 1px var(--lab-hair, var(--line));
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+}
+.lab-piece:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lab-hair, var(--line)) 40%, var(--ink) 22%);
+}
+html:not([data-pointer]) .lab-piece:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+.lab-piece__picture {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  background: var(--lab-control, var(--raised));
+  color: var(--muted);
+}
+.lab-piece__picture {
+  overflow: hidden;
+}
+.lab-piece__picture > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.lab-piece__kind {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.lab-piece__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+}
+.lab-piece__title {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.lab-piece__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab-piece__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.lab-piece__waits {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--agent) 16%, transparent);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .lab-page {
+    padding: 20px 16px;
+  }
+  .lab-page__head {
+    flex-direction: column;
+  }
+  .lab-pieces {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+/* A flat card of rows, a hairline between them (Portal's clients, Drive's files, WhatsApp's chats). */
+.lab-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+.lab-rows__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.lab-rows__item + .lab-rows__item {
+  border-top: 1px solid var(--lab-hair, var(--line));
+}
+.lab-rows__row {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lab-rows__row:hover {
+  background: var(--lab-hover, var(--side-hover));
+}
+html:not([data-pointer]) .lab-rows__row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+.lab-rows__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lab-rows__title {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.lab-rows__detail {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab-rows__badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lab-control, var(--raised));
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lab-rows__badge[data-tone="waiting"] {
+  background: color-mix(in srgb, var(--agent) 16%, transparent);
+  color: var(--ink);
+}
+.lab-rows__action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.lab-rows__action:hover {
+  background: var(--lab-hover, var(--side-hover));
+  color: var(--ink);
+}
+html:not([data-pointer]) .lab-rows__action:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

@@ -1,0 +1,170 @@
+# Um cliente do TALOS: o servidor com seu SQLite embutido e uma rede só dele.
+# O doug-cliente copia este arquivo para /opt/doug-clientes/<codigo>-<slug>/compose.yml e
+# escreve o .env ao lado (de cliente.env.example). Não edite a cópia à mão: mude este modelo
+# e rode `doug-cliente compose <codigo>`, que reinstala o compose.yml do cliente e acrescenta ao
+# .env as variáveis novas.
+#
+# Os dados ficam em ./dados (o SQLite em dados/app/talos.db, os arquivos em dados/files), para a
+# cota de disco do cliente ser uma pasta só. A porta do servidor só abre no loopback (o doug-cliente
+# e o doug-atualizar-clientes conferem o /api/health por ela); quem publica o cliente é o proxy,
+# com TLS: o Caddy de deploy/swas/caddy (por essa porta) ou o proxy que já existe na máquina (pela
+# rede do cliente, pelo alias do servidor: README, "O proxy"). A porta de loopback não é privada:
+# qualquer login da máquina fala com ela (README, "A porta de loopback").
+name: "doug-${DOUG_CLIENT_CODE:?defina DOUG_CLIENT_CODE no .env}"
+
+services:
+  agentes:
+    image: "${DOUG_IMAGE:?defina DOUG_IMAGE no .env}"
+    env_file: .env
+    # Um uid por cliente (DOUG_UID_BASE + o código, gravado no .env): o dono de dados/files de um cliente não é
+    # o de outro cliente nem o de um login da máquina. A imagem roda com um uid qualquer: o /app é
+    # do root e legível por todos, e o servidor só escreve em /tmp e em FILES_DIR.
+    user: "${DOUG_UID:?defina DOUG_UID no .env}:${DOUG_UID}"
+    environment:
+      DATABASE_URL: "sqlite:////data/talos.db"
+      FILES_DIR: /data/files
+      DOUG_COMPOSE_SERVICE: agentes
+      # Um uid sem entrada em /etc/passwd não tem HOME.
+      HOME: /tmp
+      # Os mesmos serviços de toda instalação Docker (docker-compose.yml da raiz): o WhatsApp
+      # (docs/adr/doug-0001-whatsapp-numbers.md, adendo 2026-12-10), o bot de reuniões
+      # (docs/adr/doug-0126-meeting-bot.md) e o leitor de páginas da imagem
+      # (docs/adr/doug-0113-firecrawl-local.md), ligados sem configurar nada. O .env vence; as chaves
+      # caem no segredo interno dos serviços do cliente, que só esta pasta conhece.
+      FIRECRAWL_LOCAL: "${FIRECRAWL_LOCAL:-on}"
+      WHATSAPP_GATEWAY_URL: "${WHATSAPP_GATEWAY_URL:-http://whatsapp:8080}"
+      WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
+      WHATSAPP_HOOK_URL: "${WHATSAPP_HOOK_URL:-http://agentes:3000}"
+      MEETING_BRIDGE_URL: "${MEETING_BRIDGE_URL:-http://meeting-egress:8090}"
+      MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
+    volumes:
+      # Do uid DOUG_UID: o doug-cliente ajusta ao criar. O SQLite e os arquivos ficam na mesma cota.
+      - ./dados/app:/data
+      - ./dados/files:/data/files
+    ports:
+      # Só no loopback: o Docker publica portas pelo iptables, por cima de qualquer firewall do host.
+      - "127.0.0.1:${DOUG_HOST_PORT:?defina DOUG_HOST_PORT no .env}:3000"
+    networks:
+      cliente:
+        # O proxy que já existe na máquina fala com o servidor por este nome. Com o código, porque o
+        # proxy fica ligado à rede de todos os clientes, e um alias repetido cairia no cliente errado.
+        aliases: ["doug-${DOUG_CLIENT_CODE}-agentes"]
+    restart: unless-stopped
+    # Acima do limite, o kernel para só este contêiner e ele reinicia, em vez de a máquina
+    # entrar em swap e derrubar os outros clientes.
+    cpus: "${DOUG_CPUS:-2}"
+    mem_limit: "${DOUG_MEMORY:-3g}"
+    memswap_limit: "${DOUG_MEMORY:-3g}"
+    # Acima dos 20 s que as execuções em andamento têm para terminar no SIGTERM (RUN_DRAIN_MS).
+    stop_grace_period: 40s
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging: &logs
+      # Sem teto, o log do contêiner cresce até encher o disco da máquina, de todos os clientes.
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  whatsapp:
+    # Os números de WhatsApp do app: o gateway whatsmeow guarda só as sessões, em SQLite dentro da
+    # cota do cliente, e manda os eventos ao servidor, que guarda as conversas. Nenhuma porta publicada.
+    image: "${WHATSAPP_GATEWAY_IMAGE:-ghcr.io/talosapp/whatsapp:latest}"
+    environment:
+      DATA_DIR: /data
+      WHATSAPP_DB: /data/whatsapp.db
+      WHATSAPP_GATEWAY_KEY: "${WHATSAPP_GATEWAY_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
+      LISTEN_ADDR: ":8080"
+      GOGC: "${WHATSAPP_GOGC:-20}"
+      GOMEMLIMIT: "${WHATSAPP_GOMEMLIMIT:-180MiB}"
+    volumes:
+      # Do uid DOUG_UID, na mesma cota do servidor: a sessão sobrevive a reinícios e atualizações.
+      - ./dados/whatsapp:/data
+    networks: [cliente]
+    restart: unless-stopped
+    cpus: "${DOUG_WHATSAPP_CPUS:-0.5}"
+    mem_limit: "${DOUG_WHATSAPP_MEMORY:-256m}"
+    memswap_limit: "${DOUG_WHATSAPP_MEMORY:-256m}"
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging: *logs
+
+  meeting-egress:
+    # Proxy de saída e portão de controle do bot de reuniões (docs/adr/doug-0126-meeting-bot.md): o
+    # servidor fala com ele pela rede do cliente, e ele com o meeting-bot pela meeting-media (interna).
+    image: "${DOUGBOT_MEETING_EGRESS_IMAGE:-ghcr.io/talosapp/meeting-egress:latest}"
+    environment:
+      MEETING_BRIDGE_KEY: "${MEETING_BRIDGE_KEY:-${SERVICES_SECRET:-${POSTGRES_PASSWORD}}}"
+      MEETING_BOT_URL: "http://meeting-bot:8092"
+      MEETING_EGRESS_PORTS: "${MEETING_EGRESS_PORTS:-80,443}"
+      CONTROL_PORT: "8090"
+      PROXY_PORT: "8091"
+    networks: [cliente, meeting-media]
+    restart: unless-stopped
+    cpus: "${DOUG_MEETING_EGRESS_CPUS:-0.5}"
+    mem_limit: "${DOUG_MEETING_EGRESS_MEMORY:-256m}"
+    memswap_limit: "${DOUG_MEETING_EGRESS_MEMORY:-256m}"
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging: *logs
+
+  meeting-bot:
+    # O navegador que só escuta o Google Meet e o Microsoft Teams (docs/adr/doug-0126-meeting-bot.md). Só na
+    # meeting-media (interna): não alcança o servidor, o banco nem a internet, a não ser pelo proxy do
+    # meeting-egress. Não guarda chave nenhuma.
+    image: "${DOUGBOT_MEETING_BOT_IMAGE:-ghcr.io/talosapp/meeting-bot:latest}"
+    environment:
+      PORT: "8092"
+      MEETING_EGRESS_PROXY_URL: "http://meeting-egress:8091"
+      MEETING_WORKER_ID: "doug-${DOUG_CLIENT_CODE}-meeting-bot"
+    networks: [meeting-media]
+    shm_size: 512m
+    cpus: "${DOUG_MEETING_BOT_CPUS:-1}"
+    mem_limit: "${DOUG_MEETING_BOT_MEMORY:-2g}"
+    memswap_limit: "${DOUG_MEETING_BOT_MEMORY:-2g}"
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+      - /run/pulse:size=32m
+    logging: *logs
+
+networks:
+  # A rede é só deste cliente: nenhum outro cliente enxerga os serviços dele. A sub-rede é fixa,
+  # 10.64.<código>.0/24 (DOUG_REDE no .env): o servidor só confia no proxy dessa faixa
+  # (TRUSTED_PROXIES), e o proxy que já existe na máquina entra nela com o endereço .2 (o
+  # doug-cliente o liga). Os contêineres do cliente pegam endereços de .128 para cima.
+  cliente:
+    name: "doug-${DOUG_CLIENT_CODE}"
+    ipam:
+      config:
+        - subnet: "${DOUG_REDE:?defina DOUG_REDE no .env}.0/24"
+          ip_range: "${DOUG_REDE}.128/25"
+  # Do bot de reuniões, interna: o meeting-egress fala com o meeting-bot por ela, e o meeting-bot não sai
+  # por outro caminho. Com o código no nome, como a rede do cliente.
+  meeting-media:
+    name: "doug-${DOUG_CLIENT_CODE}-meeting-media"
+    internal: true

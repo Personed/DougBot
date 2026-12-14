@@ -1,0 +1,466 @@
+/* Quadros (docs/adr/doug-0050-boards.md): the boards' list, a board, and its card. A board is drawn with the
+   schedule's own board (portal.css, issues.css); what is its own is here. */
+
+/* ── The list of boards ─────────────────────────────────────────────────── */
+.kb-boards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 980px) {
+  .kb-boards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .kb-boards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.kb-boards > li {
+  display: flex;
+}
+.kb-board {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.kb-board__name {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.kb-board__name > .ac-icon {
+  flex: none;
+  /* A px line first: lh where the browser has it (@supports below). */
+  margin-top: 0.2em;
+  color: var(--muted);
+}
+@supports (top: 1lh) {
+  .kb-board__name > .ac-icon {
+    margin-top: calc(0.5lh - 8px);
+  }
+}
+.kb-board__about {
+  font-size: 13.5px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.kb-board__meta {
+  margin-top: auto;
+  padding-top: var(--space-1);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── A board ────────────────────────────────────────────────────────────── */
+/* The drag's marks, as the schedule's board scopes them to its own page. */
+.kanban [data-slot][hidden] {
+  display: none;
+}
+.kanban [data-landing] {
+  visibility: hidden;
+}
+.kanban [data-count] {
+  display: inline-block;
+}
+.kb-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kb-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-start;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+.kb-crumb:hover {
+  color: var(--ink);
+}
+/* The board's name is pressed to rename it: the title's own look, no button face. */
+.kb-head__name {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+.kb-head__rename {
+  max-width: 480px;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+/* A label's colour, the same in both themes and wherever it shows (a chip, the calendar, the labels' list). */
+[data-kb-color] {
+  --kb: #7d838f;
+}
+[data-kb-color="red"] {
+  --kb: #d93a3a;
+}
+[data-kb-color="orange"] {
+  --kb: #ea7a26;
+}
+[data-kb-color="yellow"] {
+  --kb: #d9a406;
+}
+[data-kb-color="green"] {
+  --kb: #22a34a;
+}
+[data-kb-color="teal"] {
+  --kb: #14a39a;
+}
+[data-kb-color="blue"] {
+  --kb: #2f7fe0;
+}
+[data-kb-color="purple"] {
+  --kb: #7b4bd6;
+}
+[data-kb-color="pink"] {
+  --kb: #d6488f;
+}
+.kb-swatch {
+  flex: none;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--kb);
+}
+.kb-swatch--mark {
+  width: 12px;
+  height: 6px;
+  border-radius: 3px;
+}
+
+/* A card that is done says so, and its title steps back. */
+.kb-card[data-done] .issue-card__title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+/* The due day: red once it is past, amber today and tomorrow. */
+.kb-due[data-due="late"] {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+.kb-due[data-due="soon"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* ── New board ──────────────────────────────────────────────────────────── */
+.kb-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.kb-new__start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kb-new__start > legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+.kb-new__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+@media (max-width: 520px) {
+  .kb-new__options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.kb-template {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-section);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.kb-template:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, var(--line));
+}
+.kb-template[data-on] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+html:not([data-pointer]) .kb-template:has(:focus-visible) {
+  /* The kit's rings, inside and out: ink is no ring color (focus-rings-css.test.ts). */
+  box-shadow: var(--focus-ring-inset), var(--focus-ring);
+}
+.kb-template__name {
+  font-weight: 650;
+}
+.kb-template__about {
+  font-size: 13px;
+  color: var(--muted);
+}
+.kb-template__lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.kb-template__list {
+  padding: 0 var(--space-2);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* ── A card opened ──────────────────────────────────────────────────────── */
+/* Its list, place and due day on one line; each drops under the others where the line is short. */
+.kb-detail__props {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+/* A checklist item reads as words until it is pressed to rewrite. */
+.kb-checks .kb-checks__text {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-h-sm);
+  padding-inline: var(--space-2);
+}
+.kb-checks .kb-checks__text:not(:hover, :focus) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.kb-checks > li[data-done] .kb-checks__text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.kb-checkadd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.kb-checkadd > .ac-input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── By due date ────────────────────────────────────────────────────────── */
+.kb-cal__chip {
+  --stage: var(--kb);
+}
+.kb-cal__chip[data-done] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* Done just now: the Doug rises from the card's bottom edge in its corner, smiles and sinks back (DougCheer); the card
+   clips him, so he comes from behind its edge. */
+.kb-card__cheer {
+  position: absolute;
+  right: var(--space-3);
+  bottom: 0;
+  line-height: 0;
+  pointer-events: none;
+}
+
+/* ── CRM Tabs, Toolbar, Table, Funnel Metrics & Dialogs (doug-0088) ─────── */
+.kb-tabs {
+  margin-bottom: var(--space-3);
+}
+.kb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.kb-col__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) var(--space-2);
+  font-size: 12px;
+  color: var(--muted);
+}
+.kb-col__sum {
+  font-weight: 600;
+  color: var(--ink);
+}
+.kb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.kb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.kb-table th,
+.kb-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.kb-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+.kb-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.kb-table__open {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.kb-table__open:hover {
+  text-decoration: underline;
+}
+html:not([data-pointer]) .kb-table__sort:focus-visible,
+html:not([data-pointer]) .kb-table__open:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+.kb-table__title-row,
+.kb-table__labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.kb-table__stage-cell {
+  min-width: 140px;
+}
+.kb-table__empty {
+  padding: var(--space-5);
+  text-align: center;
+}
+.kb-fields__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.kb-fields__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.kb-fields__main,
+.kb-fields__extra,
+.kb-fields__new,
+.kb-links__add,
+.crm-dir__bar,
+.crm-dir__actions,
+.crm-detail__merge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.kb-fields__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+}
+.kb-links,
+.kb-activity__list,
+.crm-detail__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.kb-links__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.kb-activity {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.crm-dir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.crm-dir__bar {
+  justify-content: space-between;
+}
+.crm-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: 13px;
+  color: var(--muted);
+}
+.crm-detail__section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 var(--space-1);
+}

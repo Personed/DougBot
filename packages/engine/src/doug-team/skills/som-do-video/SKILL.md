@@ -1,0 +1,4 @@
+---
+name: som-do-video
+description: Trilha, efeitos sonoros e mixagem de vídeo curto e longo, só com áudio real gravado em estúdio, nunca sintetizado em código nem som genérico improvisado. A origem segue uma cascata, primeiro o serviço de som conectado (Epidemic Sound MCP e ElevenLabs MCP, oferecendo conectar os dois quando faltarem), depois o Doug Audio Bank com search_audio_bank, e por último gravações reais CC0 ou royalty-free com fonte e licença anotadas. Escolha e edição da trilha para a duração e a curva emocional sem repetir música, efeitos por vaga e por evento visual alinhados pelo hitMs, níveis de partida, ducking, loudness de entrega e ajuste de som sem renderizar a imagem. Use em toda mixagem, troca de trilha, "abaixa a música", "som de notificação aqui", ou quando faltar um efeito específico.
+---

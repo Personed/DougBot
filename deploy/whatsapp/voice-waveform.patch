@@ -1,0 +1,165 @@
+diff --git a/pkg/sendMessage/service/send_service.go b/pkg/sendMessage/service/send_service.go
+index 5e65fc9..f701e61 100644
+--- a/pkg/sendMessage/service/send_service.go
++++ b/pkg/sendMessage/service/send_service.go
+@@ -954,6 +954,7 @@ func (s *sendService) sendMediaFileWithRetry(data *MediaStruct, fileData []byte,
+ 
+ 		var uploadType whatsmeow.MediaType
+ 		var duration int
++		var waveform []byte
+ 
+ 		switch data.Type {
+ 		case "image":
+@@ -992,6 +993,7 @@ func (s *sendService) sendMediaFileWithRetry(data *MediaStruct, fileData []byte,
+ 			fileData = convertedData
+ 			mimeType = "audio/ogg; codecs=opus"
+ 			uploadType = whatsmeow.MediaAudio
++			waveform = voiceWaveform(fileData)
+ 		case "document":
+ 			uploadType = whatsmeow.MediaDocument
+ 		default:
+@@ -1107,6 +1109,7 @@ func (s *sendService) sendMediaFileWithRetry(data *MediaStruct, fileData []byte,
+ 					FileSHA256: uploaded.FileSHA256,
+ 					FileLength: &uploaded.FileLength,
+ 					Seconds:    proto.Uint32(uint32(duration)),
++					Waveform:   waveform,
+ 				}}
+ 			} else {
+ 				media = &waE2E.Message{AudioMessage: &waE2E.AudioMessage{
+@@ -1119,6 +1122,7 @@ func (s *sendService) sendMediaFileWithRetry(data *MediaStruct, fileData []byte,
+ 					FileSHA256:    uploaded.FileSHA256,
+ 					FileLength:    proto.Uint64(uploaded.FileLength),
+ 					Seconds:       proto.Uint32(uint32(duration)),
++					Waveform:      waveform,
+ 				}}
+ 			}
+ 			mediaType = "AudioMessage"
+@@ -1237,6 +1241,7 @@ func (s *sendService) sendMediaUrlWithRetry(data *MediaStruct, instance *instanc
+ 
+ 		var uploadType whatsmeow.MediaType
+ 		var duration int
++		var waveform []byte
+ 
+ 		processingStart := time.Now()
+ 		switch data.Type {
+@@ -1275,6 +1280,7 @@ func (s *sendService) sendMediaUrlWithRetry(data *MediaStruct, instance *instanc
+ 			fileData = convertedData
+ 			mimeType = "audio/ogg; codecs=opus"
+ 			uploadType = whatsmeow.MediaAudio
++			waveform = voiceWaveform(fileData)
+ 			s.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Conversão de áudio concluída em %v", instance.Id, time.Since(processingStart))
+ 		case "document":
+ 			uploadType = whatsmeow.MediaDocument
+@@ -1384,29 +1390,27 @@ func (s *sendService) sendMediaUrlWithRetry(data *MediaStruct, instance *instanc
+ 		case "audio":
+ 			if isNewsletter {
+ 				media = &waE2E.Message{AudioMessage: &waE2E.AudioMessage{
+-					URL:              &uploaded.URL,
+-					PTT:              proto.Bool(true),
+-					DirectPath:       &uploaded.DirectPath,
+-					Mimetype:         proto.String(mimeType),
+-					FileSHA256:       uploaded.FileSHA256,
+-					FileLength:       &uploaded.FileLength,
+-					StreamingSidecar: []byte(*proto.String("QpmXDsU7YLagdg==")),
+-					Waveform:         []byte(*proto.String("OjAnExISDgsKCAkJBwgkHAQEBBEFAwMNAxAcKCgkFzM0QUE4Jh4eKAoKChcLCwkeFgkJCQo3JiQmIiIRPz8/Ow==")),
+-					Seconds:          proto.Uint32(uint32(duration)),
++					URL:        &uploaded.URL,
++					PTT:        proto.Bool(true),
++					DirectPath: &uploaded.DirectPath,
++					Mimetype:   proto.String(mimeType),
++					FileSHA256: uploaded.FileSHA256,
++					FileLength: &uploaded.FileLength,
++					Waveform:   waveform,
++					Seconds:    proto.Uint32(uint32(duration)),
+ 				}}
+ 			} else {
+ 				media = &waE2E.Message{AudioMessage: &waE2E.AudioMessage{
+-					URL:              proto.String(uploaded.URL),
+-					PTT:              proto.Bool(true),
+-					DirectPath:       proto.String(uploaded.DirectPath),
+-					MediaKey:         uploaded.MediaKey,
+-					Mimetype:         proto.String(mimeType),
+-					FileEncSHA256:    uploaded.FileEncSHA256,
+-					FileSHA256:       uploaded.FileSHA256,
+-					FileLength:       proto.Uint64(uploaded.FileLength),
+-					StreamingSidecar: []byte(*proto.String("QpmXDsU7YLagdg==")),
+-					Waveform:         []byte(*proto.String("OjAnExISDgsKCAkJBwgkHAQEBBEFAwMNAxAcKCgkFzM0QUE4Jh4eKAoKChcLCwkeFgkJCQo3JiQmIiIRPz8/Ow==")),
+-					Seconds:          proto.Uint32(uint32(duration)),
++					URL:           proto.String(uploaded.URL),
++					PTT:           proto.Bool(true),
++					DirectPath:    proto.String(uploaded.DirectPath),
++					MediaKey:      uploaded.MediaKey,
++					Mimetype:      proto.String(mimeType),
++					FileEncSHA256: uploaded.FileEncSHA256,
++					FileSHA256:    uploaded.FileSHA256,
++					FileLength:    proto.Uint64(uploaded.FileLength),
++					Waveform:      waveform,
++					Seconds:       proto.Uint32(uint32(duration)),
+ 				}}
+ 			}
+ 			mediaType = "AudioMessage"
+diff --git a/pkg/sendMessage/service/voice_waveform.go b/pkg/sendMessage/service/voice_waveform.go
+new file mode 100644
+index 0000000..85d8053
+--- /dev/null
++++ b/pkg/sendMessage/service/voice_waveform.go
+@@ -0,0 +1,59 @@
++package send_service
++
++import (
++	"bytes"
++	"context"
++	"math"
++	"os/exec"
++	"time"
++)
++
++// voiceWaveformBars is how many loudness bars WhatsApp's own apps send with a voice note.
++const voiceWaveformBars = 64
++
++// voiceWaveform measures a voice note the way WhatsApp's apps do before sending it: 64 bars, each 0 to 100, from
++// the recording's loudness. Without it a voice note arrives with no bars to draw. DougBot draws the same bars from
++// the same rule (waveformFromPcm in packages/adapters/src/whatsapp-media.ts). Nil when ffmpeg can't read it: the
++// voice note goes without bars, as before.
++func voiceWaveform(audio []byte) []byte {
++	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
++	defer cancel()
++	cmd := exec.CommandContext(ctx, "ffmpeg", "-v", "error", "-i", "pipe:0", "-vn", "-ac", "1", "-ar", "8000", "-f", "s16le", "pipe:1")
++	cmd.Stdin = bytes.NewReader(audio)
++	var out bytes.Buffer
++	cmd.Stdout = &out
++	if err := cmd.Run(); err != nil {
++		return nil
++	}
++	return waveformFromPCM(out.Bytes(), voiceWaveformBars)
++}
++
++// waveformFromPCM turns mono signed 16-bit little-endian samples into `bars` loudness values (0 to 100): each bar's
++// RMS over the loudest bar's, raised to 0.75 so quiet speech still shows.
++func waveformFromPCM(pcm []byte, bars int) []byte {
++	samples := len(pcm) / 2
++	if samples == 0 || bars <= 0 {
++		return nil
++	}
++	rms := make([]float64, bars)
++	peak := 0.0
++	for bar := 0; bar < bars; bar++ {
++		start := min(samples-1, bar*samples/bars)
++		end := max(start+1, min(samples, (bar+1)*samples/bars))
++		sum := 0.0
++		for i := start; i < end; i++ {
++			sample := float64(int16(uint16(pcm[2*i])|uint16(pcm[2*i+1])<<8)) / 32768
++			sum += sample * sample
++		}
++		rms[bar] = math.Sqrt(sum / float64(end-start))
++		peak = max(peak, rms[bar])
++	}
++	wave := make([]byte, bars)
++	if peak < 1e-4 {
++		return wave
++	}
++	for i, level := range rms {
++		wave[i] = byte(min(100, max(0, math.Round(math.Pow(level/peak, 0.75)*100))))
++	}
++	return wave
++}

@@ -1,0 +1,80 @@
+/*
+ * In-place modal viewer for portal media attachments (the card dialog's).
+ * Uses the kit's tokens for all spacing and radii so it stays consistent in dark, light and narrow viewports.
+ */
+.portal-viewer__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.portal-viewer__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 240px;
+}
+
+.portal-viewer__media {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--sunken);
+  overflow: hidden;
+}
+
+.portal-viewer__video,
+.portal-viewer__image {
+  display: block;
+  max-width: 100%;
+  max-height: 70dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.portal-viewer__video {
+  background: #000;
+}
+
+.portal-viewer__nav {
+  flex: none;
+}
+
+.portal-viewer__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--muted);
+}
+
+.portal-viewer__fallback-name {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .portal-viewer__stage {
+    flex-wrap: wrap;
+  }
+
+  .portal-viewer__media {
+    flex: 1 1 100%;
+    order: -1;
+  }
+
+  .portal-viewer__video,
+  .portal-viewer__image {
+    max-height: 60dvh;
+  }
+}

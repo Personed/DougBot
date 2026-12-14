@@ -1,0 +1,11 @@
+# Every two hours: a deploy is picked up within two hours, and the script itself keeps it to one build a day.
+[Unit]
+Description=TALOS desktop release when production moves
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=2h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

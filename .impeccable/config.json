@@ -1,0 +1,21 @@
+{
+  "detector": {
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "reason": "TALOS interface font, never replace it"
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "reason": "TALOS title font, never replace it"
+      },
+      {
+        "rule": "overused-font",
+        "value": "jetbrains mono",
+        "reason": "TALOS code and terminal font, never replace it"
+      }
+    ]
+  }
+}

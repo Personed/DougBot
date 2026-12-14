@@ -1,0 +1,351 @@
+/*
+ * Doug Wallet (docs/adr/doug-0135-doug-wallet.md §9) in the app's own glass (docs/adr/doug-0055-redesign-vidro.md):
+ * the cards are the kit's glass cards; what makes the page premium is its hierarchy, one large number, one lime action,
+ * the month as one bar. Only the brand's colours (ui-polish rule 44): the bar's tones are the lime family and silvers.
+ */
+:root,
+[data-theme="dark"] {
+  --wallet-tone-1: #f59e0b;
+  --wallet-tone-2: #d7dbe0;
+  --wallet-tone-3: #b45309;
+  --wallet-tone-4: #9aa1a9;
+  --wallet-tone-5: #92400e;
+  --wallet-tone-6: #6b7178;
+}
+[data-theme="light"] {
+  --wallet-tone-1: #a88100;
+  --wallet-tone-2: #8a9098;
+  --wallet-tone-3: #736300;
+  --wallet-tone-4: #b9bec4;
+  --wallet-tone-5: #d2a43c;
+  --wallet-tone-6: #5c6168;
+}
+
+.wallet-page {
+  max-width: 760px;
+}
+.wallet-card {
+  gap: var(--space-4);
+}
+.wallet-card__aside {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.wallet-card__quiet,
+.wallet-note,
+.wallet-brains {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.wallet-brains {
+  padding-inline: var(--space-1);
+}
+
+/* ── The balance card ── */
+.wallet-hero {
+  --card-pad: var(--space-6);
+  gap: var(--space-6);
+}
+.wallet-hero__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+.wallet-hero__body--off {
+  align-items: center;
+}
+.wallet-hero__balance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.wallet-hero__label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wallet-hero__amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+.wallet-hero__number {
+  font-family: var(--db-f-titulo, inherit);
+  font-size: clamp(40px, 9vw, 60px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-hero__unit {
+  color: var(--muted);
+  font-size: 18px;
+}
+.wallet-hero__sub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.wallet-hero__lead {
+  color: var(--ink);
+  font-weight: 600;
+}
+.wallet-hero__readonly {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.wallet-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.wallet-hero__fact b {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .wallet-hero {
+    --card-pad: var(--space-4);
+    gap: var(--space-4);
+  }
+  /* A card's lone primary button is full width on a phone (ui-polish rule 23). */
+  .wallet-hero__add {
+    width: 100%;
+  }
+}
+
+/* ── The month: one bar, then a row per service ── */
+.wallet-month .ac-meter {
+  height: 10px;
+}
+.wallet-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A MediaRow (the kit's): the mark, the name, the month's credits and the switch on its line; under it, at the row's
+   full width, what the service is and the month's count. */
+.wallet-row {
+  padding-block: var(--row-py);
+  border-top: 1px solid var(--vd-hair, var(--line));
+}
+.wallet-row:first-child {
+  border-top: 0;
+}
+.wallet-row__mark {
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--wallet-tone) 24%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wallet-tone) 45%, transparent);
+  color: var(--ink);
+}
+.ac-mediarow__body.wallet-row__body {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  color: var(--muted);
+  font-size: 13px;
+}
+.wallet-row__line {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.wallet-row__count {
+  flex: none;
+  white-space: nowrap;
+}
+.wallet-row__credits {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-row--still .wallet-row__credits {
+  color: var(--muted);
+}
+
+/* ── The packs: side by side, the highlighted one lit in lime ── */
+.wallet-packs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  /* Rows apart enough for the highlighted pack's tag, which sits on its top edge. */
+  gap: var(--space-4) var(--space-3);
+  padding-top: var(--space-2);
+}
+/* In a dialog (the Mídia page's), two by two. */
+.ac-dialog .wallet-packs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wallet-pack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-height: 96px;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: 16px;
+  background: var(--vd-pill, var(--sunken));
+  box-shadow: var(--vd-pill-shadow, inset 0 0 0 1px var(--line));
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    box-shadow var(--dur-fast, 0.15s) var(--out, ease),
+    transform var(--dur-fast, 0.15s) var(--spring, ease);
+}
+.wallet-pack:hover:not(:disabled) {
+  background: var(--vd-chosen, var(--hover));
+}
+.wallet-pack:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.wallet-pack:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+html:not([data-pointer]) .wallet-pack:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.wallet-pack--top {
+  box-shadow:
+    inset 0 0 0 1.5px var(--vd-accent, var(--accent)),
+    0 10px 24px -14px color-mix(in srgb, var(--vd-accent, var(--accent)) 70%, transparent);
+}
+.wallet-pack__tag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--vd-green, var(--accent));
+  color: var(--vd-on-green, var(--on-accent));
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.wallet-pack__credits {
+  font-family: var(--db-f-titulo, inherit);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-pack__price {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.wallet-pack__bonus {
+  margin-top: auto;
+  color: var(--vd-accent, var(--accent));
+  font-size: 13px;
+  font-weight: 700;
+}
+.wallet-trust {
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.wallet-pay {
+  margin-right: auto;
+}
+
+/* ── The history: quiet, newest first ── */
+.wallet-ledger {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wallet-ledger__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--row-py);
+  border-top: 1px solid var(--vd-hair, var(--line));
+}
+.wallet-ledger__row:first-child {
+  border-top: 0;
+}
+.wallet-ledger__what,
+.wallet-ledger__end {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.wallet-ledger__end {
+  align-items: flex-end;
+  text-align: right;
+}
+.wallet-ledger__when,
+.wallet-ledger__after {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wallet-ledger__credits {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wallet-ledger__credits--in {
+  color: var(--vd-accent, var(--ok));
+}
+.wallet-ledger__credits--waiting {
+  color: var(--muted);
+}
+
+/* ── A card with a key of one's own, where the wallet pays the service ── */
+.wallet-pays {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 14px;
+}
+.wallet-pays > .ac-icon {
+  flex: none;
+  color: var(--vd-accent, var(--accent));
+}
+.voice-wallet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* ── Settings › IA e plano: the way to the wallet ── */
+.wallet-entry__balance {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

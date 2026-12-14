@@ -1,0 +1,56 @@
+/* A Mac's performance card (docs/adr/doug-0076-computer-calibration.md). */
+.calib {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.calib-choose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.calib-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.calib-level,
+.calib-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.calib-tasks {
+  display: flex;
+  flex-direction: column;
+  margin: calc(var(--space-2) * -1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* One task a row: its words wrap on the left, the time stays whole on the right edge (rule 13). */
+.calib-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--row-py);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.calib-task:last-child {
+  border-bottom: 0;
+}
+.calib-task__label {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.calib-task__time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

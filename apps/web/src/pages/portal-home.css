@@ -1,0 +1,364 @@
+/*
+ * The portal's first screen in the redesign (docs/adr/doug-0055-redesign-vidro.md): chips that switch the view, the
+ * clients as glass cards (mark, name, a lime count of what waits on the team, one line, the ring), the client's latest
+ * reply. Faked glass only (`.vd-card` from vidro.css), the brand's colors; a client's mark keeps the team's color.
+ */
+
+.ph {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* The chips and the small search, one row while they fit. */
+.ph-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+.ph-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ph .ph-chip {
+  height: 30px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ph .ph-chip:hover {
+  color: var(--vd-ink);
+}
+.ph .ph-chip[aria-pressed="true"] {
+  background: var(--vd-green);
+  box-shadow: var(--vd-green-shadow);
+  color: var(--vd-on-green);
+  font-weight: 600;
+}
+[data-theme="light"] .ph .ph-chip[aria-pressed="true"] {
+  background: var(--vd-chosen);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink);
+}
+.ph-search {
+  margin-left: auto;
+  width: 220px;
+  max-width: 100%;
+}
+
+.ph-part {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ph .ph-label {
+  margin: 8px 6px 0;
+}
+
+/* The clients: two or three columns on a desk, one on a phone. */
+.ph-grid,
+.ph-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ph-grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.ph-list {
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+}
+
+.ph-client {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  height: 100%;
+  padding: 14px;
+  color: var(--vd-ink);
+  text-decoration: none;
+}
+/* No lift on hover: a card that moves under the pointer on its edge loses and regains its hover every frame. */
+html:not([data-pointer]) .ph-client:focus-visible,
+html:not([data-pointer]) .ph-reply--scheduled:focus-visible {
+  outline: 2px solid var(--vd-accent);
+  outline-offset: 2px;
+}
+.ph .portal-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  font-family: var(--db-f-titulo);
+  font-size: 16px;
+  font-weight: 800;
+}
+.ph-client__text,
+.ph-reply__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.ph-client__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ph-client__name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ph-client__badge {
+  flex: none;
+  margin-left: auto;
+}
+.ph-client__line,
+.ph-reply__line {
+  color: var(--vd-ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.ph-client__fact {
+  white-space: nowrap;
+}
+.ph-client[data-idle] .ph-client__name {
+  color: var(--vd-ink-2);
+}
+.ph .ph-ring {
+  width: 46px;
+  height: 46px;
+  margin-left: 0;
+}
+
+/* A reply, or a scheduled post: its picture, its words, and the way to it. */
+.ph-reply {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--vd-ink);
+  text-decoration: none;
+}
+.ph-reply:not(.ph-reply--scheduled) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 12px;
+}
+.ph-reply:not(.ph-reply--scheduled) > .ph-reply__text {
+  display: contents;
+}
+.ph-reply:not(.ph-reply--scheduled) .ph-reply__quote {
+  grid-column: 2;
+  grid-row: 1;
+  margin-block-start: calc(var(--cap-top) - 9.79px);
+}
+@supports (top: 1lh) {
+  .ph-reply:not(.ph-reply--scheduled) .ph-reply__quote {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.ph-reply:not(.ph-reply--scheduled) > .ph-reply__go {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+}
+.ph-reply:not(.ph-reply--scheduled) .ph-reply__line {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.ph-part > .ph-reply {
+  max-width: 640px;
+}
+.ph-reply__pic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--vd-pill);
+  box-shadow: var(--vd-pill-shadow);
+  color: var(--vd-ink-3);
+}
+.ph-reply__pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ph-reply__quote,
+.ph-reply__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ph-reply__go {
+  flex: none;
+}
+/* A reply's words on two lines at most and its line of facts on one, as phone.html?s=portal (2 + 1). */
+.ph-reply__line {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+.ph-reply__who,
+.ph-reply__what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+/* The client's name shrinks long before the title does, to nothing if it must (it is on the client's ring above). */
+.ph-reply__who {
+  flex: 0 20 auto;
+}
+.ph-reply__what {
+  flex: 0 1 auto;
+}
+.ph-reply__when {
+  flex: none;
+  white-space: pre;
+}
+.ph-reply--scheduled > .ac-icon {
+  flex: none;
+  color: var(--vd-ink-3);
+}
+@media (max-width: 640px) {
+  .ph-reply {
+    flex-wrap: wrap;
+  }
+  .ph-reply__text {
+    flex: 1 1 180px;
+  }
+  .ph-reply__go {
+    margin-left: 0;
+  }
+  .ph-reply:not(.ph-reply--scheduled) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ph-reply:not(.ph-reply--scheduled) > .ph-reply__go {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+  }
+}
+@media (max-width: 480px) {
+  .ph-reply__who {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .ph-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .ph-search {
+    width: 100%;
+    margin-left: 0;
+  }
+  .ph-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ph-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .ph-grid,
+  .ph-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ph-part > .ph-reply {
+    max-width: none;
+  }
+}
+
+/* One line of counts, cut with an ellipsis before the ring: the ring keeps its room. */
+.ph-client__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ph .ph-ring {
+  flex: none;
+}
+/*
+ * A phone, as phone.html?s=portal: each client's card leads with its ring (no mark beside it), three chips (Visão
+ * completa is the wide screen's board, never cut at the edge), and no send in the head, whose action is "New".
+ */
+@media (max-width: 760px) {
+  .ph-client > .portal-mark {
+    display: none;
+  }
+  .ph .ph-client > .ph-ring {
+    order: -1;
+  }
+  .ph-chips > :nth-child(4) {
+    display: none;
+  }
+  .page.portal:has(.ph) .portal-send-btn {
+    display: none;
+  }
+}
+/*
+ * A phone: a client's facts on one line, as phone.html?s=portal: the facts that fit, each whole, and the rest (the
+ * last, the least useful: what is still in production) left off the line, never cut in the middle ("6 e…"). Each
+ * fact is a box that wraps whole; the one line shows, the wrapped ones stay for screen readers.
+ */
+@media (max-width: 760px) {
+  .ph .ph-client__line {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.28em;
+    max-height: 1.4em;
+    white-space: normal;
+  }
+  /* "Responder": the mock's 34 px pill drawn inside a 44 px box (WCAG 2.5.5). */
+  .ph-reply__go.vd-btn {
+    position: relative;
+    isolation: isolate;
+    min-height: 44px;
+    padding-block: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .ph-reply__go.vd-btn::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 5px 0;
+    border-radius: 999px;
+    background: var(--vd-pill);
+    box-shadow: var(--vd-pill-shadow);
+  }
+}

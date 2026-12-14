@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://docs.vertracloud.app/templates/schema/v1.json
+id: talos-whatsapp
+version: 1.8.1
+name:
+  pt-br: TALOS + WhatsApp
+  en: TALOS + WhatsApp
+  es: TALOS + WhatsApp
+description:
+  pt-br: Workspace de agentes com SQLite e gateway WhatsApp whatsmeow no mesmo serviço, sem PostgreSQL, Redis ou Evolution API.
+  en: Agent workspace with embedded SQLite and the whatsmeow gateway in one service, without PostgreSQL, Redis or Evolution API.
+  es: Workspace de agentes con SQLite y gateway whatsmeow en un servicio, sin PostgreSQL, Redis ni Evolution API.
+category: ai-agents
+tags: [ai-agents, whatsapp, sqlite, bun, go]
+links:
+  source: https://github.com/Personed/TALOS
+  license: https://github.com/Personed/TALOS/blob/main/LICENSE
+byok: true
+
+secrets: [talos_secret, whatsapp_gateway_key, e2b_api_key]
+
+services:
+  talos:
+    source: { type: code, path: . }
+    language: bun
+    runtime_version: recommended
+    main: apps/server/src/main.ts
+    build: sh scripts/vertra-build-prebuilt.sh
+    start: PORT=80 ./talos-server
+    ram: { min: 512, recommended: 1024, max: 2048 }
+    web: required
+    env:
+      DATABASE_URL: sqlite:////app/data/talos.db
+      FILES_DIR: /app/data/files
+      WEB_DIR: /app/apps/web/dist
+      RUN_MIGRATIONS_ON_BOOT: "true"
+      TALOS_SECRET: "{{secrets.talos_secret}}"
+      # Optional first-boot owner seed. Empty values are treated as unset; without them the boot log prints
+      # the protected owner setup link derived from TALOS_SECRET.
+      TALOS_ADMIN_EMAIL: ""
+      TALOS_ADMIN_PASSWORD: ""
+      PUBLIC_URL: "{{app.url}}"
+      WHATSAPP_GATEWAY_URL: http://127.0.0.1:18081
+      WHATSAPP_HOOK_URL: http://127.0.0.1:80
+      WHATSAPP_GATEWAY_KEY: "{{secrets.whatsapp_gateway_key}}"
+      WHATSAPP_GATEWAY_EXECUTABLE: /app/whatsmeow-gateway
+      WHATSAPP_GATEWAY_DATA_DIR: /app/data
+      # Strict multi-tenant mode: no user code runs on this host. Scripts and terminal commands go only to
+      # short-lived E2B sandboxes; persistent agent files stay under the tenant workspace jail.
+      MACHINE_PROVISIONING: off
+      REMOTE_SANDBOX: e2b
+      E2B_API_KEY: "{{secrets.e2b_api_key}}"
+      E2B_TEMPLATE: base
+      E2B_SANDBOX_TIMEOUT_SECONDS: "120"
+      AGENT_WORKSPACES_DIR: /app/data/workspaces
+      BUN_JSC_useJIT: "0"
+      # vertra-deploy.yml replaces this placeholder with the commit-pinned asset URL in deploy/vertra.
+      TALOS_PREBUILT_URL: https://github.com/Personed/DougBot/releases/download/vertra-latest/talos-vertra-prebuilt-3cae67fc760b4e031385a53433ab6e92d8c616d9-linux-x64.tar.gz
+    healthcheck: { path: /api/health, timeout: 300 }
+    deploy:
+      zero_downtime: { default: "off", locked: true }
+      auto_rollback: { default: true }
+      rollback: { with_data: required }
+
+outputs:
+  - label:
+      pt-br: Endereço do TALOS
+      en: TALOS address
+      es: Dirección de TALOS
+    value: "{{services.talos.url}}"
+  - label:
+      pt-br: WhatsApp
+      en: WhatsApp
+      es: WhatsApp
+    value:
+      pt-br: "O gateway whatsmeow roda dentro do mesmo serviço e não é publicado; conecte o número em Canais → WhatsApp."
+      en: "The whatsmeow gateway runs inside the same service and is not published; connect the number in Channels → WhatsApp."
+      es: "El gateway whatsmeow se ejecuta dentro del mismo servicio y no se publica; conecte el número en Canales → WhatsApp."

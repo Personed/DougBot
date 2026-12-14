@@ -1,0 +1,47 @@
+/* The white box a signature is drawn in (docs/adr/doug-0171-draw-to-sign.md): white paper and dark ink in both themes,
+   since it stands for the page the signature goes on. A line near its foot and "Assine aqui" until the first stroke. */
+.sign-pad {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  min-height: 160px;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(23, 23, 22, 0.14);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.sign-pad__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.sign-pad__line {
+  position: absolute;
+  left: var(--space-6);
+  right: var(--space-6);
+  bottom: 28%;
+  height: 1px;
+  background: rgba(23, 23, 22, 0.18);
+  pointer-events: none;
+}
+.sign-pad__hint {
+  position: absolute;
+  left: var(--space-6);
+  bottom: calc(28% + var(--space-2));
+  color: #6b6b66;
+  font-size: var(--text-sm, 13px);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.sign-pad:not([data-empty]) .sign-pad__hint {
+  opacity: 0;
+}
+.sign-card__error {
+  margin: var(--space-2) 0 0;
+  color: var(--danger);
+}

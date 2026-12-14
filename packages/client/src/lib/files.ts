@@ -1,0 +1,236 @@
+import { SKILL_ASSET_BYTES, SKILL_TEXT_BYTES, SKILL_ZIP_BYTES } from "@talos/tokens/skills";
+
+/** Same limit as the server (`ARTIFACT_LIMITS.fileBytes`): 2 GB per file version, any type. */
+export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024;
+export const MAX_UPLOAD_MB = MAX_UPLOAD_BYTES / 1024 / 1024;
+/** The text and scripts, and the images and other files, a skill keeps, in MB. */
+export const SKILL_TEXT_MB = SKILL_TEXT_BYTES / 1024 / 1024;
+export const SKILL_ASSET_MB = SKILL_ASSET_BYTES / 1024 / 1024;
+export { SKILL_ZIP_BYTES };
+/** The largest skill .zip the server takes, in whole MB: what the apps say, a little under what they let through. */
+export const SKILL_ZIP_MB = Math.floor(SKILL_ZIP_BYTES / 1024 / 1024);
+/** Imported agent files are held in memory, unlike streamed uploads. */
+export const MAX_IMPORT_FILE_BYTES = 50 * 1024 * 1024;
+export const MAX_IMPORT_FILE_MB = MAX_IMPORT_FILE_BYTES / 1024 / 1024;
+
+/** Previews bigger than this are download-only (the bytes load into memory). Videos stream instead: any size plays. */
+export const MAX_PREVIEW_BYTES = 25 * 1024 * 1024;
+
+/**
+ * How a file shows inline: from its bytes (`image`, `pdf`, `video`), or as the server read it (ADR 0198): a workbook
+ * drawn by the spreadsheet view (`office-sheet`), a deck by the slides view (`office-slides`), a Word document's HTML in
+ * an isolated frame (`office-doc`).
+ */
+export type PreviewKind = "image" | "pdf" | "video" | OfficePreviewKind;
+
+/** The Office previews, which the server reads (`…/preview`) instead of the apps loading the bytes. */
+export type OfficePreviewKind = "office-sheet" | "office-slides" | "office-doc";
+
+/** Whether a preview is an Office file's (drawn from the server's reading, never from its bytes). */
+export const isOfficePreview = (kind: PreviewKind | null | undefined): kind is OfficePreviewKind =>
+  kind === "office-sheet" || kind === "office-slides" || kind === "office-doc";
+
+/**
+ * The only types previewed inline (ADR 0025): raster images and PDF, loaded
+ * from the download as a blob of exactly this type; videos, played by a video
+ * player straight from the download (in parts), never as a page; and Office
+ * files the server reads for the apps to draw (ADR 0198). SVG, HTML and the
+ * rest are download-only.
+ */
+const PREVIEW: Record<string, PreviewKind> = {
+  "image/png": "image",
+  "image/jpeg": "image",
+  "image/gif": "image",
+  "image/webp": "image",
+  "application/pdf": "pdf",
+  "video/mp4": "video",
+  "video/webm": "video",
+  "video/quicktime": "video",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "office-sheet",
+  "application/vnd.ms-excel": "office-sheet",
+  "application/vnd.oasis.opendocument.spreadsheet": "office-sheet",
+  "text/csv": "office-sheet",
+  "text/tab-separated-values": "office-sheet",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "office-slides",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "office-doc",
+};
+
+const extension = (name: string) => {
+  const m = /\.([a-z0-9]{1,8})$/i.exec(name.trim());
+  return m?.[1]?.toLowerCase() ?? "";
+};
+
+/** The names of the previewed types above. */
+const PREVIEW_BY_EXTENSION: Record<string, PreviewKind> = {
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  gif: "image",
+  webp: "image",
+  pdf: "pdf",
+  mp4: "video",
+  webm: "video",
+  mov: "video",
+  xlsx: "office-sheet",
+  xls: "office-sheet",
+  ods: "office-sheet",
+  csv: "office-sheet",
+  tsv: "office-sheet",
+  pptx: "office-slides",
+  docx: "office-doc",
+};
+
+/**
+ * `image`, `pdf`, `video`, an Office preview, or null (download only). `contentType` may carry parameters; `name`,
+ * when given, says what a generic type (`application/octet-stream`) doesn't, for Office files only.
+ */
+export function previewKind(contentType: string, name?: string): PreviewKind | null {
+  const base = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  const byType = PREVIEW[base];
+  if (byType) return byType;
+  const byName = name ? PREVIEW_BY_EXTENSION[extension(name)] : undefined;
+  return byName && isOfficePreview(byName) ? byName : null;
+}
+
+/**
+ * What a file's name says its preview is ("tela.png"), for the box a message's attachment keeps before its details
+ * load: a message names its files, their types come with each file.
+ */
+export const previewKindOfName = (name: string): PreviewKind | null => PREVIEW_BY_EXTENSION[extension(name)] ?? null;
+
+/** A file the viewer shows as a picture, with its zoom: a raster image small enough to load whole. */
+export const isPreviewImage = (content: { contentType: string; size: number }) =>
+  previewKind(content.contentType) === "image" && content.size <= MAX_PREVIEW_BYTES;
+
+/** The clean MIME type for a preview blob (never what the browser would sniff). */
+export const previewType = (contentType: string) => contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+
+/** The design system icons a file can show (all exist in `@talos/ui`'s `IconName`). */
+export type FileIconName = "image" | "video" | "document" | "table" | "slides" | "archive" | "code" | "page" | "file";
+
+const BY_EXTENSION: Record<string, FileIconName> = {
+  pptx: "slides",
+  ppt: "slides",
+  odp: "slides",
+  key: "slides",
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  gif: "image",
+  webp: "image",
+  svg: "image",
+  bmp: "image",
+  heic: "image",
+  mp4: "video",
+  m4v: "video",
+  mov: "video",
+  webm: "video",
+  mkv: "video",
+  avi: "video",
+  pdf: "document",
+  doc: "document",
+  docx: "document",
+  odt: "document",
+  rtf: "document",
+  txt: "document",
+  md: "document",
+  csv: "table",
+  tsv: "table",
+  xls: "table",
+  xlsx: "table",
+  ods: "table",
+  zip: "archive",
+  tar: "archive",
+  gz: "archive",
+  tgz: "archive",
+  bz2: "archive",
+  xz: "archive",
+  "7z": "archive",
+  rar: "archive",
+  json: "code",
+  js: "code",
+  mjs: "code",
+  ts: "code",
+  tsx: "code",
+  jsx: "code",
+  py: "code",
+  rb: "code",
+  go: "code",
+  rs: "code",
+  java: "code",
+  sh: "code",
+  yml: "code",
+  yaml: "code",
+  toml: "code",
+  sql: "code",
+  html: "page",
+  htm: "page",
+  patch: "code",
+  diff: "code",
+};
+
+/** A JSON file, by its name or its type (`application/json`, `…+json`): the viewers show it formatted. */
+export const isJsonFile = (name: string, contentType = "") =>
+  extension(name) === "json" || /^application\/(?:[\w.-]+\+)?json$/.test(previewType(contentType));
+
+/** An icon for a file from its name, then its type. */
+export function fileIcon(name: string, contentType = ""): FileIconName {
+  const byName = BY_EXTENSION[extension(name)];
+  if (byName) return byName;
+  const type = previewType(contentType);
+  if (type.startsWith("image/")) return "image";
+  if (type.startsWith("video/")) return "video";
+  if (type === "application/pdf") return "document";
+  if (type.includes("presentation") || type === "application/vnd.ms-powerpoint") return "slides";
+  if (type.startsWith("text/")) return "document";
+  if (type.includes("zip") || type.includes("compressed")) return "archive";
+  return "file";
+}
+
+/** "820 bytes", "1,2 MB" in the active locale (Intl units: no strings to translate). */
+export function formatBytes(locale: string, bytes: number) {
+  const units = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
+  let value = Math.max(0, bytes);
+  let i = 0;
+  while (value >= 1024 && i < units.length - 1) {
+    value /= 1024;
+    i++;
+  }
+  const digits = i === 0 || value >= 10 ? 0 : 1;
+  // Rounded here too: the phone's engine (Hermes on iOS) drops `maximumFractionDigits` for a unit and wrote 38,882 MB.
+  const rounded = Math.round(value * 10 ** digits) / 10 ** digits;
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: units[i],
+    // English's short byte is "byte" whatever the count ("820 byte"): the long one is plural where it should be.
+    unitDisplay: i === 0 ? "long" : "short",
+    maximumFractionDigits: digits,
+  }).format(rounded);
+}
+
+/** Within the upload limit (checked before sending; the server checks again). Any type: only the size counts. */
+export const fitsUpload = (file: { size: number }) => file.size <= MAX_UPLOAD_BYTES;
+
+/**
+ * A link dragged in from a page or the address bar: the first address of `text/uri-list`, else plain text that is one
+ * web address. Null when the drag carries no link.
+ */
+export function droppedLink(data: { getData(type: string): string } | null | undefined): string | null {
+  if (!data) return null;
+  const listed = data
+    .getData("text/uri-list")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find((line) => line && !line.startsWith("#"));
+  const link = listed || data.getData("text/plain").trim();
+  return /^https?:\/\/\S+$/i.test(link) ? link : null;
+}
+
+/**
+ * A picture's width over its height, when the server read both (`width`/`height` on the file's content or on its ref
+ * in a message), kept between 1:4 and 4:1: a lone picture in a conversation takes that shape before it loads.
+ */
+export const pictureRatio = (size: { width?: number; height?: number } | null | undefined) =>
+  size?.width && size.height && size.width > 0 && size.height > 0
+    ? Math.min(4, Math.max(0.25, size.width / size.height))
+    : undefined;

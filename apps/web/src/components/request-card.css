@@ -1,0 +1,1571 @@
+/*
+ * A request in the conversation (RequestCard), the same for every kind. On a 4px grid with 16px sides, its parts 12
+ * apart: a quiet header (the kind, the state), the agent's words (what you decide), the object in a well with "Ver …"
+ * under its words, and the footer in a strip of its own under a hairline, always in the same place, its buttons 32 and
+ * 8 apart. Flat: a hairline and the cut corner, the agent's sky a thin band on top.
+ */
+.rq {
+  position: relative;
+  display: block;
+  max-width: var(--msg-card-w);
+  padding: 12px 16px 0;
+  box-sizing: border-box;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line2);
+  border-radius: 16px;
+}
+/* Its own room outside a message: in one, the conversation's rhythm sets it (`.ac-msg .ac-msg__body > *`). */
+:where(:not(.ac-msg__body)) > .rq {
+  margin: 4px 0 8px;
+}
+/* Nothing left to decide, so no footer: the card closes on its own padding. */
+.rq:not(:has(.rq__foot)) {
+  padding-bottom: 12px;
+}
+.rq > :not(.ac-approval__sky),
+.rq > .ac-locked > *,
+.rq__form > .ac-locked > * {
+  position: relative;
+}
+.rq__form {
+  display: contents;
+}
+/* As tall as the card's corner radius: a shorter band scales its rounded corners down (CSS shrinks radii that don't
+   fit their box), and their tighter curve showed outside the card's. */
+.rq > .ac-approval__sky {
+  height: 16px;
+  opacity: 0.7;
+}
+.rq__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+}
+.rq__kind {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Where it was asked, after the kind, quieter (a card away from its conversation: Notificações). */
+.rq__source {
+  font-weight: 500;
+  color: var(--faint);
+}
+/* Who else it waits for, as words, muted (waiting for the viewer says nothing: the buttons say it). */
+.rq__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--warn);
+  white-space: nowrap;
+}
+.rq__state--other {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The message's name, when the card is its bubble (`rq--alone`): in its color, a step toward the ink as a bubble's
+   name line (chat/looks.css). */
+.rq__name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .rq__head:has(> .rq__name) {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .rq__head:has(> .rq__name) > .rq__name {
+    order: 1;
+    flex: 1 1 0%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+    overflow: visible;
+    white-space: normal;
+  }
+  .rq__head:has(> .rq__name) > .rq__state,
+  .rq__head:has(> .rq__name) > .rq__asked {
+    order: 2;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .rq__head:has(> .rq__name) > .rq__kind {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .rq__name > .msg-talker {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}
+.ac-msg[data-look="bubbles"] .rq__name {
+  color: color-mix(in oklab, var(--msg-name, var(--ink)) 70%, black);
+}
+[data-theme="dark"] .ac-msg[data-look="bubbles"] .rq__name {
+  color: color-mix(in oklab, var(--msg-name-dark, var(--ink)) 85%, white);
+}
+/* A message that is only this request, decided with a time of its own: its name line's time leaves (one time). */
+.ac-msg:not([data-look="bubbles"]):has(.rq.rq--alone.rq--dated) .ac-msg__head .ac-msg__time {
+  display: none;
+}
+/* When it was asked, ending the top line: the message's time while it waits. */
+.rq__asked {
+  flex: none;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* After who else it waits for, both at the line's end. */
+.rq__state + .rq__asked {
+  margin-left: 0;
+}
+/* Someone else decides: who, in the decision's place, at the card's left. */
+.rq__waits {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.rq__lead {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/*
+ * An approval (ADR 0273) reads by what matters to decide: what it will do (the action with its object as the title,
+ * then where it acts), the agent's why under it (three lines at most), the one warning when there is one, then what
+ * will change, edge to edge, and the decision right under it, with no hairline over it.
+ */
+.rq__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  min-width: 0;
+}
+/* The title with when it was asked at its line's end (nothing else on a top line). */
+.rq__title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.rq__title-row > b {
+  flex: 1;
+  min-width: 0;
+}
+/* A word breaks only when it can't fit a line of its own (a long address), never to squeeze the box. */
+.rq__heading > b,
+.rq__title-row > b {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+/* Where it acts: the service's mark at the text's size on the words' first line (`.ac-iconline`), never a tile. */
+.rq__where {
+  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  overflow-wrap: break-word;
+}
+.rq__where > span {
+  min-width: 0;
+}
+.rq__where-mark {
+  display: inline-flex;
+}
+.rq__where-mark .ap-conn-mark,
+.rq__where-mark .ap-conn-mark .ap-conn__own {
+  background: none;
+  box-shadow: none;
+}
+/* Over the approvals page's own size for the mark, whichever sheet loads first; the mark alone, with no plate. */
+.rq__where-mark .ap-conn-mark :is(.connector-icon, .ap-conn__own),
+.rq__where-mark .brw-site-icon {
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.rq__where-mark :is(.connector-icon__mark, .connector-icon__img) {
+  width: 100%;
+  height: 100%;
+}
+.rq__why {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--ink2);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+/* A secret's why is read whole (ADR 0273 addendum 2026-12-08): it is the only place that says what the code or password
+   unlocks (a payment's amount, the account), and the tool caps it at 300 characters. */
+.rq[data-ask-kind="secret"] .rq__why {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+/* An icon line (`.ac-iconline`): the icon stays on the first line's capitals when the words wrap. */
+.rq__warning {
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.rq__warning[data-tone="warn"] {
+  color: var(--warn);
+}
+.rq__warning[data-tone="danger"] {
+  color: var(--danger);
+}
+.rq__warning .ac-icon {
+  flex: none;
+}
+.rq__heading + .rq__warning {
+  margin-top: 12px;
+}
+/* What will change, at the top of the preview: its label, then the text as the conversation draws it. */
+.rq-change {
+  padding: 10px 16px 0;
+}
+.rq-change__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--faint);
+}
+.rq-change .md {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--ink2);
+}
+.rq-change .md > :first-child {
+  margin-top: 0;
+}
+/* On a card the text is a preview: its headings at the text's size, its parts closer than in a message. */
+.rq__preview .rq-change .md > .md__h {
+  margin: 8px 0 0;
+  font-size: inherit;
+  font-weight: 600;
+}
+.rq__preview .rq-change .md > :is(p, ul, ol) {
+  margin-block: 2px 0;
+}
+.rq__preview .rq-change .md > :first-child {
+  margin-top: 0;
+}
+/* "Ver …" under the preview, its words on the card's edge (its plate reaches out by its padding). */
+.rq > .rq__more {
+  margin: 2px 0 0 -8px;
+  height: 28px;
+}
+.rq > .rq__more + .ac-locked > .rq__foot,
+.rq > .rq__more + .rq__foot {
+  margin-top: 6px;
+}
+
+/* A card with no header (one of a summary's, an approval with no top line): what comes first opens it, with no room
+   or hairline over it. */
+.rq > .ac-approval__sky + :is(.rq__lead, .rq__well, .rq__preview, .rq__heading) {
+  margin-top: 0;
+  border-top: 0;
+}
+/* A note (`RequestNote`): its title in the lead's type with the ⓘ after its last word, one quiet sentence under it. */
+.rq__title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.rq__title b {
+  font-weight: 600;
+}
+.rq__note {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink2);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+/*
+ * The object's line, as an attachment's name under its cover: edge to edge under a hairline, the app's mark loose
+ * (no tile), its title and values, "Ver …" under them. Nothing with a background of its own inside the card.
+ */
+.rq__well {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px -16px 0;
+  padding: var(--row-py) 16px;
+  border-top: 1px solid var(--line);
+}
+/* The mark stands on the title's line (20px), never in the middle of a tall detail. */
+.rq__well > .rq__logo {
+  height: 20px;
+  align-items: center;
+}
+.rq__preview + .rq__well {
+  margin-top: 0;
+}
+.rq__logo {
+  flex: none;
+  display: inline-flex;
+}
+/* What an applied card's emails didn't do, under its object: the words, then Copy link after them or under them. */
+.rq-unsent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rq-unsent__words {
+  padding-block: calc((var(--control-h-sm) - 20px) / 2);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink2);
+}
+.rq-unsent__words[data-tone="bad"],
+.rq-unsent__words[data-tone="bad"] > .ac-icon {
+  color: var(--danger);
+}
+/* A connector's mark and our own icons, loose at the line's size. */
+.rq__logo .ap-conn-mark :is(.connector-icon, .ap-conn__own),
+.rq__tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.rq__logo .ap-conn-mark,
+.rq__logo .ap-conn-mark .ap-conn__own {
+  border-radius: 6px;
+  box-shadow: none;
+  background: none;
+}
+.rq__tile {
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink2);
+}
+.rq__tile .brw-site-icon {
+  width: 16px;
+  height: 16px;
+}
+/* A face (the agent a proposal would create) stands where the mark would, a step larger. */
+.rq__logo .ac-avatar {
+  width: 26px;
+  height: 26px;
+}
+.rq__wt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+/* "Ver …" under the words, on their edge (its words start where theirs do), never a column beside them. */
+.rq__wt > .rq__more {
+  align-self: flex-start;
+  justify-self: start;
+  height: 22px;
+  margin: 2px 0 0 -6px;
+}
+/*
+ * In a narrow card (a phone, a thread beside the conversation) the mark keeps the title's line and everything under the
+ * title takes the well's whole width, instead of a column of words beside the mark.
+ */
+@container (max-width: 479px) {
+  .rq__well {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 1px;
+  }
+  .rq__well > .rq__wt {
+    display: contents;
+  }
+  .rq__wt > :not(b) {
+    grid-column: 1 / -1;
+  }
+}
+/* What it asks and where it goes wrap: cut, they hide the meaning. */
+.rq__wt b,
+.rq__wt small {
+  overflow-wrap: anywhere;
+}
+.rq__wt b {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* A detail of several lines (an invite card's roles, then each address left out) keeps them. */
+.rq__wt small {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--muted);
+  white-space: pre-line;
+}
+.rq__more {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  margin: 0 -4px 0 0;
+  padding: 0 6px 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rq__more:hover {
+  background: var(--plate);
+  color: var(--ink);
+}
+html:not([data-pointer]) .rq__more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.rq__more svg {
+  transition: transform 0.2s var(--out);
+}
+.rq__more[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+/* What "Ver …" opens: the whole action. "Aprovar sempre" and where the request came from live here too. */
+/* On a card it is the card's own surface, edge to edge under a hairline (the pills keep their box below). */
+.rq > .rq__details,
+.rq__item > .rq__details {
+  margin: 0 -16px;
+  padding: 12px 16px;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  box-shadow: none;
+}
+.rq__item > .rq__details {
+  margin: 10px -16px 0;
+}
+/*
+ * What will happen, drawn as an attachment's cover: edge to edge between hairlines, its start fading at the foot (an
+ * email as it will go out).
+ */
+.rq__preview {
+  position: relative;
+  max-height: 168px;
+  margin: 12px -16px 0;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.rq-mail {
+  padding: 10px 16px 12px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--ink2);
+}
+.rq-mail__subject {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.rq-mail__to {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.rq-mail__body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rq__details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13px;
+  min-width: 0;
+}
+/* An email reads like a letter: its fields, then the text as its own paragraph under a hairline. */
+.rq__details .email-letter {
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.rq__details .email-letter__head {
+  padding: 0 0 10px;
+}
+.rq__details .email-letter__body {
+  padding: 10px 0 0;
+}
+.rq__details .email-letter__original {
+  margin: 10px -14px -12px;
+}
+.rq__origin {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.rq__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--field-gap);
+  margin-top: 12px;
+}
+.rq__field .ac-input {
+  width: 100%;
+}
+.rq__note {
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+.rq__error {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--danger);
+}
+/* The footer: a strip of its own, edge to edge, always in the same place on every kind, 12 above and below as the card's
+   top. Its time left ends the buttons' line, or starts its own under them at their edge (`.ac-tailrow`). */
+.rq__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+  margin: 12px -16px 0;
+  padding: var(--space-3) var(--space-4);
+  min-height: calc(var(--control-h-sm) + 2 * var(--space-3));
+  box-sizing: border-box;
+  border-top: 1px solid var(--line);
+}
+.rq__foot > .ac-btn {
+  height: 32px;
+}
+.rq__foot > .ac-slide {
+  flex: 0 1 auto;
+}
+/* Under a heading (an approval, a secret) the decision stands right under what it decides: no hairline over it. */
+.rq--headed .rq__foot:not(.rq__answer) {
+  min-height: 0;
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
+}
+.rq--headed > .rq__more + .ac-locked > .rq__foot,
+.rq--headed > .rq__more + .rq__form > .ac-locked > .rq__foot {
+  margin-top: 8px;
+}
+/* A ghost that leads the footer shows only its words: they start on the card's words' edge, its plate reaching out
+   by `--ghost-plate` (as `.ac-acts` places a ghost at a row's end), so it stays 8 from the card's edge. */
+.rq__foot > .ac-btn--ghost:first-child {
+  margin-inline-start: calc(-1 * var(--ghost-plate));
+  padding-inline-start: var(--ghost-plate);
+}
+/* On touch every button keeps its 32 plate, its target grown to 44 above and below it (the kit's small button's). */
+@media (pointer: coarse) {
+  :is(.rq__foot, .rq__item-acts) > .ac-btn {
+    position: relative;
+  }
+  :is(.rq__foot, .rq__item-acts) > .ac-btn::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--control-h-sm) - var(--touch-target)) / 2) 0;
+  }
+}
+/* A quiet link under the decision, on a line of its own at the words' edge: the footer's padding is its room. */
+.rq__under {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+}
+/* Its buttons 8 apart, a ghost too: it keeps its own padding instead of reaching into the gap. */
+.rq__foot,
+.rq__item-acts {
+  column-gap: var(--space-2);
+}
+/* On a phone a lone button with nothing else to press takes the footer's width (rule 23), the time left under it at
+   the end. One main button beside ghosts (Depois, or a waiting card's Lembrar depois and Concluído after it) grows into
+   their row and they keep their place there; two main buttons keep their widths. */
+@media (max-width: 640px) {
+  .rq__foot:not(:has(> .ac-btn ~ .ac-btn)):not(:has(.ac-btn--ghost)) > .ac-btn {
+    flex: 1 1 100%;
+  }
+  .rq__foot:has(.ac-btn--ghost):not(:has(> .ac-btn:not(.ac-btn--ghost) ~ .ac-btn:not(.ac-btn--ghost)))
+    > .ac-btn:not(.ac-btn--ghost) {
+    flex: 1 1 auto;
+  }
+  /* That button takes the room the time left's spring would: the time left still ends its line. */
+  .rq__foot:has(.ac-btn--ghost):has(> .ac-btn:not(.ac-btn--ghost)):not(
+    :has(> .ac-btn:not(.ac-btn--ghost) ~ .ac-btn:not(.ac-btn--ghost))
+  )::after {
+    flex-grow: 0;
+  }
+  .rq__foot > .ac-slide {
+    flex: 1 1 100%;
+  }
+}
+/*
+ * A question's choices: a list in the card's body, one a line, its number key on the left (1 to 9 answer while the
+ * focus is in the list), "Other answer" its last line. Whole sentences wrap inside their line.
+ */
+.rq__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rq__choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card-well);
+  box-shadow: var(--card-well-shadow);
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 20px;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.rq__choice:hover:not(:disabled) {
+  background: var(--plate);
+}
+.rq__choice:disabled {
+  cursor: default;
+}
+html:not([data-pointer]) .rq__choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.rq__choice-text {
+  flex: 1;
+  min-width: 0;
+}
+.rq__key {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  background: var(--raised);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rq__choice--other {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--muted);
+}
+.rq__choice--other .rq__key {
+  box-shadow: none;
+  background: none;
+}
+/* "Tecle 1–4 para responder": only where there are keys. */
+.rq__keys {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+@media (hover: none) {
+  .rq__keys {
+    display: none;
+  }
+}
+.rq__foot > .ap-refuse {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.rq__end {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--faint);
+  white-space: normal;
+}
+.rq__end > .small {
+  min-width: 0;
+}
+
+/*
+ * A decided request (RequestDone): no card, one event pill (`EventPill`). A pixel mark, words that wrap, its time, and
+ * its actions in the frame ("Ver …" opens the rest under it).
+ */
+.rq-done {
+  max-width: var(--msg-card-w);
+}
+/* The mark: the pill's own, a small mark or bar on its words' first line. */
+.rq-done__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 18px;
+}
+.rq-done__mark > span {
+  width: 8px;
+  height: 2px;
+  background: var(--faint);
+}
+.rq-done__mark[data-done] > span {
+  width: 5px;
+  height: 5px;
+  background: var(--ok);
+}
+/*
+ * A card with a heading, decided: folded to its title and one line of how it ended, who did it and when, in that
+ * state's color (the pixel mark first: green when it went through, red when a person refused it, quiet otherwise).
+ */
+.rq__result {
+  margin-top: 4px;
+}
+.rq__result-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--icon-gap);
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.rq__result-line > .rq-done__mark {
+  flex: none;
+}
+.rq__result[data-tone="ok"] > .rq__result-line {
+  color: var(--ok);
+}
+.rq__result[data-tone="danger"] > .rq__result-line {
+  color: var(--danger);
+}
+.rq__result[data-tone="danger"] .rq-done__mark > span {
+  background: var(--danger);
+}
+.rq__result-time {
+  font-variant-numeric: tabular-nums;
+}
+/* What it says under that line and what can still be done about it, on the words' edge (past the mark). */
+.rq__result-note,
+.rq__result-acts {
+  padding-inline-start: calc(14px + var(--icon-gap));
+}
+.rq__result-note {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--faint);
+}
+.rq__result-note > p {
+  margin: 0;
+}
+.rq__result-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 6px;
+}
+/* When it runs or ran, under the pill on its words' edge (past the mark), quiet. */
+.rq-done__note {
+  margin: 0;
+  padding-inline: calc(12px + 14px + var(--icon-gap)) 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--faint);
+}
+/* Its words wrap, never cut. */
+.rq-done__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rq-done__text b {
+  font-weight: 600;
+  color: var(--ink2);
+}
+/* What it opens is someone's words: a long reason wraps and keeps its lines. */
+.rq-done .rq__details {
+  align-self: stretch;
+  margin-top: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/*
+ * A request still waiting (RequestOpen): the same pill, its words in ink and what it asks for in a soft tint. Its why,
+ * what it gives or a command sit under the frame, quiet, as plain lines (never a card).
+ */
+.rq-open {
+  max-width: var(--msg-card-w);
+}
+.rq-open .rq__details {
+  align-self: stretch;
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+.rq-open__below {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.rq-open__below p {
+  margin: 0;
+}
+.rq-open__below code {
+  white-space: pre-wrap;
+}
+
+/* Waiting for you: Doug in the warning tone, pulsing unless shown in a list. */
+.rq-wait {
+  color: var(--warn);
+  flex: none;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: calc(var(--cap-top) - var(--cap-mid) - 6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rq-wait:not(.rq-wait--still) {
+    animation: rq-pulse 1.4s ease-in-out infinite;
+  }
+  /* "Ver" in the bar: the request lights up for a moment where it landed. */
+  .rq.rq--flash {
+    animation: rq-flash 1.4s var(--out);
+  }
+}
+@keyframes rq-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes rq-flash {
+  0%,
+  30% {
+    background-color: color-mix(in srgb, var(--warn) 12%, var(--raised));
+  }
+}
+
+/* The bar above the composer while a request waits out of view: the verb in the warning tone. */
+.ac-typing[data-active="true"][data-ask] .ac-typing__text {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ac-typing__more {
+  flex: none;
+  color: var(--faint);
+}
+
+/*
+ * Several requests on one card: each item one row edge to edge under a hairline, an action line (`.ac-actline`): its
+ * words, then its own decision beside them while they fit on one line there, else under them; decided ones quieter
+ * with how they ended.
+ */
+.rq {
+  container-type: inline-size;
+}
+.rq__items {
+  display: flex;
+  flex-direction: column;
+  margin: 12px -16px 0;
+  padding: 0;
+  list-style: none;
+}
+.rq__item {
+  align-items: center;
+  padding: var(--row-py) 16px;
+  border-top: 1px solid var(--line);
+}
+/* Under the words, from their edge: past the mark while the words keep a column beside it. */
+.rq__item > .rq__item-acts {
+  margin-inline-start: calc(22px + 10px);
+}
+@container (max-width: 479px) {
+  .rq__item > :is(.rq__item-acts, .rq__item-outcome) {
+    margin-inline-start: 0;
+  }
+  .rq__item-acts > .ac-slide {
+    flex: 1 1 100%;
+  }
+}
+/* "Ver os outros N" under a long group's first rows: on the words' edge, as "Ver …" under an item's words. */
+.rq__item > .rq__more {
+  margin-inline-start: calc(22px + 10px - 6px);
+}
+@container (max-width: 479px) {
+  .rq__item > .rq__more {
+    margin-inline-start: -6px;
+  }
+}
+/* What follows its line (its details, how it ended, a reason being typed, a run's items) takes a row of its own. */
+.rq__item > :not(.rq__well, .rq__item-acts) {
+  flex: 1 1 100%;
+}
+.rq__items .rq__well {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+.rq__item .rq__wt {
+  align-items: flex-start;
+}
+/* An item's decision: every button the footer's height, 8 apart, wrapping from the words' edge. */
+.rq__item-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+}
+/* The footer right under a line that already ends with a hairline of its own: no gap between them. */
+.rq__well + .ac-locked > .rq__foot:first-child,
+.rq__well + .rq__form > .ac-locked > .rq__foot:first-child,
+.rq__details + .ac-locked > .rq__foot:first-child,
+.rq__details + .rq__form > .ac-locked > .rq__foot:first-child,
+.rq__items + .rq__foot,
+.rq__items + .rq__note + .rq__foot {
+  margin-top: 0;
+}
+.rq__item-acts > .ac-btn {
+  height: 32px;
+}
+.rq__item-acts > .ac-slide {
+  flex: 0 1 auto;
+}
+.rq__item-outcome {
+  margin: 4px 0 0 32px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+/* Cancelar after how it ended: on its words' middle (an inline button's baseline is its icon's bottom). */
+.rq__item-outcome > .ac-btn {
+  vertical-align: middle;
+}
+/* A run's requests, unfolded under its line: each a row of its own, indented on the words' column. */
+.rq__run > .rq__items {
+  margin: 10px -16px calc(-1 * var(--row-py)) 16px;
+}
+/* An approval's requests carry no mark beside them (where each acts holds its service's, at the text's size): their
+   words, their buttons and the card's decision for all start on the card's edge. */
+.rq[data-ask-kind="approval"] .rq__item > :is(.rq__item-acts, .rq__item-outcome) {
+  margin-inline-start: 0;
+}
+.rq[data-ask-kind="approval"] .rq__items ~ .rq__foot {
+  padding-inline-start: var(--space-4);
+}
+.rq[data-ask-kind="approval"] .rq__item > .rq__more {
+  margin-inline-start: -8px;
+}
+/* An approval's values read whole across the card, never cut mid-sentence (the line's other kinds keep one line). */
+.rq[data-ask-kind="approval"] .rq__wt small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* A request's own why, when it differs from the card's lead: read whole. */
+.rq__wt small.rq__item-why {
+  white-space: normal;
+  color: var(--ink2);
+}
+.rq__item--done .rq__wt b {
+  color: var(--ink2);
+  font-weight: 500;
+}
+.rq__item--done .rq__logo {
+  opacity: 0.6;
+}
+/* Replaced by the newer request under it: one quiet line, its title and how it ended. */
+.rq__item--replaced .rq__wt b {
+  color: var(--muted);
+}
+/* A connector's message on its item: subject, to whom, the first three lines of its text. */
+.rq__wt > .rq-letter {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rq-letter__body:not(:first-child) {
+  margin-top: var(--space-1);
+}
+.rq__wt .rq-letter__subject {
+  font-size: 13px;
+  line-height: 18px;
+}
+.rq-letter__body {
+  display: -webkit-box;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rq__item .ap-refuse {
+  margin-top: 8px;
+}
+.rq__items + .rq__note {
+  margin: 0 -16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.rq__note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* The right hand's line on a card it looked at for someone (ADR 0139): deciding, passed and why, out of its reach. */
+.rq__delegate {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+/* A card a newer one replaced: still readable, plainly not the one to act on. */
+.rq--muted {
+  opacity: 0.6;
+}
+/*
+ * A decided request: the same card, its footer strip saying how it ended where the buttons were (the same 48 strip
+ * for one line of words, 16 above and below a 16 line, so a card that only had buttons keeps its height to the
+ * pixel). Mark, words, when: each on the first line, the words wrapping whole. Nothing about it reads as waiting.
+ */
+.rq--ended > .ac-approval__sky {
+  opacity: 0.3;
+}
+.rq__answer {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: var(--icon-gap);
+  padding-block: var(--space-4);
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ink2);
+}
+.rq__answer > .rq-done__mark {
+  height: 16px;
+}
+.rq__answer-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rq__answer-text b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rq__answer-note {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--faint);
+}
+.rq__answer-time {
+  flex: none;
+  font-size: 12px;
+  color: var(--faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* Desfazer, Cancelar: a 32 button on the 16 line, the strip still 48. */
+.rq__answer > .ac-btn {
+  flex: none;
+  height: 32px;
+  margin-block: calc(-1 * var(--space-2));
+}
+/* On a narrow card the words and when keep the first line (one line of words is still the 48 strip): what can be done
+   goes under the words, from their edge. */
+@container (max-width: 479px) {
+  .rq__answer {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: var(--space-1);
+  }
+  .rq__answer > .ac-btn {
+    grid-area: 2 / 2;
+    justify-self: start;
+    margin-block: 0;
+    margin-inline-start: calc(-1 * var(--control-px-sm));
+  }
+  .rq__answer-time {
+    grid-area: 1 / 3;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rq__answer > * {
+    animation: rq-answer-in 0.22s var(--out) both;
+  }
+}
+@keyframes rq-answer-in {
+  from {
+    opacity: 0;
+  }
+}
+/* What can still be done from a decided card (its agent's page, a routine left to make), under its lines. */
+.rq .ac-locked > .ac-acts {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+/* A settings card's lines (ADR 0137): the setting, then what it was struck through, an arrow and what it becomes. */
+.rq__settings {
+  display: grid;
+  /* The setting's name up to 40% (wrapping past it), so in a narrow thread its value keeps the rest. */
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 8px 24px;
+  margin: 16px 0 0;
+}
+.rq__setting {
+  display: contents;
+}
+.rq__setting dt {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.rq__setting dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.rq__setting s {
+  color: var(--muted);
+}
+.rq__setting dd .ac-icon {
+  color: var(--muted);
+}
+/* Sent to whoever decides: where the decision would be, quiet. */
+.rq__sent {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Under the right hand's greeting and cards: the line to build the team with it. */
+.rh-intro__again {
+  margin: 8px 0 0;
+}
+/* The right hand's first card (ADR 0137): the ready-made agents, four in a row (two on a phone), each a Criar. */
+.rh-intro__presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.rh-intro__preset {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card-well);
+  box-shadow: var(--card-well-shadow);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.rh-intro__preset:hover:not(:disabled) {
+  background: var(--plate);
+}
+.rh-intro__preset:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+html:not([data-pointer]) .rh-intro__preset:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.rh-intro__preset-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 16px;
+}
+.rh-intro__preset-text small {
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Four across only on the full-width card: in a narrower chat (its agent's page or a thread docked beside it, a
+   phone) four left each name ~40px, so two across. By the card's width, not the window's; `width: 100%` keeps the
+   card's width set from outside, as a container needs. */
+.rq:has(.rh-intro__presets) {
+  container: rh-intro / inline-size;
+  width: 100%;
+}
+@container rh-intro (max-width: 619px) {
+  .rh-intro__presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Standing on the card's top edge (the Doug over an approval, DougApprove): his box's bottom is the edge. */
+.rq > .rq__peek.rq__peek {
+  position: absolute;
+  left: 20px;
+  bottom: 100%;
+  line-height: 0;
+  pointer-events: none;
+}
+
+/*
+ * Calm chat's connector card (docs/adr/doug-0046-conversation-without-technique.md, addendum 2026-12-04): the app's
+ * tile with its name and "Conector", then one full-width 40 button. 16 inside, its corner the button's plus that 16
+ * (concentric), every corner alike.
+ */
+.connect-card {
+  --connect-pad: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, 320px);
+  padding: var(--connect-pad);
+  box-sizing: border-box;
+  background: var(--lab-widget-bg, var(--raised));
+  box-shadow: var(--lab-widget-shadow, 0 0 0 1px var(--line2));
+  border-radius: calc(var(--control-r-md) + var(--connect-pad));
+}
+:where(:not(.ac-msg__body)) > .connect-card {
+  margin: 4px 0 8px;
+}
+.connect-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* The app's mark on a light tile in both themes, as the apps draw their own icons: a dark logo never sinks. */
+.connect-card .connector-icon--brand {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(23, 23, 22, 0.12);
+}
+/* The tile stays white in the dark theme too, so the mark keeps its own color there: the dark plate's lift toward the
+   ink (doug.css) would draw a near-black logo pale grey on white. */
+.connect-card .connector-icon__mark,
+[data-theme="dark"] .connect-card .connector-icon__mark {
+  background: var(--connector-color, #151514);
+}
+.connect-card__words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.connect-card__name {
+  margin-block-start: calc(var(--cap-top) - 11px);
+  font-weight: 650;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+@supports (top: 1lh) {
+  .connect-card__name {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
+}
+.connect-card__kind,
+.connect-card__note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.connect-card__note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.connect-card__btn {
+  width: 100%;
+}
+@media (max-width: 360px) {
+  .connect-card__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-1) var(--space-3);
+  }
+  .connect-card__words {
+    display: contents;
+  }
+  .connect-card__kind {
+    grid-column: 1 / -1;
+  }
+}
+html[data-shape="lab"] .connect-card,
+html[data-shape="lab"] .q-card {
+  border: 1px solid transparent;
+  background:
+    var(--lab-widget-bg) padding-box,
+    var(--lab-card-rim) border-box;
+  box-shadow: var(--lab-widget-shadow);
+}
+html[data-shape="lab"] .connect-card__btn:not(:disabled) {
+  background: var(--lab-lens-bg);
+  box-shadow: var(--lab-lens-shadow);
+  color: var(--ink);
+}
+html[data-shape="lab"] .connect-card__btn:not(:disabled):hover {
+  background: var(--lab-pill-hover-bg);
+}
+html[data-shape="lab"] .connect-card__btn:disabled {
+  background: var(--lab-well-bg);
+  box-shadow: var(--lab-well-shadow);
+  color: var(--muted);
+}
+
+/*
+ * Calm chat's question card (docs/adr/doug-0046-conversation-without-technique.md, addendum 2026-12-04): the question
+ * in bold with a × that skips it, what it found in muted type, the choices as lettered rows, a last row that opens a
+ * field to answer in words on the card, and under the card, outside it, that a quote of it in the chat answers it too
+ * (docs/adr/doug-0152-task-scoped-cards.md). No kind, no band, no keys hint, no footer. 16 inside, its corner the rows'
+ * plus that 16.
+ */
+.q-card-wrap {
+  max-width: var(--msg-card-w);
+}
+:where(:not(.ac-msg__body)) > .q-card-wrap {
+  margin: 4px 0 8px;
+}
+.q-card {
+  --q-pad: var(--space-4);
+  position: relative;
+  padding: var(--q-pad);
+  box-sizing: border-box;
+  background: var(--lab-widget-bg, var(--raised));
+  box-shadow: var(--lab-widget-shadow, 0 0 0 1px var(--line2));
+  border-radius: calc(var(--control-r-md) + var(--q-pad));
+}
+.q-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.q-card__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 650;
+  color: var(--ink);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+/* The × centred on the title's first line. */
+.q-card__skip {
+  flex: none;
+  margin-block: calc((22px - 32px) / 2);
+  color: var(--muted);
+}
+.q-card__body {
+  margin: var(--space-2) 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--muted);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.q-card__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.q-card__choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--control-r-md);
+  background: var(--lab-control, var(--plate));
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.q-card__choice:hover:not(:disabled) {
+  background: var(--lab-active, var(--hover));
+}
+.q-card__choice:disabled {
+  cursor: default;
+}
+html[data-shape="lab"] .q-card__choice {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.068), rgba(255, 255, 255, 0.022));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+html[data-shape="lab"][data-theme="light"] .q-card__choice {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(242, 246, 250, 0.72));
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgba(15, 24, 34, 0.085);
+}
+html[data-shape="lab"] .q-card__choice:hover:not(:disabled) {
+  background: var(--lab-lens-hover-bg);
+  box-shadow: var(--lab-lens-hover-shadow);
+}
+html:not([data-pointer]) .q-card__choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.q-card__choice-text {
+  flex: 1;
+  min-width: 0;
+}
+.q-card__letter {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--lab-theirs-rim, var(--line2));
+  background: var(--lab-theirs, var(--sunken));
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink);
+}
+html[data-shape="lab"] .q-card__letter {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04)), #22262d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 2px 4px -2px rgba(0, 0, 0, 0.5);
+}
+html[data-shape="lab"][data-theme="light"] .q-card__letter {
+  background: linear-gradient(180deg, #ffffff, #f2f6fa);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgba(15, 24, 34, 0.1),
+    0 1px 3px -1px rgba(24, 36, 48, 0.16);
+}
+/* "Outra resposta": the choices' last row, or the only one without choices; a step under the list. */
+.q-card__other {
+  margin-top: var(--space-3);
+}
+.q-card__choices + .q-card__other {
+  margin-top: var(--space-2);
+}
+.q-card__other .q-card__letter {
+  color: var(--muted);
+}
+.q-card__write {
+  margin: var(--space-3) 0 0;
+}
+.q-card__write .rq__field {
+  margin: 0;
+}
+.q-card__write-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.q-card .rq__error {
+  margin: var(--space-2) 0 0;
+}
+.q-card__hint {
+  margin: var(--space-2) 0 0;
+  padding-inline: var(--space-4);
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .q-card.rq--flash {
+    animation: rq-flash 1.4s var(--out);
+  }
+}

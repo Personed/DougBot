@@ -1,0 +1,337 @@
+/*
+ * The right hand's team setup (ADR 0137 §10): answers to tap under a question, the team card's rows, the map and the
+ * templates gallery. On the request card's 4px grid; pills are the composer's chip shape.
+ */
+.tp-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* Its own room outside a message: in one, the conversation's rhythm sets it (`.ac-msg .ac-msg__body > *`). */
+:where(:not(.ac-msg__body)) > .tp-chips {
+  margin-top: 10px;
+}
+.tp-chips__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tp-chips__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tp-chip {
+  /* The chip's height, one number: the plate, and the target it grows to on touch. */
+  --tp-chip-h: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tp-chip-h);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card-well);
+  box-shadow: var(--card-well-shadow);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+/* Not a picked one: its light words would sit on the light plate (and a tap leaves hover on, on touch screens). */
+.tp-chip:hover:not(:disabled, [aria-pressed="true"]) {
+  background: var(--plate);
+}
+.tp-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--raised);
+  box-shadow: none;
+}
+.tp-chip:disabled {
+  cursor: default;
+}
+.tp-chip:disabled:not([aria-pressed="true"]) {
+  opacity: 0.7;
+}
+html:not([data-pointer]) .tp-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/*
+ * A chip on touch: its 36 plate stays as on a desktop (the row's look never changes), and its target grows to the
+ * kit's 44 past it, up and down only, as a small button's does, so two chips 8 apart never share a target.
+ */
+@media (pointer: coarse) {
+  .tp-chip {
+    position: relative;
+  }
+  .tp-chip::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--tp-chip-h) - var(--touch-target)) / 2) 0;
+  }
+}
+/* The start card's other ways in, under a hairline like the request card's footer. */
+.tp-start__write {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+/* Text links, no padding of their own: a wrapped line starts at the same left edge as the first. */
+.tp-start__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  font-size: 14px;
+}
+
+.tp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+/* The rows' ends drop under their words by the list's width, not the window's: a thread is narrow on a desktop too. */
+.tp-agents {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  container-type: inline-size;
+}
+.tp-body .tp-agents {
+  margin-top: 0;
+}
+/* A MediaRow (the kit's `.ac-mediarow`) on a well. */
+.tp-agent {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card-well);
+  box-shadow: var(--card-well-shadow);
+}
+.tp-agent__line {
+  line-height: 20px;
+  color: var(--ink2, var(--ink));
+  overflow-wrap: anywhere;
+}
+.tp-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--icon-gap-sm);
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--plate);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.tp-pill__new {
+  font-weight: 600;
+  color: var(--accent, var(--link));
+}
+.tp-section__title {
+  margin: 0 0 var(--space-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tp-section ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tp-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--info-well, var(--card-well));
+  color: var(--ink);
+}
+.tp-map__people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.tp-map__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.tp-map__col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--line2);
+}
+.tp-map__agent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tp-map__lodi {
+  justify-content: center;
+  margin: 0;
+  color: var(--muted);
+}
+
+.tp-gallery {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) 3fr;
+  gap: 16px;
+}
+/* The footer's second line: whose @ is taken here, under what the team counts. */
+.tp-gallery__renamed {
+  display: block;
+  color: var(--ink);
+}
+.tp-gallery__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The faces (`ac-iconline`) sit on the name's line, so a subtitle that wraps hangs under the name. */
+.tp-gallery__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line2);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.tp-gallery__item[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+html:not([data-pointer]) .tp-gallery__item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.tp-gallery__faces {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 72px;
+  color: var(--muted);
+}
+.tp-gallery__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tp-gallery__text small {
+  color: var(--muted);
+}
+.tp-gallery__preview {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card-well);
+}
+.tp-gallery__preview .tp-agent {
+  background: var(--raised);
+}
+.tp-gallery__title {
+  margin: 0;
+  font-size: 18px;
+}
+@media (max-width: 760px) {
+  .tp-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a billing hold: the new agents' wave, and what the first agent delivers, drawn as a message and labelled. */
+.tp-wave {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+/* Under the templates: the other ways in (an import, one agent from scratch). The dialog body's gap is its room above. */
+.tp-gallery__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+}
+.tp-gallery__error {
+  color: var(--danger);
+}
+
+/* The Doug team on a server that can't offer it for now (`DougUnavailable`): its card where the team would be, a quiet
+   plate that isn't picked, its face dimmed, why and "Tentar de novo" (doug-0136). In the picker's list and the first
+   run's grid alike. */
+.doug-away {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-section);
+  padding: var(--space-4);
+  background: var(--sunken);
+  text-align: start;
+}
+.doug-away__face {
+  display: flex;
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.doug-away__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: 1.4;
+}
+.doug-away__text b {
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+.doug-away > .ac-btn {
+  margin-top: auto;
+}
+/* On the first run it leads the teams on a row of its own, never one column squeezed between cards to tap: face, words,
+   button from 641, one under the other on a phone. */
+.frun__grid > .doug-away {
+  grid-column: 1 / -1;
+}
+@media (min-width: 641px) {
+  .frun__grid > .doug-away {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .frun__grid > .doug-away > .doug-away__text {
+    flex: 1;
+    min-width: 0;
+  }
+  .frun__grid > .doug-away > .ac-btn {
+    margin-top: 0;
+  }
+}

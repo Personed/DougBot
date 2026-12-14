@@ -1,0 +1,194 @@
+{
+  "versao": "2026-11-26",
+  "nota": "Tudo aqui foi medido neste projeto, numa única máquina, em 2026-11-25 e 2026-11-26. É a régua que a skill usa para transformar medição em previsão de tempo. docs/METODO.md explica cada número e docs/ciencia/ guarda as análises.",
+  "maquina_de_referencia": {
+    "descricao": "MacBook Pro de 14 polegadas, Apple M5 Pro (15 núcleos de CPU: 5 Super e 10 Performance; GPU de 16 núcleos), 24 GB, macOS 27.0.1",
+    "chip": "Apple M5 Pro", "nucleos": 15, "nucleos_rapidos": 5, "gpu_nucleos": 16, "memoria_gib": 24, "macos": "27.0.1"
+  },
+  "referencia": {
+    "nota": "Mediana de 3 medições seguidas em cada regime (protocolo atual). 'bateria_pouca_energia' vem de uma medição só.",
+    "tomada_alto_desempenho": {
+      "cpu_int": {"um": 331.9, "dois": 645.7, "rapidos": 1529.4, "meio": 3029.3, "todos": 4449.3},
+      "cpu_fp": {"um": 44.3, "todos": 498.2},
+      "compactacao_um": 47.3, "compactacao_todos": 473.6,
+      "banda_leitura": 249.6, "banda_copia": 270.0, "banda_triade": 252.7,
+      "gpu_calculo_f16": 9900, "gpu_calculo_f32": 5750, "gpu_leitura_gbs": 244.3,
+      "disco_escrita": 9817, "disco_leitura": 11299,
+      "video": {"h264_hardware": 218.5, "hevc_hardware": 215.1, "hevc_hardware_veloz": 331.0, "h264_software_medium": 85.5},
+      "nucleos_equivalentes": 12.3
+    },
+    "bateria_pouca_energia": {
+      "cpu_int": {"um": 200.7, "dois": 409.2, "rapidos": 1035.9, "meio": 2355.3, "todos": 2837.2},
+      "cpu_fp": {"um": 28.4, "todos": 144.4},
+      "compactacao_um": 27.9, "compactacao_todos": 205.1,
+      "banda_leitura": 137.7, "banda_copia": 149.9, "banda_triade": 133.0,
+      "gpu_calculo_f16": 5986, "gpu_calculo_f32": 3446, "gpu_leitura_gbs": 232.7,
+      "disco_escrita": 8238, "disco_leitura": 11125,
+      "video": {"h264_hardware": 202.2, "h264_software_medium": 34.5},
+      "nucleos_equivalentes": 9.6
+    }
+  },
+  "razao_pouca_energia": {
+    "nota": "Velocidade na bateria com Pouca Energia dividida pela velocidade na tomada com Alto Desempenho, na máquina de referência. Menor que 1 significa mais lento.",
+    "cpu_um": 0.62, "cpu_todos": 0.64, "cpu_paralelo": {"1": 0.60, "2": 0.63, "5": 0.68, "10": 0.78, "15": 0.64},
+    "compactacao_um": 0.59, "compactacao_todos": 0.43,
+    "banda_todos": 0.55,
+    "gpu_calculo": 0.61, "gpu_leitura": 0.95,
+    "disco_escrita": 0.84, "disco_leitura": 0.98,
+    "video_hardware": 0.93, "video_hardware_faixa": [0.26, 0.93],
+    "video_software": 0.40,
+    "llm_geracao": 0.60, "llm_geracao_faixa": [0.57, 0.64],
+    "llm_leitura_prompt": 0.47, "llm_leitura_prompt_faixa": [0.42, 0.53],
+    "transcricao": 0.72,
+    "observacao_video": "Numa segunda medição na bateria, a exportação H.264 pelo chip de vídeo caiu para 57 quadros por segundo nas três repetições (26% da tomada). A causa não foi encontrada; por isso a faixa é larga."
+  },
+  "modo_automatico": {
+    "nota": "O modo Automático não foi medido: mudar o modo de energia pede senha de administrador. A skill trata o Automático como igual ao Alto Desempenho em tarefas curtas e diz isso no painel. A diferença em tarefas longas só aparece na medição completa, que tem um teste de 90 segundos.",
+    "medido": false
+  },
+  "geracao": {
+    "nota": "Tempo por token gerado = o maior entre um piso fixo e o tempo de ler, na banda efetiva da GPU, os pesos ativos e o cache de atenção em uso. Calibrado pelo Claude Science em 20 células (Qwen3 de 0,6, 1,7 e 4 bilhões em 4 bits, prompts de 620 a 29 mil tokens, tomada e bateria): docs/ciencia/relatorio_estimador_llm.md. Um ajuste independente, feito à parte, chegou à mesma banda (222,8 GB/s) e ao mesmo custo do cache (0,86).",
+    "piso_ms": 3.3, "piso_ms_ic95": [3.2, 4.7],
+    "banda_efetiva_gbs": 222.7, "banda_efetiva_ic95": [217.2, 230.6],
+    "banda_de_calibracao_gbs": 244.3,
+    "custo_kv": 0.8704, "custo_kv_ic95": [0.8145, 0.9372],
+    "fracao_da_banda_nominal": 0.8,
+    "fator_moe_velocidade": 0.67, "fator_moe_velocidade_faixa": [0.44, 0.87],
+    "contexto_dos_publicados": 1000,
+    "maior_modelo_medido_gb": 2.26,
+    "erro_pct": {
+      "nota": "Quanto a velocidade real pode ficar abaixo e acima da prevista, em %. Vem da validação do Science (deixando um modelo de fora) e, acima de 5 GB, do único número publicado alto e do teto físico.",
+      "denso_dentro": [-7, 7],
+      "denso_ate_5_gb": [-10, 15],
+      "denso_acima_5_gb": [-10, 30],
+      "moe": [-35, 30],
+      "medido_aqui": [-8, 8],
+      "pouca_energia": [-6, 9],
+      "banda_estimada": [-30, 30]
+    },
+    "conferencia_local": {
+      "nota": "Quando há modelos instalados e medidos neste Mac, a skill compara o medido com o previsto. Dentro da tolerância, a previsão dos outros modelos fica como está; fora dela, é multiplicada pela razão encontrada, limitada à faixa.",
+      "tolerancia": 0.10, "faixa": [0.6, 1.6], "tempo_minimo_sobre_o_piso": 1.3
+    },
+    "origem": "Claude Science, sessão de 2026-11-25"
+  },
+  "leitura_prompt": {
+    "nota": "Segundos para ler um prompt de n tokens = fixo + a x n x bilhões de parâmetros fora da tabela de vocabulário + q x n² x largura da atenção. A largura é camadas x cabeças x dimensão da cabeça, em relação ao Qwen3 0.6B (57.344). Calibrado pelo Claude Science nas mesmas 20 células: erro de -5% a +6% dentro da amostra e de -9% a +6% deixando um modelo de fora.",
+    "fixo_ms": 17.3, "fixo_ms_ic95": [12.9, 26.7],
+    "ms_por_token_por_bilhao": 0.0894, "ms_por_token_por_bilhao_ic95": [0.0848, 0.0933],
+    "ms_por_token_quadrado": 6.03e-06, "ms_por_token_quadrado_ic95": [5.73e-06, 6.71e-06],
+    "largura_de_referencia": 57344,
+    "fracao_sem_vocabulario_padrao": 0.95,
+    "fator_moe_velocidade": 0.54, "fator_moe_velocidade_faixa": [0.47, 0.76],
+    "fator_sem_aceleradores": 3.5,
+    "tokens_dos_publicados": 2000,
+    "maior_modelo_medido_b": 3.63,
+    "erro_pct": {
+      "nota": "Quanto a velocidade real de leitura pode ficar abaixo e acima da prevista, em %.",
+      "denso_dentro": [-9, 8],
+      "denso_fora": [-20, 30],
+      "moe": [-15, 40],
+      "medido_aqui": [-10, 10],
+      "pouca_energia": [-30, 35],
+      "sem_aceleradores": [-40, 40]
+    },
+    "origem": "Claude Science, sessão de 2026-11-25"
+  },
+  "memoria_modelo": {
+    "nota": "Memória de um modelo = pesos + cache de atenção do contexto + folga do programa. Em 12 configurações medidas a folga ficou entre 0,47 e 0,76 GB e não cresceu com o tamanho do modelo. A skill usa a versão conservadora (0,76), que nunca previu menos do que o medido e previu até 0,28 GB a mais.",
+    "folga_gb": 0.76, "carga_fixa_s": 0.4, "folga_para_caber_gib": 1.5
+  },
+  "limite_gpu": {
+    "nota": "Fração da memória que o macOS deixa a GPU usar quando a skill não consegue ler o limite real. Na máquina de referência o limite real é 17,76 GiB de 24.",
+    "fracao_padrao": 0.7
+  },
+  "agentes": {
+    "nota": "Cada sessão do Claude Code ocupou 0,25 GiB na máquina de referência. A conta por agente soma 0,7 GiB para as ferramentas que ele dispara (testes, compilações, navegador). É uma suposição, não uma medição.",
+    "gib_por_agente_padrao": 0.3, "gib_de_ferramentas_por_agente": 0.7, "reserva_gib": 2.0, "teto_claude_code": 20
+  },
+  "niveis": {
+    "nota": "O que cada nível significa. Orçamento de memória para IA local em fração da memória total; contexto em tokens; cache de atenção em bits.",
+    "leve":        {"fracao_memoria_ia": 0.25, "contexto_tokens": 8192,  "kv_bits": 8, "agentes": 2},
+    "equilibrado": {"fracao_memoria_ia": 0.50, "contexto_tokens": 16384, "kv_bits": 8, "agentes": 4},
+    "desempenho":  {"fracao_memoria_ia": 0.70, "contexto_tokens": 32768, "kv_bits": 8, "agentes": 8},
+    "maximo":      {"fracao_memoria_ia": 1.00, "contexto_tokens": 32768, "kv_bits": 8, "agentes": 16},
+    "folga_do_limite_gpu_gib": 1.0,
+    "disponivel_minimo_fracao": 0.15
+  },
+  "erro_tarefas": {
+    "nota": "Margem relativa de cada tipo de previsão. Para o que foi medido, vem da variação entre medições; para o resto, é julgamento e está marcado como tal em docs/METODO.md.",
+    "video_hardware": 0.06, "video_software": 0.15, "transcricao_medida": 0.10, "publicado": 0.25,
+    "disco": 0.10, "rede": 0.30, "cpu_paralelo": 0.15, "cpu_paralelo_prolongado": 0.20, "carga_modelo": 0.5
+  },
+  "carga_longa": {
+    "nota": "Quanto o processador perde de velocidade depois de esquentar, na máquina de referência (14 polegadas, na tomada, Alto Desempenho). Queda = 1 - velocidade estabilizada / velocidade com o Mac frio. A perda depende do trabalho: quanto mais ele ocupa os núcleos, mais esquenta. 'medido_na_referencia' guarda o que foi medido; 'lote' guarda os números que a conta usa, tirados dali. A skill mede em cada Mac a queda do teste de 90 segundos (processador e GPU juntos, o pior caso) e chega às outras pelas proporções desta tabela. docs/METODO.md explica e diz o que fica de fora.",
+    "tela_polegadas": 14.2,
+    "segundos_do_teste": 90,
+    "aquecimento_s": 40,
+    "queda_cpu_com_gpu": 0.30,
+    "queda_gpu_com_cpu": 0.03,
+    "medido_na_referencia": {
+      "nota": "Queda do processador por número de núcleos ocupados. As chaves internas são núcleos.",
+      "calculo_com_gpu_90_s": {"15": 0.30},
+      "calculo_com_gpu_5_min": {"15": 0.25},
+      "calculo_so_cpu_5_min": {"15": 0.25},
+      "calculo_so_cpu_90_s": {"5": 0.09, "12": 0.16, "15": 0.20},
+      "lote_de_compactacao_130_s": {"12": 0.10, "15": 0.16},
+      "exportacao_x264_107_s": {"15": 0.08}
+    },
+    "lote": {
+      "nota": "Para lotes de trabalhos de um núcleo. Com todos os núcleos: 'central' fica entre o lote de compactação (0,16) e o teste de cálculo em regime (0,25); 'piso' é o lote de compactação; o teto é a queda do teste de 90 segundos. 'forma' é a fração da queda que sobra com menos núcleos ocupados (chaves: núcleos da referência): 0,70 com 12 fica entre o que deu a compactação (0,60) e o cálculo (0,80); 0,45 com 5 vem só do cálculo; com um núcleo, zero.",
+      "central": 0.20,
+      "piso": 0.16,
+      "forma": {"5": 0.45, "12": 0.70, "15": 1.0}
+    },
+    "exportacao_por_software": {
+      "nota": "Conferência com uma exportação real: 300 segundos de vídeo (9.000 quadros, 1080 x 1920, x264 medium). O teste curto deu 87,8 quadros por segundo, e a conta por ele, 102,6 segundos. A exportação levou 107,2 (4,5% a mais). A vazão foi de 91 quadros por segundo nos primeiros 10 segundos para 81 no fim. Por isso a exportação por software não recebe o ajuste de aquecimento.",
+      "previsto_s": 102.6,
+      "real_s": 107.2
+    },
+    "queda_minima_gpu": 0.05
+  },
+  "imagem": {
+    "nota": "Os tempos publicados de geração de imagem são de um M5 Pro com GPU de 20 núcleos; a máquina de referência tem 16.",
+    "gpu_referencia_sobre_gpu_publicada": 0.8
+  },
+  "video": {
+    "nota": "No codificador HEVC do chip, pedir prioridade de velocidade (opção -prio_speed 1 do ffmpeg) rendeu 331 quadros por segundo contra 216, com o mesmo tamanho de arquivo e SSIM de 0,8970 contra 0,8993 num vídeo sintético com ruído. No H.264 a opção não mudou nada. Sem a opção, o macOS escolheu sozinho e deu 215, 260 e 326 em momentos diferentes; por isso a skill fixa a opção nos dois testes.",
+    "ganho_prioridade_velocidade_hevc": 1.53,
+    "paralelo": {
+      "nota": "Quadros por segundo somados ao exportar 1, 2, 3 e 4 vídeos ao mesmo tempo na máquina de referência, na tomada.",
+      "h264_hardware": {"1": 218.6, "2": 232.3, "3": 240.0, "4": 243.5},
+      "hevc_hardware_veloz": {"1": 331.0, "2": 374.0, "3": 392.0, "4": 389.0},
+      "h264_software_medium": {"1": 86.4, "2": 87.2, "3": 82.7, "4": 81.3}
+    }
+  },
+  "comparacao": {
+    "nota": "Limiar, em %, acima do qual a diferença entre duas medições é tratada como mudança real. Vem da análise de 10 medições seguidas (limite superior do intervalo de 95%, uma medição de cada lado), com piso de 10% porque medições do mesmo dia, sem nenhuma mudança, já diferiram de 5 a 9%. Compara-se a melhor repetição de cada lado.",
+    "piso_pct": 10.0,
+    "testes": [
+      {"id": "cpu_int_um",        "nome": "Processador, 1 núcleo",                  "limiar_pct": 10.3, "grupo": "principal"},
+      {"id": "cpu_int_dois",      "nome": "Processador, 2 núcleos",                 "limiar_pct": 10.0, "grupo": "principal"},
+      {"id": "cpu_int_rapidos",   "nome": "Processador, núcleos mais rápidos",      "limiar_pct": 10.3, "grupo": "principal"},
+      {"id": "cpu_int_meio",      "nome": "Processador, parte dos núcleos",         "limiar_pct": 10.0, "grupo": "principal"},
+      {"id": "compactacao_um",    "nome": "Compactação, 1 núcleo",                  "limiar_pct": 11.3, "grupo": "principal"},
+      {"id": "gpu_calculo_f16",   "nome": "GPU, cálculo em meia precisão",          "limiar_pct": 10.8, "grupo": "principal"},
+      {"id": "gpu_calculo_f32",   "nome": "GPU, cálculo em precisão simples",       "limiar_pct": 10.7, "grupo": "principal"},
+      {"id": "disco_escrita",     "nome": "Disco, gravação",                        "limiar_pct": 10.0, "grupo": "principal"},
+      {"id": "disco_leitura",     "nome": "Disco, leitura",                         "limiar_pct": 10.0, "grupo": "principal"},
+      {"id": "video_h264_hardware", "nome": "Exportação H.264 pelo chip de vídeo",  "limiar_pct": 10.0, "grupo": "principal"},
+      {"id": "cpu_int_todos",     "nome": "Processador, todos os núcleos",          "limiar_pct": 22.6, "grupo": "secundario"},
+      {"id": "cpu_fp_um",         "nome": "Processador, cálculo com decimais, 1 núcleo", "limiar_pct": 20.1, "grupo": "secundario"},
+      {"id": "banda_copia",       "nome": "Memória, cópia",                         "limiar_pct": 16.2, "grupo": "secundario"},
+      {"id": "banda_leitura",     "nome": "Memória, leitura",                       "limiar_pct": 19.5, "grupo": "secundario"},
+      {"id": "banda_triade",      "nome": "Memória, leitura e gravação juntas",     "limiar_pct": 18.8, "grupo": "secundario"},
+      {"id": "video_hevc_hardware", "nome": "Exportação HEVC pelo chip de vídeo",   "limiar_pct": 13.4, "grupo": "secundario"},
+      {"id": "video_hevc_hardware_veloz", "nome": "Exportação HEVC com prioridade de velocidade", "limiar_pct": 13.4, "grupo": "secundario"}
+    ],
+    "fora": {
+      "nota": "Testes que variam demais para acusar mudança com poucas medições de cada lado. A leitura de memória pela GPU entrou aqui depois de dar 205 e 255 GB/s em duas medições seguidas, sem nenhuma mudança no Mac: ela cai quando outro programa usa a GPU ou a memória.",
+      "ids": ["cpu_fp_dois", "cpu_fp_rapidos", "cpu_fp_meio", "cpu_fp_todos", "compactacao_todos", "video_h264_software_medium", "banda_um_thread", "gpu_leitura"]
+    },
+    "execucoes_para_o_grupo_secundario": 3
+  }
+}

@@ -1,0 +1,131 @@
+/* TALOS's docs (DocsPage): the legal pages' bar and reading column, with the menu of every page beside it. */
+.docs__body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: 0 var(--page-x);
+}
+.docs__main {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding-inline: 0;
+}
+.docs__menu {
+  position: sticky;
+  top: 0;
+  flex: 0 0 232px;
+  max-height: 100dvh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: var(--page-top) 0 var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* A strip of links that scrolls by wheel or swipe: its bar hidden in every engine (scrollbars-css.test.ts). */
+.docs__menu::-webkit-scrollbar {
+  display: none;
+}
+.docs__menu-home,
+.docs__back {
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.docs__menu-home {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+.docs__menu-home:hover,
+.docs__back:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+/* The way back to the list shows above the title only where the menu is gone. */
+.docs__back {
+  display: none;
+}
+.docs__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.docs__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.docs__group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.docs__group-name {
+  margin: 0;
+  padding: 0;
+  color: var(--faint);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.docs__item {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  border-radius: var(--db-r-2);
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.docs__item:hover,
+.docs__item[aria-current="page"] {
+  background: var(--plate-soft);
+  color: var(--ink);
+}
+.docs__item[aria-current="page"] {
+  font-weight: 600;
+}
+/* The first page: each page with its one line, as a list. */
+.docs__groups--list .docs__group-name {
+  padding: 0;
+}
+.docs__groups--list .docs__item {
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-3);
+  border-radius: var(--db-r-3);
+  gap: var(--space-1);
+}
+.docs__groups--list .docs__item-title {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.docs__item-sub {
+  text-wrap: pretty;
+}
+.docs .legal__doc pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .docs__menu {
+    display: none;
+  }
+  .docs__back {
+    display: inline-block;
+    align-self: flex-start;
+  }
+}
+/* Geometry (320 px): a long address in a guide ("https://console.tailscale.com/admin/dns") breaks instead of
+   widening the page past the screen. */
+.docs .legal__doc a {
+  overflow-wrap: anywhere;
+}
