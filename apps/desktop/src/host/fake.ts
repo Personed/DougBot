@@ -44,6 +44,7 @@ import type { ThisMacRequest } from "../control/this-mac";
 import type { TrayState } from "../control/tray";
 import { acmeSeed, FAKE_LINKS, FAKE_SERVER, FakeRunner, horizonteSeed } from "../dev/fake-runner";
 import { createFakeSite, type FakeSite } from "../dev/fake-site";
+import { contains } from "../pointer/selection";
 import type {
   AppInfo,
   CompatMode,
@@ -915,7 +916,22 @@ export function createFakeHost(
     setSetupState: async (state) => {
       host.mac.setup = state && { ...state, resumed: false };
     },
-    pointerHit: async () => null,
+    pointerHit: async (x, y) => {
+      if (typeof document === "undefined") return null;
+      for (const element of document.querySelectorAll<HTMLElement>("[data-hit-app]")) {
+        const rect = element.getBoundingClientRect();
+        const app = element.dataset.hitApp;
+        if (app && contains(rect, { x, y })) {
+          return {
+            app,
+            label: element.dataset.hitLabel,
+            text: element.querySelector("span")?.textContent ?? "",
+            rect: rect.toJSON(),
+          };
+        }
+      }
+      return null;
+    },
     pointerHide: async () => {},
     pointerLocked: async () => {},
     pointerTargets: async () => ({
@@ -926,8 +942,20 @@ export function createFakeHost(
           orgName: "Acme",
           agents: [
             { id: "a-doug", name: "Doug", handle: "doug", isRightHand: true },
-            { id: "a-junin", name: "Junin", handle: "junin", isRightHand: false },
-            { id: "a-chess", name: "Chess", handle: "chess", isRightHand: false },
+            {
+              id: "a-junin",
+              name: "Junin",
+              handle: "junin",
+              isRightHand: false,
+              look: { color: "indigo", accessory: "headphones" },
+            },
+            {
+              id: "a-chess",
+              name: "Chess",
+              handle: "chess",
+              isRightHand: false,
+              look: { color: "rose", eyes: "happy" },
+            },
           ],
         },
       ],
@@ -938,7 +966,7 @@ export function createFakeHost(
     pointerAsk: async (input) => {
       const id = `fake-msg-${Date.now()}`;
       const createdAt = new Date().toISOString();
-      const ch = input.channelId ?? "fake-dm-channel";
+      const ch = input.channelId ?? `fake-dm-${input.agentId}-${id}`;
       const list = fakePointerMessages.get(ch) ?? [];
       list.push({
         id,
@@ -975,7 +1003,7 @@ export function createFakeHost(
     },
     pointerTranscribe: async (input) => ({
       text: "Me resume isso e já sugere a resposta",
-      channelId: input.channelId ?? "fake-dm-channel",
+      channelId: input.channelId ?? `fake-dm-${input.agentId}-${Date.now()}`,
     }),
     pointerHandoffNotch: async () => ({ handedOff: true }),
     pointerPasteReply: async () => ({ copied: true, pasted: true }),
@@ -987,11 +1015,11 @@ export function createFakeHost(
     }),
     pointerPoll: async (_server, _orgId, channelId) => {
       const msgs = fakePointerMessages.get(channelId) ?? [];
-      const hasReply = msgs.some((m) => m.authorType === "agent");
+      const working = msgs.at(-1)?.authorType === "person";
       return {
         messages: [...msgs],
-        working: !hasReply && msgs.length > 0,
-        statusText: !hasReply && msgs.length > 0 ? "Lendo contexto..." : null,
+        working,
+        statusText: working ? "Lendo contexto…" : null,
       };
     },
     pointerOpenChat: async () => {},

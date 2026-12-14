@@ -124,7 +124,7 @@ describe("Preferences: a setting's explanation behind its ⓘ", () => {
           },
           {
             title: "Apontar na tela",
-            hint: "Segure ⌥ direita para apontar (cursor verde) · ⌥Space abre o DougBot flutuante.",
+            hint: "Segure ⌥ direita para apontar (cursor verde) · ⌥Space abre o TALOS flutuante.",
             line: null,
           },
           { title: "Show in the menu bar", hint: null, switch: null, line: null },

@@ -25,27 +25,27 @@ test("a file the manifest doesn't list is an error", () => {
 
 const SPLIT_FEED = `version: 0.9.0
 files:
-  - url: DougBot_0.9.0_x64.zip
+  - url: TALOS_0.9.0_x64.zip
     sha512: x64zip==
     size: 11
-  - url: DougBot_0.9.0_arm64.zip
+  - url: TALOS_0.9.0_arm64.zip
     sha512: armzip==
     size: 12
-  - url: DougBot_0.9.0_x64.dmg
+  - url: TALOS_0.9.0_x64.dmg
     sha512: x64old==
     size: 21
-  - url: DougBot_0.9.0_arm64.dmg
+  - url: TALOS_0.9.0_arm64.dmg
     sha512: armold==
     size: 22
-path: DougBot_0.9.0_x64.zip
+path: TALOS_0.9.0_x64.zip
 sha512: x64zip==
 `;
 
 test("multi-arch macOS feed refreshes each .dmg entry independently", () => {
-  const once = refreshEntry(SPLIT_FEED, "DougBot_0.9.0_arm64.dmg", "armnew==", 32);
-  const both = refreshEntry(once, "DougBot_0.9.0_x64.dmg", "x64new==", 31);
-  expect(both).toContain("url: DougBot_0.9.0_arm64.dmg\n    sha512: armnew==\n    size: 32");
-  expect(both).toContain("url: DougBot_0.9.0_x64.dmg\n    sha512: x64new==\n    size: 31");
+  const once = refreshEntry(SPLIT_FEED, "TALOS_0.9.0_arm64.dmg", "armnew==", 32);
+  const both = refreshEntry(once, "TALOS_0.9.0_x64.dmg", "x64new==", 31);
+  expect(both).toContain("url: TALOS_0.9.0_arm64.dmg\n    sha512: armnew==\n    size: 32");
+  expect(both).toContain("url: TALOS_0.9.0_x64.dmg\n    sha512: x64new==\n    size: 31");
   expect(both).toContain("sha512: armzip==");
   expect(both).toContain("sha512: x64zip==");
 });

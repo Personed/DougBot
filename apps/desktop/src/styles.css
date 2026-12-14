@@ -2094,6 +2094,26 @@ body[data-window="popover"] {
   box-shadow: none;
   overflow: visible;
 }
+.dk-dev__samples {
+  width: min(840px, 100%);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-4);
+}
+.dk-dev__samples > div {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border-radius: var(--radius-item);
+  background: var(--dk-sheet);
+  box-shadow: var(--dk-card-shadow), var(--dk-ring);
+  font-size: var(--control-fs-md);
+}
+.dk-dev__samples small {
+  color: var(--muted);
+  margin-bottom: var(--space-2);
+}
 body[data-window="popover"] .dk-dev {
   background: var(--sunken);
 }

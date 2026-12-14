@@ -127,6 +127,7 @@ import { xRepliesRoutes } from "./routes/app/x-replies";
 import { composioRelayRoutes } from "./routes/composio-relay";
 import {
   createDesktopReleases,
+  createDesktopSource,
   createDownloadMirror,
   createElectronFeed,
   createNativeReleases,
@@ -403,19 +404,17 @@ export function createApp(options: AppOptions) {
     registerGitHubAppWebhook(api, deps);
     registerMachinePublicRoutes(api, deps);
     registerConnectLinkInfo(api, deps);
+    const desktopSource = createDesktopSource({
+      token: deps.config.DESKTOP_RELEASES_TOKEN,
+      repo: deps.config.DESKTOP_RELEASES_REPO,
+      publicReleases: deps.config.DESKTOP_RELEASES_PUBLIC,
+      fetch: deps.extras?.desktopFetch,
+    });
     registerDesktopRoutes(
       api,
       deps,
-      createDesktopReleases({
-        token: deps.config.DESKTOP_RELEASES_TOKEN,
-        repo: deps.config.DESKTOP_RELEASES_REPO,
-        fetch: deps.extras?.desktopFetch,
-      }),
-      createElectronFeed({
-        token: deps.config.DESKTOP_RELEASES_TOKEN,
-        repo: deps.config.DESKTOP_RELEASES_REPO,
-        fetch: deps.extras?.desktopFetch,
-      }),
+      createDesktopReleases(desktopSource),
+      createElectronFeed(desktopSource),
       deps.config.DESKTOP_DOWNLOADS_REPO === "off"
         ? undefined
         : createDownloadMirror({ repo: deps.config.DESKTOP_DOWNLOADS_REPO, fetch: deps.extras?.desktopFetch }),

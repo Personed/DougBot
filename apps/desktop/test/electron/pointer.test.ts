@@ -16,7 +16,14 @@ import {
   stepHoldState,
   uninstallShortcuts,
 } from "../../electron/main/pointer";
-import { cropBoxFor, physicalRectToDip, screenRefFromHit, WINDOWS_WORKER_SCRIPT } from "../../electron/main/screen-hit";
+import {
+  cropBoxFor,
+  LINUX_HIT_SCRIPT,
+  physicalRectToDip,
+  rightAltDown,
+  screenRefFromHit,
+  WINDOWS_WORKER_SCRIPT,
+} from "../../electron/main/screen-hit";
 import { sitePathAllowed } from "../../electron/main/workspaces";
 import { APP_EVENTS, APP_WINDOWS, WINDOW_COMMANDS } from "../../electron/shared/commands";
 import { suggestAgentForScreen } from "../../src/pointer/suggest-agent";
@@ -27,6 +34,37 @@ afterEach(() => {
 });
 
 describe("floating screen pointer", () => {
+  test.skipIf(process.platform !== "linux" || !Bun.which("python3"))(
+    "AT-SPI finds elements beyond the sibling scan limit and keeps a bounded fallback",
+    () => {
+      const fixture = `
+import sys
+from types import SimpleNamespace as Record
+def element(name, width, children=()):
+    node = Record(get_name=lambda: name, get_role_name=lambda: "label", get_process_id=lambda: 42,
+        get_child_count=lambda: len(children), get_child_at_index=lambda index: children[index],
+        get_text_iface=lambda: None, get_component_iface=lambda: node,
+        get_extents=lambda coord: Record(x=0, y=0, width=width, height=60))
+    return node
+event = element("Review", 160)
+calendar = element("Calendar", 640, [element("Day", 320)] + [None] * 100 + [event])
+if sys.argv[4] == "point":
+    calendar.get_accessible_at_point = lambda left, top, coord: event if (left, top) == (120, 25) else None
+desktop = element("Desktop", 1024, [element("Agenda", 800, [calendar])])
+sys.modules["gi"] = Record(require_version=lambda *args: None)
+sys.modules["gi.repository"] = Record(Atspi=Record(get_desktop=lambda index: desktop, CoordType=Record(SCREEN=0)))
+`;
+      for (const [mode, label] of [
+        ["point", "Review"],
+        ["unsupported", "Day"],
+      ] as const) {
+        const result = Bun.spawnSync(["python3", "-I", "-c", fixture + LINUX_HIT_SCRIPT, "120", "25", "99", mode]);
+        expect(result.exitCode).toBe(0);
+        expect(JSON.parse(result.stdout.toString())).toMatchObject({ app: "Agenda", label });
+      }
+    },
+  );
+
   test("cropBoxFor maps screen DIP rect onto retina display thumbnail and clamps cleanly", () => {
     const crop = cropBoxFor(
       { x: 100, y: 50, width: 200, height: 100 },
@@ -137,8 +175,20 @@ describe("floating screen pointer", () => {
       height: 200,
     });
     expect(WINDOWS_WORKER_SCRIPT).toContain("AutomationElement]::FromPoint");
-    expect(WINDOWS_WORKER_SCRIPT).toContain("IsRightAltDown");
     expect(WINDOWS_WORKER_SCRIPT).toContain("[Console]::In.ReadLine()");
+  });
+
+  test("Right Alt reads the held bit independently of the Windows UI Automation worker", () => {
+    expect(WINDOWS_WORKER_SCRIPT).not.toContain("GetAsyncKeyState");
+    expect(WINDOWS_WORKER_SCRIPT).not.toContain("-eq 'key'");
+    const visible = { downSince: 1000, visible: true, openedByHold: true, locked: false };
+    for (const state of [-32768, -32767, 0x8000]) {
+      const pressed = rightAltDown((key) => (key === 0xa5 ? state : 0));
+      expect(stepHoldState(pressed, 1500, visible)).toBeNull();
+    }
+    const released = rightAltDown(() => 1);
+    expect(stepHoldState(released, 1500, visible)).toBe("hide");
+    expect(rightAltDown((key) => (key === 0xa4 ? -32768 : 0))).toBe(false);
   });
 
   test("stepHoldState activates after HOLD_ACTIVATE_MS and closes on release unless locked", () => {
@@ -167,31 +217,31 @@ describe("floating screen pointer", () => {
   });
 
   test("chatUrlFor only accepts known servers, valid IDs, and safe org paths", () => {
-    const ok = chatUrlFor(["https://dougbot.app"], "https://dougbot.app", "org-1234", "agent-5678", null);
-    expect(ok?.href).toBe("https://dougbot.app/org/org-1234/dm/agent/agent-5678");
+    const ok = chatUrlFor(["https://talos.app"], "https://talos.app", "org-1234", "agent-5678", null);
+    expect(ok?.href).toBe("https://talos.app/org/org-1234/dm/agent/agent-5678");
 
     const issue = chatUrlFor(
-      ["https://dougbot.app"],
-      "https://dougbot.app",
+      ["https://talos.app"],
+      "https://talos.app",
       "org-1234",
       "agent-5678",
       null,
       "/org/org-1234/issues/42",
     );
-    expect(issue?.href).toBe("https://dougbot.app/org/org-1234/issues/42");
+    expect(issue?.href).toBe("https://talos.app/org/org-1234/issues/42");
 
     // Rejects cross-org or query injection custom paths (falls back to DM URL).
     const crossOrg = chatUrlFor(
-      ["https://dougbot.app"],
-      "https://dougbot.app",
+      ["https://talos.app"],
+      "https://talos.app",
       "org-1234",
       "agent-5678",
       null,
       "/org/other-org/issues/99",
     );
-    expect(crossOrg?.href).toBe("https://dougbot.app/org/org-1234/dm/agent/agent-5678");
+    expect(crossOrg?.href).toBe("https://talos.app/org/org-1234/dm/agent/agent-5678");
 
-    expect(chatUrlFor(["https://dougbot.app"], "https://evil.example", "org-1234", "agent-5678", null)).toBeNull();
+    expect(chatUrlFor(["https://talos.app"], "https://evil.example", "org-1234", "agent-5678", null)).toBeNull();
   });
 
   test("sitePathAllowed permits pointer DM, messages, agent-status, and issues routes only", () => {

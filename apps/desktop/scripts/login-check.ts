@@ -120,9 +120,9 @@ console.log(`server here at ${url}`);
 const EMAIL = "first@example.com";
 const PASSWORD = "correct horse battery";
 let cookie = "";
-const api = async (path: string, json: unknown) => {
+const api = async (path: string, json: unknown, method = "POST") => {
   const res = await fetch(`${url}${path}`, {
-    method: "POST",
+    method,
     headers: { "content-type": "application/json", origin: url, ...(cookie ? { cookie } : {}) },
     body: JSON.stringify(json),
   });
@@ -141,6 +141,14 @@ const orgId = (
   }
 ).organizations?.[0]?.id;
 check(Boolean(orgId), "the server has its first account and a workspace", orgId);
+const pointAtScreen = process.argv[5] === "--pointer";
+if (pointAtScreen) {
+  const space = `/api/app/organizations/${orgId}`;
+  const onboarded = await api(`${space}/onboarding`, { finished: true }, "PATCH");
+  if (!onboarded.ok) await fail(`workspace setup: ${onboarded.status}`);
+  const created = await api(`${space}/agents`, { name: "Lia", handle: "lia" });
+  if (!created.ok) await fail(`second agent: ${created.status} ${await created.text()}`);
+}
 
 // ───────────────────────────── the app ─────────────────────────────
 
@@ -382,6 +390,14 @@ if (signedIn) {
         "fetch('/api/app/me').then(r => r.ok ? r.json() : r.status).then(m => m.user ? m.user.email : m)",
       );
       check(me === EMAIL, "and it is the same account", me);
+      if (me === EMAIL && pointAtScreen) {
+        try {
+          const { checkPointer } = await import("./pointer-check");
+          await checkPointer(() => pages(second.port), evaluate);
+        } catch (error) {
+          check(false, "pointing at the screen", String(error));
+        }
+      }
     }
   } finally {
     check(await quit(second), "the app quits again");

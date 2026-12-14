@@ -1,0 +1,78 @@
+name: Desktop Pointer check
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published Electron version to exercise
+        required: true
+        type: string
+      platforms:
+        description: Systems included in this release
+        type: choice
+        options: [both, windows, macos]
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  pointer:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.platforms == 'windows' && '["windows-latest"]' || inputs.platforms == 'macos' && '["macos-15"]' || '["windows-latest","macos-15"]') }}
+    env:
+      VERSION: ${{ inputs.version }}
+      SUFFIX: ${{ matrix.os == 'windows-latest' && 'x64-setup.exe' || 'arm64.app.tar.gz' }}
+      TALOS_MOVE_OFFER: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: package.json
+      - name: Fetch and authenticate the published build
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="TALOS_${VERSION}_${SUFFIX}"
+          base="https://github.com/TALOSAPP/talos/releases/download/talos-desktop-v${VERSION}"
+          curl -fsSL --retry 3 --max-time 240 "$base/$file" -o "$file"
+          curl -fsSL --retry 3 --max-time 30 "$base/$file.electron.sig" -o "$file.electron.sig"
+          bun apps/desktop/scripts/bridge-sig.ts verify-electron "$file"
+      - name: Verify the Mac app and exercise Pointer over TextEdit
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          tar -xzf "TALOS_${VERSION}_${SUFFIX}"
+          codesign --verify --deep --strict TALOS.app
+          xcrun stapler validate TALOS.app
+          test "$(defaults read "$PWD/TALOS.app/Contents/Info.plist" CFBundleShortVersionString)" = "$VERSION"
+          resources=TALOS.app/Contents/Resources
+          bun apps/desktop/scripts/login-check.ts "$resources/bin/agentes-runner" "$resources" TALOS.app/Contents/MacOS/TALOS --pointer
+      - name: Install on Windows and exercise Pointer over Notepad
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Start-Process "$PWD\TALOS_${env:VERSION}_${env:SUFFIX}" -ArgumentList '/S' -PassThru
+          if (!$setup.WaitForExit(240000) -or $setup.ExitCode -ne 0) { throw 'Installation failed' }
+          $app = "$env:LOCALAPPDATA\Programs\TALOS\TALOS.exe"
+          $installed = (Get-Item $app).VersionInfo.ProductVersion
+          if ($installed -notin @($env:VERSION, "${env:VERSION}.0")) { throw "Unexpected app version: $installed" }
+          $resources = Join-Path (Split-Path $app) 'resources'
+          bun apps/desktop/scripts/login-check.ts "$resources\bin\agentes-runner.exe" $resources $app --pointer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: pointer-${{ runner.os }}
+          path: |
+            pointer-proof/*.png
+            pointer-proof/trigger.txt
+            pointer-proof/desktop.mov
+            pointer-proof/frames/*.jpg
+          if-no-files-found: error
+          retention-days: 2

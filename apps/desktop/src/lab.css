@@ -105,7 +105,7 @@ body {
 }
 
 /* The windows' ground: flat, no light, no lime. */
-[data-theme] body:not([data-window="popover"], [data-window="notch"]) {
+[data-theme] body:not([data-window="popover"], [data-window="notch"], [data-window="pointer"]) {
   background: var(--dk-ground);
 }
 

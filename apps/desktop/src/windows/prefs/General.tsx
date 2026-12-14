@@ -319,8 +319,8 @@ export function General() {
             t,
             "Apontar na tela",
             mac
-              ? "Segure ⌥ direita para apontar (cursor verde) · ⌥Space abre o DougBot flutuante."
-              : "Segure Alt direita para apontar (cursor verde) · Alt+Space abre o DougBot flutuante.",
+              ? "Segure ⌥ direita para apontar (cursor verde) · ⌥Space abre o TALOS flutuante."
+              : "Segure Alt direita para apontar (cursor verde) · Alt+Space abre o TALOS flutuante.",
           )}
           htmlFor="pointer-shortcuts"
           end={

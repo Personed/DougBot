@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 import {
   chmodSync,
   copyFileSync,
@@ -22,6 +23,170 @@ function stub(bin: string, name: string, script: string) {
   writeFileSync(join(bin, name), script);
   chmodSync(join(bin, name), 0o755);
 }
+
+describe("desktop release from production", () => {
+  const bin = join(dir, "release-bin");
+  const commit = "1a2b3c4".padEnd(40, "f");
+  beforeAll(() => {
+    stub(bin, "curl", `#!/bin/bash\nprintf '{"status":"%s","version":"2026.12.14-%s"}' "$STATUS" "$SHORT"\n`);
+    stub(
+      bin,
+      "git",
+      `#!/bin/bash
+echo "git $*" >> "$CALLS"
+case "$*" in
+  *'rev-parse --verify refs/official/main') echo '${commit}' ;;
+  *'rev-list -n 1 refs/official/tags/talos-desktop-v0.8.40') echo 'old' ;;
+  *'merge-base --is-ancestor'*) exit 1 ;;
+  *'diff --quiet'*) exit "$CHANGED" ;;
+  *'rev-list --count'*) echo 1 ;;
+  *'init -q --bare'*|*'fetch -q --no-tags'*|*'grep -q expected_sha:'*|*'log -1'*) exit 0 ;;
+  *) exit 2 ;;
+esac`,
+    );
+    stub(
+      bin,
+      "gh",
+      `#!/bin/bash
+echo "gh $*" >> "$CALLS"
+case "$*" in
+  'release list '*) echo '[{"tagName":"talos-desktop-v0.8.19"},{"tagName":"talos-desktop-v0.8.99","isDraft":true},{"tagName":"talos-desktop-v0.8.98","isPrerelease":true},{"tagName":"talos-desktop-v0.8.40","publishedAt":"2026-01-01T00:00:00Z"}]' ;;
+  'run list '*) echo "$ACTIVE" ;;
+  'workflow run '*) exit 0 ;;
+  *) exit 2 ;;
+esac`,
+    );
+  });
+  function run(env: Record<string, string> = {}) {
+    const state = mkdtempSync(join(dir, "release-"));
+    const calls = join(state, "calls");
+    writeFileSync(calls, "");
+    const result = Bun.spawnSync(["bash", join(root, "deploy/desktop/auto-release.sh")], {
+      env: {
+        PATH: `${bin}:${process.env.PATH}`,
+        STATE_DIR: state,
+        CALLS: calls,
+        BUILD_REPO: "obsolete/builds",
+        STATUS: "ok",
+        SHORT: commit.slice(0, 7),
+        ACTIVE: "0",
+        CHANGED: "1",
+        MIN_HOURS: "0",
+        ...env,
+      },
+    });
+    if (result.exitCode !== 0) throw new Error(result.stderr.toString() + result.stdout.toString());
+    const log = readFileSync(calls, "utf8");
+    expect(log).not.toContain("obsolete/builds");
+    expect(log).not.toContain(" push ");
+    return log;
+  }
+  test("pins the deployed commit in one official dispatch, ignoring archived, draft and preview builds", () => {
+    expect(run()).toContain(
+      `gh workflow run desktop.yml -R TALOSAPP/talos --ref main -f release=auto -f platforms=all -f expected_sha=${commit}`,
+    );
+  });
+  test("does not start while unhealthy, behind main, unchanged, already running or in dry-run mode", () => {
+    for (const env of [
+      { STATUS: "waiting" },
+      { SHORT: "badcafe" },
+      { CHANGED: "0" },
+      { ACTIVE: "1" },
+      { DRY_RUN: "1" },
+    ]) {
+      expect(run(env)).not.toContain("workflow run");
+    }
+  });
+});
+
+test("Windows signing accepts only the installers and feed checked by the Windows build", () => {
+  type Job = { steps: { id?: string; run?: string; env?: { MANIFEST?: string } }[]; needs: string[] };
+  const { jobs } = Bun.YAML.parse(readFileSync(join(root, ".github/workflows/desktop.yml"), "utf8")) as {
+    jobs: Record<string, Job>;
+  };
+  const pack = jobs.windows.steps.find((step) => step.id === "package")?.run;
+  const verify = jobs["windows-sign"].steps.find((step) => step.env?.MANIFEST)?.run;
+  if (!pack || !verify) throw new Error("missing Windows packaging or verification step");
+  for (const job of ["windows-bridge", "publish"]) expect(jobs[job].needs).toContain("windows-sign");
+
+  const cwd = mkdtempSync(join(dir, "windows-sign-"));
+  const version = "9.9.9";
+  const release = join(cwd, "apps/desktop/release");
+  const checker = "apps/desktop/scripts/check-feed.ts";
+  mkdirSync(release, { recursive: true });
+  mkdirSync(join(cwd, "apps/desktop/scripts"), { recursive: true });
+  copyFileSync(join(root, checker), join(cwd, checker));
+  const files = ["x64", "arm64"].map((arch) => {
+    const url = `TALOS_${version}_${arch}-setup.exe`;
+    writeFileSync(join(release, url), arch);
+    writeFileSync(join(release, `${url}.blockmap`), "map");
+    return { url, sha512: createHash("sha512").update(arch).digest("base64"), size: arch.length };
+  });
+  const feed = JSON.stringify({ version, files });
+  writeFileSync(join(release, "latest.yml"), feed);
+  const output = join(cwd, "output");
+  const run = (script: string, manifest = "") =>
+    Bun.spawnSync(["bash", "-eo", "pipefail", "-c", script], {
+      cwd,
+      env: { PATH: process.env.PATH, VERSION: version, GITHUB_OUTPUT: output, MANIFEST: manifest },
+    }).exitCode;
+  expect(run(pack)).toBe(0);
+  const manifest = readFileSync(output, "utf8")
+    .trim()
+    .replace(/^manifest=/, "");
+  expect(run(verify, manifest)).toBe(0);
+  writeFileSync(join(cwd, "out/latest.yml"), `${feed}\n`);
+  expect(run(verify, manifest)).not.toBe(0);
+  writeFileSync(join(cwd, "out/latest.yml"), feed);
+  for (const { url } of files) {
+    const installer = join(cwd, "out", url);
+    writeFileSync(installer, "changed");
+    expect(run(verify, manifest)).not.toBe(0);
+    copyFileSync(join(release, url), installer);
+  }
+});
+
+describe("desktop bridge fixtures", () => {
+  const bin = join(dir, "bridge-bin");
+  beforeAll(() => {
+    stub(bin, "curl", `#!/bin/bash\nif [[ $SITE == down ]]; then exit 22; fi\nprintf site > "\${!#}"\n`);
+    stub(bin, "gh", `#!/bin/bash\n[[ $REPOSITORY == up ]] || exit 1\nprintf "%s" "$*" > "\${!#}"\n`);
+  });
+
+  for (const [platform, file] of [
+    ["Windows", "TALOS_0.8.19_x64-setup.exe"],
+    ["Linux", "TALOS_0.8.19_amd64.AppImage"],
+  ] as const) {
+    test(`${platform} prefers the site, falls back to the exact release and fails if both are down`, () => {
+      const temp = mkdtempSync(join(dir, "bridge fixture "));
+      const output = join(temp, "output");
+      const installer = join(temp, file);
+      const fetchFixture = (site: string, repository: string) => {
+        writeFileSync(output, "");
+        return Bun.spawnSync(["bash", join(root, "deploy/desktop/bridge-fixture.sh")], {
+          env: {
+            PATH: `${bin}:${process.env.PATH}`,
+            SITE: site,
+            REPOSITORY: repository,
+            RUNNER_OS: platform,
+            RUNNER_TEMP: temp,
+            GITHUB_REPOSITORY: "owner/builds",
+            GITHUB_OUTPUT: output,
+          },
+        }).exitCode;
+      };
+      expect(fetchFixture("up", "down")).toBe(0);
+      expect(readFileSync(installer, "utf8")).toBe("site");
+      expect(fetchFixture("down", "up")).toBe(0);
+      expect(readFileSync(installer, "utf8")).toBe(
+        `release download talos-desktop-v0.8.19 --repo owner/builds --pattern ${file} --clobber --output ${installer}`,
+      );
+      expect(readFileSync(output, "utf8")).toBe(`installer=${installer}\n`);
+      expect(fetchFixture("down", "down")).not.toBe(0);
+      expect(readFileSync(output, "utf8")).toBe("");
+    });
+  }
+});
 
 // deploy.sh itself, run against git repositories of its own and a stand-in for docker that records every call.
 describe("deploy/deploy.sh", () => {

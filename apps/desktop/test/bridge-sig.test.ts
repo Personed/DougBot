@@ -3,7 +3,7 @@ import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BRIDGE_KEY_ID, PUBKEY_FILE, parsePublicKey, verifyFile } from "../scripts/bridge-sig";
+import { BRIDGE_KEY_ID, ELECTRON_PUBKEY_FILE, PUBKEY_FILE, parsePublicKey, verifyFile } from "../scripts/bridge-sig";
 
 /** A minisign key pair and signer in the format `tauri signer sign` writes (prehashed, the .sig in base64). */
 function keys() {
@@ -34,12 +34,14 @@ function file(content: string) {
 
 test("the repository's updater public key is the one every released Tauri build trusts", () => {
   expect(parsePublicKey(readFileSync(PUBKEY_FILE, "utf8")).id).toBe(BRIDGE_KEY_ID);
+  expect(parsePublicKey(readFileSync(ELECTRON_PUBKEY_FILE, "utf8")).id).toBe("3DC4EBB760FB3A17");
 });
 
 test("a signature made the Tauri way verifies, and a changed file, comment, key or format does not", async () => {
   const { pubkey, sig } = keys();
   const path = file("installer bytes");
   const good = sig(Buffer.from("installer bytes"));
+  await expect(verifyFile(path, good, readFileSync(ELECTRON_PUBKEY_FILE, "utf8"))).rejects.toThrow("not 3DC4");
   expect(await verifyFile(path, good, pubkey)).toBe("timestamp:1\tfile:x");
   await expect(verifyFile(file("other bytes"), good, pubkey)).rejects.toThrow("does not match the file");
   // The trusted comment is signed too: a swapped one fails.

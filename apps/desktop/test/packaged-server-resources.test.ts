@@ -120,8 +120,9 @@ describe("packaged server node_modules resources", () => {
     expect(yml).not.toMatch(/login-check\.ts[^\n]*apps\/desktop\/resources\/native/);
     expect(yml).toMatch(/login-check\.ts\s+"\$RES\/bin\/agentes-runner"\s+"\$RES"\s+"\$APP\/Contents\/MacOS\/TALOS"/);
     expect(yml).toMatch(
-      /login-check\.ts\s+"\$RES\/bin\/agentes-runner\.exe"\s+"\$RES"[\s\\]+apps\/desktop\/release\/win-unpacked\/TALOS\.exe/,
+      /login-check\.ts\s+"\$RES\/bin\/agentes-runner\.exe"\s+"\$RES"[\s\\]+apps\/desktop\/release\/win-unpacked\/TALOS\.exe --pointer/,
     );
+    expect(yml).toMatch(/@koromix\/koffi-win32-\$\{arch\}\/win32_\$\{arch\}\/koffi\.node/);
     expect(yml).toMatch(
       /login-check\.ts[\s\\]+"\$dir\/squashfs-root\/resources\/bin\/agentes-runner"\s+"\$dir\/squashfs-root\/resources"\s+"\$APPIMAGE"/,
     );

@@ -17,6 +17,13 @@ const SIZES: Record<WindowName, { width: number; height: number | "auto" }> = {
   pointer: { width: 820, height: 560 },
 };
 
+const samples = [
+  ["Calendar", "Launch review", "Quarta, 9 de dezembro · 11:00 – 12:00"],
+  ["Slack", "Jenny  ·  #support", "Conseguiu confirmar a data? Preciso responder aos três clientes."],
+  ["VS Code", "pointer.ts:524", "TypeError: Cannot read properties of undefined (reading 'channelId')"],
+  ["Figma", "Campanha Q4", "Aponte na tela e resolva sem trocar de app."],
+];
+
 export function DevFrame({ host }: { host: FakeHost }) {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   useEffect(() => host.onDev(rerender), [host]);
@@ -52,13 +59,28 @@ export function DevFrame({ host }: { host: FakeHost }) {
           </span>
         </div>
       )}
-      <div
-        className="dk-dev__window"
-        data-window={name}
-        style={{ width: size.width, height: size.height === "auto" ? undefined : size.height }}
-      >
-        <WindowView key={name} name={name} />
-      </div>
+      {name === "pointer" ? (
+        <>
+          <div className="dk-dev__samples" aria-hidden="true">
+            {samples.map(([app, title, text]) => (
+              <div key={app} data-hit-app={app} data-hit-label={title}>
+                <small>{app}</small>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </div>
+            ))}
+          </div>
+          <WindowView name={name} />
+        </>
+      ) : (
+        <div
+          className="dk-dev__window"
+          data-window={name}
+          style={{ width: size.width, height: size.height === "auto" ? undefined : size.height }}
+        >
+          <WindowView key={name} name={name} />
+        </div>
+      )}
     </div>
   );
 }

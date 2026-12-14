@@ -1,8 +1,8 @@
 /**
  * The bridge to the Tauri app (docs/adr/doug-0104-desktop-electron.md, "Self-update"): an installed Tauri app updates
  * itself only to a bundle signed with the minisign key built into it (key id `7A0F2B5B27AB4282`, public key in
- * `build/tauri-updater.pubkey`). The release workflow signs the Electron build's own files with that key
- * (`tauri signer sign`, the pinned CLI) and this script checks each `.sig` the way the Tauri updater would, before
+ * `build/tauri-updater.pubkey`). The archived bridge uses `.sig`; the distinct Electron release identity uses
+ * `.electron.sig` (doug-0190). This script checks each signature the way the Tauri updater would, before
  * anything is uploaded: the key id, the signature of the file (prehashed minisign, `ED`) and the signature of the
  * trusted comment.
  *
@@ -21,6 +21,7 @@ const SPKI_ED25519 = Buffer.from("302a300506032b6570032100", "hex");
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const PUBKEY_FILE = join(here, "../build/tauri-updater.pubkey");
+export const ELECTRON_PUBKEY_FILE = join(here, "../build/electron-release.pubkey");
 
 export interface MinisignPublicKey {
   /** The key id as minisign prints it (the eight bytes, last first). */
@@ -98,14 +99,16 @@ export async function verifyFile(path: string, signatureText: string, pubkey: st
 
 if (import.meta.main) {
   const [command, ...files] = process.argv.slice(2);
-  const pubkey = readFileSync(PUBKEY_FILE, "utf8");
+  const electron = command === "verify-electron";
+  const pubkey = readFileSync(electron ? ELECTRON_PUBKEY_FILE : PUBKEY_FILE, "utf8");
+  const suffix = electron ? ".electron.sig" : ".sig";
   if (command === "key") {
     console.log(parsePublicKey(pubkey).id);
-  } else if (command === "verify" && files.length > 0) {
+  } else if ((command === "verify" || electron) && files.length > 0) {
     let failed = 0;
     for (const file of files) {
       try {
-        const comment = await verifyFile(file, readFileSync(`${file}.sig`, "utf8"), pubkey);
+        const comment = await verifyFile(file, readFileSync(`${file}${suffix}`, "utf8"), pubkey);
         console.log(`ok   ${file}  (${comment})`);
       } catch (error) {
         failed += 1;
@@ -114,7 +117,7 @@ if (import.meta.main) {
     }
     if (failed > 0) process.exit(1);
   } else {
-    console.error("usage: bridge-sig.ts verify <file>... | key");
+    console.error("usage: bridge-sig.ts verify|verify-electron <file>... | key");
     process.exit(2);
   }
 }

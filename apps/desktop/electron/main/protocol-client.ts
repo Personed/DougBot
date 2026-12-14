@@ -6,7 +6,7 @@
  *    pointing at the AppImage file itself (never at its temporary mount, which is gone when the app quits) and written
  *    again when the file moves;
  *  - a copy run from the source (`electron .`), which the system knows by `process.execPath` and the app's folder;
- *  - a packaged Mac app (`DougBot.app`): Info.plist declares the schemes, and `setAsDefaultProtocolClient` reclaims
+ *  - a packaged Mac app (`TALOS.app`): Info.plist declares the schemes, and `setAsDefaultProtocolClient` reclaims
  *    them on startup so a previously run dev `Electron.app` cannot hijack Google/provider sign-in callbacks;
  *  - the Windows app: electron-builder's NSIS installer ignores `protocols`, so without this no browser could hand a
  *    connector's sign-in back to the app (it stayed on the provider's "connected" page and the app's window waited).

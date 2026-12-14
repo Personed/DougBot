@@ -8,6 +8,7 @@
  * - Region capture: grabs the display thumbnail via Electron's `desktopCapturer` and crops to the exact box.
  */
 import { type ChildProcess, execFile, spawn } from "node:child_process";
+import { createRequire } from "node:module";
 import { promisify } from "node:util";
 import { api } from "./api";
 import { isLinux, isMac, isWindows } from "./paths";
@@ -91,7 +92,7 @@ export function screenRefFromHit(hit: ScreenHitTarget): {
   };
 }
 
-const LINUX_HIT_SCRIPT = `
+export const LINUX_HIT_SCRIPT = `
 import json, sys
 x, y, own_pid = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 try:
@@ -139,9 +140,20 @@ def walk(node, app_name, win_title, depth):
                             "text": (text.strip() or name) or None,
                             "rect": {"x": ext.x, "y": ext.y, "width": ext.width, "height": ext.height},
                         }
-        count = min(node.get_child_count(), 80)
-        for i in range(count):
-            walk(node.get_child_at_index(i), app_name, win_title, depth + 1)
+        count = node.get_child_count()
+        limit = 80
+        if comp and count > limit:
+            try:
+                target = comp.get_accessible_at_point(x, y, Atspi.CoordType.SCREEN)
+            except Exception:
+                target = None
+            if target and target != node:
+                previous = best_area
+                walk(target, app_name, win_title, depth + 1)
+                if best_area < previous:
+                    return
+        for index in range(min(count, limit)):
+            walk(node.get_child_at_index(index), app_name, win_title, depth + 1)
     except Exception:
         return
 
@@ -153,7 +165,7 @@ for i in range(desktop.get_child_count()):
         if app.get_process_id() == own_pid:
             continue
         app_name = (app.get_name() or "").strip()
-        if not app_name or "dougbot" in app_name.lower():
+        if not app_name or any(own in app_name.lower() for own in ("talos", "dougbot")):
             continue
         for j in range(min(app.get_child_count(), 20)):
             win = app.get_child_at_index(j)
@@ -204,8 +216,6 @@ public static class DougWinHit {
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hWnd);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-  [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
-  public static bool IsRightAltDown() { return (GetAsyncKeyState(0xA5) & 0x8000) != 0; }
   public static IntPtr TopWindowBehind(int x, int y, int ownPid) {
     IntPtr found = IntPtr.Zero;
     EnumWindows((hwnd, _) => {
@@ -246,10 +256,6 @@ function Read-ElText($node) {
 
 while ($null -ne ($line = [Console]::In.ReadLine())) {
   $trimmed = $line.Trim()
-  if ($trimmed -eq 'key') {
-    [Console]::Out.WriteLine($(if ([DougWinHit]::IsRightAltDown()) { '1' } else { '0' }))
-    continue
-  }
   $parts = $trimmed.Split(' ')
   if ($parts.Length -lt 3) { [Console]::Out.WriteLine('null'); continue }
   $px = [int]$parts[0]; $py = [int]$parts[1]; $ownPid = [int]$parts[2]
@@ -260,6 +266,16 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
       if ($hwnd -eq [IntPtr]::Zero) { [Console]::Out.WriteLine('null'); continue }
       $el = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
       if ($null -eq $el) { [Console]::Out.WriteLine('null'); continue }
+      $child = $walker.GetFirstChild($el)
+      for ($visited = 0; $null -ne $child -and $visited -lt 128; $visited++) {
+        $bounds = $child.Current.BoundingRectangle
+        if (!$bounds.IsEmpty -and $bounds.Contains([double]$px, [double]$py)) {
+          $el = $child
+          $child = $walker.GetFirstChild($el)
+        } else {
+          $child = $walker.GetNextSibling($child)
+        }
+      }
     }
     $text = Read-ElText $el
     for ($d = 0; $d -lt 3 -and -not $text; $d++) {
@@ -311,6 +327,7 @@ function ensureWindowsWorker(): ChildProcess | null {
     });
     winStdoutBuf = "";
     child.stdout?.on("data", (chunk: Buffer) => {
+      if (winWorker !== child) return;
       winStdoutBuf += chunk.toString("utf8");
       const nl = winStdoutBuf.indexOf("\n");
       if (nl >= 0) {
@@ -321,17 +338,21 @@ function ensureWindowsWorker(): ChildProcess | null {
         resolve?.(line);
       }
     });
-    child.on("exit", () => {
-      if (winWorker === child) winWorker = null;
-      const resolve = winPending;
-      winPending = null;
-      resolve?.(null);
-    });
+    const stop = () => {
+      if (winWorker === child) disposeScreenHitWorkers();
+    };
+    child.once("exit", stop);
+    child.once("error", stop);
+    child.stdin?.on("error", stop);
     winWorker = child;
     return child;
   } catch {
     return null;
   }
+}
+
+export function prepareScreenHitWorker(): void {
+  if (isWindows()) ensureWindowsWorker();
 }
 
 /** Stops the persistent Windows UIAutomation helper cleanly (on app quit). */
@@ -344,8 +365,10 @@ export function disposeScreenHitWorkers(): void {
     }
     winWorker = null;
   }
+  const pending = winPending;
   winPending = null;
   winStdoutBuf = "";
+  pending?.(null);
 }
 
 async function hitTestWindows(x: number, y: number, ownPid: number, scaleFactor = 1): Promise<ScreenHitTarget | null> {
@@ -355,12 +378,13 @@ async function hitTestWindows(x: number, y: number, ownPid: number, scaleFactor 
   const physX = Math.round(x * s);
   const physY = Math.round(y * s);
   return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      if (winPending === finish) winPending = null;
-      resolve(null);
-    }, 350);
+    const timer = setTimeout(() => resolve(null), 350);
+    const stalled = setTimeout(() => {
+      if (winPending === finish) disposeScreenHitWorkers();
+    }, 5000);
     const finish = (line: string | null) => {
       clearTimeout(timer);
+      clearTimeout(stalled);
       if (!line || line === "null") {
         resolve(null);
         return;
@@ -384,23 +408,25 @@ async function hitTestWindows(x: number, y: number, ownPid: number, scaleFactor 
   });
 }
 
-/** Checks whether Windows Right Alt (`VK_RMENU = 0xA5`) is currently held via the persistent worker. */
-export async function windowsRightAltPressed(): Promise<boolean> {
+const requireModule = createRequire(import.meta.url);
+type KeyState = (virtualKey: number) => number;
+let getKeyState: KeyState | null | undefined;
+
+export function rightAltDown(readKey: KeyState): boolean {
+  return (readKey(0xa5) & 0x8000) !== 0;
+}
+
+export function windowsRightAltPressed(): boolean {
   if (!isWindows()) return false;
-  const child = ensureWindowsWorker();
-  if (!child?.stdin || winPending) return false;
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      if (winPending === finish) winPending = null;
-      resolve(false);
-    }, 120);
-    const finish = (line: string | null) => {
-      clearTimeout(timer);
-      resolve(line === "1");
-    };
-    winPending = finish;
-    child.stdin?.write("key\n");
-  });
+  if (getKeyState === undefined) {
+    try {
+      const koffi = requireModule("koffi") as typeof import("koffi");
+      getKeyState = koffi.load("user32.dll").func("short GetAsyncKeyState(int vKey)") as KeyState;
+    } catch {
+      getKeyState = null;
+    }
+  }
+  return getKeyState !== null && rightAltDown(getKeyState);
 }
 
 /**
@@ -418,7 +444,7 @@ export async function isHoldTriggerPressed(): Promise<boolean> {
 }
 
 /**
- * Hit-tests the UI element under screen DIP coordinates `(x, y)` on the current OS, ignoring DougBot's own process.
+ * Hit-tests the UI element under screen DIP coordinates `(x, y)` on the current OS, ignoring TALOS's own process.
  * Returns null if no element is readable (the overlay then allows dragging a custom region).
  */
 export async function hitTestScreen(

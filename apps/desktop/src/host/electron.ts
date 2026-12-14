@@ -64,6 +64,13 @@ export function createElectronHost(): Host {
   const name: WindowName = (WINDOW_NAMES as readonly string[]).includes(shell.window)
     ? (shell.window as WindowName)
     : "popover";
+  let firstOpen: PointerOpenPayload | undefined;
+  let stopBuffering =
+    name === "pointer"
+      ? subscribe<PointerOpenPayload>("pointer://open", (payload) => {
+          firstOpen = payload;
+        })
+      : undefined;
   return {
     window: name,
     fake: false,
@@ -199,6 +206,12 @@ export function createElectronHost(): Host {
     pointerOpen: (mode) => invoke<void>("pointer_open", { mode }),
     setPointerShortcuts: (on) => invoke<void>("pointer_shortcuts_set", { on }),
     pointerShortcuts: () => invoke<boolean>("pointer_shortcuts_get"),
-    onPointerOpen: (cb) => subscribe<PointerOpenPayload>("pointer://open", cb),
+    onPointerOpen: (cb) => {
+      stopBuffering?.();
+      stopBuffering = undefined;
+      if (firstOpen && !document.hidden) cb(firstOpen);
+      firstOpen = undefined;
+      return subscribe<PointerOpenPayload>("pointer://open", cb);
+    },
   };
 }

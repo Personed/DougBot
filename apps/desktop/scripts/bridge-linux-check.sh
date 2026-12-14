@@ -29,7 +29,11 @@ fi
 head -c 4 "$new" | grep -q 'ELF' || fail "the new AppImage is not an ELF file (the updater refuses it)"
 
 # 2. The released app, as a person has it (deleted when this ends).
-curl -fsSL --retry 3 -o "$work/$OLD_NAME" "https://talos.app/api/desktop/download/$OLD_VERSION/$OLD_NAME"
+if [ -n "${BRIDGE_INSTALLER:-}" ]; then
+  cp -- "$BRIDGE_INSTALLER" "$work/$OLD_NAME"
+else
+  curl -fsSL --retry 3 -o "$work/$OLD_NAME" "https://talos.app/api/desktop/download/$OLD_VERSION/$OLD_NAME"
+fi
 echo "$OLD_SHA256  $work/$OLD_NAME" | sha256sum -c -
 chmod 755 "$work/$OLD_NAME"
 path="$work/$OLD_NAME"
@@ -73,3 +77,18 @@ for f in "$home/.config/app.talos.desktop/bridge-sentinel.txt" "$home/.agentes/b
   test -s "$f" || fail "the person's data is gone: $f"
 done
 echo "ok: the new AppImage replaced $OLD_NAME in place, started from it, stayed up 20 s, and the data is intact"
+
+if [[ -n "${2:-}" ]]; then
+  current=$(realpath "$2")
+  if [[ -s "$current.electron.sig" || "${REQUIRE_SIGNING:-0}" == 1 ]]; then
+    bun "$here/bridge-sig.ts" verify-electron "$current"
+  fi
+  install -m "$perms" "$current" "$path.next"
+  mv -f "$path.next" "$path"
+  cmp "$current" "$path"
+  run "$path" 20 || fail "the current Electron build did not stay open"
+  for folder in "$home/.config/app.talos.desktop" "$home/.agentes"; do
+    grep -qx keep "$folder/bridge-sentinel.txt" || fail "the Electron upgrade lost data"
+  done
+  echo "ok: Electron started after the signed handoff, data intact"
+fi

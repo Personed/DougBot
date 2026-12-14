@@ -8,9 +8,8 @@ import { type AppDeps, json } from "./app/context";
 const tags = ["Desktop app"];
 
 /**
- * Where desktop builds live (ADR 0036 §9): GitHub Releases of a private
- * repository, read with a fine-grained token. Convention (the desktop CI
- * follows it): tag `desktop-v<semver>`; per platform a download with its
+ * Where desktop builds live (ADR 0036 §9): public or private GitHub Releases.
+ * Convention: tag `talos-desktop-v<semver>`; per platform a download with its
  * `.sha256` and an updater bundle with its minisign signature `.sig` (Tauri
  * updater), named as `desktopAssets` says; an optional line
  * `min-version: x.y.z` in the release body (the rest of the body is the notes).
@@ -18,6 +17,8 @@ const tags = ["Desktop app"];
 // TALOS: a prefix of this fork's own. The upstream's `desktop-v*` tags arrive with every sync and name commits
 // that are not this fork's builds, so its releases are tagged apart from them.
 export const DESKTOP_TAG_PREFIX = "talos-desktop-v";
+const TAURI_ARCHIVE = `${DESKTOP_TAG_PREFIX}0.8.19`;
+const TAURI_HANDOFF = `${DESKTOP_TAG_PREFIX}0.8.40`;
 const LATEST_TTL_MS = 5 * 60_000;
 const GITHUB_API = "https://api.github.com";
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -278,6 +279,66 @@ interface ReleaseSource {
   repo: string;
   fetch?: typeof fetch;
   now?: () => number;
+  publicCatalog?: () => Promise<GitHubRelease[]>;
+}
+
+const publicAssetUrl = (repo: string, tag: string, name: string) =>
+  `https://github.com/${repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
+
+export function createDesktopSource({
+  publicReleases,
+  ...source
+}: ReleaseSource & { publicReleases: boolean }): ReleaseSource {
+  if (!publicReleases) return source;
+  const http = source.fetch ?? fetch;
+  const now = source.now ?? Date.now;
+  const api = `${GITHUB_API}/repos/${source.repo}/releases`;
+  let cached: { until: number; pending: Promise<GitHubRelease[]> } | undefined;
+
+  async function load() {
+    const response = await http(`${api}?per_page=30`, { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+    const releases = (await response.json()) as GitHubRelease[];
+    if (releases.length === 30) {
+      await Promise.all(
+        [TAURI_ARCHIVE, TAURI_HANDOFF].map(async (tag) => {
+          if (releases.some((release) => release.tag_name === tag)) return;
+          const archived = await http(`${api}/tags/${tag}`, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+          if (!archived?.ok) return;
+          const release = (await archived.json().catch(() => null)) as GitHubRelease | null;
+          if (release?.tag_name === tag) releases.push(release);
+        }),
+      );
+    }
+    const version = (release: GitHubRelease) => release.tag_name.slice(DESKTOP_TAG_PREFIX.length);
+    return releases
+      .filter(
+        (release) =>
+          !release.draft &&
+          !release.prerelease &&
+          release.tag_name.startsWith(DESKTOP_TAG_PREFIX) &&
+          /^\d+\.\d+\.\d+$/.test(version(release)),
+      )
+      .sort((left, right) => compareVersions(version(right), version(left)))
+      .map((release) => ({
+        ...release,
+        assets: release.assets?.map((asset) => ({
+          ...asset,
+          url: publicAssetUrl(source.repo, release.tag_name, asset.name),
+        })),
+      }));
+  }
+
+  function publicCatalog() {
+    if (cached && now() < cached.until) return cached.pending;
+    const pending = load().catch((error) => {
+      if (cached?.pending === pending) cached.until = now() + 60_000;
+      throw error;
+    });
+    cached = { pending, until: now() + LATEST_TTL_MS };
+    return pending;
+  }
+  return { ...source, token: undefined, publicCatalog };
 }
 
 /** A release being read: its version (the tag without its prefix), its assets, and how to read a small one. */
@@ -303,7 +364,8 @@ function releaseReader<T, K extends string>(
 ) {
   const http = options.fetch ?? fetch;
   const now = options.now ?? Date.now;
-  const latest = new Map<K, { at: number; value: T | null }>();
+  const enabled = Boolean(options.token || options.publicCatalog);
+  const latest = new Map<K, { at: number; value: Promise<T | null> }>();
   let list: { at: number; value: GitHubRelease[] } | null = null;
   const headers = () => ({
     authorization: `Bearer ${options.token}`,
@@ -324,6 +386,7 @@ function releaseReader<T, K extends string>(
    * client asked for (differential updates or resumed downloads), asked of the signed URL, never with our token.
    */
   async function assetResponse(asset: GitHubAsset, range?: string | null): Promise<Response> {
+    if (options.publicCatalog) return http(asset.url, { redirect: "follow", ...(range ? { headers: { range } } : {}) });
     const first = await http(asset.url, {
       headers: { ...headers(), accept: "application/octet-stream" },
       redirect: "manual",
@@ -339,6 +402,7 @@ function releaseReader<T, K extends string>(
   const ours = (r: GitHubRelease) => r.tag_name.startsWith(options.prefix) && SEMVER.test(versionOf(r.tag_name));
 
   async function releaseList(): Promise<GitHubRelease[]> {
+    if (options.publicCatalog) return options.publicCatalog();
     if (list && now() - list.at < LATEST_TTL_MS) return list.value;
     const value = (await getJson<GitHubRelease[]>(`/repos/${options.repo}/releases?per_page=30`)) ?? [];
     list = { at: now(), value };
@@ -351,22 +415,27 @@ function releaseReader<T, K extends string>(
         !r.draft && !r.prerelease && ours(r) && (options.has?.(r.assets ?? [], versionOf(r.tag_name), key) ?? true),
     );
     if (!release) return null;
-    const text = async (asset: GitHubAsset) => (await assetResponse(asset)).text();
+    const text = async (asset: GitHubAsset) => {
+      const response = await assetResponse(asset);
+      if (!response.ok) throw new Error(`GitHub asset answered ${response.status}`);
+      return response.text();
+    };
     return options.read({ release, version: versionOf(release.tag_name), assets: release.assets ?? [], text }, key);
   }
 
   /** One asset of the published release of this kind and version, as GitHub lists it; null when it isn't one. */
   async function releaseAsset(version: string, file: string): Promise<GitHubAsset | null> {
-    if (!options.token || !SEMVER.test(version) || !FILE_NAME.test(file)) return null;
-    const release = await getJson<GitHubRelease>(
-      `/repos/${options.repo}/releases/tags/${encodeURIComponent(`${options.prefix}${version}`)}`,
-    );
-    if (!release || release.draft || !ours(release)) return null;
+    if (!enabled || !SEMVER.test(version) || !FILE_NAME.test(file)) return null;
+    const tag = `${options.prefix}${version}`;
+    const release = options.publicCatalog
+      ? (await options.publicCatalog()).find((entry) => entry.tag_name === tag)
+      : await getJson<GitHubRelease>(`/repos/${options.repo}/releases/tags/${encodeURIComponent(tag)}`);
+    if (!release || release.draft || release.tag_name !== tag) return null;
     return (release.assets ?? []).find((a) => a.name === file) ?? null;
   }
 
   return {
-    enabled: Boolean(options.token),
+    enabled,
 
     /** One asset of the release of this kind and version, without its bytes: its tag, name and size. */
     async asset(version: string, file: string): Promise<{ tag: string; name: string; size?: number } | null> {
@@ -376,10 +445,13 @@ function releaseReader<T, K extends string>(
 
     /** The newest published release of this kind with what `key` needs, as `read` makes it; null when there is none. */
     async latest(key: K): Promise<T | null> {
-      if (!options.token) return null;
+      if (!enabled) return null;
       const cached = latest.get(key);
       if (cached && now() - cached.at < LATEST_TTL_MS) return cached.value;
-      const value = await readLatest(key);
+      const value = readLatest(key).catch((error) => {
+        if (latest.get(key)?.value === value) latest.delete(key);
+        throw error;
+      });
       latest.set(key, { at: now(), value });
       return value;
     },
@@ -406,7 +478,7 @@ function releaseReader<T, K extends string>(
  * The newest `desktop-v*` release with a platform's download and checksum (and the updater bundle, when
  * signed): a release may lack a platform, which then keeps the newest one that has it.
  */
-export function createDesktopReleases(options: ReleaseSource) {
+function desktopReader(options: ReleaseSource) {
   return releaseReader<DesktopRelease, DesktopTarget>({
     ...options,
     prefix: DESKTOP_TAG_PREFIX,
@@ -443,6 +515,19 @@ export function createDesktopReleases(options: ReleaseSource) {
       };
     },
   });
+}
+
+export function createDesktopReleases(options: ReleaseSource) {
+  const releases = desktopReader(options);
+  const catalog = options.publicCatalog;
+  const tauri = catalog
+    ? desktopReader({
+        ...options,
+        publicCatalog: async () =>
+          (await catalog()).filter((entry) => entry.tag_name === TAURI_ARCHIVE || entry.tag_name === TAURI_HANDOFF),
+      })
+    : releases;
+  return { ...releases, tauriLatest: tauri.latest };
 }
 
 /**
@@ -535,7 +620,7 @@ export function createDownloadMirror(options: { repo: string; fetch?: typeof fet
   return {
     /** GitHub's public address for `name` in the release tagged `tag`, or null when the mirror doesn't have that very file. */
     async url(tag: string, name: string, size: number | undefined): Promise<string | null> {
-      const url = `https://github.com/${options.repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
+      const url = publicAssetUrl(options.repo, tag, name);
       const key = `${url} ${size ?? ""}`;
       const kept = known.get(key);
       if (kept && now() - kept.at < (kept.url ? MIRROR_FOUND_TTL_MS : MIRROR_MISSING_TTL_MS)) return kept.url;
@@ -603,7 +688,7 @@ const Latest = z
 /**
  * `GET /api/desktop/latest`, `GET /api/desktop/update` (the Tauri updater) and
  * `GET /api/desktop/download/{version}/{file}` (ADR 0036 §9): public, no session;
- * 404 (204 for the updater) without `DESKTOP_RELEASES_TOKEN`.
+ * 404 (204 for the updater) when desktop releases are disabled.
  */
 export function registerDesktopRoutes(
   api: OpenAPIHono,
@@ -669,11 +754,15 @@ export function registerDesktopRoutes(
       // An installed Tauri app asks from its web view (`tauriApp`), and its "Update" installs what `/desktop/update`
       // offers it: until the bridge is on for it, that is the newest Tauri release, so that is the newest version it
       // is told about too. Told about the Electron build, it would promise a version its updater never brings.
-      const tauri = platform && tauriApp(c.req.header("origin")) && !bridged(platform, c.req.raw.headers);
+      const tauri = platform && tauriApp(c.req.header("origin"));
       // The answer then depends on who asks: no cache may hand it to another.
       if (tauri) c.header("cache-control", "no-store");
-      const tauriRelease = tauri ? await releases.latest(`${platform}-tauri` as DesktopTarget).catch(() => null) : null;
-      const release = tauriRelease ?? (platform ? await releases.latest(platform).catch(() => null) : null);
+      const legacy = platform && tauri && !bridged(platform, c.req.raw.headers);
+      const tauriRelease = legacy
+        ? await releases.tauriLatest(`${platform}-tauri` as DesktopTarget).catch(() => null)
+        : null;
+      const latestForClient = tauri ? releases.tauriLatest : releases.latest;
+      const release = tauriRelease ?? (platform ? await latestForClient(platform).catch(() => null) : null);
       if (!release) return apiError(c, 404, "desktop.no_release", "No desktop build for this computer yet");
       const { updater: _, appImage, ...latest } = release;
       // A Mac below macOS 13 can't run the newest build: the last one that it can, when it is another release.
@@ -682,7 +771,7 @@ export function registerDesktopRoutes(
           ? await releases.latest("darwin-tauri").catch(() => null)
           : null;
       // The link a person's button takes: resolved when it is opened (an installed Tauri app keeps its own release).
-      const always = tauriRelease ? null : latestDownloadPath(target, arch);
+      const always = tauri ? null : latestDownloadPath(target, arch);
       return c.json(
         {
           ...latest,
@@ -724,7 +813,7 @@ export function registerDesktopRoutes(
     // Windows and Linux the same, each with its own switch. A request from an address of `DESKTOP_BRIDGE_TEST_IPS` gets the
     // bridge on all three, whatever the switches say: the first real updates are made from there (the ADR's protocol).
     const key = platform && !bridged(platform, c.req.raw.headers) ? (`${platform}-tauri` as DesktopTarget) : platform;
-    const release = key ? await releases.latest(key).catch(() => null) : null;
+    const release = key ? await releases.tauriLatest(key).catch(() => null) : null;
     if (!release?.updater) return c.body(null, 204);
     // Nothing to install for an app on the newest version or past it (a build of ours not released yet): 204.
     const current = c.req.query("current");
@@ -764,7 +853,7 @@ export function registerDesktopRoutes(
  * `GET /api/desktop/electron-update/{file}` (the Electron app's `electron-updater`, generic provider): a system's
  * manifest (`latest-mac.yml`, `latest.yml`, `latest-linux.yml`, `latest-linux-arm64.yml`) as the release published
  * it, and the builds and blockmaps a manifest names, by their own names (which carry the version), streamed under our
- * headers with the byte ranges differential downloads ask for. Public, no session; 404 without `DESKTOP_RELEASES_TOKEN`.
+ * headers with the byte ranges differential downloads ask for. Public, no session; 404 when releases are disabled.
  */
 function registerElectronUpdate(
   api: OpenAPIHono,

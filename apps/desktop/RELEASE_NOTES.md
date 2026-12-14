@@ -11,6 +11,16 @@ Write the section before starting the workflow with `release = current`, in the 
 one short line per change, starting with `- `. A `min-version: x.y.z` line makes older versions update first
 (`apps/server/src/routes/desktop.ts`).
 
+## 0.8.43
+
+- Windows: holding right Alt keeps the green pointer visible while TALOS reads the app underneath. Mark an area before letting go, then use Tab to change agents.
+- Shift-drag to mark a first area and drag again to ask about both. The selection stays in TALOS instead of clicking the app behind it.
+
+## 0.8.42
+
+- With TALOS running in the background, hold right Option on Mac or right Alt on Windows to point at another app. You can also press Alt+Shift+Space.
+- Mark one or more areas, choose an agent and ask a question without switching windows.
+
 ## 0.8.17
 
 - Preferences, the menu bar popover and the first run look like the site: plain sheets, a quieter page.

@@ -7,7 +7,7 @@
  * - Zero `backdrop-filter`, zero 1 s idle/dashboard polling timers, and lightweight static SVG avatars (`staticSvg`)
  *   so this helper panel never initializes WebGL2 or heavy compositor blurs.
  * - Idle: folds cleanly into the MacBook notch (or sits quietly as a minimal pill on external displays), grows gently
- *   on hover with an animated greeting mark, and brings DougBot forward on click (`notchOpenApp`).
+ *   on hover with an animated greeting mark, and brings TALOS forward on click (`notchOpenApp`).
  * - Active: fuses local runner tasks/computer-use + remote/Cloud runs (`onIslandWorking`) and live workspace
  *   notifications (`onIslandMessage` / `onIslandRead`), allowing inline question quick-picks, pill replies, routine
  *   approvals, and one-click run cancellation without leaving the active app.

@@ -1,5 +1,5 @@
 /**
- * Floating screen pointer & quick-ask overlay: point DougBot at anything on your screen or press Option+Space /
+ * Floating screen pointer & quick-ask overlay: point TALOS at anything on your screen or press Option+Space /
  * Alt+Space to ask without switching apps.
  *
  * - Full-screen transparent, frameless, always-on-top, non-activating panel window (`pointer`) placed over the display
@@ -25,6 +25,7 @@ import {
   disposeScreenHitWorkers,
   hitTestScreen,
   isHoldTriggerPressed,
+  prepareScreenHitWorker,
   type ScreenHitRect,
   type ScreenHitTarget,
   screenRefFromHit,
@@ -154,7 +155,7 @@ export function parseMessages(body: unknown, sinceIso?: string): PointerMessage[
     const authorType: PointerMessage["authorType"] =
       rawType === "agent" ? "agent" : rawType === "person" ? "person" : "system";
     const authorId = str(author.id) || str(author.agentId) || str(author.userId);
-    const authorName = str(author.name) || (authorType === "agent" ? "DougBot" : "");
+    const authorName = str(author.name) || (authorType === "agent" ? "TALOS" : "");
     const messageBody = typeof item.body === "string" ? item.body : "";
     const meta = isRecord(item.meta) ? item.meta : null;
     if (meta?.ack === true || meta?.sayNow === true) {
@@ -249,7 +250,7 @@ async function ensureWindow(bounds: ScreenHitRect): Promise<BrowserWindow> {
   const { BrowserWindow } = api();
   const made = new BrowserWindow({
     ...bounds,
-    title: "DougBot Pointer",
+    title: "TALOS Pointer",
     ...(isMac() ? { type: "panel" as const } : {}),
     show: false,
     frame: false,
@@ -276,7 +277,6 @@ async function ensureWindow(bounds: ScreenHitRect): Promise<BrowserWindow> {
       webSecurity: true,
       spellcheck: false,
       devTools: inspectorBuild(),
-      backgroundThrottling: false,
     },
   });
   win = made;
@@ -322,6 +322,8 @@ export async function open(mode: PointerOpenMode, fromHold = false): Promise<voi
   const display = screen.getDisplayNearestPoint(cursor);
   currentDisplay = { ...display.bounds };
   currentScaleFactor = display.scaleFactor || 1;
+  lastHitAt = 0;
+  lastHitResult = null;
   openedByHold = fromHold;
   selectionLocked = mode === "quick";
   const target = await ensureWindow(currentDisplay);
@@ -347,7 +349,7 @@ export async function toggle(mode: PointerOpenMode): Promise<void> {
   await open(mode);
 }
 
-/** Hides the overlay cleanly without activating DougBot's main window. */
+/** Hides the overlay cleanly without activating TALOS's main window. */
 export function hide(): void {
   openedByHold = false;
   selectionLocked = false;
@@ -383,7 +385,7 @@ function startHoldWatcher(): void {
     if (!shortcutsOn || holdPollInFlight) return;
     holdPollInFlight = true;
     void isHoldTriggerPressed()
-      .then((pressed) => {
+      .then(async (pressed) => {
         const now = Date.now();
         if (pressed) {
           if (holdDownSince === null) holdDownSince = now;
@@ -396,7 +398,7 @@ function startHoldWatcher(): void {
           openedByHold,
           locked: selectionLocked,
         });
-        if (action === "open") void open("pointing", true).catch(() => {});
+        if (action === "open") await open("pointing", true);
         else if (action === "hide") hide();
       })
       .catch(() => {})
@@ -420,8 +422,6 @@ function stopHoldWatcher(): void {
 
 /**
  * Hit-tests the element under `(clientX, clientY)` relative to the overlay window.
- * On macOS, briefly marks the overlay click-through during the ~2ms AX hit-test so
- * `AXUIElementCopyElementAtPosition` reaches the app behind the overlay without passing real clicks.
  */
 export async function hitAt(clientX: number, clientY: number): Promise<ScreenHitTarget | null> {
   const now = Date.now();
@@ -430,9 +430,7 @@ export async function hitAt(clientX: number, clientY: number): Promise<ScreenHit
   lastHitAt = now;
   const screenX = Math.round(currentDisplay.x + clientX);
   const screenY = Math.round(currentDisplay.y + clientY);
-  const found = window();
   try {
-    if (found) found.setIgnoreMouseEvents(true);
     const hit = await hitTestScreen(screenX, screenY, process.pid, currentScaleFactor);
     if (!hit) {
       lastHitResult = null;
@@ -450,7 +448,6 @@ export async function hitAt(clientX: number, clientY: number): Promise<ScreenHit
     };
     return lastHitResult;
   } finally {
-    if (found && !found.isDestroyed()) found.setIgnoreMouseEvents(false);
     hitInFlight = false;
   }
 }
@@ -633,7 +630,7 @@ export async function ask(input: PointerAskInput): Promise<PointerAskResult> {
   return { server, orgId, agentId, channelId, messageId, createdAt };
 }
 
-/** Transcribes a voice clip recorded in the floating pill via DougBot's dictation route. */
+/** Transcribes a voice clip recorded in the floating pill via TALOS's dictation route. */
 export async function transcribe(input: PointerTranscribeInput): Promise<{ text: string; channelId: string }> {
   const { server, orgId, agentId } = input;
   if (!goodId(orgId) || !goodId(agentId)) throw "bad_target";
@@ -665,7 +662,7 @@ export function handoffToNotch(input: PointerHandoffInput): { handedOff: boolean
     const msg: IslandMessage = {
       server: input.server,
       orgId: input.orgId,
-      orgName: (input.orgName || "DougBot").slice(0, 80),
+      orgName: (input.orgName || "TALOS").slice(0, 80),
       id: `pointer-${Date.now()}`,
       mode: "message",
       agent: {
@@ -681,8 +678,8 @@ export function handoffToNotch(input: PointerHandoffInput): { handedOff: boolean
       unread: 1,
     };
     emitTo("notch", NOTCH_MESSAGE_EVENT, msg);
+    hide();
   }
-  hide();
   return { handedOff: canNotch };
 }
 
@@ -727,7 +724,7 @@ export async function pasteReply(text: string): Promise<{ copied: boolean; paste
   return { copied: true, pasted: false };
 }
 
-/** Creates a DougBot task/issue directly from the pointed context and reply. */
+/** Creates a TALOS task/issue directly from the pointed context and reply. */
 export async function createTask(input: PointerCreateTaskInput): Promise<PointerCreateTaskResult> {
   if (!goodId(input.orgId)) throw "bad_target";
   const title = input.title.trim().slice(0, 280);
@@ -792,6 +789,7 @@ export function installShortcuts(): void {
       void toggle("pointing").catch(() => {});
     });
     shortcutsInstalled = true;
+    prepareScreenHitWorker();
     startHoldWatcher();
   } catch {
     // Non-fatal if another app owns the shortcut or outside Electron.

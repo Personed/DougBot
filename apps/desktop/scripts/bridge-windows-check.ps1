@@ -6,6 +6,7 @@
 # the new app, and the person's data is where it was.
 param(
   [Parameter(Mandatory)][string]$NewSetup,
+  [string]$ElectronSetup = "",
   [string]$OldVersion = "0.8.19",
   # The released installer's digest (`/api/desktop/latest`, the release's own `.sha256`): the server has no file for it.
   [string]$OldSha256 = "8e94f001e5e47cef00612be320b3d64ea79f1698a2e209fe8cec0f342cf559c3",
@@ -22,7 +23,11 @@ function Entries { Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersio
 # The released app, as a person has it.
 $base = "https://talos.app/api/desktop/download/$OldVersion/TALOS_${OldVersion}_x64-setup.exe"
 $old = Join-Path $work "old-setup.exe"
-Invoke-WebRequest $base -OutFile $old
+if ($env:BRIDGE_INSTALLER) {
+  Copy-Item -LiteralPath $env:BRIDGE_INSTALLER -Destination $old -Force
+} else {
+  Invoke-WebRequest $base -OutFile $old
+}
 if ((Get-FileHash $old -Algorithm SHA256).Hash.ToLower() -ne $OldSha256) { Fail "the released installer's checksum differs" }
 $flags = @("/S"); if ($OldDir) { $flags += "/D=$OldDir" }
 Start-Process $old -ArgumentList $flags -Wait
@@ -106,3 +111,17 @@ while (-not (Get-Process TALOS -ErrorAction SilentlyContinue | Where-Object { $_
 if (-not (Get-Process TALOS -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $newExe })) { Fail "a talos:// link did not open the app" }
 Write-Host "ok: a talos:// link opens $newExe"
 Get-Process | Where-Object { $_.Path -like "$newDir*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+if ($ElectronSetup) {
+  Start-Sleep 3
+  $upgrade = Start-Process $ElectronSetup -ArgumentList "/S --updated" -PassThru
+  if (-not $upgrade.WaitForExit(240000) -or $upgrade.ExitCode -ne 0) { Fail "Electron upgrade failed" }
+  $installed = (Get-Item $newExe).VersionInfo.ProductVersion
+  if ($installed -notin @($env:VERSION, "${env:VERSION}.0")) { Fail "installed Electron $installed, expected $env:VERSION" }
+  foreach ($folder in @($data, $agentes)) {
+    if ((Get-Content (Join-Path $folder "bridge-sentinel.txt")) -ne "keep") { Fail "the Electron upgrade lost data" }
+  }
+  Start-Process $newExe
+  Start-Sleep 20
+  if (-not (Get-Process TALOS -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $newExe })) { Fail "upgraded app did not stay open" }
+  Write-Host "ok: Electron $env:VERSION opened after the signed handoff, data intact"
+}

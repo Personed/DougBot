@@ -1,6 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
 import { MACHINE_PROTOCOL_VERSION, type ServerFrame } from "@talos/adapters";
 import {
+  createDesktopReleases,
+  createDesktopSource,
+  createElectronFeed,
   DESKTOP_TAG_PREFIX,
   electronBuildVersion,
   parseReleaseBody,
@@ -106,6 +109,130 @@ test("without a token the desktop endpoints answer 404", async () => {
   expect((await server().app.request("/api/desktop/latest?target=darwin&arch=arm64")).status).toBe(404);
   expect((await server().app.request("/api/desktop/download/0.2.0/agentes_0.2.0_universal.dmg")).status).toBe(404);
   expect(github.calls).toEqual([]);
+});
+
+test("public desktop reads one anonymous catalog for downloads and updates, newest stable version first", async () => {
+  const installer = "TALOS_0.8.41_x64-setup.exe";
+  const files = [installer, `${installer}.sha256`, `${installer}.sig`, "latest.yml"].map(asset);
+  const catalog = [
+    release("0.8.19"),
+    release("0.8.43", { draft: true, assets: files }),
+    release("0.8.42", { prerelease: true, assets: files }),
+    release("0.8.9", { assets: [asset("latest.yml")] }),
+    release("0.8.41", { assets: files }),
+  ];
+  const list = "https://api.github.com/repos/owner/desktop/releases?per_page=30";
+  const url = `https://github.com/owner/desktop/releases/download/${DESKTOP_TAG_PREFIX}0.8.41/`;
+  const calls: string[] = [];
+  const desktopFetch = (async (input, init) => {
+    expect(new Headers(init?.headers).get("authorization")).toBeNull();
+    const address = String(input);
+    calls.push(address);
+    if (address === list) return Response.json(catalog);
+    if (address === `${url}latest.yml`) return new Response("version: 0.8.41\n");
+    if (address === `${url}${installer}.sha256`) return new Response(SUM);
+    if (address === `${url}${installer}.sig`) return new Response("SIGNATURE");
+    if (address === `${url}${installer}` && new Headers(init?.headers).get("range") === "bytes=0-1") {
+      return new Response("MZ", { status: 206, headers: { "content-range": "bytes 0-1/9" } });
+    }
+    throw new Error(`unexpected URL ${address}`);
+  }) as typeof fetch;
+  t = await createTestServer({
+    env: { DESKTOP_RELEASES_PUBLIC: "true", DESKTOP_RELEASES_REPO: "owner/desktop", DESKTOP_DOWNLOADS_REPO: "off" },
+    desktopFetch,
+  });
+  const api = server().app;
+  const latest = "/api/desktop/latest?target=windows&arch=x64";
+  const feed = "/api/desktop/electron-update/";
+  const [first, second, manifest, part] = await Promise.all([
+    api.request(latest),
+    api.request(latest),
+    api.request(`${feed}latest.yml`),
+    api.request(`${feed}${installer}`, { headers: { range: "bytes=0-1" } }),
+  ]);
+  for (const result of [first, second]) expect(await result.json()).toMatchObject({ version: "0.8.41", sha256: SUM });
+  expect(await manifest.text()).toBe("version: 0.8.41\n");
+  expect(part.status).toBe(206);
+  expect(part.headers.get("content-range")).toBe("bytes 0-1/9");
+  expect(await part.text()).toBe("MZ");
+  for (const version of ["0.8.43", "0.8.42", "1.2.3"]) {
+    expect((await api.request(`/api/desktop/download/${version}/${installer}`)).status).toBe(404);
+  }
+  expect((await api.request("/api/desktop/download/0.8.41/unknown.exe")).status).toBe(404);
+  expect((await api.request("/api/native/latest")).status).toBe(404);
+  expect(calls.filter((address) => address === list)).toHaveLength(1);
+  expect(calls.filter((address) => address.endsWith(".sha256"))).toHaveLength(1);
+  expect(calls).toHaveLength(5);
+});
+
+test("the public Tauri updater stops at the original signed bridge while Electron receives the current release", async () => {
+  const windows = (version: string, suffix: string) => {
+    const name = `TALOS_${version}_x64-setup.exe`;
+    const assets = [name, `${name}.sha256`, `${name}.${suffix}`, "latest.yml"].map(asset);
+    return release(version, { assets });
+  };
+  const catalog = [windows("0.8.41", "electron.sig"), windows("0.8.40", "sig"), release("0.8.19")];
+  const desktopFetch = (async (input) => {
+    const url = String(input);
+    if (url.endsWith("/releases?per_page=30")) return Response.json(catalog);
+    if (url.endsWith(".sha256")) return new Response(SUM);
+    if (url.endsWith(".exe.sig")) return new Response("LEGACY-SIGNATURE");
+    if (url.endsWith("/latest.yml")) return new Response(`version: ${url.includes("0.8.41/") ? "0.8.41" : "0.8.40"}`);
+    throw new Error(`unexpected URL ${url}`);
+  }) as typeof fetch;
+  t = await createTestServer({
+    env: { DESKTOP_RELEASES_PUBLIC: "true", DESKTOP_BRIDGE_WINDOWS: "true" },
+    desktopFetch,
+  });
+  const api = server().app;
+  const latest = "/api/desktop/latest?target=windows&arch=x64";
+  const update = "/api/desktop/update?target=windows&arch=x64&current=";
+  const tauri = await api.request(latest, { headers: { origin: "https://tauri.localhost" } });
+  expect(await tauri.json()).toMatchObject({ version: "0.8.40" });
+  expect((await api.request(`${update}0.8.40`)).status).toBe(204);
+  expect(await (await api.request(`${update}0.8.19`)).json()).toMatchObject({
+    version: "0.8.40",
+    signature: "LEGACY-SIGNATURE",
+    url: "http://localhost:3000/api/desktop/download/0.8.40/TALOS_0.8.40_x64-setup.exe",
+  });
+  expect(await (await api.request(latest)).json()).toMatchObject({ version: "0.8.41" });
+  expect(await (await api.request("/api/desktop/electron-update/latest.yml")).text()).toBe("version: 0.8.41");
+});
+
+test("public desktop ignores the native token, retries transient failures and keeps the old Mac after pagination", async () => {
+  let time = 0;
+  let attempts = 0;
+  const catalog = Array.from({ length: 30 }, (_, index) => release(`0.9.${index}`, { assets: [asset("latest.yml")] }));
+  const source = createDesktopSource({
+    token: "ghp_test",
+    repo: "owner/desktop",
+    publicReleases: true,
+    now: () => time,
+    fetch: (async (input, init) => {
+      expect(new Headers(init?.headers).get("authorization")).toBeNull();
+      const url = String(input);
+      if (url.endsWith("/releases?per_page=30")) {
+        attempts++;
+        return attempts === 1 ? new Response(null, { status: 403 }) : Response.json(catalog);
+      }
+      if (url.endsWith(`/tags/${DESKTOP_TAG_PREFIX}0.8.19`)) return Response.json(release("0.8.19"));
+      if (url.endsWith(`/tags/${DESKTOP_TAG_PREFIX}0.8.40`)) {
+        return Response.json(release("0.8.40", { assets: [...release("0.8.40").assets, asset("latest-mac.yml")] }));
+      }
+      if (url.endsWith(".sha256")) return new Response(SUM);
+      return new Response("not a manifest", { status: 404 });
+    }) as typeof fetch,
+  });
+  const desktop = createDesktopReleases(source);
+  const feed = createElectronFeed(source);
+  await expect(desktop.latest("darwin-tauri")).rejects.toThrow("403");
+  await expect(feed.latest("latest.yml")).rejects.toThrow("403");
+  expect(attempts).toBe(1);
+  time += 60_001;
+  expect((await desktop.latest("darwin-tauri"))?.version).toBe("0.8.19");
+  expect((await desktop.tauriLatest("darwin"))?.version).toBe("0.8.40");
+  await expect(feed.latest("latest.yml")).rejects.toThrow("404");
+  expect(attempts).toBe(2);
 });
 
 test("latest: the newest desktop-v* release with its dmg and checksum, cached, open to the web view", async () => {

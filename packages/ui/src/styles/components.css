@@ -2776,6 +2776,10 @@ html:not([data-pointer]) .ac-menu__item:focus-visible,
 }
 :is(.ac-menu, .ac-palette__list):has(.ac-menu__leading > .ac-avatar) .ac-menu__label > :first-child {
   flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 :is(.ac-menu, .ac-palette__list):has(.ac-menu__leading > .ac-avatar) .ac-menu__desc {
   flex-shrink: 1;
@@ -9686,6 +9690,11 @@ html:not([data-pointer]) .ac-recur__day:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.ac-tz__list .ac-menu__heading {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ac-tz__list {
   flex: 1 1 auto;
